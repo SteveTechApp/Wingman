@@ -29,8 +29,18 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   required service must traverse a directed sequence of route segments using
   the selected physical units. Older saved topology records without unit
   indices remain readable as unit 1, and incomplete rooms with devices but no
-  routes remain saved. The review does not claim compatibility solely because
-  two devices are connected.
+  routes remain saved. Divisible rooms can record named operating modes and
+  partition states, scope route segments and required source/destination paths
+  to those states, and declare unit-specific signal-isolation rules. Review
+  checks that required paths exist and prohibited paths do not exist in each
+  named mode. It prints each complete source-to-destination chain in addition
+  to its individual segments. Compatibility, processor input/output behavior
+  and capacity, network design (including multicast/IGMP and Dante clocking),
+  and measured installation lengths appear as categorized evidence checks. A
+  rep records the supporting datasheet, site measurement or network-owner
+  confirmation to close a check; its evidence is bound to the reviewed route or
+  processor facts, so changing those facts reopens the check. Topology
+  reachability alone never proves those technical limits.
 - When selected, the market and environment frame the questions that follow.
   The Education · Lecture theatre path starts with a large-room scale and a
   clearly labelled estimate of 100 seats, while preserving an occupancy the

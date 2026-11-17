@@ -116,7 +116,18 @@ states is one they trust by mistake.
   physical source-to-destination pairing and its services; every declared
   source and destination unit belongs to at least one pairing, but Wingman does
   not infer all-to-all routing. Each required service must traverse directed,
-  unit-specific route segments. Legacy routes without unit numbers remain
+  unit-specific route segments. Divisible spaces also record operating modes
+  (including partition state), scope route and signal requirements to those
+  modes, and declare source/destination/service combinations that must remain
+  isolated; the review checks both required reachability and prohibited paths
+  in each named mode. It prints a readable end-to-end chain for every required
+  service and exposes separate evidence checks for endpoint compatibility,
+  processor behavior/capacity, network design and installed route length.
+  A technical check closes only when the rep records an evidence reference;
+  that evidence is tied to the reviewed topology fields, so changing those
+  fields reopens the check. It can also be reopened without losing the room.
+  Device-level reachability does not prove a processor's internal crosspoint,
+  format support or capacity, so those remain explicit evidence checks. Legacy routes without unit numbers remain
   assigned to unit 1, and a room with devices but no routes remains saveable.
   Missing ports, pairings, services, transport, route length or endpoint paths
   stay visible as design checks. A

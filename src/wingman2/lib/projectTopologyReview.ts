@@ -14,6 +14,97 @@ export type ProjectTopologyDistanceSummary = {
   infrastructureMaxMetres?: number;
 };
 
+export type ProjectTopologyTechnicalCheck = {
+  id: string;
+  category: "compatibility" | "processor-capacity" | "network" | "installation-length";
+  title: string;
+  detail: string;
+  status: "open" | "verified";
+  evidence?: string;
+  evidenceFingerprint: string;
+};
+
+/** Concrete evidence checks for the technical decisions a route graph cannot prove by reachability alone. */
+export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyTechnicalCheck[] {
+  const topology = normaliseProjectTopology(value);
+  const checks: Array<Omit<ProjectTopologyTechnicalCheck, "status" | "evidence" | "evidenceFingerprint">> = [];
+  const deviceById = new Map(topology.devices.map((device) => [device.id, device]));
+  const label = (deviceId: string, unit: number) => {
+    const device = deviceById.get(deviceId);
+    return `${device?.name ?? deviceId}${device && device.quantity > 1 ? ` unit ${unit}` : ""}`;
+  };
+  topology.connections.forEach((connection) => {
+    const from = deviceById.get(connection.fromDeviceId);
+    const to = deviceById.get(connection.toDeviceId);
+    const fromPort = from?.ports?.find((port) => port.id === connection.fromPort);
+    const toPort = to?.ports?.find((port) => port.id === connection.toPort);
+    checks.push({
+      id: `compatibility-${connection.id}`,
+      category: "compatibility",
+      title: `Verify interface compatibility: ${label(connection.fromDeviceId, connection.fromUnit ?? 1)} → ${label(connection.toDeviceId, connection.toUnit ?? 1)}`,
+      detail: `Confirm both connector types, signal format, resolution/frame rate, HDCP/EDID behavior where applicable, and that the selected transport supports every required service. Verify the route is within the transport and selected product's published distance limits. Current record: ${fromPort?.connector ?? "source connector TBC"} → ${toPort?.connector ?? "receiving connector TBC"}; ${connection.transport}. Use manufacturer documentation or installed-equipment evidence.`,
+    });
+    if (["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(connection.transport)
+      || connection.services.some((service) => ["av-over-ip", "dante-aes67"].includes(service))) {
+      checks.push({
+        id: `network-${connection.id}`,
+        category: "network",
+        title: `Validate network path: ${label(connection.fromDeviceId, connection.fromUnit ?? 1)} → ${label(connection.toDeviceId, connection.toUnit ?? 1)}`,
+        detail: "Confirm network owner, switch and link capacity, VLAN and addressing, QoS, multicast/IGMP and redundancy with the network owner. For Dante/AES67, also confirm clocking and multicast-flow requirements.",
+      });
+    }
+    if (connection.lengthMode !== "confirmed" || connection.lengthMetres === undefined) {
+      checks.push({
+        id: `length-${connection.id}`,
+        category: "installation-length",
+        title: `Confirm installed route length: ${label(connection.fromDeviceId, connection.fromUnit ?? 1)} → ${label(connection.toDeviceId, connection.toUnit ?? 1)}`,
+        detail: connection.lengthMode === "estimated"
+          ? `Recorded estimate: ${connection.lengthMetres ?? "not entered"} m. Measure the actual installed route, including service loops and pathway, then verify it is within the chosen transport and product limits.`
+          : "Measure the installed route, including service loops and pathway, then verify it is within the chosen transport and product limits.",
+      });
+    }
+  });
+  topology.devices.filter((device) => /(?:led|video\s*wall|videowall).*processor|processor.*(?:led|video\s*wall|videowall)/i.test(`${device.category} ${device.name}`)).forEach((device) => {
+    checks.push({
+      id: `processor-capacity-${device.id}`,
+      category: "processor-capacity",
+      title: `Verify wall processor capacity: ${device.name}`,
+      detail: "Confirm supported input timing and format, canvas resolution and total pixel capacity, output count and per-output limits, panel/cabinet mapping, scaling behavior, and the exact LED processor interface against manufacturer documentation.",
+    });
+  });
+  topology.devices.filter((device) => device.signalRole === "processor" && !/(?:led|video\s*wall|videowall).*processor|processor.*(?:led|video\s*wall|videowall)/i.test(`${device.category} ${device.name}`)).forEach((device) => {
+    const hasInputs = topology.connections.some((connection) => connection.toDeviceId === device.id);
+    const hasOutputs = topology.connections.some((connection) => connection.fromDeviceId === device.id);
+    if (hasInputs && hasOutputs) checks.push({
+      id: `processor-routing-${device.id}`,
+      category: "processor-capacity",
+      title: `Verify processing behavior: ${device.name}`,
+      detail: "Confirm the processor supports each required input-to-output route, signal format, scaling or conversion, simultaneous route count, latency and any mode-dependent switching. Device-level reachability alone does not prove internal crosspoint behavior.",
+    });
+  });
+  return checks.map((check) => {
+    let evidenceContext: unknown = topology;
+    if (["compatibility", "network", "installation-length"].includes(check.category)) {
+      const prefix = check.category === "compatibility" ? "compatibility-" : check.category === "network" ? "network-" : "length-";
+      const connectionId = check.id.slice(prefix.length);
+      const connection = topology.connections.find((item) => item.id === connectionId);
+      const from = connection && deviceById.get(connection.fromDeviceId);
+      const to = connection && deviceById.get(connection.toDeviceId);
+      evidenceContext = { connection, from, to };
+    } else {
+      const deviceId = check.id.replace(/^processor-(?:capacity|routing)-/, "");
+      evidenceContext = {
+        device: deviceById.get(deviceId),
+        connections: topology.connections.filter((connection) => connection.fromDeviceId === deviceId || connection.toDeviceId === deviceId),
+      };
+    }
+    const evidenceFingerprint = JSON.stringify(evidenceContext);
+    const record = (topology.technicalCheckRecords ?? []).find((item) => item.checkId === check.id);
+    const verified = Boolean(record?.evidenceFingerprint && record.evidenceFingerprint === evidenceFingerprint);
+    return { ...check, evidenceFingerprint, status: verified ? "verified" : "open", evidence: verified ? record?.evidence : undefined };
+  });
+}
+
 export function projectTopologyDistanceSummary(value: unknown): ProjectTopologyDistanceSummary {
   const topology = normaliseProjectTopology(value);
   const maximum = (scope: ProjectConnectionScope) => {
@@ -149,6 +240,19 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
   });
 
   const requirements = topology.signalRequirements ?? [];
+  const modeIds = new Set((topology.operatingModes ?? []).map((mode) => mode.id));
+  if (new Set((topology.operatingModes ?? []).map((mode) => mode.id)).size !== (topology.operatingModes ?? []).length) {
+    missing.push("Give each operating mode a unique identifier so state-specific routes can be checked correctly.");
+  }
+  if ((topology.operatingModes ?? []).some((mode) => mode.partitionState === "unknown")) {
+    missing.push("Confirm the partition state for each operating mode; state-specific routing cannot be signed off while it is unknown.");
+  }
+  const invalidModeReference = [
+    ...topology.connections.flatMap((connection) => connection.operatingModeIds ?? []),
+    ...requirements.flatMap((requirement) => requirement.operatingModeIds ?? []),
+    ...(topology.signalExclusions ?? []).flatMap((exclusion) => exclusion.operatingModeIds),
+  ].some((modeId) => !modeIds.has(modeId));
+  if (invalidModeReference) missing.push("Resolve route or requirement references to operating modes that are not in this room design.");
   if (sources.length && destinations.length && !requirements.length) {
     missing.push("Define which sources must reach which destinations and what services each path must carry.");
   }
@@ -178,7 +282,7 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
       if (unit) missing.push(`Choose at least one intended source and required service for ${unitLabel(destination, unit)} and every other destination unit not yet mapped.`);
     }
   }
-  const hasServicePath = (fromDeviceId: string, fromUnit: number, toDeviceId: string, toUnit: number, service: ProjectConnectionService) => {
+  const hasServicePath = (fromDeviceId: string, fromUnit: number, toDeviceId: string, toUnit: number, service: ProjectConnectionService, modeId?: string) => {
     const start = `${fromDeviceId}\u001f${fromUnit}`;
     const target = `${toDeviceId}\u001f${toUnit}`;
     const visited = new Set<string>([start]);
@@ -194,7 +298,8 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
         if (`${connection.fromDeviceId}\u001f${fromUnit}` !== current
           || !validUnit(fromDevice, fromUnit)
           || !validUnit(toDevice, toUnit)
-          || !connection.services.includes(service)) continue;
+          || !connection.services.includes(service)
+          || (modeId && connection.operatingModeIds?.length && !connection.operatingModeIds.includes(modeId))) continue;
         const next = `${connection.toDeviceId}\u001f${toUnit}`;
         if (!visited.has(next)) {
           visited.add(next);
@@ -226,11 +331,36 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
       missing.push(`Choose at least one required signal service for ${unitLabel(from, requirement.fromUnit)} to ${unitLabel(to, requirement.toUnit)}.`);
       return;
     }
-    for (const service of requirement.services) {
-      if (!hasServicePath(from.id, requirement.fromUnit, to.id, requirement.toUnit, service)) {
-        missing.push(`No recorded route carries ${service} from ${unitLabel(from, requirement.fromUnit)} to ${unitLabel(to, requirement.toUnit)}.`);
+    const requestedModeIds = requirement.operatingModeIds?.length
+      ? requirement.operatingModeIds
+      : (topology.operatingModes ?? []).map((mode) => mode.id);
+    const checkedModes: Array<string | undefined> = requestedModeIds.length ? requestedModeIds : [undefined];
+    for (const modeId of checkedModes) {
+      const mode = (topology.operatingModes ?? []).find((item) => item.id === modeId);
+      for (const service of requirement.services) {
+        if (!hasServicePath(from.id, requirement.fromUnit, to.id, requirement.toUnit, service, modeId)) {
+          missing.push(`No recorded route carries ${service} from ${unitLabel(from, requirement.fromUnit)} to ${unitLabel(to, requirement.toUnit)}${mode ? ` in ${mode.name}` : ""}.`);
+        }
       }
     }
+  });
+  (topology.signalExclusions ?? []).forEach((exclusion) => {
+    const from = deviceById.get(exclusion.fromDeviceId);
+    const to = deviceById.get(exclusion.toDeviceId);
+    if (!from || !to || !validUnit(from, exclusion.fromUnit) || !validUnit(to, exclusion.toUnit)) {
+      missing.push(`Signal isolation rule ${exclusion.id} refers to equipment or a unit outside the room inventory.`);
+      return;
+    }
+    if (!exclusion.services.length || !exclusion.operatingModeIds.length) {
+      missing.push(`Specify the services and operating modes for signal isolation rule ${exclusion.id}.`);
+      return;
+    }
+    exclusion.operatingModeIds.forEach((modeId) => {
+      const mode = (topology.operatingModes ?? []).find((item) => item.id === modeId);
+      if (mode && exclusion.services.some((service) => hasServicePath(from.id, exclusion.fromUnit, to.id, exclusion.toUnit, service, modeId))) {
+        missing.push(`Signal isolation is not demonstrated: ${unitLabel(from, exclusion.fromUnit)} can reach ${unitLabel(to, exclusion.toUnit)} with ${exclusion.services.join(" / ")} in ${mode.name}.`);
+      }
+    });
   });
   if (topology.devices.some((device) => {
     if (device.signalRole !== "processor") return false;
@@ -247,7 +377,8 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
   if (topology.connections.some((item) => item.services.includes("usb-3") && (item.lengthMetres ?? 0) > 3 && item.transport === "usb-data")) {
     missing.push("Validate the high-bandwidth USB 3.x extension method; the current direct USB path exceeds the planning allowance.");
   }
-  if (topology.connections.some((item) => item.transport === "ip-av-vlan" || item.transport === "shared-ip-network")) {
+  if (topology.connections.some((item) => ["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(item.transport)
+    || item.services.some((service) => ["av-over-ip", "dante-aes67"].includes(service)))) {
     missing.push("Confirm network ownership, switch suitability, multicast/IGMP, bandwidth and VLAN policy with IT.");
   }
   // WINGMAN_DISCOVERY_UC_MISSING_INFORMATION_START
@@ -302,6 +433,10 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
   }
   // WINGMAN_DISCOVERY_UC_MISSING_INFORMATION_END
 
+  projectTopologyTechnicalChecks(topology).filter((check) => check.status === "open").forEach((check) => {
+    missing.push(`Technical evidence required (${check.category}): ${check.title}. ${check.detail}`);
+  });
+
   return Array.from(new Set(missing));
 }
 
@@ -345,6 +480,80 @@ export function projectTopologySignalRequirementLines(value: unknown): string[] 
   ].join(" | "));
 }
 
+/** One readable, state-aware source-to-destination chain for each required service. */
+export function projectTopologyEndToEndPathLines(value: unknown): string[] {
+  const topology = normaliseProjectTopology(value);
+  const devices = new Map(topology.devices.map((device) => [device.id, device]));
+  const modes = topology.operatingModes ?? [];
+  const nodeKey = (deviceId: string, unit: number) => `${deviceId}\u001f${unit}`;
+  const describeDevice = (deviceId: string, unit: number) => {
+    const device = devices.get(deviceId);
+    return `${device?.name ?? deviceId}${device && device.quantity > 1 ? ` · unit ${unit}` : ""}`;
+  };
+  const findPath = (fromDeviceId: string, fromUnit: number, toDeviceId: string, toUnit: number, service: ProjectConnectionService, modeId?: string) => {
+    const start = nodeKey(fromDeviceId, fromUnit);
+    const target = nodeKey(toDeviceId, toUnit);
+    const queue = [start];
+    const previous = new Map<string, { prior: string; connection: (typeof topology.connections)[number] }>();
+    const visited = new Set([start]);
+    while (queue.length) {
+      const current = queue.shift()!;
+      if (current === target) break;
+      for (const connection of topology.connections) {
+        const fromUnitOnRoute = connection.fromUnit ?? 1;
+        const toUnitOnRoute = connection.toUnit ?? 1;
+        if (nodeKey(connection.fromDeviceId, fromUnitOnRoute) !== current
+          || !connection.services.includes(service)
+          || (modeId && connection.operatingModeIds?.length && !connection.operatingModeIds.includes(modeId))) continue;
+        const next = nodeKey(connection.toDeviceId, toUnitOnRoute);
+        if (visited.has(next)) continue;
+        visited.add(next);
+        previous.set(next, { prior: current, connection });
+        queue.push(next);
+      }
+    }
+    if (!visited.has(target)) return undefined;
+    const path: (typeof topology.connections)[number][] = [];
+    let cursor = target;
+    while (cursor !== start) {
+      const step = previous.get(cursor);
+      if (!step) return undefined;
+      path.unshift(step.connection);
+      cursor = step.prior;
+    }
+    return path;
+  };
+  const lines: string[] = [];
+  for (const requirement of topology.signalRequirements ?? []) {
+    const requestedModes = requirement.operatingModeIds?.length
+      ? requirement.operatingModeIds.map((id) => modes.find((mode) => mode.id === id)).filter((mode): mode is NonNullable<typeof mode> => Boolean(mode))
+      : modes;
+    const modeOptions: Array<{ id?: string; name?: string }> = requestedModes.length ? requestedModes : [{}];
+    for (const mode of modeOptions) {
+      for (const service of requirement.services) {
+        const path = findPath(requirement.fromDeviceId, requirement.fromUnit, requirement.toDeviceId, requirement.toUnit, service, mode.id);
+        if (!path) {
+          lines.push(`${mode.name ? `${mode.name} · ` : ""}${describeDevice(requirement.fromDeviceId, requirement.fromUnit)} → ${describeDevice(requirement.toDeviceId, requirement.toUnit)} | ${service} | route missing`);
+          continue;
+        }
+        const chain = [describeDevice(requirement.fromDeviceId, requirement.fromUnit)];
+        for (const connection of path) {
+          const from = devices.get(connection.fromDeviceId);
+          const to = devices.get(connection.toDeviceId);
+          const fromPort = from?.ports?.find((port) => port.id === connection.fromPort)?.name;
+          const toPort = to?.ports?.find((port) => port.id === connection.toPort)?.name;
+          const transport = PROJECT_TRANSPORT_OPTIONS.find((item) => item.value === connection.transport)?.label ?? connection.transport;
+          const length = connection.lengthMode === "unknown" ? "length TBC" : `${connection.lengthMetres ?? "?"} m ${connection.lengthMode}`;
+          chain.push(`${transport}${fromPort || toPort ? ` (${fromPort ?? "output TBC"} → ${toPort ?? "input TBC"})` : ""}; ${length}`);
+          chain.push(describeDevice(connection.toDeviceId, connection.toUnit ?? 1));
+        }
+        lines.push(`${mode.name ? `${mode.name} · ` : ""}${chain.join(" → ")} | required service: ${service}`);
+      }
+    }
+  }
+  return lines;
+}
+
 function mermaidId(value: string): string {
   const clean = value.replace(/[^a-zA-Z0-9_]/g, "_");
   return /^[A-Za-z_]/.test(clean) ? clean : `node_${clean}`;
@@ -376,7 +585,10 @@ export function projectTopologyToMermaid(value: unknown): string {
     const services = connection.services.length ? connection.services.join(" + ") : "service TBC";
     const fromUnit = from && from.quantity > 1 ? `unit ${connection.fromUnit ?? 1} ` : "";
     const toUnit = to && to.quantity > 1 ? `unit ${connection.toUnit ?? 1} ` : "";
-    const label = `${fromUnit}${fromPort} → ${toUnit}${toPort}; ${services}; ${transportLabel.get(connection.transport) ?? connection.transport}; ${length}`;
+    const modeLabel = connection.operatingModeIds?.length
+      ? `; modes: ${connection.operatingModeIds.map((id) => topology.operatingModes?.find((mode) => mode.id === id)?.name ?? id).join(", ")}`
+      : "";
+    const label = `${fromUnit}${fromPort} → ${toUnit}${toPort}; ${services}; ${transportLabel.get(connection.transport) ?? connection.transport}; ${length}${modeLabel}`;
     lines.push(`  ${mermaidId(connection.fromDeviceId)} -->|"${mermaidLabel(label)}"| ${mermaidId(connection.toDeviceId)}`);
   });
   return lines.join("\n");

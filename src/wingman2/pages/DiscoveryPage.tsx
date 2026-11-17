@@ -78,7 +78,7 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
   const startFocusedInterview = focusedStart && isGuided;
   const [entryHandoff] = useState(() => templateHandoff ?? readDiscoveryHandoff());
   const isTemplateAuthoring = Boolean(entryHandoff && entryHandoff.mode !== "standard");
-  const [builderActive, setBuilderActive] = useState(() => roomBuilder && !startFocusedInterview && !searchParams.has("edit") && searchParams.get("interview") !== "1");
+  const [builderActive, setBuilderActive] = useState(() => roomBuilder && (isGuided || isTemplateAuthoring) && !startFocusedInterview && !searchParams.has("edit") && searchParams.get("interview") !== "1");
   const editQuestionId = searchParams.get("edit")?.trim() ?? "";
   const [discoveryDraft] = useState(() => {
     if (isTemplateAuthoring) return readTemplateBuilderDraft(entryHandoff?.templateId);
@@ -212,8 +212,8 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
   const [siteName, setSiteName] = useState(() => draftField("siteName"));
   const [budgetLevel, setBudgetLevel] = useState(() => draftField("budgetLevel"));
   const [timeline, setTimeline] = useState(() => draftField("timeline"));
-  const [detailedCapture, setDetailedCapture] = useState(() => (!isGuided && !roomBuilder) || isTemplateAuthoring || startFocusedInterview || Boolean(editQuestionId) || searchParams.get("interview") === "1");
-  const essentialCapture = !detailedCapture && !isTemplateAuthoring;
+  const [detailedCapture, setDetailedCapture] = useState(() => !isGuided || isTemplateAuthoring || startFocusedInterview || Boolean(editQuestionId) || searchParams.get("interview") === "1");
+  const essentialCapture = isGuided && !detailedCapture && !isTemplateAuthoring;
   const progressiveMode: ProgressiveMode = essentialCapture ? "basic" : "expert";
   // Pending escalation: set when a non-basic question is edited in basic mode —
   // shows a confirmation dialog before switching to Expert.
@@ -223,6 +223,19 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
   const [interviewActive, setInterviewActive] = useState(
     () => startFocusedInterview || searchParams.get("interview") === "1",
   );
+  const previousGuidedMode = useRef(isGuided);
+  useEffect(() => {
+    const modeChanged = previousGuidedMode.current !== isGuided;
+    previousGuidedMode.current = isGuided;
+    if (!modeChanged || isTemplateAuthoring) return;
+
+    // The global view toggle can change while this page stays mounted. Keep
+    // the page's capture mode in step with it so Expert cannot remain on the
+    // focused capture or interview UI from the previous view.
+    setDetailedCapture(!isGuided);
+    setBuilderActive(false);
+    setInterviewActive(false);
+  }, [isGuided, isTemplateAuthoring]);
   const [discoveryPace, setDiscoveryPace] = useState<DiscoveryPace>("live");
   // Which review walk the interview starts with: the whole conversation, or
   // only the questions still marked "to be confirmed" (`?review=open`).

@@ -64,7 +64,6 @@ describe("Focused and Expert room workflows", () => {
     fireEvent.click(screen.getByRole("tab", { name: PROJECT_SCOPE_SECTIONS.find(section => section.id === projectScopeSection(row))!.title }));
     fireEvent.change(screen.getByRole("spinbutton", { name: `Quantity for ${row.sku}` }), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: /^Expert view:/ }));
-    expect(await screen.findByRole("heading", { name: "Room builder", level: 1 })).toBeVisible();
     await waitFor(() => expect(readLatestDiscoverySnapshot()?.brief.topology?.devices.find(item => item.id === row.id)?.quantity).toBe(4));
     expect(readLatestDiscoverySnapshot()?.state.sourceTemplateId).toBe(template.id);
   });
@@ -77,11 +76,29 @@ describe("Focused and Expert room workflows", () => {
     expect(screen.getByRole("button", { name: /Exit to standard questions/ })).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ market: "corporate", environment: "meeting" });
   });
-  it("opens the full room builder in Expert and saves edited room positions", async () => {
+  it("keeps the room-context entry before a fresh Expert survey", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    mount();
+    expect(screen.getByTestId("discovery-market-entry")).toBeVisible();
+    expect(screen.queryByTestId("discovery-essential-capture")).toBeNull();
+  });
+  it("switches an open focused discovery into the Expert survey when the global view changes", async () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    mount();
+    fireEvent.click(screen.getByTestId("discovery-market-corporate"));
+    fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
+
+    fireEvent.click(screen.getByTestId("ui-mode-expert"));
+
+    expect(await screen.findByRole("region", { name: "Expert room design" })).toBeVisible();
+    expect(screen.queryByTestId("discovery-essential-capture")).toBeNull();
+  });
+  it("opens the formal Expert survey by default and keeps the room builder available", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
     seedRoomBrief();
     mount("/wingman/discovery?resume=project");
-    expect(screen.getByRole("region", { name: "Essential room details" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Expert room design" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Essential room details" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Room builder" }));
     expect(screen.getByRole("region", { name: "Full room builder" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
@@ -95,6 +112,7 @@ describe("Focused and Expert room workflows", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
     seedRoomBrief();
     mount("/wingman/discovery?resume=project");
+    expect(screen.getByRole("region", { name: "Expert room design" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Room builder" }));
     fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Location name" }), { target: { value: "Lectern" } });

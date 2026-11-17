@@ -4,7 +4,7 @@ import { EquipmentLibraryPanel } from "../../components/EquipmentLibraryPanel";
 import { appendTranscriptNote, VoiceRequestCapture } from "../../components/VoiceRequestCapture";
 import { addEquipmentToRoom } from "../../lib/equipmentLibrary";
 import type { ProjectTopology } from "../../lib/projectTopology";
-import { projectTopologyEvidenceLines, projectTopologyMissingInformation, projectTopologySignalRequirementLines } from "../../lib/projectTopologyReview";
+import { projectTopologyEndToEndPathLines, projectTopologyEvidenceLines, projectTopologyMissingInformation, projectTopologySignalRequirementLines, projectTopologyTechnicalChecks } from "../../lib/projectTopologyReview";
 import { operationalQuestion, roomEquipmentSchedule, supportingRoomScope, updateOperationalAnswer } from "./operationalDiscovery";
 import { DiscoveryRoomLocations } from "./DiscoveryRoomLocations";
 import { RoomEndpointEditor } from "./RoomEndpointEditor";
@@ -40,6 +40,7 @@ type Props = {
 export function DiscoveryRoomWizard(props: Props) {
   const { questions, answers, notes, activeIndex, onActiveIndexChange, topology } = props;
   const [stage, setStage] = useState<"questions" | "equipment" | "review">("questions");
+  const [checkEvidenceDrafts, setCheckEvidenceDrafts] = useState<Record<string, string>>({});
   const heading = useRef<HTMLHeadingElement>(null);
   const canonical = questions[Math.min(activeIndex, questions.length - 1)];
   const question = canonical && operationalQuestion(canonical);
@@ -52,6 +53,18 @@ export function DiscoveryRoomWizard(props: Props) {
   const openDesignItems = Array.from(new Set([...scope, ...topologyGaps]));
   const signalPaths = projectTopologyEvidenceLines(topology);
   const requiredSignalPaths = projectTopologySignalRequirementLines(topology);
+  const endToEndPaths = projectTopologyEndToEndPathLines(topology);
+  const technicalChecks = projectTopologyTechnicalChecks(topology);
+  const recordTechnicalCheck = (checkId: string, evidence: string | null) => {
+    const records = topology.technicalCheckRecords ?? [];
+    props.onTopologyChange({
+      ...topology,
+      updatedAt: new Date().toISOString(),
+      technicalCheckRecords: evidence
+        ? [...records.filter((record) => record.checkId !== checkId), { checkId, evidence, evidenceFingerprint: technicalChecks.find((check) => check.id === checkId)?.evidenceFingerprint ?? "", reviewedAt: new Date().toISOString() }]
+        : records.filter((record) => record.checkId !== checkId),
+    });
+  };
   const journeySteps = journey.map(step => ({ ...step, firstIndex: questions.findIndex(row => step.matches(row.id)) })).filter(step => step.firstIndex >= 0);
   const activeJourney = journeySteps.findIndex(step => step.matches(question.id));
   const choose = (value: string) => {
@@ -99,7 +112,16 @@ export function DiscoveryRoomWizard(props: Props) {
         <p>{props.designDirection || "This review is based on the room and routes you specify. No market template or product path is required."}</p>
         <h3>Sources, processing and destinations</h3><ul>{roomEquipmentSchedule(topology).map((row, index) => <li key={index}>{row}</li>)}</ul>
         <h3>Required source-to-destination paths</h3>{requiredSignalPaths.length ? <ul>{requiredSignalPaths.map((row, index) => <li key={index}>{row}</li>)}</ul> : <p>The required source-to-destination pairings and services have not been recorded yet.</p>}
+        <h3>End-to-end signal paths</h3>{endToEndPaths.length ? <ul>{endToEndPaths.map((row, index) => <li key={index}>{row}</li>)}</ul> : <p>Complete source-to-destination chains will appear here when required paths are recorded.</p>}
         <h3>Mapped signal route segments</h3>{signalPaths.length ? <ul>{signalPaths.map((row, index) => <li key={index}>{row}</li>)}</ul> : <p>No signal route segments are mapped yet. Add each route segment, including any processing between a source and destination.</p>}
+        <h3>Technical evidence checks</h3>{technicalChecks.length ? <ul>{technicalChecks.map((check) => <li key={check.id}>
+          <strong>{check.status === "verified" ? "Verified" : "Open"} · {check.category.replaceAll("-", " ")}: {check.title}</strong><br />{check.detail}
+          {check.status === "verified" && <p>Evidence recorded: {check.evidence}</p>}
+          <label>Evidence reference<textarea aria-label={`Evidence for ${check.id}`} value={checkEvidenceDrafts[check.id] ?? check.evidence ?? ""} onChange={(event) => setCheckEvidenceDrafts((previous) => ({ ...previous, [check.id]: event.target.value }))} placeholder="Manufacturer document and page, site measurement, or network-owner confirmation" /></label>
+          {check.status === "open"
+            ? <button type="button" className="wm-ui-button wm-ui-button-secondary" disabled={!(checkEvidenceDrafts[check.id] ?? "").trim()} onClick={() => recordTechnicalCheck(check.id, (checkEvidenceDrafts[check.id] ?? "").trim())}>Record verified evidence</button>
+            : <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => recordTechnicalCheck(check.id, null)}>Reopen check</button>}
+        </li>)}</ul> : <p>No additional compatibility, processor, network or route-length evidence checks were inferred from the current topology.</p>}
         <h3>Room and site conditions</h3><ul>{Object.entries(answers).filter(([id, value]) => id.startsWith("site-") && Boolean(value)).map(([id, value]) => <li key={id}><strong>{id.replace("site-", "").replaceAll("-", " ")}</strong>: {String(value)}</li>)}</ul>
         <h3>Open design checks</h3>{openDesignItems.length ? <ul>{openDesignItems.map((row) => <li key={row}>{row}</li>)}</ul> : <p>No topology gaps are currently recorded. Confirm site measurements, product compatibility, specialist calculations and acceptance criteria before issuing the design.</p>}
         <p>Equipment names and routes describe the design intent. Confirm exact specifications, quantities, compatibility and installation conditions before issue.</p>
