@@ -723,8 +723,8 @@ const table: LanguageTable = {
       "prompt": "考虑笔记本电脑、电脑、媒体播放器、数字标牌播放器和无线投屏输入。"
     },
     "source-connection": {
-      "question": "哪个信号源类型最符合这个房间？",
-      "prompt": "选择最接近的整体信号源场景。摄像头和麦克风需求在统一通信部分单独记录。"
+      "question": "房间应提供哪些内容共享功能？",
+      "prompt": "请选择所有需要的功能。我们会在接下来的问题中确认具体设备、位置和信号路径。"
     },
     "displays": {
       "question": "需要多少个屏幕或输出？",
@@ -759,8 +759,8 @@ const table: LanguageTable = {
       "prompt": "拥有多个摄像头的房间需要摄像头桥接或合成路径，以便会议主机收到可用的节目信号。"
     },
     "uc-multi-camera-path": {
-      "question": "多摄像头房间会使用NDI摄像头吗？",
-      "prompt": "选择摄像头传输方式，以便Wingman应用正确的桥接架构。"
+      "question": "多台摄像机应如何连接到房间系统？",
+      "prompt": "NDI通过AV网络传输视频。USB或HDMI摄像机需要摄像机桥接设备。如果尚未确定系统，请留待设计人员确认。"
     },
     "uc-camera-routing": {
       "question": "摄像头信号需要在哪些地方使用？",
@@ -790,6 +790,10 @@ const table: LanguageTable = {
       "question": "房间里的人应如何操作系统？",
       "prompt": "考虑员工使用、墙面控制、触摸面板、软件或应用控制、第三方控制、自动化或简单信号源选择。"
     },
+    "site-survey": {
+      "question": "我们目前了解哪些房间和安装现场信息？",
+      "prompt": "请填写已知的尺寸、座位布局、现有视听设备、房间环境、电源和进场条件。未知内容可留待现场勘查。"
+    },
     "locations-connections": {
       "question": "设备在哪里，信号需要传输多远？",
       "prompt": "选择大致的房间位置、最长的视频路径和可能的线缆走向。只记录影响硬件选择的内容——精确测量、屏幕安装高度、线缆收纳和机柜位置在现场勘测时确认，不在这里。"
@@ -810,9 +814,13 @@ const table: LanguageTable = {
       "question": "人们会使用哪些设备和信号？",
       "prompt": "选择每个信号源类别。"
     },
+    "byod-connection-points": {
+      "question": "用户应在哪里连接自己的设备？",
+      "prompt": "选择所有适用的连接点：桌面嵌入式连接盒、桌面引线、墙面接口、讲台接口面板或无线接收器。具体接口和线缆长度将在设计阶段确认。"
+    },
     "wireless-presentation-operation": {
-      "question": "无线投屏应如何工作？",
-      "prompt": "选择接入、安全和共享行为。"
+      "question": "如何在不连接视频线的情况下从笔记本或手机共享内容？",
+      "prompt": "选择所需方式。可能需要无线接收器，或可插入笔记本的共享按钮/适配器。网络和访客访问规则可稍后确认。"
     },
     "multiview-destination": {
       "question": "多画面应在哪里显示？",

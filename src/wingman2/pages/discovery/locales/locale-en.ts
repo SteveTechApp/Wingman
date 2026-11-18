@@ -871,6 +871,15 @@ const table: LanguageTable = {
         "don't know"
       ]
     },
+    "byod-connection-points": {
+      "byod-in-desk-box": ["in desk box", "desk box", "idb", "in desk connection box", "table connection box"],
+      "byod-table-fly-lead": ["fly lead", "flylead", "lead on the table", "table cable"],
+      "byod-wall-plate": ["wall plate", "wall socket", "wall connection"],
+      "byod-floor-box": ["floor box", "floorbox", "floor connection"],
+      "byod-lectern-panel": ["lectern", "lectern panel", "podium connection"],
+      "byod-wireless-receiver": ["wireless receiver", "wireless presentation", "wireless sharing"],
+      "unknown-byod-connection": ["not sure", "not decided", "unknown", "don't know"]
+    },
     "wireless-presentation-operation": {
       "guest-no-network": [
         "guest",

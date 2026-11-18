@@ -99,7 +99,7 @@ describe("discovery default tables stay aligned with the canonical questions", (
     "huddle-room": {
       scale: { quickStart: "single-small-room", smart: "single-large-room", reason: "2-4 person space, not a full meeting room" },
       sources: { quickStart: "one-source", smart: "two-four-sources", reason: "single laptop/tablet source is typical for 2-4 people" },
-      "source-connection": { quickStart: "laptops-wireless-inputs", smart: "mixed-hdmi-usbc", reason: "huddle rooms are laptop/wireless-only, no permanent sources" },
+      "source-connection": { quickStart: "laptops-wireless-inputs", smart: ["fixed-hdmi-sources", "laptops-wireless-inputs"], reason: "the Expert room profile includes both built-in sources and visitor device connections" },
       "signal-standard": { quickStart: "1080p-standard-hdmi", smart: "4k60-standard", reason: "small collaboration displays are standard HD" },
       audio: { quickStart: "display-audio", smart: "room-audio", reason: "no separate amplification beyond the display" },
       control: { quickStart: "simple-auto", smart: "touch-panel", reason: "auto-switching suffices; no room control panel" },

@@ -30,7 +30,7 @@ import { projectTopologySummary } from "../lib/projectTopologyReview";
 import { clearDiscoveryTopology, readDiscoveryTopology, writeDiscoveryTopology } from "../lib/projectTopologyPlanning";
 import type { TemplateBomRow } from "../lib/roomTemplates";
 import type { DiscoveryAnswers, DiscoveryNotes } from "./discovery/discoveryTypes";
-import { getVisibleDiscoveryQuestions } from "./discovery/discoveryQuestions";
+import { getVisibleDiscoveryQuestions, orderFocusedDiscoveryQuestions } from "./discovery/discoveryQuestions";
 import { DiscoveryClientDetailsPanel } from "./discovery/DiscoveryClientDetailsPanel";
 import { DiscoveryCustomTemplatePanel } from "./discovery/DiscoveryCustomTemplatePanel";
 import { BASIC_MODE_REQUIRED_IDS, type DiscoveryMode as ProgressiveMode } from "./discovery/discoveryProgressiveDisclosure";
@@ -39,7 +39,7 @@ import { DiscoveryCaptureModeSwitch } from "./discovery/DiscoveryCaptureModeSwit
 import { DiscoveryRoomWizard } from "./discovery/DiscoveryRoomWizard";
 import { DiscoveryEssentialCapture } from "./discovery/DiscoveryEssentialCapture";
 import { DiscoveryExpertBuilder } from "./discovery/DiscoveryExpertBuilder";
-import { refreshRoomLayout, roomTemplateEquipment, mergeRoomTemplateEquipment } from "./discovery/operationalDiscovery";
+import { normalizeLegacyDiscoveryAnswers, refreshRoomLayout, roomTemplateEquipment, mergeRoomTemplateEquipment } from "./discovery/operationalDiscovery";
 import { DiscoveryMarketEntry } from "./discovery/DiscoveryMarketEntry";
 import { DiscoveryMarketContextSummary } from "./discovery/DiscoveryMarketContextSummary";
 import { applyDiscoveryEnvironmentInference, changeDiscoveryApplication, clearUnchangedDiscoveryEnvironmentInference, DISCOVERY_TEMPLATE_MARKET } from "./discovery/discoveryMarketContext";
@@ -166,7 +166,7 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
   // WINGMAN_EXISTING_DISCOVERY_WARNING_STATE_END
   const [activeIndex, setActiveIndex] = useState(() => discoveryDraft?.activeStepIndex ?? 0);
   const [, setIsReviewingAnswers] = useState(false);
-  const [answers, setAnswers] = useState<DiscoveryAnswers>(() => (draftState.answers as DiscoveryAnswers | undefined) ?? {});
+  const [answers, setAnswers] = useState<DiscoveryAnswers>(() => normalizeLegacyDiscoveryAnswers((draftState.answers as DiscoveryAnswers | undefined) ?? {}));
   const [editingMarketContext, setEditingMarketContext] = useState(false);
   const [appliedDefaults, setAppliedDefaults] = useState<Partial<DiscoveryAnswers>>(
     () => (draftState.appliedDefaults as Partial<DiscoveryAnswers> | undefined) ?? {},
@@ -230,11 +230,12 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
     if (!modeChanged || isTemplateAuthoring) return;
 
     // The global view toggle can change while this page stays mounted. Keep
-    // the page's capture mode in step with it so Expert cannot remain on the
-    // focused capture or interview UI from the previous view.
-    setDetailedCapture(!isGuided);
+    // the focused conversation and formal Expert survey in step with it.
+    // Focused mode is the guided conversation; Expert mode is the formal
+    // survey. Keep those workflows distinct when the global view changes.
+    setDetailedCapture(true);
     setBuilderActive(false);
-    setInterviewActive(false);
+    setInterviewActive(isGuided);
   }, [isGuided, isTemplateAuthoring]);
   const [discoveryPace, setDiscoveryPace] = useState<DiscoveryPace>("live");
   // Which review walk the interview starts with: the whole conversation, or
@@ -310,7 +311,11 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
 
   // The full question set remains available for technical detail and saved answers.
   const BASIC_IDS = useMemo(() => new Set<string>(BASIC_MODE_REQUIRED_IDS), []);
-  const modeQuestions = useMemo(() => essentialCapture ? discoveryQuestions.filter(question => BASIC_IDS.has(question.id)) : discoveryQuestions, [essentialCapture, discoveryQuestions, BASIC_IDS]);
+  const modeQuestions = useMemo(() => {
+    const selected = essentialCapture ? discoveryQuestions.filter(question => BASIC_IDS.has(question.id)) : discoveryQuestions;
+    return isGuided ? orderFocusedDiscoveryQuestions(selected) : selected;
+  }, [essentialCapture, isGuided, discoveryQuestions, BASIC_IDS]);
+  const focusedInterviewQuestions = modeQuestions;
 
   // A link that names a question is the rep's reason for being here, so the
   // market / environment lead-in does not stand in front of it — the lead-in is a
@@ -504,9 +509,9 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
       return;
     }
 
-    const incomingAnswers = {
+    const incomingAnswers = normalizeLegacyDiscoveryAnswers({
       ...((handoff.answers ?? {}) as DiscoveryAnswers),
-    };
+    });
     const incomingNotes = {
       ...((handoff.notes ?? {}) as DiscoveryNotes),
     };
@@ -910,7 +915,7 @@ return (
             existingDiscoveryPortalTarget,
           )
         : null}
-      <DiscoverySessionHero title={isTemplateAuthoring ? "Custom room template" : builderActive ? "Room builder" : "Discovery"} pace={discoveryPace} clientName={clientName} siteName={siteName} completionPercent={completionPercent} answeredCount={answeredCount} questionCount={modeQuestions.length} />
+      <DiscoverySessionHero title={isTemplateAuthoring ? "Custom room template" : builderActive ? "Room builder" : isGuided ? "Focused discovery" : "Expert survey"} pace={discoveryPace} clientName={clientName} siteName={siteName} completionPercent={completionPercent} answeredCount={answeredCount} questionCount={modeQuestions.length} />
 
       {!isGuided && !isTemplateAuthoring && (
         <div className="wm-discovery-tool-row">
@@ -931,10 +936,15 @@ return (
         </div>
       )}
 
-      {isGuided && !isTemplateAuthoring && <DiscoveryCompactClient clientName={clientName} siteName={siteName} onClientNameChange={setClientName} onSiteNameChange={setSiteName} />}
-      {!isTemplateAuthoring && !essentialCapture && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { setDetailedCapture(false); setActiveIndex(0); }}>Return to essential details</button>}
+      {isGuided && !isTemplateAuthoring && <DiscoveryCompactClient
+        clientName={clientName} contactName={contactName} siteName={siteName}
+        budgetLevel={budgetLevel} timeline={timeline}
+        onClientNameChange={setClientName} onContactNameChange={setContactName} onSiteNameChange={setSiteName}
+        onBudgetLevelChange={setBudgetLevel} onTimelineChange={setTimeline}
+      />}
+      {isGuided && detailedCapture && !interviewActive && !showMarketContext && !isTemplateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { setDetailedCapture(false); setActiveIndex(0); }}>Return to essential details</button>}
 
-      {roomBuilder && !isTemplateAuthoring && (
+      {roomBuilder && !isGuided && !isTemplateAuthoring && !showMarketContext && (
         <DiscoveryCaptureModeSwitch
           active={essentialCapture || (interviewActive && isGuided) ? null : builderActive ? "room-builder" : "detailed"}
           onSelect={(mode) => { setDetailedCapture(true); setBuilderActive(mode === "room-builder"); setInterviewActive(false); }}
@@ -1052,7 +1062,7 @@ return (
           designDirection={String(buildDiscoveryBrief().roomModel?.designDirection || "")}
         />
       ) : interviewActive && isGuided ? (
-        <DiscoveryGuidedInterview questions={modeQuestions} answers={answers} notes={notes} confirmed={confirmedSteps} onConfirmedChange={setConfirmedSteps} onConfidenceChange={(stepId, confidence, score) => { setConfidenceByStep((previous) => ({ ...previous, [stepId]: confidence })); if (typeof score === "number") setConfidenceScoresByStep((previous) => ({ ...previous, [stepId]: score })); }} onAnswersChange={setAnswers} onNotesChange={setNotes} onExit={() => setInterviewActive(false)} onComplete={() => moveForward("recommendations")} reviewPosition={reviewPosition} onReviewPositionChange={setReviewPosition} initialReviewOpen={reviewScope === "open"} strandedQuickStart={strandedQuickStart} applicationDrift={quickStartDrift} onOpenStrandedStep={openStrandedStep} onRemoveStranded={removeStrandedQuickStart} />
+        <DiscoveryGuidedInterview questions={focusedInterviewQuestions} answers={answers} notes={notes} confirmed={confirmedSteps} onConfirmedChange={setConfirmedSteps} onConfidenceChange={(stepId, confidence, score) => { setConfidenceByStep((previous) => ({ ...previous, [stepId]: confidence })); if (typeof score === "number") setConfidenceScoresByStep((previous) => ({ ...previous, [stepId]: score })); }} onAnswersChange={setAnswers} onNotesChange={setNotes} onExit={() => setInterviewActive(false)} onComplete={() => moveForward("recommendations")} reviewPosition={reviewPosition} onReviewPositionChange={setReviewPosition} initialReviewOpen={reviewScope === "open"} strandedQuickStart={strandedQuickStart} applicationDrift={quickStartDrift} onOpenStrandedStep={openStrandedStep} onRemoveStranded={removeStrandedQuickStart} />
       ) : (
         <DiscoveryExpertBuilder
           questions={modeQuestions} answers={answers} notes={notes} confirmed={confirmedSteps}

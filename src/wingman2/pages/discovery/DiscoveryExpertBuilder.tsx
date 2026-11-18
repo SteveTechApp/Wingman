@@ -40,6 +40,7 @@ type Props = {
 export function DiscoveryExpertBuilder(props: Props) {
   const { questions, answers, notes, confirmed, topology } = props;
   const [activeSection, setActiveSection] = useState<SectionId>("brief");
+  const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const application = wmDiscoveryAnswerToText(answers.opportunity);
   const questionsBySection = useMemo(() => {
     const grouped = new Map<SectionId, DiscoveryQuestion[]>();
@@ -51,8 +52,15 @@ export function DiscoveryExpertBuilder(props: Props) {
   const sectionQuestions = questionsBySection.get(activeSection) ?? [];
   useEffect(() => {
     const target = questions.find(question => question.id === props.initialQuestionId);
-    if (target) setActiveSection(sectionFor(target));
-  }, [props.initialQuestionId, questions]);
+    if (!target) return;
+    const targetSection = sectionFor(target);
+    setActiveSection(targetSection);
+    setActiveQuestionIndex((questionsBySection.get(targetSection) ?? []).findIndex(question => question.id === target.id));
+  }, [props.initialQuestionId, questions, questionsBySection]);
+  useEffect(() => {
+    setActiveQuestionIndex(index => Math.min(index, Math.max(0, sectionQuestions.length - 1)));
+  }, [activeSection, sectionQuestions.length]);
+  const activeQuestion = sectionQuestions[activeQuestionIndex];
   const captured = questions.filter(question => wmDiscoveryHasAnswer(answers[question.id])).length;
   const roomSummary = [
     application && `Use: ${application}`,
@@ -68,6 +76,13 @@ export function DiscoveryExpertBuilder(props: Props) {
       : updateOperationalAnswer(previous, question, value));
     props.onConfirm(question.id, false);
   };
+  const questionNavigation = sectionQuestions.length > 1 && <nav className="wm-expert-question-navigation" aria-label={`${active.title} question navigation`}>
+    <button type="button" className="wm-ui-button wm-ui-button-secondary" disabled={activeQuestionIndex === 0}
+      onClick={() => setActiveQuestionIndex(index => Math.max(0, index - 1))}>Previous question</button>
+    <span>Question {activeQuestionIndex + 1} of {sectionQuestions.length}</span>
+    <button type="button" className="wm-ui-button wm-ui-button-secondary" disabled={activeQuestionIndex >= sectionQuestions.length - 1}
+      onClick={() => setActiveQuestionIndex(index => Math.min(sectionQuestions.length - 1, index + 1))}>Next question</button>
+  </nav>;
 
   return <section className="wm-room-wizard" aria-label="Expert room design" data-testid="discovery-expert-builder" data-expert-section={activeSection}>
     <header className="wm-expert-builder-heading">
@@ -82,7 +97,7 @@ export function DiscoveryExpertBuilder(props: Props) {
           const done = rows.filter(question => wmDiscoveryHasAnswer(answers[question.id])).length;
           const isActive = activeSection === section.id;
           return <button type="button" key={section.id} className={isActive ? "is-active" : ""}
-            aria-current={isActive ? "step" : undefined} onClick={() => setActiveSection(section.id)}>
+            aria-current={isActive ? "step" : undefined} onClick={() => { setActiveSection(section.id); setActiveQuestionIndex(0); }}>
             <span><strong>{section.title}</strong><small>{section.description}</small></span>
             <em>{section.id === "equipment" ? topology.devices.length : section.id === "site" ? `${DISCOVERY_SITE_CONDITION_COUNT} fields` : `${done}/${rows.length}`}</em>
           </button>;
@@ -91,20 +106,39 @@ export function DiscoveryExpertBuilder(props: Props) {
       <div className="wm-expert-section-content">
         <header><p className="wm-room-wizard-eyebrow">{active.title}</p><h3>{active.description}</h3></header>
         {activeSection === "brief" && <>
-          {sectionQuestions.map(question => <ExpertQuestion key={question.id} question={question} application={application}
-            answer={answers[question.id]} note={notes[question.id] ?? ""} confirmed={Boolean(confirmed[question.id])}
-            onSelect={value => selectOption(question, value)} onNoteChange={value => props.onNotesChange(previous => ({ ...previous, [question.id]: value }))}
-            onConfirm={value => props.onConfirm(question.id, value)} onConfirmCapture={(values, confidence) => props.onConfirmCaptureSuggestion(question.id, values, confidence)} />)}
-          <div className="wm-room-wizard-fields"><label htmlFor="expert-room-occupancy">{notes["room-occupancy"]?.startsWith("Starting estimate") ? "Expected number of people (starting estimate)" : "Expected number of people"}
+          {activeQuestion && <ExpertQuestion key={activeQuestion.id} question={activeQuestion} application={application}
+            answer={answers[activeQuestion.id]} note={notes[activeQuestion.id] ?? ""} confirmed={Boolean(confirmed[activeQuestion.id])}
+            onSelect={value => selectOption(activeQuestion, value)} onNoteChange={value => props.onNotesChange(previous => ({ ...previous, [activeQuestion.id]: value }))}
+            onConfirm={value => props.onConfirm(activeQuestion.id, value)} onConfirmCapture={(values, confidence) => props.onConfirmCaptureSuggestion(activeQuestion.id, values, confidence)} />}
+          {activeQuestion?.id === "scale" && <div className="wm-room-wizard-fields"><label htmlFor="expert-room-occupancy">{notes["room-occupancy"]?.startsWith("Starting estimate") ? "Expected number of people (starting estimate)" : "Expected number of people"}
             <input id="expert-room-occupancy" type="number" min="1" value={String(answers["room-occupancy"] || "")} onChange={event => props.onAnswersChange(previous => ({ ...previous, "room-occupancy": event.target.value }))} />{notes["room-occupancy"] && <small>{notes["room-occupancy"]}</small>}</label>
-            <RoomDimensionsFields idPrefix="expert" answers={answers} onChange={props.onAnswersChange} /></div>
+            <RoomDimensionsFields idPrefix="expert" answers={answers} onChange={props.onAnswersChange} /></div>}
+          {questionNavigation}
         </>}
-        {activeSection === "site" && <DiscoverySiteConditions answers={answers} onChange={props.onAnswersChange} />}
-        {activeSection !== "brief" && activeSection !== "site" && activeSection !== "equipment" && activeSection !== "review" && sectionQuestions.map(question =>
-          <ExpertQuestion key={question.id} question={question} application={application} answer={answers[question.id]} note={notes[question.id] ?? ""}
-            confirmed={Boolean(confirmed[question.id])} onSelect={value => selectOption(question, value)}
-            onNoteChange={value => props.onNotesChange(previous => ({ ...previous, [question.id]: value }))}
-            onConfirm={value => props.onConfirm(question.id, value)} onConfirmCapture={(values, confidence) => props.onConfirmCaptureSuggestion(question.id, values, confidence)} />)}
+        {activeSection === "site" && <>
+          {activeQuestion && <ExpertQuestion key={activeQuestion.id} question={activeQuestion} application={application}
+            answer={answers[activeQuestion.id]} note={notes[activeQuestion.id] ?? ""} confirmed={Boolean(confirmed[activeQuestion.id])}
+            onSelect={value => selectOption(activeQuestion, value)} onNoteChange={value => props.onNotesChange(previous => ({ ...previous, [activeQuestion.id]: value }))}
+            onConfirm={value => props.onConfirm(activeQuestion.id, value)} onConfirmCapture={(values, confidence) => props.onConfirmCaptureSuggestion(activeQuestion.id, values, confidence)} />}
+          <DiscoverySiteConditions answers={answers} onChange={updateSiteAnswers => props.onAnswersChange(previous => {
+            const next = updateSiteAnswers(previous);
+            const hasSiteDetails = Object.entries(next).some(([id, value]) => id.startsWith("site-") && Boolean(String(value).trim()));
+            if (hasSiteDetails) return { ...next, "site-survey": "site-details-recorded" };
+            if (previous["site-survey"] === "site-details-recorded") {
+              const cleaned = { ...next };
+              delete cleaned["site-survey"];
+              return cleaned;
+            }
+            return next;
+          })} singleField />
+        </>}
+        {activeSection !== "brief" && activeSection !== "site" && activeSection !== "equipment" && activeSection !== "review" && <>
+          {activeQuestion && <ExpertQuestion key={activeQuestion.id} question={activeQuestion} application={application} answer={answers[activeQuestion.id]} note={notes[activeQuestion.id] ?? ""}
+            confirmed={Boolean(confirmed[activeQuestion.id])} onSelect={value => selectOption(activeQuestion, value)}
+            onNoteChange={value => props.onNotesChange(previous => ({ ...previous, [activeQuestion.id]: value }))}
+            onConfirm={value => props.onConfirm(activeQuestion.id, value)} onConfirmCapture={(values, confidence) => props.onConfirmCaptureSuggestion(activeQuestion.id, values, confidence)} />}
+          {questionNavigation}
+        </>}
         {activeSection === "routing" && <DiscoveryRoomLocations topology={topology} onChange={props.onTopologyChange} />}
         {activeSection === "equipment" && <>
           <p>Keep an item as a role placeholder until the manufacturer and model are confirmed. WyreStorm equipment, competitor alternatives, and complementary products retain separate identities.</p>

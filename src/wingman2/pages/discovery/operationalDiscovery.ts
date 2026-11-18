@@ -7,20 +7,20 @@ import { wmDiscoveryAnswerToText, wmDiscoveryFilterUnifiedCommsQuestions, wmDisc
 const wording: Record<string, [string, string]> = {
   opportunity: ["What will people do in this space?", "Choose the closest everyday use. Your market and room type give Wingman the context."],
   scale: ["How big is the space people will use?", "Record length, width and ceiling height separately, then describe the seating and layout."],
-  sources: ["How many things will people want to show?", "Count laptops, room computers, television feeds and content players that may be connected."],
-  "source-connection": ["How will people get video sources into this room?", "First separate installed equipment, devices people bring, and network video. The next questions capture source types, positions and how users choose them."],
+  sources: ["About how many different video sources need to connect?", "Count each separate device or feed once, such as a room PC, laptop connection, camera system or signage player. Choose an approximate range; we will list device types next."],
+  "source-connection": ["Which ways of connecting or sharing should the room support?", "Choose all that apply: built-in room sources, people's own devices or video feeds from the AV network."],
   "primary-display": ["What are the room's main displays or projection surfaces?", "Choose the primary arrangement first. Repeater screens are captured separately."],
   displays: ["How many video feed endpoints are needed in total?", "Count every primary and repeater feed. A video wall or blended projection surface may use one processor feed."],
   "repeater-displays": ["How many extra screens should repeat or extend the main viewing area?", "Choose none, a range, or leave the count open for the room survey."],
   "display-behaviour": ["How should the primary and repeater displays behave?", "Choose mirrored content, independent routes, wall processing or multiview. For repeaters, select overflow or room-wide visibility when either applies."],
   "signal-standard": ["What kind of picture does the room need?", "If the screen models are not known, leave the picture specification for review."],
-  "uc-purpose": ["Who needs to join, watch or listen from somewhere else?", "Choose all the ways people will use cameras or microphones."],
+  "uc-purpose": ["Will people make video calls, record or stream from this room?", "Select every use that applies. This tells Wingman whether to ask about cameras, microphones, capture and network feeds."],
   "uc-platform": ["How will people start a video call?", "Will they bring a laptop or use a dedicated room meeting system?"],
   "mtr-av-integration": ["What should the room meeting system share with the other screens?", "Should it send pictures, receive presentations, or work separately?"],
-  "uc-camera": ["How should remote viewers see the people in the room?", "Describe presenter movement and seating. The installer can choose the camera connection later."],
-  "uc-camera-count": ["How many different camera views are needed?", "Think about the presenter, audience and any demonstration area."],
+  "uc-camera": ["What kinds of camera views should people have?", "Choose every type that fits: a fixed view, a camera people can turn and zoom, or cameras that send video over the AV network. We will ask how many next."],
+  "uc-camera-count": ["How many different camera views are needed?", "Think about the presenter, audience and any demonstration area. If there is more than one camera, Wingman will ask how they should connect and be selected or combined."],
   "uc-camera-routing": ["Where should the camera pictures appear?", "In the call, on room screens, in a recording, or several of these?"],
-  "uc-multi-camera-path": ["Has a camera system already been chosen?", "If not, leave camera transport for the designer. Multiple views need a way to select or combine them."],
+  "uc-multi-camera-path": ["How should multiple cameras connect to the room system?", "NDI sends video over the AV network. USB or HDMI cameras use a camera bridge. If the camera system is not chosen yet, leave it open for the designer."],
   "uc-microphones": ["Where will people speak from?", "Seated at a table, walking around, at a lectern or throughout the audience?"],
   "uc-microphone-count": ["How many speaking positions need their own microphone?", "Describe how many people need to be heard at once."],
   "uc-microphone-connection": ["Are there existing microphones to connect?", "If you do not know their connections, record the models or leave this for review."],
@@ -36,14 +36,18 @@ const wording: Record<string, [string, string]> = {
   "locations-connections": ["Where are the sources, displays and connection points?", "Choose every applicable position: central communications rack, room rack, cupboard, lectern, table, display, another room or building, or AV network. Add source-to-display routes and approximate distances; exact measurements can wait for the site survey."],
   commissioning: ["What should be checked and handed over when the room is ready?", "Choose the tests, training or records the customer expects. If another contractor is responsible, say so."],
   "avoip-profile": ["What matters most when sharing pictures across the site?", "Describe readable detail, responsiveness and how many different pictures people need at once."],
-  "source-device-workflows": ["What kinds of sources must the room support?", "Select devices and feeds, including existing customer equipment. Add quantity, connector and position details in the note or room layout."],
-  "wireless-presentation-operation": ["How should wireless sharing work?", "Who can share, who approves it, and should several people appear at once?"],
+  "source-device-workflows": ["What devices or video feeds should the room connect?", "Select every kind that applies: equipment built into the room, devices people bring, cameras, or feeds from the AV network or another room. Exact models, connection methods and positions can be added later."],
+  "wireless-presentation-operation": ["How should people share from a laptop or phone without plugging in a video cable?", "Choose the ways people should be able to present. This may need a wireless receiver or plug-in sharing button/dongle; IT and guest access rules can be confirmed later."],
   "multiview-destination": ["Who needs to see several pictures together?", "Identify each screen or audience that needs a combined view."],
   "multiview-operation": ["How should someone arrange those pictures?", "Fixed layouts, presets, or an operator changing the layout during use?"],
   "video-wall-technology": ["What kind of large display is planned?", "A group of separate screens or one continuous LED surface? Leave the technology open if undecided."],
   "video-wall-purpose": ["What should the large display show?", "One large picture, several pictures, live monitoring or scheduled information?"],
 };
 const optionWording: Record<string, string> = {
+  "fixed-hdmi-sources": "Use sources built into the room",
+  "laptops-wireless-inputs": "Let people present from their own devices",
+  "network-video-sources": "Show video feeds from the AV network",
+  "unknown-source-connectors": "Not decided yet",
   "single-large-flat-panel": "One large flat panel display",
   "dual-large-flat-panels": "Two large flat panel displays",
   "three-large-flat-panels": "Three large flat panel displays",
@@ -117,9 +121,76 @@ export function operationalQuestion(question: DiscoveryQuestion): DiscoveryQuest
     prompt: byOthersRoute ? "Audio design is by others. Confirm only the feed the video system must hand over; add the receiving location or interface in the optional note if known." : copy?.[1] || question.prompt,
     options: question.options.map(option => ({ ...option, label: optionWording[option.value] || option.label })) };
 }
-export function updateOperationalAnswer(previous: DiscoveryAnswers, question: DiscoveryQuestion, value: string): DiscoveryAnswers {
+
+/** Expand the old combined source profile into the independent room features. */
+export function normalizeLegacyDiscoveryAnswers(answers: DiscoveryAnswers): DiscoveryAnswers {
+  let selected = wmDiscoveryNormaliseAnswerList(answers["source-connection"]);
+  const legacyLightingAcoustics = String(answers["site-lighting-acoustics"] ?? "").trim();
+  const next: DiscoveryAnswers = { ...answers };
+  if (selected.includes("mixed-hdmi-usbc")) {
+    selected = Array.from(new Set([
+      ...selected.filter(value => value !== "mixed-hdmi-usbc"),
+      "fixed-hdmi-sources",
+      "laptops-wireless-inputs",
+    ]));
+    next["source-connection"] = selected;
+  }
+  const legacyWorkflowSources = wmDiscoveryNormaliseAnswerList(answers["source-device-workflows"]);
+  if (legacyWorkflowSources.includes("wireless-casting-source")) {
+    const migratedWorkflowSources = legacyWorkflowSources.filter(value => value !== "wireless-casting-source");
+    if (migratedWorkflowSources.length) next["source-device-workflows"] = migratedWorkflowSources;
+    else delete next["source-device-workflows"];
+    selected = Array.from(new Set([...selected, "laptops-wireless-inputs"]));
+    next["source-connection"] = selected;
+    next["byod-connection-points"] = Array.from(new Set([
+      ...wmDiscoveryNormaliseAnswerList(answers["byod-connection-points"]),
+      "byod-wireless-receiver",
+    ]));
+  }
+  if (legacyLightingAcoustics) {
+    next["site-lighting-daylight"] ||= legacyLightingAcoustics;
+    next["site-acoustic-noise"] ||= legacyLightingAcoustics;
+    delete next["site-lighting-acoustics"];
+  }
+  return next;
+}
+
+/** Keep the legacy source-origin profile in step with the user's concrete
+ * source choices while Focused mode hides that overlapping profile question. */
+export function sourceProfileForDeviceWorkflows(value: unknown): string[] {
+  const devices = wmDiscoveryNormaliseAnswerList(value);
+  const profile: string[] = [];
+  // Device families are captured directly; do not infer HDMI just because a
+  // source is installed in the room. Retain only the old profile flags for
+  // user-provided and network-fed sources.
+  if (devices.some(device => ["user-laptops", "mobile-tablet-sources"].includes(device))) profile.push("laptops-wireless-inputs");
+  if (devices.includes("network-remote-feeds")) profile.push("network-video-sources");
+  if (!profile.length && devices.includes("unknown-source-devices")) profile.push("unknown-source-connectors");
+  return profile;
+}
+
+export function syncSourceProfileFromDeviceWorkflows(answers: DiscoveryAnswers): DiscoveryAnswers {
+  const next = { ...answers };
+  const profile = sourceProfileForDeviceWorkflows(answers["source-device-workflows"]);
+  if (profile.length) next["source-connection"] = profile;
+  else delete next["source-connection"];
+  return next;
+}
+
+export function updateOperationalAnswer(
+  previous: DiscoveryAnswers,
+  question: DiscoveryQuestion,
+  value: string,
+  syncSourceProfile = false,
+): DiscoveryAnswers {
+  const sourceFeatures = question.id === "source-connection"
+    ? normalizeLegacyDiscoveryAnswers(previous)["source-connection"]
+    : previous[question.id];
   const next: DiscoveryAnswers = { ...previous, [question.id]: question.selectionMode === "multiple"
-    ? wmDiscoveryToggleMultiSelectAnswer(question, previous[question.id], value) : value };
+    ? wmDiscoveryToggleMultiSelectAnswer(question, sourceFeatures, value) : value };
+  if (syncSourceProfile && question.id === "source-device-workflows") {
+    Object.assign(next, syncSourceProfileFromDeviceWorkflows(next));
+  }
   if (question.id === "audio") {
     const wasByOthers = [previous.audio].flat().includes("audio-by-others");
     const isByOthers = [next.audio].flat().includes("audio-by-others");

@@ -718,8 +718,8 @@ const table: LanguageTable = {
       "prompt": "Tenk på laptops, pc-er, media players, signage players og trådløse presentasjonsinnganger."
     },
     "source-connection": {
-      "question": "Hvilken kildeprofil beskriver rommet best?",
-      "prompt": "Velg den nærmeste overordnede kildearbeidsflyten. Kamera- og mikrofonbehov fanges separat under Unified Communications."
+      "question": "Hvilke funksjoner for innholdsdeling skal rommet tilby?",
+      "prompt": "Velg alle funksjonene som trengs. Vi registrerer nøyaktige enheter, plasseringer og signalveier i de neste spørsmålene."
     },
     "displays": {
       "question": "Hvor mange skjermer eller utganger trengs?",
@@ -754,8 +754,8 @@ const table: LanguageTable = {
       "prompt": "Et rom med mer enn ett kamera trenger en kamera-bro eller komponeringsvei slik at konferanseverten mottar en brukbar programfeed."
     },
     "uc-multi-camera-path": {
-      "question": "Vil flerkamerarommet bruke NDI-kameraer?",
-      "prompt": "Velg kameraoverføring så Wingman kan bruke riktig bro-arkitektur."
+      "question": "Hvordan skal flere kameraer kobles til romsystemet?",
+      "prompt": "NDI sender video over AV-nettverket. USB- eller HDMI-kameraer bruker en kamerabro. Hvis systemet ikke er valgt ennå, kan designeren avgjøre det senere."
     },
     "uc-camera-routing": {
       "question": "Hvor skal kamerafeedene brukes?",
@@ -785,6 +785,10 @@ const table: LanguageTable = {
       "question": "Hvordan skal folk i rommet styre systemet?",
       "prompt": "Tenk på hvordan personalet bruker systemet, veggstyring, touchpaneler, programvare- eller appstyring, tredjepartsstyring, automatisering eller enkel kildevalg."
     },
+    "site-survey": {
+      "question": "Hva vet vi allerede om rommet og installasjonsstedet?",
+      "prompt": "Legg inn kjente opplysninger om mål, sitteplasser, eksisterende AV, romforhold, strøm og tilgang. Det som er ukjent, kan undersøkes på befaring."
+    },
     "locations-connections": {
       "question": "Hvor er utstyret, og hvor langt må signalene reise?",
       "prompt": "Velg brede romplasseringer, den lengste videoveien og det sannsynlige kabeltrekket. Fang bare det som påvirker maskinvarevalget — nøyaktige mål, monteringshøyde på skjermer, kabelkanaler og rackplasseringer bekreftes under stedsundersøkelsen, ikke her."
@@ -805,9 +809,13 @@ const table: LanguageTable = {
       "question": "Hvilke enheter og feeds vil folk bruke?",
       "prompt": "Velg hver kildefamilie."
     },
+    "byod-connection-points": {
+      "question": "Hvor skal brukerne koble til sine egne enheter?",
+      "prompt": "Velg alle aktuelle tilkoblingspunkter: tilkoblingsboks i bordet, flytende kabel på bordet, veggplate, panel ved talerstolen eller trådløs mottaker. Kontakter og kabellengder bekreftes i designfasen."
+    },
     "wireless-presentation-operation": {
-      "question": "Hvordan skal trådløs presentasjon fungere?",
-      "prompt": "Velg tilkoblings-, sikkerhets- og delingsatferd."
+      "question": "Hvordan kan folk dele fra en datamaskin eller telefon uten videokabel?",
+      "prompt": "Velg ønskede alternativer. Det kan være behov for en trådløs mottaker eller en deleknapp/dongle til datamaskinen. Nettverks- og gjesteregler kan avklares senere."
     },
     "multiview-destination": {
       "question": "Hvor skal multiview vises?",

@@ -737,8 +737,8 @@ const table: LanguageTable = {
       "prompt": "Pensa a laptop, PC, media player, player di segnaletica e ingressi di presentazione wireless."
     },
     "source-connection": {
-      "question": "Quale profilo di sorgenti descrive meglio la sala?",
-      "prompt": "Scegli il flusso di sorgenti complessivo più vicino. I requisiti di telecamere e microfoni vengono catturati separatamente in Unified Communications."
+      "question": "Quali funzioni di condivisione dei contenuti deve offrire la sala?",
+      "prompt": "Seleziona tutte le funzioni necessarie. Nelle prossime domande registreremo i dispositivi esatti, le posizioni e i percorsi del segnale."
     },
     "displays": {
       "question": "Quanti display o uscite sono necessari?",
@@ -773,8 +773,8 @@ const table: LanguageTable = {
       "prompt": "Una sala con più di una telecamera necessita di un bridge telecamera o di un percorso di composizione affinché l'host di conferenza riceva un feed di programma utilizzabile."
     },
     "uc-multi-camera-path": {
-      "question": "La sala multi-telecamera userà telecamere NDI?",
-      "prompt": "Scegli il trasporto della telecamera così Wingman può applicare la corretta architettura di bridge."
+      "question": "Come devono collegarsi più telecamere al sistema della sala?",
+      "prompt": "NDI trasporta il video sulla rete AV. Le telecamere USB o HDMI usano un bridge per telecamere. Se il sistema non è ancora stato scelto, lascia la decisione al progettista."
     },
     "uc-camera-routing": {
       "question": "Dove devono essere usati i feed delle telecamere?",
@@ -804,6 +804,10 @@ const table: LanguageTable = {
       "question": "Come devono usare il sistema le persone nella sala?",
       "prompt": "Pensa all'uso del personale, al controllo a muro, ai pannelli touch, al controllo via software o app, al controllo di terze parti, all'automazione o alla semplice selezione sorgente."
     },
+    "site-survey": {
+      "question": "Che cosa sappiamo già della sala e del sito di installazione?",
+      "prompt": "Inserisci i dati noti su dimensioni, disposizione dei posti, AV esistente, condizioni della sala, alimentazione e accesso. Gli elementi sconosciuti possono essere verificati durante il sopralluogo."
+    },
     "locations-connections": {
       "question": "Dove si trova l'attrezzatura e quanto lontano devono viaggiare i segnali?",
       "prompt": "Scegli posizioni ampie della sala, il percorso video più lungo e il probabile tragitto del cavo. Cattura solo ciò che influenza la scelta dell'hardware — misure esatte, altezza di montaggio del display, contenimento cavi e posizioni rack sono confermati durante il sopralluogo, non qui."
@@ -824,9 +828,13 @@ const table: LanguageTable = {
       "question": "Quali dispositivi e feed useranno le persone?",
       "prompt": "Seleziona ogni famiglia di sorgenti."
     },
+    "byod-connection-points": {
+      "question": "Dove devono collegare le persone i propri dispositivi?",
+      "prompt": "Seleziona tutti i punti necessari: box a incasso nel tavolo, cavo volante sul tavolo, presa a parete, pannello alla cattedra o ricevitore wireless. Interfacce e lunghezze dei cavi saranno confermate in fase di progetto."
+    },
     "wireless-presentation-operation": {
-      "question": "Come deve funzionare la presentazione wireless?",
-      "prompt": "Scegli il comportamento di accesso, sicurezza e condivisione."
+      "question": "Come si può condividere da computer o telefono senza collegare un cavo video?",
+      "prompt": "Scegli le opzioni desiderate. Potrebbe servire un ricevitore wireless o un pulsante/dongle da collegare al portatile. Le regole di rete e accesso degli ospiti si possono confermare in seguito."
     },
     "multiview-destination": {
       "question": "Dove deve apparire il multiview?",

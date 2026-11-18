@@ -6,9 +6,11 @@ import { operationalQuestion, updateOperationalAnswer } from "./operationalDisco
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
 
 const ESSENTIAL_SECTION_DEFINITIONS = [
-  { id: "room", title: "Room & site", description: "Purpose, people, size and infrastructure", includes: (id: string) => !["sources", "displays", "display-behaviour", "signal-standard", "uc-purpose", "audio", "audio-route", "audio-zones", "audio-programme", "room-acoustics"].includes(id) },
-  { id: "screens", title: "Sources & displays", description: "What connects and what people see", includes: (id: string) => ["sources", "primary-display", "displays", "repeater-displays", "display-behaviour", "signal-standard"].includes(id) },
-  { id: "audio", title: "Audio & calls", description: "Sound, calls and listening areas", includes: (id: string) => ["uc-purpose", "audio", "audio-route", "audio-zones", "audio-programme", "room-acoustics"].includes(id) },
+  { id: "room", title: "Room & site", description: "Purpose, people, size and installation conditions", includes: (id: string) => ["opportunity", "scale", "network-path", "locations-connections"].includes(id) },
+  { id: "sources", title: "Video sources & cameras", description: "What connects, including cameras and multi-camera bridges", includes: (id: string) => ["sources", "source-device-workflows", "avoip-profile", "uc-purpose", "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-routing", "byod-connection-points", "usb"].includes(id) },
+  { id: "displays", title: "Displays & sharing", description: "What people see and how they share content", includes: (id: string) => ["wireless-presentation-operation", "primary-display", "displays", "repeater-displays", "display-behaviour", "signal-standard", "multiview-destination", "multiview-operation", "video-wall-technology", "video-wall-purpose"].includes(id) },
+  { id: "audio", title: "Audio", description: "Microphones, room sound and listening areas", includes: (id: string) => ["uc-microphones", "uc-microphone-connection", "uc-microphone-count", "uc-audio-processing", "audio", "audio-route", "audio-zones", "audio-programme", "room-acoustics"].includes(id) },
+  { id: "control", title: "Room control", description: "How people choose sources and operate the system", includes: (id: string) => id === "control" },
 ] as const;
 
 type Props = {
@@ -98,7 +100,7 @@ export function DiscoveryEssentialCapture(props: Props) {
       return <label key={question.id}>{question.question}
         <select value={selected[0] || ""} onChange={event => {
           const value = event.target.value;
-          props.onAnswersChange(previous => updateOperationalAnswer(previous, canonical, value)); props.onChanged(question.id);
+          props.onAnswersChange(previous => updateOperationalAnswer(previous, canonical, value, true)); props.onChanged(question.id);
         }}>
           <option value="">Not yet known</option>
           {question.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -110,7 +112,7 @@ export function DiscoveryEssentialCapture(props: Props) {
       const selected = [props.answers[question.id]].flat().filter(Boolean);
       const titleId = `brief-${question.id}-title`;
       const change = (value: string) => {
-        props.onAnswersChange(previous => updateOperationalAnswer(previous, canonical, value)); props.onChanged(question.id);
+        props.onAnswersChange(previous => updateOperationalAnswer(previous, canonical, value, true)); props.onChanged(question.id);
       };
       return <section className="wm-brief-question" key={question.id} aria-labelledby={titleId} data-testid={`discovery-brief-question-${question.id}`}>
         <header className="wm-brief-question-head">
