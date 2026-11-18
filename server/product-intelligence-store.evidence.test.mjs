@@ -77,3 +77,11 @@ describe("product intelligence routed-I/O evidence", () => {
     expect(record.quoteSafety).toBeUndefined();
   });
 });
+
+it("preserves explicit HDR applicability through record sanitization", () => {
+  const record = sanitizeRecord({ sku: "TEST-HDR", vendorType: "wyrestorm", video: { hdrApplicable: false, hdr: true } });
+  expect(record.video.hdrApplicable).toBe(false);
+  expect(record.video.hdr).toBeUndefined();
+  expect(sanitizeRecord(JSON.parse(JSON.stringify(record))).video.hdrApplicable).toBe(false);
+  expect(sanitizeRecord({ ...record, video: { hdr: false } }).video.hdr).toBe(false);
+});

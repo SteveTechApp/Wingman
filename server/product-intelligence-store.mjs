@@ -358,11 +358,13 @@ function coercePortArray(value) {
 function coerceVideo(value) {
   if (!value || typeof value !== "object") return undefined;
   const maxResolution = tidy(value.maxResolution);
-  const hdr = typeof value.hdr === "boolean" ? value.hdr : undefined;
-  if (!maxResolution && hdr == null) return undefined;
+  const hdrApplicable = value.hdrApplicable === false ? false : undefined;
+  const hdr = hdrApplicable === false ? undefined : typeof value.hdr === "boolean" ? value.hdr : undefined;
+  if (!maxResolution && hdr == null && hdrApplicable !== false) return undefined;
   return {
     maxResolution: maxResolution || undefined,
     hdr,
+    ...(hdrApplicable === false ? { hdrApplicable } : {}),
   };
 }
 
