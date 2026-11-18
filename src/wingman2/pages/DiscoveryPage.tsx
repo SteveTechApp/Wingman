@@ -1008,7 +1008,10 @@ return (
             if (DISCOVERY_TEMPLATE_MARKET[nextMarket]) setTemplateDraftMarket(DISCOVERY_TEMPLATE_MARKET[nextMarket]);
           }}
           onEnvironmentSelect={(nextEnvironment, suggestedApplication, description) => {
-            const inferred = applyDiscoveryEnvironmentInference(answers, notes, marketId, nextEnvironment);
+            const roomFirstStart = !marketId && nextEnvironment === "custom-room";
+            const inferred = roomFirstStart
+              ? { answers, notes }
+              : applyDiscoveryEnvironmentInference(answers, notes, marketId, nextEnvironment);
             setAnswers({
               ...inferred.answers,
               environment: nextEnvironment,

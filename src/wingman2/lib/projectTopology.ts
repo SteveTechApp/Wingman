@@ -21,6 +21,9 @@ export type ProjectLocationType =
 export type ProjectDeviceStatus = "confirmed" | "assumed" | "unknown";
 export type ProjectLengthMode = "estimated" | "confirmed" | "unknown";
 export type ProjectConnectionScope = "local-patch" | "endpoint-route" | "infrastructure";
+export type ProjectDeviceSignalRole = "source" | "processor" | "destination" | "infrastructure" | "other";
+export type ProjectPortDirection = "input" | "output";
+export type ProjectDeviceOwnership = "wyrestorm" | "third-party" | "unassigned";
 
 export type ProjectConnectionService =
   | "video"
@@ -66,18 +69,30 @@ export type ProjectLocation = {
   notes?: string;
 };
 
+export type ProjectDevicePort = {
+  id: string;
+  direction: ProjectPortDirection;
+  name: string;
+  connector?: string;
+  services: ProjectConnectionService[];
+  status: ProjectDeviceStatus;
+};
+
 export type ProjectDevice = {
   id: string;
   name: string;
   category: string;
+  signalRole?: ProjectDeviceSignalRole;
   locationId: string;
   manufacturer?: string;
   sku?: string;
+  ownership?: ProjectDeviceOwnership;
   productRelationship?: "competitor" | "complementary";
   quantity: number;
   thirdParty: boolean;
   status: ProjectDeviceStatus;
   notes?: string;
+  ports?: ProjectDevicePort[];
   /** Rebuilt from Discovery answers; user-added equipment remains unmarked. */
   generatedByDiscovery?: boolean;
 };
@@ -177,6 +192,9 @@ const LOCATION_TYPES = new Set<ProjectLocationType>(PROJECT_LOCATION_OPTIONS.map
 const SERVICE_TYPES = new Set<ProjectConnectionService>(PROJECT_CONNECTION_SERVICE_OPTIONS.map((item) => item.value));
 const TRANSPORT_TYPES = new Set<ProjectTransport>(PROJECT_TRANSPORT_OPTIONS.map((item) => item.value));
 const DEVICE_STATUSES = new Set<ProjectDeviceStatus>(["confirmed", "assumed", "unknown"]);
+const SIGNAL_ROLES = new Set<ProjectDeviceSignalRole>(["source", "processor", "destination", "infrastructure", "other"]);
+const PORT_DIRECTIONS = new Set<ProjectPortDirection>(["input", "output"]);
+const DEVICE_OWNERSHIP = new Set<ProjectDeviceOwnership>(["wyrestorm", "third-party", "unassigned"]);
 const LENGTH_MODES = new Set<ProjectLengthMode>(["estimated", "confirmed", "unknown"]);
 const CONNECTION_SCOPES = new Set<ProjectConnectionScope>(["local-patch", "endpoint-route", "infrastructure"]);
 
@@ -364,14 +382,39 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
       id: cleanText(row.id, `device-${index + 1}`),
       name: cleanText(row.name, `Device ${index + 1}`),
       category: cleanText(row.category, "other"),
+      signalRole: SIGNAL_ROLES.has(cleanText(row.signalRole) as ProjectDeviceSignalRole)
+        ? cleanText(row.signalRole) as ProjectDeviceSignalRole
+        : undefined,
       locationId: locationIds.has(locationId) ? locationId : fallbackLocation,
       manufacturer: cleanText(row.manufacturer) || undefined,
       sku: cleanText(row.sku) || undefined,
+      ownership: DEVICE_OWNERSHIP.has(cleanText(row.ownership) as ProjectDeviceOwnership)
+        ? cleanText(row.ownership) as ProjectDeviceOwnership
+        : undefined,
       productRelationship: row.productRelationship === "competitor" ? "competitor" : row.productRelationship === "complementary" ? "complementary" : undefined,
       quantity: Math.max(1, Math.round(cleanNumber(row.quantity, 1) ?? 1)),
       thirdParty: Boolean(row.thirdParty),
       status: DEVICE_STATUSES.has(statusValue) ? statusValue : "assumed",
       notes: cleanText(row.notes) || undefined,
+      ports: Array.isArray(row.ports) ? row.ports.flatMap((port, portIndex) => {
+        if (!port || typeof port !== "object" || Array.isArray(port)) return [];
+        const portRow = port as Record<string, unknown>;
+        const direction = cleanText(portRow.direction) as ProjectPortDirection;
+        const portStatus = cleanText(portRow.status) as ProjectDeviceStatus;
+        const services = list(portRow.services)
+          .map((item) => item as ProjectConnectionService)
+          .filter((item) => SERVICE_TYPES.has(item));
+        const name = cleanText(portRow.name);
+        if (!PORT_DIRECTIONS.has(direction) || !name) return [];
+        return [{
+          id: cleanText(portRow.id, `device-${index + 1}-port-${portIndex + 1}`),
+          direction,
+          name,
+          connector: cleanText(portRow.connector) || undefined,
+          services,
+          status: DEVICE_STATUSES.has(portStatus) ? portStatus : "unknown",
+        }];
+      }) : undefined,
       generatedByDiscovery: Boolean(row.generatedByDiscovery),
     }];
   });
@@ -395,7 +438,7 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
       toDeviceId,
       fromPort: cleanText(row.fromPort) || undefined,
       toPort: cleanText(row.toPort) || undefined,
-      services: services.length ? services : ["video"],
+      services,
       transport: TRANSPORT_TYPES.has(transportValue) ? transportValue : "unknown",
       scope: CONNECTION_SCOPES.has(cleanText(row.scope) as ProjectConnectionScope)
         ? cleanText(row.scope) as ProjectConnectionScope
@@ -1065,10 +1108,84 @@ export function projectTopologySummary(value: unknown): string {
 export function projectTopologyMissingInformation(value: unknown): string[] {
   const topology = normaliseProjectTopology(value);
   const missing: string[] = [];
-  if (!topology.devices.length) missing.push("Add the primary source, WyreStorm path and destination devices.");
-  if (!topology.connections.length) missing.push("Define at least one connection between known project devices.");
+  if (!topology.devices.length) missing.push("Add the sources, processing devices and destinations required by this room.");
+  if (!topology.connections.length && topology.devices.length) missing.push("Define the signal routes between the required endpoints and any processing devices.");
   if (topology.devices.some((item) => !item.locationId || item.status === "unknown")) {
     missing.push("Confirm the location and identity of devices still marked unknown.");
+  }
+  if (topology.devices.some((item) => !item.ownership || item.ownership === "unassigned")) {
+    missing.push("Assign an owner for equipment still marked unassigned.");
+  }
+  if (topology.devices.some((item) => !item.signalRole)) {
+    missing.push("Classify each device as a source, processor, destination, infrastructure or other item so the signal design can be reviewed end to end.");
+  }
+  const sources = topology.devices.filter((item) => item.signalRole === "source");
+  const destinations = topology.devices.filter((item) => item.signalRole === "destination");
+  if (sources.some((item) => !item.ports?.some((port) => port.direction === "output"))) {
+    missing.push("Confirm the output interfaces and signal services for each source.");
+  }
+  if (destinations.some((item) => !item.ports?.some((port) => port.direction === "input"))) {
+    missing.push("Confirm the input interfaces and signal services for each destination.");
+  }
+  if (topology.devices.some((item) => item.ports?.some((port) => port.status === "unknown"))) {
+    missing.push("Confirm interface details that are still marked unknown.");
+  }
+  if (topology.devices.some((item) => item.ports?.some((port) => port.status === "assumed"))) {
+    missing.push("Validate assumed interface details against product documentation or the installed equipment.");
+  }
+  if (topology.devices.some((item) => item.ports?.some((port) => !port.connector || !port.services.length))) {
+    missing.push("Record the connector or protocol and carried services for each declared interface, or mark the details to confirm.");
+  }
+  const reaches = (startId: string, targetId: string, visited = new Set<string>()): boolean => {
+    if (startId === targetId) return true;
+    if (visited.has(startId)) return false;
+    visited.add(startId);
+    return topology.connections
+      .filter((connection) => connection.fromDeviceId === startId)
+      .some((connection) => reaches(connection.toDeviceId, targetId, visited));
+  };
+  if (sources.some((source) => !destinations.some((destination) => reaches(source.id, destination.id)))) {
+    missing.push("Complete a directed signal path from every required source to at least one destination, including any processors in between.");
+  }
+  if (destinations.some((destination) => !sources.some((source) => reaches(source.id, destination.id)))) {
+    missing.push("Connect every required destination back through the system to at least one intended source.");
+  }
+  if (topology.devices.some((device) => device.signalRole === "processor" && (
+    !topology.connections.some((connection) => connection.toDeviceId === device.id)
+    || !topology.connections.some((connection) => connection.fromDeviceId === device.id)
+  ))) {
+    missing.push("Connect each processing device to an upstream signal source and a downstream system destination.");
+  }
+  const deviceById = new Map(topology.devices.map((item) => [item.id, item]));
+  if (topology.connections.some((connection) => {
+    const source = deviceById.get(connection.fromDeviceId);
+    const destination = deviceById.get(connection.toDeviceId);
+    const sourcePort = source?.ports?.find((port) => port.id === connection.fromPort);
+    const destinationPort = destination?.ports?.find((port) => port.id === connection.toPort);
+    return Boolean(
+      !sourcePort || sourcePort.direction !== "output"
+      || !destinationPort || destinationPort.direction !== "input",
+    );
+  })) {
+    missing.push("Select a declared output on each source device and a declared input on each receiving device.");
+  }
+  if (topology.connections.some((connection) => {
+    const source = deviceById.get(connection.fromDeviceId);
+    const destination = deviceById.get(connection.toDeviceId);
+    const sourcePort = source?.ports?.find((port) => port.id === connection.fromPort);
+    const destinationPort = destination?.ports?.find((port) => port.id === connection.toPort);
+    return connection.services.some((service) => Boolean(
+      (sourcePort?.services.length && !sourcePort.services.includes(service))
+      || (destinationPort?.services.length && !destinationPort.services.includes(service)),
+    ));
+  })) {
+    missing.push("Review routes that request a service not declared on a selected source or receiving interface.");
+  }
+  if (topology.connections.some((item) => !item.services.length)) {
+    missing.push("Confirm what each route carries, such as video, audio, USB, control or network traffic.");
+  }
+  if (topology.connections.some((item) => item.status === "unknown")) {
+    missing.push("Review routes that are still marked to confirm.");
   }
   if (topology.connections.some((item) => item.transport === "unknown")) {
     missing.push("Confirm the transport type for connections still marked unknown.");
@@ -1078,6 +1195,9 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
   }
   if (topology.connections.some((item) => item.lengthMode === "estimated")) {
     missing.push("Validate estimated cable lengths against the installed route before final quoting.");
+  }
+  if (topology.connections.some((item) => item.lengthMode !== "unknown" && item.lengthMetres === undefined)) {
+    missing.push("Record the estimated or measured length for each route marked estimated or confirmed.");
   }
   if (topology.connections.some((item) => item.services.includes("usb-3") && (item.lengthMetres ?? 0) > 3 && item.transport === "usb-data")) {
     missing.push("Validate the high-bandwidth USB 3.x extension method; the current direct USB path exceeds the planning allowance.");
@@ -1144,20 +1264,25 @@ export function projectTopologyEvidenceLines(value: unknown): string[] {
   const topology = normaliseProjectTopology(value);
   const locationById = new Map(topology.locations.map((item) => [item.id, item.name]));
   const deviceById = new Map(topology.devices.map((item) => [item.id, item]));
+  const portName = (device: ProjectDevice | undefined, portId: string | undefined) =>
+    device?.ports?.find((port) => port.id === portId)?.name;
   const transportLabel = new Map(PROJECT_TRANSPORT_OPTIONS.map((item) => [item.value, item.label]));
   return topology.connections.map((connection) => {
     const from = deviceById.get(connection.fromDeviceId);
     const to = deviceById.get(connection.toDeviceId);
     const length = connection.lengthMode === "unknown"
       ? "length unknown"
-      : `${connection.lengthMetres ?? 0} m ${connection.lengthMode}`;
+      : connection.lengthMetres === undefined
+        ? `length value to confirm (${connection.lengthMode})`
+        : `${connection.lengthMetres} m ${connection.lengthMode}`;
     return [
-      `${from?.name ?? connection.fromDeviceId} (${locationById.get(from?.locationId ?? "") ?? "unknown location"})`,
+      `${from?.name ?? connection.fromDeviceId}${portName(from, connection.fromPort) ? ` · ${portName(from, connection.fromPort)}` : " · output to confirm"} (${locationById.get(from?.locationId ?? "") ?? "unknown location"})`,
       "to",
-      `${to?.name ?? connection.toDeviceId} (${locationById.get(to?.locationId ?? "") ?? "unknown location"})`,
+      `${to?.name ?? connection.toDeviceId}${portName(to, connection.toPort) ? ` · ${portName(to, connection.toPort)}` : " · input to confirm"} (${locationById.get(to?.locationId ?? "") ?? "unknown location"})`,
       transportLabel.get(connection.transport) ?? connection.transport,
-      connection.services.join(" + "),
+      connection.services.length ? connection.services.join(" + ") : "service to confirm",
       length,
+      `route ${connection.status}`,
     ].join(" | ");
   });
 }
@@ -1183,8 +1308,15 @@ export function projectTopologyToMermaid(value: unknown): string {
     lines.push("  end");
   });
   topology.connections.forEach((connection) => {
-    const length = connection.lengthMode === "unknown" ? "length TBC" : `${connection.lengthMetres ?? 0}m ${connection.lengthMode}`;
-    const label = `${transportLabel.get(connection.transport) ?? connection.transport}; ${connection.services.join(" + ")}; ${length}`;
+    const length = connection.lengthMode === "unknown"
+      ? "length TBC"
+      : connection.lengthMetres === undefined ? `length TBC (${connection.lengthMode})` : `${connection.lengthMetres}m ${connection.lengthMode}`;
+    const from = topology.devices.find((device) => device.id === connection.fromDeviceId);
+    const to = topology.devices.find((device) => device.id === connection.toDeviceId);
+    const fromPort = from?.ports?.find((port) => port.id === connection.fromPort)?.name ?? "output TBC";
+    const toPort = to?.ports?.find((port) => port.id === connection.toPort)?.name ?? "input TBC";
+    const services = connection.services.length ? connection.services.join(" + ") : "service TBC";
+    const label = `${fromPort} → ${toPort}; ${services}; ${transportLabel.get(connection.transport) ?? connection.transport}; ${length}`;
     lines.push(`  ${mermaidId(connection.fromDeviceId)} -->|"${mermaidLabel(label)}"| ${mermaidId(connection.toDeviceId)}`);
   });
   return lines.join("\n");
