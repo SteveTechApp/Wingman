@@ -46,7 +46,8 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
   const wirelessOperationChoices = list(answers["wireless-presentation-operation"]);
   const wirelessConnectionSelected = byodConnectionChoices.includes("byod-wireless-receiver")
     || wirelessOperationChoices.some((value) => !["no-wireless-presentation", "unknown-wireless-operation"].includes(value))
-    || sourceWorkflowTypes.includes("wireless-casting-source");
+    || sourceWorkflowTypes.includes("wireless-casting-source")
+    || sourceTypes.includes("all-source-types");
   const byodConnectionLabels: Record<string, string> = {
     "byod-in-desk-box": "in-desk connection box (IDB)",
     "byod-table-fly-lead": "table fly-lead",

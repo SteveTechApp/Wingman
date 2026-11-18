@@ -12,7 +12,7 @@ describe("operational discovery branches", () => {
     const question = getVisibleDiscoveryQuestions("classroom").find((step) => step.id === "source-device-workflows")!;
     const view = getQuestionView(question, "classroom");
     expect(view.options[0].value).toBe("teaching-visualisers");
-    expect(view.options.map((option) => option.value)).toEqual(expect.arrayContaining(["wireless-casting-source", "cameras-production", "specialist-simulation-medical"]));
+    expect(view.options.map((option) => option.value)).toEqual(expect.arrayContaining(["cameras-production", "specialist-simulation-medical"]));
   });
 
   it("shows wireless operation only for a presentation/casting workflow", () => {

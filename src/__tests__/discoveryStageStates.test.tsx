@@ -28,9 +28,9 @@ describe("Expert room design workspace", () => {
 
     expect(await screen.findByRole("heading", { name: "Build the room section by section" })).toBeInTheDocument();
     const sections = screen.getByRole("navigation", { name: "Room design sections" });
-    fireEvent.click(within(sections).getByRole("button", { name: /Switching & signal distribution/ }));
+    fireEvent.click(within(sections).getByRole("button", { name: /Sources & connections/ }));
     expect(screen.getByRole("region", { name: "Expert room design" })).toHaveAttribute("data-expert-section", "routing");
-    expect(screen.getByRole("heading", { name: "How sharp does the picture need to be?" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Sources & connections question navigation" })).toBeInTheDocument();
   });
 
   it("opens the requested technical section from a Proposal edit link, ahead of the market lead-in", async () => {

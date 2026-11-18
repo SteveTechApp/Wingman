@@ -303,14 +303,6 @@ const table: LanguageTable = {
         "byod",
         "laptops"
       ],
-      "mixed-hdmi-usbc": [
-        "blandet",
-        "begge",
-        "fast og",
-        "og bærbare",
-        "bærbare og",
-        "miks av"
-      ],
       "network-video-sources": [
         "nettverksvideo",
         "ndi",

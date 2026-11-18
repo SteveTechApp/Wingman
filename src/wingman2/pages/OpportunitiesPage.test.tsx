@@ -36,7 +36,7 @@ describe("Focused and Expert room workflows", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
     expect(screen.getByTestId("discovery-market-entry")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Which market is the customer in?" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Where will the AV be used?" })).toBeVisible();
     expect(screen.queryByRole("region", { name: "Full room builder" })).toBeNull();
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     expect(screen.getByRole("heading", { name: "Where in Corporate & enterprise will AV be used?" })).toBeVisible();
@@ -118,7 +118,7 @@ describe("Focused and Expert room workflows", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Location name" }), { target: { value: "Lectern" } });
     fireEvent.click(screen.getByRole("button", { name: "Add location" }));
     fireEvent.click(screen.getByRole("button", { name: /^Focused view:/ }));
-    expect(screen.getByRole("button", { name: /Continue voice interview/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Exit to standard questions/ })).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.brief.topology?.locations.some(item => item.name === "Lectern")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /^Expert view:/ }));
     fireEvent.click(screen.getByRole("button", { name: "Room builder" }));

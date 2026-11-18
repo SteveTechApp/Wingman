@@ -323,14 +323,6 @@ const table: LanguageTable = {
         "byod",
         "laptops"
       ],
-      "mixed-hdmi-usbc": [
-        "mixed",
-        "both",
-        "fixed and",
-        "and laptops",
-        "laptops and",
-        "mix of"
-      ],
       "network-video-sources": [
         "network video",
         "ndi",
@@ -845,14 +837,6 @@ const table: LanguageTable = {
         "remote site",
         "streamed",
         "network video"
-      ],
-      "wireless-casting-source": [
-        "wireless",
-        "casting",
-        "airplay",
-        "screen share",
-        "miracast",
-        "chromecast"
       ],
       "customer-existing-source": [
         "existing customer equipment",

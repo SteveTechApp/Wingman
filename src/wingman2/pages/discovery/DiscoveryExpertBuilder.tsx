@@ -51,15 +51,16 @@ export function DiscoveryExpertBuilder(props: Props) {
   const active = sections.find(section => section.id === activeSection) ?? sections[0];
   const sectionQuestions = questionsBySection.get(activeSection) ?? [];
   useEffect(() => {
+    setActiveQuestionIndex(index => Math.min(index, Math.max(0, sectionQuestions.length - 1)));
+  }, [activeSection, sectionQuestions.length]);
+  // Apply a deep link after clamping the previous section's index.
+  useEffect(() => {
     const target = questions.find(question => question.id === props.initialQuestionId);
     if (!target) return;
     const targetSection = sectionFor(target);
     setActiveSection(targetSection);
     setActiveQuestionIndex((questionsBySection.get(targetSection) ?? []).findIndex(question => question.id === target.id));
   }, [props.initialQuestionId, questions, questionsBySection]);
-  useEffect(() => {
-    setActiveQuestionIndex(index => Math.min(index, Math.max(0, sectionQuestions.length - 1)));
-  }, [activeSection, sectionQuestions.length]);
   const activeQuestion = sectionQuestions[activeQuestionIndex];
   const captured = questions.filter(question => wmDiscoveryHasAnswer(answers[question.id])).length;
   const roomSummary = [

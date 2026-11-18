@@ -306,14 +306,6 @@ const table: LanguageTable = {
         "byod",
         "自带设备"
       ],
-      "mixed-hdmi-usbc": [
-        "混合",
-        "两者都有",
-        "固定和",
-        "和笔记本",
-        "笔记本和",
-        "混合的"
-      ],
       "network-video-sources": [
         "网络视频",
         "ndi",
