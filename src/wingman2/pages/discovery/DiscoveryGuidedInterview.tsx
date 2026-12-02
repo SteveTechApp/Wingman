@@ -12,6 +12,8 @@
 // this component only orchestrates the browser speech APIs and the UI.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { RoomDecisionContradictions } from "../../components/RoomDecisionReading";
+import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
 import {
   ArrowRight,
   Check,
@@ -1341,6 +1343,7 @@ function SummaryPanel({
   const unconfirmedCapturedCount = capturedIds.filter(
     (id) => confirmed[id] !== true,
   ).length;
+  const roomDecision = deriveDiscoveryRoomDecision(answers);
 
   return (
     <section className="wm-guided-panel wm-guided-summary">
@@ -1353,6 +1356,8 @@ function SummaryPanel({
           <p>Here is everything Wingman noted from the conversation.</p>
         </div>
       </div>
+
+      {roomDecision && <RoomDecisionContradictions decision={roomDecision} />}
 
       {unansweredCount > 0 && (
         <p className="wm-guided-warning">

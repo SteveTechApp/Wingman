@@ -12,6 +12,8 @@ import { routeCatalogByKey } from "../app/routeCatalog";
 import { refreshDesignProject } from "../data/projectStore";
 import { PageHero } from "../components/PageHero";
 import { SectionCard } from "../components/SectionCard";
+import { RoomDecisionContradictions } from "../components/RoomDecisionReading";
+import { deriveDiscoveryRoomDecision } from "./discovery/discoveryBriefBuilder";
 import {
   saveProductSelectionToCurrentProject,
   saveDiscoveryBriefToProject,
@@ -420,6 +422,16 @@ export function RecommendationsPage() {
   }
 
   const roomModel = useMemo(() => brief?.roomModel ?? {}, [brief]);
+  const roomDecision = useMemo(() => {
+    if (!brief) return undefined;
+    const derived = deriveDiscoveryRoomDecision((brief.discoveryAnswers ?? {}) as DiscoveryAnswers);
+    if (!brief.roomDecision) return derived;
+    const contradictions = [...new Set([
+      ...(brief.roomDecision.contradictions ?? []),
+      ...(derived?.contradictions ?? []),
+    ])];
+    return contradictions.length ? { ...brief.roomDecision, contradictions } : brief.roomDecision;
+  }, [brief]);
 
   // Run the full assurance ledger against the active project's product
   // selections so chain, regional, power, network and feedback checks surface
@@ -858,6 +870,8 @@ export function RecommendationsPage() {
                 <strong className="mt-2 block">{quoteStatusLabel(brief)}</strong>
               </article>
             </div>
+
+            {roomDecision ? <RoomDecisionContradictions decision={roomDecision} /> : null}
 
             <div className="wm-rec-context-actions">
               <Link

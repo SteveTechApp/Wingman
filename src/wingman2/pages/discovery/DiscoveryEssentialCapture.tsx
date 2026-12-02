@@ -4,6 +4,7 @@ import { RoomDimensionsFields } from "./RoomDimensionsFields";
 import { DiscoverySiteConditions } from "./DiscoverySiteConditions";
 import { operationalQuestion, updateOperationalAnswer } from "./operationalDiscovery";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
+import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 
 const ESSENTIAL_SECTION_DEFINITIONS = [
   { id: "room", title: "Room & site", description: "Purpose, people, size and installation conditions", includes: (id: string) => ["opportunity", "scale", "network-path", "locations-connections"].includes(id) },
@@ -20,7 +21,7 @@ type Props = {
   onAnswersChange: (update: (previous: DiscoveryAnswers) => DiscoveryAnswers) => void;
   onNotesChange: (update: (previous: DiscoveryNotes) => DiscoveryNotes) => void;
   onChanged: (id: string) => void;
-  onSave: () => void;
+  onSave: () => void; savePending?: boolean; savedMessage?: string; onReviewAnswer?: ReviewDiscoveryAnswer;
   onContinue: () => void;
   onDetails: () => void;
 };
@@ -43,6 +44,14 @@ export function DiscoveryEssentialCapture(props: Props) {
     const value = props.answers[question.id];
     return Array.isArray(value) ? value.length > 0 : Boolean(value);
   }).length;
+  const applyAnswer = (canonical: DiscoveryQuestion, value: string, id: string) => {
+    const update = (previous: DiscoveryAnswers) => updateOperationalAnswer(previous, canonical, value, true);
+    if (props.onReviewAnswer) props.onReviewAnswer(id, update, () => props.onChanged(id));
+    else {
+      props.onAnswersChange(update);
+      props.onChanged(id);
+    }
+  };
   const singles = sectionRows.filter(({ question }) => question.selectionMode !== "multiple");
   const multiples = sectionRows.filter(({ question }) => question.selectionMode === "multiple");
 
@@ -100,7 +109,7 @@ export function DiscoveryEssentialCapture(props: Props) {
       return <label key={question.id}>{question.question}
         <select value={selected[0] || ""} onChange={event => {
           const value = event.target.value;
-          props.onAnswersChange(previous => updateOperationalAnswer(previous, canonical, value, true)); props.onChanged(question.id);
+          applyAnswer(canonical, value, question.id);
         }}>
           <option value="">Not yet known</option>
           {question.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -112,7 +121,7 @@ export function DiscoveryEssentialCapture(props: Props) {
       const selected = [props.answers[question.id]].flat().filter(Boolean);
       const titleId = `brief-${question.id}-title`;
       const change = (value: string) => {
-        props.onAnswersChange(previous => updateOperationalAnswer(previous, canonical, value, true)); props.onChanged(question.id);
+        applyAnswer(canonical, value, question.id);
       };
       return <section className="wm-brief-question" key={question.id} aria-labelledby={titleId} data-testid={`discovery-brief-question-${question.id}`}>
         <header className="wm-brief-question-head">
@@ -155,10 +164,11 @@ export function DiscoveryEssentialCapture(props: Props) {
       </button>}
     </div>}
     <div className="wm-room-wizard-actions">
-      <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onSave}>Save room brief</button>
+      <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onSave} disabled={props.savePending}>Save room brief</button>
       <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onDetails}>Add technical details or equipment</button>
       <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.onContinue}>Find WyreStorm products</button>
     </div>
+    <p className="wm-discovery-save-status" data-testid="discovery-save-status" role="status" aria-live="polite" aria-atomic="true">{props.savedMessage}</p>
     </section>
   </section>;
 }

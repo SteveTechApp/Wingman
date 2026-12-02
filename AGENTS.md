@@ -109,27 +109,35 @@ states is one they trust by mistake.
   than being fixed at four: on   the small band the halves are 5-seat rooms, so it
   is one display per side, and only where each half is a meeting room of its own
   (eleven seats and up) is it two per side. The four-seat band does not qualify —
-  two 2-seat halves are not rooms. A capture whose own answer is one small room
-  is not overruled by a partition fact carried from an earlier ladder pass: the
-  shape answers the partition question, so the room stays the one-screen room it
-  was captured as. A capture that states the seat count in 5–10 seats keeps the
-  carried partition, so a genuinely divisible small room stays reachable. The floor reads the bands that qualify rather
-  than the small ones to withhold: a band that was never stated does not qualify
+  two 2-seat halves are not rooms. Discovery's walk asks no partition question,
+  so a new walk capture never states one; a stored capture may still carry a
+  partition answer, and the split is reachable only through the ladder's own
+  partition answer on a band that can hold two halves. A capture whose own
+  answer is one small room therefore stays the one-screen room it was captured
+  as. The floor reads the bands that qualify rather than the small ones to
+  withhold: a band that was never stated does not qualify
   either, so a partition answer alone cannot buy the split. The scale rules hold
   before a purpose is answered, because the purpose is the first question and a
-  capture can give its size and its partition before it says why the room
+  capture can give its size before it says why the room
   exists; a blank purpose must not fall through to every room type. An answer
   that fits none of the surviving rooms — the partition on a four-seat room —
   still leaves the room decided, and is named on the decision as `contradictions`
   and printed under "Does not fit" in the reading, because `changesIf` is
   written once per room type and cannot say the rep's own answer changed nothing.
+  The new line names the partition answer that did not fit and points at the
+  capture answers that would resolve it — a larger room scale or a stated seat
+  count — because a rep told only that an answer was ignored has nothing to go
+  and edit.
+  Every reading of the decision prints it; in the walk, the summary does, so a
+  contradiction only the capture and expert screens show is an ignored answer
+  the rep who reviews in the walk never sees to correct.
   A partition with no seat band is an unanswered question, not a refusal: the
   four-display room is still not costed, but it stays on the decision's
   `unresolved` list, the partition is not reported as an answer that fitted
   nothing, and the assumptions name the band as the fact that would settle it.
-  The room the capture arrived with is named the same way when a stated band rules
-  it out, so a decided divisible boardroom on a four-seat capture is not silently
-  swapped for the nearest label.
+  The room the capture arrived with is named the same way when a stated band
+  rules it out, so a decided divisible boardroom on a four-seat capture is not
+  silently swapped for the nearest label.
 - Recommendation handoff's “Build AV proposal draft” action writes the resolved
   system selections, refreshes the project's design graph, and opens Proposal
   Builder. That creates a full draft with the captured room/site facts, selected

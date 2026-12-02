@@ -408,28 +408,36 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   5-seat rooms, so the split is one display per side, and only where each half
   is a meeting room of its own (eleven seats and up) is it two per side. The
   four-seat band does not qualify, because two 2-seat halves are not rooms. A
-  capture whose own answer is a single small room is not overruled by a
-  partition fact carried from an earlier ladder pass — the shape answers the
-  partition question, so the room stays the one-screen room it was captured as —
-  while a capture that states a 5–10 seat count keeps the carried partition, so
-  a genuinely divisible small room stays reachable. The
-  qualifying bands are named rather than the small ones withheld, so a band
+  new walk capture never states a partition at all, because the walk asks no
+  partition question; a stored capture may still carry one, and the split is
+  reachable only through the ladder's own partition answer on a band that can
+  hold two halves, so a capture whose own answer is a single small room stays
+  the one-screen room it was captured as. The qualifying bands are named rather
+  than the small ones withheld, so a band
   stated as a raw count, left blank or written outside the ladder's own options
   does not qualify either. Scale is applied before purpose, because the purpose
-  is the first question: a capture that has given its size and a partition, and
-  not yet said why the room exists, is still held to the band it stated rather
-  than falling through to every room type. An
-  answer that fits none of the rooms that survive — the partition on a four-seat
+  is the first question: a capture that has given its size and not yet said why
+  the room exists is still held to the band it stated rather than falling
+  through to every room type. An answer that fits none of the rooms that survive — the partition on a four-seat
   room — does not empty the ladder and does not get dropped in silence: it is
   named on the decision's `contradictions` and printed under "Does not fit" in
   the reading, since `changesIf` prints for every room of a type whether the rep
-  answered the question or not. A partition with no seat band is an unanswered
-  question rather than a refusal: the four-display room is still not costed, but
-  it stays on the decision's `unresolved` list, the partition is not reported as
-  an answer that fitted nothing, and the assumptions name the band as the fact
-  that would settle it. The room the capture arrived with is named there too when
-  a stated band rules it out, so a decided divisible boardroom on a four-seat
-  capture is not silently replaced by the nearest label.
+  answered the question or not. The new line names the partition answer that did
+  not fit and points at the capture answers that would resolve it: a larger room
+  scale or a stated seat count. That turns the line from a verdict into an edit
+  the rep can make before the design is finalised. The full decision reading on
+  the capture and expert screens was the only place it printed, so a guided rep
+  reviewing in the walk never met the answer their capture had kept but not
+  used; the walk's summary prints the same lines from the same decision, and
+  says that changing the answer decides the room again.
+
+  A partition with no seat band is an unanswered question rather than a refusal:
+  the four-display room is still not costed, but it stays on the decision's
+  `unresolved` list, the partition is not reported as an answer that fitted
+  nothing, and the assumptions name the band as the fact that would settle it.
+  The room the capture arrived with is named there too when a stated band rules
+  it out, so a decided divisible boardroom on a four-seat capture is not
+  silently replaced by the nearest label.
   A small presentation room that does not join remote calls remains eligible for
   the huddle decision; the no-call answer must not route it to an all-hands room.
 - Choosing a market environment that maps to an application already answers
