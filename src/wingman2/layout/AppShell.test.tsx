@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { writeProjectStore, type StoredProject } from "../features/projects";
 import { AppShell } from "./AppShell";
 
-const REVIEWED_AT = "2026-09-01T09:00:00.000Z";
+const REVIEWED_AT = new Date().toISOString();
 /** Old enough to be stale on any run of this test, not only today. */
 const OLD_REVIEWED_AT = "2025-01-01T09:00:00.000Z";
 

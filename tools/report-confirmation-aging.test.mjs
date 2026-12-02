@@ -95,8 +95,8 @@ describe("confirmation-aging reporter core", () => {
     expect(tierBoundary.unconfirmedCount).toBe(2);
   });
 
-  it("reports the live review backlog without aging profiles", () => {
-    const result = assessConfirmationAging(profilesData, agingConfig, new Date());
+  it("categorises the review backlog at the catalogue fixture date", () => {
+    const result = assessConfirmationAging(profilesData, agingConfig, new Date("2026-11-18T12:00:00.000Z"));
     expect(result.unconfirmedCount).toBe(24);
     expect(result.aging.map(({ sku }) => sku).sort()).toEqual([
       "APO-SKY-MIC",
