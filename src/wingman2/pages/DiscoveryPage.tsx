@@ -39,12 +39,14 @@ import { DiscoveryCaptureModeSwitch } from "./discovery/DiscoveryCaptureModeSwit
 import { DiscoveryRoomWizard } from "./discovery/DiscoveryRoomWizard";
 import { DiscoveryEssentialCapture } from "./discovery/DiscoveryEssentialCapture";
 import { DiscoveryExpertBuilder } from "./discovery/DiscoveryExpertBuilder";
+import { DiscoveryAnswerReview, discoveryAnswerChanges, type ReviewDiscoveryAnswer } from "./discovery/DiscoveryAnswerReview";
 import { normalizeLegacyDiscoveryAnswers, refreshRoomLayout, roomTemplateEquipment, mergeRoomTemplateEquipment } from "./discovery/operationalDiscovery";
 import { DiscoveryMarketEntry } from "./discovery/DiscoveryMarketEntry";
 import { DiscoveryMarketContextSummary } from "./discovery/DiscoveryMarketContextSummary";
 import { applyDiscoveryEnvironmentInference, changeDiscoveryApplication, clearUnchangedDiscoveryEnvironmentInference, DISCOVERY_TEMPLATE_MARKET } from "./discovery/discoveryMarketContext";
 import { readQuickStartSeedRecord, useQuickStartConflictSignals } from "./discovery/useQuickStartConflictSignals";
 import { compileDiscoveryBrief } from "./discovery/discoveryBriefBuilder";
+import { useDiscoveryRoomBriefSave } from "./discovery/useDiscoveryRoomBriefSave";
 import {
   getOptionLabel,
   resolveDiscoveryStartIndex,
@@ -195,7 +197,7 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
       : readDiscoveryTopology();
     return roomTopologyHasDraft(stored) ? stored : createBlankProjectTopology();
   });
-  const [savedMessage, setSavedMessage] = useState("");
+  const [answerReview, setAnswerReview] = useState<{ advice: string[]; apply: () => void } | null>(null);
   const [hasVideoWallBuilderHandoff] = useState(() =>
     typeof window !== "undefined" && Boolean(window.sessionStorage.getItem("wingman:video-wall-discovery")),
   );
@@ -316,6 +318,21 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
     return isGuided ? orderFocusedDiscoveryQuestions(selected) : selected;
   }, [essentialCapture, isGuided, discoveryQuestions, BASIC_IDS]);
   const focusedInterviewQuestions = modeQuestions;
+  const reviewAnswer: ReviewDiscoveryAnswer = (id, update, afterApply) => {
+    const impact = discoveryAnswerChanges(answers, update(answers), discoveryQuestions, id);
+    const apply = () => {
+      setAnswerReview(null);
+      setAnswers(update);
+      setConfirmedSteps(previous => {
+        const next = { ...previous };
+        for (const affectedId of impact.questionIds) delete next[affectedId];
+        return next;
+      });
+      afterApply?.();
+    };
+    if (impact.advice.length) setAnswerReview({ advice: impact.advice, apply });
+    else apply();
+  };
 
   // A link that names a question is the rep's reason for being here, so the
   // market / environment lead-in does not stand in front of it — the lead-in is a
@@ -819,24 +836,12 @@ export function DiscoveryPage({ roomBuilder = false, focusedStart = false, templ
     });
   }
 
-  function saveDiscoveryToProject(): void {
-    if (isTemplateAuthoring) { saveAsCustomTemplate(); return; }
-    saveDiscoveryToOwningProject();
-    setSavedMessage("Discovery saved to your project. Continue to product selection or a proposal when ready.");
-  }
-
-  function saveDiscoveryToOwningProject() {
-    const ownership = discoveryOwnershipRef.current;
-    const savedProject = saveDiscoveryBriefToProject(
-      buildDiscoveryBrief(),
-      ownership ? ownership.projectId ?? null : undefined,
-    );
-    discoveryOwnershipRef.current = {
-      projectId: savedProject.id,
-      projectName: savedProject.name,
-    };
-    return savedProject;
-  }
+  const { savedMessage, setSavedMessage, savePending, saveDiscoveryToProject, saveDiscoveryToOwningProject } = useDiscoveryRoomBriefSave({
+    isTemplateAuthoring,
+    saveAsCustomTemplate,
+    buildBrief: buildDiscoveryBrief,
+    ownershipRef: discoveryOwnershipRef,
+  });
 
   const canSaveCustomTemplate = templateDraftName.trim().length > 0 && wmDiscoveryHasAnswer(answers.opportunity);
 
@@ -901,6 +906,8 @@ return (
       data-audit={discoveryAuditMarkers.join("|")}
       data-discovery-pace={discoveryPace}
     >
+      {answerReview && <DiscoveryAnswerReview advice={answerReview.advice}
+        onKeep={() => setAnswerReview(null)} onApply={answerReview.apply} />}
       {/* WINGMAN_EXISTING_DISCOVERY_WARNING_MODAL_START */}
       {showExistingDiscoveryWarning && existingDiscoveryPortalTarget &&
         !hasIntentionalDiscoveryEntry? createPortal(
@@ -1045,7 +1052,7 @@ return (
         />
       ) : essentialCapture ? (
         <DiscoveryEssentialCapture questions={modeQuestions} answers={answers} notes={notes} onAnswersChange={setAnswers} onNotesChange={setNotes}
-          onChanged={id => setConfirmedSteps(previous => ({ ...previous, [id]: false }))} onSave={saveDiscoveryToProject}
+          onChanged={id => setConfirmedSteps(previous => ({ ...previous, [id]: false }))} onSave={saveDiscoveryToProject} savePending={savePending} savedMessage={savedMessage} onReviewAnswer={reviewAnswer}
           onContinue={() => moveForward("recommendations")} onDetails={() => { setDetailedCapture(true); setBuilderActive(false); setInterviewActive(false); }} />
       ) : (builderActive || (isGuided && isTemplateAuthoring)) && !interviewActive ? (
         <DiscoveryRoomWizard
@@ -1055,7 +1062,7 @@ return (
           onActiveIndexChange={setActiveIndex} onAnswersChange={setAnswers} onNotesChange={setNotes}
            onConfirm={(id, confirmed) => setConfirmedSteps(previous => ({ ...previous, [id]: confirmed }))}
            onConfirmCaptureSuggestion={confirmCaptureSuggestion}
-          topology={topology} onTopologyChange={handleTopologyChange} onSave={saveDiscoveryToProject}
+          topology={topology} onTopologyChange={handleTopologyChange} onSave={saveDiscoveryToProject} savePending={savePending} onReviewAnswer={reviewAnswer}
           onBuildLayout={() => handleTopologyChange(refreshRoomLayout(answers, notes, topology))}
           onExport={() => { void import("../lib/discoveryBriefExport").then(module => module.exportDiscoveryBriefHtml(buildDiscoveryBrief(), { projectName: existingDiscoveryName })); }}
           onComplete={() => moveForward("recommendations")} savedMessage={savedMessage}
@@ -1070,7 +1077,7 @@ return (
           onAnswersChange={setAnswers} onNotesChange={setNotes}
            onConfirm={(id, confirmed) => setConfirmedSteps(previous => ({ ...previous, [id]: confirmed }))}
            onConfirmCaptureSuggestion={confirmCaptureSuggestion}
-          onTopologyChange={handleTopologyChange} onSave={saveDiscoveryToProject}
+          onTopologyChange={handleTopologyChange} onSave={saveDiscoveryToProject} savePending={savePending} onReviewAnswer={reviewAnswer}
           onExport={() => { void import("../lib/discoveryBriefExport").then(module => module.exportDiscoveryBriefHtml(buildDiscoveryBrief(), { projectName: existingDiscoveryName })); }}
           onContinue={() => moveForward("recommendations")} savedMessage={savedMessage} initialQuestionId={editQuestionId}
         />

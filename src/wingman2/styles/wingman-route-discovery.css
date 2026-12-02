@@ -374,3 +374,40 @@ html[data-wingman-route="discovery"] .wm-expert-question-navigation > button {
     flex-wrap: wrap;
   }
 }
+
+/* Keep the status region mounted so a changed save confirmation has a live
+   region to announce into; an empty region must not add a blank line. */
+.wm-discovery-save-status:empty {
+  margin: 0;
+  line-height: 0;
+}
+
+.wm-discovery-answer-review {
+  position: static;
+  z-index: auto;
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  padding: 18px 20px;
+  border-color: rgba(251, 191, 36, 0.48);
+  background:
+    linear-gradient(145deg, rgba(251, 191, 36, 0.07), transparent 42%),
+    var(--wm-surface);
+}
+
+.wm-discovery-answer-review h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.wm-discovery-answer-review ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.wm-discovery-answer-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}

@@ -1029,6 +1029,28 @@ export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>):
   return result;
 }
 
+
+/**
+ * The partition answer a single-small-room capture had to drop.
+ *
+ * The capture's own shape says one contained room, so the ladder answers its
+ * partition question No. That trade is invisible in `changesIf`, which is
+ * written per room type, so the dropped answer is named here and printed by
+ * every reading of the decision.
+ */
+function droppedPartitionContradiction(answers: Record<string, unknown>): string | undefined {
+  const scale = String(answers.scale ?? "").trim();
+  const partition = String(answers.partition ?? "").trim();
+  const seated = Number.parseInt(String(answers["room-occupancy"] ?? ""), 10);
+  if (scale !== "single-small-room" || partition !== "yes" || (Number.isFinite(seated) && seated > 0)) {
+    return undefined;
+  }
+  const label = ROOM_BRIEF_QUESTIONS
+    .find((question) => question.id === "partition")
+    ?.options.find((option) => option.value === "yes")?.label ?? "Yes, there is a movable partition";
+  return `“${label}” fits none of the room types the rest of this capture allows: the capture's own “Single small room” says one contained room, so the carried partition did not change the room. Change “What is the approximate room or system scale?” to a larger room, or state the seat count, and the room is decided again.`;
+}
+
 /** Resolve a captured room when Discovery has named a supported application. */
 export function decisionForCapturedRoom(answers: Record<string, unknown>, market: TemplateMarket | "" = ""): RoomDecision | null {
   const brief = roomBriefAnswersFromDiscovery(answers);
@@ -1072,6 +1094,10 @@ export function decisionForCapturedRoom(answers: Record<string, unknown>, market
         `“${carriedRoom.roomType}” came with the capture but fits none of the room types the rest of this capture allows (${allowed.join(" or ")}), so it did not decide the room.`,
       ];
     }
+  }
+  const droppedPartition = droppedPartitionContradiction(answers);
+  if (decision && droppedPartition) {
+    decision.contradictions = [...(decision.contradictions ?? []), droppedPartition];
   }
   return decision;
 }

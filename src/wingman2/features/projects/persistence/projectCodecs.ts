@@ -2,6 +2,7 @@ import { routeCatalogByKey } from "../../../app/routeCatalog";
 import { normalizeMultiSkuCompetitorAnalysis } from "../../../lib/documentIngest/multiSkuCompetitorIngest";
 import { normaliseProjectTopology } from "../../../lib/projectTopology";
 import { TEMPLATE_MARKETS } from "../../../lib/templateMarkets";
+import { ARCHETYPE_DISPLAY_COUNTS } from "../../../lib/roomBrief";
 import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "../../../lib/strandedBriefQuoteSafety";
 import type { StatusVariant } from "../../../types";
 import type {
@@ -264,6 +265,9 @@ function normalizeDiscoveryBrief(value: unknown): StoredDiscoveryBrief | undefin
         market: marketValue as NonNullable<StoredDiscoveryBrief["roomDecision"]>["market"],
         questionsAsked: Math.max(0, Math.floor(Number(decisionRecord.questionsAsked) || 0)),
         unresolved: stringArray(decisionRecord.unresolved).filter((item) => roomArchetypes.includes(item as (typeof roomArchetypes)[number])) as NonNullable<StoredDiscoveryBrief["roomDecision"]>["unresolved"],
+        displayCount: Number(decisionRecord.displayCount) > 0
+          ? Math.floor(Number(decisionRecord.displayCount))
+          : ARCHETYPE_DISPLAY_COUNTS[archetypeValue as (typeof roomArchetypes)[number]],
       }
     : undefined;
   const normalizedRoomDecision = roomDecision?.roomType && roomDecision.summary && roomDecision.requirements.length

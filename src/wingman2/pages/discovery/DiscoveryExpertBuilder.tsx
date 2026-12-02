@@ -5,6 +5,7 @@ import type { ProjectTopology } from "../../lib/projectTopology";
 import { DiscoveryRoomLocations } from "./DiscoveryRoomLocations";
 import { DISCOVERY_SITE_CONDITION_COUNT, DiscoverySiteConditions } from "./DiscoverySiteConditions";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
+import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { getQuestionView, wmDiscoveryAnswerToText, wmDiscoveryHasAnswer } from "./discoveryAnswerUtils";
 import { updateOperationalAnswer } from "./operationalDiscovery";
 import { changeDiscoveryApplication } from "./discoveryMarketContext";
@@ -29,7 +30,7 @@ type Props = {
   onNotesChange: Dispatch<SetStateAction<DiscoveryNotes>>;
   onConfirm: (id: string, confirmed: boolean) => void;
   onTopologyChange: (next: ProjectTopology) => void;
-  onSave: () => void;
+  onSave: () => void; savePending?: boolean; onReviewAnswer?: ReviewDiscoveryAnswer;
   onExport: () => void;
   onContinue: () => void;
   savedMessage: string;
@@ -72,10 +73,14 @@ export function DiscoveryExpertBuilder(props: Props) {
   const roomDecision = deriveDiscoveryRoomDecision(answers);
 
   const selectOption = (question: DiscoveryQuestion, value: string) => {
-    props.onAnswersChange(previous => question.id === "opportunity"
+    const update = (previous: DiscoveryAnswers) => question.id === "opportunity"
       ? changeDiscoveryApplication(previous, value)
-      : updateOperationalAnswer(previous, question, value));
-    props.onConfirm(question.id, false);
+      : updateOperationalAnswer(previous, question, value);
+    if (props.onReviewAnswer) props.onReviewAnswer(question.id, update, () => props.onConfirm(question.id, false));
+    else {
+      props.onAnswersChange(update);
+      props.onConfirm(question.id, false);
+    }
   };
   const questionNavigation = sectionQuestions.length > 1 && <nav className="wm-expert-question-navigation" aria-label={`${active.title} question navigation`}>
     <button type="button" className="wm-ui-button wm-ui-button-secondary" disabled={activeQuestionIndex === 0}
@@ -163,11 +168,11 @@ export function DiscoveryExpertBuilder(props: Props) {
           <p>{topology.devices.length} equipment items, {topology.locations.length} locations, and {topology.connections.length} signal or infrastructure routes are in the room design. Unknowns remain marked for follow-up; they do not prevent saving or continuing.</p>
         </>}
         <div className="wm-room-wizard-actions">
-          <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onSave}>Save room brief</button>
+          <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onSave} disabled={props.savePending}>Save room brief</button>
           <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onExport}>Export room brief</button>
           <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.onContinue}>Continue to WyreStorm recommendations</button>
         </div>
-        {props.savedMessage && <p role="status">{props.savedMessage}</p>}
+        <p className="wm-discovery-save-status" role="status" aria-live="polite" aria-atomic="true">{props.savedMessage}</p>
       </div>
     </div>
   </section>;

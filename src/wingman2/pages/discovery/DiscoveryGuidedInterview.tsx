@@ -12,6 +12,9 @@
 // this component only orchestrates the browser speech APIs and the UI.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { RoomDecisionContradictions } from "../../components/RoomDecisionReading";
+import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
+import type { RoomDecision } from "../../lib/roomBrief";
 import {
   ArrowRight,
   Check,
@@ -661,6 +664,8 @@ export function DiscoveryGuidedInterview({
     [questions, answers, localConfidenceByStep, application],
   );
 
+  const roomDecision = useMemo(() => deriveDiscoveryRoomDecision(answers), [answers]);
+
   if (!currentQuestion) {
     return (
       <div className="wm-guided-empty">
@@ -844,6 +849,7 @@ export function DiscoveryGuidedInterview({
           answers={answers}
           notes={notes}
           application={application}
+          roomDecision={roomDecision}
           unansweredCount={total - answeredCount}
           confirmed={confirmed}
           onConfirmedChange={onConfirmedChange}
@@ -867,6 +873,9 @@ export function DiscoveryGuidedInterview({
         />
       ) : (
         <>
+          {reviewMode && roomDecision && (
+            <RoomDecisionContradictions decision={roomDecision} />
+          )}
           {reviewMode && sectionStops.length > 1 && (
             <section className="wm-guided-jumps" aria-label="Jump to section">
               <span className="wm-guided-jumps-label">Jump to section:</span>
@@ -1284,6 +1293,7 @@ function SummaryPanel({
   answers,
   notes,
   application,
+  roomDecision,
   unansweredCount,
   confirmed = {},
   onConfirmedChange,
@@ -1306,6 +1316,7 @@ function SummaryPanel({
   answers: DiscoveryAnswers;
   notes: DiscoveryNotes;
   application: string;
+  roomDecision: RoomDecision | undefined;
   unansweredCount: number;
   confirmed?: Record<string, boolean>;
   onConfirmedChange?: DiscoveryGuidedInterviewProps["onConfirmedChange"];
@@ -1353,6 +1364,8 @@ function SummaryPanel({
           <p>Here is everything Wingman noted from the conversation.</p>
         </div>
       </div>
+
+      {roomDecision && <RoomDecisionContradictions decision={roomDecision} />}
 
       {unansweredCount > 0 && (
         <p className="wm-guided-warning">
