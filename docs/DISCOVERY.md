@@ -422,7 +422,13 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room — does not empty the ladder and does not get dropped in silence: it is
   named on the decision's `contradictions` and printed under "Does not fit" in
   the reading, since `changesIf` prints for every room of a type whether the rep
-  answered the question or not.
+  answered the question or not. A partition with no seat band is an unanswered
+  question rather than a refusal: the four-display room is still not costed, but
+  it stays on the decision's `unresolved` list, the partition is not reported as
+  an answer that fitted nothing, and the assumptions name the band as the fact
+  that would settle it. The room the capture arrived with is named there too when
+  a stated band rules it out, so a decided divisible boardroom on a four-seat
+  capture is not silently replaced by the nearest label.
   A small presentation room that does not join remote calls remains eligible for
   the huddle decision; the no-call answer must not route it to an all-hands room.
 - Choosing a market environment that maps to an application already answers

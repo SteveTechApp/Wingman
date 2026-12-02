@@ -9,7 +9,6 @@ import {
   roomBriefAnswersFromDiscovery,
   roomArchetypes,
   roomBriefDiscoveryAnswers,
-  roomBriefNote,
   setupArchetypes,
   survivingArchetypes,
   type RoomBriefAnswers,
@@ -167,6 +166,38 @@ describe("the decision", () => {
     expect(boardroom.contradictions ?? []).toEqual([]);
   });
 
+  it("keeps a partition with no seat band visible instead of quietly deciding a huddle", () => {
+    // The capture said the room can split but never how big it is. Four displays
+    // on an unmeasured room are still refused, but the divisible room was never
+    // ruled out: it stays on the unresolved list with the fact that would settle
+    // it, and the partition is not reported as an answer that fitted nothing.
+    const decision = resolveRoomBrief(answer({ purpose: "present", partition: "yes", "far-end": "yes" }));
+    expect(decision.archetype).toBe("huddle-byod");
+    expect(decision.displayCount).toBe(1);
+    expect(decision.unresolved).toContain("divisible-boardroom");
+    expect(decision.contradictions ?? []).toEqual([]);
+    expect(decision.assumptions).toContain(
+      "A movable partition is recorded but the seat count is not: a divisible boardroom is still possible, and its split is not costed until the band is stated.",
+    );
+    // Stating the band settles it: the split is then used, not left open.
+    const measured = resolveRoomBrief(answer({ purpose: "present", occupancy: "medium", partition: "yes", "far-end": "yes" }));
+    expect(measured.archetype).toBe("divisible-boardroom");
+    expect(measured.unresolved).not.toContain("divisible-boardroom");
+  });
+
+  it("keeps a carried divisible room visible when the capture only states the partition", () => {
+    // A custom room arrives with a decided boardroom and a partition, and no
+    // band. The floor refuses the four-display room, but the carried room is
+    // listed as still possible, so the drop is not silent.
+    const decision = decisionForCapturedRoom({
+      [ROOM_BRIEF_HANDOFF_KEYS.archetype]: "divisible-boardroom",
+      [ROOM_BRIEF_HANDOFF_KEYS.partition]: "yes",
+    });
+    expect(decision?.archetype).toBe("huddle-byod");
+    expect(decision?.unresolved).toContain("divisible-boardroom");
+    expect(decision?.contradictions ?? []).toEqual([]);
+  });
+
   it("sizes the split by the band instead of excluding the ten-seat room", () => {
     // A ten-seat room with a movable partition is two five-seat rooms: each half
     // is still a room, so the split is real, but the count follows the band — one
@@ -200,6 +231,18 @@ describe("the decision", () => {
     expect(decision?.displayCount).toBe(1);
     expect(decision?.requirements.find((requirement) => requirement.key === "display")?.quantity)
       .not.toContain("per side");
+  });
+
+  it("names a decided room the size floor rules out instead of swapping it silently", () => {
+    // The capture carries a divisible boardroom and no seat band, so the floor
+    // cannot let the split through. The nearest label is decided, and the room
+    // the rep had chosen is named as unused rather than dropped without a word.
+    const decision = decisionForCapturedRoom({
+      [ROOM_BRIEF_HANDOFF_KEYS.archetype]: "divisible-boardroom",
+    });
+    expect(decision?.archetype).toBe("huddle-byod");
+    const lines = decision?.contradictions ?? [];
+    expect(lines[lines.length - 1]).toContain("“Divisible boardroom” came with the capture");
   });
 
   it("keeps the split reachable when the capture states a five-to-ten seat count", () => {
@@ -873,11 +916,6 @@ describe("the captured room", () => {
   it("decides nothing for a capture that has not said what the room is for", () => {
     expect(decisionForCapturedRoom({})).toBeNull();
     expect(decisionForCapturedRoom({ opportunity: "not-sure" })).toBeNull();
-  });
-
-  it("writes one note, so the two depths cannot record the room differently", () => {
-    const decision = resolveRoomBrief(answer({ purpose: "present", occupancy: "squad", "far-end": "sometimes", screens: "same" }));
-    expect(roomBriefNote(decision)).toBe(`${decision.roomType}: ${decision.summary}`);
   });
 });
 

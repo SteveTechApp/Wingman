@@ -765,6 +765,10 @@ export function roomBriefContradictions(answers: RoomBriefAnswers): string[] {
   return ROOM_BRIEF_QUESTIONS.flatMap((question) => {
     const value = effective[question.id];
     if (!value) return [];
+    // A partition with no seat band is not a misfit: the band is missing, and the
+    // decision names the divisible room as still possible instead. Saying the
+    // answer fitted none of the room types would contradict that list.
+    if (question.id === "partition" && value === "yes" && !effective.occupancy) return [];
     const option = question.options.find((candidate) => candidate.value === value);
     if (!option || option.supports.some((id) => surviving.includes(id))) return [];
     return [
@@ -793,6 +797,14 @@ export function resolveRoomBrief(
   const effectiveAnswers = withImpliedAnswers(answers);
   const surviving = survivingArchetypes(effectiveAnswers);
   const contradictions = roomBriefContradictions(effectiveAnswers);
+  // A partition with no seat band is a question the capture left unanswered, not
+  // one it answered against the split. The floor still refuses to cost four
+  // displays on a room nobody measured, but the divisible room stays named as
+  // possible, with the fact that would settle it, rather than dropping out of the
+  // list of rooms the answers still fit.
+  const bandMissing = effectiveAnswers.partition === "yes"
+    && !effectiveAnswers.occupancy
+    && !surviving.includes("divisible-boardroom");
   const selected = preferred && surviving.includes(preferred) ? preferred : surviving[0];
   const chosen = ARCHETYPES.find((archetype) => archetype.id === selected) ?? ARCHETYPES[0];
   return {
@@ -824,12 +836,16 @@ export function resolveRoomBrief(
         "Confirm the encoder's HDMI source and audio mix, 1080p60 format and HDCP requirements, plus a wired network and sufficient upload capacity.",
       ] : []),
     ],
-    assumptions: chosen.assumptions,
+    assumptions: bandMissing
+      ? [...chosen.assumptions, "A movable partition is recorded but the seat count is not: a divisible boardroom is still possible, and its split is not costed until the band is stated."]
+      : chosen.assumptions,
     changesIf: chosen.changesIf,
     market,
     questionsAsked: questionsAsked(answers),
     displayCount: statedDisplays(chosen, answers),
-    unresolved: surviving.filter((id) => id !== chosen.id),
+    unresolved: bandMissing
+      ? [...surviving.filter((id) => id !== chosen.id), "divisible-boardroom"]
+      : surviving.filter((id) => id !== chosen.id),
     ...(contradictions.length ? { contradictions } : {}),
     ...(answers["far-end"] === "stream-out" ? { liveStreamOut: true } : {}),
     ...(answers["far-end"] === "stream-out" && answers["stream-source"] ? { liveStreamSource: answers["stream-source"] } : {}),
@@ -1029,9 +1045,29 @@ export function decisionForCapturedRoom(answers: Record<string, unknown>, market
   // rep named after the room is newer than it and displaces that preference, so
   // the room the new application implies is the one asked for. It is only ever a
   // preference — an answer that rules a room out still overrides it.
-  const preferred = applicationOutranksRoom(answers, carriedRoom)
+  const displaces = applicationOutranksRoom(answers, carriedRoom);
+  const preferred = displaces
     ? DEFAULT_ARCHETYPE_BY_APPLICATION[application]
-    : carriedRoom?.id ?? DEFAULT_ARCHETYPE_BY_APPLICATION[application];  return brief.purpose ? resolveRoomBrief(brief, market, preferred) : null;
+    : carriedRoom?.id ?? DEFAULT_ARCHETYPE_BY_APPLICATION[application];
+  const decision = brief.purpose ? resolveRoomBrief(brief, market, preferred) : null;
+  // A room the capture arrived with is a fact, so losing it needs saying. The
+  // size floor is the usual reason — a divisible boardroom with no seat band is
+  // one the capture never measured, so its split cannot decide the room — but
+  // the rep already chose it, and swapping in the nearest label without a word
+  // is the same fault as an answer dropped in silence.
+  if (decision && carriedRoom && !displaces) {
+    const surviving = survivingArchetypes(brief);
+    if (!surviving.includes(carriedRoom.id) && !decision.unresolved.includes(carriedRoom.id)) {
+      const allowed = surviving
+        .map((id) => ARCHETYPES.find((archetype) => archetype.id === id)?.roomType)
+        .filter(Boolean);
+      decision.contradictions = [
+        ...(decision.contradictions ?? []),
+        `“${carriedRoom.roomType}” came with the capture but fits none of the room types the rest of this capture allows (${allowed.join(" or ")}), so it did not decide the room.`,
+      ];
+    }
+  }
+  return decision;
 }
 
 /**
@@ -1116,11 +1152,6 @@ export function roomBriefDiscoveryAnswers(
     [ROOM_BRIEF_HANDOFF_KEYS.archetype]: decision.archetype,
     ...(ucPurpose.length ? { "uc-purpose": ucPurpose } : {}),
   };
-}
-
-/** Short decision label used in the Discovery handoff and proposal record. */
-export function roomBriefNote(decision: RoomDecision): string {
-  return `${decision.roomType}: ${decision.summary}${decision.liveStreamOut ? ` Live stream out selected: ${decision.liveStreamSource ?? "source to confirm"} to ${decision.liveStreamDestination ?? "destination to confirm"}. Confirm platform and network capacity; NHD-300-TX is an available encoder option.` : ""}`;
 }
 
 /** Every room type, so a surface can explain what the method can decide. */

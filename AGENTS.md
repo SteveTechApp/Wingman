@@ -123,6 +123,13 @@ states is one they trust by mistake.
   still leaves the room decided, and is named on the decision as `contradictions`
   and printed under "Does not fit" in the reading, because `changesIf` is
   written once per room type and cannot say the rep's own answer changed nothing.
+  A partition with no seat band is an unanswered question, not a refusal: the
+  four-display room is still not costed, but it stays on the decision's
+  `unresolved` list, the partition is not reported as an answer that fitted
+  nothing, and the assumptions name the band as the fact that would settle it.
+  The room the capture arrived with is named the same way when a stated band rules
+  it out, so a decided divisible boardroom on a four-seat capture is not silently
+  swapped for the nearest label.
 - Recommendation handoff's “Build AV proposal draft” action writes the resolved
   system selections, refreshes the project's design graph, and opens Proposal
   Builder. That creates a full draft with the captured room/site facts, selected
