@@ -62,9 +62,6 @@ export function getQuestionView(step: DiscoveryQuestion, selectedApplication: st
   const options = [...step.options].sort((left, right) => (rank.get(left.value) ?? 99) - (rank.get(right.value) ?? 99));
   return {
     ...step,
-    prompt: preferred.length
-      ? `${step.prompt} The most likely ${selectedApplication.replace(/-/g, " ")} sources are listed first.`
-      : step.prompt,
     options,
   };
 }
@@ -326,12 +323,24 @@ export function wmDiscoveryIsExclusiveValue(
   return step.exclusiveValues?.includes(value) ?? false;
 }
 
+const usbIndividualHosts = ["room-pc-uc", "byod-byom"];
+const usbSharedHost = "switchable-host-usb";
+
+export function discoveryUsbSelections(answer: unknown): string[] {
+  const selected = wmDiscoveryNormaliseAnswerList(answer);
+  return selected.includes(usbSharedHost)
+    ? selected.filter(value => !usbIndividualHosts.includes(value))
+    : selected;
+}
+
 export function wmDiscoveryToggleMultiSelectAnswer(
   step: DiscoveryQuestion,
   currentValue: unknown,
   nextValue: string,
 ): string[] {
-  const currentList = wmDiscoveryNormaliseAnswerList(currentValue);
+  const currentList = step.id === "usb"
+    ? discoveryUsbSelections(currentValue)
+    : wmDiscoveryNormaliseAnswerList(currentValue);
 
   if (step.selectAllValue === nextValue) {
     if (currentList.includes(nextValue)) {
@@ -362,6 +371,12 @@ export function wmDiscoveryToggleMultiSelectAnswer(
     return compatibleValues.filter((value) => value !== nextValue);
   }
 
+  if (step.id === "usb" && nextValue === usbSharedHost) {
+    return [...compatibleValues.filter(value => !usbIndividualHosts.includes(value)), nextValue];
+  }
+  if (step.id === "usb" && usbIndividualHosts.includes(nextValue)) {
+    return [...compatibleValues.filter(value => value !== usbSharedHost), nextValue];
+  }
   return [...compatibleValues, nextValue];
 }
 
@@ -464,20 +479,11 @@ export function wmDiscoveryFilterUnifiedCommsQuestions(
 
   return questions.filter((step) => {
     if (selectedWorkflows.includes("no-uc")) {
-      return !wmDiscoveryIsUnifiedCommsDetailQuestion(step);
+      return step.id === "usb-peripheral-operation" || !wmDiscoveryIsUnifiedCommsDetailQuestion(step);
     }
 
     if (step.id === "mtr-av-integration") {
-      return selectedWorkflows.includes("video-conferencing");
-    }
-
-    if (step.id === "uc-camera-count") {
-      return selectedWorkflows.includes("video-conferencing");
-    }
-
-    if (step.id === "uc-multi-camera-path") {
-      const cameraCount = wmDiscoveryAnswerToText(answers["uc-camera-count"]);
-      return selectedWorkflows.includes("video-conferencing") && ["two-cameras", "three-four-cameras", "five-plus-cameras"].includes(cameraCount);
+      return selectedWorkflows.some(value => value === "video-conferencing" || value === "conferencing-recording");
     }
 
     return true;

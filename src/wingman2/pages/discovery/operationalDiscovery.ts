@@ -1,7 +1,10 @@
+import { updateRoomPlan } from "../../lib/projectRoomGeometry";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { generateProjectTopologyFromDiscovery, type ProjectTopology } from "../../lib/projectTopology";
+import { minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import type { DiscoveryNotes } from "./discoveryTypes";
 import { getFullDiscoveryOptions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { applyDiscoveryPurposeScale, keepExplicitDiscoveryAnswer } from "./discoveryMarketContext";
 import { wmDiscoveryAnswerToText, wmDiscoveryFilterUnifiedCommsQuestions, wmDiscoveryNormaliseAnswerList, wmDiscoveryToggleMultiSelectAnswer } from "./discoveryAnswerUtils";
 
 const wording: Record<string, [string, string]> = {
@@ -20,12 +23,11 @@ const wording: Record<string, [string, string]> = {
   "uc-camera": ["What kinds of camera views should people have?", "Choose every type that fits: a fixed view, a camera people can turn and zoom, or cameras that send video over the AV network. We will ask how many next."],
   "uc-camera-count": ["How many different camera views are needed?", "Think about the presenter, audience and any demonstration area. If there is more than one camera, Wingman will ask how they should connect and be selected or combined."],
   "uc-camera-routing": ["Where should the camera pictures appear?", "In the call, on room screens, in a recording, or several of these?"],
-  "uc-multi-camera-path": ["How should multiple cameras connect to the room system?", "NDI sends video over the AV network. USB or HDMI cameras use a camera bridge. If the camera system is not chosen yet, leave it open for the designer."],
+  "uc-multi-camera-path": ["How should the room bridge its cameras?", "Choose a USB and HDMI bridge, a bridge with NDI inputs, or NetworkHD distribution. Leave the choice open if the interfaces still need to be checked."],
   "uc-microphones": ["Where will people speak from?", "Seated at a table, walking around, at a lectern or throughout the audience?"],
   "uc-microphone-count": ["How many speaking positions need their own microphone?", "Describe how many people need to be heard at once."],
-  "uc-microphone-connection": ["Are there existing microphones to connect?", "If you do not know their connections, record the models or leave this for review."],
+  "uc-microphone-connection": ["How will the microphones connect?", "If you do not know their connections, record the models or leave this for review."],
   "uc-audio-processing": ["Should speech reach people in the room as well as people on a call?", "A designer must check echo control, microphone mixing and the speaker feed."],
-  usb: ["What should a laptop be able to use in the room?", "Sharing pictures, using the room camera and microphones, or controlling a remote computer?"],
   audio: ["Where should the room's sound come out?", "Pick the closest answer. Speaker type, loudness and separate mixes are asked next, and only if the room needs its own sound."],
   "audio-route": ["Where does the sound come from, and where should it go?", "Think about a video on the screen: which box takes its sound and sends it to the room, the call, a recording or the building audio network?"],
   "audio-zones": ["Do different areas need their own sound and volume?", "Name the areas and explain whether they ever join into one larger room."],
@@ -33,7 +35,7 @@ const wording: Record<string, [string, string]> = {
   "room-acoustics": ["What does the room sound like today?", "Is speech clear, is there an echo, or is there distracting background noise?"],
   control: ["How should people choose sources and operate the room?", "Say who operates it and where: at the screen, wall keypad, touch panel, app or central control desk. Explain whether different screens can show different sources, or whether operation is automatic."],
   "network-path": ["Who will look after connections between rooms?", "Ask the IT team whether existing building connections can carry the pictures. It is fine to leave this open."],
-  "locations-connections": ["Where are the sources, displays and connection points?", "Choose every applicable position: central communications rack, room rack, cupboard, lectern, table, display, another room or building, or AV network. Add source-to-display routes and approximate distances; exact measurements can wait for the site survey."],
+  "locations-connections": ["Where will each input and fixed device be installed?", "Choose every applicable position: central communications rack, room rack, cupboard, lectern, table, display, another room or building, or AV network. Add source-to-display routes and approximate distances; exact measurements can wait for the site survey."],
   commissioning: ["What should be checked and handed over when the room is ready?", "Choose the tests, training or records the customer expects. If another contractor is responsible, say so."],
   "avoip-profile": ["What matters most when sharing pictures across the site?", "Describe readable detail, responsiveness and how many different pictures people need at once."],
   "source-device-workflows": ["What devices or video feeds should the room connect?", "Select every kind that applies: equipment built into the room, devices people bring, cameras, or feeds from the AV network or another room. Exact models, connection methods and positions can be added later."],
@@ -65,10 +67,10 @@ const optionWording: Record<string, string> = {
   "unknown-repeater-displays": "Not yet confirmed — repeater count",
   "overflow-viewing": "Repeater screens for overflow seating",
   "room-wide-visibility": "Repeat the primary picture for room-wide visibility",
-  "4k60-standard": "Sharp detail on modern screens", "1080p-standard-hdmi": "Everyday presentations and video",
+  "4k60-standard": "Sharp detail on modern screens (4K at 60 Hz)", "1080p-standard-hdmi": "Everyday presentations and video (1080p)",
   "4k-dci-resolution": "Cinema or production-grade 4K detail",
-  "8k-resolution": "Exceptional detail on very large or close-viewed screens",
-  "4k60-hdr-hdcp": "Premium film playback and colour", "legacy-edid-risk": "A mix of older and newer screens",
+  "8k-resolution": "Exceptional detail on very large or close-viewed screens (8K)",
+  "4k60-hdr-hdcp": "Premium film playback and colour (4K HDR at 60 Hz)", "legacy-edid-risk": "A mix of older and newer screens (mixed resolutions)",
   "byom-user-laptop": "Join using the visitor's laptop", "microsoft-teams-room": "A dedicated Microsoft Teams room",
   "zoom-room": "A dedicated Zoom room", "room-pc-conferencing": "Join using the room computer",
   "fixed-usb-camera": "One fixed camera view", "usb-ptz-camera": "A camera that can turn and zoom, connected to the call computer",
@@ -85,26 +87,20 @@ const optionWording: Record<string, string> = {
   "extract-at-source": "The player itself has a sound output", "extract-at-switcher": "The video box separates the sound",
   "extract-at-display": "The screen sends the sound on", "route-to-room-amplifier": "The room speakers and amplifier play it",
   "route-to-uc-host": "The meeting computer joins with it", "route-to-recorder": "A recorder or stream captures it",
-  "route-to-dante": "It joins the building audio network", "route-to-display-speakers": "Only the screen's own speakers play it",
+  "route-to-dante": "It joins the building audio network", "route-to-display-speakers": "The screen's own speakers play it",
   "no-programme-audio-route": "No other device carries programme sound", "unknown-audio-route": "Not known yet",
   "dsp-aec-automix": "Several microphones on a call, with echo control and automatic mixing",
   "local-voice-reinforcement": "Amplify the presenter's voice in the room",
   "independent-record-mix": "Recording needs its own sound mix",
   "audio-bridge-usb-dante-analogue": "Connect existing room sound to the call or recording system",
   "multiple-audio-zones": "Different areas need different sound", "operator-audio-control": "A technician will mix or mute microphones",
-  "usb-microphone-path": "Microphones connect directly to the meeting computer",
+  "usb-microphone-path": "Microphones connect by USB",
   "analogue-microphone-path": "Microphones connect to a separate audio mixer",
   "analogue-line-level-path": "An existing mixer provides the microphone sound",
   "phantom-powered-microphone": "Existing microphones need power from their mixer",
   "digital-audio-microphone-path": "An existing digital mixer provides sound",
   "dante-microphone-path": "Microphones use the building's audio network",
   "proprietary-network-microphone": "Microphones belong to an existing branded system",
-  "byod-byom": "A visitor's laptop uses the room camera and microphones",
-  "room-pc-uc": "The room meeting system uses the camera and microphones",
-  "switchable-host-usb": "Switch between the room system and a visitor's laptop",
-  "room-host-usb2": "Everyday call, touch screen, keyboard or mouse connections",
-  "usb3-high-bandwidth-path": "High-detail cameras or capture equipment need a faster connection",
-  "usb-extension-required": "The camera or other device is far from its computer",
   "commissioning-functional-test": "Check that every screen, camera, speaker and room control works",
   "commissioning-acceptance-criteria": "The customer needs to test and sign off the finished room",
   "commissioning-user-training": "Show everyday users how to use the room",
@@ -114,6 +110,7 @@ const optionWording: Record<string, string> = {
   "commissioning-unknown": "Not known yet — confirm before handover",
 };
 export function operationalQuestion(question: DiscoveryQuestion): DiscoveryQuestion {
+  if (question.contextualCopy) return question;
   const copy = wording[question.id];
   const byOthersRoute = question.id === "audio-route" && question.options.length > 0
     && question.options.every((option) => option.value.startsWith("switcher-feed-"));
@@ -164,7 +161,7 @@ export function sourceProfileForDeviceWorkflows(value: unknown): string[] {
   // source is installed in the room. Retain only the old profile flags for
   // user-provided and network-fed sources.
   if (devices.some(device => ["user-laptops", "mobile-tablet-sources"].includes(device))) profile.push("laptops-wireless-inputs");
-  if (devices.includes("network-remote-feeds")) profile.push("network-video-sources");
+  if (devices.some(device => ["network-remote-feeds", "avoip-feed-in", "avoip-feed-out"].includes(device))) profile.push("network-video-sources");
   if (!profile.length && devices.includes("unknown-source-devices")) profile.push("unknown-source-connectors");
   return profile;
 }
@@ -183,46 +180,136 @@ export function updateOperationalAnswer(
   value: string,
   syncSourceProfile = false,
 ): DiscoveryAnswers {
+  if (!question.options.some((option) => option.value === value) && getFullDiscoveryOptions(question.id).some((option) => option.value === value)) {
+    return previous;
+  }
   const sourceFeatures = question.id === "source-connection"
     ? normalizeLegacyDiscoveryAnswers(previous)["source-connection"]
     : previous[question.id];
   const next: DiscoveryAnswers = { ...previous, [question.id]: question.selectionMode === "multiple"
     ? wmDiscoveryToggleMultiSelectAnswer(question, sourceFeatures, value) : value };
-  if (syncSourceProfile && question.id === "source-device-workflows") {
-    Object.assign(next, syncSourceProfileFromDeviceWorkflows(next));
+  return reconcileOperationalAnswer(previous, next, question.id, syncSourceProfile);
+}
+
+export function reconcileOperationalAnswer(
+  previous: DiscoveryAnswers,
+  next: DiscoveryAnswers,
+  questionId: string,
+  syncSourceProfile: boolean,
+): DiscoveryAnswers {
+  next = applyDiscoveryPurposeScale(keepExplicitDiscoveryAnswer(next, questionId));
+  if (syncSourceProfile && questionId === "source-device-workflows") {
+    next = syncSourceProfileFromDeviceWorkflows(next);
   }
-  if (question.id === "audio") {
+  if (questionId === "audio") {
     const wasByOthers = [previous.audio].flat().includes("audio-by-others");
     const isByOthers = [next.audio].flat().includes("audio-by-others");
     if (wasByOthers !== isByOthers) delete next["audio-route"];
   }
-  if (question.id === "sources") delete next["source-count-exact"];
-  if (question.id === "displays") delete next["display-count-exact"];
-  let visibleQuestions = wmDiscoveryFilterUnifiedCommsQuestions(getVisibleDiscoveryQuestions(wmDiscoveryAnswerToText(next.opportunity), next), next);
-  const visibleDisplayBehaviour = visibleQuestions.find(row => row.id === "display-behaviour");
-  if (visibleDisplayBehaviour) {
-    const selected = wmDiscoveryNormaliseAnswerList(next["display-behaviour"]);
-    const stillAvailable = selected.filter(value => visibleDisplayBehaviour.options.some(option => option.value === value));
-    if (stillAvailable.length !== selected.length) {
-      next["display-behaviour"] = stillAvailable;
-      visibleQuestions = wmDiscoveryFilterUnifiedCommsQuestions(getVisibleDiscoveryQuestions(wmDiscoveryAnswerToText(next.opportunity), next), next);
-    }
+  const exactField: Record<string, string> = {
+    sources: "source-count-exact", displays: "display-count-exact",
+    "uc-camera-count": "camera-count-exact", "uc-microphone-count": "microphone-feed-count-exact",
+  };
+  const field = exactField[questionId];
+  if (field && next[field]) {
+    const band = wmDiscoveryAnswerToText(next[questionId]);
+    const count = Number(next[field]);
+    const ranges: Record<string, [number, number]> = {
+      one: [1, 1], "two-four": [2, 4], "three-four": [3, 4], "three-eight": [3, 8],
+      two: [2, 2], "five-eight": [5, 8], "five-plus": [5, 256], "nine-plus": [9, 256],
+    };
+    const name = Object.keys(ranges).sort((a, b) => b.length - a.length).find(prefix => band.startsWith(`${prefix}-`));
+    if (!name || count < ranges[name][0] || count > ranges[name][1]) delete next[field];
   }
-  const visible = new Set(visibleQuestions.map(row => row.id));
-  for (const key of Object.keys(next)) if (getFullDiscoveryOptions(key).length && !visible.has(key)) delete next[key];
+  // Removing an incompatible answer can close its own follow-ups. Recompute
+  // until the remaining governed answers all belong to the active paths.
+  let pruned: boolean;
+  let visible;
+  do {
+    pruned = false;
+    const questions = wmDiscoveryFilterUnifiedCommsQuestions(getVisibleDiscoveryQuestions(wmDiscoveryAnswerToText(next.opportunity), next), next);
+    visible = new Map(questions.map(question => [question.id, question.options]));
+    for (const [key, answer] of Object.entries(next)) {
+      const governedOptions = getFullDiscoveryOptions(key);
+      if (!governedOptions.length) continue;
+      const allowedOptions = visible.get(key);
+      const selected = wmDiscoveryNormaliseAnswerList(answer);
+      const remaining = selected.filter(value => allowedOptions?.some(option => option.value === value)
+        || (allowedOptions && !governedOptions.some(option => option.value === value)));
+      if (allowedOptions && remaining.length === selected.length) continue;
+
+      if (remaining.length > 0) next[key] = Array.isArray(answer) ? remaining : remaining[0];
+      else {
+        delete next[key];
+        if (exactField[key]) delete next[exactField[key]];
+      }
+      pruned = true;
+    }
+  } while (pruned);
+  // An exact count can be entered without choosing its approximate range.
+  // Close that count with the parent workflow even if there was no range to remove.
+  for (const id of ["uc-camera-count", "uc-microphone-count"]) {
+    if (!visible.has(id)) delete next[exactField[id]];
+  }
+  if (next["display-count-exact"] && Number(next["display-count-exact"]) < minimumDiscoveryDisplayFeeds(next)) {
+    delete next["display-count-exact"];
+  }
   return next;
 }
 export function refreshRoomLayout(answers: DiscoveryAnswers, notes: DiscoveryNotes, existing: ProjectTopology): ProjectTopology {
   const generated = generateProjectTopologyFromDiscovery({ answers, notes, application: wmDiscoveryAnswerToText(answers.opportunity) });
-  const retained = existing.devices.filter(device => !device.generatedByDiscovery && (device.sku || device.status === "confirmed"));
+  const generatedIds = new Set(generated.devices.map(device => device.id));
+  const removedInput = (id: string) => typeof answers["physical-source-inputs"] === "string" &&
+    id.startsWith("device-input-") && !generatedIds.has(id);
+  const pathStillExists = (path: { fromDeviceId: string; toDeviceId: string }) =>
+    !removedInput(path.fromDeviceId) && !removedInput(path.toDeviceId);
+  const signalRequirements = existing.signalRequirements?.filter(pathStillExists);
+  const signalExclusions = existing.signalExclusions?.filter(pathStillExists);
+  const generatedConnections = new Map(generated.connections.map(route => [route.id, route]));
+  const authoredRoutes = existing.connections.filter(route => {
+    if (!pathStillExists(route)) return false;
+    if (route.generatedByDiscovery !== undefined) return !route.generatedByDiscovery;
+    const proposed = generatedConnections.get(route.id);
+    return !existing.generatedFromDiscovery || !/^connection-\d+$/.test(route.id) || route.status === "confirmed" ||
+      Boolean(route.fromPort || route.toPort || route.lengthMode === "confirmed") ||
+      (proposed?.fromDeviceId === route.fromDeviceId && proposed.toDeviceId === route.toDeviceId &&
+        (route.transport !== proposed.transport || route.services.join() !== proposed.services.join()));
+  });
+  const authoredRouteIds = new Set(authoredRoutes.map(route => route.id));
+  const physicalPath = (route: ProjectTopology["connections"][number]) =>
+    JSON.stringify([route.fromDeviceId, route.fromUnit ?? 1, route.toDeviceId, route.toUnit ?? 1]);
+  const authoredPaths = new Set(authoredRoutes.map(physicalPath));
+  const proposedRoutes = generated.connections
+    .filter(route => !authoredPaths.has(physicalPath(route)))
+    .map(route => {
+      let id = route.id;
+      while (authoredRouteIds.has(id)) id = `discovery-${id}`;
+      return id === route.id ? route : { ...route, id };
+    });
+  const protectedDeviceIds = new Set([...authoredRoutes, ...(signalRequirements ?? []), ...(signalExclusions ?? [])]
+    .flatMap(route => [route.fromDeviceId, route.toDeviceId]));
+  const retained = existing.devices.filter(device => !removedInput(device.id) && (!device.generatedByDiscovery ||
+    device.status === "confirmed" || protectedDeviceIds.has(device.id)));
   const retainedIds = new Set(retained.map(device => device.id));
-  const locations = generated.locations.map(location => existing.locations.find(row => row.id === location.id) || location);
-  for (const location of existing.locations) if (!locations.some(row => row.id === location.id)) locations.push(location);
-  return { ...generated, locations, devices: [...generated.devices.filter(device => !retainedIds.has(device.id)), ...retained],
-    connections: generated.connections.map(connection => {
-      const previous = existing.connections.find(row => row.id === connection.id && row.fromDeviceId === connection.fromDeviceId && row.toDeviceId === connection.toDeviceId);
-      return previous ? { ...connection, lengthMode: previous.lengthMode, lengthMetres: previous.lengthMetres } : connection;
-    }) };
+  const previousDevices = new Map(existing.devices.map(device => [device.id, device]));
+  const refreshedDevices = generated.devices.filter(device => !retainedIds.has(device.id)).map(device => {
+    const unitLocationIds = previousDevices.get(device.id)?.unitLocationIds;
+    return unitLocationIds ? { ...device, unitLocationIds, locationId: device.quantity === 1 ? unitLocationIds[1] ?? device.locationId : device.locationId } : device;
+  });
+  const existingLocationIds = new Set(existing.locations.map(location => location.id));
+  const refreshed: ProjectTopology = {
+    ...generated,
+    mode: existing.mode,
+    createdAt: existing.createdAt,
+    locations: [...existing.locations, ...generated.locations.filter(location => !existingLocationIds.has(location.id))],
+    devices: [...refreshedDevices, ...retained],
+    connections: [...proposedRoutes, ...authoredRoutes],
+    signalRequirements,
+    operatingModes: existing.operatingModes,
+    signalExclusions,
+    technicalCheckRecords: existing.technicalCheckRecords,
+  };
+  return existing.roomPlan ? updateRoomPlan(refreshed, existing.roomPlan) : refreshed;
 }
 export function supportingRoomScope(answers: DiscoveryAnswers, topology: ProjectTopology): string[] {
   const contains = (id: string, value: string) => [answers[id]].flat().includes(value);

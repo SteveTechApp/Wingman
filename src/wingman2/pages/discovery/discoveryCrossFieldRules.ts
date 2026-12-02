@@ -97,15 +97,15 @@ export function auditDisplaysBehaviourPair(
  * seeding exactly one display contradicts "shared source routing across
  * several spaces/zones" (the interview help text for those scale options).
  */
+const SINGLE_AREA_DISPLAY_COUNTS = new Set([
+  "one-display", "two-displays", "three-eight-displays", "nine-plus-displays", "video-wall-output",
+]);
+
 export const DISPLAYS_ALLOWED_BY_SCALE: Record<string, ReadonlySet<string>> = {
+  "single-room": SINGLE_AREA_DISPLAY_COUNTS,
   "single-small-room": new Set(["one-display", "two-displays"]),
-  "single-large-room": new Set([
-    "one-display",
-    "two-displays",
-    "three-eight-displays",
-    "nine-plus-displays",
-    "video-wall-output",
-  ]),
+  "single-large-room": SINGLE_AREA_DISPLAY_COUNTS,
+  "single-venue-area": SINGLE_AREA_DISPLAY_COUNTS,
   "multi-room": new Set([
     "two-displays",
     "three-eight-displays",
@@ -191,19 +191,31 @@ export const UC_CAMERA_WORKFLOWS: ReadonlySet<string> = new Set([
   "camera-distribution-only",
 ]);
 
+export type CrossFieldAuditOptions = {
+  /**
+   * A default set seeds the camera alongside the workflow, so a camera workflow
+   * with no camera is a broken seed there. A saved capture is a room in
+   * progress: its workflow can be answered while the camera question is still
+   * open, so that pair is skipped unless the caller asks for the seed rule.
+   */
+  requireSeededCamera?: boolean;
+};
+
 export function auditUcPurposeCameraPair(
   set: FlatAnswerSet,
   source: string,
+  options: CrossFieldAuditOptions = {},
 ): string[] {
   const purposes = toList(set["uc-purpose"]);
   const cameras = toList(set["uc-camera"]);
+  const requireSeededCamera = options.requireSeededCamera !== false;
 
   const hasCameraWorkflow = purposes.some((value) =>
     UC_CAMERA_WORKFLOWS.has(value),
   );
   const problems: string[] = [];
 
-  if (hasCameraWorkflow && cameras.length === 0) {
+  if (requireSeededCamera && hasCameraWorkflow && cameras.length === 0) {
     problems.push(
       `${source}: uc-purpose includes a camera workflow but seeds no uc-camera`,
     );
@@ -234,12 +246,13 @@ export function auditUcPurposeCameraPair(
 export function auditCrossFieldDefaults(
   set: FlatAnswerSet,
   source: string,
+  options: CrossFieldAuditOptions = {},
 ): string[] {
   return [
     ...auditDisplaysBehaviourPair(set, source),
     ...auditScaleDisplaysPair(set, source),
     ...auditSourcesConnectionPair(set, source),
-    ...auditUcPurposeCameraPair(set, source),
+    ...auditUcPurposeCameraPair(set, source, options),
   ];
 }
 

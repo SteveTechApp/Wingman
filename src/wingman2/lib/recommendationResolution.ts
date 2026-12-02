@@ -104,3 +104,35 @@ export function resolveRecommendationCheck(
     answerInDiscovery: questionIds.length > 0,
   };
 }
+
+function isVerificationCheck(item: string): boolean {
+  return /^(?:technical evidence required\b|confirm installed route length\b|verify interface compatibility\b)/i.test(item.trim());
+}
+
+function questionKey(text: string): string {
+  return text.toLowerCase().replace(/^confirm\s+/, "")
+    .replace(/\s+[—–-]\s+what is the closest confirmed answer.*$/i, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+export function groupRecommendationChecks<Q extends { id: string; question: string }>(
+  items: readonly string[],
+  questions: readonly Q[],
+  hasAnswer: (id: string) => boolean,
+) {
+  const byId = new Map(questions.map(question => [question.id, question]));
+  const byPrompt = new Map(questions.map(question => [questionKey(question.question), question]));
+  const questionIds = new Set(byId.keys());
+  const roomQuestions = new Map<string, Q>();
+  const verification: string[] = [];
+
+  for (const item of new Set(items)) {
+    const direct = byPrompt.get(questionKey(item));
+    const ids = direct ? [direct.id] : resolveRecommendationCheck(item, questionIds).questionIds;
+    const target = isVerificationCheck(item) ? undefined : ids.find(id => !hasAnswer(id));
+    if (target) roomQuestions.set(target, byId.get(target)!);
+    else verification.push(item);
+  }
+
+  return { roomQuestions: [...roomQuestions.values()], verification };
+}

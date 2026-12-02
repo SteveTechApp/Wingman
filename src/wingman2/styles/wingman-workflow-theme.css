@@ -7077,53 +7077,26 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 { fo
 .wm-room-wizard-summary p strong { color:var(--wm-ref-muted); font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
 /* A question reads as one block: the question and its count, then the options. */
 .wm-room-wizard-prompt { margin:0; color:var(--wm-ref-copy); font-size:.8rem; line-height:1.55; }
-.wm-brief-questions { display:grid; gap:12px; }
 .wm-brief-question { display:grid; gap:11px; padding:14px; background:color-mix(in srgb, var(--wm-ref-panel) 72%, transparent); border:1px solid var(--wm-ref-border); border-radius:14px; }
-.wm-brief-question-head { display:flex; gap:12px; align-items:flex-start; justify-content:space-between; }
-.wm-brief-question-head h3 { margin:0; color:var(--wm-ref-text); font-size:.84rem; line-height:1.3; }
-.wm-brief-question-head p { margin:3px 0 0; color:var(--wm-ref-muted); font-size:.7rem; line-height:1.4; }
-.wm-brief-question .wm-brief-count { flex:0 0 auto; padding:3px 9px; color:var(--wm-ref-muted); font-size:.64rem; font-weight:800; letter-spacing:.04em; white-space:nowrap; background:color-mix(in srgb, var(--wm-ref-panel-strong) 70%, transparent); border:1px solid var(--wm-ref-border); border-radius:999px; }
 .wm-brief-question .wm-brief-count.is-selected { color:var(--wm-ref-aqua); border-color:color-mix(in srgb, var(--wm-ref-aqua) 46%, transparent); }
-.wm-essential-section-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-#root .wm-essential-section-nav button { display:flex; min-width:0; min-height:58px; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; color:var(--wm-ref-muted); font:inherit; text-align:left; background:color-mix(in srgb, var(--wm-ref-panel) 72%, transparent); border:1px solid var(--wm-ref-border); border-radius:11px; cursor:pointer; }
-#root .wm-essential-section-nav button:hover { color:var(--wm-ref-text); border-color:color-mix(in srgb, var(--wm-ref-aqua) 38%, var(--wm-ref-border)); }
-#root .wm-essential-section-nav button.is-active { color:var(--wm-ref-text); background:color-mix(in srgb, var(--wm-ref-aqua) 11%, var(--wm-ref-panel)); border-color:color-mix(in srgb, var(--wm-ref-aqua) 55%, transparent); box-shadow:inset 3px 0 0 var(--wm-ref-aqua); }
-.wm-essential-section-nav button > span:first-child { display:grid; gap:3px; min-width:0; }
-.wm-essential-section-nav button strong { color:var(--wm-ref-text); font-size:.76rem; line-height:1.25; }
-.wm-essential-section-nav button small { color:var(--wm-ref-muted); font-size:.64rem; line-height:1.35; }
-.wm-essential-section-nav button em { flex:0 0 auto; color:var(--wm-ref-aqua); font-size:.66rem; font-style:normal; font-variant-numeric:tabular-nums; }
 .wm-essential-section { display:grid; gap:16px; min-width:0; }
-.wm-essential-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--wm-ref-border); }
-.wm-essential-section-heading > div { display:grid; gap:3px; }
-.wm-essential-section-heading .wm-room-wizard-eyebrow { margin:0; }
-.wm-essential-section-heading h3 { margin:0; color:var(--wm-ref-text); font-size:1rem; line-height:1.2; }
-.wm-essential-section-heading > span { flex:0 0 auto; color:var(--wm-ref-muted); font-size:.68rem; font-variant-numeric:tabular-nums; }
 .wm-essential-site-details { display:grid; gap:10px; padding:12px; background:color-mix(in srgb, var(--wm-ref-panel) 45%, transparent); border:1px solid var(--wm-ref-border); border-radius:12px; }
 .wm-essential-site-details > summary { color:var(--wm-ref-text); font-size:.8rem; font-weight:800; cursor:pointer; }
 .wm-essential-site-details > p { margin:0; color:var(--wm-ref-muted); font-size:.72rem; line-height:1.45; }
 .wm-essential-section-controls { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:2px; }
 .wm-essential-section-controls button:disabled { opacity:.4; cursor:default; }
-.wm-brief-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 /* The input stays a real checkbox for the keyboard and the screen reader; the
    label is the card, so the tick sits where the eye already is. */
-.wm-brief-option { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px; align-items:start; margin:0; padding:10px 12px 10px 11px; font-size:.78rem; font-weight:500; color:var(--wm-ref-copy); text-align:left; background:color-mix(in srgb, var(--wm-ref-panel-strong) 82%, transparent); border:1px solid var(--wm-ref-border); border-radius:11px; cursor:pointer; transition:border-color 150ms ease, background 150ms ease, transform 150ms ease; }
-.wm-brief-option:hover { border-color:color-mix(in srgb, var(--wm-ref-aqua) 38%, var(--wm-ref-border)); transform:translateY(-1px); }
-.wm-brief-options .wm-brief-option input { position:absolute; width:1px; min-height:0; height:1px; margin:0; padding:0; overflow:hidden; opacity:0; pointer-events:none; }
-.wm-brief-option:has(input:focus-visible) { outline:2px solid var(--wm-ref-aqua); outline-offset:2px; }
 /* The page host colours every span it hosts (`.wingman-page-host span`), which
    outranks one class, so the card's own spans name their block to colour
    themselves: an empty box is what a rep reads as an option nobody has
    answered, and the label inherits the card so a chosen row is the one that
    brightens. */
-.wm-brief-option .wm-brief-option-tick { display:grid; width:17px; height:17px; margin-top:1px; place-items:center; color:transparent; font-size:.68rem; font-weight:900; line-height:1; background:color-mix(in srgb, var(--wm-ref-bg) 60%, transparent); border:1px solid var(--wm-ref-border); border-radius:5px; }
-.wm-brief-option .wm-brief-option-label { color:inherit; line-height:1.35; }
 /* A field's label in the wizard is muted by `.wm-room-wizard label`, which
    outranks the card's own one-class colour, so the card states its body-copy
    brightness at the same specificity as its chosen state below: an unread row
    is a row a rep skips. Order is what separates them, so this stays above. */
-.wm-room-wizard .wm-brief-option { color:var(--wm-ref-copy); }
 .wm-brief-option.is-selected { color:var(--wm-ref-text); background:color-mix(in srgb, var(--wm-ref-aqua) 13%, var(--wm-ref-panel)); border-color:color-mix(in srgb, var(--wm-ref-aqua) 58%, transparent); box-shadow:inset 3px 0 0 var(--wm-ref-aqua); }
-.wm-brief-option.is-selected .wm-brief-option-tick { color:var(--wm-ref-bg); background:var(--wm-ref-aqua); border-color:var(--wm-ref-aqua); }
 .wm-room-wizard-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
 /* The page host finishes every button it hosts, so an option card states its own
    size and finish behind #root — the same reason the wall builder's controls do. */
@@ -7226,8 +7199,6 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 { fo
 .wm-capture-mode-copy small { color:var(--wm-ref-muted); font-size:.7rem; line-height:1.4; }
 @media (max-width: 720px) {
   .wm-capture-mode { grid-template-columns:minmax(0,1fr); }
-  .wm-essential-section-nav { display:flex; overflow-x:auto; padding-bottom:4px; scroll-snap-type:x proximity; }
-  #root .wm-essential-section-nav button { flex:0 0 min(240px,78vw); scroll-snap-align:start; }
 }
 /* The expert header is one control rail: session source, capture depth, client
    details and the way back to the short brief all stay beside the room. */
@@ -7296,20 +7267,12 @@ html[data-wingman-ui-mode="unguided"][data-wingman-route="discovery"] .wm-captur
 .wm-guided-entry-go { display:inline-flex; align-items:center; gap:6px; color:var(--wm-ref-aqua); font-size:.7rem; font-weight:800; letter-spacing:.04em; white-space:nowrap; }
 .wm-guided-entry-go svg { width:15px; height:15px; }
 .wm-guided-panel { padding:clamp(15px,2vw,22px); background:linear-gradient(150deg, var(--wm-ref-panel-strong), var(--wm-ref-panel-soft)); border:1px solid var(--wm-ref-border); border-radius:var(--wm-ref-radius); box-shadow:var(--wm-ref-shadow-soft); }
-.wm-guided-header { display:grid; gap:14px; }
-.wm-guided-header-main { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:16px; }
-.wm-guided-header-copy { display:grid; gap:5px; flex:1 1 320px; min-width:0; }
-.wm-guided-header-copy .wm-guided-eyebrow { margin:0; color:var(--wm-ref-aqua); font-size:.66rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-#root .wm-guided-title { margin:0; color:var(--wm-ref-text); font-size:clamp(1.15rem,1.5vw,1.32rem) !important; line-height:1.15; letter-spacing:-0.02em; text-wrap:balance; }
 .wm-guided-copy { max-width:70ch; margin:0; color:var(--wm-ref-copy); font-size:.78rem; line-height:1.5; }
-.wm-guided-header-copy .wm-guided-note { margin:0; color:var(--wm-ref-aqua); font-size:.72rem; line-height:1.45; }
-.wm-guided-header-copy .wm-guided-note.is-warning { color:var(--wm-warning); }
 .wm-guided-meter { display:grid; gap:6px; }
 .wm-guided-meter-line { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:var(--wm-ref-muted); font-size:.68rem; font-weight:700; letter-spacing:.02em; }
 .wm-guided-meter-line b { color:var(--wm-ref-aqua); font-size:.8rem; font-variant-numeric:tabular-nums; }
 .wm-guided-meter-track { height:5px; overflow:hidden; background:color-mix(in srgb, var(--wm-ref-bg) 72%, transparent); border-radius:999px; }
 .wm-guided-meter-track > span { display:block; height:100%; background:linear-gradient(90deg, var(--wm-ref-aqua), var(--wm-ref-cyan)); border-radius:inherit; transition:width 220ms ease; }
-.wm-guided-chips { display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding-top:12px; border-top:1px solid var(--wm-ref-border); }
 #root .wm-guided-chip { display:inline-flex; flex:0 0 auto; align-items:center; gap:6px; min-height:0; padding:6px 11px; color:var(--wm-ref-muted); font:inherit; font-size:.71rem; font-weight:750; white-space:nowrap; background:transparent; border:1px solid var(--wm-ref-border); border-radius:999px; box-shadow:none; text-shadow:none; cursor:pointer; }
 #root .wm-guided-chip:not(:disabled):hover { color:var(--wm-ref-text); border-color:color-mix(in srgb, var(--wm-ref-aqua) 40%, var(--wm-ref-border)); box-shadow:none; transform:none; }
 #root .wm-guided-chip.is-active { color:var(--wm-ref-bg); background:var(--wm-ref-aqua); border-color:transparent; }
@@ -7403,7 +7366,6 @@ html[data-wingman-ui-mode="unguided"][data-wingman-route="discovery"] .wm-captur
 .wm-guided-summary-actions { display:flex; flex-wrap:wrap; gap:8px; padding-top:13px; border-top:1px solid var(--wm-ref-border); }
 .wm-guided-empty { display:grid; justify-items:center; gap:12px; padding:34px 18px; color:var(--wm-ref-muted); }
 @media(max-width:760px) {
-  .wm-guided-header-main { display:grid; }
   #root .wm-guided-entry-card { grid-template-columns:34px minmax(0,1fr); }
   .wm-guided-entry-go { display:none; }
   .wm-guided-trail-row { grid-template-columns:1fr; }
@@ -7417,7 +7379,7 @@ html[data-wingman-ui-mode="unguided"][data-wingman-route="discovery"] .wm-captur
 .wingman-shell .wingman-topbar .wm-topbar-mode-toggle button { display:block; min-height:36px; padding:8px 14px; border:0; border-radius:7px; background:transparent; color:#d9edf5; font-size:13px; font-weight:650; white-space:nowrap; cursor:pointer; }
 .wingman-shell .wingman-topbar .wm-topbar-mode-toggle button[aria-pressed="true"] { background:#53e0e8; color:#04232c; }
 @media(max-width:1080px) {
-  .wm-brief-options,.wm-room-wizard-options,.wm-expert-question .wm-room-wizard-options { grid-template-columns:1fr; }
+  .wm-room-wizard-options, .wm-expert-question .wm-room-wizard-options { grid-template-columns:1fr; }
 }
 @media(max-width:760px) {
   .wm-room-wizard-layout { grid-template-columns:1fr; }

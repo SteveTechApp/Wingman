@@ -1,3 +1,7 @@
+import { CarriedRoomFacts } from "../../components/CarriedRoomFacts";
+import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
+import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
+import { RoomCablePlanning } from "./RoomCablePlanning";
 import { RoomConnectionsEditor } from "./RoomConnectionsEditor";
 import { useEffect, useRef, useState } from "react";
 import { EquipmentLibraryPanel } from "../../components/EquipmentLibraryPanel";
@@ -6,6 +10,7 @@ import { addEquipmentToRoom } from "../../lib/equipmentLibrary";
 import type { ProjectTopology } from "../../lib/projectTopology";
 import { projectTopologyEndToEndPathLines, projectTopologyEvidenceLines, projectTopologyMissingInformation, projectTopologySignalRequirementLines, projectTopologyTechnicalChecks } from "../../lib/projectTopologyReview";
 import { operationalQuestion, roomEquipmentSchedule, supportingRoomScope, updateOperationalAnswer } from "./operationalDiscovery";
+import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { DiscoveryRoomLocations } from "./DiscoveryRoomLocations";
 import { RoomEndpointEditor } from "./RoomEndpointEditor";
 import { DiscoverySiteConditions } from "./DiscoverySiteConditions";
@@ -13,7 +18,6 @@ import { RoomDimensionsFields, roomDimensionsSummary } from "./RoomDimensionsFie
 import { DiscoveryCaptureSuggestion } from "./DiscoveryCaptureSuggestion";
 import { getQuestionView } from "./discoveryAnswerUtils";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
-import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 
 const journey = [
   { id: "room", label: "Room & people", matches: (id: string) => ["opportunity", "scale"].includes(id) },
@@ -29,11 +33,12 @@ type Props = {
   questions: DiscoveryQuestion[]; answers: DiscoveryAnswers; notes: DiscoveryNotes;
   activeIndex: number; onActiveIndexChange: (index: number) => void;
   onAnswersChange: (updater: DiscoveryAnswers | ((previous: DiscoveryAnswers) => DiscoveryAnswers)) => void;
+  onReviewAnswer?: ReviewDiscoveryAnswer;
   onNotesChange: (updater: DiscoveryNotes | ((previous: DiscoveryNotes) => DiscoveryNotes)) => void;
   onConfirm: (id: string, confirmed: boolean) => void;
   topology: ProjectTopology; onTopologyChange: (next: ProjectTopology) => void;
   onBuildLayout?: () => void;
-  onSave: () => void; savePending?: boolean; onReviewAnswer?: ReviewDiscoveryAnswer; onExport: () => void; onComplete: () => void;
+  onSave: () => void; savePending?: boolean; onReviewDrawings?: () => void; onExport: () => void; onComplete: () => void;
   savedMessage: string; designDirection: string; reviewRequested?: boolean;
   confirmed?: Record<string, boolean>;
   onConfirmCaptureSuggestion: (questionId: string, values: string[], confidence?: "high" | "matched" | "low") => void;
@@ -66,6 +71,11 @@ export function DiscoveryRoomWizard(props: Props) {
         : records.filter((record) => record.checkId !== checkId),
     });
   };
+  // The builder is a capture surface too: its review has to show the room the
+  // answers decided, from the same record and the same read-only panel, so a rep
+  // authoring a template reads one room rather than a design with no room above
+  // it.
+  const roomDecision = deriveDiscoveryRoomDecision(answers);
   const journeySteps = journey.map(step => ({ ...step, firstIndex: questions.findIndex(row => step.matches(row.id)) })).filter(step => step.firstIndex >= 0);
   const activeJourney = journeySteps.findIndex(step => step.matches(question.id));
   const choose = (value: string) => {
@@ -94,7 +104,12 @@ export function DiscoveryRoomWizard(props: Props) {
           props.onConfirm(question.id, false);
         }} /></label>}
         {question.id === "scale" && <><div className="wm-room-wizard-fields"><label>{notes["room-occupancy"]?.startsWith("Starting estimate") ? "Expected number of people (starting estimate)" : "Expected number of people"}<input type="number" min="1" value={String(answers["room-occupancy"] || "")} onChange={event => props.onAnswersChange(previous => ({ ...previous, "room-occupancy": event.target.value }))} />{notes["room-occupancy"] && <small>{notes["room-occupancy"]}</small>}</label><RoomDimensionsFields idPrefix="guided" answers={answers} onChange={props.onAnswersChange} /></div><DiscoverySiteConditions answers={answers} onChange={props.onAnswersChange} compact /></>}
-        {question.id === "locations-connections" ? <DiscoveryRoomLocations topology={topology} onChange={props.onTopologyChange} /> : <div className="wm-room-wizard-options">{question.options.map(option => <button className="wm-room-wizard-option" type="button" key={option.value} aria-pressed={selected.includes(option.value)} onClick={() => choose(option.value)}>{option.label}</button>)}</div>}
+        {question.id === "locations-connections" ? <>
+          <RoomCablePlanning topology={topology} onChange={props.onTopologyChange} answers={answers} />
+          <details><summary>Add positions and devices</summary><DiscoveryRoomLocations topology={topology} onChange={props.onTopologyChange} /></details>
+        </>
+          : question.id === "usb" ? <DiscoveryUsbOptions options={question.options} answer={answers.usb} onSelect={choose} />
+          : <div className="wm-room-wizard-options">{question.options.map(option => <button className="wm-room-wizard-option" type="button" key={option.value} aria-pressed={selected.includes(option.value)} onClick={() => choose(option.value)}>{option.label}</button>)}</div>}
         <label>Tell Wingman how people will use this<textarea value={notes[question.id] || ""} onChange={event => { props.onNotesChange(previous => ({ ...previous, [question.id]: event.target.value })); props.onConfirm(question.id, false); }} placeholder={question.capturePlaceholder} /></label>
         <VoiceRequestCapture compact onTranscript={text => {
           props.onNotesChange(previous => ({ ...previous, [question.id]: appendTranscriptNote(previous[question.id] || "", text) }));
@@ -114,6 +129,7 @@ export function DiscoveryRoomWizard(props: Props) {
         <details><summary>Add a researched product from your equipment library</summary><EquipmentLibraryPanel locations={topology.locations} onSelect={(item, location, quantity) => props.onTopologyChange(addEquipmentToRoom(topology, item, location, quantity))} /></details>
         <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("questions")}>Back to requirements</button><button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-review-brief" onClick={() => setStage("review")}>Review room brief</button></div>
       </> : <>
+        {roomDecision && <CarriedRoomFacts answers={answers} decision={roomDecision} />}
         <p>{props.designDirection || "This review is based on the room and routes you specify. No market template or product path is required."}</p>
         <h3>Sources, processing and destinations</h3><ul>{roomEquipmentSchedule(topology).map((row, index) => <li key={index}>{row}</li>)}</ul>
         <h3>Required source-to-destination paths</h3>{requiredSignalPaths.length ? <ul>{requiredSignalPaths.map((row, index) => <li key={index}>{row}</li>)}</ul> : <p>The required source-to-destination pairings and services have not been recorded yet.</p>}
@@ -130,7 +146,7 @@ export function DiscoveryRoomWizard(props: Props) {
         <h3>Room and site conditions</h3><ul>{Object.entries(answers).filter(([id, value]) => id.startsWith("site-") && id !== "site-survey" && Boolean(value)).map(([id, value]) => <li key={id}><strong>{id.replace("site-", "").replaceAll("-", " ")}</strong>: {String(value)}</li>)}</ul>
         <h3>Open design checks</h3>{openDesignItems.length ? <ul>{openDesignItems.map((row) => <li key={row}>{row}</li>)}</ul> : <p>No topology gaps are currently recorded. Confirm site measurements, product compatibility, specialist calculations and acceptance criteria before issuing the design.</p>}
         <p>Equipment names and routes describe the design intent. Confirm exact specifications, quantities, compatibility and installation conditions before issue.</p>
-        <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("equipment")}>Edit room design</button><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { onActiveIndexChange(0); setStage("questions"); }}>Review requirements</button><button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-save-brief" onClick={props.onSave} disabled={props.savePending}>{props.templateAuthoring ? "Save Custom Template" : "Save room brief"}</button><button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-export-brief" onClick={props.onExport}>Export completion brief</button>{!props.templateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-find-products" onClick={props.onComplete}>Find products for this design</button>}</div>
+        <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("equipment")}>Edit room design</button><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { onActiveIndexChange(0); setStage("questions"); }}>Review requirements</button>        <button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-save-brief" onClick={props.onSave} disabled={props.savePending}>{props.templateAuthoring ? "Save Custom Template" : "Save room brief"}</button><button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-export-brief" onClick={props.onExport}>Export completion brief</button>{props.onReviewDrawings && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onReviewDrawings}>Review drawings</button>}{!props.templateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-find-products" onClick={props.onComplete}>Find products for this design</button>}</div>
       </>}
       <p className="wm-discovery-save-status" data-testid="discovery-save-status" role="status" aria-live="polite" aria-atomic="true">{props.savedMessage}</p>
     </div><aside className="wm-room-wizard-summary" aria-label="Your room so far"><h3>Your room so far</h3>

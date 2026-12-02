@@ -1,8 +1,10 @@
-import { normaliseProjectTopology, PROJECT_TRANSPORT_OPTIONS, type ProjectConnectionScope, type ProjectConnectionService, type ProjectDevice } from "./projectTopology";
+import { projectRouteCableCheck } from "./projectRouteCableCheck";
+import { normaliseProjectTopology, PROJECT_TRANSPORT_OPTIONS, projectDeviceLocationId, type ProjectConnectionScope, type ProjectConnectionService, type ProjectDevice } from "./projectTopology";
 
 export function projectTopologyLongestRun(value: unknown): number | undefined {
   const topology = normaliseProjectTopology(value);
   const values = topology.connections
+    .filter((route) => route.lengthMode !== "unknown")
     .map((item) => item.lengthMetres)
     .filter((item): item is number => typeof item === "number" && Number.isFinite(item));
   return values.length ? Math.max(...values) : undefined;
@@ -28,6 +30,7 @@ export type ProjectTopologyTechnicalCheck = {
 export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyTechnicalCheck[] {
   const topology = normaliseProjectTopology(value);
   const checks: Array<Omit<ProjectTopologyTechnicalCheck, "status" | "evidence" | "evidenceFingerprint">> = [];
+  const transportBlockers = new Set<string>();
   const deviceById = new Map(topology.devices.map((device) => [device.id, device]));
   const label = (deviceId: string, unit: number) => {
     const device = deviceById.get(deviceId);
@@ -38,11 +41,13 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
     const to = deviceById.get(connection.toDeviceId);
     const fromPort = from?.ports?.find((port) => port.id === connection.fromPort);
     const toPort = to?.ports?.find((port) => port.id === connection.toPort);
+    const cable = projectRouteCableCheck(connection, from, to);
+    if (cable?.blocked) transportBlockers.add(`compatibility-${connection.id}`);
     checks.push({
       id: `compatibility-${connection.id}`,
       category: "compatibility",
       title: `Verify interface compatibility: ${label(connection.fromDeviceId, connection.fromUnit ?? 1)} → ${label(connection.toDeviceId, connection.toUnit ?? 1)}`,
-      detail: `Confirm both connector types, signal format, resolution/frame rate, HDCP/EDID behavior where applicable, and that the selected transport supports every required service. Verify the route is within the transport and selected product's published distance limits. Current record: ${fromPort?.connector ?? "source connector TBC"} → ${toPort?.connector ?? "receiving connector TBC"}; ${connection.transport}. Use manufacturer documentation or installed-equipment evidence.`,
+      detail: `Confirm both connector types, signal format, resolution/frame rate, HDCP/EDID behavior where applicable, and that the selected transport supports every required service. Verify the route is within the transport and selected product's published distance limits. Current record: ${fromPort?.connector ?? "source connector TBC"} → ${toPort?.connector ?? "receiving connector TBC"}; ${connection.transport}. Use manufacturer documentation or installed-equipment evidence.${cable ? ` ${cable.detail}` : ""}`,
     });
     if (["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(connection.transport)
       || connection.services.some((service) => ["av-over-ip", "dante-aes67"].includes(service))) {
@@ -100,7 +105,7 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
     }
     const evidenceFingerprint = JSON.stringify(evidenceContext);
     const record = (topology.technicalCheckRecords ?? []).find((item) => item.checkId === check.id);
-    const verified = Boolean(record?.evidenceFingerprint && record.evidenceFingerprint === evidenceFingerprint);
+    const verified = !transportBlockers.has(check.id) && Boolean(record?.evidenceFingerprint && record.evidenceFingerprint === evidenceFingerprint);
     return { ...check, evidenceFingerprint, status: verified ? "verified" : "open", evidence: verified ? record?.evidence : undefined };
   });
 }
@@ -158,7 +163,9 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
   const missing: string[] = [];
   if (!topology.devices.length) missing.push("Add the sources, processing devices and destinations required by this room.");
   if (!topology.connections.length && topology.devices.length) missing.push("Define the signal routes between the required endpoints and any processing devices.");
-  if (topology.devices.some((item) => !item.locationId || item.status === "unknown")) {
+  const unknownLocationIds = new Set(topology.locations.filter(location => location.type === "unknown").map(location => location.id));
+  if (topology.devices.some(item => !item.locationId || item.status === "unknown"
+    || Object.values(item.unitLocationIds ?? {}).some(id => unknownLocationIds.has(id)))) {
     missing.push("Confirm the location and identity of devices still marked unknown.");
   }
   if (topology.devices.some((item) => !item.ownership || item.ownership === "unassigned")) {
@@ -216,6 +223,12 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
   }
   if (topology.connections.some((item) => item.status === "unknown")) {
     missing.push("Review routes that are still marked to confirm.");
+  }
+  for (const connection of topology.connections) {
+    const cable = projectRouteCableCheck(connection,
+      topology.devices.find(device => device.id === connection.fromDeviceId),
+      topology.devices.find(device => device.id === connection.toDeviceId));
+    if (cable?.blocked) missing.push(cable.detail);
   }
   if (topology.connections.some((item) => item.transport === "unknown")) {
     missing.push("Confirm the transport type for connections still marked unknown.");
@@ -458,14 +471,15 @@ export function projectTopologyEvidenceLines(value: unknown): string[] {
         ? `length value to confirm (${connection.lengthMode})`
         : `${connection.lengthMetres} m ${connection.lengthMode}`;
     return [
-      `${unitName(from, connection.fromUnit ?? 1)}${portName(from, connection.fromPort) ? ` · ${portName(from, connection.fromPort)}` : " · output to confirm"} (${locationById.get(from?.locationId ?? "") ?? "unknown location"})`,
+      `${unitName(from, connection.fromUnit ?? 1)}${portName(from, connection.fromPort) ? ` · ${portName(from, connection.fromPort)}` : " · output to confirm"} (${locationById.get(projectDeviceLocationId(from, connection.fromUnit)) ?? "unknown location"})`,
       "to",
-      `${unitName(to, connection.toUnit ?? 1)}${portName(to, connection.toPort) ? ` · ${portName(to, connection.toPort)}` : " · input to confirm"} (${locationById.get(to?.locationId ?? "") ?? "unknown location"})`,
+      `${unitName(to, connection.toUnit ?? 1)}${portName(to, connection.toPort) ? ` · ${portName(to, connection.toPort)}` : " · input to confirm"} (${locationById.get(projectDeviceLocationId(to, connection.toUnit)) ?? "unknown location"})`,
       transportLabel.get(connection.transport) ?? connection.transport,
       connection.services.length ? connection.services.join(" + ") : "service to confirm",
       length,
+      connection.estimateReason ? `basis: ${connection.estimateReason}` : "",
       `route ${connection.status}`,
-    ].join(" | ");
+    ].filter(Boolean).join(" | ");
   });
 }
 

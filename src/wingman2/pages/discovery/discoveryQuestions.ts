@@ -1,3 +1,10 @@
+import { derivedDiscoveryDisplayFeeds, isStandalonePrimaryDisplay, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
+import { readDiscoverySourceInputs } from "../../lib/discoverySourceInputs";
+import { discoveryEnvironmentQuestion, isSportsVenue } from "./discoveryEnvironmentQuestions";
+import { discoveryCompatibleOptions, requiresDiscoveryVideoNetwork } from "./discoveryCompatibleOptions";
+import { isNetworkDistributionExcluded } from "../../lib/discoveryNetworkScope";
+import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, WIRED_CAMERA_TYPES } from "../../lib/discoveryCameraBridges";
+import { inferredDiscoveryCameraDestination } from "../../lib/discoveryCameraRouting";
 // Discovery question definitions, application-specific question sets, and the
 // per-step guidance/strategy. Extracted verbatim from DiscoveryPage.tsx so the
 // question data and selection logic live outside the React component.
@@ -39,25 +46,25 @@ export function getDiscoveryQuestionLabel(questionId: string): string {
 // and the site/network details needed to validate the signal paths. The Expert
 // builder keeps its governed section order and exposes every technical field.
 const focusedQuestionOrder = [
-  "opportunity", "scale", "sources", "source-device-workflows",
-  "uc-purpose", "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count",
-  "uc-multi-camera-path", "uc-camera-routing", "byod-connection-points", "wireless-presentation-operation", "usb",
-  "primary-display", "displays", "repeater-displays", "display-behaviour", "signal-standard",
+  "opportunity", "scale", "source-device-workflows", "sources", "byod-connection-points", "wireless-presentation-operation",
+  "uc-purpose", "stream-feed", "stream-audience", "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count",
+  "uc-multi-camera-path", CAMERA_BRIDGE_VIEWS, "uc-camera-routing", "usb", "usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation",
+  "primary-display", "repeater-displays", "displays", "display-behaviour", "signal-standard",
   "multiview-destination", "multiview-operation", "audio", "audio-route",
   "audio-zones", "audio-programme", "uc-microphones", "uc-microphone-connection",
-  "uc-microphone-count", "uc-audio-processing", "room-acoustics", "control", "network-path",
+  "uc-microphone-count", "uc-audio-processing", "room-acoustics", "control", "control-operation", "remote-management", "network-path",
   "site-survey", "locations-connections", "avoip-profile", "video-wall-technology", "video-wall-purpose",
   "commissioning",
 ];
 const focusedQuestionRank = new Map(focusedQuestionOrder.map((id, index) => [id, index]));
 
-export function orderFocusedDiscoveryQuestions(questions: DiscoveryQuestion[]): DiscoveryQuestion[] {
+export function orderFocusedDiscoveryQuestions(questions: DiscoveryQuestion[], includeSourceCount = false): DiscoveryQuestion[] {
   return questions
     // Source origin (installed, user-provided or network) is covered by the
     // more concrete device/feed choices in the preceding question. Keep the
     // legacy profile available to Expert and existing room records, but avoid
     // asking Focused users to answer the same thing twice.
-    .filter((question) => question.id !== "source-connection")
+    .filter(({ id }) => id !== "source-connection" && (id !== "sources" || includeSourceCount))
     .map((question, sourceIndex) => ({ question, sourceIndex }))
     .sort((left, right) =>
       (focusedQuestionRank.get(left.question.id) ?? focusedQuestionOrder.length + left.sourceIndex)
@@ -74,7 +81,16 @@ function insertAfter(questions: DiscoveryQuestion[], afterId: string, additions:
 }
 
 function getApplicationDiscoveryQuestions(selectedApplication: string): DiscoveryQuestion[] {
-  const questions = [...baseDiscoveryQuestions];
+  const beside = new Map([
+    ["usb", ["usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation"]],
+    ["control", ["control-operation", "remote-management"]],
+    ["uc-purpose", ["stream-feed", "stream-audience"]],
+  ]);
+  const followUps = new Set(Array.from(beside.values()).flat());
+  const questions = baseDiscoveryQuestions.filter(question => !followUps.has(question.id)).flatMap(question => [
+    question,
+    ...baseDiscoveryQuestions.filter(candidate => beside.get(question.id)?.includes(candidate.id)),
+  ]);
   const byId = (id: string) => operationalWorkflowQuestions.find((step) => step.id === id)!;
   insertAfter(questions, "source-connection", [byId("source-device-workflows"), byId("wireless-presentation-operation")]);
   insertAfter(questions, "uc-multi-camera-path", [byId("byod-connection-points")]);
@@ -101,9 +117,6 @@ export function getVisibleDiscoveryQuestions(
   answers: DiscoveryAnswers = {},
 ): DiscoveryQuestion[] {
   const withApplicationQuestions = getApplicationDiscoveryQuestions(selectedApplication);
-  const ucPurposeValue = Array.isArray(answers["uc-purpose"])
-    ? answers["uc-purpose"][0] ?? ""
-    : String(answers["uc-purpose"] ?? "");
   const microphoneValues = Array.isArray(answers["uc-microphones"])
     ? answers["uc-microphones"]
     : [String(answers["uc-microphones"] ?? "")].filter(Boolean);
@@ -122,6 +135,7 @@ export function getVisibleDiscoveryQuestions(
   const cameraCount = Array.isArray(answers["uc-camera-count"])
     ? answers["uc-camera-count"][0] ?? ""
     : String(answers["uc-camera-count"] ?? "");
+  const displayFeeds = derivedDiscoveryDisplayFeeds(answers);
   const displayCount = Array.isArray(answers.displays)
     ? answers.displays[0] ?? ""
     : String(answers.displays ?? "");
@@ -131,25 +145,30 @@ export function getVisibleDiscoveryQuestions(
   const repeaterCount = Array.isArray(answers["repeater-displays"])
     ? answers["repeater-displays"][0] ?? ""
     : String(answers["repeater-displays"] ?? "");
-  const hasCameraWorkflow = ucPurposeValues.some((value) =>
-    ["video-conferencing", "recording-streaming", "live-stream-out", "camera-distribution-only"].includes(value),
-  ) || sourceDeviceValues.includes("cameras-production");
+  const hasCallWorkflow = ucPurposeValues.some((value) => ["video-conferencing", "conferencing-recording"].includes(value));
+  const hasRecordingWorkflow = ucPurposeValues.some((value) => ["recording-streaming", "conferencing-recording"].includes(value));
+  const hasStreamWorkflow = ucPurposeValues.includes("live-stream-out");
+  const hasCaptureWorkflow = hasRecordingWorkflow || hasStreamWorkflow;
+  const hasMicrophoneWorkflow = hasCallWorkflow || hasCaptureWorkflow || ucPurposeValues.includes("microphones-only");
+  const ucScopeKnown = ucPurposeValues.length > 0 && !ucPurposeValues.includes("unknown-uc");
+  const streamFeed = String(answers["stream-feed"] ?? "");
+  const streamCanUseCamera = hasStreamWorkflow && streamFeed !== "stream-presentation";
+  const streamNeedsCamera = streamCanUseCamera && ["stream-camera", "stream-mixed"].includes(streamFeed);
+  const hasSeparateCameraWorkflow = hasCallWorkflow || hasRecordingWorkflow || ucPurposeValues.includes("camera-distribution-only")
+    || (!ucPurposeValues.includes("no-uc") && sourceDeviceValues.includes("cameras-production"));
+  const hasCameraWorkflow = hasSeparateCameraWorkflow || streamCanUseCamera;
   const noCameraSource = cameraValues.includes("no-camera-source");
-  const hasMultipleCameras = ["two-cameras", "three-four-cameras", "five-plus-cameras"].includes(cameraCount);
-  const audioByOthers = (Array.isArray(answers.audio) ? answers.audio : [String(answers.audio ?? "")]).includes("audio-by-others");
+  const exactCameraCount = Number(answers["camera-count-exact"]);
+  const hasMultipleCameras = Number.isInteger(exactCameraCount) && exactCameraCount > 0 && exactCameraCount <= 256
+    ? exactCameraCount > 1 : ["two-cameras", "three-four-cameras", "five-plus-cameras"].includes(cameraCount);
+  const audioValues = [answers.audio].flat().filter(Boolean);
+  const audioByOthers = audioValues.includes("audio-by-others");
+  const displayPlaybackOnly = audioValues.length === 1 && audioValues.includes("display-audio");
 
-  const detailedUcSteps = new Set([
-    "uc-platform",
-    "uc-camera",
-    "uc-camera-routing",
-    "uc-microphones",
-    "uc-microphone-connection",
-    "uc-microphone-count",
-    "uc-audio-processing",
-    "usb",
-  ]);
-  const cameraDesignSteps = new Set(["uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-routing"]);
+  const cameraDesignSteps = new Set(["uc-camera", "uc-camera-count", "uc-multi-camera-path", CAMERA_BRIDGE_VIEWS, "uc-camera-routing"]);
+  const microphoneDetailSteps = new Set(["uc-microphone-connection", "uc-microphone-count", "uc-audio-processing"]);
 
+  const usbValues = [answers.usb].flat();
   const sourceProfileValues = Array.isArray(answers["source-connection"]) ? answers["source-connection"] : [String(answers["source-connection"] ?? "")];
   const displayBehaviourValues = Array.isArray(answers["display-behaviour"]) ? answers["display-behaviour"] : [String(answers["display-behaviour"] ?? "")];
   const wallPurpose = Array.isArray(answers["video-wall-purpose"]) ? answers["video-wall-purpose"][0] : answers["video-wall-purpose"];
@@ -160,60 +179,61 @@ export function getVisibleDiscoveryQuestions(
   const wirelessRelevant = byodConnectionValues.includes("byod-wireless-receiver")
     || sourceProfileValues.includes("mixed-hdmi-usbc")
     || sourceDeviceValues.includes("wireless-casting-source");
+  const numberOfSpaces = Number(answers["physical-space-count"]);
+  const spansMultipleSpaces = Number.isInteger(numberOfSpaces) && numberOfSpaces > 1;
   const networkPathRelevant = selectedApplication === "av-over-ip"
-    || sourceProfileValues.includes("network-video-sources")
-    || sourceDeviceValues.includes("network-remote-feeds")
-    || ucPurposeValues.includes("live-stream-out")
-    || answers["uc-multi-camera-path"] === "multi-camera-ndi"
+    || requiresDiscoveryVideoNetwork(answers)
+    || spansMultipleSpaces
+    || hasStreamWorkflow
     || Boolean(answers["avoip-profile"]);
+  const minimumDisplayFeeds = minimumDiscoveryDisplayFeeds(answers);
+  const exactDisplayFeeds = Number(answers["display-count-exact"]);
+  const validExactDisplayFeeds = Number.isInteger(exactDisplayFeeds) && exactDisplayFeeds >= minimumDisplayFeeds && exactDisplayFeeds <= 256;
+  const singleDisplayFeed = displayFeeds ? displayFeeds.max === 1
+    : validExactDisplayFeeds ? exactDisplayFeeds === 1
+    : minimumDisplayFeeds === 1 && ["one-display", "video-wall-output"].includes(displayCount);
 
   return withApplicationQuestions.filter((step) => {
+    if (step.id === "usb-kvm-operation" && !usbValues.includes("remote-kvm")) return false;
+    if (step.id === "usb-touch-operation" && !usbValues.includes("interactive-usb")) return false;
+    if (step.id === "usb-peripheral-operation" && !usbValues.includes("switchable-host-usb")) return false;
+    if (["stream-feed", "stream-audience"].includes(step.id) && !hasStreamWorkflow) return false;
+    if (step.id === "control-operation" && ![answers.control].flat().some(value => value && !["unknown-control", "no-user-control"].includes(value))) return false;
+    if (step.id === "uc-platform" && !hasCallWorkflow) return false;
+    if (step.id !== "audio-route" && discoveryAudioQuestions.some((question) => question.id === step.id)
+      && displayPlaybackOnly) return false;
     if (discoveryAudioQuestions.some((question) => question.id === step.id) && !discoveryHasAudio(answers)) return false;
     if (audioByOthers && ["audio-zones", "audio-programme", "room-acoustics", "uc-microphones", "uc-microphone-connection", "uc-microphone-count", "uc-audio-processing"].includes(step.id)) return false;
-    if (step.id === "network-path" && selectedApplication !== "av-over-ip" && !networkPathRelevant && !["multi-room", "building-wide"].includes(String(answers.scale ?? ""))) return false;
+    if (step.id === "network-path" && !answers["network-path"] && !isSportsVenue(answers) && selectedApplication !== "av-over-ip" && !networkPathRelevant && !["multi-room", "building-wide"].includes(String(answers.scale ?? ""))) return false;
+    if (step.id === "avoip-profile" && isNetworkDistributionExcluded(answers["network-path"])) return false;
     if (selectedApplication === "video-wall" && [
       "displays", "uc-purpose", "uc-platform", "mtr-av-integration", "uc-microphones",
-      "uc-microphone-connection", "uc-microphone-count", "uc-audio-processing", "usb",
+      "uc-microphone-connection", "uc-microphone-count", "uc-audio-processing",
     ].includes(step.id)) return false;
     if (selectedApplication === "video-wall" && cameraDesignSteps.has(step.id) && !sourceDeviceValues.includes("cameras-production")) return false;
     if (selectedApplication === "video-wall" && step.id === "display-behaviour") return false;
     if (step.id === "wireless-presentation-operation" && !wirelessRelevant) return false;
+    if (step.id === "byod-connection-points" && readDiscoverySourceInputs(answers["physical-source-inputs"]).some(row => row.type === "user-laptops")) return false;
     if (step.id === "byod-connection-points" && !sourceProfileValues.includes("laptops-wireless-inputs")
       && !sourceDeviceValues.some((value) => ["user-laptops", "mobile-tablet-sources"].includes(value))) return false;
     if (["multiview-destination", "multiview-operation"].includes(step.id) && !multiviewRequired) return false;
-    if (!ucPurposeValue || ucPurposeValue === "no-uc") {
-      const cameraWorkflowFromSources = sourceDeviceValues.includes("cameras-production");
-      if (!cameraWorkflowFromSources || !cameraDesignSteps.has(step.id)) {
-        return !detailedUcSteps.has(step.id);
-      }
-    }
+    if (step.id === "uc-microphones" && !hasMicrophoneWorkflow) return false;
+    if (microphoneDetailSteps.has(step.id) && (!hasMicrophoneWorkflow || microphoneValues.includes("no-microphones"))) return false;
 
-    if (
-      ucPurposeValue === "camera-distribution-only" &&
-      ["uc-platform", "uc-microphones", "uc-microphone-connection", "usb"].includes(step.id)
-    ) {
-      return false;
-    }
+    if (step.id === "mtr-av-integration" && (!hasCallWorkflow || !ucPlatformValues.includes("microsoft-teams-room"))) return false;
 
-    if (
-      step.id === "uc-microphone-connection" &&
-      microphoneValues.includes("no-microphones")
-    ) {
-      return false;
-    }
-
-    if (["uc-microphone-count", "uc-audio-processing"].includes(step.id) && microphoneValues.includes("no-microphones")) return false;
-
-    if (step.id === "mtr-av-integration" && !ucPlatformValues.includes("microsoft-teams-room")) return false;
-
-    if (["uc-camera", "uc-camera-count", "uc-camera-routing"].includes(step.id) && (!hasCameraWorkflow || noCameraSource)) return false;
+    if (step.id === "uc-camera" && !hasCameraWorkflow) return false;
+    if (["uc-camera-count", "uc-camera-routing"].includes(step.id) && (!hasCameraWorkflow || noCameraSource)) return false;
+    if (step.id === "uc-camera-routing" && inferredDiscoveryCameraDestination(answers)) return false;
 
     if (step.id === "uc-multi-camera-path" && (!hasCameraWorkflow || noCameraSource || !hasMultipleCameras)) return false;
+    if (step.id === CAMERA_BRIDGE_VIEWS) return hasCameraWorkflow && !noCameraSource && hasMultipleCameras &&
+      [answers["uc-multi-camera-path"]].flat().some(path => path === CAMERA_BRIDGE.wired || path === CAMERA_BRIDGE.ndiUc);
 
     return true;
-  }).map((step) => {
+  }).map<DiscoveryQuestion>((step) => {
     let options = step.options;
-    const knownNonWallPrimary = ["single-large-flat-panel", "dual-large-flat-panels", "three-large-flat-panels", "single-projector", "dual-projectors"].includes(primaryDisplay);
+    const knownNonWallPrimary = isStandalonePrimaryDisplay(primaryDisplay);
 
     if (audioByOthers && step.id === "audio-route") {
       options = step.options.filter((option) => option.value.startsWith("switcher-feed-"));
@@ -234,10 +254,68 @@ export function getVisibleDiscoveryQuestions(
     // ways to answer the same audio route.
     if (step.id === "audio-route") {
       options = step.options.filter((option) => !option.value.startsWith("switcher-feed-"));
+      if (displayPlaybackOnly) {
+        options = options.filter((option) => !["route-to-room-amplifier", "route-to-dante"].includes(option.value));
+      }
+      if (ucScopeKnown && !hasCallWorkflow) options = options.filter((option) => option.value !== "route-to-uc-host");
+      if (ucScopeKnown && !hasCaptureWorkflow && !ucPurposeValues.includes("microphones-only")) {
+        options = options.filter((option) => option.value !== "route-to-recorder");
+      }
+      if (displayPlaybackOnly || ucScopeKnown) return {
+        ...step,
+        question: "Where does the programme sound come from, and where should it go?",
+        prompt: displayPlaybackOnly
+          ? "You chose the screens’ own speakers for playback. Record where the sound comes from and which of the listed outputs need it."
+          : "Choose where the sound leaves the video path and which outputs need it.",
+        capturePlaceholder: displayPlaybackOnly ? "Example: Sound from the TV receiver follows the picture to the screens." : "",
+        contextualCopy: true,
+        options,
+      };
+    }
+
+    if (step.id === "uc-camera") {
+      if (streamNeedsCamera || ucPurposeValues.includes("camera-distribution-only")) {
+        options = options.filter(option => option.value !== "no-camera-source");
+      } else if (hasSeparateCameraWorkflow) {
+        options = options.map(option => option.value === "no-camera-source" ? {
+          ...option,
+          label: "No room camera required",
+          help: "Use this for an audio-only or content-only workflow, or when the camera feed is supplied by a separate system.",
+        } : option);
+      }
+    }
+
+    if (step.id === "uc-camera-routing" && ucScopeKnown) {
+      if (!hasCallWorkflow) options = options.filter((option) => option.value !== "camera-to-conferencing");
+      if (!hasRecordingWorkflow) options = options.filter(option => option.value !== "camera-to-recording");
+      // Older briefs captured recording and live production under one value.
+      // An explicit outbound feed now determines whether a camera feeds the stream.
+      const cameraCanStream = hasStreamWorkflow ? streamCanUseCamera : ucPurposeValues.includes("recording-streaming");
+      if (!cameraCanStream) options = options.filter(option => option.value !== "camera-to-streaming");
+      if (!hasCallWorkflow) return {
+        ...step,
+        question: "Where should the camera pictures appear?",
+        prompt: "Choose the screens or equipment that need a camera feed.",
+        capturePlaceholder: "Example: Send the presenter camera to a confidence monitor.",
+        contextualCopy: true,
+        options,
+      };
+    }
+
+    if (step.id === "uc-audio-processing" && ucScopeKnown && !hasCallWorkflow) {
+      options = options.filter((option) => option.value !== "dsp-aec-automix");
+      return {
+        ...step,
+        question: "How should the system handle microphone sound?",
+        prompt: "Choose what people need to hear and how the microphones should be mixed or controlled.",
+        capturePlaceholder: "Example: Reinforce the presenter’s voice and let the technician mute each microphone.",
+        contextualCopy: true,
+        options,
+      };
     }
 
     if (step.id === "display-behaviour") {
-      if (displayCount === "one-display") options = options.filter((option) => option.value !== "independent-routing-per-display");
+      if (singleDisplayFeed) options = options.filter((option) => option.value !== "independent-routing-per-display");
       if (knownNonWallPrimary) options = options.filter((option) => option.value !== "video-wall-or-processor-feed");
     }
 
@@ -247,24 +325,23 @@ export function getVisibleDiscoveryQuestions(
 
     if (step.id === "uc-multi-camera-path") {
       const hasNdi = cameraValues.includes("ndi-network-camera");
-      const hasNonNdi = cameraValues.some((value) => [
-        "fixed-usb-camera",
-        "usb-ptz-camera",
-        "hdmi-ptz-camera",
-        "other-camera",
-      ].includes(value));
-
-      if (hasNdi && !hasNonNdi) {
-        options = options.filter((option) => option.value !== "multi-camera-non-ndi");
-      } else if (hasNonNdi && !hasNdi) {
-        options = options.filter((option) => option.value !== "multi-camera-ndi");
-      } else if (hasNdi && hasNonNdi) {
-        options = options.filter((option) => option.value === "unknown-multi-camera-path");
-      }
+      const hasWired = cameraValues.some((value) => WIRED_CAMERA_TYPES.includes(value));
+      options = options.filter(({ value }) => {
+        if (value === "unknown-multi-camera-path") return true;
+        if (cameraValues.includes("other-camera")) return false;
+        if (value === CAMERA_BRIDGE.networkHd) return !hasWired;
+        if (value === CAMERA_BRIDGE.wired) return !hasNdi;
+        return true;
+      });
+    }
+    if (step.id === CAMERA_BRIDGE_VIEWS && (!hasCallWorkflow || (ucPlatformValues.length > 0 &&
+      ucPlatformValues.every(value => ["zoom-room", "hardware-codec"].includes(value))))) {
+      options = options.filter(({ value }) => value !== "bridge-teams-app");
+      return { ...step, options, contextualCopy: true, prompt: "Choose the views the camera bridge should provide." };
     }
 
     return options === step.options ? step : { ...step, options };
-  });
+  }).map(step => discoveryCompatibleOptions(discoveryEnvironmentQuestion(step, answers), answers));
 }
 
 export type DiscoveryRouteInsight = {
@@ -462,7 +539,7 @@ const baseQuestionStrategyByStep: Record<string, ApplicationSpecificDiscoveryQue
   },
   "avoip-profile": {
     likelyDirection: "This choice shapes whether Wingman steers toward the NetworkHD 100, 500, or 600 family, and whether showing several sources on one screen must be part of the conversation.",
-    askNext: "Is the driver cost, better quality and device connections, the best possible zero-delay performance, or showing several sources on one screen?",
+    askNext: "Is the driver cost, better quality and device connections, latency-sensitive operation, or showing several sources on one screen?",
     checkBeforeProduct: [
       "Cost versus speed-of-response priority",
       "Standard versus highest-performance network availability",
@@ -489,11 +566,11 @@ export function getQuestionStrategy(stepId: string, selectedApplication: string)
       likelyDirection:
         "Use this single step to separate the standard (NetworkHD 100), premium (NetworkHD 500), and highest-performance (NetworkHD 600) conversations, while keeping the several-sources-on-one-screen option visible.",
       askNext:
-        "Is the priority cost, premium quality and device connections, or true top-end zero-delay performance — and does the customer need several sources shown on one screen?",
+        "Is the priority cost, premium quality and device connections, or latency-sensitive operation — and does the customer need several sources shown on one screen?",
       checkBeforeProduct: [
         "Standard, most economical path",
         "Premium quality, stronger device connections, or room-to-room sound path",
-        "Highest-performance, zero-delay path",
+        "Verify the required end-to-end latency",
         "Multiview or composed-output requirement",
       ],
     };

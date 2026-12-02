@@ -1,3 +1,5 @@
+import { laptopConnectionMethods, needsLaptopInputStage } from "./discoveryLaptopConnections";
+import { AVOIP_DISPLAY_THRESHOLD } from "./avoipSizing";
 // Discovery system design.
 //
 // A Discovery brief describes a whole room, and a room almost never resolves to
@@ -19,6 +21,8 @@
 // mention on a datasheet is not a capability.
 
 import type { StoredDiscoveryBrief } from "../data/projectStore";
+import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "./discoveryNetworkScope";
+import { normaliseProjectTopology, type ProjectTransport } from "./projectTopology";
 import type { ProductClassificationFacts } from "./productRoleResolution";
 
 export type SystemSlotKind =
@@ -29,6 +33,7 @@ export type SystemSlotKind =
   | "multiview"
   | "matrix"
   | "presentation-core"
+  | "splitter"
   | "extension"
   | "camera"
   | "microphone"
@@ -49,6 +54,8 @@ export type SystemSlot = {
   /** Some mandatory system parts are supplied outside the WyreStorm catalogue. */
   supply: "wyrestorm" | "external";
   /** Taxonomy match, not text match. */
+  cableRoute?: { transport: ProjectTransport; reach: number };
+  minimumInputs?: number;
   match: {
     tokens?: string[];
     primaryCategory?: string[];
@@ -69,6 +76,7 @@ export type SystemArchitecture =
   | "video-wall"
   | "matrix"
   | "presentation"
+  | "distribution"
   | "extension"
   | "undetermined";
 
@@ -122,38 +130,79 @@ export function microphoneFeedCount(value: unknown): number | null {
   return parseCount(raw);
 }
 
+export function discoveryUsesMirroredDisplays(room: Record<string, unknown>): boolean {
+  const behaviour = `${listText(room.displayBehaviourSelection)} ${listText(room.displayBehaviour)}`;
+  return /same.content|same picture|repeat the primary picture|room.wide.visibility|overflow.viewing|repeater screens|\bmirror/.test(behaviour) &&
+    !/independent.routing|different content|multiview|several sources on one output/.test(behaviour);
+}
+
+export function discoveryUsesIndependentDisplays(room: Record<string, unknown>): boolean {
+  return /independent.routing|different content by display|any source to any display/.test(
+    `${listText(room.displayBehaviourSelection)} ${listText(room.displayBehaviour)}`,
+  );
+}
+
+/**
+ * A network sentence that explicitly keeps video local.
+ *
+ * The higher-education case reads distribution out of the free-text network
+ * answer, but that same answer can say the opposite: "No dedicated AV network;
+ * all HDMI local" used to match the dedicated-network cue and quote an AVoIP
+ * system for a local room. A negation without an all-local cue is not enough
+ * ("no dedicated network, but share the corporate LAN" can still distribute),
+ * so only an all/only-local statement suppresses the narrative cue.
+ */
+const DISTRIBUTION_CUE = /networkhd|av[ -]over[ -]ip|avoip|distributed (?:av|video|sources|routing|endpoints|feeds)|dedicated (?:managed )?av (?:lan|network)|corporate av (?:vlan|network)|campus[^.]{0,30}\bdistribut/;
+
+function networkNarrativeIsLocal(room: Record<string, unknown>): boolean {
+  const narrative = lower(room.network);
+  if (!narrative) return false;
+  const allLocal = /\b(?:all|entirely|only)\b[^.;]{0,30}\b(?:hdmi|local)\b/.test(narrative)
+    && !/\bnot\s+(?:all|entirely)\b/.test(narrative);
+  const noNetworkAndLocal = /\b(?:no|not|without)\b[^.;]{0,30}\b(?:dedicated\s+)?(?:av|a\/v)\b[^.;]{0,25}\b(?:network|lan|vlan)\b[^.;]{0,30}\b(?:local|hdmi)\b/.test(narrative);
+  return allLocal || noNetworkAndLocal;
+}
+
 function decideArchitecture(room: Record<string, unknown>): { architecture: SystemArchitecture; reason: string } {
   const blob = [
     lower(room.application),
     lower(room.outcome),
-    lower(room.recommendedProductPath),
     lower(room.displayBehaviour),
     lower(room.primaryDisplayArrangement),
     listText(room.devices),
-    lower(room.avoipProfile),
-    lower(room.avoipSeriesHint),
   ].join(" ");
+  const networkBlob = lower(room.network);
 
   const displays = parseCount(room.displayCount);
   const sources = parseCount(room.sourceCount);
 
-  if (/video wall|videowall|led wall/.test(blob)) {
+  if (/video[ -]?wall|led wall/.test(blob)) {
     return { architecture: "video-wall", reason: "The brief describes a video wall or LED wall." };
   }
 
-  if (/networkhd|av over ip|avoip|distribut(?:ed|ion)/.test(blob) || text(room.avoipProfile) || (displays !== null && displays > 10)) {
+  const networkRequestsDistribution = !networkNarrativeIsLocal(room) && DISTRIBUTION_CUE.test(networkBlob);
+  if (!discoveryNetworkDistributionExcluded(room) &&
+      (discoveryNetworkDistributionRequested(room) ||
+        DISTRIBUTION_CUE.test(blob) ||
+        networkRequestsDistribution ||
+        [room.avoipProfile, room.avoipSeriesHint].some(value => text(value) && !/unknown|not agreed/.test(lower(value))))) {
     return {
       architecture: "avoip",
-      reason: displays !== null && displays > 10
-        ? `The brief captures ${displays} displays, beyond what a fixed matrix serves comfortably.`
-        : "The brief describes distributed or AV-over-IP routing.",
+      reason: "The brief describes distributed or AV-over-IP routing.",
     };
   }
 
-  if (sources !== null && displays !== null && sources > 1 && displays > 1) {
+  if (displays !== null && displays > 1 &&
+    (discoveryUsesMirroredDisplays(room) || (sources === 1 && !discoveryUsesIndependentDisplays(room)))) {
+    return { architecture: "distribution", reason: `One shared picture feeds ${displays} displays.` };
+  }
+
+  if (displays !== null && displays > 1 && ((sources ?? 0) > 1 || discoveryUsesIndependentDisplays(room))) {
     return {
       architecture: "matrix",
-      reason: `The brief captures ${sources} sources to ${displays} displays, which needs routing between them.`,
+      reason: discoveryUsesIndependentDisplays(room)
+        ? `The brief calls for independent routing to ${displays} displays.`
+        : `The brief captures ${sources} sources to ${displays} displays. Confirm how they should route.`,
     };
   }
 
@@ -164,7 +213,7 @@ function decideArchitecture(room: Record<string, unknown>): { architecture: Syst
     };
   }
 
-  if (displays !== null || sources !== null) {
+  if (sources === 1 && displays === 1) {
     return {
       architecture: "extension",
       reason: "The brief describes a single source and display, so the requirement is getting the signal there.",
@@ -194,6 +243,7 @@ function needsExtension(room: Record<string, unknown>): boolean {
  */
 export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDesign {
   const room = asRecord(brief?.roomModel);
+  const noNetworkDistribution = discoveryNetworkDistributionExcluded(room);
   const configuredVideowall = asRecord(room.configuredVideowall);
   const configuredLedAnswers = asRecord(configuredVideowall.ledAnswers);
   const { architecture, reason } = decideArchitecture(room);
@@ -207,7 +257,9 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   const inferredWallType = /\bled\b|direct[- ]view/.test(primaryDisplayArrangement)
     ? "led"
     : /\blcd\b/.test(primaryDisplayArrangement) ? "lcd" : "";
-  const wallType = lower(room.wallType || configuredVideowall.wallType || inferredWallType);
+  const wallTechnology = brief?.discoveryAnswers?.["video-wall-technology"];
+  const governedWallType = wallTechnology === "direct-view-led" ? "led" : wallTechnology === "lcd-array" ? "lcd" : "";
+  const wallType = lower(room.wallType || configuredVideowall.wallType || governedWallType || inferredWallType);
   const audioDesign = asRecord(room.audioDesign);
   const switcherAudioFeed = text(audioDesign.audioFeed);
   const switcherAudioHandoff = text(audioDesign.signalPath);
@@ -225,8 +277,29 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
 
   if (sources === null) openQuestions.push("How many sources need to reach the screens?");
   if (displays === null) openQuestions.push("How many displays does the room have?");
+  if (!noNetworkDistribution && architecture !== "avoip" && displays !== null && displays > AVOIP_DISPLAY_THRESHOLD) {
+    openQuestions.push(`Evaluate AV over IP for ${displays} displays if distance, routing or expansion warrants it.`);
+  }
   if (audioByOthers && (!switcherAudioFeed || switcherAudioFeed === "switcher-feed-unknown")) {
     openQuestions.push("Confirm which audio feed video switching must provide to the separate audio system.");
+  }
+
+  const laptopMethods = laptopConnectionMethods(room);
+  const laptopInputRequired = needsLaptopInputStage(laptopMethods);
+  if (laptopMethods.mst) {
+    openQuestions.push("Confirm laptop and display MST support, then map each independent desktop output to its destination. If sent over AV-over-IP, each independently routed HDMI feed needs its own encoder input.");
+  }
+  if (laptopInputRequired && architecture !== "presentation" && architecture !== "distribution") {
+    slots.push({
+      kind: "presentation-core",
+      label: "Laptop input stage",
+      purpose: "Handles the selected laptop connections and supplies the downstream system with video.",
+      quantity: 1,
+      derivedFrom: ["Laptop connection choices captured in Discovery"],
+      required: true,
+      supply: "wyrestorm",
+      match: { tokens: ["presentation-switcher", "source-switcher", "switcher", "matrix", "wireless-presentation"] },
+    });
   }
 
   switch (architecture) {
@@ -267,8 +340,8 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
 
     case "video-wall":
       if (wallType === "led" || /direct-view led/.test(lower(room.wallTechnology))) {
-        const usesDistributedSources = /distributed|remote|network/.test(sourceLocation);
-        const needsComposition = /multi|several|custom|window|layout|canvas/.test(wallBehaviour) || (sources ?? 0) > 1;
+        const usesDistributedSources = !noNetworkDistribution && /distributed|remote|network/.test(sourceLocation);
+        const needsComposition = /multiview|multi.view|multi.source.canvas|custom.windows|several (?:live )?sources|simultaneous|multiple (?:live )?(?:sources|windows)/.test(wallBehaviour);
 
         if (usesDistributedSources) {
           slots.push({
@@ -316,6 +389,14 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
             supply: "wyrestorm",
             match: { tokens: ["multiview-processor"], primaryCategory: ["Video Processing"] },
           });
+        } else if ((sources ?? 0) > 1 && !laptopInputRequired) {
+          slots.push({
+            kind: "presentation-core", label: "Wall source switcher",
+            purpose: "Selects one source at a time for the LED processor.",
+            quantity: 1, required: true, supply: "wyrestorm", derivedFrom: [sourceEvidence],
+            minimumInputs: sources ?? undefined,
+            match: { tokens: ["source-switcher", "switcher", "matrix"] },
+          });
         }
 
         slots.push({
@@ -355,6 +436,24 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
       });
       break;
 
+    case "distribution":
+      if (laptopInputRequired || (sources ?? 0) > 1) {
+        slots.push({
+          kind: "presentation-core", label: "Source switcher",
+          purpose: "Selects one source to show on all displays.",
+          quantity: 1, required: true, supply: "wyrestorm", derivedFrom: [sourceEvidence],
+          minimumInputs: sources !== null && sources > 1 ? sources : undefined,
+          match: { tokens: ["presentation-switcher", "source-switcher", "switcher", "matrix", "wireless-presentation"] },
+        });
+      }
+      slots.push({
+        kind: "splitter", label: "Video distribution amplifier",
+        purpose: "Sends the same selected picture to each display.",
+        quantity: 1, required: true, supply: "wyrestorm", derivedFrom: [displayEvidence, reason],
+        match: { tokens: ["splitter", "distribution-amplifier"] },
+      });
+      break;
+
     case "presentation":
       slots.push({
         kind: "presentation-core",
@@ -364,7 +463,9 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
         derivedFrom: [sourceEvidence, reason],
         required: true,
         supply: "wyrestorm",
-        match: { tokens: ["presentation-switcher", "source-switcher", "switcher"] },
+        match: { tokens: laptopInputRequired
+          ? ["presentation-switcher", "source-switcher", "switcher", "matrix", "wireless-presentation"]
+          : ["presentation-switcher", "source-switcher", "switcher"] },
       });
       break;
 
@@ -376,40 +477,62 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   // Extension is additive, not exclusive: a matrix or presentation system still
   // needs a receiver at each display that is too far for a direct cable. This
   // is the most commonly forgotten line on a quote.
-  if (needsExtension(room)) {
-    const extensionQuantity = architecture === "matrix" || architecture === "presentation" ? displays ?? 1 : 1;
+  const topology = normaliseProjectTopology(brief?.topology ?? room.topology);
+  const possibleExtensionRoutes = topology.connections.filter(route => route.services.includes("video") &&
+    !route.services.includes("av-over-ip") && ["hdbaset-2", "hdbaset-3", "fibre-mm", "fibre-sm"].includes(route.transport));
+  const extensionRoutes = possibleExtensionRoutes.filter(route => route.generatedByDiscovery !== true || route.lengthMode === "confirmed");
+  if (possibleExtensionRoutes.length > extensionRoutes.length) {
+    openQuestions.push("Place the video endpoints and estimate the installed routes to size extension equipment.");
+  }
+  const transports = new Set(extensionRoutes.map(route => route.transport));
+  const routeTransport = extensionRoutes[0]?.transport;
+  const routeReach = Math.max(0, ...extensionRoutes.map(route => route.lengthMetres ?? 0));
+  const allLengthsCaptured = extensionRoutes.every(route => route.lengthMode !== "unknown" && route.lengthMetres !== undefined);
+  const legacyExtension = !topology.connections.length && needsExtension(room);
+  if (transports.size > 1 || !allLengthsCaptured || routeTransport?.startsWith("fibre")) {
+    openQuestions.push("Verify each extension route’s length, transport and equipment before selecting hardware.");
+  } else if (legacyExtension || (routeTransport && routeReach > 0)) {
     slots.push({
       kind: "extension",
-      label: architecture === "extension" ? "Extender kit" : "Display extender",
-      purpose: "Carries the signal to a screen that is too far away for a direct HDMI cable.",
-      quantity: extensionQuantity,
-      derivedFrom: [`Cable run captured: ${text(room.cableRun) || text(room.longestRun)}`],
+      label: "Video route extension",
+      purpose: "Provide the selected extension for each planned physical video segment.",
+      quantity: legacyExtension && (architecture === "matrix" || architecture === "presentation" || architecture === "distribution") ? displays ?? 1 : extensionRoutes.length || 1,
+      derivedFrom: [legacyExtension
+        ? `Cable run captured: ${text(room.cableRun) || text(room.longestRun)}`
+        : `${extensionRoutes.length} video routes, longest installed estimate ${routeReach} m`],
       required: true,
       supply: "wyrestorm",
+      cableRoute: routeTransport ? { transport: routeTransport, reach: routeReach } : undefined,
       match: { tokens: ["extender", "hdbaset"], excludeTokens: ["matrix"] },
     });
   } else if (architecture === "extension") {
-    openQuestions.push("How far is the display from the equipment position?");
+    openQuestions.push("Confirm the installed video route length and transport between the two equipment positions.");
   }
 
   const ucRequirement = `${lower(room.unifiedCommunicationsRequirement)} ${lower(room.ucPurpose)} ${lower(room.conferencingPlatform)}`;
   const isUc = /yes|teams|zoom|meet|video call|conferenc|hybrid|byom/.test(ucRequirement);
 
-  if (isUc || text(room.cameraNeeds)) {
+  if ((isUc || text(room.cameraNeeds)) && !/no camera/.test(lower(room.cameraNeeds))) {
     slots.push({
       kind: "camera",
       label: "Room camera",
-      purpose: "Shows the people in the room to the far end of the call.",
-      quantity: 1,
-      derivedFrom: [text(room.cameraNeeds) ? `Camera requirement: ${text(room.cameraNeeds)}` : "Room is used for calls"],
+      purpose: isUc ? "Shows the people in the room to the far end of the call." : "Captures the room for the selected video workflow.",
+      quantity: parseCount(room.cameraCount) ?? 1,
+      derivedFrom: [
+        text(room.cameraNeeds) ? `Camera requirement: ${text(room.cameraNeeds)}` : "Room is used for calls",
+        ...(Array.isArray(room.cameraRouting) ? room.cameraRouting.map(text).filter(Boolean) : []),
+      ],
       required: Boolean(text(room.cameraNeeds)) || isUc,
       supply: "wyrestorm",
       match: { tokens: ["camera", "ptz"], primaryCategory: ["Camera / Capture"] },
     });
   }
 
+  if (Array.isArray(room.cameraTypes) && room.cameraTypes.some(value => value !== "no-camera-source")) {
+    openQuestions.push("Verify camera formats, positions and bridge capacity for every intended destination.");
+  }
   const microphoneFeeds = microphoneFeedCount(room.microphoneCount);
-  if (!audioByOthers && (isUc || text(room.microphoneNeeds))) {
+  if (!audioByOthers && (isUc || text(room.microphoneNeeds)) && !/no microphones/.test(lower(room.microphoneNeeds))) {
     slots.push({
       kind: "microphone",
       label: "Room microphone",
@@ -432,7 +555,7 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
     }
   }
 
-  const audioNeed = `${lower(room.audioNeeds)} ${lower(room.audioPath)}`;
+  const audioNeed = `${lower(room.audioNeeds)} ${lower(room.audioPath)}`.replace(/the screens[’'] own speakers/g, "");
   if (!audioByOthers && /amplif|speaker|reinforc|ceiling|dsp|dante|program audio|room audio/.test(audioNeed)) {
     slots.push({
       kind: "room-audio",
@@ -451,24 +574,32 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
     });
   }
 
-  if (text(room.controlNeeds) && !/none|no control|not required/.test(lower(room.controlNeeds))) {
+  const controlNeed = listText(room.controlNeeds);
+  const thirdPartyNegated = /\b(?:no|not|without)\b[^.;]{0,30}\bthird[- ]party\b/i.test(controlNeed);
+  const controlByOthers = (!thirdPartyNegated && /third[- ]party/.test(controlNeed))
+    || /supplied by others|by others|owner[- ]supplied|customer[- ]supplied|not in scope|out of scope|excluded/.test(controlNeed);
+  // A named physical interface is a product requirement; "room control" or
+  // "lectern control" is not. Those generic phrases are already satisfied by
+  // the matrix/AV-over-IP control role, and treating them as a separate keypad
+  // double-counts control in otherwise complete BOMs. Only an explicit touch,
+  // keypad, button or panel request earns a control slot here.
+  const needsControlSurface = !controlByOthers &&
+    /touch|keypad|button panel|control panel/.test(controlNeed) &&
+    !/\bnone\b|not required|without control|\bno (?:room |separate |dedicated |physical )?(?:control|touch panel|keypad)\b/i.test(controlNeed);
+  if (needsControlSurface) {
     slots.push({
       kind: "control",
-      label: "Room control",
-      purpose: "Gives users a way to drive the system without knowing what is in the rack.",
+      label: "Room control interface",
+      purpose: "Gives the presenter or staff one fixed way to select sources and start the room, so the system is usable without a laptop.",
       quantity: 1,
       derivedFrom: [`Control requirement: ${text(room.controlNeeds)}`],
-      required: false,
+      required: true,
       supply: "wyrestorm",
-      // An AV-over-IP system controller is not a room control interface. It
-      // carries a "controller" token and would otherwise fill this slot with
-      // the same product already quoted as the NetworkHD controller.
-      match: {
-        primaryCategory: ["Control"],
-        tokens: ["control", "touch"],
-        excludeTokens: ["networkhd-control", "avoip-infrastructure", "networkhd-100", "networkhd-500", "networkhd-600"],
-      },
+      match: { tokens: ["control", "keypad"], excludeTokens: ["networkhd-control", "controller", "avoip-infrastructure"] },
     });
+  }
+  if (controlByOthers) {
+    openQuestions.push("Verify the room control interface, integration ownership and controlled devices before selecting equipment.");
   }
 
   // Audio by others still leaves a video-side handoff. Carry the selected feed

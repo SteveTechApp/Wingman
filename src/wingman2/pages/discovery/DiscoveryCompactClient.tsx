@@ -45,7 +45,7 @@ export function DiscoveryCompactClient({
         onChange={(event) => onContactNameChange(event.target.value)}
         className="wm-discovery-client-compact-input"
       />
-      <label className="wm-discovery-client-compact-field">Budget direction
+      <label className="grid min-w-0 gap-1">Budget direction
         <select value={budgetLevel} onChange={(event) => onBudgetLevelChange(event.target.value)} className="wm-discovery-client-compact-input">
           <option value="">Not discussed yet</option>
           <option value="cost-sensitive">Cost-sensitive — value matters</option>
@@ -53,7 +53,7 @@ export function DiscoveryCompactClient({
           <option value="premium">Performance leads</option>
         </select>
       </label>
-      <label className="wm-discovery-client-compact-field">When is it needed?
+      <label className="grid min-w-0 gap-1">When is it needed?
         <select value={timeline} onChange={(event) => onTimelineChange(event.target.value)} className="wm-discovery-client-compact-input">
           <option value="">Not yet known</option>
           <option value="urgent">Within weeks</option>

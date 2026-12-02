@@ -11,7 +11,6 @@
     "max-file-lines:src/wingman2/lib/productTopology.ts": { "maxLines": 1217 },
     "max-file-lines:src/wingman2/pages/ProductCallCardsPage.tsx": { "maxLines": 2012 },
     "max-file-lines:src/wingman2/pages/RecommendationsPage.tsx": { "maxLines": 1588 },
-    "max-file-lines:src/wingman2/pages/discovery/DiscoveryGuidedInterview.tsx": { "maxLines": 1510 },
     "page-entry-lines:src/wingman2/pages/CatalogBrowserPage.tsx": { "maxLines": 590 },
     "page-entry-lines:src/wingman2/pages/ComparePageNew.advanced.tsx": { "maxLines": 982 },
     "page-entry-lines:src/wingman2/pages/DashboardPage.tsx": { "maxLines": 923 },

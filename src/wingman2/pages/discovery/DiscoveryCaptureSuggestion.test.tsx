@@ -28,8 +28,9 @@ describe("DiscoveryCaptureSuggestion", () => {
     const { onConfirm } = renderSuggestion("opportunity", "it's a boardroom for the exec team");
 
     expect(screen.getByText(/Meeting room \/ boardroom/)).toBeTruthy();
+    expect(screen.getByLabelText("Confidence 2 of 3")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Confirm/i }));
-    expect(onConfirm).toHaveBeenCalledWith(["meeting-room"], "high");
+    expect(onConfirm).toHaveBeenCalledWith(["meeting-room"], "matched");
   });
 
   it("dismisses with 'Not this' and reappears only when the wording changes", () => {

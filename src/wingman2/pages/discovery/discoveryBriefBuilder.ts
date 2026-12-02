@@ -1,3 +1,10 @@
+import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel } from "../../lib/discoveryDisplayCount";
+import { inferredDiscoveryCameraDestination } from "../../lib/discoveryCameraRouting";
+import { listedDiscoverySourceCount } from "../../lib/discoverySourceCount";
+import { HDMI_WITH_USB_HOST, USB_C_MST, hasLaptopConnection, withLaptopUsbHost } from "../../lib/discoveryLaptopConnections";
+import { readDiscoverySourceInputs } from "../../lib/discoverySourceInputs";
+import { deskBoxSiteCheck, deskBoxSummary } from "../../lib/discoveryDeskBox";
+import { isNetworkDistributionExcluded } from "../../lib/discoveryNetworkScope";
 import { roomTopologyHasDraft } from "../../lib/roomTopologyDraft";
 import { routeCatalogByKey } from "../../app/routeCatalog";
 import type { StoredDiscoveryBrief } from "../../features/projects";
@@ -10,6 +17,7 @@ import {
 } from "../../lib/projectTopology";
 import {
   projectTopologyConnectionTypes,
+  projectTopologyEvidenceLines,
   projectTopologyLongestRun,
   projectTopologyMissingInformation,
   projectTopologyNetworkSummary,
@@ -125,6 +133,7 @@ export function compileDiscoveryBrief({
     const avoipProfile = answerLabel("avoip-profile");
     const avoipProfileValue = wmDiscoveryAnswerToText(answers["avoip-profile"]);
     const avoipSeriesHint = getAvoipSeriesHint(avoipProfileValue);
+    const customerNote = (id: string) => notes[id]?.split("\n").filter(line => !line.startsWith("Selected: ")).join("\n").trim();
     const allNotes = Object.values(notes).map((note) => note.trim()).filter(Boolean);
     const marketId = wmDiscoveryAnswerToText(answers.market);
     const roomDecision = roomDecisionFromDiscovery(answers, marketId);
@@ -134,6 +143,8 @@ export function compileDiscoveryBrief({
       ? wmDiscoveryAnswerToText(answers["environment-detail"])
       : getDiscoveryEnvironment(marketId, environmentId)?.label ?? "";
     const networkPath = answerLabel("network-path");
+    const networkPathSelection = wmDiscoveryAnswerToText(answers["network-path"]);
+    const noNetworkDistribution = isNetworkDistributionExcluded(networkPathSelection);
     const summaryText = [
       marketLabel && `Market: ${marketLabel}`,
       environmentLabel && `Environment: ${environmentLabel}`,
@@ -141,13 +152,22 @@ export function compileDiscoveryBrief({
       .map((item) => `${item.label}: ${item.answer}${item.note ? ` - ${item.note}` : ""}`)
     ].filter(Boolean).join("\n");
     const strategy = getQuestionStrategy("opportunity", wmDiscoveryAnswerToText(answers.opportunity));
-    const inferredDirection = selectedApplication === "av-over-ip"
-      ? getAvoipDirection(avoipProfileValue, strategy.likelyDirection)
-      : strategy.likelyDirection;
-    const nextBestQuestion = selectedApplication === "av-over-ip"
-      ? getAvoipNextQuestion(avoipProfileValue, strategy.askNext)
-      : strategy.askNext;
-    const displayCount = answerLabel("displays");
+    const inferredDirection = noNetworkDistribution
+      ? "Local video routing and installed cable paths."
+      : selectedApplication === "av-over-ip"
+        ? getAvoipDirection(avoipProfileValue, strategy.likelyDirection)
+        : strategy.likelyDirection;
+    const nextBestQuestion = noNetworkDistribution
+      ? "Which local cable routes connect the sources and displays?"
+      : selectedApplication === "av-over-ip"
+        ? getAvoipNextQuestion(avoipProfileValue, strategy.askNext)
+        : strategy.askNext;
+    const exactCount = (id: string, fallback: string): string => {
+      const value = Number(answers[id]);
+      return Number.isInteger(value) && value > 0 && value <= 256 ? String(value) : fallback;
+    };
+    const displayFeeds = derivedDiscoveryDisplayFeeds(answers);
+    const displayCount = displayFeeds ? discoveryDisplayFeedLabel(displayFeeds) : exactCount("display-count-exact", answerLabel("displays"));
     const primaryDisplayArrangement = answerLabel("primary-display");
     const repeaterDisplayCount = answerLabel("repeater-displays");
     const repeaterCountValue = wmDiscoveryNormaliseAnswerList(answers["repeater-displays"])[0] ?? "";
@@ -160,25 +180,38 @@ export function compileDiscoveryBrief({
     const scaleLabel = answerLabel("scale");
     const displayBehaviour = answerLabels("display-behaviour").join(", ") || answerLabel("displays");
     const signalStandard = answerLabel("signal-standard");
-    const sourceCount = answerLabel("sources");
+    const listedSourceCount = listedDiscoverySourceCount(answers);
+    const sourceCount = listedSourceCount === undefined ? (answers["source-count-exact"] === "0" ? "0" : exactCount("source-count-exact", answerLabel("sources"))) : String(listedSourceCount);
     const ucPurpose = answerLabel("uc-purpose");
     const conferencingPlatform = answerLabels("uc-platform");
     const cameraNeeds = answerLabels("uc-camera");
-    const cameraRouting = answerLabels("uc-camera-routing");
+    const inferredCameraDestination = inferredDiscoveryCameraDestination(answers);
+    const cameraRouting = inferredCameraDestination
+      ? getFullDiscoveryOptions("uc-camera-routing").filter(option => option.value === inferredCameraDestination).map(option => option.label)
+      : answerLabels("uc-camera-routing");
     const audioByOthers = wmDiscoveryAnswerIncludes(answers.audio, "audio-by-others");
     const microphoneNeeds = audioByOthers ? [] : answerLabels("uc-microphones");
     const microphoneConnections = audioByOthers ? [] : answerLabels("uc-microphone-connection");
     const usb = answerLabel("usb");
     const audio = answerLabel("audio");
-    const sourceConnections = answerLabels("source-connection");
+    const laptopConnections = answers["byod-connection-points"];
+    const laptopUsbHost = hasLaptopConnection(laptopConnections, HDMI_WITH_USB_HOST);
+    const sourceConnections = [
+      ...answerLabels("source-connection"),
+      ...(laptopUsbHost ? ["HDMI and separate USB host for room devices"] : []),
+      ...(hasLaptopConnection(laptopConnections, USB_C_MST) ? ["USB-C MST for separate extended desktops"] : []),
+    ];
     const sourceDeviceWorkflows = answerLabels("source-device-workflows");
     const wirelessPresentationOperation = answerLabels("wireless-presentation-operation");
     const multiviewDestinations = answerLabels("multiview-destination");
     const multiviewOperation = answerLabels("multiview-operation");
-    const microphoneCount = audioByOthers ? "" : answerLabel("uc-microphone-count");
+    const microphoneCount = audioByOthers ? "" : exactCount("microphone-feed-count-exact", answerLabel("uc-microphone-count"));
     const audioProcessing = audioByOthers ? [] : answerLabels("uc-audio-processing");
-    const usbValues = wmDiscoveryNormaliseAnswerList(answers.usb);
-    const usbNeeds = answerLabels("usb");
+    const usbValues = withLaptopUsbHost(wmDiscoveryNormaliseAnswerList(answers.usb), laptopConnections);
+    const usbQuestion = discoveryQuestions.find((question) => question.id === "usb");
+    const usbNeeds = laptopUsbHost ? usbValues.map((value) => value === "byod-byom"
+      ? "Laptop USB host for room devices"
+      : usbQuestion ? getOptionLabel(usbQuestion, value, selectedApplication) : "").filter(Boolean) : answerLabels("usb");
     const usbOwnership = [
       usbValues.includes("byod-byom") ? "User laptop / BYOD / BYOM host" : "",
       usbValues.includes("room-pc-uc") ? "Room PC / UC appliance host" : "",
@@ -244,7 +277,7 @@ export function compileDiscoveryBrief({
 
     const activeTopology = roomTopologyHasDraft(topology)
       ? normaliseProjectTopology(topology)
-      : generateProjectTopologyFromDiscovery({ answers, notes, application: selectedApplication });
+      : generateProjectTopologyFromDiscovery({ answers, notes, application: selectedApplication, existing: topology });
     const sourceLocationNames = Array.from(new Set(activeTopology.devices
       .filter((device) => ["source", "network-video-source", "camera"].includes(device.category))
       .map((device) => activeTopology.locations.find((location) => location.id === device.locationId)?.name)
@@ -271,6 +304,8 @@ export function compileDiscoveryBrief({
           BASIC_IDS.has(step.id) || wmDiscoveryHasAnswer(answers[step.id]),
         );
     const missingInformation = missingInformationQuestions.flatMap((step) => {
+      if (step.id === "sources" && listedSourceCount !== undefined) return [];
+      if (step.id === "displays" && displayFeeds) return [];
       const answer = answers[step.id] ?? "";
       const answerText = answerLabel(step.id);
       const note = notes[step.id]?.trim() ?? "";
@@ -286,16 +321,46 @@ export function compileDiscoveryBrief({
       return [];
     });
 
+    if (displayFeeds && displayFeeds.min !== displayFeeds.max) {
+      missingInformation.push("Confirm the exact number of repeater screens before finalising equipment quantities.");
+    }
+
     projectTopologyMissingInformation(activeTopology).forEach((item) => {
       if (!missingInformation.includes(item)) missingInformation.push(item);
     });
     missingInformation.push(...(audioDesign?.validation ?? []));
+    const physicalInputs = readDiscoverySourceInputs(answers["physical-source-inputs"]);
+    if (physicalInputs.some(row => !row.type || !row.name.trim() || row.position === "unknown" || (!row.deskBox && row.connector === "unknown"))) {
+      missingInformation.push("Confirm the source type, name, position and connector for each incomplete physical input.");
+    }
+    const deskBoxRequirements = physicalInputs.flatMap(row => {
+      if (!row.deskBox) return [];
+      missingInformation.push(deskBoxSiteCheck(row.name.trim(), row.deskBox));
+      return [`${row.name.trim() || "Meeting table"} — ${deskBoxSummary(row.deskBox)}`];
+    });
+    if (wmDiscoveryAnswerIncludes(answers.usb, "remote-kvm") &&
+      (!wmDiscoveryAnswerToText(answers["kvm-operator-position"]).trim() || !wmDiscoveryAnswerToText(answers["kvm-computer"]).trim())) {
+      missingInformation.push("Confirm the keyboard and mouse position and the computer it controls.");
+    }
+    if (answerLabels("remote-management").length && !wmDiscoveryAnswerIncludes(answers["remote-management"], "no-remote-management")) {
+      missingInformation.push("Confirm support ownership, managed devices, IT-approved access and remote actions with the customer’s IT or AV team.");
+    }
+    if (wmDiscoveryAnswerIncludes(answers["byod-connection-points"], "byod-usbc-power")) {
+      missingInformation.push("Confirm guest laptop USB-C compatibility, required charging wattage and delivered power along the installed path.");
+    }
+    if (["third-party-control", "custom-touch-panel"].some(value => wmDiscoveryAnswerIncludes(answers.control, value))) {
+      missingInformation.push("Verify the named control platform, device interfaces and programming and commissioning ownership.");
+    }
+    if ((listedSourceCount === undefined && /two-four|five-eight|nine-plus/.test(wmDiscoveryAnswerToText(answers.sources)) && !answers["source-count-exact"]) ||
+        (!displayFeeds && /three-eight|nine-plus/.test(wmDiscoveryAnswerToText(answers.displays)) && !answers["display-count-exact"])) {
+      missingInformation.push("Confirm exact source and output quantities for switch and endpoint sizing.");
+    }
 
     if (selectedApplication === "av-over-ip" && !networkPath && !activeTopology.connections.some((connection) => ["ip-av-vlan", "shared-ip-network", "point-to-point-network"].includes(connection.transport))) {
       missingInformation.push("Confirm whether NetworkHD uses the customer network or a dedicated AV network design.");
     }
 
-    if (selectedApplication === "av-over-ip" && (!avoipProfileValue || avoipProfileValue === "unknown-avoip-profile")) {
+    if (!noNetworkDistribution && selectedApplication === "av-over-ip" && (!avoipProfileValue || avoipProfileValue === "unknown-avoip-profile")) {
       missingInformation.push("Confirm whether the AVoIP path is lower-bandwidth 1Gb, premium 1Gb, or zero-latency 10Gb.");
     }
 
@@ -340,12 +405,21 @@ export function compileDiscoveryBrief({
         roomDecisionSummary: roomDecision?.summary,
         roomOccupancy: wmDiscoveryAnswerToText(answers["room-occupancy"]),
         roomDimensions: roomDimensionsSummary(answers),
+        marketApplication: wmDiscoveryAnswerToText(answers["market-application"]).trim(),
+        physicalRoomType: wmDiscoveryAnswerToText(answers["physical-room-type"]),
+        spaceCount: wmDiscoveryAnswerToText(answers["physical-space-count"]),
+        spaceFeatures: wmDiscoveryAnswerToText(answers["physical-space-features"]),
+        spaceNotes: wmDiscoveryAnswerToText(answers["physical-space-notes"]),
         siteConditions,
         equipmentSchedule: roomEquipmentSchedule(activeTopology),
         completionScope: supportingRoomScope(answers, activeTopology),
+        commissioningRequirements: wmDiscoveryNormaliseAnswerList(answers.commissioning).includes("commissioning-unknown")
+          ? [] : answerLabels("commissioning"),
+        commissioningDetails: customerNote("commissioning"),
         market: marketLabel,
         environment: environmentLabel,
         networkPath,
+        networkPathSelection: networkPathSelection || undefined,
         roomType: application,
         application,
         applicationType: application,
@@ -356,10 +430,13 @@ export function compileDiscoveryBrief({
         devices: [sourceCount, ...sourceConnections, ...sourceDeviceWorkflows].filter(Boolean),
         sourceTypes: [...sourceConnections, ...sourceDeviceWorkflows],
         sourceConnections,
+        laptopConnectionMethods: wmDiscoveryNormaliseAnswerList(laptopConnections),
         sourceDeviceWorkflows,
         sourceLocations: sourceLocationNames,
+        deskBoxRequirements,
         sourceControlNeeds: answerLabels("control"),
         wirelessPresentationOperation,
+        wirelessPresentationFeatures: wmDiscoveryNormaliseAnswerList(answers["wireless-presentation-operation"]),
         sourceCount,
         displayCount,
         displays: displayCount,
@@ -368,6 +445,7 @@ export function compileDiscoveryBrief({
         repeaterDisplayPurpose,
         displayArrangement: displayBehaviour,
         displayBehaviour,
+        displayBehaviourSelection: answers["display-behaviour"],
         signalStandard,
         signalStandardSummary: signalStandard,
         downstreamQualityTags: qualityTags,
@@ -377,20 +455,30 @@ export function compileDiscoveryBrief({
         projectDevices: activeTopology.devices,
         projectConnections: activeTopology.connections,
         connectionSummary: topologySummary,
+        cableSchedule: projectTopologyEvidenceLines(activeTopology),
         connectionTypes,
         ucPurpose,
         unifiedCommunicationsRequirement: ucPurpose,
         conferencingPlatform,
         cameraNeeds,
         cameraRouting,
+        cameraBridgePath: wmDiscoveryAnswerToText(answers["uc-multi-camera-path"]),
+        cameraBridgeViews: wmDiscoveryNormaliseAnswerList(answers["uc-camera-bridge-views"]),
         microphoneNeeds,
         microphoneCount,
         microphoneConnections,
         audioProcessing,
         usbOwnership: usbOwnership || usb,
-        usbTransport: usbTransport || usb,
+        usbTransport: usbTransport || (laptopUsbHost ? "" : usb),
         usbTopologyRisk,
         usbNeeds,
+        usbDeviceBehaviour: ["usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation"]
+          .flatMap(id => [...answerLabels(id), customerNote(id)].filter(Boolean))
+          .concat(wmDiscoveryAnswerIncludes(answers.usb, "remote-kvm") ? [
+            answers["kvm-operator-position"] ? `Keyboard and mouse at ${answers["kvm-operator-position"]}` : "",
+            ...[answers["kvm-computer"], ...wmDiscoveryAnswerToText(answers["kvm-other-computers"]).split("\n")]
+              .map(value => String(value ?? "").trim()).filter(Boolean).map(name => `Controls ${name}`),
+          ].filter(Boolean) : []),
         audioPath: audio,
         audioNeeds,
         audioDesign,
@@ -403,11 +491,20 @@ export function compileDiscoveryBrief({
         audioProgramme: audioByOthers ? [] : answerLabels("audio-programme"),
         roomAcoustics: audioByOthers ? [] : answerLabels("room-acoustics"),
         controlNeeds,
+        cameraTypes: wmDiscoveryNormaliseAnswerList(answers["uc-camera"]),
+        cameraCount: exactCount("camera-count-exact", answerLabel("uc-camera-count")),
+        controlOperations: answerLabels("control-operation"),
+        controlIntegration: customerNote("control-operation"),
+        remoteManagement: answerLabels("remote-management"),
+        remoteManagementDetails: customerNote("remote-management"),
+        outboundStreamFeed: answerLabel("stream-feed"),
+        outboundStreamAudience: answerLabel("stream-audience"),
+        outboundStreamDetails: [customerNote("stream-feed"), customerNote("stream-audience")].filter(Boolean).join(" · "),
         cableRun: longestRunMetres !== undefined ? `${longestRunMetres} m` : "Unknown",
         longestRun: longestRunMetres !== undefined ? `${longestRunMetres} m` : "Unknown",
         distanceInfrastructureNotes,
         network: networkSummary,
-        networkAvailability: ["corporate-av-vlan", "dedicated-av-lan"].includes(wmDiscoveryAnswerToText(answers["network-path"])) ? networkPath : networkSummary,
+        networkAvailability: noNetworkDistribution || ["corporate-av-vlan", "dedicated-av-lan"].includes(networkPathSelection) ? networkPath : networkSummary,
         processingNeeds,
         processingRequirement: processingNeeds[0] ?? "",
         videoWallRequirement:
@@ -424,7 +521,7 @@ export function compileDiscoveryBrief({
         multiviewOperation,
         designDirection: inferredDirection,
         inferredArchitectureDirection: inferredDirection,
-        recommendedProductPath: selectedApplication === "av-over-ip" ? "AVoIP / matrix routing" : strategy.likelyDirection,
+        recommendedProductPath: !noNetworkDistribution && selectedApplication === "av-over-ip" ? "AVoIP / matrix routing" : inferredDirection,
         nextBestQuestion,
         notes: allNotes.join(" | "),
         summary: summaryText,

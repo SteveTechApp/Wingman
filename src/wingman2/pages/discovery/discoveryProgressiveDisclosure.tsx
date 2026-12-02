@@ -58,11 +58,11 @@ export const BASIC_MODE_REQUIRED_IDS = [
   "display-behaviour",   // How should displays behave? — key architectural decision
   "signal-standard",     // Picture format and display compatibility
   "uc-purpose",          // Camera/mic workflows? — key for BYOM/BYOD
-  "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count",
-  "uc-multi-camera-path", "uc-camera-routing", "byod-connection-points", "wireless-presentation-operation",
+  "uc-platform", "stream-feed", "stream-audience", "mtr-av-integration", "uc-camera", "uc-camera-count",
+  "uc-multi-camera-path", "uc-camera-bridge-views", "uc-camera-routing", "byod-connection-points", "wireless-presentation-operation",
   "usb", "uc-microphones", "uc-microphone-connection", "uc-microphone-count",
   "uc-audio-processing", "audio", "audio-route", "audio-zones", "audio-programme",
-  "room-acoustics", "control", "locations-connections", "avoip-profile",
+  "room-acoustics", "control", "site-survey", "locations-connections", "avoip-profile",
   "multiview-destination", "multiview-operation", "video-wall-technology", "video-wall-purpose",
 ] as const;
 

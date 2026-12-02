@@ -15,6 +15,7 @@ export type DiscoveryQuestion = {
   optional?: boolean;
   question: string;
   prompt: string;
+  contextualCopy?: true;
   why: string;
   required: boolean;
   selectionMode?: "single" | "multiple";

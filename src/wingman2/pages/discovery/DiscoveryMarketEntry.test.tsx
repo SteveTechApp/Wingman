@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { DiscoveryMarketEntry } from "./DiscoveryMarketEntry";
 import { applyDiscoveryEnvironmentInference, clearUnchangedDiscoveryEnvironmentInference, inferDiscoveryEnvironment } from "./discoveryMarketContext";
+import { baseDiscoveryQuestions } from "./discoveryQuestions";
+import { updateOperationalAnswer } from "./operationalDiscovery";
 
 describe("Discovery market entry", () => {
   it("offers a blank design without selecting a market or inferred application", () => {
@@ -59,8 +61,36 @@ describe("Discovery market entry", () => {
     expect(inference.note).toMatch(/Confirm the actual number of seats and record measured length, width and height/);
   });
 
-  it("does not invent room dimensions or capacity for other environments", () => {
-    expect(inferDiscoveryEnvironment("education", "classroom")).toEqual({ answers: {} });
+  it("starts a sports venue as one viewing area without assuming dimensions or a screen count", () => {
+    const result = applyDiscoveryEnvironmentInference({}, {}, "hospitality", "sports");
+    expect(result.answers).toMatchObject({ scale: "single-venue-area", "environment-inferred-scale": "single-venue-area" });
+    expect(result.answers).not.toHaveProperty("displays");
+    expect(result.answers).not.toHaveProperty("room-length");
+    expect(result.notes.scale).toContain("one viewing area");
+    expect(clearUnchangedDiscoveryEnvironmentInference(result.answers, result.notes).answers.scale).toBeUndefined();
+    expect(clearUnchangedDiscoveryEnvironmentInference({ ...result.answers, scale: "multi-room" }, result.notes).answers.scale)
+      .toBe("multi-room");
+  });
+
+  it("derives coverage when the hospitality purpose is picked first and clears only its assumption", () => {
+    const purpose = baseDiscoveryQuestions.find(question => question.id === "opportunity")!;
+    const initial = updateOperationalAnswer({}, purpose, "hospitality");
+    expect(initial.scale).toBe("single-venue-area");
+    expect(updateOperationalAnswer(initial, purpose, "meeting-room").scale).toBeUndefined();
+    const scale = baseDiscoveryQuestions.find(question => question.id === "scale")!;
+    const corrected = updateOperationalAnswer(initial, scale, "multi-room");
+    expect(updateOperationalAnswer(corrected, purpose, "meeting-room").scale).toBe("multi-room");
+  });
+
+  it("carries the classroom selection as one room and leaves room size and capacity open", () => {
+    const { answers, notes } = applyDiscoveryEnvironmentInference({}, {}, "education", "classroom");
+    expect(answers).toMatchObject({ opportunity: "classroom", scale: "single-room", "environment-inferred-scale": "single-room" });
+    expect(answers).not.toHaveProperty("room-length");
+    expect(answers).not.toHaveProperty("room-occupancy");
+    expect(notes.scale).toContain("one teaching space");
+    expect(clearUnchangedDiscoveryEnvironmentInference(answers, notes).answers.scale).toBeUndefined();
+    expect(applyDiscoveryEnvironmentInference({ scale: "building-wide" }, {}, "education", "classroom").answers.scale).toBe("building-wide");
+    expect(applyDiscoveryEnvironmentInference({ "physical-space-count": "3" }, {}, "education", "classroom").answers.scale).toBe("multi-room");
     expect(inferDiscoveryEnvironment("corporate", "meeting")).toEqual({ answers: {} });
   });
 
@@ -77,17 +107,50 @@ describe("Discovery market entry", () => {
   });
 
   it("clears only unchanged lecture-theatre assumptions when the market changes", () => {
-    const result = clearUnchangedDiscoveryEnvironmentInference(
-      { scale: "single-large-room", "room-occupancy": "100", "room-length": "24" },
-      { "room-occupancy": "Starting estimate from Education · Lecture theatre: approximately 100 seats." },
-    );
+    const inferred = applyDiscoveryEnvironmentInference({ "room-length": "24" }, {}, "education", "lecture");
+    const result = clearUnchangedDiscoveryEnvironmentInference(inferred.answers, inferred.notes);
     expect(result.answers).toEqual({ "room-length": "24" });
     expect(result.notes).toEqual({});
 
     const edited = clearUnchangedDiscoveryEnvironmentInference(
-      { scale: "single-large-room", "room-occupancy": "220" },
+      { ...inferred.answers, "room-occupancy": "220" },
+      inferred.notes,
+    );
+    expect(edited.answers).toEqual({ "room-length": "24", "room-occupancy": "220" });
+  });
+
+  it("keeps a large-room answer entered before or explicitly selected after the theatre estimate", () => {
+    const explicit = { scale: "single-large-room" };
+    const prefilled = applyDiscoveryEnvironmentInference(explicit, {}, "education", "lecture");
+    expect(clearUnchangedDiscoveryEnvironmentInference(prefilled.answers, prefilled.notes).answers).toEqual(explicit);
+
+    const inferred = applyDiscoveryEnvironmentInference({}, {}, "education", "lecture");
+    const scale = baseDiscoveryQuestions.find(question => question.id === "scale")!;
+    const confirmed = updateOperationalAnswer(inferred.answers, scale, explicit.scale);
+    expect(clearUnchangedDiscoveryEnvironmentInference(confirmed, inferred.notes).answers).toEqual(explicit);
+    expect(clearUnchangedDiscoveryEnvironmentInference(inferred.answers, inferred.notes, { scale: true }).answers)
+      .toEqual(explicit);
+  });
+
+  it("updates an untouched suggested application and preserves an explicitly selected application", () => {
+    const worship = applyDiscoveryEnvironmentInference({}, {}, "venues", "auditorium");
+    expect(worship.answers.opportunity).toBe("av-over-ip");
+    const next = clearUnchangedDiscoveryEnvironmentInference(worship.answers, worship.notes);
+    expect(applyDiscoveryEnvironmentInference(next.answers, next.notes, "residential", "living").answers.opportunity)
+      .toBe("meeting-room");
+
+    const application = baseDiscoveryQuestions.find(question => question.id === "opportunity")!;
+    const selected = updateOperationalAnswer(worship.answers, application, "av-over-ip");
+    const retained = clearUnchangedDiscoveryEnvironmentInference(selected, worship.notes);
+    expect(applyDiscoveryEnvironmentInference(retained.answers, retained.notes, "residential", "living").answers.opportunity)
+      .toBe("av-over-ip");
+  });
+
+  it("preserves a legacy large-room answer when the only inference evidence is a capacity note", () => {
+    const result = clearUnchangedDiscoveryEnvironmentInference(
+      { scale: "single-large-room", "room-occupancy": "100" },
       { "room-occupancy": "Starting estimate from Education · Lecture theatre: approximately 100 seats." },
     );
-    expect(edited.answers).toEqual({ "room-occupancy": "220" });
+    expect(result.answers).toEqual({ scale: "single-large-room" });
   });
 });
