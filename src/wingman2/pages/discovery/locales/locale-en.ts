@@ -323,14 +323,6 @@ const table: LanguageTable = {
         "byod",
         "laptops"
       ],
-      "mixed-hdmi-usbc": [
-        "mixed",
-        "both",
-        "fixed and",
-        "and laptops",
-        "laptops and",
-        "mix of"
-      ],
       "network-video-sources": [
         "network video",
         "ndi",
@@ -846,14 +838,6 @@ const table: LanguageTable = {
         "streamed",
         "network video"
       ],
-      "wireless-casting-source": [
-        "wireless",
-        "casting",
-        "airplay",
-        "screen share",
-        "miracast",
-        "chromecast"
-      ],
       "customer-existing-source": [
         "existing customer equipment",
         "customer equipment",
@@ -870,6 +854,15 @@ const table: LanguageTable = {
         "unknown",
         "don't know"
       ]
+    },
+    "byod-connection-points": {
+      "byod-in-desk-box": ["in desk box", "desk box", "idb", "in desk connection box", "table connection box"],
+      "byod-table-fly-lead": ["fly lead", "flylead", "lead on the table", "table cable"],
+      "byod-wall-plate": ["wall plate", "wall socket", "wall connection"],
+      "byod-floor-box": ["floor box", "floorbox", "floor connection"],
+      "byod-lectern-panel": ["lectern", "lectern panel", "podium connection"],
+      "byod-wireless-receiver": ["wireless receiver", "wireless presentation", "wireless sharing"],
+      "unknown-byod-connection": ["not sure", "not decided", "unknown", "don't know"]
     },
     "wireless-presentation-operation": {
       "guest-no-network": [

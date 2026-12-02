@@ -24,6 +24,14 @@ export type ProjectConnectionScope = "local-patch" | "endpoint-route" | "infrast
 export type ProjectDeviceSignalRole = "source" | "processor" | "destination" | "infrastructure" | "other";
 export type ProjectPortDirection = "input" | "output";
 export type ProjectDeviceOwnership = "wyrestorm" | "third-party" | "unassigned";
+export type ProjectPartitionState = "open" | "closed" | "not-applicable" | "unknown";
+
+export type ProjectOperatingMode = {
+  id: string;
+  name: string;
+  partitionState: ProjectPartitionState;
+  notes?: string;
+};
 
 export type ProjectConnectionService =
   | "video"
@@ -115,6 +123,8 @@ export type ProjectConnection = {
   lengthMetres?: number;
   estimateReason?: string;
   networkSegmentId?: string;
+  /** Empty or omitted means the route is available in every recorded operating mode. */
+  operatingModeIds?: string[];
   status: ProjectDeviceStatus;
   notes?: string;
 };
@@ -126,7 +136,27 @@ export type ProjectSignalRequirement = {
   toDeviceId: string;
   toUnit: number;
   services: ProjectConnectionService[];
+  /** Empty or omitted means the requirement applies in every recorded operating mode. */
+  operatingModeIds?: string[];
   notes?: string;
+};
+
+export type ProjectSignalExclusion = {
+  id: string;
+  fromDeviceId: string;
+  fromUnit: number;
+  toDeviceId: string;
+  toUnit: number;
+  services: ProjectConnectionService[];
+  operatingModeIds: string[];
+  notes?: string;
+};
+
+export type ProjectTechnicalCheckRecord = {
+  checkId: string;
+  evidence: string;
+  evidenceFingerprint: string;
+  reviewedAt: string;
 };
 
 export type ProjectTopology = {
@@ -137,6 +167,12 @@ export type ProjectTopology = {
   connections: ProjectConnection[];
   /** Explicit source-to-destination service paths the design is expected to provide. */
   signalRequirements?: ProjectSignalRequirement[];
+  /** Partition/operating states used to scope route requirements and exclusions. */
+  operatingModes?: ProjectOperatingMode[];
+  /** Explicit paths that must not be available in the named operating modes. */
+  signalExclusions?: ProjectSignalExclusion[];
+  /** User-recorded evidence that closes generated technical review checks. */
+  technicalCheckRecords?: ProjectTechnicalCheckRecord[];
   generatedFromDiscovery: boolean;
   createdAt: string;
   updatedAt: string;
@@ -213,6 +249,7 @@ const PORT_DIRECTIONS = new Set<ProjectPortDirection>(["input", "output"]);
 const DEVICE_OWNERSHIP = new Set<ProjectDeviceOwnership>(["wyrestorm", "third-party", "unassigned"]);
 const LENGTH_MODES = new Set<ProjectLengthMode>(["estimated", "confirmed", "unknown"]);
 const CONNECTION_SCOPES = new Set<ProjectConnectionScope>(["local-patch", "endpoint-route", "infrastructure"]);
+const PARTITION_STATES = new Set<ProjectPartitionState>(["open", "closed", "not-applicable", "unknown"]);
 
 function inferConnectionScope(
   connection: Pick<ProjectConnection, "fromDeviceId" | "toDeviceId" | "services" | "transport">,
@@ -360,6 +397,9 @@ export function createBlankProjectTopology(): ProjectTopology {
     devices: [],
     connections: [],
     signalRequirements: [],
+    operatingModes: [],
+    signalExclusions: [],
+    technicalCheckRecords: [],
     generatedFromDiscovery: false,
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -374,6 +414,21 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
   const devicesRaw = Array.isArray(record.devices) ? record.devices : [];
   const connectionsRaw = Array.isArray(record.connections) ? record.connections : [];
   const signalRequirementsRaw = Array.isArray(record.signalRequirements) ? record.signalRequirements : [];
+  const operatingModesRaw = Array.isArray(record.operatingModes) ? record.operatingModes : [];
+  const signalExclusionsRaw = Array.isArray(record.signalExclusions) ? record.signalExclusions : [];
+  const technicalCheckRecordsRaw = Array.isArray(record.technicalCheckRecords) ? record.technicalCheckRecords : [];
+
+  const operatingModes: ProjectOperatingMode[] = operatingModesRaw.flatMap((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const row = item as Record<string, unknown>;
+    const partitionState = cleanText(row.partitionState) as ProjectPartitionState;
+    return [{
+      id: cleanText(row.id, `operating-mode-${index + 1}`),
+      name: cleanText(row.name, `Operating mode ${index + 1}`),
+      partitionState: PARTITION_STATES.has(partitionState) ? partitionState : "unknown",
+      notes: cleanText(row.notes) || undefined,
+    }];
+  });
 
   const locations: ProjectLocation[] = locationsRaw.flatMap((item, index) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) return [];
@@ -472,6 +527,7 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
       lengthMetres: cleanNumber(row.lengthMetres),
       estimateReason: cleanText(row.estimateReason) || undefined,
       networkSegmentId: cleanText(row.networkSegmentId) || undefined,
+      operatingModeIds: list(row.operatingModeIds),
       status: DEVICE_STATUSES.has(statusValue) ? statusValue : "assumed",
       notes: cleanText(row.notes) || undefined,
     } satisfies ProjectConnection;
@@ -495,8 +551,36 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
       toDeviceId,
       toUnit: normaliseUnit(row.toUnit),
       services,
+      operatingModeIds: list(row.operatingModeIds),
       notes: cleanText(row.notes) || undefined,
     }];
+  });
+
+  const signalExclusions: ProjectSignalExclusion[] = signalExclusionsRaw.flatMap((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const row = item as Record<string, unknown>;
+    const fromDeviceId = cleanText(row.fromDeviceId);
+    const toDeviceId = cleanText(row.toDeviceId);
+    if (!fromDeviceId || !toDeviceId) return [];
+    return [{
+      id: cleanText(row.id, `signal-exclusion-${index + 1}`),
+      fromDeviceId,
+      fromUnit: normaliseUnit(row.fromUnit),
+      toDeviceId,
+      toUnit: normaliseUnit(row.toUnit),
+      services: list(row.services).map((service) => service as ProjectConnectionService).filter((service) => SERVICE_TYPES.has(service)),
+      operatingModeIds: list(row.operatingModeIds),
+      notes: cleanText(row.notes) || undefined,
+    }];
+  });
+
+  const technicalCheckRecords: ProjectTechnicalCheckRecord[] = technicalCheckRecordsRaw.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const row = item as Record<string, unknown>;
+    const checkId = cleanText(row.checkId);
+    const evidence = cleanText(row.evidence);
+    if (!checkId || !evidence) return [];
+    return [{ checkId, evidence, evidenceFingerprint: cleanText(row.evidenceFingerprint), reviewedAt: cleanText(row.reviewedAt) || nowIso() }];
   });
 
   return {
@@ -506,6 +590,9 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
     devices,
     connections,
     signalRequirements,
+    operatingModes,
+    signalExclusions,
+    technicalCheckRecords,
     generatedFromDiscovery: Boolean(record.generatedFromDiscovery),
     createdAt: cleanText(record.createdAt, blank.createdAt),
     updatedAt: cleanText(record.updatedAt, blank.updatedAt),

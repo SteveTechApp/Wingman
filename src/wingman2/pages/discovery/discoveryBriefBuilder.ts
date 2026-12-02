@@ -304,6 +304,8 @@ export function compileDiscoveryBrief({
     }
 
     const siteConditionLabels: Record<string, string> = {
+      "site-owner-contacts": "Site, facilities and AV/IT contacts",
+      "site-room-use-layout": "Room use, shape and seating layout",
       "site-overall-construction": "Overall building construction",
       "site-room-structure": "Room structure and fixing support",
       "site-floor-type": "Floor type",
@@ -313,8 +315,13 @@ export function compileDiscoveryBrief({
       "site-containment-type": "Containment types",
       "site-cable-route": "Cable routes and route constraints",
       "site-power-rack": "Power and equipment space",
-      "site-lighting-acoustics": "Lighting, noise and room acoustics",
-      "site-access-constraints": "Access and site restrictions",
+      "site-electrical-capacity": "Electrical capacity and interference",
+      "site-existing-av-audio": "Existing AV and sound system",
+      "site-lighting-daylight": "Daylight and existing lighting",
+      "site-acoustic-noise": "Room acoustics and noise",
+      "site-view-obstructions": "Sightline obstructions",
+      "site-installation-logistics": "Delivery and installation access",
+      "site-access-constraints": "Other site and installation restrictions",
     };
     const siteConditions = Object.fromEntries(Object.keys(siteConditionLabels)
       .filter(id => wmDiscoveryAnswerToText(answers[id]).trim())

@@ -149,13 +149,10 @@ export function auditScaleDisplaysPair(
 // ---------------------------------------------------------------------------
 
 /**
- * source-connection describes WHERE the sources sit: fixed installed devices,
- * user-presented laptops/wireless, or a mix that includes routed network
- * video. "network-video-sources" is the interview option for "local fixed
- * equipment and/or user laptops combined with routed AV-over-IP/NDI streams"
- * — an architecture that presumes more than one source position — so it can
- * never pair with sources = one-source, and a one-source profile must not
- * claim network feeds as its only input.
+ * The current source-connection checklist records independent capabilities,
+ * so one network video feed can legitimately be the room's only source. Keep
+ * the old contradiction only for saved single-value profiles, where the
+ * legacy network-video-sources option meant local sources plus network feeds.
  */
 export function auditSourcesConnectionPair(
   set: FlatAnswerSet,
@@ -166,7 +163,7 @@ export function auditSourcesConnectionPair(
   if (count === undefined || connection === undefined) return [];
 
   const countValue = single(count);
-  if (countValue === "one-source" && toList(connection).includes("network-video-sources")) {
+  if (countValue === "one-source" && typeof connection === "string" && connection === "network-video-sources") {
     return [
       `${source}: sources "one-source" contradicts source-connection "network-video-sources"`,
     ];

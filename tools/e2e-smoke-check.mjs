@@ -315,10 +315,9 @@ async function walkDiscovery(page) {
   await corporateButton.click();
   await marketEntry.getByTestId("discovery-environment-meeting").click();
 
-  // Streamlined discovery flow: template + activity land on the essentials capture first.
-  // "Room builder" in the capture tools row is the action that reveals the full builder region.
-  const essentialCapture = page.getByTestId("discovery-essential-capture");
-  await essentialCapture.waitFor({ state: "visible", timeout: 15_000 });
+  // The market selection opens Expert's survey after the depth switch above.
+  // Wait for that survey, then open its Room builder from the capture tools.
+  await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible", timeout: 15_000 });
   await page.getByTestId("discovery-room-builder-toggle").click();
 
   const wizard = page.getByTestId("discovery-room-wizard");

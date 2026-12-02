@@ -199,3 +199,178 @@ html[data-wingman-route="discovery"] .wm-room-brief-option:focus-within {
     grid-template-columns: 1fr;
   }
 }
+
+/* Keep the discovery landing controls compact so the room choices enter view sooner. */
+@media (min-width: 981px) {
+  html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] {
+    --wm-topbar-height: 78px;
+  }
+
+  html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] .wingman-guided-topbar-logo {
+    width: 160px;
+  }
+
+  html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] .wingman-topbar {
+    padding-block: 6px;
+  }
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-entry-actions {
+  gap: 6px;
+  margin-bottom: 4px;
+  padding: 6px 8px !important;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-entry-mode-note {
+  margin: 0 0 6px;
+  font-size: .76rem;
+  line-height: 1.35;
+}
+
+html[data-wingman-route="discovery"] .wm-capture-mode {
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+html[data-wingman-route="discovery"] #root .wm-capture-mode-option {
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 10px;
+}
+
+html[data-wingman-route="discovery"] .wm-capture-mode-icon {
+  width: 26px;
+  height: 26px;
+}
+
+html[data-wingman-route="discovery"] .wm-guided-entry {
+  margin-bottom: 8px;
+}
+
+html[data-wingman-route="discovery"] #root .wm-guided-entry-card {
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+html[data-wingman-route="discovery"] .wm-guided-entry-icon {
+  width: 30px;
+  height: 30px;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-market-entry {
+  margin-top: 10px;
+  padding: clamp(20px, 2vw, 26px);
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading {
+  max-width: 900px;
+  margin-bottom: 14px;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 {
+  font-size: clamp(1.45rem, 1.9vw, 2rem) !important;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options {
+  display: grid;
+  grid-template-columns: auto max-content minmax(240px, 420px);
+  align-items: center;
+  gap: 12px;
+  max-width: 820px;
+  margin-bottom: 14px;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options .wm-discovery-market-entry__custom {
+  margin: 0;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__or {
+  color: var(--wm-ref-muted);
+  font-size: .74rem;
+  white-space: nowrap;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options .wm-discovery-market-entry__search {
+  max-width: none;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 8px;
+  }
+
+  html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options .wm-discovery-market-entry__custom {
+    justify-self: start;
+  }
+
+  html[data-wingman-route="discovery"] .wm-discovery-market-entry__or {
+    margin-left: 2px;
+  }
+}
+
+/* Separate the Expert section rail from its single-question work surface. */
+html[data-wingman-route="discovery"] .wm-expert-builder-layout {
+  grid-template-columns: minmax(248px, .78fr) minmax(0, 2fr);
+  gap: 18px;
+}
+
+html[data-wingman-route="discovery"] .wm-expert-section-nav {
+  gap: 8px;
+  padding: 12px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--wm-ref-panel-strong) 92%, var(--wm-ref-bg)), color-mix(in srgb, var(--wm-ref-panel) 94%, var(--wm-ref-bg)));
+  border: 1px solid color-mix(in srgb, var(--wm-ref-border) 82%, var(--wm-ref-aqua));
+  border-right: 3px solid color-mix(in srgb, var(--wm-ref-aqua) 42%, var(--wm-ref-border));
+  border-radius: 16px;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--wm-ref-bg) 28%, transparent);
+}
+
+html[data-wingman-route="discovery"] .wm-expert-section-content {
+  gap: 16px;
+  padding: clamp(18px, 2vw, 26px);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--wm-ref-panel) 94%, var(--wm-ref-aqua)), color-mix(in srgb, var(--wm-ref-bg) 72%, var(--wm-ref-panel)));
+  border: 1px solid color-mix(in srgb, var(--wm-ref-border) 78%, var(--wm-ref-aqua));
+  border-radius: 18px;
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--wm-ref-bg) 30%, transparent);
+}
+
+html[data-wingman-route="discovery"] .wm-expert-question-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--wm-ref-border);
+}
+
+html[data-wingman-route="discovery"] .wm-expert-question-navigation > span {
+  color: var(--wm-ref-muted);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+html[data-wingman-route="discovery"] .wm-expert-question-navigation > button {
+  min-height: 38px;
+}
+
+@media (max-width: 760px) {
+  html[data-wingman-route="discovery"] .wm-expert-builder-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  html[data-wingman-route="discovery"] .wm-expert-section-nav {
+    border-right-width: 1px;
+  }
+
+  html[data-wingman-route="discovery"] .wm-expert-section-content {
+    padding: 16px;
+  }
+
+  html[data-wingman-route="discovery"] .wm-expert-question-navigation {
+    flex-wrap: wrap;
+  }
+}

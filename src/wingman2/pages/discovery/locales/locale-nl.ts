@@ -311,14 +311,6 @@ const table: LanguageTable = {
         "byod",
         "laptops"
       ],
-      "mixed-hdmi-usbc": [
-        "gemengd",
-        "beide",
-        "vast en",
-        "en laptops",
-        "laptops en",
-        "mix van"
-      ],
       "network-video-sources": [
         "netwerk video",
         "ndi",
@@ -727,8 +719,8 @@ const table: LanguageTable = {
       "prompt": "Denk aan laptops, pc's, media players, signage players en draadloze presentatie-ingangen."
     },
     "source-connection": {
-      "question": "Welk bronprofiel beschrijft de ruimte het best?",
-      "prompt": "Kies de meest nabije algehele bronworkflow. Camera- en microfoonvereisten worden apart vastgelegd in Unified Communications."
+      "question": "Welke functies voor het delen van content moet de ruimte bieden?",
+      "prompt": "Selecteer alle benodigde functies. In de volgende vragen leggen we de exacte apparaten, locaties en signaalroutes vast."
     },
     "displays": {
       "question": "Hoeveel displays of uitgangen zijn er nodig?",
@@ -763,8 +755,8 @@ const table: LanguageTable = {
       "prompt": "Een ruimte met meer dan één camera heeft een camera-bridge of compositing-pad nodig zodat de conferentiehost een bruikbare programmefeed ontvangt."
     },
     "uc-multi-camera-path": {
-      "question": "Gebruikt de multi-cameraruimte NDI-camera's?",
-      "prompt": "Kies het cameratransport zodat Wingman de juiste bridge-architectuur kan toepassen."
+      "question": "Hoe moeten meerdere camera's op het ruimtesysteem worden aangesloten?",
+      "prompt": "NDI verstuurt video via het AV-netwerk. USB- of HDMI-camera's gebruiken een camerabrug. Is het systeem nog niet gekozen, laat die beslissing dan open voor de ontwerper."
     },
     "uc-camera-routing": {
       "question": "Waar moeten de camerafeeds worden gebruikt?",
@@ -794,6 +786,10 @@ const table: LanguageTable = {
       "question": "Hoe moeten mensen in de ruimte het systeem bedienen?",
       "prompt": "Denk aan personeelsgebruik, wandbediening, touchpanels, software- of app-bediening, bediening door derden, automatisering of eenvoudige bronselectie."
     },
+    "site-survey": {
+      "question": "Wat weten we al over de ruimte en de installatielocatie?",
+      "prompt": "Noteer hieronder wat bekend is: afmetingen, zitopstelling, bestaande AV, ruimtecondities, stroomvoorziening en toegang. Onbekende punten kunnen tijdens een locatiebezoek worden gecontroleerd."
+    },
     "locations-connections": {
       "question": "Waar staat de apparatuur en hoe ver moeten signalen reizen?",
       "prompt": "Kies brede ruimteposities, de langste videoroute en het waarschijnlijke kabelpad. Leg alleen vast wat de hardwarekeuze beïnvloedt — exacte metingen, montagehoogte van displays, kabelgoten en rackposities worden bevestigd tijdens de sitesurvey, niet hier."
@@ -814,9 +810,13 @@ const table: LanguageTable = {
       "question": "Welke apparaten en feeds zullen mensen gebruiken?",
       "prompt": "Selecteer elke bronfamilie."
     },
+    "byod-connection-points": {
+      "question": "Waar moeten gebruikers hun eigen apparaten aansluiten?",
+      "prompt": "Kies alle toepasselijke aansluitpunten: een aansluitdoos in de tafel, een losse kabel op tafel, een wandplaat, een aansluitpaneel bij het spreekgestoelte of een draadloze ontvanger. Interfaces en kabellengtes worden tijdens het ontwerp bevestigd."
+    },
     "wireless-presentation-operation": {
-      "question": "Hoe moet draadloze presentatie werken?",
-      "prompt": "Kies het verbindings-, beveiligings- en deelgedrag."
+      "question": "Hoe kunnen mensen delen vanaf een laptop of telefoon zonder videokabel?",
+      "prompt": "Kies de gewenste mogelijkheden. Mogelijk is een draadloze ontvanger of een presentatieknop/dongle voor de laptop nodig. Netwerk- en gasttoegangsregels kunnen later worden bevestigd."
     },
     "multiview-destination": {
       "question": "Waar moet multiview verschijnen?",

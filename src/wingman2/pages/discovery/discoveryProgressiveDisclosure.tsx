@@ -1,14 +1,11 @@
 /**
  * DiscoveryProgressiveDisclosure — Shows questions in batches with smart defaults.
  *
- * Two modes:
- *   • **Basic** — template-first: asks high-impact questions that drive
- *     the architecture decision. All other questions receive smart defaults from
- *     the selected template. Escalates to Expert automatically when the customer's
- *     requirements depart from the template assumptions.
- *
- *   • **Expert** — full discovery: all questions are visible and required.
- *     Complete technical capture for complex, non-standard or multi-room designs.
+ * Two modes use the same room record:
+ *   • **Essential** — customer-facing questions for a complete room direction,
+ *     with conditional follow-ups so cameras, wireless, audio and network detail
+ *     only appear when the answers call for them.
+ *   • **Detailed** — the same governed questions grouped as a technical survey.
  *
  * The mode toggle replaces the old "Quick / Full discovery" toggle.
  */
@@ -20,7 +17,7 @@ import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 export type DiscoveryMode = "basic" | "expert";
 
 export const DISCOVERY_DEPTH_PRESENTATION: Record<DiscoveryMode, { label: string; description: string }> = {
-  basic: { label: "Essential", description: "Core questions, plus network path when relevant" },
+  basic: { label: "Essential", description: "Guided questions for sources, displays, cameras, audio and control" },
   expert: { label: "Detailed", description: "All questions — capture full requirements" },
 };
 
@@ -45,34 +42,42 @@ type QuestionBatch = {
 // ─── Basic Mode Configuration ─────────────────────────────────────────────────
 
 /**
- * The core questions that drive the architecture decision in Basic mode.
- * These are the minimum viable inputs for Wingman to produce a product
- * direction. Everything else gets a smart default from the template.
+ * Questions surfaced in the customer-facing Essential path. Conditional
+ * visibility keeps the path relevant while preserving the same design facts
+ * the Detailed survey captures.
  */
 export const BASIC_MODE_REQUIRED_IDS = [
   "opportunity",         // What type of room? — drives template selection
   "scale",               // How big? — drives system complexity
+  "source-device-workflows", // What devices and video feeds must connect?
   "network-path",        // Corporate AV VLAN or dedicated physical AV LAN, when distributed
   "sources",             // How many sources? — drives input count
   "primary-display",     // What are the room's main displays or projection surfaces?
   "displays",            // How many displays? — drives output count
   "repeater-displays",   // How many extra screens repeat or extend the primary viewing area?
   "display-behaviour",   // How should displays behave? — key architectural decision
+  "signal-standard",     // Picture format and display compatibility
   "uc-purpose",          // Camera/mic workflows? — key for BYOM/BYOD
-  "audio", "audio-route", "audio-zones", "audio-programme", "room-acoustics",
+  "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count",
+  "uc-multi-camera-path", "uc-camera-routing", "byod-connection-points", "wireless-presentation-operation",
+  "usb", "uc-microphones", "uc-microphone-connection", "uc-microphone-count",
+  "uc-audio-processing", "audio", "audio-route", "audio-zones", "audio-programme",
+  "room-acoustics", "control", "locations-connections", "avoip-profile",
+  "multiview-destination", "multiview-operation", "video-wall-technology", "video-wall-purpose",
 ] as const;
 
 const BASIC_MODE_REQUIRED_SET = new Set<string>(BASIC_MODE_REQUIRED_IDS);
 
 /**
- * Smart defaults keyed by application type. These fill in the questions
- * that Basic mode doesn't ask, so the integrity gate sees plausible values.
+ * Smart defaults keyed by application type. They provide editable starting
+ * assumptions for template-based rooms; captured customer answers remain the
+ * source of truth.
  */
 export const SMART_DEFAULTS: Record<string, Partial<DiscoveryAnswers>> = {
   "meeting-room": {
     scale: "single-large-room",
     sources: "two-four-sources",
-    "source-connection": "mixed-hdmi-usbc",
+    "source-connection": ["fixed-hdmi-sources", "laptops-wireless-inputs"],
     "primary-display": "single-large-flat-panel",
     displays: "one-display",
     "repeater-displays": "no-repeater-displays",
@@ -93,7 +98,7 @@ export const SMART_DEFAULTS: Record<string, Partial<DiscoveryAnswers>> = {
   "classroom": {
     scale: "single-large-room",
     sources: "two-four-sources",
-    "source-connection": "mixed-hdmi-usbc",
+    "source-connection": ["fixed-hdmi-sources", "laptops-wireless-inputs"],
     "primary-display": "single-projector",
     displays: "one-display",
     "repeater-displays": "no-repeater-displays",

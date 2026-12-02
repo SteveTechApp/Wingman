@@ -29,8 +29,18 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   required service must traverse a directed sequence of route segments using
   the selected physical units. Older saved topology records without unit
   indices remain readable as unit 1, and incomplete rooms with devices but no
-  routes remain saved. The review does not claim compatibility solely because
-  two devices are connected.
+  routes remain saved. Divisible rooms can record named operating modes and
+  partition states, scope route segments and required source/destination paths
+  to those states, and declare unit-specific signal-isolation rules. Review
+  checks that required paths exist and prohibited paths do not exist in each
+  named mode. It prints each complete source-to-destination chain in addition
+  to its individual segments. Compatibility, processor input/output behavior
+  and capacity, network design (including multicast/IGMP and Dante clocking),
+  and measured installation lengths appear as categorized evidence checks. A
+  rep records the supporting datasheet, site measurement or network-owner
+  confirmation to close a check; its evidence is bound to the reviewed route or
+  processor facts, so changing those facts reopens the check. Topology
+  reachability alone never proves those technical limits.
 - When selected, the market and environment frame the questions that follow.
   The Education · Lecture theatre path starts with a large-room scale and a
   clearly labelled estimate of 100 seats, while preserving an occupancy the
@@ -45,14 +55,15 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   dimension by a later reader. `RoomDimensionsFields.tsx` owns those controls
   and `roomDimensionsSummary` is the single text boundary into the existing
   `roomDimensions` brief field; older saved answers under `room-dimensions`
-  remain readable until the rep edits the new fields. The focused brief exposes
-  the site condition fields in a collapsed optional group under Room & site;
-  Expert keeps them together in its Environment section. Site & construction
-  keeps building construction, room structure/support, floor type, ceiling
-  type, wall surfaces, overhead access and containment as separate survey answers.
-  The brief carries each answer into `roomModel.siteConditions` and names each
-  unanswered condition for follow-up rather than treating one general site note
-  as proof of the others.
+  remain readable until the rep edits the new fields. The guided interview and
+  Expert workspace share one site-survey record. It captures site and AV/IT
+  contacts and design-coordination responsibilities, room dimensions/capacity
+  and seating, construction/support, floor, ceiling and wall surfaces, overhead access and containment, cable routes,
+  power/rack space, electrical capacity/interference, existing AV/audio,
+  daylight/lighting, acoustics/noise, sightline obstructions, delivery/access
+  logistics and other installation restrictions. The brief carries each answer
+  into `roomModel.siteConditions` and names each unanswered condition for
+  follow-up rather than treating one general site note as proof of the others.
 
 - The quick room ladder asks video direction on every path, including after
   purpose and scale already identify one room type. This captures a call, a
@@ -64,9 +75,20 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   NHD-300-TX remains available as an encoder option; Discovery still qualifies
   the actual source, platform and network before it becomes a system selection.
 
-- Focused view starts the same full governed Discovery question set as Expert,
-  but walks the rep through it one question at a time. Each answer updates the
-  shared brief and the generated system topology as the room takes shape. For a
+- Focused has two capture paths over the same room record. Essential is the
+  customer-facing section flow: room and site context; video sources, cameras
+  and bridge/NDI needs; display outputs and wireless sharing; audio; then room
+  control. It filters to the decisions needed for a useful initial design and
+  keeps the 19 site condition fields available as an optional room-and-site
+  disclosure. Detailed
+  is the full governed question set, also usable as a one-question guided
+  interview. That interview starts with source count and device types, then
+  camera/call purpose, camera types and quantity, the multi-camera bridge/NDI
+  choice, displays and sharing features, audio, control, site conditions and
+  signal routes. Its dedicated site-survey question embeds the same site fields
+  as Expert; entered details mark that step captured, while unknown fields
+  remain open for follow-up. Each answer updates the shared brief and generated
+  system topology as the room takes shape. For a
   multi-camera path, NDI selects CAM-210-NDI-PTZ sources, NHD-128-NDI-TRX as the
   bridge into virtual NetworkHD sources, and NHD-150-RX as the display decoder;
   non-NDI selects CAM-420-PTZ sources with CAM-0402-BRG. A live-stream-out answer
@@ -74,9 +96,15 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   upload path. These generated SKU rows are refreshed if the rep changes those
   answers, while user-selected and confirmed equipment stays in the design.
 
-- Source discovery is a sequence of distinct decisions: fixed room equipment,
-  user-provided devices or network video; then the actual source families and
-  their quantities, ownership, connectors and positions; then who selects
+- Source discovery presents source origin and concrete source families in one
+  customer-facing choice: installed room equipment, user-provided devices,
+  cameras or network/remote feeds. It then asks how selected BYOD devices should
+  physically connect: an in-desk connection box, table fly-lead, wall plate,
+  floor box, lectern panel or room wireless receiver. Wireless behavior (guest
+  access, staff casting, button/dongle, moderation and touchback) is a later
+  conditional step. Exact interfaces, cable reach and routes remain survey or
+  design confirmations. The flow then captures quantities, ownership, and
+  positions; then who selects
   content, where they do it, and whether displays or zones route independently.
   The room position editor includes the central communications rack, local rack,
   cupboard, lectern, table, display wall, network and remote rooms/buildings.
@@ -84,6 +112,38 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   proposal requirements. A control need remains an unresolved functional
   requirement until the interface and product are selected; an answer alone
   cannot create a guessed control SKU.
+
+- The attached `Audiovisual Systems Project Documentation Sample` is a 2009
+  InfoComm example, not a current prescriptive AVIXA survey standard. Its
+  preface describes the collection as one of many documentation approaches
+  and says none of its examples is an absolute, perfect industry standard. The
+  onsite checklist is a useful completeness cross-check. The survey crosswalk
+  is: customer brief and room-purpose questions cover project goals and program
+  intent; room dimensions, occupancy, use, layout and seating cover the room
+  description; site contacts, access/security, delivery, construction, support,
+  containment, routes, power, lighting, noise, existing AV and obstructions
+  cover onsite conditions; and source, display, camera, audio, control and
+  network questions capture the system requirements that must be developed
+  from those conditions. Wingman records these as confirmed facts, open
+  questions or by-others items rather than silently assuming them. The sample's
+  project goals memorandum, AV program report, specifications, contract and
+  architectural/AV drawings, device inventory, coverage tests, commissioning
+  checklist and user manual describe later design, procurement, documentation,
+  verification and handover stages. Discovery can inform those deliverables,
+  but does not claim to complete them.
+- This crosswalk is also checked against AVIXA's current CTS-D role and exam
+  outline: needs assessment; coordination with architectural, structural, MEP,
+  IT/security, acoustics and other project professionals; conceptual and final
+  design/documentation; then implementation support, verification and closeout.
+  The survey establishes client functional requirements and room/site facts,
+  exposes coordination dependencies and carries budget/timeline in optional
+  client details. The room model and route review support conceptual design;
+  they do not replace a coordinated drawing/specification package or measured
+  commissioning. AVIXA's D401.01:2023 documentation standard provides a
+  framework for deciding what project documents are needed, who creates them
+  and how delivery is tracked. See the [CTS-D role](https://www.avixa.org/training-certification/certification/cts-d-certification),
+  [CTS-D exam outline](https://cdn.avixa.org/production/docs/default-source/default-document-library/cts-d_handbook_2025.pdf),
+  and [D401.01:2023 overview](https://www.avixa.org/resources/standards/documentation-requirements-for-audiovisual-systems).
 
 - The room connection editor keeps transport, services, route length status,
   length in metres and the measurement basis on each connection. A rep can leave

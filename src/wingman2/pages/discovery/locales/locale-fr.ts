@@ -307,13 +307,6 @@ const table: LanguageTable = {
         "byod",
         "portables"
       ],
-      "mixed-hdmi-usbc": [
-        "mixte",
-        "les deux",
-        "fixes et",
-        "et des portables",
-        "mélange"
-      ],
       "network-video-sources": [
         "vidéo réseau",
         "ndi",
@@ -726,8 +719,8 @@ const table: LanguageTable = {
       "prompt": "Pensez aux ordinateurs portables, PC, lecteurs multimédia, lecteurs de signalétique et entrées de présentation sans fil."
     },
     "source-connection": {
-      "question": "Quel profil de sources correspond le mieux à la salle ?",
-      "prompt": "Choisissez le flux de sources global le plus proche. Les besoins en caméras et microphones sont saisis séparément dans la section Communications unifiées."
+      "question": "Quelles fonctions de partage de contenu la salle doit-elle proposer ?",
+      "prompt": "Sélectionnez toutes les fonctions nécessaires. Les appareils, emplacements et chemins de signal seront précisés dans les questions suivantes."
     },
     "displays": {
       "question": "Combien d'écrans ou de sorties sont nécessaires ?",
@@ -762,8 +755,8 @@ const table: LanguageTable = {
       "prompt": "Une salle avec plus d'une caméra nécessite un pont de caméras ou un chemin de composition afin que l'hôte de visioconférence reçoive un flux programme utilisable."
     },
     "uc-multi-camera-path": {
-      "question": "La salle multi-caméras utilisera-t-elle des caméras NDI ?",
-      "prompt": "Choisissez le transport des caméras afin que Wingman applique la bonne architecture de pont."
+      "question": "Comment plusieurs caméras doivent-elles se connecter au système de la salle ?",
+      "prompt": "NDI transporte la vidéo sur le réseau audiovisuel. Les caméras USB ou HDMI utilisent un pont caméra. Si le système n'est pas choisi, laissez cette décision au concepteur."
     },
     "uc-camera-routing": {
       "question": "Où les flux de caméra doivent-ils être utilisés ?",
@@ -793,6 +786,10 @@ const table: LanguageTable = {
       "question": "Comment les personnes dans la salle doivent-elles piloter le système ?",
       "prompt": "Pensez à l'usage par le personnel, la commande murale, les panneaux tactiles, le logiciel ou l'application, la commande tiers, l'automatisation ou la simple sélection de source."
     },
+    "site-survey": {
+      "question": "Que savons-nous déjà de la salle et du site d'installation ?",
+      "prompt": "Ajoutez ci-dessous les informations connues : dimensions, disposition des places, équipements existants, conditions de la salle, alimentation et accès. Les éléments inconnus peuvent être réservés à la visite du site."
+    },
     "locations-connections": {
       "question": "Où se trouve l'équipement, et quelle distance les signaux doivent-ils parcourir ?",
       "prompt": "Choisissez les grandes positions dans la salle, le plus long trajet vidéo et le chemin de câble probable. Les mesures exactes seront confirmées lors de la visite technique."
@@ -813,9 +810,13 @@ const table: LanguageTable = {
       "question": "Quels appareils et flux les utilisateurs utiliseront-ils ?",
       "prompt": "Sélectionnez chaque famille de sources."
     },
+    "byod-connection-points": {
+      "question": "Où les utilisateurs doivent-ils brancher leurs propres appareils ?",
+      "prompt": "Choisissez tous les points nécessaires : boîtier encastré dans la table, câble volant sur la table, prise murale, panneau au pupitre ou récepteur sans fil. Les interfaces et longueurs de câble seront confirmées lors de la conception."
+    },
     "wireless-presentation-operation": {
-      "question": "Comment la présentation sans fil doit-elle fonctionner ?",
-      "prompt": "Choisissez le comportement de connexion, de sécurité et de partage."
+      "question": "Comment partager depuis un ordinateur ou un téléphone sans câble vidéo ?",
+      "prompt": "Choisissez les options souhaitées. Il peut falloir un récepteur sans fil ou un bouton/dongle à brancher sur l'ordinateur. Les règles réseau et d'accès invité pourront être confirmées ensuite."
     },
     "multiview-destination": {
       "question": "Où le multiview doit-il apparaître ?",

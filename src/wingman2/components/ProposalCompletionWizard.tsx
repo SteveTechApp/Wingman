@@ -91,6 +91,8 @@ const steps = [
 ];
 
 const SITE_CONDITION_LABELS: Record<string, string> = {
+  "site-owner-contacts": "Site, facilities and AV/IT contacts",
+  "site-room-use-layout": "Room use, shape and seating layout",
   "site-overall-construction": "Overall construction",
   "site-room-structure": "Room structure and fixing support",
   "site-floor-type": "Floor type",
@@ -100,8 +102,13 @@ const SITE_CONDITION_LABELS: Record<string, string> = {
   "site-containment-type": "Containment",
   "site-cable-route": "Cable routes",
   "site-power-rack": "Power and equipment space",
-  "site-lighting-acoustics": "Lighting, noise and acoustics",
-  "site-access-constraints": "Access and site restrictions",
+  "site-electrical-capacity": "Electrical capacity and interference",
+  "site-existing-av-audio": "Existing AV and sound system",
+  "site-lighting-daylight": "Daylight and existing lighting",
+  "site-acoustic-noise": "Room acoustics and noise",
+  "site-view-obstructions": "Sightline obstructions",
+  "site-installation-logistics": "Delivery and installation access",
+  "site-access-constraints": "Other site and installation restrictions",
 };
 
 function discoveryProposalFacts(project: StoredProject): string[] {

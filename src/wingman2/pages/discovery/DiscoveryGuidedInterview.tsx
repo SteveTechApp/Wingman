@@ -40,6 +40,7 @@ import {
   wmDiscoveryAnswerToText,
   wmDiscoveryHasAnswer,
   wmDiscoveryIsMultiSelectStep,
+  wmDiscoveryToggleMultiSelectAnswer,
   type StrandedQuickStartDefault,
 } from "./discoveryAnswerUtils";
 import {
@@ -58,6 +59,7 @@ import {
   stopGuidedSpeech,
   type GuidedAnswerMatch,
 } from "./discoveryGuidedInterviewLogic";
+import { syncSourceProfileFromDeviceWorkflows } from "./operationalDiscovery";
 import {
   guidedVoicePreview,
   isInterviewLanguageLoaded,
@@ -71,6 +73,8 @@ import {
 import { getStoredWingmanCaptureLanguage } from "../../data/wingmanLanguage";
 import { DiscoveryDefaultsConflictAlert } from "./DiscoveryDefaultsConflictAlert";
 import { DISCOVERY_CAPTURE_PRESENTATION } from "./discoveryProgressiveDisclosure";
+import { DiscoverySiteConditions } from "./DiscoverySiteConditions";
+import { RoomDimensionsFields, roomDimensionsSummary } from "./RoomDimensionsFields";
 import {
   DISCOVERY_SECTIONS,
   discoverySectionFor,
@@ -245,9 +249,13 @@ export function DiscoveryGuidedInterview({
   // expert workspace. In focused re-verify mode, a fully-confirmed section
   // drops out because its first question is no longer in the walk.
   const sectionStops = useMemo(() => {
-    return DISCOVERY_SECTIONS.flatMap((section) => {
-      const firstIndex = walkQuestions.findIndex((question) => discoverySectionFor(question) === section.id);
-      return firstIndex < 0 ? [] : [{ id: section.id, label: section.title, firstIndex }];
+    const seen = new Set<DiscoverySectionId>();
+    return walkQuestions.flatMap((question, firstIndex) => {
+      const id = discoverySectionFor(question);
+      if (seen.has(id)) return [];
+      seen.add(id);
+      const section = DISCOVERY_SECTIONS.find((item) => item.id === id);
+      return section ? [{ id, label: section.title, firstIndex }] : [];
     });
   }, [walkQuestions]);
 
@@ -277,7 +285,9 @@ export function DiscoveryGuidedInterview({
   const [interim, setInterim] = useState("");
   const [heard, setHeard] = useState("");
   const [match, setMatch] = useState<GuidedAnswerMatch | null>(null);
-  const [autoSpeak, setAutoSpeak] = useState(true);
+  // Voice input and spoken prompts are opt-in; opening the interview must not
+  // turn either feature on without the user's action.
+  const [autoSpeak, setAutoSpeak] = useState(false);
   const [trailOpen, setTrailOpen] = useState(false);
   const [micError, setMicError] = useState("");
   const [micSupported] = useState(() => Boolean(getDiscoverySpeechRecognition()));
@@ -542,7 +552,9 @@ export function DiscoveryGuidedInterview({
         } else {
           delete updated[questionId];
         }
-        return updated;
+        return question.id === "source-device-workflows"
+          ? syncSourceProfileFromDeviceWorkflows(updated)
+          : updated;
       });
 
     if (confidence && values.length > 0) {
@@ -582,12 +594,7 @@ export function DiscoveryGuidedInterview({
     const label = getOptionLabel(question, value, application);
     const multi = wmDiscoveryIsMultiSelectStep(question);
     if (multi) {
-      const current = Array.isArray(answers[questionId])
-        ? (answers[questionId] as string[])
-        : [];
-      const next = current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value];
+      const next = wmDiscoveryToggleMultiSelectAnswer(question, answers[questionId], value);
       // A deliberately picked option is a high-confidence capture by definition
       // (score 10 — above the curated-phrase ceiling, clearly high).
       applyAnswer(next, `Selected: ${label}`, "high", 10);
@@ -673,9 +680,14 @@ export function DiscoveryGuidedInterview({
   // through questions this room has no answer for — the sections are the same
   // list the expert view files its questions under.
   const activeSectionId = discoverySectionFor(currentQuestion);
-  const sectionsInWalk = DISCOVERY_SECTIONS.filter((section) =>
-    walkQuestions.some((question) => discoverySectionFor(question) === section.id),
-  );
+  const seenSections = new Set<DiscoverySectionId>();
+  const sectionsInWalk = walkQuestions.flatMap((question) => {
+    const id = discoverySectionFor(question);
+    if (seenSections.has(id)) return [];
+    seenSections.add(id);
+    const section = DISCOVERY_SECTIONS.find((section) => section.id === id);
+    return section ? [section] : [];
+  });
   const sectionQuestions = walkQuestions.filter(
     (question) => discoverySectionFor(question) === activeSectionId,
   );
@@ -918,6 +930,40 @@ export function DiscoveryGuidedInterview({
 
             <h2>{currentView.question}</h2>
             <p className="wm-guided-prompt">{currentView.prompt}</p>
+            {currentQuestion.id === "site-survey" && (
+              <>
+                <RoomDimensionsFields
+                  idPrefix="focused-site"
+                  answers={answers}
+                  onChange={(updateRoomAnswers) => onAnswersChange((previous) => {
+                    const next = updateRoomAnswers(previous);
+                    const hasSiteDetails = Boolean(roomDimensionsSummary(next)) || Object.entries(next).some(([id, value]) => id.startsWith("site-") && id !== "site-survey" && Boolean(String(value).trim()));
+                    return hasSiteDetails ? { ...next, "site-survey": "site-details-recorded" } : next;
+                  })}
+                />
+                <label htmlFor="focused-site-room-occupancy">
+                  Expected seating capacity
+                  <input id="focused-site-room-occupancy" type="number" min="1" value={String(answers["room-occupancy"] || "")}
+                    onChange={event => onAnswersChange(previous => ({ ...previous, "room-occupancy": event.target.value, "site-survey": "site-details-recorded" }))} />
+                </label>
+              <DiscoverySiteConditions
+                compact
+                singleField
+                answers={answers}
+                onChange={(updateSiteAnswers) => onAnswersChange((previous) => {
+                  const next = updateSiteAnswers(previous);
+                  const hasSiteDetails = Boolean(roomDimensionsSummary(next)) || Object.entries(next).some(([id, value]) => id.startsWith("site-") && id !== "site-survey" && Boolean(String(value).trim()));
+                  if (hasSiteDetails) return { ...next, "site-survey": "site-details-recorded" };
+                  if (previous["site-survey"] === "site-details-recorded") {
+                    const cleaned = { ...next };
+                    delete cleaned["site-survey"];
+                    return cleaned;
+                  }
+                  return next;
+                })}
+              />
+              </>
+            )}
             {activeInterviewLang !== "en" && (
               <p lang={activeSpeechLang} className="wm-guided-stem">
                 {spokenText.question}
@@ -964,7 +1010,7 @@ export function DiscoveryGuidedInterview({
                 type="button"
                 onClick={beginListening}
                 aria-pressed={listening}
-                className={listening ? "wm-guided-mic is-listening" : "wm-guided-mic"}
+                className={listening ? "wm-guided-mic is-listening" : "wm-guided-chip"}
               >
                 {listening ? <MicOff /> : <Mic />}
                 {listening ? "Listening — tap to stop" : "Open mic — answer by voice"}

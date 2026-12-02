@@ -21,8 +21,8 @@ describe("Discovery market entry", () => {
   it("starts with markets and searches their environments", () => {
     const onMarketChange = vi.fn();
     render(<DiscoveryMarketEntry marketId="" environmentId="" onMarketChange={onMarketChange} onEnvironmentSelect={vi.fn()} />);
-    expect(screen.getByText("Which market is the customer in?")).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText("Search markets or spaces…"), { target: { value: "incident" } });
+    expect(screen.getByText("Where will the AV be used?")).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Filter market and room examples" }), { target: { value: "incident" } });
     expect(screen.getByRole("button", { name: /Emergency services/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Emergency services/ }));
     expect(onMarketChange).toHaveBeenCalledWith("emergency");

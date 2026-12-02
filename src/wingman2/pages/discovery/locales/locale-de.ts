@@ -312,13 +312,6 @@ const table: LanguageTable = {
         "byod",
         "laptops"
       ],
-      "mixed-hdmi-usbc": [
-        "gemischt",
-        "beides",
-        "fest und",
-        "und laptops",
-        "mischung"
-      ],
       "network-video-sources": [
         "netzwerk video",
         "ndi",
@@ -741,8 +734,8 @@ const table: LanguageTable = {
       "prompt": "Denken Sie an Laptops, PCs, Mediaplayer, Signage-Player und drahtlose Präsentationseingänge."
     },
     "source-connection": {
-      "question": "Welches Quellenprofil beschreibt den Raum am besten?",
-      "prompt": "Wählen Sie den insgesamt passendsten Quellen-Workflow. Kamera- und Mikrofonanforderungen werden separat unter Unified Communications erfasst."
+      "question": "Welche Funktionen zum Teilen von Inhalten soll der Raum bieten?",
+      "prompt": "Wählen Sie alle gewünschten Funktionen aus. Die genauen Geräte, Standorte und Signalwege erfassen wir in den nächsten Fragen."
     },
     "displays": {
       "question": "Wie viele Displays oder Ausgänge werden benötigt?",
@@ -777,8 +770,8 @@ const table: LanguageTable = {
       "prompt": "Ein Raum mit mehr als einer Kamera benötigt eine Kamera-Bridge oder einen Compositing-Pfad, damit der Konferenzhost ein nutzbares Programm-Signal erhält."
     },
     "uc-multi-camera-path": {
-      "question": "Wird der Multi-Kamera-Raum NDI-Kameras verwenden?",
-      "prompt": "Wählen Sie den Kamera-Transport, damit Wingman die richtige Bridge-Architektur anwendet."
+      "question": "Wie sollen mehrere Kameras mit dem Raumsystem verbunden werden?",
+      "prompt": "NDI überträgt Video über das AV-Netzwerk. USB- oder HDMI-Kameras benötigen eine Kamerabrücke. Wenn das System noch nicht feststeht, lassen Sie die Entscheidung für die Planung offen."
     },
     "uc-camera-routing": {
       "question": "Wo müssen die Kamerabilder verwendet werden?",
@@ -808,6 +801,10 @@ const table: LanguageTable = {
       "question": "Wie sollen die Personen im Raum das System bedienen?",
       "prompt": "Denken Sie an Personalnutzung, Wandsteuerung, Touch-Panels, Software- oder App-Steuerung, Fremdsteuerung, Automatisierung oder einfache Quellenwahl."
     },
+    "site-survey": {
+      "question": "Was wissen wir bereits über den Raum und den Installationsort?",
+      "prompt": "Tragen Sie bekannte Angaben zu Maßen, Bestuhlung, vorhandener AV-Technik, Raumbedingungen, Stromversorgung und Zugang ein. Unbekanntes kann beim Vor-Ort-Termin geklärt werden."
+    },
     "locations-connections": {
       "question": "Wo befindet sich die Ausrüstung und wie weit müssen die Signale reisen?",
       "prompt": "Wählen Sie grobe Raumpositionen, die längste Videostrecke und den wahrscheinlichen Kabelweg. Genaue Messungen werden bei der Baustellenbesichtigung bestätigt."
@@ -828,9 +825,13 @@ const table: LanguageTable = {
       "question": "Welche Geräte und Signale werden die Personen verwenden?",
       "prompt": "Wählen Sie jede Quellenfamilie."
     },
+    "byod-connection-points": {
+      "question": "Wo sollen Personen ihre eigenen Geräte anschließen?",
+      "prompt": "Wählen Sie alle Anschlusspunkte aus: Tischanschlussbox, Tisch-Fly-Lead, Wanddose, Rednerpult oder drahtloser Empfänger. Anschlüsse und Kabellängen werden im Entwurf bestätigt."
+    },
     "wireless-presentation-operation": {
-      "question": "Wie soll die drahtlose Präsentation funktionieren?",
-      "prompt": "Wählen Sie das Verhalten für Beitritt, Sicherheit und Teilen."
+      "question": "Wie sollen Nutzer Inhalte vom Laptop oder Smartphone ohne Videokabel teilen?",
+      "prompt": "Wählen Sie die gewünschten Möglichkeiten. Dafür kann ein Funkempfänger oder ein Präsentationsknopf/Dongle am Laptop nötig sein. Netzwerk- und Gastzugangsregeln lassen sich später klären."
     },
     "multiview-destination": {
       "question": "Wo soll Multiview erscheinen?",

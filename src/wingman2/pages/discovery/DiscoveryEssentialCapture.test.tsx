@@ -21,8 +21,8 @@ describe("essential capture", () => {
     expect(screen.getByDisplayValue("24 seats around a table")).toBeVisible();
     expect(screen.getByDisplayValue("Use the existing room displays")).toBeVisible();
     expect(screen.getAllByRole("combobox")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Next: Sources & displays" }));
-    expect(screen.getAllByRole("combobox")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Next: Video sources & cameras" }));
+    expect(screen.getAllByRole("combobox")).toHaveLength(1);
     fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "one-source" } });
     expect(onChanged).toHaveBeenCalledWith("sources");
     expect(screen.queryByLabelText(/Confirmed with/)).toBeNull();

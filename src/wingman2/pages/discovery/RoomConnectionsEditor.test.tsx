@@ -53,6 +53,25 @@ describe("room builder connections", () => {
     });
   });
 
+  it("records partition states and explicit zone isolation rules", () => {
+    render(<Room />);
+    fireEvent.change(screen.getByRole("textbox", { name: "New operating mode name" }), { target: { value: "Partition closed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add operating mode" }));
+    const mode = JSON.parse(screen.getByTestId("topology").textContent!).operatingModes[0];
+    fireEvent.change(screen.getByRole("combobox", { name: `Partition state ${mode.id}` }), { target: { value: "closed" } });
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Isolation source" }), { target: { value: "Laptop" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Isolation destination" }), { target: { value: "Display" } });
+    selectServices(screen.getByRole("listbox", { name: "Prohibited services" }) as HTMLSelectElement, ["video"]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Partition closed" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add isolation rule" }));
+
+    expect(JSON.parse(screen.getByTestId("topology").textContent!)).toMatchObject({
+      operatingModes: [{ id: mode.id, name: "Partition closed", partitionState: "closed" }],
+      signalExclusions: [{ fromDeviceId: "Laptop", toDeviceId: "Display", services: ["video"], operatingModeIds: [mode.id] }],
+    });
+  });
+
   it("adds an open connection, edits its transport and removes routes with their equipment", () => {
     render(<Room />);
     expect(screen.getByRole("button", { name: "Add connection" })).toBeDisabled();

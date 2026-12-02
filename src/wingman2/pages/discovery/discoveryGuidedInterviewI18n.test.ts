@@ -28,7 +28,7 @@ const CORE_QUESTION_OPTIONS: Record<string, string[]> = {
   displays: ["one-display", "two-displays", "three-eight-displays", "nine-plus-displays", "video-wall-output"],
   "display-behaviour": ["same-content-all-displays", "independent-routing-per-display", "video-wall-or-processor-feed", "multiview-on-one-output", "unknown-display-behaviour"],
   "signal-standard": ["1080p-standard-hdmi", "4k60-standard", "4k60-hdr-hdcp", "legacy-edid-risk", "unknown-signal-standard"],
-  "source-connection": ["fixed-hdmi-sources", "laptops-wireless-inputs", "mixed-hdmi-usbc", "network-video-sources", "unknown-source-connectors"],
+  "source-connection": ["fixed-hdmi-sources", "laptops-wireless-inputs", "network-video-sources", "unknown-source-connectors"],
   "uc-purpose": ["video-conferencing", "recording-streaming", "live-stream-out", "camera-distribution-only", "microphones-only", "no-uc", "unknown-uc"],
   "uc-camera": ["no-camera-source", "fixed-usb-camera", "usb-ptz-camera", "hdmi-ptz-camera", "ndi-network-camera", "other-camera", "unknown-camera"],
   "uc-camera-count": ["one-camera", "two-cameras", "three-four-cameras", "five-plus-cameras", "unknown-camera-count"],
@@ -45,6 +45,7 @@ const CORE_QUESTION_OPTIONS: Record<string, string[]> = {
 const ALL_QUESTION_IDS = [
   "opportunity",
   "scale",
+  "site-survey",
   "sources",
   "source-connection",
   "displays",

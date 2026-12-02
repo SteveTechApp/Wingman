@@ -34,9 +34,9 @@ export const AUDIO_PREFERRED_OPTION_ORDER: Record<string, string[]> = {
 };
 
 export const SOURCE_DEVICE_WORKFLOWS_PREFERRED_OPTION_ORDER: Record<string, string[]> = {
-  "meeting-room": ["user-laptops", "room-pc-uc-source", "wireless-casting-source", "cameras-production", "signage-media-players"],
-  classroom: ["teaching-visualisers", "user-laptops", "room-pc-uc-source", "wireless-casting-source", "cameras-production"],
-  hospitality: ["broadcast-tv-feeds", "signage-media-players", "user-laptops", "wireless-casting-source", "network-remote-feeds"],
+  "meeting-room": ["user-laptops", "room-pc-uc-source", "cameras-production", "signage-media-players"],
+  classroom: ["teaching-visualisers", "user-laptops", "room-pc-uc-source", "cameras-production"],
+  hospitality: ["broadcast-tv-feeds", "signage-media-players", "user-laptops", "network-remote-feeds"],
   "video-wall": ["operational-workstations", "signage-media-players", "broadcast-tv-feeds", "network-remote-feeds", "cameras-production"],
   "av-over-ip": ["network-remote-feeds", "operational-workstations", "signage-media-players", "cameras-production", "user-laptops"],
 };

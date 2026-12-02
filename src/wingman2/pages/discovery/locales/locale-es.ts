@@ -308,13 +308,6 @@ const table: LanguageTable = {
         "byod",
         "portátiles"
       ],
-      "mixed-hdmi-usbc": [
-        "mixto",
-        "ambos",
-        "fijos y",
-        "y portátiles",
-        "mezcla"
-      ],
       "network-video-sources": [
         "video por red",
         "ndi",
@@ -728,8 +721,8 @@ const table: LanguageTable = {
       "prompt": "Piense en portátiles, PC, reproductores multimedia, reproductores de señalización y entradas de presentación inalámbrica."
     },
     "source-connection": {
-      "question": "¿Qué perfil de fuentes describe mejor la sala?",
-      "prompt": "Elija el flujo de fuentes global más cercano. Los requisitos de cámaras y micrófonos se capturan por separado en Comunicaciones unificadas."
+      "question": "¿Qué funciones para compartir contenido debe ofrecer la sala?",
+      "prompt": "Seleccione todas las funciones necesarias. En las siguientes preguntas precisaremos los dispositivos, las ubicaciones y las rutas de señal."
     },
     "displays": {
       "question": "¿Cuántas pantallas o salidas se necesitan?",
@@ -764,8 +757,8 @@ const table: LanguageTable = {
       "prompt": "Una sala con más de una cámara necesita un puente de cámaras o una vía de composición para que el host de videoconferencia reciba un flujo de programa utilizable."
     },
     "uc-multi-camera-path": {
-      "question": "¿La sala multicámara usará cámaras NDI?",
-      "prompt": "Elija el transporte de cámaras para que Wingman aplique la arquitectura de puente correcta."
+      "question": "¿Cómo deben conectarse varias cámaras al sistema de la sala?",
+      "prompt": "NDI envía vídeo a través de la red AV. Las cámaras USB o HDMI usan un puente de cámaras. Si aún no se ha elegido el sistema, déjelo pendiente para el diseñador."
     },
     "uc-camera-routing": {
       "question": "¿Dónde deben utilizarse los flujos de cámara?",
@@ -795,6 +788,10 @@ const table: LanguageTable = {
       "question": "¿Cómo deben operar el sistema las personas de la sala?",
       "prompt": "Piense en el uso del personal, el control de pared, los paneles táctiles, el control por software o aplicación, el control de terceros, la automatización o la simple selección de fuente."
     },
+    "site-survey": {
+      "question": "¿Qué sabemos ya de la sala y del lugar de instalación?",
+      "prompt": "Añada los datos conocidos: dimensiones, distribución de asientos, equipos existentes, condiciones de la sala, alimentación y acceso. Lo que no se conozca puede quedar pendiente de la visita."
+    },
     "locations-connections": {
       "question": "¿Dónde está el equipo y qué distancia deben recorrer las señales?",
       "prompt": "Elija las posiciones generales de la sala, la ruta de vídeo más larga y el trazado de cable probable. Las medidas exactas se confirman durante la visita técnica."
@@ -815,9 +812,13 @@ const table: LanguageTable = {
       "question": "¿Qué dispositivos y señales usarán las personas?",
       "prompt": "Seleccione cada familia de fuentes."
     },
+    "byod-connection-points": {
+      "question": "¿Dónde deberían conectar las personas sus propios dispositivos?",
+      "prompt": "Elija todos los puntos aplicables: caja de conexión empotrada en la mesa, cable sobre la mesa, placa de pared, atril o receptor inalámbrico. Las conexiones y longitudes de cable se confirmarán en el diseño."
+    },
     "wireless-presentation-operation": {
-      "question": "¿Cómo debe funcionar la presentación inalámbrica?",
-      "prompt": "Elija el comportamiento de conexión, seguridad y uso compartido."
+      "question": "¿Cómo se compartirá desde un portátil o teléfono sin conectar un cable de vídeo?",
+      "prompt": "Elija las opciones necesarias. Puede hacer falta un receptor inalámbrico o un botón/dongle para conectar al portátil. Las reglas de red y acceso de invitados se pueden confirmar después."
     },
     "multiview-destination": {
       "question": "¿Dónde debe aparecer la multivista?",

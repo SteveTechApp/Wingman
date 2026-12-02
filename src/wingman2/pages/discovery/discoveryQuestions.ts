@@ -7,7 +7,8 @@
 // baseQuestionStrategyByStep / getQuestionStrategy, which now live in this file.
 
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
-import { discoveryAudioQuestions } from "./discoveryAudioQuestions";import {
+import { discoveryAudioQuestions } from "./discoveryAudioQuestions";
+import {
   avoipProfileQuestion,
   baseDiscoveryQuestions,
   canonicalDiscoveryQuestions,
@@ -33,6 +34,38 @@ export function getDiscoveryQuestionLabel(questionId: string): string {
   return fullQuestionShortLabels.get(questionId) ?? questionId;
 }
 
+// The guided interview follows the order a customer can reason about: what
+// needs connecting, camera and call use, what viewers see, then audio, control
+// and the site/network details needed to validate the signal paths. The Expert
+// builder keeps its governed section order and exposes every technical field.
+const focusedQuestionOrder = [
+  "opportunity", "scale", "sources", "source-device-workflows",
+  "uc-purpose", "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count",
+  "uc-multi-camera-path", "uc-camera-routing", "byod-connection-points", "wireless-presentation-operation", "usb",
+  "primary-display", "displays", "repeater-displays", "display-behaviour", "signal-standard",
+  "multiview-destination", "multiview-operation", "audio", "audio-route",
+  "audio-zones", "audio-programme", "uc-microphones", "uc-microphone-connection",
+  "uc-microphone-count", "uc-audio-processing", "room-acoustics", "control", "network-path",
+  "site-survey", "locations-connections", "avoip-profile", "video-wall-technology", "video-wall-purpose",
+  "commissioning",
+];
+const focusedQuestionRank = new Map(focusedQuestionOrder.map((id, index) => [id, index]));
+
+export function orderFocusedDiscoveryQuestions(questions: DiscoveryQuestion[]): DiscoveryQuestion[] {
+  return questions
+    // Source origin (installed, user-provided or network) is covered by the
+    // more concrete device/feed choices in the preceding question. Keep the
+    // legacy profile available to Expert and existing room records, but avoid
+    // asking Focused users to answer the same thing twice.
+    .filter((question) => question.id !== "source-connection")
+    .map((question, sourceIndex) => ({ question, sourceIndex }))
+    .sort((left, right) =>
+      (focusedQuestionRank.get(left.question.id) ?? focusedQuestionOrder.length + left.sourceIndex)
+      - (focusedQuestionRank.get(right.question.id) ?? focusedQuestionOrder.length + right.sourceIndex),
+    )
+    .map(({ question }) => question);
+}
+
 function insertAfter(questions: DiscoveryQuestion[], afterId: string, additions: DiscoveryQuestion[]) {
   const index = questions.findIndex((step) => step.id === afterId);
   if (index < 0) return questions;
@@ -44,6 +77,7 @@ function getApplicationDiscoveryQuestions(selectedApplication: string): Discover
   const questions = [...baseDiscoveryQuestions];
   const byId = (id: string) => operationalWorkflowQuestions.find((step) => step.id === id)!;
   insertAfter(questions, "source-connection", [byId("source-device-workflows"), byId("wireless-presentation-operation")]);
+  insertAfter(questions, "uc-multi-camera-path", [byId("byod-connection-points")]);
   insertAfter(questions, "display-behaviour", [byId("multiview-destination"), byId("multiview-operation")]);
   insertAfter(questions, "uc-microphones", [byId("uc-microphone-count"), byId("uc-audio-processing")]);
   insertAfter(questions, "audio", discoveryAudioQuestions);
@@ -79,6 +113,9 @@ export function getVisibleDiscoveryQuestions(
   const ucPlatformValues = Array.isArray(answers["uc-platform"])
     ? answers["uc-platform"]
     : [String(answers["uc-platform"] ?? "")].filter(Boolean);
+  const sourceDeviceValues = Array.isArray(answers["source-device-workflows"])
+    ? answers["source-device-workflows"]
+    : [String(answers["source-device-workflows"] ?? "")].filter(Boolean);
   const cameraValues = Array.isArray(answers["uc-camera"])
     ? answers["uc-camera"]
     : [String(answers["uc-camera"] ?? "")].filter(Boolean);
@@ -96,7 +133,7 @@ export function getVisibleDiscoveryQuestions(
     : String(answers["repeater-displays"] ?? "");
   const hasCameraWorkflow = ucPurposeValues.some((value) =>
     ["video-conferencing", "recording-streaming", "live-stream-out", "camera-distribution-only"].includes(value),
-  );
+  ) || sourceDeviceValues.includes("cameras-production");
   const noCameraSource = cameraValues.includes("no-camera-source");
   const hasMultipleCameras = ["two-cameras", "three-four-cameras", "five-plus-cameras"].includes(cameraCount);
   const audioByOthers = (Array.isArray(answers.audio) ? answers.audio : [String(answers.audio ?? "")]).includes("audio-by-others");
@@ -111,15 +148,21 @@ export function getVisibleDiscoveryQuestions(
     "uc-audio-processing",
     "usb",
   ]);
+  const cameraDesignSteps = new Set(["uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-routing"]);
 
   const sourceProfileValues = Array.isArray(answers["source-connection"]) ? answers["source-connection"] : [String(answers["source-connection"] ?? "")];
-  const sourceDeviceValues = Array.isArray(answers["source-device-workflows"]) ? answers["source-device-workflows"] : [String(answers["source-device-workflows"] ?? "")];
   const displayBehaviourValues = Array.isArray(answers["display-behaviour"]) ? answers["display-behaviour"] : [String(answers["display-behaviour"] ?? "")];
   const wallPurpose = Array.isArray(answers["video-wall-purpose"]) ? answers["video-wall-purpose"][0] : answers["video-wall-purpose"];
   const multiviewRequired = wallPurpose === "multi-source-canvas" || displayBehaviourValues.includes("multiview-on-one-output") || answers["avoip-profile"] === "multiview-avoip";
-  const wirelessRelevant = sourceProfileValues.some((value) => ["laptops-wireless-inputs", "mixed-hdmi-usbc", "network-video-sources"].includes(value)) || sourceDeviceValues.includes("wireless-casting-source");
+  const byodConnectionValues = Array.isArray(answers["byod-connection-points"])
+    ? answers["byod-connection-points"]
+    : [answers["byod-connection-points"]].filter(Boolean);
+  const wirelessRelevant = byodConnectionValues.includes("byod-wireless-receiver")
+    || sourceProfileValues.includes("mixed-hdmi-usbc")
+    || sourceDeviceValues.includes("wireless-casting-source");
   const networkPathRelevant = selectedApplication === "av-over-ip"
     || sourceProfileValues.includes("network-video-sources")
+    || sourceDeviceValues.includes("network-remote-feeds")
     || ucPurposeValues.includes("live-stream-out")
     || answers["uc-multi-camera-path"] === "multi-camera-ndi"
     || Boolean(answers["avoip-profile"]);
@@ -129,15 +172,20 @@ export function getVisibleDiscoveryQuestions(
     if (audioByOthers && ["audio-zones", "audio-programme", "room-acoustics", "uc-microphones", "uc-microphone-connection", "uc-microphone-count", "uc-audio-processing"].includes(step.id)) return false;
     if (step.id === "network-path" && selectedApplication !== "av-over-ip" && !networkPathRelevant && !["multi-room", "building-wide"].includes(String(answers.scale ?? ""))) return false;
     if (selectedApplication === "video-wall" && [
-      "displays", "uc-purpose", "uc-platform", "mtr-av-integration", "uc-camera",
-      "uc-camera-count", "uc-multi-camera-path", "uc-camera-routing", "uc-microphones",
+      "displays", "uc-purpose", "uc-platform", "mtr-av-integration", "uc-microphones",
       "uc-microphone-connection", "uc-microphone-count", "uc-audio-processing", "usb",
     ].includes(step.id)) return false;
+    if (selectedApplication === "video-wall" && cameraDesignSteps.has(step.id) && !sourceDeviceValues.includes("cameras-production")) return false;
     if (selectedApplication === "video-wall" && step.id === "display-behaviour") return false;
     if (step.id === "wireless-presentation-operation" && !wirelessRelevant) return false;
+    if (step.id === "byod-connection-points" && !sourceProfileValues.includes("laptops-wireless-inputs")
+      && !sourceDeviceValues.some((value) => ["user-laptops", "mobile-tablet-sources"].includes(value))) return false;
     if (["multiview-destination", "multiview-operation"].includes(step.id) && !multiviewRequired) return false;
     if (!ucPurposeValue || ucPurposeValue === "no-uc") {
-      return !detailedUcSteps.has(step.id);
+      const cameraWorkflowFromSources = sourceDeviceValues.includes("cameras-production");
+      if (!cameraWorkflowFromSources || !cameraDesignSteps.has(step.id)) {
+        return !detailedUcSteps.has(step.id);
+      }
     }
 
     if (
@@ -210,6 +258,8 @@ export function getVisibleDiscoveryQuestions(
         options = options.filter((option) => option.value !== "multi-camera-non-ndi");
       } else if (hasNonNdi && !hasNdi) {
         options = options.filter((option) => option.value !== "multi-camera-ndi");
+      } else if (hasNdi && hasNonNdi) {
+        options = options.filter((option) => option.value === "unknown-multi-camera-path");
       }
     }
 
