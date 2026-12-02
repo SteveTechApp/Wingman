@@ -699,6 +699,37 @@ states is one they trust by mistake.
   interface mode either — a guided rep who has just described their room lands in
   the guided interview.
   [Narrative](docs/DISCOVERY.md)
+- The handoff's facts travel under one exported set of keys,
+  `ROOM_BRIEF_HANDOFF_KEYS`, because a literal written in one place and read in
+  another is how a key gets renamed where it is written and left behind where it
+  is read, and the reader that kept the old spelling finds nothing and says so
+  nowhere. The decision travels: the room the quick method decided is carried
+  into the compiled brief as those facts rather than re-derived from the
+  application, written by `roomBriefDiscoveryAnswers` and read back through
+  `decisionForCapturedRoom` on the way into `StoredDiscoveryBrief.roomDecision`,
+  so the brief holds the room the rep saw. `room-brief-archetype` is the room
+  the rep already decided — the preference that stops a custom room, with no
+  application and no market, from having no decision at all.
+  `room-brief-occupancy`, `room-brief-far-end`, `room-brief-partition` and the
+  rest of `ROOM_BRIEF_HANDOFF_KEYS` carry the ladder's own answers, one key per
+  fact, so a stored brief shows the band and the direction to whoever reads it
+  and a grep finds them. Only a value the ladder's own options allow is read
+  back, so a typo leaves that question open instead of answering the ladder with
+  something no room type was written against. None of these facts can be rebuilt
+  on the Discovery side: its `opportunity` is a coarser bucket than a room, so a
+  decision missing them is a different room, and a custom room with no
+  application would have no purpose left to decide from. The carried room is
+  only ever a preference among the rooms the later answers still allow — never
+  one added back — and an application the rep names
+  after the handoff outranks it: the carried room and its purpose both give way
+  to the room that application implies, while the application the handoff itself
+  wrote — or one the market merely suggested — only names the bucket the room
+  travelled under: it never restates the purpose the rep gave, and it leaves the
+  carried room standing. The capture screen shows those carried facts and lets
+  the rep change them there: a change rewrites the key it came from and the
+  decision is re-derived, so the survey adds its answers around them rather than
+  stating them a second time.
+  [Narrative](docs/DISCOVERY.md)
 
 ## Video wall
 

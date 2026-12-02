@@ -272,6 +272,42 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   snapshot it used to take left the rep reading the decision with the address
   saying otherwise. Nothing about it writes the interface mode — a guided rep
   lands in the guided interview, and the expert view remains a mode they choose.
+- The hand-off's keys are one contract, `ROOM_BRIEF_HANDOFF_KEYS`, read by the
+  writer and by both readers. The room the quick method decided travels into the
+  compiled brief as carried facts, not as a decision Discovery re-derives from
+  the application: `roomBriefDiscoveryAnswers` writes them into the handoff and
+  `compileDiscoveryBrief` reads them back through `decisionForCapturedRoom`, so
+  the stored `roomDecision` is the room the rep saw. `room-brief-archetype`
+  carries the room the rep already decided, which is the preference that keeps a
+  custom room from having no decision at all. Each ladder answer travels under
+  its own key — `room-brief-occupancy`, `room-brief-far-end`,
+  `room-brief-partition` and the rest of `ROOM_BRIEF_HANDOFF_KEYS` — so a stored
+  brief shows the band and the direction to whoever reads it and a grep finds
+  them, and only a value the ladder's options allow is read back, so a typo
+  leaves that question open rather than answering the ladder with something no
+  room type was written against.
+  Discovery can rebuild none of those facts, because its `opportunity` is a
+  coarser bucket than a room — so a decision without them is a different room,
+  and a custom room with no application would have no purpose left to decide
+  from. The carried room is a preference among the
+  rooms the later answers still allow, never a room added back: the application
+  the handoff wrote only names the bucket that room travelled under, so it never
+  restates the purpose the rep gave — a control room captured in `av-over-ip`
+  stays a control room, and a divided room captured to teach in keeps that
+  purpose instead of being relabelled a presentation room — while an application
+  the rep names
+  afterwards is newer than the room and re-decides it — a capture re-scoped to a
+  campus system stops being the boardroom it arrived as, and the room that new
+  application implies is the one asked for, so a record re-scoped to a wall
+  lands on the wall rather than on whatever the answers leave standing. An
+  application the market or environment suggested is not the rep speaking
+  later: it yields to the room and lends it no operating facts, which is the
+  same line the network check draws before treating an inferred av-over-ip as
+  a distributed design. The capture screen renders those carried facts, in the
+  ladder's own wording, and each can be changed where it is shown: the change
+  writes the same `room-brief-*` key and the decision is re-derived, so the
+  survey never asks for them again and cannot contradict the room the brief
+  decided.
 
 - The guided walk is a room, not a list of questions. Its section is the unit a
   rep captures and reports on, so the walk prints the section it is in, how many

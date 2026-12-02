@@ -95,11 +95,11 @@ export type RoomBriefSetup = {
 };
 
 const OCCUPANCY = [
-  { value: "squad", label: "1–4 people", seats: "two to four" },
-  { value: "small", label: "5–10 people", seats: "five to ten" },
-  { value: "medium", label: "11–20 people", seats: "eleven to twenty" },
-  { value: "large", label: "21–50 people", seats: "twenty-one to fifty" },
-  { value: "crowd", label: "More than 50", seats: "more than fifty" },
+  { value: "squad", label: "1–4 people", seats: "two to four", upTo: 4 },
+  { value: "small", label: "5–10 people", seats: "five to ten", upTo: 10 },
+  { value: "medium", label: "11–20 people", seats: "eleven to twenty", upTo: 20 },
+  { value: "large", label: "21–50 people", seats: "twenty-one to fifty", upTo: 50 },
+  { value: "crowd", label: "More than 50", seats: "more than fifty", upTo: Number.POSITIVE_INFINITY },
 ] as const;
 
 /** What the room has to do — the customer's own words, not a product category. */
@@ -120,6 +120,45 @@ const PURPOSES = [
 
 export const ROOM_BRIEF_OCCUPANCIES = OCCUPANCY;
 export const ROOM_BRIEF_PURPOSES = PURPOSES;
+
+/**
+ * The keys a room decision travels to Discovery under, one per carried fact.
+ *
+ * One export for the writer and every reader: a literal in each place is how a
+ * key gets spelled one way where it is written and another where it is read,
+ * and the reader that keeps the old spelling finds nothing and says so nowhere.
+ * Each ladder answer travels under its own key rather than as one JSON blob, so
+ * a stored brief shows the band, the direction and the partition to anyone
+ * reading it and a grep finds them. `archetype` carries the room the rep already
+ * decided.
+ */
+export const ROOM_BRIEF_HANDOFF_KEYS = {
+  archetype: "room-brief-archetype",
+  purpose: "room-brief-purpose",
+  occupancy: "room-brief-occupancy",
+  "far-end": "room-brief-far-end",
+  "stream-source": "room-brief-stream-source",
+  "stream-destination": "room-brief-stream-destination",
+  partition: "room-brief-partition",
+  screens: "room-brief-screens",
+  audience: "room-brief-audience",
+  record: "room-brief-record",
+  reach: "room-brief-reach",
+  dwell: "room-brief-dwell",
+  operated: "room-brief-operated",
+} as const;
+
+/** A stored answer as a list, whether it was written as one value or many. */
+function answerList(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(String);
+  const text = String(value ?? "").trim();
+  return text ? [text] : [];
+}
+
+/** The band a stated headcount falls in, read from the bounds the bands print. */
+function occupancyBandFor(seated: number): string {
+  return (OCCUPANCY.find((band) => seated <= band.upTo) ?? OCCUPANCY[OCCUPANCY.length - 1]).value;
+}
 
 type Archetype = {
   id: RoomArchetypeId;
@@ -502,19 +541,60 @@ export const ROOM_BRIEF_QUESTIONS: RoomBriefQuestion[] = [
   },
 ];
 
+/**
+ * The values a carried fact may hold: the ladder's own answers, nothing else.
+ *
+ * A stored brief is data from another build, so a value outside these is a typo
+ * rather than an answer: keeping it would decide the room on something no
+ * archetype was written against, and the reading would look like a capture that
+ * never answered the question.
+ */
+const LADDER_VALUES: Record<string, readonly string[]> = {
+  purpose: PURPOSES.map((option) => option.value),
+  occupancy: ROOM_BRIEF_OCCUPANCIES.map((band) => band.value),
+  ...Object.fromEntries(
+    ROOM_BRIEF_QUESTIONS.map((question) => [question.id, question.options.map((option) => option.value)]),
+  ),
+};
+
+/**
+ * A carried fact read back as one of the ladder's own options, or nothing.
+ * One rule for the writer and the reader, so a value that travelled by accident
+ * cannot decide a room on one side and be rejected on the other.
+ */
+function ladderValue(fact: string, value: unknown): string | undefined {
+  return typeof value === "string" && LADDER_VALUES[fact]?.includes(value) ? value : undefined;
+}
+
 /** The room types the setup facts allow, before any later question is asked. */
 export function setupArchetypes(answers: RoomBriefAnswers): RoomArchetypeId[] {
   const purpose = String(answers.purpose ?? "");
   const occupancy = String(answers.occupancy ?? "");
   const largeRoom = ["medium", "large", "crowd"].includes(occupancy);
+  const dedicatedRoomHost = answers["dedicated-uc"] === "yes";
+  // Scale is read before purpose is: the purpose is the first question, so a
+  // capture can have given its size and a partition before it has said why the
+  // room exists. A blank purpose used to match no archetype, fall through to the
+  // whole list and skip these rules entirely, which is how a four-seat room with
+  // a partition collected a boardroom's four displays.
+  const fitsScale = (archetype: Archetype) =>
+    !((largeRoom || dedicatedRoomHost) && archetype.id === "huddle-byod") &&
+    !(occupancy === "squad" && !dedicatedRoomHost && archetype.id === "meeting-single") &&
+    // A divisible room is two working halves at once, and its requirement is a
+    // display per side per output, so it needs a band where each half is a
+    // meeting room of its own: eleven seats and up, and stated. The list is the
+    // bands that qualify rather than the small ones to withhold, because a
+    // missing band, a raw count or a value outside the ladder's own options is
+    // not eleven seats either, and four displays is a claim the capture has to
+    // have paid for — the same rule as giving a one-screen room a second display.
+    // Dedication does not buy it either: a Teams room is still one room.
+    !(archetype.id === "divisible-boardroom" && !["medium", "large", "crowd"].includes(occupancy)) &&
+    !(new Set(["squad", "small"]).has(occupancy) && archetype.id === "all-hands");
+  const allowed = ARCHETYPES.filter(fitsScale);
   const matching = purpose === "present-and-meet"
-    ? ARCHETYPES.filter((archetype) => ["huddle-byod", "meeting-dual", "divisible-boardroom"].includes(archetype.id))
-    : ARCHETYPES.filter((archetype) => archetype.purposes.includes(purpose));
-  const capacityFit = matching.filter((archetype) =>
-    !(largeRoom && archetype.id === "huddle-byod") &&
-    !(occupancy === "squad" && archetype.id === "meeting-single") &&
-    !(new Set(["squad", "small"]).has(occupancy) && archetype.id === "all-hands"));
-  return (capacityFit.length ? capacityFit : matching.length ? matching : ARCHETYPES).map((archetype) => archetype.id);
+    ? allowed.filter((archetype) => ["huddle-byod", "meeting-dual", "divisible-boardroom"].includes(archetype.id))
+    : allowed.filter((archetype) => archetype.purposes.includes(purpose));
+  return (matching.length ? matching : allowed.length ? allowed : ARCHETYPES).map((archetype) => archetype.id);
 }
 
 /** A combined presentation and conferencing purpose already answers this. */
@@ -664,45 +744,163 @@ export function resolveRoomBrief(
   };
 }
 
+/**
+ * The ladder answers a handoff carried, as themselves.
+ *
+ * Read defensively: a stored brief is data, and a key written by another build
+ * is not a reason to throw away the capture it belongs to.
+ */
+function carriedRoomAnswers(answers: Record<string, unknown>): RoomBriefAnswers {
+  const out: RoomBriefAnswers = {};
+  for (const [fact, key] of Object.entries(ROOM_BRIEF_HANDOFF_KEYS)) {
+    if (fact === "archetype") continue;
+    const carried = ladderValue(fact, answers[key]);
+    if (carried) out[fact] = carried;
+  }
+  return out;
+}
+
+/** The room an application implies when no room travelled with the capture. */
+const DEFAULT_ARCHETYPE_BY_APPLICATION: Partial<Record<string, RoomArchetypeId>> = {
+  "video-wall": "signage-wall",
+  "av-over-ip": "campus-distribution",
+  classroom: "classroom",
+  hospitality: "venue",
+};
+
+/** The purpose each application decides a room on, for the applications that name one. */
+const PURPOSE_BY_APPLICATION: Record<string, string> = {
+  "meeting-room": "present",
+  classroom: "teach",
+  hospitality: "show-many",
+  // A wall driven by a processor feed is showing several sources, not signage,
+  // and that is a fact of the capture rather than of the application.
+  "video-wall": "signage",
+  "av-over-ip": "campus",
+};
+
+/** The purpose an application asks the ladder for, or nothing when it names none. */
+function purposeOfApplication(application: string, displayBehaviour: readonly string[]): string | undefined {
+  return application === "video-wall" && displayBehaviour.includes("video-wall-or-processor-feed")
+    ? "show-many"
+    : PURPOSE_BY_APPLICATION[application];
+}
+
+/** The application the handoff writes for each room type, and so the one that
+ * describes the room when nothing has changed since. */
+const APPLICATION_BY_ARCHETYPE: Record<RoomArchetypeId, string> = {
+  "huddle-byod": "meeting-room",
+  "meeting-single": "meeting-room",
+  "meeting-dual": "meeting-room",
+  "divisible-boardroom": "meeting-room",
+  classroom: "classroom",
+  "lecture-capture": "classroom",
+  "all-hands": "meeting-room",
+  "control-room": "av-over-ip",
+  venue: "hospitality",
+  "signage-wall": "video-wall",
+  "campus-distribution": "av-over-ip",
+};
+
+/**
+ * True when the rep named an application the room was not decided under.
+ *
+ * A room travels with the application it was written for, so naming that one
+ * again — or naming nothing — has not moved anything. An application the market
+ * or environment suggested is not the rep speaking later either: it is a
+ * starting assumption, and the room already decided outranks it. That is the
+ * same line `requiresDiscoveryVideoNetwork` draws before treating an inferred
+ * av-over-ip as a distributed design rather than the rep's choice.
+ *
+ * Discovery's opportunity is a bucket, not a room: a change inside one bucket —
+ * a huddle re-scoped to a two-screen room — is invisible here, so the carried
+ * room stands and only the capture's own answers can move it.
+ */
+function applicationOutranksRoom(answers: Record<string, unknown>, carriedRoom: Archetype | undefined): boolean {
+  const application = String(answers.opportunity ?? "").trim();
+  if (!application || !carriedRoom) return false;
+  if (String(answers["environment-inferred-opportunity"] ?? "").trim() === application) return false;
+  return APPLICATION_BY_ARCHETYPE[carriedRoom.id] !== application;
+}
+
+/**
+ * Which purpose the ladder is asked to decide on.
+ *
+ * Two applications reach here and they are not the same fact:
+ *
+ * - **One the rep named afterwards** is newer than the room itself. It wins, and
+ *   the room is re-decided from it, so a capture re-scoped to a campus system
+ *   stops being the boardroom it arrived as.
+ * - **The one the handoff wrote** describes the room the rep already decided, so
+ *   it is only the bucket that room travelled under, never a better answer than
+ *   the purpose the rep gave. The purpose stands, and the bucket fills it only
+ *   when the capture carried none — which the ladder also needs for a stored
+ *   brief written before the purpose travelled.
+ *
+ * With no application at all — a custom room — the carried purpose is all there
+ * is.
+ */
+function purposeFor(
+  carriedPurpose: string,
+  applicationPurpose: string | undefined,
+  applicationOutranks: boolean,
+): string {
+  if (!applicationPurpose) return carriedPurpose;
+  return applicationOutranks ? applicationPurpose : carriedPurpose || applicationPurpose;
+}
+
 /** Translate the Discovery record into the room facts used by the decision ladder. */
 export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>): RoomBriefAnswers {
   const value = (key: string) => String(answers[key] ?? "").trim();
-  const list = (key: string) => Array.isArray(answers[key]) ? (answers[key] as unknown[]).map(String) : value(key) ? [value(key)] : [];
+  const list = (key: string) => answerList(answers[key]);
+  const carried = carriedRoomAnswers(answers);
   const application = value("opportunity");
   const ucPurpose = list("uc-purpose");
   const displayBehaviour = list("display-behaviour");
-  const exactOccupancy = Number.parseInt(value("room-occupancy"), 10);
-  const occupancy = Number.isFinite(exactOccupancy) && exactOccupancy > 0
-    ? exactOccupancy <= 4 ? "squad" : exactOccupancy <= 10 ? "small" : exactOccupancy <= 20 ? "medium" : exactOccupancy <= 50 ? "large" : "crowd"
+  const seated = Number.parseInt(value("room-occupancy"), 10);
+  const occupancy = Number.isFinite(seated) && seated > 0
+    ? occupancyBandFor(seated)
     : ({ "single-small-room": "small", "single-large-room": "large" } as Record<string, string>)[value("scale")] ?? "";
-  const purposeByApplication: Record<string, string> = {
-    "meeting-room": "present",
-    classroom: "teach",
-    hospitality: "show-many",
-    "video-wall": displayBehaviour.includes("video-wall-or-processor-feed") ? "show-many" : "signage",
-    "av-over-ip": "campus",
-  };
-  const result: RoomBriefAnswers = {};
-  const purpose = purposeByApplication[application];
+  const result: RoomBriefAnswers = { ...carried };
+  const carriedPurpose = carried.purpose ?? "";
+  const applicationPurpose = purposeOfApplication(application, displayBehaviour);
+  const carriedRoom = ARCHETYPES.find((archetype) => archetype.id === value(ROOM_BRIEF_HANDOFF_KEYS.archetype));
+  const displaces = applicationOutranksRoom(answers, carriedRoom);
+  const purpose = purposeFor(carriedPurpose, applicationPurpose, displaces);
+  // An application explains a room's other facts only when it is newer than the
+  // room, or when there is no room yet. A suggestion about a room the rep has
+  // already decided describes neither the room nor how it is run.
+  const applicationFacts = !carriedRoom || displaces ? application : "";
   if (purpose) result.purpose = purpose;
   if (occupancy) result.occupancy = occupancy;
   if (displayBehaviour.includes("independent-routing-per-display")) result.screens = "different";
   else if (displayBehaviour.includes("same-content-all-displays")) result.screens = "same";
   if (ucPurpose.includes("video-conferencing") || ucPurpose.includes("conferencing-recording")) result["far-end"] = "yes";
-  else if (ucPurpose.includes("live-stream-out") || answers["room-brief-stream-out"] === "yes") result["far-end"] = "stream-out";
+  else if (ucPurpose.includes("live-stream-out")) result["far-end"] = "stream-out";
+  const platforms = list("uc-platform");
+  if (application === "meeting-room" && platforms.some(platform =>
+    ["microsoft-teams-room", "zoom-room", "room-pc-conferencing", "hardware-codec"].includes(platform))) {
+    result["dedicated-uc"] = "yes";
+  }
   if (result["far-end"] === "stream-out") {
-    if (answers["room-brief-stream-source"]) result["stream-source"] = String(answers["room-brief-stream-source"]);
-    if (answers["room-brief-stream-destination"]) result["stream-destination"] = String(answers["room-brief-stream-destination"]);
+    const streamFeeds: Record<string, string> = { "stream-mixed": "mixed-programme", "stream-presentation": "presentation", "stream-camera": "camera-and-audio" };
+    const streamAudiences: Record<string, string> = { "stream-private": "private-network", "stream-public": "public-platform", "stream-both": "both" };
+    // A carried source or destination is already in `result`; only a Discovery
+    // answer overrides it, because that is the rep speaking later.
+    const feed = streamFeeds[value("stream-feed")];
+    const audience = streamAudiences[value("stream-audience")];
+    if (feed) result["stream-source"] = feed;
+    if (audience) result["stream-destination"] = audience;
   }
   else if (ucPurpose.includes("no-uc")) result["far-end"] = "no";
   if (ucPurpose.includes("recording-streaming") || ucPurpose.includes("live-stream-out") || ucPurpose.includes("conferencing-recording")) result.record = "yes";
   else if (ucPurpose.length && !ucPurpose.includes("unknown-uc")) result.record = "no";
-  if (application === "av-over-ip") result.reach = "yes";
-  else if (value("network-path") === "no-network-distribution") result.reach = "no";
-  else if (value("network-path")) result.reach = "yes";
+  if (value("network-path") === "no-network-distribution") result.reach = "no";
+  else if (["corporate-av-vlan", "dedicated-av-lan"].includes(value("network-path")) ||
+    (application === "av-over-ip" && value("environment-inferred-opportunity") !== "av-over-ip")) result.reach = "yes";
   const control = value("control").toLowerCase();
   if (control.includes("operator") || control.includes("staff")) result.operated = "staffed";
-  else if (control.includes("presenter") || application === "classroom") result.operated = "presenter";
+  else if (control.includes("presenter") || applicationFacts === "classroom") result.operated = "presenter";
   else if (control) result.operated = "anyone";
   return result;
 }
@@ -710,17 +908,23 @@ export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>):
 /** Resolve a captured room when Discovery has named a supported application. */
 export function decisionForCapturedRoom(answers: Record<string, unknown>, market: TemplateMarket | "" = ""): RoomDecision | null {
   const brief = roomBriefAnswersFromDiscovery(answers);
-  const application = String(answers.opportunity ?? "");
-  const ucAnswer = answers["uc-purpose"];
-  const ucPurpose = Array.isArray(ucAnswer) ? ucAnswer.map(String) : [String(ucAnswer ?? "")];
-  if (brief.purpose === "present" && (ucPurpose.includes("video-conferencing") || ucPurpose.includes("conferencing-recording"))) brief.purpose = "present-and-meet";
-  const preferredByApplication: Partial<Record<string, RoomArchetypeId>> = {
-    "video-wall": "signage-wall",
-    "av-over-ip": "campus-distribution",
-    classroom: "classroom",
-    hospitality: "venue",
-  };
-  return brief.purpose ? resolveRoomBrief(brief, market, preferredByApplication[application]) : null;
+  const application = String(answers.opportunity ?? "").trim();
+  const carriedId = String(answers[ROOM_BRIEF_HANDOFF_KEYS.archetype] ?? "");
+  const carriedRoom = ARCHETYPES.find((archetype) => archetype.id === carriedId);
+  // A presentation room the rep also says joins video is the room that does
+  // both: the ladder names one purpose for that room, not two.
+  const uc = answerList(answers["uc-purpose"]);
+  if (brief.purpose === "present" && (uc.includes("video-conferencing") || uc.includes("conferencing-recording"))) {
+    brief.purpose = "present-and-meet";
+  }
+  // The rep's own decision outranks the application's implication: a custom
+  // room has no application, and still has a room it decided. An application the
+  // rep named after the room is newer than it and displaces that preference, so
+  // the room the new application implies is the one asked for. It is only ever a
+  // preference — an answer that rules a room out still overrides it.
+  const preferred = applicationOutranksRoom(answers, carriedRoom)
+    ? DEFAULT_ARCHETYPE_BY_APPLICATION[application]
+    : carriedRoom?.id ?? DEFAULT_ARCHETYPE_BY_APPLICATION[application];  return brief.purpose ? resolveRoomBrief(brief, market, preferred) : null;
 }
 
 /**
@@ -728,35 +932,55 @@ export function decisionForCapturedRoom(answers: Record<string, unknown>, market
  * starting point rather than a dead end.
  *
  * Only keys whose values this module can guarantee are written. `opportunity`
- * carries the room shape, `scale` the occupancy band, and `displays` the count
- * the decision implies — all three read by the existing capture steps.
+ * carries the room shape, `displays` the feed band its question offers and
+ * `display-count-exact` the count the decision stated, because a bare number is
+ * not one of that question's options and reads as unanswered. The ladder facts Discovery
+ * cannot rebuild from the application — the occupancy band and the purpose —
+ * travel as `room-brief-*` keys beside the decided archetype, so the compiled
+ * brief lands on the room the wizard showed rather than on whatever the
+ * application alone implies.
  */
-export function roomBriefDiscoveryAnswers(decision: RoomDecision): Record<string, string | string[]> {
-  const opportunity: Record<RoomArchetypeId, string> = {
-    "huddle-byod": "meeting-room",
-    "meeting-single": "meeting-room",
-    "meeting-dual": "meeting-room",
-    "divisible-boardroom": "meeting-room",
-    classroom: "classroom",
-    "lecture-capture": "classroom",
-    "all-hands": "meeting-room",
-    "control-room": "av-over-ip",
-    venue: "hospitality",
-    "signage-wall": "video-wall",
-    "campus-distribution": "av-over-ip",
-  };
+export function roomBriefDiscoveryAnswers(
+  decision: RoomDecision,
+  answers: RoomBriefAnswers = {},
+): Record<string, string | string[]> {
+
   const displays = decision.requirements
     .find((requirement) => requirement.key === "display")
     ?.quantity.match(/\b(one|two|three|four)\b/)?.[1];
   const count = { one: "1", two: "2", three: "3", four: "4" }[displays ?? ""] ?? "";
+  // The display step answers in bands, so a count written as itself is a value
+  // no option matches: the survey shows no label for it and the capture reads
+  // as unanswered. Write the band, and keep the exact count beside it.
+  const displayAnswer = decision.archetype === "signage-wall"
+    ? "video-wall-output"
+    : ({ "1": "one-display", "2": "two-displays", "3": "three-eight-displays", "4": "three-eight-displays" } as Record<string, string>)[count] ?? "";
+  // Each ladder answer travels under its own key. The band is a range and
+  // travels as one rather than as an invented count, and the video direction
+  // and partition travel because Discovery cannot rebuild them from the
+  // application: a decision missing them is a different room. N3 applies to
+  // the handoff as much as to the proposal.
+  const carried: Record<string, string> = {};
+  for (const [fact, key] of Object.entries(ROOM_BRIEF_HANDOFF_KEYS)) {
+    const factValue = ladderValue(fact, answers[fact]);
+    if (factValue) carried[key] = factValue;
+  }
   return {
-    opportunity: opportunity[decision.archetype],
+    opportunity: APPLICATION_BY_ARCHETYPE[decision.archetype],
     ...(decision.market ? { market: decision.market.toLowerCase() } : {}),
-    ...(count ? { displays: count } : {}),
+    ...(displayAnswer ? { displays: displayAnswer } : {}),
+    ...(count ? { "display-count-exact": count } : {}),
+    ...carried,
+    // The room the rep already decided, so a capture with no mapped
+    // application still has a decision instead of none at all.
+    [ROOM_BRIEF_HANDOFF_KEYS.archetype]: decision.archetype,
     ...(decision.liveStreamOut ? { "uc-purpose": ["live-stream-out"] } : {}),
-    ...(decision.liveStreamOut ? { "room-brief-stream-out": "yes" } : {}),
-    ...(decision.liveStreamSource ? { "room-brief-stream-source": decision.liveStreamSource } : {}),
-    ...(decision.liveStreamDestination ? { "room-brief-stream-destination": decision.liveStreamDestination } : {}),
+    // A decision that streams says so even when the caller passed no answers.
+    ...(decision.liveStreamOut && !carried[ROOM_BRIEF_HANDOFF_KEYS["far-end"]]
+      ? { [ROOM_BRIEF_HANDOFF_KEYS["far-end"]]: "stream-out" }
+      : {}),
+    ...(decision.liveStreamSource ? { [ROOM_BRIEF_HANDOFF_KEYS["stream-source"]]: decision.liveStreamSource } : {}),
+    ...(decision.liveStreamDestination ? { [ROOM_BRIEF_HANDOFF_KEYS["stream-destination"]]: decision.liveStreamDestination } : {}),
   };
 }
 
