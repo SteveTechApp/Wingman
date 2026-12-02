@@ -124,20 +124,19 @@ states is one they trust by mistake.
   still leaves the room decided, and is named on the decision as `contradictions`
   and printed under "Does not fit" in the reading, because `changesIf` is
   written once per room type and cannot say the rep's own answer changed nothing.
-  The new line names the partition answer that did not fit and points at the
-  capture answers that would resolve it — a larger room scale or a stated seat
-  count — because a rep told only that an answer was ignored has nothing to go
-  and edit.
-  Every reading of the decision prints it; in the walk, the summary does, so a
-  contradiction only the capture and expert screens show is an ignored answer
-  the rep who reviews in the walk never sees to correct.
+  The line names the answer that did not fit and the answer that would resolve
+  it — the options of that same question the decided rooms do support, or a
+  larger room scale or a stated seat count for a carried partition on a single
+  small room — because a rep told only that an answer was ignored has nothing to
+  go and edit.
+  Every reading of the decision prints it, the guided walk's review panel and
+  its summary included: a contradiction only the capture and expert screens
+  show is an ignored answer the rep who reviews in the walk never sees to
+  correct.
   A partition with no seat band is an unanswered question, not a refusal: the
   four-display room is still not costed, but it stays on the decision's
   `unresolved` list, the partition is not reported as an answer that fitted
   nothing, and the assumptions name the band as the fact that would settle it.
-  The room the capture arrived with is named the same way when a stated band
-  rules it out, so a decided divisible boardroom on a four-seat capture is not
-  silently swapped for the nearest label.
 - Recommendation handoff's “Build AV proposal draft” action writes the resolved
   system selections, refreshes the project's design graph, and opens Proposal
   Builder. That creates a full draft with the captured room/site facts, selected

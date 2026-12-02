@@ -35,6 +35,12 @@ export function discoveryResumeUrl(projectId?: string): string {
   return `${routeCatalogByKey.discovery.path}?${DISCOVERY_RESUME_INTERVIEW_QUERY}${projectId ? `&projectId=${encodeURIComponent(projectId)}` : ""}`;
 }
 
+export function discoveryDrawingsUrl(projectId?: string): string {
+  const params = new URLSearchParams({ view: "drawings" });
+  if (projectId) params.set("projectId", projectId);
+  return `${routeCatalogByKey.discovery.path}?${params}`;
+}
+
 /** The query parameter that opens Discovery on one question (`?edit=<question id>`). */
 export const DISCOVERY_QUESTION_EDIT_PARAM = "edit";
 
@@ -52,6 +58,18 @@ export function discoveryQuestionUrl(questionId: string, projectId?: string): st
   const question = encodeURIComponent(questionId);
   const owner = projectId ? `&projectId=${encodeURIComponent(projectId)}` : "";
   return `${routeCatalogByKey.discovery.path}?${DISCOVERY_QUESTION_EDIT_PARAM}=${question}${owner}`;
+}
+
+export function discoveryResolveQuestionUrl(questionId: string, projectId?: string): string {
+  return `${discoveryQuestionUrl(questionId, projectId)}&from=resolve`;
+}
+
+export function isDiscoveryResolveFollowUp(params: URLSearchParams): boolean {
+  return params.get("from") === "resolve" && Boolean(params.get(DISCOVERY_QUESTION_EDIT_PARAM)?.trim());
+}
+
+export function recommendationsResolveUrl(): string {
+  return `${routeCatalogByKey.recommendations.path}?view=resolve`;
 }
 
 export function discoveryResumeInfo(

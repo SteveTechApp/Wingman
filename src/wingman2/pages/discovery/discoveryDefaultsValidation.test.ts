@@ -358,8 +358,8 @@ describe("discovery default tables stay aligned with the canonical questions", (
       standardText: "Standard HD (1080p / standard HDMI)",
     });
     const usb = lectureHall.find((d) => d.questionId === "usb")!;
-    expect(usb.roomText).toBe("USB extension required");
-    expect(usb.standardText).toBe("Room PC or UC appliance owns USB");
+    expect(usb.roomText).toBe("A USB cable run needs extension");
+    expect(usb.standardText).toBe("The room system uses room devices");
   });
 
   it("displays count and display-behaviour never contradict within a default set", () => {

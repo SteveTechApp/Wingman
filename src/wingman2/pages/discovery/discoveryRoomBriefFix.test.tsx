@@ -50,6 +50,7 @@ describe("room-brief save state", () => {
       saveAsCustomTemplate: vi.fn(),
       buildBrief: () => ({ roomModel: { roomType: "Test" }, savedAt: new Date().toISOString(), capturedPercent: 10 }),
       ownershipRef: { current: null },
+      navigate: vi.fn(),
     }));
 
     let first: Promise<void>;

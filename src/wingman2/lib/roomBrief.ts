@@ -60,6 +60,13 @@ export type RoomRequirement = {
   quantity: string;
   /** Why this room needs it, written so a rep can defend it. */
   because: string;
+  /**
+   * The question the rep answered, and the answer they gave, that put this line
+   * in the room. The record half of the trace: a rep explaining a requirement
+   * can name the capture it came from, and a template cannot add a line no
+   * answer asked for without saying which one did.
+   */
+  askedBy: string;
 };
 
 export type RoomDecision = {
@@ -82,18 +89,19 @@ export type RoomDecision = {
   /** True when the answers still fit more than one room type. */
   unresolved: RoomArchetypeId[];
   /**
-   * Answers that fit none of the rooms the capture allows, and so changed
-   * nothing. The room still stands — the ladder never empties itself — but the
-   * line says which answer was not used, because a rep cannot audit a decision
-   * whose own answer was silently dropped.
+   * Answers — and carried facts the capture's own shape refused — that fit
+   * none of the rooms the capture allows, and so changed nothing. The room
+   * still stands — the ladder never empties itself — but the line says which
+   * answer was not used, because a rep cannot audit a decision whose own answer
+   * was silently dropped.
    */
   contradictions?: string[];
   /**
    * How many displays the room type states.
    *
-   * Set for every room type, because the handoff reads this and not the
-   * requirement's prose: a room whose sentence reads "one per viewing zone" now
-   * hands over a count instead of nothing. Where the sentence is a range, the
+   * Set for every room type, because the reading prints this and not the
+   * requirement's prose: a room whose sentence reads "one per viewing zone"
+   * states a count instead of nothing. Where the sentence is a range, the
    * number is the room's starting figure and its assumptions say so, so the
    * capture's own answer can replace it.
    */
@@ -145,13 +153,6 @@ function answerList(value: unknown): string[] {
   return text ? [text] : [];
 }
 
-/** The display-feed band a stated count falls in, in the capture's own options. */
-function displayBandFor(count: number): string {
-  if (count <= 1) return "one-display";
-  if (count === 2) return "two-displays";
-  return count <= 8 ? "three-eight-displays" : "nine-plus-displays";
-}
-
 /** The band a stated headcount falls in, read from the bounds the bands print. */
 function occupancyBandFor(seated: number): string {
   return (OCCUPANCY.find((band) => seated <= band.upTo) ?? OCCUPANCY[OCCUPANCY.length - 1]).value;
@@ -186,6 +187,38 @@ const seatsFor = (answers: RoomBriefAnswers): string =>
 const is = (answers: RoomBriefAnswers, id: string, ...values: string[]): boolean =>
   values.includes(String(answers[id] ?? ""));
 
+/** The two setup questions, in the wording the ladder asks them. */
+const SETUP_QUESTIONS = {
+  purpose: "What does this room have to do?",
+  occupancy: "How many people are in it, seated?",
+} as const;
+
+/**
+ * The questions and answers that put one requirement line in the room.
+ *
+ * The purpose comes first because every room type is chosen from it, so every
+ * line traces to a capture rather than only to a template. `facts` adds the
+ * ladder question that made the line conditional — `far-end` for the camera and
+ * microphones, `partition` for the second half's screen — and only when the
+ * capture actually answered it: a fact nobody stated is not a trace, and
+ * printing one would invent the answer the record is supposed to show.
+ */
+function askedBy(answers: RoomBriefAnswers, ...facts: string[]): string {
+  const traces = [
+    `${SETUP_QUESTIONS.purpose} — ${PURPOSES.find((option) => option.value === answers.purpose)?.label ?? "Not stated"}`,
+  ];
+  for (const fact of facts) {
+    if (fact === "occupancy") {
+      traces.push(`${SETUP_QUESTIONS.occupancy} — ${OCCUPANCY.find((band) => band.value === answers.occupancy)?.label ?? "Not stated"}`);
+      continue;
+    }
+    const question = ROOM_BRIEF_QUESTIONS.find((candidate) => candidate.id === fact);
+    const label = question?.options.find((option) => option.value === String(answers[fact] ?? ""))?.label;
+    if (question && label) traces.push(`${question.question} — ${label}`);
+  }
+  return traces.join(" · ");
+}
+
 /** Two screens per side, because a divisible room is two rooms when it splits. */
 const divisibleDisplays = (answers: RoomBriefAnswers) =>
   answers.occupancy === "small" ? "two displays, one per side" : "four displays, two per side";
@@ -198,12 +231,12 @@ const ARCHETYPES: Archetype[] = [
     displays: 1,
     purposes: ["present", "meet"],
     requirements: (answers) => [
-      { key: "display", label: "One commercial display", quantity: "one 55–65 inch screen on the front wall", because: "one screen is the whole presentation surface, so nothing in the room competes with it." },
-      { key: "source", label: "Laptop input at the table", quantity: "one USB-C connection with HDMI fallback", because: "the only source is the visitor's own machine, so the input has to be at the table rather than at the display." },
+      { key: "display", label: "One commercial display", quantity: "one 55–65 inch screen on the front wall", because: "one screen is the whole presentation surface, so nothing in the room competes with it.", askedBy: askedBy(answers, "occupancy") },
+      { key: "source", label: "Laptop input at the table", quantity: "one USB-C connection with HDMI fallback", because: "the only source is the visitor's own machine, so the input has to be at the table rather than at the display.", askedBy: askedBy(answers) },
       ...(is(answers, "far-end", "yes")
-        ? [{ key: "uc", label: "Conferencing bar as one device", quantity: "camera, microphone array and loudspeaker in one unit", because: `the far end joins this room for ${seatsFor(answers)} people, and a bar keeps the room one device to switch on.` }]
+        ? [{ key: "uc", label: "Conferencing bar as one device", quantity: "camera, microphone array and loudspeaker in one unit", because: `the far end joins this room for ${seatsFor(answers)} people, and a bar keeps the room one device to switch on.`, askedBy: askedBy(answers, "occupancy", "far-end") }]
         : []),
-      { key: "control", label: "Nothing to learn", quantity: "input select on the source, no control panel", because: "a room this size is used by whoever walks in, so any control surface is a support call waiting to happen." },
+      { key: "control", label: "Nothing to learn", quantity: "input select on the source, no control panel", because: "a room this size is used by whoever walks in, so any control surface is a support call waiting to happen.", askedBy: askedBy(answers, "occupancy") },
     ],
     verifyOnSite: [
       "Camera framing and microphone pickup at the furthest seat.",
@@ -223,13 +256,13 @@ const ARCHETYPES: Archetype[] = [
     displays: 1,
     purposes: ["present", "meet"],
     requirements: (answers) => [
-      { key: "display", label: "One commercial display", quantity: "one large screen sized for the furthest seat", because: `one shared screen serves the full ${seatsFor(answers)} room without adding an unrequested second display.` },
-      { key: "source", label: "Fixed and visiting sources", quantity: "two to four inputs, including a user laptop and the room's fixed source", because: "the room needs both day-to-day presentation and a fixed source without asking users to move cables behind the display." },
-      { key: "switch", label: "Local source switching", quantity: "a room switcher with table input and wireless presentation", because: "the room uses both fixed and visiting sources, and the selected source needs to reach its one shared display." },
+      { key: "display", label: "One commercial display", quantity: "one large screen sized for the furthest seat", because: `one shared screen serves the full ${seatsFor(answers)} room without adding an unrequested second display.`, askedBy: askedBy(answers, "occupancy") },
+      { key: "source", label: "Fixed and visiting sources", quantity: "two to four inputs, including a user laptop and the room's fixed source", because: "the room needs both day-to-day presentation and a fixed source without asking users to move cables behind the display.", askedBy: askedBy(answers) },
+      { key: "switch", label: "Local source switching", quantity: "a room switcher with table input and wireless presentation", because: "the room uses both fixed and visiting sources, and the selected source needs to reach its one shared display.", askedBy: askedBy(answers) },
       ...(is(answers, "far-end", "yes")
-        ? [{ key: "uc", label: "Room video conferencing", quantity: "camera, microphones and room speakers for the table", because: "the room joins calls as a room, so its camera and audio must connect to the conferencing host." }]
+        ? [{ key: "uc", label: "Room video conferencing", quantity: "camera, microphones and room speakers for the table", because: "the room joins calls as a room, so its camera and audio must connect to the conferencing host.", askedBy: askedBy(answers, "far-end") }]
         : []),
-      { key: "control", label: "One-touch room control", quantity: "a simple control interface for source and call workflows", because: "a larger shared room needs an understandable start and source-selection path for everyday users." },
+      { key: "control", label: "One-touch room control", quantity: "a simple control interface for source and call workflows", because: "a larger shared room needs an understandable start and source-selection path for everyday users.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "Viewing distance and screen size from the furthest seat.",
@@ -248,11 +281,11 @@ const ARCHETYPES: Archetype[] = [
     summary: "A fixed table, two screens showing different things, local presenters and a joined call.",
     displays: 2,
     purposes: ["present", "meet", "show-many"],
-    requirements: () => [
-      { key: "display", label: "Two displays", quantity: "two same-size screens, side by side or one per end", because: "the room shows people and content at once, and one screen forces the room to choose." },
-      { key: "source", label: "Fixed and visiting sources", quantity: "two to three inputs, including one at the table", because: "the room has its own machine and still takes a visitor's laptop." },
-      { key: "switch", label: "Local presentation switching", quantity: "one switcher driving both screens", because: "two screens with two sources is a matrix, and a bare splitter makes the far end the only answer." },
-      { key: "uc", label: "Room video conferencing", quantity: "camera, microphones and speakers for the table", because: "the room joins as a room, so its audio and camera are fixed rather than carried by a laptop." },
+    requirements: (answers) => [
+      { key: "display", label: "Two displays", quantity: "two same-size screens, side by side or one per end", because: "the room shows people and content at once, and one screen forces the room to choose.", askedBy: askedBy(answers, "screens") },
+      { key: "source", label: "Fixed and visiting sources", quantity: "two to three inputs, including one at the table", because: "the room has its own machine and still takes a visitor's laptop.", askedBy: askedBy(answers) },
+      { key: "switch", label: "Local presentation switching", quantity: "one switcher driving both screens", because: "two screens with two sources is a matrix, and a bare splitter makes the far end the only answer.", askedBy: askedBy(answers, "screens") },
+      { key: "uc", label: "Room video conferencing", quantity: "camera, microphones and speakers for the table", because: "the room joins as a room, so its audio and camera are fixed rather than carried by a laptop.", askedBy: askedBy(answers, "far-end") },
     ],
     verifyOnSite: [
       "Seat positions and sight lines to both screens.",
@@ -272,11 +305,11 @@ const ARCHETYPES: Archetype[] = [
     displays: (answers) => (answers.occupancy === "small" ? 2 : 4),
     purposes: ["present", "meet", "show-many", "teach"],
     requirements: (answers) => [
-      { key: "display", label: "A display per side, per output", quantity: divisibleDisplays(answers), because: "each half is a room, so each half needs its own surface whether the partition is open or shut." },
-      { key: "source", label: "Inputs in both halves", quantity: "a table input in each side, plus a shared one", because: "an input only on one side makes the other half unusable when the room splits." },
-      { key: "switch", label: "Combined and split operation", quantity: "one control that sets the room to combined or split", because: "the room's most common fault is a partition state the equipment does not match." },
-      { key: "uc", label: "Two conferencing systems or one that follows the partition", quantity: "one per side, able to join as one room when combined", because: "a single system in one half leaves the other half without a call when the partition closes." },
-      { key: "audio", label: "Audio that follows the partition", quantity: "speakers and microphones per side, with a combined mode", because: "sound crossing a closed partition is how the two halves disturb each other." },
+      { key: "display", label: "A display per side, per output", quantity: divisibleDisplays(answers), because: "each half is a room, so each half needs its own surface whether the partition is open or shut.", askedBy: askedBy(answers, "occupancy", "partition") },
+      { key: "source", label: "Inputs in both halves", quantity: "a table input in each side, plus a shared one", because: "an input only on one side makes the other half unusable when the room splits.", askedBy: askedBy(answers, "partition") },
+      { key: "switch", label: "Combined and split operation", quantity: "one control that sets the room to combined or split", because: "the room's most common fault is a partition state the equipment does not match.", askedBy: askedBy(answers, "partition") },
+      { key: "uc", label: "Two conferencing systems or one that follows the partition", quantity: "one per side, able to join as one room when combined", because: "a single system in one half leaves the other half without a call when the partition closes.", askedBy: askedBy(answers, "far-end", "partition") },
+      { key: "audio", label: "Audio that follows the partition", quantity: "speakers and microphones per side, with a combined mode", because: "sound crossing a closed partition is how the two halves disturb each other.", askedBy: askedBy(answers, "partition") },
     ],
     verifyOnSite: [
       "The partition's own controls and whether they expose a combined/split signal.",
@@ -296,10 +329,10 @@ const ARCHETYPES: Archetype[] = [
     summary: "A teacher at the front, a group facing them, and one place where sources change.",
     purposes: ["teach"],
     requirements: (answers) => [
-      { key: "display", label: "One large display or projector", quantity: `sized so the back row of ${seatsFor(answers)} can read it`, because: "legibility at the last row decides the size, not the wall it fits." },
-      { key: "source", label: "Teacher sources at the front", quantity: "lectern input, a fixed machine and a visitor's laptop", because: "the teacher is the source of the session, so their position is the one that must be wired." },
-      { key: "control", label: "One-button source choice", quantity: "a wall plate or simple control at the lectern", because: "a teacher has minutes between sessions and cannot be the room's technician." },
-      { key: "audio", label: "Speech reinforcement", quantity: "ceiling speakers with a lectern microphone where the room needs it", because: "the back row hears the screen but not the teacher, which is the usual complaint in this room." },
+      { key: "display", label: "One large display or projector", quantity: `sized so the back row of ${seatsFor(answers)} can read it`, because: "legibility at the last row decides the size, not the wall it fits.", askedBy: askedBy(answers, "occupancy") },
+      { key: "source", label: "Teacher sources at the front", quantity: "lectern input, a fixed machine and a visitor's laptop", because: "the teacher is the source of the session, so their position is the one that must be wired.", askedBy: askedBy(answers) },
+      { key: "control", label: "One-button source choice", quantity: "a wall plate or simple control at the lectern", because: "a teacher has minutes between sessions and cannot be the room's technician.", askedBy: askedBy(answers) },
+      { key: "audio", label: "Speech reinforcement", quantity: "ceiling speakers with a lectern microphone where the room needs it", because: "the back row hears the screen but not the teacher, which is the usual complaint in this room.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "Row spacing and the furthest viewer's distance to the screen.",
@@ -318,12 +351,12 @@ const ARCHETYPES: Archetype[] = [
     displays: 1,
     summary: "A tiered audience, one presenter, and every session recorded or streamed as it happens.",
     purposes: ["teach", "address-crowd"],
-    requirements: () => [
-      { key: "display", label: "Large-format display or projection", quantity: "sized for the furthest tier", because: "a tiered room's last row is further away than its floor plan suggests." },
-      { key: "camera", label: "Presenter and audience cameras", quantity: "at least two, with automatic framing", because: "capture that shows only slides is a recording nobody watches twice." },
-      { key: "audio", label: "Presenter and room audio mixed for the recording", quantity: "radio or gooseneck microphone plus a room feed", because: "the recording must hear the presenter and the questions, or the stream is half a session." },
-      { key: "control", label: "Start and stop that a lecturer can run", quantity: "one control that starts recording and the stream together", because: "capture that needs a technician does not run every session." },
-      { key: "network", label: "Uplink sized for streaming", quantity: "a wired connection for the capture host", because: "the stream is the session's only output when the room is full." },
+    requirements: (answers) => [
+      { key: "display", label: "Large-format display or projection", quantity: "sized for the furthest tier", because: "a tiered room's last row is further away than its floor plan suggests.", askedBy: askedBy(answers, "occupancy") },
+      { key: "camera", label: "Presenter and audience cameras", quantity: "at least two, with automatic framing", because: "capture that shows only slides is a recording nobody watches twice.", askedBy: askedBy(answers) },
+      { key: "audio", label: "Presenter and room audio mixed for the recording", quantity: "radio or gooseneck microphone plus a room feed", because: "the recording must hear the presenter and the questions, or the stream is half a session.", askedBy: askedBy(answers) },
+      { key: "control", label: "Start and stop that a lecturer can run", quantity: "one control that starts recording and the stream together", because: "capture that needs a technician does not run every session.", askedBy: askedBy(answers) },
+      { key: "network", label: "Uplink sized for streaming", quantity: "a wired connection for the capture host", because: "the stream is the session's only output when the room is full.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "Tier heights and camera positions that see the front row and the last.",
@@ -342,10 +375,10 @@ const ARCHETYPES: Archetype[] = [
     displays: 4,
     purposes: ["address-crowd", "present"],
     requirements: (answers) => [
-      { key: "display", label: "A main screen and repeat screens", quantity: `one primary display sized for the room, plus repeats for ${seatsFor(answers)}`, because: "one screen in a large room asks the back half to watch a phone." },
-      { key: "distribution", label: "The same picture to every screen", quantity: "one source distributed to all displays", because: "this room shows one thing to everyone; independent screens are a different room." },
-      { key: "audio", label: "Speech that carries without feedback", quantity: "distributed speakers with delay where the room is deep", because: "a single speaker pair in a deep room makes the back listen to the front's echo." },
-      { key: "control", label: "A confident start", quantity: "one preset that brings up screens, audio and source", because: "the room is used in front of an audience, so nothing can be debugged live." },
+      { key: "display", label: "A main screen and repeat screens", quantity: `one primary display sized for the room, plus repeats for ${seatsFor(answers)}`, because: "one screen in a large room asks the back half to watch a phone.", askedBy: askedBy(answers, "occupancy") },
+      { key: "distribution", label: "The same picture to every screen", quantity: "one source distributed to all displays", because: "this room shows one thing to everyone; independent screens are a different room.", askedBy: askedBy(answers) },
+      { key: "audio", label: "Speech that carries without feedback", quantity: "distributed speakers with delay where the room is deep", because: "a single speaker pair in a deep room makes the back listen to the front's echo.", askedBy: askedBy(answers) },
+      { key: "control", label: "A confident start", quantity: "one preset that brings up screens, audio and source", because: "the room is used in front of an audience, so nothing can be debugged live.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "Sight lines from every position, including standing at the back.",
@@ -363,11 +396,11 @@ const ARCHETYPES: Archetype[] = [
     summary: "Operators at fixed desks watching many sources, all day, with no room for a wrong switch.",
     displays: 6,
     purposes: ["show-many"],
-    requirements: () => [
-      { key: "display", label: "Operator displays and a shared wall", quantity: "one or two per desk plus a large shared surface", because: "the desk watches one thing and the room watches another, and both are in use at once." },
-      { key: "switch", label: "Routing that an operator can trust", quantity: "a router with named sources and layouts, recalled by preset", because: "an incident is not the moment to remember which input feeds which screen." },
-      { key: "control", label: "Presets rather than menus", quantity: "one control per desk and one for the room", because: "the room is staffed continuously, so the common layouts must be one press." },
-      { key: "resilience", label: "Nothing single-pointed on the critical path", quantity: "redundant power and a path that survives one failure", because: "a control room that goes dark during an incident is worse than no control room." },
+    requirements: (answers) => [
+      { key: "display", label: "Operator displays and a shared wall", quantity: "one or two per desk plus a large shared surface", because: "the desk watches one thing and the room watches another, and both are in use at once.", askedBy: askedBy(answers, "occupancy") },
+      { key: "switch", label: "Routing that an operator can trust", quantity: "a router with named sources and layouts, recalled by preset", because: "an incident is not the moment to remember which input feeds which screen.", askedBy: askedBy(answers) },
+      { key: "control", label: "Presets rather than menus", quantity: "one control per desk and one for the room", because: "the room is staffed continuously, so the common layouts must be one press.", askedBy: askedBy(answers, "operated") },
+      { key: "resilience", label: "Nothing single-pointed on the critical path", quantity: "redundant power and a path that survives one failure", because: "a control room that goes dark during an incident is worse than no control room.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "Desk positions, operator sight lines and where the shared wall can hang.",
@@ -385,11 +418,11 @@ const ARCHETYPES: Archetype[] = [
     summary: "Several screens, several sources, staff who are not AV people, and a crowd that moves.",
     displays: 4,
     purposes: ["signage", "address-crowd", "show-many"],
-    requirements: () => [
-      { key: "display", label: "Multiple displays in zones", quantity: "one per viewing zone, sized for standing distance", because: "guests watch from where they stand, so each zone needs its own screen rather than one big one." },
-      { key: "distribution", label: "Zones that can show different things", quantity: "a matrix or network distribution with per-zone sources", because: "the bar, the screen wall and the function room are rarely showing the same thing." },
-      { key: "control", label: "Staff control that cannot break it", quantity: "a locked-down panel or remote with preset scenes", because: "the people operating it are hospitality staff, and a wrong setting runs until someone notices." },
-      { key: "audio", label: "Programme audio by zone", quantity: "zone amplification with independent level per zone", because: "sound is the half of a venue that guests complain about first." },
+    requirements: (answers) => [
+      { key: "display", label: "Multiple displays in zones", quantity: "one per viewing zone, sized for standing distance", because: "guests watch from where they stand, so each zone needs its own screen rather than one big one.", askedBy: askedBy(answers, "dwell") },
+      { key: "distribution", label: "Zones that can show different things", quantity: "a matrix or network distribution with per-zone sources", because: "the bar, the screen wall and the function room are rarely showing the same thing.", askedBy: askedBy(answers) },
+      { key: "control", label: "Staff control that cannot break it", quantity: "a locked-down panel or remote with preset scenes", because: "the people operating it are hospitality staff, and a wrong setting runs until someone notices.", askedBy: askedBy(answers, "operated") },
+      { key: "audio", label: "Programme audio by zone", quantity: "zone amplification with independent level per zone", because: "sound is the half of a venue that guests complain about first.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "Viewing distances and sight lines from where guests actually sit and stand.",
@@ -407,11 +440,11 @@ const ARCHETYPES: Archetype[] = [
     summary: "One canvas made of several panels, showing one picture across the seam.",
     displays: 1,
     purposes: ["signage", "show-many", "address-crowd"],
-    requirements: () => [
-      { key: "canvas", label: "A wall treated as one canvas", quantity: "panels plus the processor that feeds them as one output", because: "a wall without a processor is a row of televisions showing the same thing nine times." },
-      { key: "source", label: "Content sources for the canvas", quantity: "one player plus a live input", because: "the wall is usually signage with a presentation override." },
-      { key: "control", label: "Layouts, not cabling changes", quantity: "presets for full-canvas, split and picture-in-picture", because: "the wall's value is the layout it can change to without touching a cable." },
-      { key: "structure", label: "A mounting that is engineered", quantity: "a surveyed mount with service access", because: "a wall's weight and service access are building decisions, not AV ones." },
+    requirements: (answers) => [
+      { key: "canvas", label: "A wall treated as one canvas", quantity: "panels plus the processor that feeds them as one output", because: "a wall without a processor is a row of televisions showing the same thing nine times.", askedBy: askedBy(answers, "dwell") },
+      { key: "source", label: "Content sources for the canvas", quantity: "one player plus a live input", because: "the wall is usually signage with a presentation override.", askedBy: askedBy(answers) },
+      { key: "control", label: "Layouts, not cabling changes", quantity: "presets for full-canvas, split and picture-in-picture", because: "the wall's value is the layout it can change to without touching a cable.", askedBy: askedBy(answers) },
+      { key: "structure", label: "A mounting that is engineered", quantity: "a surveyed mount with service access", because: "a wall's weight and service access are building decisions, not AV ones.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "Wall structure and the load it can take, with service access planned.",
@@ -429,11 +462,11 @@ const ARCHETYPES: Archetype[] = [
     summary: "Sources in one place, screens everywhere, and any source able to reach any screen.",
     displays: 12,
     purposes: ["campus", "signage", "show-many"],
-    requirements: () => [
-      { key: "transport", label: "A network-based video path", quantity: "encoders at the sources, decoders at the screens, on their own VLAN", because: "many-to-many is a network question; point-to-point cabling solves it once per pair." },
-      { key: "network", label: "A network that carries it", quantity: "switching with multicast and QoS configured", because: "video over IP inherits whatever the network does with multicast, and that is not a default." },
-      { key: "control", label: "Routing a person can change", quantity: "a control layer with named sources and screens", because: "the point of the system is that a screen can be given a different source on purpose." },
-      { key: "power", label: "Remote power for endpoints", quantity: "PoE or switched power at each endpoint", because: "a decoder that needs a site visit to reboot is a recurring call-out." },
+    requirements: (answers) => [
+      { key: "transport", label: "A network-based video path", quantity: "encoders at the sources, decoders at the screens, on their own VLAN", because: "many-to-many is a network question; point-to-point cabling solves it once per pair.", askedBy: askedBy(answers, "reach") },
+      { key: "network", label: "A network that carries it", quantity: "switching with multicast and QoS configured", because: "video over IP inherits whatever the network does with multicast, and that is not a default.", askedBy: askedBy(answers, "reach") },
+      { key: "control", label: "Routing a person can change", quantity: "a control layer with named sources and screens", because: "the point of the system is that a screen can be given a different source on purpose.", askedBy: askedBy(answers) },
+      { key: "power", label: "Remote power for endpoints", quantity: "PoE or switched power at each endpoint", because: "a decoder that needs a site visit to reboot is a recurring call-out.", askedBy: askedBy(answers) },
     ],
     verifyOnSite: [
       "The network: existing switches, VLANs, multicast behaviour and who owns it.",
@@ -577,58 +610,6 @@ export const ROOM_BRIEF_QUESTIONS: RoomBriefQuestion[] = [
   },
 ];
 
-/**
- * The ladder's own facts, in the order it asks them.
- *
- * One list behind the keys, the values and both loops: a handoff key can then
- * only name a fact the ladder actually asks, which is the only kind the
- * decision reads.
- */
-const ROOM_BRIEF_FACTS: readonly string[] = ROOM_BRIEF_QUESTIONS.map((question) => question.id);
-
-/**
- * The keys a room decision travels to Discovery under, one per carried fact.
- *
- * One export for the writer and every reader: a literal in each place is how a
- * key gets spelled one way where it is written and another where it is read,
- * and the reader that keeps the old spelling finds nothing and says so nowhere.
- * Each ladder answer travels under its own key rather than as one JSON blob, so
- * a stored brief shows the direction and the partition to anyone reading it and
- * a grep finds them. `archetype` carries the room the rep already decided, and
- * is the one key that is not a ladder fact: a custom room has no application to
- * read one from. The band is not among them: a brief's band is its own seats or
- * scale, and a key for it would be a second answer to a question the capture
- * already answers.
- */
-export const ROOM_BRIEF_HANDOFF_KEYS: Readonly<Record<string, string>> = {
-  ...Object.fromEntries(ROOM_BRIEF_FACTS.map((fact) => [fact, `room-brief-${fact}`])),
-  archetype: "room-brief-archetype",
-};
-
-/**
- * The values a carried fact may hold: the ladder's own answers, nothing else.
- *
- * A stored brief is data from another build, so a value outside these is a typo
- * rather than an answer: keeping it would decide the room on something no
- * archetype was written against, and the reading would look like a capture that
- * never answered the question.
- */
-const LADDER_VALUES: Record<string, readonly string[]> = Object.fromEntries(
-  ROOM_BRIEF_QUESTIONS.map((question) => [
-    question.id,
-    question.options.map((option) => option.value),
-  ]),
-);
-
-/**
- * A carried fact read back as one of the ladder's own options, or nothing.
- * One rule for the writer and the reader, so a value that travelled by accident
- * cannot decide a room on one side and be rejected on the other.
- */
-function ladderValue(fact: string, value: unknown): string | undefined {
-  return typeof value === "string" && LADDER_VALUES[fact]?.includes(value) ? value : undefined;
-}
-
 /** The room types the setup facts allow, before any later question is asked. */
 export function setupArchetypes(answers: RoomBriefAnswers): RoomArchetypeId[] {
   const purpose = String(answers.purpose ?? "");
@@ -771,8 +752,17 @@ export function roomBriefContradictions(answers: RoomBriefAnswers): string[] {
     if (question.id === "partition" && value === "yes" && !effective.occupancy) return [];
     const option = question.options.find((candidate) => candidate.value === value);
     if (!option || option.supports.some((id) => surviving.includes(id))) return [];
+    // Name what to edit, not only what was dropped: the options of this same
+    // question that the decided rooms do support are the capture the rep can go
+    // and change, in the question's own wording.
+    const fitting = question.options
+      .filter((candidate) => candidate.supports.some((id) => surviving.includes(id)))
+      .map((candidate) => `“${candidate.label}”`);
+    const fix = fitting.length
+      ? ` Change “${question.question}” to ${fitting.join(" or ")}.`
+      : ` Change “${question.question}”, or the room's size or purpose, and the room is decided again.`;
     return [
-      `“${option.label}” fits none of the room types the rest of this capture allows (${rooms.join(" or ")}), so it did not change the room.`,
+      `“${option.label}” fits none of the room types the rest of this capture allows (${rooms.join(" or ")}), so it did not change the room.${fix}`,
     ];
   });
 }
@@ -793,10 +783,11 @@ export function resolveRoomBrief(
   answers: RoomBriefAnswers,
   market: TemplateMarket | "" = "",
   preferred?: RoomArchetypeId,
+  extraContradictions: string[] = [],
 ): RoomDecision {
   const effectiveAnswers = withImpliedAnswers(answers);
   const surviving = survivingArchetypes(effectiveAnswers);
-  const contradictions = roomBriefContradictions(effectiveAnswers);
+  const contradictions = [...extraContradictions, ...roomBriefContradictions(effectiveAnswers)];
   // A partition with no seat band is a question the capture left unanswered, not
   // one it answered against the split. The floor still refuses to cost four
   // displays on a room nobody measured, but the divisible room stays named as
@@ -826,6 +817,7 @@ export function resolveRoomBrief(
           both: "public and private audiences",
         } as Record<string, string>)[answers["stream-destination"] ?? ""] ?? "a destination to be confirmed"}; NHD-300-TX is an available WyreStorm option`,
         because: "the customer needs people outside the room to watch the session as it happens, and the source and destination decide what the encoder must receive and where it must send the stream.",
+        askedBy: askedBy(answers, "far-end", "stream-source", "stream-destination"),
       }] : []),
     ],
     verifyOnSite: [
@@ -851,21 +843,6 @@ export function resolveRoomBrief(
     ...(answers["far-end"] === "stream-out" && answers["stream-source"] ? { liveStreamSource: answers["stream-source"] } : {}),
     ...(answers["far-end"] === "stream-out" && answers["stream-destination"] ? { liveStreamDestination: answers["stream-destination"] } : {}),
   };
-}
-
-/**
- * The ladder answers a handoff carried, as themselves.
- *
- * Read defensively: a stored brief is data, and a key written by another build
- * is not a reason to throw away the capture it belongs to.
- */
-function carriedRoomAnswers(answers: Record<string, unknown>): RoomBriefAnswers {
-  const out: RoomBriefAnswers = {};
-  for (const fact of ROOM_BRIEF_FACTS) {
-    const carried = ladderValue(fact, answers[ROOM_BRIEF_HANDOFF_KEYS[fact]]);
-    if (carried) out[fact] = carried;
-  }
-  return out;
 }
 
 /** The room an application implies when no room travelled with the capture. */
@@ -894,79 +871,39 @@ function purposeOfApplication(application: string, displayBehaviour: readonly st
     : PURPOSE_BY_APPLICATION[application];
 }
 
-/** The application the handoff writes for each room type, and so the one that
- * describes the room when nothing has changed since. */
-const APPLICATION_BY_ARCHETYPE: Record<RoomArchetypeId, string> = {
-  "huddle-byod": "meeting-room",
-  "meeting-single": "meeting-room",
-  "meeting-dual": "meeting-room",
-  "divisible-boardroom": "meeting-room",
-  classroom: "classroom",
-  "lecture-capture": "classroom",
-  "all-hands": "meeting-room",
-  "control-room": "av-over-ip",
-  venue: "hospitality",
-  "signage-wall": "video-wall",
-  "campus-distribution": "av-over-ip",
-};
-
 /**
- * True when the rep named an application the room was not decided under.
+ * The partition answer a capture actually gives the ladder.
  *
- * A room travels with the application it was written for, so naming that one
- * again — or naming nothing — has not moved anything. An application the market
- * or environment suggested is not the rep speaking later either: it is a
- * starting assumption, and the room already decided outranks it. That is the
- * same line `requiresDiscoveryVideoNetwork` draws before treating an inferred
- * av-over-ip as a distributed design rather than the rep's choice.
- *
- * Discovery's opportunity is a bucket, not a room: a change inside one bucket —
- * a huddle re-scoped to a two-screen room — is invisible here, so the carried
- * room stands and only the capture's own answers can move it.
+ * A capture whose own answer is "single small room" has said the room is one
+ * contained space, so a carried partition answer does not overrule it: the
+ * shape answers the ladder's partition question as No. A capture that states
+ * the seat count keeps the carried partition, because the count is the rep's own
+ * measure of the size. The two callers share this rule so the answer and the
+ * line explaining why it was dropped cannot disagree.
  */
-function applicationOutranksRoom(answers: Record<string, unknown>, carriedRoom: Archetype | undefined): boolean {
-  const application = String(answers.opportunity ?? "").trim();
-  if (!application || !carriedRoom) return false;
-  if (String(answers["environment-inferred-opportunity"] ?? "").trim() === application) return false;
-  return APPLICATION_BY_ARCHETYPE[carriedRoom.id] !== application;
-}
-
-/**
- * Which purpose the ladder is asked to decide on.
- *
- * The room the rep already decided is described by the purpose its application
- * names, where that room can be that purpose: the bucket the handoff wrote is
- * the room's own, so it restates nothing the rep did not say. Where it cannot —
- * a control room captured in `av-over-ip` is not a campus system — the room's
- * own first purpose is the reading. An application the rep names afterwards is
- * newer than the room and decides it outright, which is why that one wins, and
- * a custom room with no application keeps the purpose its own type is built for
- * rather than losing the decision.
- *
- * No purpose key travels and none is written: the room is the record of its
- * purpose, so a capture that arrived with one is decided from that room and a
- * capture that arrived without one is decided from its application's bucket.
- */
-function purposeFor(
-  carriedRoom: Archetype | undefined,
-  applicationPurpose: string | undefined,
-  applicationDisplaces: boolean,
-): string {
-  // A newer application, or no room to describe, leaves the application's word
-  // as the reading; otherwise the room only keeps a purpose it can be.
-  if (!carriedRoom || applicationDisplaces) {
-    return applicationPurpose ?? carriedRoom?.purposes[0] ?? "";
+function partitionFromCaptureShape(
+  scale: string,
+  partition: string,
+  statedSeats: boolean,
+): { value?: string; contradiction?: string } {
+  if (!statedSeats && scale === "single-small-room") {
+    const partitionLabel = ROOM_BRIEF_QUESTIONS
+      .find((question) => question.id === "partition")
+      ?.options.find((option) => option.value === "yes")?.label ?? "Yes, there is a movable partition";
+    return {
+      value: "no",
+      ...(partition === "yes"
+        ? { contradiction: `“${partitionLabel}” fits none of the room types the rest of this capture allows: the capture's own “Single small room” says one contained room, so the carried partition did not change the room. Change “What is the approximate room or system scale?” to a larger room, or state the seat count, and the room is decided again.` }
+        : {}),
+    };
   }
-  return applicationPurpose && carriedRoom.purposes.includes(applicationPurpose)
-    ? applicationPurpose
-    : carriedRoom.purposes[0];
+  return partition === "yes" || partition === "no" ? { value: partition } : {};
 }
 
 /** Translate the Discovery record into the room facts used by the decision ladder. */
 export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>): RoomBriefAnswers {
   const value = (key: string) => String(answers[key] ?? "").trim();
   const list = (key: string) => answerList(answers[key]);
-  const carried = carriedRoomAnswers(answers);
   const application = value("opportunity");
   const ucPurpose = list("uc-purpose");
   const displayBehaviour = list("display-behaviour");
@@ -976,41 +913,27 @@ export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>):
   const occupancy = statedSeats
     ? occupancyBandFor(seated)
     : ({ "single-small-room": "small", "single-large-room": "large" } as Record<string, string>)[scale] ?? "";
-  const result: RoomBriefAnswers = { ...carried };
-  const carriedRoom = ARCHETYPES.find((archetype) => archetype.id === value(ROOM_BRIEF_HANDOFF_KEYS.archetype));
-  const displaces = applicationOutranksRoom(answers, carriedRoom);
-  // The application may describe the room's other facts only when it is the
-  // rep's own word: the bucket they moved the room to, or the bucket the handoff
-  // wrote for the room it carried. An environment's suggestion describes neither
-  // the room nor how it is run, so it contributes no purpose, no dedicated codec
-  // and no presenter control.
-  const describes = !carriedRoom || displaces
-    || APPLICATION_BY_ARCHETYPE[carriedRoom.id] === application;
-  const applicationPurpose = describes ? purposeOfApplication(application, displayBehaviour) : undefined;
-  const purpose = purposeFor(carriedRoom, applicationPurpose, displaces);
+  const result: RoomBriefAnswers = {};
+  const purpose = purposeOfApplication(application, displayBehaviour);
   if (purpose) result.purpose = purpose;
   if (occupancy) result.occupancy = occupancy;
-  // A capture whose own answer is "single small room" has said the room is one
-  // contained room. A partition fact carried from an earlier ladder pass does
-  // not overrule that, so the capture's shape answers the ladder's partition
-  // question as No. A capture that states the seat count keeps the carried
-  // partition: the count is the rep's own measure of the size, and the band it
-  // names is where a genuinely divisible five-to-ten seat room stays reachable.
-  if (!statedSeats && scale === "single-small-room") result.partition = "no";
   if (displayBehaviour.includes("independent-routing-per-display")) result.screens = "different";
   else if (displayBehaviour.includes("same-content-all-displays")) result.screens = "same";
+  // The walk asks no partition question, so a normal capture never carries this
+  // answer. A stored or imported record can carry the ladder's own `partition`
+  // value; the shape rule below decides whether that answer survives.
+  const capturePartition = partitionFromCaptureShape(scale, value("partition"), statedSeats);
+  if (capturePartition.value) result.partition = capturePartition.value;
   if (ucPurpose.includes("video-conferencing") || ucPurpose.includes("conferencing-recording")) result["far-end"] = "yes";
   else if (ucPurpose.includes("live-stream-out")) result["far-end"] = "stream-out";
   const platforms = list("uc-platform");
-  if (describes && application === "meeting-room" && platforms.some(platform =>
+  if (application === "meeting-room" && platforms.some(platform =>
     ["microsoft-teams-room", "zoom-room", "room-pc-conferencing", "hardware-codec"].includes(platform))) {
     result["dedicated-uc"] = "yes";
   }
   if (result["far-end"] === "stream-out") {
     const streamFeeds: Record<string, string> = { "stream-mixed": "mixed-programme", "stream-presentation": "presentation", "stream-camera": "camera-and-audio" };
     const streamAudiences: Record<string, string> = { "stream-private": "private-network", "stream-public": "public-platform", "stream-both": "both" };
-    // A carried source or destination is already in `result`; only a Discovery
-    // answer overrides it, because that is the rep speaking later.
     const feed = streamFeeds[value("stream-feed")];
     const audience = streamAudiences[value("stream-audience")];
     if (feed) result["stream-source"] = feed;
@@ -1024,170 +947,46 @@ export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>):
     (application === "av-over-ip" && value("environment-inferred-opportunity") !== "av-over-ip")) result.reach = "yes";
   const control = value("control").toLowerCase();
   if (control.includes("operator") || control.includes("staff")) result.operated = "staffed";
-  else if (control.includes("presenter") || (describes && application === "classroom")) result.operated = "presenter";
+  else if (control.includes("presenter") || application === "classroom") result.operated = "presenter";
   else if (control) result.operated = "anyone";
   return result;
 }
 
-
 /**
- * The partition answer a single-small-room capture had to drop.
+ * Resolve a captured room when Discovery has named a supported application.
  *
- * The capture's own shape says one contained room, so the ladder answers its
- * partition question No. That trade is invisible in `changesIf`, which is
- * written per room type, so the dropped answer is named here and printed by
- * every reading of the decision.
+ * The room is decided from the capture's own answers: the application names the
+ * purpose bucket, and the size and the later answers narrow it. Nothing is
+ * preferred into the ladder from another surface, so a custom capture that has
+ * stated neither an application nor a purpose has no room to decide rather than
+ * one inherited from elsewhere.
  */
-function droppedPartitionContradiction(answers: Record<string, unknown>): string | undefined {
-  const scale = String(answers.scale ?? "").trim();
-  const partition = String(answers.partition ?? "").trim();
-  const seated = Number.parseInt(String(answers["room-occupancy"] ?? ""), 10);
-  if (scale !== "single-small-room" || partition !== "yes" || (Number.isFinite(seated) && seated > 0)) {
-    return undefined;
-  }
-  const label = ROOM_BRIEF_QUESTIONS
-    .find((question) => question.id === "partition")
-    ?.options.find((option) => option.value === "yes")?.label ?? "Yes, there is a movable partition";
-  return `“${label}” fits none of the room types the rest of this capture allows: the capture's own “Single small room” says one contained room, so the carried partition did not change the room. Change “What is the approximate room or system scale?” to a larger room, or state the seat count, and the room is decided again.`;
-}
-
-/** Resolve a captured room when Discovery has named a supported application. */
 export function decisionForCapturedRoom(answers: Record<string, unknown>, market: TemplateMarket | "" = ""): RoomDecision | null {
   const brief = roomBriefAnswersFromDiscovery(answers);
   const application = String(answers.opportunity ?? "").trim();
-  const carriedId = String(answers[ROOM_BRIEF_HANDOFF_KEYS.archetype] ?? "");
-  const carriedRoom = ARCHETYPES.find((archetype) => archetype.id === carriedId);
   // A presentation room the rep also says joins video is the room that does
-  // both: the ladder names one purpose for that room, not two. That is true of a
-  // capture with no room of its own, where the application is all it has said.
-  // A capture carrying a handed-off room is not promoted: the handoff already
-  // stated the room and now states the call as `uc-purpose` too, so promoting
-  // it here would patch a purpose nothing lost — and re-decide the room, since
-  // the present-and-meet list holds no single-screen room.
+  // both: the ladder names one purpose for that room, not two.
   const uc = answerList(answers["uc-purpose"]);
-  if (!carriedRoom && brief.purpose === "present" && (uc.includes("video-conferencing") || uc.includes("conferencing-recording"))) {
+  if (brief.purpose === "present" && (uc.includes("video-conferencing") || uc.includes("conferencing-recording"))) {
     brief.purpose = "present-and-meet";
   }
-  // The rep's own decision outranks the application's implication: a custom
-  // room has no application, and still has a room it decided. An application the
-  // rep named after the room is newer than it and displaces that preference, so
-  // the room the new application implies is the one asked for. It is only ever a
-  // preference — an answer that rules a room out still overrides it.
-  const displaces = applicationOutranksRoom(answers, carriedRoom);
-  const preferred = displaces
-    ? DEFAULT_ARCHETYPE_BY_APPLICATION[application]
-    : carriedRoom?.id ?? DEFAULT_ARCHETYPE_BY_APPLICATION[application];
-  const decision = brief.purpose ? resolveRoomBrief(brief, market, preferred) : null;
-  // A room the capture arrived with is a fact, so losing it needs saying. The
-  // size floor is the usual reason — a divisible boardroom with no seat band is
-  // one the capture never measured, so its split cannot decide the room — but
-  // the rep already chose it, and swapping in the nearest label without a word
-  // is the same fault as an answer dropped in silence.
-  if (decision && carriedRoom && !displaces) {
-    const surviving = survivingArchetypes(brief);
-    if (!surviving.includes(carriedRoom.id) && !decision.unresolved.includes(carriedRoom.id)) {
-      const allowed = surviving
-        .map((id) => ARCHETYPES.find((archetype) => archetype.id === id)?.roomType)
-        .filter(Boolean);
-      decision.contradictions = [
-        ...(decision.contradictions ?? []),
-        `“${carriedRoom.roomType}” came with the capture but fits none of the room types the rest of this capture allows (${allowed.join(" or ")}), so it did not decide the room.`,
-      ];
-    }
-  }
-  const droppedPartition = droppedPartitionContradiction(answers);
-  if (decision && droppedPartition) {
-    decision.contradictions = [...(decision.contradictions ?? []), droppedPartition];
-  }
-  return decision;
+  // The application is only ever a preference among the rooms the answers still
+  // allow: an answer that rules the room out still overrides it.
+  const preferred = DEFAULT_ARCHETYPE_BY_APPLICATION[application];
+  if (!brief.purpose) return null;
+  const seated = Number.parseInt(String(answers["room-occupancy"] ?? ""), 10);
+  const capturePartition = partitionFromCaptureShape(
+    String(answers.scale ?? "").trim(),
+    String(answers.partition ?? "").trim(),
+    Number.isFinite(seated) && seated > 0,
+  );
+  return resolveRoomBrief(
+    brief,
+    market,
+    preferred,
+    capturePartition.contradiction ? [capturePartition.contradiction] : [],
+  );
 }
-
-/**
- * The answers the discovery flow already understands, so a decision is a
- * starting point rather than a dead end.
- *
- * Only keys whose values this module can guarantee are written. `opportunity`
- * carries the room shape, `displays` the feed band its question offers and
- * `display-count-exact` the count the decision stated, because a bare number is
- * not one of that question's options and reads as unanswered. The ladder facts
- * Discovery cannot rebuild from the application travel as `room-brief-*` keys
- * beside the decided archetype, so the compiled brief lands on the room the
- * wizard showed rather than on whatever the application alone implies. The band
- * is not one of them: the brief's band is its own seats or scale. The direction
- * and the record are also written as `uc-purpose`, because Discovery already
- * asks that question: the review then shows the call as a captured answer, and
- * the ladder reads `far-end` back from it rather than from a fact only the
- * handoff holds.
- */
-export function roomBriefDiscoveryAnswers(
-  decision: RoomDecision,
-  answers: RoomBriefAnswers = {},
-): Record<string, string | string[]> {
-
-  // The count is the decision's own number. Reading it out of the requirement's
-  // sentence only ever found "one" to "four", so a room that stated six or
-  // twelve handed off nothing and its display answer read as never captured.
-  const count = decision.displayCount ? String(decision.displayCount) : "";
-  // The display step answers in bands, so a count written as itself is a value
-  // no option matches: the survey shows no label for it and the capture reads
-  // as unanswered. Write the band, and keep the exact count beside it.
-  // A wall answers with the processor's option rather than a feed count's band:
-  // its panels are one canvas, so "one-display" would describe a television.
-  const displayAnswer = decision.archetype === "signage-wall"
-    ? "video-wall-output"
-    : count ? displayBandFor(Number(count)) : "";
-  // Each ladder answer travels under its own key. The video direction and the
-  // partition travel because Discovery cannot rebuild them from the
-  // application: a decision missing them is a different room. The band does not
-  // travel — the capture states its own seats or scale, so a decision that
-  // arrived without one is re-decided rather than sized from a second answer.
-  // Purpose does not travel either, and has no key: the room the decision
-  // decided is what states it, and `purposeFor` reads it back from that room.
-  // N3 applies to the handoff as much as to the proposal.
-  //
-  // One value per fact, then one write per key. The direction and the stream's
-  // two ends are stated by the decision when it has them and by the capture
-  // otherwise — the decision restates what the caller already answered, so
-  // reading both through one map is what keeps a key from having two writers.
-  const values: Record<string, string | undefined> = {};
-  for (const fact of ROOM_BRIEF_FACTS) values[fact] = ladderValue(fact, answers[fact]);
-  if (!values["far-end"] && decision.liveStreamOut) values["far-end"] = "stream-out";
-  values["stream-source"] =
-    ladderValue("stream-source", decision.liveStreamSource) ?? values["stream-source"];
-  values["stream-destination"] =
-    ladderValue("stream-destination", decision.liveStreamDestination) ?? values["stream-destination"];
-
-  const carried: Record<string, string> = {};
-  for (const fact of ROOM_BRIEF_FACTS) {
-    const value = values[fact];
-    if (value) carried[ROOM_BRIEF_HANDOFF_KEYS[fact]] = value;
-  }
-  // The call is a question Discovery already asks, so the direction is written
-  // as its own answer rather than only under a handoff key: the review shows
-  // what the room was decided on, and the ladder reading rebuilds `far-end`
-  // from the answer instead of from a fact only the handoff holds. A record
-  // travels the same way, because a call answer alone reads back as "does not
-  // record" and would silently drop the wizard's own record.
-  const direction = values["far-end"];
-  const recorded = values.record === "yes";
-  const ucPurpose = [
-    ...(decision.liveStreamOut ? ["live-stream-out"] : []),
-    ...(!decision.liveStreamOut && direction === "yes" ? ["video-conferencing"] : []),
-    ...(!decision.liveStreamOut && recorded ? ["recording-streaming"] : []),
-  ];
-  return {
-    opportunity: APPLICATION_BY_ARCHETYPE[decision.archetype],
-    ...(decision.market ? { market: decision.market.toLowerCase() } : {}),
-    ...(displayAnswer ? { displays: displayAnswer } : {}),
-    ...(count ? { "display-count-exact": count } : {}),
-    ...carried,
-    // The room the rep already decided, so a capture with no mapped
-    // application still has a decision instead of none at all.
-    [ROOM_BRIEF_HANDOFF_KEYS.archetype]: decision.archetype,
-    ...(ucPurpose.length ? { "uc-purpose": ucPurpose } : {}),
-  };
-}
-
 /** Every room type, so a surface can explain what the method can decide. */
 export function roomArchetypes(): Array<{ id: RoomArchetypeId; roomType: string; summary: string }> {
   return ARCHETYPES.map(({ id, roomType, summary }) => ({ id, roomType, summary }));

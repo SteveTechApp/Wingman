@@ -422,22 +422,21 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room — does not empty the ladder and does not get dropped in silence: it is
   named on the decision's `contradictions` and printed under "Does not fit" in
   the reading, since `changesIf` prints for every room of a type whether the rep
-  answered the question or not. The new line names the partition answer that did
-  not fit and points at the capture answers that would resolve it: a larger room
-  scale or a stated seat count. That turns the line from a verdict into an edit
+  answered the question or not. The line names the answer that did not fit and
+  points at the answer that would resolve it: the options of that same question
+  the decided rooms still support, or a larger room scale or a stated seat count
+  for a carried partition on a single small room. That turns the line from a
+  verdict into an edit
   the rep can make before the design is finalised. The full decision reading on
   the capture and expert screens was the only place it printed, so a guided rep
   reviewing in the walk never met the answer their capture had kept but not
-  used; the walk's summary prints the same lines from the same decision, and
-  says that changing the answer decides the room again.
+  used; the walk's review panel and its summary print the same lines from the
+  same decision, and say that changing the answer decides the room again.
 
   A partition with no seat band is an unanswered question rather than a refusal:
   the four-display room is still not costed, but it stays on the decision's
   `unresolved` list, the partition is not reported as an answer that fitted
   nothing, and the assumptions name the band as the fact that would settle it.
-  The room the capture arrived with is named there too when a stated band rules
-  it out, so a decided divisible boardroom on a four-seat capture is not
-  silently replaced by the nearest label.
   A small presentation room that does not join remote calls remains eligible for
   the huddle decision; the no-call answer must not route it to an all-hands room.
 - Choosing a market environment that maps to an application already answers

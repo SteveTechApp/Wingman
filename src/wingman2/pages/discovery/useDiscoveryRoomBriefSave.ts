@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import {
+  readProjectStore,
   saveDiscoveryBriefToProject,
   type StoredDiscoveryBrief,
 } from "../../features/projects";
+import { discoveryDrawingsUrl } from "../../lib/discoveryResume";
 
 type DiscoveryOwnership = { projectId?: string; projectName?: string } | null;
 
@@ -19,11 +21,13 @@ export function useDiscoveryRoomBriefSave({
   saveAsCustomTemplate,
   buildBrief,
   ownershipRef,
+  navigate,
 }: {
   isTemplateAuthoring: boolean;
   saveAsCustomTemplate: () => void;
   buildBrief: () => StoredDiscoveryBrief;
   ownershipRef: { current: DiscoveryOwnership };
+  navigate: (path: string) => void;
 }) {
   const [savedMessage, setSavedMessage] = useState("");
   const saveCountRef = useRef(0);
@@ -65,11 +69,22 @@ export function useDiscoveryRoomBriefSave({
     }
   }
 
+  function reviewDrawings() {
+    const saved = saveDiscoveryToOwningProject();
+    const stored = readProjectStore().projects.find((item) => item.id === saved.id);
+    if (stored?.discoveryBrief?.savedAt && stored.discoveryBrief.savedAt === saved.discoveryBrief?.savedAt) {
+      navigate(discoveryDrawingsUrl(saved.id));
+    } else {
+      setSavedMessage("Discovery could not be saved. Retry before opening drawings.");
+    }
+  }
+
   return {
     savedMessage,
     setSavedMessage,
     savePending,
     saveDiscoveryToProject,
     saveDiscoveryToOwningProject,
+    reviewDrawings,
   };
 }

@@ -44,6 +44,10 @@ const VISIBILITY_BATTERY: Array<[string, DiscoveryAnswers]> = [
   ["meeting-room", UC_ENABLED],
   ["meeting-room", { ...UC_ENABLED, "uc-platform": ["microsoft-teams-room"] }],
   ["meeting-room", { ...UC_ENABLED, "uc-camera": ["ndi-network-camera"], "uc-camera-count": "two-cameras" }],
+  // The bridge's views question only appears once a multi-camera path needs a
+  // bridge, so its battery entry states that path as well.
+  ["meeting-room", { ...UC_ENABLED, "uc-camera": ["ndi-network-camera"], "uc-camera-count": "two-cameras", "uc-multi-camera-path": "multi-camera-ndi-uc" }],
+  ["meeting-room", { control: "third-party-control", "uc-purpose": ["live-stream-out"], usb: ["remote-kvm", "interactive-usb", "switchable-host-usb"] }],
   ["meeting-room", { ...UC_ENABLED, "uc-microphones": ["ceiling-microphone-array"] }],
   ["meeting-room", { ...UC_ENABLED, "uc-microphones": ["ceiling-microphone-array"], "uc-camera": ["ndi-network-camera"], "uc-camera-count": "two-cameras" }],
   ["meeting-room", { ...UC_ENABLED, "source-connection": ["laptops-wireless-inputs"], "source-device-workflows": ["user-laptops"] }],

@@ -12,8 +12,8 @@ import { routeCatalogByKey } from "../app/routeCatalog";
 import { refreshDesignProject } from "../data/projectStore";
 import { PageHero } from "../components/PageHero";
 import { SectionCard } from "../components/SectionCard";
-import { RoomDecisionContradictions } from "../components/RoomDecisionReading";
-import { deriveDiscoveryRoomDecision } from "./discovery/discoveryBriefBuilder";
+import { CarriedRoomFacts } from "../components/CarriedRoomFacts";
+import { RoomDecisionRequirements } from "../components/RoomDecisionReading";
 import {
   saveProductSelectionToCurrentProject,
   saveDiscoveryBriefToProject,
@@ -29,7 +29,8 @@ import {
   writeLatestDiscoverySnapshot,
   type FinderNeedDraft,
 } from "../data/workflowHandoff";
-import { discoveryQuestionUrl, discoveryResumeUrl } from "../lib/discoveryResume";
+import { discoveryResolveQuestionUrl, discoveryResumeUrl } from "../lib/discoveryResume";
+import { deriveDiscoveryRoomDecision } from "./discovery/discoveryBriefBuilder";
 import {
   type SystemSlot,
 } from "../lib/discoverySystemDesign";
@@ -52,6 +53,8 @@ import { collectCompetitorBrandLosses } from "../lib/feedbackInformedGuidance";
 import {
   findStrandedQuickStartDefaults,
   removeDiscoveryAnswerValue,
+  isUnknownDiscoveryValue,
+  wmDiscoveryAnswerToText,
   wmDiscoveryHasAnswer,
   type StrandedQuickStartDefault,
 } from "./discovery/discoveryAnswerUtils";
@@ -64,7 +67,10 @@ import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionInte
 import { readQuickStartSeedRecord } from "./discovery/useQuickStartConflictSignals";
 import { findQuickStartApplicationDrift } from "./discovery/discoveryQuickStart";
 import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvidence";
-import { resolveRecommendationCheck } from "../lib/recommendationResolution";
+import { groupRecommendationChecks, groupVerificationTopics } from "../lib/recommendationResolution";
+import { listedDiscoverySourceCount } from "../lib/discoverySourceCount";
+import { derivedDiscoveryDisplayFeeds } from "../lib/discoveryDisplayCount";
+import { operationalQuestion } from "./discovery/operationalDiscovery";
 import {
   DiscoveryStrandedDefaultsNotice,
   type DiscoveryApplicationDrift,
@@ -274,7 +280,7 @@ export function RecommendationsPage() {
       },
     };
   }, [activeProject?.discoveryBrief?.savedAt, activeProject?.videowall, brief]);
-  const { design, systemSlots } = useMemo(
+  const { design, marketReference, systemSlots } = useMemo(
     () => resolveRecommendationSystemSlots(systemBrief, slotPool),
     [systemBrief, slotPool],
   );
@@ -306,7 +312,7 @@ export function RecommendationsPage() {
   };
 
   const unfilledSlots = useMemo(
-    () => systemSlots.filter((entry) => entry.slot.supply === "wyrestorm" && !entry.candidates.length && !chosenFor(entry.slot, entry.candidates)),
+    () => systemSlots.filter((entry) => entry.slot.supply === "wyrestorm" && !entry.ucCovered && !entry.candidates.length && !chosenFor(entry.slot, entry.candidates)),
     [systemSlots, chosenByRole, unroledSelections],
   );
 
@@ -418,7 +424,10 @@ export function RecommendationsPage() {
       setMessage("Save the Discovery brief to a project before building its proposal.");
       return;
     }
-    if (addWholeSystemToProject()) navigate(routeCatalogByKey.proposal.path);
+    // The room and its cable schedule are useful in a draft while the equipment
+    // roles are still open. The proposal readiness checks govern issue.
+    if (!addWholeSystemToProject()) refreshDesignProject(activeProject.id);
+    navigate(routeCatalogByKey.proposal.path);
   }
 
   const roomModel = useMemo(() => brief?.roomModel ?? {}, [brief]);
@@ -490,19 +499,40 @@ export function RecommendationsPage() {
   const missingInformation = brief?.missingInformation ?? [];
   const discoveryAnswers = useMemo(() => {
     const snapshot = readActiveProjectDiscoverySnapshot();
-    return (snapshot?.state.answers as DiscoveryAnswers | undefined) ?? {};
+    return (snapshot?.state.answers as DiscoveryAnswers | undefined) ?? brief?.discoveryAnswers ?? {};
   }, [activeProject?.id, brief]);
   const visibleDiscoveryQuestions = useMemo(() => {
     const application = text(discoveryAnswers.opportunity, text(brief?.roomModel?.application, "not-sure"));
     return getVisibleDiscoveryQuestions(application, discoveryAnswers);
   }, [discoveryAnswers, brief]);
-  const discoveryQuestionsById = new Map(visibleDiscoveryQuestions.map((question) => [question.id, question]));
-  const resolveChecks = missingInformation.map((item) => ({
-    item,
-    resolution: resolveRecommendationCheck(item, new Set(discoveryQuestionsById.keys())),
-  })).sort((a, b) => Number(b.resolution.answerInDiscovery) - Number(a.resolution.answerInDiscovery));
-  const answerableChecks = resolveChecks.filter(({ resolution }) => resolution.answerInDiscovery);
-  const followUpChecks = resolveChecks.filter(({ resolution }) => !resolution.answerInDiscovery);
+  const { roomQuestions, verification } = groupRecommendationChecks(missingInformation, visibleDiscoveryQuestions, (id) => {
+    if (id === "sources" && listedDiscoverySourceCount(discoveryAnswers) !== undefined) return true;
+    if (id === "displays" && derivedDiscoveryDisplayFeeds(discoveryAnswers)) return true;
+    const answer = discoveryAnswers[id];
+    return wmDiscoveryHasAnswer(answer) && !isUnknownDiscoveryValue(wmDiscoveryAnswerToText(answer));
+  });
+  const firstRoomQuestions = roomQuestions.slice(0, 3);
+  const moreRoomQuestions = roomQuestions.slice(3);
+  const renderRoomQuestions = (questions: typeof roomQuestions) => (
+    <ul className="wm-rec-check-list">
+      {questions.map(question => (
+        <li className="is-answerable" key={question.id}>
+          <div className="wm-rec-check-summary">
+            <span className="wm-rec-check-icon"><AlertTriangle size={16} aria-hidden="true" /></span>
+            <div className="wm-rec-check-copy">
+              <strong>{operationalQuestion(question).question}</strong>
+            </div>
+          </div>
+          <div className="wm-rec-check-actions">
+            <Link className="wm-ui-button wm-ui-button-secondary" to={discoveryResolveQuestionUrl(question.id, activeProject?.id)}>
+              Answer in Discovery: {question.shortLabel}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 
   // Stranded quick-start defaults (a captured answer whose option a later
   // answer hid) and post-seed application drift (untouched quick-start answers
@@ -687,9 +717,9 @@ export function RecommendationsPage() {
   ].filter(Boolean);
   const requiredSystemSlots = systemSlots.filter(({ slot }) => slot.required);
   const resolvedSystemSlots = requiredSystemSlots.filter(
-    ({ slot, candidates }) => slot.supply === "external" || candidates.length > 0 || Boolean(chosenFor(slot, candidates)),
+    ({ slot, candidates, ucCovered }) => ucCovered || slot.supply === "external" || candidates.length > 0 || Boolean(chosenFor(slot, candidates)),
   );
-  const systemUnitCount = systemSlots.reduce((total, { slot }) => total + slot.quantity, 0);
+  const systemUnitCount = systemSlots.reduce((total, { slot, ucCovered }) => total + (ucCovered ? 0 : slot.quantity), 0);
 
   function addToProject(decision: RecommendationDecision) {
     if (selectionBlockedByStrand) return;
@@ -743,9 +773,9 @@ export function RecommendationsPage() {
   const hasResolveWork = missingInformation.length > 0 || visibleStrandedAnswers.length > 0 || Boolean(applicationDrift?.items.length);
   const overviewNextStage: RecommendationStage = hasResolveWork ? "resolve" : unfilledSlots.length ? "build" : "validate";
   const overviewNextAction = hasResolveWork
-    ? answerableChecks.length
-      ? `Answer ${answerableChecks.length} Discovery question${answerableChecks.length === 1 ? "" : "s"}`
-      : "Review open verification checks"
+    ? roomQuestions.length
+      ? `Review ${roomQuestions.length} room question${roomQuestions.length === 1 ? "" : "s"}`
+      : "Review remaining details"
     : unfilledSlots.length
       ? "Resolve unfilled product roles"
       : "Review system validation";
@@ -871,7 +901,17 @@ export function RecommendationsPage() {
               </article>
             </div>
 
-            {roomDecision ? <RoomDecisionContradictions decision={roomDecision} /> : null}
+            {/* The requirement reasons and their answer traces are the same
+                lines the capture and review print; Recommendations reads them
+                from the shared child rather than keeping a second wording. */}
+            {roomDecision ? <RoomDecisionRequirements decision={roomDecision} /> : null}
+            <CarriedRoomFacts
+              answers={(brief.discoveryAnswers ?? {}) as Record<string, unknown>}
+              // The stored decision is the record's own; a brief saved before a
+              // build wrote one is re-read from its answers rather than shown as
+              // a recommendation with no room.
+              decision={roomDecision}
+            />
 
             <div className="wm-rec-context-actions">
               <Link
@@ -926,61 +966,54 @@ export function RecommendationsPage() {
               onOpenStep={(questionId) => navigate(`${routeCatalogByKey.discovery.path}?edit=${encodeURIComponent(questionId)}`)}
             />
           )}
-          <div className="wm-rec-checks-card">
+          {missingInformation.length > 0 && <div className="wm-rec-checks-card">
             <SectionCard
               title="Move the design forward"
-              subtitle="Answer what you can in Discovery. Leave measurements and compatibility checks open for the site or technical review that can confirm them."
+              subtitle="Answer the room questions you know. You can review the draft design while checks remain open."
             >
               <div className="wm-rec-resolution-summary" role="status" data-testid="recommendation-resolution-summary">
-                <strong>{answerableChecks.length} ready for a Discovery answer</strong>
-                <span>{followUpChecks.length} need more context or site / technical evidence</span>
+                <strong>{roomQuestions.length ? `${roomQuestions.length} room question${roomQuestions.length === 1 ? "" : "s"} to review` : "No room questions to answer"}</strong>
                 <button className="wm-ui-button wm-ui-button-secondary" type="button" onClick={reloadRecommendations}>
                   <RefreshCw size={14} aria-hidden="true" /> Recalculate system
                 </button>
               </div>
-              <ul className="wm-rec-check-list">
-                {resolveChecks.map(({ item, resolution }) => {
-                  const targetQuestion = resolution.questionIds
-                    .map((id) => discoveryQuestionsById.get(id))
-                    .find((question) => Boolean(question && !wmDiscoveryHasAnswer(discoveryAnswers[question.id])))
-                    ?? resolution.questionIds.map((id) => discoveryQuestionsById.get(id)).find((question) => Boolean(question));
-                  return (
-                    <li className={resolution.answerInDiscovery ? "is-answerable" : undefined} key={item}>
-                      <div className="wm-rec-check-summary">
-                        <span className="wm-rec-check-icon"><AlertTriangle size={16} aria-hidden="true" /></span>
-                        <div className="wm-rec-check-copy">
-                          <span className="wm-ui-kicker">{resolution.category}</span>
-                          <strong>{item}</strong>
-                          <p>{resolution.explanation}</p>
-                        </div>
-                      </div>
-                      <div className="wm-rec-check-actions">
-                        {targetQuestion ? (
-                          <Link className="wm-ui-button wm-ui-button-secondary" to={discoveryQuestionUrl(targetQuestion.id, activeProject?.id)}>
-                            Answer in Discovery: {targetQuestion.shortLabel}
-                            <ArrowRight size={14} aria-hidden="true" />
-                          </Link>
-                        ) : (
-                          <div className="wm-rec-follow-up-note">
-                            <strong>{resolution.category === "Site or technical follow-up" ? "Keep open for verification" : "Choose the applicable room workflow"}</strong>
-                            <span>{resolution.category === "Site or technical follow-up"
-                              ? "This needs a site measurement or technical confirmation. No answer has been assumed."
-                              : "The owning question is not available in this room path yet. Review the room workflow in Discovery first."}</span>
-                            <Link to={activeProject ? discoveryResumeUrl(activeProject.id) : routeCatalogByKey.discovery.path}>Review the room brief</Link>
-                          </div>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })                }
-              </ul>
+              {firstRoomQuestions.length > 0 && renderRoomQuestions(firstRoomQuestions)}
+              {moreRoomQuestions.length > 0 && <details className="mt-4">
+                <summary className="cursor-pointer font-semibold">Show {moreRoomQuestions.length} more room {moreRoomQuestions.length === 1 ? "question" : "questions"}</summary>
+                {renderRoomQuestions(moreRoomQuestions)}
+              </details>}
+              {verification.length > 0 && <details className="mt-4">
+                <summary className="cursor-pointer font-semibold">Site and technical follow-up</summary>
+                <div className="wm-rec-follow-up-note">
+                  <strong>Keep open for verification</strong>
+                  <span>Ask the installer or design team to review these details before finalising the design.</span>
+                  <Link to={activeProject ? discoveryResumeUrl(activeProject.id) : routeCatalogByKey.discovery.path}>Review the room brief</Link>
+                </div>
+                {groupVerificationTopics(verification).map(([topic, items]) => (
+                  <details className="mt-3" key={topic}>
+                    <summary className="cursor-pointer">{topic} ({items.length})</summary>
+                    <ul className="wm-rec-check-list">
+                      {items.map(item => <li key={item}><div className="wm-rec-check-copy"><p>{item}</p></div></li>)}
+                    </ul>
+                  </details>
+                ))}
+              </details>}
+              {design.slots.length > 0 && <button className="wm-ui-button wm-ui-button-primary mt-4" type="button" onClick={() => openStage("build")}>
+                Review draft system <ArrowRight size={16} aria-hidden="true" />
+              </button>}
             </SectionCard>
-            </div>
+          </div>}
           </>
           ) : null}
           {stage === "resolve" && !missingInformation.length && !visibleStrandedAnswers.length && !applicationDrift?.items.length ? (
             <SectionCard title="Discovery details are complete" subtitle="No unresolved Discovery checks are blocking the current recommendation.">
               <button className="wm-ui-button wm-ui-button-primary" type="button" onClick={() => openStage(unfilledSlots.length ? "build" : "validate")}>Continue to {unfilledSlots.length ? "system design" : "validation"} <ArrowRight size={16} aria-hidden="true" /></button>
+            </SectionCard>
+          ) : null}
+
+          {stage === "build" && !design.slots.length ? (
+            <SectionCard title="Confirm room details first" subtitle="Review the open questions so Wingman can recommend equipment for this room.">
+              <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={() => openStage("resolve")}>Review open questions</button>
             </SectionCard>
           ) : null}
 
@@ -1011,6 +1044,18 @@ export function RecommendationsPage() {
                   </button>
                 </div>
               </header>
+
+              {marketReference ? (
+                <div className="wm-rec-slot-evidence">
+                  <Route size={15} aria-hidden="true" />
+                  <div>
+                    <strong>{marketReference.title}</strong>
+                    <p>{marketReference.signalPath}</p>
+                    {marketReference.checks.map(check => <p key={check}>{check}</p>)}
+                    <small>{marketReference.source}</small>
+                  </div>
+                </div>
+              ) : null}
 
               <div className="wm-rec-system-flow" aria-label="System signal path">
                 {systemSlots.map(({ slot }, index) => (

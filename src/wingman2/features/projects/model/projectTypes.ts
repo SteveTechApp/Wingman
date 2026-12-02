@@ -1,5 +1,6 @@
 import type { MultiSkuCompetitorAnalysis } from "../../../lib/documentIngest/multiSkuCompetitorIngest";
 import type { ProjectTopology } from "../../../lib/projectTopology";
+import type { VisualDesign } from "../../../lib/visualDesign";
 import type { RoomDecision } from "../../../lib/roomBrief";
 import type { StatusVariant } from "../../../types";
 
@@ -57,6 +58,7 @@ export type StoredProject = {
   dealOutcomeWhy?: string;
   workflow?: StoredWorkflowState;
   videowall?: StoredVideowallSummary;
+  visualDesign?: VisualDesign;
   visualAssets?: ProposalVisualAsset[];
   auditTrail?: ProjectAuditEntry[];
   /**
@@ -257,6 +259,7 @@ export type StoredProjectProposal = {
   readinessScore?: number;
   verification?: StoredProposalVerification;
   applicationProposal?: StoredApplicationProposal;
+  surveyAcceptanceCriteria?: string[];
   companyName?: string;
   preparedBy?: string;
   proposalFooter?: string;
@@ -340,6 +343,7 @@ export type StoredDesignProposalRevision = {
   customerRequirement: string;
   interpretedRequirement: string;
   architecture: string;
+  recordedCableRoutes?: string[];
   requirements: StoredDesignRequirementTrace[];
   roleCoverage: StoredDesignRoleCoverage[];
   productOverviews: StoredDesignProductOverview[];

@@ -1,3 +1,14 @@
+import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
+import { DiscoveryGuidedNavigation } from "./DiscoveryGuidedNavigation";
+import { DiscoveryGuidedTrail } from "./DiscoveryGuidedTrail";
+import { SummaryPanel } from "./DiscoveryGuidedInterviewSummary";
+export { DiscoveryGuidedInterviewEntry } from "./DiscoveryGuidedInterviewEntry";
+import { discoveryScaleIsInferred } from "./discoveryMarketContext";
+import { DiscoveryInputQuestion, hasFocusedAnswer } from "./DiscoveryInputQuestion";
+import { minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
+import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
+import { CarriedRoomFacts, carriedRoomFactLabels } from "../../components/CarriedRoomFacts";
+import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
 // DiscoveryGuidedInterview — the hands-free voice Q&A mode for Discovery.
 //
 // Instead of working through option buttons, the rep (or the customer, on a
@@ -12,25 +23,7 @@
 // this component only orchestrates the browser speech APIs and the UI.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RoomDecisionContradictions } from "../../components/RoomDecisionReading";
-import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
-import {
-  ArrowRight,
-  Check,
-  CheckCheck,
-  ChevronDown,
-  ChevronLeft,
-  Languages,
-  ListChecks,
-  Loader2,
-  Mic,
-  MicOff,
-  RotateCcw,
-  Sparkles,
-  Volume1,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { ArrowRight, Check, Loader2, RotateCcw } from "lucide-react";
 import type {
   DiscoveryAnswers,
   DiscoveryNotes,
@@ -40,15 +33,11 @@ import {
   getOptionLabel,
   getQuestionView,
   wmDiscoveryAnswerToText,
-  wmDiscoveryHasAnswer,
   wmDiscoveryIsMultiSelectStep,
   wmDiscoveryToggleMultiSelectAnswer,
   type StrandedQuickStartDefault,
 } from "./discoveryAnswerUtils";
-import {
-  DiscoveryStrandedDefaultsNotice,
-  type DiscoveryApplicationDrift,
-} from "./DiscoveryStrandedDefaultsNotice";
+import type { DiscoveryApplicationDrift } from "./DiscoveryStrandedDefaultsNotice";
 import {
   getDiscoverySpeechRecognition,
   type DiscoverySpeechRecognitionEventLike,
@@ -61,20 +50,16 @@ import {
   stopGuidedSpeech,
   type GuidedAnswerMatch,
 } from "./discoveryGuidedInterviewLogic";
-import { syncSourceProfileFromDeviceWorkflows } from "./operationalDiscovery";
+import { reconcileOperationalAnswer } from "./operationalDiscovery";
 import {
   guidedVoicePreview,
   isInterviewLanguageLoaded,
   loadInterviewLanguage,
   normalizeInterviewLang,
-  prefetchInterviewLanguage,
-  SPOKEN_LANGUAGE_OPTIONS,
   translateInterviewQuestion,
-  type InterviewLangId,
 } from "./discoveryGuidedInterviewI18n";
 import { getStoredWingmanCaptureLanguage } from "../../data/wingmanLanguage";
 import { DiscoveryDefaultsConflictAlert } from "./DiscoveryDefaultsConflictAlert";
-import { DISCOVERY_CAPTURE_PRESENTATION } from "./discoveryProgressiveDisclosure";
 import { DiscoverySiteConditions } from "./DiscoverySiteConditions";
 import { RoomDimensionsFields, roomDimensionsSummary } from "./RoomDimensionsFields";
 import {
@@ -91,11 +76,20 @@ export type DiscoveryNotesUpdater =
   | DiscoveryNotes
   | ((previous: DiscoveryNotes) => DiscoveryNotes);
 
+const exactCountField: Record<string, string> = {
+  sources: "source-count-exact",
+  displays: "display-count-exact",
+  "uc-camera-count": "camera-count-exact",
+  "uc-microphone-count": "microphone-feed-count-exact",
+};
+
 export type DiscoveryGuidedInterviewProps = {
+  roomLayout?: React.ReactNode;
   questions: DiscoveryQuestion[];
   answers: DiscoveryAnswers;
   notes: DiscoveryNotes;
   onAnswersChange: (value: DiscoveryAnswersUpdater) => void;
+  onReviewAnswer?: ReviewDiscoveryAnswer;
   onNotesChange: (value: DiscoveryNotesUpdater) => void;
   /** stepId -> true when the rep verified the answer with the customer. */
   confirmed?: Record<string, boolean>;
@@ -109,6 +103,7 @@ export type DiscoveryGuidedInterviewProps = {
   ) => void;
   onExit: () => void;
   onComplete: () => void;
+  onReviewDrawings?: () => void;
   /** Persisted zero-based position of the last review walk, so re-entering review resumes there instead of question one. */
   reviewPosition?: number;
   /** Fired whenever the review walk moves to another question so the page can persist it. */
@@ -128,76 +123,6 @@ export type DiscoveryGuidedInterviewProps = {
   onRemoveDrift?: () => void;
 };
 
-// Entry card for the hands-free interview. Shows as "Start" on an empty
-// Discovery, and as "Continue" when a discovery is partially complete so a
-// rep can resume at the first open question instead of re-answering.
-export function DiscoveryGuidedInterviewEntry({
-  onStart,
-  onStartReviewOpen,
-  answeredCount = 0,
-  total = 0,
-  reviewing = false,
-  openCount = 0,
-}: {
-  onStart: () => void;
-  onStartReviewOpen?: () => void;
-  answeredCount?: number;
-  total?: number;
-  /** All questions answered — the entry becomes a review walk, not a resume. */
-  reviewing?: boolean;
-  /** Questions still marked "to be confirmed" — offered as a focused re-verify walk. */
-  openCount?: number;
-}) {
-  const resuming = total > 0 && answeredCount > 0 && answeredCount < total;
-
-  // Prefetch the capture language's phrase/stem tables as soon as the entry
-  // card renders, scheduled on the browser's idle callback so the chunk fetch
-  // happens during the Discovery page's idle time — the tables are already in
-  // the registry by the time the rep clicks Start, and the first question
-  // never flashes the English fallback. English is always loaded, so this is a
-  // no-op there (and for languages already fetched in this session).
-  useEffect(() => {
-    const { speechLang } = getStoredWingmanCaptureLanguage();
-    prefetchInterviewLanguage(speechLang);
-  }, []);
-
-  return (
-    <div className="wm-guided-entry" data-wingman-guided-interview="true" data-guided-interview-entry="true">
-      <button type="button" onClick={onStart} className="wm-guided-entry-card">
-        <span className="wm-guided-entry-icon" aria-hidden="true"><Mic /></span>
-        <span className="wm-guided-entry-copy">
-          <strong>{reviewing ? `Review ${DISCOVERY_CAPTURE_PRESENTATION.label.toLowerCase()}` : resuming ? `Continue ${DISCOVERY_CAPTURE_PRESENTATION.label.toLowerCase()}` : DISCOVERY_CAPTURE_PRESENTATION.label}</strong>
-          <small>
-            {reviewing
-              ? `${answeredCount} of ${total} captured`
-              : resuming
-                ? `${answeredCount} of ${total} captured — pick up at the first open question`
-                : "Answer aloud — Wingman asks each question and keeps the wording you answer with"}
-            {reviewing && <span className="sr-only"> Re-walk every question.</span>}
-          </small>
-        </span>
-        <span className="wm-guided-entry-go" aria-hidden="true">
-          {reviewing ? "Review" : resuming ? "Continue" : "Start"}
-          <ArrowRight />
-        </span>
-      </button>
-      {reviewing && openCount > 0 && onStartReviewOpen && (
-        <button type="button" onClick={onStartReviewOpen} className="wm-guided-entry-card is-open">
-          <span className="wm-guided-entry-icon" aria-hidden="true"><ListChecks /></span>
-          <span className="wm-guided-entry-copy">
-            <strong>Re-verify open questions — voice Q&A</strong>
-            <small>{openCount} question{openCount === 1 ? " is" : "s are"} still marked “to be confirmed” — walk only those before sign-off, answers stay saved.</small>
-          </span>
-          <span className="wm-guided-entry-go" aria-hidden="true">
-            Open
-            <ArrowRight />
-          </span>
-        </button>
-      )}
-    </div>
-  );
-}
-
 function mergeNote(existing: string | undefined, next: string): string {
   const cleanNext = next.trim();
   if (!cleanNext) return existing?.trim() ?? "";
@@ -205,16 +130,19 @@ function mergeNote(existing: string | undefined, next: string): string {
 }
 
 export function DiscoveryGuidedInterview({
+  roomLayout,
   questions,
   answers,
   notes,
   onAnswersChange,
+  onReviewAnswer,
   onNotesChange,
   confirmed = {},
   onConfirmedChange,
   onConfidenceChange,
   onExit,
   onComplete,
+  onReviewDrawings,
   reviewPosition,
   onReviewPositionChange,
   initialReviewOpen = false,
@@ -226,7 +154,7 @@ export function DiscoveryGuidedInterview({
 }: DiscoveryGuidedInterviewProps) {
   const [reviewMode, setReviewMode] = useState(() => {
     const firstOpen = questions.findIndex(
-      (question) => !wmDiscoveryHasAnswer(answers[question.id]),
+      (question) => !hasFocusedAnswer(answers, question.id),
     );
     // A fully-captured discovery opens in review mode so the rep re-walks
     // every question with answers pre-selected, instead of finishing instantly.
@@ -245,7 +173,12 @@ export function DiscoveryGuidedInterview({
   // everything is already confirmed, so the walk never empties out.
   const focusedReview =
     reviewMode && reviewOpenOnly && openQuestions.length > 0;
-  const walkQuestions = focusedReview ? openQuestions : questions;
+  const skipScale = !reviewMode && discoveryScaleIsInferred(answers);
+  const captureQuestions = useMemo(
+    () => skipScale ? questions.filter(question => question.id !== "scale") : questions,
+    [questions, skipScale],
+  );
+  const walkQuestions = focusedReview ? openQuestions : captureQuestions;
 
   // Section jump targets use the same section order and question filing as the
   // expert workspace. In focused re-verify mode, a fully-confirmed section
@@ -268,19 +201,26 @@ export function DiscoveryGuidedInterview({
   // focused re-verify walk always starts at the first to-be-confirmed question
   // — confirming a row drops it out, so the first open question is naturally
   // where a half-finished walk continues.
-  const [index, setIndex] = useState(() => {
+  const [initialIndex] = useState(() => {
     if (reviewMode && reviewOpenOnly) return 0;
     if (reviewMode) {
       const stored = Number.isFinite(reviewPosition) ? (reviewPosition ?? 0) : 0;
       return Math.min(Math.max(Math.floor(stored), 0), Math.max(questions.length - 1, 0));
     }
-    const firstOpen = questions.findIndex(
-      (question) => !wmDiscoveryHasAnswer(answers[question.id]),
+    const firstOpen = walkQuestions.findIndex(
+      (question) => !hasFocusedAnswer(answers, question.id),
     );
     return firstOpen === -1 ? 0 : Math.max(firstOpen, 0);
   });
+  const [cursor, setCursor] = useState<{ id?: string; index: number }>(() => ({ id: walkQuestions[initialIndex]?.id, index: initialIndex }));
+  const [nextFrom, setNextFrom] = useState<typeof cursor>();
+  const cursorIndex = walkQuestions.findIndex(question => question.id === cursor.id);
+  const index = cursorIndex >= 0 ? cursorIndex : cursor.index;
+  const setIndex = useCallback((next: number) => {
+    setCursor({ id: walkQuestions[next]?.id, index: next });
+  }, [walkQuestions]);
   const [startedResumed] = useState(
-    () => questions.findIndex((q) => !wmDiscoveryHasAnswer(answers[q.id])) > 0,
+    () => walkQuestions.findIndex((q) => !hasFocusedAnswer(answers, q.id)) > 0,
   );
   const [showSummary, setShowSummary] = useState(false);
   const [listening, setListening] = useState(false);
@@ -363,18 +303,18 @@ export function DiscoveryGuidedInterview({
     !isInterviewLanguageLoaded(activeInterviewLang);
 
   const answeredCount = useMemo(
-    () => questions.filter((question) => wmDiscoveryHasAnswer(answers[question.id])).length,
-    [questions, answers],
+    () => captureQuestions.filter((question) => hasFocusedAnswer(answers, question.id)).length,
+    [captureQuestions, answers],
   );
-  const total = Math.max(questions.length, 1);
+  const total = Math.max(captureQuestions.length, 1);
   const percent = Math.round((answeredCount / total) * 100);
-
-  // Keep the index inside the current (possibly shrinking) question list.
-  useEffect(() => {
-    setIndex((current) =>
-      Math.min(Math.max(current, 0), Math.max(questions.length - 1, 0)),
-    );
-  }, [questions.length]);
+  // One reading of the room for the whole walk: the capture names the room it is
+  // capturing, and the review shows the facts the decision was read from.
+  const roomDecision = useMemo(() => deriveDiscoveryRoomDecision(answers), [answers]);
+  const roomReading = useMemo(
+    () => (roomDecision ? carriedRoomFactLabels(answers, roomDecision) : []),
+    [answers, roomDecision],
+  );
 
   // Persist the review position whenever the walk moves, so leaving mid-review
   // and re-entering lands back on the same question instead of question one.
@@ -471,7 +411,7 @@ export function DiscoveryGuidedInterview({
     speakGuidedText(`${spokenText.question} ${spokenText.prompt}`, activeSpeechLang);
   }, [currentView, spokenText, activeSpeechLang]);
 
-  // Header voice preview — lets the rep hear the selected language's voice
+  // Voice preview — lets the rep hear the selected language's voice
   // before the interview reads the next question in it.
   const previewVoice = useCallback(() => {
     stopGuidedSpeech();
@@ -495,20 +435,28 @@ export function DiscoveryGuidedInterview({
     setHeard("");
     setMatch(null);
     setInterim("");
-    if (safeIndex >= walkQuestions.length - 1) {
+    setNextFrom({ id: currentQuestion?.id, index: safeIndex });
+  }, [currentQuestion?.id, safeIndex]);
+
+  useEffect(() => {
+    if (!nextFrom) return;
+    const anchor = walkQuestions.findIndex(question => question.id === nextFrom.id);
+    const next = anchor >= 0 ? anchor + 1 : nextFrom.index;
+    setNextFrom(undefined);
+    if (next >= walkQuestions.length) {
       setShowSummary(true);
       stopGuidedSpeech();
-      return;
+    } else {
+      setIndex(next);
     }
-    setIndex((current) => Math.min(walkQuestions.length - 1, current + 1));
-  }, [safeIndex, walkQuestions.length]);
+  }, [nextFrom, walkQuestions, setIndex]);
 
   const goBack = useCallback(() => {
     setHeard("");
     setMatch(null);
     setInterim("");
-    setIndex((current) => Math.max(0, current - 1));
-  }, []);
+    setIndex(Math.max(0, safeIndex - 1));
+  }, [safeIndex, setIndex]);
 
   const startReview = useCallback(() => {
     setReviewMode(true);
@@ -517,7 +465,7 @@ export function DiscoveryGuidedInterview({
     setHeard("");
     setMatch(null);
     setInterim("");
-    setIndex(0);
+    setCursor({ id: undefined, index: 0 });
   }, []);
 
   const startReviewOpen = useCallback(() => {
@@ -527,7 +475,7 @@ export function DiscoveryGuidedInterview({
     setHeard("");
     setMatch(null);
     setInterim("");
-    setIndex(0);
+    setCursor({ id: undefined, index: 0 });
   }, []);
 
   const applyAnswer = useCallback(
@@ -536,35 +484,42 @@ export function DiscoveryGuidedInterview({
       note: string,
       confidence?: "high" | "matched" | "low",
       score?: number,
+      advanceAfter = false,
     ) => {
       const questionId = activeQuestionIdRef.current;
       const question = questions.find((candidate) => candidate.id === questionId);
       if (!question) return;
 
-      onNotesChange((previous) => ({
-        ...previous,
-        [questionId]: mergeNote(previous[questionId], note),
-      }));
-
-      onAnswersChange((previous) => {
+      const chosen = values.filter(value => question.options.some(option => option.value === value));
+      const exclusive = chosen.find(value => question.exclusiveValues?.includes(value));
+      const selected = exclusive ? [exclusive] : chosen;
+      const update = (previous: DiscoveryAnswers) => {
         const updated = { ...previous };
-        if (values.length > 0) {
+        if (selected.length > 0) {
           updated[questionId] =
-            wmDiscoveryIsMultiSelectStep(question) ? values : values[0];
+            wmDiscoveryIsMultiSelectStep(question) ? selected : selected[0];
         } else {
           delete updated[questionId];
         }
-        return question.id === "source-device-workflows"
-          ? syncSourceProfileFromDeviceWorkflows(updated)
-          : updated;
-      });
+        return reconcileOperationalAnswer(previous, updated, question.id, true);
+      };
+      const afterApply = () => {
+        if (note.trim()) onNotesChange(previous => ({ ...previous, [questionId]: mergeNote(previous[questionId], note) }));
+        onConfirmedChange?.(previous => previous[questionId] ? { ...previous, [questionId]: false } : previous);
+        if (confidence && values.length > 0) {
+          onConfidenceChange?.(questionId, confidence, score);
+          setLocalConfidenceByStep(previous => ({ ...previous, [questionId]: confidence }));
+        }
+        if (advanceAfter) advance();
+      };
 
-    if (confidence && values.length > 0) {
-      onConfidenceChange?.(questionId, confidence, score);
-      setLocalConfidenceByStep((previous) => ({ ...previous, [questionId]: confidence }));
-    }
+      if (onReviewAnswer) onReviewAnswer(questionId, update, afterApply);
+      else {
+        onAnswersChange(update);
+        afterApply();
+      }
     },
-    [onAnswersChange, onConfidenceChange, onNotesChange, questions],
+    [advance, onAnswersChange, onConfirmedChange, onConfidenceChange, onNotesChange, onReviewAnswer, questions],
   );
 
   const toggleConfirmed = useCallback((questionId: string) => {
@@ -585,26 +540,23 @@ export function DiscoveryGuidedInterview({
 
   const confirmHeardAnswer = useCallback(() => {
     if (!match) return;
-    applyAnswer(match.values, heard, confidenceForMatch(match), match.score);
-    advance();
-  }, [applyAnswer, confidenceForMatch, match, heard, advance]);
+    applyAnswer(match.values, heard, confidenceForMatch(match), match.score, true);
+  }, [applyAnswer, confidenceForMatch, match, heard]);
 
   const selectOption = useCallback((value: string) => {
     const questionId = activeQuestionIdRef.current;
     const question = questions.find((candidate) => candidate.id === questionId);
     if (!question) return;
-    const label = getOptionLabel(question, value, application);
     const multi = wmDiscoveryIsMultiSelectStep(question);
     if (multi) {
       const next = wmDiscoveryToggleMultiSelectAnswer(question, answers[questionId], value);
       // A deliberately picked option is a high-confidence capture by definition
       // (score 10 — above the curated-phrase ceiling, clearly high).
-      applyAnswer(next, `Selected: ${label}`, "high", 10);
+      applyAnswer(next, "", "high", 10);
     } else {
-      applyAnswer([value], `Selected: ${label}`, "high", 10);
-      advance();
+      applyAnswer([value], "", "high", 10, true);
     }
-  }, [answers, application, applyAnswer, advance, questions]);
+  }, [answers, applyAnswer, questions]);
 
   const skipQuestion = useCallback(() => {
     setHeard("");
@@ -642,7 +594,7 @@ export function DiscoveryGuidedInterview({
       }
       onOpenStrandedStep?.(questionId);
     },
-    [onOpenStrandedStep, walkQuestions],
+    [onOpenStrandedStep, setIndex, walkQuestions],
   );
 
   // Low-confidence captured answers — listed in the completion summary so the
@@ -654,7 +606,7 @@ export function DiscoveryGuidedInterview({
       questions
         .filter(
           (question) =>
-            wmDiscoveryHasAnswer(answers[question.id]) &&
+            hasFocusedAnswer(answers, question.id) &&
             localConfidenceByStep[question.id] === "low",
         )
         .map((question) =>
@@ -674,7 +626,10 @@ export function DiscoveryGuidedInterview({
     );
   }
 
-  const answeredThisQuestion = wmDiscoveryHasAnswer(answers[currentQuestion.id]);
+  const isSourceQuestion = currentQuestion.id === "source-device-workflows";
+  const isKvmQuestion = currentQuestion.id === "usb-kvm-operation";
+  const manualOptions = isSourceQuestion || isKvmQuestion ? [] : currentView.options;
+  const answeredThisQuestion = hasFocusedAnswer(answers, currentQuestion.id);
 
   // The walk is a room rather than a list. The section is the unit a rep
   // captures, so the card names the section it is in, how much of it is left,
@@ -699,7 +654,7 @@ export function DiscoveryGuidedInterview({
     walkQuestions.filter(
       (question) =>
         discoverySectionFor(question) === sectionId &&
-        wmDiscoveryHasAnswer(answers[question.id]),
+        hasFocusedAnswer(answers, question.id),
     ).length;
   const questionsInSection = (sectionId: DiscoverySectionId) =>
     walkQuestions.filter((question) => discoverySectionFor(question) === sectionId).length;
@@ -721,7 +676,7 @@ export function DiscoveryGuidedInterview({
   // options. The controls below stay live, so re-walking never resets anything
   // — it just shows and lets the rep change what was captured.
   const capturedLabel =
-    reviewMode && wmDiscoveryHasAnswer(answers[currentQuestion.id])
+    reviewMode && hasFocusedAnswer(answers, currentQuestion.id)
       ? getOptionLabel(currentQuestion, answers[currentQuestion.id], application)
       : "";
   const capturedNote = reviewMode ? (notes[currentQuestion.id]?.trim() ?? "") : "";
@@ -742,40 +697,10 @@ export function DiscoveryGuidedInterview({
 
   return (
     <div className="wm-guided-interview" data-wingman-guided-interview="true">
-      {/* Interview header + progress */}
-      <section className="wm-guided-panel wm-guided-header">
-        <div className="wm-guided-header-main">
-          <div className="wm-guided-header-copy">
-            <p className="wm-guided-eyebrow">{DISCOVERY_CAPTURE_PRESENTATION.label}</p>
-            <h2 className="wm-guided-title">Answer aloud — the wording is kept with the answer.</h2>
-            <p className="wm-guided-copy">
-              Wingman asks, you answer — notes and product selection build as you go.
-            </p>
-            {focusedReview ? (
-              <p className="wm-guided-note is-warning">
-                Re-verifying {openQuestions.length} open question{openQuestions.length === 1 ? "" : "s"} still marked “to be confirmed” — confirm with the customer to settle each row before sign-off.
-              </p>
-            ) : reviewMode ? (
-              <p className="wm-guided-note">
-                Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.
-              </p>
-            ) : startedResumed ? (
-              <p className="wm-guided-note">
-                Resumed — continuing at the first open question. Earlier answers are saved.
-              </p>
-            ) : null}
-          </div>
-          <div className="wm-expert-capture-count">
-            <strong>{answeredCount}</strong>
-            <span>of {questions.length} captured</span>
-          </div>
-        </div>
-
+      <section className="wm-guided-progress" aria-label="Interview progress">
         <div className="wm-guided-meter">
           <div className="wm-guided-meter-line">
-            <span>
-              {answeredCount} of {questions.length} questions captured
-            </span>
+            <span>{answeredCount} of {captureQuestions.length} questions captured</span>
             <b>{percent}%</b>
           </div>
           <div className="wm-guided-meter-track" aria-hidden="true">
@@ -783,61 +708,38 @@ export function DiscoveryGuidedInterview({
           </div>
         </div>
 
-        <div className="wm-guided-chips">
-          {ttsSupported && (
-            <button
-              type="button"
-              onClick={() => setAutoSpeak((current) => !current)}
-              className={autoSpeak ? "wm-guided-chip is-active" : "wm-guided-chip"}
-              aria-pressed={autoSpeak}
-              title={autoSpeak ? "Wingman reads each question aloud" : "Questions are not read aloud"}
-            >
-              {autoSpeak ? <Volume2 /> : <VolumeX />}
-              {autoSpeak ? "Speak on" : "Speak off"}
-            </button>
-          )}
-          {ttsSupported && (
-            <button
-              type="button"
-              onClick={previewVoice}
-              className="wm-guided-chip"
-              title={`Hear the voice for ${activeSpeechLang}`}
-            >
-              <Volume1 />
-              Preview voice
-            </button>
-          )}
-          {ttsSupported && (
-            <label
-              className="wm-guided-chip"
-              title="Spoken language for this call — the profile capture language is unchanged"
-            >
-              <Languages />
-              <span>Speak in</span>
-              <select
-                value={activeInterviewLang}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  // Selecting the profile language clears the override so the
-                  // stored profile stays the source of truth.
-                  setSpokenLangOverride(
-                    normalizeInterviewLang(next) === interviewLang ? null : next,
-                  );
-                }}
-                aria-label="Spoken language"
-              >
-                {SPOKEN_LANGUAGE_OPTIONS.map((option) => (
-                  <option key={option.lang} value={option.lang}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <button type="button" onClick={exitInterview} className="wm-guided-chip">
-            Exit to standard questions
-          </button>
-        </div>
+        {focusedReview ? (
+          <p className="wm-guided-note is-warning">
+            Re-verifying {openQuestions.length} open question{openQuestions.length === 1 ? "" : "s"} still marked “to be confirmed” — confirm with the customer to settle each row before sign-off.
+          </p>
+        ) : reviewMode ? (
+          <p className="wm-guided-note">
+            Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.
+          </p>
+        ) : startedResumed ? (
+          <p className="wm-guided-note">
+            Resumed — continuing at the first open question. Earlier answers are saved.
+          </p>
+        ) : null}
+
+        {/* The walk decides a room as it goes, and the rep should see which one
+            they are capturing and what was read to decide it — a room carried
+            from the quick method included. It is a reading of the answers, not
+            a question: nothing here is an answer the survey owns, and the
+            review and summary repeat it beside the facts it was read from. On
+            the capture step the facts stay on one line so they cannot compete
+            with the answer being captured; review gets the full panel. */}
+        {roomDecision && !reviewMode && !showSummary && (
+          <p className="wm-guided-note">
+            The room this brief decides: <strong>{roomDecision.roomType}</strong>
+            {roomReading
+              // The compact line names the room once; the full carried reading,
+              // where both rooms are named, is on the review.
+              .filter((fact) => fact.label !== "Room type" && fact.label !== "Carried room")
+              .map((fact) => ` · ${fact.value}`)
+              .join("")}
+          </p>
+        )}
       </section>
 
       {showSummary ? (
@@ -850,6 +752,7 @@ export function DiscoveryGuidedInterview({
           confirmed={confirmed}
           onConfirmedChange={onConfirmedChange}
           onFinish={finishInterview}
+          onReviewDrawings={onReviewDrawings && (() => { stopListening(); onReviewDrawings(); })}
           onBack={() => {
             setShowSummary(false);
             setIndex(Math.max(walkQuestions.length - 1, 0));
@@ -866,9 +769,13 @@ export function DiscoveryGuidedInterview({
           onExit={onExit}
           interviewLang={activeInterviewLang}
           speechLang={activeSpeechLang}
+          roomDecision={roomDecision}
         />
       ) : (
         <>
+          {reviewMode && roomDecision && (
+            <CarriedRoomFacts answers={answers} decision={roomDecision} />
+          )}
           {reviewMode && sectionStops.length > 1 && (
             <section className="wm-guided-jumps" aria-label="Jump to section">
               <span className="wm-guided-jumps-label">Jump to section:</span>
@@ -894,31 +801,33 @@ export function DiscoveryGuidedInterview({
             </section>
           )}
 
+          {sectionsInWalk.length > 1 && (
+            <nav className="wm-guided-tools" aria-label="Room sections">
+                {sectionsInWalk.map((section) => {
+                  const isActive = section.id === activeSectionId;
+                  return (
+                    <button
+                      key={section.id}
+                      type="button"
+                      className={isActive ? "wm-guided-chip is-active" : "wm-guided-chip"}
+                      aria-pressed={isActive}
+                      data-guided-section={section.id}
+                      onClick={() => jumpToSection(section.id)}
+                    >
+                      {section.title}
+                      <span>{capturedInSection(section.id)}/{questionsInSection(section.id)}</span>
+                    </button>
+                  );
+                })}
+            </nav>
+          )}
           {/* Current question */}
           <section
             className="wm-guided-question"
+            data-guided-question-id={currentQuestion.id}
+            data-guided-multiple={wmDiscoveryIsMultiSelectStep(currentQuestion)}
             data-guided-question={currentQuestion.id}
           >
-            {sectionsInWalk.length > 1 && (
-            <div className="wm-guided-chips" role="group" aria-label="Room sections">
-              {sectionsInWalk.map((section) => {
-                const isActive = section.id === activeSectionId;
-                return (
-                  <button
-                    key={section.id}
-                    type="button"
-                    className={isActive ? "wm-guided-chip is-active" : "wm-guided-chip"}
-                    aria-pressed={isActive}
-                    data-guided-section={section.id}
-                    onClick={() => jumpToSection(section.id)}
-                  >
-                    {section.title}
-                    <span>{capturedInSection(section.id)}/{questionsInSection(section.id)}</span>
-                  </button>
-                );
-              })}
-            </div>
-            )}
             <div className="wm-guided-question-meta">
               <span className="wm-guided-section">
                 {discoverySectionTitle(activeSectionId)} · {sectionPosition} of {sectionQuestions.length} in this section
@@ -926,7 +835,7 @@ export function DiscoveryGuidedInterview({
               <span className="wm-guided-step">
                 {focusedReview
                   ? `Open question ${safeIndex + 1} of ${walkQuestions.length}`
-                  : `Question ${safeIndex + 1} of ${questions.length}`}
+                  : `Question ${safeIndex + 1} of ${walkQuestions.length}`}
               </span>
             </div>
 
@@ -1000,41 +909,7 @@ export function DiscoveryGuidedInterview({
               </div>
             )}
 
-            {/* Controls */}
-            <div className="wm-guided-tools">
-              {ttsSupported && (
-                <button type="button" onClick={speakCurrent} className="wm-guided-chip">
-                  <Volume2 />
-                  Read question
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={beginListening}
-                aria-pressed={listening}
-                className={listening ? "wm-guided-mic is-listening" : "wm-guided-chip"}
-              >
-                {listening ? <MicOff /> : <Mic />}
-                {listening ? "Listening — tap to stop" : "Open mic — answer by voice"}
-              </button>
-              <button type="button" onClick={skipQuestion} className="wm-guided-chip">
-                Skip for now
-              </button>
-              {safeIndex > 0 && (
-                <button type="button" onClick={goBack} className="wm-guided-chip">
-                  <ChevronLeft />
-                  Previous question
-                </button>
-              )}
-            </div>
-
-            {!micSupported && (
-              <p className="wm-guided-warning">
-                Voice capture needs a supported browser (Chrome or Edge). Type an
-                answer or choose an option below — everything else still works.
-              </p>
-            )}
-            {micError && <p className="wm-guided-warning">{micError}</p>}
+            {micError && <p className="wm-guided-warning" role="status">{micError}</p>}
 
             {/* Live transcript while listening */}
             {listening && (
@@ -1110,10 +985,7 @@ export function DiscoveryGuidedInterview({
                     <div className="wm-guided-tools">
                       <button
                         type="button"
-                        onClick={() => {
-                          applyAnswer([], heard);
-                          advance();
-                        }}
+                        onClick={() => applyAnswer([], heard, undefined, undefined, true)}
                         className="wm-guided-chip"
                       >
                         Keep as note only
@@ -1147,18 +1019,26 @@ export function DiscoveryGuidedInterview({
 
             {/* Manual options — always available as the fallback */}
             <div className="wm-guided-answer">
-              <p className="wm-guided-label">
-                Or choose an option
+              {(isSourceQuestion || isKvmQuestion) && (
+                <DiscoveryInputQuestion question={currentView} answers={answers} onAnswersChange={onAnswersChange} onReviewAnswer={onReviewAnswer}
+                  onEdit={id => onConfirmedChange?.(previous => ({ ...previous, [id]: false }))}
+                  onKvmSwitch={value => applyAnswer([value], "", "high", 10)} />
+              )}
+              {currentQuestion.id === "usb"
+                ? <DiscoveryUsbOptions options={currentView.options} answer={answers.usb} onSelect={selectOption} />
+                : !isKvmQuestion && manualOptions.length > 0 && <><p className="wm-guided-label">
+                Choose an answer
                 {wmDiscoveryIsMultiSelectStep(currentQuestion) ? " (pick all that apply)" : ""}
               </p>
               <div className="wm-room-wizard-options">
-                {currentView.options.map((option) => {
+                {manualOptions.map((option) => {
                   const selected = Array.isArray(answers[currentQuestion.id])
                     ? (answers[currentQuestion.id] as string[]).includes(option.value)
                     : answers[currentQuestion.id] === option.value;
                   return (
                     <button
                       key={option.value}
+                      data-guided-answer-value={option.value}
                       type="button"
                       onClick={() => selectOption(option.value)}
                       aria-pressed={selected}
@@ -1169,6 +1049,31 @@ export function DiscoveryGuidedInterview({
                   );
                 })}
               </div>
+              </>}
+              {["sources", "displays", "uc-camera-count", "uc-microphone-count"].includes(currentQuestion.id) && (
+                <label>
+                  {currentQuestion.id === "uc-microphone-count" ? "Exact number of microphone feeds" : "Exact count if known"}
+                  <input type="number" min={currentQuestion.id === "displays" ? minimumDiscoveryDisplayFeeds(answers) : 1} max="256"
+                    value={String(answers[exactCountField[currentQuestion.id]] ?? "")}
+                    onChange={event => {
+                      const count = event.target.value;
+                      onConfirmedChange?.(previous => previous[currentQuestion.id]
+                        ? { ...previous, [currentQuestion.id]: false } : previous);
+                      onAnswersChange(previous => ({ ...previous, [exactCountField[currentQuestion.id]]: count }));
+                    }} />
+                </label>
+              )}
+              {!isKvmQuestion && !isSourceQuestion && currentQuestion.capturePlaceholder && (
+                <label>
+                  Notes for this question
+                  <textarea value={notes[currentQuestion.id] ?? ""} placeholder={currentQuestion.capturePlaceholder}
+                    onChange={event => {
+                      const note = event.target.value;
+                      onNotesChange(previous => ({ ...previous, [currentQuestion.id]: note }));
+                    }} />
+                </label>
+              )}
+              {currentQuestion.id === "locations-connections" && roomLayout}
               {/* Always a way out of a question. A question the rep cannot answer
                   at the table used to offer only "answer it", so the walk stalled
                   where a customer had no answer — the finish action was there and
@@ -1185,298 +1090,47 @@ export function DiscoveryGuidedInterview({
                   Last question in this walk — continuing opens the review of what was captured.
                 </p>
               )}
-              <div className="wm-guided-tools">
-                <button
-                  type="button"
-                  onClick={advance}
-                  className={answeredThisQuestion
-                    ? "wm-ui-button wm-ui-button-primary wm-guided-next"
-                    : "wm-ui-button wm-ui-button-secondary wm-guided-next"}
-                >
-                  Next question
-                  <ArrowRight />
-                </button>
-              </div>
             </div>
           </section>
 
-          {/* Notes trail */}
-          <section className="wm-guided-panel wm-guided-trail">
-            <button
-              type="button"
-              onClick={() => setTrailOpen((current) => !current)}
-              className="wm-guided-trail-toggle"
-              aria-expanded={trailOpen}
-            >
-              <span>
-                <ListChecks />
-                Notes captured so far ({answeredCount})
-              </span>
-              <ChevronDown
-                className={trailOpen ? "wm-guided-trail-chevron is-open" : "wm-guided-trail-chevron"}
-              />
-            </button>
-            {trailOpen && (
-              <div className="wm-guided-trail-body">
-                {questions.filter(
-                  (question) =>
-                    wmDiscoveryHasAnswer(answers[question.id]) ||
-                    Boolean(notes[question.id]?.trim()),
-                ).length === 0 ? (
-                  <p className="wm-guided-trail-empty">
-                    No notes yet — answer the first question to get started.
-                  </p>
-                ) : (
-                  <ul className="wm-guided-trail-list">
-                    {questions
-                      .filter(
-                        (question) =>
-                          wmDiscoveryHasAnswer(answers[question.id]) ||
-                          Boolean(notes[question.id]?.trim()),
-                      )
-                      .map((question) => {
-                        const localized = translateInterviewQuestion(question, activeInterviewLang);
-                        const localizedDiffers = localized.question !== question.question;
-                        return (
-                          <li key={question.id} className="wm-guided-trail-row">
-                            <div className="wm-guided-trail-copy">
-                              <p>
-                                <strong>{question.shortLabel}</strong>
-                                <span>
-                                  {wmDiscoveryHasAnswer(answers[question.id])
-                                    ? getOptionLabel(question, answers[question.id], application)
-                                    : "Note only"}
-                                  {notes[question.id]?.trim()
-                                    ? ` — ${notes[question.id].trim()}`
-                                    : ""}
-                                </span>
-                              </p>
-                              {localizedDiffers && (
-                                <p lang={activeSpeechLang} className="wm-guided-stem">
-                                  {question.question} — {localized.question}
-                                </p>
-                              )}
-                            </div>
-                            {onConfirmedChange && (
-                              <button
-                                type="button"
-                                className="wm-guided-confirm"
-                                aria-pressed={confirmed[question.id] === true}
-                                onClick={() => toggleConfirmed(question.id)}
-                              >
-                                {confirmed[question.id] === true ? "Confirmed" : "Confirm with customer"}
-                              </button>
-                            )}
-                          </li>
-                        );
-                      })}
-                  </ul>
-                )}
-              </div>
-            )}
-          </section>
+          <DiscoveryGuidedNavigation
+            safeIndex={safeIndex}
+            answeredThisQuestion={answeredThisQuestion}
+            onBack={goBack}
+            onSkip={skipQuestion}
+            onExit={exitInterview}
+            onAdvance={advance}
+            ttsSupported={ttsSupported}
+            onSpeak={speakCurrent}
+            listening={listening}
+            onToggleListening={beginListening}
+            autoSpeak={autoSpeak}
+            setAutoSpeak={setAutoSpeak}
+            onPreviewVoice={previewVoice}
+            activeSpeechLang={activeSpeechLang}
+            activeInterviewLang={activeInterviewLang}
+            interviewLang={interviewLang}
+            setSpokenLangOverride={setSpokenLangOverride}
+            micSupported={micSupported}
+          />
+
+          <DiscoveryGuidedTrail
+            questions={questions}
+            answers={answers}
+            notes={notes}
+            application={application}
+            answeredCount={answeredCount}
+            trailOpen={trailOpen}
+            setTrailOpen={setTrailOpen}
+            activeInterviewLang={activeInterviewLang}
+            activeSpeechLang={activeSpeechLang}
+            confirmed={confirmed}
+            onConfirmedChange={onConfirmedChange}
+            toggleConfirmed={toggleConfirmed}
+          />
         </>
       )}
     </div>
-  );
-}
-
-function SummaryPanel({
-  questions,
-  answers,
-  notes,
-  application,
-  unansweredCount,
-  confirmed = {},
-  onConfirmedChange,
-  onFinish,
-  onBack,
-  onReview,
-  onReviewOpen,
-  openCount = 0,
-  lowConfidenceAnswers = [],
-  strandedQuickStart,
-  applicationDrift,
-  onOpenStrandedStep,
-  onRemoveStranded,
-  onRemoveDrift,
-  onExit,
-  interviewLang = "en",
-  speechLang = "en-GB",
-}: {
-  questions: DiscoveryQuestion[];
-  answers: DiscoveryAnswers;
-  notes: DiscoveryNotes;
-  application: string;
-  unansweredCount: number;
-  confirmed?: Record<string, boolean>;
-  onConfirmedChange?: DiscoveryGuidedInterviewProps["onConfirmedChange"];
-  onFinish: () => void;
-  onBack: () => void;
-  onReview: () => void;
-  /** Start a focused walk over the questions still marked "to be confirmed". */
-  onReviewOpen?: () => void;
-  openCount?: number;
-  /** Captured answers the rep should re-verify — shown as a one-line summary. */
-  lowConfidenceAnswers?: string[];
-  /** Stranded quick-start defaults surfaced in the review trail. */
-  strandedQuickStart?: ReadonlyArray<StrandedQuickStartDefault>;
-  /** Post-seed application drift, shown beside the stranded defaults. */
-  applicationDrift?: DiscoveryApplicationDrift | null;
-  /** Guided-internal jump to the owning question of a stranded row. */
-  onOpenStrandedStep?: (questionId: string) => void;
-  /** Clear every untouched hidden default at once from the review trail. */
-  onRemoveStranded?: () => void;
-  /** Clear every untouched quick-start answer still following the old profile. */
-  onRemoveDrift?: () => void;
-  onExit: () => void;
-  /** Capture language of the conversation — used to show the localized stem. */
-  interviewLang?: InterviewLangId | string;
-  speechLang?: string;
-}) {
-  // Bulk action: confirm every captured row in one click, then reopen any row
-  // individually via its chip or the re-verify walk. Rows left unanswered stay
-  // open — they are flagged for confirmation rather than assumed.
-  const capturedIds = questions
-    .filter((question) => wmDiscoveryHasAnswer(answers[question.id]))
-    .map((question) => question.id);
-  const unconfirmedCapturedCount = capturedIds.filter(
-    (id) => confirmed[id] !== true,
-  ).length;
-  const roomDecision = deriveDiscoveryRoomDecision(answers);
-
-  return (
-    <section className="wm-guided-panel wm-guided-summary">
-      <div className="wm-guided-summary-head">
-        <span className="wm-guided-summary-icon" aria-hidden="true">
-          <Sparkles />
-        </span>
-        <div>
-          <h2>Interview complete</h2>
-          <p>Here is everything Wingman noted from the conversation.</p>
-        </div>
-      </div>
-
-      {roomDecision && <RoomDecisionContradictions decision={roomDecision} />}
-
-      {unansweredCount > 0 && (
-        <p className="wm-guided-warning">
-          {unansweredCount} question{unansweredCount === 1 ? " was" : "s were"} left
-          open — Wingman will flag these for confirmation rather than assume them.
-        </p>
-      )}
-      {lowConfidenceAnswers && lowConfidenceAnswers.length > 0 && (
-        <p className="wm-guided-warning">
-          <CheckCheck aria-hidden="true" />{" "}
-          {lowConfidenceAnswers.length} low-confidence answer
-          {lowConfidenceAnswers.length === 1 ? " was" : "s were"} captured on
-          partial matches — re-verify before generating recommendations:{" "}
-          {lowConfidenceAnswers.join("; ")}.
-        </p>
-      )}
-
-      <ul className="wm-guided-summary-list">
-        {questions.map((question) => {
-          const hasAnswer = wmDiscoveryHasAnswer(answers[question.id]);
-          const note = notes[question.id]?.trim() ?? "";
-          const localized = translateInterviewQuestion(question, interviewLang);
-          const localizedDiffers = localized.question !== question.question;
-          return (
-            <li key={question.id} className="wm-guided-summary-row">
-              <div className="wm-guided-summary-row-head">
-                <div>
-                  <strong>{question.shortLabel}</strong>
-                  <small>{question.question}</small>
-                  {localizedDiffers && (
-                    <p lang={speechLang} className="wm-guided-stem">
-                      {localized.question}
-                    </p>
-                  )}
-                </div>
-                <span className="wm-guided-tags">
-                  <span className={hasAnswer ? "wm-guided-tag is-captured" : "wm-guided-tag is-open"}>
-                    {hasAnswer ? "Captured" : "Open"}
-                  </span>
-                  {onConfirmedChange && (
-                    <button
-                      type="button"
-                      className="wm-guided-confirm"
-                      aria-pressed={confirmed[question.id] === true}
-                      onClick={() =>
-                        onConfirmedChange((previous) => ({
-                          ...previous,
-                          [question.id]: previous[question.id] !== true,
-                        }))
-                      }
-                    >
-                      {confirmed[question.id] === true
-                        ? "Confirmed with customer"
-                        : "Confirm with customer"}
-                    </button>
-                  )}
-                </span>
-              </div>
-              {hasAnswer && (
-                <p className="wm-guided-summary-row-answer">
-                  {getOptionLabel(question, answers[question.id], application)}
-                </p>
-              )}
-              {note && <p className="wm-guided-summary-row-note">“{note}”</p>}
-            </li>
-          );
-        })}
-      </ul>
-
-      {(strandedQuickStart && strandedQuickStart.length > 0) ||
-      (applicationDrift && applicationDrift.items.length > 0) ? (
-        <DiscoveryStrandedDefaultsNotice
-          items={strandedQuickStart ?? []}
-          applicationDrift={applicationDrift}
-          onOpenStep={onOpenStrandedStep}
-          onRemoveStranded={onRemoveStranded}
-          onRemoveDrift={onRemoveDrift}
-        />
-      ) : null}
-
-      <div className="wm-guided-summary-actions">
-        <button type="button" onClick={onFinish} className="wm-ui-button wm-ui-button-primary">
-          Generate product recommendations
-          <ArrowRight />
-        </button>
-        {onConfirmedChange && unconfirmedCapturedCount > 0 && (
-          <button
-            type="button"
-            onClick={() =>
-              onConfirmedChange((previous) => {
-                const next = { ...previous };
-                for (const id of capturedIds) next[id] = true;
-                return next;
-              })
-            }
-            className="wm-ui-button wm-ui-button-secondary"
-          >
-            <CheckCheck />
-            Confirm all captured ({unconfirmedCapturedCount})
-          </button>
-        )}
-        {openCount > 0 && onReviewOpen && (
-          <button type="button" onClick={onReviewOpen} className="wm-ui-button wm-ui-button-secondary">
-            <ListChecks />
-            Re-verify {openCount} open question{openCount === 1 ? "" : "s"}
-          </button>
-        )}
-        <button type="button" onClick={onReview} className="wm-ui-button wm-ui-button-secondary">
-          <ListChecks />
-          Review all questions
-        </button>
-        <button type="button" onClick={onBack} className="wm-guided-chip">
-          Back to questions
-        </button>
-        <button type="button" onClick={onExit} className="wm-guided-chip">
-          Exit to standard questions
-        </button>
-      </div>
-    </section>
   );
 }
 
