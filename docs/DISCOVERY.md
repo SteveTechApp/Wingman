@@ -358,17 +358,18 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   creates carries `metadata.audioRouteDestination` so both visual builders name
   it for what it is rather than drawing two "Audio system — by others" boxes.
 - Guided Discovery decides the room before it offers a design, using the same
-  engine (`roomBrief.ts`) the compact ladder is built on, and it does that from
+  engine (`roomBrief.ts`) the ladder is defined in, and it does that from
   the answers its own walk captured:
   `compileDiscoveryBrief` derives `roomDecision` with `decisionForCapturedRoom`
-  on the same engine. The compact ladder surface (`RoomBriefWizard.tsx`) is
-  retained and no route ships it — the feature-surface policy records it as not
-  live Discovery coverage — because a second way into one room would make its
-  question count depend on which door the rep came in, and the count is what
-  says whether the method is short. The component has no ladder of its own
-  either: it renders whichever question `nextRoomBriefQuestion` returns, so the
-  method exists once, and the handoff keys it writes are the same contract a
-  mounted ladder would write. The engine keeps the set of room types the answers
+  on the same engine. The compact ladder surface (`RoomBriefWizard.tsx`), its
+  market-application table and its handoff writer were deleted on 2 December rather than routed: a
+  second way into one room would make its question count depend on which door the
+  rep came in, and the count is what says whether the method is short. What
+  survives is the engine — `nextRoomBriefQuestion` still returns the question
+  that splits the remaining rooms and `resolveRoomBrief` still decides them —
+  reached through the walk's own capture, and the handoff keys the deleted
+  surface wrote are still read from any stored brief that carries them. The
+  engine keeps the set of room types the answers
   still allow
   (`survivingArchetypes`) and scores each unasked question by the size of the
   smallest group its answers would leave (`splitScore`), because a question whose
@@ -448,12 +449,13 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   snapshot it used to take left the rep reading the decision with the address
   saying otherwise. Nothing about it writes the interface mode — a guided rep
   lands in the guided interview, and the expert view remains a mode they choose.
-- The hand-off's keys are one contract, `ROOM_BRIEF_HANDOFF_KEYS`, read by the
-  writer and by both readers. The room the quick method decided travels into the
-  compiled brief as carried facts, not as a decision Discovery re-derives from
-  the application: `roomBriefDiscoveryAnswers` writes them into the handoff and
+- The hand-off's keys are one contract, `ROOM_BRIEF_HANDOFF_KEYS`, read by both
+  readers. The room the ladder decided travels into the compiled brief as carried
+  facts, not as a decision Discovery re-derives from the application:
   `compileDiscoveryBrief` reads them back through `decisionForCapturedRoom`, so
-  the stored `roomDecision` is the room the rep saw. `room-brief-archetype`
+  the stored `roomDecision` is the room the rep saw. `roomBriefDiscoveryAnswers`
+  is the writer side of that contract; with the compact surface deleted it is
+  called only by the specs, because nothing a rep can reach writes these keys. `room-brief-archetype`
   carries the room the rep already decided, which is the preference that keeps a
   custom room from having no decision at all: with no application to read, the
   purpose that room is built for is the one the ladder is asked for. Each
@@ -462,7 +464,19 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   brief shows the direction and the partition to whoever reads it and a grep
   finds them, and only a value the ladder's options allow is read back, so a
   typo leaves that question open rather than answering the ladder with something
-  no room type was written against. The call is written as Discovery's own
+  no room type was written against. There is no `room-brief-purpose` key and
+  there never was one: purpose is not a ladder fact, so the room the decision
+  decided is its record — stored as `StoredDiscoveryBrief.roomDecision` and
+  written back as `room-brief-archetype`. `purposeFor` reads the purpose back
+  from that room's own purposes, so a space decided for teaching returns as the
+  room it was, and only a capture that carried no decided room falls back to the
+  purpose its application bucket names. That fallback is accepted: the capture
+  has said nothing else about its purpose, and a purpose key beside the room
+  would be a second answer to one question, free to disagree with the room the
+  rep saw. That contract is closed to new writers, not
+  developed: it stays in place for the stored captures that already carry these
+  keys, and no further hardening goes into the writer, because the surface that
+  wrote them is gone and nothing will mount it. The call is written as Discovery's own
   answer too: a carried `far-end` of yes goes out as `uc-purpose`
   video-conferencing, with a carried record beside it, so the review shows the
   direction the room was decided on and the ladder reads `far-end` back from

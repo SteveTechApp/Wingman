@@ -831,19 +831,20 @@ states is one they trust by mistake.
   design" is the second question: a library row asks a rep to recognise a
   divisible boardroom from somebody else's picture, which is the one thing a
   junior with the customer's words cannot do. The ladder in `roomBrief.ts` is
-  that decision's compact form: it asks the facts a customer can answer without
-  AV vocabulary — market, what the room has to do, how many people are in it —
+  the engine that decision is made with: it asks the facts a customer can answer
+  without AV vocabulary — what the room has to do, how many people are in it —
   then chooses every later question because it splits the room types still
-  possible, so a huddle is decided in two questions and a divisible boardroom in
-  three. Those counts are the ladder's, not the guided walk's, because that
-  ladder is not what a guided rep is asked: the surface that renders it
-  (`RoomBriefWizard.tsx`) is retained and unrouted, and the feature-surface
-  policy records it as not live, while the guided walk decides the room from its
-  own capture through `compileDiscoveryBrief` and `decisionForCapturedRoom` on
-  the same engine and the same record. Mounting the compact surface would give
-  one room two capture paths that disagree about how many questions it took, so
-  a room's question count would depend on which door the rep came in. The
-  decision is a room type and
+  possible. It is not a surface, and it has none: the compact wizard that
+  rendered it (`RoomBriefWizard.tsx`) was deleted on 2 December with its
+  market-application table and its handoff writer, having never been routed, and routing it was decided
+  against twice, because a second door into one room makes the question count
+  depend on how the rep came in and the count is what says the method is short.
+  The guided walk decides the room from its own capture through
+  `compileDiscoveryBrief` and `decisionForCapturedRoom` on the same engine and
+  the same record, so the ladder's questions survive as the shared decision
+  logic rather than as a page. The two- and three-question paths the engine can
+  take are therefore the engine's own — no rep walks them, and nothing scores
+  them. The decision is a room type and
   what that room needs to do its job, never a bill of materials, and each
   requirement carries the answer that asked for it, because a line without a
   reason is hard for a rep to explain or validate. The library stays one
@@ -868,22 +869,44 @@ states is one they trust by mistake.
   interface mode either — a guided rep who has just described their room lands in
   the guided interview.
   [Narrative](docs/DISCOVERY.md)
+- An address with no project does not mean any draft. The opening draft is
+  chosen by `discoveryEntryDraft`, which prefers the active project's own
+  autosave — or its saved brief — over the newest snapshot that names no
+  project. A draft that names no project is a room the rep has not attached, so
+  it is the draft only while no project is active; otherwise a check run's room
+  would shadow the capture the rep came back to. The draft is left in storage
+  rather than deleted.
+  [Narrative](docs/DISCOVERY.md)
 - The handoff's facts travel under one exported set of keys,
   `ROOM_BRIEF_HANDOFF_KEYS`, because a literal written in one place and read in
   another is how a key gets renamed where it is written and left behind where it
   is read, and the reader that kept the old spelling finds nothing and says so
-  nowhere. The decision travels: the room the quick method decided is carried
-  into the compiled brief as those facts rather than re-derived from the
-  application, written by `roomBriefDiscoveryAnswers` and read back through
-  `decisionForCapturedRoom` on the way into `StoredDiscoveryBrief.roomDecision`,
-  so the brief holds the room the rep saw. `room-brief-archetype` is the room
+  nowhere. The decision travels: the room the ladder decided is carried into
+  the compiled brief as those facts rather than re-derived from the
+  application, and read back through `decisionForCapturedRoom` on the way into
+  `StoredDiscoveryBrief.roomDecision`, so the brief holds the room the rep saw.
+  `roomBriefDiscoveryAnswers` is the writer side of that contract and, with the
+  wizard deleted, has no caller but the specs that build a stored record to test
+  the reader. `room-brief-archetype` is the room
   the rep already decided — the preference that stops a custom room, with no
   application and no market, from having no decision at all: with no application
   to read, the purpose that room is built for is the one the ladder is asked
   for. `room-brief-far-end`, `room-brief-partition` and the rest of
   `ROOM_BRIEF_HANDOFF_KEYS` carry the ladder's own answers, one key per fact, so
   a stored brief shows the direction and the partition to whoever reads it and a
-  grep finds them. The call is written as Discovery's own answer as well: a
+  grep finds them. `room-brief-purpose` is not one of them and never was:
+  purpose is not a ladder fact, so the room the decision decided is what carries
+  it — stored as `StoredDiscoveryBrief.roomDecision` and written back as
+  `room-brief-archetype`. `purposeFor` rebuilds the purpose from that room's own
+  purposes, so a space decided for teaching comes back as the room it was; only
+  a capture that arrived without a decided room is re-decided from its
+  application's bucket, which is the accepted fallback because that capture has
+  said nothing else about its purpose. A purpose key would be a second answer to
+  the same question and could disagree with the room the rep actually saw. The
+  layer is parked rather than extended: it stays the
+  contract for the stored captures that already carry those keys, and no further
+  hardening goes into the writer until a route mounts the wizard. The call is
+  written as Discovery's own answer as well: a
   carried `far-end` of yes goes out as `uc-purpose` video-conferencing, with a
   carried record beside it, so the review shows the direction the room was
   decided on and the ladder reads `far-end` back from that answer rather than

@@ -942,14 +942,21 @@ function applicationOutranksRoom(answers: Record<string, unknown>, carriedRoom: 
  * newer than the room and decides it outright, which is why that one wins, and
  * a custom room with no application keeps the purpose its own type is built for
  * rather than losing the decision.
+ *
+ * No purpose key travels and none is written: the room is the record of its
+ * purpose, so a capture that arrived with one is decided from that room and a
+ * capture that arrived without one is decided from its application's bucket.
  */
 function purposeFor(
   carriedRoom: Archetype | undefined,
   applicationPurpose: string | undefined,
-  applicationOutranks: boolean,
+  applicationDisplaces: boolean,
 ): string {
-  if (applicationOutranks && applicationPurpose) return applicationPurpose;
-  if (!carriedRoom) return applicationPurpose ?? "";
+  // A newer application, or no room to describe, leaves the application's word
+  // as the reading; otherwise the room only keeps a purpose it can be.
+  if (!carriedRoom || applicationDisplaces) {
+    return applicationPurpose ?? carriedRoom?.purposes[0] ?? "";
+  }
   return applicationPurpose && carriedRoom.purposes.includes(applicationPurpose)
     ? applicationPurpose
     : carriedRoom.purposes[0];
@@ -976,9 +983,8 @@ export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>):
   // rep's own word: the bucket they moved the room to, or the bucket the handoff
   // wrote for the room it carried. An environment's suggestion describes neither
   // the room nor how it is run, so it contributes no purpose, no dedicated codec
-  // and no presenter control — the same distinction `applicationOutranksRoom`
-  // draws, made once here rather than at each fact that reads it.
-  const describes = carriedRoom === undefined || displaces
+  // and no presenter control.
+  const describes = !carriedRoom || displaces
     || APPLICATION_BY_ARCHETYPE[carriedRoom.id] === application;
   const applicationPurpose = describes ? purposeOfApplication(application, displayBehaviour) : undefined;
   const purpose = purposeFor(carriedRoom, applicationPurpose, displaces);
@@ -1109,6 +1115,8 @@ export function roomBriefDiscoveryAnswers(
   // application: a decision missing them is a different room. The band does not
   // travel — the capture states its own seats or scale, so a decision that
   // arrived without one is re-decided rather than sized from a second answer.
+  // Purpose does not travel either, and has no key: the room the decision
+  // decided is what states it, and `purposeFor` reads it back from that room.
   // N3 applies to the handoff as much as to the proposal.
   //
   // One value per fact, then one write per key. The direction and the stream's
