@@ -13,6 +13,7 @@ import {
   setupArchetypes,
   survivingArchetypes,
   type RoomBriefAnswers,
+  type RoomDecision,
 } from "./roomBrief";
 
 /**
@@ -41,10 +42,10 @@ describe("setup", () => {
 
   it("treats local presentation with room video conferencing as one combined purpose", () => {
     const answers = { purpose: "present-and-meet", occupancy: "small" };
-    // The combined purpose keeps the small room and the two-screen room; the
-    // boardroom is not in the list because its floor is the medium band, not
-    // because the purpose ruled it out.
-    expect(setupArchetypes(answers)).toEqual(["huddle-byod", "meeting-dual"]);
+    // The combined purpose keeps the small room, the two-screen room and the
+    // split: a ten-seat room can hold two five-seat halves, so the boardroom is
+    // in the list at the small band too, sized one display per side.
+    expect(setupArchetypes(answers)).toEqual(["huddle-byod", "meeting-dual", "divisible-boardroom"]);
     expect(setupArchetypes({ ...answers, occupancy: "medium" })).toEqual(["meeting-dual", "divisible-boardroom"]);
     // The selected purpose already says a room camera and microphones are used,
     // so do not ask whether a far end joins a call a second time.
@@ -143,28 +144,88 @@ describe("the decision", () => {
       .not.toContain("per side");
   });
 
-  it("does not let a partition answer buy the boardroom for a small room", () => {
-    // The capture's own room-shape answer says one small room, and a partition
-    // fact carried from an earlier pass does not turn it into two working halves.
-    // The four-display split starts where each half is a meeting room of its own.
+  it("names the answer a four-seat room could not use, and still decides the room", () => {
+    // Four seats cannot hold two working halves, so the partition answer fits no
+    // surviving room and the ladder keeps the room rather than emptying itself.
+    // The drop is named on the decision instead of being left to `changesIf`,
+    // which prints for every two-screen room whether the rep answered partition
+    // or not, and so cannot say this answer changed nothing.
+    const decision = resolveRoomBrief(
+      answer({ purpose: "present", occupancy: "squad", screens: "different", partition: "yes", "far-end": "yes" }),
+    );
+    expect(decision.archetype).toBe("meeting-dual");
+    expect(decision.contradictions).toEqual([
+      "“Yes, there is a movable partition” fits none of the room types the rest of this capture allows (Meeting room, two screens), so it did not change the room.",
+    ]);
+
+    // The control: on a band that can hold two halves the same answer is used,
+    // not reported.
+    const boardroom = resolveRoomBrief(
+      answer({ purpose: "present", occupancy: "medium", screens: "different", partition: "yes", "far-end": "yes" }),
+    );
+    expect(boardroom.archetype).toBe("divisible-boardroom");
+    expect(boardroom.contradictions ?? []).toEqual([]);
+  });
+
+  it("sizes the split by the band instead of excluding the ten-seat room", () => {
+    // A ten-seat room with a movable partition is two five-seat rooms: each half
+    // is still a room, so the split is real, but the count follows the band — one
+    // display per side rather than a medium room's two. Excluding the band
+    // entirely lost the label for a room that genuinely splits.
+    const small = resolveRoomBrief(answer({ purpose: "present", occupancy: "small", partition: "yes", "far-end": "yes" }));
+    expect(small.archetype).toBe("divisible-boardroom");
+    expect(small.displayCount).toBe(2);
+    expect(small.requirements.find((requirement) => requirement.key === "display")?.quantity)
+      .toBe("two displays, one per side");
+    const medium = resolveRoomBrief(answer({ purpose: "present", occupancy: "medium", partition: "yes", "far-end": "yes" }));
+    expect(medium.displayCount).toBe(4);
+    expect(medium.requirements.find((requirement) => requirement.key === "display")?.quantity)
+      .toBe("four displays, two per side");
+  });
+
+  it("does not let a carried partition overrule a capture that says one small room", () => {
+    // The capture's own room-shape answer says one small room, so a partition
+    // fact carried from an earlier ladder pass cannot turn it into two working
+    // halves: the shape answers the ladder's partition question as No, and the
+    // room stays the one-screen room it was captured as.
     const captured = {
       opportunity: "meeting-room",
       scale: "single-small-room",
       [ROOM_BRIEF_HANDOFF_KEYS.partition]: "yes",
     };
     expect(roomBriefAnswersFromDiscovery(captured).occupancy).toBe("small");
+    expect(roomBriefAnswersFromDiscovery(captured).partition).toBe("no");
     const decision = decisionForCapturedRoom(captured);
     expect(decision?.archetype).not.toBe("divisible-boardroom");
+    expect(decision?.displayCount).toBe(1);
     expect(decision?.requirements.find((requirement) => requirement.key === "display")?.quantity)
       .not.toContain("per side");
   });
 
-  it("never awards the four-display room on a band it was not given", () => {
+  it("keeps the split reachable when the capture states a five-to-ten seat count", () => {
+    // The seat count is the rep's own measure of the size, so the carried
+    // partition still decides the split there and the count sizes it: a
+    // genuinely divisible five-to-ten seat room is the room the small-band
+    // exclusion used to remove, and it stays reachable.
+    const captured = {
+      opportunity: "meeting-room",
+      "room-occupancy": "8",
+      [ROOM_BRIEF_HANDOFF_KEYS.partition]: "yes",
+    };
+    expect(roomBriefAnswersFromDiscovery(captured).occupancy).toBe("small");
+    const decision = decisionForCapturedRoom(captured);
+    expect(decision?.archetype).toBe("divisible-boardroom");
+    expect(decision?.displayCount).toBe(2);
+    expect(decision?.requirements.find((requirement) => requirement.key === "display")?.quantity)
+      .toBe("two displays, one per side");
+  });
+
+  it("never awards a split on a band it was not given", () => {
     // The floor names the bands that qualify, so a band written as a raw count, a
     // blank or a typo is not something the capture can stand on: a four-seat room
-    // whose size arrived as "4" used to pass every check and collect four
-    // displays, because only the literal small bands were withheld.
-    for (const occupancy of ["4", "", "eight", "squad", "small"]) {
+    // whose size arrived as "4" used to pass every check and collect a split,
+    // because only the literal small bands were withheld.
+    for (const occupancy of ["4", "", "eight", "squad"]) {
       const answers = {
         purpose: "present",
         partition: "yes",
@@ -186,7 +247,7 @@ describe("the decision", () => {
     // partition first. With no purpose the setup matched nothing, fell through to
     // every room type and skipped the scale rules, so a four-seat room with a
     // partition picked up the boardroom's four displays.
-    for (const occupancy of ["squad", "small", "4", ""]) {
+    for (const occupancy of ["squad", "4", ""]) {
       const answers = { partition: "yes", ...(occupancy ? { occupancy } : {}) } as RoomBriefAnswers;
       const label = occupancy || "(no band)";
       const decision = resolveRoomBrief(answers);
@@ -199,8 +260,8 @@ describe("the decision", () => {
       .toBe("divisible-boardroom");
   });
 
-  it("keeps the boardroom out of every band below eleven seats", () => {
-    for (const occupancy of ["squad", "small"]) {
+  it("keeps the boardroom out of the four-seat band", () => {
+    for (const occupancy of ["squad"]) {
       for (const purpose of ROOM_BRIEF_PURPOSES.map((option) => option.value)) {
         const label = `${purpose}/${occupancy}`;
         expect(survivingArchetypes(answer({ purpose, occupancy })), label).not.toContain("divisible-boardroom");
@@ -381,6 +442,63 @@ describe("handing off", () => {
     expect(roomBriefDiscoveryAnswers(decision).market).toBe("corporate");
   });
 
+  it("hands off the count the decision states, not a word read back out of the requirement", () => {
+    const answers = pathTo("divisible-boardroom");
+    const decided = resolveRoomBrief(answers);
+    const handoff = roomBriefDiscoveryAnswers(decided, answers);
+    expect(decided.displayCount).toBe(4);
+    expect(handoff["display-count-exact"]).toBe("4");
+    expect(handoff.displays).toBe("three-eight-displays");
+    // More than four is the case the old reading could not reach: it looked for
+    // the words one to four, so a room stating twelve handed off nothing. The
+    // requirement's own sentence still says "one", which is what proves the
+    // count is the decision's and not the prose's.
+    const many: RoomDecision = { ...decided, displayCount: 12 };
+    expect(roomBriefDiscoveryAnswers(many)["display-count-exact"]).toBe("12");
+    expect(roomBriefDiscoveryAnswers(many).displays).toBe("nine-plus-displays");
+  });
+
+  it("hands over a count for a room whose own requirement names a range", () => {
+    // A venue states one display per viewing zone, so its count is a starting
+    // figure its assumptions name — but it is a count, so the display step is
+    // answered rather than left empty.
+    const venue = resolveRoomBrief(pathTo("venue"));
+    expect(venue.archetype).toBe("venue");
+    expect(venue.displayCount).toBe(4);
+    expect(venue.assumptions.some((assumption) => assumption.includes("Four screens as a starting count"))).toBe(true);
+    const handoff = roomBriefDiscoveryAnswers(venue);
+    expect(handoff.displays).toBe("three-eight-displays");
+    expect(handoff["display-count-exact"]).toBe("4");
+    const crowd = resolveRoomBrief(pathTo("all-hands"));
+    expect(crowd.archetype).toBe("all-hands");
+    expect(crowd.displayCount).toBe(4);
+    expect(roomBriefDiscoveryAnswers(crowd).displays).toBe("three-eight-displays");
+    expect(roomBriefDiscoveryAnswers(crowd)["display-count-exact"]).toBe("4");
+    // A wall hands over its canvas feed, with the processor's own band.
+    const wall = roomBriefDiscoveryAnswers(resolveRoomBrief(pathTo("signage-wall")));
+    expect(wall.displays).toBe("video-wall-output");
+    expect(wall["display-count-exact"]).toBe("1");
+    const lecture = roomBriefDiscoveryAnswers(resolveRoomBrief(pathTo("lecture-capture")));
+    expect(lecture.displays).toBe("one-display");
+    expect(lecture["display-count-exact"]).toBe("1");
+  });
+
+  it("writes the call as the survey's own answer, not only as a carried fact", () => {
+    // Discovery already asks this question. Writing it means the review shows the
+    // direction the room was decided on, and the ladder reads `far-end` back from
+    // the answer rather than from a key only the handoff holds.
+    const answers = answer({ purpose: "present", occupancy: "squad", "far-end": "yes", record: "no", screens: "same" });
+    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
+    expect(handoff["uc-purpose"]).toEqual(["video-conferencing"]);
+    expect(roomBriefAnswersFromDiscovery(handoff)["far-end"]).toBe("yes");
+    // A room that captures keeps the reverse too: a call answer on its own reads
+    // back as "does not record", which would drop the wizard's record.
+    const recording = answer({ purpose: "present", occupancy: "medium", "far-end": "yes", record: "yes" });
+    const recorder = roomBriefDiscoveryAnswers(resolveRoomBrief(recording), recording);
+    expect(recorder["uc-purpose"]).toEqual(["video-conferencing", "recording-streaming"]);
+    expect(roomBriefAnswersFromDiscovery(recorder).record).toBe("yes");
+  });
+
   it("sends a signage wall to the video-wall application and a campus to distributed video", () => {
     expect(roomBriefDiscoveryAnswers(resolveRoomBrief(answer({ purpose: "signage", reach: "no", dwell: "pass" }))).opportunity)
       .toBe("video-wall");
@@ -395,44 +513,94 @@ describe("handing off", () => {
  * let the band and the decided archetype fall out without a failure.
  */
 describe("the handoff round trip", () => {
-  it("carries the occupancy band, which the application cannot rebuild", () => {
-    const answers = answer({ purpose: "present", occupancy: "medium" });
-    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
-    expect(handoff[ROOM_BRIEF_HANDOFF_KEYS.occupancy]).toBe("medium");
-    expect(roomBriefAnswersFromDiscovery({ ...handoff, opportunity: "" }).occupancy).toBe("medium");
-  });
-
-  it("stores the room the wizard decided, for every room type the ladder names", () => {
+  it("stores the room the wizard decided, for every room type the capture can size", () => {
+    // The band is the brief's own fact, so the capture is what states it: the
+    // handoff carries the room and its direction, and the seats arrive as the
+    // Discovery answer the survey already asks for.
+    const seats: Record<string, string> = { squad: "3", small: "8", medium: "12", large: "30", crowd: "60" };
     for (const archetype of roomArchetypes()) {
       const answers = pathTo(archetype.id);
       const decided = resolveRoomBrief(answers);
-      const handoff = roomBriefDiscoveryAnswers(decided, answers);
+      const handoff = {
+        ...roomBriefDiscoveryAnswers(decided, answers),
+        "room-occupancy": seats[String(answers.occupancy)],
+      };
       expect(decisionForCapturedRoom(handoff)?.archetype, archetype.id).toBe(decided.archetype);
     }
   });
 
-  it("gives a custom room its decision back when no application maps it", () => {
+  it("does not promote a handed-off room's purpose, so the single-screen room stays", () => {
+    // The present-and-meet promotion belongs to a capture with no room of its
+    // own. A handoff states the room and now states its call as an answer too, so
+    // promoting it here would re-decide a room nobody lost — and the
+    // present-and-meet list holds no single-screen room, so this one would come
+    // back as a huddle.
+    const handoff = {
+      opportunity: "meeting-room",
+      [ROOM_BRIEF_HANDOFF_KEYS.archetype]: "meeting-single",
+      [ROOM_BRIEF_HANDOFF_KEYS["far-end"]]: "yes",
+      "uc-purpose": ["video-conferencing"],
+      "room-occupancy": "8",
+    };
+    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("meeting-single");
+    // A capture with no handoff still gets it: an application says present, and
+    // the rep's own call answer is what makes the room both.
+    expect(decisionForCapturedRoom({ opportunity: "meeting-room", "room-occupancy": "30", "uc-purpose": ["video-conferencing"] })?.archetype)
+      .toBe("meeting-dual");
+  });
+
+  it("re-decides the four-display room until the capture states its seats", () => {
+    // The handoff carries no band, so the boardroom's floor is read from the
+    // capture: a decision that arrives without seats is not four displays, and
+    // stating them is what decides it. A carried band would have been a second
+    // answer to a question the survey already owns.
     const answers = pathTo("divisible-boardroom");
+    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
+    expect(handoff[ROOM_BRIEF_HANDOFF_KEYS.archetype]).toBe("divisible-boardroom");
+    const stored = decisionForCapturedRoom(handoff);
+    expect(stored?.archetype).not.toBe("divisible-boardroom");
+    expect(stored?.requirements.find((requirement) => requirement.key === "display")?.quantity)
+      .not.toContain("per side");
+    expect(decisionForCapturedRoom({ ...handoff, "room-occupancy": "12" })?.archetype)
+      .toBe("divisible-boardroom");
+  });
+
+  it("gives a custom room its decision back when no application maps it", () => {
+    // No application to read, so the purpose comes from the room the rep decided
+    // — the only thing that lets a custom room have a decision at all. The
+    // two-screen room is not the first survivor, so this is the carried room
+    // winning rather than the ladder's order.
+    const answers = pathTo("meeting-dual");
     const decided = resolveRoomBrief(answers);
     const handoff = { ...roomBriefDiscoveryAnswers(decided, answers), opportunity: "" };
-    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("divisible-boardroom");
+    expect(decided.archetype).toBe("meeting-dual");
+    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("meeting-dual");
   });
 
-  it("lets a later capture answer outrank the carried band", () => {
-    const answers = answer({ purpose: "present", occupancy: "medium" });
-    const handoff = { ...roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers), "room-occupancy": "8" };
-    expect(roomBriefAnswersFromDiscovery(handoff).occupancy).toBe("small");
-  });
-
-  it("drops a carried band the ladder does not know instead of answering with it", () => {
-    const answers = answer({ purpose: "present", occupancy: "medium" });
-    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
-    const typo = { ...handoff, [ROOM_BRIEF_HANDOFF_KEYS.occupancy]: "mediumm" };
-    // Nothing else in the record names a band, so an unknown one has to leave the
-    // question open. Carrying it would answer the ladder with a value no room type
-    // was written against, and the decision would come back looking like the
-    // handoff that dropped the band instead of failing where it can be seen.
-    expect(roomBriefAnswersFromDiscovery(typo).occupancy).toBeUndefined();
+  it("ignores a made-up far-end on the way back in, leaving that question unanswered", () => {
+    // The band has its own proof. Every carried fact is read through the same
+    // guard, so a value the ladder never offered cannot answer the question it
+    // was written under — and the direction is not a note beside the room: it
+    // decides requirements and which rooms survive, so an invented one must
+    // leave the ladder still asking rather than pick a direction for the rep.
+    const handoff = {
+      opportunity: "meeting-room",
+      [ROOM_BRIEF_HANDOFF_KEYS.archetype]: "meeting-dual",
+      [ROOM_BRIEF_HANDOFF_KEYS["far-end"]]: "definitely-maybe",
+    };
+    const read = roomBriefAnswersFromDiscovery(handoff);
+    expect(read["far-end"]).toBeUndefined();
+    // The next question the room is asked is the direction itself.
+    expect(nextRoomBriefQuestion(read)?.id).toBe("far-end");
+    // Ignored, not read as some other answer: the same set with nothing written
+    // there reads identically.
+    expect(read).toEqual(roomBriefAnswersFromDiscovery({
+      ...handoff,
+      [ROOM_BRIEF_HANDOFF_KEYS["far-end"]]: undefined,
+    }));
+    // The carried room still stands, decided without a direction. The ladder
+    // cannot filter survivors on a value it refused to read.
+    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("meeting-dual");
   });
 
   it("drops a carried answer its own question does not offer, for every fact it carries", () => {
@@ -449,7 +617,7 @@ describe("the handoff round trip", () => {
     // failure below is the guard and not a fixture that never travelled.
     const readBack = roomBriefAnswersFromDiscovery(handoff);
     expect(carried.filter((fact) => readBack[fact] === undefined)).toEqual([]);
-    expect(carried).toEqual(expect.arrayContaining(["purpose", "far-end", "partition", "screens", "dwell"]));
+    expect(carried).toEqual(expect.arrayContaining(["far-end", "partition", "screens", "dwell"]));
     for (const fact of carried) {
       const key = ROOM_BRIEF_HANDOFF_KEYS[fact];
       const value = String(handoff[key]);
@@ -471,28 +639,33 @@ describe("the handoff round trip", () => {
     // without it the brief stores meeting-dual, which is not the room the rep
     // decided. The round-trip test cannot see this, because it only walks paths
     // whose decided room is already first.
-    const answers = answer({ purpose: "present-and-meet", occupancy: "medium", "far-end": "yes" });
-    expect(survivingArchetypes(answers)).toEqual(["meeting-dual", "divisible-boardroom"]);
     const handoff = {
-      [ROOM_BRIEF_HANDOFF_KEYS.archetype]: "divisible-boardroom",
-      [ROOM_BRIEF_HANDOFF_KEYS.purpose]: "present-and-meet",
-      [ROOM_BRIEF_HANDOFF_KEYS.occupancy]: "medium",
+      opportunity: "meeting-room",
+      [ROOM_BRIEF_HANDOFF_KEYS.archetype]: "meeting-dual",
       [ROOM_BRIEF_HANDOFF_KEYS["far-end"]]: "yes",
     };
-    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("divisible-boardroom");
+    // Without the carried room the ladder takes the first room its answers still
+    // allow, which is the huddle; the preference is what makes the stored room
+    // the two-screen one.
+    expect(decisionForCapturedRoom({ ...handoff, [ROOM_BRIEF_HANDOFF_KEYS.archetype]: undefined })?.archetype)
+      .toBe("huddle-byod");
+    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("meeting-dual");
   });
 
   it("cannot keep a carried room the later answers have ruled out", () => {
     const answers = answer({ purpose: "present", occupancy: "medium", "far-end": "yes", partition: "yes" });
-    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
-    // The room is no longer a call, so a divisible boardroom — whose whole job is
-    // two halves that can each take one — is gone from the ladder's survivors.
+    const handoff = { ...roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers), "room-occupancy": "12" };
+    // The seats are stated, so the boardroom is reachable; what rules it out is
+    // the later answer that the room is no longer a call. The room is no longer a
+    // call, so a divisible boardroom — whose whole job is two halves that can
+    // each take one — is gone from the ladder's survivors.
+    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("divisible-boardroom");
     // The carried preference may only choose among those, never add one back.
     const decided = decisionForCapturedRoom({ ...handoff, "uc-purpose": ["no-uc"] });
     expect(decided?.archetype).not.toBe("divisible-boardroom");
   });
 
-  it("lets an application the rep picks after the handoff outrank the carried purpose", () => {
+  it("lets an application the rep picks after the handoff outrank the carried room", () => {
     const answers = answer({ purpose: "present", occupancy: "medium", "far-end": "yes", partition: "yes" });
     const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
     // The handoff wrote meeting-room. The rep has since said this is a campus-wide
@@ -536,12 +709,61 @@ describe("the handoff round trip", () => {
     // the room afterwards, so the boardroom the rep decided stands and the
     // suggestion yields — the same distinction the network check makes before
     // treating an inferred av-over-ip as a distributed design.
-    const inferred = { ...handoff, opportunity: "av-over-ip", "environment-inferred-opportunity": "av-over-ip" };
+    // The seats are the capture's own answer; the application was only suggested,
+    // which is what has to yield.
+    const inferred = {
+      ...handoff, opportunity: "av-over-ip",
+      "environment-inferred-opportunity": "av-over-ip", "room-occupancy": "12",
+    };
     expect(roomBriefAnswersFromDiscovery(inferred).purpose).toBe("present");
     expect(decisionForCapturedRoom(inferred)?.archetype).toBe("divisible-boardroom");
   });
 
-  it("keeps the carried purpose when the application is the one the handoff wrote", () => {
+  it("does not let a suggested classroom make the carried boardroom a teaching room", () => {
+    // A suggested application states neither the room nor how it is run. Left
+    // unguarded, classroom writes the presenter answer for a room the rep never
+    // said a presenter runs, and the decision then counts a question that was
+    // never asked (four instead of three). The room itself stays the boardroom
+    // either way, which is why the answer fact is what the guard is pinned on.
+    const answers = answer({ purpose: "present", occupancy: "medium", "far-end": "yes", partition: "yes" });
+    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
+    expect(handoff.opportunity).toBe("meeting-room");
+    const inferredClassroom = {
+      ...handoff, opportunity: "classroom",
+      "environment-inferred-opportunity": "classroom", "room-occupancy": "12",
+    };
+    const read = roomBriefAnswersFromDiscovery(inferredClassroom);
+    expect(read.purpose).toBe("present");
+    expect(read.operated).toBeUndefined();
+    const decision = decisionForCapturedRoom(inferredClassroom);
+    expect(decision?.archetype).toBe("divisible-boardroom");
+    expect(decision?.questionsAsked).toBe(decisionForCapturedRoom(handoff)?.questionsAsked);
+  });
+
+  it("does not take a codec fact from a suggested application", () => {
+    // The market suggested a meeting room for a teaching room the rep had
+    // already decided. A suggestion states neither the room nor how it is run,
+    // so the Teams platform answer cannot make it a dedicated room — but the
+    // same application, named by the rep, can.
+    const answers = answer({ purpose: "teach", occupancy: "medium", partition: "no", "far-end": "yes", "uc-platform": "microsoft-teams-room" });
+    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
+    expect(handoff.opportunity).toBe("classroom");
+    const platform = { "uc-platform": "microsoft-teams-room" };
+    expect(roomBriefAnswersFromDiscovery({ ...handoff, ...platform, opportunity: "meeting-room", "environment-inferred-opportunity": "meeting-room" })["dedicated-uc"]).toBeUndefined();
+    expect(roomBriefAnswersFromDiscovery({ ...handoff, ...platform, opportunity: "meeting-room" })["dedicated-uc"]).toBe("yes");
+  });
+
+  it("reads the bucket the handoff wrote for the room it carried", () => {
+    // The bucket is the room's own, written by the handoff, so it is the rep's
+    // word and the platform answer still makes the room a dedicated one.
+    const answers = answer({ purpose: "present", occupancy: "squad", "far-end": "yes", screens: "same" });
+    const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
+    expect(handoff.opportunity).toBe("meeting-room");
+    const carried = { ...handoff, "uc-platform": ["microsoft-teams-room"] };
+    expect(roomBriefAnswersFromDiscovery(carried)["dedicated-uc"]).toBe("yes");
+  });
+
+  it("keeps the room when the application is the one the handoff wrote", () => {
     // A control room starts its capture in av-over-ip. Nothing has changed since
     // the handoff, so the bucket is not newer than the room the rep decided and
     // cannot restate its purpose as campus.
@@ -553,27 +775,12 @@ describe("the handoff round trip", () => {
     expect(decisionForCapturedRoom(handoff)?.archetype).toBe("control-room");
   });
 
-  it("keeps the purpose the rep gave when the application is only its bucket", () => {
-    // The handoff wrote meeting-room for a divided room the rep asked to teach
-    // in. The bucket could also be called a presentation room, but the rep's own
-    // answer is the narrower fact and has to survive the round trip.
-    const answers = answer({ purpose: "teach", occupancy: "medium", "far-end": "yes", partition: "yes" });
-    const decided = resolveRoomBrief(answers);
-    expect(decided.archetype).toBe("divisible-boardroom");
-    const handoff = roomBriefDiscoveryAnswers(decided, answers);
-    expect(handoff.opportunity).toBe("meeting-room");
-    expect(roomBriefAnswersFromDiscovery(handoff).purpose).toBe("teach");
-    expect(decisionForCapturedRoom(handoff)?.archetype).toBe("divisible-boardroom");
-  });
-
-  it("rebuilds the purpose when a stored brief carried none, for every room type", () => {
-    // A brief written before the purpose travelled carries only the bucket. The
-    // room stays decidable, which needs every application the writer can emit to
-    // name a purpose.
+  it("names a purpose for every room type, from the room and the application", () => {
+    // Nothing carried holds a purpose, so the room's own type is what names it,
+    // or the application when the rep named one. Every room type stays decidable.
     for (const archetype of roomArchetypes()) {
       const answers = pathTo(archetype.id);
-      const handoff = { ...roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers) };
-      delete handoff[ROOM_BRIEF_HANDOFF_KEYS.purpose];
+      const handoff = roomBriefDiscoveryAnswers(resolveRoomBrief(answers), answers);
       expect(roomBriefAnswersFromDiscovery(handoff).purpose, archetype.id).toBeTruthy();
     }
   });
@@ -583,8 +790,6 @@ describe("the handoff round trip", () => {
     // changing one is a migration rather than an edit.
     expect(ROOM_BRIEF_HANDOFF_KEYS).toEqual({
       archetype: "room-brief-archetype",
-      purpose: "room-brief-purpose",
-      occupancy: "room-brief-occupancy",
       "far-end": "room-brief-far-end",
       "stream-source": "room-brief-stream-source",
       "stream-destination": "room-brief-stream-destination",
