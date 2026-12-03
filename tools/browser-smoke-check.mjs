@@ -4521,7 +4521,7 @@ try {
   // sees first, and switching the page to the expert reading leaves it unmeasured.
   await assertWallWizardStartStep(page);
 
-  await assertPageText(page, "/wingman/videowall", "Choose the type of video wall");
+  await assertPageText(page, "/wingman/videowall", "What kind of wall?");
   await page.getByTestId("videowall-wizard-expert").click();
   await expect(page.getByRole("heading", { name: "One wall. The right signal path.", exact: true }))
     .toBeVisible({ timeout: 15_000 });

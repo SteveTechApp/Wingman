@@ -179,7 +179,6 @@ export function VideowallExpertReview({
                       if (wallTechnologyForApplication(requirements.application) !== technology.value) {
                         onUpdate(wallWizardTechnologyPatch(technology.value, requirements));
                       }
-                      setBand("size");
                     }}
                   >
                     <strong>{technology.title}</strong>

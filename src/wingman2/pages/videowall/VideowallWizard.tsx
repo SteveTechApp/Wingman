@@ -43,7 +43,7 @@ const RESULT = wallWizardSteps.length;
 const STEP = Object.fromEntries(wallWizardSteps.map((item, index) => [item.key, index])) as Record<string, number>;
 
 const STEP_HEADINGS: Record<string, { title: string; hint: string }> = {
-  picture: { title: "Choose the type of video wall", hint: "The type decides the questions after it: a projection screen has projectors, an LED canvas has a pitch, and only an LCD wall can be fed a panel at a time." },
+  picture: { title: "What kind of wall?", hint: "The type decides the questions after it: a projection screen has projectors, an LED canvas has a pitch, and only an LCD wall can be fed a panel at a time." },
   size: { title: "How big is the wall?", hint: "Set the display size and resolution." },
   sources: { title: "How many sources?", hint: "Choose how many sources the wall needs to show and the highest timing they use." },
   intent: { title: "What should people see on the wall?", hint: "Choose how the pictures should appear before deciding what equipment to use." },
