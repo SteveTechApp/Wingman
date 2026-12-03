@@ -369,46 +369,14 @@ describe("GovernedProfileBrowser download deferral", () => {
     expect(ampRow.querySelector(".wm-governed-row-tags")).toBeNull();
   });
 
-  it("surfaces evidence-freshness lanes in the summary strip and scopes the table", () => {
+  it("keeps older records available without evidence-age warnings", () => {
     render(<GovernedProfileBrowser />);
 
-    // Verified fixtures land in two lanes; the fresh one never counts.
-    const agingChip = screen.getByRole("button", { name: /Filter by evidence aging status/ });
-    const expiredChip = screen.getByRole("button", { name: /Filter by evidence expired status/ });
-    expect(agingChip.textContent).toContain("1 evidence aging");
-    expect(expiredChip.textContent).toContain("1 evidence expired");
-
-    fireEvent.click(agingChip);
-    expect(screen.getByRole("button", { name: "Edit CAM-EDGE-STALE" })).not.toBeNull();
-    expect(screen.queryByRole("button", { name: "Edit CAM-EDGE-EXPIRED" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Edit CAM-EDGE-FRESH" })).toBeNull();
-    expect(agingChip.getAttribute("aria-pressed")).toBe("true");
-
-    // Toggling off restores the full table.
-    fireEvent.click(agingChip);
-    expect(screen.getByRole("button", { name: "Edit CAM-EDGE-EXPIRED" })).not.toBeNull();
-
-    // The expired lane scopes to its own profile only.
-    fireEvent.click(expiredChip);
-    expect(screen.getByRole("button", { name: "Edit CAM-EDGE-EXPIRED" })).not.toBeNull();
-    expect(screen.queryByRole("button", { name: "Edit CAM-EDGE-STALE" })).toBeNull();
-  });
-
-  it("chips verified rows by freshness lane and leaves fresh rows unchipped", () => {
-    render(<GovernedProfileBrowser />);
-
-    const chipsFor = (sku: string) =>
-      Array.from(
-        (screen.getByRole("button", { name: `Edit ${sku}` }).closest("tr") as HTMLTableRowElement).querySelectorAll(
-          ".wm-governed-row-tag",
-        ),
-      ).map((chip) => chip.textContent);
-
-    expect(chipsFor("CAM-EDGE-STALE")).toContain("evidence aging");
-    expect(chipsFor("CAM-EDGE-EXPIRED")).toContain("evidence expired");
-    expect(chipsFor("CAM-EDGE-FRESH")).toEqual([]);
-    // Unverified rows never carry a freshness chip.
-    expect(chipsFor("AMP-2120")).toEqual([]);
+    expect(screen.queryByRole("button", { name: /Filter by evidence (aging|expired) status/ })).toBeNull();
+    for (const sku of ["CAM-EDGE-STALE", "CAM-EDGE-EXPIRED", "CAM-EDGE-FRESH"]) {
+      const row = screen.getByRole("button", { name: `Edit ${sku}` }).closest("tr")!;
+      expect(row).not.toHaveTextContent(/evidence (aging|expired)/i);
+    }
   });
 
   it("requires confirmation before deleting a row", () => {

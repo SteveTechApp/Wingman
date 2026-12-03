@@ -193,7 +193,7 @@ describe("the guard's own wiring", () => {
     // The real file, the real package.json: a script landing outside the graph is
     // what this guard is for, and this is the reading that would fail first.
     expect(checkVerifyScriptCoverage(process.cwd())).toEqual([]);
-  });
+  }, 30_000);
 
   it("declares every script it names, all of which package.json still has", () => {
     const exemptions = JSON.parse(

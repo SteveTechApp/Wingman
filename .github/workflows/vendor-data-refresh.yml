@@ -1,4 +1,4 @@
-name: Weekly vendor data refresh
+name: Repository vendor data refresh
 
 # Refreshes the WyreStorm product data from the vendor's official product pages
 # and opens a pull request with the diff.
@@ -11,10 +11,6 @@ name: Weekly vendor data refresh
 # site being reachable.
 
 on:
-  schedule:
-    # Mondays 06:17 UTC. Off the hour deliberately: scheduled runs bunch up on
-    # the hour across GitHub and get delayed.
-    - cron: '17 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +24,6 @@ concurrency:
 
 jobs:
   refresh:
-    if: vars.WINGMAN_ENABLE_DATA_GATES == 'true'
     name: Refresh vendor product data
     runs-on: ubuntu-latest
     # The scrape walks the whole catalogue at 5 concurrent requests.

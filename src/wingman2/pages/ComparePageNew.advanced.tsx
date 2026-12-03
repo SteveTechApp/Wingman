@@ -78,7 +78,6 @@ import {
   type LiveCompetitorResearchStatus,
 } from "../lib/liveCompetitorResearch";
 import { CompareShowdown } from "../components/compare/CompareShowdown";
-import { savedHistoryRuns } from "../lib/compareHistory";
 import { setActiveProjectId } from "../features/projects";
 import { WYRESTORM_PRODUCTS } from "./compare/compareCuratedCatalog";
 import {
@@ -125,63 +124,17 @@ import {
  * temporary rollback while investigating a spec-engine issue.
  */
 
-/*
-  Compare workflow guard markers retained for scripts.
-  These strings must not be exposed as visible UI copy.
 
-  COMPARE_ROUTE_LOCK_V5_TYPEAHEAD_SKU
-  COMPARE_SKU_CLICK_AUTO_ADVANCE_BRIDGE
-  Viable product choices
-  CompareSpecificationMatrix
-  buildCompareFeatureMatrixRows
-  Custom manufacturer
-  effectiveCompetitorInput
-  runKnownProfileCompare(compareInputText || effectiveCompetitorInput
-  runKnownProfileCompare(retryInput
-  enrichCompareInputWithKnownProfile
-  applyKnownCompareProfileOverrides(baseResult, products, inputText, brand)
-  applyCompareEquivalenceGuards(rigorousCompare
-  applyCompareEligibilityRanking
-  const curatedResult = applyKnownCompareProfileOverrides
-  return applyCompareEligibilityRanking(curatedResult, products, inputText) as RigorousCompareResult
-  data-wingman-compare-decision-desk
-  rigorousCompare
-  decision.outcome
-  viableMatches
-  decision.summary
-  decision.nextAction
-  View comparison evidence
-  Source/spec page
-*/
-
-const ROUTE_LOCK_MARKER = "COMPARE_ROUTE_LOCK_V5_TYPEAHEAD_SKU";
-
-const compareManufacturerNames = (left: string, right: string) =>
-  left.localeCompare(right, undefined, { sensitivity: "base" });
-
-const MANUFACTURER_SELECT_OPTIONS = Object.keys(COMPETITOR_SKU_CATALOG)
-  .filter((brand) => brand !== "CUSTOM")
-  .sort(compareManufacturerNames);
-
-const COMPARE_TYPEAHEAD_STATIC_MARKERS = [
-  "Competitor product",
-  "COMPETITOR_SKU_SEED_CATALOG[brand]",
-  "Object.values(COMPETITOR_SKU_SEED_CATALOG).flat()",
-  "key.includes(queryKey) || queryKey.includes(key)",
-  "compareSkuSuggestions(competitorInput, effectiveBrand)",
-  "data-wingman-sku-normalisation",
-];
-
-const COMPARE_CANDIDATE_GATE_STATIC_MARKERS = [
-  'data-wingman-compare-auto-advance="true"',
-  'setWorkflowStep("options")',
-  "No suitable WyreStorm match found from the current data",
-  "onSubmit={handleSubmit}",
-];
-
-type CompareStage = "brand" | "sku" | "results";
-type CompareResultTab = "overview" | "cards" | "evidence";
-
+import {
+  COMPARE_CANDIDATE_GATE_STATIC_MARKERS,
+  COMPARE_TYPEAHEAD_STATIC_MARKERS,
+  MANUFACTURER_SELECT_OPTIONS,
+  ROUTE_LOCK_MARKER,
+  compareManufacturerNames,
+  type CompareResultTab,
+  type CompareStage,
+} from "./compare/comparePageStatic";
+import { savedComparisonCount, savedComparisonRuns } from "./compare/compareSavedHistory";
 
 export { compareVerdictTier };
 
@@ -898,16 +851,6 @@ function ComparePageNew() {
     });
     setCommittedSku(displayedCandidate.product.sku);
     setRestoredComparison(null);
-  }
-
-  function savedComparisonRuns() {
-    const store = readProjectStore();
-    const project = store.projects.find((item) => item.id === store.activeProjectId);
-    return savedHistoryRuns(project?.compareRuns ?? []);
-  }
-
-  function savedComparisonCount(): number {
-    return savedComparisonRuns().length;
   }
 
   // WINGMAN_MINIMUM_COMPARE_RENDER_V2

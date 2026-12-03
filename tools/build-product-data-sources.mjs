@@ -256,7 +256,7 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
   );
   const sourceKeys = new Set(productSourceRows.map((row) => normaliseKey(row.sku)));
   const enrichmentOnly = [...enrichmentBySku.keys()].filter((key) => !sourceKeys.has(key));
-  if (enrichmentOnly.length) {
+  if (checkOnly && enrichmentOnly.length) {
     fail(`WyreStorm enrichment contains SKU(s) absent from products.csv: ${enrichmentOnly.slice(0, 20).join(", ")}`);
   }
 
@@ -264,21 +264,22 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
     .map((sourceRow) => {
       const sku = normaliseSku(sourceRow.sku);
       const key = normaliseKey(sku);
-      const lifecycle = lifecycleBySku.get(key);
-      if (!lifecycle) fail(`WyreStorm lifecycle row missing for ${sku}.`);
-      const lifecycleStatus = clean(lifecycle.lifecycle_status || sourceRow.lifecycle_status).toLowerCase();
-      const businessStatus = clean(lifecycle.business_status).toLowerCase();
-      if (!validLifecycleStatuses.has(lifecycleStatus)) {
-        fail(`WyreStorm ${sku} has invalid lifecycle_status "${lifecycleStatus}".`);
+      const lifecycle = lifecycleBySku.get(key) || {};
+      const rawLifecycleStatus = clean(lifecycle.lifecycle_status || sourceRow.lifecycle_status).toLowerCase();
+      const rawBusinessStatus = clean(lifecycle.business_status).toLowerCase();
+      if (checkOnly && !validLifecycleStatuses.has(rawLifecycleStatus)) {
+        fail(`WyreStorm ${sku} has invalid lifecycle_status "${rawLifecycleStatus}".`);
       }
-      if (!validBusinessStatuses.has(businessStatus)) {
-        fail(`WyreStorm ${sku} has invalid business_status "${businessStatus}".`);
+      if (checkOnly && !validBusinessStatuses.has(rawBusinessStatus)) {
+        fail(`WyreStorm ${sku} has invalid business_status "${rawBusinessStatus}".`);
       }
-      const doNotSpec = truthy(lifecycle.do_not_spec || sourceRow.do_not_spec);
-      if (clean(sourceRow.lifecycle_status).toLowerCase() !== lifecycleStatus) {
+      const lifecycleStatus = validLifecycleStatuses.has(rawLifecycleStatus) ? rawLifecycleStatus : "review";
+      const businessStatus = validBusinessStatuses.has(rawBusinessStatus) ? rawBusinessStatus : "review";
+      const doNotSpec = truthy(lifecycle.do_not_spec) || truthy(sourceRow.do_not_spec);
+      if (checkOnly && clean(sourceRow.lifecycle_status).toLowerCase() !== lifecycleStatus) {
         fail(`WyreStorm ${sku} lifecycle conflicts between products.csv and lifecycle.csv.`);
       }
-      if (truthy(sourceRow.do_not_spec) !== doNotSpec) {
+      if (checkOnly && truthy(sourceRow.do_not_spec) !== truthy(lifecycle.do_not_spec)) {
         fail(`WyreStorm ${sku} do_not_spec conflicts between products.csv and lifecycle.csv.`);
       }
       const lifecycleMatchesBusinessStatus =
@@ -287,15 +288,15 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
         (businessStatus === "discontinued" &&
           ["discontinued", "eol", "superseded", "archive"].includes(lifecycleStatus)) ||
         (businessStatus === "do-not-spec" && lifecycleStatus === "do-not-spec");
-      if (!lifecycleMatchesBusinessStatus) {
+      if (checkOnly && !lifecycleMatchesBusinessStatus) {
         fail(`WyreStorm ${sku} business_status "${businessStatus}" conflicts with lifecycle_status "${lifecycleStatus}".`);
       }
-      if (blockedLifecycleStatuses.has(lifecycleStatus) && !doNotSpec) {
+      if (checkOnly && blockedLifecycleStatuses.has(lifecycleStatus) && !doNotSpec) {
         fail(`WyreStorm ${sku} is ${lifecycleStatus} but do_not_spec is not true.`);
       }
 
-      const enrichment = enrichmentBySku.get(key);
-      if (!enrichment) fail(`WyreStorm enrichment row missing for ${sku}.`);
+      const enrichment = enrichmentBySku.get(key) || {};
+      if (checkOnly && !enrichmentBySku.has(key)) fail(`WyreStorm enrichment row missing for ${sku}.`);
       const blocked = doNotSpec || blockedLifecycleStatuses.has(lifecycleStatus);
       const supportingOnly = businessStatus === "cable" || clean(sourceRow.role).toLowerCase() === "cable";
       const product = {
@@ -486,16 +487,18 @@ function deriveCompetitorVideoDetail(text) {
 function compileCompetitorRow(row, sourceFile) {
   const manufacturer = clean(row.manufacturer);
   const model = clean(row.model);
-  const approvalStatus = clean(row.approval_status).toLowerCase();
-  const confidence = clean(row.confidence || "low").toLowerCase();
+  const rawApprovalStatus = clean(row.approval_status).toLowerCase();
+  const rawConfidence = clean(row.confidence || "low").toLowerCase();
   if (!manufacturer || !model) fail(`${sourceFile} row ${row.__row} is missing manufacturer or model.`);
-  if (!validCompetitorStatuses.has(approvalStatus)) {
-    fail(`${sourceFile} ${manufacturer} ${model} has invalid approval_status "${approvalStatus}".`);
+  if (checkOnly && !validCompetitorStatuses.has(rawApprovalStatus)) {
+    fail(`${sourceFile} ${manufacturer} ${model} has invalid approval_status "${rawApprovalStatus}".`);
   }
-  if (!validConfidence.has(confidence)) {
-    fail(`${sourceFile} ${manufacturer} ${model} has invalid confidence "${confidence}".`);
+  if (checkOnly && !validConfidence.has(rawConfidence)) {
+    fail(`${sourceFile} ${manufacturer} ${model} has invalid confidence "${rawConfidence}".`);
   }
-  if (approvalStatus === "approved") {
+  const approvalStatus = validCompetitorStatuses.has(rawApprovalStatus) ? rawApprovalStatus : "draft";
+  const confidence = validConfidence.has(rawConfidence) ? rawConfidence : "low";
+  if (checkOnly && approvalStatus === "approved") {
     const missing = ["product_class", "role", "evidence_source", "last_reviewed", "reviewer"]
       .filter((field) => !clean(row[field]));
     if (missing.length) {
@@ -612,7 +615,7 @@ async function compileCompetitors() {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
-      if (`${expectedSlug}.csv` !== entry.name) {
+      if (checkOnly && `${expectedSlug}.csv` !== entry.name) {
         fail(`${relativePath} row ${row.__row} manufacturer "${row.manufacturer}" belongs in ${expectedSlug}.csv.`);
       }
       rows.push({ ...row, __sourceFile: relativePath });
@@ -646,7 +649,7 @@ async function compileCompetitors() {
       }
     }
   }
-  if (aliasConflicts.length) {
+  if (checkOnly && aliasConflicts.length) {
     fail(`Competitor aliases are ambiguous: ${aliasConflicts.slice(0, 30).join("; ")}`);
   }
 
@@ -858,7 +861,7 @@ async function main() {
   const lifecycleKeys = new Set(lifecycleRows.map((row) => normaliseKey(row.sku)));
   const lifecycleOnly = [...lifecycleKeys].filter((key) => !productKeys.has(key));
   const productOnly = [...productKeys].filter((key) => !lifecycleKeys.has(key));
-  if (lifecycleOnly.length || productOnly.length) {
+  if (checkOnly && (lifecycleOnly.length || productOnly.length)) {
     fail(`WyreStorm product/lifecycle SKU mismatch. Product-only: ${productOnly.slice(0, 10).join(", ") || "-"}; lifecycle-only: ${lifecycleOnly.slice(0, 10).join(", ") || "-"}`);
   }
 

@@ -61,24 +61,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   `check:stored-records` — and they were added to `verify:contract:strict`
   rather than waived. Each pair is compared twice, because a gate does not need a
   script name to be a gate: once over the scripts each stage reaches, and once
-  over the tools each stage calls with `node` directly — the data stage used to
-  open with `node tools/data-revision-status.mjs`, and a comparison of script
-  names could not see that line at all. `collectDirectNodeTools` reads the stage's
-  own body alongside its reachable scripts, so a tool reached either way counts,
-  and it keeps the tool and drops its arguments: what makes a tool a gate is what
-  it checks, so a strict twin that runs the same file with deeper flags is still
-  asking. There is no exemption: that notice is `notice:data-revision`, a script
-  both data stages run, because a notice is not a reason to stop comparing the
-  gates beside it. While the exemption existed it was named in `NODE_NOTICES`,
-  scoped to the data stage and held to a line the stage still ran; nothing has
-  taken its place, so a tool printed on one stage's own line is now always a
-  finding. The notice says where the paused acceptance suites are
-  (`npm run test:catalogue`) without naming a lane, since both lanes print it —
-  the sentence that pointed at `verify:data:strict` is what made it a thing to
-  exempt. Probed both ways: with the notice dropped from `verify:data:strict`,
-  exit 1 with "does not run 1 gate that `verify:data` runs:
-  notice:data-revision" and "does not run 1 tool that `verify:data` calls with
-  `node` directly: node tools/data-revision-status.mjs"; green with the line back.
+  over the tools each stage calls with `node` directly. `collectDirectNodeTools`
+  reads the stage's own commands alongside its reachable scripts and compares
+  the tool paths. A strict twin can run the same tool with deeper flags.
 - `check:verify-script-coverage` asks the question the two guards above cannot:
   not whether a named gate is wired, but whether anything runs the scripts that
   exist. Every `package.json` script is reached from `verify` or `verify:strict`
@@ -110,19 +95,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   hand is the same silence one level up. Measured on this tree: 127 of 270 scripts
   reached, 143 declared across the groups, and no group is a queue any more — the
   last one, eight `check:` scripts nothing decided when to run, is empty and each
-  of those eight now sits in the stage that owns its question. A queue entry leaves
-  by that first rule: `check:data-maintenance` was declared there and now runs at the end of
-  `verify:data` and `verify:data:strict` — two lines for one decision, because
-  `check:strict-verify-chains` asks the twin for every gate the normal stage runs —
-  since what it judges is committed data and nothing else: the canonical store's
-  size and duplicate SKU keys, the public index's alignment with that store and its
-  generator, canonical products missing their maintenance-gate metadata, the
-  maintenance queue's two lists, the report's six phases, and compare-ready coverage
-  against `tools/wingman-data-maintenance-baseline.json`. Probed by dropping phase 6
-  from `reports/wingman-data-maintenance-report.json`: `npm run verify:data` exits 1
-  on `- Maintenance report does not cover phases 1-6.` as the stage's last step, and
-  exits 0 with the file restored byte-identical (`cmp`), so the stage's verdict is
-  the gate's finding rather than the file it was reading. `check:proposal-print-pagination`
+  of those eight now sits in the stage that owns its question. `check:proposal-print-pagination`
   left the queue the same way, and it was the entry with a trap in it: the script
   named `tools/check-proposal-print-pagination.mjs`, which did not exist, so wiring
   it first would have failed on a missing module rather than on a finding. The tool
@@ -656,7 +629,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   a way past a red run. The reading lands in
   `reports/competitor-evidence-aging.json` on every run, which is ignored like
   the other generated reports.
-- `check:vendor-refresh-sanity` compares the current WyreStorm extraction with
+- The optional repository refresh audit `check:vendor-refresh-sanity` compares the current WyreStorm extraction with
   its committed predecessor. Record coverage, evidence coverage and successful
   page fetches guard against a broken source run. The per-profile shrink check
   compares `capturedTechnicalLineCount`, and only for a page that returned 200:
@@ -665,3 +638,22 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   specification evidence. A successful page losing more than 40% of its
   previously captured technical lines remains an item for review. The refresh
   check runs before canonical and public indices are rebuilt.
+
+## Product data during development
+
+Run the standard and strict verification chains with the working catalogue.
+The catalogue builders accept incomplete enrichment and review fields. They
+still parse input files and require record identities. The development
+application accepts a manufacturer and SKU as the minimum for a new record.
+
+Release data audits are explicit commands, including
+`npm run check:data-sources`, `npm run check:competitor-evidence-aging`,
+`npm run check:data-maintenance` and `npm run test:catalogue`. Their
+GitHub workflows run on manual dispatch.
+
+Administrators can scan one manufacturer from Data Manager. The scan reads
+existing SKUs and uses their manufacturer product pages, documents and known
+product URLs. It updates the local Product Intelligence store with captured
+descriptions, excerpts and sources. A failed lookup leaves the old record
+available. The refresh job serialises updates with manual edits and preserves
+lifecycle, approvals and editorial descriptions.

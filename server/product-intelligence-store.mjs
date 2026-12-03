@@ -1,5 +1,4 @@
 import fs from "node:fs/promises";
-import path from "node:path";
 import { writeJsonFileAtomic } from "./atomic-json-file.mjs";
 import { enrichProductClassification } from "./shared/product-classification.mjs";
 import {
@@ -8,6 +7,7 @@ import {
   WINGMAN_CANONICAL_PRODUCT_STORE_FILE,
 } from "./catalog/files.mjs";
 import { getWingmanRequestAuth } from "./wingman-app-store.mjs";
+import { manufacturerRefreshStatus, startManufacturerRefresh } from "./catalog/manufacturer-refresh.mjs";
 
 const PRODUCT_INTELLIGENCE_MAX_RECORDS = Math.max(100, Number(process.env.PRODUCT_INTELLIGENCE_MAX_RECORDS || 4000));
 
@@ -541,7 +541,7 @@ export function mapCatalogRecord(raw, vendorType, capturedAt) {
     status: statusForVendor(vendorType),
     confidence,
     sourceType: "catalog",
-    sourceUrls: sourceUrl ? [sourceUrl] : [],
+    sourceUrls: dedupeStrings([raw?.officialUrl, raw?.sourceUrl, raw?.url, raw?.technicalProfile?.sourceQuality?.officialUrl, sourceUrl].map(normalizeUrl), 8),
     tags: [],
     notes: tidy(raw?.notes) || undefined,
     createdAt: capturedAt,
@@ -745,28 +745,37 @@ export async function buildSeedRecords(existingRecords = []) {
 function summarizeRecords(records) {
   const byStatus = { draft: 0, approved: 0, expired: 0 };
   const byVendorType = { wyrestorm: 0, competitor: 0 };
-  const nowMs = Date.now();
-  let stale90Days = 0;
   let highConfidence = 0;
 
   for (const record of records) {
     if (byStatus[record.status] != null) byStatus[record.status] += 1;
     if (byVendorType[record.vendorType] != null) byVendorType[record.vendorType] += 1;
     if ((record.confidence || 0) >= 0.8) highConfidence += 1;
-    const capturedMs = Date.parse(record.lastCapturedAt || "");
-    if (Number.isFinite(capturedMs) && (nowMs - capturedMs) > 90 * 24 * 60 * 60 * 1000) stale90Days += 1;
   }
 
   return {
     total: records.length,
     byStatus,
     byVendorType,
-    stale90Days,
     highConfidence,
   };
 }
 
+let initialRead;
+let pendingWrite = Promise.resolve();
+
+function changeDatabase(mutate) {
+  const result = pendingWrite.then(mutate);
+  pendingWrite = result.catch(() => {});
+  return result;
+}
+
 async function ensureDatabase() {
+  if (!initialRead) initialRead = readOrSeedDatabase().finally(() => { initialRead = undefined; });
+  return initialRead;
+}
+
+async function readOrSeedDatabase() {
   const existing = await readJsonFile(PRODUCT_INTELLIGENCE_DB_FILE, null);
   if (existing && Array.isArray(existing.records)) {
     const records = sortRecords(
@@ -812,6 +821,7 @@ function filterRecords(records, filters = {}) {
   const skuFilter = normalizeSku(filters.sku || "");
   const search = tidy(filters.q || "").toLowerCase();
   const limit = Math.max(1, Math.min(1000, Number(filters.limit) || 250));
+  const offset = Math.max(0, Math.trunc(Number(filters.offset) || 0));
 
   const next = records.filter((record) => {
     if (vendorType && record.vendorType !== vendorType) return false;
@@ -837,7 +847,7 @@ function filterRecords(records, filters = {}) {
 
   return {
     total: next.length,
-    records: next.slice(0, limit),
+    records: next.slice(offset, offset + limit),
     limit,
   };
 }
@@ -856,6 +866,49 @@ async function refreshDatabase() {
     count: next.records.length,
     summary: summarizeRecords(next.records),
   };
+}
+
+async function scanManufacturerRecords(vendorType, brand) {
+  const current = await ensureDatabase();
+  const products = current.records.filter((record) =>
+    record.vendorType === vendorType && normalizeId(record.brand) === normalizeId(brand));
+  if (!products.length) return undefined;
+
+  const manufacturer = products[0].brand;
+  // Existing runtime files may predate product-specific seed links.
+  const seeds = new Map((await buildSeedRecords()).map((record) => [record.id, record.sourceUrls]));
+  const candidates = products.map((product) => ({
+    ...product,
+    sourceUrls: [
+      ...product.sourceUrls,
+      ...(seeds.get(product.id) || []),
+      ...(vendorType === "wyrestorm" ? [`https://www.wyrestorm.com/product/${encodeURIComponent(product.sku.toLowerCase().replaceAll(" ", "-"))}/`] : []),
+    ],
+  }));
+  return startManufacturerRefresh(vendorType, manufacturer, candidates, (captures) => changeDatabase(async () => {
+    const db = await ensureDatabase();
+    const capturedAt = nowIso();
+    let updated = 0;
+    const records = db.records.map((record) => {
+      const capture = captures.get(record.id);
+      if (!capture) return record;
+      updated++;
+      const evidence = [capture.summary, ...capture.specs].filter(Boolean).join("\n");
+      return {
+        ...record,
+        summary: record.sourceType === "manual" ? record.summary : capture.summary || record.summary,
+        sourceUrls: dedupeStrings([capture.url, ...record.sourceUrls], 8),
+        lastCapturedAt: capturedAt,
+        updatedAt: capturedAt,
+        evidence: mergeEvidence([{
+          type: "spec", label: "Manufacturer scan", value: evidence,
+          sourceUrl: capture.url, capturedAt,
+        }], record.evidence.filter((entry) => entry.label !== "Manufacturer scan")),
+      };
+    });
+    if (updated) await saveDatabase({ ...db, records });
+    return updated;
+  }));
 }
 
 function recordSkeleton({ vendorType, brand, sku }) {
@@ -1040,7 +1093,7 @@ async function upsertRecord(payload) {
 }
 
 export async function upsertProductIntelligenceRecord(payload) {
-  return upsertRecord(payload);
+  return changeDatabase(() => upsertRecord(payload));
 }
 async function updateStatus(payload) {
   const brand = tidy(payload?.brand);
@@ -1176,6 +1229,7 @@ function parseRequestFilters(url) {
     sku: url.searchParams.get("sku") || "",
     q: url.searchParams.get("q") || "",
     limit: url.searchParams.get("limit") || "",
+    offset: url.searchParams.get("offset") || "",
   };
 }
 
@@ -1283,8 +1337,9 @@ export async function handleProductIntelligenceRefreshPost(req, res, url, { send
   const auth = await requireProductIntelligenceAdmin(req, res, url, sendJson);
   if (!auth) return;
   try {
+    let body;
     try {
-      await parseJsonBody(req);
+      body = await parseJsonBody(req);
     } catch {
       sendJson(res, 400, {
         ok: false,
@@ -1293,8 +1348,22 @@ export async function handleProductIntelligenceRefreshPost(req, res, url, { send
       return;
     }
 
-    const refreshed = await refreshDatabase();
-    sendJson(res, 200, refreshed);
+    if (body?.jobId) {
+      const job = manufacturerRefreshStatus(body.jobId);
+      if (!job) return sendJson(res, 404, { ok: false, error: "Refresh status is unavailable. Start another scan." });
+      return sendJson(res, 200, { ok: true, job });
+    }
+    if (body?.manufacturer || body?.vendorType) {
+      const manufacturer = tidy(body.manufacturer);
+      if (!manufacturer || !VALID_VENDOR_TYPES.has(body.vendorType)) {
+        return sendJson(res, 400, { ok: false, error: "Choose a manufacturer to refresh." });
+      }
+      const job = await scanManufacturerRecords(body.vendorType, manufacturer);
+      if (job === undefined) return sendJson(res, 404, { ok: false, error: "No local records for this manufacturer." });
+      if (job === null) return sendJson(res, 409, { ok: false, error: "Another manufacturer refresh is running. Try again when it finishes." });
+      return sendJson(res, 202, { ok: true, job });
+    }
+    sendJson(res, 200, await changeDatabase(refreshDatabase));
   } catch (error) {
     sendJson(res, 500, {
       ok: false,
@@ -1318,7 +1387,7 @@ export async function handleProductIntelligenceUpsertPost(req, res, url, { sendJ
   }
 
   try {
-    const result = await upsertRecord(body);
+    const result = await upsertProductIntelligenceRecord(body);
     if (!result.ok) {
       sendJson(res, 400, {
         ok: false,
@@ -1360,7 +1429,7 @@ export async function handleProductIntelligenceEvidencePost(req, res, url, { sen
   }
 
   try {
-    const result = await addEvidence(body);
+    const result = await changeDatabase(() => addEvidence(body));
     if (!result.ok) {
       sendJson(res, 400, {
         ok: false,
@@ -1403,7 +1472,7 @@ export async function handleProductIntelligenceStatusPost(req, res, url, { sendJ
   }
 
   try {
-    const result = await updateStatus(body);
+    const result = await changeDatabase(() => updateStatus(body));
     if (!result.ok) {
       sendJson(res, 400, {
         ok: false,

@@ -146,12 +146,14 @@ describe("strict verify chains", () => {
     expect(problems[0]).toContain("node tools/data-revision-status.mjs");
   });
 
-  it("reaches the data stage's notice by script name in both lanes", () => {
-    // The way out the message names: a notice both stages can reach is a script,
-    // and the comparison sees it in each lane rather than excusing a line.
-    const scripts = JSON.parse(readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")).scripts ?? {};
-    for (const stage of ["verify:data", "verify:data:strict"]) {
-      expect(expandVerifyChain(scripts, stage).has("notice:data-revision"), `${stage} runs the notice`).toBe(true);
+  it("keeps catalogue data audits out of routine verification", () => {
+    const scripts = JSON.parse(readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")).scripts;
+    for (const stage of ["verify", "verify:strict"]) {
+      const chain = expandVerifyChain(scripts, stage);
+      expect(chain.has("check:visio-stencil")).toBe(true);
+      for (const audit of ["check:competitor-evidence-aging", "check:governance-data", "check:data-maintenance", "check:data-sources"]) {
+        expect(chain.has(audit), audit).toBe(false);
+      }
     }
   });
 

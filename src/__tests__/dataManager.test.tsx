@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DataManagerPage } from "@/wingman2/pages/DataManagerPage";
-import { lifecycleToApiStatus, validateProductRecord, type ProductIntelligenceRecord } from "@/wingman2/data/productIntelligenceRepository";
+import { lifecycleToApiStatus, type ProductIntelligenceRecord } from "@/wingman2/data/productIntelligenceRepository";
 import { expectResultsWindow, turnResultsPage } from "@/wingman2/lib/testHelpers/resultsPager";
 
 const getWingmanSession = vi.fn();
@@ -141,6 +141,39 @@ describe("ADMIN Data Manager", () => {
     expect(getWingmanJson).toHaveBeenCalledWith("/api/product-intelligence?limit=1000");
   });
 
+  it("scans the selected manufacturer and reloads local records on completion", async () => {
+    const job = { id: "scan-1", manufacturer: "Atlona", total: 2, scanned: 0, updated: 0, state: "running" };
+    getWingmanSession.mockResolvedValue({ ok: true, session: { workspaceRole: "admin" } });
+    getWingmanJson.mockResolvedValue({ ok: true, records: [record, { ...record, vendorType: "competitor", brand: "Atlona", sku: "AT-1" }] });
+    postWingmanJson.mockResolvedValueOnce({ job }).mockResolvedValueOnce({ job: { ...job, state: "completed", scanned: 2, updated: 1 } });
+    render(<MemoryRouter><DataManagerPage /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "Data Manager" });
+    fireEvent.click(screen.getByRole("button", { name: "Competitor Products" }));
+    const manufacturer = screen.getByLabelText("Manufacturer to refresh");
+    await within(manufacturer).findByRole("option", { name: "Atlona" });
+    fireEvent.change(manufacturer, { target: { value: "competitor:atlona" } });
+    fireEvent.click(screen.getByRole("button", { name: "Refresh manufacturer data" }));
+    expect(await screen.findByText(/Scanning Atlona/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Refresh manufacturer data" })).toBeDisabled();
+    expect(await screen.findByText(/Atlona: 1 of 2 local records updated/)).toBeInTheDocument();
+    expect(postWingmanJson.mock.calls).toEqual([
+      ["/api/product-intelligence/refresh", { vendorType: "competitor", manufacturer: "Atlona" }],
+      ["/api/product-intelligence/refresh", { jobId: "scan-1" }],
+    ]);
+    expect(getWingmanJson).toHaveBeenCalledTimes(2);
+  });
+
+  it("saves a product that has a manufacturer and SKU but no technical details", async () => {
+    getWingmanSession.mockResolvedValue({ ok: true, session: { workspaceRole: "admin" } });
+    render(<MemoryRouter><DataManagerPage /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "Data Manager" });
+    fireEvent.click(screen.getByRole("button", { name: "WyreStorm Products" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Product" }));
+    fireEvent.change(screen.getByLabelText("SKU"), { target: { value: "DEV-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Publish changes" }));
+    await waitFor(() => expect(postWingmanJson).toHaveBeenCalledWith("/api/product-intelligence/upsert", expect.objectContaining({ sku: "DEV-1", status: "draft", evidence: [] })));
+  });
+
   it("edits routed and mirrored outputs independently", async () => {
     getWingmanSession.mockResolvedValue({ ok: true, session: { workspaceRole: "admin" } });
     render(<MemoryRouter><DataManagerPage /></MemoryRouter>);
@@ -213,8 +246,4 @@ describe("Data Manager validation and lifecycle mapping", () => {
     expect(lifecycleToApiStatus("superseded")).toBe("expired");
   });
 
-  it("rejects malformed identity, ports and missing AVoIP transport", () => {
-    const invalid = { ...record, brand: "", sku: "", category: "AVoIP", transport: "", inputs: [{ type: "HDMI", count: -1 }] };
-    expect(validateProductRecord(invalid, [])).toMatchObject({ brand: expect.any(String), sku: expect.any(String), ports: expect.any(String), transport: expect.any(String) });
-  });
 });

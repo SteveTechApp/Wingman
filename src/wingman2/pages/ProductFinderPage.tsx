@@ -1,19 +1,11 @@
-import { PresentationSystemResult } from "./productFinder/PresentationSystemResult";
-import { presentationProductLabel, recommendPresentationSystem } from "./productFinder/productFinderPresentation";
+import { recommendPresentationSystem } from "./productFinder/productFinderPresentation";
 import { extenderQualificationQuestions, isExtenderQualification } from "../lib/avExtenderModes";
-import { ProductFinderPhoto } from "./productFinder/ProductFinderPhoto";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowLeft, ArrowRight, AudioLines, Cable, Camera, Check, CircleHelp,
-  Copy, Grid2X2, LayoutGrid, Monitor, Network, Presentation,
-  SlidersHorizontal, Usb, Zap,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleHelp } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { ProductWorkspaceHeader, ProductWorkspaceNav } from "../components/ProductWorkspaceChrome";
 import { loadWingmanProductSelectorDecisions, type ProductSelectorDecision } from "../lib/productSelectorEngine";
-import { ProductAssuranceBadge } from "../components/ProductAssuranceBadge";
-import { getProductAssurance } from "../lib/productAssurance";
 import { loadProductIntelligenceSummaryWithDetail } from "../lib/productIntelligenceIndexCache";
 import {
   finderConnectionLabels,
@@ -23,99 +15,26 @@ import {
   type FinderNeed,
 } from "./productFinder/productFinderRanking";
 import { finderFeatureQuestions, meetsFinderFeatureAnswers, readFinderFeatureFacts, type FinderFeatureAnswers } from "./productFinder/productFinderFeatures";
-import { ProductFinderFeatureFacts, ProductFinderRequirements } from "./productFinder/ProductFinderRequirements";
 import { readMatrixCount } from "./productFinder/productFinderMatrix";
-import { selectedSplitterRequirements, splitterRequirementFields, type SplitterAnswers } from "./productFinder/productFinderSplitter";
+import { selectedSplitterRequirements, type SplitterAnswers } from "./productFinder/productFinderSplitter";
 import {
   getFinderWorkflowQuestions, isFinderConnectionPriority, isFinderRefinement,
   isFinderStrictWorkflowOption, isSplitterWorkflow,
 } from "./productFinder/productFinderWorkflows";
 
-const functions: Array<{ id: FinderNeed; label: string; detail: string; icon: typeof Cable }> = [
-  { id: "extend", label: "Extend a signal", detail: "Connect a screen, camera or other device that is too far away for a normal cable.", icon: Cable },
-  { id: "duplicate", label: "Duplicate a source", detail: "Send one source to multiple displays.", icon: Copy },
-  { id: "matrix", label: "Matrix switching", detail: "Route multiple sources to one or more outputs.", icon: Grid2X2 },
-  { id: "network", label: "AV over IP", detail: "Distribute AV across an Ethernet network.", icon: Network },
-  { id: "camera", label: "Camera systems", detail: "Connect PTZ, NDI or conferencing cameras.", icon: Camera },
-  { id: "present", label: "Presentation / BYOD", detail: "Share laptops over HDMI, USB-C or wirelessly.", icon: Presentation },
-  { id: "wall", label: "Video wall / multiview", detail: "Build layouts across several displays.", icon: LayoutGrid },
-  { id: "sound", label: "Audio", detail: "Amplify, process or distribute room sound.", icon: AudioLines },
-  { id: "usb", label: "USB / KVM", detail: "Extend or switch USB devices and peripherals.", icon: Usb },
-  { id: "control", label: "Control", detail: "Operate AV equipment and room systems.", icon: SlidersHorizontal },
-  { id: "not-sure", label: "I’m not sure yet", detail: "Start broad and review possible matches.", icon: CircleHelp },
-];
-
-const connectionOptions = Object.keys(finderConnectionLabels) as FinderConnection[];
-const connectionIcons: Record<FinderConnection, typeof Cable> = {
-  hdmi: Monitor,
-  "usb-c": Cable,
-  hdbaset: Cable,
-  fibre: Cable,
-  "usb-kvm": Usb,
-  network: Network,
-  dante: AudioLines,
-  poe: Zap,
-  control: SlidersHorizontal,
-};
-
-type FinderStage = "function" | "workflow" | "qualification" | "narrow" | "results";
-
-const plainProductQuestions: Record<string, string> = {
-  "extension-media": "What cable is already in place?",
-  "extension-package": "Which part do you need?",
-  "video-mode": "What picture quality is needed?",
-  "video-input": "What plug does the source use?",
-  "video-output": "What plug does the display use?",
-  "usb-ports": "What USB plugs need to connect?",
-  "usb-rate": "How fast does the USB connection need to be?",
-  "network-power": "Does the device need power through the network cable?",
-  "audio-output": "How will sound reach the sound system?",
-  hdcp: "Does the source specify a version of HDMI copy protection?",
-  hdr: "Does the source need a particular HDR format?",
-};
-
-const avOverIpQualification = {
-  "network-endpoint": ["Encoder at the source", "Decoder at the display", "Configurable transceiver"],
-  "video-processing": ["Video wall composition", "Multiview", "Seamless switching"],
-  "network-series": ["NetworkHD 100", "NetworkHD 500", "NetworkHD 600"],
-  "network-media": ["Ethernet RJ45", "Fibre SFP / SFP+"],
-} as const;
-
-function workflowOptionIcon(optionId: string, fallback: typeof Cable): typeof Cable {
-  if (/camera|ptz|track/i.test(optionId)) return Camera;
-  if (/audio|dante|speaker|sound/i.test(optionId)) return AudioLines;
-  if (/network|ip|gigabit|10-gig/i.test(optionId)) return Network;
-  if (/usb|kvm/i.test(optionId)) return Usb;
-  if (/wall|display|canvas|multiview|screen|led/i.test(optionId)) return LayoutGrid;
-  if (/presentation|wireless|presenter|laptop/i.test(optionId)) return Presentation;
-  if (/control|serial|ir-|relay/i.test(optionId)) return SlidersHorizontal;
-  if (/matrix|route|capacity|output|input/i.test(optionId)) return Grid2X2;
-  if (/duplicate|same|mirror|two|four|five/i.test(optionId)) return Copy;
-  if (/extend|distance|fibre|fiber|long|short|medium/i.test(optionId)) return Cable;
-  return fallback;
-}
-
-function FinderChoice({
-  label,
-  detail,
-  icon: Icon,
-  selected,
-  onSelect,
-}: {
-  label: string;
-  detail: string;
-  icon: typeof Cable;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button type="button" aria-pressed={selected} className="wm-product-finder-choice" onClick={onSelect}>
-      <span className="wm-product-finder-choice-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.7} /></span>
-      <span className="wm-product-finder-choice-copy"><strong>{label}</strong><small>{detail}</small></span>
-      {selected ? <Check className="wm-product-finder-choice-check" size={15} aria-hidden="true" /> : null}
-    </button>
-  );
-}
+import {
+  FinderChoice,
+  avOverIpQualification,
+  connectionIcons,
+  connectionOptions,
+  functions,
+  plainProductQuestions,
+  workflowOptionIcon,
+  type FinderStage,
+} from "./productFinder/ProductFinderChrome";
+import { ProductFinderMatchList } from "./productFinder/ProductFinderMatchList";
+import { ProductFinderRefinements } from "./productFinder/ProductFinderRefinements";
+import { ProductFinderNarrowStep, ProductFinderQualificationStep } from "./productFinder/ProductFinderSteps";
 
 export function ProductFinderPage() {
   const handoff = useLocation().state;
@@ -373,37 +292,29 @@ export function ProductFinderPage() {
       <ProductWorkspaceNav />
 
       <section className="wm-ui-card wm-product-finder-wizard rounded-2xl border" aria-label="Product Finder wizard" data-testid="product-finder-wizard">
-        {stage === "narrow" ? <>
-          {narrowLoading ? <p className="wm-ui-copy" role="status">Checking which products fit…</p> : narrowQuestion && <>
-            <div className="wm-product-finder-step-heading">
-              <p className="wm-ui-copy">{matchingCandidates.length} products still fit</p>
-              <h2 ref={stepHeading} tabIndex={-1} className="wm-ui-title">{plainProductQuestions[narrowQuestion.id] ?? narrowQuestion.label}</h2>
-            </div>
-            <div className="wm-product-finder-workflow-grid">
-              {narrowQuestion.options.map(({ value, label, count }) => <FinderChoice key={value} label={label}
-                detail={count === 1 ? "1 product fits" : count + " products fit"} icon={LeadFunctionIcon} selected={false}
-                onSelect={() => answerNarrowQuestion(narrowQuestion.id, value)} />)}
-            </div>
-            <div className="wm-product-finder-actions">
-              <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={backFromNarrow}>Back</button>
-              <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => answerNarrowQuestion(narrowQuestion.id)}>Not sure</button>
-              <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={() => setStage("results")}>See matches</button>
-            </div>
-          </>}
-        </> : stage === "qualification" ? <>
-          <div className="wm-product-finder-step-heading">
-            <h2 ref={stepHeading} tabIndex={-1} className="wm-ui-title">{need === "extend" ? "Check the extender requirements" : "Qualify the AV-over-IP endpoint"}</h2>
-            <p className="wm-ui-copy">{need === "extend" ? "Choose the picture quality, cable and any other signals that must travel together. For detailed text or graphics on a 4K screen, check whether you need 4:4:4 colour." : "Enter the requirements you know. Choose an installed NetworkHD series if this endpoint must join an existing system."}</p>
-          </div>
-          {loadState === "loading" || loadingGroupDetails ? <p role="status" className="wm-ui-copy">Reading product specifications…</p> : (
-            <ProductFinderRequirements questions={need === "extend" ? extensionQuestions : qualificationQuestions} answers={featureAnswers} collapsed={false}
-              onChange={(id, values) => setFeatureAnswers((current) => ({ ...current, [id]: values }))} />
-          )}
-          <div className="wm-product-finder-actions justify-between">
-            <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("workflow")}><ArrowLeft size={16} /> Previous question</button>
-            <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={() => setStage("results")}>{need === "extend" ? "See extender matches" : "See endpoint matches"} <ArrowRight size={16} /></button>
-          </div>
-        </> : stage !== "results" ? <>
+        {stage === "narrow" ? (
+          <ProductFinderNarrowStep
+            loading={narrowLoading}
+            question={narrowQuestion}
+            candidateCount={matchingCandidates.length}
+            labels={plainProductQuestions}
+            leadIcon={LeadFunctionIcon}
+            onAnswer={answerNarrowQuestion}
+            onBack={backFromNarrow}
+            onSeeMatches={() => setStage("results")}
+          />
+        ) : stage === "qualification" ? (
+          <ProductFinderQualificationStep
+            need={need}
+            headingRef={stepHeading}
+            loading={loadState === "loading" || loadingGroupDetails}
+            questions={need === "extend" ? extensionQuestions : qualificationQuestions}
+            answers={featureAnswers}
+            onAnswersChange={setFeatureAnswers}
+            onBack={() => setStage("workflow")}
+            onSeeMatches={() => setStage("results")}
+          />
+        ) : stage !== "results" ? <>
           <div className="wm-product-finder-step-navigation">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold wm-ui-kicker">
               <span className={stage === "function" ? "text-cyan-300" : ""}>1 · Product function</span>
@@ -460,95 +371,20 @@ export function ProductFinderPage() {
               <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={startAgain}>Start again</button>
             </div>
           </div>
-          {loadState === "ready" && !loadingGroupDetails && hasRefinements ? <details className="wm-product-finder-refinements">
-            <summary className="cursor-pointer font-bold">Refine matches</summary>
-            {splitterWorkflow ? <fieldset>
-              <legend className="text-sm font-bold">HDMI splitter requirements</legend>
-              <div className="wm-product-finder-requirements-grid">
-                {splitterRequirementFields.map(({ id, label, options }) => <label key={id} className="wm-product-finder-field text-sm">
-                  {label}
-                  <select className="wm-ui-input w-full" value={splitterAnswers[id] ?? ""}
-                    onChange={(event) => setSplitterAnswers((current) => ({ ...current, [id]: event.target.value }))}>
-                    <option value="">No requirement specified</option>
-                    {options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                  </select>
-                </label>)}
-              </div>
-            </fieldset> : null}
-            {availableConnections.length ? <fieldset>
-              <legend className="text-sm font-bold">Optional connection priorities</legend>
-              <div className="wm-product-finder-connection-grid">
-              {availableConnections.map((connection) => {
-                const selected = connections.includes(connection);
-                const Icon = connectionIcons[connection];
-                return <button key={connection} type="button" aria-pressed={selected}
-                  className="wm-product-finder-connection"
-                  onClick={() => setConnections((current) => selected ? current.filter((item) => item !== connection) : [...current, connection])}>
-                  <Icon size={15} aria-hidden="true" />
-                  <span className="wm-product-finder-connection-label">{finderConnectionLabels[connection]}</span>
-                  <span className="wm-product-finder-connection-state" aria-hidden="true">{selected ? <Check size={13} /> : null}</span>
-                </button>;
-              })}
-              </div>
-            </fieldset> : null}
-            <ProductFinderRequirements
-              questions={visibleRequirements} answers={featureAnswers} collapsed={splitterWorkflow}
-              onChange={(id, values) => setFeatureAnswers((current) => ({ ...current, [id]: values }))} />
-            {hasSplitterRequirements || groupRequirements.length > 0 ? <p className="wm-ui-copy text-sm" role="status">
-              {matchingCandidates.length === 1 ? "1 model matches these requirements." : `${matchingCandidates.length} models match these requirements.`}
-            </p> : null}
-          </details> : null}
-          {loadState === "loading" || loadingGroupDetails ? <p className="wm-ui-copy m-0" role="status">Checking the WyreStorm range…</p> : loadState === "error" ? <div className="wm-ui-card wm-product-finder-result" role="alert">
-            <strong>Product information is unavailable.</strong>
-            <p className="wm-ui-copy">Try again in a moment or browse the catalogue.</p>
-            <div className="wm-product-finder-actions"><Link className="wm-ui-button wm-ui-button-secondary" to={routeCatalogByKey.catalogBrowser.path}>Browse the catalogue</Link></div>
-          </div> : lead ? <>
-            <article className="wm-product-finder-result--lead" data-testid="product-finder-lead"
-              aria-labelledby="product-finder-recommended-label product-finder-recommended-name">
-              <header className="wm-product-finder-result-heading wm-product-finder-photo-layout">
-                <div>
-                  <span id="product-finder-recommended-label" className="wm-product-finder-result-label">
-                    <LeadFunctionIcon size={16} strokeWidth={1.8} aria-hidden="true" /> Recommended match
-                  </span>
-                  <h3 id="product-finder-recommended-name" className="wm-ui-title">{(need === "present" && presentationProductLabel(lead.sku)) || String(leadProduct?.name || leadProduct?.title || lead.sku)}</h3>
-                  <p className="wm-product-finder-result-sku font-mono">{lead.sku}</p>
-                </div>
-                <ProductFinderPhoto key={lead.sku} sku={lead.sku} />
-              </header>
-              {lead.extensionMode || lead.presentationEvidence ? <p className="wm-ui-copy text-sm">{lead.extensionMode ?? lead.presentationEvidence}</p> : null}
-              {lead.splitterCapabilities.length ? <p className="wm-ui-copy text-sm">{lead.splitterCapabilities.join(" · ")}</p> : null}
-              <div className="wm-product-finder-result-notes">
-                <details className="text-sm">
-                  <summary className="cursor-pointer font-bold">Why it came up</summary>
-                  {leadSummary ? <p className="wm-ui-copy">{leadSummary}</p> : null}
-                  <ul className="grid gap-2 wm-ui-copy">
-                    {lead.finderReasons.filter(reason => reason !== lead.extensionMode && reason !== lead.presentationEvidence).map((reason) => <li key={reason}>{reason}</li>)}
-                    {groupRequirements.length ? <li>Product evidence confirms {groupRequirements.join(" · ")}.</li> : null}
-                  </ul>
-                  <p className="wm-ui-copy">Confirm the connections, device count and cable distance before specifying it.</p>
-                </details>
-                {!lead.extensionMode && !lead.presentationEvidence ? <ProductFinderFeatureFacts facts={factsBySku.get(lead.sku) ?? []} /> : null}
-              </div>
-              <div className="wm-product-finder-actions"><Link className="wm-ui-button wm-ui-button-primary" to={`${routeCatalogByKey.productCallCards.path}/${encodeURIComponent(lead.sku)}`}>Open product details <ArrowRight size={16} /></Link><Link className="wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.discovery.path}?expert=1`}>Continue in Expert view</Link><ProductAssuranceBadge sku={lead.sku} productAssurance={getProductAssurance(lead.sku)} compact /></div>
-            </article>
-            {ranked.length > 1 ? <section className="wm-ui-card wm-product-finder-result" aria-label="Other product matches">
-              <h3 className="font-bold">Other product matches</h3>
-              <ul className="wm-product-finder-alternatives">{ranked.slice(1).map((candidate) => <li key={candidate.sku} className="wm-product-finder-alternative">
-                <span className="wm-product-finder-alternative-art" aria-hidden="true"><LeadFunctionIcon size={18} /></span>
-                <div className="wm-product-finder-alternative-name">
-                  <strong>{(need === "present" && presentationProductLabel(candidate.sku)) || String(candidate.product.name || candidate.product.title || candidate.sku)}</strong>
-                  <small className="block font-mono wm-ui-copy">{candidate.sku}</small>
-                  {candidate.splitterCapabilities.length ? <small className="block wm-ui-copy">{candidate.splitterCapabilities.join(" · ")}</small> : null}
-                  {candidate.extensionMode || candidate.presentationEvidence ? <small className="block wm-ui-copy">{candidate.extensionMode ?? candidate.presentationEvidence}</small> : <ProductFinderFeatureFacts facts={factsBySku.get(candidate.sku) ?? []} />}
-                </div>
-                <Link to={`${routeCatalogByKey.productCallCards.path}/${encodeURIComponent(candidate.sku)}`} className="text-sm text-cyan-200" aria-label={`Product details for ${candidate.sku}`}>Product details <ArrowRight size={13} className="inline" /></Link>
-              </li>)}</ul>
-            </section> : null}
-          </> : system ? <PresentationSystemResult system={system} /> : <div className="wm-ui-card wm-product-finder-result">
-            <strong>{need === "extend" ? "No documented extender mode matches these requirements." : need === "present" ? "No documented presentation product or combination matches these requirements." : strictWorkflowRequirements.length ? "No product record confirms the selected requirements." : "No eligible product surfaced for these answers."}</strong>
-            <p className="wm-ui-copy">{need === "extend" ? "Check the exact cable length and the device requirements. Open Expert view if the job needs multiple products." : need === "present" ? "Review the answers or open Expert view to design a system with multiple products." : strictWorkflowRequirements.length ? `No eligible WyreStorm product confirms all of these requirements together. ${strictWorkflowRequirements.join(" · ")}` : "Review the requested product function and answers, or browse the catalogue."}</p>
-            <div className="wm-product-finder-actions"><Link className="wm-ui-button wm-ui-button-secondary" to={routeCatalogByKey.catalogBrowser.path}>Browse the catalogue</Link></div>
-          </div>}
+          {loadState === "ready" && !loadingGroupDetails && hasRefinements ? <ProductFinderRefinements splitterWorkflow={splitterWorkflow} splitterAnswers={splitterAnswers} setSplitterAnswers={setSplitterAnswers} availableConnections={availableConnections} connections={connections} setConnections={setConnections} connectionIcons={connectionIcons} visibleRequirements={visibleRequirements} featureAnswers={featureAnswers} setFeatureAnswers={setFeatureAnswers} hasSplitterRequirements={hasSplitterRequirements} groupRequirements={groupRequirements} matchingCandidates={matchingCandidates.length} /> : null}
+          <ProductFinderMatchList
+            loading={loadState === "loading" || loadingGroupDetails}
+            error={loadState === "error"}
+            lead={lead}
+            ranked={ranked}
+            system={system}
+            need={need}
+            leadSummary={leadSummary}
+            groupRequirements={groupRequirements}
+            factsBySku={factsBySku}
+            strictWorkflowRequirements={strictWorkflowRequirements}
+            leadIcon={LeadFunctionIcon}
+          />
         </>}
       </section>
     </main>

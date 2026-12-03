@@ -1,6 +1,6 @@
 name: WyreStorm Evidence Freshness
 
-# Nightly freshness gate for the governed WyreStorm data. The evidence
+# Manually dispatched freshness audit for the governed WyreStorm data. The evidence
 # URLs in data/governance/wyrestorm-technical-profiles.json point at official
 # product pages; the audit found such pages silently returning 404 (NHD-E
 # series). This job live-checks every evidence URL on both sides of the trust
@@ -21,10 +21,6 @@ name: WyreStorm Evidence Freshness
 # away.
 
 on:
-  schedule:
-    # 03:00 UTC daily - quiet for the EU/US sales day and outside page-fetch
-    # peak hours on the official site.
-    - cron: '0 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,7 +28,6 @@ permissions:
 
 jobs:
   evidence-freshness:
-    if: vars.WINGMAN_ENABLE_DATA_GATES == 'true'
     name: Evidence liveness + governed + competitor drift
     runs-on: ubuntu-latest
     steps:

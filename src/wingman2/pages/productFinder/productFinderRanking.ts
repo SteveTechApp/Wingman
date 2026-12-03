@@ -63,7 +63,7 @@ export const finderConnectionLabels: Record<FinderConnection, string> = {
   control: "RS-232 / control",
 };
 
-type RankedFinderProduct = ProductSelectorDecision & {
+export type RankedFinderProduct = ProductSelectorDecision & {
   extensionReach?: number;
   extensionMode?: string;
   presentationEvidence?: string;

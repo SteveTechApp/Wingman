@@ -387,3 +387,11 @@ the address, which is usually enough to find the exact state you were in.
 - Project stages and statuses: [`PROJECT_LIFECYCLE_DICTIONARY.md`](./PROJECT_LIFECYCLE_DICTIONARY.md)
 - Competitor compare behaviour: [`COMPARE_FEATURE.md`](./COMPARE_FEATURE.md)
 - Survey and site review: [`PROJECT_SURVEY.md`](./PROJECT_SURVEY.md)
+
+## Refresh local product data
+
+In **Data Manager**, open **WyreStorm Products** or **Competitor Products**.
+Choose a manufacturer in **Manufacturer to refresh**, then select **Refresh
+manufacturer data**. Wingman checks manufacturer sources for the SKUs you
+already have and shows how many local records it updated. Open **Latest
+manufacturer scan** in the product editor to read the captured details.

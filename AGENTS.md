@@ -625,7 +625,11 @@ states is one they trust by mistake.
   job, and a byte hunt should start from a reading rather than from the total.
 - The style-drift baseline counts page-scoped rule blocks, so it is raised
   deliberately, one rule at a time, and never as a target.
-- The vendor refresh sanity gate compares captured specification-line coverage,
+- Development product records can be incomplete. Their release audits are
+  opt-in. Data Manager scans manufacturer sources for existing local SKUs and
+  records the latest capture without assigning lifecycle or approval.
+  [Narrative](docs/QUALITY_GATES.md)
+- The opt-in vendor refresh sanity gate compares captured specification-line coverage,
   not serialized profile size: verbose marketing copy and catalogue-wide tag
   clouds can shrink while product-scoped technical evidence stays complete. A
   live page that loses more than 40% of its previously captured spec lines is

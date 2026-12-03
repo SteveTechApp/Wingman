@@ -5,11 +5,6 @@ import { downloadBlob } from "../../lib/downloadBlob";
 import { confirmGovernedProfile } from "../../api/wingmanApi";
 import {
   governedProfileFieldApplicability,
-  VERIFIED_EVIDENCE_WARN_AFTER_DAYS,
-  VERIFIED_EVIDENCE_FAIL_AFTER_DAYS,
-  verifiedEvidenceFreshnessFor,
-  verifiedEvidenceFreshnessLabel,
-  type EvidenceFreshnessState,
 } from "../../lib/governedConfirmationBacklog";
 import { confirmationGroupView, confirmationRowTagsForSku, type GroupingKind } from "../../lib/governedConfirmationBatches";
 import { PagedItems } from "../PagedItems";
@@ -273,7 +268,6 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
   const [auditNotice, setAuditNotice] = useState("");
   const [auditConflicts, setAuditConflicts] = useState<Set<string>>(new Set());
   const [onlyAuditConflicts, setOnlyAuditConflicts] = useState(false);
-  const [freshnessFilter, setFreshnessFilter] = useState<"" | EvidenceFreshnessState>("");
   const profiles = useMemo(() => publishedProfiles.flatMap((profile) => {
     const draft = workingCopy[profile.sku];
     return draft === null ? [] : [draft ?? profile];
@@ -343,9 +337,6 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
       list = list.filter((p) => p.status === statusFilter);
     }
 
-    if (freshnessFilter) {
-      list = list.filter((p) => verifiedEvidenceFreshnessFor(p) === freshnessFilter);
-    }
 
     if (batchScope || batchFilter === "ungrouped") {
       const batchSkus = new Set(batchScope?.skus ?? groupView.ungrouped.map(({ sku }) => sku));
@@ -359,7 +350,7 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
       if (sa !== sb) return sa - sb;
       return a.sku.localeCompare(b.sku);
     });
-  }, [query, classFilter, statusFilter, freshnessFilter, batchScope, batchFilter, groupView, profiles, onlyAuditConflicts, auditConflicts]);
+  }, [query, classFilter, statusFilter, batchScope, batchFilter, groupView, profiles, onlyAuditConflicts, auditConflicts]);
 
   const toggleSelect = useCallback((sku: string) => {
     setSelectedSkus((prev) => {
@@ -449,12 +440,11 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
     setQuery("");
     setClassFilter("");
     setStatusFilter("");
-    setFreshnessFilter("");
     setBatchFilter("");
     setOnlyAuditConflicts(false);
   }
 
-  const hasFilters = Boolean(query || classFilter || statusFilter || freshnessFilter || batchFilter || onlyAuditConflicts);
+  const hasFilters = Boolean(query || classFilter || statusFilter || batchFilter || onlyAuditConflicts);
   const selectedMatches = filtered.filter(({ sku }) => selectedSkus.has(sku)).length;
 
   const classCounts = useMemo(() => {
@@ -475,22 +465,9 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
     return counts;
   }, [profiles]);
 
-  // Evidence-freshness lanes over the confirmed backlog: a human-verified
-  // profile still ages, and its official-page evidence can go stale or rot.
-  // Same thresholds the CI gate enforces, so the dashboard and the gate can
-  // never disagree on which profiles need a refresh pass.
-  const freshnessCounts = useMemo(() => {
-    const counts: Record<string, number> = { stale: 0, expired: 0 };
-    for (const p of profiles) {
-      const lane = verifiedEvidenceFreshnessFor(p);
-      if (lane) counts[lane] += 1;
-    }
-    return counts as Record<EvidenceFreshnessState, number>;
-  }, [profiles]);
 
   const toggleStatusFilter = useCallback((status: string) => {
     setStatusFilter((current) => current === status ? "" : status);
-    setFreshnessFilter("");
   }, []);
   const startEditing = useCallback((profile: GovernedProfile) => {
     setExpandedSku(null);
@@ -542,14 +519,6 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
             aria-label={`Filter by ${statusLabel(status)} status (${statusCounts[status] ?? 0} profiles)`}
             aria-pressed={statusFilter === status} onClick={() => toggleStatusFilter(status)}>
             <strong>{statusCounts[status] ?? 0}</strong>{" "}<span>{status === "review-required" ? "Review required" : "Warnings"}</span>
-          </button>
-        ))}
-        {(["stale", "expired"] as const).filter((lane) => freshnessCounts[lane] > 0).map((lane) => (
-          <button type="button" className="wm-governed-summary-filter" key={lane}
-            aria-label={`Filter by ${verifiedEvidenceFreshnessLabel(lane)} status (${freshnessCounts[lane]} profiles)`}
-            aria-pressed={freshnessFilter === lane}
-            onClick={() => { setStatusFilter(""); setFreshnessFilter((current) => current === lane ? "" : lane); }}>
-            <strong>{freshnessCounts[lane]}</strong>{" "}<span>{verifiedEvidenceFreshnessLabel(lane)}</span>
           </button>
         ))}
       </div>
@@ -619,14 +588,14 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
           </label>
           <label>
             <span>Review status</span>
-            <select aria-label="Status filter" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setFreshnessFilter(""); }}>
+            <select aria-label="Status filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
               <option value="">All statuses</option>
               {STATUSES.map((status) => <option key={status} value={status}>{statusLabel(status)} ({statusCounts[status] ?? 0})</option>)}
             </select>
           </label>
         </div>
         <div className="wm-governed-results-bar">
-          <span role="status">{filtered.length} of {profiles.length} profiles{freshnessFilter ? ` · ${verifiedEvidenceFreshnessLabel(freshnessFilter)}` : ""}</span>
+          <span role="status">{filtered.length} of {profiles.length} profiles</span>
           {hasFilters ? <button type="button" onClick={resetFilters}>Clear filters</button> : null}
         </div>
         <div className="wm-governed-working-note">
@@ -661,7 +630,7 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
           </div>
         ) : null}
         {filtered.length ? (
-          <PagedItems items={filtered} pageSize={12} resetKey={JSON.stringify([query, classFilter, statusFilter, freshnessFilter, batchFilter, grouping, onlyAuditConflicts])}>
+          <PagedItems items={filtered} pageSize={12} resetKey={JSON.stringify([query, classFilter, statusFilter, batchFilter, grouping, onlyAuditConflicts])}>
             {(pageProfiles) => (
               <div className="wm-data-table-scroll">
                 <table className="wm-governed-table">
@@ -748,7 +717,6 @@ const ProfileRow = memo(function ProfileRow({
 }) {
   const inp = profile.inputCount ?? inputCount(profile);
   const out = profile.outputCount ?? outputCount(profile);
-  const freshness = verifiedEvidenceFreshnessFor(profile);
   const tags = rowTagsForSku(profile.sku);
 
   return (
@@ -770,17 +738,7 @@ const ProfileRow = memo(function ProfileRow({
         </td>
         <td>
           <span className={`wm-status ${statusClass(profile.status)}`}>{statusLabel(profile.status)}</span>
-          {freshness || isDraft ? (
-            <span className="wm-governed-row-tags">
-              {freshness ? <span className="wm-governed-row-tag wm-governed-freshness" data-freshness={freshness}
-                title={freshness === "expired"
-                  ? `Evidence is ${VERIFIED_EVIDENCE_FAIL_AFTER_DAYS}+ days old or undated`
-                  : `Evidence is ${VERIFIED_EVIDENCE_WARN_AFTER_DAYS}+ days old`}>
-                {verifiedEvidenceFreshnessLabel(freshness)}
-              </span> : null}
-              {isDraft ? <span className="wm-governed-draft-tag">Working copy</span> : null}
-            </span>
-          ) : null}
+          {isDraft ? <span className="wm-governed-draft-tag">Working copy</span> : null}
         </td>
         <td className="wm-governed-technical-column"><small>{profile.transport?.join(", ") || "—"}</small></td>
         <td className="wm-governed-technical-column">
