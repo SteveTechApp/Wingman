@@ -1,3 +1,4 @@
+import { projectRouteCableCheck } from "./projectRouteCableCheck";
 import { describe, expect, it } from "vitest";
 import {
   createBlankProjectTopology,
@@ -135,6 +136,29 @@ describe("project topology discovery model", () => {
 
     expect(projectTopologyConnectionTypes(topology)).toContain("IP AV-VLAN");
     expect(projectTopologyMissingInformation(topology).some((item) => /network ownership|multicast|IGMP/i.test(item))).toBe(true);
+  });
+
+  it("uses the selected source families and their quantities for the source schedule", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        "source-device-workflows": ["room-pc-uc-source", "signage-media-players"],
+        "source-type-quantity-signage-media-players": "3",
+      },
+      notes: {},
+    });
+    expect(topology.devices.find(device => device.id === "device-workflow-room-pc-uc-source")?.quantity).toBe(1);
+    expect(topology.devices.find(device => device.id === "device-workflow-signage-media-players")?.quantity).toBe(3);
+    expect(topology.devices.some(device => device.id.startsWith("device-unconfirmed-source-"))).toBe(false);
+  });
+
+  it("uses the primary screens and repeater range to size a provisional display schedule", () => {
+    const answers = { "primary-display": "dual-large-flat-panels", "repeater-displays": "one-two-repeater-displays" };
+    const count = (extra: Record<string, string> = {}) => generateProjectTopologyFromDiscovery({
+      answers: { ...answers, ...extra },
+      notes: {},
+    }).devices.filter(device => device.category === "display").length;
+    expect(count()).toBe(3);
+    expect(count({ "display-count-exact": "4" })).toBe(4);
   });
 
   it("exports devices and labelled paths for Visual Design Studio", () => {
@@ -392,4 +416,38 @@ describe("projectTopologySurveyState", () => {
   it("does not flag a topology with no connections", () => {
     expect(projectTopologySurveyState(createBlankProjectTopology()).needsSurvey).toBe(false);
   });
+});
+
+it("checks room routes against the recorded signal, transport and wired channel", () => {
+  const measured = {
+    id: "route", fromDeviceId: "from", toDeviceId: "to",
+    services: ["video"], lengthMode: "confirmed", status: "confirmed",
+    transport: "hdbaset-2", videoTiming: "4k30", cableCategory: "Cat5e", lengthMetres: 95,
+  } as const;
+  const route = { ...measured, services: [...measured.services] };
+  expect(projectRouteCableCheck(route)).toMatchObject({ blocked: true, detail: expect.stringContaining("90 m") });
+  expect(projectRouteCableCheck({ ...route, transport: "hdbaset-3", cableCategory: "Cat6A" })?.blocked).toBe(false);
+  expect(projectRouteCableCheck({ ...route, transport: "ip-av-vlan", lengthMetres: 101 })?.blocked).toBe(true);
+  expect(projectRouteCableCheck({ ...route, transport: "ip-av-vlan", cableCategory: undefined, lengthMetres: 101 })?.blocked).toBe(false);
+  expect(projectRouteCableCheck({ ...route, transport: "hdmi", services: ["video", "usb-3"] })?.blocked).toBe(true);
+});
+
+it("drafts separate encoder and decoder network channels when AV-over-IP is requested", () => {
+  const topology = generateProjectTopologyFromDiscovery({
+    application: "av-over-ip",
+    answers: { sources: "one-source", displays: "one-display", "byod-connection-points": "byod-hdmi-input" },
+  });
+  const encoder = topology.devices.find(device => device.category === "avoip-encoder");
+  const decoder = topology.devices.find(device => device.category === "avoip-decoder");
+  expect(encoder).toBeDefined();
+  expect(decoder).toBeDefined();
+  expect(topology.connections).toContainEqual(expect.objectContaining({
+    fromDeviceId: encoder!.id, toDeviceId: "device-av-network", transport: "ip-av-vlan", lengthMode: "unknown",
+  }));
+  expect(topology.connections).toContainEqual(expect.objectContaining({
+    fromDeviceId: "device-av-network", toDeviceId: decoder!.id, transport: "ip-av-vlan", lengthMode: "unknown",
+  }));
+  expect(topology.connections).toContainEqual(expect.objectContaining({
+    fromDeviceId: decoder!.id, toDeviceId: "device-display-1", transport: "hdmi",
+  }));
 });

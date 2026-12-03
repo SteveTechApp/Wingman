@@ -46,6 +46,17 @@ const WIDGET = `src/wingman2/components/widget.css`;
 const COMPONENT = `src/wingman2/components/Widget.tsx`;
 
 describe("dead CSS detection", () => {
+  it("reads UI components in a nested data folder without using the root data exports as markup", () => {
+    const files = {
+      [THEME]: ".fixture-profile { display: grid; }\n.fixture-export { color: red; }",
+      "src/wingman2/components/data/Profile.tsx": '<section className="fixture-profile" />',
+      "data/export.json": '{"className":"fixture-export"}',
+    };
+    for (const root of [sandbox(files), gitSandbox(files, Object.keys(files))]) {
+      expect(collectDeadSelectors(root).map(({ selector }) => selector)).toEqual([".fixture-export"]);
+    }
+  });
+
   it("finds unused selectors and keeps live, dynamic and library classes", () => {
     const root = sandbox({
       [THEME]: [

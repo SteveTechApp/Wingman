@@ -1,10 +1,20 @@
+import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createBlankProjectTopology } from "../../lib/projectTopology";
 import { getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import type { DiscoveryAnswers } from "./discoveryTypes";
 import { DiscoveryExpertBuilder } from "./DiscoveryExpertBuilder";
 
 describe("expert room builder", () => {
+  it("disables Save room brief while the write is in flight", () => {
+    render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})} answers={{}} notes={{}} confirmed={{}}
+      topology={createBlankProjectTopology()} issues={[]} onAnswersChange={vi.fn()} onNotesChange={vi.fn()}
+      onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()} savePending
+      onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />);
+    expect(screen.getByRole("button", { name: "Save room brief" })).toBeDisabled();
+  });
+
   it("groups the shared discovery questions into editable engineering sections", () => {
     const onAnswersChange = vi.fn();
     render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})} answers={{}} notes={{}} confirmed={{}}
@@ -12,9 +22,13 @@ describe("expert room builder", () => {
       onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()} onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />);
 
     expect(screen.getByRole("region", { name: "Expert room design" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /Displays & cameras/ }));
-    expect(screen.getByRole("heading", { name: "Screens, projectors, camera views, positions and use" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "What are the room's primary display(s)?" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Room requirements" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Meeting room \/ boardroom/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next: Site conditions" }));
+    expect(screen.getByRole("heading", { name: "Site conditions" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: /Displays & viewing/ }));
+    expect(screen.getByRole("heading", { name: "What is the primary display arrangement?" })).toBeVisible();
     expect(screen.getByRole("button", { name: /One large flat panel display/ })).toBeVisible();
   });
 
@@ -30,4 +44,34 @@ describe("expert room builder", () => {
     expect(screen.getByText("Check on site")).toBeVisible();
     expect(screen.getByText("This changes if")).toBeVisible();
   });
+});
+
+it("sets the camera band from an exact count and keeps the current link stable after option changes", () => {
+  function Survey() {
+    const [answers, setAnswers] = useState<DiscoveryAnswers>({
+      opportunity: "meeting-room", "uc-purpose": ["video-conferencing"], "uc-camera": ["usb-ptz-camera"],
+    });
+    return <DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", answers)} answers={answers}
+      notes={{}} confirmed={{}} topology={createBlankProjectTopology()} issues={[]} onAnswersChange={setAnswers}
+      onNotesChange={vi.fn()} onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()}
+      onSave={vi.fn()} onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" initialQuestionId="uc-purpose" />;
+  }
+  render(<Survey />);
+  fireEvent.change(screen.getByRole("combobox", { name: "Question in this section" }), { target: { value: "uc-camera-count" } });
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Exact number of cameras" }), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply quantity" }));
+  expect(screen.getByRole("button", { name: /Three or four cameras/ })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+  expect(document.getElementById("expert-question-uc-multi-camera-path")).toBeVisible();
+});
+
+it("returns from a review check to its owning question", () => {
+  render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("", {})} answers={{}} notes={{}} confirmed={{}}
+    topology={createBlankProjectTopology()} issues={[{ kind: "underspecified", questionIds: ["locations-connections"],
+      title: "Location is open", detail: "The equipment position is missing.", followUpQuestion: "Where will the main rack go?" }]}
+    onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()}
+    onTopologyChange={vi.fn()} onSave={vi.fn()} onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />);
+  fireEvent.click(screen.getByRole("button", { name: /Review & validation/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Open positions/ }));
+  expect(document.getElementById("expert-question-locations-connections")).toBeVisible();
 });

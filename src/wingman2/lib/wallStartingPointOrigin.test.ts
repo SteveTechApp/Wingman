@@ -50,7 +50,7 @@ describe("wallStartingPointDrift", () => {
     const drift = wallStartingPointDrift(origin, preset.requirements)!;
 
     expect(drift.changes).toEqual([]);
-    expect(drift.text).toBe(`No answers changed since you picked ${preset.label}.`);
+    expect(drift.text).toBe("All answers match this starting point.");
   });
 
   it("names each answer the room changed, with the card's answer beside it", () => {
@@ -59,7 +59,7 @@ describe("wallStartingPointDrift", () => {
     expect(drift.changes).toEqual([
       { key: "sources", label: "Sources", from: `${preset.requirements.sources}`, to: `${preset.requirements.sources + 2}` },
     ]);
-    expect(drift.text).toBe(`1 answer changed since you picked ${preset.label}.`);
+    expect(drift.text).toBe("1 answer differs from this starting point.");
   });
 
   it("does not count the site's measurements as answers", () => {
@@ -104,7 +104,7 @@ describe("wallStartingPointDrift", () => {
     const drift = wallStartingPointDrift(origin, changed({ sources: 6, mapping: "fill" }))!;
 
     expect(drift.changes).toHaveLength(2);
-    expect(drift.text).toBe(`2 answers changed since you picked ${preset.label}.`);
+    expect(drift.text).toBe("2 answers differ from this starting point.");
   });
 
   it("measures against the card's brief, not the whole saved model", () => {

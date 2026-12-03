@@ -1,6 +1,8 @@
 export type RequirementAnalysis = {
   requirements: string[];
   unknowns: string[];
+  system: "presentation" | "wall" | "capture" | "meeting" | "routing" | "unknown";
+  wirelessPresentation: boolean;
 };
 
 function unique(values: string[]) {
@@ -96,6 +98,21 @@ function extractCounts(text: string): { sourceCount?: number; displayCount?: num
 }
 
 const DISTANCE_PATTERN = /(\d+(?:\.\d+)?)\s*(?:m|metres|meters|ft|feet|metre|meter)\b/i;
+const WALL = /\b(?:video[\s-]?wall|led[\s-]+wall|lcd[\s-]+wall)\b/i;
+const WIRELESS_PRESENTATION = /\b(?:wireless(?:ly)?[\s-]+(?:presentation|screen[\s-]+sharing|casting|screen[\s-]+mirroring)|present wirelessly|share (?:\w+ ){0,4}screen(?:s)? wirelessly|air\s*play|miracast)\b/i;
+const PRESENTATION = /\b(?:presentation[\s-]+switch(?:ers?|ing)?|byod[\s-]+presentation)\b/i;
+const CONFERENCING = /\b(?:byom|teams|zoom|speakerphone|video[\s-]+calls?|video[\s-]+conferenc(?:e|ing))\b/i;
+
+function systemFromSource(text: string): RequirementAnalysis["system"] {
+  if (WALL.test(text)) return "wall";
+  if (PRESENTATION.test(text) || WIRELESS_PRESENTATION.test(text)) return "presentation";
+  if (/\b(?:ndi|camera capture|stream(?:s|ing)?|livestream(?:ing)?|record(?:ing)? (?:video|footage))\b/i.test(text)) return "capture";
+  if (CONFERENCING.test(text) || /\bbyod\b/i.test(text)) return "meeting";
+  if (/\bcameras?\b/i.test(text)) return "capture";
+  if (/\busb\b/i.test(text)) return "meeting";
+  if (/\b(?:matrix|multiple displays|several screens|av over ip|avoip|networkhd)\b/i.test(text)) return "routing";
+  return "unknown";
+}
 
 export function extractRequirementsFromText(text: string) {
   const normalized = text.toLowerCase();
@@ -110,8 +127,13 @@ export function extractRequirementsFromText(text: string) {
   if (/retail|signage|display rollout/.test(normalized)) {
     requirements.push("Retail signage or distributed display application detected.");
   }
-  if (/video wall|videowall|led wall|lcd wall/.test(normalized)) {
+  if (WALL.test(text)) {
     requirements.push("Video wall requirement detected.");
+  }
+  if (WIRELESS_PRESENTATION.test(text)) {
+    requirements.push("Wireless presentation or screen sharing is required.");
+  } else if (PRESENTATION.test(text)) {
+    requirements.push("A presentation switcher is requested.");
   }
   if (/usb|camera|byom|byod|teams|zoom|speakerphone/.test(normalized)) {
     requirements.push("USB, camera, or conferencing workflow should be qualified.");
@@ -131,10 +153,20 @@ export function extractRequirementsFromText(text: string) {
   return unique(requirements);
 }
 
-export function buildUnknowns(text: string, extractionWarnings: string[] = []) {
+export function buildUnknowns(text: string, extractionWarnings: string[] = [], system = systemFromSource(text)) {
   const normalized = text.toLowerCase();
   const unknowns: string[] = [];
   const { sourceCount, displayCount } = extractCounts(text);
+
+  if (system === "presentation") {
+    if (!/\b(?:hdmi|usb[\s-]*c)\b/i.test(text)) unknowns.push("Do guests also need to plug in by HDMI or USB-C?");
+    if (sourceCount === undefined) unknowns.push("How many wired sources need to stay connected, if any?");
+    if (displayCount === undefined) unknowns.push("How many screens will the room use?");
+    if (!CONFERENCING.test(text) && !/\b(?:cameras?|microphones?)\b/i.test(text)) {
+      unknowns.push("Will guests share a screen or also use the room camera and microphones for calls?");
+    }
+    return unique([...unknowns, ...extractionWarnings]);
+  }
 
   if (sourceCount === undefined) unknowns.push("Confirm source/input count.");
   if (displayCount === undefined) unknowns.push("Confirm display/output count.");
@@ -148,10 +180,11 @@ export function buildUnknowns(text: string, extractionWarnings: string[] = []) {
 }
 
 export function analyzeRequirementsText(text: string, extractionWarnings: string[] = []): RequirementAnalysis {
-  const requirements = extractRequirementsFromText(text);
-
+  const system = systemFromSource(text);
   return {
-    requirements: requirements.length ? requirements : ["No structured AV requirements were detected in readable text yet."],
-    unknowns: buildUnknowns(text, extractionWarnings),
+    requirements: extractRequirementsFromText(text),
+    unknowns: buildUnknowns(text, extractionWarnings, system),
+    system,
+    wirelessPresentation: system === "presentation" && WIRELESS_PRESENTATION.test(text),
   };
 }

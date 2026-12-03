@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeDiscoveryApplication, DISCOVERY_MARKETS, getDiscoveryEnvironment, getDiscoveryMarket, photoForDiscoveryEnvironment, photoForDiscoveryMarket } from "./discoveryMarketContext";
+import { DISCOVERY_MARKETS, getDiscoveryEnvironment, getDiscoveryMarket, photoForDiscoveryEnvironment, photoForDiscoveryMarket } from "./discoveryMarketContext";
 
 describe("market-aware Discovery context", () => {
   it("covers operational and established AV markets with specific environments", () => {
@@ -14,11 +14,6 @@ describe("market-aware Discovery context", () => {
     expect(DISCOVERY_MARKETS.at(-1)?.id).toBe("other");
     expect(getDiscoveryEnvironment("other", "other")?.suggestedApplication).toBeUndefined();
     expect(getDiscoveryEnvironment("missing", "missing")).toBeUndefined();
-  });
-
-  it("keeps customer context but clears stale technical answers when the application changes", () => {
-    expect(changeDiscoveryApplication({ market: "government", environment: "control", opportunity: "meeting-room", scale: "multi-room", sources: "five-eight-sources" }, "av-over-ip"))
-      .toEqual({ market: "government", environment: "control", "environment-detail": "", opportunity: "av-over-ip" });
   });
 
   it("provides situational photo assets for market and environment choices", () => {

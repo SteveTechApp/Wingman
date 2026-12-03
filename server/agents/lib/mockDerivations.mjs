@@ -363,7 +363,17 @@ export function deriveProposal({ brief, architecture, validation }) {
   };
 }
 
-export function deriveGuruAnswer({ question: _question, brief, architecture }) {
+export function deriveGuruAnswer({ brief, architecture, context }) {
+  const standards = context?.avStandards ?? [];
+  if (standards.length) {
+    return {
+      guruVersion: "1.0",
+      answer: standards.map(({ term, rule }) => `${term}. ${rule}`).join("\n\n"),
+      bullets: standards.map(({ check }) => check),
+      followUpActions: [...new Set(standards.flatMap(({ sources }) => sources))],
+      confidence: 0.85,
+    };
+  }
   const family = architecture?.recommendedArchitecture?.family || "unknown";
   const roomType = brief?.roomProfile?.roomType || "project";
 

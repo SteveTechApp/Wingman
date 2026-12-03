@@ -222,11 +222,11 @@ function halo90Profile(product: ProductSpec): ProductTopologyProfile {
       "Confirm whether the display uses HDMI or USB-C video.",
       "Confirm the connected camera or peripheral bandwidth requirement.",
       "Confirm the USB-C power source is suitable when laptop charging is required.",
-      "Resolve the lifecycle conflict before using HALO-90 in a new system design.",
+      "Use the HALO-90 topology to document existing installations.",
     ],
     warnings: [
       "The microphone array and loudspeaker are integrated into HALO-90; do not draw an external DSP, Dante network or speaker circuit unless the project explicitly includes one.",
-      "The official WyreStorm product page currently places HALO-90 under discontinued products, while the imported local business list marks it active. Treat lifecycle as a conflict requiring review.",
+      "WyreStorm lists HALO-90 as discontinued. Confirm a current replacement before quoting a new installation.",
     ],
     evidence: [
       "Official product description: professional USB-C docking conference speakerphone.",

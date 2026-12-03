@@ -1,5 +1,6 @@
 ﻿import { describe, expect, it } from "vitest";
 import type { StoredDiscoveryBrief } from "../data/projectStore";
+import { buildAvDecisionEvidence } from "./avDecisionEvidence";
 import { buildRecommendationEvidence } from "./recommendationEvidence";
 
 function discoveryBrief(roomModel: Record<string, unknown>): StoredDiscoveryBrief {
@@ -18,6 +19,52 @@ function joined(values: unknown[]) {
 }
 
 describe("Priority 3 recommendation architecture scenarios", () => {
+  it("keeps NetworkHD out of the recommendation and quote dependencies when the captured network answer excludes it", () => {
+    const discovery = discoveryBrief({
+      applicationType: "Hospitality",
+      roomType: "Sports bar",
+      sourceCount: 4,
+      displayCount: 12,
+      networkPathSelection: "no-network-distribution",
+      networkAvailability: "Unknown",
+      outcome: "Local distribution to TVs and operator multiview",
+      notes: "Customer declined NetworkHD 600 and a new network.",
+      unifiedCommunicationsRequirement: "No camera or microphone requirements",
+      usbNeeds: ["No USB transport required"],
+    });
+    const evidence = buildRecommendationEvidence({ source: "Discovery", discoveryBrief: discovery });
+    expect(evidence.systemShape).toContain("Contained routing direction");
+    expect(evidence.productFamilyScores?.map(({ family }) => family) ?? []).not.toContain("NetworkHD");
+    expect(joined([evidence.requiredDependencies, evidence.missingInformation, evidence.optionalUpgrades])).not.toMatch(/networkhd|multicast|av vlan/);
+    expect(evidence.productDirection).toBe("local video distribution");
+    expect(joined([evidence.requiredDependencies, evidence.missingInformation])).not.toMatch(/usb host|usb peripheral/);
+
+    const conflict = buildRecommendationEvidence({
+      source: "Discovery",
+      discoveryBrief: discovery,
+      product: { sku: "NHD-600-TRX", family: "AV over IP" },
+    });
+    expect(conflict.quoteSafetyStatus).toBe("do-not-quote-yet");
+    expect(joined(conflict.quoteChecks)).toContain("selected product conflicts with the network answer");
+    expect(joined(conflict.requiredDependencies)).not.toMatch(/networkhd|multicast|av vlan/);
+  });
+
+  it("does not reopen peripheral USB for a video-only meeting room that explicitly declined it", () => {
+    const evidence = buildRecommendationEvidence({
+      source: "Discovery",
+      discoveryBrief: discoveryBrief({
+        applicationType: "Meeting room",
+        outcome: "Staff presentations from a BYOD laptop",
+        sourceCount: 2,
+        displayCount: 1,
+        unifiedCommunicationsRequirement: "No camera or microphone requirements",
+        usbNeeds: ["No USB transport required"],
+      }),
+    });
+    expect(evidence.systemShape).toContain("presentation inputs");
+    expect(joined([evidence.requiredDependencies, evidence.missingInformation])).not.toMatch(/usb host|usb peripheral/);
+  });
+
   it("keeps a meeting room USB-C/BYOM brief on a meeting-room path rather than defaulting to AVoIP", () => {
     const evidence = buildRecommendationEvidence({
       source: "Priority 3 scenario",
@@ -369,13 +416,16 @@ describe("stranded brief quote-safety mapping", () => {
   it("keeps the normal tiers when the discovery brief is not stranded", () => {
     const cleanBrief = {
       roomModel: {
-        applicationType: "Meeting room",
-        roomType: "Small meeting room",
+        applicationType: "Local presentation",
+        roomType: "Presentation room",
         sourceCount: 2,
         displayCount: 1,
         displays: "1 display",
-        usbTransport: "USB-C laptop host to room camera and speakerphone",
-        audioPath: "Room speakerphone",
+        resolutionRequirement: "1080p60",
+        cableRun: "3 m HDMI patch lead",
+        usbOwnership: "No USB transport required",
+        usbTransport: "No USB transport required",
+        audioPath: "Audio carried to the display over HDMI",
         controlNeeds: "Simple room control",
         networkAvailability: "Local network available, but not required for video transport",
       },
@@ -386,12 +436,54 @@ describe("stranded brief quote-safety mapping", () => {
 
     const evidence = buildRecommendationEvidence({
       source: "stranded-brief-mapping-test",
-      query: "Small meeting room with USB-C BYOM conferencing and one display.",
+      query: "Local HDMI presentation switching to one 1080p display on a 3 m HDMI cable.",
       discoveryBrief: cleanBrief,
-      product: pitchProduct,
+      product: { sku: "MX-0402-MST", title: "Local HDMI presentation switcher", summary: "4K HDMI switching" },
     });
 
     expect(evidence.quoteSafetyStatus).not.toBe("do-not-quote-yet");
     expect(evidence.quoteSafetyMessage).not.toContain("no longer fits");
   });
+});
+
+
+describe("NetworkHD evidence boundaries", () => {
+  it("requires confirmation of the site's network independently of the endpoint spec", () => {
+    const result = buildAvDecisionEvidence({
+      requirementText: "Distribute video from a control room to 4 displays.",
+      productSku: "NHD-600-TRXF",
+      productText: "NetworkHD SDVoE transceiver with 10GbE SFP+ network connection",
+    });
+    expect(result.issues.map(issue => issue.id)).toContain("networkhd-600-without-10g-network");
+  });
+
+  it("does not translate a visually lossless JPEG 2000 claim into a 10GbE dependency", () => {
+    const result = buildAvDecisionEvidence({
+      requirementText: "Existing managed 1GbE network for video distribution.",
+      productSku: "NHD-500-TX-V2",
+      productText: "NetworkHD encoder for visually lossless JPEG 2000",
+    });
+    expect(result.issues.map(issue => issue.id)).not.toContain("networkhd-600-without-10g-network");
+  });
+
+  it("blocks explicit uncompressed 4K60 4:4:4 on the documented lightly compressed mode", () => {
+    const result = buildAvDecisionEvidence({
+      requirementText: "Existing 10GbE managed switch. Uncompressed 4K60 4:4:4 required.",
+      productSku: "NHD-600-TRXF",
+    });
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "networkhd-600-uncompressed-4k60-not-supported", severity: "blocker" }),
+    ]));
+  });
+});
+
+
+it("keeps cable length and product specifications separate from display count", () => {
+  const decision = buildAvDecisionEvidence({
+    requirementText: "One display on a 3 m HDMI cable.",
+    displayCount: 1,
+    productSku: "MX-0402-MST",
+    productText: "4x2 HDMI matrix with a 4K output.",
+  });
+  expect(decision.issues.map(issue => issue.id)).not.toContain("matrix-output-capacity-exceeded");
 });

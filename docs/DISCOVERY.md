@@ -1,8 +1,62 @@
 # Discovery
 
+A routed room records physical connections between hardware. The connection
+editor can capture video timing and copper cable category for HDMI, HDBaseT
+and network checks. An HDBaseT run connects its transmitter directly to its
+receiver. An AV-over-IP draft separates source and display leads from network
+channels through the switch. The 100 m ceiling applies to each confirmed
+copper Ethernet channel including patch cords. Unknown physical media, USB
+capabilities and endpoint-specific limits remain checks for the installer.
+
+
+Simplified Discovery starts with a short room Q&A. Each question shows its
+choices and any useful explanation on one screen. A rep can skip an unknown
+answer, see recommendations early, add room context, or open the full
+interview. Product jobs go to Product Finder. Expert opens the full room
+record and reads the same answers, including those captured in Simplified.
+
 The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
 decided the rule; `reports/browser-readings.md` is the current measurement.
+
+- The AV cable builder edits the same room topology as the route fields.
+  Each illustrated block represents a device record. A cable links an output
+  to an input, with unit, port, service, transport and length stored on that
+  route. Layouts for HDMI, HDBaseT and AVoIP can seed an empty room. Preset
+  positions and lengths stay open for the survey. Changing a route in the
+  diagram retains it when Discovery refreshes its suggestions.
+
+- Expert Discovery adapts the programming, design coordination and verification
+  sequence from [AVIXA's AV project guidance](https://www.avixa.org/explore/articles/guidelines-for-managing-and-coordinating-audio-visual-system-design-and-installation-following-avixa-standards-for-successful-projects)
+  and its [performance verification framework](https://www.avixa.org/resources/standards/av-systems-performance-verification).
+  The first section captures governed room purpose and scope. Site conditions
+  record measured dimensions, existing equipment to retain, structure,
+  lighting, access and services before the rep specifies systems. Deployment
+  details stay open where a site visit or a responsible party still owes evidence.
+- The system sequence puts sources ahead of viewing, call and capture scope
+  ahead of its host, stream and camera decisions, and AV paths ahead of room
+  controls and the equipment schedule. An exact quantity also updates its
+  governed range when the rep applies it. The Expert outline orders only
+  currently applicable questions. Navigation follows the next visible
+  question and stays on the current question ID as answers change. Shared
+  answer reconciliation previews any removed dependent answers before applying
+  the edit.
+- Verification and handover captures the agreed tests, responsibility,
+  training and as-built records. The shared brief supplies those requirements
+  and the rep's acceptance notes to the proposal draft. Review shows the
+  room decision and its open checks and takes the rep directly to an owning
+  question where one is visible.
+
+- The Simplified survey starts from the room purpose and follows the customer's
+  decisions through what connects, what people see, sound and remote viewing,
+  how people operate the room, and what the installation needs. Selecting a
+  live stream opens questions about what it carries and who watches it.
+  Installation captures plug-in points and fixed equipment positions, with
+  optional route notes and the same room layout editor used in the full
+  interview. Site conditions capture existing AV to retain, capacity,
+  measurements and who will confirm the outstanding site details. The review
+  labels unanswered and explicitly unknown questions for confirmation and
+  opens the owning question for edits before the recommendation handoff.
 
 - An unanswered room scale is absent from the stored room model, even though
   the Finder need draft uses empty strings for dimensions that are present but
@@ -16,6 +70,34 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   design. Market and environment context are optional references; the user's
   room facts and requirements remain authoritative. The market-selected
   template path remains available as an optional starting pattern.
+
+- Hospitality · Bar or sports venue starts with one viewing area as an editable
+  assumption in Simplified Discovery. Campus distribution starts building-wide
+  and whole-home distribution starts with several rooms. A selected classroom
+  starts with one teaching space, with room dimensions and capacity open for
+  survey. A recorded count of several spaces informs classroom coverage.
+  The initial interview
+  skips the scale question when the selected environment supplies a starting
+  answer. Discovery still asks how many display feeds are needed, which screens show different programmes
+  and how staff operate them. Venue coverage is independent of room dimensions
+  and the choice of AV transport. Lecture-theatre, auditorium and residential
+  prompts use examples that match those settings. Each market suggestion
+  tracks its origin until confirmed or edited, so changing environments only
+  replaces the untouched suggestions.
+
+- Main displays and repeaters establish the minimum before the total display
+  count is asked. Call platform choices require a calling workflow. Audio
+  playback and a call or recording feed establish separate requirements.
+  A local-video answer excludes network video distribution from the routes
+  and products Wingman proposes. A separately requested stream can still
+  require its own uplink.
+
+- Before a question change is committed, Discovery compares the resulting
+  answers with the current record. It names each captured answer that will
+  need review and explains any new conflicting requirements. Keeping the
+  current answers cancels the change. Applying it reopens affected answers
+  and leaves compatible answers in place.
+
 - When the rep maps a custom room, the shared topology records named sources,
   processing devices, destinations and infrastructure at actual positions.
   Devices can declare input/output interfaces with connector, carried service
@@ -75,23 +157,53 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   NHD-300-TX remains available as an encoder option; Discovery still qualifies
   the actual source, platform and network before it becomes a system selection.
 
-- Focused has two capture paths over the same room record. Essential is the
-  customer-facing section flow: room and site context; video sources, cameras
-  and bridge/NDI needs; display outputs and wireless sharing; audio; then room
-  control. It filters to the decisions needed for a useful initial design and
-  keeps the 19 site condition fields available as an optional room-and-site
-  disclosure. Detailed
-  is the full governed question set, also usable as a one-question guided
-  interview. That interview starts with source count and device types, then
+- Simplified starts with the basic room questions on purpose, size, sources,
+  picture, calls, sound and operation. Branches appear when an answer calls for
+  them. Room measurements and site conditions are optional. The full site form
+  groups fields by contacts, room conditions, construction, infrastructure and
+  installation access. A collapsed section shows how many fields have notes or
+  a survey status. More room questions
+  opens the full governed interview. That interview starts with source count and device types, then
   camera/call purpose, camera types and quantity, the multi-camera bridge/NDI
   choice, displays and sharing features, audio, control, site conditions and
   signal routes. Its dedicated site-survey question embeds the same site fields
   as Expert; entered details mark that step captured, while unknown fields
   remain open for follow-up. Each answer updates the shared brief and generated
-  system topology as the room takes shape. For a
-  multi-camera path, NDI selects CAM-210-NDI-PTZ sources, NHD-128-NDI-TRX as the
-  bridge into virtual NetworkHD sources, and NHD-150-RX as the display decoder;
-  non-NDI selects CAM-420-PTZ sources with CAM-0402-BRG. A live-stream-out answer
+  system topology as the room takes shape. Multi-camera Discovery offers
+  three bridge paths and leaves the equipment selection open when the input
+  allocation or count is outside the known limits.
+
+  If the workflow already makes the camera destination clear, Discovery
+  carries it into the brief and schematic. A conferencing-only camera feeds
+  the call, and a camera selected as the only workflow’s live-stream feed
+  feeds that stream. Ask about routing when another destination may need its
+  own feed, including production, recording and NetworkHD distribution.
+
+  - **USB and HDMI cameras.** CAM-0402-BRG supports two HDMI and two USB
+    inputs. It sends the selected or composed view over USB and HDMI. A
+    CAM-420-PTZ is a candidate when its wired output and room coverage fit.
+    [WyreStorm bridge specification](https://www.wyrestorm.com/global/product/cam-0402-brg/)
+    [WyreStorm CAM-420-PTZ](https://www.wyrestorm.com/product/cam-420-ptz/)
+  - **NDI and mixed-input UC.** CAM-0402-NDI-BRG adds four NDI inputs and NDI
+    output to the two HDMI and two USB inputs. Both UC bridges support up
+    to four on-screen sources in one view. Discovery captures individual
+    switching, multiview and Teams meeting control separately. The
+    Microsoft Marketplace listing specifies a supported bridge and a running
+    local control service. Confirm which actions the app exposes on the
+    target Teams client, including any required multiview controls.
+    [WyreStorm bridge launch](https://www.wyrestorm.com/blog/4k-multi-camera-video-bridges-launch/)
+    [Microsoft Marketplace listing](https://marketplace.microsoft.com/en-us/product/wa200010288?tab=overview)
+  - **NDI distributed through NetworkHD.** NHD-128-NDI-TRX ingests up to eight
+    NDI HX streams as virtual transmitters and can output one NetworkHD
+    channel as NDI. NHD-150-RX handles display decoding and multiview.
+    Check the CAM-210-NDI-PTZ's HX2 format against the gateway firmware,
+    confirm the managed AV network and specify how the call host will ingest
+    the programme.
+    [WyreStorm gateway specification](https://www.wyrestorm.com/global/product/nhd-128-ndi-trx/)
+    [WyreStorm NHD-150-RX](https://www.wyrestorm.com/product/nhd-150-rx/)
+    [WyreStorm CAM-210-NDI-PTZ](https://www.wyrestorm.com/global/product/cam-210-ndi-ptz/)
+
+  A live-stream-out answer
   adds NHD-300-TX with checks for the HDMI feed, format, HDCP, platform and wired
   upload path. These generated SKU rows are refreshed if the rep changes those
   answers, while user-selected and confirmed equipment stays in the design.
@@ -112,6 +224,13 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   proposal requirements. A control need remains an unresolved functional
   requirement until the interface and product are selected; an answer alone
   cannot create a guessed control SKU.
+
+- A local laptop input at a meeting table can use an in-desk connection box.
+  One source row captures the laptop-facing video connections, room USB access,
+  USB-C charging, mains supply and cable management. A UK or Schuko floor-box
+  outlet is a site requirement. The brief and proposal carry these details, and
+  the cable plan leaves the upstream transport open until the box configuration
+  and route are confirmed.
 
 - The attached `Audiovisual Systems Project Documentation Sample` is a 2009
   InfoComm example, not a current prescriptive AVIXA survey standard. Its
@@ -145,6 +264,27 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   [CTS-D exam outline](https://cdn.avixa.org/production/docs/default-source/default-document-library/cts-d_handbook_2025.pdf),
   and [D401.01:2023 overview](https://www.avixa.org/resources/standards/documentation-requirements-for-audiovisual-systems).
 
+- The 3D room planner opens beside Cable connections. Dimensions and
+  per-unit positions live in the shared topology with ordered cable waypoints
+  and slack. The floor plan and isometric view use the same coordinates.
+  The length follows room axes and includes each rise and drop. Applying it
+  writes an estimate on the physical connection for the proposal cable
+  schedule. An applied estimate follows a repositioned endpoint and clears
+  if its route becomes incomplete. Measured lengths and manual overrides
+  take precedence. Use the site survey for actual containment and reach.
+- Discovery drawings use the same physical unit IDs, named locations and port
+  names as Discovery. The plan takes its axes from the room planner. When no
+  room plan exists, a complete set of measured Length, Width and Height fields
+  supplies the primary room dimensions and opens the room planner at that scale.
+  A different saved planner size produces a review check and can be replaced
+  from the site survey in one action. Unplaced equipment and incomplete
+  physical paths remain open on the drawing. Cable length, measurement status,
+  route basis and service slack remain separate from the schematic linework.
+- **Rack survey** in Cable planning records capacity for a local or central
+  rack. Starting U, height and half-width placement are recorded per physical
+  unit at that rack. The captured rack information stays with the site survey.
+  Site notes about containment, mounting, access and power accompany drawing
+  exports for review.
 - The room connection editor keeps transport, services, route length status,
   length in metres and the measurement basis on each connection. A rep can leave
   a route unknown or estimated, or mark it measured/confirmed with its value;
@@ -217,10 +357,21 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   destination (a spec fails when a recorded value has no entry), and a node it
   creates carries `metadata.audioRouteDestination` so both visual builders name
   it for what it is rather than drawing two "Audio system — by others" boxes.
-- Guided Discovery decides the room (`roomBrief.ts`) before it offers a design,
-  and the surface that holds it (`RoomBriefWizard.tsx`) has no ladder of its own
-  — it renders whichever question `nextRoomBriefQuestion` returns, so the method
-  exists once. The engine keeps the set of room types the answers still allow
+- Guided Discovery decides the room before it offers a design, using the same
+  engine (`roomBrief.ts`) the ladder is defined in, and it does that from
+  the answers its own walk captured:
+  `compileDiscoveryBrief` derives `roomDecision` with `decisionForCapturedRoom`
+  on the same engine. The compact ladder surface (`RoomBriefWizard.tsx`), its
+  market-application table and its handoff writer were deleted on 2 December rather than routed: a
+  second way into one room would make its question count depend on which door the
+  rep came in, and the count is what says whether the method is short. What
+  survives is the engine — `nextRoomBriefQuestion` still returns the question
+  that splits the remaining rooms and `resolveRoomBrief` still decides them —
+  reached through the walk's own capture. The keys that surface wrote are
+  retired with it: a stored brief carrying `room-brief-*` has them ignored and
+  is decided from its own answers. The
+  engine keeps the set of room types the answers
+  still allow
   (`survivingArchetypes`) and scores each unasked question by the size of the
   smallest group its answers would leave (`splitScore`), because a question whose
   answers all point at the same room has already been answered by the room; ties
@@ -244,7 +395,15 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   `compileDiscoveryBrief`, so the decision is stored once on
   `StoredDiscoveryBrief.roomDecision` for the next stage to read. Its room type,
   reasoned requirements, site checks, assumptions and changes-if are proposal
-  inputs; the room model still carries the detailed L/W/H, construction,
+  inputs; each requirement also carries `askedBy`, the question the rep
+  answered and the answer they gave, built by the archetype template from the
+  capture. The purpose leads every trace because it is the setup question every
+  room type answers, and a conditional line adds the question that made it
+  conditional — the call direction for a camera and room audio, the partition
+  for the second half's screen — only when the capture stated it. The decision
+  reading prints it under the reason, so a rep explaining a requirement can
+  name the answer that asked for it instead of defending a sentence the
+  template wrote. The room model still carries the detailed L/W/H, construction,
   structure, floor, ceiling, containment, topology and equipment schedule. If
   the captured facts do not identify the market, purpose or occupancy needed by
   the shared resolver, no decision is fabricated and the proposal retains the
@@ -253,6 +412,40 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   the small huddle archetype. A single-screen, video-conferencing room has its
   own meeting-room decision so the proposal does not invent a second display to
   make the room sound more sophisticated.
+  A divisible boardroom is two working halves, and its display count follows
+  the band instead of being fixed at four: on the small band the halves are
+  5-seat rooms, so the split is one display per side, and only where each half
+  is a meeting room of its own (eleven seats and up) is it two per side. The
+  four-seat band does not qualify, because two 2-seat halves are not rooms. A
+  new walk capture never states a partition at all, because the walk asks no
+  partition question; a stored capture may still carry one, and the split is
+  reachable only through the ladder's own partition answer on a band that can
+  hold two halves, so a capture whose own answer is a single small room stays
+  the one-screen room it was captured as. The qualifying bands are named rather
+  than the small ones withheld, so a band
+  stated as a raw count, left blank or written outside the ladder's own options
+  does not qualify either. Scale is applied before purpose, because the purpose
+  is the first question: a capture that has given its size and not yet said why
+  the room exists is still held to the band it stated rather than falling
+  through to every room type. An answer that fits none of the rooms that survive — the partition on a four-seat
+  room — does not empty the ladder and does not get dropped in silence: it is
+  named on the decision's `contradictions` and printed under "Does not fit" in
+  the reading, since `changesIf` prints for every room of a type whether the rep
+  answered the question or not. The line names the answer that did not fit and
+  points at the answer that would resolve it: the options of that same question
+  the decided rooms still support, or a larger room scale or a stated seat count
+  for a carried partition on a single small room. That turns the line from a
+  verdict into an edit
+  the rep can make before the design is finalised. The full decision reading on
+  the capture and expert screens was the only place it printed, so a guided rep
+  reviewing in the walk never met the answer their capture had kept but not
+  used; the walk's review panel and its summary print the same lines from the
+  same decision, and say that changing the answer decides the room again.
+
+  A partition with no seat band is an unanswered question rather than a refusal:
+  the four-display room is still not costed, but it stays on the decision's
+  `unresolved` list, the partition is not reported as an answer that fitted
+  nothing, and the assumptions name the band as the fact that would settle it.
   A small presentation room that does not join remote calls remains eligible for
   the huddle decision; the no-call answer must not route it to an all-hands room.
 - Choosing a market environment that maps to an application already answers
@@ -265,23 +458,67 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   question set appears. An environment without a mapping leaves opportunity
   open for the rep to decide. The market label alone does not rule out technical
   choices, so it must not narrow signal, network, audio or control answers.
-- The hand-off is `writeDiscoveryHandoff` plus the address `?interview=1`, and the
-  page that composes both (`OpportunitiesPage`) reads that parameter on every
-  render. It has to: the decision and the brief are the same route, so following
-  it is a parameter change on a page that is already mounted, and the mount-time
-  snapshot it used to take left the rep reading the decision with the address
-  saying otherwise. Nothing about it writes the interface mode — a guided rep
-  lands in the guided interview, and the expert view remains a mode they choose.
+- A resumable Discovery link is the address `?resume=project&interview=1`, and
+  `DiscoveryPage` reads that parameter whenever it changes rather than once at
+  mount. It has to: following the link is a parameter change on a page that is
+  already mounted, and the mount-time snapshot it used to take left the rep on
+  the view they had with the address saying otherwise. Nothing about it writes
+  the interface mode — a guided rep lands in the guided interview, and the expert
+  view remains a mode they choose.
+- Discovery opened without a project in the address still opens the active
+  project's own capture. `discoveryEntryDraft` picks the stored snapshot only
+  when it is that project's own autosave; otherwise the project's saved brief is
+  read into the draft. A snapshot that names no project is a room the rep has not
+  attached, so it is the draft while no project is active — not the newest thing
+  in storage — which is what keeps a live check's room from shadowing the capture
+  the rep returns to. The draft itself is not deleted by being passed over; it
+  stays in storage for the next entry with no project open.
+- The quick method's handoff layer was retired on 2 December. Its wizard was
+  unrouted, so `ROOM_BRIEF_HANDOFF_KEYS`, the `roomBriefDiscoveryAnswers` writer,
+  the carried-answer reader, and the preference that compared a carried room
+  with a later application (`applicationOutranksRoom`, its `describes` gate and
+  inferred-application branch) are deleted; the `room-brief-*` keys no build
+  writes are not read either. The ladder and the Discovery mapping stay:
+  `roomBriefAnswersFromDiscovery` reads the capture's own answers — the
+  application names the purpose bucket, the seats or scale name the band, and
+  `uc-purpose`, `display-behaviour`, the platform and network answers fill the
+  rest — and `decisionForCapturedRoom` decides from those alone. Nothing is
+  preferred into the ladder from another surface, so a custom capture with
+  neither an application nor a purpose has no room to decide rather than one
+  inherited from elsewhere, and a room decided on the deleted surface is not
+  recovered here.
+  The guided walk names the room it is capturing as it goes, and its review, its
+  summary, the capture screen, the room builder's own design review and the
+  recommendations page read that room back as its type, band, direction and
+  partition, in the ladder's own wording.
+  The recommendations page re-reads the room from the brief's answers when a
+  stored brief predates the written decision, so a recommendation never appears
+  without the room it was matched on. That reading is read-only: the band is not
+  a stored fact but the capture's own seats or scale, resolved by the same
+  `roomBriefAnswersFromDiscovery` the decision was made with, so the reading
+  cannot describe a different room; and because the band and the direction are
+  the survey's answers, a control in the review panel would be a second place to
+  state one fact, which is a second answer that can disagree with the first. The
+  review is therefore read-only, and the rep corrects the room from the survey:
+  the purpose question carries a block with the band and the call direction,
+  plus the room type re-read as either changes, and those controls write
+  `room-occupancy` and `uc-purpose` rather than a copy of them. The decision and
+  the review panel therefore derive from the same two answers and cannot
+  disagree with the block. The direction offers the survey's three answers —
+  joins calls, sends a live stream out, stays in the room — and a value the
+  survey no longer offers is shown as the current one without being offered
+  again.
+  answers and cannot disagree with the block. The direction offers the survey's
+  three answers — joins calls, sends a live stream out, stays in the room — and
+  a carried "sometimes, from a visiting laptop" is shown as the current value
+  without being offered again, because no survey option states it.
 
-- The guided walk is a room, not a list of questions. Its section is the unit a
-  rep captures and reports on, so the walk prints the section it is in, how many
-  of that section's questions are answered, and a rail of the other sections to
-  jump to — the same `DISCOVERY_SECTIONS` list the expert view draws. That list
-  moved out of `DiscoveryExpertBuilder.tsx` into `discoverySections.ts` when the
-  walk started reading it: two surfaces grouping one room two ways is how a rep
-  learns that "Sources" means one thing in one view and something else in the
-  other. A question is filed by what it is about (`discoverySectionFor`), so a
-  new question is filed once and neither reading needs a second table.
+- The full interview names the section of the current question, records how
+  many questions in that section are answered, and provides direct section
+  jumps. It uses `discoverySections.ts` for the conversational question
+  grouping. The Expert outline uses `expertDiscoverySurvey.ts` to put
+  technical prerequisites ahead of follow-ups. Both orderings refer to
+  the governed question IDs and edit the same saved answers.
 
   The forward action is unconditional. It used to render only when
   `wmDiscoveryHasAnswer` was true for the question on screen, which made the
@@ -293,3 +530,171 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   keeps the wording `Next question` and says where continuing goes, because the
   tests pin that name and a renamed button would be a second way to describe one
   action.
+
+## Laptop connections and equipment selection
+
+Discovery captures HDMI, HDMI with a separate USB host cable, USB-C, USB-C MST
+and wireless as distinct methods. Recommendations checks product evidence for
+each selected method at the laptop input. A verified MST switcher can supply a
+downstream matrix or AV-over-IP encoder from its HDMI output. Confirm how each
+independent desktop reaches its screen before sizing the downstream equipment.
+
+## Bespoke rooms in the full interview
+
+Simplified, the full interview and Expert use the same answer rules. The interview keeps the active
+question by its governed ID as answers reveal follow-ups. Reps can type notes
+and exact quantities, record site details, and open the room layout to name
+equipment, interfaces and required routes within the current question.
+
+USB is qualified independently of calling. A remote keyboard and mouse, touch
+return and shared call peripherals each ask where they connect and how they
+switch. The generated diagram carries separate paths and calls for endpoint
+compatibility and reach verification. Camera quantity is asked for production
+and distribution as well as conferencing. Screen-only playback keeps the
+display feed and leaves out separate speaker and amp scope.
+
+Control starts with interface and actions. Where a platform needs integration,
+the brief calls for the named platform, interfaces and programming owner before
+selecting equipment. Remote support asks what the support team needs to do, and
+records the team, devices and IT access in the shared brief and proposal.
+
+Refreshing a generated design keeps authored route segments and their evidence,
+the devices those paths refer to, and the room operating modes, required paths
+and isolation rules.
+
+### Device placement and cable estimates
+
+Place each physical device or room input at a named position. Multiple units of
+one model can be assigned to different positions. Discovery lists the installed
+segments by their two endpoints. Record each length with its survey status and
+basis, then use the provisional transport option where the services and reach
+fit. Combined video and USB need an explicit compatibility check. Confirming
+a planning location asks for a route-based length in place of a generic
+allowance. Moving an endpoint reopens the lengths of its own routes and keeps
+unaffected measurements. The route schedule carries the unit positions, lengths,
+basis and selected transport into the design review.
+
+In the full interview source step, each row describes a physical input and contributes
+one to the input count. Keep separate HDMI wall and USB-C table inputs even
+when both serve guest laptops. The display and cable plan reads those same
+named endpoints. KVM asks where the keyboard and mouse are used and presents
+the recorded computer names. Choosing multiple computers exposes the picture
+switching question. Legacy briefs retain their source families, and the
+interview can reopen the source step to capture the physical inputs.
+
+The device chooser uses familiar device names and groups feeds by direction
+relative to the room AV system. A Teams Room output feeds room AV, and a Teams
+Room input receives a feed from room AV. Streaming and AV-over-IP feeds can
+also flow either way. Outbound feeds are destinations and do not contribute to
+the source input count. Cameras are selected in the camera question.
+
+
+## AV over IP deployment size
+
+More than 12 displays is a reason to evaluate AV over IP. Distributed routing
+can justify it at smaller counts, and an explicit local-only answer keeps the
+design local. Field experience puts typical deployments at 8–50 source inputs
+and 12–500 decoders. Size the design from the captured endpoints and routing.
+Many more source inputs than displays is a normal design. For example, a system
+can switch 24 sources to four displays. Size matrix inputs and routed outputs
+independently, and size NetworkHD encoders and decoders from the actual source
+inputs and display feeds. Simultaneous window count is a separate layout choice.
+For a shared picture, size a source switch when several inputs are available
+and a distribution amplifier for the mirrored feeds. Independently routed
+displays need individually addressable outputs. An LED wall that switches one
+full-wall source at a time needs switching. Simultaneous sources on one output
+need composition. Keep the captured source count and a local-only restriction
+when handing the room to the wall designer.
+
+A managed network can carry hundreds of endpoints with suitable switches,
+multicast and AV VLAN configuration, certified cabling and sufficient uplinks.
+Calculate peak concurrent stream traffic on each shared link. As a deployment
+approaches 900–1,000 combined endpoints, confirm capacity for the exact NetworkHD
+controller and firmware with WyreStorm, including whether PC-hosted control
+is required. The range is a planning cue. [NetworkHD Technical Reference Guide](https://www.wyrestorm.com/networkhd-technical-reference-guide/)
+
+## Protocol evidence in product selection
+
+Product Finder checks the cable run, picture format and USB data requirements
+against one operating mode per extender. Additional audio, Ethernet or control
+signals have to work in that same mode. A 100 m USB data mode and a 150 m
+keyboard-and-mouse mode are separate. An extender over a managed Ethernet switch
+is a different requirement from a device that passes an independent LAN
+connection. The Discovery display-extension slot uses the same operating modes
+with the room's measured run or the upper end of its chosen range.
+
+The manufacturer's exact-model I/O and transmission tables take precedence over
+page metadata, family descriptions and accessory lists. The EX-100-USB3 is a
+USB-only kit. The EXF-300-H2 carries HDMI over OM3 with either IR or RS-232;
+its Phoenix connectors belong to the control path. The NetworkHD 500 series
+uses JPEG 2000. NetworkHD 600 SDVoE compression and latency vary with signal
+format and operating mode. Product descriptions and network port specifications
+cannot establish the bandwidth of the customer's installed switch path.
+
+The catalogue-wide checks run with
+`npm run audit:product-database-quality`,
+`npm run check:product-semantic-integrity`,
+`npm run check:technical-data` and
+`npm run check:evidence-liveness`. They expose conflicts and evidence gaps
+for per-SKU review. Raw source counts can differ from the governed routed
+counts when mirrored outputs or receiver I/O are included in the source
+record. A review of the live manufacturer table is still needed for
+conflicting claims such as MX-0402-MST-V2 USB-C charging wattage.
+
+## Presentation switcher qualification
+
+The Request Decoder uses the reviewed customer wording, including a voice
+transcript, to identify presentation requests. Unknowns guide the follow-up.
+The Product Finder handoff opens the presentation questions and carries the
+wireless requirement when stated. The rep confirms any wired connections.
+
+Product Finder asks how presenters share, whether their laptops need the room's
+camera and microphones, and what should appear on each screen. It checks HDMI
+and USB-C ports separately when both are needed. Two independent sources on two
+screens, two sources composed on one screen, and one laptop extending across
+two screens use different capability checks. Native casting is a video path.
+Wireless use of room USB equipment requires a confirmed compatible dongle.
+
+The SKU profiles use model-specific WyreStorm specifications. SW-620-TX-W
+supports dual-view and 100 W USB-C charging. SW-640L-TX-W and SW-660-TX-W
+provide four-window layouts. The SW-660-TX-W listing gives conflicting input
+and charging limits, so the finder qualifies that model at 4K30 and 60 W.
+The MX-0402-MST v2 listing gives both 60 W and 100 W, so 60 W is the qualifying
+limit until the revision is confirmed. The general 4K60 rating on those wired
+matrix products does not prove simultaneous 4K60 over USB-C MST.
+
+An HDBaseT answer checks for a built-in output and reports the receiver and
+cable checks. The simplified search qualifies a single remote display.
+Mixed local and remote display layouts and higher unconfirmed limits require
+technical review.
+
+When no single product fits, Finder can qualify a supplementary HDMI switch
+for inputs that can take turns, a splitter for identical local pictures, or an
+extender kit for a single remote HDMI display. Verify the resulting signal path
+and rerun the core product requirements after the substitutions. An HDMI switch
+does not increase simultaneous source count or extend USB host switching.
+Prefer fewer add-ons, then fewer sources sharing a switcher input.
+
+[HDMI switch](https://www.wyrestorm.com/product/exp-sw-0401-h2/) · [HDMI splitter](https://www.wyrestorm.com/product/exp-sp-0102-h2/) · [HDBaseT extender](https://www.wyrestorm.com/product/ex3-100-earc/)
+
+[SW-620-TX-W](https://www.wyrestorm.com/global/product/sw-620-tx-w/) · [SW-640L-TX-W](https://www.wyrestorm.com/product/sw-640l-tx-w/) · [SW-660-TX-W](https://www.wyrestorm.com/product/sw-660-tx-w/) · [MX-0402-MST v2](https://www.wyrestorm.com/product/mx-0402-mst-v2/) · [MX-0403-H3-MST](https://www.wyrestorm.com/blog/mx-0403-h3-mst-conference-switcher/)
+
+## Source quantities
+
+In Simplified Discovery the source-device question comes before the estimated
+source count. Each selected device or incoming feed starts at one. The rep can
+adjust quantities on that question. The room brief and generated topology use
+the captured quantities, so the next question does not ask for the total again.
+Where a physical input list is available it supplies the total, excluding
+outbound feeds. If the device list is skipped or marked unknown, the rep can
+choose a range and complete the device list later.
+
+## Display feed counts
+
+Simplified Discovery combines a known primary display arrangement with the
+repeater answer. It carries the exact count or range into the room brief and
+uses the lower bound of a range for provisional equipment quantities. The
+actual number of repeaters stays open for confirmation when a range is used.
+The separate total is available when screen details are missing or the setup
+may need a different number of feeds, such as a blended projection system or
+a video wall.

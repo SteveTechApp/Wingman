@@ -1,3 +1,4 @@
+import { ProductSpecificationForm } from "./ProductSpecificationForm";
 import { useEffect, useState } from "react";
 import {
   getWingmanJson,
@@ -50,9 +51,10 @@ export function AdminProductRecordEditor({
   if (!isAdmin) return null;
 
   async function openEditor() {
+    setRecordJson("");
     setOpen(true);
     setBusy(true);
-    setStatus("Loading current product JSON...");
+    setStatus("Loading product specifications...");
     try {
       const response = await getWingmanJson<ProductResponse>(
         `/api/product-intelligence?vendorType=wyrestorm&sku=${encodeURIComponent(product.sku)}&limit=1`,
@@ -84,6 +86,10 @@ export function AdminProductRecordEditor({
       candidate = JSON.parse(recordJson) as ProductRecord;
     } catch {
       setStatus("Invalid JSON. Correct the syntax before saving.");
+      return;
+    }
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+      setStatus("The product record must be a JSON object.");
       return;
     }
     if (String(candidate.sku ?? "").trim().toUpperCase() !== product.sku.trim().toUpperCase()) {
@@ -144,20 +150,24 @@ export function AdminProductRecordEditor({
   return (
     <>
       <button className="wm-ui-button wm-ui-button-secondary" type="button" onClick={() => void openEditor()}>
-        Edit product JSON
+        Edit product
       </button>
       {open ? (
         <div className="wm-catalog-editor-backdrop" role="presentation">
           <section className="wm-catalog-editor" role="dialog" aria-modal="true" aria-labelledby="wm-direct-product-editor-title">
             <div className="wm-catalog-editor-head">
               <div>
-                <p className="wm-ui-kicker">ADMIN testing record</p>
+                <p className="wm-ui-kicker">Product specifications</p>
                 <h2 id="wm-direct-product-editor-title">Edit {product.sku}</h2>
               </div>
               <button className="wm-ui-button wm-ui-button-secondary" type="button" onClick={() => setOpen(false)} disabled={busy}>Close</button>
             </div>
             <p className="wm-ui-copy">Changes overlay the shared catalogue used by product, Guru and comparison workflows. The SKU identity is immutable.</p>
-            <textarea className="wm-catalog-record-json" aria-label={`${product.sku} product JSON`} value={recordJson} onChange={(event) => setRecordJson(event.target.value)} spellCheck={false} disabled={busy} />
+            <ProductSpecificationForm value={recordJson} onChange={setRecordJson} disabled={busy} />
+            <details>
+              <summary>Advanced JSON</summary>
+              <textarea className="wm-catalog-record-json" aria-label={`${product.sku} product JSON`} value={recordJson} onChange={(event) => setRecordJson(event.target.value)} spellCheck={false} disabled={busy} />
+            </details>
             <p className="wm-ui-copy wm-catalog-editor-status" role="status">{status}</p>
             <div className="wm-catalog-editor-actions">
               <button className="wm-ui-button" type="button" onClick={() => void saveRecord()} disabled={busy || !recordJson}>Save record</button>

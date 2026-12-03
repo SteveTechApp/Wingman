@@ -47,7 +47,11 @@ function walkForAnswerMaps(
   const keys = Object.keys(value);
   if (keys.some((key) => ID_KEYS.has(key))) {
     out.audited += 1;
-    out.problems.push(...auditCrossFieldDefaults(value as unknown as FlatAnswerSet, path));
+    // A saved room is a capture in progress: its UC workflow can be answered
+    // while the camera question is still open, so the default-seeding half of
+    // the camera pair is not a contradiction here. The other half — a
+    // no-camera workflow carrying a camera — still is.
+    out.problems.push(...auditCrossFieldDefaults(value as unknown as FlatAnswerSet, path, { requireSeededCamera: false }));
     return; // nested maps inside an audited set belong to it, not siblings
   }
   for (const key of keys) {

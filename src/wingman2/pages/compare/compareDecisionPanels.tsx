@@ -9,6 +9,7 @@
  */
 import { useState } from "react";
 import { compareVerdictTier, uniqueText, commercializeCompareCopy } from "../../lib/repScript";
+import { HDBASET_PAIR_REPLACEMENT } from "../../lib/compareVerdictPipeline";
 import { type ScoredCandidate } from "../../features/compare";
 import {
   saveCompetitorMatchDecision,
@@ -38,6 +39,7 @@ export type PrimaryBattleCardSide = "competitor" | "wyrestorm";
 
 export function primaryBattleCardFamily(productClass: string): string {
   const value = productClass.toLowerCase();
+  if (/control system/i.test(value)) return "Control";
   if (/matrix|switcher|classroom/.test(value)) return "Switcher / matrix";
   if (/av-over-ip|avoip|networkhd|encoder|decoder|transceiver/.test(value)) return "AV-over-IP endpoint";
   if (/hdbaset|extender/.test(value)) return "Extender / HDBaseT";
@@ -49,7 +51,7 @@ export function primaryBattleCardFamily(productClass: string): string {
 
 export const PRIMARY_BATTLE_GROUPS = [
   { key: "connections", label: "Connections", fields: ["Inputs", "Outputs", "Other video I/O", "USB", "Control / network"] },
-  { key: "capabilities", label: "Capabilities", fields: ["HDMI / HDCP", "Network class"] },
+  { key: "capabilities", label: "Capabilities", fields: ["HDMI / HDCP", "Network class", "Automation platform"] },
   { key: "performance", label: "Performance", fields: ["HDBaseT class / reach", "Max resolution", "Transport", "Signal direction"] },
 ] as const;
 
@@ -109,11 +111,27 @@ export function PrimaryBattleCard({
   );
 }
 
+function customerPositioningLines(items: string[], limit: number): string[] {
+  return uniqueText(
+    items
+      .filter((item) => !/\beligibility correction\b|\bcandidate inserted\b/i.test(item))
+      .map((item) => commercializeCompareCopy(item)),
+    limit,
+  );
+}
+
+const cardColorReference = [
+  { status: "match", label: "Match" },
+  { status: "partial", label: "Partial match" },
+  { status: "no-match", label: "No match" },
+] as const;
+
 // WINGMAN_MINIMUM_COMPARE_CARDS_V2
-export function MinimumCompareCards({ competitor, competitorProfile, candidate }: {
+export function MinimumCompareCards({ competitor, competitorProfile, candidate, kitRequired }: {
   competitor: CompetitorSummary;
   competitorProfile: CompetitorProfile;
   candidate: ScoredCandidate | null;
+  kitRequired: boolean;
 }) {
   const status = compareReportedStatus(candidate, competitor);
   const statusMeta = compareReportedStatusMeta(status);
@@ -140,33 +158,69 @@ export function MinimumCompareCards({ competitor, competitorProfile, candidate }
         .slice(0, 12)
         .map((fact) => ({ label: fact.label, competitor: fact.value, wyrestorm: "", result: "" }));
   const reason = candidate
-    ? commercializeCompareCopy(candidate.matched[0] || candidate.partialMatches[0] || candidate.mismatches[0] || candidate.unknowns[0] || statusMeta.guidance)
+    ? customerPositioningLines([...candidate.matched, ...candidate.partialMatches], 1)[0] || statusMeta.guidance
     : competitorProfile.resolvedSpec?.inputCount && competitorProfile.resolvedSpec?.outputCount
       ? `No current WyreStorm candidate satisfies the confirmed ${competitorProfile.resolvedSpec.inputCount}x${competitorProfile.resolvedSpec.outputCount} routed I/O requirement without an input or output capacity shortfall.`
     : competitor.warning || "The available evidence does not support a safe WyreStorm equivalent.";
   const closestOnly = Boolean(candidate && status === "no-match");
-  const visibleHeading = closestOnly ? "No direct equivalent — closest option shown" : statusMeta.heading;
-  const visibleGuidance = closestOnly
-    ? "This product performs a similar job, but it has confirmed differences. Use the comparison below to decide whether those differences matter in this project."
-    : reason;
-  const importantDifferences = candidate
-    ? uniqueText([...candidate.mismatches, ...candidate.gaps, ...candidate.blockers], 4)
-        .map((item) => commercializeCompareCopy(item))
-    : [];
+  const controlMigration = candidate?.positioning === "control-migration";
+  const sharedEncoderPath = competitorProfile.resolvedSpec?.domain === "AVOIP"
+    && /encoder|transmitter/i.test(competitorProfile.role)
+    && /encoder|transmitter/i.test(candidate?.product.role ?? "")
+    && rows.some((row) => row.label === "Inputs" && /HDMI input/i.test(row.competitor) && /HDMI input/i.test(row.wyrestorm))
+    && rows.some((row) => row.label === "Outputs" && /AV-over-IP output/i.test(row.competitor) && /AV-over-IP output/i.test(row.wyrestorm));
+  const transceiverRoleChange = competitorProfile.resolvedSpec?.domain === "AVOIP"
+    && /transceiver/i.test(competitorProfile.role)
+    && /encoder|transmitter/i.test(candidate?.product.role ?? "");
+  const visibleHeading = closestOnly ? "No direct equivalent"
+    : controlMigration ? "Room control migration"
+      : statusMeta.heading;
+  const visibleGuidance = kitRequired
+    ? HDBASET_PAIR_REPLACEMENT
+    : closestOnly
+    ? "The WyreStorm option shown would require changes to the system design. Check the gaps below against the room requirements."
+    : transceiverRoleChange
+      ? "The WyreStorm encoder covers the source-side role. Any position using the competitor as a receiver requires a compatible decoder."
+      : sharedEncoderPath
+        ? "Both encode an HDMI source onto the AV network. Confirm receiver compatibility, network requirements and required control connections before quoting."
+        : reason;
+  const differences = candidate ? [...candidate.mismatches, ...candidate.gaps, ...candidate.blockers] : [];
+  const capacityDifferences = differences.filter((item) => /provides \d+ (?:inputs?|outputs?).*needs \d+/i.test(item));
+  const importantDifferences = customerPositioningLines(
+    candidate && !closestOnly
+      ? [...capacityDifferences, ...candidate.blockers, ...candidate.dependencies, ...candidate.mismatches, ...candidate.checks, ...candidate.gaps, ...candidate.unknowns]
+      : [...capacityDifferences, ...differences],
+    4,
+  );
+  const differencesHeading = closestOnly ? "Why this is not a direct match" : "What to check before quoting";
   return (
     <section className="compare-compact-result wm-ui-section wm-ui-card" aria-label="Compare product cards">
-      <CompareReportedStatusRail status={status} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <CompareReportedStatusRail status={status} />
+        <ul role="list" aria-label="WyreStorm card color reference" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          {cardColorReference.map(({ status: referenceStatus, label }) => (
+            <li key={referenceStatus} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="compare-compact-result__product--wyrestorm inline-block h-4 w-5 shrink-0 rounded border"
+                data-match-tone={compareVerdictTier(referenceStatus).tone}
+              />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
       <header className="compare-compact-result__headline"><div><h2 className="wm-ui-title">{visibleHeading}</h2><p className="wm-ui-copy">{visibleGuidance}</p></div></header>
       <div className="compare-compact-result__products">
-        <PrimaryBattleCard side="competitor" eyebrow="Competitor product" heading={competitor.heading} detail={competitor.detail} productClass={competitor.recognisedClass} rows={rows} />
+        <PrimaryBattleCard side="competitor" eyebrow="Competitor product" heading={competitor.heading} detail={competitor.detail} productClass={controlMigration ? "Control system" : competitor.recognisedClass} rows={rows} />
         <span className="compare-compact-result__arrow" aria-hidden="true">→</span>
         {candidate && wyrestorm
-          ? <PrimaryBattleCard side="wyrestorm" eyebrow="WyreStorm alternative" heading={candidate.product.sku} detail={candidate.product.name} productClass={wyrestorm.productType} rows={rows} matchTone={matchTone} />
+          ? <PrimaryBattleCard side="wyrestorm" eyebrow={kitRequired ? "WyreStorm replacement kit" : "WyreStorm alternative"} heading={candidate.product.sku} detail={candidate.product.name} productClass={controlMigration ? "Control system" : wyrestorm.productType} rows={rows} matchTone={matchTone} />
           : <article className="compare-compact-result__product compare-compact-result__product--wyrestorm wm-ui-card" aria-label="No WyreStorm product match" data-match-tone={matchTone}><span>WyreStorm alternative</span><strong>No suitable match</strong><small>Confirm the competitor specification or add evidence before positioning an alternative.</small></article>}
       </div>
-      {closestOnly && importantDifferences.length ? (
-        <section className="compare-compact-result__warnings wm-ui-card" aria-label="Why this is not a direct match">
-          <strong>Why this is not a direct match</strong>
+      {status !== "match" && importantDifferences.length ? (
+        <section className="compare-compact-result__warnings wm-ui-card" aria-label={differencesHeading}>
+          <strong>{differencesHeading}</strong>
           <ul>{importantDifferences.map((difference) => <li key={difference}>{difference}</li>)}</ul>
         </section>
       ) : null}
@@ -426,10 +480,14 @@ export function LiveResearchStatusCard({
   status,
   assessment,
   error,
+  needsSignIn,
+  onRetry,
 }: {
   status: LiveCompetitorResearchStatus;
   assessment: LiveCompetitorResearchAssessment | null;
   error: string;
+  needsSignIn: boolean;
+  onRetry: () => void;
 }) {
   if (status === "idle") return null;
 
@@ -438,7 +496,7 @@ export function LiveResearchStatusCard({
     status === "loading"
       ? "Checking competitor intelligence"
       : status === "error"
-        ? "Competitor research could not complete"
+        ? needsSignIn ? "Sign in to run live competitor research" : "Competitor research could not complete"
         : stored
           ? "Approved competitor intelligence loaded"
           : assessment?.outcome === "candidate"
@@ -449,7 +507,9 @@ export function LiveResearchStatusCard({
     status === "loading"
       ? "Wingman is checking approved competitor intelligence first, then live product evidence when needed."
       : status === "error"
-        ? error || "Competitor research is unavailable. Use the evidence tools below to confirm the product manually."
+        ? needsSignIn
+          ? "Sign in under Workspace sync, then return here and retry. The comparison can still use available local evidence."
+          : error || "Competitor research is unavailable. Use the evidence tools below to confirm the product manually."
         : stored
           ? assessment?.summary || "The approved competitor profile is now being used by Compare."
           : assessment?.outcome === "candidate"
@@ -464,6 +524,16 @@ export function LiveResearchStatusCard({
     >
       <strong>{heading}</strong>
       <p className="wm-ui-copy">{detail}</p>
+      {status === "error" ? (
+        <div className="wm-ui-action-row">
+          {needsSignIn ? (
+            <a className="wm-ui-button wm-ui-button-secondary" href="/wingman/settings" target="_blank" rel="noopener noreferrer">
+              Open Workspace settings in a new tab
+            </a>
+          ) : null}
+          <button className="wm-ui-button wm-ui-button-secondary" type="button" onClick={onRetry}>Retry live research</button>
+        </div>
+      ) : null}
       {assessment?.sourceUrl ? (
         <a
           className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary"

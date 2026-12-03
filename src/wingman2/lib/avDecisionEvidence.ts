@@ -3,6 +3,7 @@ import {
   wyrestormCapabilityVerdict,
   type WyrestormDecisionCapability,
 } from "./wyrestormCapabilityProfiles";
+import { isNetworkDistributionProduct } from "./discoveryNetworkScope";
 
 export type AvDecisionSeverity = "blocker" | "warning" | "info";
 export type AvDecisionConfidence = "high" | "medium" | "low";
@@ -19,12 +20,16 @@ export type AvDecisionIssue = {
 export type AvDecisionEvidenceInput = {
   source?: string;
   requirementText?: string;
+  sourceCount?: number | null;
+  displayCount?: number | null;
   productText?: string;
   productSku?: string;
   productFamily?: string;
   productCategory?: string;
   missingInformation?: string[];
   dependencies?: string[];
+  networkDistributionExcluded?: boolean;
+  usbTransportExcluded?: boolean;
 };
 
 export type AvDecisionEvidenceResult = {
@@ -87,29 +92,19 @@ function networkHdSeries(text: string) {
   return Array.from(series);
 }
 
-function numberNear(text: string, words: string[]) {
-  const value = lower(text);
-
-  for (const word of words) {
-    const expression = new RegExp(word + "[^0-9]{0,30}(\\d{1,3})", "i");
-    const match = value.match(expression);
-
-    if (match) {
-      const parsed = Number(match[1]);
-      if (Number.isFinite(parsed)) return parsed;
-    }
-  }
-
-  return null;
+function declaredCount(text: string, nouns: string): number | null {
+  const labelled = new RegExp(`\\b(?:${nouns})\\s*(?:(?:count|quantity)\\s*)?[:=]\\s*(\\d{1,3})\\b`, "i").exec(text);
+  const quantified = new RegExp(`\\b(\\d{1,3})\\s+(?:${nouns})\\b`, "i").exec(text);
+  const value = labelled?.[1] ?? quantified?.[1];
+  return value === undefined ? null : Number(value);
 }
 
-function countHints(text: string) {
+function countHints(input: AvDecisionEvidenceInput, requirementText: string) {
   return {
-    sources: numberNear(text, ["source", "sources", "input", "inputs"]),
-    displays: numberNear(text, ["display", "displays", "screen", "screens", "output", "outputs", "zone", "zones"]),
+    sources: input.sourceCount ?? declaredCount(requirementText, "sources?|inputs?"),
+    displays: input.displayCount ?? declaredCount(requirementText, "displays?|screens?|outputs?|zones?"),
   };
 }
-
 
 function productIsControllerOnly(text: string) {
   return hasAny(text, ["nhd-ctl", "ctl-pro", "controller", "control processor"]) && !hasAny(text, ["encoder", "decoder", "receiver", "transmitter", "transceiver", "matrix", "switcher"]);
@@ -179,11 +174,15 @@ function requirementSuggestsSwitcherOnly(text: string) {
 }
 
 function isHighPerformanceAvoip(text: string) {
-  return hasAny(text, ["nhd-600", "networkhd 600", "10g", "10gbe", "sdvoe", "lossless", "zero latency"]);
+  return /\bnhd-(?:600|610)\b|\bnetworkhd\s+600\b|\bsdvoe\b/i.test(text);
 }
 
 function has10gNetworkDetail(text: string) {
-  return hasAny(text, ["10g", "10gbe", "10 gb", "10-gig", "10 gig", "sfp+", "10g switch", "10gbe switch"]);
+  return text.split(/[.;\n]/).some(clause =>
+    /\b10\s*[- ]?\s*(?:gbe?|gig(?:abit)?)\b/i.test(clause) &&
+    /\b(?:existing|installed|provisioned|provided|available|confirmed|approved)\b/i.test(clause) &&
+    !/\b(?:no|not|without|unavailable)\b/i.test(clause)
+  );
 }
 
 function inputOutputText(counts: { sources: number | null; displays: number | null }) {
@@ -251,6 +250,7 @@ function requirementNeedsMatrix(text: string) {
 }
 
 function requirementNeedsUsb(text: string) {
+  if (/\bno usb (?:transport|path)(?: is)? (?:required|needed)\b/i.test(text)) return false;
   return hasAny(text, ["usb", "teams", "zoom", "meeting", "conference", "uc", "byod", "byom", "camera", "microphone"]);
 }
 
@@ -363,8 +363,23 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
   const quoteChecks: string[] = [];
   const repGuidance: string[] = [];
 
-  const counts = countHints(combined);
-  const series = networkHdSeries(combined);
+  const counts = countHints(input, requirementText);
+  const networkAllowed = !input.networkDistributionExcluded;
+  const series = networkAllowed ? networkHdSeries(combined) : [];
+  const avoipProduct = networkAllowed && productIsAvoip(productText);
+  const networkNeeded = networkAllowed && requirementNeedsNetwork(requirementText);
+  const usbNeeded = !input.usbTransportExcluded && requirementNeedsUsb(requirementText);
+
+  if (!networkAllowed && isNetworkDistributionProduct(productSku, `${input.productFamily ?? ""} ${input.productCategory ?? ""}`)) {
+    addIssue(issues, {
+      id: "network-distribution-excluded",
+      severity: "blocker",
+      title: "Selected product conflicts with the network answer",
+      detail: "This product depends on network distribution. The captured room requires local video cable routes.",
+      evidence: "Discovery excludes network distribution.",
+      question: "Which local video route and equipment will serve the required endpoints?",
+    });
+  }
 
 
 
@@ -384,7 +399,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
         evidence: "The brief asks for MST/independent desktops, but the selected product is not source-profiled for MST support.",
         question: "Does the user need independent extended desktops, or several sources composed on one screen?",
       });
-      alternatives.push("For true wired USB-C MST, validate MX-0402-MST, MX-0403-H3-MST, SW-640L-TX-W or SW-620-TX-W against the room workflow.");
+      alternatives.push("For true wired USB-C MST, validate MX-0402-MST-V2, MX-0403-H3-MST, SW-640L-TX-W or SW-620-TX-W against the room workflow.");
     }
   }
 
@@ -485,7 +500,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     });
   }
 
-  if (requirementNeedsUsb(requirementText) && needsUsb3(requirementText) && productOnlyShowsUsb2(productText)) {
+  if (usbNeeded && needsUsb3(requirementText) && productOnlyShowsUsb2(productText)) {
     addIssue(issues, {
       id: "usb3-required-but-usb2-evidenced",
       severity: "blocker",
@@ -496,7 +511,21 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     });
   }
 
-  if (isHighPerformanceAvoip(productText) && !has10gNetworkDetail(combined)) {
+  if (/\bnhd-(?:600-(?:trxf?|e-(?:tx|rx))|610-(?:tx|rx))(?:-v\d+)?\b/i.test(productText) &&
+      /\buncompressed\b/i.test(requirementText) &&
+      /4k\s*(?:@|at)?\s*60|(?:3840|4096)\s*[x×]\s*2160[^;]{0,20}60/i.test(requirementText) &&
+      /4\s*:\s*4\s*:\s*4/.test(requirementText)) {
+    addIssue(issues, {
+      id: "networkhd-600-uncompressed-4k60-not-supported",
+      severity: "blocker",
+      title: "The specified 4K60 4:4:4 mode uses light compression",
+      detail: "WyreStorm documents light compression for 4K60 4:4:4 at 8-bit on this endpoint.",
+      evidence: "NetworkHD 600 technical specification, SDVoE video encoding table.",
+      question: "Would the customer accept light compression, or must we select another path?",
+    });
+  }
+
+  if (avoipProduct && isHighPerformanceAvoip(productText) && !has10gNetworkDetail(requirementText)) {
     missing.push("10GbE switch path, ports, cabling and VLAN design for NetworkHD 600-class systems");
 
     addIssue(issues, {
@@ -509,7 +538,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     });
   }
 
-  if (requirementSuggestsSwitcherOnly(requirementText) && productIsAvoip(productText) && !requirementNeedsNetwork(requirementText)) {
+  if (requirementSuggestsSwitcherOnly(requirementText) && avoipProduct && !networkNeeded) {
     addIssue(issues, {
       id: "local-switcher-brief-given-avoip",
       severity: "info",
@@ -521,17 +550,17 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     alternatives.push("Keep SW/MX presentation switcher or matrix options in play for local single-room briefs.");
   }
 
-  if (productLooksTransceiver(productText) && counts.sources !== null && counts.displays !== null) {
+  if (networkAllowed && productLooksTransceiver(productText) && counts.sources !== null && counts.displays !== null) {
     dependencies.push("Validate transceiver role allocation: quantity required as encoders versus decoders for the confirmed source/display count.");
     quoteChecks.push("For transceiver products, do not assume one unit covers both ends of the same signal path at the same time.");
   }
 
-  if (productIsAvoip(productText) || requirementNeedsNetwork(requirementText)) {
+  if (avoipProduct || networkNeeded) {
     evidence.push("AV-over-IP direction detected; Wingman must validate endpoints, control layer and network suitability before treating the design as credible.");
     dependencies.push("NHD-CTL-PRO control layer for any NetworkHD system unless the project already has a compatible controller.");
     dependencies.push("Managed network design with multicast/IGMP, AV VLAN and switch capacity validated before customer issue.");
 
-    if (!hasNetworkDetail(combined)) {
+    if (!hasNetworkDetail(requirementText)) {
       missing.push("Network switch model/capacity, IGMP/multicast support and AV VLAN approach");
       addIssue(issues, {
         id: "avoip-network-not-confirmed",
@@ -555,7 +584,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     });
   }
 
-  if (hasAny(combined, ["sw-510-tx"]) && hasPattern(combined, [/\bnhd[-_\s]?\d+[-_\s]?rx\b/i, /networkhd.*receiver/i])) {
+  if (networkAllowed && hasAny(combined, ["sw-510-tx"]) && hasPattern(combined, [/\bnhd[-_\s]?\d+[-_\s]?rx\b/i, /networkhd.*receiver/i])) {
     addIssue(issues, {
       id: "sw510-to-networkhd-rx",
       severity: "blocker",
@@ -570,13 +599,15 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     evidence.push("Video wall requirement detected; Wingman must validate wall geometry, source behaviour and processor path before recommending product.");
     missing.push("Video wall layout, display count, bezel/orientation, source count, layout presets and control behaviour");
 
-    if (!requirementNeedsNetwork(requirementText)) {
-      alternatives.push("Evaluate SW-0204-VW for simple preset LCD wall layouts before escalating to AV-over-IP.");
+    if (!networkNeeded) {
+      alternatives.push(networkAllowed
+        ? "Evaluate SW-0204-VW for simple preset LCD wall layouts before escalating to AV-over-IP."
+        : "Evaluate SW-0204-VW for simple preset LCD wall layouts.");
       alternatives.push("Evaluate SW-0206-VW for flexible dedicated non-AV-over-IP video wall processing.");
-      quoteChecks.push("Do not default a video wall to AV-over-IP until the wall behaviour proves routing flexibility or distributed endpoint value.");
+      if (networkAllowed) quoteChecks.push("Do not default a video wall to AV-over-IP until the wall behaviour proves routing flexibility or distributed endpoint value.");
     }
 
-    if (productIsAvoip(productText) && hasAny(requirementText, ["simple", "preset", "basic", "2x2", "fixed"])) {
+    if (avoipProduct && hasAny(requirementText, ["simple", "preset", "basic", "2x2", "fixed"])) {
       addIssue(issues, {
         id: "simple-wall-avoip-overreach",
         severity: "warning",
@@ -596,7 +627,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
         evidence: "The brief asks for mosaic/rotation behaviour, but the selected product is not source-profiled for mosaic video-wall processing.",
         question: "Does the wall need mosaic/rotation, standard bezel-compensated canvas, or a live multiview composition?",
       });
-      alternatives.push("For mosaic or rotated NetworkHD walls, validate the NetworkHD 100 or 500 wall-processing path rather than assuming NetworkHD 600 is equivalent.");
+      if (networkAllowed) alternatives.push("For mosaic or rotated NetworkHD walls, validate the NetworkHD 100 or 500 wall-processing path rather than assuming NetworkHD 600 is equivalent.");
     }
   }
 
@@ -619,7 +650,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     quoteChecks.push("Do not label multiple outputs as multiview unless the product explicitly displays multiple sources on one output canvas.");
   }
 
-  if (requirementNeedsUsb(requirementText)) {
+  if (usbNeeded) {
     missing.push("USB host ownership, peripheral location, USB version, bandwidth and direction of travel");
 
     if (!productHasUsb(productText)) {
@@ -654,7 +685,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     missing.push("Resolution, refresh rate, chroma, HDR, HDCP and EDID requirement");
   }
 
-  if (requirementNeedsMatrix(requirementText) && productIsAvoip(productText) && counts.sources !== null && counts.displays !== null && counts.sources <= 8 && counts.displays <= 8) {
+  if (requirementNeedsMatrix(requirementText) && avoipProduct && counts.sources !== null && counts.displays !== null && counts.sources <= 8 && counts.displays <= 8) {
     addIssue(issues, {
       id: "small-contained-system-avoip-overreach",
       severity: "info",
@@ -666,16 +697,16 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
     alternatives.push("Keep a matrix/switcher path in consideration for small fixed-I/O systems.");
   }
 
-  if (hasAny(requirementText, ["ndi", "ndi camera", "ptz", "camera"]) && productIsAvoip(productText)) {
+  if (hasAny(requirementText, ["ndi", "ndi camera", "ptz", "camera"]) && avoipProduct) {
     dependencies.push("Validate NDI ingest path using NHD-128-NDI-TRX where the design needs camera/data composition into NetworkHD.");
     evidence.push("Camera/NDI workflow detected; Wingman should consider NetworkHD NDI ingest/bridge options.");
   }
 
-  if (productSku.startsWith("NHD-600") && !hasAny(combined, ["10g", "10gbe", "10 gb", "sdvoe", "lossless", "zero latency"])) {
+  if (networkAllowed && productSku.startsWith("NHD-600") && !hasAny(combined, ["10g", "10gbe", "10 gb", "sdvoe", "lossless", "zero latency"])) {
     quoteChecks.push("Validate that the project genuinely needs NetworkHD 600-class 10G/lossless/zero-latency performance before positioning it.");
   }
 
-  if (productSku.startsWith("NHD-120") && hasAny(combined, ["4k60 4:4:4", "premium", "dante", "usb routing", "usb 3"])) {
+  if (networkAllowed && productSku.startsWith("NHD-120") && hasAny(combined, ["4k60 4:4:4", "premium", "dante", "usb routing", "usb 3"])) {
     alternatives.push("Consider NetworkHD 500 or 600 where premium 4K60 4:4:4, stronger USB, Dante-ready or lossless requirements are confirmed.");
   }
 

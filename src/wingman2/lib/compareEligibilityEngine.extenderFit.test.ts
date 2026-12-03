@@ -45,6 +45,30 @@ describe("structured extender fit", () => {
     expect(result.reasons.join(" ")).toMatch(/covers.*70m/i);
   });
 
+  it("compares extender reach at the required video format", () => {
+    const product = {
+      sku: "EX-70-H2",
+      name: "HDBaseT HDMI extender",
+      summary: "4K HDR up to 35m/115ft and 1080p @60Hz 36bit up to 70m/230ft.",
+    };
+    const at4K = fit("70m at 4K HDR over HDBaseT", product);
+    expect(at4K.eligibility).toBe("related-only");
+    expect(at4K.reasons.join(" ")).toMatch(/35m at 4K.*below.*70m/i);
+
+    const at1080p = fit("70m at 1080p over HDBaseT", product);
+    expect(at1080p.eligibility).toBe("direct");
+  });
+
+  it("asks for evidence when format and distance are listed separately", () => {
+    const result = fit("70m at 4K over HDBaseT", {
+      sku: "EX-70-H2",
+      name: "HDBaseT HDMI extender",
+      summary: "Maximum reach: 70m. Supports 4K video.",
+    });
+    expect(result.eligibility).toBe("related-only");
+    expect(result.reasons.join(" ")).toMatch(/reach is not evidenced at 4K/i);
+  });
+
   it("fails closed when distance is mandatory but candidate reach is not evidenced", () => {
     // EX-100-G2 is a real active SKU so it passes the lifecycle/business gate,
     // but this fixture deliberately withholds distance evidence from the product

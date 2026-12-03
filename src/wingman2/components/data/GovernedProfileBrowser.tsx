@@ -1,17 +1,16 @@
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { Search, ChevronDown, ChevronRight, CheckCircle, AlertTriangle, RotateCcw, Download, Pencil, Trash2 } from "lucide-react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Search, ChevronDown, ChevronRight, AlertTriangle, RotateCcw, Download, Pencil, Trash2, X } from "lucide-react";
 import governedTechnicalProfiles from "../../../../data/governance/wyrestorm-technical-profiles.json";
 import { downloadBlob } from "../../lib/downloadBlob";
 import { confirmGovernedProfile } from "../../api/wingmanApi";
 import {
   governedProfileFieldApplicability,
-  VERIFIED_EVIDENCE_WARN_AFTER_DAYS,
-  VERIFIED_EVIDENCE_FAIL_AFTER_DAYS,
-  verifiedEvidenceFreshnessFor,
-  verifiedEvidenceFreshnessLabel,
-  type EvidenceFreshnessState,
 } from "../../lib/governedConfirmationBacklog";
 import { confirmationGroupView, confirmationRowTagsForSku, type GroupingKind } from "../../lib/governedConfirmationBatches";
+import { PagedItems } from "../PagedItems";
+import { applyProfileAuditSuggestions, buildGovernedProfileAudit, isCableProfile } from "../../lib/governedProfileAudit";
+import { loadProductIntelligenceDetail } from "../../lib/productIntelligenceIndexCache";
+import { GuidedProfileAudit } from "./GuidedProfileAudit";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -108,9 +107,9 @@ const STRUCTURED_STRING_OPTIONS = allProfiles.reduce<Record<string, string[]>>((
 }, {});
 
 const STATUS_ORDER: Record<string, number> = {
-  verified: 0,
+  "review-required": 0,
   "verified-with-warning": 1,
-  "review-required": 2,
+  verified: 2,
 };
 
 // Row provenance tags (R-batch + T-family chips) come from the groupings
@@ -152,6 +151,10 @@ function outputCount(profile: GovernedProfile): number {
 type CapabilityListKey = "video" | "audio" | "usb" | "network" | "control" | "power";
 
 function capabilityListApplicability(profile: GovernedProfile): Record<CapabilityListKey, boolean> {
+  if (isCableProfile(profile)) {
+    const applicable = new Set(buildGovernedProfileAudit(profile).rows.filter(({ state }) => state !== "N/A").map(({ key }) => key));
+    return { video: applicable.has("maxResolution"), audio: false, usb: applicable.has("usb"), network: applicable.has("network"), control: false, power: applicable.has("power") };
+  }
   const productClass = String(profile.productClass ?? "").toUpperCase();
   const role = String(profile.role ?? "").toLowerCase();
   const transport = (profile.transport ?? []).join(" ").toLowerCase();
@@ -233,42 +236,89 @@ function downloadCsv(content: string, filename: string) {
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
-export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: string }) {
+const WORKING_COPY_KEY = "wingman:governed-profile-working-copy:v1";
+type WorkingCopy = Record<string, GovernedProfile | null>;
+
+function readWorkingCopy(key: string): WorkingCopy {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) ?? "{}");
+    return Object.fromEntries(allProfiles.flatMap(({ sku }) => {
+      const draft = saved?.[sku];
+      return draft === null || draft?.sku === sku ? [[sku, draft]] : [];
+    }));
+  } catch { return {}; }
+}
+
+export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "local" }: { reviewer?: string; workspaceId?: string }) {
+  const workingCopyKey = `${WORKING_COPY_KEY}:${workspaceId}:${reviewer}`;
+  const [workingCopy, setWorkingCopy] = useState(() => readWorkingCopy(workingCopyKey));
+  const [publishedProfiles, setPublishedProfiles] = useState(allProfiles);
+  const [workingCopyNotice, setWorkingCopyNotice] = useState("");
+  const editor = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [batchFilter, setBatchFilter] = useState<string>("");
   const [grouping, setGrouping] = useState<GroupingKind>("batches");
+  const [groupsOpen, setGroupsOpen] = useState(() => window.innerWidth > 720);
   const [expandedSku, setExpandedSku] = useState<string | null>(null);
   const [editingProfile, setEditingProfile] = useState<GovernedProfile | null>(null);
   const [selectedSkus, setSelectedSkus] = useState<Set<string>>(new Set());
-  const [profiles, setProfiles] = useState<GovernedProfile[]>(allProfiles);
-  const [freshnessFilter, setFreshnessFilter] = useState<"" | EvidenceFreshnessState>("");
+  const [preparingAudit, setPreparingAudit] = useState(false);
+  const [auditNotice, setAuditNotice] = useState("");
+  const [auditConflicts, setAuditConflicts] = useState<Set<string>>(new Set());
+  const [onlyAuditConflicts, setOnlyAuditConflicts] = useState(false);
+  const profiles = useMemo(() => publishedProfiles.flatMap((profile) => {
+    const draft = workingCopy[profile.sku];
+    return draft === null ? [] : [draft ?? profile];
+  }), [publishedProfiles, workingCopy]);
+  const changedCount = Object.keys(workingCopy).length;
 
-  // Confirmation triage groupings (reviewer batches R1-R5, product families
-  // T1-T10): one chip per group with its live awaiting/verified split, so the
-  // backlog is worked group by group - by sitting or by family. Computed from
-  // the raw payload, not the editable state, because the grouping is the
-  // review-workflow lens over the tracked data.
-  const groupView = useMemo(() => confirmationGroupView(grouping), [grouping]);
-  const batchScope = useMemo(() => {
-    if (!batchFilter) return null;
-    return groupView.groups.find((group) => group.id === batchFilter) ?? null;
-  }, [batchFilter, groupView]);
+  useEffect(() => {
+    try {
+      if (changedCount) sessionStorage.setItem(workingCopyKey, JSON.stringify(workingCopy));
+      else sessionStorage.removeItem(workingCopyKey);
+      setWorkingCopyNotice("");
+    } catch {
+      setWorkingCopyNotice("This browser could not keep the working copy. Download JSON before leaving this page.");
+    }
+  }, [changedCount, workingCopy, workingCopyKey]);
+
+  const isEditing = Boolean(editingProfile);
+  useEffect(() => {
+    if (isEditing) editor.current?.showModal?.();
+  }, [isEditing]);
+
+  const groupView = useMemo(() => {
+    const view = confirmationGroupView(grouping);
+    const published = new Map(publishedProfiles.map((profile) => [profile.sku, profile]));
+    const workingSkus = new Set(profiles.map((profile) => profile.sku));
+    const signed = (sku: string) => published.get(sku)?.status === "verified" && Boolean(published.get(sku)?.verifiedBy);
+    return {
+      groups: view.groups.map((group) => {
+        const skus = group.skus.filter((sku) => workingSkus.has(sku));
+        const verifiedCount = skus.filter(signed).length;
+        return { ...group, skus, verifiedCount, awaitingCount: skus.length - verifiedCount };
+      }),
+      ungrouped: view.ungrouped.filter(({ sku }) => workingSkus.has(sku) && !signed(sku)),
+    };
+  }, [grouping, profiles, publishedProfiles]);
+  const batchScope = groupView.groups.find((group) => group.id === batchFilter);
 
 
 
   const filtered = useMemo(() => {
     let list = profiles;
 
-    if (query) {
-      const q = query.toLowerCase();
+    if (query.trim()) {
+      const q = query.trim().toLowerCase();
       list = list.filter((p) => {
         const blob = [
           p.sku,
           p.role,
           p.productType,
           p.productClass,
+          p.maxResolution,
           ...(p.transport ?? []),
           ...(p.video ?? []),
           ...(p.audio ?? []),
@@ -287,14 +337,12 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
       list = list.filter((p) => p.status === statusFilter);
     }
 
-    if (freshnessFilter) {
-      list = list.filter((p) => verifiedEvidenceFreshnessFor(p) === freshnessFilter);
-    }
 
-    if (batchScope) {
-      const batchSkus = new Set(batchScope.skus);
+    if (batchScope || batchFilter === "ungrouped") {
+      const batchSkus = new Set(batchScope?.skus ?? groupView.ungrouped.map(({ sku }) => sku));
       list = list.filter((p) => batchSkus.has(p.sku));
     }
+    if (onlyAuditConflicts) list = list.filter(({ sku }) => auditConflicts.has(sku));
 
     return [...list].sort((a, b) => {
       const sa = STATUS_ORDER[a.status ?? ""] ?? 9;
@@ -302,7 +350,7 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
       if (sa !== sb) return sa - sb;
       return a.sku.localeCompare(b.sku);
     });
-  }, [query, classFilter, statusFilter, freshnessFilter, batchScope, profiles]);
+  }, [query, classFilter, statusFilter, batchScope, batchFilter, groupView, profiles, onlyAuditConflicts, auditConflicts]);
 
   const toggleSelect = useCallback((sku: string) => {
     setSelectedSkus((prev) => {
@@ -314,8 +362,12 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
 
   const toggleSelectAll = useCallback(() => {
     setSelectedSkus((prev) => {
-      if (prev.size === filtered.length) return new Set<string>();
-      return new Set(filtered.map((p) => p.sku));
+      const next = new Set(prev);
+      const allSelected = filtered.every(({ sku }) => prev.has(sku));
+      for (const { sku } of filtered) {
+        if (allSelected) next.delete(sku); else next.add(sku);
+      }
+      return next;
     });
   }, [filtered]);
 
@@ -323,22 +375,11 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
   const bulkUpdateStatus = useCallback((newStatus: string) => {
     const now = new Date();
     const timestamp = now.toISOString();
-    const dateStr = timestamp.slice(0, 10);
     const skusChanged = Array.from(selectedSkus);
 
-    // Update React state
-    setProfiles((prev) =>
-      prev.map((p) =>
-        selectedSkus.has(p.sku)
-          ? {
-              ...p,
-              status: newStatus,
-              verifiedAt: dateStr,
-              verifiedBy: "admin-bulk",
-            }
-          : p
-      )
-    );
+    setWorkingCopy((current) => ({ ...current, ...Object.fromEntries(profiles
+      .filter(({ sku }) => selectedSkus.has(sku))
+      .map((profile) => [profile.sku, { ...profile, status: newStatus }])) }));
 
     // Record audit entry in localStorage
     try {
@@ -356,13 +397,55 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
     } catch { /* localStorage unavailable */ }
 
     setSelectedSkus(new Set());
-  }, [selectedSkus]);
+  }, [profiles, selectedSkus]);
 
   const exportCsv = useCallback(() => {
     const csv = profilesToCsv(filtered);
     const timestamp = new Date().toISOString().slice(0, 10);
     downloadCsv(csv, `wyrestorm-governed-profiles-${timestamp}.csv`);
   }, [filtered]);
+
+  function exportJson() {
+    const timestamp = new Date().toISOString();
+    const payload = { ...governedTechnicalProfiles, updatedAt: timestamp, profiles };
+    downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+      `wyrestorm-technical-profiles-${timestamp.slice(0, 10)}.json`);
+  }
+
+  async function prepareSelectedAudits() {
+    const selected = profiles.filter(({ sku }) => selectedSkus.has(sku));
+    setPreparingAudit(true);
+    setAuditNotice(`Checking manufacturer evidence for ${selected.length} selected profiles…`);
+    const results: Array<{ draft: GovernedProfile; conflicts: boolean; hasSource: boolean }> = [];
+    for (let offset = 0; offset < selected.length; offset += 4) {
+      const group = await Promise.all(selected.slice(offset, offset + 4).map(async (profile) => {
+        const evidence = await loadProductIntelligenceDetail(profile.sku).catch(() => null);
+        const audit = buildGovernedProfileAudit(profile, evidence);
+        return { draft: applyProfileAuditSuggestions(profile, audit), conflicts: audit.rows.some(({ state }) => state === "Conflict"), hasSource: !!audit.sourceUrl };
+      }));
+      results.push(...group);
+    }
+    const drafts = results.filter(({ draft }, index) => draft !== selected[index]);
+    setWorkingCopy((current) => ({ ...current, ...Object.fromEntries(drafts
+      .filter(({ draft }) => current[draft.sku] === workingCopy[draft.sku])
+      .map(({ draft }) => [draft.sku, draft])) }));
+    const conflicts = results.filter((result) => result.conflicts).length;
+    const withoutSource = results.filter((result) => !result.hasSource).length;
+    setAuditConflicts(new Set(results.filter(({ conflicts }) => conflicts).map(({ draft }) => draft.sku)));
+    setAuditNotice(`${drafts.length} evidence drafts prepared. ${conflicts} profiles have conflicting claims. ${withoutSource} lack an exact source capture.`);
+    setPreparingAudit(false);
+  }
+
+  function resetFilters() {
+    setQuery("");
+    setClassFilter("");
+    setStatusFilter("");
+    setBatchFilter("");
+    setOnlyAuditConflicts(false);
+  }
+
+  const hasFilters = Boolean(query || classFilter || statusFilter || batchFilter || onlyAuditConflicts);
+  const selectedMatches = filtered.filter(({ sku }) => selectedSkus.has(sku)).length;
 
   const classCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -382,22 +465,11 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
     return counts;
   }, [profiles]);
 
-  // Evidence-freshness lanes over the confirmed backlog: a human-verified
-  // profile still ages, and its official-page evidence can go stale or rot.
-  // Same thresholds the CI gate enforces, so the dashboard and the gate can
-  // never disagree on which profiles need a refresh pass.
-  const freshnessCounts = useMemo(() => {
-    const counts: Record<string, number> = { stale: 0, expired: 0 };
-    for (const p of profiles) {
-      const lane = verifiedEvidenceFreshnessFor(p);
-      if (lane) counts[lane] += 1;
-    }
-    return counts as Record<EvidenceFreshnessState, number>;
-  }, [profiles]);
 
   const toggleStatusFilter = useCallback((status: string) => {
     setStatusFilter((current) => current === status ? "" : status);
-  }, []);  const startEditing = useCallback((profile: GovernedProfile) => {
+  }, []);
+  const startEditing = useCallback((profile: GovernedProfile) => {
     setExpandedSku(null);
     setEditingProfile({ ...profile });
   }, []);
@@ -413,7 +485,7 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
 
   const saveEditedProfile = useCallback(() => {
     if (!editingProfile) return;
-    setProfiles((current) => current.map((profile) => profile.sku === editingProfile.sku ? editingProfile : profile));
+    setWorkingCopy((current) => ({ ...current, [editingProfile.sku]: editingProfile }));
     setEditingProfile(null);
   }, [editingProfile]);
 
@@ -422,7 +494,7 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
   // would re-render the whole 206-row table through this callback prop.
   const deleteProfile = useCallback((sku: string) => {
     if (!window.confirm(`Delete governed profile ${sku} from this working set?`)) return;
-    setProfiles((current) => current.filter((candidate) => candidate.sku !== sku));
+    setWorkingCopy((current) => ({ ...current, [sku]: null }));
     setSelectedSkus((current) => {
       const next = new Set(current);
       next.delete(sku);
@@ -432,302 +504,186 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN" }: { reviewer?: stri
     setEditingProfile((current) => (current?.sku === sku ? null : current));
   }, []);
 
+
   return (
-    <section className="wm-governed-browser">
-      {/* Summary chips */}
-      <div className="wm-governed-summary">
-        <span className="wm-governed-summary-count">
-          <strong>{batchScope ? batchScope.skus.length : profiles.length}</strong> {batchScope ? `governed profiles in ${batchScope.id}` : "governed profiles"}
-        </span>
-        {batchScope ? (
-          <span className="wm-governed-summary-detail">
-            {batchScope.awaiting.length} awaiting · {batchScope.verifiedCount} confirmed in this group
-            {batchScope.scope ? ` — ${batchScope.scope}` : ""}
-          </span>
-        ) : (
-          <>
-            <span className="wm-governed-summary-detail">
-              {statusCounts["verified"] ?? 0} verified
-            </span>
-            <button
-              type="button"
-              className="wm-governed-summary-detail wm-governed-summary-filter"
-              aria-label={`Filter by Warning status (${statusCounts["verified-with-warning"] ?? 0} profiles)`}
-              aria-pressed={statusFilter === "verified-with-warning"}
-              onClick={() => toggleStatusFilter("verified-with-warning")}
-            >
-              {statusCounts["verified-with-warning"] ?? 0} warnings
-            </button>
-            <button
-              type="button"
-              className="wm-governed-summary-detail wm-governed-summary-filter"
-              aria-label={`Filter by Review required status (${statusCounts["review-required"] ?? 0} profiles)`}
-              aria-pressed={statusFilter === "review-required"}
-              onClick={() => toggleStatusFilter("review-required")}
-            >
-              {statusCounts["review-required"] ?? 0} review required
-            </button>
-            {freshnessCounts.stale > 0 ? (
-              <button type="button" className="wm-governed-summary-detail wm-governed-summary-filter" aria-label={`Filter by evidence aging status (${freshnessCounts.stale} profiles)`} aria-pressed={freshnessFilter === "stale"} title={`Verified profiles whose newest official evidence is ${VERIFIED_EVIDENCE_WARN_AFTER_DAYS}+ days old - a refresh pass is due`} onClick={() => setFreshnessFilter((current) => (current === "stale" ? "" : "stale"))}>
-                {freshnessCounts.stale} evidence aging
-              </button>
-            ) : null}
-            {freshnessCounts.expired > 0 ? (
-              <button type="button" className="wm-governed-summary-detail wm-governed-summary-filter" aria-label={`Filter by evidence expired status (${freshnessCounts.expired} profiles)`} aria-pressed={freshnessFilter === "expired"} title={`Verified profiles whose newest official evidence is ${VERIFIED_EVIDENCE_FAIL_AFTER_DAYS}+ days old (or undatable) - the technical-data gate hard-fails until a fresh dated evidence entry is recorded`} onClick={() => setFreshnessFilter((current) => (current === "expired" ? "" : "expired"))}>
-                {freshnessCounts.expired} evidence expired
-              </button>
-            ) : null}
-          </>
-        )}
+    <section className="wm-governed-browser" aria-label="Governed profiles">
+      <div className="wm-governed-summary" aria-label="Profile review status">
+        <div className="wm-governed-summary-count">
+          <strong>{profiles.length}</strong><span>Governed profiles</span>
+        </div>
+        <div className="wm-governed-summary-detail">
+          <strong>{statusCounts.verified ?? 0}</strong><span>Verified</span>
+        </div>
+        {(["review-required", "verified-with-warning"] as const).map((status) => (
+          <button type="button" className="wm-governed-summary-filter" key={status}
+            aria-label={`Filter by ${statusLabel(status)} status (${statusCounts[status] ?? 0} profiles)`}
+            aria-pressed={statusFilter === status} onClick={() => toggleStatusFilter(status)}>
+            <strong>{statusCounts[status] ?? 0}</strong>{" "}<span>{status === "review-required" ? "Review required" : "Warnings"}</span>
+          </button>
+        ))}
       </div>
 
-      {/* Confirmation triage group strip (reviewer batches R1-R5 / families T1-T10) */}
-      {groupView.groups.length > 0 ? (
-        <div className="wm-governed-batches" role="group" aria-label="Confirmation triage groups">
-          <div className="wm-governed-batches__toggle" role="radiogroup" aria-label="Grouping">
-            <button
-              type="button"
-              className={`wm-governed-batches__toggle-option ${grouping === "batches" ? "is-active" : ""}`}
-              aria-pressed={grouping === "batches"}
-              onClick={() => { setGrouping("batches"); setBatchFilter(""); }}
-            >
-              Reviewer batches
+      <aside className="wm-governed-batches" role="group" aria-label="Confirmation triage groups">
+        <details open={groupsOpen} onToggle={(event) => setGroupsOpen(event.currentTarget.open)}>
+        <summary>Review groups</summary>
+        <div className="wm-governed-batches__toggle" role="group" aria-label="Group profiles by">
+          {(["batches", "families"] as const).map((kind) => (
+            <button type="button" className="wm-governed-batches__toggle-option" key={kind}
+              aria-pressed={grouping === kind}
+              onClick={() => { setGrouping(kind); setBatchFilter(""); }}>
+              {kind === "batches" ? "Reviewer batches" : "Product families"}
             </button>
-            <button
-              type="button"
-              className={`wm-governed-batches__toggle-option ${grouping === "families" ? "is-active" : ""}`}
-              aria-pressed={grouping === "families"}
-              onClick={() => { setGrouping("families"); setBatchFilter(""); }}
-            >
-              Product families
-            </button>
-          </div>
+          ))}
+        </div>
+        <div className="wm-governed-batch-list">
           {groupView.groups.map((group) => (
-            <button
-              key={group.id}
-              type="button"
-              className={`wm-governed-batch ${batchFilter === group.id ? "is-active" : ""}`}
-              aria-pressed={batchFilter === group.id}
-              disabled={group.awaiting.length === 0 && group.unknownSkus.length === 0}
-              title={group.awaiting.length === 0 ? "Every profile in this group is human-verified" : `Scope: ${group.scope}`}
-              onClick={() => setBatchFilter((current) => (current === group.id ? "" : group.id))}
-            >
-              <span className="wm-governed-batch__id">{group.id}</span>
+            <button key={group.id} type="button" className="wm-governed-batch"
+              aria-pressed={batchFilter === group.id} title={group.scope}
+              onClick={() => setBatchFilter((current) => current === group.id ? "" : group.id)}>
+              <span className="wm-governed-batch__id">{group.id}</span>{" "}
               <span className="wm-governed-batch__count">
-                {group.awaiting.length === 0
-                  ? `${group.verifiedCount} confirmed`
-                  : `${group.awaiting.length} awaiting · ${group.verifiedCount} confirmed`}
+                {group.awaitingCount > 0 ? `${group.awaitingCount} awaiting · ` : ""}{group.verifiedCount} confirmed
+                {group.unknownSkus.length > 0 ? ` · ${group.unknownSkus.length} unknown` : ""}
               </span>
-              {group.unknownSkus.length > 0 ? (
-                <span className="wm-governed-batch__unknown" title={`Not in the governed set: ${group.unknownSkus.join(", ")}`}>
-                  {group.unknownSkus.length} unknown
-                </span>
-              ) : null}
             </button>
           ))}
           {groupView.ungrouped.length > 0 ? (
-            <span className="wm-governed-batch wm-governed-batch--unbatched" title={`Awaiting confirmation but not assigned to any group: ${groupView.ungrouped.map((profile) => profile.sku).join(", ")}`}>
-              <span className="wm-governed-batch__id">—</span>
+            <button type="button" className="wm-governed-batch" aria-pressed={batchFilter === "ungrouped"}
+              onClick={() => setBatchFilter((current) => current === "ungrouped" ? "" : "ungrouped")}>
+              <span className="wm-governed-batch__id">—</span>{" "}
               <span className="wm-governed-batch__count">{groupView.ungrouped.length} ungrouped</span>
-            </span>
+            </button>
           ) : null}
         </div>
-      ) : null}
+        </details>
+      </aside>
 
-      {/* Bulk action bar */}
-      {selectedSkus.size > 0 ? (
-        <div className="wm-governed-bulk-bar">
-          <span className="wm-governed-bulk-count">
-            <strong>{selectedSkus.size}</strong> profile{selectedSkus.size !== 1 ? "s" : ""} selected
-          </span>
-          <div className="wm-governed-bulk-actions">
-            <button
-              type="button"
-              className="wm-btn wm-btn--primary"
-              onClick={() => bulkUpdateStatus("verified")}
-            >
-              <CheckCircle size={14} /> Approve
-            </button>
-            <button
-              type="button"
-              className="wm-btn wm-btn--warning"
-              onClick={() => bulkUpdateStatus("verified-with-warning")}
-            >
-              <AlertTriangle size={14} /> Mark warning
-            </button>
-            <button
-              type="button"
-              className="wm-btn"
-              onClick={() => bulkUpdateStatus("review-required")}
-            >
-              <RotateCcw size={14} /> Revoke to review
-            </button>
-            <button
-              type="button"
-              className="wm-btn wm-btn--ghost"
-              onClick={() => setSelectedSkus(new Set())}
-            >
-              Clear selection
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Filters */}
-      <div className="wm-governed-toolbar">
-        <label className="wm-data-search">
-          <Search />
-          <input
-            aria-label="Search governed profiles"
-            placeholder="Search SKU, role, transport, resolution…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <select
-          aria-label="Product class filter"
-          value={classFilter}
-          onChange={(e) => setClassFilter(e.target.value)}
-        >
-          <option value="">All classes ({profiles.length})</option>
-          {PRODUCT_CLASSES.map((cls) => (
-            <option key={cls} value={cls}>
-              {cls} ({classCounts[cls] ?? 0})
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Status filter"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="">All statuses ({profiles.length})</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {statusLabel(s)} ({statusCounts[s] ?? 0})
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="wm-btn wm-btn--export"
-          onClick={exportCsv}
-          title={`Export ${filtered.length} profiles to CSV`}
-        >
-          <Download size={14} /> Export CSV
-        </button>
-        <button
-          type="button"
-          className="wm-btn wm-btn--export"
-          onClick={() => {
-            const governedEnvelope = {
-              ...governedTechnicalProfiles,
-              updatedAt: new Date().toISOString(),
-              profiles,
-            };
-            downloadBlob(
-              new Blob([JSON.stringify(governedEnvelope, null, 2)], { type: "application/json" }),
-              `wyrestorm-technical-profiles-${new Date().toISOString().slice(0, 10)}.json`,
-            );
-          }}
-          title="Download updated profiles as JSON — commit this file to persist changes"
-        >
-          <Download size={14} /> Save Changes
-        </button>
-      </div>
-
-      {/* Results */}
-      <div className="wm-data-table-card wm-section-card">
+      <div className="wm-governed-results wm-data-table-card wm-section-card">
         <header>
           <div>
-            <h2>{filtered.length} profiles</h2>
-            <p>
-              {filtered.length === profiles.length
-                ? "Showing all governed technical profiles."
-                : `Filtered from ${profiles.length} total profiles.`}
-            </p>
+            <h2>{batchScope ? `${batchScope.skus.length} governed profiles in ${batchScope.id}`
+              : batchFilter === "ungrouped" ? "Ungrouped profiles" : "Technical profiles"}</h2>
+            {batchScope ? <p>{batchScope.scope}</p> : null}
+          </div>
+          <div className="wm-governed-downloads">
+            <button type="button" className="wm-button wm-button-secondary" onClick={exportCsv} disabled={!filtered.length}
+              title="Download matching profiles as CSV"><Download aria-hidden="true" /> Export CSV</button>
+            <button type="button" className="wm-button wm-button-secondary" onClick={exportJson}
+              title="Download the full working copy"><Download aria-hidden="true" /> Download JSON</button>
           </div>
         </header>
-        <div className="wm-data-table-scroll">
-          <table className="wm-governed-table">
-            <thead>
-              <tr>
-                <th style={{ width: 36 }}>
-                  <input
-                    type="checkbox"
-                    aria-label="Select all"
-                    checked={filtered.length > 0 && selectedSkus.size === filtered.length}
-                    ref={(el) => {
-                      if (el) el.indeterminate = selectedSkus.size > 0 && selectedSkus.size < filtered.length;
-                    }}
-                    onChange={toggleSelectAll}
-                  />
-                </th>
-                <th style={{ width: 36 }} />
-                <th>Product</th>
-                <th>Class</th>
-                <th>Status</th>
-                <th>Transport</th>
-                <th>I/O</th>
-                <th>Resolution</th>
-                <th>Evidence</th>
-                <th className="wm-governed-actions-heading">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((profile) => {
-                const isExpanded = expandedSku === profile.sku;
-                return (
-                  <ProfileRow
-                    key={profile.sku}
-                    profile={profile}
-                    isExpanded={isExpanded}
-                    isSelected={selectedSkus.has(profile.sku)}
-                    onToggle={toggleRowSku}
-                    onSelect={toggleSelect}
-                    onEdit={startEditingSku}
-                    onDelete={deleteProfile}
-                  />
-                );
-              })}
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={10} style={{ textAlign: "center", padding: 24, color: "var(--wm-text-muted)" }}>
-                    No profiles match the current filters.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
+        <div className="wm-governed-toolbar">
+          <label>
+            <span>Search profiles</span>
+            <span className="wm-data-search"><Search aria-hidden="true" />
+              <input aria-label="Search governed profiles" placeholder="SKU, role, transport or resolution" value={query} onChange={(event) => setQuery(event.target.value)} />
+            </span>
+          </label>
+          <label>
+            <span>Product class</span>
+            <select aria-label="Product class filter" value={classFilter} onChange={(event) => setClassFilter(event.target.value)}>
+              <option value="">All classes</option>
+              {PRODUCT_CLASSES.map((cls) => <option key={cls} value={cls}>{cls} ({classCounts[cls] ?? 0})</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Review status</span>
+            <select aria-label="Status filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+              <option value="">All statuses</option>
+              {STATUSES.map((status) => <option key={status} value={status}>{statusLabel(status)} ({statusCounts[status] ?? 0})</option>)}
+            </select>
+          </label>
         </div>
+        <div className="wm-governed-results-bar">
+          <span role="status">{filtered.length} of {profiles.length} profiles</span>
+          {hasFilters ? <button type="button" onClick={resetFilters}>Clear filters</button> : null}
+        </div>
+        <div className="wm-governed-working-note">
+          <p role="status">{workingCopyNotice || (changedCount > 0
+            ? `${changedCount} working-copy change${changedCount === 1 ? "" : "s"} kept in this browser tab. Use Download JSON to take them with you.`
+            : "Use Edit to review a SKU. Apply edits to a working copy and download them as JSON.")}</p>
+          {changedCount > 0 ? <button type="button" className="wm-button wm-button-secondary"
+            onClick={() => { if (window.confirm("Discard all changes in this working copy?")) setWorkingCopy({}); }}>
+            Discard working copy
+          </button> : null}
+        </div>
+        {auditNotice ? <div className="wm-governed-working-note">
+          <p role="status">{auditNotice}</p>
+          {auditConflicts.size > 0 ? <button type="button" className="wm-button wm-button-secondary" aria-pressed={onlyAuditConflicts}
+            onClick={() => { resetFilters(); setOnlyAuditConflicts(!onlyAuditConflicts); }}>Show conflicts</button> : null}
+        </div> : null}
+        {selectedSkus.size > 0 ? (
+          <div className="wm-governed-bulk-bar">
+            <strong>{selectedSkus.size} selected{selectedMatches < selectedSkus.size ? ` (${selectedSkus.size - selectedMatches} outside these filters)` : ""}</strong>
+            <div className="wm-governed-bulk-actions">
+              <button type="button" className="wm-button wm-button-primary" disabled={preparingAudit} onClick={() => void prepareSelectedAudits()}>
+                {preparingAudit ? "Preparing drafts…" : "Prepare evidence drafts"}
+              </button>
+              <button type="button" className="wm-button wm-button-secondary" onClick={() => bulkUpdateStatus("verified-with-warning")}>
+                <AlertTriangle aria-hidden="true" /> Draft warning
+              </button>
+              <button type="button" className="wm-button wm-button-secondary" onClick={() => bulkUpdateStatus("review-required")}>
+                <RotateCcw aria-hidden="true" /> Draft review required
+              </button>
+              <button type="button" className="wm-button wm-button-secondary" onClick={() => setSelectedSkus(new Set())}>Clear selection</button>
+            </div>
+          </div>
+        ) : null}
+        {filtered.length ? (
+          <PagedItems items={filtered} pageSize={12} resetKey={JSON.stringify([query, classFilter, statusFilter, batchFilter, grouping, onlyAuditConflicts])}>
+            {(pageProfiles) => (
+              <div className="wm-data-table-scroll">
+                <table className="wm-governed-table">
+                  <thead><tr>
+                    <th scope="col" className="wm-governed-select">
+                      <input type="checkbox" aria-label="Select all matching profiles"
+                        checked={selectedMatches === filtered.length}
+                        ref={(input) => { if (input) input.indeterminate = selectedMatches > 0 && selectedMatches < filtered.length; }}
+                        onChange={toggleSelectAll} />
+                    </th>
+                    <th scope="col">Product</th>
+                    <th scope="col">Review</th>
+                    <th scope="col" className="wm-governed-technical-column">Transport</th>
+                    <th scope="col" className="wm-governed-technical-column">Video / I/O</th>
+                    <th scope="col" className="wm-governed-actions-heading">Actions</th>
+                  </tr></thead>
+                  <tbody>{pageProfiles.map((profile) => (
+                    <ProfileRow key={profile.sku} profile={profile} isExpanded={expandedSku === profile.sku}
+                      isSelected={selectedSkus.has(profile.sku)} isDraft={Boolean(workingCopy[profile.sku])}
+                      onToggle={toggleRowSku} onSelect={toggleSelect} onEdit={startEditingSku} onDelete={deleteProfile} />
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </PagedItems>
+        ) : <p className="wm-governed-empty">No profiles match. <button type="button" onClick={resetFilters}>Show all profiles</button></p>}
       </div>
       {editingProfile ? (
-        <div className="wm-governed-editor-backdrop" role="presentation">
-          <button type="button" className="wm-governed-editor-scrim" aria-label="Close SKU editor" onClick={() => setEditingProfile(null)} />
-          <section className="wm-governed-editor-workspace" role="dialog" aria-modal="true" aria-labelledby="governed-editor-title">
-            <header>
-              <div className="wm-governed-editor-workspace-title">
-                <span>Governed SKU record</span>
-                <h2 id="governed-editor-title">{editingProfile.sku}</h2>
-                <p>{editingProfile.productType || editingProfile.role || "Product profile"}</p>
-              </div>
-              <button type="button" aria-label="Close editor" onClick={() => setEditingProfile(null)}>×</button>
-            </header>
-            <div className="wm-governed-editor-workspace-body">
-              <ProfileEditor
-                profile={editingProfile}
-                reviewer={reviewer}
-                onChange={setEditingProfile}
-                onSave={saveEditedProfile}
-                onCancel={() => setEditingProfile(null)}
-                onConfirmed={(verifiedAt) => {
-                  setProfiles((current) => current.map((candidate) => candidate.sku === editingProfile.sku ? { ...candidate, status: "verified", verifiedBy: reviewer, verifiedAt } : candidate));
-                  setEditingProfile(null);
-                }}
-              />
+        <dialog ref={editor} className="wm-governed-editor-workspace" aria-labelledby="governed-editor-title"
+          open={typeof HTMLDialogElement.prototype.showModal === "undefined"}
+          onCancel={(event) => { event.preventDefault(); setEditingProfile(null); }}
+          onClick={(event) => { if (event.target === event.currentTarget) setEditingProfile(null); }}>
+          <header>
+            <div className="wm-governed-editor-workspace-title">
+              <h2 id="governed-editor-title">{editingProfile.sku}</h2>
+              <p>{editingProfile.productType || editingProfile.role || "Product profile"}</p>
             </div>
-          </section>
-        </div>
+            <button type="button" className="wm-button wm-button-secondary" aria-label="Close editor" onClick={() => setEditingProfile(null)}><X aria-hidden="true" /></button>
+          </header>
+          <div className="wm-governed-editor-workspace-body">
+            <ProfileEditor profile={editingProfile} reviewer={reviewer} onChange={setEditingProfile}
+              onSave={saveEditedProfile}
+              publishedProfile={publishedProfiles.find((profile) => profile.sku === editingProfile.sku)}
+              onConfirmed={(confirmation) => {
+                setPublishedProfiles((current) => current.map((candidate) => candidate.sku === editingProfile.sku ? {
+                  ...candidate, status: "verified", verifiedBy: confirmation.verifiedBy, verifiedAt: confirmation.verifiedAt,
+                  confirmedFields: confirmation.fields,
+                  evidence: [...(candidate.evidence ?? []), { sourceType: "manufacturer", sourceUrl: confirmation.sourceUrl, reviewedOn: confirmation.verifiedAt.slice(0, 10), reviewer: confirmation.verifiedBy }],
+                } : candidate));
+                setEditingProfile(null);
+              }} />
+          </div>
+        </dialog>
       ) : null}
     </section>
   );
@@ -744,6 +700,7 @@ const ProfileRow = memo(function ProfileRow({
   profile,
   isExpanded,
   isSelected,
+  isDraft,
   onToggle,
   onSelect,
   onEdit,
@@ -752,110 +709,64 @@ const ProfileRow = memo(function ProfileRow({
   profile: GovernedProfile;
   isExpanded: boolean;
   isSelected: boolean;
+  isDraft: boolean;
   onToggle: (sku: string) => void;
   onSelect: (sku: string) => void;
   onEdit: (sku: string) => void;
   onDelete: (sku: string) => void;
 }) {
-  const inp = inputCount(profile);
-  const out = outputCount(profile);
-  const ioStr = inp || out ? `${inp}×${out || "–"}` : "—";
+  const inp = profile.inputCount ?? inputCount(profile);
+  const out = profile.outputCount ?? outputCount(profile);
+  const tags = rowTagsForSku(profile.sku);
 
   return (
     <>
       <tr className="wm-governed-row">
-        <td onClick={(event) => event.stopPropagation()}>
-          <input
-            type="checkbox"
-            aria-label={`Select ${profile.sku}`}
-            checked={isSelected}
-            onChange={() => onSelect(profile.sku)}
-          />
+        <td className="wm-governed-select">
+          <input type="checkbox" aria-label={`Select ${profile.sku}`} checked={isSelected} onChange={() => onSelect(profile.sku)} />
         </td>
-        <td onClick={() => onToggle(profile.sku)}>
-          <button
-            type="button"
-            className="wm-governed-expand"
-            aria-label={isExpanded ? "Collapse" : "Expand"}
-            aria-expanded={isExpanded}
-          >
-            {isExpanded ? <ChevronDown /> : <ChevronRight />}
+        <td className="wm-governed-product">
+          <button type="button" className="wm-governed-expand" aria-expanded={isExpanded}
+            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${profile.sku} details`} onClick={() => onToggle(profile.sku)}>
+            {isExpanded ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+            <strong>{profile.sku}</strong>
           </button>
-        </td>
-        <td onClick={() => onToggle(profile.sku)}>
-          <strong>{profile.sku}</strong>
           <small>{profile.role}</small>
-          {rowTagsForSku(profile.sku).length > 0 ? (
-            <span
-              className="wm-governed-row-tags"
-              title="Triage provenance: reviewer batch (R) and product family (T) from the confirmation triage"
-            >
-              {rowTagsForSku(profile.sku).map((tag) => (
-                <span key={tag.kind + tag.id} className={`wm-governed-row-tag wm-governed-row-tag--${tag.kind}`}>
-                  {tag.id}
-                </span>
-            ))}
-            </span>
-          ) : null}
+          {tags.length > 0 ? <span className="wm-governed-row-tags" title="Reviewer batch and product family">
+            {tags.map((tag) => <span key={tag.kind + tag.id} className="wm-governed-row-tag">{tag.id}</span>)}
+          </span> : null}
         </td>
-        <td onClick={() => onToggle(profile.sku)}>
-          <span className="wm-governed-class-badge">
-            {profile.productClass}
-          </span>
+        <td>
+          <span className={`wm-status ${statusClass(profile.status)}`}>{statusLabel(profile.status)}</span>
+          {isDraft ? <span className="wm-governed-draft-tag">Working copy</span> : null}
         </td>
-        <td onClick={() => onToggle(profile.sku)}>
-          <span className={`wm-status ${statusClass(profile.status)}`}>
-            {statusLabel(profile.status)}
-          </span>
-          {(() => {
-            const freshness = verifiedEvidenceFreshnessFor(profile);
-            if (!freshness) return null;
-            const expired = freshness === "expired";
-            return (
-              <span className="wm-governed-row-tags">
-                <span
-                  className="wm-governed-row-tag"
-                  style={expired ? { background: "rgba(239, 68, 68, 0.14)", color: "var(--wm-danger, #ef4444)", borderColor: "rgba(239, 68, 68, 0.3)" } : { background: "rgba(245, 165, 36, 0.14)", color: "var(--wm-warning, #f5a524)", borderColor: "rgba(245, 165, 36, 0.3)" }}
-                  title={expired ? `Newest official evidence is ${VERIFIED_EVIDENCE_FAIL_AFTER_DAYS}+ days old (or undatable) - the technical-data gate hard-fails until a fresh dated evidence entry is recorded` : `Newest official evidence is ${VERIFIED_EVIDENCE_WARN_AFTER_DAYS}+ days old - schedule a refresh pass`}
-                >
-                  {verifiedEvidenceFreshnessLabel(freshness)}
-                </span>
-              </span>
-            );
-          })()}
-        </td>
-        <td onClick={() => onToggle(profile.sku)}>
-          <small>{profile.transport?.join(", ") || "—"}</small>
-        </td>
-        <td onClick={() => onToggle(profile.sku)}>
-          <small>{ioStr}</small>
-        </td>
-        <td onClick={() => onToggle(profile.sku)}>
+        <td className="wm-governed-technical-column"><small>{profile.transport?.join(", ") || "—"}</small></td>
+        <td className="wm-governed-technical-column">
           <small>{profile.maxResolution || "—"}</small>
-        </td>
-        <td onClick={() => onToggle(profile.sku)}>
-          <small>{profile.status || "—"}</small>
+          {inp || out ? <small>{inp} in / {out} out</small> : null}
         </td>
         <td>
           <div className="wm-governed-row-actions">
-            <button type="button" onClick={() => onEdit(profile.sku)} aria-label={`Edit ${profile.sku}`} title={`Edit ${profile.sku}`}>
-              <Pencil aria-hidden="true" />
+            <button type="button" className="wm-button wm-button-secondary"
+              onClick={() => onEdit(profile.sku)} aria-label={`Edit ${profile.sku}`}>
+              <Pencil aria-hidden="true" /><span>Edit</span>
             </button>
-            <button type="button" className="is-delete" onClick={() => onDelete(profile.sku)} aria-label={`Delete ${profile.sku}`} title={`Delete ${profile.sku}`}>
-              <Trash2 aria-hidden="true" />
-            </button>
+            <button type="button" className="wm-button wm-button-secondary is-delete"
+              onClick={() => onDelete(profile.sku)} aria-label={`Delete ${profile.sku}`}
+              title={`Remove ${profile.sku} from the working copy`}><Trash2 aria-hidden="true" /></button>
           </div>
         </td>
       </tr>
       {isExpanded ? (
         <tr className="wm-governed-detail-row">
-          <td colSpan={10}>
+          <td colSpan={6}>
             <div className="wm-governed-detail">
               <div className="wm-governed-detail-grid">
                 <div>
                   <h4>Product type</h4>
                   <p>{profile.productType || "—"}</p>
                 </div>
+                <div><h4>Class</h4><p>{profile.productClass || "—"}</p></div>
                 <div>
                   <h4>Transport</h4>
                   <p>{profile.transport?.join(", ") || "—"}</p>
@@ -864,6 +775,7 @@ const ProfileRow = memo(function ProfileRow({
                   <h4>Resolution</h4>
                   <p>{profile.maxResolution || "—"}</p>
                 </div>
+                {inp || out ? <div><h4>Inputs and outputs</h4><p>{inp} in / {out} out</p></div> : null}
 
               </div>
 
@@ -936,6 +848,27 @@ const ProfileRow = memo(function ProfileRow({
                       ? ` on ${profile.verifiedAt.slice(0, 10)}`
                       : ""}
                   </p>
+                  <ul className="wm-governed-evidence-list">
+                    {profile.evidence.map((source, index) => (
+                      <li key={`${source.sourceUrl ?? source.sourceType ?? "evidence"}-${index}`}>
+                        <strong>{source.sourceType ?? "Source"}</strong>
+                        {source.sourceUrl ? (
+                          <a href={source.sourceUrl} target="_blank" rel="noreferrer">
+                            {source.sourceUrl}
+                          </a>
+                        ) : null}
+                        {source.reviewedOn || source.reviewer ? (
+                          <small>
+                            {source.reviewedOn ? `Reviewed ${source.reviewedOn}` : ""}
+                            {source.reviewedOn && source.reviewer ? " by " : ""}
+                            {source.reviewer ?? ""}
+                          </small>
+                        ) : null}
+                        {source.note ? <p>{source.note}</p> : null}
+                        {source.excerpt ? <blockquote>{source.excerpt}</blockquote> : null}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ) : null}
 
@@ -957,18 +890,46 @@ const ProfileRow = memo(function ProfileRow({
   );
 });
 
-function ProfileEditor({ profile, reviewer, onChange, onSave, onCancel, onConfirmed }: {
+type SignedProfileReview = { verifiedAt: string; verifiedBy: string; fields: string[]; sourceUrl: string };
+
+function ProfileEditor({ profile, publishedProfile, reviewer, onChange, onSave, onConfirmed }: {
   profile: GovernedProfile;
+  publishedProfile?: GovernedProfile;
   reviewer: string;
   onChange: (profile: GovernedProfile) => void;
   onSave: () => void;
-  onCancel: () => void;
-  onConfirmed: (verifiedAt: string) => void;
+  onConfirmed: (review: SignedProfileReview) => void;
 }) {
   const update = (patch: Partial<GovernedProfile>) => onChange({ ...profile, ...patch });
   const applicable = governedProfileFieldApplicability(profile);
+  const [initial] = useState(profile);
+  const [capture, setCapture] = useState<Record<string, unknown> | null | undefined>();
+  useEffect(() => {
+    let active = true;
+    void loadProductIntelligenceDetail(profile.sku).catch(() => null).then((result) => { if (active) setCapture(result); });
+    return () => { active = false; };
+  }, [profile.sku]);
+  const audit = useMemo(() => buildGovernedProfileAudit(profile, capture), [profile, capture]);
+  const publishedHasConflict = publishedProfile && buildGovernedProfileAudit(publishedProfile, capture).rows.some(({ state }) => state === "Conflict");
+  const canReview = publishedProfile && (publishedProfile.status !== "verified" || !publishedProfile.verifiedBy);
   return (
     <div className="wm-governed-editor" aria-label={`Edit ${profile.sku} profile`}>
+      <GuidedProfileAudit audit={audit} pending={capture === undefined}
+        onApply={() => onChange(applyProfileAuditSuggestions(profile, audit))}
+        onResolve={(field) => onChange(applyProfileAuditSuggestions(profile, audit, field))} />
+      <div className="wm-governed-editor-actions">
+        <p>Save changes to the working copy. Download JSON for governance review.</p>
+        <button type="button" className="wm-button wm-button-secondary" onClick={onSave} disabled={profile === initial}>Apply edit</button>
+      </div>
+      {canReview && publishedHasConflict ? <p className="wm-profile-audit-notice">Resolve conflicts in the published profile before signing it.</p> : null}
+      {canReview && !publishedHasConflict && capture !== undefined ? (
+        <details className="wm-profile-audit-more">
+          <summary>Sign published review</summary>
+          <AdminProfileConfirmation profile={publishedProfile} reviewer={reviewer} onConfirmed={onConfirmed} />
+        </details>
+      ) : null}
+      <details className="wm-profile-audit-more">
+      <summary>Advanced profile editor</summary>
       <div className="wm-governed-editor-grid">
         <label>SKU<input value={profile.sku} readOnly aria-readonly="true" /></label>
         <GovernedOptionInput label="Role" value={profile.role ?? ""} options={ROLE_OPTIONS} onChange={(role) => update({ role })} />
@@ -976,20 +937,14 @@ function ProfileEditor({ profile, reviewer, onChange, onSave, onCancel, onConfir
         <label>Class<select value={profile.productClass ?? ""} onChange={(event) => update({ productClass: event.target.value })}>{PRODUCT_CLASSES.map((item) => <option key={item}>{item}</option>)}</select></label>
         <label>Status<select value={profile.status ?? ""} onChange={(event) => update({ status: event.target.value })}>{STATUSES.map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}</select></label>
         <label>Transport<input value={profile.transport?.join(", ") ?? ""} readOnly aria-readonly="true" title="Edit transport using the governed selector below" /></label>
-        {applicable["max-resolution"] ? <GovernedOptionInput label="Resolution" value={profile.maxResolution ?? ""} options={RESOLUTION_OPTIONS} onChange={(maxResolution) => update({ maxResolution })} /> : null}
-        {applicable["routed-io"] ? <><label>Input count<input type="number" min="0" value={profile.inputCount ?? ""} onChange={(event) => update({ inputCount: event.target.value === "" ? undefined : Number(event.target.value) })} /></label><label>Output count<input type="number" min="0" value={profile.outputCount ?? ""} onChange={(event) => update({ outputCount: event.target.value === "" ? undefined : Number(event.target.value) })} /></label></> : null}
-        <label>Verified by<input value={profile.verifiedBy ?? ""} onChange={(event) => update({ verifiedBy: event.target.value })} /></label>
-        <label>Verified at<input value={profile.verifiedAt ?? ""} onChange={(event) => update({ verifiedAt: event.target.value })} /></label>
+        {audit.rows.some(({ key, state }) => key === "maxResolution" && state !== "N/A") ? <GovernedOptionInput label="Resolution" value={profile.maxResolution ?? ""} options={RESOLUTION_OPTIONS} onChange={(maxResolution) => update({ maxResolution })} /> : null}
+        {applicable["routed-io"] && !isCableProfile(profile) ? <><label>Input count<input type="number" min="0" value={profile.inputCount ?? ""} onChange={(event) => update({ inputCount: event.target.value === "" ? undefined : Number(event.target.value) })} /></label><label>Output count<input type="number" min="0" value={profile.outputCount ?? ""} onChange={(event) => update({ outputCount: event.target.value === "" ? undefined : Number(event.target.value) })} /></label></> : null}
+        <label>Verified by<input value={profile.verifiedBy ?? ""} readOnly /></label>
+        <label>Verified at<input value={profile.verifiedAt ?? ""} readOnly /></label>
       </div>
       <p className="wm-governed-editor-applicability">Only fields applicable to this product class and role are shown.</p>
-      <div className="wm-governed-editor-actions">
-        <button type="button" className="wm-btn wm-btn--primary" onClick={onSave}>Apply edit</button>
-        <button type="button" className="wm-btn wm-btn--ghost" onClick={onCancel}>Cancel</button>
-      </div>
       <FullProfileRecordEditor profile={profile} onChange={onChange} />
-      {profile.status !== "verified" || !profile.verifiedBy ? (
-        <AdminProfileConfirmation profile={profile} reviewer={reviewer} onConfirmed={onConfirmed} />
-      ) : null}
+      </details>
     </div>
   );
 }
@@ -1004,10 +959,32 @@ function GovernedMultiValueField({ label, values, options, onChange }: { label: 
   return <div className="wm-governed-multi-value"><span>{label}</span><div>{values.map((value) => <button type="button" key={value} title={`Remove ${value}`} onClick={() => onChange(values.filter((candidate) => candidate !== value))}>{value}<b aria-hidden="true">×</b></button>)}</div><select aria-label={`Add ${label}`} value="" onChange={(event) => { if (event.target.value) onChange([...values, event.target.value]); }}><option value="">Add governed option…</option>{remaining.map((option) => <option key={option} value={option}>{option}</option>)}</select></div>;
 }
 
+function listItems(value: string) {
+  return value.split("\n").map((item) => item.trim()).filter(Boolean);
+}
+
+function ProfileListInput({ label, value, disabled, onChange }: { label: string; value: string; disabled: boolean; onChange: (items: string[]) => void }) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => {
+    setDraft((current) => listItems(current).join("\n") === value ? current : value);
+  }, [value]);
+  return <textarea aria-label={label} disabled={disabled} placeholder={disabled ? "Not applicable" : "Enter one item per line"}
+    value={draft} onChange={(event) => { setDraft(event.target.value); onChange(listItems(event.target.value)); }} />;
+}
+
 function FullProfileRecordEditor({ profile, onChange }: { profile: GovernedProfile; onChange: (profile: GovernedProfile) => void }) {
   const [json, setJson] = useState(() => JSON.stringify(profile, null, 2));
   const [message, setMessage] = useState("");
   const capabilityApplicability = capabilityListApplicability(profile);
+  const cable = isCableProfile(profile);
+  const cableIdentity = [profile.role, profile.productType, ...(profile.transport ?? [])].join(" ");
+  const transportOptions = cable ? TRANSPORT_OPTIONS.filter((value) => {
+    if (/wall.plate|matrix|exten|kvm/i.test(value)) return false;
+    if (/usb[ -]?c\b/i.test(cableIdentity)) return /^usb(?:\s*[234]|[ -]?c\b|$)/i.test(value);
+    if (/usb/i.test(cableIdentity)) return /^usb(?:\s*[234]|[ -]?a\b|$)/i.test(value);
+    if (/hdmi/i.test(cableIdentity)) return /^hdmi(?:\s+[12]\.|$)/i.test(value);
+    return Boolean(profile.transport?.includes(value));
+  }) : TRANSPORT_OPTIONS;
 
   useEffect(() => {
     setJson(JSON.stringify(profile, null, 2));
@@ -1038,7 +1015,6 @@ function FullProfileRecordEditor({ profile, onChange }: { profile: GovernedProfi
     ["physical", "Physical"], ["dependencies", "Dependencies"], ["compatibleFamilies", "Compatible families"],
     ["checks", "Review checks"], ["warnings", "Warnings"], ["confirmedFields", "Confirmed fields"],
   ];
-  const updateList = (key: keyof GovernedProfile, value: string) => onChange({ ...profile, [key]: value.split("\n").map((item) => item.trim()).filter(Boolean) });
   const updatePort = (index: number, patch: Partial<NonNullable<GovernedProfile["ports"]>[number]>) => onChange({ ...profile, ports: (profile.ports ?? []).map((port, current) => current === index ? { ...port, ...patch } : port) });
   const updateEvidence = (index: number, patch: Partial<NonNullable<GovernedProfile["evidence"]>[number]>) => onChange({ ...profile, evidence: (profile.evidence ?? []).map((item, current) => current === index ? { ...item, ...patch } : item) });
 
@@ -1047,11 +1023,15 @@ function FullProfileRecordEditor({ profile, onChange }: { profile: GovernedProfi
       <h4>Capabilities and review data</h4>
       <p>Enter one item per line. Empty lines are removed when the record is saved.</p>
       <div className="wm-governed-record-list-grid">{listFields.map(([key, label]) => {
-        if (key === "transport") return <GovernedMultiValueField key={key} label={label} values={profile.transport ?? []} options={TRANSPORT_OPTIONS} onChange={(transport) => onChange({ ...profile, transport })} />;
+        if (key === "transport") return <GovernedMultiValueField key={key} label={label} values={profile.transport ?? []} options={transportOptions} onChange={(transport) => onChange({ ...profile, transport })} />;
         const governedKey = key as CapabilityListKey;
         const isCapability = ["video", "audio", "usb", "network", "control", "power"].includes(String(key));
         const applicable = !isCapability || capabilityApplicability[governedKey];
-        return <label key={String(key)} className={applicable ? "" : "is-not-applicable"}>{label}{!applicable ? <small>N/A for this product type</small> : null}<textarea aria-label={`${label} for ${profile.sku}`} disabled={!applicable} placeholder={applicable ? "Enter one item per line" : "Not applicable"} value={applicable && Array.isArray(profile[key]) ? (profile[key] as unknown[]).map(String).join("\n") : ""} onChange={(event) => updateList(key, event.target.value)} /></label>;
+        return <label key={String(key)} className={applicable ? "" : "is-not-applicable"}>{label}{!applicable ? <small>N/A for this product type</small> : null}
+          <ProfileListInput label={`${label} for ${profile.sku}`} disabled={!applicable}
+            value={applicable && Array.isArray(profile[key]) ? (profile[key] as unknown[]).map(String).join("\n") : ""}
+            onChange={(items) => onChange({ ...profile, [key]: items })} />
+        </label>;
       })}</div>
     </section>
 
@@ -1063,9 +1043,9 @@ function FullProfileRecordEditor({ profile, onChange }: { profile: GovernedProfi
       </div>
     </section>
 
-    <section className="wm-governed-record-section">
+    {!cable ? <section className="wm-governed-record-section">
       <div className="wm-governed-record-section-heading"><div><h4>Ports and connectors</h4><p>Review counts, direction, signal category, connector and source detail.</p></div><button type="button" className="wm-btn" onClick={() => onChange({ ...profile, ports: [...(profile.ports ?? []), { count: 1, connector: "", direction: "input", category: defaultPortCategory(profile), detail: "" }] })}>Add port</button></div>
-      <div className="wm-governed-repeaters">{(profile.ports ?? []).map((port, index) => <fieldset key={`${index}-${port.connector}`}><legend>Port {index + 1}</legend>
+      <div className="wm-governed-repeaters">{(profile.ports ?? []).map((port, index) => <fieldset key={index}><legend>Port {index + 1}</legend>
         <label>Count<input type="number" min="0" value={port.count ?? 1} onChange={(event) => updatePort(index, { count: Number(event.target.value) })} /></label>
         <GovernedOptionInput label="Connector" idSuffix={`port-${index}`} value={port.connector ?? ""} options={CONNECTOR_OPTIONS} onChange={(connector) => updatePort(index, { connector })} />
         <label>Direction<select value={port.direction ?? ""} onChange={(event) => updatePort(index, { direction: event.target.value })}><option value="">Not specified</option><option value="input">Input</option><option value="output">Output</option><option value="bidirectional">Bidirectional</option></select></label>
@@ -1073,11 +1053,11 @@ function FullProfileRecordEditor({ profile, onChange }: { profile: GovernedProfi
         <label className="is-wide">Detail<input value={port.detail ?? ""} onChange={(event) => updatePort(index, { detail: event.target.value })} /></label>
         <button type="button" className="wm-btn wm-btn--ghost is-remove" onClick={() => onChange({ ...profile, ports: (profile.ports ?? []).filter((_, current) => current !== index) })}>Remove port</button>
       </fieldset>)}</div>
-    </section>
+    </section> : null}
 
     <section className="wm-governed-record-section">
       <div className="wm-governed-record-section-heading"><div><h4>Evidence and reviewer trail</h4><p>Every source remains attached to the governed record.</p></div><button type="button" className="wm-btn" onClick={() => onChange({ ...profile, evidence: [...(profile.evidence ?? []), { sourceType: "manufacturer", sourceUrl: "", reviewedOn: "", reviewer: "", note: "" }] })}>Add evidence</button></div>
-      <div className="wm-governed-repeaters">{(profile.evidence ?? []).map((item, index) => <fieldset key={`${index}-${item.sourceUrl ?? item.sourceType}`}><legend>Evidence {index + 1}</legend>
+      <div className="wm-governed-repeaters">{(profile.evidence ?? []).map((item, index) => <fieldset key={index}><legend>Evidence {index + 1}</legend>
         <GovernedOptionInput label="Source type" idSuffix={`evidence-${index}`} value={item.sourceType ?? ""} options={EVIDENCE_TYPE_OPTIONS} onChange={(sourceType) => updateEvidence(index, { sourceType })} />
         <label className="is-wide">Source URL<input type="url" value={item.sourceUrl ?? ""} onChange={(event) => updateEvidence(index, { sourceUrl: event.target.value })} /></label>
         <label>Reviewed on<input type="date" value={item.reviewedOn ?? ""} onChange={(event) => updateEvidence(index, { reviewedOn: event.target.value })} /></label>
@@ -1134,15 +1114,16 @@ function confirmableFields(profile: GovernedProfile): Array<{ id: string; label:
   const fields: Array<{ id: string; label: string; value: string }> = [];
   const applicable = governedProfileFieldApplicability(profile);
   if (applicable["max-resolution"] && profile.maxResolution?.trim()) fields.push({ id: "max-resolution", label: "Max resolution", value: profile.maxResolution });
-  const ioValue = inputCount(profile) || outputCount(profile);
-  if (applicable["routed-io"] && ioValue) fields.push({ id: "routed-io", label: "Routed I/O", value: `${inputCount(profile)} in / ${outputCount(profile)} out` });
+  const inputs = profile.inputCount ?? inputCount(profile);
+  const outputs = profile.outputCount ?? outputCount(profile);
+  if (applicable["routed-io"] && (inputs || outputs)) fields.push({ id: "routed-io", label: "Routed I/O", value: `${inputs} in / ${outputs} out` });
   const power = (profile.power ?? []).filter(Boolean).join(" · ") || POWER_SPEC_KEYS.map((key) => profile.specs?.[key]).find((value) => value)?.toString() || "";
   if (applicable.power && power) fields.push({ id: "power", label: "Power", value: power });
   if (fields.length === 0) fields.push({ id: "profile-scope", label: "Profile scope / N/A fields", value: [profile.productClass, profile.role].filter(Boolean).join(" · ") });
   return fields;
 }
 
-function AdminProfileConfirmation({ profile, reviewer, onConfirmed }: { profile: GovernedProfile; reviewer: string; onConfirmed: (verifiedAt: string) => void }) {
+function AdminProfileConfirmation({ profile, reviewer, onConfirmed }: { profile: GovernedProfile; reviewer: string; onConfirmed: (review: SignedProfileReview) => void }) {
   const fields = confirmableFields(profile);
   const [selected, setSelected] = useState(() => new Set(fields.map((field) => field.id)));
   const defaultEvidence = [...(profile.evidence ?? [])].reverse().find((item) => item.sourceUrl)?.sourceUrl;
@@ -1158,7 +1139,8 @@ function AdminProfileConfirmation({ profile, reviewer, onConfirmed }: { profile:
     try {
       const result = await confirmGovernedProfile({ sku: profile.sku, verifiedBy: reviewer, confirmedFields: [...selected], evidenceUrl: evidenceUrl.trim() });
       if (!result.ok) { setMessage(result.error || "Confirmation was rejected."); return; }
-      onConfirmed(result.verifiedAt || new Date().toISOString());
+      onConfirmed({ verifiedAt: result.verifiedAt || new Date().toISOString(), verifiedBy: result.verifiedBy || reviewer,
+        fields: result.confirmedFields ?? [...selected], sourceUrl: evidenceUrl.trim() });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Confirmation failed.");
     } finally {
@@ -1168,13 +1150,13 @@ function AdminProfileConfirmation({ profile, reviewer, onConfirmed }: { profile:
 
   return <section className="wm-governed-confirm" aria-label={`Confirm review for ${profile.sku}`}>
     <h4>Administrator review</h4>
-    <p>Signed as <strong>{reviewer}</strong>. Confirm only the values checked against the source below.</p>
+    <p>Signed as <strong>{reviewer}</strong>. Verify the published values against the source below. Working-copy edits are separate.</p>
     <div className="wm-governed-confirm-fields">{fields.map((field) => <label key={field.id}>
       <input type="checkbox" aria-label={`Confirm ${field.label}`} checked={selected.has(field.id)} onChange={() => setSelected((current) => { const next = new Set(current); if (next.has(field.id)) next.delete(field.id); else next.add(field.id); return next; })} />
       <span><strong>{field.label}</strong><small>{field.value}</small></span>
     </label>)}</div>
     <label className="wm-governed-confirm-source">Manufacturer or datasheet source<input type="url" value={evidenceUrl} onChange={(event) => setEvidenceUrl(event.target.value)} placeholder="https://wyrestorm.com/product/..." /></label>
-    <button type="button" className="wm-btn wm-btn--primary" disabled={saving} onClick={() => void confirmReview()}>{saving ? "Confirming…" : "Confirm review and mark verified"}</button>
+    <button type="button" className="wm-button wm-button-primary" disabled={saving} onClick={() => void confirmReview()}>{saving ? "Confirming…" : "Confirm review and mark verified"}</button>
     {message ? <p role="alert">{message}</p> : null}
   </section>;
 }

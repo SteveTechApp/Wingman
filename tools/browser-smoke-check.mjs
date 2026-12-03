@@ -2,7 +2,8 @@ import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { launchBrowser } from "./lib/browser-launch.mjs";
 import { assertFreshBuild, buildSummaryLines, failedSummaryLines, refusedSummaryLines } from "./lib/build-freshness.mjs";
 import {
   bandComparison,
@@ -4473,10 +4474,7 @@ const preview = spawn(previewCommand, previewArgs, {
 let browser;
 try {
   await waitForPreview();
-  browser = await chromium.launch({
-    headless: true,
-    channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || (process.platform === "win32" ? "msedge" : undefined),
-  });
+  browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
 
   page.on("pageerror", error => console.error(error.stack));
@@ -4538,18 +4536,7 @@ try {
     await expect(chip).toHaveAttribute("aria-pressed", "true", { timeout: 15_000 });
   };
 
-  // A question is a folded line that stays closed until a rep opens it, and
-  // leaving a band unmounts it, so the questions come back closed each time the
-  // walk returns to that band.
-  const openStep = async (index) => {
-    const step = page.getByTestId(`videowall-step-${index}`);
-    if (!(await step.evaluate((element) => element.open))) {
-      await step.locator("summary").click();
-    }
-  };
-
-  await openBand("questions");
-  for (const index of [1, 2]) await openStep(index);
+  await openBand("size");
   await page.getByRole("group", { name: "Panel array", exact: true })
     .getByRole("button", { name: /^3 × 3/ }).click();
 
@@ -4563,7 +4550,7 @@ try {
   // Picking a design writes the answer, so the schedule that counts its receivers
   // is the band behind the picker rather than a second reading of the option list.
   await openBand("answer");
-  const receiverRow = page.locator("tr").filter({ hasText: "NHD-500-RX" });
+  const receiverRow = page.locator("tr").filter({ hasText: "NHD-500-E-RX" });
   if ((await receiverRow.locator("td").first().innerText()) !== "9") {
     throw new Error("A 3-by-3 direct LCD wall must have nine receivers.");
   }

@@ -257,7 +257,7 @@ export function VideowallSizeFields({ requirements, panels, lcd, aspectWarning, 
               key={count}
               type="button"
               aria-pressed={requirements.sources === count}
-              onClick={() => onUpdate({ sources: count, windows: requirements.layout === "single" ? 1 : Math.min(requirements.windows, count) })}
+              onClick={() => onUpdate({ sources: count })}
             >
               <strong>{count}</strong>
               <span>source{count === 1 ? "" : "s"}</span>

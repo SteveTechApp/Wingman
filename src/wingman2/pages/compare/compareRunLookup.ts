@@ -136,6 +136,7 @@ export function needsLiveLookup(input: {
   sku: string;
 }): boolean {
   const { profile } = input;
+  if (profile.resolvedSpec?.specTier === "verified-profile" && profile.productClass !== "Unknown") return false;
   // lookupCompareIntelligence() always returns a wrapper object once a SKU is
   // typed (even when nothing resolved), so "knownProfile === null" can never be
   // the signal. The competitor's own resolved spec is: no productClass, or

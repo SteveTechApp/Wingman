@@ -322,7 +322,7 @@ export function CompetitorEvidencePanel({ brand, sku, onSaved, autoRun = false, 
           <p className="wm-ui-copy"><strong>Live lookup could not run</strong></p>
           <p className="wm-ui-copy">{error.message}</p>
           {error.needsSignIn ? (
-            <a className="compare-native-secondary-action wm-ui-button wm-ui-button-primary" href="/wingman/settings">
+            <a className="compare-native-secondary-action wm-ui-button wm-ui-button-primary" href="/wingman/settings" target="_blank" rel="noopener noreferrer">
               Open Workspace settings
             </a>
           ) : (

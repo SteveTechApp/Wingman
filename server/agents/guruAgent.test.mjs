@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runGuruAgent } from "./guruAgent.mjs";
+import { runGuruAgent, selectAvStandards } from "./guruAgent.mjs";
 
 // Negative control: when mock mode is NOT explicitly forced and no API key is
 // configured, the guru agent must fail loudly instead of silently returning a
@@ -24,5 +24,14 @@ describe("runGuruAgent config gate (negative control)", () => {
 
     const out = await runGuruAgent({ question: "What switcher fits a 4x2 rushes?" });
     expect(out.guruVersion).toBe("1.0");
+  });
+
+  it("answers standards questions from the reference in local fallback mode", async () => {
+    vi.stubEnv("WINGMAN_AGENT_FORCE_MOCK", "true");
+    const out = await runGuruAgent({ question: "How does HDCP work over HDBaseT?" });
+    expect(out.answer).toMatch(/locality checking/);
+    expect(out.followUpActions).toContain("https://www.digital-cp.com/hdcp-specifications");
+    expect(selectAvStandards("NetworkHD 500").map(({ id }) => id)).toEqual(["jpeg2000", "avoip"]);
+    expect(selectAvStandards("a shop opening").map(({ id }) => id)).toEqual([]);
   });
 });

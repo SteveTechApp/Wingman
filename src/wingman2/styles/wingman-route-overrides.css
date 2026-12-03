@@ -1195,6 +1195,12 @@ html[data-wingman-route] .wm-vs-node-emphasis-compact {
 
 .wm-template-connectivity { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; }.wm-template-lanes { padding: 16px; }.wm-template-lanes-heading p { margin: 3px 0 0; }
 .wm-template-status-legend { display: flex; flex-wrap: wrap; gap: 8px; }.wm-template-status-legend span { display: flex; align-items: center; gap: 5px; color: var(--tr-muted); font-size: .62rem; }.wm-template-status-legend span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }.wm-template-status-legend .is-confirmed::before { background: #45d6a1; }.wm-template-status-legend .is-assumed::before { background: #52d4dc; }.wm-template-status-legend .is-validate::before { background: #f3a33c; }.wm-template-status-legend .is-others::before { background: #93a4b2; }
+.wm-template-status-legend .wm-tone-core { color: #4af5e6; }
+.wm-template-status-legend .wm-tone-network { color: #60a5fa; }
+.wm-template-status-legend .wm-tone-display { color: #34d399; }
+.wm-template-status-legend .wm-tone-usb { color: #c084fc; }
+.wm-template-status-legend .wm-tone-audio { color: #fbbf24; }
+.wm-template-status-legend .wm-tone-other { color: #6b7280; }
 .wm-template-stage-detail { padding: 16px; }.wm-template-stage-detail h3 { margin: 10px 0 3px; font-size: 1.05rem; }.wm-template-stage-detail p { margin: 0; color: var(--tr-muted); font-size: .75rem; line-height: 1.5; }.wm-template-stage-detail dl { display: grid; gap: 8px; margin: 16px 0 0; }.wm-template-stage-detail dl div { border-top: 1px solid var(--tr-border); padding-top: 8px; }.wm-template-stage-detail dt { color: #4af5e6; font-size: .62rem; }.wm-template-stage-detail dd { margin: 3px 0 0; color: var(--tr-muted); font-size: .7rem; line-height: 1.4; }
 .wm-template-cable-schedule { grid-column: 1 / -1; overflow: hidden; }.wm-template-cable-schedule summary { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; cursor: pointer; list-style: none; }.wm-template-cable-schedule summary::-webkit-details-marker { display: none; }.wm-template-cable-schedule summary > span { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 800; }.wm-template-cable-schedule summary svg { width: 15px; transition: transform .15s; }.wm-template-cable-schedule[open] summary svg { transform: rotate(180deg); }.wm-template-cable-schedule summary small { color: #ffc168; font-size: .68rem; }
 .wm-template-cable-help { display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--tr-border); padding: 8px 15px; color: var(--tr-muted); background: rgba(2,13,24,.3); font-size: .68rem; }.wm-template-cable-help svg { width: 14px; height: 14px; }
@@ -3625,6 +3631,46 @@ html[data-wingman-route="dashboard"] .wingman-page-host {
   margin: 2px 0 0;
   color: var(--wm-heading);
   font-size: 1.2rem;
+}
+
+.wm-catalog-editor :is(.wm-spec-form, .wm-spec-field, .wm-spec-ports) {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.wm-catalog-editor .wm-spec-form {
+  gap: 0.9rem;
+}
+
+.wm-catalog-editor .wm-spec-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--wm-ref-border);
+  border-radius: 8px;
+}
+
+.wm-catalog-editor .wm-spec-form legend {
+  padding-inline: 0.35rem;
+  font-weight: 650;
+}
+
+.wm-catalog-editor :is(.wm-spec-grid, .wm-spec-port) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  align-items: end;
+  gap: 0.65rem;
+}
+
+.wm-catalog-editor .wm-spec-form :is(input, textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  background: var(--wm-ref-bg);
+  color: var(--wm-ref-text);
+  border: 1px solid var(--wm-ref-border);
+  border-radius: 6px;
 }
 
 .wm-catalog-record-json {
@@ -9293,7 +9339,7 @@ body .wm-pcc-product-mode .wm-pcc-preview .wm-pcc-section-tab-active strong {
 
 .wm-ingest-request-controls {
   display: grid;
-  grid-template-columns: minmax(230px, 0.72fr) auto;
+  grid-template-columns: minmax(230px, 0.72fr);
   align-items: end;
 }
 
@@ -9342,6 +9388,7 @@ body .wm-pcc-product-mode .wm-pcc-preview .wm-pcc-section-tab-active strong {
 }
 
 .wm-ingest-decode-button {
+  justify-self: end;
   min-width: 132px;
 }
 

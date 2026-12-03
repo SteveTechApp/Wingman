@@ -119,7 +119,7 @@ export function VideowallStartPresetRow({ preset, saved, started, pinned, pinnab
         <span className="vw-preset-facts">
           {started || saved || pinned ? (
             <span className="vw-preset-marks">
-              {started ? "Started here · " : ""}
+              {started ? "Design starting point · " : ""}
               {saved ? "Saved · " : ""}
               {pinned ? "Pinned · " : ""}
             </span>

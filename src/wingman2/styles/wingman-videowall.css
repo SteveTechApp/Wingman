@@ -450,7 +450,9 @@
 .vw-builder .vw-builder-note { font-size: .75rem; color: var(--vw-muted); line-height: 1.55; margin-top: 10px; }
 
 .vw-builder-warning { color: var(--vw-warning-heading); background: #362b17; border-left: 3px solid var(--vw-warning); padding: 14px 20px; margin: 14px 0 0; font-size: .8rem; }
-.vw-builder-warning ul { padding-left: 18px; }
+.vw-builder-warning ul { list-style: disc; margin: 8px 0; padding-inline-start: 18px; }
+ul.vw-builder-warning { list-style: disc; padding-inline-start: 2rem; }
+ul.vw-builder-warning > li + li { margin-top: .35em; }
 
 /* Verdict ----------------------------------------------------------------- */
 .vw-builder-verdict {
@@ -564,6 +566,7 @@
 
 /* Guided wizard ----------------------------------------------------------- */
 .vw-wizard { max-width: 1180px; }
+.vw-wizard .vw-builder-header h1 { scroll-margin-top: 72px; }
 .vw-wizard-progress { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
 .vw-wizard-progress li { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--vw-border-soft); border-radius: 8px; color: var(--vw-muted); font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; background: var(--vw-deep); }
 .vw-wizard-progress li > button { display: grid; justify-items: start; gap: 6px; width: 100%; padding: 0; border: 0; border-radius: inherit; color: inherit; background: transparent; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; }
@@ -611,6 +614,13 @@
 #root .vw-wizard-nav button { min-height: 38px; padding: 9px 16px; border-radius: 9px; font-size: .84rem; }
 .vw-wizard-result { display: grid; gap: 22px; }
 .vw-wizard-answer-list { display: grid; gap: 6px; }
+.vw-network-comparison { display: grid; margin: 12px 0 0; }
+.vw-network-comparison > div { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--vw-border-soft); }
+.vw-network-comparison dt { color: var(--vw-text); font-weight: 700; }
+.vw-network-comparison dd { margin: 0; color: var(--vw-muted); font-size: .82rem; }
+@media (max-width: 600px) {
+  .vw-network-comparison > div { grid-template-columns: 1fr; gap: 2px; }
+}
 .vw-wizard-answer-list > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 12px; border: 1px solid var(--vw-border-soft); border-radius: 8px; background: var(--vw-deep); }
 .vw-wizard-answer-list strong { display: block; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--vw-muted); }
 .vw-wizard-answer-list span { display: block; font-size: .84rem; margin-top: 3px; }

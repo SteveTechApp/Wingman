@@ -4,12 +4,73 @@ The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
 decided the rule; `reports/browser-readings.md` is the current measurement.
 
+- Cabling & survey shows the hardware and signal path for each run. Local links
+  show the video input and output leads. In a NetworkHD design, the source
+  lead feeds the encoder, the encoder and decoder have separate switch links,
+  and the decoder sends HDMI to the display or compositor. A copper Ethernet
+  measurement is for one channel including patch cords (100 m maximum). A
+  selected 600 Series optical build shows its SFP+ path and requires matching
+  optics. An HDMI run can be planned with a matched HDBaseT pair. The endpoint
+  leads, supported timing, USB host/device positions and main category run
+  stay distinct. Existing survey IDs measure the main run on that path.
+
 - Both workflows begin by choosing the wall technology — LCD, LED or projection
   — because each has different sizing and signal questions. This is separate
   from the connection model: per-display, grouped and tiled are ways to feed an
   LCD wall, not wall types. Guided then asks one
-  question at a time; its size step gathers the LED canvas pixels, pitch and
-  cabinet array, then keeps source count and source timing on their own question.
+  question at a time. LED sizing uses canvas pixels and pitch, with an editable
+  3820 × 2160 starting canvas. The LED processor supplier determines the cabinet
+  array. Older LED designs keep their saved dimensions. The former 3840 × 1080
+  size can be reset from the size question. Source count and source timing have
+  their own question. In Connection, Simplified shows one list of compatible LCD
+  connections. Each choice sets the feeding model and device together. With
+  a NetworkHD decoder per LCD, Connection offers independent switching or presets
+  for both independent and grouped switching. The answer follows the brief
+  into the design and flags group and crop setup for commissioning. Each
+  screen keeps its decoder. WyreStorm's product page and the technical reference
+  disagree on NHD-120-RX bezel and rotation support. Confirm the installed model,
+  firmware and wall mode before relying on either feature.
+  [NHD-120-RX product page](https://www.wyrestorm.com/global/product/nhd-120-rx/)
+  [NetworkHD Technical Reference Guide, page 12](https://www.audiovision.gr/wp-content/uploads/2025/09/NetworkHD_TechnicalReferenceGuide_v7.1.pdf).
+  For LED,
+  the LED processor input is context. The choice is which device sends video
+  to that input, with commissioning notes under Technical details. The cards
+  name which feeds carry a single picture, preset or live windows, or let the
+  rep choose between a single picture and fixed multiview on the same page.
+  Connection retains a compatible layout and carries the sole supported
+  layout straight into the design preview. Where a feed allows several layouts,
+  make the choice on Connection. The summary's Layout edit returns there.
+  Connection, the guided brief and the design checks warn when one decoder
+  feeds a canvas outside 16:9 or 16:10. Standard media player and PC pictures
+  need fit, crop or stretch on the full wall. Author full-wall content for
+  the combined canvas and verify the supported output timing and tile mapping.
+  NHD-150-RX floating windows can preserve individual source proportions.
+  This advice leaves compatible designs selectable. If a saved NHD-150-RX
+  custom layout uses fixed mode, offer floating mode with the same window count
+  when the decoder supports that count.
+  For standard sources on LCD, prefer one decoder per display. A 4 × 2 wall
+  can switch as eight displays, two 2 × 2 groups, or a central 2 × 2 with two
+  screens on each side. Each side can work as separate displays or a 1 × 2
+  signage column. Qualify grouping, crop and bezel behaviour for the exact
+  decoder and controller. [NHD-150-RX specifications](https://www.wyrestorm.com/global/product/nhd-150-rx/)
+  [NetworkHD Touch grouping](https://www.wyrestorm.com/global/product/nhd-touch/)
+  NetworkHD 600 fixed layouts offer up to 16 window positions on each decoder's
+  HDMI output. A layout can reuse an available source, so choosing 16 windows
+  keeps the captured source count and sizes encoders from that count. One decoder
+  can compose the feed to a single LED processor input. A processor with several
+  inputs can take a separate composed feed from each decoder, subject to its input
+  timing and mapping. Nine independently fed LCD panels can have a theoretical
+  total of 144 window positions across nine decoders. Verify the actual source
+  assignments, scaling and preset recall for the installation.
+  Size independent NetworkHD feeds from the actual source inputs and display
+  endpoints. The independent array can have more feeds than a single decoder
+  can compose into one output. Confirm managed switching, cabling, and
+  inter-switch uplink bandwidth for the peak concurrent streams.
+  The design preview qualifies 500 versus 500-E using endpoint I/O and 600
+  copper versus fibre using the AV link medium. The answer follows the brief
+  and selects the ordering parts. Confirm later keeps a provisional build and
+  adds an ordering check. In Product Finder, AV-over-IP qualification screens
+  for the network, endpoint role and installed series before showing matches.
   Network provision is a separate question with five answers: use the existing
   1Gb network, use the existing 10Gb network, supply new 1Gb switches, supply
   new 10Gb switches, or do not use AVoIP. The last choice keeps the design local.
@@ -39,25 +100,18 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   array and matches the RX model to source timing and the customer's quality,
   latency and network expectations; a 1GbE or 10GbE answer is retained in the
   design.
-- A tiled LCD wall can use NHD-150-RX multiview for up to six custom floating
-  windows or nine preset windows at 1080p (eight at higher resolution), or the
-  NHD-0401-MV for local HDMI fixed layouts with up to four sources, or
-  NHD-600-TRX for fixed layouts over 10GbE. These NHD paths are API
-  controllable; the proposal flags customer-specific control integration for
-  confirmation. NHD-0401-MV and NHD-600-TRX require a supported multiview
-  layout, so single-picture and independent-panel layouts cannot be selected
-  after choosing them. The NHD-150-RX permits custom floating or supported
-  preset layouts within its window and resolution limits.
-- The NHD-150-RX and NHD-600-TRX feed paths are multiview choices. Selecting one
-  writes `multiviewSelected` to the wall requirements; the later layout choices
-  disable the single-picture and source-per-screen layouts and the wizard will
-  not continue until a multi-window layout is selected. The feed-path key reads
-  that stored choice back when the design is edited, so the visible selection
-  and the layout constraint survive a reload. Selecting a non-multiview feed
-  clears the marker. `VideowallConnectionOptions` renders the same filtered
-  feed model, network provision and feed path in Guided and Expert, so the
-  Expert answer editor cannot say “wall type” for a feed architecture or let
-  its source location contradict the selected NHD path.
+- A tiled LCD wall can use NHD-150-RX for up to six custom floating windows
+  or nine preset windows at 1080p (eight at higher resolution), or NHD-0401-MV
+  for local HDMI preset multiview with up to four sources. These feed paths
+  require a multi-window layout. Guided and Expert share the feed and network
+  choices, and a saved design retains its feed path when reopened.
+- A compatible NetworkHD 600 receiver can switch one picture full-screen or
+  compose up to 16 simultaneous source windows in a recalled layout over
+  10GbE. The fixed layout in guided Connection allows up to 16 windows,
+  with source reuse when needed. The physical panel count is a separate input. Choose
+  NHD-600-TRX for copper, NHD-600-TRXF for fibre, or NHD-610-TX v2 with
+  NHD-610-RX for source-side Dante/AES67. Validate timing, stream scaling
+  and controller integration for the selected build.
 - Four surfaces name the wall workflow — both readings of Home, the Templates
   page header and the builder page the entry opens onto — so the entry's name and
   the sentence saying how a design begins live once, in `lib/wallEntry.ts`
@@ -124,18 +178,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   never `WALL_ENTRY_NAME`, so aligning it fails instead of being a judgement
   call. Every half bites: reverting one link to the old words fails it, and so
   does naming the strip's entry the page's way.
-- The handoff-required survey cells are enclosure and termination, not mount:
-  `wallSurveyGaps` in `src/wingman2/lib/wallSurvey.ts` is the single check over
-  `requirements.linkDetails`, and `wallSurveyGapText` names the short links.
-  Both builder views render the alert before the save actions, guided mode can
-  record the cells through the same transport table, and
-  `wallDesignEvidence` stores the result as `survey { linkCount, gaps, text }`
-  so the saved design carries the shortfall rather than implying a finished
-  survey. `wallSurveyGapHeadline` and `wallSurveyGapLinkList` are the same
-  sentence split, so the guided result can show the count inline and fold the
-  link names into a disclosure without inventing different wording. That alert
-  is hidden on the transport pass itself, where the empty cells are the
-  subject.
+- The handoff-required survey cells are display housing, run entry and
+  termination. `wallSurveyGaps` checks those cells, and `wallDesignEvidence`
+  records the result on the saved design. The builder shows the incomplete
+  survey alert after a measurement, install detail, mount or survey review
+  is recorded. A fresh design offers a pre-survey draft save while the
+  transport table is available for entering the first details.
 - An install cell holds a spoken note end to end. The surveyor says
   "panel in a 3-inch housing, the run enters through the floor box beside the
   desk, terminated on a keystone jack at the head end" at the display, so the
@@ -188,33 +236,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   on every row can be compared down the list — every wall and every fact is
   still on the page. The facts are chips there, and the glyph repeats what they
   say, so it stays `aria-hidden`. Each family carries its count on its band. The
-  families and rows are the same component in both readings: the guided
-  wizard's start step mounts the picker with `showFilter={false}`, because its
-  next four questions are the narrowing, and with `shortlist`, which shows the
-  curated walls — `wallStartPresetShortlistKeys` in `videowallDecision.ts`,
-  one per job a rep starts from with every family represented, resolved
-  through the shipped presets so a renamed brief drops out instead of drawing
-  an empty row — plus any wall this browser saved, and folds the rest behind
-  `Show all N walls` — `aria-expanded` on that action,
-  `videowall-preset-show-all` as its id. It is a named list rather than "the
-  first of each family", which is only the order of the brief list, and
-  `wallStartPresetShortlistCoverage` keeps it honest (no unknown key, at least
-  one wall per family, fewer than half the catalogue). A rep whose rooms repeat
-  a different few pins them (`wallPinnedPresets.ts`): a pin is a key on a
-  curated card, not a copy of its brief, stored per browser beside the draft, and
-  it only reorders rows — the pinned walls lead their family band with
-  `Pinned · ` on the facts line and stay on screen while the list is folded, so
-  `foldedPresets` keeps a pinned key even after the curated set moves on. The
-  pin control rides outside the row button like the saved wall's remove action,
-  `pinned` and `pinnable` are passed down to the row, and only the shortlist
-  reading offers it: the expert reading's order is the catalogue's, so a pin
-  there would reorder nothing. A pin still loses to a saved wall's place at the
-  head of its family, because that wall is the rep's own brief
-  (`wallStartPresetGroupsWithSaved` takes the already-ordered bands). The
-  expert reading keeps the whole list and its filters, and the band keeps
-  counting the family rather than the row under it. Guided stays a Q&A flow,
-  so these preset cards remain an Expert starting point rather than a shortcut
-  around the design questions.
+  families and rows share the same picker. After the technology choice, the
+  guided size page offers the relevant family and Expert offers all three.
+  Both entry points show curated examples and saved briefs without filters.
+  The layout and network steps remain available so the rep can adapt an
+  example to the room.
   Each preset's `leadsTo` is read from the decision
   engine at import, so a wall cannot advertise an architecture its answers no
   longer reach, and `videowall-preset-<key>` is the walkthrough id. A test fails
@@ -262,25 +288,21 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   cached array so `useSyncExternalStore` sees a stable identity otherwise. The
   guided result's `Save as starting point` and the expert start panel write the
   same store, capped at six walls.
-- The picker also narrows on the facts its rows print: `wallStartPresetFilter.ts`
-  filters windows, sources and a transport bucket, and every chip value comes
-  from the walls themselves so no chip is a dead end. A per-panel wall counts as
-  the pictures it shows (`columns × rows`), not the brief's `windows: 1`.
-  `WallStartPreset.transport` is read from the engine's recommended family in
-  `wallStartPresetFrom`, never typed onto a brief, so a chip cannot contradict
-  the `leadsTo` the wall advertises. A count is a floor, not an equality:
-  windows and sources read as "at least this many" (a nine-window wall can show
-  four) and the transport chip is the connection the site offers, so it keeps
-  the walls at or below it — an exact match hid every other wall and left a rep
-  looking at one wall. The copy under the chips says so, because a chip that
-  keeps larger walls has to admit it — and it is written only once a chip is
-  set, so the default state is three rows of chips and a wall count rather than
-  a paragraph about rules nobody has applied. The chips stay open above the
-  walls (a narrowing nobody can see is one nobody uses) with the count and
-  Clear filters on the line above them. Filtering hides rows only: families
-  keep their order, a family with no match folds away, and an empty result says
-  so with its own Clear filters. The filter is local view state, not part of the
-  brief or the saved starting point.
+- Both views start with LCD, LED or projection. Size and sources are followed
+  by the desired picture layout, the available network and the compatible feed.
+  Saved and example walls are optional in both views. The network page explains
+  the differences between local HDMI and NetworkHD 100, 500 and 600. A 500-series
+  1GbE design can use the separate four-input NHD-0401-MV for preset multiview
+  when the source count and composed output fit.
+- LCD examples cover one source feeding internal tile mode, a composed
+  multiview feed into tile mode, and a separate feed per display. LED examples
+  cover a direct source, one prepared multiview feed, and up to four inputs
+  on a compatible processor. Multiple input sockets require a model check
+  for simultaneous composition. The direct examples carry the feed choice
+  through a saved brief and share link. The LED transport schedule lists each
+  source-to-processor link once. For a non-standard LED aspect ratio, verify
+  the 500-series v2 timing and processor acceptance for native content, or
+  confirm how the compositor fits the windows and how the processor maps them.
 - A design remembers the card it started on: `wallStartingPointOrigin.ts` holds
   `{ key, label, brief }`, written by the builder's card pick (and only by it —
   a handoff, a shared link and Start again leave the design without one),
@@ -292,11 +314,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   rep's memory of it, and `normalizeWallStartingPointOrigin` drops a rotted
   entry instead of measuring against a wall that never existed. The picker marks
   that wall on its key: `data-started="true"` on the row, an aqua inset edge on
-  its left (see the videowall stylesheet) and a `Started here · ` prefix on the
+  its left (see the videowall stylesheet) and a `Design starting point · ` prefix on the
   facts line. It is deliberately not `aria-pressed`: pressed means the answers
   still match the wall exactly, and a rep coming back to the start is asking
   which wall this design came from, which a changed answer does not undo. A
-  saved wall is marked the same way, reading `Started here · Saved · ` because
+  saved wall is marked the same way, reading `Design starting point · Saved · ` because
   both facts are true. Drift is per
   answer, not per model field (`driftFields`), because a rep changed "the
   layout", not `layout` plus `windows` plus `customMode`; the field table is the
@@ -306,7 +328,8 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   panel under the picker (the builder passes `startingPoint` into
   `VideowallExpertReview`, which hands the key on to the picker): the card
   in a lead line, one sentence with the count, and the changed answers behind a
-  disclosure with the card's value struck through. Its count is deliberately no
+  disclosure with the card's value struck through. The card belongs to the
+  design, so the wording also fits work reopened from a draft. Its count is deliberately no
   live region — the save confirmation owns the status role, and two of them made
   `getByRole("status")` ambiguous. No origin, no panel: a wall answered from
   scratch is its own starting point. The saved wall carries it too:
@@ -333,25 +356,30 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   SDVoE), which is why there is a card per option rather than one per wall shape.
   An array used on a card belongs in `videowallPanelPresets` too, or the guided
   size step shows no selected chip for the wall the rep just picked.
-- Both readings show the whole tested field, not just the recommendation and one
-  alternative: `VideowallOptionsList` is always open under the verdict, with a
-  range key above the rows. A rep is choosing between WyreStorm ranges before
+- The Simplified recommendation starts with the selected equipment. Signal
+  path, design rationale, ordering checks and endpoint requirements open on
+  demand. A viable alternative appears once, in its own disclosure. The Expert
+  options band uses `VideowallOptionsList` to show the tested field and explain
+  why designs were ruled out. A rep is choosing between WyreStorm ranges before
   part numbers — `wallProductRanges` (`wallRanges.ts`) says what the 100, 500
   and 600 series and a local HDMI rack each answer, every row repeats its own
   range's sentence, and `wallRangesInPlay` keys only the ranges the catalogue
   covers. `wallOptionRangeKey` files an id by what it transports: the 500 +
   multiview stage stays 500, while `NHD-0401-MV` is a local HDMI multiviewer, so
-  an NHD- SKU is not the test for a networked design. A design's builds
-  are chips on its row (`wallVariants.ts`): the 500 as the full or Lite (-E)
-  pair, the 600 on copper or fibre. A build keeps the design's id and swaps only
-  its schedule SKUs plus one check, so `wallOptionWithVariant` is where the
-  quoted parts change and `wallVariantFor` is the one rule that drops an id the
-  design does not offer. The builder owns `variantId` (state, not the brief),
+  an NHD- SKU is not the test for a networked design. Expert offers build chips
+  for the selected design (`wallVariants.ts`). Both NetworkHD 500 designs default
+  to the Lite pair, NHD-500-E-TX and NHD-500-E-RX. Choose the full pair for
+  USB/KVM, encoder analogue audio input, decoder analogue audio output, HDMI
+  loop-out or SFP. Lite already provides balanced audio de-embedding at the
+  encoder and RS-232 at the decoder. The 600 designs offer copper or fibre.
+  `wallOptionWithVariant` swaps the schedule SKUs and adds the build's check
+  while retaining the architecture id. The builder owns `variantId` (state, not the brief),
   passes the built option downstream so the verdict's equipment and checks
   follow it, names the build on the verdict, and clears it when the design or an
   answer changes — a build belongs to the answers it was chosen for. It rides in
-  the draft and the saved summary as `selectedVariantId` (null on the catalogue
-  build), never in a link: a link's `?pick=` still names a design.
+  the draft and the saved summary as `selectedVariantId`. Older 500 records
+  used an empty id for the full pair, so restoring one resolves it to `full`.
+  A shared link's `?pick=` names the architecture.
 - A projection screen can be several projectors: `WallRequirements.projectors`
   (bounded by `MAX_WALL_PROJECTORS`) is read through `wallProjectorCount`, and
   the units sit side by side carrying one canvas, a slice each. The canvas is as
@@ -421,33 +449,29 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   show the same per-stage status lines. Move the shared review chrome there,
   not into either view, or the two readings drift apart; the expert component
   also keeps the page entry under the 400-line architecture budget.
-- The expert design pass is read in bands, one on screen at a time:
-  `wallDesignBands` in `videowallWizard.ts` is the order — the wall the room
-  starts from, `VideowallVerdict`, `Adjust the answers`, then the designs tested
-  against it — and each band carries the sentence that leaves it and the one
-  that returns to it, so the rail, the step actions and the specs read one list.
-  Stacked they were the long page the passes exist to end; a band is a reading
-  inside the pass rather than a fourth pass, so the address, the remembered pass
-  and the share sentence still name three. `VideowallBand` does not render a
-  closed band, because a block hidden behind `hidden` is still in the tab order
-  behind a rail a rep can see. Its first band's heading is
-  `The wall` because the picker under it sets every answer — a size question set
-  over a list of whole walls named something the block was not. The
-  questions are `<details>` rows (`videowall-step-<n>`) whose summary carries the
-  question and the answer in use (`wallWizardAnswers`, shared with the guided
-  result), so the brief reads without opening anything and the answers stop
-  competing with the wall; opening a row is the controls that step always
-  rendered. `VideowallOptionsList` is reference rather than a choice, so it
-  opens from a summary naming `decision.considered` and `decision.viableCount`.
-- The guided questions run wall type, size, sources, network provision, feeding,
+- In Expert, `wallDesignBands` owns the order and the forward and back actions.
+  Select the wall type, then work through size and sources, picture layout,
+  network and connection. Recommendation and comparison have their own
+  pages. The drawing and transport remain separate review passes with their
+  existing shared addresses.
+- The guided questions run wall type, size, sources, picture layout, network provision, feeding,
   layout, design and must-haves, one question a screen. The wall's type is asked
   first because it decides which sizing, feed and layout choices exist — a
-  projection screen has projectors and a blend, an LED canvas has a pitch and
-  cabinets, and only an LCD wall can be fed a panel at a time. Network provision
+  projection screen has projectors and a blend, an LED canvas has a resolution
+  and pixel pitch, and only an LCD wall can be fed a panel at a time. Network provision
   comes before the feed path, because selecting an existing network or adding
   switches determines how the picture can travel. The feed choices then reflect
-  the wall and its network; an NHD multiview path requires a multi-window layout
-  on the next screen. The drawing is a reading of those answers rather than a
+  the wall and its network. The connection model controls how the wall receives
+  its picture. A single-picture feed gives a tiled wall one picture to spread
+  across its panels. A separately selected multiview feed can compose multiple
+  sources into that picture. Both builders read the recorded feed, source count
+  and timing to offer supported layouts, and the recommendation uses that same
+  feed. If an earlier layout has become incompatible, it stays visible as an
+  open decision until revised. With **Do not use AVoIP**, the feed choices offer local
+  switching, per-panel matrix outputs and the local HDMI multiviewer as
+  applicable. Picking a feed preserves that answer. Network-dependent designs
+  remain ruled out in the catalogue comparison, and the result's suggested
+  changes keep the exclusion. The drawing is a reading of those answers rather than a
   question of its own, so it has a screen instead of stacking under the size
   controls that produced it, and the transport table belongs to the result's
   survey pass rather than to a question screen.
@@ -506,8 +530,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   copied builder link opens the sender's design instead of whatever the
   recipient was last editing. The token is the starting-point brief
   (`wallStartingPointBrief`: answers only, survey stripped) diffed against
-  `defaultWallRequirements`, JSON'd, base64url'd under a `1.` version, with the
-  keys sorted so the same wall always encodes the same way. The default wall is
+  the link defaults, JSON'd, base64url'd under a `1.` version. An omitted
+  LED canvas width or height still means 3840 or 1080 respectively in a version 1
+  link. The encoder writes both dimensions for the new starting canvas. The token keeps its keys sorted so the same wall always encodes the same way. The default wall is
   written too — a link that dropped it is exactly how a shared pass came to open
   someone else's draft. `wallLinkBrief` reads a token back through
   `startingPointRequirements`, so a hand-edited or later-version token is
@@ -670,6 +695,27 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   which is why the display schedule prints one row per feed and looks its cable
   up by link id instead of row position. `wallCanvasPlan` sizes the canvas on
   the largest feed, not the array, because one feed has to fit one output.
+- The transport table displays the uncompressed 24-bit active picture rate.
+  Ethernet traffic depends on the selected endpoints and their stream modes.
+  NetworkHD 600 uses SDVoE over 10GbE. Standard 1080p and 4K timings within its
+  documented modes clear the endpoint timing check. BlueRiver sends supported
+  video uncompressed when it fits and engages light inline compression when
+  required. Verify custom timings, optics, cable lengths and shared uplink
+  traffic separately. The Glossary and Guru read the codec references from
+  [the AV standards data](../data/av-standards.json).
+  [SDVoE specifications](https://sdvoe.org/technology/specifications/)
+  [Semtech BlueRiver compression Q&A](https://blog.semtech.com/discovering-the-blueriver-asic-webinar)
+  [NHD-600-TRX specifications](https://www.wyrestorm.com/product/nhd-600-trx/)
+  When the design
+  recommends NetworkHD 500, its standard 1080p and 4K timings use the published
+  JPEG 2000 encoding ceiling of 850 Mbps per stream for both 500-E and full
+  500 v2 on the 1GbE links. The
+  multiview option decodes those streams before its local HDMI composition
+  stage. Check custom timings, total uplink traffic and the measured cable
+  run separately. WyreStorm specifies 4K60 8-bit 4:4:4 and 4K60 HDR in 4:2:2,
+  with 4 ms passthrough and one to two frames in scaler or video-wall mode.
+  [500-E specifications](https://www.wyrestorm.com/global/product/nhd-500-e/)
+  [500 v2 specifications](https://www.wyrestorm.com/global/product/nhd-500-tx-rx-v2/)
 - A run over its limit is marked on the elevation where the cable lands: the
   panel that link feeds, or the whole surface when the wall is one canvas, drawn
   with its measured run and limit. `VideowallVisual` reads them from

@@ -104,7 +104,7 @@ describe("saved wall starting points", () => {
   it("drops a stored card the builder could not open", () => {
     window.localStorage.setItem(SAVED_WALL_STARTING_POINTS_KEY, JSON.stringify([
       { label: "Unknown wall", requirements: { ...led(), application: "holo" } },
-      { label: "Impossible grid", requirements: { ...led(), columns: 0 } },
+      { label: "Impossible canvas", requirements: { ...led(), ledCanvasWidth: 0 } },
       { label: "Still fine", requirements: led() },
     ]));
 

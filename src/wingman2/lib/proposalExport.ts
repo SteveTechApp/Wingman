@@ -91,8 +91,12 @@ const schematicToneClass: Record<string, string> = {
 };
 
 function buildSchematicSectionHtml(proposal: StoredProjectProposal, bomRows: BomRow[]) {
+  const recordedRoutes = proposal.designRevision?.recordedCableRoutes;
+  const recordedSchedule = recordedRoutes?.length
+    ? `<h3>Recorded cable runs</h3><ul>${recordedRoutes.map((route) => `<li>${escapeHtml(route)}</li>`).join("")}</ul>`
+    : "";
   if (!bomRows.length) {
-    return `<p>${escapeHtml(CUSTOMER_COPY.noSchematic)}</p>`;
+    return recordedSchedule || `<p>${escapeHtml(CUSTOMER_COPY.noSchematic)}</p>`;
   }
 
   const contextBlob = proposalContextBlob(proposal);
@@ -115,13 +119,14 @@ function buildSchematicSectionHtml(proposal: StoredProjectProposal, bomRows: Bom
         unknown: "#dc2626",
       };
       cableRowsHtml = nativeCableRows
-        .map((row) => `<tr><td>${escapeHtml(row.label)}</td><td>${escapeHtml(nativeCableToneLabel(row.type))}</td><td>${row.maxLengthMetres != null ? `${row.maxLengthMetres}m` : "Not confirmed"}</td><td>${escapeHtml(row.connectors || "TBC")}</td><td style="color:${statusColor[row.validationStatus] || "#475569"};font-weight:600;">${escapeHtml(cableValidationStatusLabel(row.validationStatus))}</td><td>${escapeHtml(row.reminder)}</td></tr>`)
+        .map((row) => `<tr><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.cable)}</td><td>${row.maxLengthMetres != null ? `${row.maxLengthMetres}m` : "Not confirmed"}</td><td>${escapeHtml(row.connectors || "TBC")}</td><td style="color:${statusColor[row.validationStatus] || "#475569"};font-weight:600;">${escapeHtml(cableValidationStatusLabel(row.validationStatus))}</td><td>${escapeHtml(row.reminder)}</td></tr>`)
         .join("");
     }
   } catch {
     // Fall back to legacy cable schedule
   }
 
+  if (recordedSchedule) return nativeDiagram + recordedSchedule;
   if (!cableRowsHtml) {
     const legacyRows = buildCableSchedule(contextBlob, bomRows);
     cableRowsHtml = legacyRows
@@ -781,7 +786,9 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
       ? ""
       : `<h2>Technical Architecture</h2>
   ${proposal.salesContent?.architecture ? `<p>${escapeHtml(proposal.salesContent.architecture)}</p>` : ""}
-  <p>The diagram and cable schedule below show how the system connects together. Both are built from the equipment schedule further on.</p>
+  <p>${proposal.designRevision?.recordedCableRoutes?.length
+    ? "The recorded cable runs below come from the room design. Where shown, the equipment diagram illustrates the proposed architecture."
+    : "The diagram and cable schedule below show how the system connects together. Both are built from the equipment schedule further on."}</p>
   ${buildSchematicSectionHtml(proposal, bomRows)}
   ${
     visualBlocks.length

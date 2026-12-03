@@ -23,7 +23,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { launchBrowser } from "./lib/browser-launch.mjs";
 import JSZip from "jszip";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -435,10 +435,7 @@ async function main() {
   });
   await waitForHealth(UI_BASE, "UI dev server", 90_000);
 
-  const browser = await chromium.launch({
-    headless: true,
-    channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || (process.platform === "win32" ? "msedge" : undefined),
-  });
+  const browser = await launchBrowser();
   try {
     const page = await (await browser.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
     await walkDiscovery(page);

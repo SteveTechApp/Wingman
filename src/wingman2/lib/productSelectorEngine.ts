@@ -10,7 +10,7 @@ import {
   type WingmanProductProfile,
 } from "./productClassification";
 import { collectDealOutcomes } from "./feedbackInformedGuidance";
-import { loadProductIntelligenceSummary } from "./productIntelligenceIndexCache";
+import { loadProductIntelligenceSummary, loadProductIntelligenceSummaryWithDetail } from "./productIntelligenceIndexCache";
 import { extractRawProducts } from "./productStoryEngine";
 import { normaliseSkuKey, resolveWyrestormSkuAlias } from "./skuAliasResolver";
 import { resolveProductLifecycle } from "./wyrestormProductLifecycle";
@@ -227,6 +227,13 @@ function isDependencySku(sku: string, profile: WingmanProductProfile) {
   );
 }
 
+function isStandaloneFinderController(product: WingmanProductLike, profile: WingmanProductProfile, mode: ProductSelectorMode) {
+  if (mode !== "finder" || profile.productClass !== "control-interface" || product.commercialRole !== "system-controller") return false;
+  const summary = (product as WingmanProductLike & { summary?: string }).summary;
+  const identity = [product.name, product.title, summary].map(clean).join(" ");
+  return /\b(?:central|room|automation) controller\b|\bcontrol flow system\b/i.test(identity);
+}
+
 function selectorPolicyBlockReason(sku: string) {
   const value = normaliseSku(sku);
 
@@ -380,21 +387,21 @@ function dedupeProducts<TProduct extends WingmanProductLike>(products: readonly 
 // lists - never of the caller's search request. selectWingmanProducts() runs buildDecision
 // over the full ~310-product catalogue on every call (every keystroke in several pages),
 // so without this cache the same SKU gets reclassified from scratch on every call within
-// a session even though the answer can't have changed. Keyed by canonical SKU only: the
-// underlying catalogue array is itself a stable, session-long-cached reference (see
-// productIntelligenceIndexCache.ts), so a given SKU's product data can't change out from
-// under the cache within a session.
+// a session even though the answer can't have changed. The summary and deferred
+// technical evidence are stable for the session after each loads. Keep their
+// results distinct so a summary read cannot hide the evidence in a later detail read.
 const skuClassificationCache = new Map<string, { profile: WingmanProductProfile; lifecycle: ReturnType<typeof resolveProductLifecycle> }>();
 
 function classifySkuCached<TProduct extends WingmanProductLike>(classifiedProduct: TProduct, canonical: string) {
-  const cached = skuClassificationCache.get(canonical);
+  const key = `${canonical}:${classifiedProduct.technicalProfile ? "detail" : "summary"}`;
+  const cached = skuClassificationCache.get(key);
   if (cached) return cached;
 
   const entry = {
     profile: classifyWingmanProduct(classifiedProduct),
     lifecycle: resolveProductLifecycle(canonical),
   };
-  skuClassificationCache.set(canonical, entry);
+  skuClassificationCache.set(key, entry);
   return entry;
 }
 
@@ -403,6 +410,7 @@ function buildDecision<TProduct extends WingmanProductLike>(product: TProduct, r
   const canonical = resolveWyrestormSkuAlias(rawSku);
   const classifiedProduct = { ...product, sku: canonical };
   const { profile, lifecycle } = classifySkuCached(classifiedProduct, canonical);
+  const dependency = isDependencySku(canonical, profile) && !isStandaloneFinderController(product, profile, request.mode);
   const reasons: string[] = [];
   const rejectionReasons: string[] = [];
   const warningReasons: string[] = [];
@@ -433,7 +441,7 @@ function buildDecision<TProduct extends WingmanProductLike>(product: TProduct, r
     rejectionReasons.push("Cable hidden by default.");
   }
 
-  if (isDependencySku(canonical, profile) && !request.includeAccessories && !request.includeDependencies) {
+  if (dependency && !request.includeAccessories && !request.includeDependencies) {
     rejectionReasons.push("Accessory or dependency hidden by default.");
   }
 
@@ -447,7 +455,7 @@ function buildDecision<TProduct extends WingmanProductLike>(product: TProduct, r
   let status: ProductSelectorDecisionStatus = "compatible";
   if (rejectionReasons.length) {
     status = "blocked";
-  } else if (isDependencySku(canonical, profile)) {
+  } else if (dependency) {
     status = "dependency";
     reasons.push("Dependency/accessory candidate; attach to a lead product rather than positioning as the lead.");
   } else if ((!lifecycle.recommendable && !testingAdminAllowed) || warningReasons.length) {
@@ -530,10 +538,13 @@ export function selectWingmanProducts<TProduct extends WingmanProductLike>(
 
 export async function loadWingmanProductSelectorDecisions(
   request: ProductSelectorRequest,
+  detailSkus: string[] = [],
 ): Promise<ProductSelectorDecision<IndexedProduct>[]> {
-  // Selection ranks catalogue-level fields (role, tags, features), not the
-  // deferred technical detail, so the lightweight summary payload suffices.
-  const payload = await loadProductIntelligenceSummary();
+  // Most selection starts from the summary. A caller can load the specific
+  // products whose technical evidence it needs before applying finer gates.
+  const payload = detailSkus.length
+    ? await loadProductIntelligenceSummaryWithDetail(detailSkus)
+    : await loadProductIntelligenceSummary();
   const products = extractRawProducts(payload) as IndexedProduct[];
   return selectWingmanProducts(products, request);
 }

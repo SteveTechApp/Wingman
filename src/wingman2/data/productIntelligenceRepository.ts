@@ -33,8 +33,15 @@ export interface ProductIntelligenceRepository {
 export const productIntelligenceRepository: ProductIntelligenceRepository = {
   async list(vendorType) {
     const query = vendorType ? `?vendorType=${vendorType}&limit=1000` : "?limit=1000";
-    const response = await getWingmanJson<ListResponse>(`/api/product-intelligence${query}`);
-    return response.records || [];
+    const endpoint = `/api/product-intelligence${query}`;
+    const first = await getWingmanJson<ListResponse>(endpoint);
+    const records = [...(first.records || [])];
+    while (records.length < (first.total ?? 0)) {
+      const page = await getWingmanJson<ListResponse>(`${endpoint}&offset=${records.length}`);
+      if (!page.records?.length) break;
+      records.push(...page.records);
+    }
+    return records;
   },
   async save(record) {
     const response = await postWingmanJson<SaveResponse>("/api/product-intelligence/upsert", {
@@ -58,21 +65,6 @@ export const productIntelligenceRepository: ProductIntelligenceRepository = {
     return { ...response.record, lifecycle };
   },
 };
-
-export function validateProductRecord(record: ProductIntelligenceRecord, existing: ProductIntelligenceRecord[] = []) {
-  const errors: Record<string, string> = {};
-  if (!record.brand.trim()) errors.brand = "Manufacturer is required.";
-  if (!record.sku.trim()) errors.sku = "SKU is required.";
-  if (!record.name.trim()) errors.name = "Product name is required.";
-  if (!record.family.trim()) errors.family = "Family is required.";
-  if (!record.category.trim()) errors.category = "Recognised product class is required.";
-  if (existing.some((item) => item !== record && item.brand.toLowerCase() === record.brand.toLowerCase() && item.sku.toLowerCase() === record.sku.toLowerCase())) errors.sku = "SKU must be unique within the manufacturer.";
-  if ([...record.inputs, ...record.outputs, ...(record.mirroredOutputs || [])].some((port) => !Number.isInteger(port.count) || port.count < 0)) errors.ports = "Port quantities must be whole numbers of zero or more.";
-  if (/avoip|networkhd/i.test(`${record.category} ${record.family}`) && !record.transport) errors.transport = "AVoIP products require a network/transport requirement.";
-  if (record.lifecycle === "superseded" && !record.replacementSku) errors.replacementSku = "A superseded product requires a replacement SKU.";
-  if (["live", "review"].includes(record.lifecycle || "") && record.evidence.length === 0) errors.evidence = "Evidence is required for publishable critical specifications.";
-  return errors;
-}
 
 export function emptyProduct(vendorType: "wyrestorm" | "competitor" = "wyrestorm"): ProductIntelligenceRecord {
   return { vendorType, brand: vendorType === "wyrestorm" ? "WyreStorm" : "", sku: "", name: "", family: "", category: "", summary: "", status: "draft", lifecycle: "draft", inputs: [], outputs: [], mirroredOutputs: [], features: [], applications: [], dependencies: [], compatibility: [], limitations: [], evidence: [], notes: "" };

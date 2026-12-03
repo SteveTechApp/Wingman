@@ -43,6 +43,20 @@ describe("Compare rendered workflow - minimum card surface", () => {
     expect(within(cards).getByLabelText("WyreStorm product card").textContent).toMatch(/NHD-/i);
   });
 
+  it("compares the HDMI source and network media output of the OmniStream encoder on both sides", async () => {
+    renderPage();
+    runCompare("Atlona", "AT-OMNI-111");
+    const cards = await screen.findByLabelText("Compare product cards");
+    for (const side of ["Competitor product card", "WyreStorm product card"]) {
+      const card = within(cards).getByLabelText(side);
+      expect(card).toHaveTextContent("1x HDMI input");
+      expect(card).toHaveTextContent("1x AV-over-IP output (LAN)");
+      expect(card).toHaveTextContent("1GbE — confirmed");
+      expect(card).not.toHaveTextContent(/HDMI (?:loop )?output/i);
+    }
+    expect(cards).toHaveTextContent("Both encode an HDMI source onto the AV network.");
+  });
+
   it("keeps evidence collapsed and removes the review queue from Compare", async () => {
     renderPage();
     runCompare("Blustream", "IP350UHD-TX");
@@ -109,15 +123,26 @@ describe("Compare rendered workflow - minimum card surface", () => {
     expect(choices[0]).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("keeps project and product actions together with one page-level reset", async () => {
+  it("starts a fresh comparison from the results action bar", async () => {
     renderPage();
     runCompare("Crestron", "DM-NVX-350");
     await screen.findByLabelText("WyreStorm product card");
     const actions = screen.getByLabelText("Compare result actions");
     expect(within(actions).getByRole("button", { name: /Add to project/i })).toBeInTheDocument();
     expect(within(actions).getByRole("link", { name: "Product details" })).toBeInTheDocument();
-    expect(within(actions).queryByRole("button", { name: "New comparison" })).toBeNull();
-    expect(screen.getByRole("button", { name: "New comparison" })).toBeInTheDocument();
+    const newCompare = within(actions).getByRole("button", { name: "New Compare" });
+    expect(screen.getAllByRole("button", { name: "New Compare" })).toHaveLength(1);
+
+    fireEvent.click(newCompare);
+
+    expect(screen.getByRole("heading", { name: "Compare competitor products" })).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: "Manufacturer" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Competitor SKU" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Compare" })).toBeDisabled();
+    expect(screen.queryByLabelText("Compare product cards")).not.toBeInTheDocument();
+
+    runCompare("Blustream", "C44-KIT");
+    expect(await screen.findByLabelText("Competitor product card")).toHaveTextContent("C44-KIT");
   });
 
   it("keeps internal datasheet instructions and generic caveats off the summary cards", async () => {

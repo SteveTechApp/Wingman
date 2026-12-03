@@ -8,6 +8,8 @@ import {
   type StoredDiscoveryBrief,
 } from "./projectStore";
 import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvidence";
+import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "../lib/discoveryNetworkScope";
+import { affirmativePeripheralAnswers, discoveryUsbTransportExcluded } from "../lib/discoveryPeripheralScope";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
 import { baseDiscoveryQuestions, getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
 import type { DiscoveryAnswers, DiscoveryNotes } from "../pages/discovery/discoveryTypes";
@@ -141,7 +143,7 @@ function ucBlobFromBrief(roomModel: Record<string, unknown>) {
     list(roomModel.cameraRouting).join(" "),
     list(roomModel.microphoneNeeds).join(" "),
     list(roomModel.microphoneConnections).join(" "),
-  ].join(" ").toLowerCase();
+  ].flatMap(affirmativePeripheralAnswers).map(lower).join(" ");
 }
 
 function technicalRequirementFromBrief(roomModel: Record<string, unknown>) {
@@ -152,7 +154,8 @@ function technicalRequirementFromBrief(roomModel: Record<string, unknown>) {
   const avoipProfile = lower(roomModel.avoipProfile);
   const uc = ucBlobFromBrief(roomModel);
 
-  if (includesAny(avoipProfile + roomType, ["av-over-ip", "av over ip", "networkhd"])) return "Distribute AV over network";
+  if (!discoveryNetworkDistributionExcluded(roomModel) &&
+      (discoveryNetworkDistributionRequested(roomModel) || includesAny(avoipProfile + roomType, ["av-over-ip", "av over ip", "networkhd"]))) return "Distribute AV over network";
   if (includesAny(displays, ["multiview", "several sources on one output"])) return "Create multiview layout";
   if (includesAny(outcome + displays, ["video wall", "signage", "large format", "wall processor", "wall"])) return "Build LCD video wall";
   if (includesAny(outcome + devices + uc, ["capture", "stream", "record", "ndi camera", "ndi / network"])) return "Bring NDI camera into AV system";
@@ -168,7 +171,6 @@ function productPathFromRequirement(requirement: string, roomModel: Record<strin
   const uc = ucBlobFromBrief(roomModel);
   const blob = [
     requirement,
-    roomModel.recommendedProductPath,
     roomModel.roomType,
     roomModel.application,
     roomModel.displayBehaviour,
@@ -182,7 +184,7 @@ function productPathFromRequirement(requirement: string, roomModel: Record<strin
 
   if (includesAny(blob, ["video wall", "signage", "wall"])) return "Video wall";
   if (includesAny(blob, ["ndi", "camera", "capture", "stream"])) return "NDI / camera";
-  if (includesAny(blob, ["av over ip", "avoip", "networkhd"])) return "AVoIP";
+  if (!discoveryNetworkDistributionExcluded(roomModel) && includesAny(blob, ["distribute av over network", "av-over-ip", "av over ip", "avoip", "networkhd"])) return "AVoIP";
   if (includesAny(blob, ["multi-zone", "several displays", "route", "distributed"])) return "Matrix / routing";
   if (includesAny(blob, ["wireless", "casting", "airplay", "miracast"])) return "Wireless presentation";
   if (includesAny(blob, ["uc", "meeting", "teams", "zoom", "mtr", "byod", "byom", "microphone", "speakerphone"])) return "UC / conferencing";
@@ -337,7 +339,7 @@ function nextQuestionFromMissingItems(missingItems: string[]) {
 
 function sourceConnectorFromDevices(devices: string[], roomModel: Record<string, unknown>) {
   const blob = devices.join(" ").toLowerCase();
-  if (blob.includes("ndi") || blob.includes("network")) return "RJ45 / network";
+  if (!discoveryNetworkDistributionExcluded(roomModel) && (blob.includes("ndi") || blob.includes("network"))) return "RJ45 / network";
   if (blob.includes("hdmi")) return "HDMI";
   if (blob.includes("usb-c")) return "USB-C";
 
@@ -350,6 +352,7 @@ function sourceConnectorFromDevices(devices: string[], roomModel: Record<string,
 }
 
 function usbFromBrief(roomModel: Record<string, unknown>) {
+  if (discoveryUsbTransportExcluded(roomModel)) return "No USB";
   const blob = [
     roomModel.usbOwnership,
     roomModel.usbTopologyRisk,
@@ -358,9 +361,6 @@ function usbFromBrief(roomModel: Record<string, unknown>) {
     ucBlobFromBrief(roomModel),
   ].join(" ").toLowerCase();
 
-  if (includesAny(blob, ["no usb transport required", "no usb path needed"]) && !includesAny(blob, ["usb 3", "usb 2", "byod", "byom", "switchable", "camera", "speakerphone"])) {
-    return "No USB";
-  }
   if (includesAny(blob, ["usb 3", "high bandwidth", "high-bandwidth"])) return "USB 3.x required";
   if (includesAny(blob, ["touch or interactive usb", "touch return"])) return "Touch return";
   if (includesAny(blob, ["camera", "speakerphone", "microphone", "byod", "byom", "user laptop", "switchable"])) return "USB camera";
@@ -369,6 +369,12 @@ function usbFromBrief(roomModel: Record<string, unknown>) {
 }
 
 function audioFromBrief(roomModel: Record<string, unknown>) {
+  const scope = list(roomModel.audioNeeds).map(lower);
+  if (!scope.length && roomModel.audioPath) scope.push(lower(roomModel.audioPath));
+  if (scope.some((value) => ["no-room-audio", "no separate room sound"].includes(value)) ||
+      (scope.length > 0 && scope.every((value) => ["display-audio", "display audio", "the screens' own speakers", "from the screens' own speakers"].includes(value.replace(/[’‘]/g, "'"))))) {
+    return "No audio requirement";
+  }
   const blob = [
     roomModel.audioPath,
     list(roomModel.audioNeeds).join(" "),
@@ -385,11 +391,11 @@ function audioFromBrief(roomModel: Record<string, unknown>) {
 }
 
 function processingFromBrief(roomModel: Record<string, unknown>) {
-  const blob = [roomModel.outcome, roomModel.displayBehaviour, roomModel.recommendedProductPath].join(" ").toLowerCase();
+  const blob = [roomModel.outcome, roomModel.displayBehaviour].join(" ").toLowerCase();
   const avoip = [roomModel.roomType, roomModel.avoipProfile, roomModel.avoipSeriesHint].map(lower).join(" ");
   if (includesAny(blob, ["video wall", "wall"])) return "Video wall processing";
   if (includesAny(blob, ["multiview"]) || multiviewRequested(roomModel)) return "Multiview";
-  if (includesAny(avoip, ["av-over-ip", "av over ip", "networkhd"])) return "AVoIP routing";
+  if (!discoveryNetworkDistributionExcluded(roomModel) && includesAny(avoip, ["av-over-ip", "av over ip", "networkhd"])) return "AVoIP routing";
   if (includesAny(blob, ["same content"])) return "No processing";
   if (includesAny(blob, ["different content", "source per display"])) return "Matrix / routing";
   return "No processing";
@@ -415,6 +421,9 @@ function outputCountFromBrief(value: unknown) {
 }
 
 function networkFromBrief(roomModel: Record<string, unknown>) {
+  if (discoveryNetworkDistributionExcluded(roomModel)) return "No AV network";
+  if (roomModel.networkPathSelection === "dedicated-av-lan") return "Dedicated AV network";
+  if (roomModel.networkPathSelection === "corporate-av-vlan") return "Existing LAN";
   const blob = [roomModel.network, roomModel.avoipProfile, roomModel.avoipSeriesHint].map(lower).join(" ");
   if (includesAny(blob, ["10gb", "10g", "networkhd 600", "sdvoe"])) return "10G network";
   if (includesAny(blob, ["dedicated av", "dedicated-av", "assume dedicated"])) return "Dedicated AV network";
@@ -424,6 +433,7 @@ function networkFromBrief(roomModel: Record<string, unknown>) {
 
 function controlFromBrief(roomModel: Record<string, unknown>) {
   const control = list(roomModel.controlNeeds).join(" ").toLowerCase();
+  if (includesAny(control, ["no-user-control", "no user control needed"])) return "No control";
   if (includesAny(control, ["third-party", "third party"])) return "Third-party control";
   if (includesAny(control, ["software", "app control", "browser", "desktop application", "mobile app"])) return "Web UI";
   if (includesAny(control, ["touch panel", "room control"])) return "Touch panel";
@@ -693,8 +703,12 @@ export function readLatestDiscoveryBrief(): StoredDiscoveryBrief | null {
   const snapshotBrief = snapshot?.brief;
   const currentProject = getCurrentWorkflowProject(readProjectStore());
   const projectBrief = currentProject?.discoveryBrief;
-  const snapshotBelongsToCurrentProject = !snapshot?.projectId || !currentProject || snapshot.projectId === currentProject.id;
-  if (snapshotBrief && snapshotBelongsToCurrentProject) {
+  // A snapshot that names no project is a room the rep has not attached yet. It
+  // is a draft, not that project's capture, so an active project's own brief is
+  // what the app resumes — otherwise whichever draft autosaved last (a check run,
+  // a different room) would silently replace the capture the rep opened.
+  const snapshotNamesCurrentProject = Boolean(snapshot?.projectId) && snapshot?.projectId === currentProject?.id;
+  if (snapshotBrief && (!projectBrief || snapshotNamesCurrentProject)) {
     const snapshotTime = Date.parse(snapshotBrief.savedAt ?? snapshot?.savedAt ?? "");
     const projectTime = Date.parse(projectBrief?.savedAt ?? "");
     if (!projectBrief || !Number.isFinite(projectTime) || (Number.isFinite(snapshotTime) && snapshotTime >= projectTime)) {
@@ -736,7 +750,7 @@ export function discoveryBriefToFinderNeed(brief: StoredDiscoveryBrief | null): 
     technicalRequirement: hasUnresolvedEvidence ? "Requirements remain unresolved" : requirement,
     productPath,
     technologyType: technologyTypeFromPath(productPath),
-    signalType: requiresUsb || devices.join(" ").toLowerCase().includes("usb") ? "HDMI + USB" : "HDMI video",
+    signalType: requiresUsb ? "HDMI + USB" : "HDMI video",
     sourceConnector: sourceConnectorFromDevices(devices, roomModel),
     displayConnector: "",
     inputs: inputCountFromBrief(roomModel.sourceCount),
@@ -749,7 +763,7 @@ export function discoveryBriefToFinderNeed(brief: StoredDiscoveryBrief | null): 
     processing: processingFromBrief(roomModel),
     control: controlFromBrief(roomModel),
     microphones: microphoneFeedsFromBrief(roomModel),
-    avoipProfile: text(roomModel.avoipProfile),
-    avoipSeriesHint: text(roomModel.avoipSeriesHint),
+    avoipProfile: discoveryNetworkDistributionExcluded(roomModel) ? "" : text(roomModel.avoipProfile),
+    avoipSeriesHint: discoveryNetworkDistributionExcluded(roomModel) ? "" : text(roomModel.avoipSeriesHint),
   };
 }

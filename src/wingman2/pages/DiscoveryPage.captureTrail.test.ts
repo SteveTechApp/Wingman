@@ -11,7 +11,8 @@ describe("free-text capture suggestions reach the discovery conversation trail",
     // Both authoring surfaces confirm to the owning question. The typed note is
     // already stored separately and the suggestion handler only updates answers.
     expect(source).toContain("function confirmCaptureSuggestion(questionId: string, values: string[], confidence?: \"high\" | \"matched\" | \"low\"): void {");
-    expect(source).toContain("[questionId]: values[0]");
+    expect(source).toContain("reviewAnswer(questionId, previous => reconcileOperationalAnswer(previous");
+    expect(source).toContain("[questionId]: wmDiscoveryIsMultiSelectStep(targetQuestion) ? values : values[0]");
     expect(source).toContain("onConfirmCaptureSuggestion={confirmCaptureSuggestion}");
     expect(expertBuilder).toContain("<DiscoveryCaptureSuggestion step={question} view={view} note={note}");
     expect(roomWizard).toContain("<DiscoveryCaptureSuggestion step={canonical}");

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T05:34:56.756Z",
+  "generatedAt": "2026-12-03T06:45:10.541Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -36,23 +36,23 @@
     "data-sources/competitors/zeevee.csv"
   ],
   "hashes": {
-    "data-sources/wyrestorm/products.csv": "2df6cb6d1e49077eb38d6d5c1dac6f6313bf775c63b30232873f7a672d7e0cb1",
-    "data-sources/wyrestorm/lifecycle.csv": "e0b6008e9bdcbbd609b418ceee62079bf78750d1e21d3bf3aae5eed61e1ef304",
-    "data-sources/wyrestorm/enrichment.json": "f6484a81402883b848932fd8b7e402493e6812ed57a442a0ec7f88594b32c320",
+    "data-sources/wyrestorm/products.csv": "4c989dde2c376aceabdc104bbb8275e1cf294e708b62254ad0977aea12e219db",
+    "data-sources/wyrestorm/lifecycle.csv": "4c21a3f96f9dc796e84fcf1dc249bb9d41c745a0a2132111a48fca662ecad1fe",
+    "data-sources/wyrestorm/enrichment.json": "bab5c01c598826863e3dcb26c91848cd9a57ab4dc352de046cdf3ef139f3a61f",
     "data-sources/competitors/airtame.csv": "32c4e3d6638941b92937ff71f18c202a036075bc41814f74f3bca716e3693dde",
     "data-sources/competitors/amx.csv": "a68d96199dc3232207cc9788c7a41080c5d5d765f4d71794da1fd435f98d5068",
-    "data-sources/competitors/atlona.csv": "fba0382e7c74653bd0f6f93346dac28be8c47d2a2ec012d5bc53770ae043f604",
+    "data-sources/competitors/atlona.csv": "50605b11ef81d01ccfea554d759fc5aeedc8cf7a1b7caccda7f2518146450822",
     "data-sources/competitors/avpro-edge.csv": "953761f33d9a20d5d8c783408c4274a03573147f68381155687548700c87ff98",
     "data-sources/competitors/barco.csv": "7e8beed8cc99de828811255f87c84fb34492cc0a7714922895c37c755194ca3a",
     "data-sources/competitors/binary.csv": "f234294e10635d4d7abbfb1c62f5867e37a4df85c3b7047290d069168efb6228",
     "data-sources/competitors/birddog.csv": "62fd02187af2576fff9bdef33b966cdf46e1557ccff0f705a49b0d75c42c90af",
     "data-sources/competitors/black-box.csv": "671d935a2df959bb07ba48565e8c4241e88916ae5010726b96c21bd28a51840b",
-    "data-sources/competitors/blustream.csv": "97bff1c2208973f872f068217dc859202452725ae8fac150de95f69ae88cbb49",
+    "data-sources/competitors/blustream.csv": "d6e0838ed8a1687c21e6de41101aaf116ce70aa8f33e6e646c146b3426fad94c",
     "data-sources/competitors/crestron.csv": "d3beaaa16419acb1742dee03c3248340b74892ff6067f2b169c6666976d1a810",
-    "data-sources/competitors/cyp.csv": "ec609f36b59d244e2a2d2c6fa2979587db242f3a3f9b5c7c887791f9729fd8dd",
+    "data-sources/competitors/cyp.csv": "f89fae0afaf7e91e5b088c8f505d1c727a5e29a432688f0173ca0904c0cfd66b",
     "data-sources/competitors/datapath.csv": "97b392051253b151335b0ff162f4f2b9ae747b7466b6b1de0e1dc7efc291010d",
     "data-sources/competitors/extron.csv": "e84e545b91690817295ea6e05a38cc537b204de98f4cbb39e9be54b5c0e5d89e",
-    "data-sources/competitors/hdanywhere.csv": "1534b24f571b0d955eacd54c09c5bbba27573f1dfe6c4f25c37538f06a367faa",
+    "data-sources/competitors/hdanywhere.csv": "73155d6b4a042c6e939881a1e60f244f61f61fd205eb4896365d1c819a10dc03",
     "data-sources/competitors/just-add-power.csv": "4f0128c784f71f394d99228988a58a1335a585df174a60587dc6cbc5d5b91e7e",
     "data-sources/competitors/kramer.csv": "bc395c1ab954ef3bf4f73824657beec24e6a6576b8a8a930565e0480f4783be5",
     "data-sources/competitors/lightware.csv": "7451b4c73184768acf0d5922a0ffdc83c55cdaa7475d9464675679229d15644c",
@@ -70,7 +70,7 @@
   },
   "counts": {
     "wyrestorm": 347,
-    "wyrestormBlocked": 109,
+    "wyrestormBlocked": 126,
     "competitor": 354,
     "competitorApproved": 299,
     "competitorManufacturers": 28

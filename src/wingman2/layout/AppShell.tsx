@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { isDiscoveryResolveFollowUp } from "../lib/discoveryResume";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Database, Menu, Plus, X, CheckCircle } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useUiMode } from "../data/uiMode";
@@ -42,6 +43,7 @@ type GuruSupportCue = {
 };
 
 const routeClassNames = routeCatalog.map((route) => `wm-route-${route.segment}`);
+const navigationPanelId = "wingman-navigation-panel";
 
 const storedProjectKeys = [
   "wingman-current-project",
@@ -208,6 +210,8 @@ export function AppShell({ children }: AppShellProps) {
   const [guruMounted, setGuruMounted] = useState(false);
   const [guruSeedPrompt, setGuruSeedPrompt] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const navButton = useRef<HTMLButtonElement>(null);
+  const focusedMenu = useRef<HTMLDivElement>(null);
   const [pageResetVersion, setPageResetVersion] = useState(0);
   const [workspaceSession, setWorkspaceSession] = useState<WingmanWorkspaceSession | null>(null);
   useEffect(() => {
@@ -293,7 +297,36 @@ export function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     setMobileNavOpen(false);
-  }, [location.pathname]);
+  }, [isGuided, location.pathname]);
+
+  const closeFocusedMenu = useCallback(() => {
+    setMobileNavOpen(false);
+    navButton.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    if (!isGuided || !mobileNavOpen) return;
+
+    function dismissOutsideMenu(event: PointerEvent) {
+      if (event.target instanceof Node && !focusedMenu.current?.contains(event.target)) {
+        setMobileNavOpen(false);
+      }
+    }
+
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        closeFocusedMenu();
+      }
+    }
+
+    document.addEventListener("pointerdown", dismissOutsideMenu);
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutsideMenu);
+      document.removeEventListener("keydown", dismissOnEscape);
+    };
+  }, [closeFocusedMenu, isGuided, mobileNavOpen]);
 
   useEffect(() => {
     function handleOpenGuru(event: Event) {
@@ -353,30 +386,9 @@ export function AppShell({ children }: AppShellProps) {
     };
   }, [wingmanPageKey]);
 
-  return (
-    <div className={`wingman-shell wingman-authority-shell ${activeRouteClass}`}>
-      <aside className={`wingman-sidebar ${isGuided ? "wingman-guided-menu" : ""}`} data-mobile-open={mobileNavOpen ? "true" : "false"}>
-        {isGuided ? (
-          <div className="wingman-guided-menu-header">
-            <span>Navigation</span>
-            <button type="button" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation">
-              <X size={18} />
-            </button>
-          </div>
-        ) : (
-          <Link to={routeCatalogByKey.dashboard.path} className="wingman-brand" aria-label="Wingman home" onClick={() => setMobileNavOpen(false)}>
-            <img
-              src={wingmanBrandLogo}
-              alt="WyreStorm Wingman"
-              className="wingman-brand-image"
-              width={280}
-              height={92}
-              decoding="async"
-              loading="eager"
-            />
-          </Link>
-        )}
-
+  const onNavigationClick = isGuided ? closeFocusedMenu : undefined;
+  const navigation = (
+    <>
         <nav className={`wingman-nav ${isGuided ? "wingman-nav--guided" : ""}`} aria-label="Wingman navigation">
           {primaryNav.map(({ path, navLabel, icon: Icon, summary, key }) => (
             <NavLink
@@ -384,6 +396,7 @@ export function AppShell({ children }: AppShellProps) {
               to={path}
               end={key === "dashboard"}
               title={summary}
+              onClick={onNavigationClick}
               // The count is part of the link's own name, so a screen reader
               // hears there is work without the badge having to be read out.
               aria-label={`${navLabel}: ${summary}${key === "projects" && surveyAttention > 0 ? `. ${surveyAttention} survey${surveyAttention === 1 ? " needs" : "s need"} attention` : ""}`}
@@ -404,30 +417,94 @@ export function AppShell({ children }: AppShellProps) {
             </NavLink>
           ))}
           {!isGuided && activeRoute?.key === "discovery" ? <Suspense fallback={null}><DiscoveryWorkflowLinks /></Suspense> : null}
-          {canManageData ? <><span className="wingman-nav-section-label">Admin</span><NavLink to="/wingman/admin/data-manager" title="Maintain governed product intelligence" aria-label="Data Manager: Maintain governed product intelligence" className={({ isActive }) => ["wingman-nav-link", isActive ? "wingman-nav-link-active" : ""].filter(Boolean).join(" ")}><Database className="wingman-nav-icon" /><span className="wingman-nav-copy"><span>Data Manager</span></span><span className="wingman-nav-tooltip" role="tooltip">Maintain governed product intelligence</span></NavLink><NavLink to="/wingman/approval-queue" title="Review and approve proposals" aria-label="Approval Queue: Review and approve proposals" className={({ isActive }) => ["wingman-nav-link", isActive ? "wingman-nav-link-active" : ""].filter(Boolean).join(" ")}><CheckCircle className="wingman-nav-icon" /><span className="wingman-nav-copy"><span>Approvals</span></span><span className="wingman-nav-tooltip" role="tooltip">Review and approve proposals</span></NavLink></> : null}
+          {canManageData ? (
+            <>
+              <span className="wingman-nav-section-label">Admin</span>
+              <NavLink to="/wingman/admin/data-manager" onClick={onNavigationClick} title="Maintain governed product intelligence" aria-label="Data Manager: Maintain governed product intelligence" className={({ isActive }) => ["wingman-nav-link", isActive ? "wingman-nav-link-active" : ""].filter(Boolean).join(" ")}>
+                <Database className="wingman-nav-icon" />
+                <span className="wingman-nav-copy"><span>Data Manager</span></span>
+                <span className="wingman-nav-tooltip" role="tooltip">Maintain governed product intelligence</span>
+              </NavLink>
+              <NavLink to="/wingman/approval-queue" onClick={onNavigationClick} title="Review and approve proposals" aria-label="Approval Queue: Review and approve proposals" className={({ isActive }) => ["wingman-nav-link", isActive ? "wingman-nav-link-active" : ""].filter(Boolean).join(" ")}>
+                <CheckCircle className="wingman-nav-icon" />
+                <span className="wingman-nav-copy"><span>Approvals</span></span>
+                <span className="wingman-nav-tooltip" role="tooltip">Review and approve proposals</span>
+              </NavLink>
+            </>
+          ) : null}
         </nav>
 
         <div className="wingman-sidebar-footer">
-          <NavLink to={routeCatalogByKey.profile.path} title="Account and workspace settings" aria-label="Settings" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
+          <NavLink to={routeCatalogByKey.profile.path} onClick={onNavigationClick} title="Account and workspace settings" aria-label="Settings" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
             Settings
           </NavLink>
-          <NavLink to={routeCatalogByKey.help.path} title="How Wingman works, step by step" aria-label="Help: how Wingman works, step by step" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
+          <NavLink to={routeCatalogByKey.help.path} onClick={onNavigationClick} title="How Wingman works, step by step" aria-label="Help: how Wingman works, step by step" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
             Help
           </NavLink>
-          <NavLink to={routeCatalogByKey.terms.path} title="Terms & legal disclaimer" aria-label="Terms and legal disclaimer" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
+          <NavLink to={routeCatalogByKey.terms.path} onClick={onNavigationClick} title="Terms & legal disclaimer" aria-label="Terms and legal disclaimer" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
             Terms &amp; legal
           </NavLink>
         </div>
-      </aside>
+    </>
+  );
 
-      <button
-        type="button"
-        className="wingman-mobile-shade"
-        data-mobile-open={mobileNavOpen ? "true" : "false"}
-        onClick={() => setMobileNavOpen(false)}
-        aria-label="Close navigation"
-        tabIndex={mobileNavOpen ? 0 : -1}
-      />
+  const navToggle = (
+    <button
+      ref={navButton}
+      type="button"
+      className="wingman-mobile-nav-button"
+      onClick={() => setMobileNavOpen((current) => !current)}
+      aria-label={mobileNavOpen ? "Close Wingman navigation" : "Open Wingman navigation"}
+      aria-expanded={mobileNavOpen}
+      aria-controls={!isGuided || mobileNavOpen ? navigationPanelId : undefined}
+    >
+      {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+    </button>
+  );
+
+  if (activeRoute?.key === "discovery" && isDiscoveryResolveFollowUp(new URLSearchParams(location.search))) {
+    return (
+      <div className={`wingman-shell wingman-authority-shell ${activeRouteClass}`}>
+        <div className="wingman-workspace" style={{ gridTemplateRows: "minmax(0, 1fr)" }}>
+          <main className="wingman-app-main">
+            <div data-wingman-visual-root="true" data-wingman-page-style="governed"
+              data-wingman-page-key={wingmanPageKey} className="wingman-page-host wm-app-page-frame">
+              {children ?? <Outlet />}
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`wingman-shell wingman-authority-shell ${activeRouteClass}`}>
+      {!isGuided && (
+        <>
+          <aside id={navigationPanelId} className="wingman-sidebar" data-mobile-open={mobileNavOpen ? "true" : "false"}>
+            <Link to={routeCatalogByKey.dashboard.path} className="wingman-brand" aria-label="Wingman home" onClick={() => setMobileNavOpen(false)}>
+              <img
+                src={wingmanBrandLogo}
+                alt="WyreStorm Wingman"
+                className="wingman-brand-image"
+                width={280}
+                height={92}
+                decoding="async"
+                loading="eager"
+              />
+            </Link>
+            {navigation}
+          </aside>
+          <button
+            type="button"
+            className="wingman-mobile-shade"
+            data-mobile-open={mobileNavOpen ? "true" : "false"}
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation"
+            tabIndex={mobileNavOpen ? 0 : -1}
+          />
+        </>
+      )}
 
       <div className="wingman-workspace">
         <header
@@ -462,15 +539,22 @@ export function AppShell({ children }: AppShellProps) {
               <span>{uiText.newProject}</span>
             </button>
           )}
-          <button
-            type="button"
-            className="wingman-mobile-nav-button"
-            onClick={() => setMobileNavOpen((current) => !current)}
-            aria-label={mobileNavOpen ? "Close Wingman navigation" : "Open Wingman navigation"}
-            aria-expanded={mobileNavOpen}
-          >
-            {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {isGuided ? (
+            <div
+              ref={focusedMenu}
+              className="wingman-guided-menu-anchor"
+              onBlur={(event) => {
+                if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileNavOpen(false);
+              }}
+            >
+              {navToggle}
+              {mobileNavOpen && (
+                <div id={navigationPanelId} className="wingman-guided-menu">
+                  {navigation}
+                </div>
+              )}
+            </div>
+          ) : navToggle}
         </header>
 
         <main className="wingman-app-main">

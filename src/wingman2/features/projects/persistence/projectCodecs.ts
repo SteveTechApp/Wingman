@@ -1,7 +1,9 @@
 import { routeCatalogByKey } from "../../../app/routeCatalog";
 import { normalizeMultiSkuCompetitorAnalysis } from "../../../lib/documentIngest/multiSkuCompetitorIngest";
+import { decodeVisualDesign } from "../../../lib/visualDesign";
 import { normaliseProjectTopology } from "../../../lib/projectTopology";
 import { TEMPLATE_MARKETS } from "../../../lib/templateMarkets";
+import { ARCHETYPE_DISPLAY_COUNTS } from "../../../lib/roomBriefDisplayCounts";
 import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "../../../lib/strandedBriefQuoteSafety";
 import type { StatusVariant } from "../../../types";
 import type {
@@ -231,7 +233,7 @@ function normalizeDiscoveryBrief(value: unknown): StoredDiscoveryBrief | undefin
   if (!record) return undefined;
 
   const topology = normaliseProjectTopology(record.topology);
-  const hasTopology = topology.locations.length > 0
+  const hasTopology = Boolean(topology.roomPlan) || topology.locations.length > 0
     || topology.devices.length > 0
     || topology.connections.length > 0
     || Boolean(topology.signalRequirements?.length)
@@ -256,7 +258,8 @@ function normalizeDiscoveryBrief(value: unknown): StoredDiscoveryBrief | undefin
           const label = stringValue(requirement.label);
           const quantity = stringValue(requirement.quantity);
           const because = stringValue(requirement.because);
-          return key && label && quantity && because ? [{ key, label, quantity, because }] : [];
+          const askedBy = stringValue(requirement.askedBy);
+          return key && label && quantity && because ? [{ key, label, quantity, because, askedBy }] : [];
         }),
         verifyOnSite: stringArray(decisionRecord.verifyOnSite),
         assumptions: stringArray(decisionRecord.assumptions),
@@ -264,6 +267,13 @@ function normalizeDiscoveryBrief(value: unknown): StoredDiscoveryBrief | undefin
         market: marketValue as NonNullable<StoredDiscoveryBrief["roomDecision"]>["market"],
         questionsAsked: Math.max(0, Math.floor(Number(decisionRecord.questionsAsked) || 0)),
         unresolved: stringArray(decisionRecord.unresolved).filter((item) => roomArchetypes.includes(item as (typeof roomArchetypes)[number])) as NonNullable<StoredDiscoveryBrief["roomDecision"]>["unresolved"],
+        contradictions: stringArray(decisionRecord.contradictions),
+        // The count is what the display step is written from, so a reloaded
+        // project that dropped it would hand over an empty step. A record
+        // stored before the count travelled takes its room type's own number.
+        displayCount: Number(decisionRecord.displayCount) > 0
+          ? Math.floor(Number(decisionRecord.displayCount))
+          : ARCHETYPE_DISPLAY_COUNTS[archetypeValue as (typeof roomArchetypes)[number]],
       }
     : undefined;
   const normalizedRoomDecision = roomDecision?.roomType && roomDecision.summary && roomDecision.requirements.length
@@ -403,6 +413,7 @@ function normalizeProjectProposal(value: unknown): StoredProjectProposal | undef
   if (!record) return undefined;
   const outputPurpose = objectRecord(record.outputPurpose);
   const salesContent = objectRecord(record.salesContent);
+  const surveyAcceptanceCriteria = stringArray(record.surveyAcceptanceCriteria);
   const displayPlan = objectRecord(record.displayPlan);
   const normalizedDisplayPlan = displayPlan
     ? {
@@ -437,6 +448,7 @@ function normalizeProjectProposal(value: unknown): StoredProjectProposal | undef
     repGuidance: stringArray(record.repGuidance),
     governanceWarnings: stringArray(record.governanceWarnings),
     validationNotes: stringArray(record.validationNotes),
+    surveyAcceptanceCriteria: surveyAcceptanceCriteria.length ? surveyAcceptanceCriteria : undefined,
     visualBlocks: normalizeProposalVisualBlocks(record.visualBlocks),
     readinessScore: Number.isFinite(Number(record.readinessScore)) ? Number(record.readinessScore) : undefined,
     companyName: stringValue(record.companyName, undefined),
@@ -688,6 +700,7 @@ export function decodeStoredProject(value: unknown): StoredProject | null {
   delete project.feedback;
   delete project.workflow;
   delete project.videowall;
+  delete project.visualDesign;
   delete project.visualAssets;
   delete project.auditTrail;
   delete project.syncConflict;
@@ -752,6 +765,9 @@ export function decodeStoredProject(value: unknown): StoredProject | null {
         : roomTemplateId ? { templateId: roomTemplateId } : {}),
     };
   }
+
+  const visualDesign = decodeVisualDesign(record.visualDesign);
+  if (visualDesign) project.visualDesign = visualDesign;
 
   const visualAssets = normalizeProposalVisualAssets(record.visualAssets, project.id);
   if (visualAssets.length) project.visualAssets = visualAssets;

@@ -129,6 +129,10 @@ const exactProfiles = new Map(
   ]),
 );
 
+export function findGovernedPorts(sku: string, category: "video" | "usb"): readonly Readonly<TechnicalPort>[] {
+  return exactProfiles.get(normaliseSku(sku))?.ports.filter((port) => port.category === category) ?? [];
+}
+
 function asRecord(value: unknown): UnknownRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   return value as UnknownRecord;
@@ -578,6 +582,10 @@ function exactProfileData(profile: GovernedProfileRecord): ResolvedProductTechni
   // otherwise those fields incorrectly read "Not confirmed" while the same
   // facts are buried in a flat connector list.
   const networkCarriesPrimaryMedia = profile.productClass === "AVOIP";
+  const transportNetworkSpeed = profile.transport.join(" ").match(/\b(1|10)\s*GbE\b/i)?.[1];
+  const endpointSpecs = networkCarriesPrimaryMedia
+    ? Object.fromEntries(Object.entries(deriveSpecs(profile.ports, "")).filter(([, value]) => value !== undefined))
+    : {};
   const ioSummary = unique([
     ...portGroups.video,
     ...(networkCarriesPrimaryMedia ? portGroups.network : []),
@@ -666,7 +674,13 @@ function exactProfileData(profile: GovernedProfileRecord): ResolvedProductTechni
       features: Object.fromEntries(
         Object.entries(profile.features ?? {}).map(([key, value]) => [key, Boolean(value)]),
       ),
-      specs: profile.specs ?? {},
+      specs: {
+        ...endpointSpecs,
+        ...(networkCarriesPrimaryMedia && transportNetworkSpeed
+          ? { networkSpeed: `${transportNetworkSpeed}GbE`, networkSpeedConfidence: "confirmed" as const }
+          : {}),
+        ...profile.specs,
+      },
     },
   };
 }

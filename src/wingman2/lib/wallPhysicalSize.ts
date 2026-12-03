@@ -111,6 +111,13 @@ function sizeFromDiagonal(diagonalInches: number, pixels: { width: number; heigh
   };
 }
 
+export function wallSizeLabel(requirements: WallRequirements): string {
+  if (requirements.application === "led") {
+    return `${requirements.ledCanvasWidth} × ${requirements.ledCanvasHeight} LED canvas`;
+  }
+  return `${requirements.columns} × ${requirements.rows} array`;
+}
+
 export function wallPhysicalSize(requirements: WallRequirements): WallPhysicalSize {
   const columns = Math.max(1, Math.round(Number(requirements.columns) || 1));
   const rows = Math.max(1, Math.round(Number(requirements.rows) || 1));

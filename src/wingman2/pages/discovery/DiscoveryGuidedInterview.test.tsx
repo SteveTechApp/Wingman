@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
   DiscoveryGuidedInterview,
   DiscoveryGuidedInterviewEntry,
@@ -30,7 +30,7 @@ afterEach(() => {
   delete window.SpeechRecognition;
 });
 
-// Makes the browser speech APIs look supported so the header voice controls
+// Makes the browser speech APIs look supported so the voice controls
 // (auto-speak, preview, spoken-language toggle) render, and records what the
 // component asks the synthesizer to say.
 function stubSpeechSynthesis() {
@@ -73,6 +73,24 @@ function renderInterview(answers: DiscoveryAnswers = {}) {
   return questions;
 }
 
+describe("DiscoveryGuidedInterview contradiction", () => {
+  it("prints a dropped partition under Does not fit in review mode", () => {
+    const questions = interviewQuestions();
+    const capturedInputs = JSON.stringify([
+      { id: "lectern", name: "Lectern PC", type: "room-pc-uc-source", position: "lectern", connector: "hdmi" },
+    ]);
+    const answers: DiscoveryAnswers = Object.fromEntries(
+      [...questions.map((question) => [question.id, question.options[0]?.value ?? "unknown"]), ["physical-source-inputs", capturedInputs]],
+    );
+    answers.scale = "single-small-room";
+    answers.partition = "yes";
+    renderInterview(answers);
+
+    expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
+    expect(screen.getByText("Does not fit")).toBeVisible();
+  });
+});
+
 describe("DiscoveryGuidedInterview resume", () => {
   it("starts at the first unanswered question when a discovery is partially complete", () => {
     const questions = renderInterview({ opportunity: "meeting-room" });
@@ -88,6 +106,22 @@ describe("DiscoveryGuidedInterview resume", () => {
     ).toBeTruthy();
   });
 
+  it("keeps interview navigation and voice controls outside the question", () => {
+    stubSpeechSynthesis();
+    const questions = renderInterview({ opportunity: "meeting-room" });
+    const question = screen.getByText(questions[1].question).closest("[data-guided-question]");
+    const navigation = screen.getByRole("navigation", { name: "Interview navigation" });
+
+    expect(question).not.toContainElement(navigation);
+    expect(question).not.toContainElement(screen.getByRole("navigation", { name: "Room sections" }));
+    expect(within(navigation).getByRole("button", { name: "Previous question" })).toBeVisible();
+    expect(within(navigation).getByRole("button", { name: "Skip for now" })).toBeVisible();
+    expect(within(navigation).getByRole("button", { name: "Next question" })).toBeVisible();
+    expect(within(navigation).getByRole("group", { name: "Voice controls" })).toContainElement(
+      within(navigation).getByRole("button", { name: "Read question" }),
+    );
+  });
+
   it("starts at question one with no banner when nothing has been answered", () => {
     const questions = renderInterview({});
 
@@ -97,10 +131,14 @@ describe("DiscoveryGuidedInterview resume", () => {
     ).toBeNull();
   });
 
+  const capturedInputs = JSON.stringify([
+    { id: "lectern", name: "Lectern PC", type: "room-pc-uc-source", position: "lectern", connector: "hdmi" },
+  ]);
+
   it("opens a fully-captured discovery in review mode at question one", () => {
     const questions = interviewQuestions();
     const all = Object.fromEntries(
-      questions.map((q) => [q.id, q.options[0]?.value ?? "unknown"]),
+      [...questions.map((q) => [q.id, q.options[0]?.value ?? "unknown"]), ["physical-source-inputs", capturedInputs]],
     );
     renderInterview(all);
 
@@ -113,7 +151,7 @@ describe("DiscoveryGuidedInterview resume", () => {
 
   it("shows what was captured for the current question while re-walking in review mode", () => {
     const questions = interviewQuestions();
-    const answers: DiscoveryAnswers = {};
+    const answers: DiscoveryAnswers = { "physical-source-inputs": capturedInputs };
     for (const q of questions) answers[q.id] = q.options[0]?.value ?? "unknown";
     render(
       <DiscoveryGuidedInterview
@@ -298,7 +336,7 @@ describe("DiscoveryGuidedInterview resume", () => {
   it("resumes review mode at the persisted position instead of question one", () => {
     const questions = interviewQuestions();
     const all = Object.fromEntries(
-      questions.map((q) => [q.id, q.options[0]?.value ?? "unknown"]),
+      [...questions.map((q) => [q.id, q.options[0]?.value ?? "unknown"]), ["physical-source-inputs", capturedInputs]],
     );
     render(
       <DiscoveryGuidedInterview
@@ -323,7 +361,7 @@ describe("DiscoveryGuidedInterview resume", () => {
   it("jumps straight to a section from the review stepper", () => {
     const questions = interviewQuestions();
     const all = Object.fromEntries(
-      questions.map((q) => [q.id, q.options[0]?.value ?? "unknown"]),
+      [...questions.map((q) => [q.id, q.options[0]?.value ?? "unknown"]), ["physical-source-inputs", capturedInputs]],
     );
     renderInterview(all);
 
@@ -550,6 +588,60 @@ describe("DiscoveryGuidedInterview resume", () => {
       />,
     );
     expect(screen.queryByText("Re-verify open questions — voice Q&A")).toBeNull();
+  });
+
+  it("shows the room the brief decides while capturing, and the facts it was read from on review", () => {
+    // One answered question and one open one, so the walk opens on the capture
+    // step rather than in review: the line is the capture reading, the panel is
+    // the review's.
+    const questions: DiscoveryQuestion[] = [
+      {
+        id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "a", label: "Option A" }],
+      },
+      {
+        id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "b", label: "Option B" }],
+      },
+    ];
+    // The capture's own answers decide the room: the walk should name it as it
+    // goes, and the review should show the band and direction it was read from.
+    render(
+      <DiscoveryGuidedInterview
+        questions={questions}
+        answers={{
+          q1: "a",
+          opportunity: "meeting-room",
+          "room-occupancy": "12",
+          "uc-purpose": ["video-conferencing"],
+        }}
+        notes={{}}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+      />,
+    );
+
+    const line = screen.getByText(/The room this brief decides:/).closest("p");
+    expect(line?.textContent).toContain("Meeting room, two screens");
+    expect(line?.textContent).toContain("11–20 people");
+    expect(line?.textContent).toContain("Yes, the room joins calls as a room");
+
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    const reading = screen.getByRole("region", { name: "Carried from the room decision" });
+    expect(reading.textContent).toContain("Meeting room, two screens");
+    expect(reading.textContent).toContain("11–20 people");
+    expect(reading.textContent).toContain("Yes, the room joins calls as a room");
+    // No partition answer was captured, and no key can stand in for one.
+    expect(reading.textContent).toContain("Not in this brief");
+
+    // Re-walking in review mode keeps the reading on screen, and the one-line
+    // version is reserved for the capture step so the two never double up.
+    fireEvent.click(screen.getByRole("button", { name: /Review all questions/ }));
+    const reviewReading = screen.getByRole("region", { name: "Carried from the room decision" });
+    expect(reviewReading.textContent).toContain("Meeting room, two screens");
+    expect(screen.queryByText(/The room this brief decides:/)).toBeNull();
   });
 
   it("returns to question one from the summary via Review all questions", () => {

@@ -1362,7 +1362,7 @@ function inferUsbProfile(text, features) {
       includesAny(text, ["kvm", "hid"]) ? "KVM / HID" : "",
       includesAny(text, ["displaylink"]) ? "DisplayLink" : "",
     ]),
-    bandwidth: unique(extractMatches(text, /\b(?:5|10|20|40)\s*Gbps\b/gi, 8)),
+    bandwidth: unique(extractMatches(text, /\bUSB(?:[- ]?[ABC]|\s+\d(?:\.\d)?(?:\s+Gen\s+\d(?:x\d)?)?)?\s*(?:data rate|bandwidth|speed)?\s*[:=]?(?:\s*up to)?\s*(?:5|10|20|40)\s*(?:Gbps|Gbit\/s)\b/gi, 8)),
     powerDelivery: includesAny(text, ["power delivery", "pd", "60w charging", "60w device charging", "usb-c charging"]),
   };
 }
@@ -1390,12 +1390,12 @@ function inferAudioProfile(text, lines) {
   };
 }
 
-function inferVideoProfile(text, lines, product, sourceLines = lines) {
+function inferVideoProfile(text, lines, product) {
   const resolutionHeading = /^(?:(?:maximum|max)\s+)?video\s+resolutions?(?:\s*\(\s*(?:maximum|max)\s*\))?$/i;
-  const headingIndex = sourceLines.findIndex((line) => resolutionHeading.test(line));
+  const headingIndex = lines.findIndex((line) => resolutionHeading.test(line));
   const resolutionLines = [];
   if (headingIndex >= 0) {
-    for (const line of sourceLines.slice(headingIndex + 1)) {
+    for (const line of lines.slice(headingIndex + 1)) {
       // An uppercase model row such as "APO-DG2 — 3840x2160@30Hz" is still
       // resolution evidence; only a digit-free heading ends this field section.
       if (isSpecHeading(line) && !/\d/.test(line)) break;
@@ -1448,7 +1448,11 @@ function inferNetworkProfile(text, lines) {
       includesAny(text, ["telnet"]) ? "Telnet" : "",
       includesAny(text, ["api"]) ? "API" : "",
     ]),
-    linkSpeeds: unique(extractMatches(text, /\b(?:1G|2\.5G|10G|1000Base-T|10GbE|5Gbps|10Gbps)\b/gi, 10)),
+    linkSpeeds: unique([
+      ...extractMatches(text, /\b(?:1000BASE[- ]?T|(?:1|2\.5|5|10)\s*GbE)\b/gi, 10),
+      ...lines.filter(line => /\b(?:ethernet|lan|base-t)\b/i.test(line))
+        .flatMap(line => extractMatches(line, /\b(?:1|2\.5|5|10)\s*(?:Gbps|G)\b/gi, 4)),
+    ]),
     powerOverNetwork: unique([
       includesAny(text, ["poe"]) ? "PoE" : "",
       includesAny(text, ["poh"]) ? "PoH" : "",
@@ -2089,7 +2093,7 @@ function buildTechnicalProfile(product, classification, pageFacts) {
       control: portGroups.control,
       other: portGroups.other,
     },
-    video: inferVideoProfile(text, lines, product, Array.isArray(pageFacts.lines) ? pageFacts.lines : lines),
+    video: inferVideoProfile(text, lines, product),
     audio: inferAudioProfile(text, lines),
     usb: inferUsbProfile(text, features),
     network: inferNetworkProfile(text, lines),

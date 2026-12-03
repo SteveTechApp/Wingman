@@ -2,7 +2,7 @@ import type { ProjectStoreSnapshot, StoredProject } from "./projectTypes";
 
 export function projectHasWorkflowData(project: StoredProject) {
   return Boolean(
-    project.discoveryBrief || project.ingest || project.proposal || project.workflow
+    project.visualDesign || project.discoveryBrief || project.ingest || project.proposal || project.workflow
       || project.productSelections?.length || project.compareRuns?.length || project.feedback?.length,
   );
 }

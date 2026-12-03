@@ -130,8 +130,8 @@ export function wallStartingPointDrift(
     card: origin,
     changes,
     text: count
-      ? `${count} answer${count === 1 ? "" : "s"} changed since you picked ${origin.label}.`
-      : `No answers changed since you picked ${origin.label}.`,
+      ? `${count} answer${count === 1 ? " differs" : "s differ"} from this starting point.`
+      : "All answers match this starting point.",
   };
 }
 

@@ -1,5 +1,5 @@
 import type { StoredProjectProposal } from "../data/projectStore";
-import type { ProductMediaIndex } from "../data/productMedia";
+import { getProductDisplayImage, type ProductMediaIndex } from "../data/productMedia";
 import type { SalesBomRow } from "./salesReadiness";
 import { inferSchematicArchitecture } from "./roomSchematicEngine";
 import { CUSTOMER_COPY, customerCopyLines } from "./proposalCopy";
@@ -16,11 +16,18 @@ export function proposalProductCards(rows: SalesBomRow[], media: ProductMediaInd
     const record = media?.lookup[row.sku.trim().toUpperCase()];
     // Product photographs must depict this SKU, not an approximate family match.
     const exact = record?.sku.trim().toUpperCase() === row.sku.trim().toUpperCase() ? record : undefined;
-    const asset = exact?.front ?? exact?.gallery.find((item) => item.view === "primary");
+    const asset = getProductDisplayImage(row.sku, exact, exact?.front ?? exact?.gallery.find((item) => item.view === "primary"));
     return { sku: row.sku, name: row.description, role: row.role,
       url: safeProposalWebUrl(exact?.officialProductUrl),
       imageUrl: safeProposalWebUrl(asset?.url), alt: asset?.alt || row.description };
   });
+}
+
+export function proposalAcceptanceCriteria(proposal: StoredProjectProposal): string[] {
+  return [...new Set([
+    ...(proposal.applicationProposal?.acceptanceCriteria ?? []),
+    ...(proposal.surveyAcceptanceCriteria ?? []),
+  ])];
 }
 
 export function proposalSolutionStory(proposal: StoredProjectProposal, rows: SalesBomRow[]) {
@@ -40,11 +47,12 @@ export function proposalSolutionStory(proposal: StoredProjectProposal, rows: Sal
   if (architecture.hasCamera || architecture.hasUsb || architecture.isApollo) operation.push("The intended meeting workflow connects the agreed computer to the selected room peripherals. Confirm the USB host, conferencing platform, camera and audio paths together so the user experience can be tested from joining a call through to ending the session.");
   if (architecture.hasDanteAudio) operation.push("Networked audio links the agreed audio devices. Routing, clocking, DSP processing and audio-follow behaviour require a coordinated audio design and commissioning plan.");
   if (!operation.length) operation.push("The equipment schedule defines the proposed building blocks. Agree the source-to-destination routes and normal operating sequence before confirming the complete user experience.");
+  const acceptance = proposalAcceptanceCriteria(proposal);
   return {
     overview: proposal.salesContent?.solutionOverview || proposal.applicationProposal?.solutionOverview || "The proposed solution brings the scheduled equipment together around the customer's agreed operating requirements. Final interfaces, room controls and delivery responsibilities are set out below.",
     operation: proposal.applicationProposal?.userJourney.some((step) => step.trim())
       ? proposal.applicationProposal.userJourney.filter((step) => step.trim()) : operation,
-    acceptance: proposal.applicationProposal?.acceptanceCriteria.length ? proposal.applicationProposal.acceptanceCriteria : ["Demonstrate each agreed source-to-destination route and room mode using the customer's normal tasks.", "Record the test results, train the nominated users and agree the support handover before acceptance."],
+    acceptance: acceptance.length ? acceptance : ["Demonstrate each agreed source-to-destination route and room mode using the customer's normal tasks.", "Record the test results, train the nominated users and agree the support handover before acceptance."],
     externalScope: customerCopyLines(proposal.salesContent?.externalScope || scopeLines, CUSTOMER_COPY.scopePending).join("\n"),
   };
 }

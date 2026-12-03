@@ -17,7 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { NeedsSiteSurveyFlag } from "./NeedsSiteSurveyFlag";
 import { DiscoveryConversationReview } from "./DiscoveryConversationReview";
@@ -28,6 +28,7 @@ import { ProposalWallGate } from "./ProposalWallGate";
 import {
   recordWallInstallDetail,
   saveProjectProposalToProject,
+  mergeProposalVisualBlocks,
   saveRecommendationFeedback,
   updateStoredProject,
   useProjectStore,
@@ -111,6 +112,11 @@ const SITE_CONDITION_LABELS: Record<string, string> = {
   "site-access-constraints": "Other site and installation restrictions",
 };
 
+function deskBoxRequirements(project: StoredProject): string[] {
+  const requirements = project.discoveryBrief?.roomModel?.deskBoxRequirements;
+  return Array.isArray(requirements) ? requirements.map(item => asText(item)).filter(Boolean) : [];
+}
+
 function discoveryProposalFacts(project: StoredProject): string[] {
   const brief = project.discoveryBrief;
   const room = brief?.roomModel ?? {};
@@ -125,6 +131,18 @@ function discoveryProposalFacts(project: StoredProject): string[] {
     room.displayCount ? `Total video feed endpoints: ${asText(room.displayCount)}` : "",
     room.repeaterDisplayCount ? `Repeater screen count: ${asText(room.repeaterDisplayCount)}` : "",
     ...(Array.isArray(room.repeaterDisplayPurpose) ? room.repeaterDisplayPurpose.map((item) => `Repeater purpose: ${asText(item)}`) : []),
+    ...([
+      ["Source positions", room.sourceCount], ["USB and KVM", room.usbNeeds], ["USB device behaviour", room.usbDeviceBehaviour], ["Camera quantity", room.cameraCount],
+      ["Control interface", room.controlNeeds], ["Control actions", room.controlOperations], ["Control integration", room.controlIntegration],
+      ["Remote support", room.remoteManagement], ["Remote support responsibilities", room.remoteManagementDetails],
+      ["Outbound stream feed", room.outboundStreamFeed], ["Outbound stream audience", room.outboundStreamAudience],
+      ["Outbound stream details", room.outboundStreamDetails],
+    ] as const).flatMap(([label, value]) => {
+      const detail = Array.isArray(value) ? value.map(item => asText(item)).filter(Boolean).join(", ") : asText(value);
+      return detail ? [`${label}: ${detail}`] : [];
+    }),
+    ...(Array.isArray(room.cableSchedule) ? room.cableSchedule.map(item => `Cable route: ${asText(item)}`) : []),
+    ...deskBoxRequirements(project),
     room.connectionSummary ? `Captured signal paths: ${asText(room.connectionSummary)}` : "",
     ...(Array.isArray(room.equipmentSchedule) ? room.equipmentSchedule.map((item) => `Discovery equipment: ${asText(item)}`) : []),
     ...Object.entries(SITE_CONDITION_LABELS).flatMap(([key, label]) => siteConditions[key] ? [`${label}: ${asText(siteConditions[key])}`] : []),
@@ -137,7 +155,10 @@ function discoveryProposalFacts(project: StoredProject): string[] {
 }
 
 export function ProposalCompletionWizard() {
-  const { activeProject: project, projects } = useProjectStore();
+  const [query] = useSearchParams();
+  const { activeProject, projects } = useProjectStore();
+  const projectId = query.get("projectId");
+  const project = projectId ? projects.find((entry) => entry.id === projectId) : activeProject;
   const { profile } = useWingmanProfile();
 
   if (!project) {
@@ -158,6 +179,7 @@ export function ProposalCompletionWizard() {
 
   return (
     <ProposalCompletionWizardContent
+      key={project.id}
       project={project}
       projects={projects}
       profile={profile}
@@ -419,6 +441,15 @@ function ProposalCompletionWizardContent({
     return { ...base, technicalFacts };
   }, [bomRows, discovery.architecture, discovery.projectTitle, discovery.summary, draft.architectureNarrative, draft.assumptions, draft.executiveSummary, project.discoveryBrief, project.proposal?.applicationProposal, selectedProducts]);
 
+  const surveyAcceptanceCriteria = useMemo(() => {
+    const room = project.discoveryBrief?.roomModel;
+    const requirements = room?.commissioningRequirements;
+    return Array.from(new Set([
+      ...(Array.isArray(requirements) ? requirements.map(asText).filter(Boolean) : []),
+      ...linesFromText(asText(room?.commissioningDetails)),
+    ]));
+  }, [project.discoveryBrief]);
+
   const discoveryPercent = Number(
     project.discoveryBrief?.capturedPercent ??
       (project.discoveryBrief ? 100 : 0),
@@ -576,6 +607,10 @@ function ProposalCompletionWizardContent({
     draft.documentType,
   );
 
+  // Project storage can return fresh objects after an autosave. Track the
+  // rendered visual content so an unchanged save does not schedule another.
+  const visualBlocksJson = JSON.stringify(mergeProposalVisualBlocks(project.visualAssets, project.proposal?.visualBlocks));
+  const visualBlocks = useMemo(() => JSON.parse(visualBlocksJson) as NonNullable<StoredProjectProposal["visualBlocks"]>, [visualBlocksJson]);
   const proposal = useMemo<StoredProjectProposal>(
     () => {
       const baseProposal: StoredProjectProposal = {
@@ -619,6 +654,7 @@ function ProposalCompletionWizardContent({
       })),
       evidence: Array.from(
         new Set([
+          ...deskBoxRequirements(project),
           ...salesReadiness.evidence,
           ...(
             project.recommendationEvidence?.evidenceUsed ??
@@ -642,11 +678,11 @@ function ProposalCompletionWizardContent({
       ],
       validationNotes:
         salesReadiness.validationNotes,
-      visualBlocks:
-        project.proposal?.visualBlocks ?? [],
+      visualBlocks,
       readinessScore: finalReadinessScore,
       verification: project.proposal?.verification,
       applicationProposal,
+      surveyAcceptanceCriteria,
       companyName: profile.companyName,
       preparedBy: draft.preparedBy,
       proposalFooter: profile.proposalFooter,
@@ -712,6 +748,7 @@ function ProposalCompletionWizardContent({
       project.resumeTo,
       project.name,
       applicationProposal,
+      surveyAcceptanceCriteria,
       project.proposal?.verification,
       project.proposal?.visualBlocks,
       project.proposal?.approvalStatus,
@@ -743,11 +780,11 @@ function ProposalCompletionWizardContent({
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      saveProjectProposalToProject(proposal);
+      saveProjectProposalToProject(proposal, project.id);
     }, 250);
 
     return () => window.clearTimeout(timer);
-  }, [proposal]);
+  }, [proposal, project.id]);
 
   function updateDraft<K extends keyof ProposalWizardDraft>(
     key: K,
@@ -859,6 +896,11 @@ function ProposalCompletionWizardContent({
         .join(" - ") || "Not confirmed",
       question: "sources",
     },
+    ...deskBoxRequirements(project).map((value, index, requirements) => ({
+      label: requirements.length === 1 ? "Table BYOD connection" : `Table BYOD connection ${index + 1}`,
+      value,
+      question: "source-device-workflows",
+    })),
     { label: "Displays", value: discovery.displays, question: "displays" },
     { label: "Signal standard", value: discovery.signal, question: "signal-standard" },
     { label: "USB / UC", value: discovery.usb, question: "usb" },

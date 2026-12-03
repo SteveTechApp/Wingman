@@ -92,7 +92,7 @@ describe("video wall handoff", () => {
     })).toBeNull();
   });
 
-  it("preserves a captured panel array, LED pitch and pixel canvas without treating repeaters as panels", () => {
+  it("preserves LED pitch and canvas without deriving a cabinet array from repeater counts", () => {
     const handoff = discoveryVideoWallHandoff({
       "primary-display": "led-video-wall",
       displays: "nine-plus-displays",
@@ -105,15 +105,14 @@ describe("video wall handoff", () => {
 
     expect(handoff!.requirements).toMatchObject({
       application: "led",
-      columns: 2,
-      rows: 2,
       pixelPitchMm: 2.5,
       ledCanvasWidth: 3840,
       ledCanvasHeight: 1080,
     });
     expect(handoff!.roomDetails?.join(" ")).toContain("3–4 repeater screens recorded");
     expect(handoff!.roomDetails?.join(" ")).toContain("Two screens at the rear for overflow viewing");
-    expect(handoff!.openQuestions).toContain("Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design.");
+    expect(handoff!.requirements).not.toHaveProperty("columns");
+    expect(handoff!.openQuestions?.join(" ")).not.toContain("array");
     expect(wallHandoffNote(handoff!, seedWallRequirements(handoff!)!)).toContain("Still to confirm:");
   });
 
@@ -125,7 +124,8 @@ describe("video wall handoff", () => {
       "repeater-displays": "one-two-repeater-displays",
       "video-wall-purpose": "independent-tiles",
     });
-    expect(handoff!.requirements).toMatchObject({ application: "lcd-direct", columns: 3, rows: 3, sources: 9 });
+    expect(handoff!.requirements).toMatchObject({ application: "lcd-direct", columns: 3, rows: 3, sources: 4 });
+    expect(handoff!.openQuestions).toContain("Confirm the source count. The builder starts with 4 provisionally.");
     expect(handoff!.roomDetails?.join(" ")).toContain("9+ video feed endpoints recorded");
     expect(handoff!.roomDetails?.join(" ")).toContain("1–2 repeater screens recorded");
     expect(handoff!.openQuestions).not.toContain("Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design.");
@@ -137,6 +137,15 @@ describe("video wall handoff", () => {
     });
     expect(handoff!.requirements).toMatchObject({ application: "lcd-loop", columns: 3, rows: 2, panelDiagonalInches: 65 });
     expect(handoff!.openQuestions).not.toContain("Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design.");
+  });
+
+  it("keeps more sources than panels and honours local-only routing", () => {
+    const handoff = discoveryVideoWallHandoff({
+      "primary-display": "lcd-video-wall", "primary-display-panel-array": "4x2",
+      "video-wall-purpose": "independent-tiles", "source-count-exact": "24",
+      "network-path": "no-network-distribution",
+    });
+    expect(handoff?.requirements).toMatchObject({ columns: 4, rows: 2, sources: 24, network: "none", sourceLocation: "local" });
   });
 
   it("accepts explicit array fields when the discovery integration supplies them", () => {
@@ -233,7 +242,7 @@ describe("video wall handoff", () => {
     // the banner names both facts the rep needs on arrival.
     expect(handoff.label).toBe("Discovery: wall technology not confirmed, content behaviour not confirmed");
     expect(wallHandoffNote(handoff, requirements)).toBe(
-      `Started from Discovery: wall technology not confirmed, content behaviour not confirmed (Boardroom wall) — ${wallHandoffDisplay(requirements)}. The answers below are taken from that work — adjust anything that differs. Room details: Video wall / LED processor feed endpoint recorded. Still to confirm: Wall technology is not confirmed; the builder's LCD workflow is only a temporary planning basis. Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design. LCD panel diagonal is not captured; confirm the panel size before treating physical dimensions as final. Wall content behaviour is not confirmed; confirm single canvas, independent tiles or multiview.`,
+      `Started from Discovery: wall technology not confirmed, content behaviour not confirmed (Boardroom wall) — ${wallHandoffDisplay(requirements)}. The answers below are taken from that work — adjust anything that differs. Room details: Video wall / LED processor feed endpoint recorded. Still to confirm: Confirm the source count. The builder starts with 4 provisionally. Wall technology is not confirmed; the builder's LCD workflow is only a temporary planning basis. Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design. LCD panel diagonal is not captured; confirm the panel size before treating physical dimensions as final. Wall content behaviour is not confirmed; confirm single canvas, independent tiles or multiview.`,
     );
 
     // A capture nobody has named carries no room rather than a placeholder.
@@ -267,7 +276,7 @@ describe("video wall handoff", () => {
       "the 3 × 2 array, 55 in panels",
     );
     expect(wallHandoffDisplay({ ...defaultWallRequirements, application: "led", pixelPitchMm: 1.9 })).toBe(
-      "the 2 × 2 array, 1.9 mm pixel pitch",
+      "the 3820 × 2160 LED canvas, 1.9 mm pixel pitch",
     );
     expect(
       wallHandoffDisplay({ ...defaultWallRequirements, application: "projection", projectors: 2, panelDiagonalInches: 86 }),

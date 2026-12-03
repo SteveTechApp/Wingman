@@ -2418,7 +2418,6 @@
         "NDI",
         "HDMI",
         "Network",
-        "USB-C video input",
         "USB 3.x",
         "USB-C",
         "Camera / capture"
@@ -2438,13 +2437,6 @@
           "direction": "output",
           "category": "video",
           "detail": "1x HDMI female Type A"
-        },
-        {
-          "count": 1,
-          "connector": "USB",
-          "direction": "output",
-          "category": "usb",
-          "detail": "1x USB 3.0 Type B female"
         },
         {
           "count": 1,
@@ -2525,6 +2517,13 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceType": "manufacturer-reconciliation",
+          "reviewer": "Wingman assisted manufacturer cross-check (awaiting human confirmation)",
+          "sourceUrl": "https://www.wyrestorm.com/global/product/cam-210-ndi-ptz/",
+          "reviewedOn": "2026-11-23",
+          "note": "Exact model I/O lists one USB Type C output, one HDMI output and the LAN/NDI interface. A Type B output appears in the other-model section of the shared specifications."
         }
       ],
       "specs": {
@@ -4316,80 +4315,51 @@
     },
     {
       "sku": "EX-100-USB3",
-      "status": "verified",
+      "status": "verified-with-warning",
       "productClass": "HDBASET",
-      "role": "Point-to-point extension",
-      "productType": "Signal extension endpoint",
+      "role": "USB host-to-peripheral extension",
+      "productType": "USB 3.2 Gen 1 extender kit",
       "transport": [
-        "HDBaseT",
-        "USB",
-        "HDMI",
-        "USB 3.x",
-        "USB routing / switching",
-        "Extension"
+        "HDBaseT USB extension",
+        "USB 3.2 Gen 1"
       ],
       "ports": [
         {
           "count": 1,
-          "connector": "HDMI",
-          "direction": "input",
-          "category": "video",
-          "detail": "TX: 1x HDMI in (4K60)"
-        },
-        {
-          "count": 1,
-          "connector": "HDMI",
-          "direction": "output",
-          "category": "video",
-          "detail": "RX: 1x HDMI out (4K60)"
-        },
-        {
-          "count": 1,
-          "connector": "USB",
+          "connector": "USB Type B",
           "direction": "input",
           "category": "usb",
-          "detail": "TX: 1x USB Host"
+          "detail": "Transmitter USB host connection"
         },
         {
           "count": 4,
-          "connector": "USB",
-          "direction": "input",
+          "connector": "USB Type A",
+          "direction": "output",
           "category": "usb",
-          "detail": "RX: 4x USB 3.2 Type A1 x RJ45 Input"
+          "detail": "Receiver USB 3.2 Gen 1 device ports"
         },
         {
           "count": 1,
-          "connector": "RJ45 / Ethernet",
+          "connector": "RJ45",
           "direction": "output",
-          "category": "network",
-          "detail": "TX: 1x RJ45 Female"
+          "category": "usb",
+          "detail": "Transmitter HDBaseT USB link"
+        },
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "input",
+          "category": "usb",
+          "detail": "Receiver HDBaseT USB link"
         }
       ],
-      "video": [
-        "4K USB 3",
-        "4K video over long distances with low latency,",
-        "HDMI",
-        "100m",
-        "1.8m",
-        "Seamless switching"
-      ],
-      "audio": [
-        "Equipped with advanced PoH+ (Power over HDBaseT) support, this unit can deliver a substantial 25.5 Watts of power to all connected peripherals. It also features a high-current output specifically designed to efficiently power devices like USB 3.0 cameras, ensuring optimal performance and reliability."
-      ],
+      "video": [],
+      "audio": [],
       "usb": [
-        "USB 3.0",
-        "USB 3.2",
-        "USB 3.2 Gen 1",
-        "USB 3.x",
-        "USB-A",
-        "USB host",
-        "USB device",
-        "5Gbps"
+        "USB 3.2 Gen 1 up to 5 Gb/s",
+        "100 m over shielded Cat6A/7 (F/FTP or U/FTP)"
       ],
-      "network": [
-        "TX: 1x RJ45 Female",
-        "PoH"
-      ],
+      "network": [],
       "control": [],
       "power": [],
       "physical": [],
@@ -4399,7 +4369,9 @@
         "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
         "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
       ],
-      "warnings": [],
+      "warnings": [
+        "The earlier HDMI claim was superseded by the model-specific I/O table. Confirm the corrected USB-only profile before treating it as human-reviewed."
+      ],
       "evidence": [
         {
           "sourceType": "official-product-page-canonical-capture",
@@ -4415,15 +4387,25 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceType": "manufacturer-reconciliation",
+          "reviewer": "Wingman assisted manufacturer cross-check (awaiting human confirmation)",
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-usb3/",
+          "reviewedOn": "2026-11-23",
+          "note": "Model-specific technical I/O table lists a USB host and USB device ports. The HDMI claim in the page metadata conflicts with the hardware I/O table."
         }
       ],
-      "verifiedBy": "Steve Goodwin",
-      "verifiedAt": "2026-08-16T10:23:16.119Z",
-      "confirmedFields": [
-        "routed-io"
-      ],
-      "maxResolution": "4K60 4:4:4 (3840x2160p @60Hz); USB 3.2 Gen 1 (5Gbps); 100m/328ft",
-      "features": {}
+      "confirmedFields": [],
+      "features": {},
+      "inputCount": 0,
+      "outputCount": 0,
+      "specs": {
+        "hdmiInputs": 0,
+        "hdmiOutputs": 0,
+        "usbHostPorts": 1,
+        "usbDevicePorts": 4
+      }
     },
     {
       "sku": "EX-35-8K",
@@ -6223,34 +6205,64 @@
         "Extension"
       ],
       "maxResolution": "4K60 HDbaseT 3",
+      "inputCount": 1,
+      "outputCount": 1,
       "ports": [
         {
           "count": 1,
           "connector": "HDMI",
           "direction": "input",
           "category": "video",
-          "detail": "1x HDMI"
+          "detail": "Transmitter source"
         },
         {
           "count": 1,
           "connector": "HDBaseT",
           "direction": "input",
           "category": "video",
-          "detail": "1x HDBaseT IN, 1x Optical IN"
+          "detail": "Receiver link"
         },
         {
           "count": 1,
           "connector": "HDBaseT",
           "direction": "output",
           "category": "video",
-          "detail": "1x HDBaseT OUT, 1x HDMI Loop Out, 1x Optical Out"
+          "detail": "Transmitter link"
+        },
+        {
+          "count": 1,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "Transmitter local loop output (non-routed)"
+        },
+        {
+          "count": 1,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "Receiver display"
+        },
+        {
+          "count": 1,
+          "connector": "Optical",
+          "direction": "input",
+          "category": "audio",
+          "detail": "Receiver"
+        },
+        {
+          "count": 1,
+          "connector": "Optical",
+          "direction": "output",
+          "category": "audio",
+          "detail": "Transmitter"
         },
         {
           "count": 2,
           "connector": "RS-232",
-          "direction": "output",
-          "category": "audio",
-          "detail": "2x 3-pin 3.5mm Phoenix Female Connectors (for RS232)"
+          "direction": "bidirectional",
+          "category": "control",
+          "detail": "One 3-pin Phoenix on the transmitter and one on the receiver"
         }
       ],
       "video": [
@@ -6543,10 +6555,8 @@
       "role": "Point-to-point extension",
       "productType": "Signal extension endpoint",
       "transport": [
-        "HDBaseT",
-        "Fiber",
-        "HDMI",
-        "Extension"
+        "OM3 multimode fibre",
+        "HDMI"
       ],
       "maxResolution": "3840x2160p @60Hz 4:4:4",
       "ports": [
@@ -6584,13 +6594,6 @@
           "direction": "bidirectional",
           "category": "control",
           "detail": "1x IR Emitter + 1x IR Receiver"
-        },
-        {
-          "count": 2,
-          "connector": "Analog audio",
-          "direction": "output",
-          "category": "audio",
-          "detail": "2x Male Phoenix Connector"
         }
       ],
       "video": [
@@ -6608,22 +6611,17 @@
         "EDID management"
       ],
       "audio": [
-        "Dolby Vision",
-        "PCM",
-        "Dolby TrueHD and DTS-HD Master Audio Video Resolutions",
-        "Dolby Vision up to 30Hz"
+        "HDMI embedded PCM and multichannel audio"
       ],
       "usb": [],
-      "network": [
-        "1x OM3: SFP+ Fiber LC Connection",
-        "PoH"
-      ],
+      "network": [],
       "control": [
-        "RS-232",
-        "IR",
-        "EDID"
+        "Use either bidirectional IR or RS-232 on the fibre link",
+        "EDID management"
       ],
-      "power": [],
+      "power": [
+        "12 V DC power at each endpoint"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -6647,6 +6645,13 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceType": "manufacturer-reconciliation",
+          "reviewer": "Wingman assisted manufacturer cross-check (awaiting human confirmation)",
+          "sourceUrl": "https://www.wyrestorm.com/product/exf-300-h2/",
+          "reviewedOn": "2026-11-23",
+          "note": "The OM3 fibre link carries HDMI and either IR or RS-232. The Phoenix connectors terminate RS-232."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -6655,7 +6660,13 @@
         "max-resolution",
         "routed-io"
       ],
-      "features": {}
+      "features": {},
+      "specs": {
+        "hdmiInputs": 1,
+        "hdmiOutputs": 1,
+        "poh": false,
+        "audioOutputs": 0
+      }
     },
     {
       "sku": "EXP-4KUHD-05",
@@ -9958,7 +9969,8 @@
       "checks": [
         "Human-review the current official product page and datasheet before promoting this profile.",
         "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue.",
+        "Confirm USB-C charging wattage from the hardware revision documentation. The product page lists both 60 W and 100 W."
       ],
       "warnings": [
         "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
@@ -9970,8 +9982,27 @@
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (59 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceType": "manufacturer-reconciliation",
+          "reviewer": "Wingman assisted manufacturer cross-check (awaiting human confirmation)",
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0402-mst-v2/",
+          "reviewedOn": "2026-11-23",
+          "note": "The input/output table lists two HDMI inputs, two video-capable USB-C inputs, and two HDMI outputs. USB-C power is described inconsistently and remains open."
         }
-      ]
+      ],
+      "inputCount": 4,
+      "outputCount": 2,
+      "features": {
+        "mst": true,
+        "routedInputCount": 4,
+        "routedOutputCount": 2
+      },
+      "specs": {
+        "hdmiInputs": 2,
+        "hdmiOutputs": 2,
+        "usbCInputs": 2
+      }
     },
     {
       "sku": "MX-0403-H3-MST",
@@ -12838,7 +12869,7 @@
       "chroma": "4:2:0 8-bit",
       "latency": "1080p: approximately 80-250ms; 4K: approximately 150-300ms",
       "inputCount": 1,
-      "outputCount": 2,
+      "outputCount": 1,
       "ports": [
         {
           "count": 1,
@@ -12978,6 +13009,13 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceType": "manufacturer-reconciliation",
+          "reviewer": "Wingman assisted manufacturer cross-check (awaiting human confirmation)",
+          "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-120-rx/",
+          "reviewedOn": "2026-11-23",
+          "note": "One physical HDMI video output. Analogue audio breakout and multiview windows are separate from display output count."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -13460,7 +13498,7 @@
       "chroma": "4:2:0 stated in product title",
       "latency": "1080p: approximately 80-250ms; 4K: approximately 150-300ms",
       "inputCount": 1,
-      "outputCount": 2,
+      "outputCount": 1,
       "ports": [
         {
           "count": 1,
@@ -13583,6 +13621,13 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceType": "manufacturer-reconciliation",
+          "reviewer": "Wingman assisted manufacturer cross-check (awaiting human confirmation)",
+          "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-150-rx/",
+          "reviewedOn": "2026-11-23",
+          "note": "One physical HDMI video output. Analogue audio breakout and multiview windows are separate from display output count."
         }
       ],
       "verifiedBy": "Steve Goodwin",

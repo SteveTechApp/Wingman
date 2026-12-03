@@ -24,6 +24,7 @@ import {
 } from "./hdbtDisplayReceiver";
 import type { WallRequirements } from "./videowallOptions";
 import { buildInstallationSchedule } from "./installationSchedule";
+import { buildNetworkHdChainAssurance, networkHdFamily } from "./productChainValidation";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -238,10 +239,11 @@ function validateChainCompleteness(
   const blockers: ExportValidationBlocker[] = [];
 
   // Check for TX without RX
-  const txProducts = products.filter((p) =>
+  const conventionalProducts = products.filter(p => !networkHdFamily(p.sku ?? ""));
+  const txProducts = conventionalProducts.filter((p) =>
     p.sku?.toUpperCase().includes("-TX") || p.sku?.toUpperCase().includes("TX"),
   );
-  const rxProducts = products.filter((p) =>
+  const rxProducts = conventionalProducts.filter((p) =>
     p.sku?.toUpperCase().includes("-RX") || p.sku?.toUpperCase().includes("RX"),
   );
 
@@ -501,8 +503,10 @@ export function wallTransportBlockers(
       id: `transport-watch-${link.id}`,
       domain: "transport",
       severity: "warning",
-      message: `${link.label} sits on its transport limit: the ${run} on ${link.cable} at ${link.resolution} is at the ${link.limitMetres} m limit.`,
-      fix: `${transportFix(link)} Confirm the specified cable before issue.`,
+      message: link.networkTimingCheck
+        ? `${link.label} needs an endpoint check for ${link.resolution} over 1GbE.`
+        : `${link.label} sits on its transport limit: the ${run} on ${link.cable} at ${link.resolution} is at the ${link.limitMetres} m limit.`,
+      fix: link.networkTimingCheck ?? `${transportFix(link)} Confirm the specified cable before issue.`,
     });
   }
   return blockers;
@@ -624,6 +628,10 @@ export function validateProposalExport({
     ...validateReach(products, topology),
     ...validatePowerBudget(products),
     ...validateChainCompleteness(products, bomRows),
+    ...buildNetworkHdChainAssurance({ products, topology, wallRequirements }).map((item): ExportValidationBlocker => ({
+      id: item.id, domain: "chain", severity: item.severity === "blocker" ? "blocker" : "warning", message: item.message,
+      fix: "Record the endpoint roles and compatible stream path for each NetworkHD family.",
+    })),
     ...validateLifecycle(products),
     ...validateDiscoveryConversation(discoveryConversation),
     ...wallTransportBlockers(wallRequirements),

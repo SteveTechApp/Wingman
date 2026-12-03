@@ -52,7 +52,37 @@ function removeUnsupportedLabels(value, unsupported) {
   });
 }
 
+// The manufacturer's EX-100-USB3 page metadata mentions HDMI, but its model-specific
+// I/O table documents a USB-only kit. Keep the false source claim out of search
+// text and derived profile fields during every catalogue build.
+function correctUsbExtenderRecord(record) {
+  if (record.sku !== "EX-100-USB3") return;
+  const description = "USB 3.2 Gen 1 extender kit for remote USB peripherals. Up to 5 Gb/s and 100 m over shielded Cat6A or Cat7 (F/FTP or U/FTP).";
+  for (const key of ["description", "summary"]) if (record[key]) record[key] = description;
+  const unsupported = /\b(?:hdmi|4k|video|audio|seamless switching)\b/i;
+  const profile = record.technicalProfile;
+  const scrub = owner => {
+    for (const key of ["features", "technologies", "featureTags", "tags", "capabilities", "searchTerms", "transports", "signalDomains", "processing"]) {
+      if (Array.isArray(owner?.[key])) owner[key] = owner[key].filter(item => !unsupported.test(typeof item === "string" ? item : item?.label));
+    }
+  };
+  scrub(record);
+  scrub(profile);
+  if (profile) {
+    profile.video = { present: false };
+    profile.audio = { present: false };
+    if (profile.io) {
+      profile.io.ports = (profile.io.ports ?? []).filter(port => port.category !== "video" && port.category !== "audio");
+      profile.io.video = [];
+      profile.io.audio = [];
+    }
+    delete profile.featureGroups?.Video;
+    delete profile.featureGroups?.Audio;
+  }
+}
+
 function sanitizeRecord(record) {
+  correctUsbExtenderRecord(record);
   const evidence = sourceEvidence(record);
   const unsupported = new Set(suspectFeatures.filter((feature) => !feature.evidence.test(evidence)));
   if (!unsupported.size) return [];

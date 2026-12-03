@@ -14,13 +14,16 @@ const sections = [
 type SectionKey = typeof sections[number]["key"];
 
 /** Each result section has its own address; the builder retains the design. */
-export function VideowallResultPages({ pages }: { pages: Record<SectionKey, ReactNode> }) {
+export function VideowallResultPages({ pages, defaultSection = "brief" }: {
+  pages: Record<SectionKey, ReactNode>;
+  defaultSection?: SectionKey;
+}) {
   const [search, setSearch] = useSearchParams();
   const heading = useRef<HTMLHeadingElement>(null);
   const navigation = useRef<HTMLDivElement>(null);
   // The ladder answers which sections sit either side of the one the address
   // names, so the address read and the nav read cannot disagree.
-  const key = bandKeyAt(sections, search.get("section")) ?? "brief";
+  const key = bandKeyAt(sections, search.get("section") ?? defaultSection) ?? defaultSection;
   const index = bandIndex(sections, key);
   const current = sections[index];
   const { previous, next } = bandNeighbours(sections, key);

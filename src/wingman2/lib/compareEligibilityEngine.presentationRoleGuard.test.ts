@@ -74,11 +74,16 @@ describe("HDBaseT extender class eligibility", () => {
   });
 
   it("accepts a capacity-equivalent HDBaseT 3.0 extender", () => {
+    const extender = {
+      sku: "EX3-100-EARC",
+      name: "Uncompressed 18Gbps HDBaseT 3.0 extender",
+      summary: "100m at 4K60 4:4:4",
+    };
     const result = evaluateProductEligibility({
       intent: "extender",
       competitorText,
-      match: { sku: "EX3-100-EARC", name: "100m uncompressed 18Gbps HDBaseT 3.0 4K60 4:4:4 extender" },
-      product: { sku: "EX3-100-EARC", name: "100m uncompressed 18Gbps HDBaseT 3.0 4K60 4:4:4 extender" },
+      match: extender,
+      product: extender,
     });
 
     expect(result.eligibility).toBe("direct");

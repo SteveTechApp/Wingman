@@ -27,6 +27,53 @@ vi.mock("../lib/productIntelligenceIndexCache", () => ({
 }));
 
 import ComparePageNew from "./ComparePageNew";
+import { WingmanApiError } from "../api/wingmanApi";
+
+it("withholds a standalone WyreStorm receiver when live research identifies a competitor HDBaseT endpoint", async () => {
+  runCompetitorMatchMock.mockReset();
+  runCompetitorMatchMock.mockResolvedValue({
+    ok: true,
+    competitor_lookup_mode: "live",
+    competitor_product: {
+      manufacturer: "Blustream",
+      model: "ZZZ-ENDPOINT-999",
+      title: "HDBaseT receiver",
+      comparisonDomain: "HDBASET",
+      role: "Receiver",
+      transport: "HDBaseT",
+    },
+    best_match: { sku: "RX3-100", name: "HDBaseT receiver", match_type: "CLOSE MATCH", confidence_score: 80 },
+  });
+  render(
+    <MemoryRouter initialEntries={["/wingman/compare?brand=Blustream&sku=ZZZ-ENDPOINT-999"]}>
+      <ComparePageNew />
+    </MemoryRouter>,
+  );
+
+  const cards = await screen.findByLabelText("Compare product cards");
+  expect(await within(cards).findByText(/replace both ends of the link/i)).toBeVisible();
+  expect(within(cards).getByLabelText("No WyreStorm product match")).toBeVisible();
+  expect(screen.queryByText(/RX3-100/)).not.toBeInTheDocument();
+});
+
+it("keeps the comparison open and can retry after workspace sign-in", async () => {
+  runCompetitorMatchMock.mockReset();
+  runCompetitorMatchMock
+    .mockRejectedValueOnce(new WingmanApiError("Authentication required.", 401))
+    .mockResolvedValueOnce({ ok: false });
+  render(
+    <MemoryRouter initialEntries={["/wingman/compare?brand=Blustream&sku=ZZZ-AUTH-RETRY-999"]}>
+      <ComparePageNew />
+    </MemoryRouter>,
+  );
+
+  const settings = await screen.findByRole("link", { name: "Open Workspace settings in a new tab" });
+  expect(settings).toHaveAttribute("target", "_blank");
+  fireEvent.click(screen.getByRole("button", { name: "Retry live research" }));
+  await waitFor(() => expect(runCompetitorMatchMock).toHaveBeenCalledTimes(2));
+  expect(runCompetitorMatchMock.mock.calls[1]).toEqual(runCompetitorMatchMock.mock.calls[0]);
+  expect(await screen.findByText("Live research did not return a usable competitor profile.")).toBeVisible();
+});
 
 it("keeps an honest no-match after automatic live research finds no safe WyreStorm candidate", async () => {
   runCompetitorMatchMock.mockResolvedValue({

@@ -1,7 +1,7 @@
 import { wallLinkSearch } from "./wallLink";
 import { wallPickSearch } from "./wallPick";
 import { wallReviewPassSearch } from "./wallReviewPass";
-import { wallPhysicalSize } from "./wallPhysicalSize";
+import { wallPhysicalSize, wallSizeLabel } from "./wallPhysicalSize";
 import type { WallRequirements } from "./videowallOptions";
 import { wallReviewStages, type WallReviewStageKey } from "./videowallWizard";
 
@@ -55,7 +55,7 @@ export function wallShareNote(
   // The display is the clipboard's own phrase, so the confirmation and the line
   // that gets pasted cannot describe the same wall differently.
   const display = wallPhysicalSize(requirements).basis;
-  return `Link copied: the ${requirements.columns} × ${requirements.rows} array with ${sources}, ${display}, opening on the ${wallSharePassName(pass)} pass${pick}. Survey measurements stay with the room.`;
+  return `Link copied: the ${wallSizeLabel(requirements)} with ${sources}, ${display}, opening on the ${wallSharePassName(pass)} pass${pick}. Survey measurements stay with the room.`;
 }
 
 /**
@@ -68,7 +68,7 @@ export function wallShareNote(
  * be two walls to the person reading both.
  */
 export function wallSharedLinkNote(requirements: WallRequirements) {
-  return `This wall came with a shared link, not from this browser's draft: the ${requirements.columns} × ${requirements.rows} array, ${wallPhysicalSize(requirements).basis}. Survey measurements stay with the room they were taken in.`;
+  return `This wall came with a shared link, not from this browser's draft: the ${wallSizeLabel(requirements)}, ${wallPhysicalSize(requirements).basis}. Survey measurements stay with the room they were taken in.`;
 }
 
 /**

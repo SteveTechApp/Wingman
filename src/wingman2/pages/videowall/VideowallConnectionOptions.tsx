@@ -1,7 +1,9 @@
 import { useState } from "react";
 import {
-  wallFeedPathKeyFor,
+  wallConnectionAspectChecks,
+  wallFeedChoiceFor,
   wallFeedPaths,
+  wallFeedSelectionPatch,
   wallFeedingChecks,
   wallFeedingChoices,
   wallFeedingKeyFor,
@@ -11,49 +13,87 @@ import {
 import { videowallNetworkChoices, videowallNetworkKeyFor } from "../../lib/videowallDraft";
 import type { WallRequirements } from "../../lib/videowallOptions";
 
+const ledConnectionCopy = {
+  "avoip-decoder": {
+    label: "1GbE single picture",
+    detail: "Send one HDMI picture to the LED processor. NetworkHD 500 and 500-E are available for this design.",
+  },
+  nhd150: {
+    label: "1GbE multiview · NHD-150-RX",
+    detail: "Show several sources at once using a preset layout or live drag-and-drop windows.",
+  },
+  nhd600: {
+    label: "10GbE single picture or multiview · NetworkHD 600",
+    detail: "Send one full-wall picture or compose several sources in a fixed layout.",
+  },
+} satisfies Partial<Record<(ReturnType<typeof wallFeedPaths>)[number]["key"], { label: string; detail: string }>>;
+
+const lcdConnectionCopy: Partial<Record<(ReturnType<typeof wallFeedPaths>)[number]["key"], { label: string; detail?: string }>> = {
+  "avoip-decoder": {
+    label: "One network decoder for the whole wall",
+    detail: "The decoder sends one picture. Each display shows its part of that picture.",
+  },
+  "avoip-per-panel": { label: "One network decoder per display" },
+  "scaling-switch": { label: "One matrix output for the whole wall" },
+  "matrix-per-panel": { label: "One matrix output per display" },
+};
+
 export function VideowallConnectionOptions({
   requirements,
   onChange,
   includeNetworkProvision = false,
+  expert = false,
 }: {
   requirements: WallRequirements;
   onChange: (patch: Partial<WallRequirements>) => void;
   includeNetworkProvision?: boolean;
+  expert?: boolean;
 }) {
   const [model, setModel] = useState(() => wallFeedingKeyFor(requirements));
-  const [path, setPath] = useState(() => wallFeedPathKeyFor(requirements));
+  const [path, setPath] = useState(() => wallFeedChoiceFor(requirements)?.key);
+  const led = requirements.application === "led";
+  const combinedLcd = !expert && !includeNetworkProvision && requirements.application.startsWith("lcd");
   const choices = wallFeedingChoices(requirements);
   const paths = wallFeedPaths(requirements, model);
-  const chosen = paths.find((item) => item.key === path) ?? paths[0];
-  const checks = wallFeedingChecks(requirements, model, chosen.key);
+  const currentModel = wallFeedingKeyFor(requirements);
+  const options = combinedLcd
+    ? choices.flatMap((choice) => {
+      const modelPatch = choice.key === currentModel ? undefined : choice.patch;
+      return wallFeedPaths({ ...requirements, ...modelPatch }, choice.key)
+        .map((item) => ({ item, modelKey: choice.key, modelPatch }));
+    })
+    : paths.map((item) => ({ item, modelKey: model, modelPatch: undefined }));
+  const chosen = requirements.feedPath ? wallFeedChoiceFor(requirements, model)
+    : paths.find((item) => item.key === path) ?? wallFeedChoiceFor(requirements, model);
+  const replacingFeed = Boolean(requirements.feedPath && chosen?.key !== requirements.feedPath);
+  const checks = wallFeedingChecks(requirements, model, chosen?.key);
   const panelNote = wallFeedingPanelNote(requirements);
   const processorNote = wallFeedingProcessorNote(requirements);
+  const aspectChecks = chosen ? wallConnectionAspectChecks(requirements, chosen.key) : [];
 
   function chooseNetwork(key: (typeof videowallNetworkChoices)[number]["key"]) {
     const choice = videowallNetworkChoices.find((item) => item.key === key);
     if (!choice) return;
-    const next = { ...requirements, ...choice.patch };
-    setPath(wallFeedPathKeyFor(next));
-    onChange({ ...choice.patch, multiviewSelected: false });
+    const patch = { ...choice.patch, multiviewSelected: false };
+    const next = { ...requirements, ...patch };
+    setPath(wallFeedChoiceFor(next)?.key);
+    onChange(patch);
   }
 
   function chooseModel(key: (typeof choices)[number]["key"]) {
     const choice = choices.find((item) => item.key === key);
-    if (!choice) return;
-    const next = { ...requirements, ...choice.patch };
+    if (!choice || choice.key === model) return;
+    const next: WallRequirements = { ...requirements, ...choice.patch, feedPath: undefined, multiviewSelected: false };
     setModel(choice.key);
-    setPath(wallFeedPathKeyFor(next));
-    onChange({ ...choice.patch, multiviewSelected: false });
+    setPath(wallFeedChoiceFor(next, choice.key)?.key);
+    onChange({ ...choice.patch, feedPath: undefined, multiviewSelected: false });
   }
 
-  function choosePath(key: (typeof chosen)["key"]) {
-    const item = paths.find((entry) => entry.key === key);
-    if (!item) return;
+  function choosePath(option: (typeof options)[number]) {
+    const { item, modelKey } = option;
+    setModel(modelKey);
     setPath(item.key);
-    onChange({
-      ...item.patch,
-      multiviewSelected: item.key === "nhd150" || item.key === "nhd0401" || item.key === "nhd600",
-    });
+    onChange({ ...option.modelPatch, ...wallFeedSelectionPatch(item) });
   }
 
   return <>
@@ -69,8 +109,10 @@ export function VideowallConnectionOptions({
       </div>
     </div>}
 
-    <div className="vw-wizard-fieldset" role="group" aria-label="How the wall is fed">
-      <p className="vw-wizard-label">How the wall is fed</p>
+    {led ? (
+      <p className="vw-wizard-hint">The LED processor maps the picture to the cabinets. It can receive one prepared picture or, on compatible models, several HDMI feeds.</p>
+    ) : !combinedLcd && <div className="vw-wizard-fieldset" role="group" aria-label="How video reaches the displays">
+      <p className="vw-wizard-label">How video reaches the displays</p>
       <div className="vw-wizard-options">
         {choices.map((choice) => (
           <button key={choice.key} type="button" data-testid={`videowall-feeding-${choice.key}`}
@@ -79,25 +121,56 @@ export function VideowallConnectionOptions({
           </button>
         ))}
       </div>
-      {panelNote ? <p className="vw-wizard-hint" data-testid="videowall-feeding-panel-note">{panelNote}</p> : null}
-    </div>
+    </div>}
 
     <div className="vw-wizard-fieldset" role="group" aria-label="What feeds the wall">
-      <p className="vw-wizard-label">What feeds it</p>
+      <p className="vw-wizard-label">{led ? "Connection to the LED processor" : combinedLcd ? "Choose a connection for the LCD wall" : "Device sending the video"}</p>
+      {led && requirements.network === "1g" && !paths.some((item) => item.key === "nhd150") && (
+        <p className="vw-wizard-hint">For NHD-150-RX multiview, select at least two sources and choose 1080p60 or 4K30 in Sources. For 4K60 multiview, consider NetworkHD 500 with HDMI multiview for up to four sources, or review 10GbE in Network.</p>
+      )}
+      {options.length === 0 ? (
+        <p className="vw-wizard-hint" role="status">No connection fits these answers. Go back to Network or Sources to review them.</p>
+      ) : (replacingFeed || !chosen) && (
+        <p className="vw-wizard-hint" role="status">
+          {replacingFeed && "Your previous connection is unavailable. "}
+          {chosen
+            ? options.length === 1 ? "The only compatible connection is selected below." : "A compatible connection is selected below."
+            : "Choose a connection below to continue."}
+        </p>
+      )}
       <div className="vw-wizard-options">
-        {paths.map((item) => (
-          <button key={item.key} type="button" data-testid={`videowall-feed-path-${item.key}`}
-            aria-pressed={chosen.key === item.key} onClick={() => choosePath(item.key)}>
-            <strong>{item.label}</strong><span>{item.detail}</span>
-          </button>
-        ))}
+        {options.map((option) => {
+          const { item, modelKey } = option;
+          const copy = led && Object.hasOwn(ledConnectionCopy, item.key)
+            ? ledConnectionCopy[item.key as keyof typeof ledConnectionCopy]
+            : item;
+          const grouped = combinedLcd && modelKey === "group";
+          const lcdCopy = combinedLcd && !grouped
+            ? lcdConnectionCopy[item.key]
+            : undefined;
+          const label = grouped ? `One feed per display group · ${copy.label}` : lcdCopy?.label ?? copy.label;
+          const detail = lcdCopy?.detail ?? copy.detail;
+          return <button key={`${modelKey}:${item.key}`} type="button"
+            data-testid={`videowall-feed-path-${item.key}${grouped ? "-grouped" : ""}`}
+            aria-pressed={model === modelKey && chosen?.key === item.key} onClick={() => choosePath(option)}>
+            <strong>{label}</strong><span>{detail}</span>
+          </button>;
+        })}
       </div>
-      {processorNote ? <p className="vw-wizard-hint" data-testid="videowall-feeding-processor-note">{processorNote}</p> : null}
     </div>
 
-    <div className="vw-wizard-fieldset">
-      <p className="vw-wizard-label">What this connection carries</p>
-      {checks.map((check) => <p key={check} className="vw-wizard-hint" data-testid="videowall-feeding-check">{check}</p>)}
-    </div>
+    {aspectChecks.length > 0 && (
+      <ul className="vw-builder-warning" aria-label="Wall aspect ratio checks">
+        {aspectChecks.map(check => <li key={check}>{check}</li>)}
+      </ul>
+    )}
+    <details className="vw-builder-refine">
+      <summary>Technical details</summary>
+      <div className="vw-wizard-fieldset">
+        {checks.map((check) => <p key={check} className="vw-wizard-hint" data-testid="videowall-feeding-check">{check}</p>)}
+        {processorNote && <p className="vw-wizard-hint" data-testid="videowall-feeding-processor-note">{processorNote}</p>}
+        {panelNote && <p className="vw-wizard-hint" data-testid="videowall-feeding-panel-note">{panelNote}</p>}
+      </div>
+    </details>
   </>;
 }

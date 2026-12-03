@@ -145,12 +145,12 @@ export function TemplateSchematic({ template, rows }: { template: RoomTemplate; 
             <p>Equipment grouped by function. Select a block for its full description. Use System connections to review signal routes.</p>
           </div>
           <div className="wm-template-status-legend" aria-label="Signal type legend">
-            <span style={{ color: toneColors.core }}>■ Sources / Core</span>
-            <span style={{ color: toneColors.network }}>■ AVoIP / Network</span>
-            <span style={{ color: toneColors.display }}>■ Displays</span>
-            <span style={{ color: toneColors.usb }}>■ USB / Camera</span>
-            <span style={{ color: toneColors.audio }}>■ Audio</span>
-            <span style={{ color: toneColors.other }}>■ By others</span>
+            <span className="wm-tone-core">■ Sources / Core</span>
+            <span className="wm-tone-network">■ AVoIP / Network</span>
+            <span className="wm-tone-display">■ Displays</span>
+            <span className="wm-tone-usb">■ USB / Camera</span>
+            <span className="wm-tone-audio">■ Audio</span>
+            <span className="wm-tone-other">■ By others</span>
           </div>
         </div>
 

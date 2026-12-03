@@ -471,14 +471,17 @@ function isBlockedVendorPage(text, html) {
   );
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS, userSourceHost = "") {
+async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS, userSourceHost = "", acceptsUrl) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     let currentUrl = url;
     for (let redirects = 0; redirects <= 5; redirects += 1) {
-      if (!isAllowedCompetitorLookupUrl(currentUrl) && !matchesUserSourceHost(new URL(currentUrl).hostname, userSourceHost)) {
+      if (acceptsUrl && !acceptsUrl(currentUrl)) {
+        throw new Error("Manufacturer source redirected outside its own site.");
+      }
+      if (!acceptsUrl && !isAllowedCompetitorLookupUrl(currentUrl) && !matchesUserSourceHost(new URL(currentUrl).hostname, userSourceHost)) {
         throw new Error("Manufacturer page redirected outside its public source.");
       }
       // Recheck every redirect destination: an allowed vendor page must not
@@ -486,7 +489,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_M
       assertSyncFetchTarget(currentUrl);
       const response = await fetch(currentUrl, {
         ...options,
-        signal: controller.signal,
+        signal: options.signal ? AbortSignal.any([controller.signal, options.signal]) : controller.signal,
         redirect: "manual",
         headers: {
           "User-Agent": "Mozilla/5.0 WingmanLiveLookup/2.0",
@@ -887,14 +890,15 @@ async function readBoundedResponse(response) {
   return Buffer.concat(chunks, size);
 }
 
-async function fetchCandidatePage(item, adapter, model) {
+async function fetchCandidatePage(item, adapter, model, acceptsUrl) {
   const startedAt = Date.now();
 
   try {
     if (!isAllowedCompetitorLookupUrl(item.url) && !matchesUserSourceHost(new URL(item.url).hostname, item.userSourceHost)) {
       assertAllowedCompetitorLookupUrl(item.url);
     }
-    const response = await fetchWithTimeout(item.url, {}, DEFAULT_TIMEOUT_MS, item.userSourceHost);
+    const options = acceptsUrl ? { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) } : {};
+    const response = await fetchWithTimeout(item.url, options, DEFAULT_TIMEOUT_MS, item.userSourceHost, acceptsUrl);
     const status = response.status;
     const contentType = response.headers.get("content-type") || "";
 
@@ -932,7 +936,12 @@ async function fetchCandidatePage(item, adapter, model) {
     const identityTitle = isPdf ? pdf.metadataTitle : extractTitle(html, "");
     const title = identityTitle || (isPdf ? "Technical document" : tidy(model));
 
-    if (isBlockedVendorPage(text, html)) {
+    // Official product pages can include captcha widgets and CDN scripts for
+    // their forms. For a scoped scan, check the page itself for an error.
+    const blockedPage = acceptsUrl
+      ? /^(?:just a moment|attention required|access denied|forbidden|request rejected|verify (?:that )?you are human)\b/i.test(identityTitle || text)
+      : isBlockedVendorPage(text, html);
+    if (blockedPage) {
       return {
         ok: false,
         url: item.url,
@@ -944,12 +953,13 @@ async function fetchCandidatePage(item, adapter, model) {
       };
     }
 
-    const score = scorePage({ url: item.url, title: identityTitle, text, model, kind: item.kind });
-    const discoveredLinks = extractCandidateLinks(html, item.url, adapter, model, item.userSourceHost);
+    const pageUrl = acceptsUrl ? response.url || item.url : item.url;
+    const score = scorePage({ url: pageUrl, title: identityTitle, text, model, kind: item.kind });
+    const discoveredLinks = acceptsUrl ? [] : extractCandidateLinks(html, pageUrl, adapter, model, item.userSourceHost);
 
     return {
       ok: true,
-      url: item.url,
+      url: pageUrl,
       kind: item.kind,
       status,
       title,
@@ -1042,6 +1052,27 @@ function buildReturnRecord({ manufacturer, model, productUrl, pages, attempts })
     fetchedAt: nowIso(),
     localDatabaseFile: LIVE_LOOKUP_DB_FILE,
   };
+}
+
+export async function scanOfficialProduct({ manufacturer, model, sourceUrls, acceptsUrl }) {
+  const adapter = adapterForManufacturer(manufacturer);
+  const modelParts = model.match(/[a-z0-9]+/gi) || [];
+  if (!modelParts.length) return null;
+  const exactModel = new RegExp(
+    `(?:^|[^a-z0-9-])${modelParts.join("[^a-z0-9]*")}(?![a-z0-9]|[-_/]\\s*[a-z0-9]|\\s+(?:v(?:ersion)?|mk|gen)\\s*\\d)`, "i",
+  );
+  const urls = [...new Set([...sourceUrls, ...(adapter?.productUrls?.(model) || [])])]
+    .filter((url) => acceptsUrl(url) && new URL(url).pathname !== "/").slice(0, 4);
+  for (const url of urls) {
+    const page = await fetchCandidatePage({ url, kind: "vendor-product", userSourceHost: new URL(url).hostname }, adapter, model, acceptsUrl);
+    if (!page.ok) continue;
+    const titleNamesModel = normalizeId(page.identityTitle).includes(normalizeId(model));
+    const identity = titleNamesModel ? page.identityTitle : new URL(page.url).pathname;
+    if (!exactModel.test(identity)) continue;
+    const result = buildReturnRecord({ manufacturer, model, productUrl: url, pages: [page], attempts: [page] });
+    if (result.ok) return { summary: result.summary, specs: result.keySpecs, url: result.resolvedUrl };
+  }
+  return null;
 }
 
 export async function resolveCompetitorLiveLookup(payload = {}, { persist = true, allowExternalProductUrl = false } = {}) {

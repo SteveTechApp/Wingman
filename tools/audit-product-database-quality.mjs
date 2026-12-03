@@ -133,10 +133,12 @@ function modeledMatrixSize(product) {
 }
 
 function extractMatrixSize(product) {
+  const sku = skuOf(product);
+  // NetworkHD endpoints describe a distributed matrix made from multiple
+  // devices. The system's fan-out is not one endpoint's matrix capacity.
+  if (/^NHD-/i.test(sku)) return null;
   const modeled = modeledMatrixSize(product);
   if (modeled) return modeled;
-
-  const sku = skuOf(product);
   const text = `${sku} ${textBlob(product)}`;
   const patterns = [
     /(\d{1,2})\s*[xX×]\s*(\d{1,2})\s+(?:advanced\s+|seamless\s+|scaling\s+|hdmi\s+|hdbaset\s+|tps\s+)?matrix/i,

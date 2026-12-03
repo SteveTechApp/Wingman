@@ -52,6 +52,16 @@ export const NETWORKHD_AVOIP_PRODUCTS: WyreStormProduct[] = Object.values(NETWOR
 export const WYRESTORM_PRODUCTS: WyreStormProduct[] = [
   ...NETWORKHD_AVOIP_PRODUCTS,
   {
+    sku: "SYN-CTL-FL10",
+    name: "Synergy Control Flow FL10 Processor",
+    family: "Synergy Flow",
+    productClass: "Control system",
+    role: "Programmable automation controller",
+    transport: "Ethernet / serial / IR / GPIO / relay",
+    tags: ["node-red", "control processor", "automation"],
+    caveat: "Confirm device drivers and control port requirements before migrating the room.",
+  },
+  {
     sku: "NHD-0401-MV",
     name: "4-input multiview processor",
     family: "NetworkHD / Multiview",
@@ -112,7 +122,7 @@ export const WYRESTORM_PRODUCTS: WyreStormProduct[] = [
     caveat: "Use when the requirement is USB extension rather than video switching. Confirm USB version, device type and cable length before quoting.",
   },
   {
-    sku: "MX-0402-MST",
+    sku: "MX-0402-MST-V2",
     name: "4x2 presentation switcher with MST",
     family: "Synergy / Presentation",
     productClass: "Presentation switcher",

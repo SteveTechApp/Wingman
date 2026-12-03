@@ -6,11 +6,12 @@ import { WALL_ENTRY_NAME, WALL_ENTRY_SENTENCE_NAME } from "../wingman2/lib/wallE
 /**
  * The instructions that send a rep to the wall page from inside a project.
  *
- * Six places do it: the starting points the Discovery route offers, its wall
+ * Five places do it: the starting points the Discovery route offers, its wall
  * handoff card, the two panels the project record keeps for the survey and the
  * transport, the install cells the proposal and the template review each mount,
  * and the validator's line that stands in for those cells where they cannot be
- * typed. Every one of them used
+ * typed. The opportunities entry no longer links the wall page at all, so it no
+ * longer prints an instruction. Every one of them used
  * to call the page `builder` — its working name in the code, which no rep has
  * ever read — while the page they arrived on said `Video wall designer` in its
  * own chrome. A rep who follows an instruction has to arrive at the thing it
@@ -21,7 +22,6 @@ import { WALL_ENTRY_NAME, WALL_ENTRY_SENTENCE_NAME } from "../wingman2/lib/wallE
  * in all of them, and the point is that none of them writes its own.
  */
 const PRINTING_INSTRUCTION_SURFACES = [
-  "src/wingman2/pages/OpportunitiesPage.tsx",
   "src/wingman2/pages/DiscoveryPage.tsx",
   "src/wingman2/pages/project/WallSurveyPhotoReview.tsx",
   "src/wingman2/pages/project/WallTransportReview.tsx",

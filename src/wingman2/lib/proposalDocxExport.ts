@@ -1,5 +1,5 @@
 import { loadProductMediaIndex, type ProductMediaIndex } from "../data/productMedia";
-import { proposalProductCards, proposalSolutionStory } from "./proposalSalesContent";
+import { proposalAcceptanceCriteria, proposalProductCards, proposalSolutionStory } from "./proposalSalesContent";
 import { proposalRoomBrief } from "./proposalRoomBrief";
 import {
   AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, Header, HeadingLevel,
@@ -19,7 +19,7 @@ import {
 import { buildWingmanSchematic } from "./schematic/wingmanSchematicEngine";
 import type { SchematicModel } from "./schematic/schematicTypes";
 import { SCHEMATIC_COLORS, SCHEMATIC_NODE_COLORS } from "./schematic/schematicVisualPalette";
-import { buildNativeCableSchedule, nativeCableToneLabel, cableValidationStatusLabel } from "./schematic/nativeCableSchedule";
+import { buildNativeCableSchedule, cableValidationStatusLabel } from "./schematic/nativeCableSchedule";
 import { proposalSchematicBrief } from "./schematic/proposalSchematicBrief";
 import { buildDesignProjectDocument, trackDesignProjectExport } from "../features/design-project";
 import { productDataRevision } from "./productDataRevision";
@@ -66,6 +66,7 @@ type ProposalDocxAssets = {
   logo?: ProposalImageAsset;
   room?: ProposalImageAsset;
   schematic?: ProposalImageAsset;
+  supportingVisuals?: Record<string, ProposalImageAsset | undefined>;
   wallElevation?: ProposalImageAsset;
   /** Both mappings, shown side by side when the source shape differs. */
   wallPreviews?: { chosen: "fit" | "fill"; options: WallPreview[] };
@@ -411,6 +412,8 @@ function unresolvedDiscoveryContent(proposal: StoredProjectProposal): Array<Para
 }
 
 function cableScheduleContent(proposal: StoredProjectProposal, bomRows: SalesBomRow[]): Array<Paragraph | Table> {
+  const recordedRoutes = proposal.designRevision?.recordedCableRoutes;
+  if (recordedRoutes?.length) return recordedRoutes.map((route) => paragraph(route));
   if (!bomRows.length) return [];
   try {
     const products = proposal.products ?? [];
@@ -424,7 +427,7 @@ function cableScheduleContent(proposal: StoredProjectProposal, bomRows: SalesBom
       tableRow({ tableHeader: true, children: ["Cable run", "Transport type", "Max length", "Connectors", "Status", "Validation reminder"].map((title, index) => cell(title, widths[index], { bold: true, fill: PALE })) }),
       ...cableRows.map((row) => tableRow({ children: [
         cell(row.label, widths[0], { bold: true }),
-        cell(nativeCableToneLabel(row.type), widths[1]),
+        cell(row.cable, widths[1]),
         cell(row.maxLengthMetres !== null && row.maxLengthMetres !== undefined ? `${row.maxLengthMetres}m` : "Not confirmed", widths[2]),
         cell(row.connectors || "TBC", widths[3]),
         cell(cableValidationStatusLabel(row.validationStatus), widths[4]),
@@ -479,19 +482,30 @@ async function fetchImageAsset(url: string | undefined, title: string): Promise<
     if (!response.ok) return undefined;
     const blob = await response.blob();
     if (!blob.type.startsWith("image/")) return undefined;
-    const bitmap = await createImageBitmap(blob);
+    const svgUrl = blob.type.startsWith("image/svg+xml") ? URL.createObjectURL(blob) : null;
+    let bitmap: ImageBitmap | undefined;
     try {
+      const image = svgUrl ? new Image() : await createImageBitmap(blob);
+      if (image instanceof HTMLImageElement && svgUrl) {
+        image.src = svgUrl;
+        await image.decode();
+      } else {
+        bitmap = image as ImageBitmap;
+      }
       const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
+      const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
       const context = canvas.getContext("2d");
       if (!context) return undefined;
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!png) return undefined;
       return { data: new Uint8Array(await png.arrayBuffer()), type: "png", title, width: canvas.width, height: canvas.height };
-    } finally { bitmap.close(); }
+    } finally {
+      bitmap?.close();
+      if (svgUrl) URL.revokeObjectURL(svgUrl);
+    }
   } catch {
     return undefined;
   }
@@ -961,6 +975,15 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
     ...(assets.schematic ? [imageParagraph(assets.schematic, 560, 620)] : []),
     paragraph("Concept signal-flow diagram: confirm physical connections, cable routes, third-party interfaces and operating modes before installation.", { colour: MUTED }),
     ...(!assets.schematic ? [architectureTable(application?.architectureDiagram || "")] : []),
+    ...(proposal.visualBlocks ?? []).flatMap((block) => {
+      const image = assets.supportingVisuals?.[block.id];
+      return [
+        heading(block.title, 2),
+        ...(image ? [imageParagraph(image, 560, 440)] : []),
+        paragraph(block.summary, { colour: MUTED }),
+        ...(block.renderSrc && !image ? [paragraph("The supporting image could not be embedded. Open the saved project visual for the drawing.", { colour: MUTED })] : []),
+      ];
+    }),
   ]);
   addPlannedSection("cable-schedule", "Cable Schedule", cableScheduleContent(proposal, bomRows));
   addPlannedSection("products-in-the-solution", "Products in the Solution", proposalProductCards(bomRows, assets.media).flatMap((card) => [
@@ -971,7 +994,8 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
   ]));
   addPlannedSection("product-specifications", "WyreStorm Product Specifications", productSpecificationContent(proposal));
   addPlannedSection("power-strategy", "Power Strategy", powerStrategyContent(proposal.products));
-  if (application?.acceptanceCriteria.length) addPlannedSection("testing-and-acceptance", "Testing and Acceptance Criteria", application.acceptanceCriteria.map(bullet));
+  const acceptanceCriteria = proposalAcceptanceCriteria(proposal);
+  if (acceptanceCriteria.length) addPlannedSection("testing-and-acceptance", "Testing and Acceptance Criteria", acceptanceCriteria.map(bullet));
   addPlannedSection("timeline-and-phases", "Timeline and Phases", [paragraph("The programme below is indicative and begins after design and scope approval, stock confirmation and site readiness.", { colour: MUTED }), pipeTable(wizard.implementationTimeline, ["Phase", "Activity", "Indicative timing", "Dependency / output"], [1250, 2500, 1500, 4110])]);
   addPlannedSection("responsibilities-and-dependencies", "Responsibilities and Dependencies", [heading("Responsibilities", 2), ...bulletLines(wizard.responsibilities, "Responsibilities are to be agreed."), heading("Dependencies", 2), ...bulletLines(wizard.dependencies, "Dependencies are to be confirmed.")]);
   addPlannedSection("assumptions-risks-and-exclusions", "Assumptions, Risks and Exclusions", [heading("Assumptions", 2), ...bulletLines(wizard.assumptions, "Final assumptions are to be confirmed."), heading("Open risks and validation", 2), ...(risks.length ? risks : ["Validate datasheets, lifecycle, accessories, firmware, regional suitability and site dependencies before order."]).map(bullet)]);
@@ -1052,14 +1076,20 @@ export async function exportProposalDocx(proposal: StoredProjectProposal, bomRow
       if (asset) productAssets[card.sku] = asset;
     }));
   }
-  const [logo, room, schematic] = await Promise.all([
+  const [logo, room, schematic, visualImages] = await Promise.all([
     fetchImageAsset(proposal.companyLogoDataUrl, `${proposal.companyName || "WyreStorm"} logo`),
     fetchImageAsset(proposal.applicationProposal?.roomVisualUrl, `${proposal.applicationProposal?.application || "Room"} concept`),
     fetchImageAsset(
       nativeSchematicDataUrl || createSchematicDataUrl(proposal.applicationProposal?.architectureDiagram || ""),
       "Room signal-flow schematic",
     ),
+    Promise.all((proposal.visualBlocks ?? []).map(async (block) => {
+      const src = block.renderSrc;
+      const image = src && /^data:image\/(svg\+xml|png|jpeg)[;,]/i.test(src) ? await fetchImageAsset(src, block.title) : undefined;
+      return [block.id, image] as const;
+    })),
   ]);
+  const supportingVisuals = Object.fromEntries(visualImages);
   // The wall elevation is drawn from the saved design before the DOCX is packed.
   const wallRequirements = wallRequirementsFromSummary(videoWall);
   const wallPng = wallRequirements ? await wallElevationPng(wallRequirements) : undefined;
@@ -1083,7 +1113,7 @@ export async function exportProposalDocx(proposal: StoredProjectProposal, bomRow
     }))
     : [];
   const wallPreviews = previews ? { chosen: previews.chosen, options: previewOptions } : undefined;
-  const blob = await Packer.toBlob(buildProposalDocx(proposal, bomRows, wizard, { logo, room, schematic, wallElevation, wallPreviews, products: productAssets, media }, videoWall, detail));
+  const blob = await Packer.toBlob(buildProposalDocx(proposal, bomRows, wizard, { logo, room, schematic, supportingVisuals, wallElevation, wallPreviews, products: productAssets, media }, videoWall, detail));
   downloadBlob(blob, `${fileBaseName(wizard.projectName || proposal.title)}.proposal.docx`);
   trackDesignProjectExport(proposal.designRevision, "docx");
 }

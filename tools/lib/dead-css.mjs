@@ -42,7 +42,7 @@ const corpusExtensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", 
 const classFragmentChar = /[A-Za-z0-9_-]/;
 /** Shortest fragment worth trusting: below this a prefix says nothing. */
 const MIN_DYNAMIC_FRAGMENT = 3;
-const skipDirs = new Set(["node_modules", "dist", "coverage", "reports", "data"]);
+const skipDirs = new Set(["node_modules", "dist", "coverage", "reports"]);
 const libraryClass = /^(recharts-|react-flow|xyflow-|monaco-|ace-|tippy-|swiper-|leaflet-|ProseMirror-|rc-|dnd-)/;
 
 export const STYLE_SCAN_ROOT = path.join("src", "wingman2");
@@ -404,7 +404,7 @@ export function corpusFiles(root) {
   if (listed) {
     for (const relative of listed) {
       const segments = relative.split("/").slice(0, -1);
-      if (segments.some((segment) => segment.startsWith(".") || skipDirs.has(segment))) continue;
+      if (segments[0] === "data" || segments.some((segment) => segment.startsWith(".") || skipDirs.has(segment))) continue;
       const full = path.join(root, relative);
       if (isCorpusFile(root, full)) files.push(full);
     }
@@ -412,7 +412,7 @@ export function corpusFiles(root) {
     (function walk(directory) {
       for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
         if (entry.isDirectory()) {
-          if (entry.name.startsWith(".") || skipDirs.has(entry.name)) continue;
+          if (entry.name.startsWith(".") || skipDirs.has(entry.name) || (directory === root && entry.name === "data")) continue;
           walk(path.join(directory, entry.name));
           continue;
         }

@@ -29,6 +29,22 @@ describe("primary and repeater display scenarios", () => {
     expect(ids.indexOf("repeater-displays")).toBeLessThan(ids.indexOf("display-behaviour"));
   });
 
+  it("uses a confirmed single feed before a legacy display band", () => {
+    expect(displayBehaviourOptions({
+      displays: "two-displays",
+      "display-count-exact": "1",
+      "repeater-displays": "unknown-repeater-displays",
+    })).not.toContain("independent-routing-per-display");
+  });
+
+  it("keeps independent routing available when the primary and repeater evidence requires multiple feeds", () => {
+    expect(displayBehaviourOptions({
+      "primary-display": "dual-large-flat-panels",
+      displays: "one-display",
+      "repeater-displays": "unknown-repeater-displays",
+    })).toContain("independent-routing-per-display");
+  });
+
   it("hides repeater purposes when no repeaters are needed", () => {
     const options = displayBehaviourOptions({
       "primary-display": "single-large-flat-panel",

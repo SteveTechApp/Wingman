@@ -18,7 +18,7 @@ import type {
   SchematicProductBrief,
   SchematicProjectBrief,
 } from "./schematicTypes";
-import { normaliseSku, productNodeKind } from "./schematicProductRules";
+import { isHdBaseTVideoKit, normaliseSku, productNodeKind } from "./schematicProductRules";
 import { resolveProductTechnicalData } from "../governedProductTechnicalData";
 
 /**
@@ -151,6 +151,7 @@ function inferSourcesFromProducts(
 ): SchematicEndpointBrief[] {
   const sources: SchematicEndpointBrief[] = [];
   let encoderCapacity = 0;
+  let kitCapacity = 0;
 
   for (const product of products) {
     const kind = productNodeKind({ sku: product.sku });
@@ -163,13 +164,16 @@ function inferSourcesFromProducts(
       // Use governed I/O port count — an 8×8 matrix has 8 inputs
       const tech = resolveProductTechnicalData({ sku: product.sku });
       encoderCapacity += (tech.inputCount ?? 1) * (product.quantity ?? 1);
+    } else if (isHdBaseTVideoKit(product.sku)) {
+      kitCapacity += product.quantity ?? 1;
     }
   }
 
   // Device identities are not established by encoder input capacity.
 
-  if (encoderCapacity > 0) {
-    for (let i = 0; i < encoderCapacity; i++) {
+  const sourceCapacity = encoderCapacity || kitCapacity;
+  if (sourceCapacity > 0) {
+    for (let i = 0; i < sourceCapacity; i++) {
       sources.push({
         label: `Source ${i + 1} (confirm)`,
       });
@@ -216,6 +220,10 @@ function inferDisplaysFromProducts(
         decoderCapacity += (tech.outputCount ?? 1) * (product.quantity ?? 1);
       }
     }
+  }
+  if (decoderCapacity === 0) {
+    decoderCapacity = products.filter((product) => isHdBaseTVideoKit(product.sku))
+      .reduce((total, product) => total + (product.quantity ?? 1), 0);
   }
 
   if (decoderCapacity > 0) {

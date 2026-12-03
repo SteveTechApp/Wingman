@@ -11,6 +11,7 @@
 import { weakestLinkTier } from "../../components/GovernedDataBadge";
 import type { ScoredCandidate, WyreStormProduct } from "../../features/compare";
 import type { CompareSpecFacts } from "../../lib/competitorCompareDecision";
+import { findGovernedPorts } from "../../lib/governedProductTechnicalData";
 import { findKnownWyrestormCompareProfile, hydrateWyrestormCompareProfile, type KnownWyrestormCompareProfile } from "../../lib/knownWyrestormCompareProfiles";
 import { buildWyrestormCompareProfile } from "../../lib/wyrestormCompareProfile";
 import { commercializeCompareCopy, salesImportantDifference, uniqueText } from "../../lib/repScript";
@@ -83,6 +84,38 @@ function uniqueConnectorFamilies(values: Array<string | null | undefined>): stri
   return uniqueText(values.map((value) => value ? connectorFamilyLabel(value) : ""), 12);
 }
 
+function governedRoutingPorts(product: WyreStormProduct, direction: "input" | "output") {
+  if (!/matrix|switcher|presentation|exten(?:der|sion)|hdbaset|camera/i.test([product.productClass, product.role, product.family].join(" "))) {
+    return [];
+  }
+
+  return findGovernedPorts(product.sku, "video").flatMap((port) => {
+    if (port.direction !== direction || !port.connector || !port.count) return [];
+
+    const detail = port.detail ?? "";
+    const media = /rj[- ]?45/i.test(port.connector) ? detail : port.connector;
+    const family = connectorFamilyLabel(media);
+    const connector = family === "HDBaseT/TPS" ? "HDBaseT"
+      : family === "Network/LAN" ? (/networkhd/i.test(media) ? "NetworkHD" : "network video")
+      : family;
+    if (!WYRESTORM_NATIVE_INPUT_FAMILIES.has(family)) return [];
+
+    const loop = direction === "output" && /\bloop\b/i.test(detail);
+    const mirrored = direction === "output" && /\bmirror(?:ed)?\b/i.test(detail);
+    const suffix = /receiver display/i.test(detail) ? " (receiver)"
+      : /transmitter link/i.test(detail) ? " (transmitter link)"
+      : /receiver link/i.test(detail) ? " (receiver link)"
+      : "";
+    const kind = loop ? "loop output" : mirrored ? "mirrored output" : direction;
+    const qualifier = loop || mirrored ? " (non-routed)" : suffix;
+    return [{
+      family,
+      auxiliary: loop || mirrored,
+      label: commercialPortLabel(port.count, `${connector} ${kind}${qualifier}`, `${connector} ${kind}s${qualifier}`),
+    }];
+  });
+}
+
 function connectorFamilyWaived(rawText: string, family: string): boolean {
   const token = family.toLowerCase().replace(/\//g, " ");
   const compact = token.replace(/\s+/g, "[\\s-]*");
@@ -97,6 +130,7 @@ function connectorFamilyWaived(rawText: string, family: string): boolean {
 
 export function buildCompetitorIoSnapshot(profile: CompetitorProfile): CompareIoSnapshot {
   const specs = profile.resolvedSpec?.specs;
+  const encoder = profile.resolvedSpec?.domain === "AVOIP" && /encoder|transmitter/i.test(profile.role);
   const rawText = profile.rawText.toLowerCase();
   const additionalVideoFamilies = uniqueConnectorFamilies([
     specs?.displayPortInputs || specs?.displayPortOutputs ? "DisplayPort" : "",
@@ -119,7 +153,7 @@ export function buildCompetitorIoSnapshot(profile: CompetitorProfile): CompareIo
       specs?.sdiInputs ? "SDI" : "",
       specs?.compositeInputs ? "Composite" : "",
       specs?.componentInputs ? "Component" : "",
-      specs?.networkPorts && /encoder|transmitter|av over ip|avoip|networkhd/.test(rawText) ? "Network/LAN" : "",
+      !encoder && specs?.networkPorts && /encoder|transmitter|av over ip|avoip|networkhd/.test(rawText) ? "Network/LAN" : "",
       /hdbaset|tps/.test(rawText) && /matrix|switcher|presentation|extender|input/.test(rawText) ? "HDBaseT/TPS" : "",
       !specs?.hdmiInputs && /\bhdmi\b/.test(rawText) && /matrix|switcher|presentation|encoder|transmitter|source/.test(rawText) ? "HDMI" : "",
       /\busb-?c\b/.test(rawText) ? "USB-C" : "",
@@ -132,9 +166,9 @@ export function buildCompetitorIoSnapshot(profile: CompetitorProfile): CompareIo
       specs?.sdiOutputs ? "SDI" : "",
       specs?.compositeOutputs ? "Composite" : "",
       specs?.componentOutputs ? "Component" : "",
-      specs?.networkPorts && /decoder|receiver|av over ip|avoip|networkhd/.test(rawText) ? "Network/LAN" : "",
+      specs?.networkPorts && (encoder || /decoder|receiver|av over ip|avoip|networkhd/.test(rawText)) ? "Network/LAN" : "",
       /hdbaset|tps/.test(rawText) && /matrix|switcher|presentation|extender|output|display/.test(rawText) ? "HDBaseT/TPS" : "",
-      !specs?.hdmiOutputs && /\bhdmi\b/.test(rawText) && /output|display|decoder|receiver|matrix|switcher/.test(rawText) ? "HDMI" : "",
+      !encoder && specs?.hdmiOutputs === undefined && /\bhdmi\b/.test(rawText) && /output|display|decoder|receiver|matrix|switcher/.test(rawText) ? "HDMI" : "",
     ]),
     additionalVideoFamilies,
     waivedAdditionalVideoFamilies: additionalVideoFamilies.filter((family) => connectorFamilyWaived(profile.rawText, family)),
@@ -157,25 +191,33 @@ export function buildWyrestormIoSnapshot(product: WyreStormProduct): CompareIoSn
   const profile = buildWyrestormCompareProfile(hydratedProduct);
   const specs = profile.specs;
   const transportText = `${product.transport} ${profile.transport} ${product.role} ${product.productClass}`.toLowerCase();
+  const encoder = profile.domain === "AVOIP" && /encoder|transmitter/i.test(product.role);
+  const governedCameraSource = /camera/i.test(`${product.productClass} ${product.role}`)
+    && findGovernedPorts(product.sku, "video").some((port) => port.direction === "output");
+  const governedInputFamilies = uniqueConnectorFamilies(governedRoutingPorts(product, "input").map((port) => port.family));
+  const governedOutputPorts = governedRoutingPorts(product, "output");
+  const governedOutputFamilies = uniqueConnectorFamilies(governedOutputPorts
+    .filter((port) => !port.auxiliary)
+    .map((port) => port.family));
 
   return {
-    inputCount: knownProfile?.routedInputCount ?? profile.inputCount,
+    inputCount: governedCameraSource && !governedInputFamilies.length ? undefined : knownProfile?.routedInputCount ?? profile.inputCount,
     outputCount: knownProfile?.routedOutputCount ?? profile.outputCount,
-    inputFamilies: uniqueConnectorFamilies([
+    inputFamilies: governedInputFamilies.length || governedCameraSource ? governedInputFamilies : uniqueConnectorFamilies([
       ...(knownProfile?.inputTypes ?? []),
       specs?.hdmiInputs ? "HDMI" : "",
       specs?.usbCPorts ? "USB-C" : "",
-      specs?.networkPorts && /encoder|transmitter|av over ip|avoip|networkhd/.test(transportText) ? "Network/LAN" : "",
+      !encoder && specs?.networkPorts && /encoder|transmitter|av over ip|avoip|networkhd/.test(transportText) ? "Network/LAN" : "",
       /\bhdbaset\b|\btps\b/.test(transportText) && /matrix|switcher|presentation|extender|input/.test(transportText) ? "HDBaseT/TPS" : "",
       /\bhdmi\b/.test(transportText) && /matrix|switcher|presentation|encoder|transmitter|source/.test(transportText) ? "HDMI" : "",
       /\busb-?c\b/.test(transportText) ? "USB-C" : "",
     ]),
-    outputFamilies: uniqueConnectorFamilies([
+    outputFamilies: governedOutputPorts.length ? governedOutputFamilies : uniqueConnectorFamilies([
       ...(knownProfile?.routedOutputTypes ?? knownProfile?.outputTypes ?? []),
       specs?.hdmiOutputs ? "HDMI" : "",
-      specs?.networkPorts && /decoder|receiver|av over ip|avoip|networkhd/.test(transportText) ? "Network/LAN" : "",
+      specs?.networkPorts && (encoder || /decoder|receiver|av over ip|avoip|networkhd/.test(transportText)) ? "Network/LAN" : "",
       /\bhdbaset\b/.test(transportText) ? "HDBaseT/TPS" : "",
-      /\bhdmi\b/.test(transportText) && /output|display|decoder|receiver|matrix|switcher/.test(transportText) ? "HDMI" : "",
+      !encoder && /\bhdmi\b/.test(transportText) && /output|display|decoder|receiver|matrix|switcher/.test(transportText) ? "HDMI" : "",
     ]),
     additionalVideoFamilies: [],
     waivedAdditionalVideoFamilies: [],
@@ -544,6 +586,12 @@ function competitorOutputSummary(profile: CompetitorProfile): string {
     return /loop/i.test(String(item.type ?? item.label ?? "")) ? total + Number(item.count ?? 0) : total;
   }, 0);
   const loopOutputs = specs?.hdmiLoopOutputs ?? catalogLoopOutputs;
+  if (profile.resolvedSpec?.domain === "AVOIP" && /encoder|transmitter/.test(profile.role.toLowerCase()) && specs?.networkPorts) {
+    return joinCommercialFactParts([
+      specs.networkPorts === 1 ? "1x AV-over-IP output (LAN)" : "AV-over-IP output via LAN",
+      commercialPortLabel(loopOutputs, "local HDMI loop output (non-routed)"),
+    ]);
+  }
   const statedHdmiOutputs = specs?.hdmiOutputs ?? 0;
   const displayHdmiOutputs = loopOutputs > 0 && statedHdmiOutputs >= loopOutputs
     ? statedHdmiOutputs - loopOutputs
@@ -596,11 +644,13 @@ export function wyrestormInputSummary(
   const role = candidate.product.role.toLowerCase();
   const family = candidate.product.family.toLowerCase();
   const isAvoipEncoder = /encoder|transmitter/.test(role) && /networkhd|av-over-ip/.test(family);
+  const governed = governedRoutingPorts(candidate.product, "input");
+  if (governed.length) return joinCommercialFactParts(governed.map((port) => port.label));
+  if (/camera/i.test(`${candidate.product.productClass} ${role}`) && findGovernedPorts(candidate.product.sku, "video").some((port) => port.direction === "output")) {
+    return "No video input";
+  }
 
-  // AV-over-IP encoders physically take an HDMI cable, but the customer-facing
-  // wording should match the "local source input" language used elsewhere for
-  // this family/role rather than the raw HDMI port count.
-  const explicit = isAvoipEncoder ? "" : explicitPortSummary(profile.specs, "input");
+  const explicit = explicitPortSummary(profile.specs, "input");
 
   if (explicit) {
     return explicit;
@@ -614,7 +664,10 @@ export function wyrestormInputSummary(
     return `${knownProfile.routedInputCount}x routed source input${knownProfile.routedInputCount === 1 ? "" : "s"}${typeText}`;
   }
 
-  return stripComparePrefix(wyrestormHeadlineIo(candidate, profile.inputCount, profile.outputCount).split(",")[0] ?? "", "Headline I/O");
+  if (profile.domain === "AVOIP" && /decoder|receiver/.test(role) && profile.specs?.networkPorts) {
+    return commercialPortLabel(profile.specs.networkPorts, "LAN/network port");
+  }
+  return commercialPortLabel(profile.inputCount, "source input");
 }
 
 export function wyrestormOutputSummary(
@@ -622,20 +675,16 @@ export function wyrestormOutputSummary(
   profile: ReturnType<typeof buildWyrestormCompareProfile>,
   knownProfile?: KnownWyrestormCompareProfile,
 ): string {
+  if (profile.domain === "AVOIP" && /encoder|transmitter/.test(candidate.product.role.toLowerCase()) && profile.specs?.networkPorts) {
+    return joinCommercialFactParts([
+      profile.specs.networkPorts === 1 ? "1x AV-over-IP output (LAN)" : "AV-over-IP output via LAN",
+      commercialPortLabel(profile.specs.hdmiLoopOutputs ?? knownProfile?.loopOutputCount, "local HDMI loop output (non-routed)"),
+    ]);
+  }
+  const governed = governedRoutingPorts(candidate.product, "output");
+  if (governed.length) return joinCommercialFactParts(governed.map((port) => port.label));
+
   const explicit = explicitPortSummary(profile.specs, "output");
-  const explicitOutputCount = (profile.specs?.hdmiOutputs ?? 0) +
-    (profile.specs?.displayPortOutputs ?? 0) +
-    (profile.specs?.dviOutputs ?? 0) +
-    (profile.specs?.vgaOutputs ?? 0) +
-    (profile.specs?.sdiOutputs ?? 0);
-  const hdbasetOutputCount = /hdbaset/i.test(`${candidate.product.transport} ${candidate.product.name}`) &&
-    profile.outputCount && profile.outputCount > explicitOutputCount
-      ? profile.outputCount - explicitOutputCount
-      : 0;
-  const typedOutputs = joinCommercialFactParts([
-    explicit,
-    hdbasetOutputCount ? commercialPortLabel(hdbasetOutputCount, "HDBaseT output", "HDBaseT outputs") : "",
-  ]);
   const extras = joinCommercialFactParts([
     knownProfile?.mirroredOutputCount
       ? `${knownProfile.mirroredOutputCount}x mirrored ${knownProfile.mirroredOutputTypes.join(" / ")} output${knownProfile.mirroredOutputCount === 1 ? "" : "s"}`
@@ -644,29 +693,17 @@ export function wyrestormOutputSummary(
       ? `${knownProfile.loopOutputCount}x loop ${knownProfile.loopOutputTypes.join(" / ")} output${knownProfile.loopOutputCount === 1 ? "" : "s"}`
       : "",
   ]);
-  const isPointToPointExtender = /extender|extension|hdbaset/i.test([
-    candidate.product.productClass,
-    candidate.product.family,
-    candidate.product.role,
-  ].join(" "));
-
-  if (isPointToPointExtender) {
-    const displayOutput = typedOutputs || "1x receiver-side HDMI display output";
-    return joinCommercialFactParts([displayOutput, extras]);
-  }
-
   if (knownProfile?.routedOutputCount) {
     const routedTypes = knownProfile.routedOutputTypes.length ? ` (${knownProfile.routedOutputTypes.join(" / ")})` : "";
     const routed = `${knownProfile.routedOutputCount}x routed display output${knownProfile.routedOutputCount === 1 ? "" : "s"}${routedTypes}`;
     return joinCommercialFactParts([routed, extras]);
   }
 
-  if (typedOutputs) {
-    return joinCommercialFactParts([typedOutputs, extras]);
+  if (explicit) {
+    return joinCommercialFactParts([explicit, extras]);
   }
 
-  const headlineParts = wyrestormHeadlineIo(candidate, profile.inputCount, profile.outputCount).split(",").slice(1).join(",").trim();
-  return joinCommercialFactParts([headlineParts, extras]);
+  return joinCommercialFactParts([commercialPortLabel(profile.outputCount, "video output"), extras]);
 }
 
 function competitorComparisonFacts(competitor: CompetitorSummary, profile: CompetitorProfile): Array<{ label: string; value: string }> {
@@ -710,6 +747,22 @@ export function buildCoreComparisonFacts(
   wyrestorm: WyreStormSummary,
   candidate: ScoredCandidate,
 ): CompareCoreFact[] {
+  if (candidate.positioning === "control-migration") {
+    return [
+      {
+        label: "Control / network",
+        competitor: "4x serial, 4x IR/serial, 4x digital I/O, 4x relay, AxLink, LAN and ICSLAN",
+        wyrestorm: "2x serial, 2x IR/serial, 4x digital I/O, 2x relay, 1x 1GbE LAN",
+        result: "Verify physical I/O and network requirements",
+      },
+      {
+        label: "Automation platform",
+        competitor: "NetLinx",
+        wyrestorm: "Node-RED",
+        result: "Rebuild and test integrations",
+      },
+    ];
+  }
   const competitorFacts = new Map(competitorComparisonFacts(competitor, profile).map((entry) => [entry.label, entry.value]));
   const wyrestormFacts = new Map(wyrestorm.comparisonFacts.map((entry) => [entry.label, entry.value]));
   const mainQuoteCheck = compareCompetitorMainCaveat(competitor, candidate);
@@ -887,6 +940,8 @@ export function compareNetworkClassLabel(
   transport: string,
   isAvoip: boolean,
 ): string {
+  if (!isAvoip) return "";
+
   const speed = String(specs?.networkSpeed || "").trim();
   const confidence = specs?.networkSpeedConfidence;
   const codec = compareCodecLabel(specs, transport);
@@ -912,7 +967,7 @@ export function compareNetworkClassLabel(
     return `1GbE — inferred from ${codec}`;
   }
 
-  return isAvoip ? "Network class — verify" : "";
+  return "Network class — verify";
 }
 function compareNetworkClassResult(competitorValue: string, wyrestormValue: string): string {
   const speed = (value: string) => value.match(/\b(?:1|10)GbE\b/i)?.[0]?.toUpperCase() || "";
@@ -927,30 +982,6 @@ function compareNetworkClassResult(competitorValue: string, wyrestormValue: stri
   }
 
   return inferred ? "Potential network mismatch — review" : "Network class mismatch";
-}
-function wyrestormHeadlineIo(candidate: ScoredCandidate, inputCount?: number, outputCount?: number): string {
-  const role = candidate.product.role.toLowerCase();
-  const family = candidate.product.family.toLowerCase();
-  const inputLabel = pickProductConnectorLabel(candidate, "input");
-  const outputLabel = pickProductConnectorLabel(candidate, "output");
-  const items: string[] = [];
-
-  if (/encoder|transmitter/.test(role) && /networkhd|av-over-ip/.test(family)) {
-    items.push("1x local source input");
-    items.push("1x LAN/network port");
-  } else if (/decoder|receiver/.test(role) && /networkhd|av-over-ip/.test(family)) {
-    items.push("1x LAN/network port");
-    items.push("1x display/video output");
-  } else if (/tx\/rx extender kit/.test(role)) {
-    items.push("1x transmitter");
-    items.push("1x receiver");
-    items.push("category-cable link");
-  } else {
-    items.push(commercialPortLabel(inputCount, inputLabel) || "");
-    items.push(commercialPortLabel(outputCount, outputLabel) || "");
-  }
-
-  return joinCommercialFactParts(items) || "I/O still needs confirmation from current local data";
 }
 function wyrestormFeatureCallouts(candidate: ScoredCandidate, resolution: string): string {
   const values = candidate.product.tags.map((tag) => tag.toLowerCase());
@@ -983,7 +1014,9 @@ export function buildWyrestormSummary(candidate: ScoredCandidate): WyreStormSumm
 
   const profile = buildWyrestormCompareProfile(hydratedProduct);
   const resolution = profile.maxResolution || "Not verified locally";
-  const headlineIo = wyrestormHeadlineIo(candidate, profile.inputCount, profile.outputCount);
+  const inputs = wyrestormInputSummary(candidate, profile, knownProfile);
+  const outputs = wyrestormOutputSummary(candidate, profile, knownProfile);
+  const headlineIo = joinCommercialFactParts([inputs, outputs]) || "I/O still needs confirmation from current local data";
   const featureCallouts = wyrestormFeatureCallouts(candidate, resolution);
   const hdmiProtection = joinCommercialFactParts([
     knownProfile?.hdmiVersion,
@@ -995,7 +1028,13 @@ export function buildWyrestormSummary(candidate: ScoredCandidate): WyreStormSumm
       profile.specs?.usbDevicePorts ||
       profile.specs?.usbTotalPorts,
   );
-  const usbFacts = joinCommercialFactParts([
+  const cameraUsbPorts = /camera/i.test(`${candidate.product.productClass} ${candidate.product.role}`)
+    ? findGovernedPorts(candidate.product.sku, "usb")
+    : [];
+  const typedCameraUsb = cameraUsbPorts.every((port) => /^USB-[ABC]$/i.test(port.connector ?? ""))
+    ? cameraUsbPorts.map((port) => `${port.count ?? 1}x ${port.connector}`).join(", ")
+    : "";
+  const usbFacts = typedCameraUsb || joinCommercialFactParts([
     (profile.specs?.usbCPorts ?? 0) > (profile.specs?.usbCInputs ?? 0)
       ? `${(profile.specs?.usbCPorts ?? 0) - (profile.specs?.usbCInputs ?? 0)}x USB-C`
       : "",
@@ -1021,10 +1060,10 @@ export function buildWyrestormSummary(candidate: ScoredCandidate): WyreStormSumm
     knownProfile?.control?.filter((item) => !/verify/i.test(item)).join(" | ") || "",
   ]);
   const otherVideoIo = joinCommercialFactParts([
-    knownProfile?.mirroredOutputCount
+    !/\bmirrored outputs?\b/i.test(outputs) && knownProfile?.mirroredOutputCount
       ? `${knownProfile.mirroredOutputCount}x mirrored ${knownProfile.mirroredOutputTypes.join(" / ")} output${knownProfile.mirroredOutputCount === 1 ? "" : "s"}`
       : "",
-    knownProfile?.loopOutputCount
+    /\bloop outputs?\b/i.test(outputs) ? "" : knownProfile?.loopOutputCount
       ? `${knownProfile.loopOutputCount}x local ${knownProfile.loopOutputTypes.join(" / ")} loop output${knownProfile.loopOutputCount === 1 ? "" : "s"} (non-routed)`
       : profile.specs?.hdmiLoopOutputs
         ? `${profile.specs.hdmiLoopOutputs}x local HDMI loop output${profile.specs.hdmiLoopOutputs === 1 ? "" : "s"} (non-routed)`
@@ -1057,8 +1096,8 @@ export function buildWyrestormSummary(candidate: ScoredCandidate): WyreStormSumm
       { label: "Resolution", value: resolution },
     ],
     comparisonFacts: [
-      { label: "Inputs", value: wyrestormInputSummary(candidate, profile, knownProfile) },
-      { label: "Outputs", value: wyrestormOutputSummary(candidate, profile, knownProfile) },
+      { label: "Inputs", value: inputs },
+      { label: "Outputs", value: outputs },
       { label: "HDMI / HDCP", value: hdmiProtection },
       { label: "USB", value: usbFacts },
       { label: "HDBaseT / distance", value: hdbasetFacts },
@@ -1100,30 +1139,4 @@ function roleSignalDirection(role: string): string {
   if (/video wall/.test(value)) return "Dedicated video wall processing";
 
   return "System direction needs confirmation";
-}
-function pickProductConnectorLabel(candidate: ScoredCandidate, side: "input" | "output"): string {
-  const tags = candidate.product.tags.join(" ").toLowerCase();
-  const transport = candidate.product.transport.toLowerCase();
-  const combined = `${tags} ${transport} ${candidate.product.name.toLowerCase()}`;
-
-  if (/hdbaset/.test(combined)) {
-    return side === "input" ? "HDMI source input" : "HDBaseT output";
-  }
-  if (/usb-c/.test(combined) && /wireless/.test(combined)) {
-    return side === "input" ? "local source input" : "display/video output";
-  }
-  if (/usb-c/.test(combined)) {
-    return side === "input" ? "local source input" : "display/video output";
-  }
-  if (/wireless/.test(combined)) {
-    return side === "input" ? "wired/wireless source input" : "display/video output";
-  }
-  if (/hdmi/.test(combined) || /matrix|presentation switcher|switcher/.test(candidate.product.productClass.toLowerCase())) {
-    return side === "input" ? "HDMI input" : "HDMI output";
-  }
-  if (/networkhd|av-over-ip/.test(combined)) {
-    return side === "input" ? "local source input" : "LAN/network port";
-  }
-
-  return side === "input" ? "source/video input" : "display/video output";
 }

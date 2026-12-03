@@ -304,8 +304,12 @@ export function matrixFitPenalty(competitorText: string, sku: string, text: stri
   return penalty;
 }
 
+type ExtenderReachFormat = "4K HDR" | "4K" | "1080p";
+
 export type ExtenderStructuralFitFacts = {
   distanceMeters: number | null;
+  videoFormat: ExtenderReachFormat | null;
+  distanceByVideoFormat: Record<ExtenderReachFormat, number | null>;
   hasUsbExtension: boolean;
   hasKvm: boolean;
   hdbasetGeneration: number | null;
@@ -341,6 +345,19 @@ function deriveAdvertisedDistanceMeters(text: string): number | null {
   const values = [...metres, ...feet];
 
   return values.length > 0 ? Math.max(...values) : null;
+}
+
+function deriveFormatDistanceMeters(text: string, format: string): number | null {
+  const distance = "\\d+(?:\\.\\d+)?\\s*(?:m(?:eters?|etres?)?|ft|feet|foot)\\b";
+  const modifiers = "(?:\\s+(?:@?\\s*\\d{2,3}\\s*hz|\\d{1,2}\\s*bit|4:[024]:[024]))*";
+  const bound = new RegExp(
+    `(${distance})\\s*(?:(?:at|for|with|@)\\s*)?${format}|${format}${modifiers}\\s*(?:(?:up to|to|at|over|@|:)\\s*)?(${distance})`,
+    "gi",
+  );
+  const values = Array.from(text.matchAll(bound), (match) =>
+    deriveAdvertisedDistanceMeters(match[1] ?? match[2]),
+  ).filter((value): value is number => value !== null);
+  return values.length ? Math.max(...values) : null;
 }
 
 export function deriveExtenderStructuralFitFacts(
@@ -389,6 +406,12 @@ export function deriveExtenderStructuralFitFacts(
   const distanceMeters =
     structuredDistance ??
     deriveAdvertisedDistanceMeters(text);
+  const format4K = "\\b(?:4k(?:\\s*(?:30|60)(?:hz)?)?|(?:3840|4096)\\s*[x×]\\s*2160p?)\\b";
+  const format4KHdr = `${format4K}\\s+hdr\\b`;
+  const format1080p = "\\b(?:1080p|1920\\s*[x×]\\s*1080p?)\\b";
+  const videoFormat = new RegExp(format4KHdr, "i").test(text) ? "4K HDR"
+    : new RegExp(format4K, "i").test(text) ? "4K"
+    : new RegExp(format1080p, "i").test(text) ? "1080p" : null;
 
   const hasKvm =
     /\bkvm\b/i.test(text) ||
@@ -412,6 +435,12 @@ export function deriveExtenderStructuralFitFacts(
 
   return {
     distanceMeters: distanceMeters ?? null,
+    videoFormat,
+    distanceByVideoFormat: {
+      "4K HDR": deriveFormatDistanceMeters(text, format4KHdr),
+      "4K": deriveFormatDistanceMeters(text, `${format4K}(?:\\s+hdr\\b)?`),
+      "1080p": deriveFormatDistanceMeters(text, format1080p),
+    },
     hasUsbExtension,
     hasKvm,
     hdbasetGeneration,
@@ -460,28 +489,32 @@ export function scoreExtenderStructuralFit(
     }
   }
 
-  if (required.distanceMeters !== null) {
-    if (candidate.distanceMeters === null) {
+  const format = required.videoFormat;
+  const requiredReach = (format ? required.distanceByVideoFormat[format] : null) ?? required.distanceMeters;
+  const candidateReach = format ? candidate.distanceByVideoFormat[format] : candidate.distanceMeters;
+  const reachFormat = format ? ` at ${format}` : "";
+  if (requiredReach !== null) {
+    if (candidateReach === null) {
       directCapable = false;
       fitPenalty += 120;
       reasons.push(
-        `Required extender reach is ${Math.round(required.distanceMeters)}m, but the candidate's supported reach is not evidenced.`,
+        `Required extender reach is ${Math.round(requiredReach)}m${reachFormat}, but the candidate's supported reach is not evidenced${reachFormat}.`,
       );
-    } else if (candidate.distanceMeters < required.distanceMeters) {
+    } else if (candidateReach < requiredReach) {
       directCapable = false;
       fitPenalty += 180;
       reasons.push(
-        `Candidate reach (${Math.round(candidate.distanceMeters)}m) is below the required ${Math.round(required.distanceMeters)}m.`,
+        `Candidate reach (${Math.round(candidateReach)}m${reachFormat}) is below the required ${Math.round(requiredReach)}m.`,
       );
-    } else if (candidate.distanceMeters <= required.distanceMeters * 1.25) {
+    } else if (candidateReach <= requiredReach * 1.25) {
       fitPenalty -= 30;
       reasons.push(
-        `Candidate reach (${Math.round(candidate.distanceMeters)}m) closely covers the required ${Math.round(required.distanceMeters)}m.`,
+        `Candidate reach (${Math.round(candidateReach)}m${reachFormat}) closely covers the required ${Math.round(requiredReach)}m.`,
       );
     } else {
       fitPenalty += 5;
       reasons.push(
-        `Candidate reach (${Math.round(candidate.distanceMeters)}m) covers the required ${Math.round(required.distanceMeters)}m with additional headroom.`,
+        `Candidate reach (${Math.round(candidateReach)}m${reachFormat}) covers the required ${Math.round(requiredReach)}m with additional headroom.`,
       );
     }
   }

@@ -444,10 +444,12 @@ export function parseSpecFacts(text: string, inputCount?: number, outputCount?: 
   specs.compositeOutputs = quantityFromLabel(value, ["composite outputs", "cvbs outputs"]);
   specs.componentInputs = quantityFromLabel(value, ["component inputs", "ypbpr inputs"]);
   specs.componentOutputs = quantityFromLabel(value, ["component outputs", "ypbpr outputs"]);
-  if (/\bdisplayport\b|\bdp\b/.test(value)) specs.displayPortInputs = specs.displayPortInputs ?? 1;
+  if (/\b(?:displayport|dp)\s+in(?:put)?s?\b/.test(value)) specs.displayPortInputs = specs.displayPortInputs ?? 1;
+  if (/\b(?:displayport|dp)\s+out(?:put)?s?\b/.test(value)) specs.displayPortOutputs = specs.displayPortOutputs ?? 1;
   if (/\bdvi\b/.test(value)) specs.dviInputs = specs.dviInputs ?? 1;
   if (/\bvga\b/.test(value)) specs.vgaInputs = specs.vgaInputs ?? 1;
-  if (/\bsdi\b/.test(value)) specs.sdiInputs = specs.sdiInputs ?? 1;
+  if (/\bsdi\s+in(?:put)?s?\b/.test(value)) specs.sdiInputs = specs.sdiInputs ?? 1;
+  if (/\bsdi\s+out(?:put)?s?\b/.test(value)) specs.sdiOutputs = specs.sdiOutputs ?? 1;
   if (/composite|cvbs/.test(value)) specs.compositeInputs = specs.compositeInputs ?? 1;
   if (/component|ypbpr/.test(value)) specs.componentInputs = specs.componentInputs ?? 1;
 
@@ -472,11 +474,12 @@ export function parseSpecFacts(text: string, inputCount?: number, outputCount?: 
 
   specs.audioInputs = quantityFromLabel(value, ["audio inputs", "audio in ports", "mic inputs", "line inputs"]);
   specs.audioOutputs = quantityFromLabel(value, ["audio outputs", "audio out ports", "line outputs"]);
-  specs.networkPorts = quantityFromLabel(value, ["network ports", "lan ports", "ethernet ports", "rj45 ports"]);
+  const ethernetText = value.replace(/\b(?:hdbaset|hdbt|tps)[\s(]+(?:(?:on|over)\s+)?rj-?45\b/g, "");
+  specs.networkPorts = quantityFromLabel(ethernetText, ["network ports", "lan ports", "ethernet ports", "rj45 ports"]);
   specs.controlPorts = quantityFromLabel(value, ["control ports", "control connections"]);
   if (/audio\s*in|mic|microphone|line\s*in/.test(value)) specs.audioInputs = specs.audioInputs ?? 1;
   if (/audio\s*out|line\s*out|speaker|toslink|spdif/.test(value)) specs.audioOutputs = specs.audioOutputs ?? 1;
-  if (/ethernet|lan|rj45|network/.test(value)) specs.networkPorts = specs.networkPorts ?? 1;
+  if (/\b(?:ethernet|lan|rj-?45|network)\b/.test(ethernetText)) specs.networkPorts = specs.networkPorts ?? 1;
   if (/rs-?232|ir\b|cec|relay|gpio|contact closure|control/.test(value) || features.control) specs.controlPorts = specs.controlPorts ?? 1;
 
   specs.rs232 = /rs-?232/.test(value) ? true : undefined;
@@ -590,14 +593,18 @@ function sourceProductDomain(product: CompetitorSourceProduct): CompetitorTechno
   return product.domain === "WIRELESS_COLLAB" ? "WIRELESS_PRESENTATION" : product.domain;
 }
 
-function specsFromSourceProduct(product: CompetitorSourceProduct): CompareSpecFacts {
+function hasTypedEndpointIo(domain?: CompetitorTechnologyClass): boolean {
+  return domain === "AVOIP" || domain === "NDI_CAMERA" || domain === "PTZ_CAMERA" || domain === "WIRELESS_CASTING";
+}
+
+function specsFromSourceProduct(product: CompetitorSourceProduct, domain?: CompetitorTechnologyClass): CompareSpecFacts {
   const sourceText = [product.summary, ...product.evidence].join(" ");
+  const inferHdmiFromTotals = !hasTypedEndpointIo(domain ?? sourceProductDomain(product));
 
   return finaliseAvoipNetworkFacts(
     {
-      ...parseSpecFacts(sourceText, product.inputCount, product.outputCount, product.features),
-      hdmiInputs: product.inputCount,
-      hdmiOutputs: product.outputCount,
+      ...parseSpecFacts(sourceText, inferHdmiFromTotals ? product.inputCount : undefined, inferHdmiFromTotals ? product.outputCount : undefined, product.features),
+      ...(inferHdmiFromTotals ? { hdmiInputs: product.inputCount, hdmiOutputs: product.outputCount } : {}),
       dante: product.features.dante,
       aes67: product.features.aes67,
       audioDeEmbed: product.features.audioDeEmbed,
@@ -662,10 +669,15 @@ function catalogDomain(entry: CatalogEntry): CompetitorTechnologyClass | undefin
   const subcategory = String(entry.subcategory ?? "").toLowerCase();
   const role = String(entry.role ?? "").toLowerCase();
   const topology = String(entry.topology ?? "").toLowerCase();
+  const summary = String(entry.summary ?? "").toLowerCase();
   const endpointRole = /\b(?:transmitter|receiver|encoder|decoder|tx|rx|extender)\b/.test(role);
 
   if (tech.includes("usb extension")) return "USB_EXTENSION";
   if (tech.includes("avoip") || category === "avoip") return "AVOIP";
+  if (tech === "camera" || category === "camera") {
+    return /\bndi\b/i.test(entry.transport ?? "") ? "NDI_CAMERA" : "PTZ_CAMERA";
+  }
+  if (tech.includes("wireless") && /accessor/.test(role) && /\bdongle\b/.test(summary)) return "WIRELESS_CASTING";
 
   // Purpose and routing topology outrank transport. Matrices, presentation
   // switchers and distribution amplifiers commonly carry HDBaseT without
@@ -698,10 +710,11 @@ function catalogDomain(entry: CatalogEntry): CompetitorTechnologyClass | undefin
   return undefined;
 }
 
-function catalogRole(entry: CatalogEntry): string | undefined {
+function catalogRole(entry: CatalogEntry, domain: CompetitorTechnologyClass): string | undefined {
   const role = String(entry.role ?? "").toLowerCase().replace(/[-_]+/g, " ").trim();
   const direction = String(entry.directionality ?? "").toLowerCase();
 
+  if (domain === "WIRELESS_CASTING") return "casting dongle";
   if (!role || role === "accessory") return undefined;
   if (role === "endpoint") {
     if (direction === "tx") return "encoder";
@@ -812,16 +825,16 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
   const domain = catalogDomain(entry);
   if (!domain) return null; // skip accessories / unmapped categories
 
-  const role = catalogRole(entry);
+  const role = catalogRole(entry, domain);
 
-  // I/O counts: matrices use routed/matrix size; AVoIP endpoints are single-stream
-  // (left undefined so they are never penalised); others count physical video ports.
+  // Matrix dimensions describe independent routes. Endpoint connectors describe
+  // different directions or copies of the same stream, so read the typed ports.
   let inputCount: number | undefined;
   let outputCount: number | undefined;
   if (domain === "MATRIX" || domain === "VIDEO_WALL" || domain === "PRESENTATION") {
     inputCount = entry.matrixInputs ?? entry.routedInputCount ?? countCatalogPorts(entry.inputs, CATALOG_VIDEO_PORT);
     outputCount = entry.matrixOutputs ?? entry.routedOutputCount ?? countCatalogPorts(entry.outputs, CATALOG_VIDEO_PORT);
-  } else if (domain !== "AVOIP") {
+  } else if (!hasTypedEndpointIo(domain)) {
     inputCount = countCatalogPorts(entry.inputs, CATALOG_VIDEO_PORT);
     outputCount = countCatalogPorts(entry.outputs, CATALOG_VIDEO_PORT);
   }
@@ -862,8 +875,10 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
   );
   const hdmiIn = countCatalogPorts(entry.inputs, /hdmi/i);
   const hdmiOut = countCatalogPorts(entry.outputs, /hdmi/i);
-  if (hdmiIn) specs.hdmiInputs = hdmiIn;
-  if (hdmiOut) specs.hdmiOutputs = hdmiOut;
+  if (hdmiIn || (hasTypedEndpointIo(domain) && Array.isArray(entry.inputs))) specs.hdmiInputs = hdmiIn ?? 0;
+  if (hdmiOut || (hasTypedEndpointIo(domain) && Array.isArray(entry.outputs))) specs.hdmiOutputs = hdmiOut ?? 0;
+  const usbCIn = countCatalogPorts(entry.inputs, /usb[\s-]*c\b/i);
+  if (usbCIn) specs.usbCInputs = usbCIn;
   const displayPortIn = countCatalogPorts(entry.inputs, /displayport|\bdp\b/i);
   const displayPortOut = countCatalogPorts(entry.outputs, /displayport|\bdp\b/i);
   const dviIn = countCatalogPorts(entry.inputs, /\bdvi\b/i);
@@ -890,6 +905,10 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
   if (componentOut) specs.componentOutputs = componentOut;
   const lanPorts = countCatalogPorts(entry.outputs, /lan|ethernet|network/i) ?? countCatalogPorts(entry.inputs, /lan|ethernet|network/i);
   if (lanPorts) specs.networkPorts = lanPorts;
+  if (!lanPorts && domain === "WIRELESS_CASTING" && Array.isArray(entry.inputs) && Array.isArray(entry.outputs)) {
+    specs.networkPorts = 0;
+    specs.ethernetControl = false;
+  }
 
   return {
     brand,
@@ -1083,12 +1102,15 @@ export function resolveCompetitorSpecProfile(
   const displaySku = fingerprint && !fingerprint.keys.includes(evidenceSkuKey)
     ? fingerprint.sku
     : evidence.sku || canonicalInput;
+  const sourceTransport = fingerprint?.domain === "WIRELESS_CASTING"
+    ? canonicalTransport(fingerprint.domain)
+    : sourceProduct?.transport;
   const technology = normaliseProductTechnology({
     manufacturer: sourceProduct?.manufacturer || normalised?.brand || fingerprint?.brand || evidence.brand,
     sku: sourceProduct?.sku || displaySku,
     productClass: domain,
-    transport: sourceProduct?.transport || canonicalTransport(domain),
-    technology: sourceProduct?.transport,
+    transport: sourceTransport || canonicalTransport(domain),
+    technology: sourceTransport,
     summary: [sourceProduct?.summary, parseBasis].filter(Boolean).join(" "),
     features,
     specs: fingerprint?.specs,
@@ -1100,7 +1122,7 @@ export function resolveCompetitorSpecProfile(
     title: sourceProduct?.title || canonicalInput,
     domain,
     role,
-    transport: technology.canonicalTransport || sourceProduct?.transport || canonicalTransport(domain),
+    transport: technology.canonicalTransport || sourceTransport || canonicalTransport(domain),
     technology,
     inputCount: fingerprint?.inputCount ?? sourceProduct?.inputCount ?? parsedIo.inputCount,
     outputCount: fingerprint?.outputCount ?? sourceProduct?.outputCount ?? parsedIo.outputCount,
@@ -1108,8 +1130,13 @@ export function resolveCompetitorSpecProfile(
     chroma: fingerprint?.chroma ?? sourceProduct?.chroma,
     features: hasFeatures ? features : undefined,
     specs: {
-      ...parseSpecFacts(parseBasis, fingerprint?.inputCount ?? sourceProduct?.inputCount ?? parsedIo.inputCount, fingerprint?.outputCount ?? sourceProduct?.outputCount ?? parsedIo.outputCount, features),
-      ...(sourceProduct ? specsFromSourceProduct(sourceProduct) : {}),
+      ...parseSpecFacts(
+        parseBasis,
+        hasTypedEndpointIo(domain) ? undefined : fingerprint?.inputCount ?? sourceProduct?.inputCount ?? parsedIo.inputCount,
+        hasTypedEndpointIo(domain) ? undefined : fingerprint?.outputCount ?? sourceProduct?.outputCount ?? parsedIo.outputCount,
+        features,
+      ),
+      ...(sourceProduct ? specsFromSourceProduct(sourceProduct, domain) : {}),
       ...(fingerprint?.specs ?? {}),
     },
     sourceUrl: fingerprint?.datasheetUrl || catalogFingerprint?.datasheetUrl || sourceProduct?.sourceUrl || sourceUrl,

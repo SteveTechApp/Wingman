@@ -1,3 +1,5 @@
+import { HD_BASE_T_PROFILES } from "../../lib/avCableLimits";
+import type { WallLinkConnection } from "../../lib/videowallOptions";
 import { useState } from "react";
 import { appendTranscriptNote, VoiceRequestCapture } from "../../components/VoiceRequestCapture";
 import {
@@ -156,9 +158,53 @@ export function VideowallTransport({
     edits: Record<string, { metresText?: string; detail?: WallLinkDetail; displayMountText?: string }>;
   } | null>(null);
 
+  function updateLinkConnection(id: string, patch: Partial<WallLinkConnection>) {
+    if (!requirements || !onRequirementsChange) return;
+    const connections = { ...requirements.linkConnections };
+    const next = { ...connections[id], ...patch };
+    if (!next.extension) delete next.usbPeripherals;
+    if (next.extension || next.sourceConnector) connections[id] = next;
+    else delete connections[id];
+    onRequirementsChange({ ...requirements, linkConnections: Object.keys(connections).length ? connections : undefined });
+  }
+
+  function connectionFields(link: WallTransportLink) {
+    const source = link.id.startsWith("source-");
+    const setting = requirements?.linkConnections?.[link.id];
+    if (!onRequirementsChange || !requirements || (!source && !link.extensionEligible)) return null;
+    return (
+      <details>
+        <summary>Edit connections</summary>
+        <div className="vw-transport-detail">
+          {source && <label>Source output <select aria-label={`Source output for ${link.label}`}
+            value={setting?.sourceConnector ?? "hdmi"}
+            onChange={(event) => updateLinkConnection(link.id, { sourceConnector: event.target.value === "usb-c" ? "usb-c" : undefined })}>
+            <option value="hdmi">HDMI</option>
+            <option value="usb-c">USB-C video</option>
+          </select></label>}
+          {link.extensionEligible && <label>Extension <select aria-label={`Extension for ${link.label}`}
+            value={setting?.extension ?? ""}
+            onChange={(event) => {
+              const extension = event.target.value;
+              updateLinkConnection(link.id, { extension: extension === "hdbaset-2" || extension === "hdbaset-3" ? extension : undefined });
+            }}>
+            <option value="">Direct HDMI path</option>
+            <option value="hdbaset-2">HDBaseT 2.0 · EX-100-KVM</option>
+            <option value="hdbaset-3">HDBaseT 3.0 · SW-120-TX3 + RX3-100</option>
+          </select></label>}
+          {link.extensionEligible && setting?.extension && <>
+            <label><input type="checkbox" checked={setting.usbPeripherals === true}
+              onChange={(event) => updateLinkConnection(link.id, { usbPeripherals: event.target.checked ? true : undefined })} /> USB peripherals at the receiver</label>
+            <a href={HD_BASE_T_PROFILES[setting.extension].source} target="_blank" rel="noreferrer">Transmitter and receiver specifications</a>
+          </>}
+        </div>
+      </details>
+    );
+  }
+
   const groups = [
-    { key: "source", title: "Sources → head end", links: plan.links.filter((link) => link.group === "source") },
-    { key: "display", title: "Head end → displays", links: plan.links.filter((link) => link.group === "display") },
+    { key: "source", title: "Source and processing links", links: plan.links.filter((link) => link.group === "source") },
+    { key: "display", title: "Display links", links: plan.links.filter((link) => link.group === "display") },
   ];
   const displayCount = requirements?.application === "projection"
     ? wallProjectorCount(requirements)
@@ -450,7 +496,7 @@ export function VideowallTransport({
       <header className="vw-transport-head">
         <div>
           <p className="vw-transport-kicker">Transport estimate</p>
-          <h2 id="vw-transport-title">Bandwidth and cable length</h2>
+          <h2 id="vw-transport-title">Signal paths and cable lengths</h2>
         </div>
         <p className="vw-transport-headline">{plan.headline}</p>
       </header>
@@ -760,8 +806,8 @@ export function VideowallTransport({
             <tr>
               <th scope="col">Link</th>
               <th scope="col">Pixels @ rate</th>
-              <th scope="col">Bandwidth</th>
-              <th scope="col">Cable</th>
+              <th scope="col">Raw video</th>
+              <th scope="col">Signal path and measured cable</th>
               <th scope="col">Length estimate</th>
               <th scope="col">Measured run (m)</th>
               <th scope="col">Display-end survey cells</th>
@@ -782,7 +828,19 @@ export function VideowallTransport({
                   <th scope="row">{link.label}</th>
                   <td>{link.resolution}</td>
                   <td>{link.bandwidth}</td>
-                  <td>{link.cable}</td>
+                  <td>
+                    {link.signalPath && <p>{link.signalPath}</p>}
+                    <strong>{link.cable}</strong>
+                    {link.memberIds.length === 1 ? connectionFields(link) : (
+                      <details>
+                        <summary>Individual cable paths</summary>
+                        {link.memberIds.map(id => {
+                          const member = plan.allLinks.find(item => item.id === id);
+                          return member && <div key={id}><p>{member.signalPath}</p>{connectionFields(member)}</div>;
+                        })}
+                      </details>
+                    )}
+                  </td>
                   <td>{link.length}</td>
                   <td>
                     {onMeasure ? (
@@ -836,15 +894,16 @@ export function VideowallTransport({
                       {STATUS_LABEL[link.status]}
                     </span>
                     {link.basis === "measured" ? <span className="vw-transport-basis"> measured</span> : null}
+                    {link.extensionEquipment && link.note ? <p className="vw-transport-basis">{link.note}</p> : null}
                     {/* The fix sits where the overrun is read: one tap swaps the
                         cable to the fibre route that clears it, so the rep does
                         not have to leave the table to make the design fit. */}
-                    {link.status === "limit" && requirements && onRequirementsChange ? (
+                    {link.status === "limit" && !link.extensionEquipment && requirements && onRequirementsChange ? (
                       <button
                         type="button"
                         className="vw-transport-fix"
                         data-transport-fix={link.id}
-                        onClick={() => onRequirementsChange(applyWallTransportFix(requirements, link.id))}
+                        onClick={() => onRequirementsChange(applyWallTransportFix(requirements, link.id, plan))}
                       >
                         {wallTransportFixLabel(link)}
                       </button>

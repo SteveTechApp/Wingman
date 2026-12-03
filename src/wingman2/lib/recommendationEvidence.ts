@@ -1,3 +1,4 @@
+import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, TEAMS_BRIDGE_SETUP } from "./discoveryCameraBridges";
 import type {
   StoredCompareRun,
   StoredDiscoveryBrief,
@@ -9,8 +10,12 @@ import type {
   StoredRecommendationProductFamily,
 } from "../data/projectStore";
 import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "./strandedBriefQuoteSafety";
+import { AVOIP_CONTROLLER_REVIEW_THRESHOLD, AVOIP_CONTROLLER_SCALE_CHECK, AVOIP_DISPLAY_THRESHOLD, AVOIP_NETWORK_CHECK, AVOIP_TYPICAL_SCALE } from "./avoipSizing";
 import { buildSalesReadinessPackage } from "./salesReadiness";
 import { readDiscoveryAudioDesign } from "./discoveryAudioDesign";
+import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested, isNetworkDistributionProduct } from "./discoveryNetworkScope";
+import { affirmativePeripheralAnswers, discoveryUsbTransportExcluded } from "./discoveryPeripheralScope";
+import { discoveryUsesIndependentDisplays, discoveryUsesMirroredDisplays, parseCount } from "./discoverySystemDesign";
 import { buildAvDecisionEvidence } from "./avDecisionEvidence";
 import {
   normaliseProjectTopology,
@@ -137,6 +142,9 @@ function combinedRequirementText(input: RecommendationEvidenceInput) {
   const roomModel = roomModelFrom(input);
   const inference = inferenceFrom(input);
   const topology = topologyFrom(input);
+  const capturedSummary = text(inference.summary).split("\n")
+    .filter((line) => affirmativePeripheralAnswers(line.replace(/^[^:]+:\s*/, "")).length > 0)
+    .join(" ");
   return [
     input.query,
     input.project?.name,
@@ -158,26 +166,25 @@ function combinedRequirementText(input: RecommendationEvidenceInput) {
     roomModel.videoWallRequirement,
     roomModel.multiviewRequirement,
     roomModel.avoipProfile,
-    roomModel.unifiedCommunicationsRequirement,
-    roomModel.conferencingPlatform,
-    roomModel.cameraNeeds,
-    roomModel.cameraRouting,
-    roomModel.microphoneNeeds,
-    roomModel.microphoneConnections,
-    roomModel.usbTransport,
-    roomModel.usbOwnership,
-    roomModel.usbNeeds,
+    ...affirmativePeripheralAnswers(roomModel.unifiedCommunicationsRequirement),
+    ...affirmativePeripheralAnswers(roomModel.conferencingPlatform),
+    ...affirmativePeripheralAnswers(roomModel.cameraNeeds),
+    ...affirmativePeripheralAnswers(roomModel.cameraRouting),
+    ...affirmativePeripheralAnswers(roomModel.microphoneNeeds),
+    ...affirmativePeripheralAnswers(roomModel.microphoneConnections),
+    ...affirmativePeripheralAnswers(roomModel.usbTransport),
+    ...affirmativePeripheralAnswers(roomModel.usbOwnership),
+    ...affirmativePeripheralAnswers(roomModel.usbNeeds),
     roomModel.audioPath,
     roomModel.audioNeeds,
-    roomModel.controlNeeds,
+    ...affirmativePeripheralAnswers(roomModel.controlNeeds),
     roomModel.processingNeeds,
     roomModel.networkAvailability,
     roomModel.network,
     projectTopologySummary(topology),
     ...projectTopologyConnectionTypes(topology),
     ...projectTopologyEvidenceLines(topology),
-    inference.summary,
-    inference.architecture,
+    capturedSummary,
     input.compare?.summary,
     input.compare?.competitorSku,
     input.compare?.competitorName,
@@ -219,13 +226,20 @@ function customerRequirement(input: RecommendationEvidenceInput) {
   );
 }
 
+function productConflictsWithNetworkAnswer(input: RecommendationEvidenceInput): boolean {
+  return Boolean(input.product?.sku && discoveryNetworkDistributionExcluded(roomModelFrom(input)) &&
+    isNetworkDistributionProduct(input.product.sku, `${input.product.family ?? ""} ${input.product.category ?? ""}`));
+}
+
 function productDirection(input: RecommendationEvidenceInput) {
   if (input.product?.sku) {
+    if (productConflictsWithNetworkAnswer(input)) return `${input.product.sku} is excluded by the network answer`;
     return `${input.product.sku} - ${productTitle(input.product)}`;
   }
 
   const inference = inferenceFrom(input);
   const roomModel = roomModelFrom(input);
+  if (discoveryNetworkDistributionExcluded(roomModel)) return "local video distribution";
   return text(
     inference.architecture,
     text(roomModel.inferredArchitectureDirection, text(roomModel.designDirection, "Product direction not selected.")),
@@ -272,12 +286,16 @@ function numberFromRequirement(value: unknown) {
 
 function architectureDecision(input: RecommendationEvidenceInput): RecommendationArchitectureDecision {
   const roomModel = roomModelFrom(input);
+  const noNetworkDistribution = discoveryNetworkDistributionExcluded(roomModel);
+  const noUsbTransport = discoveryUsbTransportExcluded(roomModel);
   const productBlob = productText(input.product);
   const requirementText = combinedRequirementText(input);
   const combined = `${productBlob} ${requirementText}`;
 
   const sourceCount = numberFromRequirement(roomModel.sourceCount);
   const displayCount = numberFromRequirement(roomModel.displayCount);
+  const mirrored = discoveryUsesMirroredDisplays(roomModel) ||
+    (sourceCount === 1 && (displayCount ?? 0) > 1 && !discoveryUsesIndependentDisplays(roomModel));
 
   const isWall = hasAny(combined, ["video wall", "videowall", "led wall", "lcd wall", "novastar", "wall processor"]);
   const isNetworkHd = hasAny(combined, ["networkhd", "av over ip", "av-over-ip", "avoip", "nhd-"]);
@@ -301,11 +319,12 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
   if (isWall) {
     return {
       path: "dedicated-wall-processor",
-      systemShape:
-        "Validate the wall as a dedicated processor path first, then compare against AV-over-IP only if routing flexibility, source expansion, or distributed endpoints are required.",
+      systemShape: noNetworkDistribution
+        ? "Validate a local wall processor and the cable routes that feed it."
+        : "Validate the wall as a dedicated processor path first, then compare against AV-over-IP only if routing flexibility, source expansion, or distributed endpoints are required.",
       evidence: [
         "Architecture decision: video wall or LED wall language detected.",
-        "Dedicated processor validation should happen before selecting an AV-over-IP wall approach.",
+        noNetworkDistribution ? "The captured network answer excludes AV distribution over the network." : "Dedicated processor validation should happen before selecting an AV-over-IP wall approach.",
       ],
       missingInformation: [
         "Wall layout, source behaviour, canvas/preset needs and processor path",
@@ -318,7 +337,9 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
         "Consider SW-0206-VW for flexible dedicated non-AV-over-IP wall processing.",
       ],
       alternatives: [
-        "Do not assume AV-over-IP is best for video wall work; compare SW-0206-VW, SW-0204-VW and NetworkHD options against the confirmed behaviour.",
+        noNetworkDistribution
+          ? "Compare local wall processors against the confirmed layout and signal requirements."
+          : "Do not assume AV-over-IP is best for video wall work; compare SW-0206-VW, SW-0204-VW and NetworkHD options against the confirmed behaviour.",
       ],
       quoteChecks: [
         "Validate wall geometry, processor path, scaling behaviour, presets, source count and control before quote.",
@@ -332,13 +353,15 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
     };
   }
 
-  if (isNetworkHd || isFlexibleDistribution || (displayCount !== null && displayCount > 10 && !isContained)) {
+  if (!noNetworkDistribution && (discoveryNetworkDistributionRequested(roomModel) || isNetworkHd || isFlexibleDistribution)) {
     return {
       path: "networkhd-avoip",
       systemShape:
         "NetworkHD direction: source encoders, display decoders, NHD-CTL-PRO control, and a validated managed network switching design.",
       evidence: [
-        "Architecture decision: flexible or distributed routing requirement detected.",
+        displayCount !== null && displayCount > AVOIP_DISPLAY_THRESHOLD
+          ? `More than ${AVOIP_DISPLAY_THRESHOLD} displays makes scalable AV-over-IP distribution worth evaluating.`
+          : "Architecture decision: flexible or distributed routing requirement detected.",
         displayCount !== null ? `Display count captured: ${displayCount}.` : "",
         sourceCount !== null ? `Source count captured: ${sourceCount}.` : "",
       ],
@@ -351,19 +374,22 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
       ],
       optionalUpgrades: [
         "Consider NetworkHD 500 for premium 4K60 4:4:4 workflows, stronger USB support, or Dante-ready discussions.",
-        "Consider NetworkHD 600 where the project genuinely needs highest-performance lossless zero-latency 10G AV-over-IP.",
+        "Consider NetworkHD 600 for low-latency 4K60 4:4:4 over 10GbE. Confirm the endpoint mode and measure delay through any scaling or multiview.",
       ],
       alternatives: [
         "Do not choose AV-over-IP when a contained matrix or dedicated wall processor is the simpler, safer answer.",
         "Do not imply NetworkHD series interoperability; keep each NetworkHD family validated as its own system.",
       ],
       quoteChecks: [
-        "Validate switching infrastructure, multicast/IGMP, VLAN design, endpoint count, controller, and NetworkHD family before quote.",
+        AVOIP_NETWORK_CHECK,
+        "Validate the combined encoder and decoder count, controller and NetworkHD family before quote.",
+        ...((sourceCount ?? 0) + (displayCount ?? 0) >= AVOIP_CONTROLLER_REVIEW_THRESHOLD ? [AVOIP_CONTROLLER_SCALE_CHECK] : []),
       ],
       customerSafeWording: [
-        "The NetworkHD direction is appropriate only if the project needs flexible routing, distributed endpoints, or expansion beyond a simple fixed matrix.",
+        "A managed AV network can serve hundreds of endpoints when switch ports, cabling and shared uplinks are sized for the routing plan.",
       ],
       repGuidance: [
+        AVOIP_TYPICAL_SCALE,
         "Confirm whether the customer needs any-source-to-any-display routing or whether a simpler matrix would satisfy the brief.",
       ],
     };
@@ -372,20 +398,25 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
   if (isEducation) {
     return {
       path: "education-hybrid",
-      systemShape:
-        "Education / hybrid teaching-room direction: confirm presentation switching, USB capture, audio, control, confidence display and managed-network requirements before selecting the final platform.",
+      systemShape: noUsbTransport
+        ? "Teaching-room direction: confirm lectern sources, display and cable routes, room audio and control."
+        : "Education / hybrid teaching-room direction: confirm presentation switching, USB capture, audio, control, confidence display and managed-network requirements before selecting the final platform.",
       evidence: [
         "Architecture decision: higher-education or teaching-room language detected.",
       ],
       missingInformation: [
-        "Teaching-room USB capture path, audio path, control ownership and confidence-display behaviour",
+        noUsbTransport
+          ? "Teaching-room audio path, control ownership and display behaviour"
+          : "Teaching-room USB capture path, audio path, control ownership and confidence-display behaviour",
       ],
       requiredDependencies: [
-        "Confirmed USB, camera/capture, microphone/audio, control and confidence-display paths before quote.",
+        noUsbTransport
+          ? "Confirmed source-to-display paths, audio and control scope before quote."
+          : "Confirmed USB, camera/capture, microphone/audio, control and confidence-display paths before quote.",
       ],
       optionalUpgrades: [
         "Consider hybrid matrix or presentation switcher direction where USB, audio and control are part of the room workflow.",
-        "Consider NetworkHD only when room-to-room routing, distributed endpoints or managed-network scale justify it.",
+        ...(noNetworkDistribution ? [] : ["Consider NetworkHD only when room-to-room routing, distributed endpoints or managed-network scale justify it."]),
       ],
       alternatives: [
         "Do not reduce teaching rooms to video switching only; USB, audio, control and confidence display may drive the design.",
@@ -405,15 +436,16 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
   if (isMeeting) {
     return {
       path: "meeting-room",
-      systemShape:
-        "Meeting-room direction: presentation path plus explicit USB host/peripheral routing, audio path, display behaviour, and control ownership.",
+      systemShape: noUsbTransport
+        ? "Meeting-room direction: confirm presentation inputs, display behaviour and installed cable routes."
+        : "Meeting-room direction: presentation path plus explicit USB host/peripheral routing, audio path, display behaviour, and control ownership.",
       evidence: [
         "Architecture decision: meeting, UC, BYOD/BYOM or USB language detected.",
       ],
-      missingInformation: [
+      missingInformation: noUsbTransport ? [] : [
         "USB host ownership, peripheral location and transport bandwidth",
       ],
-      requiredDependencies: [
+      requiredDependencies: noUsbTransport ? [] : [
         "Confirmed USB host/peripheral transport path before quoting conferencing or BYOD workflows.",
       ],
       optionalUpgrades: [
@@ -422,25 +454,26 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
       alternatives: [
         "Do not default a one-room USB-C/BYOM meeting room to AV-over-IP unless routing scale or distribution requires it.",
       ],
-      quoteChecks: [
-        "Validate laptop ownership, USB host, camera, microphone/speakerphone, display count, audio path and control needs.",
-      ],
-      customerSafeWording: [
-        "The meeting-room direction should be led by how the laptop, USB devices, audio and display are actually used.",
-      ],
-      repGuidance: [
-        "Ask where the camera, microphone and speakerphone connect, and which device owns the USB session.",
-      ],
+      quoteChecks: [noUsbTransport
+        ? "Validate supported laptop video connections, display endpoints and installed cable routes."
+        : "Validate laptop ownership, USB host, camera, microphone/speakerphone, display count, audio path and control needs."],
+      customerSafeWording: [noUsbTransport
+        ? "The presentation design follows the required laptop input and display layout."
+        : "The meeting-room direction should be led by how the laptop, USB devices, audio and display are actually used."],
+      repGuidance: [noUsbTransport
+        ? "Confirm the laptop video connection and which room display it feeds."
+        : "Ask where the camera, microphone and speakerphone connect, and which device owns the USB session."],
     };
   }
 
-  if (isContained || isHospitality || hasAny(combined, ["matrix", "multi-zone", "switcher"]) || (displayCount !== null && displayCount <= 10)) {
+  if (isContained || isHospitality || hasAny(combined, ["matrix", "multi-zone", "switcher"]) || displayCount !== null) {
     return {
       path: "contained-routing",
-      systemShape:
-        "Contained routing direction: matrix or switcher architecture with confirmed input/output count, display behaviour, distance, and receiver requirements.",
+      systemShape: mirrored
+        ? "Choose one source for the shared picture, then distribute it to the displays. Size the source switch and display feeds independently."
+        : "Contained routing direction: matrix or switcher architecture with confirmed input/output count, display behaviour, distance, and receiver requirements.",
       evidence: [
-        "Architecture decision: contained matrix/switcher or hospitality distribution requirement detected.",
+        mirrored ? "Architecture decision: shared picture across displays." : "Architecture decision: contained routing.",
         displayCount !== null ? `Display count captured: ${displayCount}.` : "",
         sourceCount !== null ? `Source count captured: ${sourceCount}.` : "",
       ],
@@ -451,7 +484,7 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
         "Confirmed receiver/extender requirement, cable distance, output behaviour and control method for contained distribution.",
       ],
       optionalUpgrades: [
-        "Keep MX-0808-KIT or matrix direction in play for contained cost-sensitive systems.",
+        ...(mirrored ? [] : ["Consider a matrix for contained systems that require independent routing."]),
       ],
       alternatives: [
         "Do not move a contained local system to AV-over-IP unless flexibility, distance, mixed locations or expansion justify it.",
@@ -463,7 +496,9 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
         "For contained distribution, a matrix or switcher route may be simpler and safer than networked AV if the routing requirement is fixed.",
       ],
       repGuidance: [
-        "Start from the display count and work backwards to sources, routed outputs, receiver locations and cable distances.",
+        "Confirm source inputs, independently routed feeds and receiver locations separately.",
+        ...(!noNetworkDistribution && (displayCount ?? 0) > AVOIP_DISPLAY_THRESHOLD
+          ? ["Evaluate AV over IP if distance, routing flexibility or expansion warrants it."] : []),
       ],
     };
   }
@@ -544,6 +579,7 @@ function addFamilyCaution(
 function productFamilyScores(input: RecommendationEvidenceInput): RecommendationProductFamilyScore[] {
   const architecture = architectureDecision(input);
   const roomModel = roomModelFrom(input);
+  const noNetworkDistribution = discoveryNetworkDistributionExcluded(roomModel);
   const combined = `${productText(input.product)} ${combinedRequirementText(input)}`;
   const requirementText = combinedRequirementText(input);
   const displayCount = numberFromRequirement(roomModel.displayCount);
@@ -588,7 +624,7 @@ function productFamilyScores(input: RecommendationEvidenceInput): Recommendation
     addFamilyScore(scores, "Matrix / HDBaseT", 10, `Source count may require a larger matrix: ${sourceCount}.`);
   }
 
-  if (displayCount !== null && displayCount > 10) {
+  if (displayCount !== null && displayCount > AVOIP_DISPLAY_THRESHOLD) {
     addFamilyScore(scores, "NetworkHD", 15, `Display count favours scalable distribution: ${displayCount}.`);
   }
 
@@ -614,7 +650,7 @@ function productFamilyScores(input: RecommendationEvidenceInput): Recommendation
   if (hasAny(requirementText, ["multiview", "multi-view", "quad view", "picture in picture", "picture-by-picture", "multiple sources on one screen"])) {
     if (hasAny(requirementText, ["video wall", "videowall", "led wall", "lcd wall", "novastar", "led processor"])) {
       addFamilyScore(scores, "Video wall processor", 25, "Multiview is required on a wall/LED canvas.");
-    } else if (hasAny(requirementText, ["networkhd", "av over ip", "avoip", "distributed", "networked"])) {
+    } else if (!noNetworkDistribution && hasAny(requirementText, ["networkhd", "av over ip", "avoip", "distributed", "networked"])) {
       addFamilyScore(scores, "NetworkHD", 20, "Multiview is required within a distributed AV-over-IP workflow.");
     } else {
       addFamilyScore(scores, "Presentation / UC", 20, "Multiview is required in a contained presentation workflow.");
@@ -641,6 +677,7 @@ function productFamilyScores(input: RecommendationEvidenceInput): Recommendation
     addFamilyCaution(scores, "Core review", "Third-party control system integration (Crestron/Q-SYS/AMX/Control4 or similar) is involved — confirm driver/API support and integration scope before quote.");
   }
 
+  if (noNetworkDistribution) scores.delete("NetworkHD");
   return Array.from(scores.values())
     .map((score) => ({
       ...score,
@@ -678,14 +715,11 @@ function liveResolvedItems(input: RecommendationEvidenceInput): Set<string> {
   if (!valueIsMissing(roomModel.displayCount)) resolved.add("Display/output count and display behaviour");
   if (!valueIsMissing(roomModel.resolutionRequirement ?? roomModel.signalStandard)) resolved.add("Resolution, HDR, HDCP and EDID requirement");
   if (!valueIsMissing(roomModel.distanceInfrastructureNotes ?? roomModel.longestRun ?? roomModel.cableRun)) resolved.add("Installed cable distance and infrastructure path");
-  if (!valueIsMissing(roomModel.usbTransport ?? roomModel.usbOwnership)) resolved.add("USB host ownership, peripheral location and transport bandwidth");
-  if (!valueIsMissing(roomModel.networkAvailability ?? roomModel.network)) resolved.add("Network availability, managed switch suitability and AV VLAN approach");
+  if (discoveryNetworkDistributionExcluded(roomModel) || !valueIsMissing(roomModel.networkAvailability ?? roomModel.network)) {
+    resolved.add("Network availability, managed switch suitability and AV VLAN approach");
+  }
   // Wireless presentation: resolved when the room model carries a non-empty value.
   if (!valueIsMissing(roomModel.wirelessPresentationOperation)) resolved.add("Confirm how should wireless presentation operate");
-  // The second USB item from avDecisionEvidence
-  if (!valueIsMissing(roomModel.usbTransport ?? roomModel.usbOwnership)) resolved.add("USB host ownership, peripheral location, USB version, bandwidth and direction of travel");
-  // Wireless casting protocols: resolved when wireless presentation is confirmed.
-  if (!valueIsMissing(roomModel.wirelessPresentationOperation)) resolved.add("Required wireless casting protocols, corporate Wi-Fi/network policy, guest access model and simultaneous presenter behaviour");
   // Cable validation: always a validation gate, not a missing-data item.
   resolved.add("Validate estimated cable lengths against the installed route before final quoting");
   return resolved;
@@ -705,11 +739,11 @@ function addMissingInformation(input: RecommendationEvidenceInput, output: Set<s
   if (valueIsMissing(roomModel.resolutionRequirement ?? roomModel.signalStandard)) output.add("Resolution, HDR, HDCP and EDID requirement");
   if (valueIsMissing(roomModel.distanceInfrastructureNotes ?? roomModel.longestRun ?? roomModel.cableRun)) output.add("Installed cable distance and infrastructure path");
 
-  if (hasAny(combined, ["meeting", "conference", "teams", "zoom", "uc", "usb", "byod", "byom"]) && valueIsMissing(roomModel.usbTransport ?? roomModel.usbOwnership)) {
+  if (!discoveryUsbTransportExcluded(roomModel) && hasAny(combined, ["meeting", "conference", "teams", "zoom", "uc", "usb", "byod", "byom"]) && valueIsMissing(roomModel.usbTransport ?? roomModel.usbOwnership)) {
     output.add("USB host ownership, peripheral location and transport bandwidth");
   }
 
-  if (hasAny(combined, ["networkhd", "av over ip", "avoip", "ndi"]) && valueIsMissing(roomModel.networkAvailability ?? roomModel.network)) {
+  if (!discoveryNetworkDistributionExcluded(roomModel) && hasAny(combined, ["networkhd", "av over ip", "avoip", "ndi"]) && valueIsMissing(roomModel.networkAvailability ?? roomModel.network)) {
     output.add("Network availability, managed switch suitability and AV VLAN approach");
   }
 
@@ -743,33 +777,42 @@ function requiredDependencies(input: RecommendationEvidenceInput) {
   const productBlob = productText(product);
   const requirementText = combinedRequirementText(input);
   const combined = `${productBlob} ${requirementText}`;
-  const audioDesign = readDiscoveryAudioDesign(roomModelFrom(input).audioDesign);
+  const roomModel = roomModelFrom(input);
+  const noNetworkDistribution = discoveryNetworkDistributionExcluded(roomModel);
+  const audioDesign = readDiscoveryAudioDesign(roomModel.audioDesign);
   const dependencies: string[] = [...(audioDesign?.requiredScope.map((scope) => `${scope.description} by others: ${scope.notes}`) ?? []), ...architectureDecision(input).requiredDependencies];
 
-  if (hasAny(combined, ["networkhd", "av over ip", "avoip"])) {
+  if (!noNetworkDistribution && hasAny(combined, ["networkhd", "av over ip", "avoip"])) {
     dependencies.push("NHD-CTL-PRO control layer for NetworkHD projects.");
     dependencies.push("Suitable managed network switching design, including multicast/IGMP and AV VLAN considerations.");
   }
 
-  if (hasAny(combined, ["usb", "uc", "teams", "zoom", "byod", "byom", "camera", "microphone"])) {
+  if (!discoveryUsbTransportExcluded(roomModel) && hasAny(combined, ["usb", "uc", "teams", "zoom", "byod", "byom", "camera", "microphone"])) {
     dependencies.push("Confirmed USB host/peripheral transport path before quoting conferencing or BYOD workflows.");
   }
 
-  if (hasAny(combined, ["multi-camera-ndi"])) {
-    dependencies.push("CAM-210-NDI-PTZ cameras for each required NDI camera position.");
+  const cameraPath = text(roomModel.cameraBridgePath ?? discoveryFrom(input)?.discoveryAnswers?.["uc-multi-camera-path"]);
+  const cameraViews = roomModel.cameraBridgeViews ?? discoveryFrom(input)?.discoveryAnswers?.[CAMERA_BRIDGE_VIEWS];
+  if (!noNetworkDistribution && cameraPath === CAMERA_BRIDGE.ndiUc) {
+    dependencies.push("CAM-0402-NDI-BRG candidate: confirm the count per interface (two HDMI, two USB, four NDI) and verify the required NDI format.");
+    dependencies.push("USB UVC ingest for the call host, with the required single-camera or composed feed tested.");
+  } else if (!noNetworkDistribution && (cameraPath === CAMERA_BRIDGE.networkHd ||
+    (!cameraPath && hasAny(combined, ["multi-camera-ndi", "nhd-128-ndi-trx"]) && !hasAny(combined, ["multi-camera-ndi-uc", "cam-0402-ndi-brg"])))) {
+    dependencies.push("CAM-210-NDI-PTZ candidate: confirm camera NDI format and gateway firmware compatibility at each position.");
     dependencies.push("NHD-128-NDI-TRX gateway to convert up to eight NDI HX camera streams into NetworkHD sources and convert one existing NetworkHD channel back to NDI.");
     dependencies.push("NHD-150-RX as the main display decoder and multiview processor for up to eight 4K30 or nine 1080p60 network streams.");
     dependencies.push("A separately validated encoder/capture return path if the NHD-150-RX HDMI multiview output must be sent back to Teams or reintroduced to the NDI/NetworkHD networks.");
-  } else if (hasAny(combined, ["multi-camera-non-ndi"])) {
-    dependencies.push("CAM-420-PTZ cameras for each required non-NDI camera position.");
-    dependencies.push("CAM-0402-BRG camera bridge for USB/HDMI multi-camera switching into the conferencing host.");
+  } else if (cameraPath === CAMERA_BRIDGE.wired || (!cameraPath && hasAny(combined, ["multi-camera-non-ndi"]))) {
+    dependencies.push("CAM-0402-BRG candidate: confirm the count per interface (two HDMI and two USB) and the call host’s USB UVC ingest.");
   }
+  if ((cameraPath === CAMERA_BRIDGE.wired || cameraPath === CAMERA_BRIDGE.ndiUc) &&
+    [cameraViews].flat().includes("bridge-teams-app")) dependencies.push(TEAMS_BRIDGE_SETUP);
 
   if (hasAny(combined, ["video wall", "videowall", "multiview", "multi-view"])) {
     dependencies.push("Confirmed source count, display count, wall geometry, layout behaviour and control requirement.");
   }
 
-  if (product?.sku) {
+  if (product?.sku && !productConflictsWithNetworkAnswer(input)) {
     const selection = productToSelection(product, input.source);
     const readiness = buildSalesReadinessPackage({
       products: [selection],
@@ -787,9 +830,9 @@ function optionalUpgrades(input: RecommendationEvidenceInput) {
   const combined = `${productText(input.product)} ${combinedRequirementText(input)}`;
   const output: string[] = [...architectureDecision(input).optionalUpgrades];
 
-  if (hasAny(combined, ["networkhd 100", "nhd-120", "nhd-150"])) {
+  if (!discoveryNetworkDistributionExcluded(roomModelFrom(input)) && hasAny(combined, ["networkhd 100", "nhd-120", "nhd-150"])) {
     output.push("Consider NetworkHD 500 where the brief needs premium 4K60 4:4:4 workflows, stronger USB support, or Dante-ready discussions.");
-    output.push("Consider NetworkHD 600 where the project genuinely needs highest-performance lossless zero-latency 10G AV-over-IP.");
+    output.push("Consider NetworkHD 600 for low-latency 4K60 4:4:4 over 10GbE. Confirm the endpoint mode and measure delay through any scaling or multiview.");
   }
 
   if (hasAny(combined, ["video wall", "videowall", "lcd wall"])) {
@@ -806,17 +849,18 @@ function optionalUpgrades(input: RecommendationEvidenceInput) {
 
 function alternatives(input: RecommendationEvidenceInput) {
   const combined = `${productText(input.product)} ${combinedRequirementText(input)}`;
+  const noNetworkDistribution = discoveryNetworkDistributionExcluded(roomModelFrom(input));
   const output: string[] = [
     ...architectureDecision(input).alternatives,
     "Do not issue a final quote until datasheet, lifecycle, region, firmware and accessory checks are complete.",
   ];
 
-  if (hasAny(combined, ["networkhd", "av over ip", "avoip"])) {
+  if (!noNetworkDistribution && hasAny(combined, ["networkhd", "av over ip", "avoip"])) {
     output.push("Do not imply NetworkHD series interoperability; keep each NetworkHD family validated as its own system.");
     output.push("Do not choose AV-over-IP when a contained matrix or dedicated wall processor is the simpler, safer answer.");
   }
 
-  if (hasAny(combined, ["video wall", "videowall", "lcd wall"])) {
+  if (!noNetworkDistribution && hasAny(combined, ["video wall", "videowall", "lcd wall"])) {
     output.push("Do not assume AV-over-IP is best for video wall work; compare SW-0206-VW, SW-0204-VW and NetworkHD options against the confirmed behaviour.");
   }
 
@@ -875,6 +919,7 @@ function compareEvidence(compare?: RecommendationEvidenceCompare | StoredCompare
 
 function whyThisFits(input: RecommendationEvidenceInput) {
   const product = input.product;
+  if (productConflictsWithNetworkAnswer(input)) return ["The selected product requires network distribution. Review the selection against the local cable routes."];
   const summary = productSummary(product);
   const output = [
     summary,
@@ -898,7 +943,7 @@ function customerSafeWording(input: RecommendationEvidenceInput, status: StoredQ
     : "Before this becomes a quote, we need to confirm the open design details and dependencies.";
 
   return unique([
-    `The current WyreStorm direction is ${direction}.`,
+    productConflictsWithNetworkAnswer(input) ? `${direction}.` : `The current WyreStorm direction is ${direction}.`,
     `The leading product-family path is ${topProductFamily(familyScores)} before final SKU selection.`,
     checks,
     "This recommendation is based on the captured room requirement, not just a SKU match.",
@@ -1003,15 +1048,20 @@ export function buildRecommendationEvidence(input: RecommendationEvidenceInput):
 
   const liveResolved = liveResolvedItems(input);
 
+  const avRoom = roomModelFrom(input);
   const avDecision = buildAvDecisionEvidence({
     source: input.source,
     requirementText: combinedRequirementText(input),
+    sourceCount: parseCount(avRoom.sourceCount),
+    displayCount: parseCount(avRoom.displayCount),
     productText: productText(input.product),
     productSku: input.product?.sku,
     productFamily: input.product?.family,
     productCategory: input.product?.category,
     missingInformation: missing,
     dependencies,
+    networkDistributionExcluded: discoveryNetworkDistributionExcluded(roomModelFrom(input)),
+    usbTransportExcluded: discoveryUsbTransportExcluded(roomModelFrom(input)),
   });
 
   // Filter avDecision missing items through liveResolved — the AV decision module

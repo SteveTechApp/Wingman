@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router-dom";
 import { Navigate, useLocation } from "react-router-dom";
 import { AppShell } from "../layout/AppShell";
 import { routeCatalog, type WingmanRouteKey } from "./routeCatalog";
+import { discoveryDrawingsUrl } from "../lib/discoveryResume";
 
 type PageModule = { default: ComponentType };
 type PageLoader = () => Promise<PageModule>;
@@ -62,6 +63,19 @@ function LegacyTaskRedirect({ to }: { to: string }) {
   return <Navigate to={`${to}${search ? `?${search}` : ""}`} replace />;
 }
 
+function LegacyVisualRedirect() {
+  const { search, hash } = useLocation();
+  const params = new URLSearchParams(search);
+  if (!params.has("mode")) params.set("mode", "technical-schematic");
+  if (!params.has("visual-step")) params.set("visual-step", "preview");
+  return <Navigate to={{ pathname: "/wingman/proposal-visuals", search: params.toString(), hash }} replace />;
+}
+
+function LegacyDrawingRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={discoveryDrawingsUrl(new URLSearchParams(search).get("projectId") || undefined)} replace />;
+}
+
 // The `route-loading-fallback` id is the walk's signal that a route's own chunk
 // has replaced this placeholder; before that, "nothing on screen" and "not
 // loaded yet" look the same.
@@ -94,8 +108,9 @@ export const wingmanRoutes: RouteObject[] = [
       { path: "dashboard", element: <Navigate to="/wingman" replace /> },
       { path: "profile", element: <Navigate to="/wingman/settings" replace /> },
       { path: "finder", element: <Navigate to="/wingman/discovery" replace /> },
-      { path: "visual-studio", element: <Navigate to="/wingman/proposal-visuals?mode=technical-schematic" replace /> },
-      { path: "visual-design", element: <Navigate to="/wingman/proposal-visuals?mode=technical-schematic" replace /> },
+      { path: "visual-studio", element: <LegacyVisualRedirect /> },
+      { path: "visual-design", element: <LegacyVisualRedirect /> },
+      { path: "visual-designer", element: <LegacyDrawingRedirect /> },
       { path: "projects/:projectId", element: routeElement(ProjectDetailRoute) },
       { path: "templates/new", element: routeElement(TemplateBuilderRoute) },
       { path: "templates/:templateId/edit", element: routeElement(TemplateBuilderRoute) },

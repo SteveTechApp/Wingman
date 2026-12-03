@@ -5,7 +5,9 @@ import {
   type WallLayout,
   type WallRequirements,
 } from "./videowallOptions";
-import { wallPhysicalSize } from "./wallPhysicalSize";
+import { wallPhysicalSize, wallSizeLabel } from "./wallPhysicalSize";
+import { listedDiscoverySourceCount } from "./discoverySourceCount";
+import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
 
 /**
  * Discovery and templates both reach a point where the wall stops being a
@@ -203,19 +205,33 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
     : multiWindow ? "multi-source canvas"
       : purpose === "single-canvas" ? "single canvas"
         : purpose === "signage-presets" ? "signage presets" : "content behaviour not confirmed";
-  const layout: WallLayout = independent ? "independent" : multiWindow ? "quad" : "single";
   // Display output count and repeater screens describe signal endpoints, not
-  // the LCD panel/cabinet array. Keep the builder's 2×2 starting basis only as
+  // the LCD panel array. Keep the builder's 2×2 starting basis only as
   // an explicit provisional value when Discovery has no array measurement.
   const arrayColumns = columns ?? 2;
   const arrayRows = rows ?? 2;
-  const windows = independent ? 1 : multiWindow ? 4 : 1;
-  const sources = independent ? arrayColumns * arrayRows : Math.max(4, windows);
-  const roomDetails = [endpointDescription(answers), repeaterDescription(answers, notes), ...relevantNotes(notes, ["primary-display", "primary-display-panel-array", "video-wall-technology", "video-wall-purpose"])]
+  const capturedSources = listedDiscoverySourceCount(answers) ?? answerNumber(answers, "source-count-exact", "source-count");
+  const sourceBand = answerToken(answers, "sources");
+  const sourceEstimates: Record<string, number | undefined> = { "one-source": 1, "two-four-sources": 2, "five-eight-sources": 5, "nine-plus-sources": 9 };
+  const estimatedSources = sourceEstimates[sourceBand];
+  const sources = Math.max(1, capturedSources ?? estimatedSources ?? 4);
+  const windows = multiWindow && sources >= 4 ? 4 : multiWindow && sources >= 2 ? 2 : 1;
+  const layout: WallLayout = independent ? "independent" : windows === 4 ? "quad" : windows === 2 ? "split" : "single";
+  const networkPath = answerToken(answers, "network-path");
+  const noNetwork = isNetworkDistributionExcluded(networkPath);
+  const networkRequested = discoveryNetworkDistributionRequested({ networkPathSelection: networkPath });
+  const networkDetail = networkPath === "corporate-av-vlan" ? "Discovery records an existing organisation network with a dedicated AV VLAN."
+    : networkPath === "dedicated-av-lan" ? "Discovery records a dedicated physical AV network." : undefined;
+  const roomDetails = [endpointDescription(answers), repeaterDescription(answers, notes), networkDetail, ...relevantNotes(notes, ["primary-display", "primary-display-panel-array", "video-wall-technology", "video-wall-purpose"])]
     .filter((detail): detail is string => Boolean(detail));
   const openQuestions: string[] = [];
+  if (capturedSources === undefined && sourceBand !== "one-source") {
+    openQuestions.push(`Confirm the source count. The builder starts with ${sources} provisionally.`);
+  }
+  if (multiWindow && sources < 2) openQuestions.push("Confirm which additional source should appear in the multiview layout.");
+  if (networkRequested) openQuestions.push("Confirm the AV network speed, switch provision and uplink capacity.");
   if (!technology) openQuestions.push("Wall technology is not confirmed; the builder's LCD workflow is only a temporary planning basis.");
-  if (!arrayKnown) openQuestions.push("Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design.");
+  if (!led && !arrayKnown) openQuestions.push("Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design.");
   if (led && !pixelCanvas) openQuestions.push("LED pixel canvas is not captured; confirm processor canvas dimensions.");
   if (led && !pitch) openQuestions.push("LED pixel pitch is not captured; confirm it before sizing the physical wall.");
   if (!led && !projection && !lcdPanelSize) openQuestions.push("LCD panel diagonal is not captured; confirm the panel size before treating physical dimensions as final.");
@@ -236,9 +252,9 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
       application,
       layout,
       windows,
-      columns: arrayColumns,
-      rows: arrayRows,
+      ...(!led ? { columns: arrayColumns, rows: arrayRows } : {}),
       sources,
+      ...(noNetwork ? { network: "none", sourceLocation: "local" } : networkRequested ? { sourceLocation: "distributed" } : {}),
       customMode: "fixed",
       ...(led && pixelCanvas ? { ledCanvasWidth: pixelCanvas.width, ledCanvasHeight: pixelCanvas.height } : {}),
       ...(lcdPanelSize && !led ? { panelDiagonalInches: Number(lcdPanelSize[1]) } : {}),
@@ -346,7 +362,7 @@ export function clearVideoWallHandoff(): void {
  * handoff with a link.
  */
 export function wallHandoffDisplay(requirements: WallRequirements) {
-  return `the ${requirements.columns} × ${requirements.rows} array, ${wallPhysicalSize(requirements).basis}`;
+  return `the ${wallSizeLabel(requirements)}, ${wallPhysicalSize(requirements).basis}`;
 }
 
 /**

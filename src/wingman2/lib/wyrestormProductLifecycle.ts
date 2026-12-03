@@ -54,8 +54,8 @@ export const WYRESTORM_SUPERSESSIONS: readonly WyreStormSupersession[] = [
   // active list, so the replacement is confirmed.
   {
     predecessor: "SYN-TOUCH10",
-    successor: "SYN-TOUCH10-V2",
-    reason: "SYN-TOUCH10 is discontinued; SYN-TOUCH10-V2 is the current touch panel.",
+    successor: "SYN-TOUCH10-V3",
+    reason: "SYN-TOUCH10 is discontinued. SYN-TOUCH10-V3 is the current touch panel.",
   },
   {
     predecessor: "MXV-0808-H2A-V2",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveRecommendationCheck } from "./recommendationResolution";
+import { groupRecommendationChecks, resolveRecommendationCheck } from "./recommendationResolution";
 
 describe("recommendation check resolution", () => {
   it.each([
@@ -35,5 +35,26 @@ describe("recommendation check resolution", () => {
       questionIds: [],
       answerInDiscovery: false,
     });
+  });
+
+  it("groups direct and inferred prompts by question and keeps route evidence out of the room queue", () => {
+    const technical = "Technical evidence required (compatibility): Verify interface compatibility. Current record: source connector TBC.";
+    const survey = "Technical evidence required (installation-length): Confirm installed route length for the USB host.";
+    const questions = [
+      { id: "sources", question: "How many source positions are likely?" },
+      { id: "uc-platform", question: "What will run the video call?" },
+      { id: "signal-standard", question: "What resolution is needed?" },
+    ];
+    const result = groupRecommendationChecks([
+      "Source count and source connector types",
+      "Confirm how many source positions are likely.",
+      "What will run the video call — what is the closest confirmed answer, and what should Wingman record if it remains uncertain?",
+      "Confirm what resolution is needed.",
+      technical, survey, technical,
+    ], questions, id => id === "signal-standard");
+
+    expect(result.roomQuestions.map(({ id }) => id)).toEqual(["sources", "uc-platform"]);
+    expect(result.verification).toEqual(["Confirm what resolution is needed.", technical, survey]);
+    expect(resolveRecommendationCheck(technical).answerInDiscovery).toBe(false);
   });
 });

@@ -283,6 +283,7 @@ test.describe("Visual regression - Populated decisions", () => {
   });
 
   test("known competitor comparison matches baseline", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/wingman/compare");
     await clearBrowserState(page);
     await page.reload({ waitUntil: "networkidle" });
@@ -292,6 +293,9 @@ test.describe("Visual regression - Populated decisions", () => {
     if (!(await heading.isVisible().catch(() => false))) await page.getByRole("button", { name: "Compare", exact: true }).click();
     await expect(heading).toBeVisible({ timeout: 20_000 });
     await dismissConnectionNotice(page);
+    await expect(page.getByLabel("WyreStorm product card")).toContainText("Lite 4K60Hz 4:4:4 Encoder");
+    await expect(page.getByLabel(/^Main WyreStorm match: NHD-/)).toBeFocused();
+    await expect(page.getByRole("button", { name: "New Compare", exact: true })).toBeInViewport({ ratio: 1 });
     await expect(page).toHaveScreenshot("compare-populated.png", { fullPage: true });
   });
 

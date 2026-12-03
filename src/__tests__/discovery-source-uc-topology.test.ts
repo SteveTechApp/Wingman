@@ -48,6 +48,47 @@ describe("Discovery source and Unified Communications topology", () => {
     expect(ids).not.toContain("device-recording-capture");
   });
 
+  it("does not infer a camera or bridge from presentation-only stream notes and stale camera details", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        "uc-purpose": ["live-stream-out"],
+        "stream-feed": "stream-presentation",
+        "uc-camera": ["usb-ptz-camera"],
+        "camera-count-exact": "2",
+      },
+      notes: { opportunity: "Show the presentation on the live stream. No camera feed." },
+    });
+    expect(deviceIds(topology)).toContain("device-live-stream-encoder");
+    expect(deviceIds(topology)).not.toContain("device-camera");
+    expect(deviceIds(topology)).not.toContain("device-camera-routing-bridge");
+  });
+
+  it("prefers a selected HDMI camera interface over an older NDI note", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        "uc-purpose": ["video-conferencing"],
+        "uc-camera": ["hdmi-ptz-camera"],
+        "network-path": "no-network-distribution",
+      },
+      notes: { "uc-camera": "NDI was considered before the HDMI interface was confirmed." },
+    });
+    expect(topology.devices.find(device => device.id === "device-camera")?.name).toBe("Room camera");
+    expect(topology.connections.some(route => route.fromDeviceId === "device-camera" &&
+      route.services.includes("av-over-ip"))).toBe(false);
+  });
+
+  it("keeps a camera for conferencing alongside a presentation-only live stream", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        "uc-purpose": ["live-stream-out", "video-conferencing"],
+        "stream-feed": "stream-presentation",
+        "uc-camera": ["fixed-usb-camera"],
+      },
+    });
+    expect(deviceIds(topology)).toContain("device-camera");
+    expect(deviceIds(topology)).toContain("device-live-stream-encoder");
+  });
+
   it("allows conferencing and recording to coexist", () => {
     const topology = generateProjectTopologyFromDiscovery({
       application: "meeting-room",
@@ -72,6 +113,8 @@ describe("Discovery source and Unified Communications topology", () => {
       answers: {
         "source-connection": "fixed-hdmi-sources",
         [ucQuestionId]: [conferencingValue, noUnifiedCommsValue],
+        "uc-camera": ["fixed-usb-camera"],
+        "camera-count-exact": "2",
         displays: "one-display",
       },
     });
@@ -171,5 +214,34 @@ describe("Discovery source and Unified Communications topology", () => {
       expect.objectContaining({ id: "device-camera", name: "CAM-420-PTZ camera", quantity: 2 }),
       expect.objectContaining({ id: "device-camera-routing-bridge", name: "CAM-0402-BRG multi-camera bridge" }),
     ]));
+  });
+
+  it("feeds a single composed USB camera into Teams from the mixed-input bridge", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      application: "meeting-room",
+      answers: {
+        [ucQuestionId]: [conferencingValue], "uc-platform": ["microsoft-teams-room"],
+        "uc-camera-count": "two-cameras", "uc-camera": ["ndi-network-camera", "hdmi-ptz-camera"],
+        "uc-multi-camera-path": "multi-camera-ndi-uc", "uc-camera-routing": ["camera-to-conferencing"],
+        "uc-camera-bridge-views": ["bridge-single-view", "bridge-multiview", "bridge-teams-app"],
+      },
+    });
+    expect(topology.devices.find(({ id }) => id === "device-camera-routing-bridge")).toEqual(expect.objectContaining({
+      sku: "CAM-0402-NDI-BRG", notes: expect.stringContaining("local control service"),
+    }));
+    expect(topology.devices.find(({ id }) => id === "device-camera")?.sku).toBeUndefined();
+    expect(topology.devices.some(({ sku }) => sku === "NHD-128-NDI-TRX" || sku === "NHD-150-RX")).toBe(false);
+    expect(topology.connections).toContainEqual(expect.objectContaining({
+      fromDeviceId: "device-camera-routing-bridge", fromPort: "camera-usb-host", transport: "usb-data", services: ["usb-3"],
+    }));
+  });
+
+  it("keeps an over-capacity NDI bridge open", () => {
+    const topology = generateProjectTopologyFromDiscovery({ application: "meeting-room", answers: {
+      [ucQuestionId]: [conferencingValue], "uc-camera": ["ndi-network-camera"], "uc-camera-count": "five-plus-cameras",
+      "camera-count-exact": "9", "uc-multi-camera-path": "multi-camera-ndi",
+    } });
+    expect(topology.devices.find(({ id }) => id === "device-camera-routing-bridge")).toMatchObject({ status: "unknown" });
+    expect(topology.devices.some(({ sku }) => sku === "NHD-128-NDI-TRX")).toBe(false);
   });
 });

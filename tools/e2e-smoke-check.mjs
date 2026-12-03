@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url";
 import { checkDevPairHealth } from "./check-dev-pair-health.mjs";
 import { checkDevPairSync } from "./check-dev-pair-sync.mjs";
 import { runBrowserSmokeSession } from "./lib/browser-smoke-session.mjs";
-import { chromium } from "@playwright/test";
+import { launchBrowser } from "./lib/browser-launch.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -287,39 +287,29 @@ async function resetBrowserStoreBeforeBoot(page) {
 
 async function walkDiscovery(page) {
   await resetBrowserStoreBeforeBoot(page);
-  // This run starts in Expert mode so the live market-entry control is ready.
-  // The route's focused interview and the market entry are different capture
-  // starts, so wait for the control the next action uses.
-  await openPage(page, "/wingman/discovery?expert=1", page.getByTestId("discovery-market-entry"));
+  const simple = page.getByTestId("discovery-essential-capture");
+  await openPage(page, "/wingman/discovery", simple);
+  const purpose = simple.getByTestId("discovery-brief-question-opportunity");
+  const meeting = purpose.locator('[data-answer-value="meeting-room"]');
+  await meeting.click();
+  await simple.getByTestId("discovery-simple-next").click();
 
-  const marketEntry = page.getByTestId("discovery-market-entry");
   const viewSwitcher = page.locator(".wm-topbar-mode-toggle");
-  const focusedView = viewSwitcher.getByTestId("ui-mode-focused");
+  const simplifiedView = viewSwitcher.getByTestId("ui-mode-focused");
   const expertView = viewSwitcher.getByTestId("ui-mode-expert");
-  if (!(await viewSwitcher.isVisible().catch(() => false)) || !(await focusedView.isVisible().catch(() => false)) || !(await expertView.isVisible().catch(() => false))) {
-    throw new Error("[e2e-smoke] Focused and Expert view switches are not both visible in the header.");
-  }
   await expertView.click();
-  await expertView.waitFor({ state: "visible", timeout: 3_000 });
-  if ((await expertView.getAttribute("aria-pressed")) !== "true") {
-    throw new Error("[e2e-smoke] Expert view did not activate from the header switch.");
-  }
-  await focusedView.click();
-  if ((await focusedView.getAttribute("aria-pressed")) !== "true") {
-    throw new Error("[e2e-smoke] Focused view did not activate from the header switch.");
+  await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible" });
+  await simplifiedView.click();
+  await meeting.waitFor({ state: "visible" });
+  if ((await meeting.getAttribute("aria-pressed")) !== "true") {
+    throw new Error("[e2e-smoke] Simplified view lost the room answer after switching modes.");
   }
 
   await expertView.click();
-  const corporateButton = marketEntry.getByTestId("discovery-market-corporate");
-  await corporateButton.waitFor({ state: "visible", timeout: 15_000 });
-  await corporateButton.click();
-  await marketEntry.getByTestId("discovery-environment-meeting").click();
-
-  // The market selection opens Expert's survey after the depth switch above.
-  // Wait for that survey, then open its Room builder from the capture tools.
+  // The market was chosen in the simplified capture above, so Expert already
+  // has its survey. Wait for that survey, then open its Room builder.
   await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible", timeout: 15_000 });
   await page.getByTestId("discovery-room-builder-toggle").click();
-
   const wizard = page.getByTestId("discovery-room-wizard");
   await wizard.waitFor({ state: "visible", timeout: 10_000 });
   let answered = 0;
@@ -343,30 +333,14 @@ async function walkDiscovery(page) {
     const heading = wizard.locator("h2[data-discovery-question-id]");
     if (!(await heading.isVisible({ timeout: 2_000 }).catch(() => false))) {
       const bodyText = await page.locator("body").innerText().catch(() => "");
-      throw new Error(`[e2e-smoke] Focused Discovery rendered no question at stage ${stage || "unknown"}. ${bodyText.slice(0, 2500)}`);
+      throw new Error(`[e2e-smoke] The room builder rendered no question at stage ${stage || "unknown"}. ${bodyText.slice(0, 2500)}`);
     }
     const questionId = await heading.getAttribute("data-discovery-question-id");
     const options = wizard.locator("button.wm-room-wizard-option");
     if (await options.count()) await options.first().click();
-    if (answered === 0) {
-      await page.getByTestId("discovery-detailed-toggle").click();
-      const expertBuilder = page.getByTestId("discovery-expert-builder");
-      await expertBuilder.waitFor({ state: "visible", timeout: 5_000 });
-      if (!(await expertBuilder.locator(".wm-room-wizard-option[aria-pressed='true']").count())) {
-        throw new Error("[e2e-smoke] Expert view did not retain the answer just entered in Focused Discovery.");
-      }
-      if (!(await expertBuilder.getByTestId("discovery-room-sections").isVisible())) {
-        throw new Error("[e2e-smoke] Expert Discovery did not render its room design sections.");
-      }
-      await page.getByTestId("discovery-room-builder-toggle").click();
-      await wizard.waitFor({ state: "visible", timeout: 5_000 });
-      if (!(await wizard.locator("button.wm-room-wizard-option[aria-pressed='true']").count())) {
-        throw new Error("[e2e-smoke] Focused view did not retain the answer entered before switching views.");
-      }
-    }
     const continueButton = wizard.getByTestId("discovery-continue");
     if (!(await continueButton.isVisible().catch(() => false))) {
-      throw new Error(`[e2e-smoke] Focused Discovery question "${questionId}" has no Continue action.`);
+      throw new Error(`[e2e-smoke] Room builder question "${questionId}" has no Continue action.`);
     }
     await continueButton.click();
     answered += 1;
@@ -377,7 +351,7 @@ async function walkDiscovery(page) {
     }, questionId, { timeout: 8_000 });
   }
 
-  if (!completed) throw new Error(`[e2e-smoke] Focused Discovery did not reach its review action after ${answered} questions.`);
+  if (!completed) throw new Error(`[e2e-smoke] The room builder did not reach its review action after ${answered} questions.`);
   let landed = false;
   try {
     await page.waitForURL("**/wingman/recommendations", { timeout: 15_000 });
@@ -517,10 +491,7 @@ async function main() {
   await checkDevPairHealth(UI_BASE, API_BASE);
   await assert413ThroughProxy();
 
-  const browser = await chromium.launch({
-    headless: true,
-    channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || (process.platform === "win32" ? "msedge" : undefined),
-  });
+  const browser = await launchBrowser();
   await runBrowserSmokeSession({ browser, dataDir, signIn: signInViaSettings, walkDiscovery, runCompare });
 
   // The starter-example merge runs on this pair so the gate costs no second

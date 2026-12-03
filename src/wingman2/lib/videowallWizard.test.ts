@@ -10,7 +10,10 @@ import {
   wallDesignBands,
   wallReviewStages,
   wallWizardLayoutChoices,
+  wallWizardLayoutChoicesFor,
+  wallWizardLayoutIsSelected,
   wallWizardSteps,
+  wallWizardTechnologyPatch,
 } from "./videowallWizard";
 
 describe("guided video wall wizard", () => {
@@ -46,8 +49,24 @@ describe("guided video wall wizard", () => {
   it("maps every answer to a question step so the result can be edited", () => {
     const answers = wallWizardAnswers(defaultWallRequirements);
     for (const answer of answers) {
-      expect(wallWizardSteps[answer.step].key).toBe(answer.key);
+      expect(wallWizardSteps[answer.step].key).toBe(answer.key === "layout" ? "feeding" : answer.key);
     }
+  });
+
+  it("offers NetworkHD display groups on per-screen decoders and remembers the answer", () => {
+    const direct = {
+      ...defaultWallRequirements, application: "lcd-direct", layout: "independent",
+      network: "1g", sourceLocation: "distributed",
+      feedPath: "avoip-per-panel",
+    } as const;
+    const grouped = { ...direct, networkHdDisplayGroups: true } as const;
+    const choices = wallWizardLayoutChoicesFor(grouped);
+    expect(choices.filter(choice => wallWizardLayoutIsSelected(grouped, choice)).map(choice => choice.key))
+      .toEqual(["networkhd-display-groups"]);
+    expect(wallWizardAnswers(grouped).find(answer => answer.key === "layout")?.value)
+      .toBe("Switch sources per screen or by group");
+    expect(wallWizardLayoutChoicesFor({ ...direct, network: "none", sourceLocation: "local" }))
+      .not.toContainEqual(expect.objectContaining({ key: "networkhd-display-groups" }));
   });
 
   it("drops layouts that only exist for a different wall type", () => {
@@ -61,6 +80,17 @@ describe("guided video wall wizard", () => {
     expect(wallWizardApplicationPatch("lcd-loop", { layout: "independent" })).toEqual({ application: "lcd-loop", layout: "single", windows: 1 });
     expect(wallWizardApplicationPatch("lcd-direct", { layout: "custom" })).toEqual({ application: "lcd-direct", layout: "single", windows: 1 });
     expect(wallWizardApplicationPatch("led", { layout: "quad" })).toEqual({ application: "led" });
+  });
+
+  it("uses the new LED size when switching from a legacy LCD draft", () => {
+    const legacy = {
+      ...defaultWallRequirements, application: "lcd-loop" as const,
+      ledCanvasWidth: 3840, ledCanvasHeight: 1080,
+    };
+    expect(wallWizardTechnologyPatch("led", legacy))
+      .toMatchObject({ application: "led", ledCanvasWidth: 3820, ledCanvasHeight: 2160 });
+    expect(wallWizardTechnologyPatch("led", { ...legacy, application: "led" }))
+      .not.toHaveProperty("ledCanvasHeight");
   });
 
   it("offers existing/new network speeds and a no-AVoIP choice", () => {
@@ -109,7 +139,7 @@ describe("guided video wall wizard", () => {
   });
 
   it("reads the design pass in bands, the picker first and the catalogue last", () => {
-    expect(wallDesignBands.map((item) => item.key)).toEqual(["start", "answer", "questions", "options"]);
+    expect(wallDesignBands.map((item) => item.key)).toEqual(["start", "size", "intent", "network", "questions", "answer", "options"]);
     // Every band says how it is left; the first is the only one with no return,
     // because the picker is where the pass opens.
     expect(wallDesignBands.every((item) => item.next.length > 0)).toBe(true);

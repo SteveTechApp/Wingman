@@ -1,9 +1,9 @@
 import {
   DEFAULT_MOUNTING_HEIGHT_MM,
-  FIXED_WINDOW_LIMIT,
-  FLOATING_WINDOW_LIMIT,
+  MAX_WALL_SOURCES,
   type WallRequirements,
 } from "../../lib/videowallOptions";
+import { wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedWindowLimit } from "../../lib/wallFeedCapabilities";
 
 /**
  * The collapsed detail a rep changes only when the captured answers are wrong:
@@ -37,7 +37,7 @@ export function VideowallRefineFields({
         {requirements.application === "led" ? (
           <label>Pixel pitch (mm)<input type="number" min={0.5} max={20} step={0.1} value={requirements.pixelPitchMm ?? ""} onChange={(event) => onUpdate({ pixelPitchMm: Number(event.target.value) })} /></label>
         ) : null}
-        <label>Available sources<input type="number" min={1} max={64} value={requirements.sources || ""} onChange={(event) => onUpdate({ sources: Number(event.target.value) })} /></label>
+        <label>Available sources<input type="number" min={1} max={MAX_WALL_SOURCES} value={requirements.sources || ""} onChange={(event) => onUpdate({ sources: Number(event.target.value) })} /></label>
         <label>Bottom edge above floor (mm)<input type="number" min={0} max={2000} step={10} value={requirements.mountingHeightMm ?? DEFAULT_MOUNTING_HEIGHT_MM} onChange={(event) => onUpdate({ mountingHeightMm: Number(event.target.value) })} /></label>
         <label>Ceiling height above floor (mm)<input type="number" min={1} value={requirements.roomHeightMm ?? ""} onChange={(event) => onUpdate({ roomHeightMm: Number(event.target.value) || undefined })} /></label>
         {lcd ? <fieldset><legend>Display datasheet mass override</legend>
@@ -47,18 +47,16 @@ export function VideowallRefineFields({
           <button type="button" onClick={() => onUpdate({ panelMassOverride: undefined })}>Use planning mass</button>
         </fieldset> : null}
         <label>AV network<select value={requirements.network} onChange={(event) => onUpdate({ network: event.target.value as WallRequirements["network"] })}><option value="any">Compare all options</option><option value="none">No AV network</option><option value="1g">1GbE design</option><option value="10g">10GbE design</option></select></label>
-        {requirements.layout === "custom" ? (
+        {requirements.layout === "custom" && wallFeedAllowsLayout(requirements, wallFeedLayoutKey("custom", requirements.customMode), 2) ? (
           <label>
-            {requirements.customMode === "floating" ? `Floating windows (max ${FLOATING_WINDOW_LIMIT})` : "Windows in the fixed layout"}
+            {requirements.customMode === "floating" ? "Floating windows" : "Windows in the fixed layout"}
             <input
               type="number"
-              min={1}
-              max={requirements.customMode === "floating" ? FLOATING_WINDOW_LIMIT : FIXED_WINDOW_LIMIT}
+              min={2}
+              max={wallFeedWindowLimit(requirements, requirements.customMode)}
               value={requirements.windows || ""}
               onChange={(event) => onUpdate({
-                windows: requirements.customMode === "floating"
-                  ? Math.min(Number(event.target.value), FLOATING_WINDOW_LIMIT)
-                  : Number(event.target.value),
+                windows: Math.max(2, Math.min(Number(event.target.value), wallFeedWindowLimit(requirements, requirements.customMode))),
               })}
             />
           </label>

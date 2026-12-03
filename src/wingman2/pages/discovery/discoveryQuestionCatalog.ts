@@ -1,22 +1,25 @@
+import { roomAvEndpointOptions } from "../../lib/discoverySourceInputs";
 // Governed Discovery question content. Selection and visibility logic stays in
 // discoveryQuestions.ts; this module owns the question definitions.
 import type { DiscoveryQuestion } from "./discoveryTypes";
+import { bespokeDiscoveryQuestions } from "./bespokeDiscoveryQuestions";
 import { discoveryAudioQuestions } from "./discoveryAudioQuestions";
 export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
+  ...bespokeDiscoveryQuestions,
   {
     id: "opportunity",
     shortLabel: "Opportunity",
     section: "About the space",
     question: "What type of opportunity is this?",
-    prompt: "Select the closest customer application.",
-    why: "The application narrows the likely system shape before Wingman thinks about products.",
+    prompt: "Choose the primary use. Record who uses the room and the activities the AV system must support, including any secondary uses.",
+    why: "The primary use determines which workflows need further questions. The equipment and signal paths follow from those requirements.",
     required: true,
-    capturePlaceholder: "Example: Customer needs a Teams room with laptop input, display, camera and table audio.",
+    capturePlaceholder: "Example: Staff run hybrid reviews for 12 people. In-room and remote attendees must see shared drawings and hear everyone at the table.",
     options: [
       {
         value: "meeting-room",
         label: "Meeting room / boardroom",
-        help: "Presentation, Teams/Zoom, USB-C, dual display or BYOD/BYOM.",
+        help: "Meetings, presentations or collaboration. Confirm separately whether people join remotely or bring their own devices.",
       },
       {
         value: "classroom",
@@ -50,11 +53,12 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     shortLabel: "Scale",
     section: "About the space",
     question: "What is the approximate room or system scale?",
-    prompt: "Pick the closest scale. Exact dimensions can be captured in the notes box.",
-    why: "Scale affects whether this needs a simple cable run, a local switcher, or a networked system reaching more rooms.",
+    prompt: "Select the scope across rooms or zones. Record actual dimensions, occupancy and partition arrangements in the site survey.",
+    why: "The number of spaces and the way they share sources affect the design. Cable reach and network availability are verified separately.",
     required: true,
     capturePlaceholder: "Example: Single boardroom, 8 people, one display around 10 metres from the table.",
     options: [
+      { value: "single-room", label: "One room", help: "Capture the actual capacity and dimensions in the site survey." },
       {
         value: "single-small-room",
         label: "Single small room",
@@ -64,6 +68,11 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
         value: "single-large-room",
         label: "Single large room",
         help: "Boardroom, classroom, lecture room, divisible room or larger venue space.",
+      },
+      {
+        value: "single-venue-area",
+        label: "One viewing area",
+        help: "A single area can contain several screens showing the same or different content.",
       },
       {
         value: "multi-room",
@@ -86,28 +95,28 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "network-path",
     shortLabel: "AV network path",
     section: "About the space",
-    question: "What network path would carry the AV signals?",
-    prompt: "Confirm this with the customer's IT or network team. Building size alone does not decide it.",
+    question: "Will AV distribution use local cabling, the site network or a dedicated AV network?",
+    prompt: "Confirm the approach with the network owner. Record switch and uplink capacity, multicast requirements, PoE needs and who will maintain the network.",
     why: "An AV VLAN on the organisation's network and a dedicated physical AV LAN have different approval, switching, security and support requirements.",
     required: true,
     capturePlaceholder: "Example: University IT will provide an AV VLAN on the campus network; multicast and switch capacity still need confirmation.",
     options: [
-      { value: "corporate-av-vlan", label: "Existing organisation network with a dedicated AV VLAN", help: "IT-managed network and switching; confirm permissions, capacity, multicast/QoS, security boundaries and support ownership." },
+      { value: "corporate-av-vlan", label: "Existing organisation network with a dedicated AV VLAN", help: "Confirm IT approval, switch and uplink capacity, multicast management where required, power budget and security policy." },
       { value: "dedicated-av-lan", label: "Dedicated physical AV network", help: "Separate switching for AV; confirm cabling, uplinks, management and support ownership." },
       { value: "unknown-network-path", label: "Network approach not agreed yet", help: "Keep both paths open and involve the network owner before specifying equipment." },
-      { value: "no-network-distribution", label: "No network distribution planned", help: "Confirm whether local switching or point-to-point extension meets the brief." },
+      { value: "no-network-distribution", label: "No network distribution planned", help: "Use point-to-point AV links or local switching. Internet access for conferencing or streaming can still be required." },
     ],
   },
   {
     id: "site-survey",
     shortLabel: "Site survey",
     section: "About the space",
-    question: "What do we know about the room and the installation site?",
-    prompt: "Add any details already known below. Include dimensions, seating, existing AV, room conditions, power and access. Anything unknown can be marked for an onsite survey.",
-    why: "Site conditions affect display mounting, camera views, cable routes, sound coverage, power and installation planning. Do not treat an unverified assumption as a site fact.",
+    question: "What site evidence is available, and who will verify the outstanding conditions?",
+    prompt: "Record measured dimensions, seating and sightlines, existing AV, lighting, acoustics, fixing surfaces, cable routes, power and access. Identify any evidence still needed and who will obtain it.",
+    why: "Measured conditions and approved services determine whether the design can be installed and perform as intended.",
     required: true,
     selectionMode: "single",
-    capturePlaceholder: "Use the fields below to record details. Unknown items can remain marked for the site visit.",
+    capturePlaceholder: "Example: Floor plan ref A-102. Facilities to verify wall build-up and ceiling void access on site.",
     options: [
       { value: "site-details-recorded", label: "I have added the room details I know" },
       { value: "site-visit-needed", label: "These details need an onsite check" },
@@ -118,8 +127,8 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "sources",
     shortLabel: "Sources",
     section: "Sources & displays",
-    question: "About how many different video sources need to connect?",
-    prompt: "Count each separate device or feed once, such as a room PC, laptop connection, camera system or signage player. You can choose an approximate range; we will list the device types next.",
+    question: "How many independent video inputs must the AV system accept?",
+    prompt: "Count each separately connected or routed input once, including installed equipment, guest inputs and incoming video feeds. A camera that only connects to the call host belongs in the conferencing survey.",
     why: "Source count and location drive input selection, switching, encoder count and cable paths.",
     required: true,
     capturePlaceholder: "Example: 2 HDMI laptops at table, 1 room PC, 1 signage player in rack.",
@@ -127,22 +136,22 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "one-source",
         label: "1 source",
-        help: "Usually simple extension or local switching.",
+        help: "One video input. The number of destinations and installed route lengths still need to be checked.",
       },
       {
         value: "two-four-sources",
         label: "2-4 sources",
-        help: "Common meeting room, classroom or small venue input count.",
+        help: "Allow for the ports or encoder channels needed by the listed sources.",
       },
       {
         value: "five-eight-sources",
         label: "5-8 sources",
-        help: "Matrix, presentation switcher or structured source routing likely.",
+        help: "Confirm which sources need to be available together and which outputs they must reach.",
       },
       {
         value: "nine-plus-sources",
         label: "9+ sources",
-        help: "A matrix switcher or a networked system should be considered.",
+        help: "Confirm the complete input and output schedule before choosing the distribution approach.",
       },
       {
         value: "unknown-sources",
@@ -155,8 +164,8 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "source-connection",
     shortLabel: "Room features",
     section: "Sources & displays",
-    question: "Which content sharing features should the room provide?",
-    prompt: "Select every feature the room should provide. We will capture exact devices, locations and signal paths in the next questions.",
+    question: "Which kinds of source must users be able to select and share?",
+    prompt: "Select installed room sources, visitor devices and network feeds as needed. Identify their devices, connectors and positions in the input schedule.",
     why: "Room capability requirements can overlap. Capturing each one separately lets the design account for installed sources, visitor devices and network video without forcing them into one exclusive profile.",
     required: true,
     selectionMode: "multiple",
@@ -189,11 +198,11 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "primary-display",
     shortLabel: "Primary display",
     section: "Sources & displays",
-    question: "What are the room's primary display(s)?",
-    prompt: "Choose the main display arrangement. Count repeaters separately, then include all video feed endpoints in the total below.",
+    question: "What is the primary display arrangement?",
+    prompt: "Choose the main viewing surface or group. Record image size, closest and farthest viewers, content legibility and any sightline obstructions. Count repeaters separately.",
     why: "Display technology and arrangement affect image size, signal processing, mounting and the number of feeds the system must deliver.",
     required: true,
-    capturePlaceholder: "Add screen sizes, projection surface details, wall dimensions or seating-specific requirements.",
+    capturePlaceholder: "Example: Two 75-inch panels at the front, furthest seat 9 m away. Viewers must read small text on shared drawings.",
     options: [
       { value: "single-large-flat-panel", label: "One large flat panel display" },
       { value: "dual-large-flat-panels", label: "Two large flat panel displays" },
@@ -210,9 +219,9 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "displays",
     shortLabel: "Displays",
     section: "Sources & displays",
-    question: "How many video feed endpoints are needed in total?",
-    prompt: "Count all primary and repeater display feeds. A video wall or blended projection surface may use one processor feed; count separate projector feeds when they need different signals.",
-    why: "Output count is a major divider between simple switching, matrix and a networked system.",
+    question: "How many video feeds must the distribution system deliver?",
+    prompt: "Count feeds to the main displays, repeaters and any processors. If a downstream processor serves a wall or blended canvas, count the inputs the AV system delivers to it.",
+    why: "The number of destinations determines output and receiver capacity. The routing modes and installed distances determine how those destinations are served.",
     required: true,
     capturePlaceholder: "Example: 1 main display, 1 confidence display and 4 overflow TVs.",
     options: [
@@ -266,7 +275,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     shortLabel: "Display behaviour",
     section: "Sources & displays",
     question: "How should the primary and repeater displays behave?",
-    prompt: "Capture whether screens mirror the primary picture, route independently, feed a wall processor, or show multiple sources on one canvas. If repeaters are needed, select overflow or room-wide visibility too.",
+    prompt: "Identify the screens that mirror a source, show independent sources or display a composed view. Note which modes can coexist and what each repeater must show during overflow.",
     why: "Display behaviour is the difference between simple distribution, matrix routing, multiview, and wall-processing conversations.",
     required: true,
     selectionMode: "multiple",
@@ -291,7 +300,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "independent-routing-per-display",
         label: "Different content by display or zone",
-        help: "Any source to any display or zone-by-zone routing is needed.",
+        help: "Name the sources each screen or zone can show. Record any restrictions or shared modes.",
       },
       {
         value: "video-wall-or-processor-feed",
@@ -314,9 +323,9 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "signal-standard",
     shortLabel: "Picture quality",
     section: "Sources & displays",
-    question: "How sharp does the picture need to be?",
-    prompt: "Pick the closest picture quality. If displays are a mix of old and new, or very high-end, say so below — the technical checks (HDR, HDCP, EDID) are handled behind the scenes.",
-    why: "Resolution, HDR, HDCP, and EDID expectations often decide whether a proposal is actually safe to quote.",
+    question: "Which video formats and compatibility constraints must the system support?",
+    prompt: "Record the highest required resolution and refresh rate for each route. Where relevant, capture HDR format, colour sampling, HDCP version, and mixed-display or EDID constraints.",
+    why: "End-to-end compatibility depends on the source, intermediate devices, cable path and display supporting the required signal.",
     required: true,
     selectionMode: "multiple",
     exclusiveValues: ["unknown-signal-standard"],
@@ -330,12 +339,12 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "4k60-standard",
         label: "Standard 4K (4K60 / standard 4K)",
-        help: "4K routing is required but HDR or special compatibility constraints are not yet dominant.",
+        help: "Confirm the source and display formats, including refresh rate and colour sampling, before selecting transport.",
       },
       {
         value: "4k60-hdr-hdcp",
         label: "Premium 4K with HDR (4K60 HDR / HDCP-sensitive)",
-        help: "Premium signal path where HDR, HDCP 2.2+, and EDID management must be treated carefully — flag this for the design team.",
+        help: "Specify the required HDR format and content-protection version. Verify pass-through and EDID handling across the whole route.",
       },
       {
         value: "legacy-edid-risk",
@@ -402,9 +411,9 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "uc-platform",
     shortLabel: "UC platform",
     section: "Unified Communications",
-    question: "What will run the call or capture workflow?",
-    prompt: "Identify the conferencing or capture platform before deciding USB ownership and host switching.",
-    why: "A user laptop, room PC, UC appliance and hardware codec each create a different peripheral and switching requirement.",
+    question: "What will run the video call?",
+    prompt: "Select each host that must run calls. Record the normal host, any guest takeover, and which room peripherals each host uses.",
+    why: "The conferencing host determines device ownership. Shared peripherals need a compatible switching method and a defined return to the normal host.",
     required: true,
     selectionMode: "multiple",
     exclusiveValues: ["unknown-uc-platform"],
@@ -428,7 +437,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "room-pc-conferencing",
         label: "Room PC / software conferencing",
-        help: "A fixed computer runs the conferencing, recording or streaming application.",
+        help: "A fixed room computer runs the conferencing application.",
       },
       {
         value: "hardware-codec",
@@ -447,8 +456,8 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     shortLabel: "Teams Room integration",
     section: "Unified Communications",
     question: "How must the Microsoft Teams Room connect to the AV system?",
-    prompt: "Confirm both signal directions. A Teams Room commonly needs an AV-system feed into the MTR for sharing or capture, plus an MTR output back into the AV system for distribution to the room displays.",
-    why: "Treating the MTR as only a source or only a destination leaves half of the conferencing path undesigned. Capturing both directions exposes the required switching, capture, USB and return-feed interfaces.",
+    prompt: "Record the required directions separately: presentation content into the Teams Room and meeting output back to the room AV system. Check the chosen appliance's supported ingest, display outputs and separate camera/audio interfaces.",
+    why: "Content ingest and meeting output occupy different ports and routes. Identify each required path and check that content cannot feed back into itself.",
     required: true,
     selectionMode: "single",
     capturePlaceholder: "Example: AV matrix output feeds the MTR HDMI ingest, while the MTR HDMI output returns to the matrix for both room displays.",
@@ -456,7 +465,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "mtr-bidirectional-av",
         label: "Two-way AV integration",
-        help: "The AV system feeds content or camera video into the MTR, and the MTR sends its meeting output back into the AV system.",
+        help: "Route the required AV-system feed into the MTR and the MTR output back into the AV system. Verify camera capture separately from presentation ingest.",
       },
       {
         value: "av-feed-to-mtr-only",
@@ -484,8 +493,8 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "uc-camera",
     shortLabel: "Cameras",
     section: "Unified Communications",
-    question: "What kinds of camera views should people have?",
-    prompt: "Choose every type that fits. For example, a fixed view, a camera people can turn and zoom, or cameras that send video over the AV network. We will ask how many next.",
+    question: "Which camera types and output connections does the room need?",
+    prompt: "Choose all applicable types. Record the area each camera must cover, whether it needs pan, tilt or zoom, and any existing connector, transport or control interface.",
     why: "USB, HDMI and NDI cameras create different transport, bridge, control and bandwidth requirements.",
     required: true,
     selectionMode: "multiple",
@@ -533,16 +542,16 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "uc-camera-count",
     shortLabel: "Camera quantity",
     section: "Unified Communications",
-    question: "How many different camera views are needed?",
-    prompt: "Think about the presenter, audience and any demonstration area. When more than one camera is needed, Wingman will ask how the cameras should be connected and selected or combined.",
-    why: "Camera quantity is an architecture decision, not just a BOM count. Multi-camera rooms need switching, bridging or compositing before the feed reaches the conferencing host.",
+    question: "How many physical cameras must the system support?",
+    prompt: "Count cameras that must be connected, including existing units to retain. Record how many feeds must be active at once. A preset is another view from the same camera.",
+    why: "Installed camera count and simultaneous feeds set input, network and processing capacity. The meeting, capture and display destinations determine how those feeds are presented.",
     required: true,
     selectionMode: "single",
     capturePlaceholder: "Example: Three cameras — presenter close-up, audience wide shot and document camera.",
     options: [
       { value: "one-camera", label: "One camera", help: "A single camera feeds the conferencing host directly or through the normal room USB path." },
-      { value: "two-cameras", label: "Two cameras", help: "A camera bridge or compositor is required to select or combine the two camera feeds." },
-      { value: "three-four-cameras", label: "Three or four cameras", help: "Use a governed multi-camera bridge and define switching, presets or multiview composition." },
+      { value: "two-cameras", label: "Two cameras", help: "Check whether the destination can ingest both cameras directly or needs switching, bridging or composition." },
+      { value: "three-four-cameras", label: "Three or four cameras", help: "Confirm input compatibility, simultaneous feeds and whether users need presets, switching or composition." },
       { value: "five-plus-cameras", label: "Five or more cameras", help: "Treat this as a designed production-style camera workflow with explicit network, control and composition requirements." },
       { value: "unknown-camera-count", label: "Not yet confirmed — camera count", help: "Confirm the maximum simultaneous camera count before selecting the bridge architecture." },
     ],
@@ -551,28 +560,51 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "uc-multi-camera-path",
     shortLabel: "Camera bridge",
     section: "Unified Communications",
-    question: "How should multiple cameras connect to the room system?",
-    prompt: "Choose the closest fit. NDI sends video over the AV network; USB or HDMI cameras use a camera bridge. If the camera system is not chosen yet, leave it open for the designer.",
-    why: "NDI cameras join the NetworkHD source pool and need a network bridge/decoder workflow. Non-NDI cameras use a dedicated HDMI camera bridge.",
+    question: "How should the room bridge its cameras?",
+    prompt: "Choose how the cameras reach the call, room displays or other destinations.",
+    why: "The selected transport determines compatible ingest and network requirements. Each display, call host or recorder needs an output it can accept.",
     required: true,
     selectionMode: "single",
-    capturePlaceholder: "Example: Three CAM-210-NDI-PTZ cameras bridged into NetworkHD, with NHD-150-RX multiview on the main display and a separately validated encode/capture return to Teams.",
+    capturePlaceholder: "Example: Two HDMI cameras and one USB document camera through a bridge, with a single or combined view sent to Teams.",
     options: [
       {
         value: "multi-camera-ndi",
-        label: "NDI cameras — video travels over the AV network",
-        help: "Choose this when the cameras provide NDI video. The design needs a compatible NDI/network bridge or decoder, a validated AV network and a defined route to each destination.",
+        label: "NDI cameras distributed over NetworkHD",
+        help: "NHD-128-NDI-TRX brings up to eight NDI HX streams into NetworkHD. NHD-150-RX can compose display multiview. Confirm a separate call-host ingest path.",
       },
       {
         value: "multi-camera-non-ndi",
-        label: "USB or HDMI cameras connected through a camera bridge",
-        help: "Choose this when the cameras use direct USB or HDMI connections. The bridge must support the required camera count and send the selected or combined feed to the call, recording or display system.",
+        label: "Multi-camera bridge for USB and HDMI",
+        help: "CAM-0402-BRG accepts two HDMI and two USB camera inputs. It sends a selected view or up to four views in one USB or HDMI output.",
+      },
+      {
+        value: "multi-camera-ndi-uc",
+        label: "Multi-camera bridge for NDI, USB and HDMI",
+        help: "CAM-0402-NDI-BRG adds up to four NDI inputs and one NDI output alongside the wired interfaces. The meeting host receives the selected or composed feed over USB.",
       },
       {
         value: "unknown-multi-camera-path",
-        label: "Mixed cameras or not decided yet",
-        help: "Choose this if the camera types are mixed or not yet selected. The designer must confirm a bridge that supports every camera input and each required output.",
+        label: "Bridge or camera interfaces to confirm",
+        help: "For unconfirmed or other interfaces, record the camera inputs and outputs still to check.",
       },
+    ],
+  },
+  {
+    id: "uc-camera-bridge-views",
+    shortLabel: "Camera bridge views",
+    section: "Unified Communications",
+    question: "What should the operator be able to do with the camera bridge?",
+    prompt: "Choose the required views and whether the operator needs to switch cameras from inside a Teams meeting.",
+    why: "The bridge sends one feed to the host. The chosen view and control method determine the commissioning checks.",
+    required: true,
+    selectionMode: "multiple",
+    exclusiveValues: ["bridge-views-unknown"],
+    capturePlaceholder: "Example: Switch between presenter and audience cameras in Teams, with a two-camera layout for Q&A.",
+    options: [
+      { value: "bridge-single-view", label: "Switch between individual cameras" },
+      { value: "bridge-multiview", label: "Show several cameras in one view" },
+      { value: "bridge-teams-app", label: "Switch cameras from the WyreStorm app inside Teams", help: "Confirm the Teams client, local control service and required layout controls." },
+      { value: "bridge-views-unknown", label: "Views or controls to confirm" },
     ],
   },
   {
@@ -580,7 +612,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     shortLabel: "Camera use",
     section: "Unified Communications",
     question: "Where must the camera feeds be used?",
-    prompt: "A camera is only counted as a routed AV source when its feed must leave the conferencing peripheral path.",
+    prompt: "Select each required destination, then note which cameras go there and whether it needs a clean, selected or composed feed.",
     why: "Conferencing-only USB cameras should not increase the normal source count, while feeds for displays, recording, streaming or multiview require video routing.",
     required: true,
     selectionMode: "multiple",
@@ -589,8 +621,8 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     options: [
       {
         value: "camera-to-conferencing",
-        label: "Conferencing only",
-        help: "The camera is used by the room conferencing host and is not routed as a separate AV source.",
+        label: "Send to the call",
+        help: "The room conferencing host uses the camera. Select other destinations too if the camera feed needs to reach them.",
       },
       {
         value: "camera-to-displays",
@@ -624,7 +656,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     shortLabel: "Microphones",
     section: "Unified Communications",
     question: "What microphone types are required?",
-    prompt: "Capture speech inputs here. Loudspeakers, amplification and general room audio remain in the separate Audio step.",
+    prompt: "Record the speaking positions to cover, whether talkers move, and how many may speak at once. Identify which microphones are already installed.",
     why: "Speech capture affects USB ownership, echo cancellation, DSP, Dante and recording dependencies.",
     required: true,
     selectionMode: "multiple",
@@ -644,7 +676,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "ceiling-microphone-array",
         label: "Ceiling microphone array",
-        help: "A ceiling array normally requires DSP, echo cancellation and a defined audio transport.",
+        help: "Confirm pickup coverage and the signal transport. For two-way calls, identify where echo cancellation will run and what serves as its reference.",
       },
       {
         value: "wireless-microphone",
@@ -678,7 +710,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     shortLabel: "Microphone connection",
     section: "Unified Communications",
     question: "How will the microphones connect?",
-    prompt: "Select every microphone interface, power and signal path that applies.",
+    prompt: "Identify the output from each microphone, receiver or mixer and its destination. Record signal level, digital format and any separate power requirement.",
     why: "USB, mic-level, line-level, phantom-powered, digital and Dante paths require different DSP inputs, hosts and network ownership.",
     required: true,
     selectionMode: "multiple",
@@ -707,7 +739,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       },
       {
         value: "dante-microphone-path",
-        label: "Dante / AES67",
+        label: "Network audio (Dante or AES67)",
       },
       {
         value: "proprietary-network-microphone",
@@ -723,9 +755,9 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "usb",
     shortLabel: "USB host & transport",
     section: "Audio, control & conferencing",
-    question: "Who owns the USB devices, and how must USB travel?",
-    prompt: "Select the host, switching and bandwidth requirements for cameras, speakerphones, touch displays and capture devices.",
-    why: "USB host ownership, switching, distance and bandwidth can change the complete architecture. HDMI-only designs are unsafe when these peripherals are involved.",
+    question: "What needs a USB connection in this room?",
+    prompt: "Identify who owns each USB peripheral, whether the room and guest hosts share it, the supported USB data rate and any installed run that may need extension.",
+    why: "Host ownership and peripheral bandwidth determine USB switching and transport. The installed cable route determines whether a supported extension method is needed.",
     required: true,
     selectionMode: "multiple",
     exclusiveValues: ["no-usb", "unknown-usb"],
@@ -734,47 +766,48 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "no-usb",
         label: "No USB transport required",
-        help: "The camera, microphone and capture workflow genuinely uses non-USB interfaces.",
+        help: "Room devices use other connections or do not need to connect to a computer.",
       },
       {
         value: "byod-byom",
-        label: "User laptop owns the room USB devices",
-        help: "A visitor laptop must use the room camera, microphone, speakerphone or touch devices.",
+        label: "Guest laptops use room devices",
+        help: "Devices such as a room camera or microphone are assigned to guest laptops.",
       },
       {
         value: "room-pc-uc",
-        label: "Room PC or UC appliance owns USB",
-        help: "A fixed room PC, Teams device, Zoom device or codec owns the USB peripherals.",
+        label: "The room system uses room devices",
+        help: "A room computer or dedicated meeting system uses its own set of devices.",
       },
       {
         value: "switchable-host-usb",
-        label: "USB host must switch",
-        help: "USB ownership must switch between the room system and a user laptop.",
+        label: "Share the same devices between both",
+        help: "The USB connection switches from one computer to the other.",
       },
       {
         value: "room-host-usb2",
-        label: "Standard USB 2.0 path",
-        help: "Standard conferencing, touch, keyboard, mouse or USB 2.0 transport is sufficient.",
+        label: "USB 2.0 is sufficient",
+        help: "The device and its intended use are confirmed to work over USB 2.0.",
       },
       {
         value: "usb3-high-bandwidth-path",
-        label: "High-bandwidth USB 3.x path",
-        help: "High-resolution cameras, capture devices or other peripherals require USB 3.x bandwidth.",
+        label: "A device needs USB 3.x",
+        help: "Choose this when a device, such as a camera or capture device, specifically requires USB 3.x.",
       },
       {
         value: "usb-extension-required",
-        label: "USB extension required",
-        help: "The peripheral-to-host distance exceeds a practical direct USB cable run.",
+        label: "A USB cable run needs extension",
+        help: "Record the installed route length and the peripheral’s required speed and power before choosing an extension method.",
       },
+      { value: "remote-kvm", label: "Control a remote computer with keyboard and mouse", help: "Record the operator station, which computers it controls and whether video follows the selection." },
       {
         value: "interactive-usb",
-        label: "Touch or interactive USB required",
-        help: "A touch display or other interactive USB return path is required.",
+        label: "Use a touchscreen to control a computer",
+        help: "Touch on the display or another interactive surface sends input back to the computer.",
       },
       {
         value: "unknown-usb",
-        label: "Not confirmed — USB scope",
-        help: "Confirm the host, peripherals, switching, distance and USB 2.0 or USB 3.x requirement.",
+        label: "USB needs are still unknown",
+        help: "Choose this when you cannot confirm any USB requirements yet.",
       },
     ],
   },
@@ -791,8 +824,8 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     // pick a loudspeaker circuit before anyone knows whether the room needs
     // speakers is the complexity, not the answer.
     question: "Where should the room's sound come out?",
-    prompt: "Pick the closest answer. Speaker type, loudness, listening areas and where the sound is taken from are asked next, and only when the room needs its own sound.",
-    why: "Where sound comes out decides whether the room needs an amplifier, a processor, a network audio path or nothing at all; every other audio question follows from it.",
+    prompt: "Select the playback systems in scope. Identify any existing equipment that will be retained or any sound system designed by a separate contractor.",
+    why: "Playback destinations determine which room audio, network audio and handoff paths need to be designed.",
     required: true,
     selectionMode: "multiple",
     exclusiveValues: ["no-room-audio", "unknown-audio", "audio-by-others"],
@@ -821,7 +854,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       {
         value: "no-room-audio",
         label: "No separate room sound",
-        help: "No separate room audio system is required; sound stays with the source or uses the display speakers.",
+        help: "No room playback path is in scope. If the screens must play sound, select their speakers instead.",
       },
       {
         value: "unknown-audio",
@@ -835,7 +868,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     shortLabel: "Control",
     section: "Audio, control & conferencing",
     question: "How should people choose sources and operate the room?",
-    prompt: "Select the actions and controls people need. Consider who operates it, where they do so, whether each screen can show a different source, and whether the room should run automatically.",
+    prompt: "Identify the control interfaces needed by each user or operator. Record any automatic modes, manual override, and integration with a system supplied by another party.",
     why: "The source-selection workflow determines whether users need a local button, keypad, touch panel, app or operator, and whether the system must route different content to separate screens.",
     required: true,
     selectionMode: "multiple",
@@ -867,6 +900,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
         label: "Touch panel / room control",
         help: "Useful for meeting rooms, classrooms and staff-operated AV.",
       },
+      { value: "custom-touch-panel", label: "A custom room touchscreen", help: "Record the room modes, actions and programming responsibility." },
       {
         value: "source-selection-at-display",
         label: "Choose a source beside each display",
@@ -913,8 +947,8 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
     id: "locations-connections",
     shortLabel: "Positions & distance",
     section: "Room layout & cabling",
-    question: "Where are the sources, displays and connection points?",
-    prompt: "Select every position that applies, including central or room racks and sources in another room or building. Add the source-to-display routes and approximate distances in the note; exact measurements can wait for the site survey.",
+    question: "Where will each input and fixed device be installed?",
+    prompt: "Locate each device and record where each signal must go. Trace the installed route through containment and intermediate equipment. Label the cable length measured, estimated or still to confirm.",
     why: "Source and destination positions determine whether a direct cable, HDBaseT, fibre, AV-over-IP or a remote-room connection should be considered. Central racks and remote feeds can change the architecture as well as the cable route.",
     required: true,
     selectionMode: "multiple",
@@ -934,6 +968,27 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       { value: "unknown-source-positions", label: "Not decided — source and display positions", help: "Keep locations and distances open for the site survey." },
     ],
   },
+  {
+    id: "commissioning",
+    shortLabel: "Acceptance and handover",
+    section: "Commissioning & handover",
+    question: "What must be verified and handed over before the room is accepted?",
+    prompt: "Select the required tests and handover items. Record the measurable acceptance criteria, who will perform the tests, and who can sign off the room.",
+    why: "Agreeing criteria and ownership during design makes it possible to verify the installed system against the intended workflows.",
+    required: true,
+    selectionMode: "multiple",
+    exclusiveValues: ["commissioning-unknown"],
+    capturePlaceholder: "Example: Integrator tests each route and a guest-hosted call using the installed equipment. The customer’s AV lead witnesses the test and signs off against the agreed criteria.",
+    options: [
+      { value: "commissioning-functional-test", label: "Verify the required AV functions", help: "Exercise each required signal path, host, display mode, room configuration and control workflow with the installed devices." },
+      { value: "commissioning-acceptance-criteria", label: "Agree acceptance criteria and obtain sign-off", help: "Record target performance, a test method and the person who will approve the results." },
+      { value: "commissioning-user-training", label: "Train everyday users" },
+      { value: "commissioning-operator-training", label: "Train operators and support staff" },
+      { value: "commissioning-as-built-records", label: "Provide as-built records and operating instructions", help: "Agree the drawings, cable or equipment schedules, settings backups, test records and operating instructions to deliver." },
+      { value: "commissioning-by-others", label: "Verification or handover is owned by another party", help: "Name the party and agree which evidence or deliverables they need." },
+      { value: "commissioning-unknown", label: "Acceptance and handover requirements to confirm" },
+    ],
+  },
 ];
 
 export const avoipProfileQuestion: DiscoveryQuestion = {
@@ -941,11 +996,11 @@ export const avoipProfileQuestion: DiscoveryQuestion = {
   shortLabel: "Performance fit",
   section: "Sources & displays",
   question: "Which of these sounds closest to what the customer needs?",
-  prompt: "Keep this in plain terms — pick whichever is closest to what matters most: cost, image quality, connecting devices, or showing several sources on one screen at once.",
-  why: "This is the shortest reliable way to separate NetworkHD 100, 500, and 600 conversations before Finder recommends a family.",
+  prompt: "Select the closest design priority. Record the required signal format, tolerable end-to-end latency, USB or audio services, simultaneous sources and available link speeds.",
+  why: "The requirements narrow the feasible families. The switch design, endpoints and complete signal path must be verified before specifying equipment.",
   required: true,
   capturePlaceholder:
-    "Example: the standard option is fine on cost, or they want better image quality and device connections, or they need the very best zero-delay option. Note if several sources need to show on one screen at once.",
+    "Example: Four camera feeds appear simultaneously on one operator display. Confirm the end-to-end latency target and available link and uplink capacity.",
   options: [
     {
       value: "networkhd-100",
@@ -959,8 +1014,8 @@ export const avoipProfileQuestion: DiscoveryQuestion = {
     },
     {
       value: "networkhd-600",
-      label: "Highest performance / zero delay",
-      help: "Use when the project genuinely needs the very best, zero-delay picture quality and a higher-capacity network is available.",
+      label: "Latency-critical video on a higher-capacity network",
+      help: "Record the measured or permitted end-to-end delay and available network capacity. Confirm support throughout the path.",
     },
     {
       value: "multiview-avoip",
@@ -979,7 +1034,7 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
   {
     id: "video-wall-technology", shortLabel: "Wall technology", section: "Video wall intent",
     question: "What kind of video wall is being planned?",
-    prompt: "Choose the physical display technology. If it is not confirmed, Wingman will keep both design paths open.",
+    prompt: "Choose the planned display technology if known. Record the canvas dimensions, environment and service access needed for mounting and maintenance.",
     why: "LCD arrays and direct-view LED walls use different processing, layout, mounting and commissioning workflows.",
     required: true, selectionMode: "single",
     capturePlaceholder: "Example: 3 × 3 narrow-bezel LCD wall, or a 5 m × 2 m indoor direct-view LED canvas.",
@@ -1007,35 +1062,34 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
   },
   {
     id: "source-device-workflows", shortLabel: "Source devices", section: "Sources & displays",
-    question: "What devices or video feeds should the room connect?",
-    prompt: "Select every kind that applies: equipment built into the room, devices people bring, cameras, or feeds from the AV network or another room. Exact models, connection methods and positions can be added later.",
-    why: "This identifies the actual sources. We will ask how people connect and share content after the camera and conferencing choices.",
+    question: "What connects to the room AV system?",
+    prompt: "Record each connected device or feed, its position and interface. Identify fixed, guest and existing equipment. Add conferencing-only cameras in the camera survey.",
+    why: "Devices and feeds need their own connections. A feed leaving the room AV system is counted as an output.",
     required: true, selectionMode: "multiple", exclusiveValues: ["unknown-source-devices"],
     capturePlaceholder: "Example: Staff laptops at the lectern, a room PC and signage players in the rack, plus an existing camera feed from another building.",
     options: [
-      { value: "user-laptops", label: "Visitor or staff laptops" },
+      ...roomAvEndpointOptions,
       { value: "mobile-tablet-sources", label: "Phones or tablets used as picture sources" },
-      { value: "room-pc-uc-source", label: "Room PC or UC appliance" },
-      { value: "signage-media-players", label: "Signage or media players" },
-      { value: "broadcast-tv-feeds", label: "Broadcast, TV or live-event feeds" },
-      { value: "teaching-visualisers", label: "Lectern, visualiser or teaching sources" },
-      { value: "operational-workstations", label: "Operational workstations or dashboards" },
       { value: "cameras-production", label: "Camera or production feeds" },
       { value: "specialist-simulation-medical", label: "Specialist, simulation or clinical equipment" },
       { value: "network-remote-feeds", label: "Network or remote-room feeds" },
       { value: "customer-existing-source", label: "Existing customer equipment or a source not listed" },
-      { value: "other-source", label: "Another source type — describe it" },
       { value: "unknown-source-devices", label: "Not yet confirmed — source devices" },
     ],
   },
   {
     id: "byod-connection-points", shortLabel: "BYOD connection", section: "Sources & displays",
     question: "Where should people connect their own devices?",
-    prompt: "Choose the connection points the room should provide. This helps decide whether the design needs an in-desk box, a fly-lead, a wall plate or a lectern connection.",
+    prompt: "Identify where visitors connect and which services each point needs: video, room peripherals and laptop charging. List separate HDMI and USB cables when both are required.",
     why: "The connection location affects cable reach, table or wall boxes, containment and installation work. Exact HDMI/USB-C interfaces and cable lengths are confirmed during design and site survey.",
     required: true, selectionMode: "multiple", exclusiveValues: ["unknown-byod-connection"],
     capturePlaceholder: "Example: USB-C and HDMI at the meeting table through an in-desk connection box, with a wall plate as a backup.",
     options: [
+      { value: "byod-hdmi-input", label: "An HDMI cable for picture and sound" },
+      { value: "byod-hdmi-usb-host", label: "HDMI + USB host", help: "Use HDMI for picture and sound and a separate USB cable for room devices." },
+      { value: "byod-usbc-input", label: "USB-C for picture and room devices", help: "Verify the laptop and port support video output and the required USB data rate." },
+      { value: "byod-usbc-mst", label: "USB-C MST for separate extended desktops", help: "Confirm the laptop, displays and equipment support the intended extended desktop layout." },
+      { value: "byod-usbc-power", label: "Charge the laptop over USB-C Power Delivery", help: "Record the laptop power requirement and confirm the supported wattage at the user connection." },
       { value: "byod-in-desk-box", label: "In-desk connection box (IDB)", help: "A flush-fitted box at the table with the agreed HDMI and/or USB-C connections." },
       { value: "byod-table-fly-lead", label: "Fly-lead on the table", help: "A ready-to-use HDMI or USB-C lead sits on the table; confirm reach and cable management." },
       { value: "byod-wall-plate", label: "Wall plate near the user's seat", help: "A fixed connection point on the wall, with a cable run to the AV system." },
@@ -1048,7 +1102,7 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
   {
     id: "wireless-presentation-operation", shortLabel: "Wireless operation", section: "Sources & displays",
     question: "How should people share from a laptop or phone without plugging in a video cable?",
-    prompt: "Choose the ways people should be able to present. A dedicated wireless receiver or a plug-in sharing button/dongle may be required; IT and guest access rules can be confirmed later.",
+    prompt: "Record supported devices, guest and staff access, presenter approval, and simultaneous sharing. Confirm network policies and any touch return with IT.",
     why: "Define a reliable staff and guest workflow.",
     required: true, selectionMode: "multiple", exclusiveValues: ["no-wireless-presentation", "unknown-wireless-operation"],
     capturePlaceholder: "Add guest, network and moderation details.",
@@ -1067,8 +1121,8 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
   {
     id: "multiview-destination", shortLabel: "Multiview destination", section: "Sources & displays",
     question: "Where must multiview appear?",
-    prompt: "Select every destination.",
-    why: "Destinations determine composition paths.",
+    prompt: "Select each destination that needs a combined view. Record the canvas resolution and any separate clean feeds to displays, calls, recording or streaming.",
+    why: "Each different layout or output format may need its own composition and delivery path.",
     required: true, selectionMode: "multiple", exclusiveValues: ["unknown-multiview-destination"],
     capturePlaceholder: "Add canvases, resolutions and return paths.",
     options: [
@@ -1085,7 +1139,7 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
   {
     id: "multiview-operation", shortLabel: "Multiview operation", section: "Sources & displays",
     question: "How should multiview layouts operate?",
-    prompt: "Define source count, layout and control.",
+    prompt: "Record the maximum number of simultaneous sources, who chooses the layout, and whether different destinations need their own layouts at the same time.",
     why: "Operation determines processing and control.",
     required: true, selectionMode: "multiple", exclusiveValues: ["unknown-multiview-operation"],
     capturePlaceholder: "Add presets, operators and clean feeds.",
@@ -1103,8 +1157,8 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
   {
     id: "uc-microphone-count", shortLabel: "Microphone quantity", section: "Unified Communications",
     question: "How many microphone feeds or pickup zones are required?",
-    prompt: "Count independent arrays, channels and zones.",
-    why: "Feed count determines mixing, DSP and AEC.",
+    prompt: "Count separately routed microphone feeds, including the independent outputs of an array or receiver. Record any pickup zones that share one feed.",
+    why: "Channel count and destinations size the inputs, mixes and echo-cancellation resources, where required.",
     required: true, selectionMode: "single", capturePlaceholder: "Add microphone and zone details.",
     options: [
       { value: "one-microphone-feed", label: "One microphone feed or integrated device" },
@@ -1117,7 +1171,7 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
   {
     id: "uc-audio-processing", shortLabel: "Audio processing", section: "Unified Communications",
     question: "How must microphone and programme audio operate?",
-    prompt: "Select mixing, bridging, DSP and output outcomes.",
+    prompt: "Select the processing and mixes needed for local playback, calls, recording or streaming. For two-way calls, record who owns echo cancellation and which signal provides the reference.",
     why: "Each destination may require a different mix.",
     required: true, selectionMode: "multiple", exclusiveValues: ["unknown-audio-processing"],
     capturePlaceholder: "Add mixes, bridges and commissioning needs.",
@@ -1135,14 +1189,8 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
 ];
 
 // The full, unfiltered option set per question id (base + operational + avoip).
-// The interview's visible list is answer-filtered, so a stored answer can name
-// a REAL option that is currently hidden by those filters. This index is what
-// lets consumers tell rule-hidden defaults apart from non-option junk.
-
-// The complete canonical question set: base questions plus the operational
-// inserts and the AVoIP profile question that getApplicationDiscoveryQuestions
-// wires in per application. Consumers that must validate the WHOLE option
-// vocabulary (label uniqueness, i18n coverage) iterate this list.
+// A stored answer can name a real option currently hidden by answer filters.
+// The canonical list adds the operational inserts and AVoIP profile question.
 export const canonicalDiscoveryQuestions: DiscoveryQuestion[] = [
   ...baseDiscoveryQuestions,
   ...operationalWorkflowQuestions,

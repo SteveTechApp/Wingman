@@ -1,4 +1,7 @@
+import { AV_COPPER_CATEGORIES, AV_VIDEO_TIMINGS, avCopperCategory, avVideoTiming } from "../../lib/avCableLimits";
+import { projectRouteCableCheck } from "../../lib/projectRouteCableCheck";
 import { useState, type ChangeEvent } from "react";
+import { RoomCableBoard } from "./RoomCableBoard";
 import {
   PROJECT_CONNECTION_SERVICE_OPTIONS,
   PROJECT_TRANSPORT_OPTIONS,
@@ -12,6 +15,8 @@ import {
   type ProjectTopology,
   type ProjectTransport,
 } from "../../lib/projectTopology";
+
+import { changeRouteLength } from "./roomPhysicalLayout";
 
 function selectUnits(device: ProjectDevice | undefined, value: number, onChange: (next: number) => void, label: string) {
   const maximum = Math.max(1, device?.quantity ?? 1);
@@ -62,7 +67,7 @@ function operatingModeSelect(label: string, selected: string[] | undefined, mode
   </fieldset>;
 }
 
-export function RoomConnectionsEditor({ topology, onChange }: { topology: ProjectTopology; onChange: (value: ProjectTopology) => void }) {
+export function RoomConnectionsEditor({ topology, onChange, showBoard = true }: { topology: ProjectTopology; onChange: (value: ProjectTopology) => void; showBoard?: boolean }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [fromUnit, setFromUnit] = useState(1);
@@ -149,6 +154,7 @@ export function RoomConnectionsEditor({ topology, onChange }: { topology: Projec
   };
 
   return <section aria-label="Room signal connections">
+    {showBoard && <RoomCableBoard topology={topology} onChange={onChange} />}
     <h3>Room operating modes</h3>
     <p>Record partition states such as combined and divided. Required paths and routes can be scoped to a state, and isolation rules check that protected zones cannot receive prohibited signals.</p>
     <div className="wm-room-wizard-fields"><label>Operating mode name<input aria-label="New operating mode name" value={modeName} onChange={(event) => setModeName(event.target.value)} placeholder="e.g. Partition closed" /></label>
@@ -231,7 +237,7 @@ export function RoomConnectionsEditor({ topology, onChange }: { topology: Projec
     </fieldset>)}
 
     <h3>Map the route segments</h3>
-    <p>Connect each required source through any processors or transport devices to its destination. Select a physical unit when a device quantity is greater than one. Choose declared ports when known; leave unknown details open for confirmation.</p>
+    <p>Connect each required source through any processors or transport devices to its destination. Record short HDMI or USB leads separately from the longer run between transport devices. For AV over IP, include the switch between the encoder and decoder. Select a physical unit when a device quantity is greater than one. Choose declared ports when known; leave unknown details open for confirmation.</p>
     <div className="wm-room-wizard-fields">
       <label>From device<select aria-label="From device" value={from} onChange={(event) => {
         const next = event.target.value;
@@ -265,11 +271,14 @@ export function RoomConnectionsEditor({ topology, onChange }: { topology: Projec
       const destinationPorts = portOptions(destination, "input");
       const fromUnit = connection.fromUnit ?? 1;
       const toUnit = connection.toUnit ?? 1;
+      const cableCheck = projectRouteCableCheck(connection, source, destination);
+      const hdBaseT = connection.transport === "hdbaset-2" || connection.transport === "hdbaset-3";
+      const showCableCategory = hdBaseT || ["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(connection.transport);
       return <fieldset key={connection.id}>
         <legend>{source?.name ?? "Source"}{source && source.quantity > 1 ? ` · unit ${fromUnit}` : ""} → {destination?.name ?? "Destination"}{destination && destination.quantity > 1 ? ` · unit ${toUnit}` : ""}</legend>
         <div className="wm-room-wizard-fields">
-          {selectUnits(source, fromUnit, (next) => onChange(updateConnection(topology, connection.id, { fromUnit: next })), `Source unit for route ${connection.id}`)}
-          {selectUnits(destination, toUnit, (next) => onChange(updateConnection(topology, connection.id, { toUnit: next })), `Receiving unit for route ${connection.id}`)}
+          {selectUnits(source, fromUnit, (next) => onChange(updateConnection(topology, connection.id, { fromUnit: next, scope: undefined, ...changeRouteLength(connection, "") })), `Source unit for route ${connection.id}`)}
+          {selectUnits(destination, toUnit, (next) => onChange(updateConnection(topology, connection.id, { toUnit: next, scope: undefined, ...changeRouteLength(connection, "") })), `Receiving unit for route ${connection.id}`)}
           <label>Source output<select aria-label={`Source output ${connection.id}`} value={connection.fromPort ?? ""} onChange={(event) => onChange(updateConnection(topology, connection.id, { fromPort: event.target.value || undefined }))}>
             <option value="">Not selected / to confirm</option>{sourcePorts.map((port) => <option key={port.id} value={port.id}>{port.name}{port.connector ? ` · ${port.connector}` : ""}</option>)}
           </select></label>
@@ -278,15 +287,28 @@ export function RoomConnectionsEditor({ topology, onChange }: { topology: Projec
           </select></label>
           {serviceSelect(`Services for route ${connection.id}`, connection.services, (services) => onChange(updateConnection(topology, connection.id, { services })))}
           {operatingModeSelect(`Route active in ${connection.id}`, connection.operatingModeIds, operatingModes, (operatingModeIds) => onChange(updateConnection(topology, connection.id, { operatingModeIds })))}
-          <label>Transport<select aria-label={`Transport ${connection.id}`} value={connection.transport} onChange={(event) => onChange(updateConnection(topology, connection.id, { transport: event.target.value as ProjectTransport }))}>{PROJECT_TRANSPORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label>Transport<select aria-label={`Transport ${connection.id}`} value={connection.transport} onChange={(event) => onChange(updateConnection(topology, connection.id, { transport: event.target.value as ProjectTransport, cableCategory: undefined }))}>{PROJECT_TRANSPORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          {(hdBaseT || connection.transport === "hdmi") && <label>Video timing<select
+            aria-label={`Video timing ${connection.id}`} value={connection.videoTiming ?? ""}
+            onChange={(event) => onChange(updateConnection(topology, connection.id, { videoTiming: avVideoTiming(event.target.value) }))}>
+            <option value="">To confirm</option>
+            {AV_VIDEO_TIMINGS.map(timing => <option key={timing.value} value={timing.value}>{timing.label}</option>)}
+          </select></label>}
+          {showCableCategory && <label>Copper cable category<select
+            aria-label={`Copper cable category ${connection.id}`} value={connection.cableCategory ?? ""}
+            onChange={(event) => onChange(updateConnection(topology, connection.id, { cableCategory: avCopperCategory(event.target.value) }))}>
+            <option value="">Unknown / not copper</option>
+            {AV_COPPER_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
+          </select></label>}
           <label>Route status<select aria-label={`Route status ${connection.id}`} value={connection.status} onChange={(event) => onChange(updateConnection(topology, connection.id, { status: event.target.value as ProjectConnection["status"] }))}><option value="unknown">To confirm</option><option value="assumed">Assumed</option><option value="confirmed">Confirmed</option></select></label>
           <label>Route length status<select aria-label={`Route length status ${connection.id}`} value={connection.lengthMode} onChange={(event) => onChange(updateConnection(topology, connection.id, { lengthMode: event.target.value as ProjectTopology["connections"][number]["lengthMode"] }))}>
             <option value="unknown">Not known yet</option><option value="estimated">Estimated</option><option value="confirmed">Measured / confirmed</option>
           </select></label>
-          <label>Route length (m)<input aria-label={`Route length metres ${connection.id}`} type="number" min="0" step="0.1" value={connection.lengthMetres ?? ""} onChange={(event) => onChange(updateConnection(topology, connection.id, { lengthMetres: event.target.value === "" ? undefined : Math.max(0, Number(event.target.value)) }))} /></label>
+          <label>Route length (m)<input aria-label={`Route length metres ${connection.id}`} type="number" min="0" step="0.1" value={connection.lengthMetres ?? ""} onChange={(event) => onChange(updateConnection(topology, connection.id, changeRouteLength(connection, event.target.value)))} /></label>
           <label>Length basis<input aria-label={`Route length basis ${connection.id}`} value={connection.estimateReason ?? ""} onChange={(event) => onChange(updateConnection(topology, connection.id, { estimateReason: event.target.value || undefined }))} placeholder="e.g. measured along the agreed cable route" /></label>
           <label className="wm-room-wizard-field-wide">Route notes<textarea aria-label={`Route notes ${connection.id}`} value={connection.notes ?? ""} onChange={(event) => onChange(updateConnection(topology, connection.id, { notes: event.target.value || undefined }))} placeholder="Intermediary equipment, route constraints, format or follow-up to confirm" /></label>
         </div>
+        {cableCheck && <p role={cableCheck.blocked ? "alert" : undefined}>{cableCheck.detail}</p>}
         <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => onChange({ ...topology, updatedAt: new Date().toISOString(), connections: topology.connections.filter((row) => row.id !== connection.id) })}>Remove route segment</button>
       </fieldset>;
     })}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoredProject } from "../data/projectStore";
 import { compileDesignProposal, designProposalHash } from "./designProposal";
+import { createBlankProjectTopology } from "./projectTopology";
 
 function project(): StoredProject {
   const now = "2026-09-07T10:00:00.000Z";
@@ -10,11 +11,29 @@ function project(): StoredProject {
       { id: "displays", label: "Displays", value: "Two independent displays", category: "display", source: "Customer", status: "confirmed", whyItMatters: "Each screen must switch independently.", updatedAt: now },
       { id: "distance", label: "Cable route", value: "25m", category: "distance", source: "Site survey", status: "confirmed", whyItMatters: "Local HDMI is unsuitable.", updatedAt: now },
     ],
-    productSelections: [{ sku: "MX-0402-MST", title: "4x2 matrix", category: "Matrix switching and transport", quantity: 1, evidence: ["Four inputs and two routed outputs"] }],
+    productSelections: [{ sku: "MX-0402-MST-V2", title: "4x2 matrix", category: "Matrix switching and transport", quantity: 1, evidence: ["Four inputs and two routed outputs"] }],
   };
 }
 
 describe("canonical design proposal", () => {
+  it("carries a surveyed cable run into the revision and hashes length changes", () => {
+    const input = project();
+    const topology = createBlankProjectTopology();
+    topology.locations = [{ id: "table", name: "Table", type: "table" }];
+    topology.devices = ["Laptop", "Display"].map((name) => ({
+      id: name, name, category: name, quantity: 1, thirdParty: true, locationId: "table", status: "assumed",
+    }));
+    topology.connections = [{
+      id: "recorded", fromDeviceId: "Laptop", toDeviceId: "Display", services: ["video"],
+      transport: "hdmi", status: "assumed", lengthMode: "confirmed", lengthMetres: 7.5, generatedByDiscovery: false,
+    }];
+    input.discoveryBrief = { topology };
+    const first = compileDesignProposal(input);
+    expect(first.recordedCableRoutes).toEqual([expect.stringMatching(/Laptop.*Display.*HDMI.*7\.5 m confirmed/)]);
+    topology.connections[0].lengthMetres = 8;
+    expect(compileDesignProposal(input).contentHash).not.toBe(first.contentHash);
+  });
+
   it("traces customer requirements into interpretations and product roles", () => {
     const result = compileDesignProposal(project(), "2026-09-07T11:00:00.000Z");
     expect(result.requirements[0]).toMatchObject({ customerStatement: "Sources: Two HDMI laptops", state: "confirmed" });
@@ -43,6 +62,18 @@ describe("canonical design proposal", () => {
     const result = compileDesignProposal(input);
     expect(result.roleCoverage.find((item) => item.role === "usb")?.required).toBe(true);
     expect(result.blockers).toContain("Complete the usb and host ownership design role.");
+  });
+
+  it("holds a local-video proposal with an incompatible manually selected AVoIP product", () => {
+    const input = project();
+    input.discoveryBrief = { savedAt: input.updatedAt, roomModel: { networkPathSelection: "no-network-distribution" } };
+    input.productSelections?.push(
+      { sku: "NHD-600-TRX", title: "AV-over-IP transceiver", quantity: 1 },
+      { sku: "NHD-0401-MV", title: "Local HDMI multiviewer", quantity: 1 },
+    );
+    const design = compileDesignProposal(input);
+    expect(design.blockers).toContain("Review NHD-600-TRX. This product uses AV-over-IP distribution, which Discovery excludes.");
+    expect(design.blockers.some(blocker => blocker.includes("NHD-0401-MV"))).toBe(false);
   });
 
   it("creates a deterministic hash independent of volatile revision fields", () => {

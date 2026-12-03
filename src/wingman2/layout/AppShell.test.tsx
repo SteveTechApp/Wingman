@@ -1,10 +1,12 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 import { writeProjectStore, type StoredProject } from "../features/projects";
 import { AppShell } from "./AppShell";
 
-const REVIEWED_AT = new Date().toISOString();
+// A recent review, relative to the run, so the seed cannot age into "stale"
+// and change the count this suite is asserting.
+const REVIEWED_AT = new Date(Date.now() - 7 * 86_400_000).toISOString();
 /** Old enough to be stale on any run of this test, not only today. */
 const OLD_REVIEWED_AT = "2025-01-01T09:00:00.000Z";
 
@@ -67,6 +69,7 @@ async function renderShell() {
       </AppShell>
     </MemoryRouter>,
   );
+  fireEvent.click(screen.getByRole("button", { name: "Open Wingman navigation" }));
   await settleSurveyCount();
   return view;
 }

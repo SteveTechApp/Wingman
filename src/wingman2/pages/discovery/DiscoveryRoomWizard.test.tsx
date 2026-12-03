@@ -7,6 +7,11 @@ import { createBlankProjectTopology, type ProjectTopology } from "../../lib/proj
 const question = baseDiscoveryQuestions.find(row => row.id === "display-behaviour")!;
 const props = () => ({ questions: [question], answers: {}, notes: {}, activeIndex: 0, onActiveIndexChange: vi.fn(), onAnswersChange: vi.fn(), onNotesChange: vi.fn(), onConfirm: vi.fn(), onConfirmCaptureSuggestion: vi.fn(), topology: createBlankProjectTopology(), onTopologyChange: vi.fn(), onSave: vi.fn(), onExport: vi.fn(), onComplete: vi.fn(), savedMessage: "", designDirection: "Local switching under review" });
 describe("focused room wizard", () => {
+  it("disables Save room brief while the write is in flight", () => {
+    render(<DiscoveryRoomWizard {...props()} savePending reviewRequested />);
+    expect(screen.getByTestId("discovery-save-brief")).toBeDisabled();
+  });
+
   it("keeps uncertain answers open and advances without inventing a routing choice", () => {
     const callbacks = props();
     render(<DiscoveryRoomWizard {...callbacks} />);
@@ -19,6 +24,26 @@ describe("focused room wizard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
     fireEvent.click(screen.getByRole("button", { name: "Export completion brief" }));
     expect(callbacks.onExport).toHaveBeenCalled();
+  });
+
+  it("shows the room the answers decided on the design review, read-only", () => {
+    // The builder is a capture surface: its review used to show a design with no
+    // room above it, so a rep could not see which room the answers had decided.
+    const callbacks = props();
+    callbacks.answers = {
+      opportunity: "meeting-room",
+      "room-occupancy": "12",
+      "uc-purpose": ["video-conferencing"],
+    } as unknown as typeof callbacks.answers;
+    render(<DiscoveryRoomWizard {...callbacks} />);
+
+    fireEvent.click(screen.getByTestId("discovery-continue"));
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+
+    const reading = screen.getByRole("region", { name: "Carried from the room decision" });
+    expect(reading.textContent).toContain("Meeting room, two screens");
+    expect(reading.textContent).toContain("Yes, the room joins calls as a room");
+    expect(reading.textContent).toContain("Read-only");
   });
 
   it("shows the complete route and records evidence when a technical check is verified", () => {

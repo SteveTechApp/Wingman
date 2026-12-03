@@ -156,7 +156,7 @@ describe("templateBomToSchematicBrief", () => {
   it("infers control requirement from touch panel SKUs", () => {
     const template = makeTemplate();
     const rows = [
-      makeRow({ sku: "SYN-TOUCH10-V2", description: "Touch panel", role: "Control" }),
+      makeRow({ sku: "SYN-TOUCH10-V3", description: "Touch panel", role: "Control" }),
       makeRow({ sku: "NHD-120-TX", description: "Encoder", role: "Source encoder" }),
     ];
 

@@ -8,6 +8,39 @@ import {
 import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 import type { DiscoveryConversationItem } from "../data/projectStore";
 import type { SalesBomRow } from "./salesReadiness";
+import { createBlankProjectTopology, type ProjectDevice, type ProjectConnection } from "./projectTopology";
+
+it("verifies NetworkHD stream families and explicit HDMI handoffs before issue", () => {
+  const skus = ["NHD-120-TX", "NHD-120-RX", "NHD-500-TX", "NHD-500-RX"];
+  const products = skus.map(sku => ({ sku, quantity: 1 }));
+  const topology = createBlankProjectTopology();
+  topology.locations = [{ id: "rack", name: "Rack", type: "central-rack" }];
+  topology.devices = skus.map((sku): ProjectDevice => ({
+    id: sku, sku, name: sku, category: "processor", quantity: 1, locationId: "rack", thirdParty: false, status: "confirmed",
+  }));
+  const connect = (fromDeviceId: string, toDeviceId: string, transport: "hdmi" | "ip-av-vlan"): ProjectConnection => ({
+    id: `${fromDeviceId}-${toDeviceId}`, fromDeviceId, toDeviceId, transport,
+    services: transport === "hdmi" ? ["video"] : ["video", "av-over-ip"], lengthMode: "unknown", status: "confirmed",
+  });
+  topology.connections = [connect(skus[0], skus[3], "ip-av-vlan")];
+  const blocked = validateProposalExport({ products, bomRows: [], topology });
+  expect(blocked.blockers.some(item => item.id.startsWith("chain-networkhd-route-"))).toBe(true);
+
+  topology.connections = [
+    connect(skus[0], skus[1], "ip-av-vlan"), connect(skus[1], skus[2], "hdmi"), connect(skus[2], skus[3], "ip-av-vlan"),
+  ];
+  expect(validateProposalExport({ products, bomRows: [], topology }).blockers.filter(item => item.domain === "chain")).toEqual([]);
+});
+
+it("checks the assigned roles of NetworkHD transceivers", () => {
+  const products = [{ sku: "NHD-600-TRX", quantity: 1, systemRole: "avoip-encoder" }];
+  expect(validateProposalExport({ products, bomRows: [] }).blockers.some(item => item.id === "chain-networkhd-endpoint-roles-600")).toBe(true);
+  const pair = [...products, { sku: "NHD-600-TRX", quantity: 1, systemRole: "avoip-decoder" }];
+  expect(validateProposalExport({ products: pair, bomRows: [] }).blockers.filter(item => item.domain === "chain")).toEqual([]);
+  const wallRequirements = { ...defaultWallRequirements, application: "led", network: "10g", sources: 4 } as const;
+  const wall = validateProposalExport({ products: [{ sku: "NHD-600-TRX", quantity: 5 }], bomRows: [], wallRequirements });
+  expect(wall.blockers.some(item => item.id === "chain-networkhd-endpoint-roles-600")).toBe(false);
+});
 
 function run(discoveryConversation: DiscoveryConversationItem[]) {
   return validateProposalExport({
@@ -207,6 +240,23 @@ describe("validateProposalExport wall transport gate", () => {
     expect(result.allowed).toBe(true);
     expect(result.blockers).toHaveLength(0);
     expect(result.warnings.filter((entry) => entry.domain === "transport")).toHaveLength(0);
+  });
+
+  it("reports an unverified 1GbE timing as an endpoint warning", () => {
+    const issues = wallTransportBlockers(wall({
+      sourceLocation: "distributed",
+      network: "1g",
+      sourceCustom: true,
+      sourceWidth: 5120,
+      sourceHeight: 1440,
+      measuredRuns: { "source-1": 20 },
+    }));
+
+    expect(issues.find((issue) => issue.id === "transport-watch-source-1")).toMatchObject({
+      severity: "warning",
+      message: "Source 1 needs an endpoint check for 5120 × 1440 @ 60 Hz over 1GbE.",
+      fix: expect.stringContaining("endpoints support"),
+    });
   });
 
   it("fixes an over-limit loop hop on the hop, not the whole chain", () => {

@@ -13,7 +13,7 @@ function proposal() {
     title: "Boardroom",
     summary: "Share slides",
     sections: [],
-    products: [{ sku: "MX-0402-MST", title: "Presentation matrix", category: "Switching", quantity: 1 }],
+    products: [{ sku: "MX-0402-MST-V2", title: "Presentation matrix", category: "Switching", quantity: 1 }],
     assumptions: [],
     updatedAt: "2026-10-26T09:00:00.000Z",
     governedDependencies: [
@@ -49,7 +49,7 @@ function proposal() {
       },
     ],
     bomRows: [
-      { item: 1, sku: "MX-0402-MST", description: "Presentation matrix", role: "Switching", qty: 1, type: "Required", status: "included", evidence: "Customer brief", notes: "" },
+      { item: 1, sku: "MX-0402-MST-V2", description: "Presentation matrix", role: "Switching", qty: 1, type: "Required", status: "included", evidence: "Customer brief", notes: "" },
       { item: 2, sku: "TBC-HDBASET-PAIR", description: "TX/RX pairing", role: "Signal extension pair", qty: 1, type: "Validate", status: "validate", evidence: "Longest run basis: 100m+.", notes: "Dependency prompt requiring design validation." },
       { item: 3, sku: "TBC-CABLE-PATH", description: "Cable path validation", role: "Infrastructure", qty: 1, type: "Validate", status: "validate", evidence: "Path basis: 100m+.", notes: "Dependency prompt requiring design validation." },
     ],

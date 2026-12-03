@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
+import { assessVideowallOptions, defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 import { applyWallTransportFix, wallLinkBandwidthGbps, wallTransportFixLabel, wallTransportPlan, withMeasuredRun, withMeasuredRuns } from "./videowallTransport";
 
 function requirements(overrides: Partial<WallRequirements> = {}): WallRequirements {
   return { ...defaultWallRequirements, ...overrides };
 }
+
+it("counts local quad encoder HDMI leads and network drops separately", () => {
+  const wall = requirements({ application: "lcd-loop", network: "1g", sourceLocation: "local",
+    sourceResolution: "1080p", layout: "quad", windows: 4, sources: 8,
+    measuredRuns: { "source-1": 55, "quad-encoder-2": 9 } });
+  const option = assessVideowallOptions(wall).find(item => item.id === "nhd150")!;
+  const links = wallTransportPlan(wall, option).allLinks.filter(link => link.group === "source");
+  expect(links.filter(link => link.cable.includes("1GbE"))).toHaveLength(2);
+  expect(links.filter(link => link.cable.includes("HDMI"))).toHaveLength(8);
+  expect(links.find(link => link.id === "source-hdmi-1")?.basis).toBe("allowance");
+  expect(links.find(link => link.id === "source-hdmi-8")?.signalPath).toContain("NHD-124-TX 2 · HDMI input 4");
+  expect(links.find(link => link.id === "quad-encoder-2")?.runMetres).toBe(9);
+});
 
 describe("wallLinkBandwidthGbps", () => {
   it("returns the uncompressed 24-bit payload for a timing", () => {
@@ -78,7 +91,7 @@ describe("wallTransportPlan", () => {
 
     expect(plan.sourceCount).toBe(4);
     expect(plan.displayCount).toBe(4);
-    expect(plan.headline).toBe("4 source links and 4 display links. Every link fits its transport.");
+    expect(plan.headline).toBe("4 source links and 4 display links. Runs are within the planning limits shown.");
     expect(plan.counts).toEqual({ ok: 8, watch: 0, limit: 0 });
     expect(plan.flags).toEqual([]);
     expect(plan.links[0]).toMatchObject({
@@ -119,7 +132,7 @@ describe("wallTransportPlan", () => {
     ]);
   });
 
-  it("flags a 1GbE network that cannot carry 4K60 without heavy compression", () => {
+  it.each(["1g", "any"] as const)("uses the NetworkHD 500 encoded rate for 4K60 with network set to %s", (network) => {
     const plan = wallTransportPlan(requirements({
       application: "lcd-direct",
       layout: "independent",
@@ -129,29 +142,55 @@ describe("wallTransportPlan", () => {
       displayResolution: "4k",
       sourceResolution: "4k60",
       sourceLocation: "distributed",
-      network: "1g",
+      network,
     }));
 
-    expect(plan.counts).toEqual({ ok: 0, watch: 0, limit: 8 });
-    expect(plan.headline).toBe("4 source links and 4 display links. 8 exceed a transport limit.");
+    expect(plan.counts).toEqual({ ok: 8, watch: 0, limit: 0 });
+    expect(plan.headline).toBe("4 source links and 4 display links. Runs are within the planning limits shown.");
     expect(plan.links[0]).toMatchObject({
       bandwidth: "11.9 Gbps",
-      cable: "Cat6A · 1GbE → encoder",
+      cable: "Cat6A · 1GbE",
       length: "≤100 m drop",
-      status: "limit",
+      status: "ok",
     });
     expect(plan.links[4]).toMatchObject({
-      cable: "Cat6A · 1GbE → decoder + 2 m HDMI",
-      length: "≤100 m drop + 2 m HDMI",
-      status: "limit",
+      cable: "Cat6A · 1GbE",
+      length: "≤100 m drop",
+      status: "ok",
     });
-    expect(plan.flags).toEqual([
-      "Sources 1–4 — 1GbE cannot carry 11.9 Gbps without heavy compression; move this link to 10GbE or step the source down.",
-      "Panels 1–4 — 1GbE cannot carry 11.9 Gbps without heavy compression; move this link to 10GbE or step the source down.",
-    ]);
+    expect(plan.flags).toEqual([]);
+    expect(plan.assumptions[0]).toContain("JPEG 2000 at up to 850 Mbps per encoded video stream");
   });
 
-  it("watches light compression on 10GbE and keeps loop hops inside the HDMI limit", () => {
+  it("leaves custom 1GbE timing open for endpoint confirmation", () => {
+    const plan = wallTransportPlan(requirements({
+      sourceLocation: "distributed",
+      network: "1g",
+      sourceCustom: true,
+      sourceWidth: 5120,
+      sourceHeight: 1440,
+    }));
+
+    expect(plan.links[0]).toMatchObject({ status: "watch", resolution: "5120 × 1440 @ 60 Hz" });
+    expect(plan.flags[0]).toMatch(/Confirm that .* endpoints support 5120 × 1440 @ 60 Hz/);
+  });
+
+  it("uses JPEG 2000 for remote multiview sources and HDMI from the compositor", () => {
+    const plan = wallTransportPlan(requirements({
+      application: "lcd-loop",
+      layout: "quad",
+      windows: 4,
+      sources: 4,
+      sourceLocation: "distributed",
+      network: "1g",
+      sourceResolution: "4k60",
+    }));
+
+    expect(plan.allLinks.filter((link) => link.group === "source").every((link) => link.status === "ok")).toBe(true);
+    expect(plan.allLinks.find((link) => link.id === "display-1")?.cable).toBe("HDMI 2.0 copper (passive)");
+  });
+
+  it("accepts the documented SDVoE 4K60 timing and keeps loop hops inside the HDMI limit", () => {
     const plan = wallTransportPlan(requirements({
       application: "lcd-loop",
       layout: "single",
@@ -164,13 +203,13 @@ describe("wallTransportPlan", () => {
       network: "10g",
     }));
 
-    expect(plan.counts).toEqual({ ok: 3, watch: 3, limit: 0 });
-    expect(plan.links[0]).toMatchObject({ bandwidth: "11.9 Gbps", status: "watch" });
+    expect(plan.counts).toEqual({ ok: 6, watch: 0, limit: 0 });
+    expect(plan.links[0]).toMatchObject({ bandwidth: "11.9 Gbps", status: "ok" });
     expect(plan.links[2]).toMatchObject({
       label: "Panel 1",
       resolution: "3840 × 2160 @ 60 Hz",
-      cable: "Cat6A or fibre · 10GbE → decoder + 2 m HDMI",
-      status: "watch",
+      cable: "Cat6A · 10GbE",
+      status: "ok",
     });
     expect(plan.links[3]).toMatchObject({
       label: "Panel 2",
@@ -179,9 +218,21 @@ describe("wallTransportPlan", () => {
       status: "ok",
     });
     expect(plan.links[5]).toMatchObject({ label: "Panel 4", length: "≈3 m per hop · ≈11 m chain · 5 m limit per hop" });
-    expect(plan.flags).toHaveLength(2);
+    expect(plan.flags).toEqual([]);
+    expect(plan.assumptions.join(" ")).toContain("light pixel-pipeline compression");
   });
 
+  it("leaves custom SDVoE timings open even when the raw active picture is below 10 Gbps", () => {
+    const plan = wallTransportPlan(requirements({
+      application: "led", feedPath: "nhd600", sourceLocation: "distributed", network: "10g", sources: 2,
+      sourceResolution: "4k60", sourceCustom: true, sourceWidth: 2560, sourceHeight: 1440,
+    }));
+    expect(plan.allLinks[0]).toMatchObject({
+      status: "watch",
+      networkTimingCheck: "Confirm 2560 × 1440 @ 60 Hz and the actual stream rate on the selected NetworkHD 600 endpoints.",
+    });
+    expect(plan.flags.filter(flag => flag.startsWith("Sources"))).toHaveLength(1);
+  });
   it("treats an LED canvas and a projector as one display link", () => {
     const led = wallTransportPlan(requirements({
       application: "led",
@@ -275,8 +326,8 @@ describe("wallTransportPlan", () => {
       status: "ok",
     });
     expect(plan.links[1]).toMatchObject({
-      cable: "HDMI-to-fibre extender + 2 m HDMI",
-      length: "≤300 m + 2 m HDMI",
+      cable: "HDMI-to-fibre extender",
+      length: "≤300 m",
       status: "ok",
     });
   });
@@ -301,7 +352,8 @@ describe("wallTransportPlan", () => {
   it("states its assumptions alongside the numbers", () => {
     const plan = wallTransportPlan(requirements());
     expect(plan.assumptions).toHaveLength(3);
-    expect(plan.assumptions[0]).toContain("1GbE (0.95 Gbps)");
+    expect(plan.assumptions[0]).toContain("uncompressed 24-bit active picture");
+    expect(plan.assumptions[0]).toContain("Actual Ethernet traffic depends on the endpoint mode");
     expect(plan.assumptions[2]).toContain("5 m at 4K60");
   });
 });
@@ -477,7 +529,7 @@ it("persists a transport change without shortening the surveyed run", () => {
   expect(link.length).not.toContain("passive limit");
 });
 
-it("records the required network equipment upgrade and preserves compression warnings", () => {
+it("records the required network equipment upgrade and leaves the encoded rate open", () => {
   const wall = requirements({ application: "lcd-direct", sourceLocation: "distributed", network: "1g", sourceResolution: "4k60", measuredRuns: { "source-1": 400 } });
   const next = applyWallTransportFix(wall, "source-1");
   const link = wallTransportPlan(next).allLinks.find(item => item.id === "source-1")!;
@@ -485,5 +537,35 @@ it("records the required network equipment upgrade and preserves compression war
   expect(link.status).toBe("watch");
   expect(link.note).toContain("compatible 10GbE encoders, decoders and optical interfaces");
   expect(link.note).toContain("1 powered regeneration points");
-  expect(link.note).toContain("compression");
+  expect(link.note).toContain("actual stream rate on the replacement endpoints");
+});
+
+it("names switch-to-endpoint channels and measures Ethernet separately from local video leads", () => {
+  const plan = wallTransportPlan(requirements({
+    application: "lcd-direct", layout: "independent", sourceLocation: "distributed",
+    network: "1g", sources: 1, measuredRuns: { "source-1": 101 },
+    linkConnections: { "source-1": { sourceConnector: "usb-c" } },
+  }));
+  expect(plan.allLinks[0]).toMatchObject({ runMetres: 101, limitMetres: 100, status: "limit" });
+  expect(plan.allLinks[0].signalPath).toMatch(/USB-C-to-HDMI adapter.*encoder|USB-C-to-HDMI adapter.*-TX/);
+  expect(plan.allLinks[0].signalPath).toContain("Managed AV switch");
+  expect(plan.allLinks[1].signalPath).toMatch(/Managed AV switch.*short HDMI.*Panel 1/);
+});
+
+it("qualifies a local HDBaseT extension by the selected pair, timing and measured channel", () => {
+  const setup = requirements({
+    sourceLocation: "local", network: "none", sourceResolution: "4k60", sources: 1,
+    measuredRuns: { "source-1": 80 },
+    linkConnections: { "source-1": { extension: "hdbaset-2", usbPeripherals: true } },
+  });
+  const oldPair = wallTransportPlan(setup).allLinks[0];
+  expect(oldPair.status).toBe("limit");
+  expect(oldPair.note).toContain("4K60 4:4:4");
+  expect(oldPair.signalPath).toContain("USB host lead");
+  const newPair = wallTransportPlan({
+    ...setup, linkConnections: { "source-1": { extension: "hdbaset-3", sourceConnector: "usb-c" } },
+  }).allLinks[0];
+  expect(newPair.status).toBe("watch");
+  expect(newPair.signalPath).toContain("USB-C video → SW-120-TX3 → Cat6A → RX3-100");
+  expect(newPair.extensionEquipment).toEqual(["SW-120-TX3", "RX3-100"]);
 });

@@ -26,6 +26,7 @@ import {
 } from "./compareEligibilityEngine";
 import type { RigorousMatch } from "./rigorousCompare";
 import { assessMatrixVariantFit } from "./matrixVariantFit";
+import { findGovernedPorts } from "./governedProductTechnicalData";
 
 export type Verdict =
   | "GOOD MATCH"
@@ -76,6 +77,7 @@ export type ScoredCandidate = {
   necessaryCoverage?: RigorousMatch["decision"]["necessaryCoverage"];
   evidenceCompleteness?: number;
   solutionType?: RigorousMatch["decision"]["solutionType"];
+  positioning?: "control-migration";
   // Governed-profile status of the WyreStorm candidate (verified-profile =
   // verified governed data; official-structured / text-inferred / missing =
   // the honest fallback tiers). Surfaced on the match card so reps can see the
@@ -88,6 +90,44 @@ export type ScoredCandidate = {
   // the casting dongle just because the dongle's decision confidence is higher).
   fitPenalty?: number;
 };
+
+export const HDBASET_PAIR_REPLACEMENT = "Replace both ends of the link with the transmitter and receiver from the same WyreStorm kit. A competitor HDBaseT endpoint cannot be used with one end of the WyreStorm kit.";
+
+export function isStandaloneHdbasetEndpoint(domain: string, role: string, identity: string): boolean {
+  return /^hdbaset$/i.test(domain)
+    && /\b(?:transmitter|receiver|tx|rx)\b/i.test(role)
+    && !/\b(?:kit|pair|set)\b|\b(?:tx\s*[/+&]\s*rx|transmitter\s*(?:[/+&]|and)\s*receiver)\b/i.test(`${role} ${identity}`);
+}
+
+export function requiresHdbasetKit(profile: PipelineCompetitorProfile): boolean {
+  const spec = profile.resolvedSpec;
+  return !!spec && !spec.features?.receiverKit
+    && isStandaloneHdbasetEndpoint(spec.domain ?? "", spec.role || profile.role, [profile.sku, spec.title, profile.role].join(" "));
+}
+
+export function isCompleteHdbasetKit(product: WyreStormProduct): boolean {
+  const videoPorts = findGovernedPorts(product.sku, "video");
+  const identity = [product.family, product.name, product.productClass, product.role, product.transport].join(" ");
+  if (!/\bhdbaset\b|\bhdbt\b/i.test(identity) || /\bmatrix\b|\bswitcher\b/i.test(identity)) return false;
+
+  return videoPorts.some((port) => port.direction === "input" && /\bHDMI\b/i.test(port.connector ?? "")
+    && /\b(?:tx|transmitter)\b/i.test(port.detail ?? ""))
+    && videoPorts.some((port) => port.direction === "output" && /\bHDMI\b/i.test(port.connector ?? "")
+      && /\b(?:rx|receiver)\b/i.test(port.detail ?? ""));
+}
+
+export function withHdbasetKitRequirement(candidate: ScoredCandidate): ScoredCandidate {
+  const replacementKit = candidate.verdict !== "NO MATCH";
+  return {
+    ...candidate,
+    ...(replacementKit ? {
+      verdict: "ARCHITECTURE ALTERNATIVE" as const,
+      solutionType: "architecture-alternative" as const,
+      outcomeLabel: "Complete HDBaseT link replacement",
+    } : {}),
+    checks: [...new Set([HDBASET_PAIR_REPLACEMENT, ...candidate.checks])],
+  };
+}
 
 export type CompareVerdictResult = {
   /** Verdict-ranked, eligibility-filtered candidates (NO MATCH excluded). */
@@ -162,11 +202,45 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
   toCandidate: (match: RigorousMatch, profile: P) => ScoredCandidate;
   scoreProduct: (profile: P, product: WyreStormProduct) => ScoredCandidate;
   isSelectable: (candidate: WyreStormProduct | null | undefined) => boolean;
+  routedCapacity?: (product: WyreStormProduct) => { inputCount?: number; outputCount?: number };
 }): CompareVerdictResult {
   const { engineMatches, profile } = params;
+  if (profile.resolvedSpec?.domain === "CONTROL" && /^AMX$/i.test(profile.brand) && /^NX-2200$/i.test(profile.sku)) {
+    const flow = params.products.find((product) => product.sku.toUpperCase() === "SYN-CTL-FL10" && params.isSelectable(product));
+    if (flow) {
+      const migration = "Rebuild and test the NetLinx program and device integrations in Node-RED.";
+      const portCounts = "Plan additional control I/O wherever the existing system uses more than two serial ports, two IR/serial outputs or two relays.";
+      const legacyInterfaces = "Confirm how any AxLink devices or separate ICSLAN network will be migrated.";
+      return {
+        viable: [{
+          ...params.scoreProduct(profile, flow),
+          product: flow,
+          verdict: "ARCHITECTURE ALTERNATIVE",
+          outcomeLabel: "Room control migration",
+          solutionType: "architecture-alternative",
+          positioning: "control-migration",
+          matched: ["Synergy Flow is a programmable room controller that can cover the same automation role in a redesigned system."],
+          checks: [migration, portCounts, legacyInterfaces],
+          gaps: [portCounts],
+          partialMatches: [],
+          mismatches: [],
+          unknowns: [],
+          blockers: [],
+          dependencies: [migration, legacyInterfaces],
+        }],
+        nearMatches: [],
+        heuristicLead: null,
+      };
+    }
+  }
+  const kitRequired = requiresHdbasetKit(profile);
+  const isSelectable = (product: WyreStormProduct) =>
+    params.isSelectable(product) && (!kitRequired || isCompleteHdbasetKit(product));
   const resolvedInputs = profile.resolvedSpec?.inputCount;
   const resolvedOutputs = profile.resolvedSpec?.outputCount;
-  const routedRequirement = resolvedInputs && resolvedOutputs
+  const multiDisplayRouting = Boolean(resolvedOutputs && resolvedOutputs > 2);
+  const highInputRouting = Boolean(resolvedInputs && resolvedInputs >= 9 && resolvedOutputs && resolvedOutputs > 1);
+  const routedRequirement = resolvedInputs && resolvedOutputs && resolvedOutputs > 1
     ? `${resolvedInputs}x${resolvedOutputs} routed matrix`
     : "";
   const competitorText = [
@@ -179,7 +253,8 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
   // 1. Engine snapshot -> selectable candidates (heuristic fallback included).
   const engineCandidates = engineMatches
     .map((match) => params.toCandidate(match, profile))
-    .filter((candidate) => params.isSelectable(candidate.product));
+    .filter((candidate) => isSelectable(candidate.product))
+    .map((candidate) => kitRequired ? withHdbasetKitRequirement(candidate) : candidate);
 
   // Historical review decisions are deliberately not merged here. Every run
   // ranks the current engine candidates from current product/spec data.
@@ -308,13 +383,22 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
     }).eligibility !== "blocked";
   });
   const sameComparisonJob = (product: WyreStormProduct): boolean => {
+    if (kitRequired) return isCompleteHdbasetKit(product);
     if (product.productClass === profile.productClass) return true;
 
     const requestedJob = `${profile.productClass} ${profile.role} ${profile.rawText}`.toLowerCase();
     const candidateJob = `${product.productClass} ${product.role} ${product.family} ${product.name}`.toLowerCase();
     const presentationRequest = /presentation|multi[- ]?format|room core|switcher/.test(requestedJob);
 
-    return presentationRequest && /presentation|room core/.test(candidateJob);
+    if (!presentationRequest) return false;
+    if (/presentation|room core/.test(candidateJob)) return true;
+    if (!/matrix/.test(candidateJob)) return false;
+    if (multiDisplayRouting) return true;
+    if (!highInputRouting || !resolvedInputs || !resolvedOutputs) return false;
+
+    const capacity = params.routedCapacity?.(product);
+    return Boolean(capacity?.inputCount && capacity.inputCount >= resolvedInputs - 1
+      && capacity.outputCount && capacity.outputCount >= resolvedOutputs);
   };
   const failedEngineCandidates = ordered.filter((candidate) =>
     candidate.verdict === "NO MATCH" && sameComparisonJob(candidate.product),
@@ -322,16 +406,23 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
   const recalledSameJobCandidates = viable.length
     ? []
     : params.products
-        .filter((product) => params.isSelectable(product) && sameComparisonJob(product))
+        .filter((product) => isSelectable(product) && sameComparisonJob(product))
         .map((product) => {
           const scored = params.scoreProduct(profile, product);
-          return {
+          const fallback: ScoredCandidate = {
             ...scored,
             verdict: "NO MATCH" as const,
             outcomeLabel: "Closest same-job option with known differences",
           };
+          return kitRequired ? withHdbasetKitRequirement(fallback) : fallback;
         });
   const seenNearMatchSkus = new Set<string>();
+  const capacityFit = (candidate: ScoredCandidate): number => {
+    if ((!multiDisplayRouting && !highInputRouting) || !resolvedInputs || !resolvedOutputs || !params.routedCapacity) return 0;
+    const { inputCount, outputCount } = params.routedCapacity(candidate.product);
+    if (!inputCount || !outputCount) return Number.POSITIVE_INFINITY;
+    return Math.max(0, resolvedInputs - inputCount) + Math.max(0, resolvedOutputs - outputCount);
+  };
   const nearMatchPenalty = (candidate: ScoredCandidate): number => {
     const differences = [...candidate.mismatches, ...candidate.gaps, ...candidate.blockers].join(" ");
     const missingOutput = /does not cover.*output|missing.*output/i.test(differences) ? 240 : 0;
@@ -351,11 +442,12 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
       // promoted to the direct-equivalent path.
       return true;
     })
-    .sort((a, b) => nearMatchPenalty(a) - nearMatchPenalty(b) || semanticRank(b) - semanticRank(a) || essentialsLineTiebreak(a.product.sku) - essentialsLineTiebreak(b.product.sku))
+    .map((candidate) => ({ candidate, capacity: capacityFit(candidate), penalty: nearMatchPenalty(candidate) }))
+    .sort((a, b) => a.capacity - b.capacity || a.penalty - b.penalty || semanticRank(b.candidate) - semanticRank(a.candidate) || essentialsLineTiebreak(a.candidate.product.sku) - essentialsLineTiebreak(b.candidate.product.sku))
     .slice(0, 8);
   return {
     viable,
-    nearMatches,
+    nearMatches: nearMatches.map(({ candidate }) => candidate),
     heuristicLead: engineCandidates[0] ?? null,
   };
 }

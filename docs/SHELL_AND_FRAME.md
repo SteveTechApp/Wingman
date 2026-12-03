@@ -33,6 +33,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   lines sit apart without a new rule. The dashboard route hides the pair
   (`visibility: hidden` on `.wingman-topbar-title`), so the home page's own hero
   is still the title it shows.
+- The Focused hamburger anchors a compact navigation panel to the header button.
+  The old full-window backdrop hid Home on desktop because it inherited an
+  opaque button background. The panel now opens over the live page, and the
+  shared navigation still comes from `AppShell`. The production-critical
+  browser test opens the panel without changing the URL, clicks through to Home
+  outside its bounds, and checks dismissal by Escape and by selecting Home.
 
 - `.wm-polish-hero` is a two-column grid (icon, copy), so a header written with
   three children puts its third — the action row — in the icon column. Settings'

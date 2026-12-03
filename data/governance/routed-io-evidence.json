@@ -52,6 +52,13 @@
     "ioEvidenceStatus": "derived",
     "quoteSafety": "verify-before-quote"
   },
+  "MX-0402-MST-V2": {
+    "routedInputs": 4,
+    "routedOutputs": 2,
+    "matrixSizeEvidence": "WyreStorm MX-0402-MST v2 technical I/O table: 2 HDMI inputs, 2 USB-C video inputs, 2 HDMI outputs.",
+    "ioEvidenceStatus": "source-evidenced",
+    "quoteSafety": "verify-before-quote"
+  },
   "SW-0401-H2": {
     "routedInputs": 4,
     "routedOutputs": 1,
@@ -324,5 +331,41 @@
     "matrixSizeEvidence": "Title evidence: 8x8 Matrix",
     "ioEvidenceStatus": "derived",
     "quoteSafety": "comparison-only-verify"
+  },
+  "MXV-0404-H2A-KIT": {
+    "routedInputs": 4,
+    "routedOutputs": 4,
+    "physicalOutputs": 4,
+    "mirroredOutputs": 0,
+    "matrixSizeEvidence": "WyreStorm MXV-0404-H2A-KIT Quickstart Guide 190219, matrix output table. 4 independently routed HDBaseT zones and 0 mirrored HDMI outputs at the matrix.",
+    "ioEvidenceStatus": "source-evidenced",
+    "quoteSafety": "verify-before-quote"
+  },
+  "MXV-0606-H2A-V3": {
+    "routedInputs": 6,
+    "routedOutputs": 6,
+    "physicalOutputs": 10,
+    "mirroredOutputs": 4,
+    "matrixSizeEvidence": "https://www.wyrestorm.com/global/product/mxv-0606-h2a-v3/. 6 independently routed HDBaseT zones and 4 mirrored HDMI outputs at the matrix.",
+    "ioEvidenceStatus": "source-evidenced",
+    "quoteSafety": "verify-before-quote"
+  },
+  "MXV-0808-H2A-KIT": {
+    "routedInputs": 8,
+    "routedOutputs": 8,
+    "physicalOutputs": 12,
+    "mirroredOutputs": 4,
+    "matrixSizeEvidence": "https://www.wyrestorm.com/global/product/mxv-0808-h2a-kit/. 8 independently routed HDBaseT zones and 4 mirrored HDMI outputs at the matrix.",
+    "ioEvidenceStatus": "source-evidenced",
+    "quoteSafety": "verify-before-quote"
+  },
+  "MXV-0808-H2A-V3": {
+    "routedInputs": 8,
+    "routedOutputs": 8,
+    "physicalOutputs": 12,
+    "mirroredOutputs": 4,
+    "matrixSizeEvidence": "https://www.wyrestorm.com/global/product/mxv-0808-h2a-v3/. 8 independently routed HDBaseT zones and 4 mirrored HDMI outputs at the matrix.",
+    "ioEvidenceStatus": "source-evidenced",
+    "quoteSafety": "verify-before-quote"
   }
 }

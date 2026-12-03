@@ -89,6 +89,16 @@ describe("Discovery audio design direction", () => {
     expect(unknown.destinations).toBeUndefined();
     expect(unknown.validation).toContain("Confirm the programme-audio route: the extraction point and every destination.");
   });
+  it("adds call and recording feeds without specifying separate room speakers", () => {
+    const design = deriveDiscoveryAudioDesign({
+      audio: "display-audio", "uc-purpose": ["video-conferencing", "recording-streaming"],
+      "audio-route": ["extract-at-source", "route-to-uc-host", "route-to-recorder"],
+    })!;
+    expect(design.direction).toContain("display speakers");
+    expect(design.requiredScope.map((scope) => scope.key)).toEqual(["usb-audio", "recording"]);
+    expect(design.route).toContain("the recorder or stream");
+    expect(design.destinations).toEqual(["route-to-uc-host", "route-to-recorder"]);
+  });
   it("specifies independently controlled commercial zones without automatically adding Dante or concert arrays", () => {
     // The distributed line comes from what the room must hear, not from a
     // loudspeaker circuit picked at the first audio question: speech and
@@ -117,6 +127,13 @@ describe("Discovery audio design direction", () => {
     expect(design.validation).toContain("Confirm audio zones and independent source controls.");
     expect(deriveDiscoveryAudioDesign({ audio: "room-audio", "uc-purpose": "video-conferencing", "uc-audio-processing": "direct-integrated-audio" })!.requiredScope.some((s) => s.key === "amplification")).toBe(false);
   });
+  it("records Dante as a video-side handoff when audio design is by others", () => {
+    const design = deriveDiscoveryAudioDesign({ audio: "audio-by-others", "audio-route": "switcher-feed-dante" });
+    expect(design).toMatchObject({ audioFeed: "switcher-feed-dante", requiredScope: [] });
+    expect(design?.signalPath).toContain("Dante network audio feed");
+    expect(design?.validation).toEqual([expect.stringContaining("receiving device and channel routing")]);
+  });
+
   it("carries saved direction into required BOM allowances and the customer proposal", () => {
     const audioDesign = deriveDiscoveryAudioDesign({ audio: "room-audio", "audio-programme": "speech-background", "room-acoustics": ["reflective-room", "deep-tiered-room"] })!;
     const restored = readDiscoveryAudioDesign(JSON.parse(JSON.stringify(audioDesign)))!;

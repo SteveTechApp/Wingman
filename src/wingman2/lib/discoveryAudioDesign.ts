@@ -42,6 +42,7 @@ export const DISCOVERY_AUDIO_SWITCHER_FEED_PHRASES: Record<string, string> = {
   "switcher-feed-embedded": "embedded audio that follows the selected video",
   "switcher-feed-balanced-analogue": "a balanced analogue de-embedded audio output",
   "switcher-feed-digital": "a digital de-embedded audio output",
+  "switcher-feed-dante": "a Dante network audio feed",
 };
 function phraseList(values: string[], phrases: Record<string, string>): string {
   const named = values.map((value) => phrases[value]).filter(Boolean);
@@ -61,7 +62,9 @@ export function deriveDiscoveryAudioDesign(answers: Answers, notes: Record<strin
     const feed = selectedFeed ? DISCOVERY_AUDIO_SWITCHER_FEED_PHRASES[selectedFeed] : undefined;
     const validation = selectedFeed === "switcher-feed-unknown" || !selectedFeed
       ? ["Confirm the audio handoff required from video switching with the separate audio-system designer."]
-      : [];
+      : selectedFeed === "switcher-feed-dante"
+        ? ["Verify the video-side Dante output or compatible interface, the receiving device and channel routing with the audio-system designer."]
+        : [];
     const handoff = feed ? `Video switching must provide ${feed} to the separate audio system.` : "Video switching audio handoff remains to be confirmed with the separate audio-system designer.";
     return {
       direction: "Room audio design and delivery are by others; Wingman records only the video-system audio handoff.",
@@ -71,6 +74,53 @@ export function deriveDiscoveryAudioDesign(answers: Answers, notes: Record<strin
       audioFeed: selectedFeed,
       requiredScope: [],
       validation,
+    };
+  }
+  const displayPlaybackOnly = values(answers, "audio").length === 1 && has("audio", "display-audio");
+  const routeValues = values(answers, "audio-route");
+  const extraction = routeValues.filter((value) => value.startsWith("extract-"));
+  const selectedDestinations = routeValues.filter((value) => value.startsWith("route-"));
+  const destinations = displayPlaybackOnly
+    ? selectedDestinations.filter((value) => value !== "route-to-room-amplifier" && value !== "route-to-dante")
+    : selectedDestinations;
+  const route = routeValues.includes("unknown-audio-route") || routeValues.includes("no-programme-audio-route") ? undefined
+    : extraction.length && destinations.length
+      ? `Programme audio is taken from ${phraseList(extraction, DISCOVERY_AUDIO_EXTRACTION_PHRASES)} and delivered to ${phraseList(destinations, DISCOVERY_AUDIO_DESTINATION_PHRASES)}.`
+      : extraction.length
+        ? `Programme audio is taken from ${phraseList(extraction, DISCOVERY_AUDIO_EXTRACTION_PHRASES)}; where it must arrive is not recorded yet.`
+        : destinations.length
+          ? `Programme audio must reach ${phraseList(destinations, DISCOVERY_AUDIO_DESTINATION_PHRASES)}; where it is taken from is not recorded yet.`
+          : undefined;
+  const requiredScope: DiscoveryAudioScope[] = [];
+  const add = (key: string, description: string, notes: string) => requiredScope.push({ key, description, notes });
+  // Capturing an additional send does not change the room's playback hardware.
+  function addProgrammeHandoffs() {
+    if (destinations.includes("route-to-uc-host")) add("usb-audio", "USB audio bridge between the programme path and the UC host", "Confirm which device owns the USB audio endpoint, whether programme audio and the far end share one device, the sample rate and the AEC reference. A USB audio bridge is not a USB peripheral switch: a room that also needs camera and touch USB needs both.");
+    if (destinations.includes("route-to-recorder")) add("recording", "Independent recording or streaming mix feed", "Define whether the recording follows the room mix or needs its own, and provide the send, level control and cabling to the recorder or streaming host.");
+  }
+  const routeValidation: string[] = [];
+  if (routeValues.includes("unknown-audio-route")) routeValidation.push("Confirm the programme-audio route: the extraction point and every destination.");
+  if (destinations.length && !extraction.length) routeValidation.push("Confirm where programme audio is extracted: a destination is recorded without the point the sound is taken from.");
+  if (extraction.length && !destinations.length) routeValidation.push("Confirm where the extracted programme audio must arrive.");
+  if (displayPlaybackOnly) {
+    const playbackPath = "Programme audio follows the video feed to each display.";
+    addProgrammeHandoffs();
+    if (has("uc-audio-processing", "dsp-aec-automix") && !has("uc-microphones", "no-microphones")) {
+      add("processing", "Microphone mixing and echo cancellation", "Verify microphone feeds, the conferencing host and its far-end echo reference. Programme playback uses the displays.");
+    }
+    if (selectedDestinations.length !== destinations.length) {
+      routeValidation.push("Confirm whether programme sound also needs an amplifier or audio network. Playback is currently set to the display speakers.");
+    }
+    return {
+      direction: "Programme playback uses the display speakers.",
+      basis: notes["audio-route"] || "Display speakers selected for the room.",
+      signalPath: playbackPath,
+      zoning: "Playback follows the selected content at each display.",
+      requiredScope,
+      validation: routeValidation,
+      route: routeValues.length ? route : playbackPath,
+      extraction: route ? extraction[0] : undefined,
+      destinations: route && destinations.length ? destinations : undefined,
     };
   }
   const uc = has("uc-purpose", "video-conferencing") || has("uc-purpose", "conferencing-recording");
@@ -85,13 +135,8 @@ export function deriveDiscoveryAudioDesign(answers: Answers, notes: Record<strin
   // listening-area questions that follow it.
   const split = has("audio-programme", "separate-speech-programme");
   const line = !full && (zones || has("audio-programme", "speech-background"));
-  const routeValues = values(answers, "audio-route");
-  const extraction = routeValues.filter((value) => value.startsWith("extract-"));
-  const destinations = routeValues.filter((value) => value.startsWith("route-"));
   const dante = has("audio", "dante-network-audio") || has("uc-microphone-connection", "dante-microphone-path") || destinations.includes("route-to-dante");
   const integrated = uc && has("uc-audio-processing", "direct-integrated-audio") && !zones && !deep && !split;
-  const requiredScope: DiscoveryAudioScope[] = [];
-  const add = (key: string, description: string, scope: string) => requiredScope.push({ key, description, notes: scope });
   let direction: string;
   if (cinema) {
     direction = "A surround loudspeaker system and AV receiver/processor match the explicit cinema requirement.";
@@ -116,33 +161,17 @@ export function deriveDiscoveryAudioDesign(answers: Answers, notes: Record<strin
   const zoning = combine ? "Each partition needs independent source, volume, mute and microphone routing, with partition-aware combined presets."
     : zones ? "Each named area independently selects its programme feed and controls level/mute; video changes must not alter unrelated audio zones."
       : "One selected programme feeds the room; confirm whether separate speech, recording or assistive-listening mixes are also needed.";
-  // What the programme path has to hand over is named separately from the room
-  // playback chain: a USB audio endpoint and a recording send are their own
-  // devices and their own commissioning steps.
-  if (destinations.includes("route-to-uc-host")) add("usb-audio", "USB audio bridge between the programme path and the UC host", "Confirm which device owns the USB audio endpoint, whether programme audio and the far end share one device, the sample rate and the AEC reference. A USB audio bridge is not a USB peripheral switch: a room that also needs camera and touch USB needs both.");
-  if (destinations.includes("route-to-recorder")) add("recording", "Independent recording or streaming mix feed", "Define whether the recording follows the room mix or needs its own, and provide the send, level control and cabling to the recorder or streaming host.");
+  addProgrammeHandoffs();
   if (!integrated) add("processing", uc ? "AEC DSP, microphone interfaces and USB audio bridge" : "Audio mixing, gain management and zone DSP", `${zoning} Count every source input, microphone feed, independent amplifier output and recording/assistive send. Include programme extraction, input interfaces, microphone receivers/preamps and operator controls. ${uc ? "AEC/automixing is required for the conferencing microphone paths; amplifier EQ is not AEC." : "Select automixing, gain levelling, EQ, limiting and delay for the agreed speech/programme task."}`);
   if (dante) add("network", "Dante endpoints, channel licences and managed audio network", "Confirm compatible source/DSP/amplifier endpoints, preamp interfaces, channel counts, clocking, QoS, switch ports and PoE. Video networking does not automatically supply Dante. Compare balanced analogue links for a small local installation.");
   if (uc || reflective || deep || has("room-acoustics", "open-noisy-room") || cinema) add("acoustics", "Acoustic survey and wall/ceiling treatment allowance", "Measure reverberation, background noise and seating coverage. Schedule absorber wall panels, ceiling clouds/baffles or suitable finishes with area, thickness/performance, fixings and installation; coordinate fire/cleaning/access needs. AEC and steerable arrays do not replace treatment. Verify existing absorption before reuse; sound isolation and HVAC noise control require separate building scope where needed.");
   if (has("room-acoustics", "outdoor-exposed")) add("environment", "Environmental protection and outdoor installation allowance", "Confirm weather/temperature ratings, protected enclosures, cable entries, mounting loads and maintenance access for every exposed speaker, interface and amplifier location.");
-  const route = routeValues.includes("unknown-audio-route") || routeValues.includes("no-programme-audio-route") ? undefined
-    : extraction.length && destinations.length
-      ? `Programme audio is taken from ${phraseList(extraction, DISCOVERY_AUDIO_EXTRACTION_PHRASES)} and delivered to ${phraseList(destinations, DISCOVERY_AUDIO_DESTINATION_PHRASES)}.`
-      : extraction.length
-        ? `Programme audio is taken from ${phraseList(extraction, DISCOVERY_AUDIO_EXTRACTION_PHRASES)}; where it must arrive is not recorded yet.`
-        : destinations.length
-          ? `Programme audio must reach ${phraseList(destinations, DISCOVERY_AUDIO_DESTINATION_PHRASES)}; where it is taken from is not recorded yet.`
-          : undefined;
   const signalPath = uc ? "Near-end microphones → AEC DSP or verified integrated device → USB transmit to the active meeting host. Far-end USB return → room playback and AEC reference; exclude that return from the transmit mix. Route local voice lift separately with commissioned gain/delay."
     : "Programme feeds and microphones → input interfaces/mixer/DSP → independent zone amplification or powered specialist arrays → loudspeakers. Provide separate recorded/assistive mixes and align audio with the displayed picture where required.";
   const validation = ["Check the shared room dimensions and site conditions; confirm seating coverage, acoustic conditions and source/listening-zone schedules.", "Quantity-one third-party rows are whole-system allowances; resolve supplier/model, speaker/channel counts, cable circuits and measured treatment area before finalising the system design."];
   for (const key of ["audio-zones", "audio-programme", "room-acoustics"]) if (!values(answers, key).length || values(answers, key).some((v) => v.startsWith("unknown-"))) validation.push(`Confirm ${key === "audio-zones" ? "audio zones and independent source controls" : key === "audio-programme" ? "speech, programme and performance expectations" : "acoustic conditions and existing treatment"}.`);
   if (zones && !notes["audio-zones"]?.trim()) validation.push("Record the number and names of audio zones and their independent source feeds.");
-  // A half-recorded route is a question, not a default: the design must not
-  // assume where sound is taken from, or that it is played anywhere.
-  if (routeValues.includes("unknown-audio-route")) validation.push("Confirm the programme-audio route: the extraction point and every destination.");
-  if (destinations.length && !extraction.length) validation.push("Confirm where programme audio is extracted: a destination is recorded without the point the sound is taken from.");
-  if (extraction.length && !destinations.length) validation.push("Confirm where the extracted programme audio must arrive.");
+  validation.push(...routeValidation);
   if (destinations.length === 1 && destinations[0] === "route-to-display-speakers") validation.push("Confirm the display's own speakers, level and delay are acceptable as the room's programme sound.");
   return { direction, route, extraction: route === undefined ? undefined : extraction[0], destinations: route === undefined || !destinations.length ? undefined : [...destinations], basis: [notes.scale, notes["room-acoustics"], notes["audio-zones"], notes["audio-programme"], notes["audio-route"]].filter(Boolean).join(" ") || "Room dimensions, construction and listening positions remain to be surveyed.", signalPath, zoning, requiredScope, validation };
 }

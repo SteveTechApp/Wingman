@@ -79,6 +79,49 @@ describe("the published surface", () => {
     expect(scanPublishedSurface(root).matches).toEqual([]);
   });
 
+  it("does not mistake a regex-flag colon followed by a word-boundary escape for a drive path", () => {
+    const root = scratchSite({
+      files: {
+        // The minifier can place `i:` directly before `\b` after a regex flag,
+        // which is the shape that failed the real DataManager chunk.
+        "assets/app.js": 'const direction=/\\b(?:in|inputs?)\\b/i:/\\b(?:out|outputs?)\\b/i.test(value);',
+      },
+    });
+
+    expect(scanPublishedSurface(root).matches).toEqual([]);
+  });
+
+  it("does not mistake a short regex flag segment for a drive path", () => {
+    const root = scratchSite({
+      files: {
+        // A one-character slash segment is a regex flag, not a directory.
+        "assets/app.js": 'const y=t?/a/i:/b/i.test(v);',
+      },
+    });
+
+    expect(scanPublishedSurface(root).matches).toEqual([]);
+  });
+
+  it("does not mistake a lower-case regex flag and two letters for a drive path", () => {
+    const root = scratchSite({
+      files: {
+        "assets/app.js": 'const y=t?/a/i:/ab/i.test(v);',
+      },
+    });
+
+    expect(scanPublishedSurface(root).matches).toEqual([]);
+  });
+
+  it("still reports a forward-slash Windows path with real directory segments", () => {
+    const root = scratchSite({
+      files: {
+        "assets/app.js": 'const p="C:/Users/steve/wingman/src/main.tsx";',
+      },
+    });
+
+    expect(scanPublishedSurface(root).matches.map((match) => match.kind)).toContain("absolute-windows");
+  });
+
   it("leaves a data citation alone, which is content rather than a build artefact", () => {
     // Shipped product data cites where a claim came from: `#N` is a row, not a
     // module. A gate that failed on this would be asking the data to stop saying

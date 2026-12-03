@@ -27,6 +27,16 @@ describe("restoreVideowallDraft photo review", () => {
     projectWall.summary = null;
   });
 
+  it("restores legacy full-pair drafts and records the Lite default on new drafts", () => {
+    window.localStorage.setItem(VIDEO_WALL_DRAFT_KEY, JSON.stringify({
+      version: 2, requirements: defaultWallRequirements, selectedId: "nhd500", selectedVariantId: "",
+    }));
+    expect(restoreVideowallDraft(null).variantId).toBe("full");
+
+    rememberVideowallDraft({ requirements: defaultWallRequirements, selectedId: "nhd500" });
+    expect(restoreVideowallDraft(null).variantId).toBe("lite");
+  });
+
   it("brings the review saved with the design back", () => {
     const surveyReview = {
       reviewedAt: REVIEWED_AT,

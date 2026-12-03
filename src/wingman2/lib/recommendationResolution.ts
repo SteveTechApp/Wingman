@@ -84,7 +84,7 @@ export function resolveRecommendationCheck(
   item: string,
   visibleQuestionIds?: ReadonlySet<string>,
 ): RecommendationCheckResolution {
-  const rule = resolutionRules.find((candidate) => candidate.matches.test(item));
+  const rule = isVerificationCheck(item) ? undefined : resolutionRules.find((candidate) => candidate.matches.test(item));
   if (!rule) {
     return {
       category: "Site or technical follow-up",
@@ -103,4 +103,55 @@ export function resolveRecommendationCheck(
     questionIds,
     answerInDiscovery: questionIds.length > 0,
   };
+}
+
+function isVerificationCheck(item: string): boolean {
+  return /^(?:technical evidence required\b|confirm installed route length\b|verify interface compatibility\b)/i.test(item.trim());
+}
+
+const verificationTopics: Record<string, string> = {
+  compatibility: "Signal and connector compatibility",
+  "installation-length": "Cable measurements",
+  network: "AV network checks",
+  "processor-capacity": "Equipment capacity",
+};
+
+export function groupVerificationTopics(items: readonly string[]) {
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    const type = item.match(/^technical evidence required \(([^)]+)\)/i)?.[1] ?? "";
+    const topic = verificationTopics[type] ?? "Other open checks";
+    const group = groups.get(topic) ?? [];
+    group.push(item);
+    groups.set(topic, group);
+  }
+  return [...groups];
+}
+
+function questionKey(text: string): string {
+  return text.toLowerCase().replace(/^confirm\s+/, "")
+    .replace(/\s+[—–-]\s+what is the closest confirmed answer.*$/i, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+export function groupRecommendationChecks<Q extends { id: string; question: string }>(
+  items: readonly string[],
+  questions: readonly Q[],
+  hasAnswer: (id: string) => boolean,
+) {
+  const byId = new Map(questions.map(question => [question.id, question]));
+  const byPrompt = new Map(questions.map(question => [questionKey(question.question), question]));
+  const questionIds = new Set(byId.keys());
+  const roomQuestions = new Map<string, Q>();
+  const verification: string[] = [];
+
+  for (const item of new Set(items)) {
+    const direct = byPrompt.get(questionKey(item));
+    const ids = direct ? [direct.id] : resolveRecommendationCheck(item, questionIds).questionIds;
+    const target = isVerificationCheck(item) ? undefined : ids.find(id => !hasAnswer(id));
+    if (target) roomQuestions.set(target, byId.get(target)!);
+    else verification.push(item);
+  }
+
+  return { roomQuestions: [...roomQuestions.values()], verification };
 }

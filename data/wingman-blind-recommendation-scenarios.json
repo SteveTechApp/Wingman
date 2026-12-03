@@ -25,8 +25,7 @@
           { "sku": "NHD-120-IW-TX", "quantity": 3 },
           { "sku": "NHD-120-RX", "quantity": 6 },
           { "sku": "NHD-CTL-PRO-V2", "quantity": 1 },
-          { "sku": "AMP-2120", "quantity": 1 },
-          { "sku": "SYN-KEY10", "quantity": 1 }
+          { "sku": "AMP-2120", "quantity": 1 }
         ],
         "requiredDependencies": ["avoip-encoder", "avoip-decoder", "avoip-control", "room-audio"],
         "forbidden": ["EX-"],
@@ -50,8 +49,7 @@
       "expected": {
         "architecture": "matrix",
         "bom": [
-          { "sku": "EXP-MX-0402-H2", "quantity": 1 },
-          { "sku": "SYN-KEY10", "quantity": 1 }
+          { "sku": "MX-0404-HDMI", "quantity": 1 }
         ],
         "requiredDependencies": ["matrix"],
         "forbidden": ["NHD-"],
@@ -96,7 +94,7 @@
       },
       "expected": {
         "architecture": "presentation",
-        "bom": [{ "sku": "MX-0402-MST", "quantity": 1 }],
+        "bom": [{ "sku": "MX-0402-MST-V2", "quantity": 1 }],
         "requiredDependencies": ["presentation-core"],
         "forbidden": ["NHD-600"],
         "missingInformation": [],
@@ -117,8 +115,7 @@
       "expected": {
         "architecture": "video-wall",
         "bom": [
-          { "sku": "NHD-0401-MV", "quantity": 1 },
-          { "sku": "SYN-KEY10", "quantity": 1 }
+          { "sku": "NHD-0401-MV", "quantity": 1 }
         ],
         "requiredDependencies": ["wall-processor"],
         "forbidden": ["NHD-600"],
@@ -140,8 +137,7 @@
       "expected": {
         "architecture": "presentation",
         "bom": [
-          { "sku": "MX-0402-MST", "quantity": 1 },
-          { "sku": "SYN-KEY10", "quantity": 1 }
+          { "sku": "MX-0402-MST-V2", "quantity": 1 }
         ],
         "requiredDependencies": ["presentation-core"],
         "forbidden": ["MX-0808"],

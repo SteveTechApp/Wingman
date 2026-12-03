@@ -36,12 +36,11 @@ Each function owns its follow-up path because the facts that decide fit differ:
 
 - **Video wall / multiview:** how displays should present content, then display
   output scale.
-- **Matrix switching:** input/output scale, then independent, mirrored or hybrid
-  routing behaviour.
+- **Matrix switching:** exact source and independently routed display counts,
+  then direct HDMI, HDBaseT receivers, a mixed layout or native NetworkHD.
 - **Signal extension:** whether the path carries video, USB, both or control/audio,
-  then the approximate run distance.
-- **Source duplication:** number of displays, then whether all show the same
-  source or need independent selection.
+  the required USB standard if applicable, then the approximate range or cable length.
+- **Source duplication:** number of displays that share the chosen source.
 - **AV over IP:** endpoint topology, then network bandwidth or latency needs.
 - **Camera systems:** USB, HDMI or IP/NDI interface, then fixed, PTZ or
   conferencing/auto-tracking operation.
@@ -59,9 +58,60 @@ missing match remains an explicit check rather than a claimed specification.
 Explicit processor requirements and output counts are eligibility checks: a
 general video-wall feature does not establish an LED processor, and a matrix's
 output count must meet the selected display range before it can be recommended.
-Connection priorities are a separate step, so an HDMI or USB-C requirement does
-not stand in for the actual job the product must perform. The result explains
-why it surfaced and what the product record still does not confirm.
+The function and each single-choice answer advance on selection. Count forms
+let the rep enter and confirm the related counts together. After the job questions, the finder can ask up to three optional follow-ups.
+Each answer shown has evidence from fewer than all current candidates. The
+option shows the number of products it would keep. Skip an unknown answer or
+see the matches at any point in that follow-up. The rep can refine the
+shortlist on the results page. The result explains why it
+surfaced and which details still need confirmation.
+
+The catalogue summary supplies product identity and known logical output
+counts. A splitter's mirrored outputs belong to one source, while a matrix's
+independently routed outputs count once per display route. A loop or mirrored
+connector adds no independently addressable destination. If the Product Finder
+answers call for separate feeds, the shortlist comes from the matrix range.
+For a matrix search, calculate the number of routed outputs that use the
+selected transport. A 4×4 kit with three HDBaseT routes and one HDMI route
+serves a 3-plus-1 layout. A 4×4 HDBaseT kit with a mirrored HDMI jack serves
+four HDBaseT routes. A chassis slot or an HDMI jack on an included receiver
+adds no independent output at the matrix.
+
+For shared feeds, the optional HDMI splitter requirements cover output
+downscaling, EDID management, the exact HDCP version and the required resolution
+at its refresh rate. Product Finder fetches technical detail for the eligible
+splitters and shows the capabilities each record confirms. Downscaling on every
+output requires explicit per-output evidence. With several requirements
+selected, one SKU must meet them together.
+
+The matches offer optional product requirements from the group that fits the
+requested job. Presentation compares casting methods, room
+peripherals and charging. Extension compares media, endpoint packages and
+signals. Matrices compare connector directions, independently routed capacity
+and processing. NetworkHD compares series, endpoint roles and AV link types.
+Cameras compare streaming, framing and optical zoom. Walls compare canvas
+processing and video formats. Audio compares speaker loads, channel ratings
+and signal processing. USB compares speed, ports and host operation. Control
+compares controller form, interface and port counts.
+
+Finder offers group refinements when documented answers split the eligible
+pool. The installed cable field offers a fixed set of grades and multimode
+fibre. A selected grade or fibre mode requires exact product evidence.
+A requirement combination is checked on the full qualified pool before the
+result is shortened. Candidate details show which specifications the
+catalogue supports, and an undocumented value does not clear a requirement.
+
+The [AV standards reference](../data/av-standards.json) supplies the Glossary
+and relevant Guru answers, including the local fallback. It records technical
+rules, verification checks and primary sources. A standards ceiling or a
+technology family does not establish what an individual SKU can carry.
+
+The extender signal answer carries forward to the matches and refinements. An HDMI
+and USB run asks once for the USB data rate. A run without USB skips that
+question and clears any earlier USB answer. The USB/KVM path asks for the
+same data rate and then the host topology. USB-C port shape and link media
+remain separate choices. Each step uses compact controls, with three optional
+product requirement fields visible at a time.
 
 A USB connector alone does not show that a product extends or switches USB
 devices; that needs product-specific KVM or USB-extension evidence. HDBaseT
@@ -80,7 +130,7 @@ results, including accessory-inclusive browsing, until the rep selects Cable,
 searches for a cable, or enters its exact SKU.
 
 Product Call Cards and Product Positioning are two depths of one product
-workspace. Focused prepares the customer conversation and captures questions;
+workspace. Simplified prepares the customer conversation and captures questions;
 Expert opens the deeper product, technical, competitor and next-step views.
 Both retain the same selected SKU when the rep changes depth.
 
@@ -144,6 +194,23 @@ The draft can carry the customer summary, system architecture, selected products
 and BOM, room/site facts, assumptions and unresolved checks into the printable
 proposal. Unknowns remain visible as checks and readiness items, so the draft is
 not represented as a quote-ready or issued proposal until the rep resolves them.
+
+## Call Coach
+
+Plan a sales call by choosing a WyreStorm product or range. The call plan
+uses the existing product positioning to supply an opening question, checks,
+and a way to explain why the product might help. The rep can add the account
+and a call goal, then copy the plan.
+
+During a call, enter the customer's words to get a tentative readback,
+clarifying questions and a WyreStorm direction to discuss. The interpreter
+uses the shared requirements parser and keeps product selection open until
+the rep has confirmed the details. The microphone uses the browser's speech
+service and appends the transcript to the editable notes. The rep stops the
+microphone and reviews the text before choosing Interpret notes. The rep can
+carry the original notes into Discovery or open Product Finder, Product Call
+Cards or Request Decoder from the related tools. The call draft stays in the
+current browser tab.
 
 ## The test this file exists to answer
 

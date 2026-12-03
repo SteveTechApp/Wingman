@@ -40,7 +40,7 @@ describe("governed spec evidence behind recommendations", () => {
   });
 
   it("marks products without a governed profile as inferred", () => {
-    const evidence = classifyWingmanProduct({ sku: "NHD-500-TX", name: "NetworkHD 500 encoder" }).specEvidence;
+    const evidence = classifyWingmanProduct({ sku: "NHD-999-TX", name: "NetworkHD encoder" }).specEvidence;
 
     expect(evidence.source).toBe("inferred");
     // SKU-derived I/O still resolves so the evidence line is never empty,
@@ -128,5 +128,26 @@ describe("governed spec evidence behind recommendations", () => {
     expect(decisions[0]?.profile.specEvidence.io).toBe("4 in / 2 out");
     expect(decisions[0]?.reasons.join(" ")).toMatch(/I\/O gate passed/);
     expect(decisions[0]?.reasons.join(" ")).toMatch(/USB gate passed/);
+  });
+});
+
+describe("signal formats and physical interfaces", () => {
+  it("keeps SFP fibre separate from explicit 10GbE AV transport", () => {
+    const product = classifyWingmanProduct({
+      sku: "EXF-300-H2",
+      technicalProfile: { transports: ["HDMI", "SFP"], features: [{ id: "sfp" }] },
+    });
+    expect(product.features.network10g).toBe(false);
+  });
+
+  it("qualifies the remote USB path separately from the local USB bus", () => {
+    const product = classifyWingmanProduct({ sku: "NHD-USB-TRX", title: "USB 3.2 Gen 2 local ports; USB 2.0 over IP" });
+    expect(product.features.usb3).toBe(false);
+    expect(product.features.usb2).toBe(true);
+  });
+
+  it("does not read 4K30 4:4:4 as 4K60 4:4:4", () => {
+    const product = classifyWingmanProduct({ sku: "SW-TEST", title: "4K30 4:4:4 HDMI switcher" });
+    expect(product.resolutionRank).toBe(1.5);
   });
 });

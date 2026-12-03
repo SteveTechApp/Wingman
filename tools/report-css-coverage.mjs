@@ -257,8 +257,8 @@ export function renderMarkdown(report) {
 }
 
 async function defaultLaunchBrowser() {
-  const { chromium } = await import("@playwright/test");
-  return chromium.launch();
+  const { launchBrowser } = await import("./lib/browser-launch.mjs");
+  return launchBrowser();
 }
 
 async function nodeAttributes(session, backendNodeId) {

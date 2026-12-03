@@ -14,7 +14,7 @@ import { validateProposalExport } from "./proposalExportValidation";
 import { buildSalesReadinessPackage } from "./salesReadiness";
 
 const matrix = {
-  sku: "MX-0402-MST",
+  sku: "MX-0402-MST-V2",
   title: "Presentation matrix",
   category: "Switching",
   quantity: 1,

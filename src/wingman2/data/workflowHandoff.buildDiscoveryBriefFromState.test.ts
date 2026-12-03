@@ -236,8 +236,9 @@ describe("buildDiscoveryBriefFromState integrity engine", () => {
       meta(),
     );
 
-    // Video-wall route hides UC questions, so fewer underspecified issues than a
-    // meeting-room route with the same number of mapped fields.
+    // Video-wall route hides UC questions, so no UC item survives even though
+    // the mapped fields are the same; the wall's own two questions are the only
+    // ones it adds, which is why the total is not the thing to compare.
     const meetingBrief = buildDiscoveryBriefFromState(
       {
         outcome: "Meeting room",
@@ -250,9 +251,10 @@ describe("buildDiscoveryBriefFromState integrity engine", () => {
       meta(),
     );
 
-    const videoWallMissing = (brief.missingInformation ?? []).length;
-    const meetingMissing = (meetingBrief.missingInformation ?? []).length;
-    expect(videoWallMissing).toBeLessThanOrEqual(meetingMissing);
+    const videoWallMissing = (brief.missingInformation ?? []).join(" ");
+    const meetingMissing = (meetingBrief.missingInformation ?? []).join(" ");
+    expect(meetingMissing).toContain("UC requirement");
+    expect(videoWallMissing).not.toContain("UC requirement");
   });
 
   it("preserves meta.missingItems even when integrity engine has no issues", () => {

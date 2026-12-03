@@ -1,3 +1,8 @@
+import { discoverySourceQuantity, listedDiscoverySourceCount } from "./discoverySourceCount";
+import { readDiscoverySourceInputs, roomAvOutputTypes, sourceInputPositions, sourceInputConnectors } from "./discoverySourceInputs";
+import { deskBoxSummary } from "./discoveryDeskBox";
+import { selectedCameraBridge } from "./discoveryCameraBridges";
+import { isNetworkDistributionExcluded } from "./discoveryNetworkScope";
 import type { ProjectDevice, ProjectLocation, ProjectLocationType } from "./projectTopology";
 
 type DiscoverySourcePlanContext = {
@@ -29,8 +34,8 @@ function hasAnswer(answers: Record<string, unknown>, key: string, expected: stri
 
 function sourceCountFrom(value: unknown): number {
   const source = list(value).join(" ");
-  if (source.includes("nine-plus")) return 4;
-  if (source.includes("five-eight")) return 3;
+  if (source.includes("nine-plus")) return 9;
+  if (source.includes("five-eight")) return 5;
   if (source.includes("two-four")) return 2;
   return 1;
 }
@@ -49,6 +54,11 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
     || sourceWorkflowTypes.includes("wireless-casting-source")
     || sourceTypes.includes("all-source-types");
   const byodConnectionLabels: Record<string, string> = {
+    "byod-hdmi-input": "HDMI for picture and sound",
+    "byod-hdmi-usb-host": "HDMI plus a separate laptop USB host connection",
+    "byod-usbc-mst": "USB-C MST for separate extended desktops",
+    "byod-usbc-input": "USB-C connection for picture and room devices",
+    "byod-usbc-power": "USB-C laptop charging",
     "byod-in-desk-box": "in-desk connection box (IDB)",
     "byod-table-fly-lead": "table fly-lead",
     "byod-wall-plate": "wall plate",
@@ -64,8 +74,8 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
     ? central?.id ?? addLocation("location-central-rack", "Central communications room", "central-rack").id
     : localCupboard?.id ?? rack.id;
   const explicitSourceCount = Number(answers["source-count-exact"]);
-  const sourceCount = Number.isInteger(explicitSourceCount) && explicitSourceCount > 0 && explicitSourceCount <= 256
-    ? explicitSourceCount : sourceCountFrom(answers.sources);
+  const sourceCount = listedDiscoverySourceCount(answers) ?? (Number.isInteger(explicitSourceCount) && explicitSourceCount > 0 && explicitSourceCount <= 256
+    ? explicitSourceCount : sourceCountFrom(answers.sources));
   const sourceDevices: ProjectDevice[] = [];
   const unifiedCommsValues = Array.from(new Set([
     ...list(answers["uc-purpose"]),
@@ -101,176 +111,212 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
   const microphonesOnlyRequired =
     !unifiedCommsInactive &&
     unifiedCommsValues.includes("microphones-only");
+  const streamFeed = list(answers["stream-feed"])[0];
+  const streamNeedsCamera = liveStreamRequired && ["stream-camera", "stream-mixed"].includes(streamFeed);
   const cameraRequiredByUnifiedComms =
     conferencingRequired ||
     recordingRequired ||
-    cameraDistributionRequired;
+    cameraDistributionRequired ||
+    streamNeedsCamera;
+  const presentationOnlyStream = liveStreamRequired && streamFeed === "stream-presentation" &&
+    !cameraRequiredByUnifiedComms && !sourceWorkflowTypes.includes("cameras-production");
   const cameraCountValue = list(answers["uc-camera-count"])[0] ?? "";
   const cameraSelections = list(answers["uc-camera"]);
   const explicitNoCamera = cameraSelections.includes("no-camera-source");
-  const cameraQuantity = cameraCountValue === "two-cameras"
+  const exactCameraCount = Number(answers["camera-count-exact"]);
+  const hasExactCameraCount = Number.isInteger(exactCameraCount) && exactCameraCount > 0 && exactCameraCount <= 256;
+  const cameraQuantity = hasExactCameraCount ? exactCameraCount : cameraCountValue === "two-cameras"
     ? 2
     : cameraCountValue === "three-four-cameras"
       ? 4
       : cameraCountValue === "five-plus-cameras"
         ? 5
         : 1;
-  const multiCameraRequired = cameraQuantity > 1;
-  const multiCameraPath = list(answers["uc-multi-camera-path"])[0] ?? "";
-  const ndiMultiCamera = multiCameraRequired && multiCameraPath === "multi-camera-ndi";
-  const standardMultiCamera = multiCameraRequired && multiCameraPath === "multi-camera-non-ndi";
-  const ndiCameraSelected = cameraSelections.includes("ndi-network-camera");
-
-  if (
-    sourceTypes.some(
-      (item) =>
-        item === "mixed-hdmi-usbc" ||
-        item === "laptops-wireless-inputs" ||
-        item === "all-source-types",
-    ) ||
-    sourceWorkflowTypes.includes("user-laptops") || /laptop|byod|byom|usb-c/.test(blob)
-  ) {
-    sourceDevices.push(addDevice({
-      id: "device-user-laptop",
-      name: "User laptop / BYOD source",
-      category: "source",
-      locationId: table.id,
-      quantity: 1,
-      thirdParty: true,
-      status: "assumed",
-      ...(byodConnectionNote ? { notes: `Requested BYOD connection point: ${byodConnectionNote}. Confirm interface, reach, containment and installation details during design/site survey.` } : {}),
-    }));
-  }
-
-  if (wirelessConnectionSelected) {
-    sourceDevices.push(addDevice({
-      id: "device-wireless-receiver",
-      name: "Wireless presentation receiver",
-      category: "source",
-      locationId: sourceRackLocationId,
-      quantity: 1,
-      thirdParty: true,
-      status: "assumed",
-    }));
-  }
-
-  if (sourceTypes.includes("network-video-sources")) {
-    sourceDevices.push(addDevice({
-      id: "device-local-source-tbc",
-      name: "Local fixed or user presentation source TBC",
-      category: "source",
-      locationId: table.id,
-      quantity: 1,
-      thirdParty: true,
-      status: "unknown",
-      notes:
-        "Confirm whether the local source is fixed HDMI, user HDMI, USB-C or wireless presentation.",
-    }));
-
-    sourceDevices.push(addDevice({
-      id: "device-network-video-source",
-      name: /ndi/.test(blob)
-        ? "NDI / network video source"
-        : "AV-over-IP / network video source",
-      category: "network-video-source",
-      locationId: remoteRoom?.id ?? remoteBuilding?.id ?? network?.id ?? central?.id ?? rack.id,
-      quantity: 1,
-      thirdParty: true,
-      status: "assumed",
-      notes:
-        "Confirm the network video format, ownership, encoder/decoder or bridge requirement and routing destination.",
-    }));
-  }
-
-  const workflowSourceDefinitions: Record<string, { name: string; category: string; locationId: string }> = {
-    "room-pc-uc-source": { name: "Room PC / UC appliance", category: "source", locationId: sourceRackLocationId },
-    "signage-media-players": { name: "Signage / media player", category: "source", locationId: sourceRackLocationId },
-    "broadcast-tv-feeds": { name: "Broadcast / TV / live-event feed", category: "source", locationId: sourceRackLocationId },
-    "teaching-visualisers": { name: "Lectern / visualiser / teaching source", category: "source", locationId: table.id },
-    "operational-workstations": { name: "Operational workstation / dashboard", category: "source", locationId: table.id },
-    "cameras-production": { name: "Camera / production feed", category: "camera", locationId: ceiling?.id ?? front.id },
-    "specialist-simulation-medical": { name: "Specialist / simulation / clinical source", category: "source", locationId: table.id },
-    "network-remote-feeds": { name: "Network / remote-room source feed", category: "network-video-source", locationId: remoteRoom?.id ?? remoteBuilding?.id ?? network?.id ?? central?.id ?? rack.id },
-    "mobile-tablet-sources": { name: "Customer phone / tablet source", category: "source", locationId: table.id },
-    "customer-existing-source": { name: "Existing customer source — identify model and interface", category: "source", locationId: sourceRackLocationId },
-    "other-source": { name: "Other source — identify device and interface", category: "source", locationId: sourceRackLocationId },
-  };
-  sourceWorkflowTypes.forEach((value) => {
-    const definition = workflowSourceDefinitions[value];
-    if (!definition || sourceDevices.some((device) => device.name === definition.name)) return;
-    sourceDevices.push(addDevice({
-      id: `device-workflow-${value}`,
-      ...definition,
-      quantity: 1,
-      thirdParty: true,
-      status: "assumed",
-      notes: [
-        "Confirm quantity, interfaces, operating role, control and every destination for this application-specific source.",
-        notes["source-device-workflows"] ? `Customer source details: ${notes["source-device-workflows"]}` : "",
-        (value === "user-laptops" || value === "mobile-tablet-sources") && byodConnectionNote
-          ? `Requested BYOD connection point: ${byodConnectionNote}. Confirm interface, reach, containment and installation details during design/site survey.`
-          : "",
-      ].filter(Boolean).join(" "),
-    }));
-  });
-
-  const fixedSourcesExpected = sourceTypes.some((item) =>
-    ["fixed-hdmi-sources", "mixed-hdmi-usbc", "all-source-types"].includes(item),
+  const legacyCameraSourceSelected = sourceTypes.some(value =>
+    value === "cameras-ndi-network-streams" || value === "all-source-types");
+  // A presentation-only stream establishes the video source. Retained notes
+  // and stale camera counts from an earlier scope cannot add a camera or bridge.
+  const generateRoomCamera = legacyCameraSourceSelected || (
+    !unifiedCommsInactive && !presentationOnlyStream && !explicitNoCamera &&
+    (cameraRequiredByUnifiedComms || cameraSelections.length > 0 || /ndi|ptz|camera/.test(blob))
   );
-  const sourceProfileOpen = sourceTypes.length === 0 || sourceTypes.includes("unknown-source-connectors");
-  const sourcePositionsToIdentify = Math.max(0, sourceCount - sourceDevices.length);
-  // Counted sources remain visible as placeholders when the user has named
-  // some device families but not the complete quantity. A family selection
-  // must not imply that every input has already been identified.
-  const addUnspecifiedSourcePositions = sourcePositionsToIdentify > 0;
-  if (addUnspecifiedSourcePositions) {
-    for (let index = 0; index < sourcePositionsToIdentify; index += 1) {
-      const position = sourceDevices.length + index + 1;
+  const multiCameraRequired = generateRoomCamera && cameraQuantity > 1;
+  const multiCameraPath = list(answers["uc-multi-camera-path"])[0] ?? "";
+  const cameraBridge = selectedCameraBridge({
+    path: multiCameraPath, cameraTypes: cameraSelections, quantity: cameraQuantity,
+    quantityOpen: !multiCameraRequired || (cameraCountValue === "five-plus-cameras" && !hasExactCameraCount),
+    networkExcluded: isNetworkDistributionExcluded(answers["network-path"]),
+  });
+  const ndiMultiCamera = cameraBridge.kind === "networkHd";
+  const standardMultiCamera = cameraBridge.kind === "wired";
+  const ndiUcCamera = cameraBridge.kind === "ndiUc" && cameraBridge.input === "ndi";
+  const ndiCameraSelected = cameraSelections.includes("ndi-network-camera");
+  const ndiCamera = ndiMultiCamera || ndiUcCamera || (ndiCameraSelected && cameraBridge.input === "ndi");
+  const wiredPtz = standardMultiCamera && !cameraSelections.includes("fixed-usb-camera");
+  const cameraSku = ndiCamera ? "CAM-210-NDI-PTZ" : wiredPtz ? "CAM-420-PTZ" : undefined;
+
+  const physicalInputs = readDiscoverySourceInputs(answers["physical-source-inputs"]).filter(row => row.name.trim() || row.type);
+  if (physicalInputs.length) {
+    physicalInputs.forEach((row, index) => {
+      const position = sourceInputPositions.find(option => option.value === row.position);
+      const location = addLocation(`location-source-${row.position}`, position?.label ?? "Position to confirm", position?.value ?? "unknown");
+      const connector = sourceInputConnectors.find(option => option.value === row.connector);
+      const outbound = roomAvOutputTypes.has(row.type);
+      const name = row.name.trim() || `${outbound ? "Output feed" : "Source input"} ${index + 1}`;
       sourceDevices.push(addDevice({
-        id: `device-unconfirmed-source-${position}`,
-        name: fixedSourcesExpected
-          ? `Fixed room source ${position} — model and connector to confirm`
-          : `Unspecified source ${position} — type to confirm`,
+        id: `device-input-${row.id}`, name, category: outbound ? "feed-output" : "source", signalRole: outbound ? "destination" : "source",
+        locationId: location.id, quantity: 1, thirdParty: true, status: "unknown",
+        notes: row.deskBox ? deskBoxSummary(row.deskBox) : undefined,
+        ports: !row.deskBox && connector && connector.value !== "unknown" ? [
+          { id: outbound ? "input" : "output", name: connector.label, connector: connector.label, direction: outbound ? "input" : "output", services: ["video"], status: "assumed" },
+        ] : [],
+      }));
+    });
+  } else {
+    if (
+      sourceTypes.some(
+        (item) =>
+          item === "mixed-hdmi-usbc" ||
+          item === "laptops-wireless-inputs" ||
+          item === "all-source-types",
+      ) ||
+      sourceWorkflowTypes.includes("user-laptops") || (!sourceWorkflowTypes.length && /\b(?:laptop|byod|byom|usb-c)\b/.test(blob))
+    ) {
+      sourceDevices.push(addDevice({
+        id: "device-user-laptop",
+        name: "User laptop / BYOD source",
         category: "source",
-        locationId: sourceRackLocationId,
-        quantity: 1,
+        locationId: byodConnectionChoices.includes("byod-lectern-panel") ? addLocation("location-lectern", "Lectern", "lectern").id : table.id,
+        quantity: discoverySourceQuantity(answers, "user-laptops"),
         thirdParty: true,
-        status: sourceProfileOpen ? "unknown" : "assumed",
-        notes: "Planning placeholder only; confirm the source type, quantity, connector and physical location before product selection.",
+        status: "assumed",
+        ...(byodConnectionNote ? { notes: `Requested BYOD connection point: ${byodConnectionNote}. Confirm interface, reach, containment and installation details during design/site survey.` } : {}),
       }));
     }
+
+    if (wirelessConnectionSelected) {
+      sourceDevices.push(addDevice({
+        id: "device-wireless-receiver",
+        name: "Wireless presentation receiver",
+        category: "source",
+        locationId: sourceRackLocationId,
+        quantity: discoverySourceQuantity(answers, "wireless-casting-source"),
+        thirdParty: true,
+        status: "assumed",
+      }));
+    }
+
+    if (sourceTypes.includes("network-video-sources")) {
+      sourceDevices.push(addDevice({
+        id: "device-local-source-tbc",
+        name: "Local fixed or user presentation source TBC",
+        category: "source",
+        locationId: table.id,
+        quantity: 1,
+        thirdParty: true,
+        status: "unknown",
+        notes:
+          "Confirm whether the local source is fixed HDMI, user HDMI, USB-C or wireless presentation.",
+      }));
+
+      sourceDevices.push(addDevice({
+        id: "device-network-video-source",
+        name: /ndi/.test(blob)
+          ? "NDI / network video source"
+          : "AV-over-IP / network video source",
+        category: "network-video-source",
+        locationId: remoteRoom?.id ?? remoteBuilding?.id ?? network?.id ?? central?.id ?? rack.id,
+        quantity: 1,
+        thirdParty: true,
+        status: "assumed",
+        notes:
+          "Confirm the network video format, ownership, encoder/decoder or bridge requirement and routing destination.",
+      }));
+    }
+
+    const workflowSourceDefinitions: Record<string, { name: string; category: string; locationId: string }> = {
+      "room-pc-uc-source": { name: "Room PC / UC appliance", category: "source", locationId: sourceRackLocationId },
+      "signage-media-players": { name: "Signage / media player", category: "source", locationId: sourceRackLocationId },
+      "broadcast-tv-feeds": { name: "Broadcast / TV / live-event feed", category: "source", locationId: sourceRackLocationId },
+      "teaching-visualisers": { name: "Lectern / visualiser / teaching source", category: "source", locationId: table.id },
+      "operational-workstations": { name: "Operational workstation / dashboard", category: "source", locationId: table.id },
+      "cameras-production": { name: "Camera / production feed", category: "camera", locationId: ceiling?.id ?? front.id },
+      "specialist-simulation-medical": { name: "Specialist / simulation / clinical source", category: "source", locationId: table.id },
+      "network-remote-feeds": { name: "Network / remote-room source feed", category: "network-video-source", locationId: remoteRoom?.id ?? remoteBuilding?.id ?? network?.id ?? central?.id ?? rack.id },
+      "mobile-tablet-sources": { name: "Customer phone / tablet source", category: "source", locationId: table.id },
+      "customer-existing-source": { name: "Existing customer source — identify model and interface", category: "source", locationId: sourceRackLocationId },
+      "other-source": { name: "Other source — identify device and interface", category: "source", locationId: sourceRackLocationId },
+    };
+    sourceWorkflowTypes.forEach((value) => {
+      const definition = workflowSourceDefinitions[value];
+      if (!definition || sourceDevices.some((device) => device.name === definition.name)) return;
+      sourceDevices.push(addDevice({
+        id: `device-workflow-${value}`,
+        ...definition,
+        quantity: discoverySourceQuantity(answers, value),
+        thirdParty: true,
+        status: "assumed",
+        notes: [
+          "Confirm quantity, interfaces, operating role, control and every destination for this application-specific source.",
+          notes["source-device-workflows"] ? `Customer source details: ${notes["source-device-workflows"]}` : "",
+          (value === "user-laptops" || value === "mobile-tablet-sources") && byodConnectionNote
+            ? `Requested BYOD connection point: ${byodConnectionNote}. Confirm interface, reach, containment and installation details during design/site survey.`
+            : "",
+        ].filter(Boolean).join(" "),
+      }));
+    });
+
+    const fixedSourcesExpected = sourceTypes.some((item) =>
+      ["fixed-hdmi-sources", "mixed-hdmi-usbc", "all-source-types"].includes(item),
+    );
+    const sourceProfileOpen = sourceTypes.length === 0 || sourceTypes.includes("unknown-source-connectors");
+    const capturedSourceQuantity = sourceDevices.reduce((total, device) => total + (device.signalRole === "destination" ? 0 : device.quantity), 0);
+    const sourcePositionsToIdentify = Math.max(0, sourceCount - capturedSourceQuantity);
+    // Counted sources remain visible as placeholders when the user has named
+    // some device families but not the complete quantity. A family selection
+    // must not imply that every input has already been identified.
+    const addUnspecifiedSourcePositions = sourcePositionsToIdentify > 0;
+    if (addUnspecifiedSourcePositions) {
+      for (let index = 0; index < sourcePositionsToIdentify; index += 1) {
+        const position = sourceDevices.length + index + 1;
+        sourceDevices.push(addDevice({
+          id: `device-unconfirmed-source-${position}`,
+          name: fixedSourcesExpected
+            ? `Fixed room source ${position} — model and connector to confirm`
+            : `Unspecified source ${position} — type to confirm`,
+          category: "source",
+          locationId: sourceRackLocationId,
+          quantity: 1,
+          thirdParty: true,
+          status: sourceProfileOpen ? "unknown" : "assumed",
+          notes: "Planning placeholder only; confirm the source type, quantity, connector and physical location before product selection.",
+        }));
+      }
+    }
+
   }
 
-  const legacyCameraSourceSelected = sourceTypes.some(
-    (item) =>
-      item === "cameras-ndi-network-streams" ||
-      item === "all-source-types",
-  );
-
-  if (
-    legacyCameraSourceSelected ||
-    (!unifiedCommsInactive && !explicitNoCamera && /ndi|ptz|camera/.test(blob)) ||
-    cameraRequiredByUnifiedComms ||
-    (cameraSelections.length > 0 && !explicitNoCamera)
-  ) {
+  if (generateRoomCamera) {
     sourceDevices.push(addDevice({
       id: "device-camera",
       name:
-        ndiMultiCamera
+        ndiMultiCamera || ndiUcCamera
           ? "CAM-210-NDI-PTZ camera"
-          : standardMultiCamera
+          : wiredPtz
             ? "CAM-420-PTZ camera"
-            : ndiCameraSelected
+            : ndiCamera
               ? "CAM-210-NDI-PTZ NDI camera"
-            : legacyCameraSourceSelected || /ndi/.test(blob)
+            : ndiCameraSelected && cameraBridge.kind === "ndiUc"
+              ? "Mixed cameras — confirm per-unit interfaces"
+            : legacyCameraSourceSelected || (!cameraSelections.length && /ndi/.test(blob))
               ? "NDI / network camera"
               : "Room camera",
       category: "camera",
       locationId: ceiling?.id ?? front.id,
       quantity: cameraQuantity,
-      manufacturer: ndiMultiCamera || standardMultiCamera || ndiCameraSelected ? "WyreStorm" : undefined,
-      sku: ndiMultiCamera || ndiCameraSelected ? "CAM-210-NDI-PTZ" : standardMultiCamera ? "CAM-420-PTZ" : undefined,
-      thirdParty: !(ndiMultiCamera || standardMultiCamera),
+      manufacturer: cameraSku ? "WyreStorm" : undefined,
+      sku: cameraSku,
+      thirdParty: !cameraSku,
       status: cameraCountValue === "unknown-camera-count" ? "unknown" : "assumed",
       notes:
         cameraRequiredByUnifiedComms
@@ -304,7 +350,7 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
     cameraQuantity,
     multiCameraRequired,
     ndiMultiCamera,
-    standardMultiCamera,
+    cameraBridge,
     explicitNoCamera,
   };
 }

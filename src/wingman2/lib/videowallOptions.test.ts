@@ -3,12 +3,19 @@ import { describe, expect, it } from "vitest";
 import { MAX_BLEND_OVERLAP_MM, MIN_PROJECTOR_IMAGE_SHARE, assessVideowallOptions, defaultWallRequirements, validateWallRequirements, wallAspectWarning, wallBlendOverlapMm, wallCanvasAspect, wallCanvasPlan, wallDisplayFeedCount, wallDisplayFeeds, wallFeedSummaryText, wallPanelRangeText, wallProjectorSplits, wallResolutionBudget, wallResolutionSummary, type WallRequirements } from "./videowallOptions";
 const assess = (id: string, changes: Partial<WallRequirements> = {}) => assessVideowallOptions({ ...defaultWallRequirements, ...changes }).find(option => option.id === id)!;
 describe("videowall design options", () => {
+  it("orders one decoder for each independently fed LCD group", () => {
+    const grouped = { application: "lcd-grouped", columns: 4, rows: 2, displayFeeds: 2,
+      sources: 6, network: "1g", sourceLocation: "distributed", feedPath: "avoip-decoder" } as const;
+    const option = assess("nhd500", grouped);
+    expect(option.blockers).toEqual([]);
+    expect(option.equipment).toContainEqual(expect.objectContaining({ sku: "NHD-500-E-RX", quantity: 2 }));
+  });
   it("sizes per-panel receivers and excludes undersized matrices", () => {
     const changes = { columns: 3, rows: 3, sources: 6 };
     expect(assess("mx-0404-scl", changes).blockers).toHaveLength(2);
     expect(assess("mx-0812-scl", changes).blockers).toEqual([]);
     expect(assess("nhd500", changes).equipment).toEqual(expect.arrayContaining([
-      expect.objectContaining({ sku: "NHD-500-TX", quantity: 6 }), expect.objectContaining({ sku: "NHD-500-RX", quantity: 9 }),
+      expect.objectContaining({ sku: "NHD-500-E-TX", quantity: 6 }), expect.objectContaining({ sku: "NHD-500-E-RX", quantity: 9 }),
     ]));
   });
   it("does not confuse one composed output with independent panel feeds", () => {
@@ -29,23 +36,53 @@ describe("videowall design options", () => {
     expect(result.path.at(-1)).toContain("one projector");
     expect(assess("nhd600", { network: "1g" }).blockers).toHaveLength(1);
   });
+  it("sizes the 600-series design from the distinct sources and decoder feeds", () => {
+    const changes = {
+      application: "led", network: "10g", sources: 8, windows: 16, layout: "custom", customMode: "fixed",
+    } as const;
+    const led = assess("nhd600", { ...changes, feedPath: "nhd600" });
+    expect(led.blockers).toEqual([]);
+    expect(led.equipment[0].quantity).toBe(9);
+    expect(led.checks.join(" ")).toContain("16 windows using 8 distinct sources");
+    expect(assess("nhd600", { ...changes, windows: 17 }).blockers.join(" ")).toContain("from 1 to 16");
+    expect(assess("nhd150", changes).blockers.join(" ")).toContain("NetworkHD 600 source reuse");
+    expect(assess("nhd150", { ...changes, network: "1g", customMode: "floating", sources: 3, windows: 4 }).blockers.join(" ")).toContain("available source count");
+
+    const lcd = assess("nhd600", {
+      application: "lcd-direct", network: "10g", feedPath: "avoip-per-panel", layout: "independent",
+      columns: 3, rows: 3, windows: 9, sources: 8,
+    });
+    expect(lcd.blockers).toEqual([]);
+    expect(lcd.equipment[0].quantity).toBe(17);
+    expect(lcd.checks.join(" ")).toContain("144 window positions");
+  });
   it("requires a real HDMI composition stage for 500-series multiview", () => {
     const changes = { application: "lcd-loop", sources: 8, windows: 4, layout: "quad" } as const;
     expect(assess("nhd500", changes).blockers.join(" ")).toContain("external multiview");
     const hybrid = assess("nhd500-multiview", changes);
     expect(hybrid.blockers).toEqual([]);
     expect(hybrid.equipment).toEqual(expect.arrayContaining([
-      expect.objectContaining({ sku: "NHD-500-TX", quantity: 8 }),
-      expect.objectContaining({ sku: "NHD-500-RX", quantity: 4 }),
+      expect.objectContaining({ sku: "NHD-500-E-TX", quantity: 8 }),
+      expect.objectContaining({ sku: "NHD-500-E-RX", quantity: 4 }),
       expect.objectContaining({ sku: "NHD-0401-MV", quantity: 1 }),
     ]));
   });
   it("rejects invalid counts, unsupported composition and network requirements", () => {
-    for (const sources of [0, -1, 1.5, NaN, Infinity, 65]) expect(assessVideowallOptions({ ...defaultWallRequirements, sources }).every(option => option.blockers.length)).toBe(true);
+    for (const sources of [0, -1, 1.5, NaN, Infinity, 1001]) expect(assessVideowallOptions({ ...defaultWallRequirements, sources }).every(option => option.blockers.length)).toBe(true);
     expect(assess("hdmi-multiview", { application: "projection", sources: 5 }).blockers.join(" ")).toContain("upstream switching");
     expect(assess("nhd500", { network: "none" }).blockers).toHaveLength(1);
     expect(assess("mx-0812-scl", { layout: "quad", windows: 4 }).blockers.join(" ")).toContain("per-panel cropping");
     expect(assess("mx-0404-scl", { sourceLocation: "distributed" }).blockers.join(" ")).toContain("Remote source transport");
+  });
+  it("sizes independent NetworkHD feeds without applying compositor or matrix limits", () => {
+    const changes = {
+      columns: 5, rows: 4, sources: 80, windows: 20, layout: "independent",
+    } as const;
+    const network = assess("nhd600", { ...changes, network: "10g", feedPath: "avoip-per-panel" });
+    expect(network.blockers).toEqual([]);
+    expect(network.equipment[0]).toMatchObject({ sku: "NHD-600-TRX", quantity: 100 });
+    expect(network.checks.join(" ")).toContain("inter-switch uplink capacity");
+    expect(assess("mx-0812-scl", changes).blockers.join(" ")).toContain("physical inputs");
   });
   it("does not recommend retired products and supplies manufacturer evidence", () => {
     const options = assessVideowallOptions(defaultWallRequirements);
@@ -77,6 +114,26 @@ describe("videowall design options", () => {
     expect(wallAspectWarning({ ...wide, application: "led" })).toBeNull();
     expect(wallAspectWarning({ ...wide, layout: "quad", windows: 4, sources: 4 })).toContain("window");
     expect(assessVideowallOptions(wide).every(option => option.checks.some(check => check.includes("32:9")))).toBe(true);
+  });
+
+  it("qualifies decoder output and grouping on an ultrawide canvas", () => {
+    const wide = { application: "lcd-loop", columns: 4, rows: 2, network: "1g", sourceLocation: "distributed",
+      sources: 6, sourceResolution: "4k30", layout: "custom", customMode: "floating", windows: 4 } as const;
+    const multiview = assess("nhd150", { ...wide, feedPath: "nhd150" });
+    expect(multiview.blockers).toEqual([]);
+    expect(multiview.checks).toEqual(expect.arrayContaining([
+      expect.stringContaining("32:9 (15360 × 4320 pixels)"),
+      expect.stringContaining("size each window to match its source"),
+      expect.stringContaining("one decoder per screen"),
+      expect.stringMatching(/two 2 × 2 groups.*1 × 2 signage column/),
+    ]));
+
+    const single = { ...wide, feedPath: "avoip-decoder", layout: "single", windows: 1 } as const;
+    expect(assess("nhd500", single).checks.join(" ")).toContain("use content made for the full wall size");
+    expect(assess("nhd500", { ...single, columns: 2, displayCustom: true, displayWidth: 1920, displayHeight: 1200 })
+      .checks.some(check => check.startsWith("The full wall is"))).toBe(false);
+    expect(assess("nhd500", { ...single, application: "lcd-direct", feedPath: "avoip-per-panel", layout: "independent" })
+      .checks.some(check => check.startsWith("The full wall is"))).toBe(false);
   });
   it("separates recalled fixed layouts from floating drag-and-drop windows", () => {
     const base = {
@@ -197,12 +254,12 @@ describe("videowall design options", () => {
     });
     expect(presetAgain.display).toEqual({ width: 3840, height: 2160 });
 
-    // A 16:10 panel array is not a 16:9 canvas.
+    // 16:10 is a common source shape and reduces to 8:5.
     const aspect = wallCanvasAspect({
       ...defaultWallRequirements, columns: 2, rows: 2,
       displayCustom: true, displayWidth: 2560, displayHeight: 1600,
     });
-    expect(aspect.standard).toBe(false);
+    expect(aspect.standard).toBe(true);
     expect(aspect.label).toBe("8:5");
     expect(wallCanvasAspect(defaultWallRequirements)).toMatchObject({ label: "16:9", standard: true });
 

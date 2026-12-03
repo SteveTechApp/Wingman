@@ -2,6 +2,7 @@ import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "../pag
 import { canonicalDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
 import { findStrandedQuickStartDefaults, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryNormaliseAnswerList } from "../pages/discovery/discoveryAnswerUtils";
 import { findQuickStartApplicationDrift, plainLanguageLabels } from "../pages/discovery/discoveryQuickStart";
+import { DISPLAY_FEED_MAXIMUM, isStandalonePrimaryDisplay, minimumDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
 
 export type DiscoveryIssueKind = "contradiction" | "underspecified" | "stranded" | "drift";
 
@@ -219,8 +220,10 @@ export function evaluateDiscoveryDecisionIntegrity(
   // an LCD/LED wall; a single flat panel or projector cannot also be a wall.
   const singleDisplay = has(answers, "displays", "one-display") && !values(answers, "displays").some((value) => value !== "one-display");
   const primaryDisplay = values(answers, "primary-display")[0] ?? "";
-  const knownNonWallPrimary = ["single-large-flat-panel", "dual-large-flat-panels", "three-large-flat-panels", "single-projector", "dual-projectors"].includes(primaryDisplay);
-  if (has(answers, "opportunity", "av-over-ip") && has(answers, "network-path", "no-network-distribution")) {
+  const knownNonWallPrimary = isStandalonePrimaryDisplay(primaryDisplay);
+  if (has(answers, "opportunity", "av-over-ip") &&
+      !has(answers, "environment-inferred-opportunity", "av-over-ip") &&
+      has(answers, "network-path", "no-network-distribution")) {
     addContradiction(
       ["opportunity", "network-path"],
       "Network path contradicts distributed video",
@@ -245,39 +248,14 @@ export function evaluateDiscoveryDecisionIntegrity(
     );
   }
 
-  const outputRanges: Record<string, { min: number; max: number }> = {
-    "one-display": { min: 1, max: 1 },
-    "two-displays": { min: 2, max: 2 },
-    "three-eight-displays": { min: 3, max: 8 },
-    "nine-plus-displays": { min: 9, max: Number.POSITIVE_INFINITY },
-    "video-wall-output": { min: 1, max: 1 },
-  };
-  const primaryMinimum: Record<string, number> = {
-    "single-large-flat-panel": 1,
-    "dual-large-flat-panels": 2,
-    "three-large-flat-panels": 3,
-    "single-projector": 1,
-    // Two projectors can blend onto one canvas, so one processor feed remains valid.
-    "dual-projectors": 1,
-    "lcd-video-wall": 1,
-    "led-video-wall": 1,
-    "other-primary-display": 1,
-  };
-  const repeaterMinimum: Record<string, number> = {
-    "no-repeater-displays": 0,
-    "one-two-repeater-displays": 1,
-    "three-four-repeater-displays": 3,
-    "five-eight-repeater-displays": 5,
-    "nine-plus-repeater-displays": 9,
-  };
-  const outputRange = outputRanges[values(answers, "displays")[0] ?? ""];
-  const mainMinimum = primaryMinimum[primaryDisplay];
-  const extraMinimum = repeaterMinimum[values(answers, "repeater-displays")[0] ?? ""];
-  if (outputRange && mainMinimum !== undefined && extraMinimum !== undefined && mainMinimum + extraMinimum > outputRange.max) {
+  const exactFeeds = Number(values(answers, "display-count-exact")[0]);
+  const maxFeeds = Math.min(DISPLAY_FEED_MAXIMUM[values(answers, "displays")[0] ?? ""] ?? Infinity, exactFeeds > 0 ? exactFeeds : Infinity);
+  const minimumFeeds = minimumDiscoveryDisplayFeeds(answers);
+  if (minimumFeeds > maxFeeds) {
     addContradiction(
       ["primary-display", "repeater-displays", "displays"],
       "Display count is below the selected display needs",
-      `The selected primary display arrangement and repeater quantity require at least ${mainMinimum + extraMinimum} video feed endpoints, but the total endpoint selection allows at most ${outputRange.max}.`,
+      `The selected primary display arrangement and repeater quantity require at least ${minimumFeeds} video feed endpoints, but the captured total allows at most ${maxFeeds}.`,
       "Update the total video feed endpoint count, or correct the primary display and repeater selections.",
     );
   }

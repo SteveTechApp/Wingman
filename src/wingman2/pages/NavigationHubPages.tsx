@@ -187,41 +187,7 @@ export function CallCoachPage() {
     workflowTelemetry.start("sales-conversation", { entryRoute: "callCoach" });
   }, []);
 
-  const governedStartingPoints = [
-    routeAction(
-      "productCallCards",
-      "Product-specific call", "Prepare governed product proof and customer-ready talking points.",
-      "Prepare product conversation",
-      { accent: "aqua", linkLabel: "Open product call cards", art: "call-card" },
-    ),
-    routeAction(
-      "discovery",
-      "Discovery / requirement capture", "Capture the room, application and technical requirements before recommending.",
-      "Capture requirements",
-      { accent: "blue", linkLabel: "Start Discovery", art: "room" },
-    ),
-    routeAction(
-      "salesHelper",
-      "Call-out day", "Choose a conversation starting point and carry its context into the next workflow.",
-      "Plan the next call",
-      { accent: "green", linkLabel: "Open Sales Helper", art: "growth" },
-    ),
-    routeAction(
-      "support",
-      "Escalation check", "Find the right specialist path when a conversation needs technical confirmation.",
-      "Check escalation path",
-      { accent: "amber", linkLabel: "Open Support", art: "support" },
-    ),
-  ];
-
-  return <div className="wm-polish-shell">
-    <section className="wm-sh-page-section" aria-label="Call Coach workflows">
-      <PagedItems items={governedStartingPoints} pageSize={4} resetKey="call-coach">{(pageItems) => (<div className="wm-sh-card-grid wm-polish-grid">
-        {pageItems.map((item) => <HubCard key={item.routeKey} item={item} workflowId="sales-conversation" />)}
-      </div>)}</PagedItems>
-    </section>
-    <SalesHelperPage />
-  </div>;
+  return <SalesHelperPage />;
 }
 
 export function ProductsPage() {

@@ -22,7 +22,7 @@ import {
 } from "../features/projects";
 import { CrmSharePanel } from "../components/CrmSharePanel";
 import { buildRecommendationEvidence } from "../lib/recommendationEvidence";
-import { discoveryResumeInfo, discoveryResumeUrl } from "../lib/discoveryResume";
+import { discoveryDrawingsUrl, discoveryResumeInfo, discoveryResumeUrl } from "../lib/discoveryResume";
 import { projectRoomTemplate, saveProjectAsRoomTemplate } from "../lib/customRoomTemplates";
 import { getProjectRequirementRecords } from "../lib/projectRequirements";
 import { repTierLabelFromRun } from "../lib/repScript";
@@ -232,16 +232,7 @@ export function ProjectDetailPage() {
   );
   const leadingProductFamilyScore = productFamilyScores[0] ?? null;
 
-  const visualStudioLink = useMemo(() => {
-    const seedSku = selectedProducts[0]?.sku;
-
-    if (!seedSku) {
-      return routeCatalogByKey.proposalVisuals.path;
-    }
-
-    const params = new URLSearchParams({ seedSku, source: "product-discussion" });
-    return `${routeCatalogByKey.proposalVisuals.path}?${params.toString()}`;
-  }, [selectedProducts]);
+  const visualStudioLink = project ? `${routeCatalogByKey.proposalVisuals.path}?${new URLSearchParams({ projectId: project.id, "visual-step": "preview" })}` : routeCatalogByKey.proposalVisuals.path;
 
   const proposal = project?.proposal ?? null;
   const discoveryResume = discoveryResumeInfo(project?.discoveryBrief);
@@ -652,10 +643,11 @@ export function ProjectDetailPage() {
         nextMove="Use the highlighted action below; open supporting project detail only when needed."
         actions={[
           { label: "Back to projects", to: routeCatalogByKey.projects.path },
+          { label: "Diagrams & schematics", to: visualStudioLink },
+          ...(project.discoveryBrief ? [{ label: "Discovery drawings", to: discoveryDrawingsUrl(project.id) }] : []),
           { label: "Save as template", onClick: saveCurrentProjectAsTemplate },
         ]}
       />
-
       {/* The page's confirmations — a saved template, saved requirements, a
           removed line — surface here, under the action that produced them. */}
       {notice ? (
@@ -1162,7 +1154,7 @@ export function ProjectDetailPage() {
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <Link to={responsePath} className="wm-ui-button wm-ui-button-primary">Open response</Link>
-                <Link to={visualStudioLink} className="wm-ui-button wm-ui-button-secondary">Open Visual Studio</Link>
+                <Link to={visualStudioLink} className="wm-ui-button wm-ui-button-secondary">Diagrams &amp; schematics</Link>
                 <Link to={routeCatalogByKey.templates.path} className="wm-ui-button wm-ui-button-secondary">Save or open templates</Link>
                 <Link to={routeCatalogByKey.projects.path} className="wm-ui-button wm-ui-button-secondary">Back to projects</Link>
               </div>

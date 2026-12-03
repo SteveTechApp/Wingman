@@ -116,7 +116,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
       { sku: "NHD-150-RX", reason: "Creates a multiview output from NetworkHD 100 streams." },
       { sku: "NHD-120-RX", reason: "Receives a standard single-source 100-series output." },
     ],
-    familyContext: "NetworkHD 100 is the cost-effective, bandwidth-conscious AVoIP tier. Step to NetworkHD 500 for premium 4K60 4:4:4 JPEG-XS workflows or NetworkHD 600 for 10G uncompressed performance.",
+    familyContext: "NetworkHD 100 is the cost-effective, bandwidth-conscious AVoIP tier. Step to NetworkHD 500 for premium 4K60 4:4:4 JPEG 2000 workflows or NetworkHD 600 for low-latency 10GbE SDVoE.",
     whenToUse: ["Flexible source distribution matters.", "The project benefits from 1GbE AVoIP economics.", "The content is suitable for the 100-series design path."],
     whenNotToUse: ["Do not use it in 500 or 600-series systems.", "Do not use it where 4K60 4:4:4 premium quality is the requirement.", "Do not use AVoIP where a small local matrix is simpler."],
     discoveryQuestions: ["How many sources need to be encoded?", "How many displays receive those sources?", "Is the network available and suitable?", "Is multiview required?"],
@@ -227,7 +227,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "APO-DG2", reason: "Adds simple wireless presentation / casting to the meeting-room workflow." },
       { sku: "SW-620L-TX-W", reason: "Use when the room needs more source switching or presentation inputs." },
-      { sku: "SYN-TOUCH10-V2", reason: "Use where simple room control or mode selection is required." }
+      { sku: "SYN-TOUCH10-V3", reason: "Use where simple room control or mode selection is required." }
     ],
     familyContext: "This is a meeting-room user-experience product. It is not a full control platform and not a complex DSP/camera installation.",
     whenToUse: ["The room is small to medium and needs a simple UC experience.", "BYOD/BYOM is the dominant workflow.", "The customer values low complexity and clean installation."],
@@ -416,7 +416,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     whatItIs: "CAM-420-PTZ is a 4K dual-lens AI tracking PTZ camera designed for medium and huddle rooms. It combines a 3x optical / 5x digital zoom PTZ lens (110° DFOV) with a fixed 120° DFOV panoramic lens, four MEMS microphones for AI voice tracking, and NDI HX2 output — all in a single unit. AI modes include Auto Framing, Speaker Tracking, Presenter Tracking and Individuals Gallery.",
     whatItDoes: "It delivers the primary PTZ camera view and a full-room panoramic view simultaneously, with AI selecting who to track. The USB-C output connects directly to a presentation switcher or conferencing base unit; the HDMI output feeds a display; the Ethernet port handles NDI distribution and remote Web UI management. A remote control is included and all output modes are active simultaneously.",
     customerProblem: "The customer needs a single camera that follows the speaker automatically, captures the whole room for context and connects cleanly to their presentation system or conferencing platform without a separate capture device.",
-    salesTalkTrack: "Lead with the dual-lens story: one camera gives you the tracked close-up and the full-room panoramic simultaneously. Add the Individuals Gallery feature as a differentiator for video conferencing quality. Connect to SW-640L-TX-W, MX-0403-H3-MST or MX-0402-MST as the natural presentation switcher companion.",
+    salesTalkTrack: "Lead with the dual-lens story: one camera gives you the tracked close-up and the full-room panoramic simultaneously. Add the Individuals Gallery feature as a differentiator for video conferencing quality. Connect to SW-640L-TX-W, MX-0403-H3-MST or MX-0402-MST-V2 as the natural presentation switcher companion.",
     idealApplications: ["Medium conference rooms", "Huddle rooms needing AI tracking", "Hybrid teaching rooms", "Video conferencing rooms requiring NDI flexibility", "Rooms with SW-640L-TX-W, MX-0403-H3-MST or similar presentation switchers"],
     worksWith: [
       { sku: "SW-640L-TX-W", reason: "Connect via USB-C for seamless wireless conferencing with AI camera tracking." },
@@ -473,20 +473,20 @@ export const PRODUCT_STORIES: ProductStory[] = [
     whatItIs: "SW-620L-TX-W is a presentation switcher for rooms where users need to connect laptops and present without building a full matrix or AVoIP system.",
     whatItDoes: "It centralises the local presentation workflow so wired sources, wireless presentation and room output behaviour are easier for the user to manage.",
     customerProblem: "Users need to present from different devices, but the room should stay simple.",
-    salesTalkTrack: "Use it when the room is presentation-led. Add SYN-TOUCH10-V2 where the user interface needs to be cleaner and more guided.",
+    salesTalkTrack: "Use it when the room is presentation-led. Add SYN-TOUCH10-V3 where the user interface needs to be cleaner and more guided.",
     idealApplications: ["Meeting room", "Classroom", "Training room", "BYOD presentation", "Simple wireless presentation"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "Adds a simple touch interface for room operation." },
+      { sku: "SYN-TOUCH10-V3", reason: "Adds a simple touch interface for room operation." },
       { sku: "APO-VX20-UC-V2", reason: "Use where presentation and UC video-bar workflow are both required." },
     ],
     familyContext: "This is a presentation switcher conversation, not a whole-building routing platform.",
     whenToUse: ["The room has local presentation sources.", "Wireless presentation is part of the requirement.", "The system should stay simpler than matrix or AVoIP."],
     whenNotToUse: ["Do not use it for many-room source routing.", "Do not use it where a large matrix or AVoIP system is required.", "Do not ignore USB/BYOM requirements."],
     discoveryQuestions: ["How many local sources are needed?", "Is wireless presentation required?", "Is the room also used for video calls?", "How many displays need outputs?"],
-    quoteChecks: ["Confirm input count.", "Confirm wireless presentation workflow.", "Confirm USB/BYOM path.", "Confirm whether SYN-TOUCH10-V2 should be included."],
+    quoteChecks: ["Confirm input count.", "Confirm wireless presentation workflow.", "Confirm USB/BYOM path.", "Confirm whether SYN-TOUCH10-V3 should be included."],
     customerSafeWording: "Use SW-620L-TX-W where the room needs a compact wired/wireless presentation core without the complexity of matrix or AVoIP.",
-    internalRepGuidance: "Ask whether the room needs simple touch control; SYN-TOUCH10-V2 is a natural attachment question.",
-    keyFeatures: ["Presentation-led room core", "Wired and wireless sharing conversation", "Meeting and teaching room fit", "Pairs with SYN-TOUCH10-V2"],
+    internalRepGuidance: "Ask whether the room needs simple touch control; SYN-TOUCH10-V3 is a natural attachment question.",
+    keyFeatures: ["Presentation-led room core", "Wired and wireless sharing conversation", "Meeting and teaching room fit", "Pairs with SYN-TOUCH10-V3"],
     diagramSource: "Laptop and room sources",
     diagramOutput: "Room display / presentation output"
   },
@@ -558,7 +558,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the central-routing answer for a known, fixed set of sources and screens: eight in, eight out, 4K60 4:4:4, with output scaling so mismatched displays still get a clean picture. Move to AV-over-IP only when the job outgrows a single matrix.",
     idealApplications: ["Boardroom with multiple displays", "Bar or venue with many screens", "Command or monitoring room", "Training room", "House of worship"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "Add a touch interface so users drive the routing without learning the matrix." },
+      { sku: "SYN-TOUCH10-V3", reason: "Add a touch interface so users drive the routing without learning the matrix." },
       { sku: "NHD-500-TX", reason: "Step to NetworkHD AV-over-IP when routing must reach across a site or grow well beyond eight endpoints." }
     ],
     familyContext: "This is the HDMI matrix conversation for fixed rooms. Smaller matrices suit one rack feeding a known set of screens; when the job becomes site-wide any-source-anywhere routing or heavy future expansion, position NetworkHD AV-over-IP instead.",
@@ -585,7 +585,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it where distance is the real problem: four inputs in, one switched 4K output sent up to 100m over HDBaseT, with control and Ethernet riding the same cable. It needs its matching HDBaseT receiver at the display to be a complete link.",
     idealApplications: ["Classroom or lecture room", "Meeting room with a far display", "Training room", "Boardroom with a ceiling projector"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "Add a clean touch interface for source selection in the room." },
+      { sku: "SYN-TOUCH10-V3", reason: "Add a clean touch interface for source selection in the room." },
       { sku: "SW-220-TX-W", reason: "The smaller wireless-capable sibling for rooms where casting matters more than distance." }
     ],
     familyContext: "Part of the Synergy presentation-switcher family. SW-220-TX-W is the smaller wireless-capable sibling; step up to a matrix or NetworkHD AV-over-IP only when the job becomes multi-room routing. It always needs its matching HDBaseT receiver at the display end to complete the link.",
@@ -612,7 +612,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it for small, easy rooms: two inputs plus native AirPlay and Miracast. Confirm the network and casting policy early - wireless casting depends on the customer's IT rules.",
     idealApplications: ["Huddle room", "Small meeting room", "Consultation room", "Flexible BYOD space"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "Add a touch interface where the room needs simple guided control." },
+      { sku: "SYN-TOUCH10-V3", reason: "Add a touch interface where the room needs simple guided control." },
       { sku: "SW-510-TX", reason: "Step up when distance and HDBaseT, not wireless, are the real requirement." }
     ],
     familyContext: "The compact, wireless-capable end of the Synergy family. Step up to SW-510-TX when distance and HDBaseT matter, or to a matrix or NetworkHD when the job becomes multi-room routing.",
@@ -694,7 +694,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Hybrid teaching rooms", "Lecture rooms", "Large meeting rooms", "Training suites", "Divisible rooms"],
     worksWith: [
       { sku: "NHD-500-RX", reason: "Extends the room onto the NetworkHD 500 network so content can reach displays elsewhere in the building." },
-      { sku: "SYN-TOUCH10-V2", reason: "Gives staff a simple touch interface to run the room without learning the AV system." },
+      { sku: "SYN-TOUCH10-V3", reason: "Gives staff a simple touch interface to run the room without learning the AV system." },
     ],
     familyContext: "The flagship of the room-matrix range and the bridge into NetworkHD 500. Where a room only needs source switching and a display, a smaller matrix or presentation switcher is enough; the MX-1007-HYB earns its place when audio, USB-C and networked AV all matter in the same room.",
     whenToUse: ["The room needs switching, USB-C, room audio and display routing together.", "The design also wants a path onto the NetworkHD 500 network.", "A single managed system is preferred over several separate boxes."],
@@ -827,7 +827,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     category: "AV-over-IP encoder",
     productType: "NetworkHD 600-series 10G SDVoE encoder",
     oneLinePosition: "NHD-610-TX-V2 is the NetworkHD 600 encoder for the most demanding sources, putting uncompressed 4K onto a 10G network with no perceptible delay.",
-    whatItIs: "NHD-610-TX-V2 is a NetworkHD 600-series SDVoE encoder running uncompressed 4K60 4:4:4 over a 10G RJ45 network, with Dante/AES67 audio, audio de-embed, Ethernet passthrough, USB HID and PoE+ power.",
+    whatItIs: "NHD-610-TX-V2 is a NetworkHD 600-series SDVoE encoder running low-latency 4K60 4:4:4 over a 10G RJ45 network, with Dante/AES67 audio, audio de-embed, Ethernet passthrough, USB HID and PoE+ power.",
     whatItDoes: "It puts a source onto the 600-series 10G network with zero perceptible latency and no compression, so fast-moving and reference-critical content reaches the screens looking exactly as it left the source.",
     customerProblem: "Some rooms - control rooms, live production, fast sport or gaming - cannot tolerate any delay or compression artefacts, which rules out the lighter networked-AV tiers.",
     salesTalkTrack: "Position it as the top tier: uncompressed, zero-latency 4K over 10G, for jobs where image integrity and instant response are non-negotiable. Confirm the 10G network is in place and that the job genuinely needs this over a 1GbE tier.",
@@ -843,7 +843,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     quoteChecks: ["Confirm the 10G network and switch specification.", "Confirm the whole system is NetworkHD 600.", "Confirm decoder count and controller.", "Confirm the job genuinely needs uncompressed zero-latency over a 1GbE tier."],
     customerSafeWording: "Use NHD-610-TX-V2 as the source-side encoder in a NetworkHD 600 system where content must travel uncompressed and with no perceptible delay over a 10G network.",
     internalRepGuidance: "Top-tier encoder - lead with zero latency and uncompressed quality. Always confirm the 10G infrastructure first; if the room is ordinary, steer to the 500 series.",
-    keyFeatures: ["NetworkHD 600 uncompressed 4K60 4:4:4 over 10G", "Zero perceptible latency (SDVoE)", "Dante/AES67 audio and audio de-embed", "Ethernet passthrough and USB HID", "PoE+ powered"],
+    keyFeatures: ["NetworkHD 600 low-latency 4K60 4:4:4 over 10G", "Zero perceptible latency (SDVoE)", "Dante/AES67 audio and audio de-embed", "Ethernet passthrough and USB HID", "PoE+ powered"],
     diagramSource: "High-performance HDMI source",
     diagramOutput: "NetworkHD 600 10G network",
     provenance: "catalogue-grounded"
@@ -855,7 +855,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     category: "AV-over-IP decoder",
     productType: "NetworkHD 600-series 10G SDVoE decoder",
     oneLinePosition: "NHD-610-RX is the NetworkHD 600 decoder that turns the 10G network feed back into uncompressed 4K on screen, with video wall and multiview built in.",
-    whatItIs: "NHD-610-RX is a NetworkHD 600-series SDVoE decoder running uncompressed 4K60 4:4:4 over a 10G RJ45 network, with video wall and multiview support, audio de-embed, Ethernet passthrough, USB 2.0, IR/RS232 and PoE+ power.",
+    whatItIs: "NHD-610-RX is a NetworkHD 600-series SDVoE decoder running low-latency 4K60 4:4:4 over a 10G RJ45 network, with video wall and multiview support, audio de-embed, Ethernet passthrough, USB 2.0, IR/RS232 and PoE+ power.",
     whatItDoes: "It takes a source off the 600-series 10G network and puts it on one screen with no perceptible delay or compression, and can also drive a video wall or compose a multiview output.",
     customerProblem: "A demanding display - a control-room wall, a production monitor - needs the network picture rebuilt with no delay or artefacts, and may need to form part of a wall or show several feeds at once.",
     salesTalkTrack: "Position it as the display-side of the top tier: uncompressed, zero-latency, and able to drive a wall or multiview from the same decoder. Confirm the 10G network and whether wall or multiview behaviour is needed.",
@@ -871,7 +871,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     quoteChecks: ["Confirm the 10G network and switch specification.", "Confirm whether video wall or multiview is required.", "Confirm the whole system is NetworkHD 600.", "Confirm encoder count and controller."],
     customerSafeWording: "Use NHD-610-RX as the display-side decoder in a NetworkHD 600 system where the screen needs uncompressed, zero-delay video and may form part of a wall or multiview.",
     internalRepGuidance: "Display-side of the top tier - lead with zero latency and built-in wall/multiview. Confirm the 10G infrastructure; for ordinary screens steer to the 500 series.",
-    keyFeatures: ["NetworkHD 600 uncompressed 4K60 4:4:4 over 10G", "Zero perceptible latency (SDVoE)", "Video wall and multiview support", "Audio de-embed, Ethernet passthrough, USB 2.0", "PoE+ powered"],
+    keyFeatures: ["NetworkHD 600 low-latency 4K60 4:4:4 over 10G", "Zero perceptible latency (SDVoE)", "Video wall and multiview support", "Audio de-embed, Ethernet passthrough, USB 2.0", "PoE+ powered"],
     diagramSource: "NetworkHD 600 10G network",
     diagramOutput: "Display, video wall or multiview monitor",
     provenance: "catalogue-grounded"
@@ -883,7 +883,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     category: "AV-over-IP transceiver",
     productType: "NetworkHD 600-series 10G SDVoE fibre transceiver",
     oneLinePosition: "NHD-600-TRXF is the NetworkHD 600 fibre transceiver - one flexible 10G endpoint over fibre that can act as a source or a display connection.",
-    whatItIs: "NHD-600-TRXF is a NetworkHD 600-series SDVoE transceiver running uncompressed 4K60 4:4:4 over a 10G SFP+ fibre connection, with video wall and multiview support, audio de-embed, Ethernet passthrough and USB 2.0.",
+    whatItIs: "NHD-600-TRXF is a NetworkHD 600-series SDVoE transceiver running low-latency 4K60 4:4:4 over a 10G SFP+ fibre connection, with video wall and multiview support, audio de-embed, Ethernet passthrough and USB 2.0 up to 480 Mb/s.",
     whatItDoes: "It connects a source or a display to the 600-series network over fibre and can be configured either way, carrying uncompressed 4K with no perceptible delay across longer runs than copper allows.",
     customerProblem: "A demanding 10G system needs to span distances or buildings that copper cannot reach, and the designer wants one flexible endpoint that can be a source or a display.",
     salesTalkTrack: "Position it as the fibre, do-either-end version of the 600 series: uncompressed zero-latency 4K over SFP+ fibre, configurable as source or display. Confirm the fibre infrastructure and the 10G design.",
@@ -899,7 +899,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     quoteChecks: ["Confirm the fibre runs and SFP+ requirements.", "Confirm whether the endpoint is source-side, display-side or flexible.", "Confirm the whole system is NetworkHD 600.", "Confirm the controller is included."],
     customerSafeWording: "Use NHD-600-TRXF as the fibre endpoint in a NetworkHD 600 system where distance needs fibre and the position may be a source or a display.",
     internalRepGuidance: "Fibre, flexible-role endpoint - lead with distance and uncompressed quality. Confirm fibre infrastructure and that the rest of the system is 600 series.",
-    keyFeatures: ["NetworkHD 600 uncompressed 4K60 4:4:4 over 10G fibre", "SFP+ fibre connection", "Source or display configurable", "Video wall and multiview support", "Audio de-embed, Ethernet passthrough, USB 2.0"],
+    keyFeatures: ["NetworkHD 600 low-latency 4K60 4:4:4 over 10G fibre", "SFP+ fibre connection", "Source or display configurable", "Video wall and multiview support", "Audio de-embed, Ethernet passthrough, USB 2.0"],
     diagramSource: "Source or NetworkHD 600 fibre network",
     diagramOutput: "Display or NetworkHD 600 fibre network",
     provenance: "catalogue-grounded"
@@ -911,7 +911,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     category: "AV-over-IP encoder",
     productType: "NetworkHD 600 economy SDVoE encoder",
     oneLinePosition: "NHD-600-E-TX is the cost-optimised NetworkHD 600 encoder when the installation needs zero-latency uncompressed 4K but does not need USB, video wall or multiview at that endpoint.",
-    whatItIs: "NHD-600-E-TX is the transmitter half of the NHD-600-E encoder/decoder pair. It is a stripped-back SDVoE encoder running uncompressed 4K60 4:4:4 over a 10GbE RJ45 network, removing USB passthrough, video wall output and multiview to deliver a leaner, lower-cost source-side unit for point-to-point or point-to-many deployments.",
+    whatItIs: "NHD-600-E-TX is the transmitter half of the NHD-600-E encoder/decoder pair. It is a stripped-back SDVoE encoder running low-latency 4K60 4:4:4 over a 10GbE RJ45 network, removing USB passthrough, video wall output and multiview to deliver a leaner, lower-cost source-side unit for point-to-point or point-to-many deployments.",
     whatItDoes: "It takes an HDMI 2.0 source supporting HDR10, HLG and Dolby Vision and places it onto a 10G network for zero-frame-latency reception by NHD-600-E-RX decoders. PoE+ powers the unit from the switch, bidirectional IR and RS-232 passthrough provide control, and a 1G Ethernet management port runs alongside the 10G AV port.",
     customerProblem: "The customer needs uncompressed, zero-latency 4K distribution on a 10G network but wants to keep cost lower on source-side endpoints where USB, video wall and multiview features are not required.",
     salesTalkTrack: "Position as the economy entry to NetworkHD 600. Lead with zero latency and lossless quality, then explain that the E-series removes the features that most source points do not need — which brings the cost down without compromising picture quality.",
@@ -928,7 +928,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     quoteChecks: ["Confirm 10G network design and switch PoE+ budget.", "Confirm which positions need full features vs. E-series economy.", "Confirm controller is included.", "Confirm HDMI 2.0 source compatibility and HDR requirements."],
     customerSafeWording: "Use NHD-600-E-TX at source positions in a NetworkHD 600 system where uncompressed quality and zero latency matter but USB and video wall features are not required at that endpoint.",
     internalRepGuidance: "Lead with quality and cost-per-endpoint, not features. The E-series wins when the customer values zero-latency uncompressed quality but does not want to pay for USB or video wall at every source.",
-    keyFeatures: ["Uncompressed 4K60 4:4:4 SDVoE over 10GbE", "Zero-frame latency", "HDR10, HLG, Dolby Vision support", "HDCP 2.3 compliant", "PoE+ powered from switch", "Bidirectional IR and RS-232 passthrough", "1G management Ethernet port"],
+    keyFeatures: ["4K60 4:4:4 SDVoE over 10GbE with light compression at 8-bit", "Zero-frame latency", "HDR10, HLG, Dolby Vision support", "HDCP 2.3 compliant", "PoE+ powered from switch", "Bidirectional IR and RS-232 passthrough", "1G management Ethernet port"],
     diagramSource: "HDMI 2.0 source (laptop, media player, camera)",
     diagramOutput: "10G network to NHD-600-E-RX decoders",
     provenance: "catalogue-grounded"
@@ -940,7 +940,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     category: "AV-over-IP decoder",
     productType: "NetworkHD 600 economy SDVoE decoder",
     oneLinePosition: "NHD-600-E-RX is the cost-optimised NetworkHD 600 decoder when a display position needs zero-latency uncompressed 4K but does not require USB, video wall or multiview.",
-    whatItIs: "NHD-600-E-RX is the receiver half of the NHD-600-E encoder/decoder pair. It is a stripped-back SDVoE decoder running uncompressed 4K60 4:4:4 over a 10GbE RJ45 network, removing USB passthrough, video wall output and multiview to deliver a leaner, lower-cost display-side unit for point-to-point or point-to-many deployments.",
+    whatItIs: "NHD-600-E-RX is the receiver half of the NHD-600-E encoder/decoder pair. It is a stripped-back SDVoE decoder running low-latency 4K60 4:4:4 over a 10GbE RJ45 network, removing USB passthrough, video wall output and multiview to deliver a leaner, lower-cost display-side unit for point-to-point or point-to-many deployments.",
     whatItDoes: "It receives an uncompressed 4K SDVoE stream from a NHD-600-E-TX or NHD-610-TX-V2 encoder over a 10G network and outputs it to a display via HDMI 2.0, with zero-frame latency. PoE+ powers the unit, and bidirectional IR and RS-232 passthrough allow control of the display.",
     customerProblem: "The customer needs uncompressed, zero-latency 4K at a display position on a 10G network but wants to reduce per-display cost by omitting USB, video wall and multiview features not needed at that position.",
     salesTalkTrack: "Pair with NHD-600-E-TX for the most cost-effective full-quality NetworkHD 600 endpoint pair. Emphasise that removing features does not reduce picture quality — the image is still lossless and zero-latency.",
@@ -957,7 +957,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     quoteChecks: ["Confirm 10G network design and switch PoE+ budget.", "Confirm which display positions need full TRX features vs. E-series.", "Confirm controller is included.", "Confirm display accepts HDMI 2.0 input."],
     customerSafeWording: "Use NHD-600-E-RX at standard display positions in a NetworkHD 600 system where zero-latency uncompressed quality is needed but video wall, USB and multiview are not required at that point.",
     internalRepGuidance: "The E-RX wins at straightforward display endpoints. If the customer asks about video wall later, upgrade those positions to NHD-610-RX or NHD-600-TRX.",
-    keyFeatures: ["Uncompressed 4K60 4:4:4 SDVoE over 10GbE", "Zero-frame latency", "HDR10, HLG, Dolby Vision support", "HDCP 2.3 compliant", "PoE+ powered from switch", "Bidirectional IR and RS-232 passthrough", "1G management Ethernet port"],
+    keyFeatures: ["4K60 4:4:4 SDVoE over 10GbE with light compression at 8-bit", "Zero-frame latency", "HDR10, HLG, Dolby Vision support", "HDCP 2.3 compliant", "PoE+ powered from switch", "Bidirectional IR and RS-232 passthrough", "1G management Ethernet port"],
     diagramSource: "10G network from NHD-600-E-TX encoder",
     diagramOutput: "HDMI 2.0 display or monitor",
     provenance: "catalogue-grounded"
@@ -1118,7 +1118,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "NHD-500-DNT-TX", reason: "A NetworkHD encoder that puts the room's audio onto Dante for the amplifier to take." },
       { sku: "MX-1007-HYB", reason: "A room matrix whose audio can feed installed speakers through the amplifier." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface so users can control volume simply." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface so users can control volume simply." }
     ],
     familyContext: "Part of the WyreStorm audio range, on the amplification side. It sits downstream of the room's audio source or DSP and drives the speakers; where many microphones and echo control are involved, a dedicated DSP still has its place alongside it.",
     whenToUse: ["A room needs installed speaker power rather than screen speakers.", "The audio is, or should be, on a Dante network.", "Built-in DSP covers the room's processing needs."],
@@ -1175,8 +1175,8 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Larger meeting rooms", "Training rooms with a remote screen", "Boardrooms", "Rooms with a confidence monitor"],
     worksWith: [
       { sku: "RX3-100", reason: "The HDBaseT 3.0 receiver at the far display end of the long run." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to run the room simply." },
-      { sku: "MX-0402-MST", reason: "The smaller two-output option where a third screen is not needed." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to run the room simply." },
+      { sku: "MX-0402-MST-V2", reason: "The smaller two-output option where a third screen is not needed." }
     ],
     familyContext: "A step up in the Synergy matrix range, adding a third output and an HDBaseT display run to the 4x2's capabilities. Move to a larger matrix or networked AV when source and screen counts grow further.",
     whenToUse: ["A room needs three outputs.", "One display is too far for an HDMI cable and needs HDBaseT.", "USB-C connection and charging are required."],
@@ -1205,7 +1205,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "MX-0404-KIT", reason: "The HDBaseT version with receivers when some screens are too far for HDMI." },
       { sku: "MX-0404-SCL", reason: "The seamless, video-wall-capable step up where switching speed and wall layouts matter." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to control routing simply." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to control routing simply." }
     ],
     familyContext: "The entry 4x4 matrix, all HDMI for local screens. Step up to MX-0404-SCL for seamless switching, multiview and video wall, or to MX-0404-KIT where some displays are too far for an HDMI cable.",
     whenToUse: ["Four sources need to reach four nearby screens.", "Each screen needs to choose its own source.", "The displays are within HDMI cable distance."],
@@ -1234,7 +1234,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "MX-0404-HDMI", reason: "The simpler 4x4 where seamless, multiview and wall are not needed." },
       { sku: "NHD-0401-MV", reason: "A dedicated multiview processor where a standalone composed output is the requirement." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources and recall layouts." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources and recall layouts." }
     ],
     familyContext: "The capable 4x4 matrix in the range, adding seamless switching, multiview and video wall to plain routing. Where the job is purely a composed output, a dedicated multiview processor may be simpler; where screens are distant, an HDBaseT or networked path is the move.",
     whenToUse: ["Four sources on four screens with instant, glitch-free switching.", "A multiview or small video wall is wanted from the same sources.", "Outputs need scaling to different screens."],
@@ -1263,7 +1263,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "MX-0404-HDMI", reason: "The all-HDMI version when every screen is close to the rack." },
       { sku: "MX-0808-KIT-V2", reason: "The larger 8x8 HDBaseT kit when more sources and screens are needed." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to control routing simply." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to control routing simply." }
     ],
     familyContext: "The HDBaseT, distance-solving 4x4 in the range, supplied as a kit with receivers. Where every screen is close, the all-HDMI 4x4 is simpler; where more sources and screens are needed, step up to the 8x8 kit.",
     whenToUse: ["Four sources need to reach four screens, some of them distant.", "Long cable runs rule out HDMI.", "Having the receivers included simplifies the quote."],
@@ -1291,7 +1291,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Sports bars", "Conference rooms", "Hospitality venues", "Multi-purpose function spaces"],
     worksWith: [
       { sku: "AMP-260-DNT", reason: "A network amplifier that takes the Dante audio through to the room speakers." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources and control volume." },
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources and control volume." },
       { sku: "MX-0808-SCL-V2", reason: "The larger 8x8 seamless matrix when more outputs are needed." }
     ],
     familyContext: "A seamless matrix that adds serious audio to routing. Where the room needs more outputs, step up to the 8x8 or 8x12 seamless matrices; where audio is minimal, a simpler matrix is enough.",
@@ -1320,7 +1320,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Pubs and sports bars", "Hospitality venues", "Retail across a floor", "Local AV distribution"],
     worksWith: [
       { sku: "MX-0404-KIT", reason: "The smaller 4x4 HDBaseT kit when four sources and screens are enough." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface for staff to switch screens simply." },
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface for staff to switch screens simply." },
       { sku: "MXV-0808-H2A-KIT", reason: "The 4:4:4 HDBaseT alternative when full colour quality is required." }
     ],
     familyContext: "The familiar local 8x8 HDBaseT matrix, supplied as a kit with receivers. Where full 4:4:4 quality is needed, the MXV HDBaseT range is the move; where the estate will grow well beyond eight screens, networked AV is the better long-term shape.",
@@ -1350,7 +1350,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "MX-0812-SCL", reason: "The larger 8x12 seamless matrix with advanced video wall when more outputs are needed." },
       { sku: "MX-0808-KIT-V2", reason: "The HDBaseT kit version where screens are too far for HDMI." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources instantly." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources instantly." }
     ],
     familyContext: "The seamless, local-HDMI 8x8 in the range. Where some screens are distant, the HDBaseT kit is the move; where more outputs or advanced video wall are needed, step up to the 8x12.",
     whenToUse: ["Eight sources need instant switching to eight local screens.", "Screens of different sizes need their outputs scaled.", "A USB-C input is wanted."],
@@ -1378,7 +1378,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Large sports bars", "Casinos", "Command and control points", "Feature display venues"],
     worksWith: [
       { sku: "MX-0808-SCL-V2", reason: "The smaller 8x8 seamless matrix when fewer outputs are needed." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources and recall wall layouts." },
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources and recall wall layouts." },
       { sku: "MX-1616-SCL", reason: "The custom 16-slot seamless chassis when inputs and outputs need to be configured to the job." }
     ],
     familyContext: "The large seamless matrix with advanced video wall in the range. Where fewer outputs are needed, the 8x8 is enough; where the input/output mix must be configured to the job, the 16-slot custom chassis is the move; for site-wide growth, networked AV.",
@@ -1407,7 +1407,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Large bespoke AV systems", "Broadcast and production support", "Command and control rooms", "Venues with mixed output needs"],
     worksWith: [
       { sku: "MX-0812-SCL", reason: "The fixed 8x12 seamless matrix when a standard size fits the job." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources and recall layouts." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources and recall layouts." }
     ],
     familyContext: "The modular, build-to-fit member of the seamless matrix range. Where a standard fixed size such as the 8x8 or 8x12 fits, those are simpler; the 16-slot chassis is for systems whose input and output mix must be configured precisely.",
     whenToUse: ["The exact input and output counts do not fit a fixed matrix.", "Different output card types are needed for different screens.", "A large, bespoke seamless system is being designed."],
@@ -1436,7 +1436,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "RXV-35-4K", reason: "The matching HDBaseT receiver at each display end." },
       { sku: "MXV-0808-H2A-KIT", reason: "The same matrix supplied as a kit with receivers included." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch screens simply." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch screens simply." }
     ],
     familyContext: "The MXV range is the full 4:4:4 HDBaseT matrix family. MXV-0808-H2A-MK2 is the standard-distance 8x8; the 70-metre version reaches further, and the KIT version includes the receivers. Where 4:2:0 is acceptable, the MX HDBaseT kits cost less.",
     whenToUse: ["Eight sources need to reach eight distant screens at true 4:4:4.", "Content has fine detail or graphics that 4:2:0 would soften.", "Long HDBaseT runs are required."],
@@ -1465,7 +1465,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "RXV-70-4K-G2", reason: "The matching longer-reach HDBaseT receiver at each display." },
       { sku: "MXV-0808-H2A-MK2", reason: "The standard-distance version where the screens are closer." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch screens simply." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch screens simply." }
     ],
     familyContext: "The extended-distance member of the MXV 8x8 family. Choose it over the standard MK2 when the screens are beyond comfortable reach at 4K; both deliver full 4:4:4 quality.",
     whenToUse: ["Eight sources need to reach eight screens at full 4:4:4.", "The screens are further from the rack than the standard version reaches.", "Long HDBaseT runs at 4K are required."],
@@ -1494,7 +1494,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "MXV-0808-H2A-MK2", reason: "The same matrix without receivers, when the receiver mix is specified separately." },
       { sku: "RXV-35-SCL", reason: "An additional scaling receiver where more screens need the picture adjusted." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch screens simply." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch screens simply." }
     ],
     familyContext: "The complete-kit version of the MXV 8x8, bundling six standard and two scaling receivers. Where the receiver mix needs configuring separately, the bare MK2 matrix plus chosen RXV receivers is the route.",
     whenToUse: ["Eight sources need to reach eight distant screens at full 4:4:4.", "A complete package with receivers is wanted.", "Some screens are different sizes and need scaling."],
@@ -1523,7 +1523,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "MXV-0808-H2A-KIT", reason: "The larger 8x8 kit when more sources and screens are needed." },
       { sku: "RXV-35-4K", reason: "An additional matching receiver if a screen is added." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch screens simply." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch screens simply." }
     ],
     familyContext: "The 4x4, complete-kit member of the MXV full-4:4:4 HDBaseT range. Step up to the 8x8 kit when more sources and screens are needed; where 4:2:0 is acceptable, the MX HDBaseT kits cost less.",
     whenToUse: ["Four sources need to reach four distant screens at full 4:4:4.", "A complete package with receivers is wanted.", "Long HDBaseT runs are required."],
@@ -1550,7 +1550,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the do-everything room switcher: four inputs, two outputs, quad view, wired and wireless sharing, USB-C charging. Confirm screen count, whether wireless casting is allowed, and if quad view is needed.",
     idealApplications: ["Larger meeting rooms", "Boardrooms", "Hybrid rooms", "Training rooms with two screens"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources and run the room." },
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources and run the room." },
       { sku: "SW-620L-TX-W", reason: "The smaller wireless presentation switcher for simpler rooms." }
     ],
     familyContext: "The capable end of the Synergy presentation-switcher range, adding more inputs, dual outputs and quad view to the wireless-sharing story. Move to a matrix or networked AV when the job grows into multi-room routing.",
@@ -1637,7 +1637,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Classrooms with a wall input", "Meeting rooms", "Huddle spaces", "Tidy fixed installs with a distant screen"],
     worksWith: [
       { sku: "RX-700", reason: "The matching HDBaseT receiver at the display end of the run." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources simply." },
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources simply." },
       { sku: "SW-120-TX3-UK", reason: "The single-input in-wall transmitter where switching is not needed." }
     ],
     familyContext: "An in-wall switcher in the Synergy range that combines source selection with an HDBaseT run to a distant screen. Where only one input needs sending, an in-wall transmitter is enough; where more sources or screens are involved, a matrix is the move.",
@@ -1666,7 +1666,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Classrooms", "Meeting rooms with a distant display", "Huddle spaces", "Rooms needing display control at the screen"],
     worksWith: [
       { sku: "SW-120-TX3", reason: "A transmitter feeding a source into the switching receiver over HDBaseT." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources and control the room." },
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch sources and control the room." },
       { sku: "RX-700", reason: "A plain receiver where switching and relays are not needed at the screen." }
     ],
     familyContext: "A switching receiver in the Synergy range - more than a plain RX, because it selects between three sources and adds relays and control at the display. Where only one signal arrives and no switching is needed, a plain receiver is enough.",
@@ -1869,7 +1869,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "EX-100-KVM", reason: "An AV-plus-USB extender where the screen picture also needs to travel." },
       { sku: "CAM-210-PTZ", reason: "A USB camera that can sit in the room while its host PC stays in the rack." },
-      { sku: "USB-HUB4", reason: "A hub to add more device ports at the far end." }
     ],
     familyContext: "The USB-only extender in the range, for moving fast USB across distance. Where the display picture also needs to travel, an AV-plus-USB extender such as EX-100-KVM does both.",
     whenToUse: ["Fast USB devices need to sit far from the computer.", "Up to 100 metres at 5Gbps is required.", "Four device ports at the far end suit the job."],
@@ -2041,7 +2040,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Touchscreen and HID extension", "Conference device extension", "Reception and counter peripherals", "Room PC in the rack"],
     worksWith: [
       { sku: "EX-100-USB3", reason: "The faster USB 3.x extender where more bandwidth is needed, such as a camera." },
-      { sku: "USB-HUB4", reason: "A hub to add more device ports at the far end." },
       { sku: "EX-100-KVM", reason: "An AV-plus-USB extender where the screen picture also needs to travel." }
     ],
     familyContext: "The everyday USB-only extender in the range. Where devices need fast USB - a camera, capture - the USB 3.x extender is the move; where the screen also travels, an AV-plus-USB extender does both.",
@@ -2245,7 +2243,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "EXP-SW-0201-8K", reason: "The two-input 8K switcher where only two sources need selecting." },
       { sku: "EXP-MX-0402-H2", reason: "A compact matrix where two screens each need to choose a source." },
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to select sources over the switcher's control." }
+      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to select sources over the switcher's control." }
     ],
     familyContext: "The four-input 8K switcher in the Express range, adding RS232 control. Where two sources are enough, the 2x1 is simpler; where several screens each choose, a matrix is the move.",
     whenToUse: ["One screen needs to choose between four high-resolution sources.", "8K content is involved.", "Control over RS232 is wanted."],
@@ -2947,9 +2945,9 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the tidy, controllable table connection point: retractable USB-C and HDMI plus room-control buttons. Confirm the table cut-out and what the buttons need to control.",
     idealApplications: ["Meeting-room tables", "Boardrooms", "Training tables", "Huddle spaces"],
     worksWith: [
-      { sku: "MX-0402-MST", reason: "A room matrix the table box plugs into and the buttons can control." },
+      { sku: "MX-0402-MST-V2", reason: "A room matrix the table box plugs into and the buttons can control." },
       { sku: "SW-640L-TX-W", reason: "A presentation switcher the table connection feeds." },
-      { sku: "SYN-TOUCH10-V2", reason: "A full touch interface where richer control than the buttons is needed." }
+      { sku: "SYN-TOUCH10-V3", reason: "A full touch interface where richer control than the buttons is needed." }
     ],
     familyContext: "Part of the IDB in-desk connectivity range, on the cable-box side with built-in control buttons. Plainer IDB boxes omit the buttons; a full touch panel is the move where richer control is needed.",
     whenToUse: ["A meeting table needs tidy, retractable connection cables.", "Simple room control from the table is wanted.", "Cable management and a clean look matter."],
@@ -3032,7 +3030,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the bridge that lets the Synergy touch panel control everything in the room, old and new. Confirm which devices need RS232, relay or IR and that a SYN-TOUCH10 is in the design.",
     idealApplications: ["Synergy rooms with mixed-age devices", "Rooms with projector screens or relays", "Meeting rooms", "Classrooms"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "The Synergy touch controller this converter extends with RS232, relay and IR." },
+      { sku: "SYN-TOUCH10-V3", reason: "The Synergy touch controller this converter extends with RS232, relay and IR." },
       { sku: "SYN-KEY10", reason: "A button keypad alternative where a full touch panel is not needed." }
     ],
     familyContext: "A Synergy control accessory that extends the SYN-TOUCH10's reach to RS232, relay and IR devices. It only has a role alongside the touch controller; it does not control a room on its own.",
@@ -3060,7 +3058,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the no-nonsense room control: ten buttons for the jobs people actually do, nothing to learn. Confirm the actions needed fit ten buttons and that a US back box is available.",
     idealApplications: ["Classrooms", "Simple meeting rooms", "Training rooms", "Rooms needing fixed, reliable control"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "The full touch controller to step up to where richer control is needed." },
+      { sku: "SYN-TOUCH10-V3", reason: "The full touch controller to step up to where richer control is needed." },
       { sku: "SYN-CTL-HUB", reason: "A protocol converter where the controlled devices need RS232, relay or IR." }
     ],
     familyContext: "The simple keypad in the Synergy control range. Where a room needs richer, guided control, the SYN-TOUCH10 touch panel is the step up; the keypad is for fixed, easy operation.",
@@ -3769,13 +3767,13 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Keep it simple: one source, one distant screen, one Cat cable. Quote it as a pair - this is a kit, and a half-quoted extender is the classic missed line. Confirm 4K30 is enough, because this is an HDMI 1.4 path.",
     idealApplications: ["Training rooms", "Classrooms with a distant projector", "Meeting rooms with a rack away from the display", "Retail and signage screens away from the source"],
     worksWith: [
-      { sku: "EX-100-H2-EARC", reason: "Step up to this where the requirement is 4K60/HDR or an eARC audio return to a soundbar or AVR." },
+      { sku: "EX3-100-EARC", reason: "Step up to this where the requirement is 4K60/HDR or an eARC audio return to a soundbar or AVR." },
       { sku: "EX-100-KVM", reason: "Use instead where USB keyboard/mouse also has to reach the far end." },
       { sku: "MX-0808-H2A-MK2", reason: "Move up to a matrix when several sources must reach several screens rather than one-to-one extension." }
     ],
-    familyContext: "This is the entry point of the EX HDBaseT extension family, which solves distance rather than switching. Move up the family for 4K60/HDR (EX-100-H2-EARC) or USB/KVM extension (EX-100-KVM); move to a matrix or AVoIP when the real need is routing rather than reach.",
+    familyContext: "This is the entry point of the EX HDBaseT extension family, which solves distance rather than switching. Move up the family for 4K60/HDR (EX3-100-EARC) or USB/KVM extension (EX-100-KVM); move to a matrix or AVoIP when the real need is routing rather than reach.",
     whenToUse: ["One source has to reach one screen beyond HDMI cable range.", "A single Cat cable is already installed or easy to pull.", "IR or RS-232 control also has to reach the far end.", "The content is comfortably within 4K at 30Hz."],
-    whenNotToUse: ["Do not use it where the customer needs 4K60 or HDR - that is EX-100-H2-EARC.", "Do not use it where USB peripherals or keyboard/mouse must also be extended.", "Do not use it where several sources need routing to several screens.", "Do not quote only one end - transmitter and receiver are a pair."],
+    whenNotToUse: ["Do not use it where the customer needs 4K60 or HDR - that is EX3-100-EARC.", "Do not use it where USB peripherals or keyboard/mouse must also be extended.", "Do not use it where several sources need routing to several screens.", "Do not quote only one end - transmitter and receiver are a pair."],
     discoveryQuestions: ["How far is the source from the display, and what cable is already in the wall?", "Is 4K at 30Hz enough, or is the customer expecting 4K60 or HDR?", "Does anything need to be controlled at the far end - IR remote or RS-232?", "Is there mains power at both ends, or does one end need to be powered over the cable?", "Is this genuinely one source to one screen, or will more sources be added later?"],
     quoteChecks: ["Quote transmitter and receiver together - this is a kit, not a single box.", "Confirm the cable type and run length are within HDBaseT limits.", "Confirm 4K30 / HDMI 1.4 meets the content requirement before issuing the quote.", "Confirm which end has power if you are relying on PoC."],
     customerSafeWording: "Use EX-100-G2 where one source needs to reach a display beyond normal HDMI cable range over a single Cat cable, including the IR or RS-232 control that has to travel with it.",
@@ -3829,7 +3827,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "EX-100-KVM", reason: "Use instead where HDMI video and USB need to travel together as one extended link." },
       { sku: "CAM-210-NDI-PTZ", reason: "Typical far-end device where a room camera has to reach a distant host." },
-      { sku: "HALO-90", reason: "Typical far-end USB speakerphone that has to reach a rack-mounted room PC." }
     ],
     familyContext: "This is the USB-only member of the EX extension family, in an in-wall single-gang form factor. Where video and USB must travel together, EX-100-KVM is the combined answer instead.",
     whenToUse: ["The USB host is too far from the peripherals it drives.", "Several USB devices at the far end need to share one cable run.", "A tidy in-wall plate is wanted rather than a visible box.", "USB 3.2 Gen 1 speed is needed for cameras or high-bandwidth peripherals."],
@@ -3857,7 +3854,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["BYOD meeting rooms", "Huddle and collaboration spaces", "Training rooms with two displays", "Rooms where visitors present from their own laptops"],
     worksWith: [
       { sku: "APO-DG2", reason: "Adds a press-to-share wireless dongle for users who prefer a button to casting from the OS." },
-      { sku: "SYN-TOUCH10-V2", reason: "Add where users want a simple touch interface for source selection rather than automatic switching." }
+      { sku: "SYN-TOUCH10-V3", reason: "Add where users want a simple touch interface for source selection rather than automatic switching." }
     ],
     familyContext: "This sits in the SW presentation-switching family as the wired-plus-wireless BYOD room core. It is a presentation switcher conversation, not a matrix or AV-over-IP routing platform - move up only when many sources must reach many rooms.",
     whenToUse: ["Visitors present from their own laptops over USB-C or HDMI.", "Wireless casting is expected as a normal way to share.", "The room has one or two displays to drive.", "The customer wants meetings to start without adaptor hunting."],
@@ -4054,7 +4051,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Sell the Synergy Flow ecosystem story: the touchpad controls the composer/controller and needs no separate control programmers. Confirm Synergy Flow is the chosen control architecture before quoting the panel, and confirm table vs wall mounting.",
     idealApplications: ["Synergy Flow conferencing and meeting room control", "Boardrooms wanting surface control without a control system", "Rooms where source selection should be a one-touch affair"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "Older Synergy touch controller - confirm which Synergy generation the design is built on." },
+      { sku: "SYN-TOUCH10-V3", reason: "Older Synergy touch controller - confirm which Synergy generation the design is built on." },
       { sku: "SW-660-TX-W", reason: "Presentation switcher control where the panel drives source selection." }
     ],
     familyContext: "This is the Synergy Flow control surface in the Audio / Control family - a panel, not a processor. It belongs in designs already committed to Synergy Flow; other rooms may use switch web UIs or third-party touch panels instead.",

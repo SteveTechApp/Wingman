@@ -2,6 +2,8 @@ import governedTechnicalProfiles from "../../../data/governance/wyrestorm-techni
 import type { StoredProductSelection } from "../data/projectStore";
 import type { DesignAssuranceItem } from "./productAssurance";
 import { normaliseProjectTopology } from "./projectTopology";
+import type { WallRequirements } from "./videowallOptions";
+import { assessVideowallOptions } from "./videowallOptions";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -12,6 +14,7 @@ export type ProductChainValidationInput = {
   topology?: unknown;
   /** Requirement text used for signal-capability checks (e.g. 4K60 4:4:4). */
   requirementText?: string;
+  wallRequirements?: WallRequirements | null;
 };
 
 function record(value: unknown): UnknownRecord {
@@ -44,7 +47,7 @@ function rawSku(product: StoredProductSelection): string {
 // Role tokens appear as prefixes (RX-700), suffixes (SW-130-TX-UK, with the
 // regional marker after the role) or embedded segments (NHD-500-RX). Match any
 // whole hyphen-delimited segment so every real form is recognised.
-const ROLE_SEGMENT = /(?:^|-)(TX|TRX|TRXF|RX)(?:-|$)/;
+const ROLE_SEGMENT = /(?:^|-)(TX|TRX|TRXF|RX)(?:-|\s|$)/;
 
 function roleToken(sku: string): string | null {
   const match = sku.toUpperCase().match(ROLE_SEGMENT);
@@ -86,15 +89,11 @@ function usbText(profile: UnknownRecord | undefined): string {
     .toLowerCase();
 }
 
-function networkHdFamily(sku: string): string | null {
+export function networkHdFamily(sku: string): string | null {
   // Expects the raw (hyphenated) SKU form, e.g. NHD-500-TX.
-  const match = sku.toUpperCase().match(/^NHD-(1(?:20|24|28|50)|5(?:00|10)|6(?:00|10))/);
+  const match = sku.toUpperCase().match(/^NHD-([12456]\d{2})(?:-|$)/);
   if (!match) return null;
-  const series = match[1];
-  if (series.startsWith("1")) return "100";
-  if (series.startsWith("5")) return "500";
-  if (series.startsWith("6")) return "600";
-  return null;
+  return `${match[1][0]}00`;
 }
 
 function connectionHasUsb3(topology: ReturnType<typeof normaliseProjectTopology>): boolean {
@@ -124,37 +123,156 @@ function selectedUsbGenerations(products: StoredProductSelection[]): { sku: stri
  * be folded into the same release ledger as lifecycle and governed-profile
  * checks, and surface on the proposal's technical release gate.
  */
-export function buildProductChainAssurance(input: ProductChainValidationInput): DesignAssuranceItem[] {
+export function buildNetworkHdChainAssurance(input: ProductChainValidationInput): DesignAssuranceItem[] {
   const items: DesignAssuranceItem[] = [];
-  const selectedFamilies = new Map<string, string[]>();
-  for (const product of input.products) {
-    const family = networkHdFamily(rawSku(product));
-    if (!family) continue;
-    const key = skuOf(product);
-    const existing = selectedFamilies.get(family) ?? [];
-    if (!existing.includes(key)) existing.push(key);
-    selectedFamilies.set(family, existing);
+  const families = new Map<string, { tx: number; rx: number; unassigned: number }>();
+  // Standalone transmit SKUs beside the counts, so a missing receive side can
+  // name the part the rep selected instead of only naming the family.
+  const familyTransmitters = new Map<string, Set<string>>();
+  const topology = normaliseProjectTopology(input.topology);
+  const devices = new Map(topology.devices.map(device => [device.id, device]));
+  const ipTransports = ["ip-av-vlan", "shared-ip-network", "point-to-point-network"];
+  const networkLinks = topology.connections.filter(link => ipTransports.includes(link.transport) &&
+    (link.services.includes("av-over-ip") || link.services.includes("video")));
+  const documentedFamilies = new Set<string>();
+  const txUnits = new Map<string, Set<string>>();
+  const rxUnits = new Map<string, Set<string>>();
+  const registerUnit = (units: Map<string, Set<string>>, id: string, unit = 1) => {
+    const sku = devices.get(id)?.sku;
+    if (!sku || !networkHdFamily(sku)) return;
+    const key = normaliseSku(sku);
+    const assigned = units.get(key) ?? new Set<string>();
+    assigned.add(`${id}:${unit}`);
+    units.set(key, assigned);
+  };
+  for (const link of networkLinks) {
+    const from = devices.get(link.fromDeviceId)?.sku ?? "";
+    const to = devices.get(link.toDeviceId)?.sku ?? "";
+    const fromFamily = networkHdFamily(from);
+    const toFamily = networkHdFamily(to);
+    registerUnit(txUnits, link.fromDeviceId, link.fromUnit);
+    registerUnit(rxUnits, link.toDeviceId, link.toUnit);
+    if (!fromFamily || !toFamily) continue;
+    const sameUnit = link.fromDeviceId === link.toDeviceId && (link.fromUnit ?? 1) === (link.toUnit ?? 1);
+    if (fromFamily === toFamily && !sameUnit && !isRxLike(from) && !isTxLike(to)) {
+      documentedFamilies.add(fromFamily);
+      continue;
+    }
+    items.push({
+      id: `chain-networkhd-route-${link.id}`, severity: "blocker", domain: "network",
+      message: `${from} → ${to} cannot carry this NetworkHD stream. Check endpoint roles and use a compatible same-family pair. For cross-family video, record the HDMI connection from a decoder to the next encoder.`,
+    });
   }
-
-  // NetworkHD generations must not be mixed inside one system: a 600-series
-  // endpoint and a 500-series endpoint do not interoperate on the same
-  // NetworkHD control plane.
-  if (selectedFamilies.size > 1) {
-    const summary = Array.from(selectedFamilies.entries())
-      .map(([family, familySkus]) => `${family} (${familySkus.join(", ")})`)
-      .join(" and ");
+  for (const route of topology.signalRequirements ?? []) {
+    if (!route.services.includes("av-over-ip")) continue;
+    const from = devices.get(route.fromDeviceId)?.sku ?? "";
+    const to = devices.get(route.toDeviceId)?.sku ?? "";
+    const fromFamily = networkHdFamily(from);
+    const toFamily = networkHdFamily(to);
+    if (fromFamily && toFamily && fromFamily !== toFamily) {
+      items.push({
+        id: `chain-networkhd-required-stream-${route.id}`, severity: "blocker", domain: "network",
+        message: `The required NetworkHD stream from ${from} to ${to} crosses families. Specify compatible stream legs joined by an HDMI decoder-to-encoder handoff.`,
+      });
+    }
+  }
+  // A named segment can record a compatible stream through managed switches
+  // without inventing a direct cable between the encoder and decoder.
+  for (const start of networkLinks) {
+    const encoder = devices.get(start.fromDeviceId)?.sku ?? "";
+    const family = networkHdFamily(encoder);
+    if (!family || isRxLike(encoder) || !start.networkSegmentId || documentedFamilies.has(family)) continue;
+    const pending = [start.toDeviceId];
+    const visited = new Set<string>();
+    for (const id of pending) {
+      if (visited.has(id)) continue;
+      visited.add(id);
+      const device = devices.get(id);
+      const sku = device?.sku ?? "";
+      if (networkHdFamily(sku) === family && !isTxLike(sku)) {
+        documentedFamilies.add(family);
+        break;
+      }
+      if (device?.signalRole !== "infrastructure") continue;
+      for (const link of networkLinks) {
+        if (link.fromDeviceId === id && link.networkSegmentId === start.networkSegmentId) pending.push(link.toDeviceId);
+      }
+    }
+  }
+  const wall = input.wallRequirements;
+  const wallUnits = wall && (wall.network === "10g" || wall.network === "any")
+    ? assessVideowallOptions(wall).find(option => option.id === "nhd600" && !option.blockers.length)
+      ?.equipment.find(equipment => equipment.sku === "NHD-600-TRX")?.quantity
+    : undefined;
+  for (const product of input.products) {
+    const sku = rawSku(product);
+    const family = networkHdFamily(sku);
+    if (!family || !roleToken(sku)) continue;
+    const roles = families.get(family) ?? { tx: 0, rx: 0, unassigned: 0 };
+    const quantity = product.quantity ?? 1;
+    if (isTxLike(sku) || sku === "NHD-128-NDI-TRX" || product.systemRole === "avoip-encoder") {
+      roles.tx += quantity;
+      if (isTxLike(sku) && !isTrxLike(sku)) {
+        const transmitters = familyTransmitters.get(family) ?? new Set<string>();
+        transmitters.add(sku.toUpperCase());
+        familyTransmitters.set(family, transmitters);
+      }
+    } else if (isRxLike(sku) || product.systemRole === "avoip-decoder") roles.rx += quantity;
+    else if (isTrxLike(sku)) {
+      if (wall && wallUnits && /^NHD-600-TRXF?$/.test(sku) && quantity >= wallUnits) {
+        roles.tx += wall.sources;
+        roles.rx += wallUnits - wall.sources;
+      } else {
+        const tx = txUnits.get(skuOf(product)) ?? new Set<string>();
+        const rx = rxUnits.get(skuOf(product)) ?? new Set<string>();
+        if (new Set([...tx, ...rx]).size <= quantity) {
+          roles.tx += tx.size;
+          roles.rx += rx.size;
+          roles.unassigned += Math.max(0, quantity - new Set([...tx, ...rx]).size);
+        } else roles.unassigned += quantity;
+      }
+    }
+    families.set(family, roles);
+  }
+  if (families.size > 1 && [...families.keys()].some(family => !documentedFamilies.has(family))) {
     items.push({
       id: "chain-networkhd-generation-mix",
       severity: "blocker",
       domain: "network",
-      message: `NetworkHD generations are mixed in this BOM: ${summary}. Endpoints from different NetworkHD families do not share one control plane - treat each generation as its own system and validate the architecture explicitly.`,
+      message: "This design uses multiple NetworkHD families. Document each same-family stream path and any HDMI decoder-to-encoder handoff between families.",
     });
   }
+  for (const [family, roles] of families) {
+    if (!roles.tx || !roles.rx || roles.unassigned) {
+      const transmitters = [...(familyTransmitters.get(family) ?? [])];
+      const namedTransmitter = transmitters.length
+        ? transmitters.join(", ")
+        : "";
+      const message = roles.tx && !roles.rx && namedTransmitter
+        ? `${namedTransmitter} ${transmitters.length === 1 ? "is a" : "are"} transmitter${transmitters.length === 1 ? "" : "s"} with no receiver or transceiver in the BOM. Add the matching receive-side endpoint before quoting.`
+        : `Verify the NetworkHD ${family} transmit and receive roles. Assign each transceiver and identify the compatible endpoint at the other end of each stream.`;
+      items.push({
+        id: `chain-networkhd-endpoint-roles-${family}`, severity: "blocker", domain: "network",
+        message,
+      });
+    } else if (families.size === 1 && !documentedFamilies.has(family) && !wall) {
+      items.push({
+        id: `chain-networkhd-route-open-${family}`, severity: "warning", domain: "network",
+        message: `Confirm the NetworkHD ${family} endpoint pairing on each installed stream path.`,
+      });
+    }
+  }
+  return items;
+}
+
+export function buildProductChainAssurance(input: ProductChainValidationInput): DesignAssuranceItem[] {
+  const items = buildNetworkHdChainAssurance(input);
 
   // A standalone HDBaseT transmitter with no receiver, transceiver or matrix
   // output to terminate the path cannot deliver video to a display.
-  const hasTrx = input.products.some((product) => isTrxLike(rawSku(product)));
-  const hasRx = input.products.some((product) => isRxLike(rawSku(product)));
+  const conventionalProducts = input.products.filter(product => !networkHdFamily(rawSku(product)));
+  const hasTrx = conventionalProducts.some((product) => isTrxLike(rawSku(product)));
+  const hasRx = conventionalProducts.some((product) => isRxLike(rawSku(product)));
   const hasMatrixOutput = input.products.some((product) => {
     const profile = profileOf(product.sku);
     const transport = transportText(profile);
@@ -164,7 +282,7 @@ export function buildProductChainAssurance(input: ProductChainValidationInput): 
     const hdbtProven = /hdbaset/.test(transport) && !/no hdbaset|no hdbt|without hdbaset/.test(transport);
     return isMatrixLike(product.sku, profile) || (hdbtProven && /matrix|output/.test(transport));
   });
-  const standaloneTx = input.products.filter(
+  const standaloneTx = conventionalProducts.filter(
     (product) => isTxLike(rawSku(product)) && !isTrxLike(rawSku(product)),
   );
 
@@ -182,7 +300,7 @@ export function buildProductChainAssurance(input: ProductChainValidationInput): 
 
   // A receiver with no transmitter and no matrix input path is equally dead.
   if (hasRx && !hasTrx && !standaloneTx.length && !hasMatrixOutput) {
-    const rx = input.products.find((product) => isRxLike(rawSku(product)));
+    const rx = conventionalProducts.find((product) => isRxLike(rawSku(product)));
     if (rx) {
       items.push({
         id: `chain-rx-without-tx-${skuOf(rx)}`,
@@ -241,26 +359,35 @@ export function buildProductChainAssurance(input: ProductChainValidationInput): 
     }
   }
 
-  // Distance vs governed reach: any topology run that exceeds the product's
-  // governed HDBaseT reach must be flagged before quote.
-  const topologyLengths = topology.connections
-    .map((connection) => connection.lengthMetres)
-    .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
-  if (topologyLengths.length) {
-    const longest = Math.max(...topologyLengths);
+  const hdbtRuns = topology.connections.filter(({ transport, lengthMetres }) =>
+    (transport === "hdbaset-2" || transport === "hdbaset-3") &&
+    typeof lengthMetres === "number" && Number.isFinite(lengthMetres),
+  );
+  if (hdbtRuns.length) {
+    const skuByDevice = new Map(topology.devices.map(({ id, sku }) => [id, normaliseSku(sku ?? "")]));
     const hdbtProfiles = input.products
-      .map((product) => ({ sku: text(product.sku).toUpperCase(), profile: profileOf(product.sku) }))
-      .filter((item) => /hdbaset/.test(transportText(item.profile)));
+      .map((product) => ({ sku: rawSku(product), transport: transportText(profileOf(product.sku)) }))
+      .filter((item) => /hdbaset/.test(item.transport));
     for (const item of hdbtProfiles) {
-      const reachMatch = transportText(item.profile).match(/(\d{2,3})m/);
-      const reach = reachMatch ? Number(reachMatch[1]) : null;
-      if (reach && longest > reach) {
+      const reachMatch = item.transport.match(/(\d{2,3})m/);
+      if (!reachMatch) continue;
+      const reach = Number(reachMatch[1]);
+      const sku = normaliseSku(item.sku);
+      const longest = Math.max(0, ...hdbtRuns.map((run) => {
+        const from = skuByDevice.get(run.fromDeviceId);
+        const to = skuByDevice.get(run.toDeviceId);
+        // A legacy survey can omit both SKUs. Only infer a match when the BOM
+        // names a single HDBaseT product and there is no other endpoint evidence.
+        const matches = from === sku || to === sku || (!from && !to && hdbtProfiles.length === 1);
+        return matches ? (run.lengthMetres ?? 0) : 0;
+      }));
+      if (longest > reach) {
         items.push({
           id: `chain-distance-exceeds-${item.sku}`,
           severity: "blocker",
           domain: "signal",
           sku: item.sku,
-          message: `${item.sku} has a governed HDBaseT reach of ${reach}m, but the longest topology run is ${longest}m. The path exceeds the product's proven reach - confirm the cable grade and distance or select a longer-reach product.`,
+          message: `${item.sku} has a governed HDBaseT reach of ${reach}m, but its recorded HDBaseT run is ${longest}m. Confirm cable grade and distance or select a longer-reach product.`,
         });
       }
     }

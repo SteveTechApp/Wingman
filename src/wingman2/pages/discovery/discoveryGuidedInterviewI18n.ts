@@ -201,12 +201,12 @@ type TranslatedQuestionText = { question: string; prompt: string };
 // Localised question stem for the capture language. English (or any language
 // whose table is not loaded yet) returns the governed English text unchanged.
 export function translateInterviewQuestion(
-  question: Pick<DiscoveryQuestion, "id" | "question" | "prompt">,
+  question: Pick<DiscoveryQuestion, "id" | "question" | "prompt" | "contextualCopy">,
   language: InterviewLangId | string = "en",
 ): TranslatedQuestionText {
   const lang = normalizeInterviewLang(language);
   const table = tableFor(lang).questionTranslations?.[question.id];
-  if (!table) {
+  if (!table || question.contextualCopy) {
     return { question: question.question, prompt: question.prompt };
   }
   return {

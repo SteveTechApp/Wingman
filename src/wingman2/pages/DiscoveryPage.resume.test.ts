@@ -21,6 +21,15 @@ describe("existing Discovery resume warning", () => {
     expect(source).toContain('className="wm-discovery-capture-page wm-ui-page"');
   });
 
+  it("chooses the opening draft through the entry rule, not the newest snapshot", () => {
+    const source = readDiscoveryPage();
+
+    // The active project's capture must beat a draft that names no project, so
+    // the page cannot read the snapshot straight into the draft.
+    expect(source).toContain("discoveryEntryDraft({");
+    expect(source).not.toMatch(/const snapshot = readLatestDiscoverySnapshot\(\),[\s\S]{0,120}if \(!id\) return snapshot/);
+  });
+
   it("auto-starts the guided interview from the dashboard resume link", () => {
     const source = readDiscoveryPage();
 

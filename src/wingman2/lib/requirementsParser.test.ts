@@ -66,6 +66,23 @@ describe("requirements parser unknowns stay consistent with extraction", () => {
 
   it("keeps the no-requirements fallback for genuinely empty input", () => {
     const result = analyzeRequirementsText("The customer would like a system installed.");
-    expect(result.requirements[0]).toBe("No structured AV requirements were detected in readable text yet.");
+    expect(result.requirements).toEqual([]);
+    expect(result.system).toBe("unknown");
+  });
+
+  it("qualifies a wireless presentation switcher from a short dictated request", () => {
+    const result = analyzeRequirementsText("I'm looking for a wireless presentation switcher for visitors.");
+    expect(result.system).toBe("presentation");
+    expect(result.wirelessPresentation).toBe(true);
+    expect(result.requirements).toEqual(["Wireless presentation or screen sharing is required."]);
+    expect(result.unknowns).toContain("Do guests also need to plug in by HDMI or USB-C?");
+    expect(result.unknowns).not.toContain("Confirm maximum signal distance.");
+  });
+
+  it("keeps the stated application when a presentation request also mentions meeting devices", () => {
+    const result = analyzeRequirementsText("Guests need to share their screen wirelessly and use the room camera for video calls.");
+    expect(result.system).toBe("presentation");
+    expect(result.unknowns).not.toContain("Will guests share a screen or also use the room camera and microphones for calls?");
+    expect(analyzeRequirementsText("Install an NDI camera for streaming.").system).toBe("capture");
   });
 });

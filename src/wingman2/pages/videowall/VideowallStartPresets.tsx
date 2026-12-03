@@ -2,6 +2,7 @@ import { useState } from "react";
 import { usePinnedWallPresets } from "../../data/wallPinnedPresets";
 import { useWallStartingPoints } from "../../data/wallStartingPoints";
 import {
+  wallGuidedExampleKeys,
   wallStartPresetGroups,
   wallStartPresetShortlist,
   type WallPresetTransport,
@@ -18,7 +19,7 @@ import {
 } from "../../lib/wallStartPresetFilter";
 import { removeWallStartingPoint, wallStartPresetGroupsWithSaved } from "../../lib/wallStartingPoints";
 import { togglePinnedWallPreset, wallStartPresetGroupsWithPins } from "../../lib/wallPinnedPresets";
-import type { WallRequirements } from "../../lib/videowallOptions";
+import type { WallRequirements, WallTechnology } from "../../lib/videowallOptions";
 import { VideowallStartPresetRow } from "./VideowallStartPresetRow";
 
 /**
@@ -67,7 +68,7 @@ import { VideowallStartPresetRow } from "./VideowallStartPresetRow";
  * catalogue's order, because its list is not folded and a pin there would
  * reorder a list nobody pinned from.
  */
-export function VideowallStartPresets({ requirements, startedKey, showFilter = true, shortlist = false, onPick }: {
+export function VideowallStartPresets({ requirements, startedKey, showFilter = true, shortlist = false, exampleFamily, onPick }: {
   /** The current answers, so the expert view can show which preset is active. */
   requirements?: WallRequirements;
   /** The card this design started on, when the page remembers one. */
@@ -76,6 +77,7 @@ export function VideowallStartPresets({ requirements, startedKey, showFilter = t
   showFilter?: boolean;
   /** The curated walls (plus saved ones), with the rest behind `Show all`. */
   shortlist?: boolean;
+  exampleFamily?: WallTechnology | "all";
   onPick: (preset: WallStartPreset) => void;
 }) {
   const saved = useWallStartingPoints();
@@ -92,7 +94,14 @@ export function VideowallStartPresets({ requirements, startedKey, showFilter = t
   // whether each panel gets its own NHD decoder or the wall tiles one composed
   // canvas. Keep a rep's saved/pinned examples, not a second catalogue of stock
   // LCD combinations that differ only in panel and window counts.
-  const groups = sourceGroups.map((group) => group.family === "lcd"
+  const groups = exampleFamily
+    ? sourceGroups.filter((group) => exampleFamily === "all" || group.family === exampleFamily)
+      .map((group) => ({
+        ...group,
+        presets: group.presets.filter((preset) => savedKeys.has(preset.key) || preset.key === startedKey
+          || wallGuidedExampleKeys.includes(preset.key)),
+      })).filter((group) => group.presets.length > 0)
+    : sourceGroups.map((group) => group.family === "lcd"
     ? { ...group, presets: group.presets.filter((preset) => savedKeys.has(preset.key) || pinnedKeys.has(preset.key) || preset.key === startedKey) }
     : group).filter((group) => group.presets.length > 0);
   const curatedKeys = new Set(wallStartPresetShortlist.map((preset) => preset.key));

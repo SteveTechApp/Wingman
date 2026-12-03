@@ -10,6 +10,42 @@
   ],
   "outside": [
     {
+      "reason": "Optional product catalogue audits and release checks. Development records may be incomplete, and routine verification covers application behaviour.",
+      "scripts": [
+        "audit:story-coverage",
+        "check:avoip-data-governance",
+        "check:call-card-profile-consistency",
+        "check:classification-consistency",
+        "check:compare-decision",
+        "check:compare-source-repair",
+        "check:competitor-evidence-aging",
+        "check:competitor-intelligence",
+        "check:data-maintenance",
+        "check:data-sources",
+        "check:enrichment-freshness",
+        "check:fingerprint-integrity",
+        "check:fixture-sku-lifecycle",
+        "check:focused-product-classifications",
+        "check:generated-manifests",
+        "check:governance-data",
+        "check:known-wyrestorm-matrix-profiles",
+        "check:mx0402-mst-resolution",
+        "check:product-lifecycle",
+        "check:product-media",
+        "check:product-semantic-integrity",
+        "check:recommendation-accuracy",
+        "check:spec-sheet-ingest",
+        "check:story-coverage",
+        "check:technical-data",
+        "check:technical-data-tests",
+        "check:template-sku-lifecycle",
+        "data:sources:check",
+        "lifecycle:manual-decisions",
+        "lifecycle:reconcile",
+        "notice:data-revision"
+      ]
+    },
+    {
       "reason": "Local processes rather than checks: they start a server, install a Git hook or prepare an input a build then reads, so a verify stage that ran them would be reporting on a port rather than on the tree.",
       "scripts": [
         "build:prepare-data",

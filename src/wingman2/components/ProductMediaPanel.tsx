@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
+import { getProductDisplayImage, getProductMediaBySku, isProductMediaKit, loadProductMediaIndex } from "../data/productMedia";
 import type { ProductMediaAsset, ProductMediaSet, ProductMediaStatus } from "../types/productPositioning";
 
 type ProductMediaPanelProps = {
@@ -90,7 +90,10 @@ export function ProductMediaPanel({ sku, title, compact = false, className = "" 
     );
   }
 
-  if (!media) {
+  const primary = getProductDisplayImage(sku, media ?? undefined, media?.front);
+  const kit = isProductMediaKit(sku, media?.productName);
+
+  if (!media && !primary) {
     return (
       <section className={`wm-product-media-panel ${className}`.trim()} data-compact={compact ? "true" : undefined}>
         <div className="wm-product-media-head">
@@ -105,34 +108,35 @@ export function ProductMediaPanel({ sku, title, compact = false, className = "" 
     );
   }
 
-  const notes = media.notes.slice(0, compact ? 1 : 3);
+  const notes = media?.notes.slice(0, compact ? 1 : 3) ?? [];
+  const gallery = media?.gallery ?? [];
 
   return (
     <section className={`wm-product-media-panel ${className}`.trim()} data-compact={compact ? "true" : undefined}>
       <div className="wm-product-media-head">
         <div>
           <span>Product imagery</span>
-          <h3>{title || media.productName || media.sku}</h3>
+          <h3>{title || media?.productName || sku}</h3>
         </div>
-        <strong>{mediaStatusLabel(media.status)}</strong>
+        <strong>{kit && primary ? "Verified kit photo" : mediaStatusLabel(media?.status ?? "no-gallery")}</strong>
       </div>
 
       <div className="wm-product-media-grid">
         <ProductImageSlot
-          label="Front / primary view"
-          asset={media.front}
-          missingText="Front view needs sourcing"
+          label={kit ? "Kit overview" : "Front / primary view"}
+          asset={primary}
+          missingText={kit ? "Kit overview needs sourcing" : "Front view needs sourcing"}
         />
         <ProductImageSlot
-          label="Rear / connector view"
-          asset={media.rear}
+          label={kit ? "Component connector view" : "Rear / connector view"}
+          asset={media?.rear}
           missingText="Rear image needs sourcing"
         />
       </div>
 
-      {!compact && media.gallery.length > 0 ? (
+      {!compact && gallery.length > 0 ? (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "10px" }}>
-          {media.gallery.slice(0, 6).map((asset) => (
+          {gallery.slice(0, 6).map((asset) => (
             <a
               key={asset.url}
               href={asset.url}
@@ -162,7 +166,7 @@ export function ProductMediaPanel({ sku, title, compact = false, className = "" 
         </ul>
       ) : null}
 
-      {media.officialProductUrl ? (
+      {media?.officialProductUrl ? (
         <a className="wm-product-media-source" href={media.officialProductUrl} target="_blank" rel="noreferrer">
           Official product page
         </a>

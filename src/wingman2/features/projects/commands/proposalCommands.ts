@@ -1,22 +1,30 @@
 import { routeCatalogByKey } from "../../../app/routeCatalog";
 import type { ProposalVisualAsset, StoredProjectProposal, StoredProposalVisualBlock, StoredRequirementRecord } from "../model/projectTypes";
+import { mergeProposalVisualBlocks, proposalVisualBlockFromAsset } from "../model/projectVisualBlocks";
 import { normalizeRequirementRecords } from "../persistence/projectCodecs";
 import type { ProjectCommandContext, ProjectLifecycleCommands } from "./projectLifecycle";
+
+function haveAcceptanceCriteriaChanged(previous: StoredProjectProposal, next: StoredProjectProposal) {
+  return (previous.surveyAcceptanceCriteria ?? []).join("\n") !== (next.surveyAcceptanceCriteria ?? []).join("\n");
+}
 
 function hasProposalChanged(previous: StoredProjectProposal, next: StoredProjectProposal) {
   if (previous.title !== next.title || previous.summary !== next.summary) return true;
   if (previous.assumptions.join("\n") !== next.assumptions.join("\n") || previous.sections.join("\n") !== next.sections.join("\n")) return true;
+  if (haveAcceptanceCriteriaChanged(previous, next)) return true;
   const skus = (proposal: StoredProjectProposal) => proposal.products.map((product) => `${product.sku}:${product.quantity ?? 1}`).sort().join(",");
   return skus(previous) !== skus(next);
 }
 
 export function createProposalCommands(context: ProjectCommandContext, lifecycle: ProjectLifecycleCommands) {
-  const { now, createId, createAuditId } = context;
+  const { read, now, createId, createAuditId } = context;
   const { getCurrentWorkflowProject, upsertStoredProject, updateStoredProject, createWorkflowProject } = lifecycle;
   return {
-    saveProjectProposalToProject(proposal: StoredProjectProposal) {
+    saveProjectProposalToProject(draft: StoredProjectProposal, projectId?: string) {
+      const existing = projectId ? read().projects.find((project) => project.id === projectId) : getCurrentWorkflowProject();
+      if (projectId && !existing) return null;
+      const proposal = { ...draft, visualBlocks: mergeProposalVisualBlocks(existing?.visualAssets, draft.visualBlocks) };
       const timestamp = proposal.updatedAt || now();
-      const existing = getCurrentWorkflowProject();
       const workflow = { source: "Proposal Builder", lastStep: "Proposal preview generated", nextRoute: routeCatalogByKey.support.path, updatedAt: timestamp };
       let proposalVersions = existing?.proposalVersions ?? [];
       if (existing?.proposal && hasProposalChanged(existing.proposal, proposal)) {
@@ -30,6 +38,7 @@ export function createProposalCommands(context: ProjectCommandContext, lifecycle
         if (removed.length) labelParts.push(`Removed ${removed.join(", ")}`);
         if (!labelParts.length && existing.proposal.title !== proposal.title) labelParts.push("Title changed");
         if (!labelParts.length && existing.proposal.summary !== proposal.summary) labelParts.push("Summary updated");
+        if (!labelParts.length && haveAcceptanceCriteriaChanged(existing.proposal, proposal)) labelParts.push("Acceptance requirements updated");
         proposalVersions = [...proposalVersions, { id: createId("proposal-version"), versionNumber, savedAt: timestamp, label: labelParts.length ? `v${versionNumber} — ${labelParts.slice(0, 2).join("; ")}` : `v${versionNumber}`, proposal: existing.proposal }];
       }
       const count = (proposal.products ?? []).length;
@@ -50,7 +59,7 @@ export function createProposalCommands(context: ProjectCommandContext, lifecycle
         const previous = input.id ? current.visualAssets?.find((asset) => asset.id === input.id) : undefined;
         saved = { ...input, id: previous?.id ?? input.id ?? createId("proposal-visual"), projectId, revision: (previous?.revision ?? 0) + 1, createdAt: previous?.createdAt ?? timestamp, updatedAt: timestamp };
         const asset = saved as ProposalVisualAsset;
-        const visualBlock: StoredProposalVisualBlock = { id: `visual-block-${asset.id}`, assetId: asset.id, kind: asset.kind, title: asset.title, summary: asset.caption, proposalUse: asset.purpose, exportLabel: `Revision ${asset.revision}`, renderSrc: asset.render.svg || asset.render.pngDataUrl || asset.render.thumbnailDataUrl };
+        const visualBlock = proposalVisualBlockFromAsset(asset);
         return { ...current, visualAssets: [asset, ...(current.visualAssets ?? []).filter((item) => item.id !== asset.id)], updated: "Just now", updatedAt: timestamp, proposal: current.proposal ? { ...current.proposal, visualBlocks: [visualBlock, ...(current.proposal.visualBlocks ?? []).filter((block) => block.assetId !== asset.id)], updatedAt: timestamp } : current.proposal };
       });
       return project && saved ? saved : null;

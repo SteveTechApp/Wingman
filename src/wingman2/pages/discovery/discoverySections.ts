@@ -26,11 +26,11 @@ export function discoverySectionFor(question: Pick<DiscoveryQuestion, "id">): Di
   const id = question.id;
   if (id === "opportunity" || id === "scale") return "brief";
   if (/^source|wireless-presentation/.test(id)) return "routing";
-  if (id === "primary-display" || id === "repeater-displays" || /^(display|video-wall|uc-camera|uc-purpose|uc-platform|uc-camera-count|uc-multi-camera-path|uc-camera-routing|mtr-av-integration)/.test(id)) return "outputs";
-  if (["network-path", "avoip-profile", "signal-standard", "usb", "locations-connections", "source-device-workflows", "byod-connection-points", "multiview-destination", "multiview-operation"].includes(id)) return "routing";
+  if (id === "primary-display" || id === "repeater-displays" || /^(display|video-wall|uc-camera|uc-purpose|uc-platform|uc-camera-count|uc-multi-camera-path|uc-camera-routing|uc-camera-bridge-views|mtr-av-integration)/.test(id)) return "outputs";
+  if (["network-path", "avoip-profile", "signal-standard", "usb", "usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation", "locations-connections", "source-device-workflows", "byod-connection-points", "multiview-destination", "multiview-operation"].includes(id)) return "routing";
   if (/^(audio|room-acoustics|uc-microphone|uc-audio)/.test(id)) return "audio";
   if (id === "commissioning") return "commissioning";
-  if (id === "control") return "control";
+  if (id === "control" || id === "control-operation" || id === "remote-management") return "control";
   if (id === "site-lighting-provision" || id === "site-lighting-acoustics") return "lighting";
   return "site";
 }

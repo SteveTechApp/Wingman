@@ -53,23 +53,30 @@ describe("saved wall starting points on the builder", () => {
   });
 
   it("marks the card the answers started on until the rep starts again", () => {
-    render(
+    const builder = (
       <UiModeProvider>
         <MemoryRouter>
           <VideoWallPage />
         </MemoryRouter>
-      </UiModeProvider>,
+      </UiModeProvider>
     );
+    const first = render(builder);
 
+    expect(screen.queryByTestId("videowall-starting-point")).toBeNull();
     fireEvent.click(screen.getByTestId("videowall-preset-led-ribbon"));
 
     // Coming back to the start names the wall this design came from, which is a
     // different fact from the answers still matching it exactly.
     const picked = screen.getByTestId("videowall-preset-led-ribbon");
     expect(picked.getAttribute("data-started")).toBe("true");
-    expect(picked.textContent).toContain("Started here · ");
+    expect(picked.textContent).toContain("Design starting point · ");
+    expect(screen.getByTestId("videowall-starting-point").textContent).toContain("Starting point for this design");
     expect(picked.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("videowall-preset-led-canvas").getAttribute("data-started")).toBeNull();
+
+    first.unmount();
+    render(builder);
+    expect(screen.getByTestId("videowall-starting-point").textContent).toContain("Starting point for this design");
 
     // Another card moves the origin rather than adding a second one.
     fireEvent.click(screen.getByTestId("videowall-preset-led-canvas"));
@@ -79,6 +86,7 @@ describe("saved wall starting points on the builder", () => {
     // A wall answered from scratch started on nothing.
     fireEvent.click(screen.getByRole("button", { name: "Start again" }));
     expect(screen.getByTestId("videowall-preset-led-canvas").getAttribute("data-started")).toBeNull();
+    expect(screen.queryByTestId("videowall-starting-point")).toBeNull();
   });
 
   it("forgets a saved wall from the picker", () => {

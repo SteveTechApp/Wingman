@@ -250,7 +250,7 @@ describe("VideowallStartPresets", () => {
 
     const started = screen.getByTestId("videowall-preset-nine-feeds");
     expect(started.getAttribute("data-started")).toBe("true");
-    expect(started.textContent).toContain("Started here · ");
+    expect(started.textContent).toContain("Design starting point · ");
     // It is not the same fact as "these answers are this card".
     expect(started.getAttribute("aria-pressed")).toBe("false");
     // And no other card claims it.
@@ -275,6 +275,6 @@ describe("VideowallStartPresets", () => {
     const card = screen.getByTestId(`videowall-preset-${mine.key}`);
     expect(card.getAttribute("data-started")).toBe("true");
     // The saved mark and the started mark both read, in that order.
-    expect(card.textContent).toContain("Started here · Saved · ");
+    expect(card.textContent).toContain("Design starting point · Saved · ");
   });
 });

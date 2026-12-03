@@ -162,7 +162,7 @@ describe("buildDisplaySchedule", () => {
       "4 panels at 21.7 kg planning mass (87 kg total); keep 100 mm clear each side — 2,636 × 1,570 mm opening. Confirm mass and fixings with the panel datasheet.",
     );
     expect(schedule?.headline).toBe(
-      "4 panel feeds at 1920 × 1080 each from a 3840 × 2160 source. 4 source links and 4 display links. Every link fits its transport.",
+      "4 panel feeds at 1920 × 1080 each from a 3840 × 2160 source. 4 source links and 4 display links. Runs are within the planning limits shown.",
     );
     expect(schedule?.transportFlags).toEqual([]);
   });
@@ -228,7 +228,7 @@ describe("buildDisplaySchedule", () => {
       transportStatus: "ok",
     });
     expect(schedule?.headline).toBe(
-      "One 2560 × 2160 canvas tiled across 6 panels at 1280 × 720 each. 4 source links and 6 display links. Every link fits its transport.",
+      "One 2560 × 2160 canvas tiled across 6 panels at 1280 × 720 each. 4 source links and 6 display links. Runs are within the planning limits shown.",
     );
     expect(schedule?.basis).toContain("Program 2560 × 2160 (native array 7680 × 6480, each panel 1280 × 720)");
     expect(schedule?.basis).toContain("cropped left and right");
@@ -255,7 +255,7 @@ describe("buildDisplaySchedule", () => {
       transportStatus: "ok",
     }]);
     expect(schedule?.headline).toBe(
-      "One 3840 × 1080 LED canvas carries the content from a 3840 × 2160 source. 4 source links and 1 display link. Every link fits its transport.",
+      "One 3840 × 1080 LED canvas carries the content from a 3840 × 2160 source. 4 source links and 1 display link. Runs are within the planning limits shown.",
     );
     expect(schedule?.mounting).toContain("778 kg planning mass for 25.92 m² of cabinets");
     expect(schedule?.mounting).toContain("9,800 × 2,900 mm opening");

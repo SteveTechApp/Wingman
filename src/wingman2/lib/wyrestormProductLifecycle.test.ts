@@ -31,19 +31,28 @@ describe("wyrestorm product lifecycle", () => {
 
   it("identifies a superseded SKU and names its current replacement", () => {
     const supersession = getWyreStormSupersession("SYN-TOUCH10");
-    expect(supersession?.successor).toBe("SYN-TOUCH10-V2");
+    expect(supersession?.successor).toBe("SYN-TOUCH10-V3");
 
     const life = resolveProductLifecycle("SYN-TOUCH10");
-    expect(life.supersededBy).toBe("SYN-TOUCH10-V2");
+    expect(life.supersededBy).toBe("SYN-TOUCH10-V3");
     expect(life.recommendable).toBe(false);
-    expect(life.note).toMatch(/SYN-TOUCH10-V2/);
+    expect(life.note).toMatch(/SYN-TOUCH10-V3/);
   });
 
   it("treats the successor itself as current and recommendable", () => {
-    const life = resolveProductLifecycle("SYN-TOUCH10-V2");
+    const life = resolveProductLifecycle("SYN-TOUCH10-V3");
     expect(life.status).toBe("active");
     expect(life.recommendable).toBe(true);
     expect(life.supersededBy).toBeUndefined();
+  });
+
+  it("keeps the archived switcher and the unreleased US keypad out of new recommendations", () => {
+    expect(resolveProductLifecycle("MX-0402-MST")).toMatchObject({
+      status: "discontinued",
+      recommendable: false,
+    });
+    expect(resolveProductLifecycle("MX-0402-MST-V2").recommendable).toBe(true);
+    expect(resolveProductLifecycle("SYN-KEY12-US").recommendable).toBe(false);
   });
 
   it("blocks a SKU the admin has manually marked doNotUse, even though it is otherwise unresolved", () => {
@@ -123,7 +132,7 @@ describe("WYRESTORM_SUPERSESSIONS active-successor pin", () => {
 
   it("rejects an active source row that declares a successor", () => {
     const problems = collectWyreStormSupersessionProblems([
-      entry("CAM-210-NDI-PTZ", "SYN-TOUCH10-V2"),
+      entry("CAM-210-NDI-PTZ", "SYN-TOUCH10-V3"),
     ]);
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/is active but names successor/);

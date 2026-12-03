@@ -8,9 +8,10 @@ import {
   micFeedGateReason,
   resolutionGateReason,
 } from "./productClassification";
-import { recommendationSlotRequest, resolveRecommendationSystemSlots } from "./recommendationsDecisionBoundary";
+import { filterRecommendationNetworkScope, recommendationLaptopInputFits, recommendationSlotRequest, resolveRecommendationSystemSlots } from "./recommendationsDecisionBoundary";
 import { buildDiscoveryBriefFromState } from "../data/workflowHandoff";
 import { signalQualityTags } from "../pages/discovery/discoveryAnswerUtils";
+import { laptopConnectionMethods } from "./discoveryLaptopConnections";
 import { selectWingmanProducts } from "./productSelectorEngine";
 import { fullProductIndexRecords } from "./testHelpers/fullProductIndexRecords";
 
@@ -49,6 +50,67 @@ function slotsFor(roomModel: Record<string, unknown>) {
 }
 
 describe("Discovery answers reach the product selector", () => {
+  it("requires MST at the laptop input while retaining downstream matrix and encoder choices", () => {
+    for (const networkPathSelection of ["no-network-distribution", "dedicated-av-lan"]) {
+      const slots = slotsFor({
+        ...routingRoom,
+        application: networkPathSelection === "dedicated-av-lan" ? "AV over IP distributed system" : "Meeting room",
+        networkPathSelection,
+        laptopConnectionMethods: ["byod-usbc-mst"],
+      });
+      const input = slots.find(({ slot }) => slot.label === "Laptop input stage");
+      expect(input?.candidates.some(({ sku }) => /^MX-0402-MST(?:-V2)?$/.test(sku))).toBe(true);
+      expect(input?.candidates.map(({ sku }) => sku)).not.toContain("NHD-500-E-TX");
+      const downstream = slots.find(({ slot }) => slot.kind === (networkPathSelection === "dedicated-av-lan" ? "avoip-encoder" : "matrix"));
+      expect(downstream?.candidates.length).toBeGreaterThan(0);
+      expect(downstream?.candidates.some(({ sku }) => !sku.includes("MST"))).toBe(true);
+    }
+  });
+
+  it("requires a documented HDMI input and USB host port for the combined laptop connection", () => {
+    const pool = selectWingmanProducts(["MX-0402-MST", "NHD-500-E-TX"].map(product) as never, recommendationSlotRequest());
+    const needsHost = laptopConnectionMethods({ laptopConnectionMethods: ["byod-hdmi-usb-host"] });
+    expect(pool.filter((decision) => recommendationLaptopInputFits(decision, needsHost))
+      .map(({ sku }) => sku)).toEqual(["MX-0402-MST"]);
+  });
+
+  it("preserves the network exclusion and keeps local HDMI hardware in the candidate pool", () => {
+    const local = brief({
+      ...routingRoom,
+      recommendedProductPath: "Matrix or NetworkHD direction",
+      networkPathSelection: "no-network-distribution",
+      network: "Managed AV network",
+      avoipProfile: "NetworkHD 600",
+    });
+    const need = discoveryBriefToFinderNeed(local);
+    expect(need).toMatchObject({ productPath: "Matrix / routing", network: "No AV network", avoipProfile: "" });
+    expect(need?.processing).not.toBe("AVoIP routing");
+    const products = ["NHD-0401-MV", "NHD-500-TX", "NHD-150-RX", "MX-0402-MST"].map(product);
+    const pool = selectWingmanProducts(products as never, recommendationSlotRequest());
+    expect(filterRecommendationNetworkScope(local, pool as never).map(({ sku }) => sku).sort())
+      .toEqual(["MX-0402-MST", "NHD-0401-MV"]);
+  });
+
+  it("keeps a presentation-only laptop out of camera, peripheral USB and room-audio selection", () => {
+    const need = discoveryBriefToFinderNeed(brief({
+      application: "Meeting room",
+      outcome: "Staff presentations",
+      devices: ["Local laptop connection (BYOD) with USB-C video"],
+      ucPurpose: "No camera or microphone requirements",
+      usbNeeds: ["No USB transport required"],
+      audioNeeds: ["No separate room sound"],
+      controlNeeds: ["No user control needed"],
+    }));
+
+    expect(need).toMatchObject({
+      usb: "No USB",
+      signalType: "HDMI video",
+      audio: "No audio requirement",
+      control: "No control",
+    });
+    expect(need?.productPath).not.toBe("NDI / camera");
+  });
+
   it("carries picture quality, multiview destinations and microphone feeds into the need", () => {
     const need = discoveryBriefToFinderNeed(
       brief({
@@ -147,11 +209,13 @@ describe("Discovery answers reach the product selector", () => {
   it("lets the multiview answer decide which matrix switcher fills the role", () => {
     const withMultiview = slotsFor({
       ...routingRoom,
+      sourceCount: 2, displayCount: 2,
       signalStandard: "Standard 4K (4K60 / standard 4K)",
       multiviewDestinations: ["LCD video wall"],
     });
     const withoutMultiview = slotsFor({
       ...routingRoom,
+      sourceCount: 2, displayCount: 2,
       signalStandard: "Standard 4K (4K60 / standard 4K)",
     });
 
@@ -163,6 +227,20 @@ describe("Discovery answers reach the product selector", () => {
     // its multiview must appear.
     expect(matrix(withMultiview)).not.toContain("EXP-MX-0402-H2");
     expect(matrix(withMultiview)).toContain("MX-0404-SCL");
+  });
+
+  it("sizes matrix slots by independently routed sources and displays", () => {
+    const slot = slotsFor({ ...routingRoom, sourceCount: 5, displayCount: 5 })
+      .find(entry => entry.slot.kind === "matrix");
+    expect(slot?.candidates.length).toBeGreaterThan(0);
+    expect(slot?.candidates.every(({ profile }) => (profile.inputCount ?? 0) >= 5 && (profile.outputCount ?? 0) >= 5)).toBe(true);
+  });
+
+  it("offers a fibre extension for a measured long 4K room link", () => {
+    const slot = slotsFor({ sourceCount: 1, displayCount: 1, cableRun: "120 m", signalStandard: "4K60 4:4:4" })
+      .find(entry => entry.slot.kind === "extension");
+    expect(slot?.candidates.map(({ sku }) => sku)).toContain("EXF-300-H2");
+    expect(slot?.candidates.map(({ sku }) => sku)).not.toContain("EX-40-H2-ARC");
   });
 
   it("keeps one UC bar from covering a microphone role it cannot serve", () => {

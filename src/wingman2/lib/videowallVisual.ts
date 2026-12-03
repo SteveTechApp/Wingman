@@ -119,7 +119,8 @@ export function wallVisualWindowGrid(r: WallRequirements, count: number): { colu
   if (r.layout === "split") return { columns: 2, rows: 1 };
   if (r.layout === "quad") return { columns: 2, rows: 2 };
   if (r.layout === "nine") return { columns: 3, rows: 3 };
-  const columns = Math.min(Math.max(1, r.columns), Math.max(1, Math.ceil(Math.sqrt(count))));
+  const balancedColumns = Math.max(1, Math.ceil(Math.sqrt(count)));
+  const columns = r.application === "led" ? balancedColumns : Math.min(Math.max(1, r.columns), balancedColumns);
   return { columns, rows: Math.max(1, Math.ceil(count / columns)) };
 }
 

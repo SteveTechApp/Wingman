@@ -16,13 +16,61 @@ export type DiscoveryMarket = {
 export type DiscoveryEnvironmentInference = {
   answers: Partial<DiscoveryAnswers>;
   note?: string;
+  scaleNote?: string;
 };
+
+const environmentInferredFields = ["opportunity", "scale", "room-occupancy"] as const;
+const inferenceKey = (field: string) => `environment-inferred-${field}`;
+const venueScaleAssumption = "Starting room-scale assumption: one viewing area for the bar or sports venue. Check whether the AV also covers other areas.";
+
+export function applyDiscoveryPurposeScale(answers: DiscoveryAnswers): DiscoveryAnswers {
+  const useVenueDefault = answers.opportunity === "hospitality" &&
+    (!answers.environment || answers.environment === "custom-room");
+  if (useVenueDefault && !answers.scale) {
+    return { ...answers, scale: "single-venue-area", "environment-inferred-scale": "single-venue-area", "venue-scale-from-purpose": "yes" };
+  }
+  if (!answers["venue-scale-from-purpose"] || (useVenueDefault && discoveryScaleIsInferred(answers))) return answers;
+  const next = { ...answers };
+  delete next["venue-scale-from-purpose"];
+  if (!useVenueDefault && discoveryScaleIsInferred(answers)) {
+    delete next.scale;
+    delete next["environment-inferred-scale"];
+  }
+  return next;
+}
+
+export function discoveryScaleIsInferred(answers: DiscoveryAnswers): boolean {
+  return Boolean(answers.scale && answers.scale === answers[inferenceKey("scale")]);
+}
+
+export function keepExplicitDiscoveryAnswer(answers: DiscoveryAnswers, field: string): DiscoveryAnswers {
+  const key = inferenceKey(field);
+  if (!Object.hasOwn(answers, key)) return answers;
+  const next = { ...answers };
+  delete next[key];
+  return next;
+}
 
 /**
  * Starting assumptions for environments whose typical room shape is strong
  * enough to help the rep begin. Exact dimensions remain unfilled until measured.
  */
 export function inferDiscoveryEnvironment(marketId: string, environmentId: string): DiscoveryEnvironmentInference {
+  if (marketId === "hospitality" && environmentId === "sports") {
+    return { answers: { scale: "single-venue-area" }, scaleNote: venueScaleAssumption };
+  }
+  if ((marketId === "corporate" || marketId === "education") && environmentId === "campus") {
+    return { answers: { scale: "building-wide" }, scaleNote: "Starting room-scale assumption: campus-wide coverage. Confirm which buildings and floors are included." };
+  }
+  if (marketId === "residential" && environmentId === "whole-home") {
+    return { answers: { scale: "multi-room" }, scaleNote: "Starting room-scale assumption: several rooms. Confirm which rooms are included." };
+  }
+  if (marketId === "education" && environmentId === "classroom") {
+    return {
+      answers: { scale: "single-room" },
+      scaleNote: "Starting room-scale assumption: one teaching space. Record occupancy and dimensions during the site survey.",
+    };
+  }
   if (marketId === "education" && environmentId === "lecture") {
     return {
       answers: { scale: "single-large-room", "room-occupancy": "100" },
@@ -39,27 +87,31 @@ export function applyDiscoveryEnvironmentInference(
   environmentId: string,
 ): { answers: DiscoveryAnswers; notes: Record<string, string> } {
   const inference = inferDiscoveryEnvironment(marketId, environmentId);
-  const inferredAnswers: Partial<DiscoveryAnswers> = Object.fromEntries(
-    Object.entries(inference.answers).filter(([key]) => !String(answers[key] ?? "").trim()),
-  );
+  const spaceCount = Number(answers["physical-space-count"]);
+  const countedClassrooms = inference.answers.scale === "single-room" && Number.isInteger(spaceCount) && spaceCount > 1;
+  const suggestedApplication = getDiscoveryEnvironment(marketId, environmentId)?.suggestedApplication;
+  const candidates: Partial<DiscoveryAnswers> = {
+    ...inference.answers, ...(countedClassrooms && { scale: "multi-room" }), opportunity: suggestedApplication,
+  };
   const nextAnswers: DiscoveryAnswers = { ...answers };
-  for (const [key, value] of Object.entries(inferredAnswers)) {
-    if (value !== undefined) nextAnswers[key] = value;
+  const inferredFields = new Set<string>();
+  for (const field of environmentInferredFields) {
+    const value = candidates[field];
+    if (!value || String(answers[field] ?? "").trim()) continue;
+    nextAnswers[field] = value;
+    nextAnswers[inferenceKey(field)] = value;
+    inferredFields.add(field);
   }
-  if (!inference.note || !Object.keys(inferredAnswers).length) {
-    return { answers: nextAnswers, notes };
-  }
-
-  const capacityWasInferred = Object.hasOwn(inferredAnswers, "room-occupancy");
-  if (capacityWasInferred && !notes["room-occupancy"]) {
+  if (inference.note && inferredFields.has("room-occupancy") && !notes["room-occupancy"]) {
     return { answers: nextAnswers, notes: { ...notes, "room-occupancy": inference.note } };
   }
-  if (!capacityWasInferred && !notes.scale) {
+  if (inferredFields.has("scale") && !notes.scale) {
     return {
       answers: nextAnswers,
       notes: {
         ...notes,
-        scale: "Starting room-scale assumption from Education · Lecture theatre: large teaching space. Confirm actual capacity and record measured length, width and height during the site survey.",
+        scale: countedClassrooms ? "Starting room-scale assumption from the recorded number of spaces. Confirm how the rooms share AV."
+          : inference.scaleNote ?? "Starting room-scale assumption from Education · Lecture theatre: large teaching space. Confirm actual capacity and record measured length, width and height during the site survey.",
       },
     };
   }
@@ -69,15 +121,19 @@ export function applyDiscoveryEnvironmentInference(
 export function clearUnchangedDiscoveryEnvironmentInference(
   answers: DiscoveryAnswers,
   notes: Record<string, string>,
+  confirmed: Record<string, boolean> = {},
 ): { answers: DiscoveryAnswers; notes: Record<string, string> } {
   const inferredCapacity = /^(Starting estimate)/.test(notes["room-occupancy"] ?? "");
   const inferredScale = /^(Starting room-scale assumption)/.test(notes.scale ?? "");
-  if (!inferredCapacity && !inferredScale) {
-    return { answers, notes };
-  }
   const nextAnswers = { ...answers };
-  if ((inferredScale || inferredCapacity) && nextAnswers.scale === "single-large-room") delete nextAnswers.scale;
-  if (inferredCapacity && nextAnswers["room-occupancy"] === "100") delete nextAnswers["room-occupancy"];
+  for (const field of environmentInferredFields) {
+    const key = inferenceKey(field);
+    if (!confirmed[field] && answers[key] !== undefined && answers[field] === answers[key]) delete nextAnswers[field];
+    delete nextAnswers[key];
+  }
+  // A legacy capacity note proves where the estimate came from. It does not
+  // establish whether the rep had already selected the same scale.
+  if (!confirmed["room-occupancy"] && inferredCapacity && nextAnswers["room-occupancy"] === "100") delete nextAnswers["room-occupancy"];
   const nextNotes = { ...notes };
   if (inferredScale) delete nextNotes.scale;
   if (inferredCapacity) delete nextNotes["room-occupancy"];
@@ -90,6 +146,8 @@ const space = (id: string, label: string, cue: string, suggestedApplication?: st
 export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   { id: "corporate", label: "Corporate & enterprise", environments: [
     space("meeting", "Meeting or boardroom", "Check collaboration, laptop access and room control.", "meeting-room"),
+    space("divisible", "Divisible meeting room", "Check separate and combined operation, AV routes and conferencing host ownership.", "meeting-room"),
+    space("training", "Training or presentation room", "Check instructor inputs, hybrid participation and display feeds.", "meeting-room"),
     space("town-hall", "Town hall or auditorium", "Check presentation, overflow and live-stream destinations.", "av-over-ip"),
     space("operations", "Operations or security centre", "Check operator sources, shared displays and availability.", "av-over-ip"),
     space("campus", "Multi-floor or campus distribution", "Check source sharing, network ownership and local control.", "av-over-ip"),
@@ -179,7 +237,6 @@ export const DISCOVERY_TEMPLATE_MARKET: Record<string, string> = {
   transport: "Transportation", venues: "Sports & Leisure", broadcast: "Broadcast / Media",
   residential: "Residential",
 };
-
 export const RELATED_TEMPLATE_MARKETS: Record<string, readonly string[]> = {
   emergency: ["Government", "Control Rooms"],
   energy: ["Control Rooms"],
@@ -201,26 +258,17 @@ export function photoForDiscoveryMarket(marketId: string): string {
   return `/template-photos/${MARKET_PHOTOS[marketId] ?? MARKET_PHOTOS.other}`;
 }
 
-export function photoForDiscoveryEnvironment(marketId: string, environmentId: string): string {
-  const environment = getDiscoveryEnvironment(marketId, environmentId);
-  const label = environment?.label.toLowerCase() ?? "";
-  if (/meeting|boardroom|consultation|engineering|quality/.test(label)) return "/template-photos/photo-boardroom.jpg";
-  if (/classroom|teaching|training|simulation/.test(label)) return "/template-photos/discovery-classroom-v2.jpg";
-  if (/lecture|auditorium|town hall|briefing/.test(label)) return "/template-photos/photo-hybrid-teaching.jpg";
-  if (/campus|whole-home|multi-site/.test(label)) return "/template-photos/discovery-distributed-video-v2.jpg";
-  if (marketId === "retail") return photoForDiscoveryMarket("retail");
-  if (marketId === "transport") return photoForDiscoveryMarket("transport");
-  if (/store|passenger|waiting|warehouse|information/.test(label)) return "/template-photos/discovery-distributed-video-v2.jpg";
-  if (/arena|stadium|sports/.test(label)) return "/template-photos/photo-stadium.jpg";
-  if (/studio|gallery|newsroom|performance/.test(label)) return "/template-photos/photo-led-wall.jpg";
-  return photoForDiscoveryMarket(marketId);
-}
+// Two environments have no dedicated space photo yet; the scenes below are the
+// closest existing image and keep every environment visually distinct.
+const ENVIRONMENT_PHOTO_FALLBACKS: Record<string, string> = {
+  "corporate/divisible": "discovery-boardroom-v2.jpg",
+  "corporate/training": "photo-flexible-learning.jpg",
+};
 
-export function changeDiscoveryApplication(answers: DiscoveryAnswers, opportunity: string): DiscoveryAnswers {
-  return {
-    market: answers.market ?? "",
-    environment: answers.environment ?? "",
-    "environment-detail": answers["environment-detail"] ?? "",
-    opportunity,
-  };
+export function photoForDiscoveryEnvironment(marketId: string, environmentId: string): string {
+  const fallback = ENVIRONMENT_PHOTO_FALLBACKS[`${marketId}/${environmentId}`];
+  if (fallback) return `/template-photos/${fallback}`;
+  const spacePhoto = `space-${marketId}-${environmentId}.jpg`;
+  if (getDiscoveryEnvironment(marketId, environmentId)) return `/template-photos/${spacePhoto}`;
+  return photoForDiscoveryMarket(marketId);
 }

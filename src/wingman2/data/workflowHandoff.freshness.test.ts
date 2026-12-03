@@ -47,4 +47,16 @@ describe("latest Discovery brief selection", () => {
 
     expect(readLatestDiscoveryBrief()?.roomModel?.sourceCount).toBe("One source");
   });
+
+  it("keeps the project's own brief over a newer draft that names no project", () => {
+    window.localStorage.setItem(PROJECT_STORE_KEY, JSON.stringify(projectRecord("2026-11-04T10:00:00.000Z")));
+    window.localStorage.setItem(DISCOVERY_SNAPSHOT_KEY, JSON.stringify({
+      activeStepIndex: 2,
+      state: { answers: { sources: "one-source" } },
+      brief: { savedAt: "2026-11-04T10:30:00.000Z", roomModel: { sourceCount: "5-8 sources" } },
+      savedAt: "",
+    }));
+
+    expect(readLatestDiscoveryBrief()?.roomModel?.sourceCount).toBe("One source");
+  });
 });

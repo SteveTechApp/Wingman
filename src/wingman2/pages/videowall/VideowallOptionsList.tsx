@@ -11,7 +11,7 @@ import type { WallOption } from "../../lib/videowallOptions";
  * it holds a matrix, a wall processor, three NetworkHD ranges and their
  * composition variants, and which one is right is a product question — the 100
  * series suits a many-window wall on a 1GbE network, the 500 suits 4K60 on
- * 1GbE, the 600 suits uncompressed 4K60 on 10GbE, and a local design suits a
+ * 1GbE, the 600 suits low-latency 4K60 on 10GbE, and a local design suits a
  * room with no AV network at all. So the range key stays on screen above the
  * list, and each row repeats the job its own range answers, because a rep
  * reading one row is not reading the key.
@@ -22,8 +22,7 @@ import type { WallOption } from "../../lib/videowallOptions";
  * offers those builds on the selected row: the design stays one architecture,
  * only the order lines and the check that build brings change.
  *
- * It is the same component in both readings. The guided result and the expert
- * design pass test the same answers, so they show the same field.
+ * The Expert options band exposes the full field for comparison and diagnosis.
  */
 export function VideowallOptionsList({ decision, options, selected, recommendedId, variantId = "", onSelect, onVariant }: {
   decision: WallDecision;
@@ -47,7 +46,7 @@ export function VideowallOptionsList({ decision, options, selected, recommendedI
   const ordered = [...options].sort((a, b) => rank[statusOf(a)] - rank[statusOf(b)]);
   const ranges = wallRangesInPlay(options.map((option) => option.id));
   const builds = selected ? wallOptionVariants(selected.id) : [];
-  const activeBuildId = selected ? (wallVariantFor(selected.id, variantId) ? variantId : "") : "";
+  const activeBuildId = selected ? (wallVariantFor(selected.id, variantId)?.id ?? "") : "";
   const activeBuild = builds.find((build) => build.id === activeBuildId) ?? builds[0] ?? null;
 
   return (

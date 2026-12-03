@@ -30,8 +30,6 @@ export type ProductTruth = {
   governance?: { confidence?: DataConfidence; sourceReferences?: string[]; lastVerifiedAt?: string | null; verificationNotes?: string | null; qualityFlags?: string[] };
 };
 
-export type ProductQualityIssue = "missing-video-capability" | "missing-io-topology" | "missing-classification" | "requires-review" | "low-confidence" | "never-verified" | "discontinued" | "missing-equivalence-review";
-
 export type CompetitorEquivalenceStatus = "verified-equivalent" | "closest-alternative" | "application-alternative" | "no-direct-equivalent" | "requires-presales-review";
 export type CompetitorEquivalenceRecord = {
   competitorManufacturer: string; competitorSku: string; wyrestormCandidateSku?: string | null;

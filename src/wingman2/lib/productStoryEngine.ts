@@ -369,8 +369,8 @@ const FEATURE_SPLITTER = /\s*(?:\||•|·)\s*/;
 const NETWORKHD_SERIES_NOTE: Record<string, string> = {
   "100": "the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content",
   "400": "the NetworkHD 400 series - JPEG2000 4K over 1GbE (largely superseded by the 500 series for new designs)",
-  "500": "the NetworkHD 500 series - visually lossless JPEG-XS 4K60 4:4:4 over 1GbE, the mainstream choice for most distributed-AV jobs",
-  "600": "the NetworkHD 600 series - uncompressed 10GbE SDVoE with zero frame latency, for the most demanding 4K60 4:4:4 and video-wall work",
+  "500": "the NetworkHD 500 series - visually lossless JPEG 2000 4K60 4:4:4 over 1GbE, the mainstream choice for most distributed-AV jobs",
+  "600": "the NetworkHD 600 series - 10GbE SDVoE with low-latency genlock and mode-specific compression, for the most demanding 4K60 4:4:4 and video-wall work",
 };
 
 function networkHdSeries(product: ProductSpec): "100" | "400" | "500" | "600" | null {
@@ -737,10 +737,10 @@ function rangeRelationship(product: ProductSpec): string {
         : "Pair encoders and decoders on the same series";
 
   const ladder: Record<string, string> = {
-    "100": "Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE.",
-    "400": "Most new designs use the 500 series (JPEG-XS) in its place; the 600 series adds uncompressed 10GbE.",
-    "500": "Step up to the 600 series for uncompressed 10GbE/SDVoE zero latency, or down to the 100 series for budget H.264.",
-    "600": "The 500 series (JPEG-XS over 1GbE) covers most jobs at lower cost; the 100 series is the budget H.264 tier.",
+    "100": "Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE.",
+    "400": "Most new designs use the 500 series (JPEG 2000) in its place; the 600 series adds low-latency 10GbE SDVoE.",
+    "500": "Step up to the 600 series for low-latency 10GbE SDVoE, or down to the 100 series for budget H.264.",
+    "600": "The 500 series (JPEG 2000 over 1GbE) covers most jobs at lower cost; the 100 series is the budget H.264 tier.",
   };
 
   return `Part of ${NETWORKHD_SERIES_NOTE[series]}. ${pairing}, all run under an NHD-CTL-PRO controller. ${ladder[series]} Never mix 1GbE and 10GbE NetworkHD families on the same job.`;

@@ -2,12 +2,47 @@ import { describe, expect, it } from "vitest";
 import { roomTemplates } from "../roomTemplates";
 import { templateBomToSchematicBrief } from "./templateBomToSchematicBrief";
 import { buildWingmanSchematic } from "./wingmanSchematicEngine";
+import { buildNativeCableSchedule } from "./nativeCableSchedule";
+import { proposalSchematicBrief } from "./proposalSchematicBrief";
 import { technicalConnectionRoute } from "./technicalDrawingLayout";
 import { productNodeKind } from "./schematicProductRules";
 describe("product diagram audit",()=>{
+  it("expands a governed kit into three cable runs in the proposal schedule", () => {
+    const brief = proposalSchematicBrief("Extended display", [{ sku: "EX-70-H2" }]);
+    const model = buildWingmanSchematic({ ...brief, maxSignalDistanceM: 30 });
+    expect(model.nodes.some((node) => node.id === "transport-core")).toBe(false);
+    expect(buildNativeCableSchedule(model).map((row) => [row.transport, row.connectors])).toEqual([
+      ["hdmi", "Source output (confirm HDMI) to HDMI IN"],
+      ["hdbaset", "HDBaseT OUT to HDBaseT IN"],
+      ["hdmi", "HDMI OUT to Display input (confirm HDMI)"],
+    ]);
+    expect(model.warnings.some((warning) => warning.severity === "blocker")).toBe(false);
+    const usb = buildWingmanSchematic({ ...brief, sources: [{ label: "Guest laptop", videoConnector: "usb-c" }] });
+    expect(usb.connections.some((connection) => connection.from.startsWith("source"))).toBe(false);
+    expect(usb.warnings).toContainEqual(expect.objectContaining({ title: "HDMI source interface required" }));
+  });
+
+  it("draws both table-box leads and both NetworkHD switch links", () => {
+    const model = buildWingmanSchematic({
+      title: "A desk box and a networked display",
+      products: ["IDB-400-MS-C", "IDB-HDMI-C", "NHD-510-TX", "NHD-500-RX"].map((sku) => ({ sku })),
+      sources: [{ label: "Guest laptop", videoConnector: "hdmi" }],
+    });
+    const videoRows = buildNativeCableSchedule(model).filter((row) => row.type === "video");
+    expect(videoRows.map((row) => row.connectors)).toEqual([
+      "HDMI OUT to HDMI front socket",
+      "HDMI rear socket to HDMI IN",
+      "HDMI OUT to DISPLAY INPUT (confirm HDMI)",
+    ]);
+    const networkRows = buildNativeCableSchedule(model).filter((row) => row.transport === "av-over-ip");
+    expect(networkRows.map((row) => row.label)).toEqual([
+      "NHD-510-TX → Network switch", "Network switch → NHD-500-RX",
+    ]);
+  });
+
   it("allocates USB-C and HDMI inputs by connector rather than source order",()=>{
     const model=buildWingmanSchematic({title:"Two sources",products:[{sku:"NHD-510-TX"},{sku:"NHD-500-RX"}],sources:[{label:"USB-C laptop"},{label:"HDMI player"}],displays:[{label:"Display"}]});
-    expect(model.connections.filter(c=>c.signal==="video" && c.from.startsWith("source")).map(c=>[c.fromPort,c.toPort,c.transport])).toEqual([["USB-C OUT","USB-C IN","unknown"],["HDMI OUT","HDMI IN","hdmi"]]);
+    expect(model.connections.filter(c=>c.signal==="video" && c.from.startsWith("source")).map(c=>[c.fromPort,c.toPort,c.transport])).toEqual([["USB-C OUT","USB-C IN","usb-c"],["HDMI OUT","HDMI IN","hdmi"]]);
     const excess=buildWingmanSchematic({title:"HDMI sources",products:[{sku:"NHD-510-TX"}],sources:[{label:"HDMI player",quantity:2}]});
     expect(excess.connections.filter(c=>c.from.startsWith("source"))).toHaveLength(1);
     expect(excess.warnings.some(w=>w.title==="Missing AV-over-IP encoder")).toBe(true);

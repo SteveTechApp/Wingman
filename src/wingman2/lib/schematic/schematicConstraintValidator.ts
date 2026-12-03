@@ -58,7 +58,7 @@ export type ConstraintViolation = {
 /*  Cable length validation                                            */
 /* ------------------------------------------------------------------ */
 
-type LooseConnection = { maxLengthM?: number; id: string; from: string; to: string; signal: string; transport: string; label: string; required: boolean };
+type LooseConnection = { maxLengthM?: number | null; localLead?: boolean; id: string; from: string; to: string; signal: string; transport: string; label: string; required: boolean };
 type LooseModel = { nodes: SchematicNode[]; connections: LooseConnection[] };
 
 function validateCableLengths(
@@ -68,18 +68,18 @@ function validateCableLengths(
   const violations: ConstraintViolation[] = [];
 
   for (const conn of model.connections) {
-    const maxLen = conn.maxLengthM ?? transportMaxLengthM(conn.transport);
-    if (maxLen === undefined || !Number.isFinite(maxLen)) continue;
+    const maxLen = conn.maxLengthM === undefined ? transportMaxLengthM(conn.transport) : conn.maxLengthM;
+    if (maxLen == null || !Number.isFinite(maxLen)) continue;
+    const installedDistance = conn.localLead ? undefined : maxSignalDistanceM;
 
-    // Use the brief's max distance if available, otherwise flag for confirmation
-    if (maxSignalDistanceM !== undefined && maxSignalDistanceM > maxLen) {
+    if (installedDistance !== undefined && installedDistance > maxLen) {
       violations.push({
         severity: "blocker",
         title: `${conn.transport.toUpperCase()} cable exceeds maximum length`,
-        message: `The ${conn.label} connection uses ${conn.transport} transport, which supports up to ${maxLen}m. The project specifies ${maxSignalDistanceM}m, which exceeds this limit. Consider HDBaseT, fibre, or AV-over-IP for longer runs.`,
+        message: `The ${conn.label} connection uses ${conn.transport} transport, which supports up to ${maxLen}m. The project specifies ${installedDistance}m, which exceeds this limit. Consider HDBaseT, fibre, or AV-over-IP for longer runs.`,
         connectionId: conn.id,
       });
-    } else if (maxSignalDistanceM === undefined && conn.required) {
+    } else if (installedDistance === undefined && conn.required) {
       // No distance specified for a required connection — warn for confirmation
       violations.push({
         severity: "warning",
@@ -189,6 +189,7 @@ function validatePortCompatibility(
 
     // Check transport mismatch for HDBaseT
     if (conn.transport === "hdbaset") {
+      if (fromNode.metadata?.deviceRole === "HDBaseT transmitter" && toNode.metadata?.deviceRole === "HDBaseT receiver") continue;
       // HDBaseT requires a TX and RX pair — check that endpoints are compatible
       const fromIsTx =
         fromNode.kind === "switcher" ||
@@ -254,7 +255,7 @@ function validatePortCompatibility(
 /* ------------------------------------------------------------------ */
 
 export type SchematicConstraintInput = {
-  model: Omit<SchematicModel, "connections"> & { connections: Array<{ id: string; from: string; to: string; maxLengthM?: number; signal: SchematicSignalKind; transport: SchematicTransportKind; label: string; required: boolean; points?: SchematicPoint[] }> };
+  model: Omit<SchematicModel, "connections"> & { connections: Array<LooseConnection & { signal: SchematicSignalKind; transport: SchematicTransportKind; points?: SchematicPoint[] }> };
   products: Array<{ sku: string; quantity?: number }>;
   maxSignalDistanceM?: number;
 };

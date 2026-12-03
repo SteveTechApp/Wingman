@@ -1,4 +1,5 @@
-import { wallProjectorCount, type WallRequirements } from "./videowallOptions";
+import { wallLedAspectChecks, wallProjectorCount, wallSingleDecoderAspectChecks, type WallRequirements } from "./videowallOptions";
+import { FIXED_WINDOW_LIMIT, wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedNetworkFits, type WallFeedPathKey } from "./wallFeedCapabilities";
 
 /**
  * How the wall is fed, asked once the wall's size is known: does one canvas
@@ -24,16 +25,6 @@ export type WallFeedingChoice = {
   /** Written when the rep chooses it; absent where the build already is this. */
   patch?: Partial<WallRequirements>;
 };
-
-export type WallFeedPathKey =
-  | "scaling-switch"
-  | "avoip-decoder"
-  | "nhd150"
-  | "nhd0401"
-  | "nhd600"
-  | "nhd500"
-  | "matrix-per-panel"
-  | "avoip-per-panel";
 
 export type WallFeedPath = {
   key: WallFeedPathKey;
@@ -102,8 +93,10 @@ export function wallFeedingChoices(r: WallRequirements): WallFeedingChoice[] {
     });
     choices.push({
       key: "per-panel",
-      label: "One NHD decoder per display",
-      detail: `${panels} decoders for ${panels} LCD panels; decoder family follows the required picture quality and network speed.`,
+      label: r.network === "none" ? "One matrix output per display" : "One NHD decoder per display",
+      detail: r.network === "none"
+        ? `${panels} separate outputs feed ${panels} LCD panels.`
+        : `${panels} decoders for ${panels} LCD panels; decoder family follows the required picture quality and network speed.`,
       patch: { application: "lcd-direct", layout: "independent", windows: panels },
     });
   }
@@ -120,14 +113,18 @@ export function wallFeedingChoices(r: WallRequirements): WallFeedingChoice[] {
 
 /** The sentence for a wall whose panels are fed one by one, where that is not this design. */
 export function wallFeedingPanelNote(r: WallRequirements): string | null {
-  if (r.application !== "led") return null;
+  if (r.application === "lcd-direct" && r.network === "10g" &&
+    (!r.feedPath || r.feedPath === "avoip-per-panel")) {
+    return `A NetworkHD 600 decoder can compose up to ${FIXED_WINDOW_LIMIT} windows for its LCD panel. With one decoder behind each panel, this ${r.columns} × ${r.rows} array has a theoretical capacity of ${r.columns * r.rows * FIXED_WINDOW_LIMIT} window positions. Size the source hardware for the distinct sources in the brief.`;
+  }
+  if (r.application !== "led" || r.network === "none") return null;
   return "An LED wall fed cabinet by cabinet is a decoder and a sending card per panel on the AV network, not one processor input: this builder models the canvas, so record that design rather than an LED canvas.";
 }
 
 /** The processor that composes its own windows instead of taking a composed canvas. */
 export function wallFeedingProcessorNote(r: WallRequirements): string | null {
   if (r.application !== "led") return null;
-  return "Some LED processors take several HDMI inputs and scale their own multiview output. If this one does, no separate composition box is needed: confirm the input count, the per-window scaling and the canvas the processor sends to the cabinets.";
+  return "Some LED processors take several HDMI inputs, up to four on supported models. Confirm whether the processor can show several windows at once or switch one full-screen source at a time.";
 }
 
 const FEED_PATHS: WallFeedPath[] = [
@@ -143,7 +140,7 @@ const FEED_PATHS: WallFeedPath[] = [
     label: "AVoIP decoder at the wall",
     detail: "One encoder on the source, one decoder at the wall, over the site's AV network.",
     patch: { sourceLocation: "distributed", network: "1g" },
-    check: "An AVoIP decoder carries the canvas at what its codec allows: 1GbE is comfortable for 1080p, while 4K60 needs 10GbE or a wall-capable decoder. Confirm codec, latency and EDID at the wall.",
+    check: "NetworkHD 500 can carry 4K60 over 1GbE using JPEG 2000. Confirm the selected endpoints' timing, latency and EDID at the wall.",
   },
   {
     key: "nhd150",
@@ -155,23 +152,30 @@ const FEED_PATHS: WallFeedPath[] = [
   {
     key: "nhd0401",
     label: "NHD-0401-MV · fixed local multiview",
-    detail: "API-controllable four-input HDMI multiviewer with preset layouts; one composed output feeds the tiled wall.",
+    detail: "API-controllable four-input HDMI multiviewer with preset layouts and one composed HDMI output.",
     patch: { sourceLocation: "local", network: "none" },
-    check: "NHD-0401-MV is API-controllable, accepts up to four local HDMI sources and offers preset layouts. Confirm the chosen layout, output timing and how the one output reaches the display loop.",
+    check: "NHD-0401-MV is API-controllable, accepts up to four local HDMI sources and offers preset layouts. Confirm that the display or processor accepts the chosen layout and output timing.",
   },
   {
     key: "nhd600",
-    label: "NHD-600-TRX multiview",
-    detail: "API-controllable 10GbE multiview for fixed layouts, a composed 4K60 wall canvas, or a projector showing several windows.",
-    patch: { sourceLocation: "distributed", network: "10g", sourceResolution: "4k60", sourceCustom: false, customMode: "fixed" },
-    check: "NHD-600-TRX is API-controllable and carries 4K60 and multi-window in one box: use it where the canvas or window detail needs 4K, including fixed multiview layouts. Confirm the API integration and output timing.",
+    label: "NetworkHD 600 · full-screen or multiview",
+    detail: `Send a full-screen source or compose up to ${FIXED_WINDOW_LIMIT} windows per decoder over 10GbE.`,
+    patch: { sourceLocation: "distributed", network: "10g" },
+    check: "Use a compatible NetworkHD 600 receiver for full-screen switching or recalled multiview layouts. Confirm the controller API integration and output timing.",
   },
   {
     key: "nhd500",
     label: "NHD-500, custom canvas",
-    detail: "Takes a custom resolution when the canvas is not a standard timing.",
-    patch: { sourceCustom: true },
-    check: "NHD-500 takes a custom resolution: the box for a blend, an unusual aspect or an LED array that is not a standard timing. Set that canvas in the source, not only in the display.",
+    detail: "For sources with a supported custom output timing.",
+    patch: { sourceLocation: "distributed", network: "1g" },
+    check: "NHD-500 supports specific custom timings. Verify resolution, refresh, chroma and mode across the source, encoder, decoder and display or LED processor before specifying native mapping.",
+  },
+  {
+    key: "nhd500-multiview",
+    label: "NetworkHD 500 with HDMI multiview",
+    detail: "Carry up to four sources over 1GbE, then combine their decoded HDMI feeds into one picture using the NHD-0401-MV.",
+    patch: { sourceLocation: "distributed", network: "1g" },
+    check: "Allow one decoder per HDMI input on the NHD-0401-MV. Use a preset layout and confirm the composed output timing.",
   },
   {
     key: "matrix-per-panel",
@@ -185,17 +189,57 @@ const FEED_PATHS: WallFeedPath[] = [
     label: "NHD decoder per display",
     detail: "One API-controllable NetworkHD decoder behind each LCD; the decoder series is matched to source timing and network speed.",
     patch: { sourceLocation: "distributed", network: "1g" },
-    check: "One NHD decoder per LCD display: quantity equals the panel array. Match NetworkHD series to source resolution, picture quality, latency and available network speed; each panel receives one source whole. Confirm the controller API path and required commands.",
+    check: "One NHD decoder per LCD display: quantity equals the panel array. Match NetworkHD series to source resolution, picture quality, latency and available network speed. The controller can route sources to individual screens or recall configured display groups. Confirm the controller API path and required commands.",
+  },
+  {
+    key: "lcd-tile-input",
+    label: "Direct HDMI to the LCD wall",
+    detail: "One local source feeds the displays' internal tile mode.",
+    patch: { sourceLocation: "local", network: "none" },
+    check: "Verify the panels' tile mode, loop-through and maximum chain length.",
+  },
+  {
+    key: "led-processor-inputs",
+    label: "Direct HDMI to LED processor",
+    detail: "Connect one source or several local sources directly to a compatible processor.",
+    patch: { sourceLocation: "local", network: "none" },
+    check: "Verify the processor accepts each HDMI timing and supports the required switching or simultaneous windows.",
   },
 ];
 
 /** The paths offered for a model: a per-panel wall is fed per panel, nothing else is. */
 export function wallFeedPaths(r: WallRequirements, model = wallFeedingKeyFor(r)): WallFeedPath[] {
   const perPanel = model === "per-panel";
-  return FEED_PATHS.filter((path) => path.key.endsWith("-per-panel") === perPanel)
-    .map((path) => path.key === "avoip-per-panel"
+  return FEED_PATHS.filter((path) => path.key.endsWith("-per-panel") === perPanel &&
+    wallFeedNetworkFits(path.key, r.network) &&
+    (path.key !== "lcd-tile-input" || (r.application === "lcd-loop" && r.sources === 1)) &&
+    (path.key !== "led-processor-inputs" || (r.application === "led" && r.sources <= 4)) &&
+    (path.key !== "nhd150" || (r.sourceResolution !== "4k60" && r.sources >= 2)) &&
+    ((path.key !== "nhd0401" && path.key !== "nhd500-multiview") || (r.sources >= 2 && r.sources <= 4)) &&
+    (path.key !== "nhd500" || r.sourceCustom))
+    .map((path) => r.network === "none"
+      ? { ...path, patch: { ...path.patch, network: "none", networkProvision: undefined } }
+      : path.key === "avoip-per-panel"
       ? { ...path, patch: { ...path.patch, network: r.network === "10g" ? "10g" as const : "1g" as const } }
       : path);
+}
+
+export function wallFeedSelectionPatch(path: WallFeedPath): Partial<WallRequirements> {
+  return {
+    ...path.patch,
+    feedPath: path.key,
+    multiviewSelected: path.key === "nhd150" || path.key === "nhd0401" || path.key === "nhd500-multiview",
+  };
+}
+
+export function wallFeedChoiceFor(r: WallRequirements, model = wallFeedingKeyFor(r)): WallFeedPath | undefined {
+  const paths = wallFeedPaths(r, model);
+  const selected = r.feedPath ?? (r.multiviewSelected ? wallFeedPathKeyFor(r) : undefined);
+  const explicit = paths.find(path => path.key === selected);
+  if (explicit || r.feedPath) return explicit ?? (paths.length === 1 ? paths[0] : undefined);
+  return paths.find(path => wallFeedAllowsLayout(
+    { ...r, ...wallFeedSelectionPatch(path) }, wallFeedLayoutKey(r.layout, r.customMode), r.windows,
+  )) ?? paths[0];
 }
 
 /**
@@ -205,10 +249,12 @@ export function wallFeedPaths(r: WallRequirements, model = wallFeedingKeyFor(r))
  * multi-window answer.
  */
 export function wallFeedPathKeyFor(r: WallRequirements): WallFeedPathKey {
+  if (r.feedPath) return r.feedPath;
   if (r.application === "lcd-direct") {
     return r.network === "1g" || r.network === "10g" ? "avoip-per-panel" : "matrix-per-panel";
   }
   if (r.multiviewSelected && r.sourceLocation === "local" && r.network === "none") return "nhd0401";
+  if (r.network === "none") return "scaling-switch";
   if (r.sourceCustom) return "nhd500";
   if (r.multiviewSelected && r.network === "10g") return "nhd600";
   if (r.multiviewSelected && r.network === "1g") return "nhd150";
@@ -229,6 +275,7 @@ export function wallFeedingModelCheck(r: WallRequirements, model = wallFeedingKe
     return "One feed per looped group: each group tiles its own slice, so a group cannot show an independent source.";
   }
   if (r.application === "led") {
+    if (r.feedPath === "led-processor-inputs") return "The processor takes the HDMI feeds directly and maps the picture to the LED cabinets.";
     return "One processor input: the processor resamples the canvas to the cabinet array, so plan text size and 1:1 pixel detail around a wall that scales what it is sent.";
   }
   return "One canvas and the panels tile it: validate the display's loop depth and set panel tile mode at commissioning, because a single feed cannot switch one panel to its own source.";
@@ -244,8 +291,8 @@ export function wallFeedingChecks(
   pathKey: WallFeedPathKey = wallFeedPathKeyFor(r),
 ): string[] {
   const paths = wallFeedPaths(r, model);
-  const path = paths.find((item) => item.key === pathKey) ?? paths[0];
-  return [wallFeedingModelCheck(r, model), path.check];
+  const path = paths.find((item) => item.key === pathKey) ?? (!r.feedPath ? paths[0] : undefined);
+  return path ? [wallFeedingModelCheck(r, model), path.check] : [wallFeedingModelCheck(r, model)];
 }
 
 /** One line for the answer summary, read from the design rather than remembered. */
@@ -259,7 +306,9 @@ export function wallFeedingAnswer(r: WallRequirements): string {
     case "group":
       return "A feed per looped group";
     default:
-      if (r.application === "led") return "One processor input, panels tile it";
+      if (r.application === "led") return r.feedPath === "led-processor-inputs"
+        ? r.sources + " direct HDMI " + (r.sources === 1 ? "input" : "inputs") + " to the LED processor"
+        : "One HDMI canvas into the LED processor";
       if (r.application === "projection") return "One projector, one input";
       return "One canvas, panels tile it";
   }
@@ -268,6 +317,13 @@ export function wallFeedingAnswer(r: WallRequirements): string {
 /** The model and actual path together, so a saved answer names both decisions. */
 export function wallConnectionSummary(r: WallRequirements): string {
   const pathKey = wallFeedPathKeyFor(r);
-  const path = wallFeedPaths(r).find((item) => item.key === pathKey);
+  const path = FEED_PATHS.find((item) => item.key === pathKey);
   return [wallFeedingAnswer(r), path?.label].filter(Boolean).join(" · ");
+}
+
+export function wallConnectionAspectChecks(r: WallRequirements, key = wallFeedPathKeyFor(r)): string[] {
+  const ledChecks = wallLedAspectChecks(r);
+  if (ledChecks.length) return ledChecks;
+  if (key !== "avoip-decoder" && key !== "nhd150" && key !== "nhd500" && key !== "nhd600") return [];
+  return wallSingleDecoderAspectChecks(r, key === "nhd150");
 }
