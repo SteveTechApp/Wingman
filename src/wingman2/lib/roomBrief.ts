@@ -36,6 +36,8 @@
  */
 import type { TemplateMarket } from "./templateMarkets";
 
+export { ARCHETYPE_DISPLAY_COUNTS } from "./roomBriefDisplayCounts";
+
 /** A room type this method can decide. One per shape of job, not per product. */
 export type RoomArchetypeId =
   | "huddle-byod"
@@ -479,17 +481,6 @@ const ARCHETYPES: Archetype[] = [
     assumptions: ["An IT owner exists who will carry the video VLAN as part of the network.", "Twelve screens as a starting count, one per decoder position; confirm the screen list on the network survey."],
   },
 ];
-
-/**
- * The display count each room type states, for a record stored before the
- * count travelled on the decision.
- */
-export const ARCHETYPE_DISPLAY_COUNTS = Object.fromEntries(
-  ARCHETYPES.map((archetype) => [
-    archetype.id,
-    typeof archetype.displays === "function" ? archetype.displays({}) : archetype.displays,
-  ]),
-) as Record<RoomArchetypeId, number>;
 
 /** The displays a room type states for this capture, where the count follows the band. */
 function statedDisplays(archetype: Archetype, answers: RoomBriefAnswers): number {

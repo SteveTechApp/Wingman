@@ -3,7 +3,7 @@ import { normalizeMultiSkuCompetitorAnalysis } from "../../../lib/documentIngest
 import { decodeVisualDesign } from "../../../lib/visualDesign";
 import { normaliseProjectTopology } from "../../../lib/projectTopology";
 import { TEMPLATE_MARKETS } from "../../../lib/templateMarkets";
-import { ARCHETYPE_DISPLAY_COUNTS } from "../../../lib/roomBrief";
+import { ARCHETYPE_DISPLAY_COUNTS } from "../../../lib/roomBriefDisplayCounts";
 import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "../../../lib/strandedBriefQuoteSafety";
 import type { StatusVariant } from "../../../types";
 import type {
