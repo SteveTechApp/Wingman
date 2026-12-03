@@ -30,6 +30,7 @@ import { getWingmanSession, type WingmanWorkspaceSession } from "../api/wingmanA
 // both stay in a lazy chunk out of the eager app-core bundle.
 const WingmanGuruFab = lazy(() => import("../components/WingmanGuruFab"));
 const WingmanGuruDrawer = lazy(() => import("../components/WingmanGuruDrawer"));
+const DiscoveryWorkflowLinks = lazy(() => import("./DiscoveryWorkflowLinks"));
 
 type AppShellProps = {
   children?: ReactNode;
@@ -415,24 +416,7 @@ export function AppShell({ children }: AppShellProps) {
               </span>
             </NavLink>
           ))}
-          {!isGuided && activeRoute?.key === "discovery" ? <>
-            <span className="wingman-nav-section-label">Start another workflow</span>
-            {[
-              { route: routeCatalogByKey.productFinder, label: "Find one product" },
-              { route: routeCatalogByKey.templates, label: "Room templates" },
-              { route: routeCatalogByKey.videowall, label: "Video wall designer" },
-              { route: routeCatalogByKey.callCoach, label: "Prepare a conversation" },
-            ].map(({ route, label }) => {
-              const Icon = route.icon;
-              return <NavLink key={route.key} to={route.path} title={route.summary}
-                aria-label={`${label}: ${route.summary}`}
-                className={({ isActive }) => ["wingman-nav-link", isActive ? "wingman-nav-link-active" : ""].filter(Boolean).join(" ")}>
-                <Icon className="wingman-nav-icon" />
-                <span className="wingman-nav-copy"><span>{label}</span></span>
-                <span className="wingman-nav-tooltip" role="tooltip">{route.summary}</span>
-              </NavLink>;
-            })}
-          </> : null}
+          {!isGuided && activeRoute?.key === "discovery" ? <Suspense fallback={null}><DiscoveryWorkflowLinks /></Suspense> : null}
           {canManageData ? (
             <>
               <span className="wingman-nav-section-label">Admin</span>

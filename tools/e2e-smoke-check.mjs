@@ -290,6 +290,7 @@ async function walkDiscovery(page) {
   const simple = page.getByTestId("discovery-essential-capture");
   await openPage(page, "/wingman/discovery", simple);
   const purpose = simple.getByTestId("discovery-brief-question-opportunity");
+  const marketEntry = page.getByTestId("discovery-market-entry");
   const meeting = purpose.locator('[data-answer-value="meeting-room"]');
   await meeting.click();
   await simple.getByTestId("discovery-simple-next").click();
@@ -306,6 +307,14 @@ async function walkDiscovery(page) {
   }
 
   await expertView.click();
+  const corporateButton = marketEntry.getByTestId("discovery-market-corporate");
+  await corporateButton.waitFor({ state: "visible", timeout: 15_000 });
+  await corporateButton.click();
+  await marketEntry.getByTestId("discovery-environment-meeting").click();
+
+  // The market selection opens Expert's survey after the depth switch above.
+  // Wait for that survey, then open its Room builder from the capture tools.
+  await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible", timeout: 15_000 });
   await page.getByTestId("discovery-room-builder-toggle").click();
   const wizard = page.getByTestId("discovery-room-wizard");
   await wizard.waitFor({ state: "visible", timeout: 10_000 });

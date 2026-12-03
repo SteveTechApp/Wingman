@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T16:15:00.523Z",
+  "generatedAt": "2026-12-03T06:45:36.261Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -596,13 +596,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa/",
+            "sourceUrl": "https://ts.atlona.com/product/at-ome-cs31-sa/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa/"
+      "sourceUrl": "https://ts.atlona.com/product/at-ome-cs31-sa/"
     },
     {
       "vendorType": "competitor",
