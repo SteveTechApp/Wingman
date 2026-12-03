@@ -25,8 +25,10 @@ equivalence merely because acceptance gates are paused.
 
 ## Retained checks
 
-`npm run test:catalogue` runs the current-data acceptance suites.
-`npm run test:strict` runs all ordinary suites, including those acceptance suites.
+`npm run test:catalogue` runs the current-data acceptance suites on demand.
+`npm run test:strict` runs all ordinary suites and keeps the same acceptance
+exclusion while the revision is paused; its config names that exclusion
+explicitly rather than inheriting it, so the opt-in boundary is visible.
 The former verification chains remain available as `verify:data:strict`,
 `verify:contract:strict` and `verify:build:strict`. `npm run verify:strict` combines
 the full suite and former verification stages. The pause prints explicitly at the

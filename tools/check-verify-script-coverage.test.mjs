@@ -192,6 +192,8 @@ describe("the guard's own wiring", () => {
   it("finds this tree's scripts accounted for", () => {
     // The real file, the real package.json: a script landing outside the graph is
     // what this guard is for, and this is the reading that would fail first.
+    // It walks the whole tree, so give it twice the default timeout for the
+    // parallel full-suite lane rather than timing out before it reports.
     expect(checkVerifyScriptCoverage(process.cwd())).toEqual([]);
   }, 30_000);
 

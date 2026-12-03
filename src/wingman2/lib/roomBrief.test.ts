@@ -12,6 +12,7 @@ import {
   type RoomBriefAnswers,
   type RoomDecision,
 } from "./roomBrief";
+import { ARCHETYPE_DISPLAY_COUNTS } from "./roomBriefDisplayCounts";
 
 /**
  * The ladder, walked by hand: each case is a room a rep arrives with, and what
@@ -548,5 +549,24 @@ describe("reachability", () => {
       const answers = pathTo(archetype.id);
       expect(survivingArchetypes(answers)).toContain(archetype.id);
     }
+  });
+});
+
+describe("the project-hydration display-count table", () => {
+  it("states the same count as the room type it belongs to", () => {
+    // The table is split out so project hydration does not load the decision
+    // engine, which makes it a second copy of the counts. Walk every room type
+    // and fail here when the two drift apart.
+    for (const archetype of roomArchetypes()) {
+      if (archetype.id === "divisible-boardroom") continue;
+      const decision = resolveRoomBrief(pathTo(archetype.id));
+      expect(ARCHETYPE_DISPLAY_COUNTS[archetype.id], archetype.id).toBe(decision.displayCount);
+    }
+  });
+
+  it("keeps the divisible boardroom's starting count and its small-room split", () => {
+    expect(ARCHETYPE_DISPLAY_COUNTS["divisible-boardroom"]).toBe(4);
+    expect(resolveRoomBrief(pathTo("divisible-boardroom")).displayCount).toBe(4);
+    expect(resolveRoomBrief({ purpose: "present", occupancy: "small", partition: "yes", "far-end": "yes" }).displayCount).toBe(2);
   });
 });

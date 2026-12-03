@@ -191,6 +191,28 @@ stylesheet the gate scans when the allowlist needs draining.
 
 ## Approved exceptions
 
+### 2026-12-03 — Discovery capture workspace merge (initial JS, total JS, total CSS)
+
+This merge lands the room-first Discovery capture workspace and its catalogue
+work: new lazy route chunks for the capture, drawings, room templates and
+manufacturer refresh, plus the project-topology hydration they share with the
+project record. The measured bundle after the merge is 439,249 B eager JS,
+7,302,290 B total JS and 828,132 B total CSS, against the previous limits of
+383,535 B, 6,643,902 B and 788,448 B.
+
+The room decisions are not an accident of the feature: every saved project is
+decoded and normalised through `projectCodecs`, which needs the topology and
+visual-design normalisers before any route can show a project. Splitting the
+archetype display counts out of `roomBrief` kept the large room-decision engine
+out of the eager core and cut the eager bundle from 462.5 KB to 429.0 KB; the
+remaining growth is the project record's own hydration path. The page chunks
+are already lazy. Of the three tracked feature chunks, `project-workflow` and
+`compare-engine` sit above their recorded limits but inside the 5% tolerance;
+`competitor-registry` is below its limit. A further reduction would mean
+deferring project normalisation away from store hydration, which is a separate
+architecture change rather than part of this merge. The three limits above are
+the reviewed exception for that required feature work.
+
 ### 2026-11-16 — Project command chunk floor (155 bytes)
 
 The existing production project command chunk measures 155 bytes, while its
@@ -580,24 +602,3 @@ node tools/check-size-budgets.mjs --update-baseline
 
 A tracked entry with no recorded limit fails the check rather than passing
 silently, so a new artefact cannot slip through unbudgeted.
-
-### 2026-12-03 — Discovery capture workspace merge (initial JS, total JS, total CSS)
-
-This merge lands the room-first Discovery capture workspace and its catalogue
-work: new lazy route chunks for the capture, drawings, room templates and
-manufacturer refresh, plus the project-topology hydration they share with the
-project record. The measured bundle after the merge is 439,249 B eager JS,
-7,302,290 B total JS and 828,132 B total CSS, against the previous limits of
-383,535 B, 6,643,902 B and 788,448 B.
-
-The room decisions are not an accident of the feature: every saved project is
-decoded and normalised through `projectCodecs`, which needs the topology and
-visual-design normalisers before any route can show a project. Splitting the
-archetype display counts out of `roomBrief` kept the large room-decision engine
-out of the eager core and cut the eager bundle from 462.5 KB to 429.0 KB; the
-remaining growth is the project record's own hydration path. The page chunks
-are already lazy, and the three tracked feature chunks stay within their
-existing limits. A further reduction would mean deferring project normalisation
-away from store hydration, which is a separate architecture change rather than
-part of this merge. The three limits above are the reviewed exception for that
-required feature work.
