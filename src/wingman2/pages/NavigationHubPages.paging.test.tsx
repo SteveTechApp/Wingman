@@ -1,54 +1,54 @@
-import { render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
-import { expectNoResultsPager, expectResultsWindow, turnResultsPage } from "../lib/testHelpers/resultsPager";
-
-vi.mock("../features/navigation", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../features/navigation")>();
-  return {
-    ...actual,
-    workflowTelemetry: { start: vi.fn(), handoff: vi.fn(), complete: vi.fn(), abandonOnUnload: vi.fn() },
-  };
-});
-
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { beforeEach, describe, expect, it } from "vitest";
+import { routeCatalogByKey } from "../app/routeCatalog";
 import { CallCoachPage } from "./NavigationHubPages";
 
-const startingPoints = [
-  "Product-specific call",
-  "Discovery / requirement capture",
-  "Call-out day",
-  "Escalation check",
-];
+function LocationProbe() {
+  return <output data-testid="route">{useLocation().pathname}</output>;
+}
 
-describe("call coach paging", () => {
-  it("keeps the four starting points on one page while the conversation list below pages", () => {
-    render(
-      <MemoryRouter initialEntries={["/wingman/call-coach"]}>
-        <CallCoachPage />
-      </MemoryRouter>,
-    );
+function renderCoach() {
+  return render(
+    <MemoryRouter initialEntries={["/wingman/call-coach"]}>
+      <LocationProbe /><CallCoachPage />
+    </MemoryRouter>,
+  );
+}
 
-    const hub = screen.getByRole("region", { name: "Call Coach workflows" });
-    for (const title of startingPoints) {
-      expect(within(hub).getByRole("link", { name: `Open ${title} in Wingman` })).toBeTruthy();
-    }
+describe("Call Coach", () => {
+  beforeEach(() => window.sessionStorage.clear());
 
-    // A rep chooses how a call starts without paging, so the hub list carries no
-    // pager of its own and the only one on the screen belongs to the
-    // conversation list beneath it.
-    expectNoResultsPager(hub);
+  it("prepares a product call in place and keeps other workflows in related tools", () => {
+    renderCoach();
+    expect(screen.getByRole("heading", { name: "Your call plan" })).toBeVisible();
+    fireEvent.change(screen.getByLabelText("WyreStorm product"), { target: { value: "NHD-0401-MV" } });
+    const guidance = screen.getByRole("region", { name: "Your call plan" });
+    expect(within(guidance).getByText("How many sources need to be visible at the same time?")).toBeVisible();
+    expect(within(guidance).getByRole("heading", { name: "Position WyreStorm" })).toBeVisible();
+    expect(screen.getByTestId("route")).toHaveTextContent("/wingman/call-coach");
 
-    // Four conversation starting points fit a page and eight need two. The
-    // window lookup is unscoped, so it also proves the screen carries one pager.
-    expectResultsWindow(1, 4, 8);
-    turnResultsPage(5, 8, 8);
+    const tools = screen.getByRole("navigation", { name: "Related tools" });
+    expect(within(tools).getByRole("link", { name: "Product details" })).toHaveAttribute("href", "/wingman/product-call-cards/NHD-0401-MV");
+    expect(within(tools).getByRole("link", { name: "Discovery" })).toHaveAttribute("href", routeCatalogByKey.discovery.path);
+    expect(within(tools).getByRole("link", { name: "Product Finder" })).toHaveAttribute("href", routeCatalogByKey.productFinder.path);
+    expect(within(tools).getByRole("link", { name: "Request Decoder" })).toHaveAttribute("href", routeCatalogByKey.ingest.path);
+  });
 
-    // Paging the conversations leaves the starting points where they are: the
-    // two lists hold their own positions.
-    for (const title of startingPoints) {
-      expect(within(hub).getByRole("link", { name: `Open ${title} in Wingman` })).toBeTruthy();
-    }
-    expectNoResultsPager(hub);
-    expectResultsWindow(5, 8, 8);
+  it("interprets customer words in place and carries the original notes into Discovery", () => {
+    renderCoach();
+    fireEvent.click(screen.getByRole("button", { name: "Understand a customer request" }));
+    const message = "We have one media player and need the same picture on four TVs.";
+    fireEvent.change(screen.getByLabelText("Customer’s words or call notes"), { target: { value: message } });
+    fireEvent.click(screen.getByRole("button", { name: "Interpret notes" }));
+    const guidance = screen.getByRole("region", { name: "Conversation guidance" });
+    expect(within(guidance).getByRole("heading", { name: "Conversation guidance" })).toHaveFocus();
+    expect(within(guidance).getByText(/all the screens should show the same picture/)).toBeVisible();
+    expect(within(guidance).getByText(/4 display\/output position/)).toBeVisible();
+    expect(within(guidance).getByText(/WyreStorm HDMI distribution/)).toBeVisible();
+    expect(screen.getByTestId("route")).toHaveTextContent("/wingman/call-coach");
+    fireEvent.click(screen.getByRole("link", { name: "Continue in Discovery with notes" }));
+    expect(screen.getByTestId("route")).toHaveTextContent(routeCatalogByKey.discovery.path);
+    expect(window.sessionStorage.getItem("wingman:use-call-notes-in-discovery")).toBe(message);
   });
 });

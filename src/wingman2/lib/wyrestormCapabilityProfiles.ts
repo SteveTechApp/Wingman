@@ -30,6 +30,7 @@ const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
     capabilities: ["mst", "multiview", "wirelessCasting", "airplay", "miracast", "wirelessDongle"],
   },
   "MX-0402-MST": { capabilities: ["mst"] },
+  "MX-0402-MST-V2": { capabilities: ["mst"] },
   "MX-0403-H3-MST": { capabilities: ["mst"] },
   "APO-VX20-UC": { capabilities: ["multiview", "wirelessCasting", "airplay", "miracast", "wirelessDongle"] },
   "APO-VX20-UC-V2": { capabilities: ["multiview", "wirelessCasting", "airplay", "miracast", "wirelessDongle"] },

@@ -98,4 +98,22 @@ describe("product chain validation", () => {
 
     expect(items.some((item) => item.id === "chain-distance-exceeds-MXV-0808-H2A-70-V3" && item.severity === "blocker")).toBe(true);
   });
+  it("does not apply an HDBaseT reach rating to unrelated runs", () => {
+    const topology = topologyWithRun(40);
+    topology.devices[0] = { ...topology.devices[0], sku: "MXV-0808-H2A-70-V3" };
+    const run = topology.connections[0];
+    topology.connections.push(
+      { ...run, id: "network-trunk", transport: "ip-av-vlan", lengthMetres: 150 },
+      { ...run, id: "other-hdbt-run", fromDeviceId: "dev-b", toDeviceId: "dev-c", lengthMetres: 95 },
+    );
+    topology.devices.push({ ...topology.devices[1], id: "dev-c", sku: "RX-700" });
+    const products = [{ sku: "MXV-0808-H2A-70-V3", quantity: 1 }, { sku: "RX-700", quantity: 1 }];
+    const check = () => buildProductChainAssurance({ products, topology })
+      .find((item) => item.id === "chain-distance-exceeds-MXV-0808-H2A-70-V3");
+
+    expect(check()).toBeUndefined();
+    run.lengthMetres = 90;
+    expect(check()?.severity).toBe("blocker");
+  });
+
 });

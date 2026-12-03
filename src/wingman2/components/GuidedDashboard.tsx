@@ -1,7 +1,8 @@
 import { ArrowRight, Search, Zap, ArrowLeftRight, Sparkles, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
-import { useProjectStore } from "../data/projectStore";
+import { setActiveProjectId, useProjectStore } from "../data/projectStore";
+import { ProjectActionMenu } from "./ProjectActionMenu";
 import { StatusChip } from "./StatusChip";
 import { SurveyReviewChip } from "./SurveyReviewChip";
 import { SurveyReconfirmAction } from "./SurveyReconfirmAction";
@@ -9,7 +10,6 @@ import { OpenTemplateLink } from "./OpenTemplateLink";
 import { templatesSavedFromProject } from "../lib/templateLineage";
 import { useCustomRoomTemplates } from "../lib/customRoomTemplates";
 import { discoveryResumeInfo, discoveryResumeUrl } from "../lib/discoveryResume";
-import { setActiveProjectId } from "../data/projectStore";
 import { projectIsOpen } from "../features/projects";
 import { WALL_ENTRY_INTRO, WALL_ENTRY_NAME } from "../lib/wallEntry";
 
@@ -116,7 +116,8 @@ function JourneyCard({ card, index }: { card: JourneyCard; index: number }) {
 /* ------------------------------------------------------------------ */
 
 function RecentProjects() {
-  const { projects } = useProjectStore();
+  const { projects, copyProject, deleteProject } = useProjectStore();
+  const navigate = useNavigate();
   // One read for the strip, so each card can open the designs its room was saved
   // as without a subscription per card.
   const customTemplates = useCustomRoomTemplates();
@@ -205,6 +206,17 @@ function RecentProjects() {
                   it: the survey flag is a link of its own, and a control cannot
                   be nested inside another one. The flag sits above this hit area. */}
               <Link className="wm-guided-recent-hit" to={href} onClick={() => setActiveProjectId(project.id)} aria-label={`Open ${project.name}`} />
+              <ProjectActionMenu
+                name={project.name}
+                projectId={project.id}
+                templates={customTemplates}
+                onEdit={() => {
+                  setActiveProjectId(project.id);
+                  navigate(discoveryResumeUrl(project.id));
+                }}
+                onCopy={() => copyProject(project.id)}
+                onDelete={() => deleteProject(project.id)}
+              />
             </article>
           );
         })}

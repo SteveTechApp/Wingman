@@ -6,6 +6,7 @@ import type {
 } from "../../data/projectStore";
 import { readDiscoveryAudioDesign } from "../discoveryAudioDesign";
 import { normaliseSku, productNodeKind } from "./schematicProductRules";
+import { sourceVideoConnector } from "./sourceVideoPaths";
 import type {
   SchematicAudioRoute,
   SchematicEndpointBrief,
@@ -163,6 +164,20 @@ function toSchematicProducts(products: AdapterProduct[]): SchematicProductBrief[
 }
 
 function deriveSourceEndpoints(project: StoredProject | null | undefined): SchematicEndpointBrief[] {
+  const topology = project?.discoveryBrief?.topology;
+  const connectedIds = new Set(topology?.connections.filter((connection) => connection.services.includes("video"))
+    .map((connection) => connection.fromDeviceId));
+  const connectedSources = topology?.devices.filter((device) => device.signalRole === "source" && connectedIds.has(device.id)) ?? [];
+  if (connectedSources.length) {
+    return connectedSources.map((device) => {
+      const videoPorts = device.ports?.filter((port) => port.direction === "output" && port.services.includes("video")) ?? [];
+      return {
+        label: device.name,
+        quantity: device.quantity,
+        videoConnector: videoPorts.length === 1 ? sourceVideoConnector(videoPorts[0].connector ?? "") ?? "unknown" : "unknown",
+      };
+    });
+  }
   const roomModel = project?.discoveryBrief?.roomModel;
   const countText = recordValue(roomModel, ["sourceCount", "sources", "inputCount", "inputs"]);
   const count = firstNumber([countText]);

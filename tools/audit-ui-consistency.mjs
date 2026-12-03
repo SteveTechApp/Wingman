@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser-launch.mjs';
 import fs from 'node:fs/promises';
 const base = process.env.WINGMAN_UI_AUDIT_BASE || 'http://127.0.0.1:3000';
 const width = Number(process.env.WINGMAN_UI_AUDIT_WIDTH || 1440);
@@ -6,7 +6,7 @@ const mode = process.env.WINGMAN_UI_AUDIT_MODE || 'unguided';
 const output = process.env.WINGMAN_UI_AUDIT_OUTPUT || 'data/runtime/ui-consistency';
 const routes = JSON.parse(await fs.readFile('src/wingman2/app/route-manifest.json', 'utf8'));
 routes.push({ key: 'dataManager', path: '/wingman/admin/data-manager' });
-const browser = await chromium.launch({ headless: true });
+const browser = await launchBrowser();
 const results = [];
 try {
   await fs.mkdir(output, { recursive: true });

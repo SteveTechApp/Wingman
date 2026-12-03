@@ -6,6 +6,8 @@ import type {
   StoredDesignRoleCoverage,
   StoredProject,
 } from "../data/projectStore";
+import { projectTopologyEvidenceLines } from "./projectTopologyReview";
+import { discoveryNetworkDistributionExcluded, isNetworkDistributionProduct } from "./discoveryNetworkScope";
 
 const ROLE_DEFINITIONS: Array<{ role: StoredDesignRoleCoverage["role"]; label: string; patterns: RegExp }> = [
   { role: "source", label: "Sources and source connections", patterns: /source|laptop|camera|player|input|transmit|encoder|tx\b/i },
@@ -87,11 +89,14 @@ function roleCoverage(project: StoredProject, requirements: StoredDesignRequirem
   const products = project.proposal?.bomRows?.length ? project.proposal.bomRows : (project.productSelections ?? []).map((item, index) => ({ item: index + 1, sku: item.sku, description: item.title ?? item.sku, role: item.category ?? item.family ?? "", qty: item.quantity ?? 1, status: "selected", notes: "" }));
   const productText = products.map((item) => `${item.sku} ${item.description} ${item.role} ${item.notes}`).join(" ");
   return ROLE_DEFINITIONS.map((definition) => {
-    const required = ["source", "processing", "transport", "destination"].includes(definition.role) || definition.patterns.test(requirementText);
+    const roomModel = project.discoveryBrief?.roomModel ?? {};
+    const controlNotNeeded = definition.role === "control" &&
+      list(roomModel.controlNeeds).some(value => /no user control|no control|one-button|handheld remote/i.test(value));
+    const usbNotNeeded = definition.role === "usb" && list(roomModel.usbNeeds).some(value => /no USB transport/i.test(value));
+    const required = !controlNotNeeded && !usbNotNeeded && (["source", "processing", "transport", "destination"].includes(definition.role) || definition.patterns.test(requirementText));
     const matchingRequirements = requirements.filter((item) => definition.patterns.test(`${item.id} ${item.customerStatement} ${item.designConsequence}`));
     const matchingProducts = products.filter((item) => definition.patterns.test(`${item.sku} ${item.description} ${item.role} ${item.notes}`));
-    const roomModel = project.discoveryBrief?.roomModel ?? {};
-    const byOthers = list(roomModel[`${definition.role}Needs`]).concat(list(roomModel[`${definition.role}Path`]));
+    const byOthers = definition.role === "control" || definition.role === "usb" ? [] : list(roomModel[`${definition.role}Needs`]).concat(list(roomModel[`${definition.role}Path`]));
     return { role: definition.role, label: definition.label, required, covered: matchingProducts.length > 0 || byOthers.length > 0 || (!required && definition.patterns.test(productText)), evidence: unique([...matchingProducts.map((item) => `${item.qty} × ${item.sku}`), ...byOthers]), requirementIds: matchingRequirements.map((item) => item.id) };
   });
 }
@@ -112,10 +117,18 @@ export function compileDesignProposal(project: StoredProject, compiledAt = new D
   const products = productOverviews(project, requirements);
   const unresolved = requirements.filter((item) => item.state !== "confirmed");
   const missingRoles = coverage.filter((item) => item.required && !item.covered);
+  const includedEquipment = project.proposal?.bomRows?.length
+    ? project.proposal.bomRows.filter(item => item.qty > 0 && item.status !== "excluded")
+    : products.map(product => ({ sku: product.sku, role: product.designRole }));
+  const networkConflicts = discoveryNetworkDistributionExcluded(project.discoveryBrief?.roomModel ?? {})
+    ? includedEquipment.filter(item => isNetworkDistributionProduct(item.sku, item.role))
+      .map(item => `Review ${item.sku}. This product uses AV-over-IP distribution, which Discovery excludes.`)
+    : [];
   const blockers = unique([
     ...(requirements.length ? [] : ["Customer requirements have not been captured."]),
     ...requirements.filter((item) => item.state === "conflict" || item.state === "unknown").map((item) => `Resolve ${item.customerStatement}.`),
     ...missingRoles.map((item) => `Complete the ${item.label.toLowerCase()} design role.`),
+    ...networkConflicts,
     ...(products.length ? [] : ["Select at least one product or system item."]),
   ]);
   const warnings = unique([...unresolved.filter((item) => item.state === "inferred").map((item) => `Confirm Wingman’s interpretation of ${item.customerStatement}.`), ...(project.proposal?.governanceWarnings ?? []), ...(project.proposal?.validationNotes ?? [])]);
@@ -132,7 +145,16 @@ export function compileDesignProposal(project: StoredProject, compiledAt = new D
     ...((roomDecision?.unresolved.length ?? 0) > 0 ? [`Room type still needs confirmation between: ${roomDecision?.unresolved.join(", ")}.`] : []),
   ];
   const draft: StoredDesignProposalRevision = { schemaVersion: 1, revisionId: "", contentHash: "", projectId: project.id, projectName: project.name, compiledAt, customerRequirement, interpretedRequirement: requirements.map((item) => item.interpretation).join(" · ") || "Wingman cannot interpret the requirement yet.", architecture, requirements, roleCoverage: coverage, productOverviews: products, assumptions: unique([...(project.proposal?.assumptions ?? []), ...decisionAssumptions]), blockers, warnings: unique([...warnings, ...decisionWarnings]), canIssue: blockers.length === 0 };
-  const contentHash = designProposalHash(project.proposal?.salesContent ? { ...draft, salesContent: project.proposal.salesContent } : draft);
+  const topology = project.discoveryBrief?.topology;
+  if (topology?.connections.some((route) => route.generatedByDiscovery === false)) {
+    draft.recordedCableRoutes = projectTopologyEvidenceLines(topology);
+  }
+  const { salesContent, surveyAcceptanceCriteria } = project.proposal ?? {};
+  const contentHash = designProposalHash({
+    ...draft,
+    ...(salesContent ? { salesContent } : {}),
+    ...(surveyAcceptanceCriteria?.length ? { surveyAcceptanceCriteria } : {}),
+  });
   return { ...draft, revisionId: contentHash, contentHash };
 }
 

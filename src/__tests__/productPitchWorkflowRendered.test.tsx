@@ -19,6 +19,8 @@ vi.mock("@/wingman2/lib/productIntelligenceIndexCache", () => ({
 vi.mock("@/wingman2/data/productMedia", () => ({
   loadProductMediaIndex: vi.fn().mockResolvedValue(null),
   getProductMediaBySku: vi.fn().mockReturnValue(null),
+  getProductDisplayImage: vi.fn().mockReturnValue(undefined),
+  isProductMediaKit: vi.fn().mockReturnValue(false),
 }));
 
 function makeProduct(sku: string, overrides: Partial<ProductSpec> = {}): ProductSpec {

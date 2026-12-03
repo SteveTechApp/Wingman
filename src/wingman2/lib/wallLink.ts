@@ -17,6 +17,8 @@ export const WALL_LINK_PARAM = "wall";
 
 /** A token from a later build is ignored rather than half-read. */
 const WALL_LINK_VERSION = "1";
+// Version 1 links could omit the original LED canvas dimensions.
+const wallLinkDefaults = { ...defaultWallRequirements, ledCanvasWidth: 3840, ledCanvasHeight: 1080 };
 /** Longer than any brief this builder can produce; anything longer is dropped. */
 const WALL_LINK_MAX_LENGTH = 2000;
 /** The fields the brief always strips, so they are never encoded. */
@@ -43,7 +45,7 @@ function fromBase64Url(token: string): string | null {
 }
 
 /**
- * Only the answers that differ from the builder's defaults, so the common wall
+ * Only the answers that differ from the link defaults, so the common wall
  * stays short and the token is a statement about the design rather than a dump
  * of every field. Keys are sorted, so the same wall always encodes the same
  * way — the address is rewritten on every edit and a reordered object must not
@@ -55,7 +57,7 @@ function briefDiff(requirements: WallRequirements): Record<string, unknown> {
   for (const key of Object.keys(brief).sort()) {
     if (SURVEY_KEYS.has(key)) continue;
     const value = brief[key as keyof WallRequirements];
-    if (JSON.stringify(value) !== JSON.stringify(defaultWallRequirements[key as keyof WallRequirements])) {
+    if (JSON.stringify(value) !== JSON.stringify(wallLinkDefaults[key as keyof WallRequirements])) {
       diff[key] = value;
     }
   }
@@ -69,7 +71,7 @@ export function wallLinkToken(requirements: WallRequirements): string {
 
 /**
  * The wall a token names, or null when it names none this builder could show.
- * The payload is merged onto the defaults and then read through the same rule a
+ * The payload is merged onto the link defaults and read through the same rule a
  * saved starting point uses, so a hand-edited token cannot open an impossible
  * design — and cannot carry survey fields the link never promised.
  */
@@ -87,7 +89,7 @@ export function wallLinkBrief(token: string | null | undefined): WallRequirement
     return null;
   }
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
-  return startingPointRequirements({ ...defaultWallRequirements, ...(payload as Partial<WallRequirements>) });
+  return startingPointRequirements({ ...wallLinkDefaults, ...(payload as Partial<WallRequirements>) });
 }
 
 /** The wall a link asks for; a value that names no wall is ignored. */

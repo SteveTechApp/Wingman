@@ -580,6 +580,11 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 </section>
               </div>
 
+              {Boolean(proposal.surveyAcceptanceCriteria?.length) && <section className="wm-ui-card" aria-label="Survey acceptance requirements">
+                <h3>Testing and acceptance</h3>
+                <ul>{proposal.surveyAcceptanceCriteria?.map((criterion: string) => <li key={criterion}>{criterion}</li>)}</ul>
+              </section>}
+
               {proposal.designRevision ? <DesignProposalReview revision={proposal.designRevision} /> : null}
 
 

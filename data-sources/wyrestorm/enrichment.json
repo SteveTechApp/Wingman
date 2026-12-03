@@ -47656,14 +47656,13 @@
     "name": "USB 3.0 Extender | EX-100-USB3 Gen 1 Standard - WyreStorm",
     "title": "USB 3.0 Extender | EX-100-USB3 Gen 1 Standard - WyreStorm",
     "url": "https://www.wyrestorm.com/product/ex-100-usb3/",
-    "description": "Buy the WyreStorm EX-100-USB3 4K USB 3.0 and HDMI extender to extend high-speed USB and 4K video over long distances with low latency, reliable performance, and seamless USB device support for pro AV, conferencing, and IT setups.",
+    "description": "USB 3.2 Gen 1 extender kit for remote USB peripherals. Up to 5 Gb/s and 100 m over shielded Cat6A or Cat7 (F/FTP or U/FTP).",
     "family": "Extender / HDBaseT",
     "role": "Endpoint hardware",
     "productRole": "endpoint-hardware",
     "catalogVisibility": "default",
     "features": [
       "USB",
-      "HDMI",
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
@@ -47681,7 +47680,6 @@
     ],
     "featureTags": [
       "USB",
-      "HDMI",
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
@@ -47693,7 +47691,6 @@
     ],
     "tags": [
       "USB",
-      "HDMI",
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
@@ -47706,7 +47703,6 @@
       "USB routing / switching",
       "Ethernet / LAN",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport",
       "HDBaseT extender",
       "USB 3.0",
       "USB 3.2",
@@ -47735,14 +47731,12 @@
       "Digital signage",
       "USB workflow",
       "Unified communications",
-      "Video wall",
       "WyreStorm Unified Communications Brochure",
       "product-family-reference",
       "BYOD",
       "BYOM",
       "UC",
       "USB-C",
-      "video conferencing",
       "wireless conferencing",
       "Product selection",
       "SKU lookup",
@@ -47752,7 +47746,6 @@
     ],
     "capabilities": [
       "USB",
-      "HDMI",
       "Extender / HDBaseT",
       "HDBaseT",
       "USB 3.x",
@@ -47766,7 +47759,6 @@
       "Product",
       "Primary hardware",
       "USB",
-      "HDMI",
       "Extender / HDBaseT",
       "Endpoint hardware",
       "Extension",
@@ -47780,13 +47772,11 @@
       "USB 3.x",
       "USB routing / switching",
       "Ethernet / LAN",
-      "Long-distance video, USB, control and network transport",
       "wingman-sales-language-v1",
       "EX-100-USB3: gets the signal from one place to another without moving the equipment",
       "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
       "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
       "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-      "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
       "It solves a distance problem.",
       "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
       "It is usually simpler than AV-over-IP when the path is one source to one display.",
@@ -47805,7 +47795,6 @@
       "EX-100-USB3: deployment and commissioning view",
       "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
       "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-      "Check the practical signal path around HDBaseT, USB, HDMI, USB 3.x before finalising the design.",
       "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
       "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute.",
       "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
@@ -47901,7 +47890,6 @@
         "capturedTechnicalLineCount": 21
       },
       "signalDomains": [
-        "Video",
         "USB",
         "Control",
         "Network",
@@ -47910,7 +47898,6 @@
       "transports": [
         "HDBaseT",
         "USB",
-        "HDMI",
         "USB 3.x",
         "USB routing / switching"
       ],
@@ -47962,36 +47949,15 @@
             "category": "network",
             "evidence": "TX: 1x RJ45 Female"
           }
-        ]
+        ],
+        "video": [],
+        "audio": []
       },
       "video": {
-        "present": true,
-        "maxResolutions": [
-          "4K"
-        ],
-        "standards": [
-          "HDMI"
-        ],
-        "bandwidth": [],
-        "distance": [
-          "100m",
-          "1.8m"
-        ],
-        "processing": [
-          "Seamless switching"
-        ],
-        "evidence": [
-          "AUDIO AND VIDEO"
-        ]
+        "present": false
       },
       "audio": {
-        "present": true,
-        "formats": [],
-        "networkAudio": [],
-        "amplifierPower": [],
-        "microphone": [],
-        "speaker": [],
-        "processing": []
+        "present": false
       },
       "usb": {
         "present": true,
@@ -48049,10 +48015,6 @@
         "evidence": []
       },
       "featureGroups": {
-        "Video": [
-          "HDBaseT",
-          "HDMI"
-        ],
         "USB": [
           "USB 3.x",
           "USB routing / switching"
@@ -48070,13 +48032,6 @@
           "label": "HDBaseT",
           "group": "Video",
           "evidence": "hdbaset",
-          "confidence": 0.72
-        },
-        {
-          "id": "hdmi",
-          "label": "HDMI",
-          "group": "Video",
-          "evidence": "hdmi",
           "confidence": 0.72
         },
         {
@@ -48390,7 +48345,7 @@
       "technologyType": "Signal extension",
       "routingClass": "Point-to-point extension"
     },
-    "summary": "USB 3.2 HDBT-USB3 Extender | 100m | PoH+| 5Gbps | 4 USB-A ports",
+    "summary": "USB 3.2 Gen 1 extender kit for remote USB peripherals. Up to 5 Gb/s and 100 m over shielded Cat6A or Cat7 (F/FTP or U/FTP).",
     "technologies": [
       "HDBaseT",
       "USB 3.0",
@@ -48399,10 +48354,8 @@
       "HDBaseT extender",
       "Extender / HDBaseT",
       "USB",
-      "HDMI",
       "USB 3.x",
       "USB routing / switching",
-      "Video",
       "Control",
       "Network"
     ],

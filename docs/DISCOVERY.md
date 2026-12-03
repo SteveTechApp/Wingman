@@ -367,8 +367,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   rep came in, and the count is what says whether the method is short. What
   survives is the engine — `nextRoomBriefQuestion` still returns the question
   that splits the remaining rooms and `resolveRoomBrief` still decides them —
-  reached through the walk's own capture, and the handoff keys the deleted
-  surface wrote are still read from any stored brief that carries them. The
+  reached through the walk's own capture. The keys that surface wrote are
+  retired with it: a stored brief carrying `room-brief-*` has them ignored and
+  is decided from its own answers. The
   engine keeps the set of room types the answers
   still allow
   (`survivingArchetypes`) and scores each unasked question by the size of the
@@ -394,7 +395,15 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   `compileDiscoveryBrief`, so the decision is stored once on
   `StoredDiscoveryBrief.roomDecision` for the next stage to read. Its room type,
   reasoned requirements, site checks, assumptions and changes-if are proposal
-  inputs; the room model still carries the detailed L/W/H, construction,
+  inputs; each requirement also carries `askedBy`, the question the rep
+  answered and the answer they gave, built by the archetype template from the
+  capture. The purpose leads every trace because it is the setup question every
+  room type answers, and a conditional line adds the question that made it
+  conditional — the call direction for a camera and room audio, the partition
+  for the second half's screen — only when the capture stated it. The decision
+  reading prints it under the reason, so a rep explaining a requirement can
+  name the answer that asked for it instead of defending a sentence the
+  template wrote. The room model still carries the detailed L/W/H, construction,
   structure, floor, ceiling, containment, topology and equipment schedule. If
   the captured facts do not identify the market, purpose or occupancy needed by
   the shared resolver, no decision is fabricated and the proposal retains the
@@ -449,92 +458,60 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   question set appears. An environment without a mapping leaves opportunity
   open for the rep to decide. The market label alone does not rule out technical
   choices, so it must not narrow signal, network, audio or control answers.
-- The hand-off is `writeDiscoveryHandoff` plus the address `?interview=1`, and the
-  page that composes both (`OpportunitiesPage`) reads that parameter on every
-  render. It has to: the decision and the brief are the same route, so following
-  it is a parameter change on a page that is already mounted, and the mount-time
-  snapshot it used to take left the rep reading the decision with the address
-  saying otherwise. Nothing about it writes the interface mode — a guided rep
-  lands in the guided interview, and the expert view remains a mode they choose.
-- The hand-off's keys are one contract, `ROOM_BRIEF_HANDOFF_KEYS`, read by both
-  readers. The room the ladder decided travels into the compiled brief as carried
-  facts, not as a decision Discovery re-derives from the application:
-  `compileDiscoveryBrief` reads them back through `decisionForCapturedRoom`, so
-  the stored `roomDecision` is the room the rep saw. `roomBriefDiscoveryAnswers`
-  is the writer side of that contract; with the compact surface deleted it is
-  called only by the specs, because nothing a rep can reach writes these keys. `room-brief-archetype`
-  carries the room the rep already decided, which is the preference that keeps a
-  custom room from having no decision at all: with no application to read, the
-  purpose that room is built for is the one the ladder is asked for. Each
-  remaining ladder answer travels under its own key — `room-brief-far-end`,
-  `room-brief-partition` and the rest of `ROOM_BRIEF_HANDOFF_KEYS` — so a stored
-  brief shows the direction and the partition to whoever reads it and a grep
-  finds them, and only a value the ladder's options allow is read back, so a
-  typo leaves that question open rather than answering the ladder with something
-  no room type was written against. There is no `room-brief-purpose` key and
-  there never was one: purpose is not a ladder fact, so the room the decision
-  decided is its record — stored as `StoredDiscoveryBrief.roomDecision` and
-  written back as `room-brief-archetype`. `purposeFor` reads the purpose back
-  from that room's own purposes, so a space decided for teaching returns as the
-  room it was, and only a capture that carried no decided room falls back to the
-  purpose its application bucket names. That fallback is accepted: the capture
-  has said nothing else about its purpose, and a purpose key beside the room
-  would be a second answer to one question, free to disagree with the room the
-  rep saw. That contract is closed to new writers, not
-  developed: it stays in place for the stored captures that already carry these
-  keys, and no further hardening goes into the writer, because the surface that
-  wrote them is gone and nothing will mount it. The call is written as Discovery's own
-  answer too: a carried `far-end` of yes goes out as `uc-purpose`
-  video-conferencing, with a carried record beside it, so the review shows the
-  direction the room was decided on and the ladder reads `far-end` back from
-  that answer rather than from a fact only the handoff holds. Because the
-  direction is now stated, a capture carrying a room is not promoted to
-  present-and-meet: that promotion is for a capture with no handoff, where the
-  application says present and the rep's own call answer makes the room both,
-  and applying it to a handed-off room re-decides the room rather than
-  describing it — the present-and-meet list holds no single-screen room. The
-  display count is the decision's own `displayCount`, the number the room's
-  requirement states rather than a word found in that sentence: reading the
-  sentence only ever found "one" to "four", so a room stating six or twelve
-  handed off no count and its display answer read as never captured. The number
-  becomes `display-count-exact` at any size, and the band beside it is derived
-  from the same number. Every room type states a count, because a type that
-  stated none sent no display answer at all: where the room type's sentence is
-  open — "one per zone", "one or two per desk" — the number is its starting
-  figure, named in the room's assumptions, and the capture's own answer replaces
-  it. The **seat band**
-  is not among them: a brief's band is its own seats or scale, read by
-  `roomBriefAnswersFromDiscovery`, so a room
-  whose size decides it — the four-display boardroom — is re-decided until the
-  capture states it.
-  Discovery can rebuild none of those facts, because its `opportunity` is a
-  coarser bucket than a room — so a decision without them is a different room.
-  The carried room is a preference among the
-  rooms the later answers still allow, never a room added back: the application
-  the handoff wrote only names the bucket that room travelled under, so it does
-  not decide the room the rep already chose — a control room captured in
-  `av-over-ip` stays a control room — while an application
-  the rep names
-  afterwards is newer than the room and re-decides it — a capture re-scoped to a
-  campus system stops being the boardroom it arrived as, and the room that new
-  application implies is the one asked for, so a record re-scoped to a wall
-  lands on the wall rather than on whatever the answers leave standing. An
-  application the market or environment suggested is not the rep speaking
-  later: it yields to the room and lends it no operating facts, which is the
-  same line the network check draws before treating an inferred av-over-ip as
-  a distributed design. The guided walk names the room it is capturing as it
-  goes, and its review, its summary, the capture screen and the recommendations page read
-  that room back as its type, band, direction and partition, in the ladder's own wording.
+- A resumable Discovery link is the address `?resume=project&interview=1`, and
+  `DiscoveryPage` reads that parameter whenever it changes rather than once at
+  mount. It has to: following the link is a parameter change on a page that is
+  already mounted, and the mount-time snapshot it used to take left the rep on
+  the view they had with the address saying otherwise. Nothing about it writes
+  the interface mode — a guided rep lands in the guided interview, and the expert
+  view remains a mode they choose.
+- Discovery opened without a project in the address still opens the active
+  project's own capture. `discoveryEntryDraft` picks the stored snapshot only
+  when it is that project's own autosave; otherwise the project's saved brief is
+  read into the draft. A snapshot that names no project is a room the rep has not
+  attached, so it is the draft while no project is active — not the newest thing
+  in storage — which is what keeps a live check's room from shadowing the capture
+  the rep returns to. The draft itself is not deleted by being passed over; it
+  stays in storage for the next entry with no project open.
+- The quick method's handoff layer was retired on 2 December. Its wizard was
+  unrouted, so `ROOM_BRIEF_HANDOFF_KEYS`, the `roomBriefDiscoveryAnswers` writer,
+  the carried-answer reader, and the preference that compared a carried room
+  with a later application (`applicationOutranksRoom`, its `describes` gate and
+  inferred-application branch) are deleted; the `room-brief-*` keys no build
+  writes are not read either. The ladder and the Discovery mapping stay:
+  `roomBriefAnswersFromDiscovery` reads the capture's own answers — the
+  application names the purpose bucket, the seats or scale name the band, and
+  `uc-purpose`, `display-behaviour`, the platform and network answers fill the
+  rest — and `decisionForCapturedRoom` decides from those alone. Nothing is
+  preferred into the ladder from another surface, so a custom capture with
+  neither an application nor a purpose has no room to decide rather than one
+  inherited from elsewhere, and a room decided on the deleted surface is not
+  recovered here.
+  The guided walk names the room it is capturing as it goes, and its review, its
+  summary, the capture screen, the room builder's own design review and the
+  recommendations page read that room back as its type, band, direction and
+  partition, in the ladder's own wording.
   The recommendations page re-reads the room from the brief's answers when a
   stored brief predates the written decision, so a recommendation never appears
-  without the room it was matched on. That reading is read-only: nothing in it
-  writes a `room-brief-*` key. The band is not a stored fact but the capture's own seats or scale,
-  resolved by the same `roomBriefAnswersFromDiscovery` the decision was made
-  with, so the reading cannot describe a different room; and because the band
-  and the direction are the survey's answers, a control beside them would be a
-  second place to state one fact, which is a second answer that can disagree
-  with the first. A rep corrects the room by changing the answer it came from,
-  and the decision is re-derived from that.
+  without the room it was matched on. That reading is read-only: the band is not
+  a stored fact but the capture's own seats or scale, resolved by the same
+  `roomBriefAnswersFromDiscovery` the decision was made with, so the reading
+  cannot describe a different room; and because the band and the direction are
+  the survey's answers, a control in the review panel would be a second place to
+  state one fact, which is a second answer that can disagree with the first. The
+  review is therefore read-only, and the rep corrects the room from the survey:
+  the purpose question carries a block with the band and the call direction,
+  plus the room type re-read as either changes, and those controls write
+  `room-occupancy` and `uc-purpose` rather than a copy of them. The decision and
+  the review panel therefore derive from the same two answers and cannot
+  disagree with the block. The direction offers the survey's three answers —
+  joins calls, sends a live stream out, stays in the room — and a value the
+  survey no longer offers is shown as the current one without being offered
+  again.
+  answers and cannot disagree with the block. The direction offers the survey's
+  three answers — joins calls, sends a live stream out, stays in the room — and
+  a carried "sometimes, from a visiting laptop" is shown as the current value
+  without being offered again, because no survey option states it.
 
 - The full interview names the section of the current question, records how
   many questions in that section are answered, and provides direct section

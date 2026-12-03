@@ -1,5 +1,6 @@
 import type { SchematicConnection, SchematicModel, SchematicNode, SchematicProjectBrief } from "./schematicTypes";
 import { applySchematicLayout } from "./schematicLayoutEngine";
+import { recordDeskBoxLead } from "./sourceVideoPaths";
 
 // Interface basis: https://www.wyrestorm.com/product/sw-130-tx-uk/
 // https://www.wyrestorm.com/product/rx-700/
@@ -39,9 +40,9 @@ export function buildHdbasetPresentationSchematic(brief: SchematicProjectBrief):
   for (const endpoint of brief.sources ?? []) {
     for (let count = 0; count < (endpoint.quantity ?? 1); count++) {
       const source = node(`presentation-source-${++sourceIndex}`, `${endpoint.label}${(endpoint.quantity ?? 1) > 1 ? ` ${count + 1}` : ""}`, "source", 0, sourceIndex - 1);
-      const usbC = /USB[ -]?C/i.test(endpoint.label);
-      const hdmi = /HDMI/i.test(endpoint.label);
-      if (usbC && usbInput++ === 0) wire(source, "USB-C OUT", tx, "USB-C IN", "unknown", "USB-C / DP Alt Mode", `V-${String(sourceIndex).padStart(3,"0")}`);
+      const usbC = endpoint.videoConnector ? endpoint.videoConnector === "usb-c" : /USB[ -]?C/i.test(endpoint.label);
+      const hdmi = endpoint.videoConnector ? endpoint.videoConnector === "hdmi" : /HDMI/i.test(endpoint.label);
+      if (usbC && usbInput++ === 0) wire(source, "USB-C OUT", tx, "USB-C IN", "usb-c", "USB-C / DP Alt Mode", `V-${String(sourceIndex).padStart(3,"0")}`);
       else if (hdmi && hdmiInput < 2) wire(source, "HDMI OUT", tx, `HDMI IN ${++hdmiInput}`, "hdmi", "HDMI", `V-${String(sourceIndex).padStart(3,"0")}`);
       else warnings.push({ severity: "blocker", title: "Source port requires confirmation", message: `${source.label}: specify its connector and a free compatible transmitter input.` });
     }
@@ -69,5 +70,6 @@ export function buildHdbasetPresentationSchematic(brief: SchematicProjectBrief):
   if (brief.audioRequired) warnings.push({ severity: "warning", title: "Audio routing not issued", message: "Specify microphone inputs, mixer/DSP, programme-audio interface and powered loudspeaker feeds. An audio requirement does not establish their physical connections." });
   if (brief.controlRequired) warnings.push({ severity: "warning", title: "Control routing not issued", message: "Confirm controller, controlled equipment and CEC/RS-232 interfaces before adding control cables." });
   if (brief.usbRequired || brief.cameras?.length || brief.speakerphones?.length) warnings.push({ severity: "warning", title: "USB peripheral routing not issued", message: "Confirm the actual computer host and required peripherals. USB-C video input alone does not require an extra room PC or USB bridge." });
+  recordDeskBoxLead(nodes, connections, warnings);
   return applySchematicLayout({ id: brief.id ?? "presentation-hdbaset", title: brief.title, nodes, connections, warnings, bomHints: [], assumptions: [`Design development: manufacturer interfaces verified; source allocation, ${projector ? "projector" : "display"} input and cable lengths require site confirmation.`, "Each RX-700 requires its local 12 V DC supply. PoH powers its transmitter over the paired HDBaseT cable; power direction is opposite to video direction.", ...(projector ? ["A projection screen is a physical room item. Motor/control connections are not included without a specified control interface."] : [])] });
 }

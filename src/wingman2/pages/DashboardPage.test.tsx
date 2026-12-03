@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { deleteStoredProject, readProjectStore, upsertStoredProject } from "../data/projectStore";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { saveCustomRoomTemplate } from "../lib/customRoomTemplates";
@@ -555,6 +555,64 @@ describe("dashboard saved-as-a-template flag", () => {
     // names would be the same answer a third time, on a card whose flag row has
     // one row to spare at 360px.
     expect(recent.queryByRole("link", { name: /Saved as .*templates?/ })).toBeNull();
+
+    const trigger = recent.getByRole("button", { name: "Project actions for Focused Template Room" });
+    fireEvent.click(trigger);
+    const menu = within(document.getElementById(trigger.getAttribute("aria-controls")!)!);
+    expect(menu.getByRole("link", { name: "Open template: Acme standard room" }).getAttribute("href"))
+      .toBe("/wingman/templates/custom-acme");
+    expect(menu.getByRole("link", { name: "Open template: Acme review room" }).getAttribute("href"))
+      .toBe("/wingman/templates/custom-acme-second");
+  });
+
+  it("copies and confirms deletion of the selected project from the focused strip", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    recentProject("focused-actions", "Focused Actions Room");
+    render(
+      <MemoryRouter initialEntries={["/wingman"]}>
+        <UiModeProvider><DashboardPage /></UiModeProvider>
+      </MemoryRouter>,
+    );
+
+    const recent = within(screen.getByLabelText("Continue where you left off"));
+    const trigger = recent.getByRole("button", { name: "Project actions for Focused Actions Room" });
+    fireEvent.click(trigger);
+    fireEvent.click(recent.getByRole("button", { name: "Copy project" }));
+    expect(recent.getByRole("link", { name: "Open Focused Actions Room Copy" })).toBeTruthy();
+
+    fireEvent.click(trigger);
+    fireEvent.click(recent.getByRole("button", { name: "Delete project" }));
+    expect(readProjectStore().projects.some(({ id }) => id === "focused-actions")).toBe(true);
+    fireEvent.click(recent.getByRole("button", { name: "Confirm delete" }));
+    expect(readProjectStore().projects.some(({ id }) => id === "focused-actions")).toBe(false);
+    expect(recent.queryByRole("link", { name: "Open Focused Actions Room" })).toBeNull();
+    expect(recent.getByRole("link", { name: "Open Focused Actions Room Copy" })).toBeTruthy();
+  });
+
+  it("opens Discovery for the selected project when editing from the focused strip", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    recentProject("focused-edit", "Focused Edit Room");
+    recentProject("different-active", "Another Room");
+
+    function DiscoveryDestination() {
+      return <output>{useLocation().search}</output>;
+    }
+
+    render(
+      <MemoryRouter initialEntries={["/wingman"]}>
+        <UiModeProvider>
+          <Routes>
+            <Route path="/wingman" element={<DashboardPage />} />
+            <Route path={routeCatalogByKey.discovery.path} element={<DiscoveryDestination />} />
+          </Routes>
+        </UiModeProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Project actions for Focused Edit Room" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit project" }));
+    expect(screen.getByRole("status").textContent).toBe("?resume=project&interview=1&projectId=focused-edit");
+    expect(readProjectStore().activeProjectId).toBe("focused-edit");
   });
 
   it("offers the way to every unfinished room from the focused strip", () => {

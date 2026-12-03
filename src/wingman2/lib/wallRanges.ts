@@ -41,7 +41,7 @@ export const wallProductRanges: WallProductRange[] = [
   {
     key: "600",
     label: "600 series",
-    suits: "10GbE SDVoE: uncompressed 4K60 4:4:4 on dedicated transceivers, copper or fibre, where the network can carry 10GbE and the wall needs it.",
+    suits: "10GbE SDVoE: low-latency 4K60 4:4:4 over copper or fibre. Check the selected endpoint and compression mode.",
   },
 ];
 

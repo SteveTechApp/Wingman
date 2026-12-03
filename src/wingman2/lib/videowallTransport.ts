@@ -1,3 +1,6 @@
+import { COPPER_ETHERNET_CHANNEL_METRES, PASSIVE_HDMI_PLANNING_METRES, HD_BASE_T_PROFILES, hdBaseTCheck, type AvVideoTiming } from "./avCableLimits";
+import { wallOptionWithVariant, wallQualifiedBuildId } from "./wallVariants";
+import { decideVideowall } from "./videowallDecision";
 import {
   wallCanvasPlan,
   normalizeWallDesignMetadata,
@@ -7,13 +10,14 @@ import {
   wallProjectorCount,
   wallSourcePixels,
   type WallRequirements,
+  type WallOption,
 } from "./videowallOptions";
 
 /**
  * Transport estimate for a wall design: how much video bandwidth each link has
  * to carry, how far that transport can go, and which links exceed a practical
- * limit. Bandwidth is the uncompressed 24-bit payload (pixels × refresh), which
- * is the number a 1GbE/10GbE link has to compress and an HDMI link has to fit.
+ * limit. The displayed bandwidth is the uncompressed 24-bit active picture.
+ * Network transport is assessed separately against the selected endpoint.
  *
  * Cable length is either a run measured on site (`measured`) or a design
  * allowance from the captured answers (`allowance`). A measured run replaces the
@@ -34,6 +38,10 @@ export type WallTransportLink = {
   bandwidth: string;
   bandwidthGbps: number;
   cable: string;
+  /** The cable schedule measures the main run; endpoint leads are shown in order. */
+  signalPath?: string;
+  extensionEligible?: boolean;
+  extensionEquipment?: readonly string[];
   /** Estimated or measured run and the transport limit it is compared against. */
   length: string;
   /** Metres checked against the limit; the per-hop run for a loop-through link. */
@@ -47,6 +55,8 @@ export type WallTransportLink = {
   status: WallTransportStatus;
   /** Why this link is watched or over a limit; empty when it fits. */
   note: string;
+  /** Endpoint timing to confirm when the cable itself is within limits. */
+  networkTimingCheck?: string;
   /** Link ids this row covers; a folded row lists every member. */
   memberIds: string[];
 };
@@ -70,17 +80,19 @@ export type WallTransportPlan = {
 /** Practical limits reused by the cable schedule language in this repo. */
 export const TRANSPORT_LIMITS = {
   /** Passive HDMI copper at 4K60 4:4:4. */
-  hdmiPassive4k60: 5,
+  hdmiPassive4k60: PASSIVE_HDMI_PLANNING_METRES["4k60-444"],
   /** Passive HDMI copper at 1080p60. */
-  hdmiPassive1080p: 15,
+  hdmiPassive1080p: PASSIVE_HDMI_PLANNING_METRES["1080p60"],
   /** A single fibre HDMI extender run. */
   fibre: 300,
   /** Cat6A copper drop at 1GbE or 10GbE. */
-  copperDrop: 100,
+  copperDrop: COPPER_ETHERNET_CHANNEL_METRES,
 } as const;
 
 /** Usable payload after Ethernet framing, not the headline line rate. */
 export const NETWORK_PAYLOAD_GBPS = { "1g": 0.95, "10g": 9.5 } as const;
+// NetworkHD 500-E and 500 v2 publish the same JPEG 2000 encoding ceiling.
+const NHD500_VIDEO_GBPS = 0.85;
 const FIBRE_PAYLOAD_GBPS = 14.4;
 const RACK_RUN_METRES = 2;
 const WALL_RUN_METRES = 5;
@@ -106,15 +118,18 @@ const distanceStatus = (runMetres: number, limitMetres: number): WallTransportSt
 
 /**
  * The requirements a transport estimate can be built from, or null when the
- * saved answers predate the layout fields. A design without columns, rows,
- * sources or the source's own location cannot be costed: every link would quote
- * an invented allowance, so callers treat null as "no transport estimate"
+ * saved answers predate the layout fields. A design without source count,
+ * location, timing or display dimensions cannot be costed. Callers treat
+ * null as "no transport estimate"
  * rather than a plan that happens to read as within limits.
  */
 export function wallTransportRequirements(value: unknown): WallRequirements | null {
   if (!value || typeof value !== "object") return null;
   const requirements = value as Record<string, unknown>;
-  const counted = [requirements.columns, requirements.rows, requirements.sources]
+  const dimensions = requirements.application === "led"
+    ? [requirements.ledCanvasWidth, requirements.ledCanvasHeight]
+    : [requirements.columns, requirements.rows];
+  const counted = [...dimensions, requirements.sources]
     .every((count) => Number.isFinite(Number(count)) && Number(count) > 0);
   return counted
     && typeof requirements.sourceLocation === "string"
@@ -204,10 +219,10 @@ function formatRatio(ratio: number) {
 }
 
 /** The transport the captured answers imply for a link of this payload. */
-function speedFor(r: WallRequirements, bandwidthGbps: number): Speed {
+function speedFor(r: WallRequirements, bandwidthGbps: number, networkHD500: boolean): Speed {
   if (r.network === "none") return "fibre";
   if (r.network === "10g") return "10g";
-  if (r.network === "1g") return "1g";
+  if (r.network === "1g" || networkHD500) return "1g";
   // "Compare all options": carry 1080p-class on 1GbE and anything larger on 10GbE.
   return bandwidthGbps > 4.5 ? "10g" : "1g";
 }
@@ -281,42 +296,57 @@ function networkLink(args: {
   pixels: Pixels;
   refreshHz: number;
   speed: keyof typeof NETWORK_PAYLOAD_GBPS;
-  role: "encoder" | "decoder";
-  tailMetres?: number;
+  networkHD500: boolean;
+  networkHD600?: boolean;
+  optical?: boolean;
   measured?: number | null;
 }): WallTransportLink {
   const bandwidthGbps = wallLinkBandwidthGbps(args.pixels, args.refreshHz);
   const capacity = NETWORK_PAYLOAD_GBPS[args.speed];
-  const ratio = bandwidthGbps / capacity;
+  const { width, height } = args.pixels;
+  const standardTiming = (width === 1920 && height === 1080)
+    || ((width === 3840 || width === 4096) && height === 2160);
+  const jpeg2000Fits = args.networkHD500 && args.speed === "1g" && standardTiming
+    && args.refreshHz <= 60 && NHD500_VIDEO_GBPS <= capacity;
+  const sdvoeFits = args.networkHD600 && args.speed === "10g" && standardTiming && args.refreshHz <= 60;
   const speedLabel = args.speed === "1g" ? "1GbE" : "10GbE";
-  const bandwidthStatus: WallTransportStatus = ratio > 9 ? "limit" : ratio > 1 ? "watch" : "ok";
+  const timing = resolutionText(args.pixels, args.refreshHz);
+  const timingCheck = args.speed === "1g" && !jpeg2000Fits && (args.networkHD500 || bandwidthGbps > capacity)
+    ? args.networkHD500
+      ? `Confirm that the NetworkHD 500 endpoints support ${timing} over 1GbE.`
+      : `Confirm that the selected AVoIP endpoints support ${timing} and that their encoded stream fits 1GbE.`
+    : args.speed === "10g" && !sdvoeFits && (args.networkHD600 || bandwidthGbps > capacity)
+      ? `Confirm ${timing} and the actual stream rate on the selected ${args.networkHD600 ? "NetworkHD 600" : "10GbE AVoIP"} endpoints.`
+      : "";
+  const bandwidthStatus: WallTransportStatus = timingCheck ? "watch" : "ok";
   const basis: WallTransportBasis = args.measured != null ? "measured" : "allowance";
-  const limitMetres = TRANSPORT_LIMITS.copperDrop;
-  // An unmeasured copper drop is a ≤100 m specification, not a run to check.
+  const limitMetres = args.optical ? TRANSPORT_LIMITS.fibre : TRANSPORT_LIMITS.copperDrop;
+  const medium = args.optical ? "OM3 fibre" : "copper";
+  // An unmeasured drop carries the design ceiling pending a site survey.
   const runMetres = args.measured ?? limitMetres;
   const distance = basis === "measured" ? distanceStatus(runMetres, limitMetres) : "ok";
-  const status = worstStatus(bandwidthStatus, distance);
-  const bandwidthNote = bandwidthStatus === "limit"
-    ? `${speedLabel} cannot carry ${rateText(bandwidthGbps)} without heavy compression; move this link to 10GbE or step the source down.`
-    : bandwidthStatus === "watch"
-      ? `${speedLabel} carries ${rateText(bandwidthGbps)} at about ${formatRatio(ratio)} compression; confirm the codec, latency and image quality.`
-      : "";
-  const tail = args.tailMetres ? " + 2 m HDMI" : "";
+  const status = worstStatus(args.optical ? worstStatus(bandwidthStatus, "watch") : bandwidthStatus, distance);
   return {
     id: args.id,
     group: args.group,
     label: args.label,
-    resolution: resolutionText(args.pixels, args.refreshHz),
+    resolution: timing,
     bandwidth: rateText(bandwidthGbps),
     bandwidthGbps,
-    cable: `${args.speed === "1g" ? "Cat6A · 1GbE" : "Cat6A or fibre · 10GbE"} → ${args.role}${tail}`,
-    length: `${basis === "measured" ? `${runMetres} m measured drop · ${limitMetres} m copper limit` : `≤${limitMetres} m drop`}${tail}`,
+    cable: args.optical ? "10GbE fibre · SFP+" : `Cat6A · ${speedLabel}`,
+    length: `${basis === "measured" ? `${runMetres} m measured drop · ${limitMetres} m ${medium} limit` : `≤${limitMetres} m drop`}`,
     runMetres,
     allowanceMetres: limitMetres,
     limitMetres,
     basis,
     status,
-    note: distance === "ok" ? bandwidthNote : copperDistanceNote(runMetres, limitMetres, distance),
+    note: [
+      distance === "ok" ? timingCheck : args.optical
+        ? fibreDistanceNote(runMetres, limitMetres, distance)
+        : copperDistanceNote(runMetres, limitMetres, distance),
+      args.optical ? "Confirm matching SFP+ optics and OM3 fibre. Qualify longer runs and single-mode optics separately." : "",
+    ].filter(Boolean).join(" "),
+    ...(distance === "ok" && timingCheck ? { networkTimingCheck: timingCheck } : {}),
     memberIds: [args.id],
   };
 }
@@ -327,7 +357,6 @@ function fibreLink(args: {
   label: string;
   pixels: Pixels;
   refreshHz: number;
-  tailMetres?: number;
   measured?: number | null;
 }): WallTransportLink {
   const bandwidthGbps = wallLinkBandwidthGbps(args.pixels, args.refreshHz);
@@ -341,7 +370,6 @@ function fibreLink(args: {
   const bandwidthNote = bandwidthStatus === "watch"
     ? `The fibre extender carries ${rateText(bandwidthGbps)} with ${formatRatio(ratio)} compression; confirm the extender's HDMI 2.0 support.`
     : "";
-  const tail = args.tailMetres ? " + 2 m HDMI" : "";
   return {
     id: args.id,
     group: args.group,
@@ -349,8 +377,8 @@ function fibreLink(args: {
     resolution: resolutionText(args.pixels, args.refreshHz),
     bandwidth: rateText(bandwidthGbps),
     bandwidthGbps,
-    cable: `HDMI-to-fibre extender${tail}`,
-    length: `${basis === "measured" ? `${runMetres} m measured · ${limitMetres} m fibre limit` : `≤${limitMetres} m`}${tail}`,
+    cable: "HDMI-to-fibre extender",
+    length: `${basis === "measured" ? `${runMetres} m measured · ${limitMetres} m fibre limit` : `≤${limitMetres} m`}`,
     runMetres,
     allowanceMetres: limitMetres,
     limitMetres,
@@ -403,6 +431,8 @@ function foldLinks(links: WallTransportLink[]) {
   return [...head, {
     ...worst,
     id: `${first.id}-grouped`,
+    signalPath: undefined,
+    extensionEligible: false,
     label: `${prefix} ${Number(first.label.match(/(\d+)$/)?.[1] ?? MAX_TABLE_ROWS)}–${links.length}`,
     memberIds: tail.flatMap((link) => link.memberIds),
   }];
@@ -414,8 +444,25 @@ function foldLinks(links: WallTransportLink[]) {
  * and status for that link. A measured run in `measuredRuns` replaces the
  * design allowance for that link id.
  */
-export function wallTransportPlan(r: WallRequirements): WallTransportPlan {
-  const distributed = r.sourceLocation === "distributed";
+export function wallTransportPlan(r: WallRequirements, selected?: WallOption | null): WallTransportPlan {
+  const recommended = selected === undefined ? decideVideowall(r).recommended?.option : selected;
+  const explicitFeed = "feedPath" in r && Boolean(r.feedPath);
+  const useEquipment = selected !== undefined || Boolean(r.networkHdBuild) || explicitFeed
+    || r.sourceLocation === "distributed" || !recommended?.id.startsWith("nhd") || recommended?.id === "nhd150";
+  const design = useEquipment && recommended
+    ? (selected === undefined ? wallOptionWithVariant(recommended, wallQualifiedBuildId(recommended.id, r.networkHdBuild)) : recommended)
+    : null;
+  const option = design?.id;
+  const networkHD500 = option === "nhd500" || option === "nhd500-multiview";
+  const networkHD600 = option === "nhd600";
+  const networkDesign = networkHD500 || option === "nhd120" || option === "nhd150" || networkHD600;
+  const distributed = design ? networkDesign : r.sourceLocation === "distributed";
+  const plannedSpeed = option === "nhd600" ? "10g" : networkDesign ? "1g" : undefined;
+  const fibreEndpoints = design?.equipment.some(item => item.sku === "NHD-600-TRXF");
+  const sourceUnit = design?.equipment.find(item => /-(TX|TRXF?)$/.test(item.sku))?.sku ?? "AVoIP encoder (confirm model)";
+  const quadEncoders = design?.equipment.find(item => item.sku === "NHD-124-TX")?.quantity ?? 0;
+  const receiveUnit = design?.equipment.find(item => /-(RX|TRXF?)$/.test(item.sku))?.sku ?? "AVoIP decoder (confirm model)";
+  const localUnit = design?.equipment[0]?.sku ?? "Video equipment (confirm model)";
   const sourcePixels = wallSourcePixels(r);
   const sourceRefresh = SOURCE_HZ[r.sourceResolution] ?? 60;
   const displayPixels = wallDisplayPixels(r);
@@ -423,7 +470,9 @@ export function wallTransportPlan(r: WallRequirements): WallTransportPlan {
   const sourceCount = Math.max(1, r.sources);
   // Every panel of a direct, looped or grouped wall gets its own link: a grouped
   // panel is either a feed's head end or a loop hop inside one.
-  const displayCount = r.application === "projection"
+  const directProcessor = r.application === "led" && (option ?? r.feedPath) === "led-processor-inputs";
+  const directLcd = r.application === "lcd-loop" && (option ?? r.feedPath) === "lcd-tile-input";
+  const displayCount = directProcessor ? 0 : r.application === "projection"
     ? wallProjectorCount(r)
     : r.application === "lcd-direct" || r.application === "lcd-loop" || r.application === "lcd-grouped"
       ? wallPanelCount(r)
@@ -433,24 +482,44 @@ export function wallTransportPlan(r: WallRequirements): WallTransportPlan {
   /** A decoder or matrix output at the wall: short HDMI locally, a drop when distributed. */
   function headEnd(base: { id: string; label: string }, pixels: Pixels, refreshHz: number) {
     const measured = measuredFor(base.id);
-    if (!distributed) return hdmiLink({ ...base, group: "display", pixels, refreshHz, runMetres: WALL_RUN_METRES, measured });
+    if (!distributed || option === "nhd500-multiview") return hdmiLink({ ...base, group: "display", pixels, refreshHz, runMetres: WALL_RUN_METRES, measured });
     const bandwidthGbps = wallLinkBandwidthGbps(pixels, refreshHz);
-    const speed = speedFor(r, bandwidthGbps);
+    const speed = plannedSpeed ?? speedFor(r, bandwidthGbps, networkHD500);
     const full = { ...base, group: "display" as const, pixels, refreshHz, measured };
     return speed === "fibre"
-      ? fibreLink({ ...full, tailMetres: RACK_RUN_METRES })
-      : networkLink({ ...full, speed, role: "decoder", tailMetres: RACK_RUN_METRES });
+      ? fibreLink(full)
+      : networkLink({ ...full, speed, networkHD500, networkHD600, optical: fibreEndpoints });
   }
 
-  const sourceLinks = Array.from({ length: sourceCount }, (_, index) => {
-    const base = { id: `source-${index + 1}`, label: `Source ${index + 1}` };
+  const sourceLinks = Array.from({ length: directLcd ? 0 : sourceCount }, (_, index) => {
+    const base = { id: quadEncoders ? `source-hdmi-${index + 1}` : `source-${index + 1}`, label: directProcessor ? `Source ${index + 1} to LED processor` : `Source ${index + 1}` };
     const measured = measuredFor(base.id);
-    if (!distributed) return hdmiLink({ ...base, group: "source", pixels: sourcePixels, refreshHz: sourceRefresh, runMetres: RACK_RUN_METRES, measured });
-    const speed = speedFor(r, wallLinkBandwidthGbps(sourcePixels, sourceRefresh));
+    if (!distributed || quadEncoders) return hdmiLink({ ...base, group: "source", pixels: sourcePixels, refreshHz: sourceRefresh, runMetres: RACK_RUN_METRES, measured });
+    const speed = plannedSpeed ?? speedFor(r, wallLinkBandwidthGbps(sourcePixels, sourceRefresh), networkHD500);
     return speed === "fibre"
       ? fibreLink({ ...base, group: "source", pixels: sourcePixels, refreshHz: sourceRefresh, measured })
-      : networkLink({ ...base, group: "source", pixels: sourcePixels, refreshHz: sourceRefresh, speed, role: "encoder", measured });
+      : networkLink({ ...base, group: "source", pixels: sourcePixels, refreshHz: sourceRefresh, speed, networkHD500, networkHD600, optical: fibreEndpoints, measured });
   });
+
+  const encoderLinks = Array.from({ length: quadEncoders }, (_, index) => {
+    const id = `quad-encoder-${index + 1}`;
+    const link = networkLink({ id, label: `Quad encoder ${index + 1}`, group: "source", pixels: sourcePixels,
+      refreshHz: sourceRefresh, speed: "1g", networkHD500: false, measured: measuredFor(id) });
+    return { ...link, resolution: "Up to four encoded streams", bandwidth: "Check configured rates",
+      bandwidthGbps: 0, status: link.networkTimingCheck ? "ok" as const : link.status,
+      note: link.networkTimingCheck ? "" : link.note, networkTimingCheck: undefined };
+  });
+
+  if (option === "nhd500-multiview") {
+    const decoderCount = design?.equipment.find(item => item.sku === receiveUnit)?.quantity ?? Math.min(sourceCount, 4);
+    for (let index = 1; index <= decoderCount; index += 1) {
+      const id = `multiview-input-${index}`;
+      sourceLinks.push(networkLink({
+        id, label: `Multiview input ${index}`, group: "source", pixels: sourcePixels,
+        refreshHz: sourceRefresh, speed: "1g", networkHD500: true, measured: measuredFor(id),
+      }));
+    }
+  }
 
   const displayLinks: WallTransportLink[] = [];
   if (r.application === "lcd-direct") {
@@ -482,7 +551,7 @@ export function wallTransportPlan(r: WallRequirements): WallTransportPlan {
       });
     }
   } else if (r.application === "lcd-loop") {
-    displayLinks.push(headEnd({ id: "display-1", label: "Panel 1" }, canvasPixels, DISPLAY_HZ));
+    displayLinks.push(headEnd({ id: "display-1", label: directLcd ? "Source to Panel 1" : "Panel 1" }, directLcd ? sourcePixels : canvasPixels, directLcd ? sourceRefresh : DISPLAY_HZ));
     for (let index = 2; index <= displayCount; index += 1) {
       const id = `display-${index}`;
       const measured = measuredFor(id);
@@ -505,32 +574,102 @@ export function wallTransportPlan(r: WallRequirements): WallTransportPlan {
     for (let index = 0; index < displayCount; index += 1) {
       displayLinks.push(headEnd({ id: `display-${index + 1}`, label: `Projector ${index + 1}` }, displayPixels, DISPLAY_HZ));
     }
-  } else {
+  } else if (!directProcessor) {
     displayLinks.push(headEnd({ id: "display-1", label: "LED processor" }, displayPixels, DISPLAY_HZ));
   }
 
-  for (const link of [...sourceLinks, ...displayLinks]) {
+  for (const link of [...sourceLinks, ...encoderLinks, ...displayLinks]) {
+    const connection = r.linkConnections?.[link.id];
     const override = r.linkTransports?.[link.id];
+    const isSource = link.id.startsWith("source-");
+    const compositorInput = link.id.startsWith("multiview-input-");
+    const isLoop = link.cable.includes("loop-through");
+    const ethernet = /Cat6|Ethernet|GbE/i.test(link.cable);
+    const hdmi = link.cable.includes("(passive)");
+    const inputIndex = quadEncoders && isSource ? Number(link.id.split("-").at(-1)) - 1 : null;
+    const destination = inputIndex !== null
+      ? `${sourceUnit} ${Math.floor(inputIndex / 4) + 1} · HDMI input ${inputIndex % 4 + 1}`
+      : link.group === "display" ? link.label : distributed ? sourceUnit : localUnit;
+    const from = isSource ? link.label
+      : isLoop ? "Previous panel"
+      : option === "nhd500-multiview" ? "NHD-0401-MV"
+      : localUnit;
+    const usbC = isSource && connection?.sourceConnector === "usb-c";
+    const sourceLead = usbC ? "USB-C video → USB-C-to-HDMI adapter" : "HDMI";
+    const extension = hdmi && !override && connection?.extension;
+    link.extensionEligible = hdmi && !override;
+    if (extension) {
+      const profile = HD_BASE_T_PROFILES[extension];
+      const input = usbC && profile.inputUsbC ? "USB-C video" : sourceLead;
+      link.signalPath = `${from} → ${input} → ${profile.transmitter} → Cat6A → ${profile.receiver} → HDMI → ${destination}`;
+      if (connection.usbPeripherals) {
+        link.signalPath += usbC && profile.inputUsbC
+          ? ". USB: computer on the USB-C lead, peripheral on a receiver USB device port."
+          : ". USB: computer → USB host lead at the transmitter, peripheral → receiver USB device port.";
+      }
+      link.extensionEquipment = profile.equipment;
+      const timing: AvVideoTiming | undefined = link.resolution.startsWith("1920 × 1080") ? "1080p60"
+        : /^(3840|4096) × 2160 /.test(link.resolution)
+          ? (link.resolution.endsWith("30 Hz") ? "4k30" : "4k60-444") : undefined;
+      const fit = hdBaseTCheck(extension, timing, "Cat6A");
+      link.cable = `Cat6A · ${extension === "hdbaset-2" ? "HDBaseT 2.0" : "HDBaseT 3.0"}`;
+      link.limitMetres = profile.limitMetres;
+      link.allowanceMetres = profile.limitMetres;
+      if (link.basis === "allowance") link.runMetres = profile.limitMetres;
+      const distance = link.basis === "measured" ? distanceStatus(link.runMetres, profile.limitMetres) : "ok";
+      link.status = worstStatus(distance, fit.incompatible ? "limit" : timing ? "ok" : "watch");
+      link.length = link.basis === "measured"
+        ? `${link.runMetres} m measured · ${profile.limitMetres} m channel ceiling`
+        : `≤${profile.limitMetres} m channel · measure on site`;
+      link.note = [distance === "limit" ? `The run exceeds the ${profile.limitMetres} m HDBaseT channel ceiling.` : "",
+        fit.incompatible || !timing ? fit.detail : "",
+        usbC ? "Confirm the source supports USB-C video and the selected lead or adapter supports the timing." : "",
+        connection.usbPeripherals ? "Verify the computer and peripheral positions and their USB 2.0 bandwidth requirements." : "",
+      ].filter(Boolean).join(" ");
+      if (link.note && link.status === "ok") link.status = "watch";
+      continue;
+    }
+
+    const networkLead = override || fibreEndpoints ? "10GbE fibre" : link.cable.includes("10GbE") ? "10GbE Cat6A" : "1GbE Cat6A";
+    if (link.id.startsWith("quad-encoder-")) {
+      link.signalPath = `${sourceUnit} ${link.id.split("-").at(-1)} → ${networkLead} → Managed AV switch`;
+    } else if (ethernet) {
+      link.signalPath = isSource
+        ? `${from} → ${sourceLead} (short lead) → ${sourceUnit} → ${networkLead} → Managed AV switch`
+        : `Managed AV switch → ${networkLead} → ${receiveUnit} → short HDMI → ${compositorInput ? "NHD-0401-MV" : destination}`;
+    } else if (override || link.cable.includes("HDMI-to-fibre")) {
+      link.signalPath = `${from} → ${sourceLead} → Fibre transmitter → Fibre → Fibre receiver → HDMI → ${destination}`;
+    } else {
+      link.signalPath = `${from} → ${sourceLead} → ${destination}`;
+    }
+    if (usbC) {
+      link.note = [link.note, "Use a video-capable USB-C port and a USB-C-to-HDMI adapter rated for the timing. Plan USB peripheral data on its own supported path."].filter(Boolean).join(" ");
+      if (link.status === "ok") link.status = "watch";
+    }
+
     if (override?.cable !== "fibre") continue;
+    delete link.networkTimingCheck;
     const segments = Number.isFinite(override.segments) ? Math.max(1, Math.min(1000, Math.round(override.segments!))) : 1;
-    const networkLink = /Cat6|Ethernet|GbE/i.test(link.cable);
+    const networkLink = ethernet;
     link.cable = `${networkLink ? "10GbE fibre network link (matched 10GbE encoder/decoder and optical interfaces)" : "Fibre HDMI extender"}${segments > 1 ? ` · ${segments} regenerated segments` : ""}`;
     link.limitMetres = TRANSPORT_LIMITS.fibre * segments;
     link.length = `${runText(link.runMetres, link.basis)} · ${link.limitMetres} m total fibre limit${segments > 1 ? ` across ${segments} segments` : ""}`;
-    const ratio = link.bandwidthGbps / (networkLink ? NETWORK_PAYLOAD_GBPS["10g"] : FIBRE_PAYLOAD_GBPS);
-    const bandwidthStatus: WallTransportStatus = networkLink && ratio > 9 ? "limit" : ratio > 1 ? "watch" : "ok";
+    const ratio = link.bandwidthGbps / FIBRE_PAYLOAD_GBPS;
+    const bandwidthStatus: WallTransportStatus = networkLink || ratio > 1 ? "watch" : "ok";
     link.status = worstStatus(distanceStatus(link.runMetres, link.limitMetres), bandwidthStatus);
     const equipment = networkLink ? "Provide compatible 10GbE encoders, decoders and optical interfaces at both ends." : "Provide fibre HDMI transmitter and receiver; confirm timing support.";
-    const compression = ratio > 1 ? ` Confirm ${formatRatio(ratio)} compression, latency and image quality${bandwidthStatus === "limit" ? "; reduce the timing or select greater bandwidth" : ""}.` : "";
+    const compression = networkLink ? " Confirm the supported timing and actual stream rate on the replacement endpoints."
+      : ratio > 1 ? ` Confirm support for the timing and the required bandwidth reduction (at least ${formatRatio(ratio)}).` : "";
     link.note = `${segments > 1 ? `Provide ${segments - 1} powered regeneration points; each segment must be at most ${TRANSPORT_LIMITS.fibre} m. ` : ""}${equipment}${compression}`;
   }
-  const allLinks = [...sourceLinks, ...displayLinks];
+  const allLinks = [...sourceLinks, ...encoderLinks, ...displayLinks];
   const counts = allLinks.reduce<Record<WallTransportStatus, number>>(
     (totals, link) => ({ ...totals, [link.status]: totals[link.status] + 1 }),
     { ok: 0, watch: 0, limit: 0 },
   );
-  const links = [...foldLinks(sourceLinks), ...foldLinks(displayLinks)];
-  const linkSummary = `${sourceCount} source link${sourceCount === 1 ? "" : "s"} and ${displayCount} display link${displayCount === 1 ? "" : "s"}`;
+  const links = [...foldLinks(sourceLinks), ...foldLinks(encoderLinks), ...foldLinks(displayLinks)];
+  const sourceLinkCount = sourceLinks.length + encoderLinks.length;
+  const linkSummary = `${sourceLinkCount} source link${sourceLinkCount === 1 ? "" : "s"} and ${displayCount} display link${displayCount === 1 ? "" : "s"}`;
   const measuredCount = allLinks.filter((link) => link.basis === "measured").length;
   const cableAssumption = measuredCount === 0
     ? "Cable lengths are design allowances from these answers, not measured runs; confirm them on site."
@@ -545,14 +684,19 @@ export function wallTransportPlan(r: WallRequirements): WallTransportPlan {
       ? `${linkSummary}. ${counts.limit} exceed${counts.limit === 1 ? "s" : ""} a transport limit.`
       : counts.watch
         ? `${linkSummary}. ${counts.watch} need${counts.watch === 1 ? "s" : ""} a closer look.`
-        : `${linkSummary}. Every link fits its transport.`,
+        : `${linkSummary}. Runs are within the planning limits shown.`,
     counts,
     sourceCount,
     displayCount,
     flags: groupedFlags(allLinks),
     assumptions: [
-      "Bandwidth is the uncompressed 24-bit payload; network links are compared with usable 1GbE (0.95 Gbps) and 10GbE (9.5 Gbps) capacity.",
+      "Raw video estimates the uncompressed 24-bit active picture. Actual Ethernet traffic depends on the endpoint mode and the streams in use."
+        + (networkHD500 ? " NetworkHD 500 uses JPEG 2000 at up to 850 Mbps per encoded video stream. Check combined traffic on shared uplinks." : ""),
+      ...(networkHD600 ? ["NetworkHD 600 carries video uncompressed when it fits and uses light pixel-pipeline compression when the format needs it. Check actual video, scaled multiview, audio and data traffic on shared uplinks."] : []),
       cableAssumption,
+      ...(quadEncoders ? ["Each quad encoder shares one Ethernet drop across up to four inputs. Confirm the concurrent encoded stream rates for that port and every shared uplink. Existing per-source Ethernet measurements need to be rechecked against the physical quad encoder drops."] : []),
+      ...(distributed ? ["Measure each copper Ethernet channel separately, including patch cords, with a 100 m ceiling per channel. Survey shared switch uplinks separately. Short HDMI endpoint leads are separate from the measured network channels."] : []),
+      ...(!design ? ["The signal path is provisional until an equipment design is selected."] : []),
       "Passive HDMI copper is treated as reliable to 5 m at 4K60 and 15 m at 1080p.",
     ],
     measuredCount,
@@ -570,12 +714,12 @@ export function wallTransportPlan(r: WallRequirements): WallTransportPlan {
  */
 export function wallTransportFixLabel(link: Pick<WallTransportLink, "runMetres" | "cable">): string {
   if (link.runMetres > TRANSPORT_LIMITS.fibre) return "Split into regenerated fibre segments";
-  return /Cat6|Ethernet|GbE/i.test(link.cable) ? "Use 10GbE fibre link" : "Use fibre extender";
+  return /Ethernet|GbE/i.test(link.cable) ? "Use 10GbE fibre link" : "Use fibre extender";
 }
 
 /** Persist a cable change without altering the surveyed end-to-end distance. */
-export function applyWallTransportFix(requirements: WallRequirements, linkId: string): WallRequirements {
-  const link = wallTransportPlan(requirements).allLinks.find((item) => item.id === linkId);
-  if (!link || link.status !== "limit") return requirements;
+export function applyWallTransportFix(requirements: WallRequirements, linkId: string, plan = wallTransportPlan(requirements)): WallRequirements {
+  const link = plan.allLinks.find((item) => item.id === linkId);
+  if (!link || link.status !== "limit" || link.extensionEquipment?.length) return requirements;
   return { ...requirements, linkTransports: { ...requirements.linkTransports, [linkId]: { cable: "fibre", segments: Math.max(1, Math.ceil(link.runMetres / TRANSPORT_LIMITS.fibre)) } } };
 }

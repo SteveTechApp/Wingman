@@ -41,6 +41,70 @@ describe("parseCount", () => {
 });
 
 describe("a room brief produces a multi-product system, not one SKU", () => {
+  it("uses the sports bar's routing facts instead of promoting hospitality guidance to AV-over-IP", () => {
+    const design = buildSystemDesign(brief({
+      application: "Hospitality",
+      outcome: "Sports bar",
+      sourceCount: "4",
+      displayCount: "8",
+      recommendedProductPath: "Matrix or NetworkHD direction depends on number of displays",
+    }));
+
+    expect(design.architecture).toBe("matrix");
+    expect(design.slots.map(({ kind }) => kind)).toEqual(["matrix"]);
+  });
+
+  it("keeps an explicit local network decision even at the display count that normally favours AV-over-IP", () => {
+    const design = buildSystemDesign(brief({
+      application: "Distributed AV across a campus building",
+      sourceCount: "4",
+      displayCount: "13",
+      networkPathSelection: "no-network-distribution",
+    }));
+
+    expect(design.architecture).toBe("matrix");
+    expect(design.slots.some(({ kind }) => kind.startsWith("avoip-"))).toBe(false);
+  });
+
+  it("uses display count as a scale cue and sizes distributed systems from the brief", () => {
+    const designFor = (displayCount: string) => buildSystemDesign(brief({ sourceCount: "50", displayCount }));
+    expect(designFor("12").architecture).toBe("matrix");
+    expect(designFor("13").architecture).toBe("matrix");
+    expect(designFor("13").openQuestions.join(" ")).toContain("Evaluate AV over IP");
+    const distributed = buildSystemDesign(brief({ sourceCount: "50", displayCount: "500", networkPathSelection: "dedicated-av-lan" }));
+    expect(distributed.slots).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "avoip-encoder", quantity: 50 }),
+      expect.objectContaining({ kind: "avoip-decoder", quantity: 500 }),
+    ]));
+  });
+
+  it("preserves the local wall and composition roles with a legacy no-network answer", () => {
+    const design = buildSystemDesign(brief({
+      application: "Video wall",
+      wallType: "LED",
+      displayBehaviour: "Several sources on one output",
+      sourceCount: "4",
+      displayCount: "1",
+      devices: ["Remote source"],
+      networkPath: "No network distribution planned",
+    }));
+
+    expect(design.slots.map(({ kind }) => kind)).toEqual(["multiview", "wall-processor"]);
+  });
+
+  it("uses shared display behaviour independently of input count", () => {
+    const mirrored = { displayCount: "4", displayBehaviourSelection: ["same-content-all-displays"] };
+    expect(buildSystemDesign(brief({ ...mirrored, sourceCount: "1" })).slots.map(({ kind }) => kind)).toEqual(["splitter"]);
+    expect(buildSystemDesign(brief({ ...mirrored, sourceCount: "24" })).slots.map(({ kind }) => kind)).toEqual(["presentation-core", "splitter"]);
+    expect(buildSystemDesign(brief({ ...mirrored, sourceCount: "1", displayCount: "13" })).architecture).toBe("distribution");
+  });
+
+  it("switches multiple LED sources without composition for a full-wall picture", () => {
+    const design = buildSystemDesign(brief({ application: "LED wall", wallType: "LED",
+      sourceCount: "6", displayCount: "1", displayBehaviour: "One image across the full wall" }));
+    expect(design.slots.map(({ kind }) => kind)).toEqual(["presentation-core", "wall-processor"]);
+  });
+
   it("decomposes a distributed room into encoders, decoders and a controller", () => {
     const design = buildSystemDesign(
       brief({
@@ -63,6 +127,69 @@ describe("a room brief produces a multi-product system, not one SKU", () => {
     const decoder = design.slots.find((slot) => slot.kind === "avoip-decoder");
     expect(encoder?.quantity).toBe(4);
     expect(decoder?.quantity).toBe(12);
+  });
+
+  it("reads a captured dedicated AV network as distributed when no network-path answer was stored", () => {
+    const design = buildSystemDesign(brief({
+      application: "University lecture theatre and campus overflow distribution",
+      outcome: "Route three teaching sources to six displays with independent content.",
+      network: "Dedicated managed AV network",
+      sourceCount: "3 sources",
+      displayCount: "6 displays",
+      displayBehaviour: "Different content by display or zone",
+      cableRun: "70m",
+    }));
+
+    expect(design.architecture).toBe("avoip");
+    expect(design.slots.find((slot) => slot.kind === "avoip-encoder")?.quantity).toBe(3);
+    expect(design.slots.find((slot) => slot.kind === "avoip-decoder")?.quantity).toBe(6);
+  });
+
+  it("does not turn a no-network/all-local narrative into AV-over-IP", () => {
+    const design = buildSystemDesign(brief({
+      application: "Meeting room",
+      network: "No dedicated AV network; all HDMI local",
+      sourceCount: "2",
+      displayCount: "1",
+    }));
+
+    expect(design.architecture).not.toBe("avoip");
+    expect(design.slots.some(({ kind }) => kind.startsWith("avoip-"))).toBe(false);
+  });
+
+  it("adds a control interface for staff touch control and resolves it to a control product", () => {
+    const design = buildSystemDesign(brief({
+      application: "Sports bar",
+      sourceCount: "4 sources",
+      displayCount: "8 displays",
+      displayBehaviour: "Different content by display or zone",
+      controlNeeds: "Simple staff touch control",
+    }));
+
+    const control = design.slots.find((slot) => slot.kind === "control");
+    expect(control).toMatchObject({ quantity: 1, required: true });
+    const skus = skusForSlot(control!);
+    expect(skus).toContain("SYN-TOUCH10-V3");
+    expect(skus).not.toContain("NHD-CTL-PRO-V2");
+  });
+
+  it("leaves third-party control as an integration check instead of a WyreStorm slot", () => {
+    const design = buildSystemDesign(brief({ controlNeeds: ["Third-party control"] }));
+    expect(design.slots.some((slot) => slot.kind === "control")).toBe(false);
+    expect(design.openQuestions.join(" ")).toMatch(/Verify the room control interface/);
+  });
+
+  it("leaves a touch panel supplied by others as an integration check", () => {
+    const design = buildSystemDesign(brief({ controlNeeds: ["Touch panel supplied by others"] }));
+    expect(design.slots.some((slot) => slot.kind === "control")).toBe(false);
+    expect(design.slots.map(({ kind }) => kind)).not.toContain("control");
+    expect(design.openQuestions.join(" ")).toMatch(/Verify the room control interface/);
+  });
+
+  it("reads 'no third-party control' as in-house, not as external control", () => {
+    const design = buildSystemDesign(brief({ controlNeeds: ["No third-party control; staff touch panel"] }));
+    expect(design.slots.some((slot) => slot.kind === "control")).toBe(true);
+    expect(design.openQuestions.join(" ")).not.toMatch(/Verify the room control interface/);
   });
 
   it("adds a receiver per display when a matrix system has a long cable run", () => {

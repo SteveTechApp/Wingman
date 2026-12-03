@@ -43,6 +43,7 @@ export type WorkflowProjectInput = {
   requirements?: StoredRequirementRecord[];
   recommendationEvidence?: StoredRecommendationEvidence;
   videowall?: StoredVideowallSummary;
+  visualDesign?: StoredProject["visualDesign"];
   workflow: StoredWorkflowState;
   auditTrail?: ProjectAuditEntry[];
 };
@@ -132,6 +133,7 @@ export function createProjectLifecycleCommands(context: ProjectCommandContext) {
       requirements: input.requirements,
       recommendationEvidence: input.recommendationEvidence,
       videowall: input.videowall,
+      visualDesign: input.visualDesign,
       workflow: input.workflow,
       auditTrail: input.auditTrail,
     };

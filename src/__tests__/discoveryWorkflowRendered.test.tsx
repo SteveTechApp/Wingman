@@ -1,10 +1,19 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import index from "../../public/product-intelligence-summary.json";
 
 import { readProjectStore, writeProjectStore, type ProjectStoreSnapshot } from "@/wingman2/data/projectStore";
 import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
+import { ProposalPage } from "@/wingman2/pages/ProposalPage";
+import { RecommendationsPage } from "@/wingman2/pages/RecommendationsPage";
 import { UiModeProvider } from "@/wingman2/data/uiMode";
+
+vi.mock("@/wingman2/lib/productIntelligenceIndexCache", () => ({
+  loadProductIntelligenceIndex: vi.fn().mockResolvedValue(index),
+  loadProductIntelligenceSummary: vi.fn().mockResolvedValue(index),
+  loadProductIntelligenceDetailRecords: vi.fn().mockResolvedValue(index),
+}));
 
 function buildHospitalityDiscoveryStore(): ProjectStoreSnapshot {
   const timestamp = new Date().toISOString();
@@ -115,26 +124,16 @@ describe("Discovery rendered workflow handoff", () => {
     window.sessionStorage.clear();
   });
 
-  function enterUnclassifiedMarketContext() {
-    fireEvent.click(screen.getByRole("button", { name: /Other \/ not sure/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Describe the environment/i }));
-    fireEvent.change(screen.getByRole("textbox", { name: /Describe the customer’s space or situation/i }), {
-      target: { value: "A customer room that still needs classification" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Continue with this environment" }));
-  }
-
   it("keeps the customer's exact wording with the relevant Expert design question", async () => {
     render(
-      <MemoryRouter initialEntries={["/wingman/discovery"]}>
+      <MemoryRouter initialEntries={["/wingman/discovery?edit=opportunity"]}>
         <UiModeProvider><DiscoveryPage /></UiModeProvider>
       </MemoryRouter>,
     );
 
-    enterUnclassifiedMarketContext();
-
     const customerWording =
       "The lecturer must switch the room without calling support, and the rack stays in the comms room.";
+    fireEvent.click(screen.getByText("Add an exact detail or voice note (optional)"));
     const noteBox = screen.getAllByRole("textbox", { name: /design notes and exact details/i })[0];
     fireEvent.change(noteBox, {
       target: { value: customerWording },
@@ -151,18 +150,10 @@ describe("Discovery rendered workflow handoff", () => {
       </MemoryRouter>,
     );
 
-    enterUnclassifiedMarketContext();
-
-    const noteBox = screen.getAllByRole("textbox", { name: /design notes and exact details/i })[0];
-
-    fireEvent.change(noteBox, {
-      target: {
-        value:
-          "Hospitality sports bar with Sky boxes, signage players, six TVs, staff source control, and local rack routing.",
-      },
-    });
-
-    expect((noteBox as HTMLTextAreaElement).value.toLowerCase()).toContain("sports bar");
+    fireEvent.click(screen.getByText("Room identity, use and layout"));
+    const market = screen.getByRole("textbox", { name: "Market / application" });
+    fireEvent.change(market, { target: { value: "Hospitality, sports bar" } });
+    expect(market).toHaveValue("Hospitality, sports bar");
 
     writeProjectStore(buildHospitalityDiscoveryStore(), { syncBackend: false });
 
@@ -193,5 +184,31 @@ describe("Discovery rendered workflow handoff", () => {
     expect(evidence?.productFamilyScores?.[0]?.family).toMatch(/Matrix|NetworkHD/);
     expect(evidence?.quoteSafetyStatus).toBe("validate-before-quote");
     expect(Array.isArray(evidence?.missingInformation)).toBe(true);
+  });
+  it("carries the saved Discovery brief and selected system into Proposal", async () => {
+    const snapshot = buildHospitalityDiscoveryStore();
+    const saved = snapshot.projects[0];
+    writeProjectStore(snapshot, { syncBackend: false });
+    render(
+      <MemoryRouter initialEntries={["/wingman/recommendations"]}>
+        <UiModeProvider>
+          <Routes>
+            <Route path="/wingman/recommendations" element={<RecommendationsPage />} />
+            <Route path="/wingman/proposal" element={<ProposalPage />} />
+          </Routes>
+        </UiModeProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole("tab", { name: /Handoff/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Build AV proposal draft" }));
+    expect(await screen.findByRole("navigation", { name: "Response tools" })).toBeVisible();
+
+    const project = readProjectStore().projects.find(({ id }) => id === saved.id);
+    expect(project?.discoveryBrief?.roomModel).toMatchObject(saved.discoveryBrief!.roomModel!);
+    expect(project?.discoveryBrief?.recommendationEvidence?.customerRequirement).toBe(
+      saved.discoveryBrief?.recommendationEvidence?.customerRequirement,
+    );
+    expect(project?.productSelections?.some(({ sku, quantity }) => Boolean(sku) && quantity > 0)).toBe(true);
   });
 });

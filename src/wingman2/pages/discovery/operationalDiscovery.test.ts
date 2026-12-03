@@ -17,6 +17,22 @@ describe("operational discovery", () => {
     expect(next["uc-camera"]).toBeUndefined();
     expect(next["room-occupancy"]).toBe("20");
   });
+  it("clears an exact-only camera count when a camera stream changes to presentation-only", () => {
+    const initial: Record<string, string | string[]> = {
+      opportunity: "meeting-room", "uc-purpose": ["live-stream-out"], "stream-feed": "stream-camera",
+      "stream-audience": "stream-private", "uc-camera": ["hdmi-ptz-camera"],
+      "camera-count-exact": "2", "uc-camera-routing": ["camera-to-streaming"],
+      "uc-multi-camera-path": "multi-camera-non-ndi", "room-occupancy": "20",
+    };
+    const streamFeed = baseDiscoveryQuestions.find(row => row.id === "stream-feed")!;
+    const next = updateOperationalAnswer(initial, streamFeed, "stream-presentation");
+    expect(next["uc-camera"]).toBeUndefined();
+    expect(next["uc-camera-routing"]).toBeUndefined();
+    expect(next["camera-count-exact"]).toBeUndefined();
+    expect(next["uc-multi-camera-path"]).toBeUndefined();
+    expect(next["stream-audience"]).toBe("stream-private");
+    expect(next["room-occupancy"]).toBe("20");
+  });
   it("removes display-behaviour answers that become unavailable after the primary or repeater count changes", () => {
     const initial = {
       opportunity: "meeting-room",
@@ -30,6 +46,37 @@ describe("operational discovery", () => {
 
     const repeatersRemoved = updateOperationalAnswer(primaryChanged, baseDiscoveryQuestions.find(row => row.id === "repeater-displays")!, "no-repeater-displays");
     expect(repeatersRemoved["display-behaviour"]).toEqual(["same-content-all-displays"]);
+  });
+  it("drops stale calling and room audio destinations on upstream changes", () => {
+    const initial = {
+      opportunity: "meeting-room",
+      "uc-purpose": ["video-conferencing", "recording-streaming"],
+      "uc-platform": "microsoft-teams-room",
+      "mtr-av-integration": "mtr-bidirectional-av",
+      "uc-camera-routing": ["camera-to-conferencing", "camera-to-recording"],
+      "uc-audio-processing": ["dsp-aec-automix", "independent-record-mix"],
+      "audio-route": ["extract-at-source", "route-to-uc-host", "route-to-recorder", "route-to-room-amplifier"],
+      audio: "room-audio",
+    };
+    const recording = updateOperationalAnswer(initial, baseDiscoveryQuestions.find(row => row.id === "uc-purpose")!, "video-conferencing");
+    expect(recording["uc-platform"]).toBeUndefined();
+    expect(recording["mtr-av-integration"]).toBeUndefined();
+    expect(recording["uc-camera-routing"]).toEqual(["camera-to-recording"]);
+    expect(recording["uc-audio-processing"]).toEqual(["independent-record-mix"]);
+    expect(recording["audio-route"]).toEqual(["extract-at-source", "route-to-recorder", "route-to-room-amplifier"]);
+
+    const withoutRoomSpeakers = { ...recording, audio: [] };
+    const displayPlayback = updateOperationalAnswer(withoutRoomSpeakers, baseDiscoveryQuestions.find(row => row.id === "audio")!, "display-audio");
+    expect(displayPlayback["audio-route"]).toEqual(["extract-at-source", "route-to-recorder"]);
+  });
+  it("reopens the exact display-feed count when repeaters increase the minimum", () => {
+    const initial = {
+      opportunity: "meeting-room", "primary-display": "dual-large-flat-panels",
+      displays: "three-eight-displays", "display-count-exact": "3",
+    };
+    const next = updateOperationalAnswer(initial, baseDiscoveryQuestions.find(row => row.id === "repeater-displays")!, "three-four-repeater-displays");
+    expect(next.displays).toBe("three-eight-displays");
+    expect(next["display-count-exact"]).toBeUndefined();
   });
   it("includes environment-specific supporting scope without claiming models or quantities", () => {
     const scope = supportingRoomScope({ opportunity: "classroom", audio: "room-speakers", "uc-purpose": ["recording-streaming"], control: ["touch-panel"], "network-path": "corporate-av-vlan" }, createBlankProjectTopology());

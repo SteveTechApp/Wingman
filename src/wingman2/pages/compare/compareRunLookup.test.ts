@@ -19,7 +19,7 @@ import {
 import type { CompetitorProfile, CompetitorSummary } from "./compareTypes";
 
 const product: WyreStormProduct = {
-  sku: "MX-0402-MST",
+  sku: "MX-0402-MST-V2",
   name: "4x2 matrix",
   family: "Matrix",
   productClass: "Matrix",

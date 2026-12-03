@@ -12,14 +12,14 @@ const CAPTURE_MODES = [
   {
     id: "room-builder" as const,
     label: "Room builder",
-    detail: "One section at a time, with the room summary kept alongside",
+    detail: "Develop the layout with the room summary alongside",
     icon: LayoutGrid,
     testId: "discovery-room-builder-toggle",
   },
   {
     id: "detailed" as const,
     label: "Detailed questions",
-    detail: "The full question set in long form, on one page",
+    detail: "Work through requirements, site conditions, design and verification",
     icon: ListChecks,
     testId: "discovery-detailed-toggle",
   },

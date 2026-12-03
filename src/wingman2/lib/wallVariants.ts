@@ -1,4 +1,4 @@
-import type { WallOption } from "./videowallOptions";
+import type { WallOption, WallRequirements } from "./videowallOptions";
 
 /**
  * The build a design is ordered in.
@@ -15,57 +15,53 @@ import type { WallOption } from "./videowallOptions";
  * that build brings along differ.
  */
 export type WallVariant = {
-  /** `""` is the catalogue build, so a saved design without a variant is that one. */
+  /** Stable build id used by the picker and the saved design. */
   id: string;
   label: string;
   /** What this build is, in the room's terms. */
   summary: string;
   /** SKUs swapped on the design's schedule; absent on the catalogue build. */
   skus?: Record<string, string>;
+  endpointPair?: { encoder: string; decoder: string; sources: WallOption["sources"] };
   /** The check that travels with this build, added to the design's own. */
   check?: string;
 };
 
 export const WALL_BASE_VARIANT = "";
 
-/** The 500-series Lite pair: same 1GbE design, smaller connector set. */
-const LITE_500 = { "NHD-500-TX": "NHD-500-E-TX", "NHD-500-RX": "NHD-500-E-RX" };
+function withEndpointPair(option: WallOption, pair: NonNullable<WallVariant["endpointPair"]>): WallOption {
+  const sources = option.sourceEndpointCount;
+  if (sources === undefined) return option;
+  return {
+    ...option,
+    equipment: option.equipment.flatMap(item => item.sku === "NHD-600-TRX" ? [
+      { sku: pair.encoder, quantity: sources, role: "One encoder per source" },
+      { sku: pair.decoder, quantity: item.quantity - sources, role: "One decoder per destination" },
+    ] : [item]),
+    sources: pair.sources,
+  };
+}
+
+const NETWORKHD_500_BUILDS: WallVariant[] = [
+  {
+    id: "lite",
+    label: "500-E · Lite pair",
+    summary:
+      "NHD-500-E-TX/RX is the standard HDMI-over-1GbE pair. It provides balanced audio de-embedding at the encoder and RS-232 at the decoder.",
+  },
+  {
+    id: "full",
+    label: "500 · full pair",
+    summary:
+      "NHD-500-TX/RX adds USB/KVM, analogue audio input at the encoder and output at the decoder, HDMI loop-out and SFP.",
+    skus: { "NHD-500-E-TX": "NHD-500-TX", "NHD-500-E-RX": "NHD-500-RX" },
+    check: "Confirm which endpoints need the full pair's USB/KVM, analogue audio, HDMI loop-out or SFP.",
+  },
+];
 
 const VARIANTS: Record<string, WallVariant[]> = {
-  nhd500: [
-    {
-      id: WALL_BASE_VARIANT,
-      label: "500 · full pair",
-      summary:
-        "NHD-500-TX/RX: the full pair — a local HDMI loop-out, analogue audio in and out, an SFP cage, USB/KVM and RS-232 alongside the 1GbE link.",
-    },
-    {
-      id: "lite",
-      label: "500-E · Lite pair",
-      summary:
-        "NHD-500-E-TX/RX: HDMI in, an audio de-embed at the encoder and PoE on a 1GbE link, with no loop-out, SFP, USB/KVM or RS-232.",
-      skus: LITE_500,
-      check:
-        "The 500-E build is the Lite pair: confirm the room does not need the encoder's HDMI loop-out, SFP cage, USB/KVM or RS-232 before ordering.",
-    },
-  ],
-  "nhd500-multiview": [
-    {
-      id: WALL_BASE_VARIANT,
-      label: "500 · full pair",
-      summary:
-        "NHD-500-TX/RX: the full pair feeding the multiview stage — a local HDMI loop-out, analogue audio in and out, an SFP cage, USB/KVM and RS-232 alongside the 1GbE link.",
-    },
-    {
-      id: "lite",
-      label: "500-E · Lite pair",
-      summary:
-        "NHD-500-E-TX/RX: the Lite pair feeding the multiview stage — HDMI in, an audio de-embed and PoE, with no loop-out, SFP, USB/KVM or RS-232.",
-      skus: LITE_500,
-      check:
-        "The 500-E build is the Lite pair: confirm the room does not need the encoder's HDMI loop-out, SFP cage, USB/KVM or RS-232 before ordering.",
-    },
-  ],
+  nhd500: NETWORKHD_500_BUILDS,
+  "nhd500-multiview": NETWORKHD_500_BUILDS,
   nhd600: [
     {
       id: WALL_BASE_VARIANT,
@@ -81,6 +77,20 @@ const VARIANTS: Record<string, WallVariant[]> = {
       check:
         "NHD-600-TRXF takes a 10Gb SFP+ module or lead: confirm the fibre type, the connectors and the ordering code with the local catalogue.",
     },
+    {
+      id: "dante",
+      label: "610 · Dante/AES67",
+      summary: "NHD-610-TX v2 adds Dante/AES67 audio at the source. NHD-610-RX provides full-screen switching and multiview at the display.",
+      endpointPair: {
+        encoder: "NHD-610-TX-V2",
+        decoder: "NHD-610-RX",
+        sources: [
+          { label: "NHD-610-TX v2", url: "https://www.wyrestorm.com/product/nhd-610-tx-v2/" },
+          { label: "NHD-610-RX", url: "https://www.wyrestorm.com/product/nhd-610/" },
+        ],
+      },
+      check: "Confirm Dante/AES67 network integration and any USB peripheral requirements. The v2 encoder supports USB 1.1 HID.",
+    },
   ],
 };
 
@@ -92,10 +102,15 @@ export function wallOptionVariants(optionId: string): WallVariant[] {
   return VARIANTS[optionId] ?? [];
 }
 
-/** The build a saved design names, or null when it names the catalogue build. */
+export function wallQualifiedBuildId(optionId: string, answer: WallRequirements["networkHdBuild"]): string {
+  return wallOptionVariants(optionId).find((build) => build.id === answer)?.id ?? WALL_BASE_VARIANT;
+}
+
+/** The named build, or the default build when it has a named catalogue pair. */
 export function wallVariantFor(optionId: string, variantId: string | null | undefined): WallVariant | null {
-  if (!variantId) return null;
-  return wallOptionVariants(optionId).find((variant) => variant.id === variantId) ?? null;
+  const builds = wallOptionVariants(optionId);
+  const named = variantId ? builds.find((variant) => variant.id === variantId) : undefined;
+  return named ?? (builds === NETWORKHD_500_BUILDS ? NETWORKHD_500_BUILDS[0] : null);
 }
 
 /** What a saved design should say about its build: the label, or nothing at all. */
@@ -110,10 +125,14 @@ export function wallVariantLabel(optionId: string, variantId: string | null | un
  * A variant id the design does not offer is ignored, so a stale draft or a
  * hand-edited record cannot put another build's parts on this wall.
  */
-export function wallOptionWithVariant(option: WallOption, variantId?: string | null): WallOption {
+export function wallOptionWithVariant(option: WallOption, variantId?: string | null, buildUnconfirmed = false): WallOption {
   const variant = wallVariantFor(option.id, variantId);
-  if (!variant) return option;
-  const equipment = variant.skus
+  const qualificationCheck = buildUnconfirmed && wallOptionVariants(option.id).length
+    ? "Confirm the NetworkHD endpoint interfaces or network medium before ordering this provisional build."
+    : undefined;
+  if (!variant?.skus && !variant?.check && !qualificationCheck) return option;
+  if (variant?.endpointPair) option = withEndpointPair(option, variant.endpointPair);
+  const equipment = variant?.skus
     ? option.equipment.map((item) => {
       const sku = variant.skus![item.sku];
       return sku ? { ...item, sku } : item;
@@ -122,6 +141,6 @@ export function wallOptionWithVariant(option: WallOption, variantId?: string | n
   return {
     ...option,
     equipment,
-    checks: variant.check ? [...option.checks, variant.check] : option.checks,
+    checks: [...option.checks, ...[variant?.check, qualificationCheck].filter((check): check is string => Boolean(check))],
   };
 }

@@ -47,7 +47,7 @@ export function backendProjectForSync(project: StoredProject) {
  * The project lanes the sync-response conflict check compares between the
  * document this browser SENT and the merged document the server RETURNED.
  * These are the units the server merge arbitrates (ADR-0001 §1.2b/§1.2i):
- * the project scalars, the six timestamped sub-documents, and the five
+ * the project scalars, the timestamped sub-documents, and the five
  * id-keyed work-product collections. Excluded so an untouched solo sync never
  * looks conflicted: `syncRevision`/`updatedAt`/`updated` (server-maintained),
  * `auditTrail` (the server appends its own rows per sync), and the
@@ -70,6 +70,7 @@ export const PROJECT_SYNC_CONFLICT_LANES = [
   "proposal",
   "workflow",
   "videowall",
+  "visualDesign",
   "requirements",
   "compareRuns",
   "proposalVersions",
@@ -90,6 +91,7 @@ export function projectLaneLabel(lane: string): string {
     proposal: "Proposal",
     workflow: "Workflow",
     videowall: "Videowall",
+    visualDesign: "Visual design",
     requirements: "Requirements",
     compareRuns: "Compare runs",
     proposalVersions: "Proposal versions",

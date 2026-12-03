@@ -70,7 +70,7 @@ export function ProductWorkspaceNav() {
     { path: routeCatalogByKey.productFinder.path, label: "Product Finder", active: location.pathname === routeCatalogByKey.productFinder.path },
     { path: `${routeCatalogByKey.products.path}?view=catalogue`, label: "Catalogue", active: location.pathname === routeCatalogByKey.catalogBrowser.path || (location.pathname === routeCatalogByKey.products.path && new URLSearchParams(location.search).get("view") === "catalogue") },
     { path: `${routeCatalogByKey.products.path}?view=families`, label: "Families", active: location.pathname === routeCatalogByKey.productFamilies.path || (location.pathname === routeCatalogByKey.products.path && new URLSearchParams(location.search).get("view") === "families") },
-    { path: focusedPath, label: "Focused view", active: isFocusedProductView(location.pathname, location.search) },
+    { path: focusedPath, label: "Simplified view", active: isFocusedProductView(location.pathname, location.search) },
     { path: expertPath, label: "Expert view", active: isExpertProductView(location.pathname, location.search) },
   ];
   return (

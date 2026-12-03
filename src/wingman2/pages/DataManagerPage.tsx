@@ -1,6 +1,6 @@
 import { PagedItems } from "../components/PagedItems";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Archive, ArrowUpDown, CheckCircle2, Copy, Download, Pencil, Plus, RefreshCcw, Search, ShieldAlert, Upload, X } from "lucide-react";
+import { Archive, ArrowUpDown, CheckCircle2, Copy, Download, Pencil, Plus, RefreshCcw, Search, ShieldAlert, X } from "lucide-react";
 import { getWingmanSession, postWingmanJson, type WingmanWorkspaceSession } from "../api/wingmanApi";
 import { PRODUCT_LIFECYCLES, displayLifecycle, emptyProduct, isArchivedProduct, productIntelligenceRepository, validateProductRecord, type AdminLifecycle, type ProductIntelligenceRecord, type ProductPort } from "../data/productIntelligenceRepository";
 import { qualityCounts } from "../lib/productDataQuality";
@@ -50,11 +50,13 @@ function DataManagerContent() {
   const [incompleteOnly, setIncompleteOnly] = useState(false); const [errorsOnly, setErrorsOnly] = useState(false); const [sort, setSort] = useState<"sku" | "updatedAt">("sku");
   const [editing, setEditing] = useState<ProductIntelligenceRecord | null>(null); const [loading, setLoading] = useState(true); const [message, setMessage] = useState("");
   const admin = isAdminSession(session);
+  const isProductTab = tab === "WyreStorm Products" || tab === "Competitor Products";
+  const needsRecords = tab !== "Governed Profiles";
   const vendorType = tab === "Competitor Products" ? "competitor" : "wyrestorm";
 
   useEffect(() => { getWingmanSession().then((value) => setSession(value.session || null)).catch(() => setSession(null)).finally(() => setSessionReady(true)); }, []);
   async function reload() { setLoading(true); try { setRecords(await productIntelligenceRepository.list()); setMessage(""); } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load product intelligence."); } finally { setLoading(false); } }
-  useEffect(() => { if (admin) void reload(); }, [admin]);
+  useEffect(() => { if (admin && needsRecords) void reload(); }, [admin, needsRecords]);
 
   const vendorRecords = useMemo(() => records.filter((record) => record.vendorType === vendorType), [records, vendorType]);
   const dataQuality = useMemo(() => qualityCounts(vendorRecords), [vendorRecords]);
@@ -62,8 +64,8 @@ function DataManagerContent() {
   const visible = useMemo(() => records.filter((record) => {
     if (record.vendorType !== vendorType) return false;
     if (!recordMatchesQualityFilter(record, qualityFilter)) return false;
-    const blob = `${record.brand} ${record.sku} ${record.name} ${record.family} ${record.category} ${record.summary}`.toLowerCase();
-    if (query && !blob.includes(query.toLowerCase())) return false;
+    const blob = [record.brand, record.sku, record.name, record.family, record.category, record.summary, ...(record.features ?? [])].join(" ").toLowerCase();
+    if (query.trim() && !blob.includes(query.trim().toLowerCase())) return false;
     if (manufacturer && record.brand !== manufacturer) return false; if (family && record.family !== family) return false; if (category && record.category !== category) return false;
     if (status && (record.lifecycle || record.status) !== status) return false;
     if (incompleteOnly && Object.keys(validateProductRecord(record, records)).length === 0) return false;
@@ -73,22 +75,39 @@ function DataManagerContent() {
   const options = (key: "brand" | "family" | "category") => Array.from(new Set(records.filter((r) => r.vendorType === vendorType).map((r) => String(r[key] || "")).filter(Boolean))).sort();
   async function lifecycle(record: ProductIntelligenceRecord, next: AdminLifecycle) { try { await productIntelligenceRepository.changeLifecycle(record, next, session?.user?.email || "ADMIN"); await reload(); setMessage(`${record.sku} is now ${next}. Affected product caches were cleared.`); } catch (error) { setMessage(error instanceof Error ? error.message : "Lifecycle change failed."); } }
 
+  function clearProductFilters() {
+    setQuery(""); setManufacturer(""); setFamily(""); setCategory(""); setStatus("");
+    setIncompleteOnly(false); setErrorsOnly(false); setQualityFilter(null);
+  }
+
+  function selectDataset(next: Tab) {
+    if (next === tab) return;
+    setTab(next);
+    clearProductFilters();
+    setMessage("");
+  }
+
   if (!sessionReady) return <main className="wm-data-manager-page wm-page"><p>Checking administrator access...</p></main>;
   if (!admin) return <main className="wm-data-manager-page wm-page"><section className="wm-section-card wm-admin-denied"><ShieldAlert /><h1>Administrator access required</h1><p>Data Manager is available only to workspace administrators.</p></section></main>;
   return <main className="wm-data-manager-page wm-page" data-wingman-page="data-manager">
-    <header className="wm-data-manager-header"><div><h1>Data Manager</h1></div><button className="wm-button wm-button-secondary" type="button" onClick={() => void reload()}><RefreshCcw /> Refresh data</button></header>
-    <nav className="wm-data-tabs" aria-label="Data Manager datasets">{TABS.map((item) => <button type="button" key={item} className={tab === item ? "is-active" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav>
-    {tab === "Governed Profiles" ? <GovernedProfileBrowser reviewer={session?.user?.email || session?.user?.name || "ADMIN"} /> : null}
-    {(tab === "WyreStorm Products" || tab === "Competitor Products") ? <>
+    <header className="wm-data-manager-header"><h1>Data Manager</h1></header>
+    <nav className="wm-data-tabs" aria-label="Data Manager datasets">{TABS.map((item) => <button type="button" key={item} aria-current={tab === item ? "page" : undefined} className={tab === item ? "is-active" : ""} onClick={() => selectDataset(item)}>{item}</button>)}</nav>
+    <div hidden={tab !== "Governed Profiles"}><GovernedProfileBrowser workspaceId={session?.workspace?.id} reviewer={session?.user?.email || session?.user?.name || "ADMIN"} /></div>
+    {isProductTab ? <>
+      <header className="wm-data-catalogue-header">
+        <div><h2>{tab}</h2><p>{vendorRecords.length} catalogue records</p></div>
+        <div>
+          <button className="wm-button wm-button-secondary" type="button" disabled={loading} onClick={() => void reload()}><RefreshCcw aria-hidden="true" /> {loading ? "Refreshing…" : "Refresh records"}</button>
+          <button className="wm-button wm-button-primary" type="button" onClick={() => setEditing(emptyProduct(vendorType))}><Plus aria-hidden="true" /> Add Product</button>
+        </div>
+      </header>
       <section className="wm-data-quality-summary wm-section-card" aria-labelledby="data-quality-title">
   <div>
-    <p className="wm-ui-kicker">Live governance</p>
     <h2 id="data-quality-title">Data Quality</h2>
-    <small>{vendorRecords.length} records assessed</small>
     {qualityFilter ? (
       <button
         type="button"
-       
+        className="wm-button wm-button-secondary"
         onClick={() => setQualityFilter(null)}
         title="Clear quality filter"
       >
@@ -116,13 +135,13 @@ function DataManagerContent() {
       ))}
   </div>
 </section>
-      <section className="wm-data-toolbar wm-section-card"><label className="wm-data-search"><Search /><input aria-label="Search products" placeholder="Search SKU, name, family or feature" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+      <section className="wm-data-toolbar wm-section-card" aria-label="Catalogue filters"><label className="wm-data-search"><Search aria-hidden="true" /><input aria-label="Search products" placeholder="Search SKU, name, family or feature" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
         <select aria-label="Manufacturer filter" value={manufacturer} onChange={(e) => setManufacturer(e.target.value)}><option value="">All manufacturers</option>{options("brand").map(x => <option key={x}>{x}</option>)}</select>
         <select aria-label="Family filter" value={family} onChange={(e) => setFamily(e.target.value)}><option value="">All families</option>{options("family").map(x => <option key={x}>{x}</option>)}</select>
         <select aria-label="Category filter" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All categories</option>{options("category").map(x => <option key={x}>{x}</option>)}</select>
         <select aria-label="Status filter" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option>{PRODUCT_LIFECYCLES.map(x => <option key={x}>{x}</option>)}</select>
         <label><input type="checkbox" checked={incompleteOnly} onChange={(e) => setIncompleteOnly(e.target.checked)} /> Incomplete only</label><label><input type="checkbox" checked={errorsOnly} onChange={(e) => setErrorsOnly(e.target.checked)} /> Reported errors</label>
-        <button className="wm-button wm-button-primary" type="button" onClick={() => setEditing(emptyProduct(vendorType))}><Plus /> Add Product</button>
+        {query || manufacturer || family || category || status || incompleteOnly || errorsOnly || qualityFilter ? <button className="wm-button wm-button-secondary" type="button" onClick={clearProductFilters}>Clear filters</button> : null}
       </section>
       <section className="wm-data-table-card wm-section-card"><header><div><h2>{visible.length} records</h2></div><button type="button" onClick={() => setSort(sort === "sku" ? "updatedAt" : "sku")}><ArrowUpDown /> Sort by {sort === "sku" ? "last edited" : "SKU"}</button></header>
         <PagedItems items={visible} pageSize={12} resetKey={JSON.stringify([vendorType, query, manufacturer, family, category, status, incompleteOnly, errorsOnly, sort, qualityFilter])}>{(pageItems) => (<div className="wm-data-table-scroll"><table><thead><tr><th>Product</th><th>Classification</th><th>Lifecycle</th><th>Validation</th><th>Last edited</th><th>Actions</th></tr></thead><tbody>{pageItems.map((record) => { const errors = validateProductRecord(record, records); const blocked = isArchivedProduct(record); return <tr key={`${record.vendorType}-${record.brand}-${record.sku}`}><td><strong>{record.sku}</strong><span>{record.name}</span><small>{record.brand}</small></td><td>{record.family}<small>{record.category}</small></td><td><span className={`wm-status ${blocked ? "is-validate" : "is-confirmed"}`}>{displayLifecycle(record)}</span></td><td>{Object.keys(errors).length ? <span className="wm-validation-bad">{Object.keys(errors).length} issues</span> : <span className="wm-validation-good"><CheckCircle2 /> Valid</span>}</td><td>{record.updatedAt ? new Date(record.updatedAt).toLocaleDateString() : "—"}<small>{record.reviewedBy || "System import"}</small></td><td><div className="wm-data-row-actions"><button type="button" onClick={() => setEditing(structuredClone(record))} aria-label="Edit product" title="Edit"><Pencil /></button><button type="button" onClick={() => setEditing({ ...structuredClone(record), id: undefined, sku: `${record.sku}-COPY`, lifecycle: "draft" })}><Copy /><span className="wm-sr-only">Duplicate</span></button>{blocked ? <button type="button" onClick={() => void lifecycle(record, "review")}><RefreshCcw /> Restore</button> : <button type="button" onClick={() => void lifecycle(record, "do-not-use")}><Archive /><span className="wm-sr-only">Archive</span></button>}</div></td></tr>; })}</tbody></table></div>)}</PagedItems>{loading ? <p>Loading records…</p> : null}</section>
@@ -133,7 +152,7 @@ function DataManagerContent() {
         onPromoted={reload}
       />
     ) : isImportExportTab(tab) ? (
-      <DatasetPlaceholder tab={tab} records={records} onCancel={() => setTab("Governed Profiles")} />
+      <DatasetPlaceholder tab={tab} records={records} loading={loading} onCancel={() => selectDataset("Governed Profiles")} />
     ) : null}
     {message ? <p className="wm-data-message" role="status">{message}</p> : null}
     {editing ? <ProductEditor record={editing} allRecords={records} editor={session?.user?.email || "ADMIN"} onClose={() => setEditing(null)} onSaved={async () => { setEditing(null); await reload(); setMessage("Product saved. Product Catalogue, Finder, Compare, Product Pitch, Guru, Templates, BOM and Proposal caches were invalidated."); }} /> : null}
@@ -147,7 +166,7 @@ export function DataManagerPage() {
 type DataJobResult = { ok: boolean; jobId?: string; state?: "completed" | "failed"; findings?: Array<{ message: string }>; error?: string };
 const newJobKey = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
 
-export function DatasetPlaceholder({ tab, records, onCancel }: { tab: Tab; records: ProductIntelligenceRecord[]; onCancel: () => void }) {
+export function DatasetPlaceholder({ tab, records, loading = false, onCancel }: { tab: Tab; records: ProductIntelligenceRecord[]; loading?: boolean; onCancel: () => void }) {
   const [job, setJob] = useState<DataJobResult | null>(null);
   const [pending, setPending] = useState(false);
   async function validateImport(file: File) {
@@ -162,14 +181,25 @@ export function DatasetPlaceholder({ tab, records, onCancel }: { tab: Tab; recor
       setPending(false);
     }
   }
-  return <section className="wm-data-placeholder wm-section-card"><button className="wm-data-placeholder-cancel" type="button" onClick={onCancel}><X aria-hidden="true" /><span>Cancel</span></button><Upload /><h2>{tab}</h2><p>Validate a JSON export as a non-publishing dry run. Existing records are never changed by validation.</p><div><label className="wm-button wm-button-secondary"><Upload /> Validate import<input aria-label="Choose JSON import to validate" type="file" accept="application/json,.json" hidden disabled={pending} onChange={(event) => { const file = event.target.files?.[0]; if (file) void validateImport(file); }} /></label><button className="wm-button wm-button-secondary" type="button" onClick={() => downloadJson(records)}><Download /> Export JSON</button></div><DataJobStatus pending={pending} result={job} /></section>;
+  return <section className="wm-data-placeholder wm-section-card" aria-labelledby="data-manager-import-export">
+    <header><h2 id="data-manager-import-export">{tab}</h2><button type="button" className="wm-button wm-button-secondary" onClick={onCancel}>Cancel</button></header>
+    <div className="wm-data-transfer-options">
+      <section><h3>Validate an import</h3><p>Check a JSON file for problems before publishing it. Validation leaves existing records as they are.</p>
+        <label className="wm-data-file-picker">Choose JSON import to validate<input type="file" accept="application/json,.json" disabled={pending} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void validateImport(file); }} /></label>
+        <DataJobStatus pending={pending} result={job} />
+      </section>
+      <section><h3>Export catalogue records</h3><p>Download the WyreStorm and competitor product records.</p><button className="wm-button wm-button-secondary" type="button" disabled={loading} onClick={() => downloadJson(records)}><Download aria-hidden="true" /> Export JSON</button></section>
+    </div>
+  </section>;
 }
 
 function DataJobStatus({ pending, result }: { pending: boolean; result: DataJobResult | null }) {
   if (pending) return <p role="status">Validation is running…</p>;
   if (!result) return null;
   const count = result.findings?.length || 0;
-  return <p role="status">{result.state === "completed" ? `Validation completed with ${count} findings.` : `Validation failed${result.error ? `: ${result.error}` : ` with ${count} findings.`}`}</p>;
+  return <div role="status"><p>{result.state === "completed" ? `Validation completed with ${count} findings.` : `Validation failed${result.error ? `: ${result.error}` : ` with ${count} findings.`}`}</p>
+    {count ? <ul>{result.findings?.map(({ message }, index) => <li key={index}>{message}</li>)}</ul> : null}
+  </div>;
 }
 
 function ProductEditor({ record, allRecords, editor, onClose, onSaved }: { record: ProductIntelligenceRecord; allRecords: ProductIntelligenceRecord[]; editor: string; onClose: () => void; onSaved: () => void }) {

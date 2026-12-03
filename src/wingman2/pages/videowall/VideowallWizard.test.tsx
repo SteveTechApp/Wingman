@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { decideVideowall } from "../../lib/videowallDecision";
-import { assessVideowallOptions, defaultWallRequirements, type WallRequirements } from "../../lib/videowallOptions";
+import { defaultWallRequirements, type WallRequirements } from "../../lib/videowallOptions";
 import { wallTransportPlan } from "../../lib/videowallTransport";
 import { wallWizardLayoutChoiceIsDisabled, wallWizardLayoutChoices } from "../../lib/videowallWizard";
 import { VideowallWizard } from "./VideowallWizard";
@@ -23,17 +23,14 @@ function renderWizard(
         requirements={next}
         decision={decision}
         selected={decision.recommended?.option ?? null}
-        options={assessVideowallOptions(next)}
         message=""
         handoffNote={null}
         startAtResult={atResult}
         variantId=""
-        onVariant={vi.fn()}
-        onSelect={vi.fn()}
         concerns={[]}
         onConcerns={vi.fn()}
         onChange={onChange}
-        onChooseLayout={vi.fn()}
+        onQualifyBuild={onChange}
         onChoosePanels={vi.fn()}
         onSave={vi.fn()}
         onSaveProposal={vi.fn()}
@@ -58,15 +55,27 @@ describe("VideowallWizard start step", () => {
     expect(screen.queryByTestId("videowall-preset-single-canvas")).toBeNull();
   });
 
-  it("asks for the LED canvas, pitch and cabinet array as the next answer", () => {
-    renderWizard(requirements({ application: "led", columns: 4, rows: 1 }), { atResult: false });
+  it("starts LED sizing at 3820 × 2160 and continues without a cabinet count", () => {
+    renderWizard(requirements({ application: "led", columns: 0, rows: 0 }), { atResult: false });
     fireEvent.click(screen.getByRole("button", { name: /^LED video wall/ }));
     expect(screen.getByTestId("videowall-wizard-step-size")).toBeTruthy();
-    expect(screen.getByLabelText("Canvas width")).toBeTruthy();
-    expect(screen.getByLabelText("Canvas height")).toBeTruthy();
-    expect(screen.getByLabelText("Columns")).toBeTruthy();
-    expect(screen.getByLabelText("Rows")).toBeTruthy();
+    expect((screen.getByLabelText("Canvas width") as HTMLInputElement).value).toBe("3820");
+    expect((screen.getByLabelText("Canvas height") as HTMLInputElement).value).toBe("2160");
+    expect(screen.queryByLabelText("Columns")).toBeNull();
+    expect(screen.queryByLabelText("Rows")).toBeNull();
+    fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
+    expect(screen.getByTestId("videowall-wizard-step-sources")).toBeTruthy();
   });
+  it("lets an older LED wall opt into the new size", () => {
+    const { onChange } = renderWizard(requirements({
+      application: "led", ledCanvasWidth: 3840, ledCanvasHeight: 1080,
+    }), { atResult: false });
+    fireEvent.click(screen.getByRole("button", { name: /^LED video wall/ }));
+    expect(screen.getByLabelText("Canvas height")).toHaveValue(1080);
+    fireEvent.click(screen.getByRole("button", { name: "Use default canvas (3820 × 2160)" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ledCanvasWidth: 3820, ledCanvasHeight: 2160 });
+  });
+
 });
 
 it("asks how the wall is fed after its size and before its windows", () => {
@@ -78,14 +87,18 @@ it("asks how the wall is fed after its size and before its windows", () => {
   fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
   expect(screen.getByTestId("videowall-wizard-step-sources")).toBeTruthy();
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
   expect(screen.getByTestId("videowall-wizard-step-network")).toBeTruthy();
   fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
 
   expect(screen.getByTestId("videowall-wizard-step-feeding")).toBeTruthy();
-  expect(screen.getByTestId("videowall-feeding-per-panel").getAttribute("aria-pressed")).toBe("true");
-  // A per-panel wall is fed per panel: the boxes that compose one canvas are
-  // not offered for it, and it is not offered the panel-per-feed note.
-  expect(screen.getByTestId("videowall-feed-path-matrix-per-panel")).toBeTruthy();
+  expect(screen.queryByRole("group", { name: "How video reaches the displays" })).toBeNull();
+  const connections = screen.getByRole("group", { name: "What feeds the wall" });
+  expect(within(connections).getByRole("button", { name: /^One network decoder per display/ }))
+    .toHaveAttribute("aria-pressed", "true");
+  expect(within(connections).getByRole("button", { name: /^One network decoder for the whole wall/ }))
+    .toHaveAttribute("aria-pressed", "false");
+  expect(screen.queryByTestId("videowall-feed-path-matrix-per-panel")).toBeNull();
   expect(screen.queryByTestId("videowall-feed-path-nhd600")).toBeNull();
   expect(screen.getAllByTestId("videowall-feeding-check").map((node) => node.textContent).join(" "))
     .toContain("One NHD decoder per LCD display");
@@ -97,15 +110,25 @@ it("offers the NHD-0401-MV as the local fixed-layout multiview route", () => {
   fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
   fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
 
-  fireEvent.click(screen.getByTestId("videowall-feeding-single-input"));
+  expect(screen.getByTestId("videowall-feed-path-matrix-per-panel")).toHaveTextContent("One matrix output per display");
+  expect(screen.queryByTestId("videowall-feed-path-avoip-per-panel")).toBeNull();
+  expect(screen.getByRole("group", { name: "What feeds the wall" })).toHaveTextContent("One matrix output for the whole wall");
+  for (const path of ["avoip-decoder", "nhd150", "nhd600", "nhd500"]) {
+    expect(screen.queryByTestId(`videowall-feed-path-${path}`)).toBeNull();
+  }
+  fireEvent.click(screen.getByTestId("videowall-feed-path-scaling-switch"));
+  expect(onChange).toHaveBeenLastCalledWith({
+    application: "lcd-loop", sourceLocation: "local", network: "none", networkProvision: undefined, feedPath: "scaling-switch", multiviewSelected: false,
+  });
   const path = screen.getByTestId("videowall-feed-path-nhd0401");
   expect(path.textContent).toContain("preset layouts");
   expect(path.textContent).toContain("API");
   fireEvent.click(path);
   expect(path.getAttribute("aria-pressed")).toBe("true");
-  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ multiviewSelected: true }));
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ application: "lcd-loop", multiviewSelected: true }));
   const single = wallWizardLayoutChoices("lcd-loop").find((choice) => choice.value === "single")!;
   const multi = wallWizardLayoutChoices("lcd-loop").find((choice) => choice.value === "quad")!;
   expect(wallWizardLayoutChoiceIsDisabled(single, true)).toBe(true);
@@ -113,35 +136,60 @@ it("offers the NHD-0401-MV as the local fixed-layout multiview route", () => {
 });
 
 it("offers an LED canvas the processor, the multiviewers and a custom canvas", () => {
-  renderWizard(requirements({ application: "led", columns: 1, rows: 1, network: "1g", networkProvision: "existing" }), { atResult: false });
+  renderWizard(requirements({ application: "led", columns: 1, rows: 1, network: "1g", networkProvision: "existing", sources: 4, sourceResolution: "1080p", sourceCustom: true }), { atResult: false });
 
   fireEvent.click(screen.getByRole("button", { name: /^LED video wall/ }));
   fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
 
-  expect(screen.getByTestId("videowall-feeding-single-input").getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText(/The LED processor maps the picture to the cabinets/)).toBeVisible();
+  expect(screen.queryByTestId("videowall-feeding-single-input")).toBeNull();
   expect(screen.queryByTestId("videowall-feeding-per-panel")).toBeNull();
   expect(screen.getByTestId("videowall-feed-path-nhd150")).toBeTruthy();
-  expect(screen.getByTestId("videowall-feed-path-nhd600").textContent).toContain("projector showing several windows");
+  expect(screen.queryByTestId("videowall-feed-path-nhd600")).toBeNull();
   expect(screen.getByTestId("videowall-feed-path-nhd500")).toBeTruthy();
   // The canvas is one processor input, and the processor may compose its own
   // windows — both said on the screen rather than left to the rep to know.
   expect(screen.getAllByTestId("videowall-feeding-check").map((node) => node.textContent).join(" "))
     .toContain("resamples the canvas");
-  expect(screen.getByTestId("videowall-feeding-processor-note").textContent).toContain("several HDMI inputs");
+  expect(screen.getByTestId("videowall-feeding-processor-note")).not.toBeVisible();
+  fireEvent.click(screen.getByText("Technical details"));
+  expect(screen.getByTestId("videowall-feeding-processor-note")).toBeVisible();
+});
+
+it("offers the sole compatible LED connection after the saved feed becomes unavailable", () => {
+  const { onChange } = renderWizard(requirements({
+    application: "led", network: "1g", networkProvision: "existing", sourceResolution: "4k60", feedPath: "nhd150",
+  }), { atResult: false });
+
+  fireEvent.click(screen.getByRole("button", { name: /^LED video wall/ }));
+  fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+
+  expect(screen.getByText(/the only compatible connection is selected below/i)).toBeVisible();
+  expect(screen.getByTestId("videowall-feed-path-avoip-decoder")).toHaveAttribute("aria-pressed", "true");
+  expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ feedPath: "avoip-decoder" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ feedPath: "avoip-decoder", network: "1g" }));
+  expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
 });
 
 describe("VideowallWizard survey gaps", () => {
-  it("flags each display link missing housing, entry or termination", () => {
-    renderWizard(requirements());
+  it("flags each missing display link once survey work begins", () => {
+    renderWizard(requirements({ columns: 4, rows: 2, measuredRuns: { "display-1": 4 } }));
 
     fireEvent.click(screen.getByTestId("videowall-section-save"));
 
     const warning = screen.getByTestId("videowall-survey-gaps");
-    expect(warning.textContent).toContain("2 of 2 links are missing a display housing, a run entry or a termination");
-    expect(warning.textContent).toContain("Panel 1 (display housing, run entry and termination)");
-    expect(warning.textContent).toContain("Panel 2 (display housing, run entry and termination)");
+    expect(warning.textContent).toContain("8 of 8 links are missing a display housing, a run entry or a termination");
+    const items = within(warning).getAllByRole("listitem");
+    expect(items).toHaveLength(8);
+    expect(items[0].textContent).toBe("Panel 1 (display housing, run entry and termination)");
+    expect(items[7].textContent).toBe("Panel 8 (display housing, run entry and termination)");
     expect(warning.textContent).toContain("before this design is handed off");
   });
 
@@ -158,6 +206,24 @@ describe("VideowallWizard survey gaps", () => {
   });
 });
 
+it("shows the shared-canvas aspect check in the brief and when editing Connection", () => {
+  renderWizard(requirements({
+    application: "lcd-loop", columns: 4, rows: 2, network: "1g", sourceLocation: "distributed",
+    feedPath: "nhd150", sourceResolution: "4k30", sources: 6, layout: "custom", customMode: "floating", windows: 4,
+  }));
+  const briefChecks = within(screen.getByRole("list", { name: "Wall aspect ratio checks" })).getAllByRole("listitem");
+  expect(briefChecks).toHaveLength(5);
+  expect(briefChecks[0]).toHaveTextContent("The full wall is 32:9");
+  expect(briefChecks[3]).toHaveTextContent("one decoder per screen");
+  const answer = screen.getByText(/One canvas, panels tile it/).parentElement?.parentElement;
+  expect(answer).toBeTruthy();
+  fireEvent.click(within(answer!).getByRole("button", { name: "Change" }));
+  const connection = screen.getByTestId("videowall-wizard-step-feeding");
+  const connectionChecks = within(connection).getByRole("list", { name: "Wall aspect ratio checks" });
+  expect(within(connectionChecks).getAllByRole("listitem").map(item => item.textContent)).toEqual(briefChecks.map(item => item.textContent));
+  expect(within(connection).getByRole("button", { name: /^One network decoder per display/ })).toBeEnabled();
+});
+
 it("blocks handoff for survey gaps unless the draft override is recorded", () => {
   renderWizard(requirements());
   fireEvent.click(screen.getByTestId("videowall-section-save"));
@@ -168,19 +234,34 @@ it("allows a deliberate pre-survey draft", () => {
   renderWizard(requirements({ surveyDraftOverride: true }));
   fireEvent.click(screen.getByTestId("videowall-section-save"));
   expect((screen.getByRole("button", { name: "Save and open proposal" }) as HTMLButtonElement).disabled).toBe(false);
-  expect(screen.getByTestId("videowall-survey-gaps")).toBeTruthy();
+  expect(screen.queryByTestId("videowall-survey-gaps")).toBeNull();
 });
 
-it("shows every tested design under the recommendation, not only the alternative", () => {
-  renderWizard(requirements());
+it("puts matching equipment first and keeps ordering checks collapsed", () => {
+  renderWizard(requirements({
+    application: "lcd-direct", layout: "independent", network: "1g",
+    sourceLocation: "distributed", sourceResolution: "4k60",
+  }));
   fireEvent.click(screen.getByRole("button", { name: "Continue to recommendation" }));
 
-  // The guided result tests the same answers as the expert pass, so it shows
-  // the same field: the ranges in play and every catalogue design.
-  const field = screen.getByTestId("videowall-options");
-  expect(field.textContent).toContain("Every option");
-  expect(screen.getByRole("list", { name: "Product ranges" })).toBeTruthy();
-  expect(screen.getByTestId("videowall-option-nhd600")).toBeTruthy();
+  expect(screen.getByRole("table")).toHaveTextContent("NHD-500-E-RX");
+  expect(screen.queryByTestId("videowall-options")).toBeNull();
+  expect(screen.queryByText("Other compatible design")).toBeNull();
+  expect(screen.queryByText(/NHD-120-RX|NHD-600-TRX/)).toBeNull();
+  expect(screen.getByText("Confirm before ordering").closest("details")).not.toHaveAttribute("open");
+});
+
+it("shows a genuinely compatible alternative once, in a disclosure", () => {
+  renderWizard(requirements({
+    application: "lcd-direct", layout: "independent", network: "1g",
+    sourceLocation: "distributed", sourceResolution: "1080p",
+  }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue to recommendation" }));
+
+  const disclosure = screen.getByText("Other compatible design").closest("details")!;
+  expect(disclosure).not.toHaveAttribute("open");
+  expect(within(disclosure).getAllByRole("heading", { name: /NetworkHD 100/, hidden: true })).toHaveLength(1);
+  expect(screen.queryByTestId("videowall-options")).toBeNull();
 });
 
 it("shows one result section at a time and preserves requirements while changing sections", () => {
@@ -213,7 +294,7 @@ it("asks source count and network provision on separate screens", () => {
   // the layout comes after the connection that decides who composes them.
   const rail = screen.getByRole("list", { name: "Wizard progress" });
   expect(within(rail).getAllByRole("listitem").map((item) => item.textContent?.replace(/^\d/, "")))
-    .toEqual(["Wall type", "Size and pixels", "Sources", "Network", "Connection", "Layout", "The design", "Must-haves"]);
+    .toEqual(["Wall type", "Size and pixels", "Sources", "Picture layout", "Network", "Connection", "The design", "Must-haves"]);
   expect(screen.getByTestId("videowall-wizard-step-picture")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
@@ -229,6 +310,7 @@ it("asks source count and network provision on separate screens", () => {
   expect(screen.queryByRole("group", { name: "Network provision" })).toBeNull();
 
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
   expect(screen.getByTestId("videowall-wizard-step-network")).toBeTruthy();
   const network = screen.getByRole("group", { name: "Network provision" });
   expect(within(network).getAllByRole("button").map((button) => button.querySelector("strong")?.textContent))
@@ -241,12 +323,13 @@ it("asks source count and network provision on separate screens", () => {
     ]);
   expect(screen.getByTestId("videowall-wizard-network-next")).toBeDisabled();
   fireEvent.click(within(network).getByRole("button", { name: /Supply new 10Gb network switches/ }));
-  expect(onChange).toHaveBeenLastCalledWith({ sourceLocation: "distributed", network: "10g", networkProvision: "new" });
+  expect(onChange).toHaveBeenLastCalledWith({ sourceLocation: "distributed", network: "10g", networkProvision: "new", feedPath: undefined, multiviewSelected: false });
   fireEvent.click(within(network).getByRole("button", { name: /Do not use AVoIP/ }));
   expect(onChange).toHaveBeenLastCalledWith({
     sourceLocation: "local",
     network: "none",
     networkProvision: undefined,
+    feedPath: undefined,
     multiviewSelected: false,
   });
 });
@@ -257,6 +340,7 @@ it("lets the user return to a completed answer from the progress buttons", () =>
   fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
   fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
   expect(screen.getByTestId("videowall-wizard-step-network")).toBeTruthy();
 
   expect(screen.getByTestId("videowall-wizard-progress-size")).not.toBeDisabled();
@@ -276,37 +360,88 @@ it("records a selected multiview feed path for the layout question", () => {
     application: "lcd-loop",
     network: "1g",
     networkProvision: "existing",
+    sourceResolution: "1080p",
+    sources: 4,
   }), { atResult: false });
 
   fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
   fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
   fireEvent.click(screen.getByTestId("videowall-feed-path-nhd150"));
 
   expect(onChange).toHaveBeenLastCalledWith({
     sourceLocation: "distributed",
     network: "1g",
+    feedPath: "nhd150",
     multiviewSelected: true,
   });
 });
 
-it("greys out non-multiview layouts while a multiview feed is selected", () => {
+it("offers only supported multiview layouts for the selected feed", () => {
   renderWizard(requirements({
+    application: "lcd-loop",
     network: "1g",
     networkProvision: "existing",
+    sourceResolution: "4k30",
+    sources: 4,
+    feedPath: "nhd150",
     multiviewSelected: true,
   }), { atResult: false });
 
   fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
   fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
-  fireEvent.click(screen.getByRole("button", { name: /Continue with/ }));
-
-  expect(screen.getByTestId("videowall-wizard-step-layout")).toBeTruthy();
-  expect(screen.getByRole("button", { name: /One picture, full wall/ })).toBeDisabled();
-  expect(screen.getByRole("button", { name: /A different source per screen/ })).toBeDisabled();
+  expect(screen.getByRole("group", { name: "Source layout" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: /One picture, full wall/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /A different source per screen/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Nine windows|Custom · fixed layout/ })).toBeNull();
   expect(screen.getByRole("button", { name: /Two sources together/ })).not.toBeDisabled();
-  expect(screen.getByTestId("videowall-wizard-layout-keep")).toBeDisabled();
+  expect(screen.getByRole("button", { name: /Custom · floating windows/ })).not.toBeDisabled();
+  expect(screen.getByRole("button", { name: "Continue to design" })).toBeDisabled();
+});
+
+it("uses the sole supported layout when proceeding from a tiled single-picture feed", () => {
+  const { onChange } = renderWizard(requirements({ application: "lcd-loop", network: "none", feedPath: "scaling-switch",
+    sources: 12, layout: "custom", customMode: "floating", windows: 6 }), { atResult: false });
+  fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
+  fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+  expect(screen.queryByRole("group", { name: "Source layout" })).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent("This connection uses one picture, full wall.");
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ layout: "single", windows: 1 }));
+  expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
+});
+
+it("offers full-screen and up to sixteen fixed windows for the 10GbE feed", () => {
+  const { onChange } = renderWizard(requirements({
+    application: "led", network: "10g", networkProvision: "existing", sourceLocation: "distributed",
+    layout: "custom", customMode: "fixed", sources: 8, windows: 16,
+    feedPath: "nhd600",
+  }), { atResult: false });
+
+  fireEvent.click(screen.getByRole("button", { name: /^LED video wall/ }));
+  fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+  const layout = screen.getByRole("group", { name: "Source layout" });
+  expect(within(layout).getByRole("button", { name: /One picture, full wall/ })).toBeEnabled();
+  expect(layout).toHaveTextContent("Sources can be reused across windows.");
+  expect(within(layout).queryByRole("button", { name: /floating windows/ })).toBeNull();
+  const windows = within(layout).getByRole("combobox", { name: "Windows in the fixed layout" });
+  expect(windows).toHaveValue("16");
+  expect(within(windows).queryByRole("option", { name: "17" })).toBeNull();
+  fireEvent.change(windows, { target: { value: "16" } });
+  expect(onChange).toHaveBeenLastCalledWith({ windows: 16 });
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+  expect(screen.getByTestId("videowall-wizard-step-visual")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Copper RJ45 with Dante\/AES67 audio/ }));
+  expect(onChange).toHaveBeenLastCalledWith({ networkHdBuild: "dante" });
 });

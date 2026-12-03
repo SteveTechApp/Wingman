@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ComparePageNew from "./ComparePageNew";
 import { readProjectStore, resetProjectStore, saveCompareRunToProject } from "../data/projectStore";
@@ -9,6 +9,10 @@ vi.mock("../lib/productIntelligenceIndexCache", () => ({
   loadProductIntelligenceSummary: vi.fn().mockResolvedValue({ products: [] }),
   loadProductIntelligenceDetailRecords: vi.fn().mockResolvedValue({ products: [] }),
 }));
+
+function CompareLocation() {
+  return <output data-testid="compare-location">{useLocation().search}</output>;
+}
 
 describe("saved comparison handoff", () => {
   beforeEach(() => {
@@ -25,12 +29,35 @@ describe("saved comparison handoff", () => {
     expect(screen.queryByLabelText("Saved comparison history")).toBeNull();
   });
 
-  it("restores a specific saved snapshot without changing the current result", async () => {
+  it("starts fresh from a restored snapshot and keeps the project's history", async () => {
     const store = readProjectStore();
     const projectId = store.activeProjectId;
-    const snapshotId = store.projects.find((project) => project.id === projectId)?.compareRuns?.[0]?.id;
-    render(<MemoryRouter initialEntries={[`/wingman/compare?projectId=${projectId}&brand=Barco&sku=CX-30&snapshotId=${snapshotId}`]}><ComparePageNew /></MemoryRouter>);
+    const savedRuns = store.projects.find((project) => project.id === projectId)?.compareRuns;
+    const snapshotId = savedRuns?.[0]?.id;
+    render(
+      <MemoryRouter initialEntries={[`/wingman/compare?projectId=${projectId}&brand=Barco&sku=CX-30&context=USB&snapshotId=${snapshotId}&entry=history`]}>
+        <ComparePageNew />
+        <CompareLocation />
+      </MemoryRouter>,
+    );
     expect(await screen.findByRole("region", { name: "Saved comparison snapshot" })).toBeTruthy();
     expect(screen.getByText(/Restored snapshot v1/)).toBeTruthy();
+    const getSearchParams = () => new URLSearchParams(screen.getByTestId("compare-location").textContent ?? "");
+    expect(getSearchParams().has("wyrestormSku")).toBe(true);
+
+    const actions = screen.getByRole("region", { name: "Compare result actions" });
+    fireEvent.click(within(actions).getByRole("button", { name: "New Compare" }));
+
+    const searchParams = getSearchParams();
+    expect(searchParams.get("projectId")).toBe(projectId);
+    expect(searchParams.get("entry")).toBe("history");
+    for (const key of ["brand", "sku", "context", "snapshotId", "wyrestormSku"]) {
+      expect(searchParams.has(key)).toBe(false);
+    }
+    expect(screen.queryByRole("region", { name: "Saved comparison snapshot" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Must-have capability")).toHaveValue("");
+    const currentStore = readProjectStore();
+    expect(currentStore.activeProjectId).toBe(projectId);
+    expect(currentStore.projects.find((project) => project.id === projectId)?.compareRuns).toEqual(savedRuns);
   });
 });

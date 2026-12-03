@@ -21,8 +21,11 @@ describe("feature route consolidation", () => {
 
   it("renders conversation intents through Call Coach", () => {
     const hubs = read("src/wingman2/pages/NavigationHubPages.tsx");
-    expect(hubs).toContain('aria-label="Call Coach workflows"');
-    expect(hubs).toMatch(/routeAction\(\s*"salesHelper"/);
+    const coach = read("src/wingman2/pages/SalesHelperPage.tsx");
+    expect(hubs).toContain("return <SalesHelperPage />");
+    expect(coach).toContain('aria-label="Call Coach task"');
+    expect(coach).toContain('aria-label="Related tools"');
+    expect(coach).not.toMatch(/routeCatalogByKey\.(?:salesHelper|support|callCards)\.path/);
   });
 
   it("owns product modes under Product Workspace", () => {

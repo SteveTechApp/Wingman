@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../../app/routeCatalog";
+import type { WallStartPreset } from "../../lib/videowallDecision";
+import { VideowallStartPresets } from "./VideowallStartPresets";
 import { VideowallVisual } from "./VideowallVisual";
 import { VideowallTransport } from "./VideowallTransport";
 import { wallTransportPlan, withMeasuredRuns } from "../../lib/videowallTransport";
-import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../../lib/wallSurvey";
-import { wallDecisionSummary, type WallDecision, type WallLayoutChoice } from "../../lib/videowallDecision";
-import { wallTechnologies, type WallOption, type WallRequirements } from "../../lib/videowallOptions";
+import { wallSurveyDisplayCount, wallSurveyGaps } from "../../lib/wallSurvey";
+import { VideowallSurveyWarning } from "./VideowallSurveyWarning";
+import type { WallDecision } from "../../lib/videowallDecision";
+import { defaultWallRequirements, MAX_WALL_SOURCES, wallTechnologies, wallTechnologyForApplication, type WallOption, type WallRequirements } from "../../lib/videowallOptions";
 import {
-  videowallNetworkChoices,
   videowallNetworkKeyFor,
   videowallPanelPresets,
   videowallSourcePresets,
@@ -24,38 +26,39 @@ import {
   wallWizardApplicationPatch,
   wallWizardConcernChecks,
   wallWizardConcerns,
-  wallWizardLayoutChoices,
-  wallWizardLayoutChoiceIsDisabled,
-  wallWizardLayoutIsMultiview,
   wallWizardSteps,
   wallWizardTechnologyPatch,
 } from "../../lib/videowallWizard";
 import { VideowallVerdict } from "./VideowallVerdict";
-import { wallVariantLabel } from "../../lib/wallVariants";
-import { VideowallOptionsList } from "./VideowallOptionsList";
+import { VideowallNetworkHdBuild } from "./VideowallNetworkHdBuild";
+import { wallOptionVariants, wallVariantLabel } from "../../lib/wallVariants";
 import { VideowallResultPages } from "./VideowallResultPages";
 import { VideowallFeedStep } from "./VideowallFeedStep";
+import { VideowallPictureGoal } from "./VideowallPictureGoal";
+import { VideowallNetworkOptions } from "./VideowallNetworkOptions";
+import { wallConnectionAspectChecks } from "../../lib/wallFeeding";
 
 const RESULT = wallWizardSteps.length;
 /** Steps are addressed by name so inserting a question renumbers nothing by hand. */
 const STEP = Object.fromEntries(wallWizardSteps.map((item, index) => [item.key, index])) as Record<string, number>;
 
 const STEP_HEADINGS: Record<string, { title: string; hint: string }> = {
-  picture: { title: "What kind of wall?", hint: "The type decides the questions after it: a projection screen has projectors, an LED canvas has a pitch, and only an LCD wall can be fed a panel at a time." },
-  size: { title: "How big is the wall?", hint: "The array, the panel pixels and the pitch set the size of the box." },
+  picture: { title: "Choose the type of video wall", hint: "The type decides the questions after it: a projection screen has projectors, an LED canvas has a pitch, and only an LCD wall can be fed a panel at a time." },
+  size: { title: "How big is the wall?", hint: "Set the display size and resolution." },
   sources: { title: "How many sources?", hint: "Choose how many sources the wall needs to show and the highest timing they use." },
-  network: { title: "What network will carry the picture?", hint: "Choose the existing network to use, or include new switches in the design." },
-  feeding: { title: "How is the wall fed?", hint: "Choose one NHD decoder per LCD, or tile one canvas across the array. For multiview, match NHD-150-RX, NHD-0401-MV or NHD-600-TRX to the required layout and network." },
-  layout: { title: "How should the sources appear?", hint: "Windows composed in one design — the multiview — or a source per screen, which is a different design." },
+  intent: { title: "What should people see on the wall?", hint: "Choose how the pictures should appear before deciding what equipment to use." },
+  network: { title: "How can video travel around the site?", hint: "Use local HDMI for nearby equipment, or check whether IT can provide a managed AV network." },
+  feeding: { title: "How will video reach the wall?", hint: "Choose the connection that fits your sources and AV network." },
   visual: { title: "The wall you have described", hint: "Drawn at the size and mounting height the answers set, with the sources mapped onto it." },
   detail: { title: "What must the design handle?", hint: "These answers do not change the recommendation, but each one becomes a check in the saved design." },
 };
 
 export function VideowallWizard({
   requirements,
+  startingPointKey,
+  onPickPreset,
   decision,
   selected,
-  options,
   variantId,
   message,
   handoffNote,
@@ -63,7 +66,7 @@ export function VideowallWizard({
   concerns,
   onConcerns,
   onChange,
-  onChooseLayout,
+  onQualifyBuild,
   onChoosePanels,
   onSave,
   onSaveProposal,
@@ -73,15 +76,13 @@ export function VideowallWizard({
   onUnblock,
   onUse,
   onApply,
-  onSelect,
-  onVariant,
   onOpenExpert,
 }: {
   requirements: WallRequirements;
+  startingPointKey?: string;
+  onPickPreset?: (preset: WallStartPreset) => void;
   decision: WallDecision;
   selected: WallOption | null;
-  /** Every design tested, so the result can show the whole field. */
-  options: WallOption[];
   /** The build of the selected design; `""` is the catalogue build. */
   variantId: string;
   message: string;
@@ -90,7 +91,7 @@ export function VideowallWizard({
   concerns: string[];
   onConcerns: (keys: string[]) => void;
   onChange: (patch: Partial<WallRequirements>) => void;
-  onChooseLayout: (choice: WallLayoutChoice) => void;
+  onQualifyBuild: (patch: Pick<WallRequirements, "networkHdBuild">) => void;
   onChoosePanels: (columns: number, rows: number) => void;
   onSave: (destination?: string) => void;
   onSaveProposal: () => void;
@@ -101,20 +102,24 @@ export function VideowallWizard({
   onUnblock: (next: WallRequirements) => void;
   onUse: () => void;
   onApply: (id: string) => void;
-  onSelect: (id: string) => void;
-  onVariant: (variantId: string) => void;
   onOpenExpert: () => void;
 }) {
   const [step, setStep] = useState(() => (startAtResult ? RESULT : 0));
   // Editing one answer from the result returns to the result, not the next question.
   const [editing, setEditing] = useState(false);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (step === 0) return;
+    stepHeading.current?.focus({ preventScroll: true });
+    stepHeading.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
+  }, [step]);
   const answers = wallWizardAnswers(requirements);
+  const connectionAspectChecks = wallConnectionAspectChecks(requirements);
   const checks = wallWizardConcernChecks(concerns);
-  const transport = wallTransportPlan(requirements);
+  const transport = wallTransportPlan(requirements, selected);
   const surveyGaps = wallSurveyGaps(transport, requirements.linkDetails);
-  const surveyWarning = surveyGaps.length ? wallSurveyGapText(surveyGaps, wallSurveyDisplayCount(transport)) : null;
+  const surveyIncomplete = surveyGaps.length > 0;
   const lcd = requirements.application.startsWith("lcd");
-  const layouts = wallWizardLayoutChoices(requirements.application);
   const atResult = step >= RESULT;
   /** The design the engine answers with — the one action a result with nothing picked can take. */
   const recommendedId = decision.recommended?.option.id ?? null;
@@ -163,17 +168,25 @@ export function VideowallWizard({
     setStep(0);
   }
 
+  const networkHdOptionId = decision.recommended?.option.id;
+  const needsNetworkHdBuild = wallOptionVariants(networkHdOptionId ?? "").length > 0;
+  const answer = requirements.networkHdBuild;
+  const buildQualified = answer === "unknown" || (networkHdOptionId === "nhd600"
+    ? answer === "copper" || answer === "fibre" || answer === "dante"
+    : answer === "lite" || answer === "full");
   const heading = atResult
-    ? { title: "Your video wall design", hint: wallDecisionSummary(decision) }
-    : STEP_HEADINGS[stepKey];
+    ? { title: "Your video wall design", hint: null }
+    : stepKey === "feeding" && requirements.network === "none"
+      ? { ...STEP_HEADINGS.feeding, hint: "You chose local video connections. Choose how the picture reaches the wall." }
+      : STEP_HEADINGS[stepKey];
 
   return (
     <main className="vw-builder vw-wizard" data-wingman-page="videowall" data-testid="videowall-wizard">
       <header className="vw-builder-header">
         <div>
           <p className="wm-ui-kicker">{atResult ? "Guided result" : "Guided video wall wizard"}</p>
-          <h1>{heading.title}</h1>
-          <p>{heading.hint}</p>
+          <h1 ref={stepHeading} tabIndex={-1}>{heading.title}</h1>
+          {heading.hint && <p>{heading.hint}</p>}
         </div>
         <div className="vw-builder-header-actions">
           <button type="button" data-testid="videowall-wizard-expert" onClick={onOpenExpert}>Expert view</button>
@@ -215,19 +228,36 @@ export function VideowallWizard({
                 key={technology.value}
                 type="button"
                 aria-pressed={requirements.application.startsWith(technology.value)}
-                onClick={() => { onChange(wallWizardTechnologyPatch(technology.value, requirements)); next(); }}
+                onClick={() => {
+                  if (!requirements.application.startsWith(technology.value)) {
+                    onChange(wallWizardTechnologyPatch(technology.value, requirements));
+                  }
+                  next();
+                }}
               >
                 <strong>{technology.title}</strong>
                 <span>{technology.description}</span>
               </button>
             ))}
           </div>
-          <WizardBack onBack={() => back(0)} />
+          {editing && <WizardBack onBack={() => back(0)} />}
         </section>
       ) : null}
 
       {step === STEP.size ? (
         <section className="vw-wizard-card" data-testid="videowall-wizard-step-size" aria-label="How big is the wall?">
+          {onPickPreset ? (
+            <details className="vw-builder-refine">
+              <summary>Saved and example walls</summary>
+              <VideowallStartPresets
+                requirements={requirements}
+                startedKey={startingPointKey}
+                exampleFamily={wallTechnologyForApplication(requirements.application)}
+                showFilter={false}
+                onPick={onPickPreset}
+              />
+            </details>
+          ) : null}
           {requirements.application === "led" ? (
             <div className="vw-wizard-fieldset" role="group" aria-label="LED canvas pixels">
               <p className="vw-wizard-label">LED canvas</p>
@@ -235,6 +265,14 @@ export function VideowallWizard({
                 <label>Canvas width<input type="number" min={1} max={16384} value={requirements.ledCanvasWidth || ""} onChange={(event) => onChange({ ledCanvasWidth: Number(event.target.value) })} /></label>
                 <label>Canvas height<input type="number" min={1} max={16384} value={requirements.ledCanvasHeight || ""} onChange={(event) => onChange({ ledCanvasHeight: Number(event.target.value) })} /></label>
               </div>
+              {requirements.ledCanvasWidth === 3840 && requirements.ledCanvasHeight === 1080 && (
+                <button type="button" className="vw-wizard-secondary" onClick={() => onChange({
+                  ledCanvasWidth: defaultWallRequirements.ledCanvasWidth,
+                  ledCanvasHeight: defaultWallRequirements.ledCanvasHeight,
+                })}>
+                  Use default canvas ({defaultWallRequirements.ledCanvasWidth} × {defaultWallRequirements.ledCanvasHeight})
+                </button>
+              )}
               <p className="vw-wizard-label">Pixel pitch</p>
               <div className="vw-wizard-chips">
                 {pixelPitchPresets.map((pitch) => {
@@ -251,11 +289,6 @@ export function VideowallWizard({
                     </button>
                   );
                 })}
-              </div>
-              <p className="vw-wizard-label">Cabinet array</p>
-              <div className="vw-builder-resolution-inputs">
-                <label>Columns<input type="number" min={1} max={100} value={requirements.columns} onChange={(event) => onChange({ columns: Number(event.target.value) })} /></label>
-                <label>Rows<input type="number" min={1} max={100} value={requirements.rows} onChange={(event) => onChange({ rows: Number(event.target.value) })} /></label>
               </div>
             </div>
           ) : (
@@ -341,7 +374,7 @@ export function VideowallWizard({
               screen of its own instead of stacking under these controls. */}
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.picture)}>Back</button>
-            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-size-next" onClick={next} disabled={requirements.application === "led" && (!(requirements.ledCanvasWidth > 0) || !(requirements.ledCanvasHeight > 0) || !(Number(requirements.pixelPitchMm) > 0) || !(requirements.columns > 0) || !(requirements.rows > 0))}>
+            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-size-next" onClick={next} disabled={requirements.application === "led" && (!(requirements.ledCanvasWidth > 0) || !(requirements.ledCanvasHeight > 0) || !(Number(requirements.pixelPitchMm) > 0))}>
               Continue to the sources
             </button>
           </div>
@@ -358,7 +391,7 @@ export function VideowallWizard({
                   key={count}
                   type="button"
                   aria-pressed={requirements.sources === count}
-                  onClick={() => onChange({ sources: count, windows: requirements.layout === "single" ? 1 : Math.min(requirements.windows, count) })}
+                  onClick={() => onChange({ sources: count })}
                 >
                   <strong>{count}</strong>
                   <span>source{count === 1 ? "" : "s"}</span>
@@ -366,8 +399,15 @@ export function VideowallWizard({
               ))}
             </div>
           </div>
+          <div className="vw-builder-fields">
+            <label>Number of sources
+              <input type="number" min={1} max={MAX_WALL_SOURCES} value={requirements.sources || ""}
+                onChange={event => onChange({ sources: Number(event.target.value) })} />
+            </label>
+          </div>
           <div className="vw-wizard-fieldset" role="group" aria-label="Source timing">
-            <p className="vw-wizard-label">Source timing</p>
+            <p className="vw-wizard-label">Highest source resolution and refresh rate</p>
+            <p className="vw-wizard-hint">Use the signal the source sends. A 4K screen can display a 1080p source. Choose 4K60 if motion or fine detail needs to be preserved at that timing.</p>
             <div className="vw-wizard-chips">
               {([["1080p", "1080p60"], ["4k30", "4K30"], ["4k60", "4K60"]] as const).map(([value, label]) => (
                 <button
@@ -384,33 +424,29 @@ export function VideowallWizard({
           </div>
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.size)}>Back</button>
-            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-sources-next" onClick={next}>
-              Continue to network choices
+            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-sources-next" onClick={next}
+              disabled={!Number.isInteger(requirements.sources) || requirements.sources < 1 || requirements.sources > MAX_WALL_SOURCES}>
+              Continue to picture layout
             </button>
+          </div>
+        </section>
+      ) : null}
+
+      {step === STEP.intent ? (
+        <section className="vw-wizard-card" data-testid="videowall-wizard-step-intent" aria-label="Picture layout">
+          <VideowallPictureGoal requirements={requirements} onChange={onChange} />
+          <div className="vw-wizard-nav">
+            <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.sources)}>Back</button>
+            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-intent-next" onClick={next}>Continue to network</button>
           </div>
         </section>
       ) : null}
 
       {step === STEP.network ? (
         <section className="vw-wizard-card" data-testid="videowall-wizard-step-network" aria-label="What network will carry the picture?">
-          <div className="vw-wizard-fieldset" role="group" aria-label="Network provision">
-            <p className="vw-wizard-label">Network provision</p>
-            <div className="vw-wizard-options">
-              {videowallNetworkChoices.map((choice) => (
-                <button
-                  key={choice.key}
-                  type="button"
-                  aria-pressed={videowallNetworkKeyFor(requirements) === choice.key}
-                  onClick={() => onChange(choice.patch)}
-                >
-                  <strong>{choice.label}</strong>
-                  <span>{choice.detail}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <VideowallNetworkOptions requirements={requirements} onChange={onChange} />
           <div className="vw-wizard-nav">
-            <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.sources)}>Back</button>
+            <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.intent)}>Back</button>
             <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-network-next" onClick={next} disabled={!videowallNetworkKeyFor(requirements)}>
               Continue to connection
             </button>
@@ -427,48 +463,16 @@ export function VideowallWizard({
         />
       ) : null}
 
-      {step === STEP.layout ? (
-        <section className="vw-wizard-card" data-testid="videowall-wizard-step-layout" aria-label="How should the sources appear?">
-          <div className="vw-wizard-options">
-            {layouts.map((choice) => (
-              <button
-                key={choice.key}
-                type="button"
-                disabled={wallWizardLayoutChoiceIsDisabled(choice, Boolean(requirements.multiviewSelected))}
-                aria-pressed={requirements.layout === choice.value && (!choice.customMode || requirements.customMode === choice.customMode)}
-                onClick={() => { onChooseLayout(choice); next(); }}
-              >
-                <strong>{choice.label}</strong>
-                <span>{choice.detail}</span>
-              </button>
-            ))}
-          </div>
-          <div className="vw-wizard-nav">
-            <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.feeding)}>Back</button>
-            {/* Choosing a card advances, so a rep who is happy with the layout on
-                screen had no action that kept it. This is that action. */}
-            <button
-              type="button"
-              className="vw-wizard-primary"
-              data-testid="videowall-wizard-layout-keep"
-              onClick={next}
-              disabled={Boolean(requirements.multiviewSelected) && !wallWizardLayoutIsMultiview(requirements.layout)}
-            >
-              Keep this layout and continue
-            </button>
-          </div>
-        </section>
-      ) : null}
-
       {step === STEP.visual ? (
         <section className="vw-wizard-card" data-testid="videowall-wizard-step-visual" aria-label="The wall you have described">
+          <VideowallNetworkHdBuild optionId={networkHdOptionId} answer={answer} onChange={onQualifyBuild} />
           <p className="vw-wizard-hint">
-            The drawing reads the answers you have given: the array, the mounting height and the sources mapped onto it.
+            The drawing shows the wall size, mounting height and source layout.
           </p>
           <VideowallVisual requirements={requirements} onRequirementsChange={onChange} onMappingChange={(mapping) => onChange({ mapping })} />
           <div className="vw-wizard-nav">
-            <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.layout)}>Back</button>
-            <button type="button" className="vw-wizard-primary" onClick={next}>Continue to must-haves</button>
+            <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.feeding)}>Back</button>
+            <button type="button" className="vw-wizard-primary" onClick={next} disabled={needsNetworkHdBuild && !buildQualified}>Continue to must-haves</button>
           </div>
         </section>
       ) : null}
@@ -500,7 +504,7 @@ export function VideowallWizard({
 
       {atResult ? (
         <div className="vw-wizard-result" data-testid="videowall-wizard-result">
-          <VideowallResultPages pages={{
+          <VideowallResultPages defaultSection={startAtResult ? "brief" : "recommendation"} pages={{
             brief: <>
               {handoffNote ? (
                 <p className="vw-builder-note" data-testid="videowall-handoff-origin">{handoffNote}</p>
@@ -527,6 +531,11 @@ export function VideowallWizard({
                     </div>
                   ) : null}
                 </div>
+                {connectionAspectChecks.length > 0 && (
+                  <ul className="vw-builder-warning" aria-label="Wall aspect ratio checks">
+                    {connectionAspectChecks.map(check => <li key={check}>{check}</li>)}
+                  </ul>
+                )}
               </section>
             </>,
             layout: <VideowallVisual requirements={requirements} onRequirementsChange={onChange} onMappingChange={(mapping) => onChange({ mapping })} />,
@@ -544,7 +553,7 @@ export function VideowallWizard({
               onSurveyReview={(surveyReview) => onChange({ surveyReview })}
               onRequirementsChange={(next) => onChange(next)}
             />,
-            recommendation: <>
+            recommendation: (
               <VideowallVerdict
                 decision={decision}
                 selected={selected}
@@ -554,27 +563,13 @@ export function VideowallWizard({
                 onUse={onUse}
                 onUnblock={onUnblock}
                 onApply={onApply}
+                simplified
+                orderingOptions={<VideowallNetworkHdBuild optionId={selected?.id} answer={answer} onChange={onQualifyBuild} />}
               />
-              {/* The field sits under the answer rather than behind the expert
-                  view: a rep comparing a matrix against the 500 series is doing
-                  the same job in either reading. */}
-              <VideowallOptionsList
-                decision={decision}
-                options={options}
-                selected={selected}
-                recommendedId={decision.recommended?.option.id ?? null}
-                variantId={variantId}
-                onSelect={onSelect}
-                onVariant={onVariant}
-              />
-            </>,
+            ),
             save: <>
-              {surveyWarning ? <label><input type="checkbox" checked={Boolean(requirements.surveyDraftOverride)} onChange={(event) => onChange({ surveyDraftOverride: event.target.checked })} />Save as a pre-survey draft: installation details remain unconfirmed.</label> : null}
-              {surveyWarning ? (
-                <p className="vw-builder-warning" role="alert" data-testid="videowall-survey-gaps">
-                  {surveyWarning} Record the missing cells in the transport table before this design is handed off.
-                </p>
-              ) : null}
+              {surveyIncomplete ? <label><input type="checkbox" checked={Boolean(requirements.surveyDraftOverride)} onChange={(event) => onChange({ surveyDraftOverride: event.target.checked })} />Save as a pre-survey draft: installation details remain unconfirmed.</label> : null}
+              <VideowallSurveyWarning gaps={surveyGaps} linkCount={wallSurveyDisplayCount(transport)} requirements={requirements} />
 
               {/* A disabled save button is not an answer. The finish actions need a
                   selected design, so the screen names the thing that is missing and
@@ -595,7 +590,7 @@ export function VideowallWizard({
               ) : null}
               {!selected && recommendedId ? (
                 <div className="vw-wizard-nav">
-                  <button type="button" className="vw-wizard-primary" data-testid="videowall-use-recommendation" onClick={() => onSelect(recommendedId)}>
+                  <button type="button" className="vw-wizard-primary" data-testid="videowall-use-recommendation" onClick={onUse}>
                     Use WyreStorm’s recommendation
                   </button>
                 </div>
@@ -607,8 +602,8 @@ export function VideowallWizard({
                 </div>
               ) : null}
               <footer className="vw-builder-actions">
-                <button type="button" disabled={!selected || selected.blockers.length > 0 || Boolean(surveyWarning && !requirements.surveyDraftOverride)} onClick={() => onSave()}>Save to project</button>
-                <button type="button" disabled={!selected || selected.blockers.length > 0 || Boolean(surveyWarning && !requirements.surveyDraftOverride)} onClick={onSaveProposal}>Save and open proposal</button>
+                <button type="button" disabled={!selected || selected.blockers.length > 0 || (surveyIncomplete && !requirements.surveyDraftOverride)} onClick={() => onSave()}>Save to project</button>
+                <button type="button" disabled={!selected || selected.blockers.length > 0 || (surveyIncomplete && !requirements.surveyDraftOverride)} onClick={onSaveProposal}>Save and open proposal</button>
                 <button type="button" disabled={!selected} onClick={onCopy}>Copy summary</button>
                 {onCopyLink ? <button type="button" onClick={onCopyLink}>Copy link</button> : null}
                 <button type="button" onClick={restart}>Start again</button>

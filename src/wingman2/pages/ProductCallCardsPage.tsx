@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { routeCatalogByKey } from "../app/routeCatalog";
 import { loadProductIntelligenceSummary } from "../lib/productIntelligenceIndexCache";
 import { useFocusedCardDetailHydration } from "./useFocusedCardDetailHydration"; // summary-only grid; focused detail hydrates on demand
 import { getBestProductPositioningCardForSku } from "../data/productPositioningCards";
@@ -1277,7 +1278,7 @@ return (
       ) : (
         <>
           <ProductWorkspaceHeader
-            eyebrow="Products / Focused view"
+            eyebrow="Products / Simplified view"
             title="Find a product for the conversation"
             description="Choose a product, prepare customer-ready wording and capture the next discovery questions."
           />
@@ -1558,36 +1559,12 @@ return (
             ))}
           </div>
           {selectedProduct && (
-            <button
-              type="button"
+            <Link
               className="wm-pcc-visual-studio-button wm-ui-button wm-ui-button-secondary"
-              onClick={() => {
-                try {
-                  window.sessionStorage.setItem(
-                    "wingman.visualStudio.productSeed",
-                    JSON.stringify({
-                      source: "product-discussion",
-                      sku: selectedProduct.sku,
-                      family: selectedProduct.family,
-                      category: selectedProduct.category,
-                      description: selectedProduct.description,
-                      questions: selectedProduct.questions,
-                      proofPoints: selectedProduct.proofPoints,
-                    }),
-                  );
-                } catch {
-                  // Continue with navigation even if storage is unavailable.
-                }
-
-                const params = new URLSearchParams();
-                params.set("seedSku", selectedProduct.sku);
-                params.set("source", "product-discussion");
-
-                navigate(`/wingman/proposal-visuals?${params.toString()}`);
-              }}
+              to={`${routeCatalogByKey.proposalVisuals.path}?${new URLSearchParams({ seedSku: selectedProduct.sku, "visual-step": "preview" })}`}
             >
-              Visualise in Studio
-            </button>
+              Open product diagram
+            </Link>
           )}
           </div>
 

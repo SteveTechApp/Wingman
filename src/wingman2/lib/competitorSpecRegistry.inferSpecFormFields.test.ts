@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inferSpecFormFieldsFromText } from "./competitorSpecRegistry";
+import { inferSpecFormFieldsFromText, parseSpecFacts, resolveCompetitorSpecProfile } from "./competitorSpecRegistry";
 
 describe("inferSpecFormFieldsFromText", () => {
   it("returns nothing for empty/whitespace-only text", () => {
@@ -48,5 +48,56 @@ describe("inferSpecFormFieldsFromText", () => {
   it("does not truncate short text", () => {
     const result = inferSpecFormFieldsFromText("A short spec sheet excerpt.");
     expect(result.notesExcerpt).toBe("A short spec sheet excerpt.");
+  });
+});
+
+describe("competitor port direction evidence", () => {
+  it("requires explicit direction for unquantified DisplayPort and SDI mentions", () => {
+    const unspecified = parseSpecFacts("USB-C with DisplayPort Alt Mode; 3G-SDI supported");
+    expect(unspecified.displayPortInputs).toBeUndefined();
+    expect(unspecified.displayPortOutputs).toBeUndefined();
+    expect(unspecified.sdiInputs).toBeUndefined();
+    expect(unspecified.sdiOutputs).toBeUndefined();
+
+    const directed = parseSpecFacts("3G-SDI out; DisplayPort input support");
+    expect(directed).toMatchObject({ displayPortInputs: 1, sdiOutputs: 1 });
+    expect(directed.sdiInputs).toBeUndefined();
+  });
+
+  it.each([
+    ["Sony", "SRG-X120", "PTZ_CAMERA"],
+    ["BirdDog", "P200", "NDI_CAMERA"],
+  ])("uses the catalogued video output direction for %s %s", (brand, sku, domain) => {
+    const profile = resolveCompetitorSpecProfile(sku, brand);
+    expect(profile.domain).toBe(domain);
+    expect(profile.specs).toMatchObject({ hdmiInputs: 0, hdmiOutputs: 1, sdiOutputs: 1 });
+    expect(profile.specs?.sdiInputs).toBeUndefined();
+  });
+
+  it("identifies the Crestron AirMedia adaptor from its bare SKU and uses its physical USB-C input", () => {
+    const profile = resolveCompetitorSpecProfile("AM-TX3-100", "Crestron");
+    expect(profile).toMatchObject({
+      domain: "WIRELESS_CASTING",
+      role: "casting dongle",
+      specs: { hdmiInputs: 0, hdmiOutputs: 0, usbCInputs: 1, networkPorts: 0 },
+    });
+    expect(profile.transport).toMatch(/wireless/i);
+    expect(profile.specs?.displayPortInputs).toBeUndefined();
+  });
+
+  it("counts the Blustream HEX18G-KIT receiver HDMI output once", () => {
+    const profile = resolveCompetitorSpecProfile("HEX18G-KIT", "Blustream");
+    expect(profile).toMatchObject({
+      domain: "HDBASET",
+      outputCount: 1,
+      specs: { hdmiInputs: 1, hdmiOutputs: 1 },
+    });
+    expect(profile.specs?.hdmiLoopOutputs).toBeUndefined();
+    expect(profile.specs?.networkPorts).toBeUndefined();
+  });
+
+  it("distinguishes HDBaseT on RJ45 from a separate Ethernet port", () => {
+    expect(parseSpecFacts("HDBaseT RJ45 transmitter output").networkPorts).toBeUndefined();
+    expect(parseSpecFacts("HDBaseT (RJ-45) plus 1 Ethernet port").networkPorts).toBe(1);
   });
 });

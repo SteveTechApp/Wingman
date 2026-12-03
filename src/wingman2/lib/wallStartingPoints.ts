@@ -2,6 +2,7 @@ import {
   defaultWallRequirements,
   validateWallRequirements,
   wallApplications,
+  wallUsesNetworkHdDisplayGroups,
   type WallRequirements,
 } from "./videowallOptions";
 import {
@@ -9,6 +10,7 @@ import {
   wallStartPresetGroups,
   type WallStartPreset,
 } from "./videowallDecision";
+import { isWallFeedPath, restoredWallFeedPath } from "./wallFeedCapabilities";
 
 /**
  * A rep's own starting point: the wall they just adjusted, kept so the same
@@ -54,6 +56,7 @@ export function wallStartingPointBrief(requirements: WallRequirements): WallRequ
   // fixed layout must not keep the floating mode it had before, or the same
   // brief would key differently after a reload.
   brief.customMode = brief.layout === "custom" && brief.customMode === "floating" ? "floating" : "fixed";
+  if (!wallUsesNetworkHdDisplayGroups(brief)) delete brief.networkHdDisplayGroups;
   return brief;
 }
 
@@ -190,6 +193,7 @@ export function startingPointRequirements(value: unknown): WallRequirements | nu
   if (!LOCATIONS.includes(String(record.sourceLocation))) return null;
   if (!SOURCE_RESOLUTIONS.includes(String(record.sourceResolution))) return null;
   if (!NETWORKS.includes(String(record.network))) return null;
+  if (record.feedPath !== undefined && !isWallFeedPath(record.feedPath)) return null;
   if (!ORIENTATIONS.includes(String(record.orientation))) return null;
   if (record.customMode !== undefined && record.customMode !== "fixed" && record.customMode !== "floating") return null;
   if (record.displayResolution !== undefined && record.displayResolution !== "1080p" && record.displayResolution !== "4k") return null;
@@ -197,8 +201,9 @@ export function startingPointRequirements(value: unknown): WallRequirements | nu
   if (record.sourceCustom !== undefined && typeof record.sourceCustom !== "boolean") return null;
   if (record.mapping !== undefined && !MAPPINGS.includes(String(record.mapping))) return null;
   const requirements: WallRequirements = { ...defaultWallRequirements, ...(record as Partial<WallRequirements>) };
-  if (validateWallRequirements(requirements).length) return null;
-  return wallStartingPointBrief(requirements);
+  const feedPath = restoredWallFeedPath(requirements);
+  if (validateWallRequirements(requirements, { allowUnresolvedLayout: Boolean(feedPath) }).length) return null;
+  return wallStartingPointBrief(feedPath ? { ...requirements, feedPath } : requirements);
 }
 
 function write(presets: WallStartPreset[]) {

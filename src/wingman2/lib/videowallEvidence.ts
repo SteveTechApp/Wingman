@@ -40,19 +40,25 @@ export function wallDesignEvidence(args: {
   const surveyGaps = wallSurveyGaps(args.transport, args.requirements.linkDetails);
   const isLead = args.decision.recommended?.option.id === args.option.id;
   const variant = wallVariantFor(args.option.id, args.variantId);
+  const extensionCounts = new Map<string, number>();
+  for (const link of args.transport.allLinks) {
+    for (const sku of link.extensionEquipment ?? []) extensionCounts.set(sku, (extensionCounts.get(sku) ?? 0) + 1);
+  }
+  const equipment = [...args.option.equipment, ...Array.from(extensionCounts, ([sku, quantity]) => ({
+    sku, quantity, role: "HDBaseT cable-run extension",
+  }))];
   return {
     version: 2,
     source: "wingman-video-wall-workflow",
     requirements: { ...args.requirements, mapping: args.requirements.mapping ?? (args.requirements.windows > 1 ? "fit" : "fill") },
     selectedId: args.option.id,
-    // Null rather than absent on the catalogue build: a reader can tell "the
-    // one build" from "no record", the same way the starting point reads.
+    // Record the named default as well as an explicitly chosen build.
     selectedVariantId: variant?.id ?? null,
     recommendation: {
       title: args.option.title,
       rationale: args.option.summary,
-      products: args.option.equipment.map((item) => item.sku),
-      equipment: args.option.equipment,
+      products: equipment.map((item) => item.sku),
+      equipment,
       reasons: isLead ? args.decision.recommended?.reasons ?? [] : wallFitReasons(args.option, args.requirements),
       alternative: args.decision.alternative
         ? { title: args.decision.alternative.headline, when: args.decision.alternative.when }

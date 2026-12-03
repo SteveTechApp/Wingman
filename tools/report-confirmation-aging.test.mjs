@@ -96,8 +96,12 @@ describe("confirmation-aging reporter core", () => {
   });
 
   it("reports the live review backlog without aging profiles", () => {
-    const result = assessConfirmationAging(profilesData, agingConfig, new Date());
-    expect(result.unconfirmedCount).toBe(24);
+    // Pin the calendar one day after the newest profile evidence, so this
+    // live-data snapshot does not drift into a different warn bucket as the
+    // checkout ages. The aging set below is the set that was overdue or inside
+    // the warn window on that data revision.
+    const result = assessConfirmationAging(profilesData, agingConfig, new Date("2026-11-24T12:00:00.000Z"));
+    expect(result.unconfirmedCount).toBe(25);
     expect(result.aging.map(({ sku }) => sku).sort()).toEqual([
       "APO-SKY-MIC",
       "EX-100-KVM-H2",

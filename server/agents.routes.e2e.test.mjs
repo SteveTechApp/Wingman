@@ -473,7 +473,7 @@ describe("phase-1 agent routes (discovery, architect, validate, run-pipeline, pr
       brief: boardroomBrief(),
       architecture: {
         recommendedArchitecture: { family: "matrix", topology: "4x2 matrix" },
-        recommendedProducts: [{ sku: "MX-0402-MST", role: "matrix", qty: 1 }],
+        recommendedProducts: [{ sku: "MX-0402-MST-V2", role: "matrix", qty: 1 }],
       },
       commercial: { budgetLevel: "mid" },
     };

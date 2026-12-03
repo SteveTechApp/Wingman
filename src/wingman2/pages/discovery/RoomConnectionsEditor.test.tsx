@@ -19,6 +19,23 @@ function selectServices(select: HTMLSelectElement, values: string[]) {
 }
 
 describe("room builder connections", () => {
+  it("connects illustrated blocks and stores the cable on the shared topology", () => {
+    render(<Room />);
+    const board = within(screen.getByRole("region", { name: "AV cable builder" }));
+    fireEvent.click(board.getByRole("button", { name: "Connect from Laptop output" }));
+    fireEvent.click(board.getByRole("button", { name: "Connect to Display input" }));
+    fireEvent.change(board.getByRole("combobox", { name: "Cable type" }), { target: { value: "hdmi" } });
+    fireEvent.change(board.getByRole("spinbutton", { name: "Length (m)" }), { target: { value: "8.4" } });
+    fireEvent.change(board.getByRole("combobox", { name: "Length basis" }), { target: { value: "confirmed" } });
+    fireEvent.change(board.getByRole("combobox", { name: "Receiving unit" }), { target: { value: "2" } });
+    expect(JSON.parse(screen.getByTestId("topology").textContent!).connections[0]).toMatchObject({
+      fromDeviceId: "Laptop", toDeviceId: "Display", toUnit: 2, transport: "hdmi", lengthMetres: 8.4, lengthMode: "confirmed",
+    });
+    expect(board.getByRole("button", { name: /HDMI.*8.4 m measured/ })).toBeVisible();
+    fireEvent.click(board.getByRole("button", { name: "Remove cable" }));
+    expect(JSON.parse(screen.getByTestId("topology").textContent!).connections).toHaveLength(0);
+  });
+
   it("adds repeated endpoints with explicit roles and open ports", () => {
     render(<Room />);
     const endpointForm = screen.getByRole("region", { name: "Room endpoint inventory" });

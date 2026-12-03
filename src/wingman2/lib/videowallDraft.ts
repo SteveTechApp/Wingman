@@ -11,6 +11,8 @@ import { normalizeWallSurveyReview } from "./wallSurveyReview";
 import { normalizeLinkDetails } from "./videowallTransport";
 import { wallStartingPointFromSummary, type WallStartingPointOrigin } from "./wallStartingPointOrigin";
 import { wallBriefSignature } from "./wallStartingPoints";
+import { restoredWallFeedPath } from "./wallFeedCapabilities";
+import { wallVariantFor } from "./wallVariants";
 
 export const VIDEO_WALL_DRAFT_KEY = "wingman:videowall-builder:v2";
 
@@ -18,11 +20,7 @@ export const VIDEO_WALL_DRAFT_KEY = "wingman:videowall-builder:v2";
 export type VideowallDraft = {
   requirements: WallRequirements;
   selectedId: string;
-  /**
-   * The build of that design the rep chose, when the design ships in more than
-   * one. `""` is the catalogue build, so a wall saved before builds existed is
-   * the one it was always quoted as.
-   */
+  /** The build the rep chose, or an empty string to use the current default. */
   variantId: string;
   startingPoint?: WallStartingPointOrigin;
   /**
@@ -154,7 +152,7 @@ export function rememberVideowallDraft(draft: {
       selectedId: draft.selectedId ?? "",
       // The build rides with the design: reopening the wall reopens the pair
       // that was quoted, not the catalogue's default build.
-      selectedVariantId: draft.variantId ?? "",
+      selectedVariantId: wallVariantFor(draft.selectedId ?? "", draft.variantId)?.id ?? "",
       startingPoint: draft.startingPoint ?? null,
       // The wall keeps its owner, so a project page can tell this browser's
       // draft of that wall apart from another project's work in progress.
@@ -226,7 +224,7 @@ export function restoreVideowallDraft(
       || !["1080p", "4k", undefined].includes(r.displayResolution)
       || ![undefined, true, false].includes(r.displayCustom)
       || ![undefined, true, false].includes(r.sourceCustom)
-      || validateWallRequirements(r).length) return fallback;
+      || validateWallRequirements(r, { allowUnresolvedLayout: Boolean(restoredWallFeedPath(r)) }).length) return fallback;
     // The stored review is an audit record, so only a well-formed one comes
     // back: a rotted row is dropped rather than shown as a decision nobody made.
     const { surveyReview: rawSurveyReview, ...stored } = r as Record<string, unknown>;
@@ -248,10 +246,13 @@ export function restoreVideowallDraft(
     // it began on. A handoff or a shared link carries answers only, so those
     // designs start without one.
     const startingPoint = wallStartingPointFromSummary(raw);
+    const selectedId = typeof raw?.selectedId === "string" ? raw.selectedId : "";
+    const variantId = storedVariantId(raw?.selectedVariantId);
     return {
       requirements: normalizeWallDesignMetadata(requirements),
-      selectedId: typeof raw?.selectedId === "string" ? raw.selectedId : "",
-      variantId: storedVariantId(raw?.selectedVariantId),
+      selectedId,
+      // Older 500 drafts and proposals used an empty id for the full pair.
+      variantId: variantId || wallVariantFor(selectedId, "full")?.id || "",
       ...(startingPoint ? { startingPoint } : {}),
     };
   } catch {
@@ -331,7 +332,7 @@ export const videowallLocationChoices: VideowallLocationChoice[] = [
   { key: "local", label: "All in one rack", detail: "Short HDMI runs; no AV network is needed.", patch: { sourceLocation: "local", network: "any", networkProvision: undefined } },
   { key: "distributed", label: "Around the building", detail: "Sources and screens are apart; the network carries the picture.", patch: { sourceLocation: "distributed", network: "any", networkProvision: undefined } },
   { key: "one-gig", label: "1GbE is already there", detail: "The existing 1GbE AV network carries the sources and screens.", patch: { sourceLocation: "distributed", network: "1g", networkProvision: "existing" } },
-  { key: "ten-gig", label: "10GbE is already there", detail: "Uncompressed 4K60 4:4:4 over an existing 10GbE network.", patch: { sourceLocation: "distributed", network: "10g", networkProvision: "existing" } },
+  { key: "ten-gig", label: "10GbE is already there", detail: "Low-latency 4K60 4:4:4 over an existing 10GbE network. Check the endpoint compression mode.", patch: { sourceLocation: "distributed", network: "10g", networkProvision: "existing" } },
   { key: "new-one-gig", label: "Supply new 1Gb network switches", detail: "Include new 1Gb switches for the AV network.", patch: { sourceLocation: "distributed", network: "1g", networkProvision: "new" } },
   { key: "new-ten-gig", label: "Supply new 10Gb network switches", detail: "Include new 10Gb switches for the AV network.", patch: { sourceLocation: "distributed", network: "10g", networkProvision: "new" } },
   { key: "no-network", label: "No AV network allowed", detail: "Keep everything local, even if sources are some distance away.", patch: { sourceLocation: "local", network: "none", networkProvision: undefined } },

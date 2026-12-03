@@ -3,10 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { PageHero } from "../components/PageHero";
 import { SectionCard } from "../components/SectionCard";
-import { VoiceRequestCapture } from "../components/VoiceRequestCapture";
+import { appendTranscriptNote, VoiceRequestCapture } from "../components/VoiceRequestCapture";
 import { saveIngestAnalysisToProject } from "../data/projectStore";
 import { extractDocuments } from "../lib/documentExtract";
-import { analyzeRequirementsText } from "../lib/requirementsParser";
+import { analyzeRequirementsText, type RequirementAnalysis } from "../lib/requirementsParser";
 import {
   analyzeMultiSkuCompetitorDocument,
   buildMultiSkuResponseDraft,
@@ -32,6 +32,8 @@ type RequestType =
 type IngestAnalysis = {
   requirements: string[];
   unknowns: string[];
+  system?: RequirementAnalysis["system"];
+  wirelessPresentation?: boolean;
   skippedFiles: string[];
   files: string[];
 };
@@ -60,6 +62,13 @@ function pipelineForRequestType(type: RequestType): IngestPipeline {
   if (type === "Email / message") return "auto";
   return "plain";
 }
+
+const requestTypeEffect: Record<IngestPipeline, string> = {
+  auto: "Detect product lists automatically, or extract requirements and missing details.",
+  bulk: "Review product lines for WyreStorm substitutions and items that need comparison.",
+  compare: "Open Compare when Wingman finds a competitor SKU.",
+  plain: "Extract requirements and missing details for review.",
+};
 
 function requestTypeGuidance(type: RequestType) {
   if (type === "Email / message") {
@@ -104,8 +113,8 @@ function requestTypeGuidance(type: RequestType) {
 
   if (type === "Multi-space scope") {
     return {
-      title: "Project splitter",
-      output: "Split requirements by space, show missing information and prepare project handoff.",
+      title: "Multi-space review",
+      output: "Review the extracted requirements, then confirm the rooms and their needs in Discovery.",
       voice: "Design-consultant style with clear next actions."
     };
   }
@@ -125,22 +134,26 @@ function requestTypeGuidance(type: RequestType) {
   };
 }
 
-function buildSystemShape(requirements: string[], unknowns: string[]) {
-  const text = `${requirements.join(" ")} ${unknowns.join(" ")}`.toLowerCase();
+function buildSystemShape(system: IngestAnalysis["system"], wireless: boolean | undefined) {
+  if (system === "presentation") {
+    return wireless
+      ? "Wireless presentation. Confirm whether guests also need a cable connection or access to the room camera and microphones."
+      : "Presentation switching. Confirm how guests connect and what the room screens should show.";
+  }
 
-  if (text.includes("video wall") || text.includes("led wall") || text.includes("lcd wall")) {
+  if (system === "wall") {
     return "Video wall or display-wall workflow. Confirm wall type, layout, source behaviour, processing and whether fixed wall processing or NetworkHD is required.";
   }
 
-  if (text.includes("ndi") || text.includes("camera") || text.includes("stream") || text.includes("record")) {
+  if (system === "capture") {
     return "Camera, capture or streaming workflow. Confirm camera type, host, USB/HDMI/NDI path, audio ownership and control.";
   }
 
-  if (text.includes("usb") || text.includes("teams") || text.includes("zoom") || text.includes("byod") || text.includes("byom")) {
+  if (system === "meeting") {
     return "Meeting-room / UC workflow. Confirm host ownership, USB devices, display count, source inputs and cable landing points.";
   }
 
-  if (text.includes("matrix") || text.includes("multiple displays") || text.includes("several screens") || text.includes("av over ip") || text.includes("avoip")) {
+  if (system === "routing") {
     return "Routed AV workflow. Confirm source count, display count, zones, distances, network ownership and control requirements.";
   }
 
@@ -167,6 +180,7 @@ export function IngestPage() {
   const [extractState, setExtractState] = useState<"idle" | "extracting" | "complete" | "error">("idle");
   const [requestType, setRequestType] = useState<RequestType>("Email / message");
   const [pastedText, setPastedText] = useState("");
+  const [hasVoiceTranscript, setHasVoiceTranscript] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [bulkAnalysis, setBulkAnalysis] = useState<MultiSkuCompetitorAnalysis | null>(null);
   const [analysis, setAnalysis] = useState<IngestAnalysis>({
@@ -210,19 +224,27 @@ export function IngestPage() {
       };
     }
 
+    if (analysis.system === "presentation" && extractState === "complete") {
+      return {
+        label: "Next: find a presentation switcher",
+        path: routeCatalogByKey.productFinder.path,
+        summary: "Continue with the presentation questions and find a WyreStorm match.",
+        state: { presentationFromIngest: true, wirelessPresentation: analysis.wirelessPresentation },
+      };
+    }
+
     return {
       label: "Next: create response",
       path: routeCatalogByKey.responsePack.path,
       summary: "Turn the decoded request into a concise customer response.",
     };
-  }, [requestType]);
-  const requirements = cleanList(analysis.requirements, ["No requirements extracted yet."]);
+  }, [analysis.system, analysis.wirelessPresentation, extractState, requestType]);
   const unknowns = cleanList(analysis.unknowns, ["No missing details extracted yet."]);
-  const systemShape = useMemo(() => buildSystemShape(analysis.requirements, analysis.unknowns), [analysis.requirements, analysis.unknowns]);
+  const systemShape = buildSystemShape(analysis.system, analysis.wirelessPresentation);
   const hasDecodedResult = extractState === "complete";
   const showCaptureWorkspace = !hasDecodedResult || isEditingRequest;
   const decodedSourceSummary = [
-    pastedText.trim() ? `${pastedText.trim().length.toLocaleString()} characters pasted` : "",
+    pastedText.trim() ? `${pastedText.trim().length.toLocaleString()} characters ${hasVoiceTranscript ? "of customer wording" : "pasted"}` : "",
     selectedFiles.length ? `${selectedFiles.length} readable file${selectedFiles.length === 1 ? "" : "s"}` : "",
     visualAttachments.length ? `${visualAttachments.length} visual attachment${visualAttachments.length === 1 ? "" : "s"}` : "",
   ].filter(Boolean);
@@ -261,8 +283,7 @@ export function IngestPage() {
 
     const parsed = analyzeRequirementsText(text, warnings);
     const nextAnalysis: IngestAnalysis = {
-      requirements: parsed.requirements,
-      unknowns: parsed.unknowns,
+      ...parsed,
       skippedFiles: [],
       files,
     };
@@ -428,6 +449,7 @@ export function IngestPage() {
     setSelectedFiles([]);
     setExtractState("idle");
     setPastedText("");
+    setHasVoiceTranscript(false);
     setBulkAnalysis(null);
     setAnalysis({
       requirements: [],
@@ -468,6 +490,7 @@ export function IngestPage() {
           onReset={() => {
             setBulkAnalysis(null);
             setPastedText("");
+            setHasVoiceTranscript(false);
             setExtractState("idle");
           }}
         />
@@ -481,7 +504,7 @@ export function IngestPage() {
       data-wingman-request-decoder="true"
       data-workspace-view={showCaptureWorkspace ? "capture" : "results"}
     >
-      <header className="wm-ingest-compact-header">
+      <header className="wm-ingest-compact-header min-h-0! py-3!">
         <div className="wm-ingest-header-copy">
           <p className="wm-ingest-kicker">Request Decoder</p>
           <h1>{showCaptureWorkspace ? "Decode the incoming request" : "Decoded request"}</h1>
@@ -497,6 +520,7 @@ export function IngestPage() {
             className="wm-ingest-button wm-ingest-button-secondary"
             data-ingest-next-step="true"
             to={nextStep.path}
+            state={nextStep.state}
           >
             {nextStep.label}
           </Link>
@@ -509,7 +533,7 @@ export function IngestPage() {
               >
                 Edit request
               </button>
-              <Link className="wm-ingest-button wm-ingest-button-primary" to={nextStep.path}>
+              <Link className="wm-ingest-button wm-ingest-button-primary" to={nextStep.path} state={nextStep.state}>
                 {nextStep.label}
               </Link>
             </>
@@ -518,114 +542,118 @@ export function IngestPage() {
       </header>
 
       {showCaptureWorkspace ? (
-        <main className="wm-ingest-capture-layout">
-          <section className="wm-ingest-panel wm-ingest-input-panel">
-            <div className="wm-ingest-panel-heading">
-              <div>
-                <span>Customer input</span>
-                <h2>What has the customer asked for?</h2>
-              </div>
-              {hasDecodedResult ? (
-                <button
-                  type="button"
-                  className="wm-ingest-text-button"
-                  onClick={() => setIsEditingRequest(false)}
-                >
-                  Cancel edit
-                </button>
-              ) : null}
-            </div>
+        <main className="wm-ingest-capture-layout grid-cols-1!">
+          <section className="wm-ingest-panel wm-ingest-input-panel" aria-label="Customer input">
+            {hasDecodedResult && <button type="button" className="wm-ingest-text-button justify-self-end" onClick={() => setIsEditingRequest(false)}>
+              Cancel edit
+            </button>}
 
-            <div className="wm-ingest-request-controls">
+            <div className="wm-ingest-request-controls grid-cols-[minmax(0,1fr)]! sm:grid-cols-[minmax(13rem,19rem)_minmax(0,1fr)]!">
               <label>
                 <span>Request type</span>
                 <select
+                  aria-describedby="ingest-request-type-effect"
                   value={requestType}
                   onChange={(event) => setRequestType(event.target.value as RequestType)}
                 >
                   {requestTypes.map((item) => (
-                    <option key={item} value={item}>{item}</option>
+                    <option key={item} value={item}>{item === "Email / message" ? "Auto-detect / email or message" : item}</option>
                   ))}
                 </select>
               </label>
-
-              <button
-                type="button"
-                onClick={runPasteAnalysis}
-                disabled={!pastedText.trim() || extractState === "extracting" || voiceBusy}
-                className="wm-ingest-button wm-ingest-button-primary wm-ingest-decode-button"
-
-              aria-label="Decode pasted request">
-                {extractState === "extracting" ? "Decoding..." : "Decode pasted request"}
-              </button>
+              <p className="wm-ui-copy m-0! self-end pb-1 text-sm" id="ingest-request-type-effect">
+                {requestTypeEffect[pipelineForRequestType(requestType)]}
+              </p>
             </div>
 
-            <VoiceRequestCapture disabled={extractState === "extracting"} onBusyChange={setVoiceBusy} onTranscript={(text) => setPastedText((current) => [current.trimEnd(), text].filter(Boolean).join("\n"))} />
+            <div className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(17rem,1fr)]" role="group" aria-label="Request capture tools">
+              <div className="min-w-0 [&_.wm-voice-capture]:m-0! [&_.wm-voice-capture]:gap-2! [&_.wm-voice-capture]:p-3!">
+                <VoiceRequestCapture disabled={extractState === "extracting"} onBusyChange={setVoiceBusy} onTranscript={(text) => {
+                  if (!text.trim()) return;
+                  setHasVoiceTranscript(true);
+                  setPastedText((current) => appendTranscriptNote(current, text));
+                }} />
+              </div>
+              <div className="wm-ingest-upload-grid xl:grid-cols-1!">
+                <section className="wm-ingest-upload-card">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    aria-label="Upload readable documents"
+                    multiple
+                    className="hidden"
+                    onChange={handleFileChange}
+                    accept=".pdf,.doc,.docx,.txt,.rtf,.md,.csv,.eml"
+                  />
+                  <div>
+                    <strong>Readable documents</strong>
+                    <span>PDF, Word, text, CSV, email or markdown</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={extractState === "extracting"}
+                    className="wm-ingest-button wm-ingest-button-secondary"
+                  >
+                    {extractState === "extracting" ? "Extracting..." : "Select files"}
+                  </button>
+                  {selectedFiles.length ? (
+                    <small>{selectedFiles.length} selected: {selectedFiles.slice(0, 2).join(", ")}{selectedFiles.length > 2 ? "…" : ""}</small>
+                  ) : null}
+                </section>
+
+                <section className="wm-ingest-upload-card">
+                  <input
+                    ref={attachmentInputRef}
+                    type="file"
+                    aria-label="Upload photos or diagrams"
+                    multiple
+                    className="hidden"
+                    onChange={handleAttachmentChange}
+                    accept="image/*"
+                  />
+                  <div>
+                    <strong>Photos or diagrams</strong>
+                    <span>Extract equipment and layout observations</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => attachmentInputRef.current?.click()}
+                    disabled={attachmentStatus === "analyzing"}
+                    className="wm-ingest-button wm-ingest-button-secondary"
+                  >
+                    {attachmentStatus === "analyzing" ? "Analysing..." : "Add attachment"}
+                  </button>
+                  {visualAttachments.length ? (
+                    <small>{visualAttachments.length} visual attachment{visualAttachments.length === 1 ? "" : "s"}</small>
+                  ) : null}
+                </section>
+              </div>
+            </div>
+
             <label className="wm-ingest-textarea-label">
               <span>Customer wording</span>
               <textarea
                 value={pastedText}
-                onChange={(event) => setPastedText(event.target.value)}
+                onChange={(event) => {
+                  const text = event.target.value;
+                  setPastedText(text);
+                  if (!text.trim()) setHasVoiceTranscript(false);
+                }}
                 placeholder="Paste the email, RFQ text, notes, BOM lines or customer message here."
-                rows={10}
+                rows={5}
+                className="min-h-32!"
               />
             </label>
 
-            <div className="wm-ingest-upload-grid">
-              <section className="wm-ingest-upload-card">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  aria-label="Upload readable documents"
-                  multiple
-                  className="hidden"
-                  onChange={handleFileChange}
-                  accept=".pdf,.doc,.docx,.txt,.rtf,.md,.csv,.eml"
-                />
-                <div>
-                  <strong>Readable documents</strong>
-                  <span>PDF, Word, text, CSV, email or markdown</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={extractState === "extracting"}
-                  className="wm-ingest-button wm-ingest-button-secondary"
-                >
-                  {extractState === "extracting" ? "Extracting..." : "Select files"}
-                </button>
-                {selectedFiles.length ? (
-                  <small>{selectedFiles.length} selected: {selectedFiles.slice(0, 2).join(", ")}{selectedFiles.length > 2 ? "…" : ""}</small>
-                ) : null}
-              </section>
-
-              <section className="wm-ingest-upload-card">
-                <input
-                  ref={attachmentInputRef}
-                  type="file"
-                  aria-label="Upload photos or diagrams"
-                  multiple
-                  className="hidden"
-                  onChange={handleAttachmentChange}
-                  accept="image/*"
-                />
-                <div>
-                  <strong>Photos or diagrams</strong>
-                  <span>Add visual context without replacing the brief</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => attachmentInputRef.current?.click()}
-                  disabled={attachmentStatus === "analyzing"}
-                  className="wm-ingest-button wm-ingest-button-secondary"
-                >
-                  {attachmentStatus === "analyzing" ? "Analysing..." : "Add attachment"}
-                </button>
-                {visualAttachments.length ? (
-                  <small>{visualAttachments.length} visual attachment{visualAttachments.length === 1 ? "" : "s"}</small>
-                ) : null}
-              </section>
-            </div>
+            <button
+              type="button"
+              onClick={runPasteAnalysis}
+              disabled={!pastedText.trim() || extractState === "extracting" || voiceBusy}
+              className="wm-ingest-button wm-ingest-button-primary wm-ingest-decode-button justify-self-start!"
+            >
+              {extractState === "extracting" ? "Decoding…" : "Submit request"}
+            </button>
 
             {extractState === "error" ? (
               <div className="wm-ingest-inline-alert" role="alert">
@@ -658,7 +686,7 @@ export function IngestPage() {
             </div>
 
             <div className="wm-ingest-guidance-summary">
-              <strong>Response voice</strong>
+              <strong>Suggested response tone</strong>
               <p>{requestGuidance.voice}</p>
             </div>
 
@@ -694,8 +722,14 @@ export function IngestPage() {
           <section className="wm-ingest-result-toolbar">
             <div>
               <span>Source</span>
-              <strong>{requestType}</strong>
+              <strong>{hasVoiceTranscript ? "Voice transcript" : requestType}</strong>
               <small>{decodedSourceSummary.join(" · ") || "Decoded customer wording"}</small>
+              {hasVoiceTranscript && pastedText.trim() ? (
+                <details>
+                  <summary>Review captured wording</summary>
+                  <p className="wm-ingest-result-copy whitespace-pre-wrap">{pastedText}</p>
+                </details>
+              ) : null}
             </div>
 
             <div className="wm-ingest-result-toolbar-actions">
@@ -724,14 +758,14 @@ export function IngestPage() {
                   <h2>{analysis.requirements.length} captured</h2>
                 </div>
               </div>
-              <ul className="wm-ingest-compact-list">
-                {requirements.slice(0, 10).map((requirement, index) => (
+              {analysis.requirements.length ? <ul className="wm-ingest-compact-list">
+                {analysis.requirements.slice(0, 10).map((requirement, index) => (
                   <li key={`${requirement}-${index}`}>
                     <span>{index + 1}</span>
                     <p>{requirement}</p>
                   </li>
                 ))}
-              </ul>
+              </ul> : <p className="wm-ingest-result-copy">No structured AV requirements were detected. Review the customer wording and add any missing details.</p>}
             </article>
 
             <div className="wm-ingest-result-stack">
@@ -779,7 +813,7 @@ export function IngestPage() {
                 <span>Next workflow</span>
                 <h2>{nextStep.label.replace(/^Next:\s*/i, "")}</h2>
                 <p>{nextStep.summary}</p>
-                <Link className="wm-ingest-button wm-ingest-button-primary" to={nextStep.path}>
+                <Link className="wm-ingest-button wm-ingest-button-primary" to={nextStep.path} state={nextStep.state}>
                   {nextStep.label}
                 </Link>
               </article>

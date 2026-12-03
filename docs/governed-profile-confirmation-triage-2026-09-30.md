@@ -171,7 +171,7 @@ Reviewer: senior reviewer (highest field counts). Spec-critical fields to confir
 ## Pass 4 staging — store SKUs without governed profiles (added 2026-09-30)
 
 Passes 1–3 confirmed profiles that already existed. Pass 4 covers the opposite
-gap: the **128 store SKUs (of 347) that have no governed profile at all**. The
+gap: the **127 store SKUs (of 347) that have no governed profile at all**. The
 confirmation-aging gate never sees these SKUs — there is no profile to age —
 so they are staged here for an explicit decision per batch, not for automatic
 confirmation (the batch apply tool requires an existing profile; these first
@@ -184,7 +184,7 @@ profile set) and re-verified by
 readable grouping lives in
 `src/wingman2/lib/governedConfirmationBatches.json` under `stagingGroupings`.
 
-The lifecycle split reframes the work honestly — most of the 128 are retired
+The lifecycle split reframes the work honestly — most of the 127 are retired
 assortment, not an active backlog:
 
 | Lifecycle | Count | Meaning |
@@ -197,17 +197,17 @@ assortment, not an active backlog:
 
 | Batch | Lifecycle | Scope | SKUs | Decision |
 |---|---|---|---|---|
-| S1 | active | Current lifecycle-active products missing governed profiles; confirm official evidence and create profiles | 26 | **Profile creation then confirmation** (R1–R5 pattern; availability and variant scope must remain explicit) |
+| S1 | active | Current lifecycle-active products missing governed profiles; confirm official evidence and create profiles | 20 | **Profile creation then confirmation** (R1–R5 pattern; availability and variant scope must remain explicit) |
 | S2 | do-not-spec | Matrix/presentation switchers + splitters (incl. `MXV-70`, `SW-120-TX3-US`/`SW-130-TX-US` region twins of batch-2-verified SKUs) | 4 | Decide: draft retired profile or exclude with successor note |
 | S3 | do-not-spec | NetworkHD 500/AVoIP endpoints + the five WyreStorm-branded Netgear switches (M4250/M4300) | 10 | Decide: profile creation or exclusion record |
 | S4 | do-not-spec | Extenders, converters, in-desk boxes, presentation kits, wireless kits — includes the four dead-capture SKUs (IDB-200-NA, IDB-400-EU-C, IDB-SPINE, SWX-100-IW-UX) | 32 | Decide per SKU; dead captures need re-sourcing or explicit exclusion |
 | S5 | discontinued | Matrix/presentation switchers + splitters | 16 | No profile; retirement record only |
-| S6 | discontinued | NetworkHD/AVoIP endpoints and control | 22 | No profile; retirement record only |
-| S7 | discontinued | Apollo/Halo UC, cameras, extenders, control, legacy cables | 28 | No profile; retirement record only |
+| S6 | discontinued | NetworkHD/AVoIP endpoints and control | 20 | No profile; retirement record only |
+| S7 | discontinued | Apollo/Halo UC, cameras, extenders, control, legacy cables | 33 | No profile; retirement record only |
 
-27 + 8 + 5 + 25 + 16 + 20 + 27 = 128.
+20 + 8 + 5 + 25 + 16 + 20 + 33 = 127.
 
-S1 (work order — 26 SKUs, ≈45 min: live-capture cross-check field-by-field,
+S1 (work order — 20 SKUs, ≈45 min: live-capture cross-check field-by-field,
 then apply via the R1–R5 tooling pattern):
 
 - [ ] CAB-HAOC-20-P
@@ -284,15 +284,15 @@ an explicit exclusion):
 - [ ] SYN-KIT-510-US
 - [ ] WYRERING
 
-S5–S7 (63 discontinued SKUs — no per-SKU decision is required; the batch
+S5–S7 (69 discontinued SKUs — no per-SKU decision is required; the batch
 tables above and `stagingGroupings.batches` in
 `src/wingman2/lib/governedConfirmationBatches.json` are the record):
 
 - [ ] S5 retirement record reviewed (16 SKUs)
-- [ ] S6 retirement record reviewed (22 SKUs)
-- [ ] S7 retirement record reviewed (28 SKUs)
+- [ ] S6 retirement record reviewed (20 SKUs)
+- [ ] S7 retirement record reviewed (33 SKUs)
 
-### Family lens over the same 128
+### Family lens over the same 127
 
 The lifecycle-blind family cut, for working by product type. Each family is a
 union of the S batches above, so the S grouping stays the single source of
@@ -300,14 +300,14 @@ truth:
 
 | Family | Scope | SKUs | Overlap |
 |---|---|---|---|
-| F1 | Active cables — HDMI/AOC/USB-C/IR (incl. the five configure-to-order `-XX`/`-XM` SKU patterns) | 15 | S1 |
+| F1 | Active cables — HDMI/AOC/USB-C/IR (incl. the five configure-to-order `-XX`/`-XM` SKU patterns) | 15 | S1 + S7 |
 | F2 | Active rack mount (NHD-124-RACK-1U) | 1 | S1 |
-| F3 | Active USB hub (USB-HUB4) | 1 | S1 |
+| F3 | Active USB hub (USB-HUB4) | 1 | S7 |
 | F4 | Retired switchers + splitters | 20 | S2 + S5 |
 | F5 | Retired AVoIP/NetworkHD endpoints + Netgear-branded switches | 32 | S3 + S6 |
 | F6 | Retired extenders, converters, in-desk, kits, bags | 60 | S4 + S7 |
 
-15 + 1 + 1 + 20 + 32 + 59 = 128.
+These six families partition the same 127 staged SKUs.
 
 ### Tools and flags
 

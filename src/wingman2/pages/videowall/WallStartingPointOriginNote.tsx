@@ -31,7 +31,7 @@ export function WallStartingPointOriginNote({
   return (
     <section className="vw-start-origin" data-testid="videowall-starting-point" data-starting-point={drift.card.key}>
       <p className="vw-start-origin-lead">
-        <span>Started from</span>
+        <span>Starting point for this design</span>
         <strong>{drift.card.label}</strong>
       </p>
       {/*
@@ -45,7 +45,7 @@ export function WallStartingPointOriginNote({
       {drift.changes.length ? (
         <details className="vw-start-origin-changes" data-testid="videowall-starting-point-changes">
           <summary>
-            See the {drift.changes.length} changed answer{drift.changes.length === 1 ? "" : "s"}
+            Compare answers
           </summary>
           <ul>
             {drift.changes.map((change) => (

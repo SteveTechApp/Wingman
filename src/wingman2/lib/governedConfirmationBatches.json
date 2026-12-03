@@ -300,15 +300,9 @@
           "EXP-4KUHD-5.0",
           "EXP-8KUHD-0.5",
           "EXP-HDMI-DVI",
-          "EXP-HDMI-H2-05M",
-          "EXP-HDMI-H2-1M",
-          "EXP-HDMI-H2-2M",
-          "EXP-HDMI-H2-3M",
-          "EXP-HDMI-H2-5M",
           "EXP-HDMI-USBC",
           "EXP-HDMI-VGA",
-          "NHD-124-RACK-1U",
-          "USB-HUB4"
+          "NHD-124-RACK-1U"
         ]
       },
       {
@@ -445,7 +439,13 @@
           "TX-H2X-HDBT",
           "TX-H2X-HDMI",
           "TX-H2X-OM3",
-          "TX-H2X-VLC"
+          "TX-H2X-VLC",
+          "EXP-HDMI-H2-05M",
+          "EXP-HDMI-H2-1M",
+          "EXP-HDMI-H2-2M",
+          "EXP-HDMI-H2-3M",
+          "EXP-HDMI-H2-5M",
+          "USB-HUB4"
         ]
       }
     ]

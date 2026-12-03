@@ -28,7 +28,7 @@ describe("IngestPage multi-SKU competitor intelligence", () => {
     fireEvent.change(screen.getByPlaceholderText(/Paste the email, RFQ text/i), {
       target: { value: BLUSTREAM_PACIFIC_EMAIL_FIXTURE },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Decode pasted request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
 
     expect(screen.getByText("Bulk enquiry ready")).not.toBeNull();
     expect(screen.getByRole("tab", { name: /Products/ }).getAttribute("aria-selected")).toBe("true");
@@ -65,7 +65,7 @@ describe("IngestPage multi-SKU competitor intelligence", () => {
     fireEvent.change(screen.getByPlaceholderText(/Paste the email, RFQ text/i), {
       target: { value: BLUSTREAM_PACIFIC_EMAIL_FIXTURE },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Decode pasted request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
     fireEvent.click(screen.getByRole("button", { name: "Save opportunity" }));
 
     const project = readProjectStore().projects[0];
@@ -92,7 +92,7 @@ describe("IngestPage multi-SKU competitor intelligence", () => {
     fireEvent.change(screen.getByPlaceholderText(/Paste the email, RFQ text/i), {
       target: { value: BLUSTREAM_PACIFIC_EMAIL_FIXTURE },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Decode pasted request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
     fireEvent.click(screen.getAllByRole("button", { name: "Continue to response" })[0]);
 
     expect(screen.getByTestId("location").textContent).toBe("/wingman/responses");
@@ -114,7 +114,7 @@ CAT6 cable 100m
 Unknown,ABC-999,mystery item`,
       },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Decode pasted request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
 
     expect(screen.getAllByText("wyrestorm candidate").length).toBeGreaterThan(0);
     expect(screen.getAllByText("architecture alternative").length).toBeGreaterThan(0);

@@ -185,3 +185,22 @@ describe("governed product technical data", () => {
     expect(resolved.missingFields.length).toBeGreaterThan(0);
   });
 });
+
+
+describe("manufacturer I/O reconciliations", () => {
+  it("keeps EX-100-USB3 USB-only even when its sales summary mentions HDMI", () => {
+    const data = resolveProductTechnicalData({ sku: "EX-100-USB3", summary: "4K HDMI and USB 3" });
+    expect(data.compare.specs.hdmiInputs).toBe(0);
+    expect(data.compare.specs.hdmiOutputs).toBe(0);
+    expect(data.maxResolution).toBeUndefined();
+    expect(data.compare.specs.usbDevicePorts).toBe(4);
+  });
+
+  it("keeps NetworkHD multiview windows and audio breakout separate from video outputs", () => {
+    for (const sku of ["NHD-120-RX", "NHD-150-RX"]) {
+      const data = resolveProductTechnicalData({ sku });
+      expect(data.outputCount).toBe(1);
+      expect(data.compare.specs.hdmiOutputs).toBe(1);
+    }
+  });
+});

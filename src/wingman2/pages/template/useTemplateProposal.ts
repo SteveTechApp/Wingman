@@ -160,9 +160,10 @@ export function useTemplateProposal({
   function createProposalVisual() {
     const project = templateProject();
     if (!project || !template) return;
-    upsertStoredProject(project);
+    const saved = upsertStoredProject(project);
     onSaved();
-    navigate(`${routeCatalogByKey.proposalVisuals.path}?mode=block-diagram&sourceTemplateId=${encodeURIComponent(template.id)}`);
+    const params = new URLSearchParams({ projectId: saved.id, mode: "block-diagram", "visual-step": "preview" });
+    navigate(`${routeCatalogByKey.proposalVisuals.path}?${params}`);
   }
 
   function createProposal() {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { StoredProject } from "../data/projectStore";
-import { getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
+import { getProductDisplayImage, getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
 
 type RoomConceptVisualProps = {
   project: StoredProject | null;
@@ -40,7 +40,7 @@ export function buildRoomConceptSvg(project: StoredProject | null, productImages
 
 export default function RoomConceptVisual({ project, onSave }: RoomConceptVisualProps) {
   const [productImages, setProductImages] = useState<Record<string, string>>({});
-  useEffect(() => { let live = true; loadProductMediaIndex().then((index) => { if (!live) return; const images: Record<string, string> = {}; for (const product of project?.productSelections ?? []) { const media = getProductMediaBySku(index, product.sku); const url = media?.front?.url ?? media?.gallery[0]?.url; if (url) images[product.sku] = url; } setProductImages(images); }); return () => { live = false; }; }, [project]);
+  useEffect(() => { let live = true; loadProductMediaIndex().then((index) => { if (!live) return; const images: Record<string, string> = {}; for (const product of project?.productSelections ?? []) { const media = getProductMediaBySku(index, product.sku); const url = getProductDisplayImage(product.sku, media, media?.front ?? media?.gallery[0])?.url; if (url) images[product.sku] = url; } setProductImages(images); }); return () => { live = false; }; }, [project]);
   const svg = useMemo(() => buildRoomConceptSvg(project, productImages), [productImages, project]);
   const dataUrl = useMemo(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, [svg]);
   function download() {

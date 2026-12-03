@@ -1,11 +1,25 @@
-import type { FinderNeed } from "./productFinderRanking";
+import { presentationWorkflowQuestions } from "./productFinderPresentation";
+import type { FinderConnection, FinderNeed } from "./productFinderRanking";
+import type { FinderFeatureId } from "./productFinderFeatures";
+import { readMatrixCount } from "./productFinderMatrix";
+
+export const finderUsbStandards = [
+  { id: "usb-two", label: "USB 2.0 · 480 Mb/s", detail: "For keyboards, mice and USB 2.0 devices." },
+  { id: "usb-three", label: "USB 3.x · 5 Gb/s", detail: "USB 3.0, 3.1 Gen 1 or 3.2 Gen 1." },
+  { id: "usb-ten", label: "USB 3.x · 10 Gb/s", detail: "USB 3.1 Gen 2 or 3.2 Gen 2." },
+] as const;
+
+export type FinderUsbStandard = (typeof finderUsbStandards)[number]["id"];
 
 export type FinderWorkflowOption = {
   id: string;
   label: string;
   detail: string;
   matchTerms?: string[];
+  cableReach?: { metres: number; exclusive?: true };
   requiredProductTerms?: string[];
+  requiredFeature?: { id: FinderFeatureId; value: string };
+  requiredRoutedTransport?: true;
   capacity?: {
     inputs?: { min?: number; max?: number };
     outputs?: { min?: number; max?: number };
@@ -18,7 +32,112 @@ export type FinderWorkflowQuestion = {
   prompt: string;
   help: string;
   options: FinderWorkflowOption[];
+  counts?: Array<{ id: string; label: string; max?: number }>;
 };
+
+export function isFinderStrictWorkflowOption(option: FinderWorkflowOption) {
+  return Boolean(option.cableReach || option.capacity || option.requiredProductTerms?.length || option.requiredFeature || option.requiredRoutedTransport);
+}
+
+export function isSplitterWorkflow(need: FinderNeed | null, answers: Record<string, string>): boolean {
+  return need === "duplicate" && !["duplicate-different", "duplicate-some"].includes(answers["duplicate-behaviour"]);
+}
+
+const usbStandardQuestion: FinderWorkflowQuestion = {
+  id: "usb-standard",
+  prompt: "Which USB standard must the product carry?",
+  help: "Use the data rate the device needs. A USB-C connector can carry several different speeds.",
+  options: [
+    ...finderUsbStandards.map((option) => ({ ...option, requiredFeature: { id: "usb-rate" as const, value: option.id } })),
+    { id: "usb-standard-unknown", label: "Not confirmed yet", detail: "Check the USB standard on the device." },
+  ],
+};
+
+const extenderUsbQuestion: FinderWorkflowQuestion = {
+  ...usbStandardQuestion,
+  options: [
+    { id: "usb-hid", label: "Keyboard and mouse only", detail: "For basic keyboard and mouse control." },
+    ...usbStandardQuestion.options.map(option => option.id === "usb-two"
+      ? { ...option, label: "USB 2.0 data", detail: "For USB 2.0 peripherals. The data rate varies by extender." }
+      : option),
+  ],
+};
+
+function extendsUsb(answers: Record<string, string>) {
+  return answers["extend-signal"] === "extend-usb" || answers["extend-signal"] === "extend-av-usb";
+}
+
+export function getFinderWorkflowQuestions(need: FinderNeed, answers: Record<string, string>): FinderWorkflowQuestion[] {
+  if (need === "present") return presentationWorkflowQuestions(answers);
+  const questions = finderWorkflows[need];
+  if (need === "matrix" && answers["matrix-transport"] === "matrix-transport-mixed") {
+    const displays = readMatrixCount(answers["matrix-display-count"]);
+    const counts = [
+      { id: "matrix-hdmi-count", label: "Displays wired directly by HDMI", max: displays ? displays - 1 : undefined },
+      ...(displays ? [] : [{ id: "matrix-hdbaset-count", label: "Displays served by HDBaseT" }]),
+    ];
+    return [questions[0], { ...questions[1], counts }];
+  }
+  return need === "extend" && (extendsUsb(answers) || answers["extend-signal"] === "extend-other-video")
+    ? [questions[0], extenderUsbQuestion, questions[1]] : questions;
+}
+
+const additionalConnectionPriorities: Record<Exclude<FinderNeed, "not-sure">, FinderConnection[]> = {
+  extend: [],
+  usb: ["hdmi"],
+  duplicate: ["hdmi"],
+  present: ["hdbaset", "network", "poe"],
+  matrix: ["poe"],
+  wall: ["fibre", "network", "poe"],
+  network: ["usb-kvm", "control"],
+  camera: [],
+  sound: ["hdmi", "network"],
+  control: [],
+};
+
+export function isFinderConnectionPriority(group: FinderNeed, answers: Record<string, string>, connection: FinderConnection) {
+  if (group === "not-sure") return true;
+  if (group === "extend") return answers["extend-signal"] === "extend-other" && connection === "dante";
+  if (group === "usb" && answers["usb-topology"] === "usb-one-host") return false;
+  if (group === "sound" && answers["audio-transport"] === "audio-hdmi" && connection === "hdmi") return false;
+  return additionalConnectionPriorities[group].includes(connection);
+}
+
+export function isFinderRefinement(
+  group: FinderNeed,
+  answers: Record<string, string>,
+  id: string,
+  value: string,
+) {
+  const extensionSignal = answers["extend-signal"];
+  if (group === "extend") {
+    if (id === "usb-ports") return !extensionSignal || extendsUsb(answers);
+    if (id === "video-input") return !extensionSignal || extensionSignal === "extend-other-video";
+    if (["video-mode", "hdcp", "hdr", "audio-return"].includes(id) && extensionSignal === "extend-usb") return false;
+  }
+  switch (id) {
+    case "usb-rate": return group !== "extend" && group !== "usb";
+    case "usb-operation": return group !== "usb";
+    case "presentation-workflow": return value !== "Several presenters on screen";
+    case "video-input":
+      return !(group === "present" && (
+        (answers["presentation-connection"] === "presentation-usbc" && value === "USB-C video")
+        || (answers["presentation-connection"] === "presentation-hdmi" && value === "HDMI")
+      ));
+    case "video-output":
+      return !(group === "matrix" && answers["wall-layout"] !== "independent-displays" && ["HDMI", "HDBaseT"].includes(value));
+    case "camera-framing":
+      return !(answers["camera-operation"] === "camera-ptz" && value === "Pan, tilt and zoom");
+    case "video-processing":
+      return !((answers["wall-layout"] === "single-canvas" && value === "Video wall composition")
+        || (answers["wall-layout"] === "multiview" && value === "Multiview"));
+    case "network-media":
+      return !(answers["network-performance"] === "network-ten-gig" && value === "10 Gb AV link");
+    case "control-io":
+      return !(answers["control-interface"] === "control-serial" && value === "RS-232");
+    default: return true;
+  }
+}
 
 export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
   wall: [
@@ -30,7 +149,7 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
         { id: "single-canvas", label: "One image across the wall", detail: "Join displays into one large canvas.", matchTerms: ["video wall", "videowall", "wall processor", "scaling"] },
         { id: "independent-displays", label: "Separate content on each display", detail: "Route different sources to individual screens.", matchTerms: ["matrix", "routed", "independent outputs"] },
         { id: "multiview", label: "Several sources in windows", detail: "Compose multiple live feeds on one canvas.", matchTerms: ["multiview", "multi-view", "windowing", "video wall"] },
-        { id: "led-canvas", label: "Direct-view LED canvas", detail: "Feed an LED processor at its required canvas format.", requiredProductTerms: ["direct-view led", "led processor", "led wall processor"] },
+        { id: "led-canvas", label: "Direct-view LED canvas", detail: "Find a processor for a direct-view LED wall.", requiredProductTerms: ["direct-view led processor", "led processor", "led wall processor"] },
       ],
     },
     {
@@ -49,7 +168,11 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
     {
       id: "matrix-capacity",
       prompt: "How many sources and displays must the matrix connect?",
-      help: "Choose the closest I/O scale. Exact input and output counts still need confirming before specification.",
+      help: "Count each source and each display that needs its own route. Leave any count you do not know blank.",
+      counts: [
+        { id: "matrix-source-count", label: "Sources" },
+        { id: "matrix-display-count", label: "Independently routed displays" },
+      ],
       options: [
         { id: "matrix-small", label: "Up to 4 × 4", detail: "A few sources and displays.", capacity: { inputs: { min: 1, max: 4 }, outputs: { min: 1, max: 4 } } },
         { id: "matrix-medium", label: "5–8 inputs or outputs", detail: "A mid-size matrix with multiple routes.", capacity: { inputs: { min: 5, max: 8 }, outputs: { min: 5, max: 8 }, mode: "any" } },
@@ -58,38 +181,41 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
       ],
     },
     {
-      id: "matrix-routing",
-      prompt: "How should the outputs behave?",
-      help: "This separates independent matrix routing from mirrored distribution and hybrid use.",
+      id: "matrix-transport",
+      prompt: "How will the matrix connect to the displays?",
+      help: "Choose the connections the matrix must provide for the routed displays.",
       options: [
-        { id: "matrix-independent", label: "Route sources independently", detail: "Each display can show a different selected source.", matchTerms: ["matrix", "routed", "independent", "multi-input"] },
-        { id: "matrix-mirrored", label: "Show the same source on all displays", detail: "One source is distributed to several outputs.", matchTerms: ["splitter", "distribution amplifier", "mirrored", "1x4", "1x8"] },
-        { id: "matrix-hybrid", label: "Both, depending on the display", detail: "Some outputs mirror while others route independently.", matchTerms: ["matrix", "mirrored", "routed", "hybrid"] },
-        { id: "matrix-routing-unknown", label: "Not confirmed yet", detail: "Keep output behaviour open for review." },
+        { id: "matrix-transport-hdmi", label: "Direct HDMI", detail: "Run HDMI from the matrix to each display.", requiredRoutedTransport: true },
+        { id: "matrix-transport-hdbaset", label: "HDBaseT receivers", detail: "Use category cabling to a receiver at each display.", requiredRoutedTransport: true },
+        { id: "matrix-transport-mixed", label: "A mix of HDMI and HDBaseT", detail: "Use direct HDMI for some displays and receivers for others.", requiredRoutedTransport: true },
+        { id: "matrix-transport-networkhd", label: "NetworkHD", detail: "Use the matrix’s native AV-over-IP output.", requiredRoutedTransport: true },
+        { id: "matrix-transport-unknown", label: "Not confirmed yet", detail: "Keep display connections open." },
       ],
     },
   ],
   extend: [
     {
       id: "extend-signal",
-      prompt: "Which signal needs to travel farther?",
-      help: "AV, USB and combined KVM paths use different extension products and distance limits.",
+      prompt: "What needs to reach the other end?",
+      help: "Think about what plugs in at each end. Picture and USB can travel together if the job needs both.",
       options: [
-        { id: "extend-video", label: "Video only", detail: "Carry HDMI or another video signal to a remote display.", matchTerms: ["hdmi extender", "video extender", "hdbaset", "transmitter", "receiver"] },
-        { id: "extend-usb", label: "USB peripherals", detail: "Reach a camera, touch display or other remote USB device.", matchTerms: ["usb extender", "usb extension", "usb host", "usb device", "usb 3"] },
-        { id: "extend-av-usb", label: "Video and USB together", detail: "Extend a laptop or PC connection with KVM.", matchTerms: ["kvm extender", "usb kvm", "usb 2.0", "hdbaset"] },
+        { id: "extend-video", label: "HDMI video only", detail: "Connect an HDMI source to a remote display.", matchTerms: ["hdmi extender"] },
+        { id: "extend-av-usb", label: "HDMI and USB together", detail: "Carry the picture and connect remote peripherals.", matchTerms: ["kvm extender", "usb kvm"] },
+        { id: "extend-usb", label: "USB data only", detail: "Reach a camera, touch display or other USB device.", matchTerms: ["usb extender", "usb extension", "usb host", "usb device"] },
+        { id: "extend-other-video", label: "Other video signal", detail: "Carry DisplayPort, USB-C video or SDI.", matchTerms: ["displayport", "usb-c video", "sdi"] },
         { id: "extend-other", label: "Audio or control", detail: "Carry an audio or control connection to another location.", matchTerms: ["audio extension", "rs-232", "ir passthrough", "control"] },
       ],
     },
     {
       id: "extend-distance",
-      prompt: "What is the approximate cable distance?",
-      help: "Choose a rough range. Verify the product’s supported distance at the required resolution and cable type.",
+      prompt: "How far does the cable need to run?",
+      help: "Choose an approximate range or enter the cable length if you know it.",
+      counts: [{ id: "extend-run-metres", label: "Cable length in metres (optional)" }],
       options: [
-        { id: "extend-short", label: "Up to 15 m", detail: "Short in-room run.", matchTerms: ["15m", "15 m", "10m", "10 m", "5m", "5 m"] },
-        { id: "extend-medium", label: "15–100 m", detail: "Across a room or between nearby spaces.", matchTerms: ["35m", "35 m", "70m", "70 m", "100m", "100 m"] },
-        { id: "extend-long", label: "More than 100 m", detail: "Long run; fibre or network transport may be needed.", matchTerms: ["fibre", "fiber", "optical", "networkhd", "av over ip"] },
-        { id: "extend-distance-unknown", label: "Not measured yet", detail: "Confirm the route and length on site." },
+        { id: "extend-40", label: "Up to 40 m", detail: "Filter for a run of up to 40 metres.", cableReach: { metres: 40 } },
+        { id: "extend-70", label: "Up to 70 m", detail: "Filter for a run of up to 70 metres.", cableReach: { metres: 70 } },
+        { id: "extend-100", label: "Up to 100 m", detail: "Filter for a run of up to 100 metres.", cableReach: { metres: 100 } },
+        { id: "extend-long", label: "More than 100 m", detail: "Enter the cable length if you know it.", cableReach: { metres: 100, exclusive: true } },
       ],
     },
   ],
@@ -103,17 +229,6 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
         { id: "duplicate-three-four", label: "3–4 displays", detail: "Small multi-screen distribution.", capacity: { outputs: { min: 3, max: 4 } } },
         { id: "duplicate-five-plus", label: "5 or more", detail: "Larger distribution or a networked approach.", capacity: { outputs: { min: 5 } } },
         { id: "duplicate-count-unknown", label: "Not confirmed yet", detail: "Keep output quantity open until the display count is known." },
-      ],
-    },
-    {
-      id: "duplicate-behaviour",
-      prompt: "Should every display show the same thing?",
-      help: "If displays need different sources, a matrix may fit better than a duplicator.",
-      options: [
-        { id: "duplicate-same", label: "Yes, identical picture everywhere", detail: "One selected source is mirrored to all outputs.", matchTerms: ["splitter", "duplicator", "distribution amplifier", "mirrored"] },
-        { id: "duplicate-different", label: "No, displays need different sources", detail: "Each output must select its own source.", matchTerms: ["matrix", "routed", "independent outputs"] },
-        { id: "duplicate-some", label: "A mix of shared and separate feeds", detail: "Some screens mirror; others need independent selection.", matchTerms: ["matrix", "hybrid", "routed", "mirrored"] },
-        { id: "duplicate-behaviour-unknown", label: "Not confirmed yet", detail: "Confirm whether the picture is shared or independently selected." },
       ],
     },
   ],
@@ -135,7 +250,7 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
       help: "Confirm bandwidth, latency and switch requirements with the customer’s IT team.",
       options: [
         { id: "network-one-gig", label: "Standard 1 Gb network", detail: "Use a system designed for the available network capacity.", matchTerms: ["1gb", "1 gb", "gigabit", "networkhd 100"] },
-        { id: "network-ten-gig", label: "10 Gb or higher", detail: "Higher-bandwidth network infrastructure is available.", matchTerms: ["10gb", "10 gb", "10-gigabit", "networkhd 600"] },
+        { id: "network-ten-gig", label: "Use a 10 Gb AV network", detail: "Screen for equipment with a 10GbE AV link.", matchTerms: ["10gb", "10 gb", "10-gigabit", "networkhd 600"] },
         { id: "network-latency", label: "Very low latency is essential", detail: "Prioritize latency and image performance.", matchTerms: ["zero delay", "zero latency", "uncompressed", "10gb"] },
         { id: "network-performance-unknown", label: "Not confirmed yet", detail: "Ask IT to confirm switch and bandwidth capability." },
       ],
@@ -165,30 +280,7 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
       ],
     },
   ],
-  present: [
-    {
-      id: "presentation-connection",
-      prompt: "How will people connect their devices?",
-      help: "Choose the expected presentation inputs; this drives the required switching or collaboration product.",
-      options: [
-        { id: "presentation-usbc", label: "USB-C cable", detail: "One cable for video and, if supported, laptop charging or USB data.", matchTerms: ["usb-c", "usbc", "power delivery", "charging"] },
-        { id: "presentation-hdmi", label: "HDMI cable", detail: "A direct wired video input from a laptop or source.", matchTerms: ["hdmi", "presentation switcher"] },
-        { id: "presentation-wireless", label: "Wireless sharing", detail: "Users present without plugging in a video cable.", matchTerms: ["wireless presentation", "wireless", "casting", "byod"] },
-        { id: "presentation-mixed", label: "A mix of wired and wireless", detail: "Support several ways to present in one system.", matchTerms: ["wireless", "usb-c", "hdmi", "byod"] },
-      ],
-    },
-    {
-      id: "presentation-sharing",
-      prompt: "What should happen when more than one person presents?",
-      help: "This distinguishes a simple input switch from a system that manages multiple contributors.",
-      options: [
-        { id: "presentation-one-at-time", label: "One presenter at a time", detail: "Users take turns sharing to the display.", matchTerms: ["switcher", "presentation"] },
-        { id: "presentation-multiple", label: "Several sources visible together", detail: "Show multiple contributors on one screen.", matchTerms: ["multiview", "multi-view", "windowing"] },
-        { id: "presentation-usb-room", label: "Share room USB devices too", detail: "Connect cameras or room peripherals to the user’s laptop.", matchTerms: ["usb-c", "usb host", "usb device", "kvm"] },
-        { id: "presentation-sharing-unknown", label: "Not confirmed yet", detail: "Confirm the presenter workflow with the customer." },
-      ],
-    },
-  ],
+  present: presentationWorkflowQuestions({}),
   sound: [
     {
       id: "audio-function",
@@ -214,17 +306,7 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
     },
   ],
   usb: [
-    {
-      id: "usb-standard",
-      prompt: "What kind of USB devices must work?",
-      help: "Bandwidth and device type matter: a keyboard, camera and storage device do not have the same USB requirements.",
-      options: [
-        { id: "usb-two", label: "USB 2.0 peripherals", detail: "Keyboard, mouse, touch control or basic conferencing devices.", matchTerms: ["usb 2.0", "usb 2", "usb peripheral", "usb host"] },
-        { id: "usb-three", label: "USB 3.x camera or storage", detail: "Higher-speed devices need a compatible USB path.", matchTerms: ["usb 3", "5gbps", "10gbps", "usb 3.0"] },
-        { id: "usb-c-dock", label: "USB-C laptop connection", detail: "Check whether video, USB data and charging must share the link.", matchTerms: ["usb-c", "usbc", "power delivery", "charging"] },
-        { id: "usb-standard-unknown", label: "Not confirmed yet", detail: "Identify the device and its USB speed requirement." },
-      ],
-    },
+    usbStandardQuestion,
     {
       id: "usb-topology",
       prompt: "How should hosts and USB devices connect?",
@@ -254,7 +336,7 @@ export const finderWorkflows: Record<FinderNeed, FinderWorkflowQuestion[]> = {
       prompt: "Which control interface is required?",
       help: "Check the exact interface on both the controller and the equipment being operated.",
       options: [
-        { id: "control-serial", label: "RS-232 serial", detail: "Direct serial commands between products.", matchTerms: ["rs-232", "rs232", "serial control"] },
+        { id: "control-serial", label: "RS-232 serial", detail: "Direct serial commands between products.", requiredFeature: { id: "control-io", value: "RS-232" } },
         { id: "control-ir", label: "IR or relay", detail: "Infrared commands, contact closure or GPIO.", matchTerms: ["ir control", "infrared", "relay", "gpio"] },
         { id: "control-ip", label: "IP / Ethernet", detail: "Commands travel over the network.", matchTerms: ["telnet", "ip control", "ethernet control", "web ui"] },
         { id: "control-interface-unknown", label: "Not confirmed yet", detail: "Confirm available control ports and protocols." },

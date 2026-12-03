@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildProductTopologyProfile } from "./productTopology";
 import { buildRoomSchematicSvg } from "./roomSchematic";
+import { resolveProductLifecycle } from "./wyrestormProductLifecycle";
 import {
   inferProductRole,
   type ProductNarrative,
@@ -54,7 +55,8 @@ const narrative: ProductNarrative = {
 };
 
 describe("product topology", () => {
-  it("models HALO-90 as a USB-C docking conference product, not an amplifier", () => {
+  it("preserves the docking topology for discontinued HALO-90 hardware in existing rooms", () => {
+    expect(resolveProductLifecycle("HALO-90").recommendable).toBe(false);
     const halo90 = product();
     const profile = buildProductTopologyProfile(halo90, narrative);
     const svg = buildRoomSchematicSvg({ sku: "HALO-90", profile });

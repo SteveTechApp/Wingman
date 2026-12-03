@@ -36,7 +36,7 @@
     "input": "MMX4x2-HDMI",
     "brand": "Lightware",
     "outcomeNotNone": true,
-    "leadPattern": "^(?:MX-0402-MST|EXP-MX-0402-H2)$",
+    "leadPattern": "^(?:MX-0402-MST-V2|EXP-MX-0402-H2)$",
     "requiredAnyPatterns": ["0402", "4X2"],
     "forbiddenTopNPatterns": [
       { "pattern": "^MX-0808", "topN": 4 }

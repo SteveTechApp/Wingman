@@ -30,6 +30,10 @@ const mediaStreams = new Set<MediaStream>();
 
 let microphoneBlockedUntil = 0;
 
+export function isMicrophoneRestartBlocked(): boolean {
+  return Date.now() < microphoneBlockedUntil;
+}
+
 function stopAllMicrophoneCapture(): void {
   microphoneBlockedUntil = Date.now() + 3000;
 
@@ -79,7 +83,7 @@ function wrapSpeechRecognitionConstructor(key: "SpeechRecognition" | "webkitSpee
     const originalAbort = recognition.abort.bind(recognition);
 
     recognition.start = () => {
-      if (Date.now() < microphoneBlockedUntil) {
+      if (isMicrophoneRestartBlocked()) {
         return;
       }
 
@@ -256,5 +260,3 @@ function installMicrophoneSafety(): void {
 }
 
 installMicrophoneSafety();
-
-export {};

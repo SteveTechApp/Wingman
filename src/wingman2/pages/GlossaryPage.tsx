@@ -53,8 +53,9 @@ export function GlossaryPage() {
     }
 
     const requestedValue = normalise(requestedTerm);
-    const target = AV_GLOSSARY_TERMS.find((term) =>
-      [term.id, term.term, term.acronym ?? "", ...term.aliases]
+    const target = AV_GLOSSARY_TERMS.find((term) => normalise(term.id) === requestedValue)
+      ?? AV_GLOSSARY_TERMS.find((term) =>
+      [term.term, term.acronym ?? "", ...term.aliases]
         .map(normalise)
         .includes(requestedValue),
     );
@@ -290,6 +291,14 @@ export function GlossaryPage() {
                 ))}
               </ul>
             </section>
+
+            {selectedTerm.referenceNote ? <p className="wm-ui-copy mt-3 text-sm">{selectedTerm.referenceNote}</p> : null}
+            {selectedTerm.sources?.length ? <section className="mt-3 text-sm">
+              <h3>Primary sources</h3>
+              <ul>{selectedTerm.sources.map((source) => (
+                <li key={source}><a href={source} target="_blank" rel="noreferrer">{new URL(source).hostname}</a></li>
+              ))}</ul>
+            </section> : null}
 
             <section className="wm-glossary-related">
               <h3>Related terms</h3>

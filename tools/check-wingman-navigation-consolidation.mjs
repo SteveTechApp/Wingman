@@ -13,14 +13,6 @@ function assert(condition, message) {
   }
 }
 
-function hasRouteAction(source, routeKey) {
-  return new RegExp(`routeAction\\(\\s*["']${routeKey}["']`).test(source);
-}
-
-function countMatches(source, pattern) {
-  return Array.from(source.matchAll(pattern)).length;
-}
-
 const failures = [];
 
 const routes = read("src/wingman2/app/routes.tsx");
@@ -39,28 +31,12 @@ const discoveryInterview = read("src/wingman2/pages/discovery/DiscoveryGuidedInt
 const routeImports = Array.from(routes.matchAll(/\.\.\/pages\//g));
 const knownRouteKeys = new Set(routeManifest.map((route) => route.key));
 const salesHelperRouteKeys = Array.from(
-  salesHelperPage.matchAll(/routeKey:\s*["']([^"']+)["']/g),
+  salesHelperPage.matchAll(/routeCatalogByKey\.(\w+)\.path/g),
   (match) => match[1],
 );
 const primaryNavBlock = routeCatalog.match(
   /export const consolidatedPrimaryNavKeys = \[([\s\S]*?)\]\s+as const/,
 )?.[1] ?? "";
-const salesHelperDiscoveryRoutes = countMatches(
-  salesHelperPage,
-  /routeKey:\s*["']discovery["']/g,
-);
-const salesHelperDiscoverySeeds = countMatches(
-  salesHelperPage,
-  /discoverySeed:\s*/g,
-);
-// A card can carry context into Discovery either as a free-text note
-// (discoverySeed) or, when it needs to pre-answer a real question and jump
-// the wizard forward, as a full hand-off (handoff:) - both satisfy "this
-// card doesn't dump the rep on a blank Discovery step 1".
-const salesHelperHandoffs = countMatches(
-  salesHelperPage,
-  /\n\s*handoff:\s*\{/g,
-);
 
 assert(
   routeImports.length >= 20,
@@ -95,24 +71,17 @@ assert(
 );
 
 assert(
-  navigationHub.includes("Product-specific call") &&
-    navigationHub.includes("Discovery / requirement capture") &&
-    navigationHub.includes("Call-out day") &&
-    navigationHub.includes("Escalation check"),
-  "Call Coach is missing expected sales-facing grouping terms.",
+  navigationHub.includes("return <SalesHelperPage />") &&
+    salesHelperPage.includes("Plan a sales call") &&
+    salesHelperPage.includes("Understand a customer request") &&
+    salesHelperPage.includes("coachCustomerRequest("),
+  "Call Coach should offer both sales tasks in place.",
 );
 
 assert(
-  hasRouteAction(navigationHub, "productCallCards") &&
-    hasRouteAction(navigationHub, "discovery") &&
-    hasRouteAction(navigationHub, "salesHelper") &&
-    hasRouteAction(navigationHub, "support"),
-  "Call Coach should link to Product Call Cards, Discovery, Sales Helper and Support.",
-);
-
-assert(
-  !hasRouteAction(navigationHub, "callCards"),
-  "Call Coach should not visibly link back to the legacy Call Cards route.",
+  salesHelperPage.includes('aria-label="Related tools"') &&
+    ["productCallCards", "discovery", "productFinder", "ingest"].every(key => salesHelperRouteKeys.includes(key)),
+  "Call Coach should link to live tools from the related section.",
 );
 
 assert(
@@ -129,7 +98,7 @@ assert(
 
 assert(
   ['"dashboard"', '"discovery"', '"products"', '"compare"', '"responsePack"', '"projects"'].every((key) => primaryNavBlock.includes(key)) &&
-    !['"callCoach"', '"documents"', '"templates"', '"learn"', '"profile"'].some((key) => primaryNavBlock.includes(key)),
+    !['"visualDesigner"', '"callCoach"', '"documents"', '"templates"', '"learn"', '"profile"'].some((key) => primaryNavBlock.includes(key)),
   "Primary navigation should contain only Home, Opportunities, Products, Compare, Responses and Projects.",
 );
 
@@ -149,8 +118,7 @@ assert(
 );
 
 assert(
-  salesHelperPage.includes("routeCatalogByKey") &&
-    salesHelperPage.includes("type WingmanRouteKey"),
+  salesHelperPage.includes('from "../app/routeCatalog"'),
   "Sales Helper should use the governed route catalogue instead of hard-coded route strings.",
 );
 
@@ -168,7 +136,7 @@ assert(
 );
 
 assert(
-  !salesHelperRouteKeys.includes("callCoach"),
+  !["callCoach", "callCards", "salesHelper", "support"].some(key => salesHelperRouteKeys.includes(key)),
   "Sales Helper must not link back to Call Coach and create a circular workflow.",
 );
 
@@ -178,22 +146,15 @@ assert(
 );
 
 assert(
-  salesHelperDiscoveryRoutes >= 4 &&
-    salesHelperDiscoverySeeds + salesHelperHandoffs >= salesHelperDiscoveryRoutes,
-  "Every Discovery-led Sales Helper card should carry a distinct conversation seed or hand-off into Discovery.",
-);
-
-assert(
   salesHelperPage.includes("wingman:use-call-notes-in-discovery") &&
-    salesHelperPage.includes("sessionStorage.setItem") &&
-    salesHelperPage.includes("navigate(routeCatalogByKey[card.routeKey].path)"),
-  "Sales Helper is not wiring its selected conversation context into the next workflow.",
+    salesHelperPage.includes("sessionStorage.setItem(DISCOVERY_NOTE_KEY, draft.interpretedNotes)"),
+  "Call Coach should carry the original customer notes into Discovery.",
 );
 
 assert(
-  uiMode.includes('label: "Focused view"') && uiMode.includes('label: "Expert view"') &&
+  uiMode.includes('label: "Simplified view"') && uiMode.includes('label: "Expert view"') &&
     uiModeToggle.includes("UI_MODE_PRESENTATION.guided.label") && uiModeToggle.includes("UI_MODE_PRESENTATION.unguided.label"),
-  "Interface scope must use the central Focused view / Expert view labels.",
+  "Interface scope must use the central Simplified view / Expert view labels.",
 );
 
 assert(
@@ -222,5 +183,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `[navigation-consolidation] Verified ${routeImports.length} manifest routes, consolidated hub pages, governed Sales Helper handoffs, and legacy Call Cards redirect policy.`,
+  `[navigation-consolidation] Verified ${routeImports.length} manifest routes, consolidated hub pages, in-page Call Coach tasks and related tools, and legacy Call Cards redirect policy.`,
 );

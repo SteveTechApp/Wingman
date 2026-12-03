@@ -40,9 +40,18 @@ describe("IngestPage error handling", () => {
     fireEvent.change(screen.getByPlaceholderText(/Paste the email, RFQ text/i), {
       target: { value: BLUSTREAM_PACIFIC_EMAIL_FIXTURE },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Decode pasted request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
 
     expect(screen.getByText("Not saved to a project.")).not.toBeNull();
     expect(readProjectStore().projects.every((project) => project.isDemo)).toBe(true);
+  });
+
+  it("shows zero captured requirements without inferring a camera workflow from follow-ups", () => {
+    renderIngestPage();
+    fireEvent.change(screen.getByLabelText("Customer wording"), { target: { value: "We need some help." } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
+
+    expect(screen.getByRole("heading", { name: "0 captured" })).not.toBeNull();
+    expect(screen.queryByText(/Camera, capture or streaming workflow/)).toBeNull();
   });
 });

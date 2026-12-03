@@ -47,7 +47,7 @@ project record keeps what was captured and the response reads it.
 
 ## Home
 
-Home offers the six jobs a rep starts from, and continues your recent work:
+Home offers several ways to start and lets you continue recent work.
 
 | Action | What it starts |
 | --- | --- |
@@ -61,6 +61,33 @@ Home offers the six jobs a rep starts from, and continues your recent work:
 Recent projects on Home carry their stage and a **Continue** action that returns
 you to the exact place you left. Projects with survey work outstanding are
 counted on the Projects entry, so you see that work before opening the list.
+
+## Decode a request
+
+Dictate, upload a voice note, select readable documents, or add photos and
+diagrams from the capture controls above **Customer wording**. Use **Request
+type** before decoding text or selecting a readable document. The default
+detects product lists automatically. RFQs and BOMs use product-line review,
+and direct competitor comparison opens Compare when a SKU is found.
+
+## Discovery drawings
+
+Capture the room and equipment in Discovery, then choose **Review drawings**
+from the review step in Simplified or Expert view.
+
+1. In the site survey, record the room width, length and height.
+2. In **Equipment and cabling**, record each equipment unit, its location and
+   SKU if known. In the room planner, place each unit and plot the cable
+   waypoints. Record the endpoint ports, transport, signal services, measured
+   length and slack where available.
+3. Open **Schematic** to review signal flow or **3D room model** to orbit the
+   surveyed layout. The capture checks show what still needs attention and
+   link back to the relevant Discovery section. Furniture and equipment
+   shapes are indicative.
+4. Choose **Download SVG** to take a drawing outside Wingman, or **Save to
+   proposal visuals** to save an independent review copy. The 3D SVG captures
+   the current camera view.
+
 
 ## 1. Start with the room, not the catalogue
 
@@ -143,7 +170,7 @@ Projects.
   a search miss. HDMI and USB cables are hidden from general results; select the
   Cable role or search for a cable to find them. Including accessories alone does
   not add cables.
-- **Product Call Cards** are the Focused view of the product workspace. They
+- **Product Call Cards** are the Simplified view of the product workspace. They
   carry SKU-specific facts, use cases and customer wording, and stay available
   on a phone in the room. Switch to **Expert view** to keep that product while
   opening its technical, competitor and design-fit detail.

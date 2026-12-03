@@ -1,4 +1,15 @@
 import { SchematicNodeKind, SchematicProductBrief } from "./schematicTypes";
+import { resolveProductTechnicalData } from "../governedProductTechnicalData";
+
+/** Exact-profile evidence of a paired HDMI/HDBaseT kit. A standalone TX or RX cannot satisfy both ports. */
+export function isHdBaseTVideoKit(sku: string): boolean {
+  if (!/^EX-/i.test(sku)) return false;
+  const profile = resolveProductTechnicalData({ sku });
+  return profile.productClass === "HDBASET" &&
+    profile.transport.some((transport) => /HDBaseT/i.test(transport)) &&
+    profile.ioSummary.some((port) => /HDMI.*input.*\bTX:/i.test(port)) &&
+    profile.ioSummary.some((port) => /HDMI.*output.*\bRX:/i.test(port));
+}
 
 export function normaliseSku(sku: string): string {
   return sku.trim().toUpperCase().replace(/\s+/g, "-");

@@ -2,6 +2,14 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GovernedProfileBrowser } from "./GovernedProfileBrowser";
 
+vi.mock("../../lib/productIntelligenceIndexCache", () => ({ loadProductIntelligenceDetail: vi.fn().mockResolvedValue(null) }));
+
+function openAdvanced() {
+  fireEvent.click(screen.getByText("Advanced profile editor"));
+}
+
+afterEach(() => sessionStorage.clear());
+
 // These tests exercise component BEHAVIOUR (download deferral, dialog editing,
 // admin confirmation), not the governed dataset - dataset coverage belongs to
 // the data gates (check:technical-data and friends). Rendering the full
@@ -35,7 +43,12 @@ vi.mock("../../../../data/governance/wyrestorm-technical-profiles.json", () => (
         dependencies: [],
         checks: [],
         warnings: [],
-        evidence: [{ sourceType: "manufacturer", sourceUrl: "https://wyrestorm.com/amp-2120", reviewedOn: "2026-09-01" }],
+        evidence: [{
+          sourceType: "manufacturer",
+          sourceUrl: "https://wyrestorm.com/amp-2120",
+          reviewedOn: "2026-09-01",
+          excerpt: "2 x XLR/TRS balanced inputs with 120W DSP output.",
+        }],
       },
       {
         sku: "AMP-260-DNT",
@@ -121,7 +134,7 @@ vi.mock("../../../../data/governance/wyrestorm-technical-profiles.json", () => (
   },
 }));
 
-// The GovernedProfileBrowser download handlers (Export CSV and Save Changes ->
+// The GovernedProfileBrowser download handlers (Export CSV and Download JSON ->
 // JSON) revoke their blob URLs on a later task so the browser can begin the
 // download fetch against a still-live URL. These tests pin that deferral from
 // the component: right after the click the URL must be unrevoked, and once the
@@ -160,7 +173,7 @@ describe("GovernedProfileBrowser download deferral", () => {
     const { createSpy, revokeSpy } = installBlobSpies("blob:wingman-test-governed-json");
     render(<GovernedProfileBrowser />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Download JSON" }));
 
     expect(createSpy).toHaveBeenCalledTimes(1);
     expect(createSpy).toHaveBeenCalledWith(expect.any(Blob));
@@ -189,23 +202,63 @@ describe("GovernedProfileBrowser download deferral", () => {
     expect(reviewRequired.getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("reads the captured evidence excerpt with its source in the expanded row", () => {
+    render(<GovernedProfileBrowser />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand AMP-2120 details" }));
+    expect(screen.getByText("2 x XLR/TRS balanced inputs with 120W DSP output.")).toBeVisible();
+    expect(screen.getByRole("link", { name: "https://wyrestorm.com/amp-2120" })).toHaveAttribute(
+      "href",
+      "https://wyrestorm.com/amp-2120",
+    );
+  });
+
   it("opens a dedicated record workspace from each row action", () => {
     render(<GovernedProfileBrowser />);
 
     fireEvent.click(screen.getByRole("button", { name: "Edit AMP-2120" }));
     expect(screen.getByRole("dialog", { name: "AMP-2120" })).not.toBeNull();
     const editor = screen.getByLabelText("Edit AMP-2120 profile");
+    openAdvanced();
     fireEvent.change(within(editor).getByLabelText("Role"), { target: { value: "Updated amplifier role" } });
     fireEvent.click(within(editor).getByRole("button", { name: "Apply edit" }));
 
     expect(screen.getByText("Updated amplifier role")).not.toBeNull();
   });
 
+  it("keeps applied edits for the same workspace after a remount", () => {
+    const view = render(<GovernedProfileBrowser workspaceId="review-workspace" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit AMP-2120" }));
+    openAdvanced();
+    fireEvent.change(screen.getByLabelText("Role"), { target: { value: "Local amplifier edit" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply edit" }));
+    view.unmount();
+
+    const restored = render(<GovernedProfileBrowser workspaceId="review-workspace" />);
+    expect(screen.getByText("Local amplifier edit")).toBeInTheDocument();
+    restored.unmount();
+    render(<GovernedProfileBrowser workspaceId="another-workspace" />);
+    expect(screen.queryByText("Local amplifier edit")).not.toBeInTheDocument();
+  });
+
+  it("selects matching profiles without dropping selections from another filter", () => {
+    render(<GovernedProfileBrowser />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select AMP-2120" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Search governed profiles" }), { target: { value: "APO-COM-MIC" } });
+    const selectAll = screen.getByRole("checkbox", { name: "Select all matching profiles" });
+    expect(selectAll).not.toBeChecked();
+    fireEvent.click(selectAll);
+    expect(screen.getByRole("checkbox", { name: "Select APO-COM-MIC" })).toBeChecked();
+    expect(screen.getByText("2 selected (1 outside these filters)")).toBeInTheDocument();
+  });
+
   it("provides the complete SKU record and validates full-record edits", () => {
     render(<GovernedProfileBrowser />);
     fireEvent.click(screen.getByRole("button", { name: "Edit AMP-2120" }));
+    openAdvanced();
 
     const fullRecord = screen.getByLabelText("Full record JSON for AMP-2120") as HTMLTextAreaElement;
+    fireEvent.click(screen.getByText("Advanced JSON and unrecognised fields"));
     const record = JSON.parse(fullRecord.value);
     expect(record).toMatchObject({ sku: "AMP-2120", productClass: "AUDIO" });
     expect(Object.keys(record).length).toBeGreaterThan(10);
@@ -220,6 +273,7 @@ describe("GovernedProfileBrowser download deferral", () => {
   it("formats nested product data as logical form containers and writes it back to JSON", () => {
     render(<GovernedProfileBrowser />);
     fireEvent.click(screen.getByRole("button", { name: "Edit AMP-2120" }));
+    openAdvanced();
 
     fireEvent.change(screen.getByLabelText("Audio capabilities for AMP-2120"), { target: { value: "DSP\nBalanced audio\nPaging mute" } });
     const firstConnector = screen.getAllByLabelText("Connector")[0];
@@ -233,6 +287,7 @@ describe("GovernedProfileBrowser download deferral", () => {
   it("offers governed choices and Yes, No or N/A controls while preserving the JSON record", () => {
     render(<GovernedProfileBrowser />);
     fireEvent.click(screen.getByRole("button", { name: "Edit AMP-260-DNT" }));
+    openAdvanced();
 
     const role = screen.getByLabelText("Role") as HTMLInputElement;
     expect(role.getAttribute("list")).toContain("governed-role");
@@ -270,7 +325,7 @@ describe("GovernedProfileBrowser download deferral", () => {
 
     // Toggling the active batch off restores the unscoped summary.
     fireEvent.click(r3);
-    expect(screen.getByText(/governed profiles/)).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Technical profiles" })).toBeDefined();
     expect(screen.queryByText(/governed profiles in R3/)).toBeNull();
 
     // Switching to the product-family grouping swaps the chips for T1-T10.
@@ -382,6 +437,7 @@ describe("GovernedProfileBrowser download deferral", () => {
     const edit = screen.getByRole("button", { name: "Edit APO-COM-MIC" });
     const row = edit.closest("tr");
     fireEvent.click(edit);
+    fireEvent.click(await screen.findByText("Sign published review"));
     expect(screen.getByText("Signed as", { exact: false }).textContent).toContain("admin@example.com");
     fireEvent.click(screen.getByRole("button", { name: "Confirm review and mark verified" }));
 

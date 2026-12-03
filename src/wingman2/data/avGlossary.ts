@@ -1,3 +1,5 @@
+import avStandards from "../../../data/av-standards.json";
+
 // A reference table: the version/standard/grade breakdown a user comes to the
 // glossary to look up (HDMI versions, USB data rates, cable grades and so on).
 // Kept deliberately generic so any term can carry the comparison that actually
@@ -32,9 +34,11 @@ export type AvGlossaryTerm = {
   reference?: AvGlossaryReferenceTable;
   cautions: string[];
   related: string[];
+  sources?: string[];
+  referenceNote?: string;
 };
 
-export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
+const glossaryTerms: AvGlossaryTerm[] = [
   {
     id: "avoip",
     term: "AV-over-IP",
@@ -72,7 +76,7 @@ export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
         },
         {
           label: "Spec 3.0",
-          cells: ["18 Gbps class - 4K60 4:4:4", "Up to 100m", "Visually lossless compression to fit 4K60 down the link"],
+          cells: ["18 Gbps HDMI class - 4K60 4:4:4", "Up to 100m", "Uncompressed video on the specified link and cable"],
         },
         {
           label: "Class A",
@@ -98,7 +102,6 @@ export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
     aliases: ["High Definition Multimedia Interface"],
     plainEnglish: "The common digital connection used between sources, switchers and displays for video and audio.",
     whyItMatters: "Most AV conversations start with HDMI, but the sales requirement is usually routing, distance, reliability or control rather than the connector alone.",
-    inReality: "The version number is really a bandwidth number. What a device can actually show is decided by resolution multiplied by refresh rate multiplied by colour - so 4K60 in full colour needs 18Gbps, and a 10.2Gbps device can only reach 4K at 30Hz. Every device in the chain, including the cable, has to carry the highest number you are promising.",
     reference: {
       caption: "HDMI versions - bandwidth and what it actually reaches",
       rowLabel: "Version",
@@ -112,7 +115,7 @@ export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
         {
           label: "HDMI 2.0",
           cells: ["18 Gbps", "4K at 60Hz with 4:4:4 8-bit colour", "The mainstream commercial AV baseline"],
-          note: "4K60 HDR at 10-bit needs colour to drop to 4:2:0 within this bandwidth.",
+          note: "4K60 10-bit 4:4:4 exceeds this rate. Check the exact supported 4:2:2 or 4:2:0 transport mode.",
         },
         {
           label: "HDMI 2.0a / 2.0b",
@@ -122,10 +125,14 @@ export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
         {
           label: "HDMI 2.1",
           cells: ["48 Gbps", "8K60 or 4K120, and 4K60 HDR with headroom", "eARC, VRR, ALLM, FRL signalling, DSC"],
-          note: "Uses FRL rather than TMDS signalling, so it needs Ultra High Speed certified cable.",
+          note: "Confirm the port’s actual FRL rate and any DSC dependency.",
+        },
+        {
+          label: "HDMI 2.2",
+          cells: ["Up to 96 Gbps", "Depends on FRL rate and DSC support", "Higher-rate FRL and Ultra96 certified cabling"],
         },
       ],
-      footnote: "A source, a display and a cable can each claim a different version. The system runs at the lowest one in the path.",
+      footnote: "Confirm the common signal mode across all ports and the cable's certified rate.",
     },
     cautions: [
       "A simple HDMI cable is rarely the right answer for longer or commercial installs.",
@@ -331,10 +338,10 @@ export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
   },
   {
     id: "poe",
-    term: "PoE / PoH / PoC",
+    term: "Power over Ethernet",
     category: "Power",
-    aliases: ["Power over Ethernet", "Power over HDBaseT", "Power over Cable"],
-    plainEnglish: "Power is sent along the same cable used for network or AV transport, reducing the need for a local power supply.",
+    aliases: ["PoE", "Power over Ethernet", "PoE / PoH / PoC"],
+    plainEnglish: "A compatible Ethernet switch or injector supplies power alongside network data.",
     whyItMatters: "It can simplify installation, but source, cable, endpoint and power budget must all match.",
     cautions: [
       "PoE, PoH and PoC are not automatically interchangeable.",
@@ -781,7 +788,7 @@ export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
       "Do not assume installed cable is fit for 4K - grade, shielding, termination quality and route all matter.",
       "Cable that passes a network test can still fail an AV link; ask whether it was certified, not just 'it works'.",
     ],
-    related: ["HDBaseT", "AV-over-IP", "bandwidth", "PoE / PoH / PoC", "active optical cable"],
+    related: ["HDBaseT", "AV-over-IP", "bandwidth", "Power over Ethernet", "Power over HDBaseT", "active optical cable"],
   },
   {
     id: "hdmi-cable-types",
@@ -883,6 +890,21 @@ export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
     ],
     related: ["chroma subsampling", "HDR", "bandwidth", "resolution and refresh rate", "HDMI"],
   },
+];
+
+const standardsById = new Map(avStandards.map((entry) => [entry.id, entry]));
+export const AV_GLOSSARY_TERMS: AvGlossaryTerm[] = [
+  ...glossaryTerms.map((term) => {
+    const standard = standardsById.get(term.id);
+    return standard ? { ...term, inReality: standard.rule, cautions: [...term.cautions, standard.check], sources: standard.sources } : term;
+  }),
+  ...avStandards.filter(({ id }) => !glossaryTerms.some((term) => term.id === id)).map((entry) => ({
+    id: entry.id, term: entry.term, category: entry.category, aliases: entry.aliases,
+    plainEnglish: entry.rule, whyItMatters: entry.check, cautions: [],
+    related: entry.id === "poh" ? ["HDBaseT", "Power over Ethernet"] : ["AV-over-IP", "Encoder", "Decoder"],
+    sources: entry.sources,
+    referenceNote: entry.referenceNote,
+  })),
 ];
 
 export const AV_GLOSSARY_CATEGORIES = Array.from(

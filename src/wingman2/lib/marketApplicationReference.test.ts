@@ -1,0 +1,147 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { discoveryBriefToFinderNeed } from "../data/workflowHandoff";
+import { compileDiscoveryBrief } from "../pages/discovery/discoveryBriefBuilder";
+import { getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import type { DiscoveryAnswers } from "../pages/discovery/discoveryTypes";
+import { buildSystemDesign } from "./discoverySystemDesign";
+import { marketApplicationReference } from "./marketApplicationReference";
+import { clearProductIntelligenceIndexCache } from "./productIntelligenceIndexCache";
+import { normaliseProjectTopology } from "./projectTopology";
+import { loadRecommendationsDecisionBoundary } from "./recommendationsDecisionBoundary";
+
+function compile(answers: DiscoveryAnswers, topology = normaliseProjectTopology({})) {
+  const application = String(answers.opportunity);
+  const questions = getVisibleDiscoveryQuestions(application, answers);
+  return compileDiscoveryBrief({
+    answers, topology, notes: {}, discoveryQuestions: questions, modeQuestions: questions,
+    basicQuestionIds: new Set(), progressiveMode: "expert", selectedApplication: application,
+    capturedSummary: [], opportunityDescription: "", clientName: "", contactName: "", siteName: "",
+    budgetLevel: "", timeline: "", completionPercent: 80, confirmedSteps: {}, confidenceByStep: {},
+    confidenceScoresByStep: {}, decisionIntegrity: { canProceedToRecommendation: true, issues: [] },
+  });
+}
+
+function referenceFor(brief: ReturnType<typeof compile>) {
+  return marketApplicationReference(brief, buildSystemDesign(brief).architecture);
+}
+
+const classroom: DiscoveryAnswers = {
+  market: "education", environment: "classroom", opportunity: "classroom",
+  scale: "single-room", "network-path": "no-network-distribution",
+  sources: "two-four-sources", "source-count-exact": "4",
+  "byod-connection-points": ["byod-usbc-input"],
+  displays: "two-displays", "display-count-exact": "2",
+  "display-behaviour": ["independent-routing-per-display"],
+  "signal-standard": ["1080p-standard-hdmi"],
+  "uc-purpose": ["video-conferencing"], "uc-platform": ["microsoft-teams-room"],
+  "mtr-av-integration": "mtr-feed-to-av-only", "uc-camera": ["fixed-usb-camera"],
+  "uc-camera-count": "one-camera",
+};
+
+const sportsVenue: DiscoveryAnswers = {
+  market: "hospitality", environment: "sports", opportunity: "hospitality",
+  "network-path": "dedicated-av-lan", "avoip-profile": "multiview-avoip",
+  sources: "two-four-sources", "source-count-exact": "4",
+  displays: "one-display", "display-count-exact": "1",
+  "display-behaviour": ["multiview-on-one-output"], "multiview-destination": ["multiview-single-display"],
+  "multiview-operation": ["two-four-simultaneous"],
+  "signal-standard": ["1080p-standard-hdmi"],
+};
+
+beforeAll(() => {
+  vi.stubGlobal("fetch", vi.fn(async (request: string | URL | Request) => {
+    const path = String(request);
+    if (path.startsWith("/product-intelligence-")) {
+      return new Response(readFileSync(join(process.cwd(), "public", path), "utf8"));
+    }
+    return Response.json({ records: [] });
+  }));
+  clearProductIntelligenceIndexCache();
+});
+
+describe("brochure schematics applied to captured Discovery", () => {
+  it("uses the current dual-display classroom matrix and leaves an unapproved bar out of the selection", async () => {
+    const brief = compile(classroom);
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.marketReference?.title).toBe("Dual-display Teams classroom");
+    const leads = Object.fromEntries(result.systemSlots.map(entry => [entry.slot.kind, entry.candidates[0]?.sku]));
+    expect(leads).toMatchObject({ matrix: "MX-0402-MST-V2" });
+    expect(result.systemSlots.flatMap(entry => entry.candidates.map(decision => decision.sku))).not.toContain("HALO-VX10-V2");
+    expect(result.design.slots.some(slot => slot.kind === "presentation-core")).toBe(false);
+    expect(result.systemSlots.find(entry => entry.slot.kind === "microphone")?.ucCovered).toBe(true);
+    expect(brief.roomModel?.cameraRouting).toEqual(["Send to the call"]);
+    expect(brief.discoveryAnswers?.["uc-camera-routing"]).toBeUndefined();
+  });
+
+  it("keeps standalone Teams and unknown display count out of the classroom combination", () => {
+    expect(referenceFor(compile({ ...classroom, "mtr-av-integration": "standalone-mtr" }))).toBeUndefined();
+    expect(referenceFor(compile({ ...classroom, "display-count-exact": "", displays: "three-eight-displays" }))).toBeUndefined();
+  });
+
+  it("recognises the local classroom from its AV workflow without a separate network answer", () => {
+    expect(referenceFor(compile({ ...classroom, "network-path": "", "source-count-exact": "" }))?.title).toBe("Dual-display Teams classroom");
+    expect(referenceFor(compile({ ...classroom, "network-path": "dedicated-av-lan" }))).toBeUndefined();
+  });
+
+  it("uses a coherent NetworkHD 100 combination for a single confirmed multiview destination", async () => {
+    const brief = compile(sportsVenue);
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.marketReference?.source).toContain("PDF page 7");
+    expect(result.systemSlots.map(entry => [entry.slot.kind, entry.candidates[0]?.sku, entry.slot.quantity])).toEqual([
+      ["avoip-encoder", "NHD-120-TX", 4],
+      ["multiview", "NHD-150-RX", 1],
+      ["avoip-control", "NHD-CTL-PRO-V2", 1],
+    ]);
+  });
+
+  it("does not size multiple composed outputs from the sports venue example", () => {
+    expect(referenceFor(compile({ ...sportsVenue, "network-path": "no-network-distribution" }))).toBeUndefined();
+    const mixed = compile({ ...sportsVenue, displays: "two-displays", "display-count-exact": "2" });
+    expect(referenceFor(mixed)?.preferred).toEqual({});
+  });
+
+  it("matches a divided room only when the open and closed partition modes are captured", () => {
+    const answers = { market: "corporate", environment: "divisible", opportunity: "meeting-room",
+      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500" };
+    expect(referenceFor(compile(answers))).toBeUndefined();
+    const topology = normaliseProjectTopology({ operatingModes: [
+      { id: "separate", name: "Separate", partitionState: "closed" },
+      { id: "combined", name: "Combined", partitionState: "open" },
+    ] });
+    expect(referenceFor(compile(answers, topology))?.networkSeries).toBe("500");
+  });
+
+  it("resolves the manufacturer’s matched NetworkHD 500 roles for a distributed lecture theatre", async () => {
+    const brief = compile({ market: "education", environment: "lecture", opportunity: "classroom",
+      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500",
+      sources: "two-four-sources", "source-count-exact": "2", displays: "three-eight-displays", "display-count-exact": "5",
+      "display-behaviour": ["independent-routing-per-display"], "signal-standard": ["1080p-standard-hdmi"] });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.marketReference?.title).toBe("Distributed lecture theatre");
+    expect(result.systemSlots.map(entry => [entry.slot.kind, entry.candidates[0]?.sku, entry.slot.quantity])).toEqual([
+      ["avoip-encoder", "NHD-510-TX", 2],
+      ["avoip-decoder", "NHD-500-RX-V2", 5],
+      ["avoip-control", "NHD-CTL-PRO-V2", 1],
+    ]);
+  });
+
+  it("uses the matrix and USB PTZ as a pair for local hybrid training", async () => {
+    const brief = compile({ ...classroom, market: "corporate", environment: "training", opportunity: "meeting-room",
+      "uc-platform": ["room-pc-conferencing"], "mtr-av-integration": "", "uc-camera": ["usb-ptz-camera"] });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.marketReference?.title).toBe("Local hybrid training room");
+    expect(Object.fromEntries(result.systemSlots.map(entry => [entry.slot.kind, entry.candidates[0]?.sku])))
+      .toMatchObject({ matrix: "MX-0804-EDC", camera: "CAM-210-PTZ" });
+  });
+
+  it("shows the local retail example for a tiled LCD canvas and leaves direct-view LED to its own processor", () => {
+    const answers = { market: "retail", environment: "experience", opportunity: "video-wall",
+      "network-path": "no-network-distribution", "video-wall-purpose": "single-canvas" };
+    expect(referenceFor(compile({ ...answers, "video-wall-technology": "lcd-array" }))?.title).toContain("LCD");
+    const led = compile({ ...answers, "video-wall-technology": "direct-view-led" });
+    expect(referenceFor(led)).toBeUndefined();
+    expect(buildSystemDesign(led).slots.find(slot => slot.kind === "wall-processor")?.supply).toBe("external");
+  });
+});

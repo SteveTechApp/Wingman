@@ -1,3 +1,5 @@
+import { findUsbProductRule } from "../data/usbTierRules";
+
 export type WingmanProductClass =
   | "distribution-amplifier"
   | "signal-extender-kit"
@@ -145,7 +147,7 @@ export type WingmanProductProfile = {
   distanceMeters: number | null;
   /**
    * Headline signal capacity evidenced by the product's own catalogue text:
-   * 1 = HD (1080p), 2 = 4K60, 3 = 4K60 4:4:4 / 12G. Null when the text names
+   * 1 = HD (1080p), 1.5 = 4K30, 2 = 4K60, 3 = 4K60 4:4:4 / 12G. Null when the text names
    * no ceiling at all, because an unevidenced dimension must never exclude a
    * product — the resolution gate exists to drop the ones that say they cannot
    * do the room's picture quality, which is how a 4K room stops being offered
@@ -156,10 +158,11 @@ export type WingmanProductProfile = {
   micFeeds: number | null;
 };
 
-export type SignalRank = 1 | 2 | 3;
+export type SignalRank = 1 | 1.5 | 2 | 3;
 
 const SIGNAL_RANK_LABEL: Record<SignalRank, string> = {
   1: "HD (1080p)",
+  1.5: "4K30",
   2: "4K60",
   3: "4K60 4:4:4",
 };
@@ -301,6 +304,9 @@ function inferConnectors(text: string, sku: string) {
  * standard wins: a 4K device that also lists 1080p support is 4K.
  */
 function inferResolutionRank(text: string): SignalRank | null {
+  const fourK30 = /(?:4k|2160p?) ?(?:at )?30\b/.test(text);
+  const fourK60OrAbove = /(?:4k|2160p?) ?(?:at )?(?:5[09]|6[0-9]|[12]\d{2})\b|\b(?:5k|8k)\b/.test(text);
+  if (fourK30 && !fourK60OrAbove) return 1.5;
   if (/\b4 4 4\b|12g/.test(text)) return 3;
   if (/4k|2160|uhd/.test(text)) return 2;
   if (/1080p|1080i|full hd|\bfhd\b/.test(text)) return 1;
@@ -344,7 +350,7 @@ function inferFeatures(text: string, sku: string) {
     hdbaset: includesAny(text, ["hdbaset", "hdbt"]),
     hdbaset3: includesAny(text, ["hdbaset 3", "hdbt 3", "hdbaset 3.0", "hdbt 3.0", "rx3", "tx3"]),
     network1g: includesAny(text, ["1g", "1gbe", "gigabit", "networkhd 100", "networkhd 500"]),
-    network10g: includesAny(text, ["10g", "10gbe", "sfp+", "networkhd 600"]),
+    network10g: /\b(?:10g|10gbe|10gbase|sdvoe|networkhd 600)\b/.test(text),
   };
 }
 
@@ -493,7 +499,7 @@ function governedFeatureFlags(tp: TechnicalProfileLike | null): Partial<WingmanP
     flags.hdbaset = /hdbaset|hdbt/.test(transportText);
     flags.hdbaset3 = /hdbaset\s*3|hdbt\s*3/.test(transportText);
     flags.network1g = /1g\b|1gbe|gigabit|networkhd 100|networkhd 500/.test(transportText);
-    flags.network10g = /10g\b|10gbe|sfp/.test(transportText);
+    flags.network10g = /\b(?:10g|10gbe|10gbase|sdvoe|networkhd 600)\b/.test(transportText);
     flags.wirelessCasting = /wireless|wi-?fi/.test(transportText);
     flags.dante = /dante|aes67/.test(transportText);
   }
@@ -523,7 +529,6 @@ function governedFeatureFlags(tp: TechnicalProfileLike | null): Partial<WingmanP
     ["rs232", "rs232"],
     ["ir", "ir"],
     ["relay", "relay"],
-    ["sfp", "network10g"],
   ];
   for (const [id, flag] of idFlags) {
     if (ids.has(id)) flags[flag] = true;
@@ -741,14 +746,22 @@ export function classifyWingmanProduct(product: WingmanProductLike): WingmanProd
   const governedIo = governedIoCounts(tp);
   const keywordIo = inferIoFromSku(sku, text, productClass);
   const features = { ...inferFeatures(text, sku.toUpperCase()), ...governedFeatureFlags(tp) };
-  let inputCount = governedIo.inputs ?? keywordIo.inputs;
-  let outputCount = governedIo.outputs ?? keywordIo.outputs;
+  const networkUsb = /^NHD-/i.test(sku) ? findUsbProductRule(sku) : undefined;
+  if (networkUsb) {
+    // On an AV-over-IP endpoint, a fast local USB bus does not establish
+    // the USB rate that the network actually extends.
+    features.usb3 = networkUsb.tierRules.some(rule => rule.usbStandard.startsWith("USB 3."));
+    features.usb2 = networkUsb.tierRules.some(rule => rule.usbStandard === "USB 2.0" || rule.usbStandard.endsWith("/2.0"));
+  }
+  const routed = product as WingmanProductLike & { routedInputCount?: number; routedOutputCount?: number };
+  let inputCount = (productClass === "matrix-switch" ? routed.routedInputCount : undefined) ?? governedIo.inputs ?? keywordIo.inputs;
+  let outputCount = (productClass === "matrix-switch" ? routed.routedOutputCount : undefined) ?? governedIo.outputs ?? keywordIo.outputs;
   // A point-to-point extender/transmitter/receiver is single-channel by
   // definition: it moves ONE source to ONE display. A governed profile that
   // lists several "video" outputs for one is counting control signals carried
   // over the link (IR TX/RX, phoenix) as ports, which would surface a
   // misleading "3 out" on a 1-in/1-out product. Cap the routed counts at 1.
-  if (DISTANCE_GATED_PRODUCT_CLASSES.has(productClass)) {
+  if (DISTANCE_GATED_PRODUCT_CLASSES.has(productClass) && sku.toUpperCase() !== "EX-60D-KVM") {
     if (inputCount != null) inputCount = Math.min(inputCount, 1);
     if (outputCount != null) outputCount = Math.min(outputCount, 1);
   }
@@ -802,6 +815,7 @@ export function resolutionRankForNeed(requested: string | undefined): SignalRank
   const value = normalise(requested);
   if (!value) return null;
   if (/1080/.test(value)) return 1;
+  if (/(?:4k|2160p?) ?(?:at )?30\b/.test(value)) return 1.5;
   // Only an explicit full-chroma answer asks for rank 3: "4:4:4" normalises to
   // "4 4 4". HDR is a 4K60 demand upstream, because 10-bit HDR fits an 18Gbps
   // path and demanding chroma evidence would hide most 4K60 switchers.

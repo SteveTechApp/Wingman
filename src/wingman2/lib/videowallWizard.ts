@@ -1,6 +1,10 @@
 import { wallLayoutChoices, type WallLayoutChoice } from "./videowallDecision";
+import { wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedWindowLimit } from "./wallFeedCapabilities";
 import {
+  defaultWallRequirements,
   wallProjectorCount,
+  wallSupportsNetworkHdDisplayGroups,
+  wallUsesNetworkHdDisplayGroups,
   wallTechnologies,
   wallTechnologyForApplication,
   type WallApplication,
@@ -19,28 +23,29 @@ import { wallConnectionSummary } from "./wallFeeding";
  * checks a rep must close before quoting.
  */
 
-export type WallWizardStepKey = "picture" | "size" | "sources" | "network" | "feeding" | "layout" | "visual" | "detail";
+export type WallWizardStepKey = "picture" | "size" | "sources" | "intent" | "network" | "feeding" | "layout" | "visual" | "detail";
+type GuidedWallWizardStepKey = Exclude<WallWizardStepKey, "layout">;
 
 /**
  * The wall's kind is the first question, because it decides which of the others
  * exist at all: a projection screen has projectors and a blend, an LED canvas
- * has a pitch and cabinets, and only an LCD wall can be fed a panel at a time.
+ * has a pixel resolution and pitch, and only an LCD wall can be fed a panel at a time.
  * The sources come next, since what the wall has to carry is the thing the
  * design answers. The size comes before the connection because the wall decides
- * the canvas, and the connection before the layout because a window count only
- * means something once the wall is known to receive one composed picture.
+ * the canvas. Connection includes layout choices when the feed supports more
+ * than one way to show or switch the picture.
  *
  * The drawing is a reading of those answers rather than a question of its own,
  * so it gets a screen instead of stacking under the size controls that produced
  * it; the wiring is the same reading, and belongs to the result's survey pass.
  */
-export const wallWizardSteps: { key: WallWizardStepKey; label: string }[] = [
+export const wallWizardSteps: { key: GuidedWallWizardStepKey; label: string }[] = [
   { key: "picture", label: "Wall type" },
   { key: "size", label: "Size and pixels" },
   { key: "sources", label: "Sources" },
+  { key: "intent", label: "Picture layout" },
   { key: "network", label: "Network" },
   { key: "feeding", label: "Connection" },
-  { key: "layout", label: "Layout" },
   { key: "visual", label: "The design" },
   { key: "detail", label: "Must-haves" },
 ];
@@ -52,7 +57,7 @@ export type WallWizardAnswer = {
   value: string;
 };
 
-const STEP_INDEX = Object.fromEntries(wallWizardSteps.map((step, index) => [step.key, index])) as Record<WallWizardStepKey, number>;
+const STEP_INDEX = Object.fromEntries(wallWizardSteps.map((step, index) => [step.key, index])) as Record<GuidedWallWizardStepKey, number>;
 
 const panelSize = (r: WallRequirements) => (r.displayCustom ? `${r.displayWidth} × ${r.displayHeight}` : r.displayResolution === "1080p" ? "1080p" : "4K");
 
@@ -61,8 +66,7 @@ const sourceTiming = (r: WallRequirements) => (r.sourceCustom ? `${r.sourceWidth
 export function wallWizardAnswers(r: WallRequirements): WallWizardAnswer[] {
   const panels = r.columns * r.rows;
   const picture = wallTechnologies.find((technology) => technology.value === wallTechnologyForApplication(r.application))?.title ?? r.application;
-  const layout = wallLayoutChoices.find((choice) => choice.value === r.layout
-    && (!choice.customMode || choice.customMode === r.customMode))?.label ?? r.layout;
+  const layout = wallWizardLayoutChoicesFor(r).find((choice) => wallWizardLayoutIsSelected(r, choice))?.label ?? r.layout;
   const network = videowallNetworkChoices.find((choice) => choice.key === videowallNetworkKeyFor(r))?.label
     ?? (r.network === "none" ? "No AV network selected" : "Choose a network option");
   const count = `${r.sources} source${r.sources === 1 ? "" : "s"}`;
@@ -83,7 +87,7 @@ export function wallWizardAnswers(r: WallRequirements): WallWizardAnswer[] {
     { key: "sources", step: STEP_INDEX.sources, label: "Sources", value: `${count} at ${sourceTiming(r)}` },
     { key: "network", step: STEP_INDEX.network, label: "Network", value: network },
     { key: "feeding", step: STEP_INDEX.feeding, label: "Connection", value: wallConnectionSummary(r) },
-    { key: "layout", step: STEP_INDEX.layout, label: "Layout", value: layout },
+    { key: "layout", step: STEP_INDEX.feeding, label: "Layout", value: layout },
   ];
 }
 
@@ -98,9 +102,17 @@ export function wallWizardTechnologyPatch(
     : technology === "lcd"
       ? "lcd-loop"
       : technology;
+  // Older LCD and projection drafts can carry an unused LED starting size.
+  const useLedDefault = technology === "led" && currentTechnology !== "led"
+    && current.ledCanvasWidth === 3840
+    && (current.ledCanvasHeight === 1080 || current.ledCanvasHeight === 2160);
   return {
     ...wallWizardApplicationPatch(application, current),
-    ...(currentTechnology !== technology ? { multiviewSelected: false } : {}),
+    ...(useLedDefault ? {
+      ledCanvasWidth: defaultWallRequirements.ledCanvasWidth,
+      ledCanvasHeight: defaultWallRequirements.ledCanvasHeight,
+    } : {}),
+    ...(currentTechnology !== technology ? { feedPath: undefined, multiviewSelected: false } : {}),
   };
 }
 
@@ -123,6 +135,43 @@ export function wallWizardApplicationPatch(
 
 export function wallWizardLayoutChoices(application: WallApplication) {
   return wallLayoutChoices.filter((choice) => !choice.applications || choice.applications.includes(application));
+}
+
+const networkHdGroupLayout: WallLayoutChoice = {
+  key: "networkhd-display-groups",
+  value: "independent",
+  networkHdDisplayGroups: true,
+  label: "Switch sources per screen or by group",
+  detail: "Use presets to switch screens separately or spread one picture across a group. Confirm bezel and rotation support for the selected decoder and firmware.",
+  windows: 1,
+};
+
+export function wallWizardLayoutChoicesFor(requirements: WallRequirements): WallLayoutChoice[] {
+  const choices = wallWizardLayoutChoices(requirements.application);
+  return wallSupportsNetworkHdDisplayGroups(requirements) ? [...choices, networkHdGroupLayout] : choices;
+}
+
+export function wallWizardLayoutIsSelected(requirements: WallRequirements, choice: WallLayoutChoice): boolean {
+  return requirements.layout === choice.value
+    && (!choice.customMode || requirements.customMode === choice.customMode)
+    && wallUsesNetworkHdDisplayGroups(requirements) === Boolean(choice.networkHdDisplayGroups);
+}
+
+export function wallWizardLayoutPatch(choice: WallLayoutChoice): Partial<WallRequirements> {
+  return {
+    layout: choice.value,
+    networkHdDisplayGroups: choice.networkHdDisplayGroups,
+    windows: choice.windows,
+    ...(choice.customMode ? { customMode: choice.customMode } : {}),
+  };
+}
+
+export function wallWizardCompatibleLayouts(requirements: WallRequirements): WallLayoutChoice[] {
+  return wallWizardLayoutChoicesFor(requirements)
+    .map(choice => choice.customMode
+      ? { ...choice, windows: Math.min(choice.windows, wallFeedWindowLimit(requirements, choice.customMode)) }
+      : choice)
+    .filter(choice => wallFeedAllowsLayout(requirements, wallFeedLayoutKey(choice.value, choice.customMode), choice.windows));
 }
 
 export function wallWizardLayoutIsMultiview(layout: WallRequirements["layout"]): boolean {
@@ -164,18 +213,9 @@ export function wallReviewStageStatuses(input: {
   return { decision, wall: input.wall, transport };
 }
 
-export type WallDesignBandKey = "start" | "answer" | "questions" | "options";
+export type WallDesignBandKey = "start" | "size" | "intent" | "network" | "questions" | "answer" | "options";
 
-/**
- * The design pass is read in bands, one on screen at a time.
- *
- * The pass holds four readings: the wall the room starts from, the answer, the
- * questions behind that answer, and every design tested against it. Stacked,
- * they are the long page the passes exist to end. A band is not another pass —
- * the rail above still names three, so a shared link and a remembered pass are
- * unchanged — and each band carries the sentences that leave and return to it,
- * so the rail, the step actions and the specs read one list.
- */
+/** One page per design decision. The drawing and survey keep their own review passes. */
 export const wallDesignBands: {
   key: WallDesignBandKey;
   label: string;
@@ -184,10 +224,13 @@ export const wallDesignBands: {
   /** The line on the action that returns to the band before this one. */
   back?: string;
 }[] = [
-  { key: "start", label: "Start from a wall", next: "Continue to the answer" },
-  { key: "answer", label: "The answer", next: "Continue to the questions", back: "Back to the wall picker" },
-  { key: "questions", label: "The questions", next: "Continue to every option", back: "Back to the answer" },
-  { key: "options", label: "Every option", next: "Continue to the wall", back: "Back to the questions" },
+  { key: "start", label: "Wall type", next: "Continue to size and sources" },
+  { key: "size", label: "Size and sources", next: "Continue to picture layout", back: "Back to wall type" },
+  { key: "intent", label: "Picture layout", next: "Continue to network", back: "Back to size and sources" },
+  { key: "network", label: "Network", next: "Continue to connection", back: "Back to picture layout" },
+  { key: "questions", label: "Connection", next: "See the recommendation", back: "Back to network" },
+  { key: "answer", label: "Recommendation", next: "Compare all options", back: "Back to connection" },
+  { key: "options", label: "Compare options", next: "Continue to the wall", back: "Back to the recommendation" },
 ];
 
 export type WallWizardConcern = {

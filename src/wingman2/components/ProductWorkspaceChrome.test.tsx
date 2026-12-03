@@ -18,7 +18,7 @@ describe("ProductWorkspaceChrome", () => {
     expect(screen.getByRole("navigation", { name: "Product tools" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Catalogue" }).className).toContain("is-active");
     expect(screen.getByRole("link", { name: "Families" }).getAttribute("href")).toBe("/wingman/products?view=families");
-    expect(screen.getByRole("link", { name: "Focused view" }).getAttribute("href")).toBe("/wingman/products?view=focused");
+    expect(screen.getByRole("link", { name: "Simplified view" }).getAttribute("href")).toBe("/wingman/products?view=focused");
     expect(screen.getByRole("link", { name: "Expert view" }).getAttribute("href")).toBe("/wingman/products?view=expert");
   });
 
@@ -29,7 +29,7 @@ describe("ProductWorkspaceChrome", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "Focused view" }).className).toContain("is-active");
+    expect(screen.getByRole("link", { name: "Simplified view" }).className).toContain("is-active");
     expect(screen.getByRole("link", { name: "Expert view" }).getAttribute("href"))
       .toBe("/wingman/product-pitch?sku=TX-35-IW-KVM");
     focused.unmount();
@@ -39,7 +39,7 @@ describe("ProductWorkspaceChrome", () => {
         <ProductWorkspaceNav />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("link", { name: "Focused view" }).getAttribute("href"))
+    expect(screen.getByRole("link", { name: "Simplified view" }).getAttribute("href"))
       .toBe("/wingman/product-call-cards/SW-510-TX");
     expect(screen.getByRole("link", { name: "Expert view" }).className).toContain("is-active");
   });
@@ -49,13 +49,13 @@ describe("ProductWorkspaceChrome", () => {
 
     render(
       <>
-        <ProductWorkspaceHeader eyebrow="Products / Focused view" title="Browse products" description="Find a product." />
+        <ProductWorkspaceHeader eyebrow="Products / Simplified view" title="Browse products" description="Find a product." />
         <ProductSearchField value="" onChange={onChange} placeholder="Search products" />
       </>,
     );
 
     expect(screen.getByRole("heading", { name: "Browse products" })).toBeTruthy();
-    expect(screen.getByText("Products / Focused view")).toBeTruthy();
+    expect(screen.getByText("Products / Simplified view")).toBeTruthy();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search products" }), { target: { value: "NHD" } });
     expect(onChange).toHaveBeenCalledWith("NHD");
   });

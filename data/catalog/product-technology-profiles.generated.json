@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-16T15:33:35.033Z",
+  "generatedAt": "2026-12-02T16:15:00.523Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -596,13 +596,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa-c/",
+            "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa-c/"
+      "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa/"
     },
     {
       "vendorType": "competitor",
@@ -1960,13 +1960,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.blustream-us.com/hdbaset-extension",
+            "sourceUrl": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.blustream-us.com/hdbaset-extension"
+      "sourceUrl": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit"
     },
     {
       "vendorType": "competitor",
@@ -8715,7 +8715,17 @@
         "notes": [],
         "evidence": []
       },
-      "sourceUrl": ""
+      "sourceUrl": "",
+      "routedInputs": 4,
+      "routedOutputs": 2,
+      "routedInputCount": 4,
+      "routedOutputCount": 2,
+      "matrixInputs": 4,
+      "matrixOutputs": 2,
+      "matrixSize": "4x2",
+      "matrixSizeEvidence": "WyreStorm MX-0402-MST v2 technical I/O table: 2 HDMI inputs, 2 USB-C video inputs, 2 HDMI outputs.",
+      "ioEvidenceStatus": "source-evidenced",
+      "quoteSafety": "verify-before-quote"
     },
     {
       "vendorType": "wyrestorm",
@@ -9003,7 +9013,21 @@
         "notes": [],
         "evidence": []
       },
-      "sourceUrl": ""
+      "sourceUrl": "",
+      "routedInputs": 4,
+      "routedOutputs": 4,
+      "routedInputCount": 4,
+      "routedOutputCount": 4,
+      "matrixInputs": 4,
+      "matrixOutputs": 4,
+      "matrixSize": "4x4",
+      "matrixSizeEvidence": "WyreStorm MXV-0404-H2A-KIT Quickstart Guide 190219, matrix output table. 4 independently routed HDBaseT zones and 0 mirrored HDMI outputs at the matrix.",
+      "ioEvidenceStatus": "source-evidenced",
+      "quoteSafety": "verify-before-quote",
+      "physicalOutputs": 4,
+      "physicalOutputCount": 4,
+      "mirroredOutputs": 0,
+      "mirroredOutputCount": 0
     },
     {
       "vendorType": "wyrestorm",
@@ -9093,7 +9117,21 @@
         "notes": [],
         "evidence": []
       },
-      "sourceUrl": ""
+      "sourceUrl": "",
+      "routedInputs": 6,
+      "routedOutputs": 6,
+      "routedInputCount": 6,
+      "routedOutputCount": 6,
+      "matrixInputs": 6,
+      "matrixOutputs": 6,
+      "matrixSize": "6x6",
+      "matrixSizeEvidence": "https://www.wyrestorm.com/global/product/mxv-0606-h2a-v3/. 6 independently routed HDBaseT zones and 4 mirrored HDMI outputs at the matrix.",
+      "ioEvidenceStatus": "source-evidenced",
+      "quoteSafety": "verify-before-quote",
+      "physicalOutputs": 10,
+      "physicalOutputCount": 10,
+      "mirroredOutputs": 4,
+      "mirroredOutputCount": 4
     },
     {
       "vendorType": "wyrestorm",
@@ -9136,7 +9174,21 @@
         "notes": [],
         "evidence": []
       },
-      "sourceUrl": ""
+      "sourceUrl": "",
+      "routedInputs": 8,
+      "routedOutputs": 8,
+      "routedInputCount": 8,
+      "routedOutputCount": 8,
+      "matrixInputs": 8,
+      "matrixOutputs": 8,
+      "matrixSize": "8x8",
+      "matrixSizeEvidence": "https://www.wyrestorm.com/global/product/mxv-0808-h2a-kit/. 8 independently routed HDBaseT zones and 4 mirrored HDMI outputs at the matrix.",
+      "ioEvidenceStatus": "source-evidenced",
+      "quoteSafety": "verify-before-quote",
+      "physicalOutputs": 12,
+      "physicalOutputCount": 12,
+      "mirroredOutputs": 4,
+      "mirroredOutputCount": 4
     },
     {
       "vendorType": "wyrestorm",
@@ -9169,7 +9221,21 @@
         "notes": [],
         "evidence": []
       },
-      "sourceUrl": ""
+      "sourceUrl": "",
+      "routedInputs": 8,
+      "routedOutputs": 8,
+      "routedInputCount": 8,
+      "routedOutputCount": 8,
+      "matrixInputs": 8,
+      "matrixOutputs": 8,
+      "matrixSize": "8x8",
+      "matrixSizeEvidence": "https://www.wyrestorm.com/global/product/mxv-0808-h2a-v3/. 8 independently routed HDBaseT zones and 4 mirrored HDMI outputs at the matrix.",
+      "ioEvidenceStatus": "source-evidenced",
+      "quoteSafety": "verify-before-quote",
+      "physicalOutputs": 12,
+      "physicalOutputCount": 12,
+      "mirroredOutputs": 4,
+      "mirroredOutputCount": 4
     },
     {
       "vendorType": "wyrestorm",

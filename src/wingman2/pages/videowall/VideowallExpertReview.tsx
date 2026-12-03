@@ -12,7 +12,6 @@ import {
 } from "../../lib/videowallOptions";
 import {
   wallDecisionQuestions,
-  wallLayoutChoices,
   type WallDecision,
   type WallLayoutChoice,
   type WallStartPreset,
@@ -20,7 +19,8 @@ import {
 import type { WallStartingPointOrigin } from "../../lib/wallStartingPointOrigin";
 import { wallConnectionSummary } from "../../lib/wallFeeding";
 import { formatMillimetres, wallPhysicalSize } from "../../lib/wallPhysicalSize";
-import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../../lib/wallSurvey";
+import { wallSurveyDisplayCount, wallSurveyGaps } from "../../lib/wallSurvey";
+import { VideowallSurveyWarning } from "./VideowallSurveyWarning";
 import { wallTransportPlan } from "../../lib/videowallTransport";
 import {
   wallDesignBands,
@@ -28,13 +28,19 @@ import {
   wallWizardAnswers,
   wallWizardTechnologyPatch,
   wallWizardLayoutChoiceIsDisabled,
+  wallWizardLayoutIsSelected,
+  wallWizardCompatibleLayouts,
   type WallDesignBandKey,
   type WallReviewStageKey,
   type WallWizardStepKey,
 } from "../../lib/videowallWizard";
+import { wallFeedLayoutConflict } from "../../lib/wallFeedCapabilities";
 import { wallSharePassName } from "../../lib/wallShareLink";
 import { SaveWallStartingPoint } from "./WallStartingPointSave";
 import { VideowallConnectionOptions } from "./VideowallConnectionOptions";
+import { VideowallPictureGoal } from "./VideowallPictureGoal";
+import { VideowallNetworkOptions } from "./VideowallNetworkOptions";
+import { VideowallNetworkHdBuild } from "./VideowallNetworkHdBuild";
 import { VideowallOptionsList } from "./VideowallOptionsList";
 import { VideowallRefineFields } from "./VideowallRefineFields";
 import { VideowallReviewNav, VideowallReviewStages } from "./VideowallReviewStages";
@@ -48,22 +54,7 @@ import { wallVariantLabel } from "../../lib/wallVariants";
 import { VideowallVisual } from "./VideowallVisual";
 import { WallStartingPointOriginNote } from "./WallStartingPointOriginNote";
 
-/**
- * The expert builder reads its wall the same way the guided result does: the
- * design, the drawing and the wiring are three passes, not one long page. Every
- * answer stays in the design pass, so nothing a rep changes is out of reach,
- * and the drawing and transport table each get a screen of their own.
- *
- * The design pass is itself read in bands, one on screen at a time: the wall to
- * start from, the answer, the questions behind that answer, then every design
- * tested against it. Four readings stacked were the long page the passes exist
- * to end, and the band a rep is reading is not the pass they are in, so the
- * address, the remembered pass and the share sentence keep naming three. The
- * questions keep opening one at a time and state the answer they hold, because
- * the wall card sets every one of them — opened together they were forty tiles
- * of equal weight beside the picker, and a rep could not tell which block chose
- * the design.
- */
+/** Expert access to the same wall questions, plus the complete design and survey review. */
 export function VideowallExpertReview({
   requirements,
   decision,
@@ -124,13 +115,10 @@ export function VideowallExpertReview({
   const aspectWarning = wallAspectWarning(requirements);
   const resolutionBudget = wallResolutionBudget(requirements);
   const canvasPlan = wallCanvasPlan(requirements);
-  const transport = wallTransportPlan(requirements);
+  const transport = wallTransportPlan(requirements, selected);
   const surveyGaps = wallSurveyGaps(transport, requirements.linkDetails);
   // The same sentence the guided result and the handoff use for a short survey.
-  const surveyWarning = surveyGaps.length ? wallSurveyGapText(surveyGaps, wallSurveyDisplayCount(transport)) : null;
-  const layoutChoices = wallLayoutChoices.filter(
-    (choice) => !choice.applications || choice.applications.includes(requirements.application),
-  );
+  const layoutChoices = wallWizardCompatibleLayouts(requirements);
   const physical = wallPhysicalSize(requirements);
   const projectors = wallProjectorCount(requirements);
   const wallShape = requirements.application === "led"
@@ -172,13 +160,14 @@ export function VideowallExpertReview({
             onSelect={setBand}
             testIdPrefix="videowall-band"
             className="vw-design-bands"
+            ariaCurrent="step"
           />
 
           <PageBandPanel band={band} of="start" testIdPrefix="videowall-band" className="vw-design-band">
             <section className="vw-builder-decide" aria-labelledby="wall-requirements-title">
               <header className="vw-builder-decide-head">
-                <h2 id="wall-requirements-title">The wall</h2>
-                <p>Choose the kind of wall first. Then start from a saved wall if useful, and adjust its answers for this room.</p>
+                <h2 id="wall-requirements-title">Choose the type of video wall</h2>
+                <p>Choose the display technology. It determines which measurements and connections the design needs.</p>
               </header>
               <div className="vw-builder-applications" role="group" aria-label="Choose the wall type to design">
                 {wallTechnologies.map((technology) => (
@@ -186,18 +175,25 @@ export function VideowallExpertReview({
                     key={technology.value}
                     type="button"
                     aria-pressed={wallTechnologyForApplication(requirements.application) === technology.value}
-                    onClick={() => onUpdate(wallWizardTechnologyPatch(technology.value, requirements))}
+                    onClick={() => {
+                      if (wallTechnologyForApplication(requirements.application) !== technology.value) {
+                        onUpdate(wallWizardTechnologyPatch(technology.value, requirements));
+                      }
+                      setBand("size");
+                    }}
                   >
                     <strong>{technology.title}</strong>
                     <span>{technology.description}</span>
                   </button>
                 ))}
               </div>
-              <h3>Start from a saved wall</h3>
+              <details className="vw-builder-refine"><summary>Saved and example walls</summary>
               <div className="vw-builder-starts" role="group" aria-label="Wall starting points">
                 <VideowallStartPresets
                   requirements={requirements}
                   startedKey={startingPoint?.key ?? null}
+                  showFilter={false}
+                  exampleFamily="all"
                   onPick={onPickPreset}
                 />
                 <WallStartingPointOriginNote origin={startingPoint} requirements={requirements} />
@@ -207,6 +203,7 @@ export function VideowallExpertReview({
                   label="Save this wall as a starting point"
                 />
               </div>
+              </details>
             </section>
           </PageBandPanel>
 
@@ -223,51 +220,53 @@ export function VideowallExpertReview({
             />
           </PageBandPanel>
 
+          <PageBandPanel band={band} of="size" testIdPrefix="videowall-band" className="vw-design-band">
+            <h2>Set the wall size and sources</h2>
+            <VideowallSizeFields requirements={requirements} panels={panels} lcd={lcd} aspectWarning={aspectWarning}
+              budget={resolutionBudget} plan={canvasPlan} onUpdate={onUpdate} onPanels={onChoosePanels} />
+          </PageBandPanel>
+
+          <PageBandPanel band={band} of="intent" testIdPrefix="videowall-band" className="vw-design-band">
+            <h2>What should people see on the wall?</h2>
+            <VideowallPictureGoal requirements={requirements} onChange={onUpdate} />
+          </PageBandPanel>
+
+          <PageBandPanel band={band} of="network" testIdPrefix="videowall-band" className="vw-design-band">
+            <h2>How can video travel around the site?</h2>
+            <VideowallNetworkOptions requirements={requirements} onChange={onUpdate} />
+          </PageBandPanel>
+
           <PageBandPanel band={band} of="questions" testIdPrefix="videowall-band" className="vw-design-band">
             <section className="vw-builder-adjust" aria-labelledby="wall-adjust-title">
               <header className="vw-builder-adjust-head">
-                <h2 id="wall-adjust-title">Adjust the answers</h2>
-                <p>The wall above sets these. Open one when this room differs.</p>
+                <h2 id="wall-adjust-title">Choose how the wall receives video</h2>
+                <p>Check the feed and refine how sources are arranged on the wall.</p>
               </header>
               <ol className="vw-builder-steps">
               <VideowallStep
                 index={1}
                 question={wallDecisionQuestions.application}
                 answer={wallConnectionSummary(requirements)}
-                hint="Choose the feed model, then the network and equipment that carry the picture. Multiview paths shape the layout below."
+                hint="Check which feed can deliver the picture layout over the network you selected."
               >
                 <VideowallConnectionOptions key={requirements.application} requirements={requirements}
-                  onChange={onUpdate} includeNetworkProvision />
+                  onChange={onUpdate} expert />
               </VideowallStep>
 
               <VideowallStep
                 index={2}
-                question={wallDecisionQuestions.scale}
-                answer={answerFor("size")}
-                hint={requirements.application === "projection"
-                  ? "The projectors and the source count set the size of the box."
-                  : "The array and the source count set the size of the box."}
-              >
-                <VideowallSizeFields requirements={requirements} panels={panels} lcd={lcd} aspectWarning={aspectWarning}
-                  budget={resolutionBudget} plan={canvasPlan} onUpdate={onUpdate} onPanels={onChoosePanels} />
-              </VideowallStep>
-
-              <VideowallStep
-                index={3}
                 question={wallDecisionQuestions.layout}
                 answer={answerFor("layout")}
-                hint="Windows are composed in one design. A source per screen is a different design."
+                hint="Choose how people will watch and switch sources on the wall."
               >
+                {wallFeedLayoutConflict(requirements) && <p className="vw-builder-note" role="status">Choose an available layout or review the selected feed and source timing.</p>}
                 <div className="vw-builder-choices" role="group" aria-label="Content layout">
                   {layoutChoices.map((choice) => (
                     <button
                       key={choice.key}
                       type="button"
-                      disabled={wallWizardLayoutChoiceIsDisabled(choice, Boolean(requirements.multiviewSelected))}
-                      aria-pressed={
-                        requirements.layout === choice.value
-                        && (!choice.customMode || requirements.customMode === choice.customMode)
-                      }
+                      disabled={!requirements.feedPath && wallWizardLayoutChoiceIsDisabled(choice, Boolean(requirements.multiviewSelected))}
+                      aria-pressed={wallWizardLayoutIsSelected(requirements, choice)}
                       onClick={() => onChooseLayout(choice)}
                     >
                       <strong>{choice.label}</strong>
@@ -284,6 +283,7 @@ export function VideowallExpertReview({
           </PageBandPanel>
 
           <PageBandPanel band={band} of="options" testIdPrefix="videowall-band" className="vw-design-band">
+            <VideowallNetworkHdBuild optionId={selected?.id ?? recommendedId} answer={requirements.networkHdBuild} onChange={onUpdate} />
             <VideowallOptionsList
               decision={decision}
               options={options}
@@ -338,11 +338,7 @@ export function VideowallExpertReview({
           <p className="vw-wizard-stage-intro">
             Every run the handoff needs, with the measured length and the install cells recorded per link.
           </p>
-          {surveyWarning ? (
-            <p className="vw-builder-warning" role="alert" data-testid="videowall-survey-gaps">
-              {surveyWarning} Record the missing cells in the transport table before this design is handed off.
-            </p>
-          ) : null}
+          <VideowallSurveyWarning gaps={surveyGaps} linkCount={wallSurveyDisplayCount(transport)} requirements={requirements} />
           <VideowallTransport
             plan={transport}
             requirements={requirements}

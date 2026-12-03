@@ -34,7 +34,7 @@ import { selectWingmanProducts, type ProductSelectorDecision } from "../lib/prod
 import { useDebouncedValue } from "../lib/useDebouncedValue";
 import { normaliseSkuKey } from "../lib/skuAliasResolver";
 import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
-import { getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
+import { getProductDisplayImage, getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
 import { getCompetitorLandscape } from "../lib/competitorLandscape";
 import { buildTechnologySalesPositioning } from "../lib/technologySalesPositioning";
 
@@ -751,6 +751,7 @@ function DesignTab({ product, narrative }: { product: ProductSpec; narrative: Pr
       <section className={`${PRODUCT_PITCH_PANEL_CLASS} p-5`}>
         <p className="wm-ui-kicker">Signal path</p>
         <h2 className={PRODUCT_PITCH_SECTION_TITLE_CLASS}>Connectivity and cable planning</h2>
+        <Link className={PRODUCT_PITCH_FORWARD_BUTTON_CLASS} to={`${routeCatalogByKey.proposalVisuals.path}?${new URLSearchParams({ seedSku: product.sku, "visual-step": "preview" })}`}>Open product diagram</Link>
         <p className="mt-2 text-sm wm-ui-copy">Confirmed product-record information only. Cable lengths, connector gender and endpoint quantities still need room discovery.</p>
         <div>
           {groups.map(([title, values]) => (
@@ -769,10 +770,11 @@ function DesignTab({ product, narrative }: { product: ProductSpec; narrative: Pr
 
 function WorkflowTab({ product, narrative }: { product: ProductSpec; narrative: ProductNarrative }) {
   const saveHandoff = () => writeProductWorkspaceHandoff(product, narrative);
+  const visualLink = `${routeCatalogByKey.proposalVisuals.path}?${new URLSearchParams({ seedSku: product.sku, "visual-step": "preview" })}`;
   const steps = [
     { number: "1", title: "Complete room discovery", copy: "Capture the application, room size, sources, displays, USB, audio, control and cable distances.", to: routeCatalogByKey.discovery.path, action: "Open Discovery" },
-    { number: "2", title: "Select the product and schematic", copy: `${product.sku} is already loaded as the product context. Build the real signal path around it.`, to: routeCatalogByKey.proposalVisuals.path, action: "Build schematic" },
-    { number: "3", title: "Create the representative visual", copy: "In Visual Design Studio, use the discovered room context and export the completed visual as PNG or SVG.", to: routeCatalogByKey.proposalVisuals.path, action: "Open visual studio" },
+    { number: "2", title: "Select the product and schematic", copy: `Open the catalogue diagram for ${product.sku}. Choose a project to work with its full signal path.`, to: visualLink, action: "Open product diagram" },
+    { number: "3", title: "Create the representative visual", copy: "Choose the project to build and save a diagram of the system.", to: `${routeCatalogByKey.proposalVisuals.path}?visual-step=brief`, action: "Choose a project for the diagram" },
     { number: "4", title: "Add it to the customer response", copy: "Open the active response pack or proposal with the product and visual context retained.", to: routeCatalogByKey.responsePack.path, action: "Open Response Pack" },
   ];
 
@@ -822,9 +824,9 @@ function ProductWorkspace({
 
     loadProductMediaIndex()
       .then((index) => {
-        if (cancelled || !index) return;
+        if (cancelled) return;
         const media = getProductMediaBySku(index, product.sku);
-        setImageUrl(media?.front?.url ?? media?.gallery?.[0]?.url);
+        setImageUrl(getProductDisplayImage(product.sku, media, media?.front ?? media?.gallery[0])?.url);
       })
       .catch(() => {
         if (!cancelled) setImageUrl(undefined);

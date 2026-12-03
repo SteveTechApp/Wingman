@@ -4763,12 +4763,7 @@ main.wm-page.wm-data-manager-page
 /* ================================================================== */
 /* Reviewer-batch confirmation strip (triage R1-R5) - reuses the summary's
    surface language; batch buttons mirror the summary-filter affordance. */
-.wm-governed-batches__toggle-option.is-active { background: rgba(83, 224, 255, 0.12); color: var(--wm-accent, var(--wm-palette-cyan-bright)); font-weight: 650; }
 .wm-data-placeholder { position: relative; }
-.wm-data-placeholder-cancel { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--wm-text-muted); font: inherit; font-size: .7rem; cursor: pointer; }
-.wm-data-placeholder-cancel svg { width: 15px; height: 15px; }
-.wm-data-placeholder-cancel:hover { border-color: var(--wm-border); background: var(--wm-surface-muted); color: var(--wm-text); }
-.wm-data-placeholder-cancel:focus-visible { outline: 2px solid var(--wm-accent); outline-offset: 2px; }
 .wm-status.is-pending { color: var(--wm-text-muted); background: rgba(128, 128, 128, 0.12); padding: 2px 7px; border-radius: 4px; font-size: .7rem; }
 
 
@@ -4804,61 +4799,60 @@ main.wm-page.wm-data-manager-page
 .wm-mode-toggle button:hover { color: var(--wm-text); }
 .wm-mode-toggle button.is-active { background: rgba(83,224,255,.15); color: #dffcff; box-shadow: inset 0 0 0 1px rgba(83,224,255,.18); }
 
-/* ------------------------------------------------------------------ */
-/*  Guided mode: sidebar condensed — icons only, no text labels         */
-/* ------------------------------------------------------------------ */
-
-html[data-wingman-ui-mode="guided"] .wingman-nav {
+/* Focused navigation floats next to the header control. */
+.wingman-guided-menu-anchor {
+  position: relative;
+  flex: 0 0 auto;
+}
+.wingman-guided-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 3;
+  width: min(16rem, calc(100vw - 2rem));
+  /* Leave room for the notice and a wrapped header on short viewports. */
+  max-height: calc(100dvh - 12.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--wm-border-strong);
+  border-radius: 14px;
+  background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+.wingman-guided-menu .wingman-nav {
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+  padding: 0;
 }
-html[data-wingman-ui-mode="guided"] .wingman-nav .wingman-nav-link {
+.wingman-guided-menu .wingman-nav-link {
   justify-content: flex-start;
-  padding: 9px 12px;
-  font-size: .8rem;
-  gap: 8px;
-  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
 }
-html[data-wingman-ui-mode="guided"] .wingman-nav .wingman-nav-link .wingman-nav-icon {
+.wingman-guided-menu .wingman-nav-icon {
   margin: 0;
   width: 18px;
   height: 18px;
   flex-shrink: 0;
 }
-html[data-wingman-ui-mode="guided"] .wingman-nav .wingman-nav-copy {
-  display: inline;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-html[data-wingman-ui-mode="guided"] .wingman-nav .wingman-nav-tooltip {
-  display: none !important;
-}
-html[data-wingman-ui-mode="guided"] .wingman-nav .wingman-nav-section-label {
+.wingman-guided-menu .wingman-nav-tooltip,
+.wingman-guided-menu .wingman-nav-section-label {
   display: none;
 }
-html[data-wingman-ui-mode="guided"] .wingman-brand {
-  padding: 10px 12px 6px;
+.wingman-guided-menu .wingman-nav-link:hover,
+.wingman-guided-menu .wingman-nav-link:focus-visible {
+  transform: none;
 }
-html[data-wingman-ui-mode="guided"] .wingman-brand-image {
-  width: 100px;
-  height: auto;
-}
-html[data-wingman-ui-mode="guided"].wingman-shell .wingman-sidebar,
-html[data-wingman-ui-mode="guided"][data-wingman-route] .wingman-sidebar {
-  width: 180px !important;
-  min-width: 180px !important;
-}
-html[data-wingman-ui-mode="guided"] .wingman-nav {
-  padding: 8px 10px;
-}
-html[data-wingman-ui-mode="guided"] .wingman-sidebar .wingman-nav-link-active {
-  background: rgba(83,224,255,0.12);
-}
-html[data-wingman-ui-mode="guided"] .wingman-sidebar .wingman-nav-link-active .wingman-nav-icon {
-  color: var(--wm-palette-cyan-bright);
+.wingman-guided-menu .wingman-sidebar-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 6px 0 0;
 }
 
-/* Guided experience: navigation becomes an intentional hamburger drawer. */
 html[data-wingman-ui-mode="guided"] .wingman-shell {
   display: block !important;
 }
@@ -4866,90 +4860,6 @@ html[data-wingman-ui-mode="guided"] .wingman-workspace {
   width: 100% !important;
   max-width: none !important;
   margin-left: 0 !important;
-}
-html[data-wingman-ui-mode="guided"] #root > .wingman-shell > .wingman-sidebar {
-  position: fixed !important;
-  inset: 0 auto 0 0;
-  z-index: 120 !important;
-  width: min(310px, 88vw) !important;
-  min-width: 0 !important;
-  max-width: min(310px, 88vw) !important;
-  transform: translateX(-104%) !important;
-  transition: transform .28s cubic-bezier(.22, 1, .36, 1);
-  padding: 16px !important;
-  background: var(--wm-bg);
-}
-html[data-wingman-ui-mode="guided"] #root > .wingman-shell > .wingman-sidebar[data-mobile-open="true"] {
-  transform: translateX(0) !important;
-}
-.wingman-guided-menu-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 50px;
-  padding: 0 4px 14px;
-  border-bottom: 1px solid var(--wm-border);
-  color: var(--wm-text);
-  font-size: .72rem;
-  font-weight: 760;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.wingman-guided-menu-header button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--wm-border);
-  border-radius: 9px;
-  background: transparent;
-  color: var(--wm-text-muted);
-}
-html[data-wingman-ui-mode="guided"] .wingman-guided-menu .wingman-nav {
-  display: flex !important;
-  flex: 1 1 auto !important;
-  min-height: 0;
-  overflow-y: auto;
-  flex-direction: column;
-  justify-content: flex-start !important;
-  gap: 4px !important;
-  margin-top: 14px;
-  padding: 0 !important;
-}
-html[data-wingman-ui-mode="guided"] .wingman-guided-menu .wingman-nav-link {
-  width: 100% !important;
-  min-height: 46px !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 11px 12px !important;
-  border: 0 !important;
-  border-radius: 9px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--wm-text-muted);
-  font-size: .86rem;
-}
-html[data-wingman-ui-mode="guided"] .wingman-guided-menu .wingman-nav-link:hover {
-  transform: none;
-  background: var(--wm-surface-muted) !important;
-  color: var(--wm-text);
-}
-html[data-wingman-ui-mode="guided"] .wingman-guided-menu .wingman-nav-link-active {
-  background: var(--wm-surface-muted) !important;
-  color: var(--wm-text);
-}
-html[data-wingman-ui-mode="guided"] .wingman-guided-menu .wingman-nav-link-active::before {
-  content: '';
-  width: 3px;
-  height: 18px;
-  border-radius: 3px;
-  background: var(--wm-accent);
-}
-html[data-wingman-ui-mode="guided"] .wingman-guided-menu .wingman-sidebar-footer {
-  margin-top: auto;
-  padding: 14px 0 0;
-  border-top: 1px solid var(--wm-border);
 }
 html[data-wingman-ui-mode="guided"] .wingman-mobile-nav-button {
   display: inline-flex !important;
@@ -4962,20 +4872,6 @@ html[data-wingman-ui-mode="guided"] .wingman-mobile-nav-button {
   border-radius: 12px;
   background: var(--wm-surface);
   color: var(--wm-text);
-}
-html[data-wingman-ui-mode="guided"] .wingman-mobile-shade[data-mobile-open="true"] {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 110;
-  backdrop-filter: blur(5px);
-}
-html[data-wingman-ui-mode="guided"] .wingman-mobile-shade[data-mobile-open="false"] {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
 }
 .wingman-guided-topbar-logo { width: 112px; height: auto; object-fit: contain; }
 @media (min-width: 981px) {
@@ -5001,7 +4897,7 @@ html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-top
 html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-topbar { gap: 14px; }
 html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-guided-topbar-logo { margin-right: auto; }
 html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wm-topbar-mode-toggle { display: flex; align-items: center; }
-html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-mobile-nav-button { order: 10; }
+html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-guided-menu-anchor { order: 10; }
 @media (min-width: 981px) {
   html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-shell > .wingman-workspace > .wingman-app-main > .wingman-page-host { padding-bottom: 0 !important; }
 }
@@ -5076,21 +4972,37 @@ html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] #root {
 .wm-guided-recent-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; margin-bottom: 10px; }
 .wm-guided-recent-heading-copy > span { display: block; margin-bottom: 5px; color: var(--guided-aqua); font-size: .68rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
 .wm-guided-recent h2 { margin: 0; color: var(--wm-text); font-size: clamp(1.15rem, 1.4vw, 1.4rem); letter-spacing: -.02em; }
-/* Three cards, three columns: the strip prints three, and two columns left the
-   third one alone under the row. A third of the strip is narrower than the same
-   card is in the single-column band, so here the leading status chip takes a row
-   of its own and hands the copy column the width it has — the shape the phone
-   block already gives it, and what keeps the widest survey reading whole in a
-   1181px card (`Browser Smoke` measures one, 49px short of it with the chip in
-   the row). Below that the cards stack, one wide card per row. */
+/* The three recent cards stack below the desktop band. In narrower cards,
+   status and actions share the first row so room details keep their width. */
 .wm-guided-recent-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 1180px) {
   .wm-guided-recent-list { grid-template-columns: 1fr; }
 }
-.wm-guided-recent-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0; min-height: 68px; padding: 12px 14px; border-radius: 14px; color: var(--wm-text); text-decoration: none; }
-.wm-guided-recent-copy { display: grid; min-width: 0; gap: 3px; }
+.wm-guided-recent-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(93, 230, 237, .24);
+  border-radius: 14px;
+  background: #0a2032;
+  color: var(--wm-text);
+}
+.wm-guided-recent-card > .wm-status-chip { grid-area: 1 / 1; justify-self: start; }
+.wm-guided-recent-card > .wm-project-action-menu { grid-area: 1 / 1 / 2 / -1; justify-self: end; z-index: 3; }
+.wm-guided-recent-card > .wm-project-action-menu:focus-within { z-index: 4; }
+.wm-guided-recent-copy { grid-area: 2 / 1; display: grid; min-width: 0; gap: 3px; }
 .wm-guided-recent-copy strong { overflow: hidden; font-size: .86rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .wm-guided-recent-copy small { color: #8fa8b8; font-size: .7rem; text-transform: capitalize; }
+@media (561px <= width <= 1180px) {
+  .wm-guided-recent-card { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto; }
+  .wm-guided-recent-card > .wm-project-action-menu { grid-area: 1 / 4; }
+  .wm-guided-recent-copy { grid-area: 1 / 2; }
+}
 /* The whole card opens its own destination, but the survey flag inside the copy
    is a link too, so the card's target is an overlay beneath the content. */
 .wm-guided-recent-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
@@ -5123,24 +5035,12 @@ html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] #root {
   .wm-guided-journey,
 .wm-guided-journey-copy p { min-height: 0; }
 }
-/* The three-column band gives the leading status chip a row of its own, the shape
-   the phone block already gives it: a third of the strip is narrower than the
-   single-column card, and the widest survey reading a card prints does not fit
-   beside that chip in one. It stands after the card's own rule, because the rule
-   that sets the chip's cell at every other width has the same specificity and a
-   media block before it loses the cascade. */
-@media (min-width: 1181px) {
-  .wm-guided-recent-card { grid-template-columns: minmax(0, 1fr) auto; }
-  .wm-guided-recent-card > .wm-status-chip { grid-column: 1 / -1; justify-self: start; }
-}
 @media (max-width: 560px) {
   .wm-guided-dashboard { padding: 8px 14px 12px; }
   .wm-guided-hero { min-height: 0; padding: 16px 14px; border-radius: 18px; }
   .wm-guided-journeys-cards { grid-template-columns: 1fr; }
   .wm-guided-journey { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px; }
   .wm-guided-journey-icon { width: 32px; height: 32px; }
-  .wm-guided-recent-card { grid-template-columns: minmax(0, 1fr) auto; }
-  .wm-guided-recent-card > .wm-status-chip { grid-column: 1 / -1; justify-self: start; }
   /* The verb gives way to the name here: the column is ~256px, so keeping
      "Open template: " would spend the line on the same six words twice. The
      link's accessible name still says it navigates to a template. */
@@ -5319,20 +5219,25 @@ html[data-wingman-ui-mode="unguided"][data-wingman-route="discovery"] .wm-discov
 }
 
 html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] .wm-discovery-client-compact {
-  width: fit-content;
-  margin: 0 0 -2px auto;
+  width: 100%;
+  margin: 0;
   color: var(--wm-ref-muted);
   font-size: .68rem;
 }
 html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] .wm-discovery-client-compact-toggle {
+  width: fit-content;
   cursor: pointer;
 }
 html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] .wm-discovery-client-compact-fields {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 8px;
   padding-top: 6px;
 }
 html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] .wm-discovery-client-compact-input {
+  width: 100%;
+  min-width: 0;
   min-height: 32px;
   padding: 5px 8px;
   color: var(--wm-ref-text);
@@ -5822,271 +5727,343 @@ html[data-wingman-ui-mode="guided"][data-wingman-route="templates"] .wm-template
 
 .wm-guided-tip p { margin: 0; color: var(--wm-text-muted); }
 
-/* ── Product Finder: function-first entry ───────────────────────── */
-.wm-product-finder-function-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
+/* ── Product Finder ────────────────────────────────────────────────── */
+html[data-wingman-route="productFinder"] #root [data-wingman-page="product-finder"] {
+  --wm-finder-copy-gap: 8px;
+  --wm-finder-gap: clamp(12px, 1.1vw, 16px);
+  --wm-finder-section-gap: clamp(20px, 1.6vw, 28px);
+  --wm-ui-control-height: 2.75rem;
+  gap: var(--wm-finder-gap);
 }
-.wm-product-finder-workflow-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-function {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 18px;
-  grid-template-rows: 72px minmax(0, 1fr);
+html[data-wingman-route="productFinder"] #root .wm-product-workspace-intro {
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 8px;
-  width: 100%;
+  gap: var(--wm-finder-gap);
   min-height: 0;
-  aspect-ratio: 4 / 3;
-  padding: 12px;
-  border: 1px solid rgba(123, 183, 204, .2);
-  border-radius: 14px;
+  padding-bottom: var(--wm-finder-copy-gap);
+}
+html[data-wingman-route="productFinder"] #root .wm-product-workspace-heading .wm-ui-title {
+  font-size: clamp(1.2rem, 4vw, 1.65rem);
+  line-height: 1.15;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-workspace-heading .wingman-page-help {
+  margin-block-start: var(--wm-finder-copy-gap);
+}
+html[data-wingman-route="productFinder"] #root .wm-product-workspace-actions .wm-ui-button {
+  padding-inline: 14px;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-workspace-nav-link {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: .76rem;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-workspace-nav {
+  gap: var(--wm-finder-copy-gap);
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-wizard {
+  display: grid;
+  align-content: start;
+  gap: var(--wm-finder-section-gap);
+  padding: var(--wm-finder-section-gap);
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-wizard fieldset {
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+.wm-product-finder-step-navigation,
+.wm-product-finder-step-heading {
+  display: grid;
+  gap: var(--wm-finder-copy-gap);
+  min-width: 0;
+}
+.wm-product-finder-change-function {
+  justify-self: start;
+  text-align: left;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-wizard :is(h2, .wm-product-finder-step-heading p) {
+  margin: 0;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-wizard h2 {
+  font-size: clamp(1.2rem, 1.1rem + .55vw, 1.55rem);
+  line-height: 1.25;
+  text-wrap: wrap;
+}
+.wm-product-finder-step-heading p {
+  max-inline-size: 76ch;
+  font-size: .9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wm-product-finder-function-grid,
+.wm-product-finder-workflow-grid,
+.wm-product-finder-requirements-grid,
+.wm-product-finder-requirement-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wm-finder-gap);
+}
+.wm-product-finder-workflow-grid,
+.wm-product-finder-requirement-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+fieldset > :is(.wm-product-finder-requirement-options, .wm-product-finder-requirements-grid, .wm-product-finder-connection-grid) {
+  margin-block-start: var(--wm-finder-copy-gap);
+}
+.wm-product-finder-field {
+  display: grid;
+  align-content: start;
+  gap: var(--wm-finder-copy-gap);
+  min-width: 0;
+  line-height: 1.4;
+}
+.wm-product-finder-field .wm-ui-input {
+  block-size: var(--wm-ui-control-height);
+  min-width: 0;
+}
+.wm-product-finder-connection-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-finder-gap);
+}
+html[data-wingman-route="productFinder"] #root button.wm-product-finder-choice,
+html[data-wingman-route="productFinder"] #root button.wm-product-finder-connection {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid rgba(123, 183, 204, .25);
+  border-radius: 8px;
   background: rgba(8, 30, 48, .72);
   color: var(--wm-text);
-  text-align: left !important;
+  text-align: left;
+  white-space: normal;
   cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
 }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-function:hover {
-  border-color: rgba(93, 230, 237, .55);
+html[data-wingman-route="productFinder"] #root button.wm-product-finder-connection {
+  grid-template-columns: 15px minmax(0, 1fr) 13px;
+  width: auto;
+  min-height: var(--wm-ui-control-height);
+  padding: 8px 12px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+html[data-wingman-route="productFinder"] #root :is(button.wm-product-finder-choice, button.wm-product-finder-connection):hover {
+  border-color: rgba(93, 230, 237, .6);
   background: rgba(11, 43, 61, .92);
-  transform: translateY(-1px);
 }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-function:focus-visible,
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-connection:focus-visible {
+html[data-wingman-route="productFinder"] #root :is(button.wm-product-finder-choice, button.wm-product-finder-connection):focus-visible {
   outline: 2px solid var(--guided-aqua, #5de6ed);
   outline-offset: 2px;
 }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-function.is-selected {
+html[data-wingman-route="productFinder"] #root :is(button.wm-product-finder-choice, button.wm-product-finder-connection)[aria-pressed="true"] {
   border-color: rgba(93, 230, 237, .82);
   background: rgba(33, 190, 201, .13);
-  box-shadow: inset 0 0 0 1px rgba(93, 230, 237, .16);
 }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-function-graphic {
-  grid-row: 1;
-  grid-column: 1;
-  position: relative;
+.wm-product-finder-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #5de6ed;
+}
+.wm-product-finder-choice-check {
+  color: #5de6ed;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-choice-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-choice-copy strong {
+  font-size: .9rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-choice-copy small {
+  color: #a9bdcb;
+  font-size: .8rem;
+  line-height: 1.4;
+  white-space: normal;
+}
+.wm-product-finder-connection-state {
+  color: #5de6ed;
+}
+.wm-product-finder-workflow-progress {
+  color: #63dfe7;
+  font-size: .78rem;
+  font-weight: 750;
+}
+.wm-product-finder-wizard form > p {
+  margin: var(--wm-finder-gap) 0 0;
+}
+.wm-product-finder-actions,
+.wm-product-finder-selected-requirements,
+.wm-product-finder-results-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  gap: var(--wm-finder-gap);
+}
+.wm-product-finder-results-header {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.wm-product-finder-actions,
+.wm-product-finder-selected-requirements {
+  margin: var(--wm-finder-gap) 0 0;
+}
+.wm-product-finder-selected-requirements {
+  padding: 0;
+  list-style: none;
+}
+.wm-product-finder-wizard > .wm-product-finder-actions,
+.wm-product-finder-results-header > .wm-product-finder-actions {
+  margin: 0;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-wizard :is(.wm-ui-button, .wm-ui-input) {
+  padding: 8px 14px;
+  font-size: .84rem;
+}
+.wm-product-finder-refinements > summary {
+  width: fit-content;
+  padding-block: 6px;
+}
+.wm-product-finder-refinements > :not(summary) {
+  margin-block: var(--wm-finder-gap) 0;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-result {
+  padding: var(--wm-finder-section-gap);
+}
+.wm-product-finder-result > h3 {
+  margin: 0;
+}
+.wm-product-finder-result > p {
+  margin: var(--wm-finder-copy-gap) 0 0;
+}
+.wm-product-finder-result--lead {
+  padding: var(--wm-finder-section-gap);
+  border: 1px solid color-mix(in srgb, var(--wm-palette-cyan-bright) 48%, var(--wm-surface-2));
+  border-inline-start: 4px solid var(--wm-palette-cyan-bright);
+  border-radius: var(--wm-ref-radius);
+  background: linear-gradient(116deg,
+    color-mix(in srgb, var(--wm-palette-cyan-bright) 12%, var(--wm-surface-2)),
+    var(--wm-surface) 78%);
+}
+.wm-product-finder-photo-layout:has(> .wm-product-finder-photo) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 24%);
+  align-items: center;
+  gap: 20px;
+}
+.wm-product-finder-photo {
+  display: block;
   width: 100%;
-  height: 72px;
-  overflow: hidden;
-  border: 1px solid rgba(93, 230, 237, .11);
-  border-radius: 11px;
-  background: radial-gradient(ellipse at center, rgba(36, 166, 183, .12), rgba(8, 30, 48, .12) 70%);
+  max-width: 280px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  justify-self: end;
+  border-radius: 12px;
+  background: #eef3f7;
 }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-function-diagram {
-  position: absolute;
-  inset: 4px 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 8px);
-  stroke: rgba(93, 230, 237, .42);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+@media (max-width: 650px) {
+  .wm-product-finder-photo-layout:has(> .wm-product-finder-photo) { grid-template-columns: 1fr; }
+  .wm-product-finder-photo { justify-self: start; }
 }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-function-icon {
-  position: relative;
-  z-index: 1;
+html[data-wingman-route="productFinder"] #root .wm-product-finder-result-heading h3 {
+  max-inline-size: 72ch;
+  margin: 0;
+  font-size: clamp(1.125rem, 1rem + 0.65vw, 1.7rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+.wm-product-finder-result-heading .wm-product-finder-result-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--wm-finder-gap);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-palette-cyan-bright) 14%, transparent);
+  color: var(--wm-palette-aqua);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+.wm-product-finder-result-sku,
+.wm-product-finder-result--lead > p {
+  margin: var(--wm-finder-copy-gap) 0 0;
+}
+.wm-product-finder-result-sku {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.wm-product-finder-result-notes {
   display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid rgba(93, 230, 237, .3);
-  border-radius: 13px;
-  background: linear-gradient(145deg, rgba(20, 69, 88, .98), rgba(8, 30, 48, .96));
-  box-shadow: 0 0 22px rgba(44, 208, 217, .13), 0 5px 14px rgba(0, 0, 0, .24);
-  color: #5de6ed;
+  gap: var(--wm-finder-copy-gap);
+  margin-top: var(--wm-finder-gap);
+  padding-top: var(--wm-finder-gap);
+  border-top: 1px solid var(--wm-border-strong);
 }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-function-copy { grid-row: 2; grid-column: 1 / -1; display: block; width: 100%; min-width: 0; overflow: visible; text-align: left; white-space: normal !important; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-function-copy strong { display: block !important; overflow: visible; font-size: .82rem; line-height: 1.25; text-align: left; text-overflow: clip; white-space: normal !important; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-function-copy small { display: block !important; margin-top: 5px; overflow: visible; color: #9bb1c1; font-size: .7rem; line-height: 1.35; text-align: left; text-overflow: clip; white-space: normal !important; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-function-state { grid-row: 1; grid-column: 2; display: grid; place-items: center; min-height: 24px; color: #5de6ed; }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-workflow-choice {
-  position: relative;
+.wm-product-finder-result-notes details > :not(summary),
+.wm-product-finder-specifications {
+  margin-block: var(--wm-finder-copy-gap) 0;
+}
+.wm-product-finder-specifications,
+.wm-product-finder-alternatives {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18px;
-  grid-template-rows: 72px minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  aspect-ratio: 4 / 3;
-  padding: 12px;
-  border: 1px solid rgba(123, 183, 204, .2);
-  border-radius: 14px;
-  background: rgba(8, 30, 48, .72);
-  color: var(--wm-text);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+  gap: var(--wm-finder-gap);
 }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-workflow-choice:hover { border-color: rgba(93, 230, 237, .55); background: rgba(11, 43, 61, .92); transform: translateY(-1px); }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-workflow-choice:focus-visible { outline: 2px solid var(--guided-aqua, #5de6ed); outline-offset: 2px; }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-workflow-choice.is-selected { border-color: rgba(93, 230, 237, .82); background: rgba(33, 190, 201, .13); box-shadow: inset 0 0 0 1px rgba(93, 230, 237, .16); }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-workflow-graphic {
-  position: relative;
-  grid-row: 1;
-  grid-column: 1;
+.wm-product-finder-connection-label {
+  line-height: 1.35;
+}
+.wm-product-finder-alternatives {
+  margin: var(--wm-finder-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative {
   display: grid;
-  place-items: center;
-  width: 100%;
-  height: 72px;
-  overflow: hidden;
-  border: 1px solid rgba(93, 230, 237, .14);
-  border-radius: 11px;
-  background: radial-gradient(ellipse at center, rgba(36, 166, 183, .12), rgba(8, 30, 48, .12) 70%);
-  color: #5de6ed;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--wm-finder-gap);
+  padding-block-start: var(--wm-finder-gap);
+  border-top: 1px solid rgba(255,255,255,.1);
 }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-workflow-graphic > svg {
-  position: absolute;
-  inset: 4px 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 8px);
-  stroke: rgba(93, 230, 237, .42);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-workflow-graphic > span {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid rgba(93, 230, 237, .3);
-  border-radius: 13px;
-  background: linear-gradient(145deg, rgba(20, 69, 88, .98), rgba(8, 30, 48, .96));
-  box-shadow: 0 0 22px rgba(44, 208, 217, .13), 0 5px 14px rgba(0, 0, 0, .24);
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-workflow-copy { grid-row: 2; grid-column: 1 / -1; display: block; width: 100%; min-width: 0; white-space: normal !important; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-workflow-copy strong { display: block !important; font-size: .82rem; line-height: 1.25; white-space: normal !important; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-workflow-copy small { display: block !important; margin-top: 5px; color: #9bb1c1; font-size: .7rem; line-height: 1.35; white-space: normal !important; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-workflow-state { grid-row: 1; grid-column: 2; display: grid; place-items: center; min-height: 24px; color: #5de6ed; }
-.wm-product-finder-workflow-progress { margin: -4px 0 10px; color: #63dfe7; font-size: .72rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-.wm-product-finder-connection-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 9px;
-}
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-connection {
-  display: grid;
-  position: relative;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 10px;
-  min-width: 0;
-  min-height: 0;
-  aspect-ratio: 4 / 3;
-  padding: 12px;
-  border: 1px solid rgba(123, 183, 204, .2);
-  border-radius: 14px;
-  background: linear-gradient(145deg, rgba(13, 43, 63, .92), rgba(8, 30, 48, .82));
-  color: #c4d4df;
-  font: inherit;
-  font-size: .76rem;
-  font-weight: 650;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease;
-}
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-connection:hover { border-color: rgba(93, 230, 237, .55); }
-html[data-wingman-route="productFinder"] #root button.wm-product-finder-connection.is-selected {
-  border-color: rgba(93, 230, 237, .82);
-  background: rgba(33, 190, 201, .13);
-  color: #e5fbff;
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection-graphic {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid rgba(93, 230, 237, .17);
-  border-radius: 11px;
-  background: radial-gradient(ellipse at 50% 44%, rgba(36, 166, 183, .17), rgba(8, 30, 48, .44) 72%);
-  color: #5de6ed;
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection-graphic > svg:first-child {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  stroke: rgba(93, 230, 237, .36);
-  stroke-width: 1.2;
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection-graphic > svg:last-child { position: relative; z-index: 1; width: 32px; height: 32px; padding: 5px; border: 1px solid rgba(93, 230, 237, .3); border-radius: 11px; background: linear-gradient(145deg, #16445a, #081e30); filter: drop-shadow(0 0 12px rgba(44, 208, 217, .18)); }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection-label { min-width: 0; min-height: 2.4em; line-height: 1.25; text-align: center; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection-state { position: absolute; z-index: 2; top: 18px; right: 18px; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid rgba(93, 230, 237, .25); border-radius: 9px; background: rgba(5, 23, 38, .84); color: #5de6ed; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection.is-selected .wm-product-finder-connection-graphic {
-  border-color: rgba(93, 230, 237, .5);
-  background: radial-gradient(circle at 50% 45%, rgba(36, 190, 201, .32), rgba(8, 30, 48, .72));
-  box-shadow: 0 0 16px rgba(44, 208, 217, .1);
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-change-function { margin: 0 0 20px; padding: 7px 10px; border: 1px solid rgba(93, 230, 237, .2); border-radius: 10px; background: rgba(13, 43, 63, .6); }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection-title { margin: 0; line-height: 1.3; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-connection-description { max-width: 760px; margin: 10px 0 22px; line-height: 1.55; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-result-heading { display: flex; align-items: center; gap: 18px; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-result-art {
-  position: relative;
-  display: grid;
-  flex: 0 0 132px;
-  place-items: center;
-  min-height: 98px;
-  overflow: hidden;
-  border: 1px solid rgba(93, 230, 237, .2);
-  border-radius: 16px;
-  background: radial-gradient(ellipse at center, rgba(36, 166, 183, .18), rgba(8, 30, 48, .5) 72%);
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-result-icon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border: 1px solid rgba(93, 230, 237, .38);
-  border-radius: 16px;
-  background: linear-gradient(145deg, #16445a, #081e30);
-  color: #5de6ed;
-  box-shadow: 0 0 24px rgba(44, 208, 217, .15);
-}
-html[data-wingman-route="productFinder"] #root .wm-product-finder-result-path { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-result-path::before { position: absolute; left: 18px; right: 18px; height: 1px; content: ""; background: linear-gradient(90deg, transparent, rgba(93, 230, 237, .42), transparent); }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-result-path i { position: relative; width: 7px; height: 7px; border: 1px solid rgba(93, 230, 237, .6); border-radius: 50%; background: #0a293d; box-shadow: 0 0 12px rgba(44, 208, 217, .25); }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px; }
 html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative-art { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(93, 230, 237, .22); border-radius: 10px; background: rgba(93, 230, 237, .08); color: #5de6ed; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative-name { min-width: 0; }
-html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative-name strong { display: inline-block; }
+html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative-name {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .wm-product-finder-function-grid,
+  .wm-product-finder-requirements-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .wm-product-finder-function-grid,
+  .wm-product-finder-workflow-grid,
+  .wm-product-finder-requirement-options,
+  .wm-product-finder-requirements-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 520px) {
-  html[data-wingman-route="productFinder"] #root .wm-product-finder-result-art { flex-basis: 76px; min-height: 76px; }
-  html[data-wingman-route="productFinder"] #root .wm-product-finder-result-icon { width: 44px; height: 44px; }
+  html[data-wingman-route="productFinder"] #root .wm-product-workspace-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wm-product-finder-function-grid,
+  .wm-product-finder-workflow-grid,
+  .wm-product-finder-requirement-options,
+  .wm-product-finder-requirements-grid { grid-template-columns: minmax(0, 1fr); }
   html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative { grid-template-columns: 34px minmax(0, 1fr); }
   html[data-wingman-route="productFinder"] #root .wm-product-finder-alternative > a { grid-column: 2; }
-}
-@media (max-width: 1120px) {
-  .wm-product-finder-function-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .wm-product-finder-workflow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .wm-product-finder-connection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 700px) {
-  .wm-product-finder-function-grid,
-  .wm-product-finder-workflow-grid,
-  .wm-product-finder-connection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 420px) {
-  .wm-product-finder-function-grid,
-  .wm-product-finder-workflow-grid,
-  .wm-product-finder-connection-grid { grid-template-columns: 1fr; }
 }
 
 /* Unlock full view — compact inline bar */
@@ -7022,19 +6999,23 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 { fo
   html[data-wingman-ui-mode="guided"] .wingman-topbar-title { display: none; }
   html[data-wingman-ui-mode="guided"] .wingman-guided-topbar-logo { width: 105px; margin-right: auto; }
   html[data-wingman-ui-mode="guided"] .wingman-new-project-button { display: none; }
-  html[data-wingman-ui-mode="guided"] .wingman-mobile-nav-button { flex: 0 0 42px; }
+  .wingman-guided-menu-anchor { margin-inline-start: auto; }
   html[data-wingman-ui-mode="guided"] .wm-topbar-mode-toggle .wm-mode-toggle button { font-size: 0; min-width: 45px; padding-inline: 7px; }
   html[data-wingman-ui-mode="guided"] .wm-topbar-mode-toggle .wm-mode-toggle button::after { content: "Focus"; font-size: .7rem; }
   html[data-wingman-ui-mode="guided"] .wm-topbar-mode-toggle .wm-mode-toggle button + button::after { content: "Full"; }
 }
 
 /* Focused workflow navigation */
-.wm-workflow-navigation { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:12px 0; }
-.wm-workflow-navigation__pages { display:flex; flex-wrap:wrap; gap:6px; }
-.wm-workflow-navigation__arrows { display:flex; gap:6px; }
-.wm-workflow-navigation button { min-height:40px; padding:8px 12px; border:1px solid var(--wm-ref-border); border-radius:8px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
-.wm-workflow-navigation button[aria-current="page"] { background:var(--wm-ref-aqua); color:var(--wm-ref-bg); font-weight:700; }
-.wm-workflow-navigation button:disabled { opacity:.35; cursor:default; }
+.wm-workflow-navigation { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; padding:7px; background:var(--wm-ref-bg); border:1px solid var(--wm-ref-border); border-radius:12px; }
+.wm-workflow-navigation__pages,.wm-workflow-navigation__arrows { display:flex; flex-wrap:wrap; gap:5px; }
+.wm-workflow-navigation button { display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:6px 10px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--wm-ref-text); font:inherit; cursor:pointer; }
+.wm-workflow-navigation__number { display:grid; place-items:center; min-width:1.4rem; min-height:1.4rem; border-radius:7px; background:var(--wm-ref-panel); color:var(--wm-ref-copy); font:700 .7rem ui-monospace,monospace; }
+.wm-workflow-navigation__arrows button { border-color:var(--wm-ref-border); }
+.wm-workflow-navigation button:not(:disabled):hover { border-color:var(--wm-ref-aqua); }
+.wm-workflow-navigation button[aria-current="page"] { background:var(--wm-ref-panel); color:var(--wm-ref-text); box-shadow:inset 0 -3px var(--wm-ref-aqua); font-weight:700; }
+.wm-workflow-navigation button[aria-current="page"] .wm-workflow-navigation__number { color:var(--wm-ref-bg); background:var(--wm-ref-aqua); }
+.wm-workflow-navigation button:focus-visible { outline:2px solid var(--wm-ref-aqua); outline-offset:2px; }
+.wm-workflow-navigation button:disabled { opacity:.4; cursor:default; }
 .wm-workflow-pages__body { display:grid; gap:16px; scroll-margin-top:16px; }
 .wingman-page-help { margin-top:8px; font-size:.8rem; max-width:65ch; }
 .wingman-page-help summary, .wm-feature-journey>summary { cursor:pointer; }
@@ -7077,57 +7058,29 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 { fo
 .wm-room-wizard-summary p strong { color:var(--wm-ref-muted); font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
 /* A question reads as one block: the question and its count, then the options. */
 .wm-room-wizard-prompt { margin:0; color:var(--wm-ref-copy); font-size:.8rem; line-height:1.55; }
-.wm-brief-questions { display:grid; gap:12px; }
 .wm-brief-question { display:grid; gap:11px; padding:14px; background:color-mix(in srgb, var(--wm-ref-panel) 72%, transparent); border:1px solid var(--wm-ref-border); border-radius:14px; }
-.wm-brief-question-head { display:flex; gap:12px; align-items:flex-start; justify-content:space-between; }
-.wm-brief-question-head h3 { margin:0; color:var(--wm-ref-text); font-size:.84rem; line-height:1.3; }
-.wm-brief-question-head p { margin:3px 0 0; color:var(--wm-ref-muted); font-size:.7rem; line-height:1.4; }
-.wm-brief-question .wm-brief-count { flex:0 0 auto; padding:3px 9px; color:var(--wm-ref-muted); font-size:.64rem; font-weight:800; letter-spacing:.04em; white-space:nowrap; background:color-mix(in srgb, var(--wm-ref-panel-strong) 70%, transparent); border:1px solid var(--wm-ref-border); border-radius:999px; }
-.wm-brief-question .wm-brief-count.is-selected { color:var(--wm-ref-aqua); border-color:color-mix(in srgb, var(--wm-ref-aqua) 46%, transparent); }
-.wm-essential-section-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-#root .wm-essential-section-nav button { display:flex; min-width:0; min-height:58px; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; color:var(--wm-ref-muted); font:inherit; text-align:left; background:color-mix(in srgb, var(--wm-ref-panel) 72%, transparent); border:1px solid var(--wm-ref-border); border-radius:11px; cursor:pointer; }
-#root .wm-essential-section-nav button:hover { color:var(--wm-ref-text); border-color:color-mix(in srgb, var(--wm-ref-aqua) 38%, var(--wm-ref-border)); }
-#root .wm-essential-section-nav button.is-active { color:var(--wm-ref-text); background:color-mix(in srgb, var(--wm-ref-aqua) 11%, var(--wm-ref-panel)); border-color:color-mix(in srgb, var(--wm-ref-aqua) 55%, transparent); box-shadow:inset 3px 0 0 var(--wm-ref-aqua); }
-.wm-essential-section-nav button > span:first-child { display:grid; gap:3px; min-width:0; }
-.wm-essential-section-nav button strong { color:var(--wm-ref-text); font-size:.76rem; line-height:1.25; }
-.wm-essential-section-nav button small { color:var(--wm-ref-muted); font-size:.64rem; line-height:1.35; }
-.wm-essential-section-nav button em { flex:0 0 auto; color:var(--wm-ref-aqua); font-size:.66rem; font-style:normal; font-variant-numeric:tabular-nums; }
 .wm-essential-section { display:grid; gap:16px; min-width:0; }
-.wm-essential-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid var(--wm-ref-border); }
-.wm-essential-section-heading > div { display:grid; gap:3px; }
-.wm-essential-section-heading .wm-room-wizard-eyebrow { margin:0; }
-.wm-essential-section-heading h3 { margin:0; color:var(--wm-ref-text); font-size:1rem; line-height:1.2; }
-.wm-essential-section-heading > span { flex:0 0 auto; color:var(--wm-ref-muted); font-size:.68rem; font-variant-numeric:tabular-nums; }
 .wm-essential-site-details { display:grid; gap:10px; padding:12px; background:color-mix(in srgb, var(--wm-ref-panel) 45%, transparent); border:1px solid var(--wm-ref-border); border-radius:12px; }
 .wm-essential-site-details > summary { color:var(--wm-ref-text); font-size:.8rem; font-weight:800; cursor:pointer; }
 .wm-essential-site-details > p { margin:0; color:var(--wm-ref-muted); font-size:.72rem; line-height:1.45; }
 .wm-essential-section-controls { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:2px; }
+.wm-essential-section-controls > .wm-ui-button-primary { margin-inline-start:auto; }
 .wm-essential-section-controls button:disabled { opacity:.4; cursor:default; }
-.wm-brief-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 /* The input stays a real checkbox for the keyboard and the screen reader; the
    label is the card, so the tick sits where the eye already is. */
-.wm-brief-option { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px; align-items:start; margin:0; padding:10px 12px 10px 11px; font-size:.78rem; font-weight:500; color:var(--wm-ref-copy); text-align:left; background:color-mix(in srgb, var(--wm-ref-panel-strong) 82%, transparent); border:1px solid var(--wm-ref-border); border-radius:11px; cursor:pointer; transition:border-color 150ms ease, background 150ms ease, transform 150ms ease; }
-.wm-brief-option:hover { border-color:color-mix(in srgb, var(--wm-ref-aqua) 38%, var(--wm-ref-border)); transform:translateY(-1px); }
-.wm-brief-options .wm-brief-option input { position:absolute; width:1px; min-height:0; height:1px; margin:0; padding:0; overflow:hidden; opacity:0; pointer-events:none; }
-.wm-brief-option:has(input:focus-visible) { outline:2px solid var(--wm-ref-aqua); outline-offset:2px; }
 /* The page host colours every span it hosts (`.wingman-page-host span`), which
    outranks one class, so the card's own spans name their block to colour
    themselves: an empty box is what a rep reads as an option nobody has
    answered, and the label inherits the card so a chosen row is the one that
    brightens. */
-.wm-brief-option .wm-brief-option-tick { display:grid; width:17px; height:17px; margin-top:1px; place-items:center; color:transparent; font-size:.68rem; font-weight:900; line-height:1; background:color-mix(in srgb, var(--wm-ref-bg) 60%, transparent); border:1px solid var(--wm-ref-border); border-radius:5px; }
-.wm-brief-option .wm-brief-option-label { color:inherit; line-height:1.35; }
 /* A field's label in the wizard is muted by `.wm-room-wizard label`, which
    outranks the card's own one-class colour, so the card states its body-copy
    brightness at the same specificity as its chosen state below: an unread row
    is a row a rep skips. Order is what separates them, so this stays above. */
-.wm-room-wizard .wm-brief-option { color:var(--wm-ref-copy); }
-.wm-brief-option.is-selected { color:var(--wm-ref-text); background:color-mix(in srgb, var(--wm-ref-aqua) 13%, var(--wm-ref-panel)); border-color:color-mix(in srgb, var(--wm-ref-aqua) 58%, transparent); box-shadow:inset 3px 0 0 var(--wm-ref-aqua); }
-.wm-brief-option.is-selected .wm-brief-option-tick { color:var(--wm-ref-bg); background:var(--wm-ref-aqua); border-color:var(--wm-ref-aqua); }
 .wm-room-wizard-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
 /* The page host finishes every button it hosts, so an option card states its own
    size and finish behind #root — the same reason the wall builder's controls do. */
-#root .wm-room-wizard-option { position:relative; display:grid; gap:4px; align-content:start; min-height:0; padding:12px 34px 12px 13px; color:var(--wm-ref-copy); text-align:left; font:inherit; background:color-mix(in srgb, var(--wm-ref-panel-strong) 82%, transparent); border:1px solid var(--wm-ref-border); border-radius:11px; box-shadow:none; text-shadow:none; cursor:pointer; transition:border-color 150ms ease, background 150ms ease, transform 150ms ease; }
+#root .wm-room-wizard-option { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; align-content:start; min-height:0; padding:12px 34px 12px 13px; color:var(--wm-ref-copy); text-align:left; font:inherit; background:color-mix(in srgb, var(--wm-ref-panel-strong) 82%, transparent); border:1px solid var(--wm-ref-border); border-radius:11px; box-shadow:none; text-shadow:none; cursor:pointer; transition:border-color 150ms ease, background 150ms ease, transform 150ms ease; }
 #root .wm-room-wizard-option::after { content:""; position:absolute; top:11px; right:11px; width:16px; height:16px; color:var(--wm-ref-bg); font-size:.62rem; font-weight:900; line-height:1; text-align:center; background:color-mix(in srgb, var(--wm-ref-bg) 60%, transparent); border:1px solid var(--wm-ref-border); border-radius:5px; }
 #root .wm-room-wizard-option:not(:disabled):hover { border-color:color-mix(in srgb, var(--wm-ref-aqua) 38%, var(--wm-ref-border)); box-shadow:none; transform:translateY(-1px); }
 .wm-room-wizard-option strong { color:var(--wm-ref-text); font-size:.79rem; line-height:1.3; }
@@ -7140,6 +7093,54 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 { fo
 .wm-room-wizard :is(input,select,textarea):hover,.wm-room-library :is(input,select,textarea):hover { border-color:color-mix(in srgb, var(--wm-ref-aqua) 28%, var(--wm-ref-border)); }
 .wm-room-wizard textarea,.wm-room-library textarea { min-height:84px; resize:vertical; line-height:1.45; }
 .wm-room-wizard-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:end; }
+
+.wm-cable-board { display:grid; gap:14px; min-width:0; margin:16px 0 24px; }
+.wm-cable-heading,.wm-cable-toolbar,.wm-cable-selection { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.wm-cable-heading h3 { display:flex; align-items:center; gap:8px; margin:0; }
+.wm-cable-heading h3 svg { color:#47d9e6; }
+.wm-cable-heading p,.wm-cable-selection p { margin:4px 0 0; color:var(--wm-ref-copy); }
+.wm-cable-heading > span { color:var(--wm-ref-muted); font-size:.74rem; font-variant-numeric:tabular-nums; }
+.wm-cable-toolbar { justify-content:flex-start; }
+.wm-cable-toolbar label { min-width:0; flex:0 1 200px; }
+.wm-cable-toolbar button { display:inline-flex; align-items:center; gap:6px; cursor:grab; }
+.wm-cable-viewport { max-height:460px; min-width:0; overflow:auto; overscroll-behavior:contain; border:1px solid #254757; border-radius:12px; background:#081723 radial-gradient(circle,#244050 1px,transparent 1.3px) 0 0 / 15px 15px; }
+.wm-cable-surface { position:relative; isolation:isolate; }
+.wm-cable-wires { position:absolute; inset:0; pointer-events:none; overflow:visible; }
+.wm-cable-board [data-tone] { --cable-tone:#55dbe6; }
+.wm-cable-board [data-tone="network"] { --cable-tone:#84bfff; }
+.wm-cable-board [data-tone="extension"] { --cable-tone:#b6a3ff; }
+.wm-cable-board [data-tone="usb"] { --cable-tone:#8fe5ac; }
+.wm-cable-board [data-tone="open"] { --cable-tone:#efc574; }
+.wm-cable-wires path { fill:none; stroke:var(--cable-tone); stroke-width:2; pointer-events:stroke; cursor:pointer; }
+.wm-cable-wires [data-tone="open"] path { stroke-dasharray:5 4; }
+.wm-cable-wires [data-selected="true"] path { stroke-width:4; }
+.wm-cable-wires text { fill:var(--cable-tone); stroke:#081723; stroke-width:3px; paint-order:stroke; font:600 10px ui-monospace,monospace; }
+.wm-cable-device { position:absolute; display:grid; grid-template-rows:50px auto auto; align-content:start; gap:4px; padding:9px 10px; background:#122a39; border:1px solid #315468; border-radius:10px; color:#edfaff; }
+.wm-cable-device[data-active="true"] { border-color:#64e5ef; box-shadow:0 0 0 2px #64e5ef40; }
+.wm-cable-device-art { display:grid; align-content:center; justify-items:center; gap:2px; justify-self:center; width:min(100%,104px); border-radius:7px; color:var(--wm-device-role, var(--wm-ref-copy)); background:color-mix(in srgb, var(--wm-device-role, var(--wm-ref-copy)) 14%, var(--wm-ref-bg)); }
+.wm-cable-device-art span { font-size:.65rem; font-weight:750; text-align:center; }
+.wm-cable-device[data-device-role] { border-block-start:3px solid var(--wm-device-role, var(--wm-ref-copy)); }
+.wm-cable-device strong,.wm-cable-device small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
+.wm-cable-device strong { font-size:.78rem; }
+.wm-cable-device small { color:#a1bfce; font-size:.66rem; }
+.wm-cable-handles { position:absolute; inset-inline:-4px; bottom:7px; height:30px; display:flex; align-items:center; justify-content:space-between; }
+.wm-cable-handles button { display:flex; align-items:center; gap:4px; padding:4px 8px; border:1px solid #375f72; border-radius:6px; background:#0d2330; color:#daf8fb; font:650 11px ui-monospace,monospace; }
+.wm-cable-handles button:first-child::before,.wm-cable-handles button:last-child::after { content:""; width:6px; height:6px; border-radius:50%; background:#64e5ef; }
+.wm-cable-handles button[aria-pressed="true"],.wm-cable-handles button:hover:not([aria-disabled="true"]) { background:#285867; border-color:#64e5ef; }
+.wm-cable-handles button[aria-disabled="true"] { color:#9fb7c3; }
+.wm-cable-empty { display:grid; place-items:center; align-content:center; gap:10px; min-height:178px; padding:20px; color:#aadae5; text-align:center; }
+.wm-cable-empty p { margin:0; }
+.wm-cable-empty > div,.wm-cable-runs { display:flex; flex-wrap:wrap; gap:8px; }
+.wm-cable-runs button { display:grid; gap:2px; min-width:0; padding:7px 10px; border:1px solid #315468; border-inline-start:3px solid var(--cable-tone); border-radius:6px; background:#112838; color:#e6f7fb; text-align:left; overflow-wrap:anywhere; }
+.wm-cable-runs button:hover,.wm-cable-runs button[aria-pressed="true"] { background:#1c3d50; }
+.wm-cable-runs small { color:#b1cbda; }
+.wm-cable-inspector { display:grid; gap:12px; min-width:0; margin:0; padding:10px; border:1px solid #315468; border-radius:10px; }
+.wm-cable-inspector > button { justify-self:start; }
+.wm-cable-port-fields { display:grid; gap:8px; }
+.wm-cable-services { display:flex; flex-wrap:wrap; gap:8px 16px; margin-block:8px; }
+.wm-cable-board .wm-cable-services label { display:flex; align-items:center; gap:5px; }
+.wm-cable-board .wm-cable-services input { width:auto; }
+.wm-cable-board :is(button,select,input,summary,.wm-cable-viewport):focus-visible { outline:2px solid #75e7f1; outline-offset:2px; }
 .wm-room-dimensions-capture { display:grid; grid-column:1/-1; gap:12px; min-width:0; }
 .wm-room-dimensions-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
 .wm-room-wizard-field-wide { grid-column:1/-1; }
@@ -7161,6 +7162,11 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 { fo
 .wm-site-conditions header { display:grid; gap:3px; }
 .wm-site-conditions header h3 { margin:0; color:var(--wm-ref-text); font-size:.86rem; }
 .wm-site-conditions header p { margin:0; color:var(--wm-ref-muted); font-size:.71rem; line-height:1.45; }
+.wm-site-conditions .wm-site-conditions-section { min-width:0; padding:0; background:transparent; border:0; border-block-start:1px solid var(--wm-ref-border); border-radius:0; }
+.wm-site-conditions .wm-site-conditions-section > summary { min-height:44px; padding:12px 4px; color:var(--wm-ref-text); font-size:.83rem; font-weight:700; cursor:pointer; }
+.wm-site-conditions-section > summary::marker { color:var(--wm-ref-aqua); }
+.wm-site-conditions-section > summary:focus-visible { outline:2px solid var(--wm-ref-aqua); outline-offset:2px; }
+.wm-site-conditions-section > summary span { margin-inline-start:10px; color:var(--wm-ref-muted); font-size:.71rem; font-weight:500; white-space:nowrap; }
 .wm-site-conditions-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .wm-site-condition { display:grid; gap:7px; align-content:start; min-width:0; padding:11px; background:color-mix(in srgb, var(--wm-ref-panel-strong) 76%, transparent); border:1px solid var(--wm-ref-border); border-radius:11px; }
 .wm-site-condition-status { display:flex; flex-wrap:wrap; gap:6px; }
@@ -7226,8 +7232,6 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__heading h2 { fo
 .wm-capture-mode-copy small { color:var(--wm-ref-muted); font-size:.7rem; line-height:1.4; }
 @media (max-width: 720px) {
   .wm-capture-mode { grid-template-columns:minmax(0,1fr); }
-  .wm-essential-section-nav { display:flex; overflow-x:auto; padding-bottom:4px; scroll-snap-type:x proximity; }
-  #root .wm-essential-section-nav button { flex:0 0 min(240px,78vw); scroll-snap-align:start; }
 }
 /* The expert header is one control rail: session source, capture depth, client
    details and the way back to the short brief all stay beside the room. */
@@ -7296,20 +7300,12 @@ html[data-wingman-ui-mode="unguided"][data-wingman-route="discovery"] .wm-captur
 .wm-guided-entry-go { display:inline-flex; align-items:center; gap:6px; color:var(--wm-ref-aqua); font-size:.7rem; font-weight:800; letter-spacing:.04em; white-space:nowrap; }
 .wm-guided-entry-go svg { width:15px; height:15px; }
 .wm-guided-panel { padding:clamp(15px,2vw,22px); background:linear-gradient(150deg, var(--wm-ref-panel-strong), var(--wm-ref-panel-soft)); border:1px solid var(--wm-ref-border); border-radius:var(--wm-ref-radius); box-shadow:var(--wm-ref-shadow-soft); }
-.wm-guided-header { display:grid; gap:14px; }
-.wm-guided-header-main { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:16px; }
-.wm-guided-header-copy { display:grid; gap:5px; flex:1 1 320px; min-width:0; }
-.wm-guided-header-copy .wm-guided-eyebrow { margin:0; color:var(--wm-ref-aqua); font-size:.66rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-#root .wm-guided-title { margin:0; color:var(--wm-ref-text); font-size:clamp(1.15rem,1.5vw,1.32rem) !important; line-height:1.15; letter-spacing:-0.02em; text-wrap:balance; }
 .wm-guided-copy { max-width:70ch; margin:0; color:var(--wm-ref-copy); font-size:.78rem; line-height:1.5; }
-.wm-guided-header-copy .wm-guided-note { margin:0; color:var(--wm-ref-aqua); font-size:.72rem; line-height:1.45; }
-.wm-guided-header-copy .wm-guided-note.is-warning { color:var(--wm-warning); }
 .wm-guided-meter { display:grid; gap:6px; }
 .wm-guided-meter-line { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:var(--wm-ref-muted); font-size:.68rem; font-weight:700; letter-spacing:.02em; }
 .wm-guided-meter-line b { color:var(--wm-ref-aqua); font-size:.8rem; font-variant-numeric:tabular-nums; }
 .wm-guided-meter-track { height:5px; overflow:hidden; background:color-mix(in srgb, var(--wm-ref-bg) 72%, transparent); border-radius:999px; }
 .wm-guided-meter-track > span { display:block; height:100%; background:linear-gradient(90deg, var(--wm-ref-aqua), var(--wm-ref-cyan)); border-radius:inherit; transition:width 220ms ease; }
-.wm-guided-chips { display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding-top:12px; border-top:1px solid var(--wm-ref-border); }
 #root .wm-guided-chip { display:inline-flex; flex:0 0 auto; align-items:center; gap:6px; min-height:0; padding:6px 11px; color:var(--wm-ref-muted); font:inherit; font-size:.71rem; font-weight:750; white-space:nowrap; background:transparent; border:1px solid var(--wm-ref-border); border-radius:999px; box-shadow:none; text-shadow:none; cursor:pointer; }
 #root .wm-guided-chip:not(:disabled):hover { color:var(--wm-ref-text); border-color:color-mix(in srgb, var(--wm-ref-aqua) 40%, var(--wm-ref-border)); box-shadow:none; transform:none; }
 #root .wm-guided-chip.is-active { color:var(--wm-ref-bg); background:var(--wm-ref-aqua); border-color:transparent; }
@@ -7403,7 +7399,6 @@ html[data-wingman-ui-mode="unguided"][data-wingman-route="discovery"] .wm-captur
 .wm-guided-summary-actions { display:flex; flex-wrap:wrap; gap:8px; padding-top:13px; border-top:1px solid var(--wm-ref-border); }
 .wm-guided-empty { display:grid; justify-items:center; gap:12px; padding:34px 18px; color:var(--wm-ref-muted); }
 @media(max-width:760px) {
-  .wm-guided-header-main { display:grid; }
   #root .wm-guided-entry-card { grid-template-columns:34px minmax(0,1fr); }
   .wm-guided-entry-go { display:none; }
   .wm-guided-trail-row { grid-template-columns:1fr; }
@@ -7416,11 +7411,9 @@ html[data-wingman-ui-mode="unguided"][data-wingman-route="discovery"] .wm-captur
 .wingman-shell .wingman-topbar .wm-topbar-mode-toggle .wm-mode-toggle { display:flex; min-width:0; gap:4px; padding:4px; background:#102638; border:1px solid #35556a; border-radius:10px; }
 .wingman-shell .wingman-topbar .wm-topbar-mode-toggle button { display:block; min-height:36px; padding:8px 14px; border:0; border-radius:7px; background:transparent; color:#d9edf5; font-size:13px; font-weight:650; white-space:nowrap; cursor:pointer; }
 .wingman-shell .wingman-topbar .wm-topbar-mode-toggle button[aria-pressed="true"] { background:#53e0e8; color:#04232c; }
-@media(max-width:1080px) {
-  .wm-brief-options,.wm-room-wizard-options,.wm-expert-question .wm-room-wizard-options { grid-template-columns:1fr; }
-}
 @media(max-width:760px) {
   .wm-room-wizard-layout { grid-template-columns:1fr; }
+  .wm-room-wizard-options,.wm-expert-question .wm-room-wizard-options { grid-template-columns:1fr; }
   .wm-room-wizard-summary { max-height:none; }
   .wm-room-wizard-heading,.wm-expert-builder-heading { display:grid; }
   .wm-room-wizard-fields { grid-template-columns:1fr; }
@@ -7480,3 +7473,612 @@ html[data-wingman-route="compare"] .compare-confidence-tier__glyph {
   line-height: 1;
   opacity: 0.85;
 }
+
+/* Data Manager review workspace */
+.wm-data-manager-page[data-wingman-page="data-manager"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  min-width: 0;
+  gap: 16px;
+  padding: 12px clamp(12px, 2vw, 28px) 32px;
+  overflow: visible;
+}
+
+.wm-data-manager-page[data-wingman-page="data-manager"] .wm-data-manager-header {
+  padding: 0;
+  border: 0;
+}
+
+.wm-data-manager-page[data-wingman-page="data-manager"] .wm-data-manager-header h1 {
+  font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+}
+
+.wm-data-manager-page[data-wingman-page="data-manager"] .wm-data-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+
+.wm-data-manager-page[data-wingman-page="data-manager"] .wm-data-tabs button {
+  min-height: 38px;
+  padding: 6px 12px;
+}
+
+.wm-data-manager-page :is(button, input, select, textarea, summary):focus-visible,
+.wm-governed-editor-workspace :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--wm-accent, #65d9e9);
+  outline-offset: 2px;
+}
+
+.wm-governed-browser {
+  display: grid;
+  grid-template-columns: minmax(178px, 205px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.wm-governed-summary {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: 8px;
+}
+
+.wm-governed-summary > :is(div, button) {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 9px 13px;
+  text-align: left;
+  color: var(--wm-text);
+  background: var(--wm-surface, #0d1d2a);
+  border: 1px solid var(--wm-border);
+  border-radius: 8px;
+}
+
+.wm-governed-summary strong {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.wm-governed-summary span {
+  color: var(--wm-text-muted);
+  font-size: .75rem;
+  line-height: 1.25;
+}
+
+.wm-governed-summary-filter[aria-pressed="true"],
+.wm-governed-batches button[aria-pressed="true"] {
+  border-color: var(--wm-accent, #65d9e9);
+  background: color-mix(in srgb, var(--wm-accent, #65d9e9) 12%, var(--wm-surface, #0d1d2a));
+}
+
+.wm-governed-batches {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 12px;
+  background: var(--wm-surface, #0d1d2a);
+  border: 1px solid var(--wm-border);
+  border-radius: 9px;
+}
+
+.wm-governed-batches summary,
+.wm-data-catalogue-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.wm-governed-batches summary { cursor: pointer; }
+.wm-governed-batches details[open] summary { margin-bottom: 10px; }
+
+.wm-governed-batches__toggle,
+.wm-governed-batch-list {
+  display: grid;
+  gap: 6px;
+}
+
+.wm-governed-batches__toggle {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--wm-border);
+}
+
+.wm-governed-batches :is(.wm-governed-batch, .wm-governed-batches__toggle-option) {
+  min-height: 34px;
+  padding: 5px 8px;
+  text-align: left;
+  font-size: .75rem;
+  background: transparent;
+  border: 1px solid var(--wm-border);
+  border-radius: 6px;
+}
+
+.wm-governed-batches .wm-governed-batch {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+
+.wm-governed-batch__id {
+  color: var(--wm-accent, #65d9e9);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.wm-governed-batch__count {
+  color: var(--wm-text-muted);
+  line-height: 1.25;
+}
+
+.wm-data-manager-page[data-wingman-page="data-manager"] .wm-governed-results {
+  display: block;
+  min-width: 0;
+  padding: 14px;
+}
+
+.wm-data-manager-page .wm-governed-results > header,
+.wm-data-catalogue-header,
+.wm-data-placeholder > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.wm-data-manager-page .wm-governed-results > header h2 {
+  font-size: 1.15rem;
+}
+
+.wm-governed-downloads,
+.wm-governed-bulk-actions,
+.wm-data-catalogue-header > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wm-governed-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 0 8px;
+}
+
+.wm-governed-toolbar label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--wm-text-muted);
+  font-size: .78rem;
+}
+
+.wm-governed-toolbar :is(select, .wm-data-search) {
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--wm-border);
+  border-radius: 6px;
+  background: var(--wm-background, #081421);
+  color: var(--wm-text);
+}
+
+.wm-governed-toolbar .wm-data-search input {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wm-governed-results-bar,
+.wm-governed-bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--wm-text-muted);
+  font-size: .8rem;
+}
+
+.wm-governed-results-bar button,
+.wm-governed-empty button {
+  padding: 4px 8px;
+  text-decoration: underline;
+}
+
+.wm-data-manager-page .wm-governed-results .wm-governed-working-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 5px 0 10px;
+  color: var(--wm-text-muted);
+  font-size: .78rem;
+}
+
+.wm-data-manager-page .wm-governed-working-note p { margin: 0; }
+
+.wm-governed-bulk-bar {
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--wm-border);
+  border-radius: 6px;
+}
+
+.wm-data-manager-page .wm-governed-results .wm-workflow-navigation {
+  margin: 0 0 8px;
+}
+
+.wm-data-manager-page .wm-governed-table { table-layout: fixed; }
+.wm-governed-table th:nth-child(2) { width: 28%; }
+.wm-governed-table th:nth-child(3) { width: 18%; }
+.wm-governed-table th:nth-child(4) { width: 25%; }
+
+.wm-data-manager-page .wm-governed-table :is(th, td) {
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+
+.wm-governed-table .wm-governed-select {
+  width: 36px;
+  text-align: center;
+}
+
+.wm-governed-table .wm-governed-select input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--wm-accent, #65d9e9);
+}
+
+.wm-governed-table .wm-governed-product {
+  min-width: 0;
+}
+
+.wm-governed-table .wm-governed-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: start;
+  max-width: 100%;
+  gap: 4px;
+  padding: 2px 0;
+  color: var(--wm-text);
+  background: none;
+  border: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.wm-governed-expand svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.wm-data-manager-page .wm-governed-table td .wm-governed-row-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.wm-data-manager-page .wm-governed-table td .wm-governed-row-tag {
+  margin: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--wm-border);
+  border-radius: 4px;
+  line-height: 1.25;
+}
+
+.wm-data-manager-page .wm-governed-table td .wm-governed-freshness {
+  color: var(--wm-warning, #f9bc63);
+}
+
+.wm-data-manager-page .wm-governed-table td .wm-governed-freshness[data-freshness="expired"] {
+  color: var(--wm-danger, #f28482);
+}
+
+.wm-governed-row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.wm-data-manager-page .wm-governed-row-actions button {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+.wm-data-manager-page .wm-governed-row-actions button > span { margin: 0; }
+.wm-governed-actions-heading { width: 104px; white-space: nowrap; }
+
+.wm-data-manager-page .wm-governed-row-actions .is-delete:hover {
+  color: var(--wm-danger, #f28482);
+}
+
+.wm-governed-detail {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  background: var(--wm-surface, #0d1d2a);
+  border-radius: 6px;
+}
+
+.wm-governed-detail-grid,
+.wm-governed-port-list,
+.wm-governed-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.wm-governed-detail h4 { margin: 0; }
+
+.wm-data-manager-page .wm-data-catalogue-header p,
+.wm-governed-editor-workspace p {
+  margin: 3px 0 0;
+  color: var(--wm-text-muted);
+}
+
+.wm-data-manager-page[data-wingman-page="data-manager"] .wm-data-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+}
+
+.wm-data-manager-page .wm-data-toolbar .wm-data-search {
+  flex: 1 1 230px;
+}
+
+.wm-data-manager-page .wm-data-toolbar :is(select, button) {
+  width: auto;
+  max-width: 100%;
+}
+
+.wm-data-manager-page[data-wingman-page="data-manager"] .wm-data-placeholder {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 18px;
+  text-align: left;
+}
+
+.wm-data-placeholder .wm-data-transfer-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.wm-data-transfer-options > section {
+  padding: 14px;
+  border: 1px solid var(--wm-border);
+  border-radius: 8px;
+}
+
+.wm-data-transfer-options h3 { margin: 0; }
+.wm-data-file-picker { display: grid; gap: 6px; margin-top: 10px; }
+.wm-data-file-picker input { width: 100%; }
+
+.wm-governed-editor-workspace {
+  width: min(850px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  margin: auto;
+  color: var(--wm-text);
+  background: var(--wm-background, #081421);
+  border: 1px solid var(--wm-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.wm-governed-editor-workspace[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.wm-governed-editor-workspace::backdrop { background: rgba(3, 11, 19, .75); }
+
+.wm-governed-editor-workspace > header,
+.wm-governed-editor-actions,
+.wm-governed-record-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.wm-governed-editor-workspace > header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--wm-border);
+  background: var(--wm-surface, #0d1d2a);
+}
+
+.wm-governed-editor-workspace :is(h2, h3, h4, h5) { margin: 0; }
+.wm-governed-editor-workspace-body { min-width: 0; overflow: auto; padding: 16px; }
+.wm-governed-editor,
+.wm-governed-record-form { display: grid; gap: 14px; }
+
+.wm-governed-editor-grid,
+.wm-governed-record-list-grid,
+.wm-governed-structured-grid,
+.wm-governed-guided-values,
+.wm-governed-repeaters fieldset,
+.wm-governed-confirm-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr));
+  gap: 10px;
+}
+
+.wm-governed-repeaters fieldset,
+.wm-governed-record-section,
+.wm-governed-confirm,
+.wm-governed-full-record {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--wm-border);
+  border-radius: 8px;
+}
+
+.wm-governed-record-section > :is(div, p):not(:first-child),
+.wm-governed-confirm > :is(div, label, button),
+.wm-governed-repeaters fieldset + fieldset {
+  margin-top: 8px;
+}
+
+.wm-governed-editor-workspace label {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  color: var(--wm-text-muted);
+  font-size: .82rem;
+}
+
+.wm-governed-editor-workspace :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  color: var(--wm-text);
+  background: var(--wm-surface, #0d1d2a);
+  border: 1px solid var(--wm-border);
+  border-radius: 6px;
+}
+
+.wm-governed-editor-workspace textarea { min-height: 70px; resize: vertical; }
+.wm-governed-editor-workspace .is-wide { grid-column: 1 / -1; }
+.wm-governed-confirm { background: var(--wm-surface, #0d1d2a); }
+.wm-governed-confirm-fields label { grid-template-columns: auto 1fr; align-items: start; }
+.wm-governed-confirm-fields small { display: block; }
+.wm-governed-full-record textarea { min-height: 180px; font-family: monospace; }
+.wm-governed-full-record summary { cursor: pointer; }
+
+.wm-profile-audit > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.wm-profile-audit-list { margin: 0; border-top: 1px solid var(--wm-border); }
+.wm-profile-audit-list > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 2fr);
+  gap: 5px 14px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--wm-border);
+}
+.wm-profile-audit-list dt { font-weight: 700; }
+.wm-profile-audit-list dt small { display: block; color: var(--wm-text-muted); font-weight: 500; }
+.wm-profile-audit-list dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.wm-profile-audit-list dd :is(ul, p) { margin: 0; }
+.wm-profile-audit-list dd ul { padding: 0; list-style: none; }
+.wm-profile-audit-list dd > button { margin-top: 7px; }
+.wm-profile-audit-list > [data-audit-state="Conflict"] dt small { color: var(--wm-warning, #f2b665); }
+.wm-profile-audit-list > [data-audit-state="Suggestion"] dt small { color: var(--wm-accent); }
+.wm-profile-audit-na { padding: 8px 4px; font-size: .85rem; }
+.wm-profile-audit-na strong { margin-right: 8px; }
+.wm-profile-audit-more { border: 1px solid var(--wm-border); border-radius: 7px; padding: 10px 12px; }
+.wm-profile-audit-more > summary { cursor: pointer; font-weight: 700; }
+.wm-profile-audit-more[open] > summary { margin-bottom: 12px; }
+.wm-profile-audit-notice { color: var(--wm-warning); }
+
+@media (max-width: 1060px) {
+  .wm-governed-browser { grid-template-columns: minmax(0, 1fr); }
+  .wm-governed-batches { gap: 8px; }
+  .wm-governed-batches__toggle { display: flex; flex-wrap: wrap; }
+  .wm-governed-batch-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .wm-data-manager-page .wm-governed-summary > :is(div, button) { min-height: 58px; }
+  .wm-governed-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wm-governed-toolbar label:first-child { grid-column: 1 / -1; }
+  .wm-governed-table .wm-governed-technical-column { display: none; }
+  .wm-governed-table th:nth-child(2) { width: 42%; }
+  .wm-governed-table th:nth-child(3) { width: auto; }
+  .wm-governed-actions-heading { width: 100px; }
+}
+
+@media (max-width: 480px) {
+  .wm-profile-audit-list > div { grid-template-columns: 1fr; }
+  .wm-data-manager-page[data-wingman-page="data-manager"] .wm-governed-results { padding: 8px; }
+  .wm-data-manager-page .wm-governed-table :is(th, td) { padding-inline: 4px; }
+  .wm-data-manager-page .wm-governed-row-actions { flex-wrap: wrap; }
+  .wm-governed-actions-heading { width: 75px; }
+  .wm-data-manager-page .wm-governed-row-actions button > span { display: none; }
+  .wm-governed-editor-workspace-body { padding: 10px; }
+}
+/* Dimensioned equipment and cable planning inside Discovery. */
+.wm-room-plan { display:grid; gap:14px; min-width:0; padding:clamp(12px,2vw,22px); border:1px solid #355365; border-radius:16px; background:#0e1e2b; color:#e1eef3; }
+.wm-room-plan-heading { display:grid; gap:6px; }
+.wm-room-plan :is(h3,h4,p) { margin:0; }
+.wm-room-plan :is(h3,h4) { display:flex; align-items:center; gap:8px; color:#e1eef3; }
+.wm-room-plan p { color:#b1c8d4; max-width:75ch; }
+.wm-room-plan-size { display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; }
+.wm-room-plan :is(label,form) { min-width:0; }
+.wm-room-plan label { display:grid; gap:5px; color:var(--wm-ref-text); }
+.wm-room-plan :is(input,select),.wm-cable-inspector :is(input:not([type="checkbox"]),select) { min-width:0; width:100%; min-height:40px; border:1px solid var(--wm-ref-muted); border-radius:6px; padding:7px; background:var(--wm-ref-bg); color:var(--wm-ref-text); color-scheme:dark; }
+.wm-room-plan :is(input,select):focus-visible,.wm-cable-inspector :is(input,select):focus-visible { border-color:var(--wm-ref-aqua); }
+.wm-room-plan-controls,.wm-room-plan-toolbar,.wm-room-plan-toolbar > div { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.wm-room-plan-toolbar p { margin-inline-start:auto; }
+#root .wm-cable-board :is(.wm-room-plan-controls,.wm-room-plan-toolbar) button[aria-pressed="true"] { border-color:var(--wm-ref-aqua); background:var(--wm-ref-aqua); color:var(--wm-ref-bg); box-shadow:inset 0 -3px color-mix(in srgb,var(--wm-ref-bg) 40%,transparent); font-weight:750; }
+.wm-room-plan-canvas { width:100%; height:auto; display:block; max-width:100%; border:1px solid #365365; border-radius:12px; background:#0a1724; cursor:grab; touch-action:none; }
+.wm-room-plan-canvas[data-placing="true"] { cursor:crosshair; }
+.wm-room-plan-editors { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:12px; }
+.wm-room-plan-panel,.wm-room-plan-dimensions { display:grid; align-content:start; gap:12px; min-width:0; padding:14px; background:#122937; border:1px solid #355365; border-block-start:3px solid var(--wm-ref-muted); border-radius:12px; }
+.wm-room-plan-panel[data-panel="equipment"] { border-block-start-color:var(--wm-ref-aqua); }
+.wm-room-plan-panel[data-panel="route"] { border-block-start-color:#f2c771; }
+.wm-room-plan-key { display:flex; flex-wrap:wrap; align-items:center; gap:5px 14px; font-size:.76rem; }
+.wm-room-plan-key > span { display:inline-flex; align-items:center; gap:5px; color:var(--wm-device-role,var(--wm-ref-copy)); }
+.wm-room-plan-key > span[data-device-role]::before { content:""; width:10px; height:7px; border:2px solid currentColor; border-radius:2px; }
+.wm-room-plan-key [data-route-key] { color:#f2c771; }
+.wm-cable-board [data-device-role="source"] { --wm-device-role:#9de3b8; }
+.wm-cable-board [data-device-role="processor"] { --wm-device-role:#ccb7ff; }
+.wm-cable-board [data-device-role="destination"] { --wm-device-role:#a9d4ff; }
+.wm-cable-board [data-device-role="infrastructure"] { --wm-device-role:#f7b9a4; }
+.wm-cable-board [data-device-role="other"] { --wm-device-role:#c4cdd8; }
+.wm-room-plan-panel form { display:grid; gap:8px; }
+.wm-room-plan-panel form.wm-room-plan-controls { display:flex; align-items:end; }
+.wm-room-plan-coordinates { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.wm-room-plan-waypoints { display:grid; gap:5px; margin:0; padding:0; list-style:none; min-width:0; }
+.wm-room-plan-waypoints li { min-width:0; overflow-wrap:anywhere; }
+.wm-room-plan-estimate { display:grid; gap:8px; justify-items:start; padding:12px; border-left:3px solid #f2c771; background:#1e302f; }
+.wm-room-plan-estimate strong { color:#ffe2a3; }
+.wm-room-plan p.wm-room-plan-status { color:#a0f5ef; }
+@media (max-width:780px) {
+  .wm-room-plan-editors { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:560px) {
+  .wm-room-plan-size { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wm-room-plan-toolbar p { margin-inline-start:0; }
+}
+

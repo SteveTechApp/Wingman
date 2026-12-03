@@ -24,6 +24,16 @@ function handWritten(payload: unknown) {
 }
 
 describe("wall link", () => {
+  it("round-trips the feed even when a retained layout needs review", () => {
+    const design = wall({ application: "lcd-loop", network: "none", feedPath: "scaling-switch",
+      layout: "custom", customMode: "floating", windows: 4, sources: 3 });
+    expect(wallLinkBrief(wallLinkToken(design))).toMatchObject({
+      feedPath: "scaling-switch", layout: "custom", customMode: "floating",
+    });
+    expect(wallLinkBrief(wallLinkToken({ ...design, feedPath: undefined, multiviewSelected: false })))
+      .toMatchObject({ feedPath: "scaling-switch", layout: "custom", customMode: "floating" });
+    expect(wallLinkBrief(handWritten({ feedPath: "unknown-processor" }))).toBeNull();
+  });
   it("brings back the answers the link was copied from", () => {
     const design = wall({
       application: "projection",
@@ -99,6 +109,19 @@ describe("wall link", () => {
 
     expect(token).not.toMatch(/[+/=]/);
     expect(encodeURIComponent(token)).toBe(token);
+  });
+
+  it("preserves NetworkHD display groups in a shared LCD brief", () => {
+    const grouped = wall({
+      application: "lcd-direct", layout: "independent", network: "1g",
+      sourceLocation: "distributed", networkHdDisplayGroups: true,
+    });
+    expect(wallLinkBrief(wallLinkToken(grouped))?.networkHdDisplayGroups).toBe(true);
+  });
+
+  it("preserves the original LED canvas height when a version 1 link omits it", () => {
+    expect(wallLinkBrief(handWritten({ application: "led" }))).toMatchObject({ ledCanvasWidth: 3840, ledCanvasHeight: 1080 });
+    expect(wallLinkBrief(wallLinkToken(wall({ application: "led" })))).toMatchObject({ ledCanvasWidth: 3820, ledCanvasHeight: 2160 });
   });
 
   it("ignores a token that names no wall this builder could show", () => {

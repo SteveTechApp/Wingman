@@ -73,6 +73,24 @@ function renderInterview(answers: DiscoveryAnswers = {}) {
   return questions;
 }
 
+describe("DiscoveryGuidedInterview contradiction", () => {
+  it("prints a dropped partition under Does not fit in review mode", () => {
+    const questions = interviewQuestions();
+    const capturedInputs = JSON.stringify([
+      { id: "lectern", name: "Lectern PC", type: "room-pc-uc-source", position: "lectern", connector: "hdmi" },
+    ]);
+    const answers: DiscoveryAnswers = Object.fromEntries(
+      [...questions.map((question) => [question.id, question.options[0]?.value ?? "unknown"]), ["physical-source-inputs", capturedInputs]],
+    );
+    answers.scale = "single-small-room";
+    answers.partition = "yes";
+    renderInterview(answers);
+
+    expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
+    expect(screen.getByText("Does not fit")).toBeVisible();
+  });
+});
+
 describe("DiscoveryGuidedInterview resume", () => {
   it("starts at the first unanswered question when a discovery is partially complete", () => {
     const questions = renderInterview({ opportunity: "meeting-room" });

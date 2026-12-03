@@ -27,6 +27,31 @@ describe("project persistence codecs", () => {
     expect(decoded?.discoveryBrief?.discoveryNotes).toEqual({ opportunity: "12 seats" });
   });
 
+  it("keeps the decision's display facts across a reload", () => {
+    // The handoff writes the display step from these two fields, so a reloaded
+    // project that dropped them handed over an empty display answer.
+    const roomDecision = {
+      archetype: "venue",
+      roomType: "Hospitality venue",
+      summary: "Several screens, several sources.",
+      requirements: [{ key: "display", label: "Multiple displays in zones", quantity: "one per viewing zone", because: "each zone needs its own screen." }],
+      verifyOnSite: [],
+      assumptions: [],
+      changesIf: [],
+      market: "",
+      questionsAsked: 4,
+      unresolved: [],
+      displayCount: 4,
+    };
+    const decoded = decodeStoredProject({ ...BASE_PROJECT, discoveryBrief: { roomDecision } });
+    expect(decoded?.discoveryBrief?.roomDecision?.displayCount).toBe(4);
+
+    // A record stored before the count travelled takes its room type's own
+    // number rather than handing over an empty display step.
+    const legacy = decodeStoredProject({ ...BASE_PROJECT, discoveryBrief: { roomDecision: { ...roomDecision, displayCount: undefined } } });
+    expect(legacy?.discoveryBrief?.roomDecision?.displayCount).toBe(4);
+  });
+
   it("accepts projects saved before omittedProductSkus existed", () => {
     const decoded = decodeStoredProject(BASE_PROJECT);
 

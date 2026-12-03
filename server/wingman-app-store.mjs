@@ -1871,6 +1871,7 @@ const SUB_DOCUMENT_TIMESTAMP_KEYS = {
   proposal: "updatedAt",
   workflow: "updatedAt",
   videowall: "savedAt",
+  visualDesign: "updatedAt",
 };
 
 // Protocol fields that travel between client and server but are NOT part of

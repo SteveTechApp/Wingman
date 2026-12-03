@@ -152,7 +152,7 @@ export function ensureEligibilityCandidatePool(
     }
 
     if (size.inputs === 4 && size.outputs === 2) {
-      addCandidateBySku(nextMatches, products, "MX-0402-MST", "Eligibility correction: correctly sized 4x2 WyreStorm matrix candidate inserted ahead of oversized 8x8 options.", 86);
+      addCandidateBySku(nextMatches, products, "MX-0402-MST-V2", "Eligibility correction: correctly sized 4x2 WyreStorm matrix candidate inserted ahead of oversized 8x8 options.", 86);
       addCandidatesByPredicate(
         nextMatches,
         products,
@@ -206,7 +206,7 @@ export function ensureEligibilityCandidatePool(
   }
 
   if (intent === "presentation-switcher" || intent === "uc-byod") {
-    addCandidateBySku(nextMatches, products, "MX-0402-MST", "Eligibility correction: presentation switcher candidate inserted for compact meeting-room switching workflow.", 86);
+    addCandidateBySku(nextMatches, products, "MX-0402-MST-V2", "Eligibility correction: presentation switcher candidate inserted for compact meeting-room switching workflow.", 86);
     addCandidateBySku(nextMatches, products, "MX-0403-H3-MST", "Eligibility correction: presentation switcher candidate inserted for presentation rooms that also need a stronger room-core output path.", 84);
     addCandidateBySku(nextMatches, products, "SW-620-TX-W", "Eligibility correction: wireless presentation switcher candidate inserted for meeting-room collaboration workflow.", 84);
     addCandidateBySku(nextMatches, products, "SW-640L-TX-W", "Eligibility correction: wireless presentation switcher candidate inserted for BYOD/BYOM workflow.", 82);

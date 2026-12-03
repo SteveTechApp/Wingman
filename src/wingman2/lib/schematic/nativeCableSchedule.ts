@@ -33,6 +33,7 @@ export type NativeCableRow = {
 
 const TRANSPORT_CABLE: Record<SchematicTransportKind, string> = {
   hdmi: "HDMI cable (confirm length, bandwidth, HDCP version)",
+  "usb-c": "Full-featured USB-C video cable",
   hdbaset: "Certified Cat6/Cat6A cable (confirm length, termination, shield)",
   "av-over-ip": "Cat6/Cat6A or fibre to managed AV switch (confirm VLAN, multicast)",
   usb: "USB-C or USB-A cable (confirm speed, power delivery, host/device role)",
@@ -47,7 +48,8 @@ const TRANSPORT_CABLE: Record<SchematicTransportKind, string> = {
 const TRANSPORT_CONNECTORS: Record<SchematicTransportKind, string> = {
   hdmi: "HDMI-A to HDMI-A",
   hdbaset: "RJ45 to RJ45 (Cat6/Cat6A)",
-  "av-over-ip": "RJ45 to RJ45 (managed switch)",
+  "av-over-ip": "Endpoint and switch ports to be confirmed for copper or fibre",
+  "usb-c": "USB-C to USB-C",
   usb: "USB-C to USB-C / USB-A",
   "usb-over-ip": "RJ45 to RJ45 (encoder/decoder pair)",
   "analogue-audio": "XLR / TRS to XLR / TRS",
@@ -59,6 +61,7 @@ const TRANSPORT_CONNECTORS: Record<SchematicTransportKind, string> = {
 
 const TRANSPORT_MAX_LENGTH: Record<SchematicTransportKind, number | null> = {
   hdmi: 15,
+  "usb-c": null,
   hdbaset: 100,
   "av-over-ip": null,
   usb: 5,
@@ -72,8 +75,9 @@ const TRANSPORT_MAX_LENGTH: Record<SchematicTransportKind, number | null> = {
 
 const TRANSPORT_REMINDER: Record<SchematicTransportKind, string> = {
   hdmi: "Confirm source and display connector types, cable length (typically <5m passive), HDCP version, EDID behaviour, and resolution/HDR requirements.",
+  "usb-c": "Confirm video support at both ports and cable bandwidth and length. Check USB data and power delivery separately if needed.",
   hdbaset: "Confirm installed cable length (<100m), category (Cat6/Cat6A), termination quality, PoH/PoE power requirements, and bidirectional control paths.",
-  "av-over-ip": "Confirm switch model, VLAN configuration, multicast policy, IGMP snooping, 1GbE/10GbE bandwidth, endpoint power (PoE), and commissioning access.",
+  "av-over-ip": "Confirm copper category or fibre and optics, the switch port and link speed, VLAN, multicast and endpoint power.",
   usb: "Confirm USB speed (2.0/3.x), cable length (<3m for USB 3.x), power delivery requirements, and host/device role assignment.",
   "usb-over-ip": "Confirm USB-over-IP encoder and decoder are both present, network path is available, and USB device class is supported.",
   "analogue-audio": "Confirm cable length, balanced/unbalanced wiring, impedance matching, grounding strategy, and signal level.",
@@ -139,12 +143,13 @@ export function buildNativeCableSchedule(schematic: SchematicModel): NativeCable
     const fromLabel = nodeLabel(from);
     const toLabel = nodeLabel(to);
 
-    const maxLen = conn.maxLengthM ?? TRANSPORT_MAX_LENGTH[transport];
+    const maxLen = conn.maxLengthM === undefined ? TRANSPORT_MAX_LENGTH[transport] : conn.maxLengthM;
     const validationStatus: NativeCableRow["validationStatus"] = transport === "unknown" ? "unknown" : "needs-site-confirmation";
 
     rows.push({
       label: `${fromLabel} \u2192 ${toLabel}`,
-      cable: TRANSPORT_CABLE[transport],
+      cable: conn.cableMedium === "category" ? "Category Ethernet cable to managed AV switch"
+        : conn.cableMedium === "fibre" ? "Optical fibre to managed AV switch" : TRANSPORT_CABLE[transport],
       appliesTo: `${fromLabel} (${from.kind}) to ${toLabel} (${to.kind})`,
       reminder: conn.proposalSafeNote || TRANSPORT_REMINDER[transport],
       type: cableType,

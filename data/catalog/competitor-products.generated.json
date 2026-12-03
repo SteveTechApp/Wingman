@@ -2715,9 +2715,9 @@
     "approvalStatus": "approved",
     "sourceTier": "official-structured",
     "summary": "Three-input HDMI presentation switcher with one HDMI output, USB 3.0 routing, audio mixing, AEC and an integrated 50W amplifier for classrooms and meeting rooms.",
-    "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa-c/",
-    "evidenceSource": "https://atlona.com/product/at-ome-cs31-sa-c/",
-    "lastReviewed": "2026-07-22",
+    "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa/",
+    "evidenceSource": "https://atlona.com/product/at-ome-cs31-sa/",
+    "lastReviewed": "2026-12-02",
     "reviewer": "Wingman model-variant correction",
     "confidence": "high",
     "role": "presentation switcher",
@@ -4368,7 +4368,7 @@
     "aliases": [],
     "knownLimitations": "Discontinued by Atlona; verify support and availability before specifying.",
     "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
-    "closestWyrestormSkuOrFamily": "7-inch automation touch panel on a proprietary control platform; closest WyreStorm control is SYN-TOUCH10-V2 but on a different control platform",
+    "closestWyrestormSkuOrFamily": "7-inch automation touch panel on a proprietary control platform; closest WyreStorm control is SYN-TOUCH10-V3 but on a different control platform",
     "notes": "Official Atlona Velocity product page and education guide. | data/product-intelligence-db.json#64 merged into deployed competitor catalog. | data/product-intelligence-db.json#16 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Velocity is Atlona's room control, scheduling, and automation platform across gateways, keypads, sensors, and touch panels. | Treat Velocity products as control-plane devices, not as AV switching or distribution endpoints. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-VTP-700VL product page: 7-inch PoE Velocity touch panel. | Verified current Atlona product page: 7-inch 1024×600 touch panel with side LED lighting, AV control/scheduling use, PoE+, and one-gang/VESA mounting options. Atlona marks it discontinued; confirm availability/support before specifying. https://ts.atlona.com/product/at-vtp-700vl-bl/",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -4426,7 +4426,7 @@
     "aliases": [],
     "knownLimitations": "Integrated gateway is specified for one room of AV control (up to 24 devices) and two rooms of scheduling; use a separate gateway for larger systems.",
     "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
-    "closestWyrestormSkuOrFamily": "10-inch automation touch panel; closest WyreStorm control is SYN-TOUCH10-V2 but on a different control platform",
+    "closestWyrestormSkuOrFamily": "10-inch automation touch panel; closest WyreStorm control is SYN-TOUCH10-V3 but on a different control platform",
     "notes": "Official Atlona Velocity product page and education guide. | data/product-intelligence-db.json#65 merged into deployed competitor catalog. | data/product-intelligence-db.json#17 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Velocity is Atlona's room control, scheduling, and automation platform across gateways, keypads, sensors, and touch panels. | Treat Velocity products as control-plane devices, not as AV switching or distribution endpoints. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-VTPG-1000VL product page: 10-inch all-in-one Velocity touch panel with embedded gateway. | Verified Atlona Velocity system page: AT-VTPG-1000VL combines 10-inch touch panel and gateway; integrated capacity is one room of control for up to 24 devices and two scheduling rooms. https://ts.atlona.com/velocity-av-control-systems/",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -9516,11 +9516,11 @@
     "status": "approved",
     "approvalStatus": "approved",
     "sourceTier": "official-manufacturer",
-    "summary": "Blustream HEX18G-KIT extends uncompressed 18Gbps 4K60 4:4:4 HDMI to 100m with loop output and bidirectional control/PoC.",
-    "sourceUrl": "https://www.blustream-us.com/hdbaset-extension",
-    "evidenceSource": "https://www.blustream-us.com/hdbaset-extension",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source expansion",
+    "summary": "Blustream HEX18G-KIT extends uncompressed 18Gbps 4K60 4:4:4 HDMI up to 100m over CAT6A with bidirectional control and PoC.",
+    "sourceUrl": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit",
+    "evidenceSource": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit",
+    "lastReviewed": "2026-11-20",
+    "reviewer": "Codex official-source review",
     "confidence": "high",
     "role": "extender kit",
     "transport": "HDBaseT",
@@ -9537,10 +9537,6 @@
       {
         "type": "HDMI",
         "count": 1
-      },
-      {
-        "type": "HDMI loop",
-        "count": 1
       }
     ],
     "control": [
@@ -9552,7 +9548,7 @@
     ],
     "features": [
       "Uncompressed 18Gbps HDMI over HDBaseT 3",
-      "100m at 4K60 4:4:4",
+      "100m at 4K60 4:4:4 over CAT6A",
       "Bidirectional PoC"
     ],
     "video": {
@@ -9565,10 +9561,10 @@
     "matrixOutputs": 1,
     "routedOutputs": 1,
     "routedOutputCount": 1,
-    "physicalOutputs": 2,
-    "mirroredOutputs": 1,
+    "physicalOutputs": 1,
+    "mirroredOutputs": 0,
     "ioEvidenceStatus": "official",
-    "matrixSizeEvidence": "Point-to-point; local HDMI loop is mirrored",
+    "matrixSizeEvidence": "Point-to-point with one receiver-side HDMI display connection",
     "quoteSafety": "comparison-only-verify",
     "specs": {
       "distance": {
@@ -9583,7 +9579,7 @@
     "knownLimitations": "Paired transmitter and receiver are mandatory.",
     "closestWyrestormArchitecture": "Point-to-point 18Gbps HDBaseT extender kit",
     "closestWyrestormSkuOrFamily": "EX-100-G2",
-    "notes": "Official Blustream extender catalogue and 2025 product catalogue. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Blustream lists HDMI input and HDBaseT RJ45 output on the transmitter, and HDBaseT RJ45 input and HDMI output on the receiver.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
   },
@@ -14665,7 +14661,7 @@
     "aliases": [],
     "knownLimitations": "Requires a compatible receiver; verify USB host selection and power arrangement.",
     "closestWyrestormArchitecture": "HDBaseT 3 extension",
-    "closestWyrestormSkuOrFamily": "EX-100-H2-EARC / EX-100-KVM",
+    "closestWyrestormSkuOrFamily": "EX3-100-EARC / EX-100-KVM",
     "notes": "Compare the complete transmitter/receiver dependency rather than the transmitter alone. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/cyp.csv",
     "comparisonOnly": true
@@ -18990,7 +18986,7 @@
     "aliases": [],
     "knownLimitations": "Exact USB class and supported formats require datasheet confirmation.",
     "closestWyrestormArchitecture": "HDMI USB extension",
-    "closestWyrestormSkuOrFamily": "EX-100-H2-EARC / EX-100-KVM",
+    "closestWyrestormSkuOrFamily": "EX3-100-EARC / EX-100-KVM",
     "notes": "Likely comparison lane only pending full datasheet ingestion. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -19355,7 +19351,7 @@
     "aliases": [],
     "knownLimitations": "Audio-only eARC link; not an HDMI video extender and endpoint power details require datasheet confirmation.",
     "closestWyrestormArchitecture": "eARC audio extension",
-    "closestWyrestormSkuOrFamily": "EX-100-H2-EARC",
+    "closestWyrestormSkuOrFamily": "Audio return extension requires a project-specific design",
     "notes": "Official library identifies CAT5, multichannel audio and the 100m range. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -19426,7 +19422,7 @@
     "aliases": [],
     "knownLimitations": "Audio-only product; exact simultaneous connector behaviour and supported formats require datasheet confirmation.",
     "closestWyrestormArchitecture": "Audio extension",
-    "closestWyrestormSkuOrFamily": "EX-100-H2-EARC",
+    "closestWyrestormSkuOrFamily": "Audio return extension requires a project-specific design",
     "notes": "Outcome comparison only; not a video extender. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true

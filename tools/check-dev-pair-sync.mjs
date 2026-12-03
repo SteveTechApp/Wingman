@@ -30,7 +30,7 @@
  */
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { chromium } from "@playwright/test";
+import { launchBrowser } from "./lib/browser-launch.mjs";
 import { checkDevPairHealth } from "./check-dev-pair-health.mjs";
 
 export const DEFAULT_UI_BASE = "http://127.0.0.1:3000";
@@ -291,7 +291,7 @@ export async function checkDevPairSync({
   uiBase = DEFAULT_UI_BASE,
   apiBase = DEFAULT_API_BASE,
   browserChannel = process.env.PLAYWRIGHT_BROWSER_CHANNEL || (process.platform === "win32" ? "msedge" : undefined),
-  launch = (options) => chromium.launch(options),
+  launch = (options) => launchBrowser(options),
   timeoutMs = 30_000,
 } = {}) {
   try {

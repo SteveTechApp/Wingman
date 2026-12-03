@@ -14,7 +14,7 @@ import type { CompetitorMatchDecision } from "./competitorMatchDecisionLedger";
  * candidates produced from current product data.
  */
 
-const ACTIVE_SKUS = ["MX-0402-MST", "NHD-500-TX", "SP-0104-H2"];
+const ACTIVE_SKUS = ["MX-0402-MST-V2", "NHD-500-TX", "SP-0104-H2"];
 
 function product(sku: string): WyreStormProduct {
   return {
@@ -104,7 +104,7 @@ function baseDecision(overrides: Partial<CompetitorMatchDecision>): CompetitorMa
       dependencies: [],
       notes: [],
     },
-    wyrestormSku: "MX-0402-MST",
+    wyrestormSku: "MX-0402-MST-V2",
     decisionType: "confirmed-equivalent",
     reviewStatus: "approved",
     reviewer: "reviewer@example.com",
@@ -159,15 +159,15 @@ describe("resolveCompareVerdictCandidates", () => {
   it("leads with the best engine match and keeps every eligible candidate", () => {
     const result = run(
       [
-        makeMatch("MX-0402-MST", "GOOD MATCH", 80),
+        makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
         makeMatch("NHD-500-TX", "PARTIAL MATCH", 60),
       ],
       null,
     );
 
-    expect(result.heuristicLead?.product.sku).toBe("MX-0402-MST");
+    expect(result.heuristicLead?.product.sku).toBe("MX-0402-MST-V2");
     expect(result.viable.map((candidate) => candidate.product.sku)).toEqual([
-      "MX-0402-MST",
+      "MX-0402-MST-V2",
       "NHD-500-TX",
     ]);
   });
@@ -175,7 +175,7 @@ describe("resolveCompareVerdictCandidates", () => {
   it("does not let an approved historical decision replace the current engine lead", () => {
     const result = run(
       [
-        makeMatch("MX-0402-MST", "GOOD MATCH", 80),
+        makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
         makeMatch("NHD-500-TX", "PARTIAL MATCH", 60),
       ],
       baseDecision({
@@ -185,37 +185,37 @@ describe("resolveCompareVerdictCandidates", () => {
     );
 
     const lead = result.viable[0];
-    expect(lead.product.sku).toBe("MX-0402-MST");
+    expect(lead.product.sku).toBe("MX-0402-MST-V2");
     expect(lead.verdict).toBe("GOOD MATCH");
     expect(lead.score).toBe(80);
   });
 
   it("does not insert a historical decision SKU the current engine did not surface", () => {
     const result = run(
-      [makeMatch("MX-0402-MST", "GOOD MATCH", 80)],
+      [makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80)],
       baseDecision({
         wyrestormSku: "SP-0104-H2",
         decisionType: "closest-technical-match",
       }),
     );
 
-    expect(result.viable.map((candidate) => candidate.product.sku)).toEqual(["MX-0402-MST"]);
+    expect(result.viable.map((candidate) => candidate.product.sku)).toEqual(["MX-0402-MST-V2"]);
   });
 
   it("does not let a historical no-suitable-match suppress current candidates", () => {
     const result = run(
       [
-        makeMatch("MX-0402-MST", "GOOD MATCH", 80),
+        makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
         makeMatch("NHD-500-TX", "PARTIAL MATCH", 60),
       ],
       baseDecision({ decisionType: "no-suitable-match", wyrestormSku: null }),
     );
 
     expect(result.viable.map((candidate) => candidate.product.sku)).toEqual([
-      "MX-0402-MST",
+      "MX-0402-MST-V2",
       "NHD-500-TX",
     ]);
-    expect(result.heuristicLead?.product.sku).toBe("MX-0402-MST");
+    expect(result.heuristicLead?.product.sku).toBe("MX-0402-MST-V2");
   });
 
   it("excludes NO MATCH candidates from viable but keeps the raw engine lead", () => {
@@ -229,7 +229,7 @@ describe("resolveCompareVerdictCandidates", () => {
   it("retains a same-class NO MATCH as an explicitly labelled near match", () => {
     const sameClassProfile = { ...PROFILE, productClass: "Matrix" };
     const result = resolveCompareVerdictCandidates({
-      engineMatches: [makeMatch("MX-0402-MST", "NO MATCH", 42)],
+      engineMatches: [makeMatch("MX-0402-MST-V2", "NO MATCH", 42)],
       products: ACTIVE_SKUS.map(product),
       governedDecision: null,
       profile: sameClassProfile,
@@ -245,7 +245,7 @@ describe("resolveCompareVerdictCandidates", () => {
     });
 
     expect(result.viable).toEqual([]);
-    expect(result.nearMatches.map((candidate) => candidate.product.sku)).toContain("MX-0402-MST");
-    expect(result.nearMatches.find((candidate) => candidate.product.sku === "MX-0402-MST")?.verdict).toBe("NO MATCH");
+    expect(result.nearMatches.map((candidate) => candidate.product.sku)).toContain("MX-0402-MST-V2");
+    expect(result.nearMatches.find((candidate) => candidate.product.sku === "MX-0402-MST-V2")?.verdict).toBe("NO MATCH");
   });
 });

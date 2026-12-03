@@ -299,7 +299,9 @@ async function runCollision(projectId, firstEditor) {
   const tB = "2026-09-03T08:20:00.000Z";
 
   const base = makeBaseProject(projectId, t0);
+  base.visualDesign = { version: 1, updatedAt: t0, zones: [], devices: [], runs: [] };
   const aState = withDiscoveryEdit(base, tA);
+  aState.visualDesign = { ...base.visualDesign, updatedAt: tA, zones: [{ id: "rack", name: "Building rack", kind: "rack" }] };
   const bState = withProposalEdit(base, tB);
 
   // Baseline exists server-side (owner's earlier sync).
@@ -335,6 +337,7 @@ async function runCollision(projectId, firstEditor) {
   expect(merged.proposal?.updatedAt).toBe(tB);
   expect(merged.proposal?.title).toContain("Revised Proposal");
   expect(merged.proposal?.readinessScore).toBe(95);
+  expect(merged.visualDesign).toEqual(aState.visualDesign);
   return merged;
 }
 

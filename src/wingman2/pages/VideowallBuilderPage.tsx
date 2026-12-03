@@ -3,13 +3,13 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { saveVideowallToProject } from "../features/projects";
 import { VideowallExpertReview } from "./videowall/VideowallExpertReview";
+import { VideowallSurveyWarning } from "./videowall/VideowallSurveyWarning";
 import { wallTransportPlan, withMeasuredRuns } from "../lib/videowallTransport";
 import { wallDesignEvidence } from "../lib/videowallEvidence";
 import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../lib/wallSurvey";
 import {
   assessVideowallOptions,
   defaultWallRequirements,
-  FLOATING_WINDOW_LIMIT,
   wallCanvasPlan,
   wallResolutionBudget,
   type WallOption,
@@ -22,7 +22,8 @@ import {
 } from "../lib/videowallDecision";
 import { wallStartingPointOrigin, type WallStartingPointOrigin } from "../lib/wallStartingPointOrigin";
 import { clearVideoWallHandoff, readVideoWallHandoff, wallHandoffNote, wallHandoffSavedOrigin } from "../lib/videowallHandoff";
-import { wallWizardConcernChecks, type WallReviewStageKey } from "../lib/videowallWizard";
+import { wallWizardConcernChecks, wallWizardLayoutPatch, type WallReviewStageKey } from "../lib/videowallWizard";
+import { wallFeedAllowsLayout, wallFeedLayoutKey } from "../lib/wallFeedCapabilities";
 import { useUiMode } from "../data/uiMode";
 import { restoreVideowallDraft, VIDEO_WALL_DRAFT_KEY } from "../lib/videowallDraft";
 import { useVideowallDraftAutosave } from "./videowall/useVideowallDraftAutosave";
@@ -30,7 +31,7 @@ import { WallDraftStatusNote } from "./videowall/WallDraftStatusNote";
 import { VideowallWizard } from "./videowall/VideowallWizard";
 import { wallSurveyReviewAuditNote } from "../lib/wallSurveyReview";
 import { wallPickFromSearch, wallPickedOption } from "../lib/wallPick";
-import { wallOptionWithVariant } from "../lib/wallVariants";
+import { wallOptionWithVariant, wallOptionVariants, wallQualifiedBuildId } from "../lib/wallVariants";
 import { useWallClipboardActions } from "./videowall/useWallClipboardActions";
 import { readWallReviewPass, rememberWallReviewPass, wallReviewPassFromSearch } from "../lib/wallReviewPass";
 import { wallShareSearch, wallSharedLinkNote } from "../lib/wallShareLink";
@@ -58,10 +59,8 @@ export function VideoWallPage() {
     () => wallPickedOption(assessVideowallOptions(draft.requirements), wallPickFromSearch(searchParams))?.id
       ?? draft.selectedId,
   );
-  // The build of the chosen design, when that design ships in more than one.
-  // `""` is the catalogue build, so a wall saved before builds existed opens
-  // as the one its schedule was always quoted from.
-  const [variantId, setVariantId] = useState(draft.variantId);
+  // The chosen build, or an empty id to use the current catalogue default.
+  const [pickedVariantId, setVariantId] = useState<string | null>(draft.variantId || null);
   const [message, setMessage] = useState("");
   // The card the answers started on, so the picker can mark it and the design
   // panel can measure how far this room has moved from it. A card pick writes
@@ -108,12 +107,13 @@ export function VideoWallPage() {
   // own check, with the design's id untouched so the pick, the draft and a
   // saved wall all still name one architecture.
   const chosen = override ?? recommended;
-  const selected = chosen ? wallOptionWithVariant(chosen, variantId) : null;
+  const qualifiedVariantId = wallQualifiedBuildId(chosen?.id ?? "", requirements.networkHdBuild);
+  const variantId = pickedVariantId ?? qualifiedVariantId;
+  const selected = chosen ? wallOptionWithVariant(chosen, variantId, requirements.networkHdBuild === "unknown") : null;
   const lcd = requirements.application.startsWith("lcd");
-  const panels = requirements.columns * requirements.rows;
   const resolutionBudget = wallResolutionBudget(requirements);
   const canvasPlan = wallCanvasPlan(requirements);
-  const transport = wallTransportPlan(requirements);
+  const transport = wallTransportPlan(requirements, selected);
   // A survey that leaves the display housing, run entry or termination blank is
   // flagged at the point of handoff rather than discovered by the installer.
   const surveyGaps = wallSurveyGaps(transport, requirements.linkDetails);
@@ -132,15 +132,28 @@ export function VideoWallPage() {
   const draftSavedAt = useVideowallDraftAutosave(requirements, selected?.id ?? "", variantId, startingPoint);
 
   function update(patch: Partial<WallRequirements>) {
+    const changedKeys = (Object.keys(patch) as Array<keyof WallRequirements>)
+      .filter(key => patch[key] !== requirements[key]);
+    const surveyOnly = changedKeys.every(key => [
+      "measuredRuns", "linkDetails", "displayMounts", "surveyReview", "surveyDraftOverride", "linkConnections", "linkTransports",
+    ].includes(key));
     setRequirements((current) => ({ ...current, ...patch }));
-    setOverrideId("");
-    setVariantId("");
+    if (!surveyOnly) {
+      setOverrideId("");
+      setVariantId(null);
+    }
     setMessage("");
   }
 
   /** The build belongs to the design on screen, so choosing another design drops it. */
   function chooseVariant(next: string) {
     setVariantId(next);
+    if (chosen && wallOptionVariants(chosen.id).some((build) => build.id === next)) {
+      const answer = next === "" ? ("copper") : next;
+      if (answer === "lite" || answer === "full" || answer === "copper" || answer === "fibre" || answer === "dante") {
+        setRequirements((current) => ({ ...current, networkHdBuild: answer }));
+      }
+    }
     setMessage("");
   }
 
@@ -153,26 +166,12 @@ export function VideoWallPage() {
   }
 
   function chooseLayout(choice: WallLayoutChoice) {
-    const windows = choice.value === "custom" && choice.customMode === "floating"
-      ? Math.min(choice.windows, FLOATING_WINDOW_LIMIT)
-      : choice.windows;
-    const next: Partial<WallRequirements> = {
-      layout: choice.value,
-      windows,
-      ...(choice.customMode ? { customMode: choice.customMode } : {}),
-    };
-    if (choice.value === "independent") next.sources = Math.max(requirements.sources, panels);
-    else next.sources = Math.max(requirements.sources, windows);
-    update(next);
+    if (!wallFeedAllowsLayout(requirements, wallFeedLayoutKey(choice.value, choice.customMode), choice.windows)) return;
+    update(wallWizardLayoutPatch(choice));
   }
 
   function choosePanels(columns: number, rows: number) {
-    const count = columns * rows;
-    update({
-      columns,
-      rows,
-      sources: requirements.layout === "independent" ? Math.max(requirements.sources, count) : requirements.sources,
-    });
+    update({ columns, rows });
   }
 
   function payload(option: WallOption) {
@@ -252,7 +251,7 @@ export function VideoWallPage() {
     setRequirements(preset.requirements);
     setStartingPoint(wallStartingPointOrigin(preset));
     setOverrideId("");
-    setVariantId("");
+    setVariantId(null);
     setMessage("");
     // A card is a fresh wall: the previous room's notes and the link it arrived
     // on describe a design that is no longer on screen.
@@ -265,7 +264,7 @@ export function VideoWallPage() {
     // No card: a wall answered from scratch is its own starting point.
     setStartingPoint(null);
     setOverrideId("");
-    setVariantId("");
+    setVariantId(null);
     setMessage("");
     setSheetNotes([]);
     setShared(false);
@@ -290,26 +289,29 @@ export function VideoWallPage() {
           requirements={requirements}
           decision={decision}
           selected={selected}
-          options={options}
           message={message}
           handoffNote={handoff ? wallHandoffNote(handoff, requirements) : null}
           startAtResult={Boolean(handoff) || Boolean(sharedWall)}
+          startingPointKey={startingPoint?.key}
+          onPickPreset={pickPreset}
           concerns={concerns}
           onConcerns={setConcerns}
           onChange={update}
-          onChooseLayout={chooseLayout}
+          onQualifyBuild={(patch) => {
+            setRequirements((current) => ({ ...current, ...patch }));
+            setVariantId(null);
+            setMessage("");
+          }}
           onChoosePanels={choosePanels}
           onSave={() => save()}
           onSaveProposal={() => save(routeCatalogByKey.proposal.path)}
           onCopy={copy}
           onCopyLink={copyLink}
           onRestart={restart}
-          onUnblock={(next) => { setRequirements(next); setOverrideId(""); setVariantId(""); setMessage("Requirement changed to open the catalogue."); }}
-          onUse={() => { setOverrideId(""); setVariantId(""); setMessage("Showing Wingman's recommendation."); }}
-          onApply={(id) => { setOverrideId(id); setVariantId(""); setMessage(""); }}
+          onUnblock={(next) => { setRequirements(next); setOverrideId(""); setVariantId(null); setMessage("Requirement changed to open the catalogue."); }}
+          onUse={() => { setOverrideId(""); setVariantId(null); setMessage("Showing Wingman's recommendation."); }}
+          onApply={(id) => { setOverrideId(id); setVariantId(null); setMessage(""); }}
           variantId={variantId}
-          onVariant={chooseVariant}
-          onSelect={(id) => { setOverrideId(id === recommended?.id ? "" : id); setVariantId(""); setMessage(""); }}
           onOpenExpert={() => setMode("unguided")}
         />
       </>
@@ -322,7 +324,7 @@ export function VideoWallPage() {
         <div>
           <p className="wm-ui-kicker">{WALL_ENTRY_NAME}</p>
           <h1>One wall. The right signal path.</h1>
-          <p>Start from the wall closest to the room, or answer the questions. Wingman narrows every WyreStorm wall design to one recommendation and says why the rest do not fit.</p>
+          <p>Choose a wall type, describe the picture it needs to show and check which WyreStorm designs can deliver it.</p>
         </div>
         <div className="vw-builder-header-actions">
           <button type="button" data-testid="videowall-open-wizard" onClick={() => setMode("guided")}>Guided wizard</button>
@@ -357,17 +359,15 @@ export function VideoWallPage() {
         onSheetImported={(note) => setSheetNotes((notes) => [...notes, note])}
         variantId={variantId}
         onVariant={chooseVariant}
-        onUse={() => { setOverrideId(""); setVariantId(""); setMessage("Showing Wingman's recommendation."); }}
-        onUnblock={(next) => { setRequirements(next); setOverrideId(""); setVariantId(""); setMessage("Requirement changed to open the catalogue."); }}
-        onApply={(id) => { setOverrideId(id); setVariantId(""); setMessage(""); }}
-        onSelect={(id) => { setOverrideId(id === recommended?.id ? "" : id); setVariantId(""); setMessage(""); }}
+        onUse={() => { setOverrideId(""); setVariantId(null); setMessage("Showing Wingman's recommendation."); }}
+        onUnblock={(next) => { setRequirements(next); setOverrideId(""); setVariantId(null); setMessage("Requirement changed to open the catalogue."); }}
+        onApply={(id) => { setOverrideId(id); setVariantId(null); setMessage(""); }}
+        onSelect={(id) => { setOverrideId(id === recommended?.id ? "" : id); setVariantId(null); setMessage(""); }}
       />
 
       {surveyWarning ? <label><input type="checkbox" checked={Boolean(requirements.surveyDraftOverride)} onChange={(event) => update({ surveyDraftOverride: event.target.checked })} />Save as a pre-survey draft: installation details remain unconfirmed.</label> : null}
-      {surveyWarning ? (
-        <p className="vw-builder-warning" role="alert" data-testid="videowall-survey-gaps">
-          {surveyWarning} Record the missing cells in the transport table before this design is handed off.
-        </p>
+      {pass !== "transport" ? (
+        <VideowallSurveyWarning gaps={surveyGaps} linkCount={wallSurveyDisplayCount(transport)} requirements={requirements} />
       ) : null}
 
       <footer className="vw-builder-actions">
@@ -378,12 +378,6 @@ export function VideoWallPage() {
         <button type="button" onClick={restart}>Start again</button>
       </footer>
       {message ? <p role="status">{message}</p> : null}
-
-      <p className="vw-builder-note">
-        For existing installations: MX-0808-SCL and NHD-250-RX are listed as discontinued. MX-1616-SCL is a larger
-        switching/scaling option, but wall processing and multiview must be verified for the exact card configuration;
-        they are not assumed here.
-      </p>
     </main>
   );
 }

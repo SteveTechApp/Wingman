@@ -5,6 +5,7 @@ import {
   wallFamilyProfiles,
   wallLayoutChoices,
   wallPreferenceOrder,
+  wallGuidedExampleKeys,
   wallStartPresetFacts,
   wallStartPresetGroups,
   wallStartPresetShortlist,
@@ -14,6 +15,9 @@ import {
   wallPresetTransportOf,
 } from "./videowallDecision";
 import { assessVideowallOptions, defaultWallRequirements, validateWallRequirements, type WallRequirements } from "./videowallOptions";
+
+import { wallLinkBrief, wallLinkToken } from "./wallLink";
+import { wallTransportPlan } from "./videowallTransport";
 
 const decide = (changes: Partial<WallRequirements> = {}) =>
   decideVideowall({ ...defaultWallRequirements, ...changes });
@@ -25,6 +29,20 @@ function viableIds(requirements: WallRequirements) {
 }
 
 describe("videowall decision", () => {
+  it("keeps six windows when a saved NHD-150-RX custom layout needs floating mode", () => {
+    const wall = {
+      ...defaultWallRequirements, application: "lcd-loop", columns: 4, rows: 2,
+      network: "1g", sourceLocation: "distributed", sourceResolution: "4k30", feedPath: "nhd150",
+      sources: 6, windows: 6, layout: "custom", customMode: "fixed",
+    } as const;
+    const decision = decideVideowall(wall);
+    expect(decision.unblockers).toHaveLength(1);
+    const repair = decision.unblockers[0];
+    expect(repair.next).toEqual({ ...wall, customMode: "floating" });
+    const repaired = decideVideowall(repair.next);
+    expect(repaired.recommended?.option.id).toBe("nhd150");
+    expect(repaired.unblockers).toEqual([]);
+  });
   it("leads with the purpose-built wall processor for a single local source", () => {
     const decision = decide({ sources: 1 });
     expect(decision.recommended?.option.id).toBe("sw-0204-vw");
@@ -45,7 +63,7 @@ describe("videowall decision", () => {
     expect(decision.recommended?.option.id).toBe("nhd500");
     expect(decision.recommended?.option.path.join(" ")).toContain("500-series receivers");
     expect(decision.recommended?.option.equipment).toEqual(
-      expect.arrayContaining([expect.objectContaining({ sku: "NHD-500-RX", quantity: 4 })]),
+      expect.arrayContaining([expect.objectContaining({ sku: "NHD-500-E-RX", quantity: 4 })]),
     );
     expect(decision.alternative?.family.family).toBe("avoip-10g");
   });
@@ -156,6 +174,18 @@ describe("videowall decision", () => {
   it("keeps unblockers out of a working recommendation so the answer stays decisive", () => {
     expect(decide().unblockers).toEqual([]);
     expect(decide({ sources: 1 }).unblockers).toEqual([]);
+  });
+
+  it("keeps AVoIP excluded in the recommendation and in fixes for a blocked design", () => {
+    const local = decide({ application: "lcd-loop", network: "none", sources: 4 });
+    expect(local.recommended).not.toBeNull();
+    const networkOptions = local.ruledOut.filter((option) => option.id.startsWith("nhd"));
+    expect(networkOptions).toHaveLength(5);
+    expect(networkOptions.every((option) => !option.fits)).toBe(true);
+    const blocked = decide({ network: "none", layout: "quad", windows: 4 });
+    expect(blocked.confidence).toBe("blocked");
+    expect(blocked.unblockers.length).toBeGreaterThan(0);
+    expect(blocked.unblockers.every((change) => change.next.network === "none")).toBe(true);
   });
 
   it("summarises the narrowing in plain language", () => {
@@ -280,6 +310,40 @@ describe("videowall decision", () => {
     expect(coverage.families).toEqual({ lcd: 0, led: 1, projection: 2 });
     // A shortlist, not a second catalogue.
     expect(coverage.curated).toBeLessThan(coverage.catalogue / 2);
+  });
+  it.each([
+    ["single-canvas", "lcd-tile-input", 1],
+    ["two-up", "hdmi-multiview", 2],
+    ["matrix-per-panel", "mx-0812-scl", 1],
+    ["led-canvas", "led-processor-inputs", 1],
+    ["led-multiview-input", "hdmi-multiview", 4],
+    ["led-processor-switch", "led-processor-inputs", 1],
+    ["led-processor-multiview", "led-processor-inputs", 4],
+    ["led-custom-timing", "nhd500", 1],
+    ["led-ribbon", "hdmi-multiview", 2],
+  ])("keeps the signal path and layout when sharing the %s example", (key, optionId, windows) => {
+    expect(wallGuidedExampleKeys).toContain(key);
+    const preset = wallStartPresets.find((entry) => entry.key === key)!;
+    const reopened = wallLinkBrief(wallLinkToken(preset.requirements))!;
+    expect(reopened.windows).toBe(windows);
+    const option = decideVideowall(reopened).recommended?.option;
+    expect(option?.id).toBe(optionId);
+    if (key === "led-custom-timing") {
+      expect(option?.checks.join(" ")).toContain("exact timing");
+      expect(reopened.sourceWidth).toBe(reopened.ledCanvasWidth);
+      expect(reopened.sourceHeight).toBe(reopened.ledCanvasHeight);
+    }
+    if (optionId === "lcd-tile-input") {
+      expect(wallTransportPlan(reopened).allLinks.map((link) => link.label)).toEqual([
+        "Source to Panel 1", "Panel 2", "Panel 3", "Panel 4",
+      ]);
+    }
+    if (optionId === "led-processor-inputs") {
+      expect(option?.equipment).toEqual([]);
+      expect(wallTransportPlan(reopened).allLinks.map((link) => link.label)).toEqual(
+        Array.from({ length: reopened.sources }, (_, index) => "Source " + (index + 1) + " to LED processor"),
+      );
+    }
   });
   it("names each wall by what it does, not the room it is sold into", () => {
     const room = /reception|control room|boardroom|retail|classroom|lobby|huddle|showroom/i;

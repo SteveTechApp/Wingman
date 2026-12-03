@@ -1,0 +1,77 @@
+[
+  {
+    "id": "display-sizing", "term": "Display sizing for the viewing task", "category": "Video Quality", "aliases": ["DISCAS", "PISCR", "display sizing", "viewing distance", "farthest viewer", "image height"],
+    "rule": "Size the visible image for the content and the viewer who must make the decision. Detailed spreadsheets or CAD typically need more visible image height than general presentation content. Assess viewing distance, sightlines and light separately from signal transport.",
+    "check": "Capture nearest and farthest viewer, the smallest critical detail, aspect ratio and ambient lighting. Verify the applicable standard and viewing category before using a numerical sizing or contrast threshold.",
+    "sources": [],
+    "referenceNote": "Design considerations adapted from the supplied CTS-D & WyreStorm AI System Design Specification v2.0, sections 1–2."
+  },
+  {
+    "id": "dsp-qualification", "term": "Room audio and DSP qualification", "category": "Audio", "aliases": ["external DSP", "audio DSP", "ceiling microphone", "beamforming microphone", "divisible room", "distributed speakers"],
+    "rule": "A divisible room or a room with ceiling microphone pickup and separately driven speaker zones needs an explicit audio design review. Determine which equipment provides mixing, acoustic echo cancellation and zone control.",
+    "check": "Capture pickup locations, listener coverage, partition modes, speaker loads and the conferencing reference signal. Verify pickup and playback coverage before choosing between integrated and external audio.",
+    "sources": [],
+    "referenceNote": "Design considerations adapted from the supplied CTS-D & WyreStorm AI System Design Specification v2.0, section 4."
+  },
+  {
+    "id": "networkhd-infrastructure", "term": "NetworkHD infrastructure checks", "category": "Network AV", "aliases": ["NetworkHD controller", "NetworkHD BOM", "IGMP querier", "fast leave", "switch port budget", "Dante integration"],
+    "rule": "Treat controllers, uplinks, multicast and audio integration as system dependencies. Controller selection depends on endpoint series, software and deployment requirements. Multicast fast leave depends on the switch topology and what shares a port.",
+    "check": "Verify the supported controller against the active catalogue and endpoint firmware. Count AV ports and uplinks, check PoE budgets, confirm the IGMP querier and snooping design, and validate Dante or AES67 support on the actual SKU.",
+    "sources": [],
+    "referenceNote": "Design considerations adapted from the supplied CTS-D & WyreStorm AI System Design Specification v2.0, sections 3–4. The guide’s fixed controller SKU and unconditional fast-leave rule were excluded."
+  },
+  {
+    "id": "hdmi", "term": "HDMI", "category": "Signal Transport", "aliases": ["HDMI", "TMDS", "FRL", "DSC", "EDID"],
+    "rule": "HDMI 1.4 and 2.0 are associated with maximum link rates of 10.2 and 18 Gb/s. HDMI 2.1 adds FRL up to 48 Gb/s and HDMI 2.2 extends FRL up to 96 Gb/s. These are specification ceilings. EDID advertises sink capabilities and does not authenticate protected content.",
+    "check": "Confirm resolution, refresh, chroma, bit depth and HDR on each port in the chain. For higher-rate modes, confirm the actual FRL rate, DSC support where needed, and suitable certified cabling. Confirm eARC and VRR separately.",
+    "sources": ["https://www.hdmi.org/blog/detail/151", "https://www.hdmi.org/spec/hdmi2"]
+  },
+  {
+    "id": "hdbaset", "term": "HDBaseT", "category": "Signal Transport", "aliases": ["HDBaseT", "HDBT"],
+    "rule": "HDBaseT is a dedicated point-to-point link even when it carries Ethernet as a service. Spec 1.0 and 2.0 have different reach envelopes by format and cable. Spec 3.0 supports uncompressed 4K60 4:4:4 up to 100 m under the specified cabling conditions.",
+    "check": "Confirm both endpoints, the exact format at the installed cable length and category, and each required USB, Ethernet, control and power service. Mixed generations do not establish Spec 3.0 performance.",
+    "sources": ["https://hdbaset.org/hdbaset-technology"]
+  },
+  {
+    "id": "hdcp", "term": "HDCP", "category": "Signal Management", "aliases": ["HDCP", "handshake", "protected content", "copy protection"],
+    "rule": "HDCP authenticates and protects content on the link. HDCP 2.x includes authentication, locality checking and session key exchange. A repeater also authenticates downstream devices and reports their topology upstream.",
+    "check": "If protected content fails, compare protected and unprotected playback at the same video mode, then check every source, repeater and sink for the required HDCP support and topology. Check EDID and link integrity separately.",
+    "sources": ["https://www.digital-cp.com/hdcp-specifications"]
+  },
+  {
+    "id": "poh", "term": "Power over HDBaseT", "category": "Power", "aliases": ["PoH", "Power over HDBaseT", "PoC", "Power over Cable"],
+    "rule": "PoH powers an endpoint over an HDBaseT link. PoC is a product-specific label and can use a different powering scheme. A shared RJ45 connector does not establish compatibility with IEEE PoE.",
+    "check": "Confirm which endpoint supplies power, which receives it, their documented compatibility, cable requirements and whether a local PSU is needed.",
+    "sources": ["https://hdbaset.org/hdbaset-technology", "https://ethernetalliance.org/poecert/"]
+  },
+  {
+    "id": "poe", "term": "Power over Ethernet", "category": "Power", "aliases": ["PoE", "PoE+", "PoE++", "802.3af", "802.3at", "802.3bt", "PSE", "PD power"],
+    "rule": "IEEE PoE Type 1 (802.3af) allows 15.4 W at the power source and 13 W at the device. Type 2 (802.3at) allows 30/25.5 W. Type 3 and Type 4 (802.3bt) reach 60/51 W and 90/71.3 W respectively at their highest classes.",
+    "check": "Check the powered device class, supply class per switch port and total switch budget across all powered endpoints. Confirm the IEEE designation when a record only says PoE++.",
+    "sources": ["https://ethernetalliance.org/wp-content/uploads/2020/02/EthernetAlliance_Gen2PoECertProgram_techbrief-FINAL-19DEC19.pdf"]
+  },
+  {
+    "id": "avc-hevc", "term": "H.264 / H.265", "category": "Network AV", "aliases": ["H.264", "H264", "AVC", "H.265", "H265", "HEVC", "NetworkHD 100"],
+    "rule": "H.264/AVC (ITU-T H.264 / ISO/IEC 14496-10) and H.265/HEVC (ITU-T H.265 / ISO/IEC 23008-2) are distinct video coding standards. Both provide intra-picture coding and temporal prediction using reference pictures. HEVC can target comparable quality at a lower bitrate. Actual efficiency and delay depend on encoder settings, picture structure and buffering.",
+    "check": "Verify matching codec, profile, level, chroma and bit depth, stream transport and the supported endpoint pairing. Check peak encoded bitrate, group-of-pictures structure, decoder buffering and measured end-to-end delay. WyreStorm uses AVC/HEVC in NetworkHD 100. The NHD-120-TX specifies 4K30 4:2:0 8-bit and different latency for each quality mode.",
+    "sources": ["https://www.itu.int/rec/T-REC-H.264", "https://www.itu.int/rec/T-REC-H.265", "https://www.wyrestorm.com/product/nhd-120-tx/"]
+  },
+  {
+    "id": "jpeg2000", "term": "JPEG 2000", "category": "Network AV", "aliases": ["JPEG 2000", "JPEG2000", "J2K", "NetworkHD 500"],
+    "rule": "JPEG 2000 Part 1 (ITU-T T.800 / ISO/IEC 15444-1) defines wavelet-based image coding with bit-preserving and lossy paths. A video implementation can encode each frame independently, without prediction across frames. JPEG XS is a separate standard.",
+    "check": "Confirm the selected profile, endpoint pairing, configured or measured peak stream rate, and delay in the actual processing mode. WyreStorm specifies up to 850 Mbps encoding for NHD-500. Allow for auxiliary traffic and concurrent streams on shared links. The 850 Mbps figure is a product specification.",
+    "sources": ["https://www.itu.int/ITU-T/recommendations/rec.aspx?id=15939", "https://www.wyrestorm.com/global/product/nhd-500/"]
+  },
+  {
+    "id": "sdvoe", "term": "SDVoE", "category": "Network AV", "aliases": ["SDVoE", "NetworkHD 600", "BlueRiver", "Pixel Pipeline", "NHD-600-TRX", "NHD-600-TRXF", "NHD-610"],
+    "rule": "SDVoE is an AV-over-IP platform and control API. The 10GbE BlueRiver path packetises active video and carries audio and ancillary services separately. The active-picture rate excludes HDMI blanking and line coding. Video that fits travels uncompressed. When the image format exceeds the budget, BlueRiver applies light inline pixel-pipeline compression. Semtech documents a fixed 1.4:1 ratio when its cited implementation engages compression, with visually indistinguishable output where encoding is not mathematically lossless.",
+    "check": "Confirm the exact endpoint, firmware, video timing, chroma, depth and receive mode. Size Ethernet ports, multicast and shared uplinks from the actual stream rates, including extra scaled streams, audio and data. An active-picture estimate cannot establish the Ethernet bitrate or compression ratio. Include scaling, compositing, source and display processing in end-to-end delay.",
+    "sources": ["https://sdvoe.org/technology/specifications/", "https://sdvoe.org/alliance/faq/", "https://blog.semtech.com/blueriver-for-sdvoe-disrupting-the-pro-av-market", "https://blog.semtech.com/discovering-the-blueriver-asic-webinar", "https://www.semtech.com/uploads/company/BlueRiver-AV-Processor.pdf", "https://www.wyrestorm.com/product/nhd-600-trx/"]
+  },
+  {
+    "id": "avoip", "term": "AV-over-IP", "category": "Network AV", "aliases": ["AV over IP", "AV-over-IP", "AVoIP", "NetworkHD", "multicast", "IGMP"],
+    "rule": "AV-over-IP platforms can share a switch without sharing a compatible stream format or control ecosystem. WyreStorm’s 100, 500 and 600 families use different technology and network requirements.",
+    "check": "Ask what installed platform must be joined first. Check AV port and uplink capacity, multicast and IGMP configuration for the topology, latency and any independent power or USB requirements.",
+    "sources": ["https://www.wyrestorm.com/global/networkhd-av-over-ip-solution/", "https://sdvoe.org/technology/"]
+  }
+]

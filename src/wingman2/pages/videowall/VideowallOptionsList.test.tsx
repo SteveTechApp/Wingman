@@ -56,18 +56,19 @@ describe("VideowallOptionsList", () => {
     expect(key.textContent).toContain("4K60 4:4:4");
   });
 
-  it("offers the 500 as the full or Lite pair and follows the choice", () => {
+  it("defaults to the Lite pair and lets the rep select the full pair", () => {
     render(<Harness />);
 
-    const full = screen.getByTestId("videowall-build-base");
+    const full = screen.getByTestId("videowall-build-full");
     const lite = screen.getByTestId("videowall-build-lite");
-    expect(full.getAttribute("aria-pressed")).toBe("true");
-    expect(lite.getAttribute("aria-pressed")).toBe("false");
-
-    fireEvent.click(lite);
-
-    expect(screen.getByTestId("videowall-build-lite").getAttribute("aria-pressed")).toBe("true");
+    expect(full.getAttribute("aria-pressed")).toBe("false");
+    expect(lite.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("videowall-builds").textContent).toContain("NHD-500-E-TX/RX");
+
+    fireEvent.click(full);
+
+    expect(full.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("videowall-builds").textContent).toContain("USB/KVM");
   });
 
   it("gives a design that ships one way no build chips", () => {

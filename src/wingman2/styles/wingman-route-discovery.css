@@ -57,149 +57,6 @@ html[data-wingman-route="discovery"] .wm-ui-button {
   border-radius: 10px;
 }
 
-/* The guided room brief is a short decision form. Keep its reading column
-   narrower than the workspace, then give each answer a deliberate target. */
-
-html[data-wingman-route="discovery"] .wm-room-brief-market {
-  display: grid;
-  width: min(100%, 440px);
-  gap: 7px;
-  margin: 0 0 22px;
-  color: var(--wm-text-soft, #a8bacb);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-market select {
-  min-height: 46px;
-  font-size: 0.95rem;
-  letter-spacing: normal;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-question {
-  min-width: 0;
-  margin: 0 0 18px;
-  padding: 18px;
-  border: 1px solid rgba(125, 211, 252, 0.16);
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgba(15, 38, 57, 0.7), rgba(7, 23, 38, 0.62));
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-question legend {
-  display: block;
-  margin: 0 0 14px;
-  padding: 0;
-  color: var(--wm-text, #eff6ff);
-  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
-  font-weight: 750;
-  line-height: 1.25;
-  text-align: left;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-options {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-purpose .wm-room-brief-options {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-occupancy .wm-room-brief-options {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-option {
-  display: flex;
-  min-width: 0;
-  min-height: 64px;
-  align-items: flex-start;
-  gap: 11px;
-  margin: 0;
-  padding: 13px 14px;
-  border: 1px solid rgba(125, 211, 252, 0.2);
-  border-radius: 12px;
-  background: rgba(7, 23, 38, 0.6);
-  color: var(--wm-text-soft, #c0cfdb);
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.38;
-  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-option:hover {
-  transform: translateY(-1px);
-  border-color: rgba(45, 212, 191, 0.58);
-  background: rgba(13, 49, 65, 0.9);
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-option.is-selected {
-  border-color: rgba(45, 212, 191, 0.84);
-  background: linear-gradient(145deg, rgba(17, 106, 119, 0.58), rgba(8, 54, 74, 0.8));
-  color: #f1ffff;
-  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.14), 0 5px 20px rgba(0, 0, 0, 0.12);
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-option input[type="radio"] {
-  flex: 0 0 auto;
-  width: 17px;
-  height: 17px;
-  margin: 1px 0 0;
-  accent-color: #2dd4bf;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-option-copy {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-option-copy small {
-  color: var(--wm-text-muted, #a8bacb);
-  font-size: 0.76rem;
-  font-weight: 450;
-  line-height: 1.4;
-}
-
-html[data-wingman-route="discovery"] .wm-room-brief-option:focus-within {
-  outline: 2px solid #5eead4;
-  outline-offset: 2px;
-}
-
-@media (max-width: 1100px) {
-  html[data-wingman-route="discovery"] .wm-room-brief-options {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  html[data-wingman-route="discovery"] .wm-room-brief-occupancy .wm-room-brief-options {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 700px) {
-
-  html[data-wingman-route="discovery"] .wm-room-brief-options,
-  html[data-wingman-route="discovery"] .wm-room-brief-purpose .wm-room-brief-options,
-  html[data-wingman-route="discovery"] .wm-room-brief-occupancy .wm-room-brief-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  html[data-wingman-route="discovery"] .wm-room-brief-question {
-    padding: 14px;
-  }
-}
-
-@media (max-width: 440px) {
-  html[data-wingman-route="discovery"] .wm-room-brief-options,
-  html[data-wingman-route="discovery"] .wm-room-brief-purpose .wm-room-brief-options,
-  html[data-wingman-route="discovery"] .wm-room-brief-occupancy .wm-room-brief-options {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Keep the discovery landing controls compact so the room choices enter view sooner. */
 @media (min-width: 981px) {
   html[data-wingman-ui-mode="guided"][data-wingman-route="discovery"] {
@@ -221,11 +78,6 @@ html[data-wingman-route="discovery"] .wm-discovery-entry-actions {
   padding: 6px 8px !important;
 }
 
-html[data-wingman-route="discovery"] .wm-discovery-entry-mode-note {
-  margin: 0 0 6px;
-  font-size: .76rem;
-  line-height: 1.35;
-}
 
 html[data-wingman-route="discovery"] .wm-capture-mode {
   gap: 6px;
@@ -356,6 +208,24 @@ html[data-wingman-route="discovery"] .wm-expert-question-navigation > button {
   min-height: 38px;
 }
 
+html[data-wingman-route="discovery"] .wm-expert-question-picker {
+  display: grid;
+  gap: 6px;
+  max-width: 32rem;
+}
+
+html[data-wingman-route="discovery"] .wm-expert-confirm-answer,
+html[data-wingman-route="discovery"] .wm-expert-exact-quantity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-wingman-route="discovery"] .wm-expert-exact-quantity input {
+  max-width: 8rem;
+}
+
 @media (max-width: 760px) {
   html[data-wingman-route="discovery"] .wm-expert-builder-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -363,7 +233,21 @@ html[data-wingman-route="discovery"] .wm-expert-question-navigation > button {
   }
 
   html[data-wingman-route="discovery"] .wm-expert-section-nav {
+    grid-template-columns: none;
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    min-width: 0;
+    padding: 8px;
+    overflow-x: auto;
     border-right-width: 1px;
+  }
+
+  #root .wm-expert-section-nav button {
+    min-height: 44px;
+  }
+
+  .wm-expert-section-nav button small {
+    display: none;
   }
 
   html[data-wingman-route="discovery"] .wm-expert-section-content {
@@ -375,6 +259,90 @@ html[data-wingman-route="discovery"] .wm-expert-question-navigation > button {
   }
 }
 
+html[data-wingman-route="discovery"] .wm-expert-space-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-block: 1rem;
+}
+
+html[data-wingman-route="discovery"] .wm-expert-space-features label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+html[data-wingman-route="discovery"] .wm-expert-space-features input[type="checkbox"] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--wm-ref-aqua);
+}
+
+html[data-wingman-route="discovery"] .wm-guided-progress {
+  display: grid;
+  gap: 0.35rem;
+  padding-inline: 0.85rem;
+}
+
+html[data-wingman-route="discovery"] .wm-guided-progress .wm-guided-note {
+  margin: 0;
+  color: var(--wm-ref-muted);
+  font-size: 0.73rem;
+}
+
+html[data-wingman-route="discovery"] .wm-guided-progress .wm-guided-note.is-warning {
+  color: var(--wm-warning);
+}
+
+html[data-wingman-route="discovery"] .wm-guided-navigation {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--wm-ref-border);
+  border-radius: var(--wm-ref-radius);
+}
+
+html[data-wingman-route="discovery"] .wm-guided-navigation-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+html[data-wingman-route="discovery"] .wm-guided-navigation-row .wm-guided-next {
+  margin-inline-start: auto;
+}
+
+html[data-wingman-route="discovery"] .wm-guided-voice-settings {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--wm-ref-border);
+}
+
+html[data-wingman-route="discovery"] .wm-guided-navigation .wm-guided-warning {
+  margin: 0;
+  color: var(--wm-warning);
+  font-size: 0.73rem;
+}
+
+.wm-room-input-row {
+  margin-block-end: .5rem;
+}
+
+.wm-room-input-row > summary {
+  cursor: pointer;
+  padding: .5rem .65rem;
+  border: 1px solid var(--wm-ref-border);
+  border-radius: .5rem;
+  overflow-wrap: anywhere;
+}
+
+/* The change review is a card in the page, not a modal: it must push the
+   question and its actions down rather than sit over them and take their
+   clicks. It shares no positioning with the existing-Discovery warning. */
 /* Keep the status region mounted so a changed save confirmation has a live
    region to announce into; an empty region must not add a blank line. */
 .wm-discovery-save-status:empty {

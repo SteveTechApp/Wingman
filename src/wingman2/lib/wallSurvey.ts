@@ -404,15 +404,20 @@ function fieldList(fields: WallLinkDetailField[]) {
   return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 }
 
+/** One link and the required cells still missing from its survey. */
+export function wallSurveyGapLinkText(gap: WallSurveyGap) {
+  return `${gap.link} (${fieldList(gap.missing)})`;
+}
+
 /** The short links themselves, each named with the cells it is missing. */
 export function wallSurveyGapLinkList(gaps: WallSurveyGap[]) {
-  const names = gaps.map((gap) => `${gap.link} (${fieldList(gap.missing)})`);
+  const names = gaps.map(wallSurveyGapLinkText);
   const shown = names.slice(0, 6).join("; ");
   const rest = names.length > 6 ? ` and ${names.length - 6} more` : "";
   return `${shown}${rest}`;
 }
 
-/** One sentence naming the short links, for the builder and the saved design. */
+/** One sentence naming the short links, for copied and saved design summaries. */
 export function wallSurveyGapText(gaps: WallSurveyGap[], linkCount: number) {
   const headline = wallSurveyGapHeadline(gaps, linkCount);
   if (gaps.length === 0) return headline;

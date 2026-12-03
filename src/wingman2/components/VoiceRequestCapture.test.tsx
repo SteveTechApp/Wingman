@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appendTranscriptNote, VoiceRequestCapture } from "./VoiceRequestCapture";
 
+vi.mock("../lib/microphoneSafety", () => ({ isMicrophoneRestartBlocked: () => false }));
+
 class FakeRecognition {
   static current: FakeRecognition;
   continuous = false; interimResults = false; lang = "";

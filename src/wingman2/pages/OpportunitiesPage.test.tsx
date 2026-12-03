@@ -30,11 +30,13 @@ function seedRoomBrief() {
     brief: { capturedPercent: 5 }, savedAt: "" });
 }
 
-describe("Focused and Expert room workflows", () => {
+describe("Simplified and Expert room workflows", () => {
   beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
-  it("starts Focused discovery by establishing the customer market and environment", () => {
+  it("starts Simplified discovery with room questions and makes market context optional", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    expect(screen.getByRole("heading", { name: "What will people use this room for?" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Choose a room type" }));
     expect(screen.getByTestId("discovery-market-entry")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Where will the AV be used?" })).toBeVisible();
     expect(screen.queryByRole("region", { name: "Full room builder" })).toBeNull();
@@ -42,7 +44,7 @@ describe("Focused and Expert room workflows", () => {
     expect(screen.getByRole("heading", { name: "Where in Corporate & enterprise will AV be used?" })).toBeVisible();
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
     expect(screen.queryByTestId("discovery-market-entry")).toBeNull();
-    expect(screen.getByRole("button", { name: /Exit to standard questions/ })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Room questions" })).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ market: "corporate", environment: "meeting" });
   });
   it("edits a room template's quantities and saves them as a project", () => {
@@ -70,21 +72,24 @@ describe("Focused and Expert room workflows", () => {
   it("carries the selected market and environment into the guided discovery brief", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    fireEvent.click(screen.getByRole("button", { name: "Choose a room type" }));
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
     expect(screen.getByRole("button", { name: /Change market or environment/ })).toBeVisible();
-    expect(screen.getByRole("button", { name: /Exit to standard questions/ })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Room questions" })).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ market: "corporate", environment: "meeting" });
   });
-  it("keeps the room-context entry before a fresh Expert survey", () => {
+  it("opens a fresh Expert survey on the room requirements", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
     mount();
-    expect(screen.getByTestId("discovery-market-entry")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Room requirements" })).toBeVisible();
+    expect(screen.queryByTestId("discovery-market-entry")).toBeNull();
     expect(screen.queryByTestId("discovery-essential-capture")).toBeNull();
   });
   it("switches an open focused discovery into the Expert survey when the global view changes", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    fireEvent.click(screen.getByRole("button", { name: "Choose a room type" }));
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
 
@@ -117,8 +122,8 @@ describe("Focused and Expert room workflows", () => {
     fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Location name" }), { target: { value: "Lectern" } });
     fireEvent.click(screen.getByRole("button", { name: "Add location" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Focused view:/ }));
-    expect(screen.getByRole("button", { name: /Exit to standard questions/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /^Simplified view:/ }));
+    expect(screen.getByRole("region", { name: "Room questions" })).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.brief.topology?.locations.some(item => item.name === "Lectern")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /^Expert view:/ }));
     fireEvent.click(screen.getByRole("button", { name: "Room builder" }));

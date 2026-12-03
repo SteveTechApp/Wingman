@@ -60,7 +60,12 @@ export const REPO_PATH_PATTERNS = [
     id: "absolute-windows",
     // A drive letter at a word boundary, so `https://` is not read as one: the
     // `p:` there follows a letter, and a URL is not a path into the repository.
-    pattern: /(?<![\w?:])[A-Za-z]:[\\/][\w@.\\/ -]{2,}/g,
+    // The segment must start with a path character, not a regex escape: minified
+    // code can put `/i:/\b(?:out|...)/` next to a chunk, and `\b` here used to
+    // read as `C:\<segment>` merely because the scanner accepted any characters.
+    // Forward-slash drive paths also need a capital drive letter: `i:/ab/i.test`
+    // is a regex flag and pattern, not `I:\ab`.
+    pattern: /(?<![\w?:])(?:[A-Za-z]:\\+[A-Za-z0-9_@.][\w@. -]*(?:\\+[A-Za-z0-9_@.][\w@. -]*)*|[A-Z]:\/[A-Za-z0-9_@.][\w@. -]+(?:\/[A-Za-z0-9_@.][\w@. -]*)*)/g,
   },
   {
     id: "absolute-posix",

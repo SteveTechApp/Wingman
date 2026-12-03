@@ -27,7 +27,7 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { launchBrowser } from "./lib/browser-launch.mjs";
 import { assertFreshBuild } from "./lib/build-freshness.mjs";
 import {
   ROUTE_ORDER_BASELINE_FILE,
@@ -134,10 +134,7 @@ const settledByRoute = new Map();
 const readingsByRoute = {};
 try {
   await waitForPreview();
-  browser = await chromium.launch({
-    headless: true,
-    channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || (process.platform === "win32" ? "msedge" : undefined),
-  });
+  browser = await launchBrowser();
 
   for (const page of report.pages) {
     const disjoint = page.conflicts.filter((conflict) => conflict.rank > 1);

@@ -1,3 +1,5 @@
+import { isDocumentedExtenderKit } from "./avExtenderModes";
+
 // Recommendation safety gates shared by the Recommendations page and tests.
 // A product's marketing text is not enough to establish that it is a valid
 // system-slot candidate: pairing, direction and dependency state matter.
@@ -56,7 +58,7 @@ export function recommendationCandidateAllowed(
   // paired or matrix design, but cannot lead a generic one-link solution.
   if (slotKind === "extension" && /\bextension\b/i.test(contextText) &&
       !/\b(?:matrix|transmitter|TX)\b/i.test(contextText)) {
-    return /^EX-/.test(sku);
+    return isDocumentedExtenderKit(sku);
   }
 
   return true;

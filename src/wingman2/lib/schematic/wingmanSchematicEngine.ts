@@ -2,6 +2,7 @@ import { expandMatrixDisplayPaths } from "./matrixDisplayPaths";
 import { buildHdbasetPresentationSchematic } from "./hdbasetPresentationSchematic";
 import type {
   SchematicBomHint,
+  SchematicEndpointBrief,
   SchematicModel,
   SchematicNode,
   SchematicNodeKind,
@@ -14,9 +15,12 @@ import { applySchematicLayout } from "./schematicLayoutEngine";
 import { makeSchematicConnection as makeConnection, makeSchematicNode as makeNode, type DraftConnection } from "./schematicElements";
 import { wireAudioRoute } from "./audioRouteSchematic";
 import { validateSchematicConstraints, violationsToWarnings } from "./schematicConstraintValidator";
+import { resolveProductTechnicalData } from "../governedProductTechnicalData";
+import { recordDeskBoxLead, schematicSourceConnector, wireHdBaseTVideoKits } from "./sourceVideoPaths";
 import {
   hasAvoipProducts,
   hasDedicatedVideoWallProcessor,
+  isHdBaseTVideoKit,
   mixedNetworkHdSeriesWarning,
   normaliseSku,
   productNodeKind,
@@ -120,8 +124,10 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
   nodes.push(...productNodes);
 
   const switchingNode = chooseSwitchingNode(productNodes, usesAvoip, hasVideoWall, hasWallProcessor);
+  const standaloneKits = switchingNode ? [] : productNodes.filter((node) => node.sku && isHdBaseTVideoKit(node.sku));
+  const switchingPorts = switchingNode?.sku ? resolveProductTechnicalData({ sku: switchingNode.sku }).compare.specs : undefined;
 
-  if (!switchingNode) {
+  if (!switchingNode && !standaloneKits.length) {
     const genericKind: SchematicNodeKind = usesAvoip ? "av-over-ip-encoder" : "switcher";
     const genericLabel = usesAvoip ? "AV-over-IP transport" : "Switcher / transport";
     const genericNode = makeNode("transport-core", genericLabel, genericKind, 1, 0, {
@@ -179,15 +185,18 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
   const hasConfirmedAvoipEndpoints = usesAvoip && (encoderInputSlots.length > 0 || decoderOutputSlots.length > 0);
 
   if (hasConfirmedAvoipEndpoints) {
-    sourceNodes.forEach((source) => {
-      const requestedConnector = /USB[ -]?C/i.test(source.label) ? "usb-c" : /HDMI/i.test(source.label) ? "hdmi" : undefined;
+    // Reserve evidenced connector types ahead of sources whose ports still need surveying.
+    const allocations = sourceNodes.map((source) => ({ source, requestedConnector: schematicSourceConnector(source) }));
+    allocations.sort((a, b) => Number(Boolean(b.requestedConnector)) - Number(Boolean(a.requestedConnector)));
+    allocations.forEach(({ source, requestedConnector }) => {
       const slotIndex = encoderInputSlots.findIndex(candidate => !requestedConnector || candidate.connectorType === requestedConnector);
       const slot = slotIndex < 0 ? undefined : encoderInputSlots.splice(slotIndex,1)[0];
       if (slot) {
-        const connection = makeConnection(source, slot.node, "video", slot.connectorType === "usb-c" ? "unknown" : "hdmi", slot.connectorType === "usb-c" ? "USB-C / DP Alt Mode to encoder" : `${proposalSafeSourceLabel(source.label)} to encoder`);
+        const connection = makeConnection(source, slot.node, "video", slot.connectorType === "usb-c" ? "usb-c" : "hdmi", slot.connectorType === "usb-c" ? "USB-C video lead to encoder" : `${proposalSafeSourceLabel(source.label)} to encoder`);
         connection.fromPort = requestedConnector === "usb-c" ? "USB-C OUT" : requestedConnector === "hdmi" ? "HDMI OUT" : "SOURCE PORT TBD";
         connection.toPort = slot.connectorType === "usb-c" ? "USB-C IN" : "HDMI IN";
         connection.evidence = "unresolved";
+        connection.localLead = true;
         connections.push(connection);
       } else {
         warnings.push({
@@ -198,13 +207,24 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
       }
     });
   } else if (effectiveSwitchingNode) {
+    let hdmiInput = 0;
+    let usbCInput = 0;
     sourceNodes.forEach((source,index) => {
       const capacity = effectiveSwitchingNode.sku === "NHD-0401-MV" ? 4 : /^SW-020[46]-VW$/.test(effectiveSwitchingNode.sku ?? "") ? 2 : undefined;
       if (capacity !== undefined && index >= capacity) {
         warnings.push({severity:"blocker",title:"Processor input capacity exceeded",message:`${source.label} has no free processor input.`}); return;
       }
-      const connection = makeConnection(source, effectiveSwitchingNode, "video", capacity ? "hdmi" : transport, `${proposalSafeSourceLabel(source.label)} to system`);
-      if (capacity) { connection.fromPort = "SOURCE OUTPUT (confirm)"; connection.toPort = `HDMI IN ${index+1}`; }
+      const connector = schematicSourceConnector(source);
+      let inputPort: string | undefined;
+      if (connector === "usb-c" && usbCInput < (switchingPorts?.usbCInputs ?? 0)) inputPort = `USB-C IN ${++usbCInput}`;
+      if (connector === "hdmi" && hdmiInput < (switchingPorts?.hdmiInputs ?? 0)) inputPort = `HDMI IN ${++hdmiInput}`;
+      const processorHdmi = Boolean(capacity && connector !== "usb-c");
+      const connection = makeConnection(source, effectiveSwitchingNode, "video", inputPort && connector ? connector : processorHdmi ? "hdmi" : transport, `${proposalSafeSourceLabel(source.label)} to system`);
+      if (processorHdmi) { connection.fromPort = "SOURCE OUTPUT (confirm)"; connection.toPort = `HDMI IN ${index+1}`; }
+      if (inputPort) {
+        connection.fromPort = connector === "usb-c" ? "USB-C OUT" : "HDMI OUT";
+        connection.toPort = inputPort;
+      }
       connections.push(connection);
     });
   }
@@ -237,13 +257,26 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
       const slot = decoderOutputSlots[index];
       if (slot) {
         const connection = makeConnection(slot.node, display, "video", "hdmi", "Decoder to display");
-        connection.fromPort = "HDMI OUT"; connection.toPort = "DISPLAY INPUT (confirm)"; connections.push(connection);
+        connection.fromPort = "HDMI OUT";
+        connection.toPort = "DISPLAY INPUT (confirm HDMI)";
+        connection.localLead = true;
+        connections.push(connection);
       } else {
         warnings.push({ severity: "blocker", title: "Missing AV-over-IP decoder", message: `"${display.label}" has no dedicated NetworkHD decoder output in the product list. Every display needs its own decoder output - add one before quoting.` });
       }
     });
   } else if (effectiveSwitchingNode) {
-    for (const display of displayNodes) connections.push(makeConnection(effectiveSwitchingNode, display, "video", transport, "Video to display"));
+    displayNodes.forEach((display, index) => {
+      const hdmi = index < (switchingPorts?.hdmiOutputs ?? 0);
+      const connection = makeConnection(effectiveSwitchingNode, display, "video", hdmi ? "hdmi" : transport, hdmi ? "Direct HDMI to display" : "Video to display");
+      if (hdmi) {
+        connection.fromPort = `HDMI OUT ${index + 1}`;
+        connection.toPort = "DISPLAY INPUT (confirm HDMI)";
+      }
+      connections.push(connection);
+    });
+  } else if (standaloneKits.length) {
+    wireHdBaseTVideoKits(standaloneKits, sourceNodes, displayNodes, nodes, connections, warnings);
   }
 
   // The programme-audio route the rep recorded, drawn as its own paths: the
@@ -271,6 +304,7 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
   assumptions.push("Connections without a verified interface profile are proposed topology only. Confirm named ports, endpoint pairing, power and cable types before installation.");
 
   expandMatrixDisplayPaths(nodes, connections, warnings);
+  recordDeskBoxLead(nodes, connections, warnings);
 
   const draftModel = {
     id: brief.id ?? makeStableId(brief.title),
@@ -307,7 +341,7 @@ function expandProducts(products: SchematicProductBrief[]): SchematicProductBrie
 }
 
 function createEndpointNodes(args: {
-  endpoints: Array<{ label: string; sku?: string; quantity?: number }>;
+  endpoints: SchematicEndpointBrief[];
   fallbackKind: SchematicNodeKind;
   idPrefix: string;
   column: number;
@@ -322,7 +356,7 @@ function createEndpointNodes(args: {
     for (let index = 0; index < quantity; index += 1) {
       const suffix = quantity > 1 ? ` ${index + 1}` : "";
       const label = `${endpoint.label}${suffix}`;
-      nodes.push(makeNode(
+      const node = makeNode(
         `${args.idPrefix}-${endpointIndex + 1}-${index + 1}`,
         label,
         args.fallbackKind,
@@ -332,7 +366,9 @@ function createEndpointNodes(args: {
           sku: endpoint.sku,
           required: args.required,
         },
-      ));
+      );
+      if (endpoint.videoConnector) node.metadata = { videoConnector: endpoint.videoConnector };
+      nodes.push(node);
     }
   });
 
@@ -439,10 +475,17 @@ function wireAvoipNetwork(nodes: SchematicNode[], connections: DraftConnection[]
       || node.kind === "av-over-ip-controller"
     ) {
       const receiving = node.column > network.column;
-      const connection = makeConnection(receiving ? network : node, receiving ? node : network, "network", "network", "AV network · bidirectional");
-      const port = `SWITCH PORT ${connections.filter(c => c.from === network.id || c.to === network.id).length+1}`;
-      connection.fromPort = receiving ? port : "AV LAN (confirm)";
-      connection.toPort = receiving ? "AV LAN (confirm)" : port;
+      const controller = node.kind === "av-over-ip-controller";
+      const connection = makeConnection(receiving ? network : node, receiving ? node : network, "network", controller ? "network" : "av-over-ip", controller ? "Controller to switch" : "AVoIP endpoint to switch");
+      const networkPorts = node.sku ? resolveProductTechnicalData({ sku: node.sku }).network : [];
+      const copper = networkPorts.some((line) => /RJ-?45/i.test(line));
+      const fibre = networkPorts.some((line) => /SFP|fibre|fiber/i.test(line));
+      connection.cableMedium = controller || copper === fibre ? undefined : copper ? "category" : "fibre";
+      const media = connection.cableMedium === "category" ? "RJ45" : connection.cableMedium === "fibre" ? "optical port" : "confirm copper or fibre";
+      const port = `SWITCH PORT ${connections.filter(c => c.from === network.id || c.to === network.id).length+1} (${media})`;
+      const endpointPort = controller ? "Controller LAN (confirm)" : `AV LAN (${media})`;
+      connection.fromPort = receiving ? port : endpointPort;
+      connection.toPort = receiving ? endpointPort : port;
       connection.bidirectional = true;
       connections.push(connection);
     }

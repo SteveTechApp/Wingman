@@ -8,6 +8,7 @@ export type SchematicSignalKind =
 
 export type SchematicTransportKind =
   | "hdmi"
+  | "usb-c"
   | "hdbaset"
   | "av-over-ip"
   | "usb"
@@ -70,7 +71,11 @@ export interface SchematicConnection {
   toPort?: string;
   cableId?: string;
   bidirectional?: boolean;
-  maxLengthM?: number;
+  /** Null means the topology is known but the reach for this path is open. */
+  maxLengthM?: number | null;
+  /** A local lead is surveyed separately from the project's longest installed run. */
+  localLead?: boolean;
+  cableMedium?: "category" | "fibre";
   evidence?: "manufacturer" | "unresolved";
   proposalSafeNote?: string;
 }
@@ -101,6 +106,7 @@ export interface SchematicEndpointBrief {
   label: string;
   sku?: string;
   quantity?: number;
+  videoConnector?: "hdmi" | "usb-c" | "unknown";
 }
 
 export interface SchematicProductBrief {

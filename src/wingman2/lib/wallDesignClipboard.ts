@@ -1,5 +1,6 @@
 import { wallFitReasons, type WallDecision } from "./videowallDecision";
 import { wallApplications, type WallOption, type WallRequirements } from "./videowallOptions";
+import { wallSizeLabel } from "./wallPhysicalSize";
 
 /**
  * The design summary a rep pastes into an email, a chat or a ticket.
@@ -36,7 +37,7 @@ export function wallDesignClipboard(args: {
   return [
     "Wingman video wall design",
     wallApplications.find((application) => application.value === requirements.application)?.title,
-    `${requirements.columns} × ${requirements.rows} array; ${requirements.sources} sources; ${requirements.windows} window${requirements.windows === 1 ? "" : "s"}`,
+    `${wallSizeLabel(requirements)}; ${requirements.sources} sources; ${requirements.windows} window${requirements.windows === 1 ? "" : "s"}`,
     option.title,
     option.summary,
     `Resolution budget: ${args.resolutionText}`,

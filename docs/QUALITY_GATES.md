@@ -376,6 +376,16 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   pair back into `pairs` instead of silently outgrowing the measurement. Re-run it
   when a route's markup changes; like the other measurements in this repo it is a
   run, not a number quoted into prose.
+- A browser check that ran in the developer's own browser would write their
+  Discovery brief and project store while reporting a pass, so the isolation is a
+  property of the tooling rather than a step each script remembers. Every tool's
+  browser comes from `tools/lib/browser-launch.mjs`, which launches Playwright's
+  temporary profile and refuses a persistent one by name; `tools/browser-isolation.test.mjs`
+  scans the tool sources and fails when any of them calls `chromium.launch`
+  directly or names `userDataDir`, `--user-data-dir`, `--profile-directory`,
+  `storageState` or `connectOverCDP`. The guard is a test rather than a runbook
+  because the failure it prevents is invisible on the reading side: the check would
+  still print its numbers, and the rep's saved room would be the only evidence.
 - The browser walk asks that question too, on every run, because a reading that
   is only re-taken when someone remembers to re-take it is a reading that goes
   stale between runs. Both callers go through

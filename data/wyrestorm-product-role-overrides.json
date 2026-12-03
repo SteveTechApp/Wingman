@@ -117,17 +117,17 @@
     "FOCUS-100": {
       "technologyType": "Camera / Capture",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "FOCUS-180A": {
       "technologyType": "Camera / Capture",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "FOCUS-200": {
       "technologyType": "Camera / Capture",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "FOCUS-200-PRO": {
       "technologyType": "Camera / Capture",
@@ -137,12 +137,12 @@
     "FOCUS-210": {
       "technologyType": "Camera / Capture",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "HALO-30": {
       "technologyType": "Unified Comms",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "HALO-60": {
       "technologyType": "Unified Comms",
@@ -157,7 +157,7 @@
     "HALO-90": {
       "technologyType": "Unified Comms",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "HALO-VX10-V1": {
       "technologyType": "Unified Comms",
@@ -272,7 +272,7 @@
     "MX-0402-MST": {
       "technologyType": "Presentation / Room Core",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "MX-0403-H3-MST": {
       "technologyType": "Presentation / Room Core",

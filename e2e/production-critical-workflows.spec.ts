@@ -3,13 +3,22 @@ import { expect, test, type Page } from "@playwright/test";
 const BASE = "/wingman";
 
 const discoveryAnswers: Record<string, string> = {
-  "What type of opportunity is this?": "Meeting room / boardroom",
-  "What is the approximate room or system scale?": "Single large room",
-  "How many source positions are likely?": "2-4 sources",
-  "How many displays or outputs are needed?": "1 display / output",
-  "How should the displays behave?": "Same content on all displays",
-  "How should room audio be connected and operated?": "No separate room audio system",
-  "What camera, microphone or capture workflows are required?": "No camera or microphone requirements",
+  opportunity: "meeting-room",
+  scale: "single-large-room",
+  "source-device-workflows": "user-laptops",
+  sources: "one-source",
+  "byod-connection-points": "byod-hdmi-input",
+  usb: "no-usb",
+  "repeater-displays": "no-repeater-displays",
+  control: "simple-auto",
+  "primary-display": "single-large-flat-panel",
+  displays: "one-display",
+  "display-behaviour": "same-content-all-displays",
+  "signal-standard": "1080p-standard-hdmi",
+  "uc-purpose": "no-uc",
+  audio: "no-room-audio",
+  "locations-connections": "source-position-table",
+  "site-survey": "site-visit-needed",
 };
 
 async function resetAt(page: Page, path: string) {
@@ -23,32 +32,21 @@ async function resetAt(page: Page, path: string) {
 
 async function completeDiscovery(page: Page) {
   await resetAt(page, "/discovery");
-  await page.getByRole("button", { name: /^Corporate & enterprise/ }).click();
-  await page.getByRole("button", { name: /Describe this environment for a custom design/ }).click();
-  await page.getByRole("button", { name: /^Meeting or boardroom/ }).click();
-  for (let turn = 0; turn < 12; turn += 1) {
-    const finish = page.getByRole("button", { name: "Next: find matching products", exact: true });
-    if (await finish.isVisible({ timeout: 700 }).catch(() => false)) {
-      await expect(page.getByText("Discovery complete", { exact: false })).toBeVisible();
-      await finish.click();
-      await page.waitForURL("**/wingman/recommendations");
-      return;
-    }
-    const heading = page.locator("main h2").first();
-    await expect(heading).toBeVisible();
-    const question = (await heading.innerText()).trim();
-    const answer = discoveryAnswers[question];
-    expect(answer, `Unexpected discovery question: ${question}`).toBeTruthy();
-    await page.locator("button.wm-discovery-option").filter({ hasText: answer }).first().click();
-    await page.waitForTimeout(200);
-    if ((await heading.innerText()).trim() === question) {
-      const next = page.getByRole("button", { name: "Continue", exact: true });
-      const finishInterview = page.getByRole("button", { name: "Finish discovery", exact: true });
-      if (await finishInterview.isVisible()) await finishInterview.click();
-      else if (await next.isVisible() && await next.isEnabled()) await next.click();
-    }
+  const questions = page.getByTestId("discovery-essential-capture");
+  const heading = questions.locator("h2[data-discovery-question-id]");
+  await expect(heading).toBeVisible();
+  for (let turn = 0; turn < 24; turn += 1) {
+    const id = await heading.getAttribute("data-discovery-question-id");
+    const value = discoveryAnswers[id ?? ""];
+    if (value) await questions.locator('[data-answer-value="' + value + '"]').click();
+    const next = questions.getByTestId("discovery-simple-next");
+    if (!(await next.isVisible())) break;
+    await next.click();
   }
-  throw new Error("Discovery did not reach its completion decision.");
+  await questions.getByRole("button", { name: "Review room brief" }).click();
+  await expect(questions.getByRole("heading", { name: "Review the room brief" })).toBeVisible();
+  await questions.getByRole("button", { name: "See room recommendations" }).click();
+  await page.waitForURL("**/wingman/recommendations");
 }
 
 test.describe("Windows production-critical workflows", () => {
@@ -67,18 +65,146 @@ test.describe("Windows production-critical workflows", () => {
     }
   });
 
+  test("Focused Home opens navigation over the landing page", async ({ page }) => {
+    const home = page.getByRole("main", { name: "Wingman guided home" });
+    const heading = home.getByRole("heading", { level: 1 });
+    const toggle = page.getByRole("button", { name: /^(?:Open|Close) Wingman navigation$/ });
+    const navigation = page.getByRole("navigation", { name: "Wingman navigation" });
+    const homeLink = navigation.getByRole("link", { name: /^Home:/ });
+    const homeUrl = page.url();
+
+    await expect(heading).toBeVisible();
+    await expect(navigation).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(navigation).toBeVisible();
+    await expect(page).toHaveURL(homeUrl);
+
+    const menuBounds = await page.locator(".wingman-guided-menu").boundingBox();
+    const toggleBounds = await toggle.boundingBox();
+    if (!menuBounds || !toggleBounds) throw new Error("The navigation panel and its toggle must have visible bounds.");
+    const viewport = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+    expect(menuBounds.y).toBeGreaterThanOrEqual(toggleBounds.y + toggleBounds.height);
+    expect(menuBounds.x).toBeGreaterThanOrEqual(0);
+    expect(menuBounds.x + menuBounds.width).toBeLessThanOrEqual(viewport.width);
+    expect(menuBounds.y + menuBounds.height).toBeLessThanOrEqual(viewport.height);
+
+    await homeLink.focus();
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    // A real click checks that the landing page receives input around the panel.
+    await heading.click({ position: { x: 2, y: 2 } });
+    await expect(navigation).toBeHidden();
+    await expect(page).toHaveURL(homeUrl);
+
+    await toggle.click();
+    await homeLink.click();
+    await expect(navigation).toBeHidden();
+    await expect(page).toHaveURL(homeUrl);
+  });
+
+  test("Product Finder reveals extender matches and applies cable requirements", async ({ page }) => {
+    await resetAt(page, "/product-finder");
+    const finder = page.getByTestId("product-finder-wizard");
+
+    await finder.getByRole("button", { name: /^Extend a signal/ }).press("Enter");
+    await expect(finder.getByRole("heading", { name: "What needs to reach the other end?" })).toBeFocused();
+    await finder.getByRole("button", { name: /^HDMI video only/ }).click();
+    await expect(finder.getByRole("heading", { name: "How far does the cable need to run?" })).toBeVisible();
+    await finder.getByLabel("Cable length in metres (optional)").fill("50");
+    await finder.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(finder.getByRole("heading", { name: "What cable is already in place?" })).toBeVisible();
+    await expect(finder.getByText(/products still fit/)).toBeVisible();
+    await finder.getByRole("button", { name: /^CAT6 / }).click();
+    const seeMatches = finder.getByRole("button", { name: "See matches", exact: true });
+    const result = finder.getByRole("heading", { name: "Product matches", exact: true });
+    await expect(result.or(seeMatches)).toBeVisible();
+    if (await seeMatches.isVisible()) await seeMatches.click();
+
+    const lead = finder.getByTestId("product-finder-lead");
+    await expect(lead).toBeVisible();
+    await expect(finder.getByRole("heading", { name: "Other product matches" })).toBeVisible();
+    await expect(finder.getByRole("link", { name: /product details/i }).nth(1)).toBeVisible();
+    await expect(finder.getByRole("button", { name: "Show product matches" })).toHaveCount(0);
+
+    await finder.getByText("Refine matches", { exact: true }).click();
+    const cable = finder.getByRole("combobox", { name: /What cable or link is available for the run/ });
+    await expect(cable.locator("option:not([value=''])")).toHaveText(["CAT5a", "CAT6", "CAT6a", "CAT7", "Multimode Fiber"]);
+    await cable.selectOption({ label: "CAT6" });
+    await expect(cable).toHaveValue("CAT6");
+    await expect(lead).toBeVisible();
+    await cable.selectOption({ label: "CAT5a" });
+    await expect(cable).toHaveValue("CAT5a");
+    await expect(finder.getByText("No product record confirms the selected requirements.")).toBeVisible();
+    await expect(lead).toHaveCount(0);
+    await cable.selectOption({ label: "CAT6" });
+    await expect(lead).toBeVisible();
+  });
+
+  test("Product Finder goes straight to the match when no refinements are available", async ({ page }) => {
+    const cameraSku = "CAM-210-NDI-PTZ";
+    // A single governed camera isolates the empty-refinement state from catalogue growth.
+    await page.route("**/product-intelligence-summary.json", async (route) => {
+      const response = await route.fetch();
+      const { products } = await response.json() as { products: { sku: string }[] };
+      await route.fulfill({ json: { products: products.filter(({ sku }) => sku === cameraSku) } });
+    });
+    await page.route(/\/api\/product-intelligence\?/, (route) => route.fulfill({ json: { records: [] } }));
+    await resetAt(page, "/product-finder");
+    const finder = page.getByTestId("product-finder-wizard");
+
+    await finder.getByRole("button", { name: /^Camera systems/ }).click();
+    await finder.getByRole("button", { name: /^IP \/ NDI stream/ }).click();
+    await finder.getByRole("button", { name: /^Remote pan, tilt and zoom/ }).click();
+
+    await expect(finder.getByRole("heading", { name: "Product matches", exact: true })).toBeVisible();
+    await expect(finder.getByTestId("product-finder-lead")).toContainText(cameraSku);
+    await expect(finder.getByText("Refine matches", { exact: true })).toHaveCount(0);
+    await expect(finder.getByRole("heading", { name: "Any additional requirements?" })).toHaveCount(0);
+    await expect(finder.getByRole("button", { name: "Show product matches" })).toHaveCount(0);
+  });
+
+  test("Product Finder lets reps complete and validate mixed matrix counts", async ({ page }) => {
+    await resetAt(page, "/product-finder");
+    const finder = page.getByTestId("product-finder-wizard");
+
+    await finder.getByRole("button", { name: /^Matrix switching/ }).click();
+    await finder.getByRole("spinbutton", { name: "Sources" }).fill("4");
+    await finder.getByRole("spinbutton", { name: "Independently routed displays" }).fill("4");
+    const continueButton = finder.getByRole("button", { name: "Continue", exact: true });
+    await continueButton.click();
+    await finder.getByRole("button", { name: /^A mix of HDMI and HDBaseT/ }).click();
+
+    const directDisplays = finder.getByRole("spinbutton", { name: "Displays wired directly by HDMI" });
+    await expect(directDisplays).toBeVisible();
+    await directDisplays.fill("4");
+    await expect(continueButton).toBeDisabled();
+    await directDisplays.fill("1");
+    await expect(continueButton).toBeEnabled();
+    await continueButton.click();
+    const show = finder.getByRole("button", { name: "See matches", exact: true });
+    const matches = finder.getByTestId("product-finder-lead");
+    await expect(show.or(matches)).toBeVisible();
+    if (await show.isVisible()) await show.click();
+    await expect(matches).toBeVisible();
+  });
+
   test("Discovery turns customer answers into a recommendation handoff", async ({ page }) => {
     await completeDiscovery(page);
     await expect(page.locator('[data-wingman-page-key="recommendations"]')).toBeVisible();
     await expect(page.getByText(/Meeting room \/ boardroom/i).first()).toBeVisible();
   });
 
-  test("Recommendations render a completed system decision", async ({ page }) => {
+  test("Recommendations give a next step when the room needs more evidence", async ({ page }) => {
     await completeDiscovery(page);
-    await page.getByRole("button", { name: "Review proposed system" }).click();
-    await expect(page.locator(".wm-rec-system")).toBeVisible();
-    await expect(page.locator(".wm-rec-system-flow")).toContainText(/Source|Display|Signal/i);
-    await expect(page.locator(".wm-rec-system").getByText(/WyreStorm|SW-|EXP-|MX-|NHD-/i).first()).toBeVisible();
+    await page.getByRole("tab", { name: /Build/ }).click();
+    await expect(page.getByRole("heading", { name: "Confirm room details first" })).toBeVisible();
+    await page.getByRole("button", { name: "Review open questions" }).click();
+    await expect(page.getByRole("tab", { name: /Resolve/, selected: true })).toBeVisible();
+    await expect(page.getByText("Move the design forward", { exact: true })).toBeVisible();
   });
 
   test("Idle Compare leaves deferred product detail unloaded", async ({ page }) => {

@@ -108,7 +108,7 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
     technologyType: "10GbE SDVoE AVoIP transceiver",
     salientPoint: "A high-performance 10GbE AVoIP transceiver for demanding NetworkHD deployments.",
     oneLinePositioning: "Use this when the customer needs premium 10GbE SDVoE AVoIP performance with flexible encode/decode role assignment.",
-    oneMinuteBrief: "The NHD-600-TRX is a 10GbE AV-over-IP endpoint that can act as either a source or a screen connection and carries uncompressed 4K with effectively no delay. It suits demanding projects that already have a 10GbE network in scope; it is over-specified and over-budget for a small local switching job.",
+    oneMinuteBrief: "The NHD-600-TRX is a 10GbE AV-over-IP endpoint that can act as either a source or a screen connection and carries low-latency 4K over SDVoE. The manufacturer documents light compression at 4K60 4:4:4 8-bit. It suits demanding projects that already have a 10GbE network in scope; it is over-specified and over-budget for a small local switching job.",
     bestFitApplications: ["premium AVoIP", "large venues", "high-end education", "control rooms", "flexible source/display estates", "low-latency distribution"],
     weakFitApplications: ["small local matrix jobs", "budget hospitality", "1GbE-only infrastructure", "simple one-room switching"],
     customerProblems: ["The customer needs scalable AV distribution.", "The system needs flexible source/display routing.", "The project is beyond practical matrix size.", "Low latency and quality are more important than lowest cost."],
@@ -151,9 +151,9 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
   },
   {
     sku: "NHD-500 Series",
-    productName: "NetworkHD 500-series JPEG-XS AVoIP platform",
+    productName: "NetworkHD 500-series JPEG 2000 AVoIP platform",
     productFamily: "NetworkHD 500 Series",
-    technologyType: "1GbE JPEG-XS AVoIP",
+    technologyType: "1GbE JPEG 2000 AVoIP",
     salientPoint: "A strong 1GbE AVoIP option for high-quality routed AV where NetworkHD 500-series is the correct platform.",
     oneLinePositioning: "Use this when the customer needs scalable 1GbE NetworkHD distribution with strong image-quality positioning.",
     oneMinuteBrief: "NetworkHD 500 sends high-quality 4K over a standard 1GbE network, so any source can reach any screen across a site and the routing can be changed in software. It fits education, campus and growing systems where a fixed matrix runs out of room but full 10GbE is more than the budget needs.",
@@ -176,7 +176,7 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
       { sku: "NHD-0401-MV", reason: "Consider where a standalone multiview output is required." }
     ],
     competitorAngles: [
-      { competitorCategory: "1GbE AVoIP", positioningNote: "Compare against similar 1GbE AVoIP platforms and check codec, latency, resolution and control expectations.", compareSearchTerms: ["1GbE AVoIP", "JPEG-XS", "AV over IP"] }
+      { competitorCategory: "1GbE AVoIP", positioningNote: "Compare against similar 1GbE AVoIP platforms and check codec, latency, resolution and control expectations.", compareSearchTerms: ["1GbE AVoIP", "JPEG 2000", "AV over IP"] }
     ],
     audienceNotes: {
       DISTRIBUTOR: "Useful education/campus story where one-room products are not enough.",
@@ -1163,7 +1163,7 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     sku: "NHD-500-DNT-TX",
     productName: "NetworkHD 500-series Dante encoder",
     productFamily: "NetworkHD 500 Series",
-    technologyType: "1GbE JPEG-XS AVoIP encoder with Dante relevance",
+    technologyType: "1GbE JPEG 2000 AVoIP encoder with Dante relevance",
     salientPoint: "Use where NetworkHD 500-series video distribution and Dante-aware audio workflows meet.",
     jobToBeDone: "a source needs to enter a NetworkHD 500-series AVoIP system with audio design requirements checked",
     bestFitApplications: ["higher education", "teaching rooms", "campus AV", "distributed AV with network audio"],
@@ -1175,13 +1175,13 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
       { productFamily: "Dante audio products", reason: "Attach where network audio is part of the room design." },
     ],
     competitorCategory: "AVoIP encoder with Dante",
-    competitorSearchTerms: ["JPEG-XS encoder", "AVoIP Dante encoder", "NetworkHD 500 encoder"],
+    competitorSearchTerms: ["JPEG 2000 encoder", "AVoIP Dante encoder", "NetworkHD 500 encoder"],
   },
   {
     sku: "NHD-510-TX",
     productName: "NetworkHD 510 encoder",
     productFamily: "NetworkHD 500 Series",
-    technologyType: "1GbE JPEG-XS AVoIP encoder",
+    technologyType: "1GbE JPEG 2000 AVoIP encoder",
     salientPoint: "An encoder option for NetworkHD 500-series designs where sources need to enter the routed AV network.",
     jobToBeDone: "a local source needs to become part of a NetworkHD 500-series distribution system",
     bestFitApplications: ["campus AV", "teaching spaces", "multi-room presentation", "distributed displays"],
@@ -1189,7 +1189,7 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     openingQuestions: ["What source is being encoded?", "How many endpoints are in the system?", "Is the network ready for NetworkHD 500-series?", "Is USB or audio follow needed?"],
     technicalCheckQuestions: ["Confirm NetworkHD series.", "Confirm controller and switch requirements.", "Confirm source format and resolution.", "Confirm endpoint count and expansion plan."],
     competitorCategory: "AVoIP encoder",
-    competitorSearchTerms: ["JPEG-XS encoder", "1GbE AVoIP encoder", "AV over IP transmitter"],
+    competitorSearchTerms: ["JPEG 2000 encoder", "1GbE AVoIP encoder", "AV over IP transmitter"],
   },
   {
     sku: "NHD-610-TX",

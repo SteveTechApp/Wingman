@@ -57,6 +57,20 @@ describe("ProposalCompletionWizard", () => {
     expect(screen.getByText(/% of supporting details captured/)).not.toBeNull();
   });
 
+  it("saves the room survey acceptance criteria into the proposal draft", async () => {
+    seedActiveProject();
+    const project = readProjectStore().projects.find(item => item.id === "acme-hq-boardroom")!;
+    const criteria = ["Verify each required AV function", "The site AV lead signs off the guest laptop tests."];
+    upsertStoredProject({
+      ...project,
+      discoveryBrief: {
+        roomModel: { commissioningRequirements: [criteria[0]], commissioningDetails: criteria[1] },
+      },
+    });
+    renderWizard();
+    await waitFor(() => expect(readProjectStore().projects.find(item => item.id === project.id)?.proposal?.surveyAcceptanceCriteria).toEqual(criteria));
+  });
+
   it("blocks export when the project has no requirements or system design", () => {
     seedActiveProject();
     renderWizard();
@@ -172,8 +186,8 @@ describe("ProposalCompletionWizard", () => {
       proposal: {
         title: "Presentation room", summary: "Share slides", sections: [], assumptions: ["Cable routes to measure"],
         updatedAt: new Date().toISOString(), approvalStatus: "draft" as const,
-        products: [{ sku: "MX-0402-MST", title: "Presentation matrix", quantity: 1 }],
-        bomRows: [{ item: 1, sku: "MX-0402-MST", description: "Presentation matrix", role: "Source input, switching processing, HDMI cable transport and display output", qty: 1, type: "Required", status: "included", evidence: "Customer brief", notes: "" }],
+        products: [{ sku: "MX-0402-MST-V2", title: "Presentation matrix", quantity: 1 }],
+        bomRows: [{ item: 1, sku: "MX-0402-MST-V2", description: "Presentation matrix", role: "Source input, switching processing, HDMI cable transport and display output", qty: 1, type: "Required", status: "included", evidence: "Customer brief", notes: "" }],
       },
       videowall: {
         savedAt: new Date().toISOString(),
@@ -205,7 +219,7 @@ describe("ProposalCompletionWizard", () => {
   function seedDisplayRunProject(roomModelPatch: Record<string, unknown> = {}) {
     seedActiveProject();
     const receiver = { sku: "RX-700", title: "HDBaseT receiver", category: "Display receiver", quantity: 1, status: "recommended" as const, evidence: ["Survey measured 130 m"] };
-    const matrix = { sku: "MX-0402-MST", title: "Presentation matrix", category: "Switching", quantity: 1, status: "recommended" as const, evidence: ["Customer brief"] };
+    const matrix = { sku: "MX-0402-MST-V2", title: "Presentation matrix", category: "Switching", quantity: 1, status: "recommended" as const, evidence: ["Customer brief"] };
     upsertStoredProject({
       ...readProjectStore().projects.find((project) => project.id === "acme-hq-boardroom")!,
       discoveryBrief: {
@@ -404,8 +418,8 @@ describe("ProposalCompletionWizard", () => {
       ...readProjectStore().projects.find(project => project.id === "acme-hq-boardroom")!,
       discoveryBrief: { capturedPercent: 40, roomModel: {}, discoveryConversation: [{ stepId: "opportunity", question: "Room purpose", answer: "Presentation", note: "Share slides", confirmed: false }] },
       proposal: { title: "Presentation room", summary: "Share slides", sections: [], assumptions: ["Cable routes to measure"], updatedAt: new Date().toISOString(), approvalStatus,
-        products: [{ sku: "MX-0402-MST", title: "Presentation matrix", quantity: 1 }],
-        bomRows: [{ item: 1, sku: "MX-0402-MST", description: "Presentation matrix", role: "Source input, switching processing, HDMI cable transport and display output", qty: 1, type: "Required", status: "included", evidence: "Customer brief", notes: "" }],
+        products: [{ sku: "MX-0402-MST-V2", title: "Presentation matrix", quantity: 1 }],
+        bomRows: [{ item: 1, sku: "MX-0402-MST-V2", description: "Presentation matrix", role: "Source input, switching processing, HDMI cable transport and display output", qty: 1, type: "Required", status: "included", evidence: "Customer brief", notes: "" }],
       },
     });
     renderWizard();

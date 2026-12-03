@@ -53,10 +53,10 @@ function detailBox(label: string, field: string, value: string | undefined) {
   return `<span class="detail-field"><span class="detail-label">${label}</span><span class="detail-box" data-detail="${field}">${escapeHtml(cleanDetailText(value))}</span></span>`;
 }
 
-function worksheetRow(row: WallSurveyRow) {
+function worksheetRow(row: WallSurveyRow, signalPath?: string) {
   return `<tr>
             <th scope="row"><span class="link">${escapeHtml(row.link)}</span><span class="id">${escapeHtml(row.id)}</span></th>
-            <td>${escapeHtml(row.cable)}</td>
+            <td>${escapeHtml(row.cable)}${signalPath ? `<br />${escapeHtml(signalPath)}` : ""}</td>
             <td class="num">${row.allowanceMetres} m</td>
             <td class="num">${row.limitMetres} m</td>
             <td class="num recorded">${row.measuredMetres == null ? "—" : `${row.measuredMetres} m`}</td>
@@ -108,12 +108,12 @@ function drawingKeyMarkup(layout: WallVisualLayout) {
   return `<ul class="wall-key" data-wall-key-list aria-label="Drawing key">${items}</ul>`;
 }
 
-function worksheetGroup(group: WallSurveyRow["group"], rows: WallSurveyRow[], columns: number) {
+function worksheetGroup(group: WallSurveyRow["group"], rows: WallSurveyRow[], columns: number, signalPaths: ReadonlyMap<string, string | undefined>) {
   const members = rows.filter((row) => row.group === group);
   if (!members.length) return "";
   return `<tbody>
           <tr class="group"><th scope="colgroup" colspan="${columns}">${GROUP_TITLE[group]}</th></tr>
-          ${members.map(worksheetRow).join("\n          ")}
+          ${members.map(row => worksheetRow(row, signalPaths.get(row.id))).join("\n          ")}
         </tbody>`;
 }
 
@@ -123,6 +123,7 @@ export function buildWallSurveyWorksheet(
   plan: WallTransportPlan,
   options: WallSurveyWorksheetOptions = {},
 ) {
+  const signalPaths = new Map(plan.allLinks.map(link => [link.id, link.signalPath]));
   const rows = wallSurveyRows(plan, requirements.linkDetails, requirements.displayMounts);
   const geometry = wallElevationGeometry(requirements);
   const columns = 7;
@@ -250,8 +251,8 @@ export function buildWallSurveyWorksheet(
           <th scope="col">Note</th>
         </tr>
       </thead>
-      ${worksheetGroup("source", rows, columns)}
-      ${worksheetGroup("display", rows, columns)}
+      ${worksheetGroup("source", rows, columns, signalPaths)}
+      ${worksheetGroup("display", rows, columns, signalPaths)}
     </table>
 
     <section class="notes">

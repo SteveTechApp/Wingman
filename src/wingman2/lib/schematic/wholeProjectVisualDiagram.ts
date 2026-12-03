@@ -32,8 +32,9 @@ import type {
 
 const HUMAN_TRANSPORT_LABEL: Record<SchematicTransportKind, string> = {
   hdmi: "HDMI",
-  hdbaset: "HDBaseT (Cat6)",
-  "av-over-ip": "AVoIP (1GbE)",
+  "usb-c": "USB-C video",
+  hdbaset: "HDBaseT",
+  "av-over-ip": "AVoIP network",
   usb: "USB",
   "usb-over-ip": "USB-over-IP",
   "analogue-audio": "Analogue audio",

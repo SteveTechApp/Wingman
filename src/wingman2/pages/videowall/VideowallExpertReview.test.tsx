@@ -66,9 +66,9 @@ describe("VideowallExpertReview", () => {
     renderReview();
 
     expect(screen.getByTestId("videowall-expert-panel-decision")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "The wall" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Choose the type of video wall" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Choose the wall type to design" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Start from a saved wall" })).toBeTruthy();
+    expect(screen.getByText("Saved and example walls")).toBeTruthy();
     // The whole point of the passes: neither the drawing nor the cable table
     // is stacked under the answers.
     expect(screen.queryByTestId("videowall-expert-panel-wall")).toBeNull();
@@ -94,17 +94,22 @@ describe("VideowallExpertReview", () => {
   it("walks the bands in order and leaves the pass from the last one", () => {
     renderReview();
 
-    fireEvent.click(screen.getByRole("button", { name: "Continue to the answer" }));
-    expect(screen.getByTestId("videowall-band-panel-answer")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Continue to the questions" }));
+    const steps = [
+      ["Continue to size and sources", "size"],
+      ["Continue to picture layout", "intent"],
+      ["Continue to network", "network"],
+      ["Continue to connection", "questions"],
+      ["See the recommendation", "answer"],
+    ];
+    expect(screen.queryByRole("region", { name: "Narrow the walls" })).toBeNull();
+    for (const [label, page] of steps) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      expect(screen.getByTestId(`videowall-band-panel-${page}`)).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Back to connection" }));
     expect(screen.getByTestId("videowall-band-panel-questions")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Back to the answer" }));
-    expect(screen.getByTestId("videowall-band-panel-answer")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Continue to the questions" }));
-    fireEvent.click(screen.getByRole("button", { name: "Continue to every option" }));
+    fireEvent.click(screen.getByRole("button", { name: "See the recommendation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Compare all options" }));
     expect(screen.getByTestId("videowall-band-panel-options")).toBeTruthy();
 
     // The last band is the only one that leaves for the drawing.
@@ -126,7 +131,7 @@ describe("VideowallExpertReview", () => {
 
     fireEvent.click(step.querySelector("summary")!);
     expect(step.hasAttribute("open")).toBe(true);
-    expect(screen.getByRole("group", { name: "How the wall is fed" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "How video reaches the displays" })).toBeTruthy();
   });
 
   it("folds the pre-order checklist to its count", () => {
@@ -144,7 +149,7 @@ describe("VideowallExpertReview", () => {
 
     const panel = screen.getByTestId("videowall-starting-point");
     expect(panel.textContent).toContain(card.label);
-    expect(panel.textContent).toContain(`1 answer changed since you picked ${card.label}.`);
+    expect(panel.textContent).toContain("1 answer differs from this starting point.");
   });
 
   it("shows no provenance on a wall answered from scratch", () => {

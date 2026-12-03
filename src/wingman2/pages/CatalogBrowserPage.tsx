@@ -1,3 +1,4 @@
+import { ProductSpecificationForm } from "../components/ProductSpecificationForm";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
@@ -190,7 +191,7 @@ export function CatalogBrowserPage() {
   async function openRecordEditor(product: CatalogProduct) {
     setEditingProduct(product);
     setEditorBusy(true);
-    setEditorStatus("Loading the current WyreStorm JSON record...");
+    setEditorStatus("Loading product specifications...");
     setRecordJson("");
 
     try {
@@ -383,7 +384,7 @@ export function CatalogBrowserPage() {
           >
             <div className="wm-catalog-editor-head">
               <div>
-                <p className="wm-ui-kicker">Admin product JSON</p>
+                <p className="wm-ui-kicker">Product specifications</p>
                 <h2 id="wm-catalog-editor-title">Edit {editingProduct.sku}</h2>
               </div>
               <button
@@ -396,9 +397,12 @@ export function CatalogBrowserPage() {
               </button>
             </div>
             <p className="wm-ui-copy">
-              Edit the complete record as JSON. The SKU is immutable; the server validates and sanitises supported fields.
+              Edit product specifications. The SKU identifies the record and cannot be changed.
             </p>
-            <textarea
+            <ProductSpecificationForm value={recordJson} onChange={setRecordJson} disabled={editorBusy} />
+            <details>
+              <summary>Advanced JSON</summary>
+              <textarea
               className="wm-catalog-record-json"
               aria-label={`${editingProduct.sku} product JSON`}
               value={recordJson}
@@ -406,6 +410,7 @@ export function CatalogBrowserPage() {
               spellCheck={false}
               disabled={editorBusy}
             />
+            </details>
             <p className="wm-ui-copy wm-catalog-editor-status" role="status">{editorStatus}</p>
             <div className="wm-catalog-editor-actions">
               <button

@@ -17,6 +17,25 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   readiness is driven by captured requirements and technical evidence; the
   generated customer response describes the system design and its open checks.
 
+- The project overview and Responses both open Diagrams & Schematics with an
+  explicit project in the address. Product entry points name the SKU and use
+  catalogue context. The visual workspace lets the rep choose a project,
+  reopen a saved image, and continue to the same project's response. A visual
+  saved before the first response stays on the project and joins that response
+  when it is built. The technical architecture section includes supporting
+  visuals in HTML, print and Word exports.
+
+- The native schematic drives the cable schedule. A direct HDMI output needs
+  one display lead. A governed HDMI/HDBaseT kit has a source fly lead, a dedicated
+  transmitter-to-receiver category run and a receiver-to-display lead. AVoIP
+  draws the source lead, both switch connections and the decoder's display
+  lead. The equipment evidence can narrow the network medium to category
+  Ethernet or fibre, and a choice of ports stays open for the site survey.
+  A cable-management box routes one continuous lead. A compatible selected
+  pass-through module adds front and rear leads when the source is allocated
+  to that box. Confirm the run length and supported timing for each cable
+  independently.
+
 - `buildProposalHtml` in `src/wingman2/lib/proposalExport.ts` is the only
   printed/PDF surface: the PDF export opens it and calls `window.print`, and
   `check:proposal-output-parity` renders the same HTML to PDF. Page setup lives

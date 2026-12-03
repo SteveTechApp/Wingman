@@ -14,6 +14,7 @@ import { findUcCompetitorProduct } from "../../data/ucCompetitorProducts";
 import { resolveCompetitorSpecProfile } from "../../lib/competitorSpecRegistry";
 import { findSavedCompetitorSpec } from "../../lib/savedCompetitorSpecs";
 import { resolveWyrestormSkuAlias, skuAliasMatches } from "../../lib/skuAliasResolver";
+import { getWyreStormCompareLeadBlockReason } from "../../lib/wyrestormSkuBusinessStatus";
 import { uniqueSkuOptions } from "./textTokens";
 import {
   compareSkuKey,
@@ -110,7 +111,7 @@ export function applyKnownCompareProfileOverrides(profile: CompetitorProfile): C
 }
 
 export function isSelectableWyrestormRecommendation(candidate: WyreStormProduct | null | undefined): boolean {
-  return Boolean(candidate?.sku);
+  return Boolean(candidate?.sku && !getWyreStormCompareLeadBlockReason(candidate.sku));
 }
 
 export function fallbackRetrySourceUrl(sourceUrl?: string): string {

@@ -1,4 +1,4 @@
-import { assessVideowallOptions, defaultWallRequirements, wallDisplayFeeds, wallProjectorCount, wallResolutionSummary, type WallOption, type WallRequirements } from "./videowallOptions";
+import { assessVideowallOptions, defaultWallRequirements, wallDisplayFeeds, wallProjectorCount, wallResolutionSummary, wallUsesNetworkHdDisplayGroups, type WallOption, type WallRequirements } from "./videowallOptions";
 
 /**
  * The builder already knows which designs are impossible. This module owns the
@@ -17,6 +17,16 @@ export type WallFamilyProfile = {
 };
 
 export const wallFamilyProfiles: Record<string, WallFamilyProfile> = {
+  "lcd-tile-input": {
+    family: "local-switch",
+    label: "Direct HDMI to the LCD wall",
+    rationale: "The local source feeds the LCD wall directly. The displays must support tile mode and the required HDMI distribution.",
+  },
+  "led-processor-inputs": {
+    family: "local-switch",
+    label: "Direct HDMI to LED processor",
+    rationale: "Local HDMI feeds go straight to the LED processor. Verify the input count and required scaling or composition on the chosen model.",
+  },
   "mx-0404-scl": {
     family: "local-switch",
     label: "Local matrix",
@@ -141,6 +151,8 @@ function windowsFor(r: WallRequirements) {
  * before this order is read, so a blocked design never becomes the lead.
  */
 export function wallPreferenceOrder(r: WallRequirements): string[] {
+  if (r.application === "lcd-loop" && r.feedPath === "lcd-tile-input") return ["lcd-tile-input"];
+  if (r.application === "led" && r.feedPath === "led-processor-inputs") return ["led-processor-inputs"];
   const direct = r.application === "lcd-direct";
   const independent = r.layout === "independent";
   const windows = windowsFor(r);
@@ -214,7 +226,9 @@ export function wallFitReasons(option: WallOption, r: WallRequirements): string[
           : APPLICATION_LABEL[r.application];
   const resolution = wallResolutionSummary(r);
   const contentLine = r.layout === "independent"
-    ? "every panel holds its own source, so no composition stage is needed"
+    ? (wallUsesNetworkHdDisplayGroups(r)
+      ? "NetworkHD presets switch sources per screen or across configured groups of screens"
+      : "every panel holds its own source, so no composition stage is needed")
     : r.layout === "custom"
       ? r.customMode === "floating"
         ? `${windows} floating windows moved and resized by drag and drop, drawn from ${r.sources} source${r.sources === 1 ? "" : "s"}`
@@ -235,18 +249,18 @@ export function wallFitReasons(option: WallOption, r: WallRequirements): string[
 const ALTERNATIVE_WHEN: Record<string, string> = {
   "local-switch->avoip-1g": "Choose this if sources or screens sit beyond a local rack, or screens will be added later without new HDMI runs.",
   "local-switch->avoip-100": "Choose this if independent displays are distributed over 1GbE and NetworkHD 100's source timing and compression suit the room.",
-  "local-switch->avoip-10g": "Choose this if the customer already runs 10GbE and wants uncompressed 4K60 4:4:4.",
+  "local-switch->avoip-10g": "Choose this if the customer already runs 10GbE and needs low-latency 4K60 4:4:4. Confirm the exact compression mode.",
   "local-switch->dedicated-wall": "Choose this if the wall always shows one selected source and a purpose-built wall processor is preferred over a matrix.",
   "local-switch->hdmi-compose": "Choose this if the wall only needs one composed picture from four or fewer sources.",
   "dedicated-wall->local-switch": "Choose this if the wall must also switch between more sources or feed other displays in the rack.",
   "dedicated-wall->avoip-1g": "Choose this if screens are spread out and the network should carry the picture instead of long HDMI runs.",
   "hdmi-compose->local-switch": "Choose this if you also need independent output routing or scaling beyond the single composed picture.",
   "hdmi-compose->avoip-1g": "Choose this if sources or screens are apart, or the source count will grow past four.",
-  "hdmi-compose->avoip-10g": "Choose this if the customer already runs 10GbE and wants uncompressed 4K60 4:4:4.",
+  "hdmi-compose->avoip-10g": "Choose this if the customer already runs 10GbE and needs low-latency 4K60 4:4:4. Confirm the exact compression mode.",
   "avoip-1g->local-switch": "Choose this if every source sits in one rack and you would rather avoid an AV network entirely.",
   "avoip-1g->hdmi-compose": "Choose this if all sources are local and you want to remove the network dependency.",
   "avoip-1g->dedicated-wall": "Choose this if the wall always shows one selected source and long cable runs are not a concern.",
-  "avoip-1g->avoip-10g": "Choose this if the customer needs uncompressed 4K60 4:4:4 on a 10GbE network.",
+  "avoip-1g->avoip-10g": "Choose this if the customer needs low-latency 4K60 4:4:4 and can provision 10GbE.",
   "avoip-1g->avoip-100": "Choose this if independently decoded displays suit the room and NetworkHD 100's source timing and compression are acceptable.",
   "avoip-100->avoip-1g": "Choose this if the room needs a higher-performance 1GbE transport or a composed multiview canvas.",
   "avoip-10g->avoip-1g": "Choose this if 10GbE is not available and compressed 1GbE transport is acceptable.",
@@ -308,9 +322,9 @@ const UNBLOCK_CANDIDATES: UnblockCandidate[] = [
     apply: (r) => ({ ...r, layout: "single", windows: 1 }),
   },
   {
-    label: "Keep it to four windows",
+    label: "Show up to four sources at once",
     keepsComposition: false,
-    detail: "Four simultaneous sources are widely supported; more needs a denser design.",
+    detail: "You can still switch between your sources. Up to four can be on screen together.",
     apply: (r) => r.sources >= 4
       ? { ...r, layout: "quad", windows: 4 }
       : r.sources >= 2
@@ -326,13 +340,13 @@ const UNBLOCK_CANDIDATES: UnblockCandidate[] = [
   {
     label: "Allow a 10GbE network",
     keepsComposition: true,
-    detail: "Unlocks uncompressed 4K60 4:4:4 designs.",
+    detail: "Supports low-latency 4K60 4:4:4. Check compression for the selected mode.",
     apply: (r) => ({ ...r, network: "10g" }),
   },
   {
     label: "Step the sources down to 1080p",
     keepsComposition: true,
-    detail: "Most 1GbE multiview designs top out at 1080p or 4K30 sources; 4K60 needs a 10GbE design.",
+    detail: "Using 1080p sources can open designs that cannot accept the current source timing.",
     apply: (r) => ({ ...r, sourceResolution: "1080p", sourceCustom: false }),
   },
   {
@@ -382,7 +396,18 @@ export function decideVideowall(requirements: WallRequirements): WallDecision {
 
   // Only offer a different decision when the current answers reach a dead end.
   // A working recommendation should stay a recommendation.
-  const unblockers: WallUnblocker[] = architectureCount > 0 ? [] : UNBLOCK_CANDIDATES
+  const floating = architectureCount === 0 && requirements.feedPath === "nhd150" &&
+    requirements.layout === "custom" && requirements.customMode === "fixed"
+    ? { ...requirements, customMode: "floating" as const }
+    : null;
+  const floatingFits = floating && viableIds(floating).includes("nhd150");
+  const unblockers: WallUnblocker[] = architectureCount > 0 ? [] : floatingFits ? [{
+    label: "Use custom floating windows",
+    detail: "The NHD-150-RX uses floating windows for custom layouts. Keep your window count and size each window to match its source.",
+    next: floating,
+    keepsComposition: true,
+    unlocks: 1,
+  }] : UNBLOCK_CANDIDATES
     .map((candidate) => ({
       label: candidate.label,
       detail: candidate.detail,
@@ -390,7 +415,7 @@ export function decideVideowall(requirements: WallRequirements): WallDecision {
       next: candidate.apply(requirements),
       unlocks: viableIds(candidate.apply(requirements)).length,
     }))
-    .filter((entry) => entry.unlocks > 0)
+    .filter((entry) => entry.unlocks > 0 && (requirements.network !== "none" || entry.next.network === "none"))
     // Keep the rep's chosen composition first: changing the transport or
     // source format is a smaller concession than abandoning the layout.
     .sort((a, b) => Number(b.keepsComposition) - Number(a.keepsComposition) || b.unlocks - a.unlocks)
@@ -481,12 +506,14 @@ export const wallStartPresetFamilies: { family: WallStartPresetFamily; label: st
 const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = [
   {
     key: "single-canvas",
-    label: "One picture across a tiled wall",
-    detail: "One canvas feeds a 2 × 2 wall; the displays tile the picture.",
+    label: "One source across the whole LCD wall",
+    detail: "One HDMI picture feeds a 2 × 2 wall. The LCD panels use their internal tile mode to scale it across the array.",
     family: "lcd",
     requirements: {
       ...defaultWallRequirements,
       application: "lcd-loop",
+      feedPath: "lcd-tile-input",
+      network: "none",
       columns: 2,
       rows: 2,
       sources: 1,
@@ -536,8 +563,8 @@ const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = 
   },
   {
     key: "two-up",
-    label: "Two sources share the wall",
-    detail: "Two feeds sit side by side on a wide two-panel wall.",
+    label: "Multiple sources across the LCD wall",
+    detail: "A multiviewer combines two sources into one HDMI picture. The LCD panels use their internal tile mode to scale it across the array.",
     family: "lcd",
     requirements: {
       ...defaultWallRequirements,
@@ -545,6 +572,9 @@ const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = 
       columns: 2,
       rows: 1,
       sources: 2,
+      network: "none",
+      multiviewSelected: true,
+      feedPath: "nhd0401",
       layout: "split",
       windows: 2,
       displayResolution: "4k",
@@ -605,8 +635,8 @@ const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = 
   },
   {
     key: "matrix-per-panel",
-    label: "Eight inputs, one source per screen",
-    detail: "Six screens each take their own source from an eight-input local matrix.",
+    label: "Drive each LCD screen individually",
+    detail: "Six screens each take a separate feed from a local matrix and can show different sources.",
     family: "lcd",
     requirements: {
       ...defaultWallRequirements,
@@ -645,7 +675,7 @@ const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = 
   {
     key: "display-groups",
     label: "Part of the wall runs independently",
-    detail: "Three feeds drive three display groups on one 3 × 3 wall.",
+    detail: "Three independent pictures feed three display groups on one 3 × 3 wall.",
     family: "lcd",
     requirements: {
       ...defaultWallRequirements,
@@ -654,8 +684,8 @@ const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = 
       rows: 3,
       displayFeeds: 3,
       sources: 9,
-      layout: "nine",
-      windows: 9,
+      layout: "single",
+      windows: 1,
       displayResolution: "1080p",
       panelDiagonalInches: 46,
     },
@@ -720,12 +750,14 @@ const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = 
   },
   {
     key: "led-canvas",
-    label: "One player on an LED canvas",
-    detail: "A single composed canvas for an LED processor, with no windows.",
+    label: "One source into the LED processor",
+    detail: "A player connects directly to one HDMI input. The processor maps the picture to the LED cabinets.",
     family: "led",
     requirements: {
       ...defaultWallRequirements,
       application: "led",
+      feedPath: "led-processor-inputs",
+      network: "none",
       ledCanvasWidth: 3840,
       ledCanvasHeight: 2160,
       pixelPitchMm: 2.5,
@@ -735,9 +767,84 @@ const wallStartPresetBriefs: Omit<WallStartPreset, "leadsTo" | "transport">[] = 
     },
   },
   {
+    key: "led-multiview-input",
+    label: "One multiview feed into the LED processor",
+    detail: "An NHD-0401-MV combines four local sources into one HDMI picture for one input on the LED processor.",
+    family: "led",
+    requirements: {
+      ...defaultWallRequirements,
+      application: "led",
+      network: "none",
+      feedPath: "nhd0401",
+      multiviewSelected: true,
+      ledCanvasWidth: 3840,
+      ledCanvasHeight: 2160,
+      sources: 4,
+      windows: 4,
+      layout: "quad",
+    },
+  },
+  {
+    key: "led-processor-switch",
+    label: "Switch sources on a multi-input LED processor",
+    detail: "Connect up to four local HDMI sources to a compatible processor and select one full-screen source at a time.",
+    family: "led",
+    requirements: {
+      ...defaultWallRequirements,
+      application: "led",
+      feedPath: "led-processor-inputs",
+      network: "none",
+      ledCanvasWidth: 3840,
+      ledCanvasHeight: 2160,
+      sources: 4,
+      windows: 1,
+      layout: "single",
+    },
+  },
+  {
+    key: "led-processor-multiview",
+    label: "Compose multiview on the LED processor",
+    detail: "Four HDMI feeds connect to a processor that can show four scaled windows at once. Verify the model's composition modes.",
+    family: "led",
+    requirements: {
+      ...defaultWallRequirements,
+      application: "led",
+      feedPath: "led-processor-inputs",
+      network: "none",
+      ledCanvasWidth: 3840,
+      ledCanvasHeight: 2160,
+      sources: 4,
+      windows: 4,
+      layout: "quad",
+    },
+  },
+  {
+    key: "led-custom-timing",
+    label: "Wide LED wall with content at its native resolution",
+    detail: "Native 5120 × 1440 content travels over 1GbE through a 500-series v2 pair. Check 60 Hz 4:2:0 CVT support on the source and the LED processor.",
+    family: "led",
+    requirements: {
+      ...defaultWallRequirements,
+      application: "led",
+      feedPath: "nhd500",
+      networkHdBuild: "full",
+      sourceLocation: "distributed",
+      network: "1g",
+      sourceResolution: "4k60",
+      sourceCustom: true,
+      sourceWidth: 5120,
+      sourceHeight: 1440,
+      ledCanvasWidth: 5120,
+      ledCanvasHeight: 1440,
+      sources: 1,
+      windows: 1,
+      layout: "single",
+    },
+  },
+  {
     key: "led-ribbon",
     label: "Wide LED ribbon",
-    detail: "A long strip split between two sources.",
+    detail: "Arrange two standard sources in aspect-correct windows. Verify the compositor layout and how the LED processor maps the HDMI picture to the wide canvas.",
     family: "led",
     requirements: {
       ...defaultWallRequirements,
@@ -870,6 +977,13 @@ function withLead(brief: Omit<WallStartPreset, "leadsTo" | "transport">): WallSt
 
 export const wallStartPresets: WallStartPreset[] = wallStartPresetBriefs.map(withLead);
 
+export const wallGuidedExampleKeys: readonly string[] = [
+  "single-canvas", "two-up", "matrix-per-panel",
+  "led-canvas", "led-multiview-input", "led-processor-switch", "led-processor-multiview",
+  "led-custom-timing", "led-ribbon",
+  "projector-quad", "projector-dual", "projector-pair",
+];
+
 export const wallStartPresetGroups = wallStartPresetFamilies
   .map((group) => ({ ...group, presets: wallStartPresets.filter((preset) => preset.family === group.family) }))
   .filter((group) => group.presets.length > 0);
@@ -948,6 +1062,7 @@ export type WallLayoutChoice = {
   key: string;
   value: WallRequirements["layout"];
   customMode?: WallRequirements["customMode"];
+  networkHdDisplayGroups?: true;
   label: string;
   detail: string;
   windows: number;
