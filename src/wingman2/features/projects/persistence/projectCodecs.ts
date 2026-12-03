@@ -228,6 +228,20 @@ function normalizeDiscoveryConversation(value: unknown): DiscoveryConversationIt
   return items.length ? items : undefined;
 }
 
+/**
+ * The display count a record stored before the count travelled should reload
+ * with. Every fixed room type has one number; a divisible boardroom depends on
+ * its band, because a ten-seat boardroom splits into two displays, not four.
+ */
+function legacyDisplayCount(archetype: string, answers: unknown): number {
+  const counts = ARCHETYPE_DISPLAY_COUNTS as Record<string, number>;
+  if (archetype !== "divisible-boardroom") return counts[archetype] ?? 1;
+  const answerRecord = objectRecord(answers);
+  const occupancy = stringValue(answerRecord?.occupancy) || stringValue(answerRecord?.["room-occupancy"]);
+  const seats = Number(occupancy);
+  return occupancy === "small" || (Number.isFinite(seats) && seats > 0 && seats <= 10) ? 2 : 4;
+}
+
 function normalizeDiscoveryBrief(value: unknown): StoredDiscoveryBrief | undefined {
   const record = objectRecord(value);
   if (!record) return undefined;
@@ -241,7 +255,7 @@ function normalizeDiscoveryBrief(value: unknown): StoredDiscoveryBrief | undefin
     || Boolean(topology.signalExclusions?.length)
     || Boolean(topology.technicalCheckRecords?.length);
   const decisionRecord = objectRecord(record.roomDecision);
-  const roomArchetypes = ["huddle-byod", "meeting-single", "meeting-dual", "divisible-boardroom", "classroom", "lecture-capture", "all-hands", "control-room", "venue", "signage-wall", "campus-distribution"] as const;
+  const roomArchetypes = Object.keys(ARCHETYPE_DISPLAY_COUNTS) as Array<keyof typeof ARCHETYPE_DISPLAY_COUNTS>;
   const archetypeValue = stringValue(decisionRecord?.archetype);
   const marketValue = stringValue(decisionRecord?.market);
   const roomDecision = decisionRecord && Array.isArray(decisionRecord.requirements)
@@ -273,7 +287,7 @@ function normalizeDiscoveryBrief(value: unknown): StoredDiscoveryBrief | undefin
         // stored before the count travelled takes its room type's own number.
         displayCount: Number(decisionRecord.displayCount) > 0
           ? Math.floor(Number(decisionRecord.displayCount))
-          : ARCHETYPE_DISPLAY_COUNTS[archetypeValue as (typeof roomArchetypes)[number]],
+          : legacyDisplayCount(archetypeValue, record.discoveryAnswers),
       }
     : undefined;
   const normalizedRoomDecision = roomDecision?.roomType && roomDecision.summary && roomDecision.requirements.length

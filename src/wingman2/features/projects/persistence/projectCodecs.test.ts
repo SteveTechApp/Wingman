@@ -52,6 +52,31 @@ describe("project persistence codecs", () => {
     expect(legacy?.discoveryBrief?.roomDecision?.displayCount).toBe(4);
   });
 
+  it("reloads a legacy divisible boardroom with the band's own display count", () => {
+    const roomDecision = {
+      archetype: "divisible-boardroom",
+      roomType: "Divisible boardroom",
+      summary: "Two rooms when it splits.",
+      requirements: [{ key: "display", label: "Displays", quantity: "four displays, two per side", because: "each half needs its own screen." }],
+      verifyOnSite: [],
+      assumptions: [],
+      changesIf: [],
+      market: "",
+      questionsAsked: 4,
+      unresolved: [],
+    };
+    const small = decodeStoredProject({
+      ...BASE_PROJECT,
+      discoveryBrief: { roomDecision, discoveryAnswers: { "room-occupancy": "8" } },
+    });
+    expect(small?.discoveryBrief?.roomDecision?.displayCount).toBe(2);
+    const large = decodeStoredProject({
+      ...BASE_PROJECT,
+      discoveryBrief: { roomDecision, discoveryAnswers: { "room-occupancy": "12" } },
+    });
+    expect(large?.discoveryBrief?.roomDecision?.displayCount).toBe(4);
+  });
+
   it("accepts projects saved before omittedProductSkus existed", () => {
     const decoded = decodeStoredProject(BASE_PROJECT);
 

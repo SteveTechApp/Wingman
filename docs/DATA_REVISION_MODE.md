@@ -26,12 +26,12 @@ equivalence merely because acceptance gates are paused.
 ## Retained checks
 
 `npm run test:catalogue` runs the current-data acceptance suites on demand.
-`npm run test:strict` runs all ordinary suites and keeps the same acceptance
-exclusion while the revision is paused; its config names that exclusion
-explicitly rather than inheriting it, so the opt-in boundary is visible.
+`npm run test:strict` runs all ordinary suites and marks the same acceptance
+pause at its own `exclude`, derived from the base config so a new exclusion
+cannot be lost. The opt-in boundary is therefore visible and consistent.
 The former verification chains remain available as `verify:data:strict`,
 `verify:contract:strict` and `verify:build:strict`. `npm run verify:strict` combines
-the full suite and former verification stages. The pause prints explicitly at the
+the ordinary suite and former verification stages. The pause prints explicitly at the
 start of the data stage — `npm run notice:data-revision`, which both
 `verify:data` and `verify:data:strict` run — and it does not report that the
 catalogue passed quality checks. The
@@ -39,7 +39,15 @@ reference-resolution, governance and generated-manifest guards still run in the
 default `verify:data` lane, after that notice, and the room-template lifecycle,
 realism and signal-path gates run in the default `verify:contract` lane, because
 they protect the data a rep quotes rather than certifying the catalogue; the
-acceptance suites stay strict-only.
+acceptance suites stay opt-in through `npm run test:catalogue`.
+
+The acceptance lane currently has recorded debt: 10 tests fail across six
+suites that assert full current-data coverage — `productStoryCoverage`,
+`ProductPitchPage.governedCoverage`, `competitorMatchDecisions.snapshot`,
+`governedCatalogueDataIntegrity`, `governedCoverage` and
+`nhd0401DataIntegrity`. That is why the strict lane keeps the pause rather than
+reporting a green catalogue certification. Reduce the debt in the catalogue
+revision and restore those suites to `test:strict` before release certification.
 
 Automatic governed-data, evidence-freshness and vendor-refresh workflow jobs are
 paused unless repository variable `WINGMAN_ENABLE_DATA_GATES` is `true`.
