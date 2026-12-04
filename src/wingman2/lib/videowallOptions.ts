@@ -159,6 +159,17 @@ export type WallOption = {
   path: string[]; checks: string[]; blockers: string[]; sources: { label: string; url: string }[];
 };
 export const WALL_RESEARCH_DATE = "2026-10-13";
+
+/**
+ * The fixed local matrices these designs size. The 16-slot custom chassis is
+ * configured card by card, so it is not a fixed design here.
+ */
+const FIXED_LOCAL_MATRICES = [
+  { sku: "MX-0404-SCL", inputs: 4, outputs: 4 },
+  { sku: "MX-0812-SCL", inputs: 8, outputs: 12 },
+] as const;
+export const LARGEST_FIXED_MATRIX_INPUTS = Math.max(...FIXED_LOCAL_MATRICES.map((matrix) => matrix.inputs));
+export const LARGEST_FIXED_MATRIX_OUTPUTS = Math.max(...FIXED_LOCAL_MATRICES.map((matrix) => matrix.outputs));
 export const wallApplications: { value: WallApplication; title: string; description: string }[] = [
   { value: "lcd-direct", title: "LCD · feed per display", description: "A matrix output or AVoIP receiver drives each panel." },
   { value: "lcd-grouped", title: "LCD · fed in groups", description: "One head-end feed per display or looped group of displays; each group tiles its own slice." },
@@ -955,8 +966,7 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
   };
   return [
     ...(!r.feedPath && directProjector.blockers.length === 0 ? [directProjector] : []),
-    matrix("MX-0404-SCL", 4, 4),
-    matrix("MX-0812-SCL", 8, 12),
+    ...FIXED_LOCAL_MATRICES.map(({ sku, inputs, outputs }) => matrix(sku, inputs, outputs)),
     option("nhd500",
       r.application === "led" ? "NetworkHD 500 / 500-E · single feed to LED processor" : "NetworkHD 500 · receiver per display",
       r.application === "led" ? "One NetworkHD decoder sends HDMI to the LED processor over a 1GbE design." : "A 1GbE distribution design for independent panels or a combined wall image.",

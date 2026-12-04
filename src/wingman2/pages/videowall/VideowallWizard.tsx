@@ -37,6 +37,7 @@ import { VideowallPictureGoal } from "./VideowallPictureGoal";
 import { VideowallNetworkOptions } from "./VideowallNetworkOptions";
 import { wallConnectionAspectChecks } from "../../lib/wallFeeding";
 import { wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
+import { wallLocalCapacityBlocksLocalDesign } from "../../lib/wallLocalCapacity";
 
 const RESULT = wallWizardSteps.length;
 /** Steps are addressed by name so inserting a question renumbers nothing by hand. */
@@ -170,6 +171,9 @@ export function VideowallWizard({
 
   const networkHdOptionId = decision.recommended?.option.id;
   const needsNetworkHdBuild = wallOptionVariants(networkHdOptionId ?? "").length > 0;
+  const localCapacityBlocked = step === STEP.network
+    && requirements.network === "none"
+    && wallLocalCapacityBlocksLocalDesign(requirements);
   const answer = requirements.networkHdBuild;
   const buildQualified = answer === "unknown" || (networkHdOptionId === "nhd600"
     ? answer === "copper" || answer === "fibre" || answer === "dante"
@@ -454,8 +458,8 @@ export function VideowallWizard({
           <VideowallNetworkOptions requirements={requirements} onChange={onChange} />
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.intent)}>Back</button>
-            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-network-next" onClick={next} disabled={!videowallNetworkKeyFor(requirements)}>
-              Continue to connection
+            <button type="button" className={localCapacityBlocked ? "vw-wizard-secondary" : "vw-wizard-primary"} data-testid="videowall-wizard-network-next" onClick={next} disabled={!videowallNetworkKeyFor(requirements)}>
+              {localCapacityBlocked ? "Continue with no fixed local design" : "Continue to connection"}
             </button>
           </div>
         </section>

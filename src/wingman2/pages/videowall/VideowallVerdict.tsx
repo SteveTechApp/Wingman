@@ -7,6 +7,7 @@ import {
 } from "../../lib/videowallDecision";
 import { WALL_RESEARCH_DATE, type WallOption, type WallRequirements } from "../../lib/videowallOptions";
 import { wallConnectionAspectChecks } from "../../lib/wallFeeding";
+import { wallLocalCapacityNote } from "../../lib/wallLocalCapacity";
 
 export function VideowallVerdict({ decision, selected, requirements, extraChecks = [], variantLabel = null, onUse, onUnblock, onApply, simplified = false, orderingOptions }: {
   decision: WallDecision;
@@ -23,6 +24,7 @@ export function VideowallVerdict({ decision, selected, requirements, extraChecks
   onApply: (id: string) => void;
 }) {
   const aspectChecks = wallConnectionAspectChecks(requirements);
+  const localCapacity = requirements.network === "none" ? wallLocalCapacityNote(requirements) : null;
   const aspectAdvice = aspectChecks.length > 0 && (
     <ul className="vw-builder-warning" aria-label="Wall aspect ratio checks">
       {aspectChecks.map(check => <li key={check}>{check}</li>)}
@@ -35,6 +37,7 @@ export function VideowallVerdict({ decision, selected, requirements, extraChecks
       <section className="vw-builder-verdict" aria-labelledby="wall-selected-title">
         <p className="wm-ui-kicker">Wingman&apos;s decision</p>
         <h2 id="wall-selected-title">{floatingLayout ? "Review the NHD-150-RX layout" : "No design fits your current requirements"}</h2>
+        {localCapacity && <p className="vw-builder-warning" role="status" data-testid="videowall-local-capacity">{localCapacity}</p>}
         {aspectAdvice}
         {simplified
           ? (decision.unblockers.length === 0 && <p>Go back to the brief to review the feed, network and source requirements.</p>)

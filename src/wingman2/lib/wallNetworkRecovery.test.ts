@@ -36,6 +36,115 @@ describe("reconcileWallNetworkChoice", () => {
     expect(result.note).toMatch(/floating placement changed to fixed/i);
   });
 
+  it("drops per-display windows to one local source when AVoIP is refused", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "lcd-direct", layout: "independent", windowsPerDisplay: 16,
+      pictureGoal: "independent", sourceResolution: "1080p",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.patch).toMatchObject({ network: "none", sourceLocation: "local", windowsPerDisplay: 1 });
+    expect(result.note).toMatch(/without AVoIP.*one local matrix output.*16-window per-display layout changed to one source per display/i);
+  });
+
+  it("leaves a single-window per-display design alone when AVoIP is refused", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "lcd-direct", columns: 2, rows: 2, sources: 4,
+      layout: "independent", windowsPerDisplay: 1, pictureGoal: "independent",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.patch).toMatchObject({ network: "none", sourceLocation: "local" });
+    expect(result.patch).not.toHaveProperty("windowsPerDisplay");
+    expect(result.note).toBeUndefined();
+    expect(result.action).toBeUndefined();
+  });
+
+  it("explains the fixed-matrix ceiling and offers AVoIP for a 16-source, 16-panel wall", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "lcd-direct", layout: "independent", windowsPerDisplay: 1,
+      pictureGoal: "independent", sourceResolution: "1080p",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.note).toMatch(
+      /fixed local matrix.*8 sources.*12 display feeds.*16 sources.*16 panel feeds.*no fixed-matrix local design fits/i,
+    );
+    expect(result.action).toMatchObject({
+      label: "Allow 1GbE AVoIP with new switches",
+      patch: {
+        sourceLocation: "distributed",
+        network: "1g",
+        networkProvision: "new",
+        windowsPerDisplay: 1,
+        feedPath: undefined,
+        multiviewSelected: false,
+      },
+    });
+  });
+
+  it("carries an existing 1GbE provision into the AVoIP recovery", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "lcd-direct", layout: "independent", windowsPerDisplay: 1,
+      pictureGoal: "independent", sourceResolution: "1080p",
+      network: "1g", networkProvision: "existing",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.action).toMatchObject({
+      label: "Allow 1GbE AVoIP on the existing network",
+      patch: { network: "1g", networkProvision: "existing" },
+    });
+    expect(result.action?.note).toMatch(/existing 1GbE AV network/i);
+  });
+
+  it("clears a 10GbE endpoint build when the recovery moves to 1GbE", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "lcd-direct", layout: "independent", windowsPerDisplay: 1,
+      pictureGoal: "independent", sourceResolution: "1080p",
+      network: "10g", networkProvision: "existing", networkHdBuild: "fibre",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.action?.patch).toMatchObject({ network: "1g", networkHdBuild: undefined });
+  });
+
+  it("keeps a valid 1GbE endpoint build through the recovery", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "lcd-direct", layout: "independent", windowsPerDisplay: 1,
+      pictureGoal: "independent", sourceResolution: "1080p",
+      network: "1g", networkProvision: "existing", networkHdBuild: "lite",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.action?.patch).toMatchObject({ network: "1g", networkHdBuild: "lite" });
+  });
+
+  it("does not offer AVoIP when another rule still blocks every 1GbE design", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "projection", projectors: 2, columns: 1, rows: 1, sources: 16,
+      layout: "single", windows: 1, pictureGoal: "single", sourceResolution: "1080p",
+      network: "1g", networkProvision: "existing",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.note).toMatch(/fixed local matrix.*16 sources/i);
+    expect(result.action).toBeUndefined();
+  });
+
+  it("reports display-feed overflow on a grouped wall and offers AVoIP", () => {
+    const result = reconcileWallNetworkChoice(requirements({
+      application: "lcd-grouped", columns: 4, rows: 4, sources: 4, displayFeeds: 16,
+      layout: "single", windows: 1, pictureGoal: "single", sourceResolution: "1080p",
+    }), { sourceLocation: "local", network: "none" });
+
+    expect(result.note).toMatch(/16 display feeds.*no fixed-matrix local design fits/i);
+    expect(result.action).toMatchObject({
+      label: "Allow 1GbE AVoIP with new switches",
+      patch: {
+        sourceLocation: "distributed",
+        network: "1g",
+        networkProvision: "new",
+        feedPath: undefined,
+        multiviewSelected: false,
+      },
+    });
+    expect(result.action?.patch).not.toHaveProperty("windowsPerDisplay");
+  });
+
   it("caps floating windows at six for NHD-150 on 1GbE", () => {
     const result = reconcileWallNetworkChoice(requirements({
       customMode: "floating", windows: 16, sourceResolution: "1080p",

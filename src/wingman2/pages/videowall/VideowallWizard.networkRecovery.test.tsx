@@ -10,6 +10,15 @@ function requirements(overrides: Partial<WallRequirements> = {}): WallRequiremen
   return { ...defaultWallRequirements, columns: 2, rows: 1, sources: 1, ...overrides };
 }
 
+function sixteenPanelWall(sources: number, windowsPerDisplay: number): WallRequirements {
+  return requirements({
+    application: "lcd-direct", columns: 4, rows: 4, sources,
+    layout: "independent", customMode: "fixed", windows: 16, windowsPerDisplay,
+    pictureGoal: "independent", sourceResolution: "1080p",
+    network: "1g", networkProvision: "existing",
+  });
+}
+
 function renderWizard(next: WallRequirements) {
   const onChange = vi.fn();
   function Wizard() {
@@ -32,7 +41,7 @@ function renderWizard(next: WallRequirements) {
           concerns={[]}
           onConcerns={vi.fn()}
           onChange={change}
-          onQualifyBuild={onChange}
+          onQualifyBuild={change}
           onChoosePanels={vi.fn()}
           onSave={vi.fn()}
           onSaveProposal={vi.fn()}
@@ -50,8 +59,8 @@ function renderWizard(next: WallRequirements) {
   return { onChange };
 }
 
-function reachNetworkStep() {
-  fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
+function reachNetworkStep(technology = /^LCD video wall/) {
+  fireEvent.click(screen.getByRole("button", { name: technology }));
   fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
   fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
@@ -83,6 +92,141 @@ it("switches a floating 10GbE layout to recalled windows instead of leaving Conn
 
   expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
   expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("4 windows");
+});
+
+it("drops a 16-window per-display design to one source and names the local matrix ceiling when AVoIP is refused", () => {
+  const { onChange } = renderWizard(sixteenPanelWall(16, 16));
+  reachNetworkStep();
+
+  fireEvent.click(screen.getByRole("button", { name: /Do not use AVoIP/ }));
+
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+    sourceLocation: "local",
+    network: "none",
+    networkProvision: undefined,
+    windowsPerDisplay: 1,
+    feedPath: undefined,
+    multiviewSelected: false,
+  }));
+  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(
+    /one local matrix output.*16-window per-display layout changed to one source per display/i,
+  );
+  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(
+    /fixed local matrix.*8 sources.*12 display feeds.*16 sources.*16 panel feeds/i,
+  );
+  expect(screen.getByTestId("videowall-network-recovery-action")).toHaveTextContent("Allow 1GbE AVoIP");
+  expect(screen.getByTestId("videowall-network-recovery-action")).toHaveClass("vw-wizard-primary");
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveTextContent("Continue with no fixed local design");
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveClass("vw-wizard-secondary");
+
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+
+  expect(screen.getByTestId("videowall-feed-path-matrix-per-panel")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Continue to design" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+    network: "none",
+    feedPath: "matrix-per-panel",
+    sourceLocation: "local",
+  }));
+  expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
+  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("16 windows");
+
+  fireEvent.click(screen.getByRole("button", { name: "Continue to must-haves" }));
+  fireEvent.click(screen.getByRole("button", { name: "See the design" }));
+
+  expect(screen.getByTestId("videowall-wizard-result")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "No design fits your current requirements" })).toBeVisible();
+  expect(screen.getByTestId("videowall-local-capacity")).toHaveTextContent(
+    /fixed local matrix.*8 sources.*12 display feeds.*16 sources.*16 panel feeds/i,
+  );
+});
+
+it("treats display-feed overflow as a blocked local design even with four sources", () => {
+  renderWizard(sixteenPanelWall(4, 1));
+  reachNetworkStep();
+
+  fireEvent.click(screen.getByRole("button", { name: /Do not use AVoIP/ }));
+
+  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(/16 panel feeds/i);
+  expect(screen.getByTestId("videowall-network-recovery-action")).toHaveTextContent(
+    "Allow 1GbE AVoIP on the existing network",
+  );
+  expect(screen.getByTestId("videowall-network-recovery-action")).toHaveClass("vw-wizard-primary");
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveTextContent("Continue with no fixed local design");
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveClass("vw-wizard-secondary");
+
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+
+  expect(screen.getByTestId("videowall-feed-path-matrix-per-panel")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Continue to design" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+
+  expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
+  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("16 windows");
+
+  fireEvent.click(screen.getByRole("button", { name: "Continue to must-haves" }));
+  fireEvent.click(screen.getByRole("button", { name: "See the design" }));
+
+  expect(screen.getByTestId("videowall-wizard-result")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "No design fits your current requirements" })).toBeVisible();
+  expect(screen.getByTestId("videowall-local-capacity")).toHaveTextContent(
+    /fixed local matrix.*8 sources.*12 display feeds.*16 panel feeds.*no fixed-matrix local design fits/i,
+  );
+});
+
+it("keeps the blocked network state tied to the capacity note when no AVoIP recovery is offered", () => {
+  renderWizard(requirements({
+    application: "projection", projectors: 2, columns: 1, rows: 1, sources: 16,
+    layout: "single", windows: 1, pictureGoal: "single", sourceResolution: "1080p",
+    network: "1g", networkProvision: "existing",
+  }));
+  reachNetworkStep(/^Projection wall/);
+
+  fireEvent.click(screen.getByRole("button", { name: /Do not use AVoIP/ }));
+
+  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(/16 sources.*no fixed-matrix local design fits/i);
+  expect(screen.queryByTestId("videowall-network-recovery-action")).toBeNull();
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveTextContent("Continue with no fixed local design");
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveClass("vw-wizard-secondary");
+  expect(screen.getByTestId("videowall-wizard-network-next")).toBeEnabled();
+});
+
+it("uses the network-step AVoIP recovery to carry the 16-source wall to a design", () => {
+  const { onChange } = renderWizard(sixteenPanelWall(16, 16));
+  reachNetworkStep();
+
+  fireEvent.click(screen.getByRole("button", { name: /Do not use AVoIP/ }));
+  fireEvent.click(screen.getByTestId("videowall-network-recovery-action"));
+
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+    sourceLocation: "distributed",
+    network: "1g",
+    networkProvision: "existing",
+    windowsPerDisplay: 1,
+    feedPath: undefined,
+    multiviewSelected: false,
+  }));
+  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(/existing 1GbE AV network/i);
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveTextContent("Continue to connection");
+  expect(screen.getByTestId("videowall-wizard-network-next")).toHaveClass("vw-wizard-primary");
+
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+
+  expect(screen.getByTestId("videowall-feed-path-avoip-per-panel")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Continue to design" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+
+  expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /Confirm later/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue to must-haves" }));
+  fireEvent.click(screen.getByRole("button", { name: "See the design" }));
+
+  expect(screen.getByTestId("videowall-wizard-result")).toBeVisible();
+  expect(screen.queryByText("No design fits your current requirements")).toBeNull();
+  expect(screen.queryByTestId("videowall-local-capacity")).toBeNull();
+  expect(screen.getByRole("heading", { name: /NetworkHD 500/ })).toBeVisible();
 });
 
 it("caps 16 per-LCD windows to NHD-150 capacity on 1GbE instead of stranding the wizard", () => {

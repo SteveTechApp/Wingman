@@ -503,7 +503,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   switching, per-panel matrix outputs and the local HDMI multiviewer as
   applicable. Picking a feed preserves that answer. Network-dependent designs
   remain ruled out in the catalogue comparison, and the result's suggested
-  changes keep the exclusion. The drawing is a reading of those answers rather than a
+  changes keep the exclusion. When the captured sources or panel feeds exceed
+  the fixed local matrices' eight-input / twelve-output ceiling, the network
+  step says so and, where a 1GbE design survives, offers that AVoIP recovery;
+  the blocked result repeats the ceiling. A custom chassis is a card-level
+  design outside the fixed-matrix sizing. The drawing is a reading of those answers rather than a
   question of its own, so it has a screen instead of stacking under the size
   controls that produced it, and the transport table belongs to the result's
   survey pass rather than to a question screen.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { videowallNetworkChoices, videowallNetworkKeyFor } from "../../lib/videowallDraft";
 import { reconcileWallNetworkChoice, type WallNetworkRecoveryAction } from "../../lib/wallNetworkRecovery";
+import { wallLocalCapacityNote, wallLocalCapacityRecovery } from "../../lib/wallLocalCapacity";
 import type { WallRequirements } from "../../lib/videowallOptions";
 
 const comparison = [
@@ -16,6 +17,10 @@ export function VideowallNetworkOptions({ requirements, onChange }: {
 }) {
   const [recoveryNote, setRecoveryNote] = useState<string | null>(null);
   const [recoveryAction, setRecoveryAction] = useState<WallNetworkRecoveryAction | null>(null);
+  const currentGap = videowallNetworkKeyFor(requirements) === "no-avoip" ? wallLocalCapacityNote(requirements) : null;
+  const note = recoveryNote ?? currentGap;
+  const action = recoveryAction ?? (currentGap ? wallLocalCapacityRecovery(requirements) : undefined) ?? null;
+  const actionIsPrimary = currentGap !== null;
   return <>
     <div className="vw-wizard-fieldset" role="group" aria-label="Network provision">
       <div className="vw-wizard-options">
@@ -33,13 +38,13 @@ export function VideowallNetworkOptions({ requirements, onChange }: {
           </button>
         ))}
       </div>
-      {recoveryNote && <p className="vw-wizard-hint" role="status" data-testid="videowall-network-recovery">{recoveryNote}</p>}
-      {recoveryAction && <button type="button" className="vw-wizard-secondary" data-testid="videowall-network-recovery-action"
+      {note && <p className="vw-wizard-hint" role="status" data-testid="videowall-network-recovery">{note}</p>}
+      {action && <button type="button" className={actionIsPrimary ? "vw-wizard-primary" : "vw-wizard-secondary"} data-testid="videowall-network-recovery-action"
         onClick={() => {
-          onChange(recoveryAction.patch);
-          setRecoveryNote(recoveryAction.note);
+          onChange(action.patch);
+          setRecoveryNote(action.note);
           setRecoveryAction(null);
-        }}>{recoveryAction.label}</button>}
+        }}>{action.label}</button>}
     </div>
     <details className="vw-wizard-fieldset">
       <summary>What changes with a different connection?</summary>

@@ -1,11 +1,8 @@
 import { FIXED_WINDOW_LIMIT, FLOATING_WINDOW_LIMIT, wallNhd150PresetLimit } from "./wallFeedCapabilities";
+import { wallLocalCapacityNote, wallLocalCapacityRecovery, type WallRecoveryAction } from "./wallLocalCapacity";
 import type { WallRequirements } from "./videowallOptions";
 
-export type WallNetworkRecoveryAction = {
-  label: string;
-  patch: Partial<WallRequirements>;
-  note: string;
-};
+export type WallNetworkRecoveryAction = WallRecoveryAction;
 
 export type WallNetworkRecovery = {
   patch: Partial<WallRequirements>;
@@ -26,18 +23,21 @@ function presetWindows(windows: number): { layout: WallRequirements["layout"]; w
 /**
  * Changing the network can strand a window answer that the old network could
  * carry. A 10GbE NHD-600 layout is recalled and fixed, while a 1GbE NHD-150
- * layout is either a preset or a live float; the old windows count is not a
- * reason to leave Connection with no layout and a dead Continue.
+ * layout is either a preset or a live float. Removing AVoIP instead leaves a
+ * local matrix with one output per display, so a per-display multiview answer
+ * has to become one source per display. The old windows count is not a reason
+ * to leave Connection with no layout and a dead Continue.
  *
  * Reconcile the smallest part of the answer that makes the network choice
  * valid, and return the sentence that explains it. The count is preserved
  * where the new network supports it; otherwise it is capped to the decoder's
- * own limit, which is the same limit the Connection step already states.
+ * own limit, or to the single output a local matrix gives each display.
  */
 export function reconcileWallNetworkChoice(
   requirements: WallRequirements,
   networkPatch: Partial<WallRequirements>,
 ): WallNetworkRecovery {
+  const previousProvision = requirements.network === "1g" ? requirements.networkProvision ?? "existing" : undefined;
   const patch: Partial<WallRequirements> = {
     ...networkPatch,
     feedPath: undefined,
@@ -61,7 +61,25 @@ export function reconcileWallNetworkChoice(
     }
   }
 
+  if (next.network === "none" && next.layout === "independent") {
+    const perDisplay = next.windowsPerDisplay ?? 1;
+    if (perDisplay > 1) {
+      // A local matrix gives a display one output, not a composed multiview
+      // picture. Keep the per-display architecture, but drop it to one source
+      // so Connection still has a path.
+      patch.windowsPerDisplay = 1;
+      notes.push(`Without AVoIP, each display takes one local matrix output, so the ${perDisplay}-window per-display layout changed to one source per display.`);
+    }
+  }
+
   let action: WallNetworkRecoveryAction | undefined;
+  if (next.network === "none") {
+    const capacity = wallLocalCapacityNote(next);
+    if (capacity) {
+      notes.push(capacity);
+      action = wallLocalCapacityRecovery(next, previousProvision);
+    }
+  }
   if (next.network === "1g") {
     const perDisplay = next.layout === "independent" ? next.windowsPerDisplay ?? 1 : 1;
     // NHD-150 is the only 1GbE multiview path for these answers, and it does
