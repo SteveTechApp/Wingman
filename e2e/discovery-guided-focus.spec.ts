@@ -9,7 +9,9 @@
  *   Next     -> the completion summary; Back to questions -> the last heading
  *   Apply on the final open row -> the completion summary
  *
- * Prerequisites: dev server running on http://127.0.0.1:3000
+ * The run uses the Playwright config's base URL (default
+ * http://127.0.0.1:3000); start the local dev pair first, or set
+ * PLAYWRIGHT_BASE_URL to an already-running UI at another address.
  * Run: npx playwright test e2e/discovery-guided-focus.spec.ts
  */
 import { expect, test, type Page } from "@playwright/test";
