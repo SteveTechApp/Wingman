@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import index from "../../../public/product-intelligence-summary.json";
@@ -123,5 +123,49 @@ describe("recommendations room decision", () => {
     render(<MemoryRouter><RecommendationsPage /></MemoryRouter>);
 
     expect(await screen.findByText("Does not fit")).toBeVisible();
+  });
+
+  // The saved decision carries one contradiction while the answers beside it
+  // derive another. The page must merge both sources into one "Does not fit"
+  // list rather than letting the newer derivation replace the saved line.
+  it("prints a stored and a derived contradiction together under Does not fit", async () => {
+    const storedContradiction =
+      "“Divisible boardroom” came with the capture but fits none of the room types the rest of this capture allows (Meeting room), so it did not decide the room.";
+    const answers = { opportunity: "meeting-room", scale: "single-small-room", partition: "yes" };
+    const saved = {
+      ...brief,
+      roomModel: { roomType: "Meeting room, single screen", application: "meeting-room", scale: "single-small-room" },
+      discoveryAnswers: answers,
+      roomDecision: {
+        archetype: "meeting-single",
+        roomType: "Meeting room, single screen",
+        summary: "A larger meeting room with one shared display, a joined call, room audio and managed source selection.",
+        requirements: [],
+        verifyOnSite: [],
+        assumptions: [],
+        changesIf: [],
+        market: "Corporate",
+        questionsAsked: 3,
+        unresolved: [],
+        displayCount: 1,
+        contradictions: [storedContradiction],
+      },
+    };
+    window.localStorage.setItem(DISCOVERY_BRIEF_KEY, JSON.stringify(saved));
+    window.localStorage.setItem(DISCOVERY_SNAPSHOT_KEY, JSON.stringify({
+      activeStepIndex: 0,
+      state: { answers, appliedDefaults: {}, notes: {}, confirmed: {}, confidence: {} },
+      brief: saved,
+      savedAt: saved.savedAt,
+    }));
+
+    render(<MemoryRouter><RecommendationsPage /></MemoryRouter>);
+
+    const label = await screen.findByText("Does not fit");
+    expect(label).toBeVisible();
+    const list = label.parentElement?.querySelector("ul");
+    expect(list).not.toBeNull();
+    expect(within(list as HTMLElement).getByText(storedContradiction)).toBeVisible();
+    expect(within(list as HTMLElement).getByText(/carried partition did not change the room/)).toBeVisible();
   });
 });
