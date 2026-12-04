@@ -31,6 +31,7 @@ import {
 } from "../data/workflowHandoff";
 import { discoveryResolveQuestionUrl, discoveryResumeUrl } from "../lib/discoveryResume";
 import { deriveDiscoveryRoomDecision } from "./discovery/discoveryBriefBuilder";
+import { mergeRoomDecisionContradictions } from "../lib/roomBrief";
 import {
   type SystemSlot,
 } from "../lib/discoverySystemDesign";
@@ -435,11 +436,7 @@ export function RecommendationsPage() {
     if (!brief) return undefined;
     const derived = deriveDiscoveryRoomDecision((brief.discoveryAnswers ?? {}) as DiscoveryAnswers);
     if (!brief.roomDecision) return derived;
-    const contradictions = [...new Set([
-      ...(brief.roomDecision.contradictions ?? []),
-      ...(derived?.contradictions ?? []),
-    ])];
-    return contradictions.length ? { ...brief.roomDecision, contradictions } : brief.roomDecision;
+    return mergeRoomDecisionContradictions(brief.roomDecision, derived);
   }, [brief]);
 
   // Run the full assurance ledger against the active project's product
