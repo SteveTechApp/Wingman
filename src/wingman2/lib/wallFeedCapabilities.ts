@@ -4,6 +4,7 @@ type LayoutKey = Exclude<WallRequirements["layout"], "custom"> | "custom-fixed" 
 const presetWindows: Partial<Record<LayoutKey, number>> = { single: 1, split: 2, quad: 4, eight: 8, nine: 9 };
 export const FLOATING_WINDOW_LIMIT = 6;
 export const FIXED_WINDOW_LIMIT = 16;
+export const MAX_LED_PROCESSOR_INPUTS = 4;
 
 const feedCapabilities = {
   "lcd-tile-input": { layouts: ["single"], designs: ["lcd-tile-input"] },
@@ -23,6 +24,22 @@ const feedCapabilities = {
 } satisfies Record<string, { layouts: LayoutKey[]; designs: string[] }>;
 
 export type WallFeedPathKey = keyof typeof feedCapabilities;
+
+/** The physical HDMI feeds into one LED processor, separate from source inventory. */
+export function wallLedProcessorInputCount(r: WallRequirements, path = r.feedPath): number {
+  if (r.application !== "led") return 0;
+  const count = r.ledProcessorInputs ?? (path === "led-processor-inputs" ? r.sources : 1);
+  return Number.isInteger(count) ? Math.max(1, Math.min(MAX_LED_PROCESSOR_INPUTS, count)) : 1;
+}
+
+export function wallFeedAllowsLedInputs(r: WallRequirements, path: WallFeedPathKey): boolean {
+  if (path === "led-processor-inputs") {
+    return r.application === "led" && r.sources <= MAX_LED_PROCESSOR_INPUTS &&
+      (r.ledProcessorInputs === undefined || r.ledProcessorInputs === r.sources);
+  }
+  return wallLedProcessorInputCount(r, path) <= 1 ||
+    path === "scaling-switch" || path === "avoip-decoder" || path === "nhd500" || path === "nhd600";
+}
 
 export function isWallFeedPath(value: unknown): value is WallFeedPathKey {
   return typeof value === "string" && Object.hasOwn(feedCapabilities, value);
@@ -44,7 +61,7 @@ export function wallFeedLayoutKey(layout: WallRequirements["layout"], mode?: Wal
 }
 
 export function wallUsesSdvoeWindowCapacity(r: WallRequirements): boolean {
-  return r.application !== "lcd-direct" &&
+  return r.application !== "lcd-direct" && wallLedProcessorInputCount(r) <= 1 &&
     (r.feedPath === "nhd600" || (!r.feedPath && r.network === "10g"));
 }
 
@@ -53,6 +70,8 @@ export function wallAllowsRepeatedSources(r: WallRequirements, layout: LayoutKey
 }
 
 export function wallFeedWindowLimit(r: WallRequirements, mode: WallRequirements["customMode"]): number {
+  const ledInputs = wallLedProcessorInputCount(r);
+  if (ledInputs > 1) return Math.min(ledInputs, r.sources);
   if (wallAllowsRepeatedSources(r, wallFeedLayoutKey("custom", mode))) return FIXED_WINDOW_LIMIT;
   return Math.min(r.sources, mode === "floating" ? FLOATING_WINDOW_LIMIT : FIXED_WINDOW_LIMIT);
 }
@@ -66,6 +85,8 @@ export function wallWindowsPerDisplay(r: WallRequirements): number {
 }
 
 export function wallFeedMatchesPictureGoal(r: WallRequirements, path: WallFeedPathKey): boolean {
+  if (!wallFeedAllowsLedInputs(r, path)) return false;
+  if (wallLedProcessorInputCount(r, path) > 1) return r.pictureGoal !== "independent";
   if (wallWindowsPerDisplay(r) > 1) return path === "multiview-per-panel" && (
     r.network === "any" || (r.network === "10g" && r.customMode === "fixed") || (r.network === "1g" &&
       r.sourceResolution !== "4k60" && wallWindowsPerDisplay(r) <= (r.customMode === "floating" ? FLOATING_WINDOW_LIMIT : wallNhd150PresetLimit(r)) &&
@@ -79,14 +100,16 @@ export function wallFeedMatchesPictureGoal(r: WallRequirements, path: WallFeedPa
 }
 
 export function wallFeedAllowsLayout(r: WallRequirements, layout: LayoutKey, windows: number): boolean {
+  const ledInputs = wallLedProcessorInputCount(r);
+  const processorLayout = ledInputs > 1;
+  if (processorLayout && (ledInputs > r.sources || windows > ledInputs || !["single", "split", "quad", "custom-fixed"].includes(layout))) return false;
   if (isWallFeedPath(r.feedPath) && (!wallFeedNetworkFits(r.feedPath, r.network) ||
-    !(feedCapabilities[r.feedPath].layouts as LayoutKey[]).includes(layout))) return false;
+    (!processorLayout && !(feedCapabilities[r.feedPath].layouts as LayoutKey[]).includes(layout)))) return false;
   if (r.feedPath && (r.application === "lcd-direct") !== (layout === "independent")) return false;
   if (r.feedPath && !wallFeedMatchesPictureGoal(r, r.feedPath)) return false;
   if (r.feedPath === "lcd-tile-input" && (r.application !== "lcd-loop" || r.sources !== 1)) return false;
   if (r.feedPath === "projector-direct-input" && (r.application !== "projection" || (r.projectors ?? 1) > 1 || r.sources !== 1)) return false;
   if (r.feedPath === "scl-multiview" && (r.application !== "lcd-loop" || r.sources > 8)) return false;
-  if (r.feedPath === "led-processor-inputs" && (r.application !== "led" || r.sources > 4)) return false;
   if (r.feedPath === "nhd150" && (r.sourceResolution === "4k60" || windows > wallNhd150PresetLimit(r))) return false;
   if ((r.feedPath === "nhd0401" || r.feedPath === "nhd500-multiview") && r.sources > 4) return false;
   if (layout === "custom-fixed" || layout === "custom-floating") {

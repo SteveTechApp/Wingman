@@ -63,6 +63,7 @@ export function wallStartingPointBrief(requirements: WallRequirements): WallRequ
     delete brief.displayRefresh;
   }
   if (!wallUsesNetworkHdDisplayGroups(brief)) delete brief.networkHdDisplayGroups;
+  if (brief.application !== "led") delete brief.ledProcessorInputs;
   return brief;
 }
 

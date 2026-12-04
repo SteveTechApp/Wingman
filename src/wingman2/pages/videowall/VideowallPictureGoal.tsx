@@ -16,7 +16,9 @@ export function VideowallPictureGoal({ requirements, onChange }: {
   const choices = [
     { key: "single", title: "One picture fills the wall", detail: "Show one source across the whole surface. Switch to another source when needed.", Icon: PanelsTopLeft,
       patch: { application, layout: "single", windows: 1 } },
-    { key: "multiple", title: "Several pictures share the wall", detail: "Combine several sources into one picture before it reaches the LCD loop, LED processor or projector.", Icon: Columns2,
+    { key: "multiple", title: "Several pictures share the wall", detail: requirements.application === "led"
+      ? "Show several sources at once. The LED processor can compose the picture when it supports multiple HDMI inputs."
+      : "Combine several sources into one picture before it reaches the LCD loop or projector.", Icon: Columns2,
       patch: { application, layout: "split", windows: 2 } },
     ...(lcd ? [{ key: "independent", title: "Each screen gets its own feed", detail: "Drive each LCD at its required output resolution. Show one source or compose several windows on each screen.", Icon: Grid2X2,
       patch: { application: "lcd-direct", layout: "independent", windows: requirements.rows * requirements.columns } } as const] : []),
@@ -66,7 +68,8 @@ export function VideowallPictureGoal({ requirements, onChange }: {
           const customMode = event.target.value === "floating" ? "floating" : "fixed";
           onChange(perDisplay
             ? { pictureGoal: "independent", customMode, feedPath: undefined }
-            : { pictureGoal: "multiple", customMode, feedPath: undefined, layout: customMode === "floating" ? "custom" : "split", windows: 2 });
+            : { pictureGoal: "multiple", customMode, feedPath: undefined, layout: customMode === "floating" ? "custom" : "split", windows: 2,
+              ...(customMode === "floating" && requirements.application === "led" ? { ledProcessorInputs: 1 } : {}) });
         }}>
           <option value="fixed">Preset or recalled layout</option>
           <option value="floating">Move and resize windows live</option>

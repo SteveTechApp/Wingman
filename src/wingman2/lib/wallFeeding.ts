@@ -1,5 +1,5 @@
 import { wallLedAspectChecks, wallProjectorCount, wallSingleDecoderAspectChecks, type WallRequirements } from "./videowallOptions";
-import { FIXED_WINDOW_LIMIT, wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedNetworkFits, wallNhd150PresetLimit, wallWindowsPerDisplay, type WallFeedPathKey } from "./wallFeedCapabilities";
+import { FIXED_WINDOW_LIMIT, wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedNetworkFits, wallLedProcessorInputCount, wallNhd150PresetLimit, wallWindowsPerDisplay, type WallFeedPathKey } from "./wallFeedCapabilities";
 
 /**
  * How the wall is fed, asked once the wall's size is known: does one canvas
@@ -58,9 +58,8 @@ export function wallFeedingKeyFor(r: WallRequirements): WallFeedingModel {
 }
 
 /**
- * Only the models a wall of this kind can be built to: an LED canvas in this
- * builder is always one processor input, and a blend is a projection wall with
- * more than one projector. A model that has no home in the design is left out
+ * An LED canvas has one processor. A blend is a projection wall with more
+ * than one projector. A model that has no home in the design is left out
  * rather than offered as a control that writes nothing.
  */
 export function wallFeedingChoices(r: WallRequirements): WallFeedingChoice[] {
@@ -217,7 +216,7 @@ const FEED_PATHS: WallFeedPath[] = [
   {
     key: "led-processor-inputs",
     label: "Direct HDMI to LED processor",
-    detail: "Connect one source or several local sources directly to a compatible processor.",
+    detail: "Connect local sources directly, one per HDMI input on the processor.",
     patch: { sourceLocation: "local", network: "none" },
     check: "Verify the processor accepts each HDMI timing and supports the required switching or simultaneous windows.",
   },
@@ -239,7 +238,6 @@ export function wallFeedPaths(r: WallRequirements, model = wallFeedingKeyFor(r))
     (path.key !== "lcd-tile-input" || (r.application === "lcd-loop" && r.sources === 1)) &&
     (path.key !== "projector-direct-input" || (r.application === "projection" && wallProjectorCount(r) === 1 && r.sources === 1)) &&
     (path.key !== "scl-multiview" || (r.application === "lcd-loop" && r.sources >= 2 && r.sources <= 8)) &&
-    (path.key !== "led-processor-inputs" || (r.application === "led" && r.sources <= 4)) &&
     (path.key !== "nhd150" || (r.sourceResolution !== "4k60" && r.sources >= 2)) &&
     ((path.key !== "nhd0401" && path.key !== "nhd500-multiview") || (r.sources >= 2 && r.sources <= 4)) &&
     (path.key !== "nhd500" || r.sourceCustom))
@@ -308,6 +306,7 @@ export function wallFeedingModelCheck(r: WallRequirements, model = wallFeedingKe
   }
   if (r.application === "led") {
     if (r.feedPath === "led-processor-inputs") return "The processor takes the HDMI feeds directly and maps the picture to the LED cabinets.";
+    if (wallLedProcessorInputCount(r) > 1) return "Route one HDMI feed to each connected input. The LED processor selects the picture or composes the windows.";
     return "One processor input: the processor resamples the canvas to the cabinet array, so plan text size and 1:1 pixel detail around a wall that scales what it is sent.";
   }
   return "One canvas and the panels tile it: validate the display's loop depth and set panel tile mode at commissioning, because a single feed cannot switch one panel to its own source.";
@@ -338,9 +337,11 @@ export function wallFeedingAnswer(r: WallRequirements): string {
     case "group":
       return "A feed per looped group";
     default:
-      if (r.application === "led") return r.feedPath === "led-processor-inputs"
-        ? r.sources + " direct HDMI " + (r.sources === 1 ? "input" : "inputs") + " to the LED processor"
-        : "One HDMI canvas into the LED processor";
+      if (r.application === "led") {
+        const count = wallLedProcessorInputCount(r);
+        if (r.feedPath === "led-processor-inputs") return `${count} direct HDMI ${count === 1 ? "input" : "inputs"} to the LED processor`;
+        return count === 1 ? "One HDMI canvas into the LED processor" : `${count} HDMI feeds into the LED processor`;
+      }
       if (r.application === "projection") return "One projector, one input";
       return "One canvas, panels tile it";
   }
@@ -354,6 +355,7 @@ export function wallConnectionSummary(r: WallRequirements): string {
 }
 
 export function wallConnectionAspectChecks(r: WallRequirements, key = wallFeedPathKeyFor(r)): string[] {
+  if (wallLedProcessorInputCount(r, key) > 1) return [];
   const ledChecks = wallLedAspectChecks(r);
   if (ledChecks.length) return ledChecks;
   if (key !== "avoip-decoder" && key !== "nhd150" && key !== "nhd500" && key !== "nhd600") return [];

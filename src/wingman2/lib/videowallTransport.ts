@@ -1,7 +1,7 @@
 import { COPPER_ETHERNET_CHANNEL_METRES, PASSIVE_HDMI_PLANNING_METRES, HD_BASE_T_PROFILES, hdBaseTCheck, type AvVideoTiming } from "./avCableLimits";
 import { wallOptionWithVariant, wallQualifiedBuildId } from "./wallVariants";
 import { decideVideowall } from "./videowallDecision";
-import { wallWindowsPerDisplay } from "./wallFeedCapabilities";
+import { wallLedProcessorInputCount, wallWindowsPerDisplay } from "./wallFeedCapabilities";
 import {
   wallCanvasPlan,
   normalizeWallDesignMetadata,
@@ -472,13 +472,15 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
   // Every panel of a direct, looped or grouped wall gets its own link: a grouped
   // panel is either a feed's head end or a loop hop inside one.
   const directProcessor = r.application === "led" && (option ?? r.feedPath) === "led-processor-inputs";
+  const processorInputs = wallLedProcessorInputCount(r);
+  const multiInput = processorInputs > 1;
   const directLcd = r.application === "lcd-loop" && (option ?? r.feedPath) === "lcd-tile-input";
   const directProjector = r.application === "projection" && (option ?? r.feedPath) === "projector-direct-input";
   const displayCount = directProcessor ? 0 : r.application === "projection"
     ? wallProjectorCount(r)
     : r.application === "lcd-direct" || r.application === "lcd-loop" || r.application === "lcd-grouped"
       ? wallPanelCount(r)
-      : 1;
+      : processorInputs;
   const measuredFor = (id: string) => measuredRun(r.measuredRuns?.[id]);
 
   /** A decoder or matrix output at the wall: short HDMI locally, a drop when distributed. */
@@ -500,8 +502,9 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
       note: [link.note, `Check the aggregate bitrate of the streams selected for ${perDisplayWindows} windows on this receiver.`].filter(Boolean).join(" ") };
   }
 
-  const sourceLinks = Array.from({ length: directLcd || directProjector ? 0 : sourceCount }, (_, index) => {
-    const base = { id: quadEncoders ? `source-hdmi-${index + 1}` : `source-${index + 1}`, label: directProcessor ? `Source ${index + 1} to LED processor` : `Source ${index + 1}` };
+  const sourceLinks = Array.from({ length: directLcd || directProjector ? 0 : directProcessor ? processorInputs : sourceCount }, (_, index) => {
+    const base = { id: quadEncoders ? `source-hdmi-${index + 1}` : `source-${index + 1}`,
+      label: directProcessor ? `Source ${index + 1} to LED processor${multiInput ? ` input ${index + 1}` : ""}` : `Source ${index + 1}` };
     const measured = measuredFor(base.id);
     if (!distributed || quadEncoders) return hdmiLink({ ...base, group: "source", pixels: sourcePixels, refreshHz: sourceRefresh, runMetres: RACK_RUN_METRES, measured });
     const speed = plannedSpeed ?? speedFor(r, wallLinkBandwidthGbps(sourcePixels, sourceRefresh), networkHD500);
@@ -583,8 +586,11 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
     for (let index = 0; index < displayCount; index += 1) {
       displayLinks.push(headEnd({ id: `display-${index + 1}`, label: `Projector ${index + 1}` }, directProjector ? sourcePixels : displayPixels, directProjector ? sourceRefresh : DISPLAY_HZ));
     }
-  } else if (!directProcessor) {
-    displayLinks.push(headEnd({ id: "display-1", label: "LED processor" }, displayPixels, DISPLAY_HZ));
+  } else if (r.application === "led" && !directProcessor) {
+    for (let index = 1; index <= displayCount; index += 1) {
+      displayLinks.push(headEnd({ id: `display-${index}`, label: multiInput ? `LED processor input ${index}` : "LED processor" },
+        multiInput ? sourcePixels : displayPixels, multiInput ? sourceRefresh : DISPLAY_HZ));
+    }
   }
 
   for (const link of [...sourceLinks, ...encoderLinks, ...displayLinks]) {
@@ -596,7 +602,7 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
     const ethernet = /Cat6|Ethernet|GbE/i.test(link.cable);
     const hdmi = link.cable.includes("(passive)");
     const inputIndex = quadEncoders && isSource ? Number(link.id.split("-").at(-1)) - 1 : null;
-    const destination = directProcessor ? "LED processor" : inputIndex !== null
+    const destination = directProcessor ? link.label.replace(/^Source \d+ to /, "") : inputIndex !== null
       ? `${sourceUnit} ${Math.floor(inputIndex / 4) + 1} · HDMI input ${inputIndex % 4 + 1}`
       : link.group === "display" ? link.label : distributed ? sourceUnit : localUnit;
     const from = directProcessor ? `Source ${link.id.split("-").at(-1)}` : isSource ? link.label

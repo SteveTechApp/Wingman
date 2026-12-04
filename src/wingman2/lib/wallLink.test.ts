@@ -24,6 +24,13 @@ function handWritten(payload: unknown) {
 }
 
 describe("wall link", () => {
+  it("round-trips the number of HDMI feeds into the LED processor separately from sources", () => {
+    const led = wall({ application: "led", ledProcessorInputs: 3, sources: 8, network: "1g",
+      feedPath: "avoip-decoder", layout: "custom", windows: 3 });
+    expect(wallLinkBrief(wallLinkToken(led))).toMatchObject({ ledProcessorInputs: 3, sources: 8, windows: 3 });
+    expect(wallLinkBrief(handWritten({ application: "led", ledProcessorInputs: 5 }))).toBeNull();
+  });
+
   it("round-trips a shared canvas plan with sources outside its visible window count", () => {
     const design = wall({ application: "lcd-loop", sources: 24, layout: "custom", customMode: "fixed", windows: 2,
       network: "10g", feedPath: "nhd600", windowSources: { s0: 24, s1: 12, s2: 20 }, windowPositions: { s0: [5, 10, 55, 80] } });

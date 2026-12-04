@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MAX_WALL_SOURCES, type WallRequirements } from "../../lib/videowallOptions";
-import { FIXED_WINDOW_LIMIT, wallAllowsRepeatedSources, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedWindowLimit, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
+import { FIXED_WINDOW_LIMIT, wallAllowsRepeatedSources, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedWindowLimit, wallLedProcessorInputCount, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 import { wallEditableWindowPosition, wallVisualLayout, wallWindowsInPaintOrder } from "../../lib/videowallVisual";
 import { wallUsesFloatingWindows, wallWindowPlan, type WallWindowPosition } from "../../lib/wallWindowPlan";
 import { wallWizardCompatibleLayouts, wallWizardLayoutIsSelected, wallWizardLayoutPatch } from "../../lib/videowallWizard";
@@ -48,6 +48,7 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
   const activeLayout = compatibleLayouts.find(choice => wallWizardLayoutIsSelected(preview, choice));
   const perDisplay = wallWindowsPerDisplay(preview);
   const windowLimit = wallFeedWindowLimit(preview, preview.customMode);
+  const processorComposes = wallLedProcessorInputCount(preview) > 1;
   const canChangeDisplayCount = independent && (preview.network === "1g" || preview.network === "10g");
   const displayCounts = canChangeDisplayCount ? Array.from({ length: FIXED_WINDOW_LIMIT }, (_, index) => index + 1)
     .filter(count => count === 1 || (sourceCount >= 2 && wallFeedMatchesPictureGoal({ ...preview, windowsPerDisplay: count }, "multiview-per-panel"))) : [];
@@ -118,7 +119,7 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
           {compatibleLayouts.map(choice => <option key={choice.key} value={choice.key}>{choice.label}</option>)}
         </select>
       </label>}
-      {preview.layout === "custom" && windowLimit >= 2 && <label>
+      {preview.layout === "custom" && !processorComposes && windowLimit >= 2 && <label>
         Windows
         <select value={preview.windows} onChange={event => stage({ windows: Number(event.target.value) })}>
           {Array.from({ length: windowLimit - 1 }, (_, index) => index + 2).map(count => <option key={count} value={count}>{count}</option>)}
@@ -158,7 +159,7 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
           </select>
         </label>}
       </fieldset>
-      {(preview.layout === "custom" || floating) && <details>
+      {(!processorComposes && (preview.layout === "custom" || floating)) && <details>
         <summary>Window position and size</summary>
         <div className="vw-layout-sliders">
           {positionFields.map((field, index) => <label key={field}>

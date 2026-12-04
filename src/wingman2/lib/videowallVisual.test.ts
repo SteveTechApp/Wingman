@@ -28,6 +28,19 @@ describe("video wall elevation geometry", () => {
     expect(layout.pixelsLabel).toBe("Canvas 5120 × 1440");
   });
 
+  it("names the HDMI feeds when an LED processor composes multiple inputs", () => {
+    const layout = wallVisualLayout({
+      ...defaultWallRequirements,
+      application: "led",
+      layout: "custom",
+      windows: 3,
+      sources: 8,
+      ledProcessorInputs: 3,
+    });
+
+    expect(layout.caption).toContain("3 HDMI feeds enter the LED processor");
+  });
+
   it("draws one projection screen with the layout's windows", () => {
     const layout = wallVisualLayout({ ...defaultWallRequirements, application: "projection", layout: "quad", windows: 4 });
     expect(layout.mode).toBe("screen");

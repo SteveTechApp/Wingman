@@ -241,7 +241,7 @@ export function VideowallSizeFields({ requirements, panels, lcd, aspectWarning, 
         <strong>Canvas plan</strong>
         <p><b>{plan.headline}</b></p>
         <p>{plan.rationale}</p>
-        {plan.recommended === "per-panel" || plan.recommended === "match" ? null : (
+        {(plan.recommended === "fit" || plan.recommended === "fill") && (
           <p>
             {plan.recommended === "fit"
               ? <>Alternative — fill: {fillCrop}.</>

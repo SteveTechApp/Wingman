@@ -10,7 +10,7 @@ import {
   type WallDisplayFeed,
   type WallRequirements,
 } from "./videowallOptions";
-import { FIXED_WINDOW_LIMIT, wallWindowsPerDisplay } from "./wallFeedCapabilities";
+import { FIXED_WINDOW_LIMIT, wallLedProcessorInputCount, wallWindowsPerDisplay } from "./wallFeedCapabilities";
 import { wallPhysicalSize, type WallPhysicalSize } from "./wallPhysicalSize";
 import { wallUsesFloatingWindows, wallWindowKey, wallWindowLayer, wallWindowPosition, type WallWindowPosition } from "./wallWindowPlan";
 
@@ -216,6 +216,7 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
   const isIndependent = r.layout === "independent";
   const perDisplay = Math.max(1, Math.min(FIXED_WINDOW_LIMIT, Math.round(wallWindowsPerDisplay(r)) || 1));
   const count = isIndependent ? panels * perDisplay : Math.max(1, Math.round(Number(r.windows) || 1));
+  const processorInputs = wallLedProcessorInputCount(r);
   const subColumns = Math.ceil(Math.sqrt(perDisplay));
   const subRows = Math.ceil(perDisplay / subColumns);
   const grid = perDisplay > 1 ? { columns: columns * subColumns, rows: rows * subRows } : wallVisualWindowGrid(r, count);
@@ -314,7 +315,9 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
     : isIndependent
     ? `Each panel receives its own feed, so the wall behaves as ${panels} separate screens.`
     : r.application === "led"
-      ? "One composed canvas is mapped to the LED processor; cabinet layout and calibration are set downstream."
+      ? processorInputs > 1
+        ? `${processorInputs} HDMI feeds enter the LED processor. The processor selects the picture or composes the windows on one LED canvas.`
+        : "One composed canvas is mapped to the LED processor; cabinet layout and calibration are set downstream."
       : r.application === "projection"
         ? projectors > 1
           ? `${projectors} projectors each carry one slice of a ${aspectLabel} canvas; the windows are composed before the split.${unequalImages ? ` The images are unequal — ${imageSharesLabel} of the screen — so each carries the width it was given at the seam.` : ""}`

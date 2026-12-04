@@ -1,5 +1,5 @@
 import { wallLayoutChoices, type WallLayoutChoice } from "./videowallDecision";
-import { wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedWindowLimit, wallWindowsPerDisplay } from "./wallFeedCapabilities";
+import { wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedWindowLimit, wallLedProcessorInputCount, wallWindowsPerDisplay } from "./wallFeedCapabilities";
 import {
   defaultWallRequirements,
   wallProjectorCount,
@@ -115,7 +115,7 @@ export function wallWizardTechnologyPatch(
       ledCanvasWidth: defaultWallRequirements.ledCanvasWidth,
       ledCanvasHeight: defaultWallRequirements.ledCanvasHeight,
     } : {}),
-    ...(currentTechnology !== technology ? { feedPath: undefined, multiviewSelected: false, pictureGoal: undefined, windowsPerDisplay: undefined, displayRefresh: undefined } : {}),
+    ...(currentTechnology !== technology ? { feedPath: undefined, multiviewSelected: false, pictureGoal: undefined, windowsPerDisplay: undefined, displayRefresh: undefined, ledProcessorInputs: undefined } : {}),
   };
 }
 
@@ -149,14 +149,28 @@ const networkHdGroupLayout: WallLayoutChoice = {
   windows: 1,
 };
 
+const ledThreeWindowLayout: WallLayoutChoice = {
+  key: "led-three-windows",
+  value: "custom",
+  customMode: "fixed",
+  label: "Three windows",
+  detail: "Show three HDMI inputs together using the processor's layout.",
+  windows: 3,
+};
+
 export function wallWizardLayoutChoicesFor(requirements: WallRequirements): WallLayoutChoice[] {
   const choices = wallWizardLayoutChoices(requirements.application);
+  const ledInputs = wallLedProcessorInputCount(requirements);
+  if (ledInputs > 1) return choices.flatMap(choice => choice.key === "custom-fixed"
+    ? ledInputs >= 3 ? [ledThreeWindowLayout] : []
+    : [choice]);
   return wallSupportsNetworkHdDisplayGroups(requirements) ? [...choices, networkHdGroupLayout] : choices;
 }
 
 export function wallWizardLayoutIsSelected(requirements: WallRequirements, choice: WallLayoutChoice): boolean {
   return requirements.layout === choice.value
     && (!choice.customMode || requirements.customMode === choice.customMode)
+    && (choice.key !== ledThreeWindowLayout.key || requirements.windows === 3)
     && wallUsesNetworkHdDisplayGroups(requirements) === Boolean(choice.networkHdDisplayGroups);
 }
 

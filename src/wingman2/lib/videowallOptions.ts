@@ -2,7 +2,7 @@ import type { HdBaseTGeneration } from "./avCableLimits";
 import { AVOIP_CONTROLLER_REVIEW_THRESHOLD, AVOIP_CONTROLLER_SCALE_CHECK, AVOIP_NETWORK_CHECK } from "./avoipSizing";
 import { cleanDetailText, type WallLinkDetail } from "./wallLinkDetail";
 import type { WallSurveyReview } from "./wallSurveyReview";
-import { FIXED_WINDOW_LIMIT, FLOATING_WINDOW_LIMIT, restoredWallFeedPath, wallAllowsRepeatedSources, wallFeedAllowsDesign, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedNetworkFits, wallNhd150PresetLimit, wallWindowsPerDisplay, type WallFeedPathKey } from "./wallFeedCapabilities";
+import { FIXED_WINDOW_LIMIT, FLOATING_WINDOW_LIMIT, MAX_LED_PROCESSOR_INPUTS, restoredWallFeedPath, wallAllowsRepeatedSources, wallFeedAllowsDesign, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedNetworkFits, wallLedProcessorInputCount, wallNhd150PresetLimit, wallWindowsPerDisplay, type WallFeedPathKey } from "./wallFeedCapabilities";
 export { FIXED_WINDOW_LIMIT, FLOATING_WINDOW_LIMIT } from "./wallFeedCapabilities";
 import { wallWindowPlan, type WallWindowPosition } from "./wallWindowPlan";
 
@@ -55,6 +55,8 @@ export type WallRequirements = {
    * than being typed panel by panel. Unset falls back to one feed per row.
    */
   displayFeeds?: number;
+  /** Connected HDMI feeds into one LED processor. */
+  ledProcessorInputs?: number;
   /** Require presets for routing to individual NetworkHD decoders or display groups. */
   networkHdDisplayGroups?: true;
   sources: number;
@@ -501,7 +503,8 @@ export function wallResolutionSummary(r: WallRequirements): {
   const scaleY = target.height / source.height;
   const scale = Math.min(scaleX, scaleY);
   const perDisplayWindows = wallWindowsPerDisplay(r);
-  const native = perDisplayWindows === 1 && target.width === source.width && target.height === source.height;
+  const processorInputs = wallLedProcessorInputCount(r);
+  const native = processorInputs <= 1 && perDisplayWindows === 1 && target.width === source.width && target.height === source.height;
   const targetLabel = r.layout === "independent"
     ? "each screen"
     : r.application === "projection"
@@ -515,7 +518,9 @@ export function wallResolutionSummary(r: WallRequirements): {
     ? `${pixels(source)} source (${SOURCE_RATE_LABELS[r.sourceResolution]} timing)`
     : `${pixels(source)} source`;
   const uniform = Math.abs(scaleX - scaleY) < 0.01;
-  const mapping = perDisplayWindows > 1
+  const mapping = processorInputs > 1
+    ? `The LED processor maps ${processorInputs} HDMI feeds onto a ${pixels(canvas)} canvas. Verify each input timing and scaling mode.`
+    : perDisplayWindows > 1
     ? `Each LCD receives ${pixels(display)}${r.displayRefresh ? ` at ${r.displayRefresh} Hz` : ""}. Its ${perDisplayWindows} windows each scale to their assigned area.`
     : native
     ? `${sourceText} maps 1:1 to ${targetLabel}.`
@@ -567,7 +572,7 @@ export type WallCanvasPlan = {
   source: { width: number; height: number };
   /** True when the array total exceeded a single 4K canvas. */
   scaled: boolean;
-  recommended: "per-panel" | "match" | "fit" | "fill";
+  recommended: "per-panel" | "processor" | "match" | "fit" | "fill";
   /** Whole source visible, with bars on the short side. */
   fit: { visible: { width: number; height: number }; bars: { horizontal: number; vertical: number } };
   /** Canvas filled edge to edge, with pixels lost on the long side. */
@@ -602,6 +607,7 @@ export function wallCanvasPlan(r: WallRequirements): WallCanvasPlan {
   const source = wallSourcePixels(r);
   const independent = r.application === "lcd-direct" && r.layout === "independent";
   const perDisplayWindows = wallWindowsPerDisplay(r);
+  const processorInputs = wallLedProcessorInputCount(r);
   // A grouped wall programs one canvas per feed, so the plan is sized on the
   // largest feed: that slice is what one head-end output has to carry, and the
   // array total is a number no single output ever sees.
@@ -662,7 +668,7 @@ export function wallCanvasPlan(r: WallRequirements): WallCanvasPlan {
   // The rep can choose the mapping after seeing both costs; without a choice
   // the window count still picks the safer default.
   const chosen = r.mapping === "fit" || r.mapping === "fill" ? r.mapping : null;
-  const recommended: WallCanvasPlan["recommended"] = independent
+  const recommended: WallCanvasPlan["recommended"] = processorInputs > 1 ? "processor" : independent
     ? "per-panel"
     : sameShape(canvas, source)
       ? "match"
@@ -675,14 +681,16 @@ export function wallCanvasPlan(r: WallRequirements): WallCanvasPlan {
     ? `${fill.crop.vertical} px cropped top and bottom`
     : `${fill.crop.horizontal} px cropped left and right`;
   const panelText = perPanel ? `each panel ${pixels(perPanel)}` : null;
-  const headline = recommended === "per-panel"
+  const headline = recommended === "processor" ? `LED canvas ${pixels(canvas)} · ${processorInputs} HDMI feeds` : recommended === "per-panel"
     ? `Per-panel feeds ${pixels(canvas)} · ${columns * rows} screens`
     : [
       `${largestFeed ? "Programmed feed canvas" : "Recommended canvas"} ${pixels(canvas)}`,
       scaleDown ? `native array ${pixels(native)}` : null,
       panelText,
     ].filter(Boolean).join(" · ");
-  const rationale = recommended === "per-panel"
+  const rationale = recommended === "processor"
+    ? "Set scaling and input mapping at the LED processor. Confirm the timing and aspect ratio of each connected HDMI feed."
+    : recommended === "per-panel"
     ? perDisplayWindows > 1
       ? `Each ${pixels(perPanel!)} LCD feed composes ${perDisplayWindows} windows. Verify fit, crop and legibility in each window.`
       : `Every panel takes its own source, so each one runs at ${pixels(perPanel!)} with no canvas fit or crop.`
@@ -693,7 +701,7 @@ export function wallCanvasPlan(r: WallRequirements): WallCanvasPlan {
         : fill.crop.vertical > 0
           ? `Fill the canvas edge to edge, cropping ${fill.crop.vertical} px top and bottom.`
           : `Fill the canvas edge to edge, cropping ${fill.crop.horizontal} px left and right.`;
-  const text = recommended === "per-panel"
+  const text = recommended === "processor" ? `${headline}. ${rationale}` : recommended === "per-panel"
     ? perDisplayWindows > 1
       ? `Run ${columns * rows} separate ${pixels(perPanel!)} panel feeds with ${perDisplayWindows} windows on each LCD.`
       : `Run ${columns * rows} separate panel feeds at ${pixels(perPanel!)} each; no canvas fit or crop.`
@@ -735,6 +743,7 @@ export function wallAspectWarning(r: WallRequirements): string | null {
 
 /** A single decoder output has to map its complete picture to the wall. */
 export function wallSingleDecoderAspectChecks(r: WallRequirements, floatingMultiview: boolean): string[] {
+  if (wallLedProcessorInputCount(r) > 1) return [];
   const lcd = r.application === "lcd-loop";
   if ((!lcd && r.application !== "led") || r.layout === "independent") return [];
   const { standard, label } = wallCanvasAspect(r);
@@ -762,6 +771,13 @@ export function validateWallRequirements(r: WallRequirements, { allowUnresolvedL
     if (!Number.isInteger(value) || value < 1 || value > max) errors.push(`${label} must be a whole number from 1 to ${max}.`);
   }
   if (r.pictureGoal !== undefined && !["single", "multiple", "independent"].includes(r.pictureGoal)) errors.push("Choose a valid picture layout goal.");
+  if (r.application === "led" && r.ledProcessorInputs !== undefined) {
+    if (!Number.isInteger(r.ledProcessorInputs) || r.ledProcessorInputs < 1 || r.ledProcessorInputs > MAX_LED_PROCESSOR_INPUTS) {
+      errors.push("Choose one to four HDMI feeds into the LED processor.");
+    } else if (!allowUnresolvedLayout && r.ledProcessorInputs > r.sources) {
+      errors.push("Add enough sources for the selected LED processor feeds, or reduce the feed count.");
+    }
+  }
   if (r.windowsPerDisplay !== undefined && (!Number.isInteger(r.windowsPerDisplay) || r.windowsPerDisplay < 1 || r.windowsPerDisplay > FIXED_WINDOW_LIMIT)) {
     errors.push(`Windows per display must be a whole number from 1 to ${FIXED_WINDOW_LIMIT}.`);
   }
@@ -808,6 +824,7 @@ export function validateWallRequirements(r: WallRequirements, { allowUnresolvedL
 
 export function wallLedAspectChecks(r: WallRequirements): string[] {
   if (r.application !== "led" || wallCanvasAspect(r).standard) return [];
+  if (wallLedProcessorInputCount(r) > 1) return ["Confirm scaling and aspect ratio for each processor input and window, then verify the result on the LED canvas."];
   const nativeContent = r.sourceCustom && r.sourceWidth === r.ledCanvasWidth && r.sourceHeight === r.ledCanvasHeight;
   if (nativeContent) {
     const pixels = r.ledCanvasWidth + " × " + r.ledCanvasHeight;
@@ -823,7 +840,9 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
   const direct = r.application === "lcd-direct";
   const perDisplayWindows = wallWindowsPerDisplay(r);
   const perDisplayMultiview = perDisplayWindows > 1;
-  const decoderFeeds = direct ? panels : r.application === "lcd-grouped" ? wallDisplayFeedCount(r) : 1;
+  const processorInputs = wallLedProcessorInputCount(r);
+  const processorComposes = processorInputs > 1;
+  const decoderFeeds = direct ? panels : r.application === "lcd-grouped" ? wallDisplayFeedCount(r) : processorInputs || 1;
   const composed = !direct;
   const multiview = r.windows > 1 && r.layout !== "independent";
   const repeatsSources = multiview && r.windows > r.sources &&
@@ -860,16 +879,21 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
     ...(canvasPlan.recommended === "match" && !canvasPlan.scaled ? [] : [`Canvas plan: ${canvasPlan.text}`]),
     ...(r.application === "lcd-loop" ? ["Validate the display model's tile mode, loop interface, maximum chain length and bezel setup. One feed cannot independently switch panel sources."] : []),
     ...(r.application === "led" ? ["Confirm the exact LED processor input timing and pixel canvas. The processor retains LED mapping, receiving-card configuration and calibration; a 4K60 source is not proof of 4K60 processor input support."] : []),
+    ...(processorComposes ? [`Confirm ${processorInputs} usable HDMI inputs on the selected LED processor. Verify switching and the required simultaneous windows on that model.`] : []),
     ...(r.application === "led" ? ["Confirm the processor's accepted HDMI timing and EDID separately from its cabinet pixel map. Validate the exact decoder mode, refresh and chroma for custom inputs."] : []),
     ...(r.application === "projection" ? ["Match projector native resolution, aspect ratio and text legibility. Lens geometry, warping and edge blending are outside this single-projector design."] : []),
   ];
   function option(id: string, title: string, summary: string, equipment: WallEquipment[], path: string[], checks: string[], blockers: string[], sources: WallOption["sources"]): WallOption {
-    const decoderAspectChecks = ["nhd120", "nhd150", "nhd500", "nhd600"].includes(id)
+    const decoderAspectChecks = !processorComposes && ["nhd120", "nhd150", "nhd500", "nhd600"].includes(id)
       ? wallSingleDecoderAspectChecks(r, id === "nhd150")
       : [];
     const canvasChecks = decoderAspectChecks.length ? decoderAspectChecks : aspectWarning ? [aspectWarning] : [];
     const feedBlockers = [
       ...(!wallFeedAllowsDesign(r, id) ? ["Uses a different feed from the one selected in Connection."] : []),
+      ...(processorComposes && !["led-processor-inputs", "mx-0404-scl", "mx-0812-scl", "nhd120", "nhd500", "nhd600"].includes(id)
+        ? ["This equipment path ends in one HDMI feed. Choose a route with a separate output for each LED processor input."] : []),
+      ...(processorComposes && (r.windows > processorInputs || r.layout === "custom" && r.customMode === "floating")
+        ? ["Choose a processor layout within the connected HDMI input count."] : []),
       ...(perDisplayMultiview && id !== "nhd150" && id !== "nhd600" ? ["This design cannot compose a separate multiview picture for each LCD."] : []),
       ...(r.pictureGoal === "multiple" && !multiview ? ["Choose a multiview layout in Connection."] : []),
       ...(requires4k60Lcd && id === "nhd120"
@@ -889,7 +913,10 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
       ...(endpointPorts >= AVOIP_CONTROLLER_REVIEW_THRESHOLD ? [AVOIP_CONTROLLER_SCALE_CHECK] : []),
       ...(switchAllowance ? [`Switch allowance: at least ${endpointPorts} ${switchAllowance.speed} AV endpoint ports. ${switchAllowance.scope}`] : []),
     ] : [];
-    return { id, title, summary, equipment, ...(switchAllowance ? { switchAllowance } : {}), path: [...path, r.application === "led" && id !== "led-processor-inputs" ? `HDMI → ${destination}` : destination], checks: [...checks, ...canvasChecks, ...networkChecks, ...common], blockers: [...invalid, ...feedBlockers, ...blockers], sources };
+    const output = r.application === "led" && id !== "led-processor-inputs"
+      ? `${processorComposes ? `${processorInputs} HDMI feeds` : "HDMI"} → ${destination}`
+      : destination;
+    return { id, title, summary, equipment, ...(switchAllowance ? { switchAllowance } : {}), path: [...path, output], checks: [...checks, ...canvasChecks, ...networkChecks, ...common], blockers: [...invalid, ...feedBlockers, ...blockers], sources };
   }
   const directProjector = option("projector-direct-input", "Direct HDMI to projector", "One local source feeds one projector.", [], ["Local HDMI source"],
       ["Verify that the projector accepts the source timing and that the HDMI link meets the installed distance."],
@@ -919,9 +946,8 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
       ["Confirm the exact processor model, usable HDMI inputs, accepted timings and scaling modes.",
         ...(multiview ? ["Confirm that the processor can display the requested windows simultaneously and scale each window, including picture-in-picture if required."]
           : r.sources > 1 ? ["Confirm the processor can switch between all connected sources at the required timing."] : [])],
-      [...(r.sources > 4 ? ["This direct connection supports up to four HDMI feeds in the builder. Use upstream switching or composition for more sources."] : []),
-        ...(r.sourceLocation !== "local" || (r.network !== "none" && r.network !== "any") ? ["Direct HDMI requires local sources without AV-over-IP."] : []),
-        ...(!["single", "split", "quad"].includes(r.layout) ? ["Confirm a custom processor design or select a single picture, split view or quad view."] : [])],
+      [...(r.sources > MAX_LED_PROCESSOR_INPUTS || r.sources !== processorInputs ? ["Direct HDMI needs one processor input per source. Use upstream switching to serve more sources."] : []),
+        ...(r.sourceLocation !== "local" || (r.network !== "none" && r.network !== "any") ? ["Direct HDMI requires local sources without AV-over-IP."] : [])],
       [],
     )];
   }
@@ -931,7 +957,7 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
       ? [`This option requires a dedicated ${speed === "1g" ? "1GbE" : "10GbE"} AV network; change the network requirement to consider it.`] : [];
   }
   const matrix = (sku: string, inputs: number, outputs: number): WallOption => option(
-    sku.toLowerCase(), sku, `Local ${inputs}-input / ${outputs}-output scaling matrix with video-wall processing.`,
+    sku.toLowerCase(), sku, processorComposes ? `Route sources to ${processorInputs} HDMI outputs and compose the wall at the LED processor.` : `Local ${inputs}-input / ${outputs}-output scaling matrix with video-wall processing.`,
     [product(sku, 1, r.feedPath === "scl-multiview" ? "Preset multiview on a shared HDMI output" : "Local switching, scaling and wall processing")],
     ["Local HDMI sources", sku + (r.feedPath === "scl-multiview" ? " · use one of mirrored outputs 1–4" : "")],
     [sku === "MX-0812-SCL" ? "Multiview uses up to four sources and is mirrored on outputs 1–4. Rotation is specified on outputs 9–12; validate operating mode and output allocation."
@@ -941,7 +967,7 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
       ...(decoderFeeds > outputs ? [`${decoderFeeds} display feeds exceed ${outputs} physical outputs.`] : []),
       ...(r.sourceLocation === "distributed" ? ["Remote source transport is not included in this local HDMI option."] : []),
       ...(r.windows > 4 && multiview ? ["This option is limited to four simultaneous sources."] : []),
-      ...(custom ? ["Free-placement window requirements need model-specific validation; use a native multiview option below."] : []),
+      ...(custom && !processorComposes ? ["Free-placement window requirements need model-specific validation; use a native multiview option below."] : []),
       ...(divided > 1 && multiview ? [`${divided} projectors each need their own slice; this local matrix splits one selected picture across its outputs, not a composed multi-window layout.`] : []),
       ...(divided > 1 && divided > outputs ? [`${divided} projectors exceed ${outputs} physical outputs.`] : []),
       ...(direct && multiview ? ["Simultaneous multiview composition and per-panel cropping need a confirmed mode/cascade design. Consider a looped wall or a dedicated composition stage."] : []),
@@ -968,20 +994,22 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
     ...(!r.feedPath && directProjector.blockers.length === 0 ? [directProjector] : []),
     ...FIXED_LOCAL_MATRICES.map(({ sku, inputs, outputs }) => matrix(sku, inputs, outputs)),
     option("nhd500",
-      r.application === "led" ? "NetworkHD 500 / 500-E · single feed to LED processor" : "NetworkHD 500 · receiver per display",
-      r.application === "led" ? "One NetworkHD decoder sends HDMI to the LED processor over a 1GbE design." : "A 1GbE distribution design for independent panels or a combined wall image.",
-      [tx500, product("NHD-500-E-RX", decoderFeeds, "One JPEG 2000 decoder per display feed"), control],
+      r.application === "led" ? "NetworkHD 500 / 500-E · LED processor feeds" : "NetworkHD 500 · receiver per display",
+      r.application === "led" ? "Each NetworkHD decoder sends one HDMI feed to the LED processor over 1GbE." : "A 1GbE distribution design for independent panels or a combined wall image.",
+      [tx500, product("NHD-500-E-RX", decoderFeeds, r.application === "led" ? "One JPEG 2000 decoder per LED processor input" : "One JPEG 2000 decoder per display feed"), control],
       ["Source → 500-series encoder", "Managed 1GbE AV network", `${decoderFeeds} × 500-series receivers`],
       ["Published wall capacity is 16 × 16 with bezel adjustment and rotation. Provide a managed AV switch, PoE budget and multicast/uplink design.", "The standard 500-series receiver does not natively compose a multiview canvas.", "NetworkHD 500 endpoints are API-controllable through a supported controller; confirm the customer's API transport and commands."],
-      [...networkBlock("1g"), ...(multiview || custom ? ["Add an external multiview stage; a standard NHD-500 receiver alone cannot compose these windows."] : []), ...sliceBlockers],
+      [...networkBlock("1g"), ...(!processorComposes && (multiview || custom) ? ["Add an external multiview stage; a standard NHD-500 receiver alone cannot compose these windows."] : []), ...sliceBlockers],
       [source("NetworkHD 500-E", "global/product/nhd-500-e/"), source("NetworkHD 500 v2", "global/product/nhd-500-tx-rx-v2/")]),
-    option("nhd120", "NetworkHD 100 · decoder per display", "A 1GbE decoder path for source timing up to 4K30, with one receiver for each LCD panel.",
-      [product("NHD-120-TX", r.sources, "One NetworkHD 100 encoder per source"), product("NHD-120-RX", decoderFeeds, "One API-controllable decoder per display feed"), control],
+    option("nhd120", r.application === "led" ? "NetworkHD 100 · LED processor feeds" : "NetworkHD 100 · decoder per display",
+      r.application === "led" ? "Each receiver sends one HDMI feed to the LED processor." : "A 1GbE decoder path for source timing up to 4K30, with one receiver for each LCD panel.",
+      [product("NHD-120-TX", r.sources, "One NetworkHD 100 encoder per source"), product("NHD-120-RX", decoderFeeds,
+        r.application === "led" ? "One API-controllable decoder per LED processor input" : "One API-controllable decoder per display feed"), control],
       ["NetworkHD 100 encoders at the sources", "Managed 1GbE AV network", `${decoderFeeds} × NHD-120-RX decoders`],
       ["NetworkHD 100 supports source timing up to 4K30. Published NHD-120-RX bezel and rotation guidance conflicts. Confirm the exact model, firmware and wall mode with WyreStorm. Verify display-side compensation when needed.", "NetworkHD endpoints are API-controllable through a supported controller; confirm the customer's API transport and commands."],
       [...networkBlock("1g"), ...(r.sourceResolution === "4k60" ? ["NHD-120-RX is a 4K30 decoder; it does not meet a 4K60 source requirement."] : []),
         ...(sourceCustom ? ["This decoder path is for standard supported timings; confirm a custom canvas with the selected model before specifying it."] : []),
-        ...(multiview || custom ? ["A standard NHD-120-RX decodes one source; use a supported multiview compositor for simultaneous windows."] : []), ...sliceBlockers],
+        ...(!processorComposes && (multiview || custom) ? ["A standard NHD-120-RX decodes one source; use a supported multiview compositor for simultaneous windows."] : []), ...sliceBlockers],
       [source("NHD-120-RX", "global/product/nhd-120-rx/"), source("NHD-120-TX", "global/product/nhd-120-tx/")]),
     option("nhd150", "NHD-150-RX · low-bandwidth multiview", perDisplayMultiview ? `${perDisplayWindows} windows on each of ${panels} independently fed LCDs.` : "A composed output for a tiled LCD loop, LED processor or projector using compatible 120-series sources.",
       [product(r.sourceLocation === "local" ? "NHD-124-TX" : "NHD-120-TX", r.sourceLocation === "local" ? Math.ceil(r.sources / 4) : r.sources, r.sourceLocation === "local" ? "Four local source inputs per encoder" : "One encoder per remote source"), product("NHD-150-RX", perDisplayMultiview ? panels : 1, "Multiview receiver / compositor per display feed"), control],
@@ -997,18 +1025,19 @@ export function assessVideowallOptions(r: WallRequirements): WallOption[] {
       ...(perDisplayMultiview && perDisplayWindows > r.sources ? ["NHD-150-RX needs a distinct source for each requested window on a display."] : [])],
       [source("NHD-150-RX", "global/product/nhd-150-rx/"), source("NHD-124-TX", "global/product/nhd-124-tx/")]),
     { ...option("nhd600",
-      r.application === "led" && r.layout === "single" ? "NetworkHD 600 · single picture" : "NetworkHD 600 · SDVoE multiview",
-      r.application === "led" && r.layout === "single" ? "A 10GbE design with one HDMI feed to the LED processor." : perDisplayMultiview
+      processorComposes ? "NetworkHD 600 · LED processor feeds" : r.application === "led" && r.layout === "single" ? "NetworkHD 600 · single picture" : "NetworkHD 600 · SDVoE multiview",
+      processorComposes ? "Each 10GbE receiver sends one routed HDMI feed to the LED processor." : r.application === "led" && r.layout === "single" ? "A 10GbE design with one HDMI feed to the LED processor." : perDisplayMultiview
         ? `${perDisplayWindows} windows on each of ${panels} independently fed LCDs.` : `A 10GbE option for source routing and up to ${FIXED_WINDOW_LIMIT} windows per decoder HDMI output.`,
       [product("NHD-600-TRX", r.sources + decoderFeeds, `${r.sources} source units + ${decoderFeeds} dedicated receiver units`), control],
       ["600-series source units", "Managed 10GbE AV network", `${decoderFeeds} dedicated receive units`],
-      [`Validate stream scaling, window geometry and processing latency against the exact firmware when using up to ${FIXED_WINDOW_LIMIT} windows per decoder.`,
+      [processorComposes ? "Confirm the output timing of each receive unit at the processor's HDMI input."
+        : `Validate stream scaling, window geometry and processing latency against the exact firmware when using up to ${FIXED_WINDOW_LIMIT} windows per decoder.`,
         ...(repeatsSources ? [`Confirm the source assignments and preset recall for ${r.windows} windows using ${r.sources} distinct sources.`] : []),
         ...(direct ? [`${panels} independent LCD feeds provide theoretical capacity for ${panels * FIXED_WINDOW_LIMIT} window positions at up to ${FIXED_WINDOW_LIMIT} per decoder. Size encoders from the distinct source count. Confirm any per-panel multiview presets and source assignments.`] : []),
-        ...(r.application === "led" ? ["For designs with multiple LED processor inputs, confirm one composed feed per decoder output and verify the processor input mapping. This estimate uses one HDMI input."] : []),
+        ...(processorComposes ? ["Route a source to each receiver and verify the processor input assignment and source switching with the controller."] : []),
         "Use dedicated TX and RX roles for this estimate; do not rely on simultaneous encoding while decoding multiview. Confirm supported wall dimensions, synchronisation and rotation for a per-panel build.", "The NetworkHD 600 API can control the transceivers; confirm the customer's API integration and required commands.",
-        ...(custom && r.customMode === "fixed" ? ["Window placement is recalled from a fixed layout using X/Y pixel coordinates; confirm the saved-layout workflow on the exact 600-series unit."] : [])],
-      [...networkBlock("10g"), ...(decoderFeeds > 1 && (multiview || custom) ? ["A synchronised multiview canvas spanning multiple decoder feeds needs a validated composition/distribution design."] : []),
+        ...(!processorComposes && custom && r.customMode === "fixed" ? ["Window placement is recalled from a fixed layout using X/Y pixel coordinates; confirm the saved-layout workflow on the exact 600-series unit."] : [])],
+      [...networkBlock("10g"), ...(!processorComposes && decoderFeeds > 1 && (multiview || custom) ? ["A synchronised multiview canvas spanning multiple decoder feeds needs a validated composition/distribution design."] : []),
       ...sliceBlockers,
       ...(perDisplayMultiview && (resolution.display.width > 4096 || resolution.display.height > 2160) ? ["This NetworkHD 600 build does not provide the requested per-display resolution beyond 4096 × 2160."] : []),
       ...((custom || perDisplayMultiview) && r.customMode === "floating" ? ["NetworkHD 600 uses configured window positions in recalled layouts. Choose NHD-150-RX for live floating windows."] : [])],

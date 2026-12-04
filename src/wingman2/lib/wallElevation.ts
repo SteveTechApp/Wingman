@@ -150,7 +150,7 @@ export function wallMountingHeightMm(requirements: WallRequirements) {
  */
 export function wallElevationOverlay(requirements: WallRequirements): WallElevationOverlay | null {
   const plan = wallCanvasPlan(requirements);
-  if (plan.recommended === "per-panel") return null;
+  if (plan.recommended === "per-panel" || plan.recommended === "processor") return null;
   if (sameShape(plan.canvas.width / plan.canvas.height, plan.source.width / plan.source.height)) return null;
 
   const fill = plan.recommended === "fill";
