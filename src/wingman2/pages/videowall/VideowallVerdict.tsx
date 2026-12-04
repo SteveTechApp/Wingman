@@ -92,12 +92,18 @@ export function VideowallVerdict({ decision, selected, requirements, extraChecks
                 <td>{item.role}</td>
               </tr>
             ))}
+            {selected.switchAllowance && <tr>
+              <td>To be sized</td>
+              <th scope="row">Managed {selected.switchAllowance.speed} AV switching</th>
+              <td>At least {selected.switchAllowance.endpointPorts} AV endpoint ports, plus controller, management and any uplink ports.</td>
+            </tr>}
           </tbody>
         </table>
       </div>
       <p className="vw-builder-note">
         Allow separately for displays, power, cables, transport, mounting and control programming.
-        {requirements.network !== "none" && " Confirm network switch provision where the selected path uses an AV network."}
+        {selected.switchAllowance ? ` ${selected.switchAllowance.scope}`
+          : requirements.network !== "none" && " Confirm network switch provision where the selected path uses an AV network."}
         {selected.equipment.some((item) => item.sku.startsWith("NHD-500-")) && " Confirm encoder and receiver ordering codes with the local catalogue."}
       </p>
     </div>

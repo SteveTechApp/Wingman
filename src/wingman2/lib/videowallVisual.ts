@@ -10,7 +10,9 @@ import {
   type WallDisplayFeed,
   type WallRequirements,
 } from "./videowallOptions";
+import { FIXED_WINDOW_LIMIT, wallWindowsPerDisplay } from "./wallFeedCapabilities";
 import { wallPhysicalSize, type WallPhysicalSize } from "./wallPhysicalSize";
+import { wallUsesFloatingWindows, wallWindowKey, wallWindowLayer, wallWindowPosition, type WallWindowPosition } from "./wallWindowPlan";
 
 /**
  * Geometry for the wall elevation drawing. The component owns the SVG; this
@@ -22,6 +24,12 @@ export type WallVisualMode = "panels" | "canvas" | "screen";
 
 export type WallVisualWindow = {
   index: number;
+  key: string;
+  panel: number;
+  slot: number;
+  position?: WallWindowPosition;
+  layer?: number;
+  output?: { column: number; row: number; columns: number; rows: number };
   column: number;
   row: number;
   columns: number;
@@ -30,6 +38,50 @@ export type WallVisualWindow = {
   label: string;
   tone: number;
 };
+
+export function wallVisualWindowPosition(window: WallVisualWindow): WallWindowPosition {
+  if (window.position) return window.position;
+  const columns = window.columns / (window.output?.columns ?? 1);
+  const rows = window.rows / (window.output?.rows ?? 1);
+  return [(window.column % columns) * 100 / columns, (window.row % rows) * 100 / rows, 100 / columns, 100 / rows];
+}
+
+export function wallEditableWindowPosition(window: WallVisualWindow): WallWindowPosition {
+  const [left, top, width, height] = wallVisualWindowPosition(window);
+  if (window.position) return window.position;
+  return [Math.floor(left), Math.floor(top), Math.floor(width), Math.floor(height)];
+}
+
+/** SVG draws the last window on top. Keep slot order as the fallback for older layouts. */
+export function wallWindowsInPaintOrder(windows: readonly WallVisualWindow[]): readonly WallVisualWindow[] {
+  if (!windows.some(window => window.layer !== undefined)) return windows;
+  return [...windows].sort((left, right) => left.panel - right.panel ||
+    (left.layer ?? left.slot + 1) - (right.layer ?? right.slot + 1) || left.slot - right.slot);
+}
+
+export function wallFloatingWindowFill(tone: number): string {
+  const colours = ["#143e49", "#17374d", "#1b3353", "#153d3b", "#153d35", "#153b49"];
+  return colours[tone % colours.length];
+}
+
+/** One window's geometry in drawing coordinates, used in the editor and exports. */
+export function wallVisualWindowBox(window: WallVisualWindow, wall: { width: number; height: number }) {
+  const [left, top, width, height] = wallVisualWindowPosition(window);
+  const outputWidth = wall.width / (window.output?.columns ?? 1);
+  const outputHeight = wall.height / (window.output?.rows ?? 1);
+  const cellWidth = outputWidth * width / 100;
+  const cellHeight = outputHeight * height / 100;
+  const span = Math.min(cellWidth, cellHeight);
+  const inset = Math.min(span * 0.2, Math.max(3, span * 0.03));
+  return {
+    x: outputWidth * ((window.output?.column ?? 0) + left / 100) + inset,
+    y: outputHeight * ((window.output?.row ?? 0) + top / 100) + inset,
+    width: cellWidth - 2 * inset,
+    height: cellHeight - 2 * inset,
+    radius: Math.min(10, cellWidth * 0.04),
+    labelSize: window.layer === undefined ? Math.max(14, Math.min(58, span * 0.18)) : Math.min(58, span * 0.18),
+  };
+}
 
 /**
  * One projector's image on a projection screen. A blended screen is one
@@ -118,6 +170,7 @@ export function wallVisualWindowGrid(r: WallRequirements, count: number): { colu
   if (r.layout === "single") return { columns: 1, rows: 1 };
   if (r.layout === "split") return { columns: 2, rows: 1 };
   if (r.layout === "quad") return { columns: 2, rows: 2 };
+  if (r.layout === "eight") return { columns: 4, rows: 2 };
   if (r.layout === "nine") return { columns: 3, rows: 3 };
   const balancedColumns = Math.max(1, Math.ceil(Math.sqrt(count)));
   const columns = r.application === "led" ? balancedColumns : Math.min(Math.max(1, r.columns), balancedColumns);
@@ -161,8 +214,11 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
   const canvas = wallCanvasPixels(r);
   const display = wallDisplayPixels(r);
   const isIndependent = r.layout === "independent";
-  const count = isIndependent ? panels : Math.max(1, Math.round(Number(r.windows) || 1));
-  const grid = wallVisualWindowGrid(r, count);
+  const perDisplay = Math.max(1, Math.min(FIXED_WINDOW_LIMIT, Math.round(wallWindowsPerDisplay(r)) || 1));
+  const count = isIndependent ? panels * perDisplay : Math.max(1, Math.round(Number(r.windows) || 1));
+  const subColumns = Math.ceil(Math.sqrt(perDisplay));
+  const subRows = Math.ceil(perDisplay / subColumns);
+  const grid = perDisplay > 1 ? { columns: columns * subColumns, rows: rows * subRows } : wallVisualWindowGrid(r, count);
   const lcdAspect = wallCanvasAspect(r);
   const ratio = lcd ? lcdAspect.ratio : canvas.width / canvas.height;
   const aspectLabel = lcd ? lcdAspect.label : aspectLabelFor(canvas.width, canvas.height);
@@ -176,17 +232,30 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
   height = Math.max(1, height);
 
   const sources = Math.max(1, Math.round(Number(r.sources) || 1));
+  const floating = wallUsesFloatingWindows(r);
   const windows: WallVisualWindow[] = Array.from({ length: count }, (_, index) => {
-    const column = index % grid.columns;
-    const row = Math.floor(index / grid.columns);
+    const panel = isIndependent ? Math.floor(index / perDisplay) : 0;
+    const slot = isIndependent ? index % perDisplay : index;
+    const key = wallWindowKey(isIndependent, panel, slot);
+    const column = perDisplay > 1 ? (panel % columns) * subColumns + slot % subColumns : index % grid.columns;
+    const row = perDisplay > 1 ? Math.floor(panel / columns) * subRows + Math.floor(slot / subColumns) : Math.floor(index / grid.columns);
+    const pickedSource = r.windowSources?.[key];
+    const assigned = typeof pickedSource === "number" && Number.isInteger(pickedSource) && pickedSource >= 0;
+    const source = assigned ? (pickedSource <= sources ? pickedSource : 0) : perDisplay > 1 ? 0 : index % sources + 1;
     return {
       index,
+      key,
+      panel,
+      slot,
+      position: r.layout === "custom" || floating ? wallWindowPosition(r.windowPositions?.[key]) : undefined,
+      layer: floating ? wallWindowLayer(r.windowLayers?.[key], slot + 1) : undefined,
+      output: floating && isIndependent ? { columns, rows, column: panel % columns, row: Math.floor(panel / columns) } : undefined,
       column,
       row,
       columns: grid.columns,
       rows: grid.rows,
-      label: String((index % sources) + 1),
-      tone: index % 6,
+      label: source > 0 ? String(source) : "",
+      tone: (source > 0 && assigned ? source - 1 : index) % 6,
     };
   });
 
@@ -224,7 +293,7 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
     ? feeds.reduce((best, feed) => (feed.pixels.width * feed.pixels.height > best.pixels.width * best.pixels.height ? feed : best), feeds[0])
     : null;
   const pixelsLabel = isIndependent
-    ? `Each panel ${display.width} × ${display.height}`
+    ? `Each panel ${display.width} × ${display.height}${r.displayRefresh ? ` at ${r.displayRefresh} Hz` : ""}`
     : r.application === "projection"
       ? projectors > 1
         ? `Canvas ${canvas.width} × ${canvas.height} · each projector ${display.width} × ${display.height}`
@@ -232,7 +301,7 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
       : largestFeed
         ? `Largest feed ${largestFeed.pixels.width} × ${largestFeed.pixels.height}`
         : `Canvas ${canvas.width} × ${canvas.height}`;
-  const windowLabel = `${count} window${count === 1 ? "" : "s"}`;
+  const windowLabel = perDisplay > 1 ? `${perDisplay} windows per LCD · ${count} positions` : `${count} window${count === 1 ? "" : "s"}`;
   // An unequal pair is a design decision, not an error, so the drawing says the
   // shares rather than only moving the seam: the caption prints too.
   const imageSharesLabel = projectorSlices.length
@@ -240,7 +309,9 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
     : "";
   const unequalImages = projectorSlices.length > 0
     && projectorSlices.some((slice) => Math.abs((slice.end - slice.start) - 1 / projectorSlices.length) > 0.005);
-  const caption = isIndependent
+  const caption = perDisplay > 1
+    ? `Each LCD receives a separately composed feed. The drawing shows example window positions. Assign the ${sources} available sources to the required layouts during design.`
+    : isIndependent
     ? `Each panel receives its own feed, so the wall behaves as ${panels} separate screens.`
     : r.application === "led"
       ? "One composed canvas is mapped to the LED processor; cabinet layout and calibration are set downstream."

@@ -1,4 +1,5 @@
 import { assessVideowallOptions, defaultWallRequirements, wallDisplayFeeds, wallProjectorCount, wallResolutionSummary, wallUsesNetworkHdDisplayGroups, type WallOption, type WallRequirements } from "./videowallOptions";
+import { wallWindowsPerDisplay } from "./wallFeedCapabilities";
 
 /**
  * The builder already knows which designs are impossible. This module owns the
@@ -17,6 +18,11 @@ export type WallFamilyProfile = {
 };
 
 export const wallFamilyProfiles: Record<string, WallFamilyProfile> = {
+  "projector-direct-input": {
+    family: "local-switch",
+    label: "Direct HDMI to projector",
+    rationale: "One local HDMI source feeds the projector at a supported timing.",
+  },
   "lcd-tile-input": {
     family: "local-switch",
     label: "Direct HDMI to the LCD wall",
@@ -152,6 +158,8 @@ function windowsFor(r: WallRequirements) {
  */
 export function wallPreferenceOrder(r: WallRequirements): string[] {
   if (r.application === "lcd-loop" && r.feedPath === "lcd-tile-input") return ["lcd-tile-input"];
+  if (r.application === "projection" && r.feedPath === "projector-direct-input") return ["projector-direct-input"];
+  if (wallWindowsPerDisplay(r) > 1) return ["nhd150", "nhd600"];
   if (r.application === "led" && r.feedPath === "led-processor-inputs") return ["led-processor-inputs"];
   const direct = r.application === "lcd-direct";
   const independent = r.layout === "independent";
@@ -202,7 +210,7 @@ export function wallPreferenceOrder(r: WallRequirements): string[] {
   }
 
   return [...new Set(local
-    ? ["hdmi-multiview", ...localCeiling, ...avoip]
+    ? ["projector-direct-input", "hdmi-multiview", ...localCeiling, ...avoip]
     : [...avoip, "hdmi-multiview", ...localCeiling])];
 }
 
@@ -225,7 +233,9 @@ export function wallFitReasons(option: WallOption, r: WallRequirements): string[
           ? `a ${projectors}-projector screen carries one wide canvas, one slice per projector`
           : APPLICATION_LABEL[r.application];
   const resolution = wallResolutionSummary(r);
-  const contentLine = r.layout === "independent"
+  const contentLine = wallWindowsPerDisplay(r) > 1
+    ? `${wallWindowsPerDisplay(r)} windows per LCD, using ${r.sources} available sources with ${r.customMode === "floating" ? "live placement" : "recalled layouts"}`
+    : r.layout === "independent"
     ? (wallUsesNetworkHdDisplayGroups(r)
       ? "NetworkHD presets switch sources per screen or across configured groups of screens"
       : "every panel holds its own source, so no composition stage is needed")
@@ -1045,7 +1055,7 @@ export function wallStartPresetFacts(preset: WallStartPreset): string {
         : `${r.panelDiagonalInches ?? 55} in screen`
       : `${r.columns} × ${r.rows} (${r.columns * r.rows} panels)`;
   const content = r.layout === "independent"
-    ? "One source per panel"
+    ? wallWindowsPerDisplay(r) > 1 ? `${wallWindowsPerDisplay(r)} windows per LCD` : "One source per panel"
     : `${r.windows} window${r.windows === 1 ? "" : "s"}`;
   return `${wall} · ${content} · ${preset.leadsTo}`;
 }
@@ -1073,6 +1083,7 @@ export const wallLayoutChoices: WallLayoutChoice[] = [
   { key: "single", value: "single", label: "One picture, full wall", detail: "Switch between sources, one at a time.", windows: 1 },
   { key: "split", value: "split", label: "Two sources together", detail: "Two windows side by side.", windows: 2 },
   { key: "quad", value: "quad", label: "Four windows", detail: "A quad layout for presentations and monitoring.", windows: 4 },
+  { key: "eight", value: "eight", label: "Eight windows", detail: "Show eight sources in one composed picture.", windows: 8 },
   { key: "nine", value: "nine", label: "Nine windows", detail: "A dense canvas for control rooms.", windows: 9 },
   {
     key: "custom-fixed",

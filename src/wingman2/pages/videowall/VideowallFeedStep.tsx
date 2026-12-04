@@ -1,5 +1,5 @@
 import { wallFeedChoiceFor, wallFeedSelectionPatch } from "../../lib/wallFeeding";
-import { wallFeedLayoutConflict } from "../../lib/wallFeedCapabilities";
+import { wallFeedLayoutConflict, wallFeedWindowLimit, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 import type { WallRequirements } from "../../lib/videowallOptions";
 import { wallWizardCompatibleLayouts, wallWizardLayoutIsSelected, wallWizardLayoutPatch } from "../../lib/videowallWizard";
 import { VideowallConnectionOptions } from "./VideowallConnectionOptions";
@@ -48,12 +48,24 @@ export function VideowallFeedStep({
             <VideowallSdvoeLayout requirements={configured} onChange={onChange} />}
         </div>
       )}
+      {!showLayouts && configured.feedPath === "nhd600" && activeLayout?.key === "custom-fixed" &&
+        <VideowallSdvoeLayout requirements={configured} onChange={onChange} />}
+      {configured.feedPath === "nhd150" && (activeLayout ?? onlyLayout)?.key === "custom-floating" &&
+        <div className="vw-builder-fields">
+          <label>Floating windows
+            <select value={configured.windows} onChange={event => onChange({ ...feedPatch, windows: Number(event.target.value) })}>
+              {Array.from({ length: Math.max(0, wallFeedWindowLimit(configured, "floating") - 1) }, (_, index) => index + 2)
+                .map(count => <option key={count} value={count}>{count}</option>)}
+            </select>
+          </label>
+        </div>}
       {onlyLayout && !activeLayout && (
         <p className="vw-wizard-hint" role="status">This connection uses {onlyLayout.label.toLowerCase()}.</p>
       )}
       <div className="vw-wizard-nav">
         <button type="button" className="vw-wizard-secondary" onClick={onBack}>Back</button>
-        <button type="button" className="vw-wizard-primary" disabled={!activeLayout && !onlyLayout} onClick={() => {
+        <button type="button" className="vw-wizard-primary" disabled={(!activeLayout && !onlyLayout) ||
+          (requirements.sources < 2 && (requirements.pictureGoal === "multiple" || wallWindowsPerDisplay(requirements) > 1))} onClick={() => {
           if (feedPatch || (onlyLayout && !activeLayout)) {
             onChange({ ...feedPatch, ...(onlyLayout && !activeLayout ? wallWizardLayoutPatch(onlyLayout) : undefined) });
           }

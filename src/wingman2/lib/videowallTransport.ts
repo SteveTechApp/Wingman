@@ -1,6 +1,7 @@
 import { COPPER_ETHERNET_CHANNEL_METRES, PASSIVE_HDMI_PLANNING_METRES, HD_BASE_T_PROFILES, hdBaseTCheck, type AvVideoTiming } from "./avCableLimits";
 import { wallOptionWithVariant, wallQualifiedBuildId } from "./wallVariants";
 import { decideVideowall } from "./videowallDecision";
+import { wallWindowsPerDisplay } from "./wallFeedCapabilities";
 import {
   wallCanvasPlan,
   normalizeWallDesignMetadata,
@@ -472,6 +473,7 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
   // panel is either a feed's head end or a loop hop inside one.
   const directProcessor = r.application === "led" && (option ?? r.feedPath) === "led-processor-inputs";
   const directLcd = r.application === "lcd-loop" && (option ?? r.feedPath) === "lcd-tile-input";
+  const directProjector = r.application === "projection" && (option ?? r.feedPath) === "projector-direct-input";
   const displayCount = directProcessor ? 0 : r.application === "projection"
     ? wallProjectorCount(r)
     : r.application === "lcd-direct" || r.application === "lcd-loop" || r.application === "lcd-grouped"
@@ -483,15 +485,22 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
   function headEnd(base: { id: string; label: string }, pixels: Pixels, refreshHz: number) {
     const measured = measuredFor(base.id);
     if (!distributed || option === "nhd500-multiview") return hdmiLink({ ...base, group: "display", pixels, refreshHz, runMetres: WALL_RUN_METRES, measured });
-    const bandwidthGbps = wallLinkBandwidthGbps(pixels, refreshHz);
+    const networkPixels = option === "nhd150" ? sourcePixels : pixels;
+    const networkRefresh = option === "nhd150" ? sourceRefresh : refreshHz;
+    const bandwidthGbps = wallLinkBandwidthGbps(networkPixels, networkRefresh);
     const speed = plannedSpeed ?? speedFor(r, bandwidthGbps, networkHD500);
-    const full = { ...base, group: "display" as const, pixels, refreshHz, measured };
-    return speed === "fibre"
+    const full = { ...base, group: "display" as const, pixels: networkPixels, refreshHz: networkRefresh, measured };
+    const link = speed === "fibre"
       ? fibreLink(full)
       : networkLink({ ...full, speed, networkHD500, networkHD600, optical: fibreEndpoints });
+    const perDisplayWindows = wallWindowsPerDisplay(r);
+    if (perDisplayWindows === 1) return link;
+    return { ...link, resolution: `${resolutionText(pixels, refreshHz)} HDMI output`, bandwidth: "Verify stream rates",
+      bandwidthGbps: 0, status: worstStatus(link.status, "watch"),
+      note: [link.note, `Check the aggregate bitrate of the streams selected for ${perDisplayWindows} windows on this receiver.`].filter(Boolean).join(" ") };
   }
 
-  const sourceLinks = Array.from({ length: directLcd ? 0 : sourceCount }, (_, index) => {
+  const sourceLinks = Array.from({ length: directLcd || directProjector ? 0 : sourceCount }, (_, index) => {
     const base = { id: quadEncoders ? `source-hdmi-${index + 1}` : `source-${index + 1}`, label: directProcessor ? `Source ${index + 1} to LED processor` : `Source ${index + 1}` };
     const measured = measuredFor(base.id);
     if (!distributed || quadEncoders) return hdmiLink({ ...base, group: "source", pixels: sourcePixels, refreshHz: sourceRefresh, runMetres: RACK_RUN_METRES, measured });
@@ -524,7 +533,7 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
   const displayLinks: WallTransportLink[] = [];
   if (r.application === "lcd-direct") {
     for (let index = 0; index < displayCount; index += 1) {
-      displayLinks.push(headEnd({ id: `display-${index + 1}`, label: `Panel ${index + 1}` }, displayPixels, DISPLAY_HZ));
+      displayLinks.push(headEnd({ id: `display-${index + 1}`, label: `Panel ${index + 1}` }, displayPixels, r.displayRefresh ?? DISPLAY_HZ));
     }
   } else if (r.application === "lcd-grouped") {
     // One head end per feed, then the rest of that feed's panels looped off it.
@@ -572,7 +581,7 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
     }
   } else if (r.application === "projection") {
     for (let index = 0; index < displayCount; index += 1) {
-      displayLinks.push(headEnd({ id: `display-${index + 1}`, label: `Projector ${index + 1}` }, displayPixels, DISPLAY_HZ));
+      displayLinks.push(headEnd({ id: `display-${index + 1}`, label: `Projector ${index + 1}` }, directProjector ? sourcePixels : displayPixels, directProjector ? sourceRefresh : DISPLAY_HZ));
     }
   } else if (!directProcessor) {
     displayLinks.push(headEnd({ id: "display-1", label: "LED processor" }, displayPixels, DISPLAY_HZ));
@@ -587,14 +596,15 @@ export function wallTransportPlan(r: WallRequirements, selected?: WallOption | n
     const ethernet = /Cat6|Ethernet|GbE/i.test(link.cable);
     const hdmi = link.cable.includes("(passive)");
     const inputIndex = quadEncoders && isSource ? Number(link.id.split("-").at(-1)) - 1 : null;
-    const destination = inputIndex !== null
+    const destination = directProcessor ? "LED processor" : inputIndex !== null
       ? `${sourceUnit} ${Math.floor(inputIndex / 4) + 1} · HDMI input ${inputIndex % 4 + 1}`
       : link.group === "display" ? link.label : distributed ? sourceUnit : localUnit;
-    const from = isSource ? link.label
+    const from = directProcessor ? `Source ${link.id.split("-").at(-1)}` : isSource ? link.label
       : isLoop ? "Previous panel"
+      : directProjector || (directLcd && link.id === "display-1") ? "Source 1"
       : option === "nhd500-multiview" ? "NHD-0401-MV"
       : localUnit;
-    const usbC = isSource && connection?.sourceConnector === "usb-c";
+    const usbC = (isSource || directProjector || (directLcd && link.id === "display-1")) && connection?.sourceConnector === "usb-c";
     const sourceLead = usbC ? "USB-C video → USB-C-to-HDMI adapter" : "HDMI";
     const extension = hdmi && !override && connection?.extension;
     link.extensionEligible = hdmi && !override;

@@ -34,10 +34,10 @@ import { projectTopologySummary } from "../lib/projectTopologyReview";
 import { clearDiscoveryTopology, readDiscoveryTopology, writeDiscoveryTopology } from "../lib/projectTopologyPlanning";
 import type { TemplateBomRow } from "../lib/roomTemplates";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discovery/discoveryTypes";
-import { getVisibleDiscoveryQuestions, orderFocusedDiscoveryQuestions } from "./discovery/discoveryQuestions";
+import { getVisibleDiscoveryQuestions } from "./discovery/discoveryQuestions";
 import { DiscoveryClientDetailsPanel } from "./discovery/DiscoveryClientDetailsPanel";
 import { DiscoveryCustomTemplatePanel } from "./discovery/DiscoveryCustomTemplatePanel";
-import { BASIC_MODE_REQUIRED_IDS, type DiscoveryMode as ProgressiveMode } from "./discovery/discoveryProgressiveDisclosure";
+import { basicQuestionIds, type DiscoveryMode as ProgressiveMode } from "./discovery/discoveryProgressiveDisclosure";
 import { DiscoveryGuidedInterview, DiscoveryGuidedInterviewEntry } from "./discovery/DiscoveryGuidedInterview";
 import { DiscoveryCaptureModeSwitch } from "./discovery/DiscoveryCaptureModeSwitch";
 import { RoomCablePlanning } from "./discovery/RoomCablePlanning";
@@ -51,6 +51,7 @@ import { DiscoveryAnswerReview, discoveryAnswerChanges, type ReviewDiscoveryAnsw
 import { normalizeLegacyDiscoveryAnswers, reconcileOperationalAnswer, refreshRoomLayout, roomTemplateEquipment, mergeRoomTemplateEquipment } from "./discovery/operationalDiscovery";
 import { DiscoveryMarketEntry } from "./discovery/DiscoveryMarketEntry";
 import { DiscoveryMarketContextSummary } from "./discovery/DiscoveryMarketContextSummary";
+import { useDiscoveryCaptureQuestions, useDiscoveryRoomGuide } from "./discovery/useDiscoveryCaptureQuestions";
 import { applyDiscoveryEnvironmentInference, applyDiscoveryPurposeScale, inferDiscoveryEnvironment, keepExplicitDiscoveryAnswer, clearUnchangedDiscoveryEnvironmentInference, DISCOVERY_TEMPLATE_MARKET } from "./discovery/discoveryMarketContext";
 import { readQuickStartSeedRecord, useQuickStartConflictSignals } from "./discovery/useQuickStartConflictSignals";
 import { compileDiscoveryBrief } from "./discovery/discoveryBriefBuilder";
@@ -310,6 +311,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const selectedApplication = wmDiscoveryAnswerToText(answers.opportunity);
   const marketId = wmDiscoveryAnswerToText(answers.market);
   const environmentId = wmDiscoveryAnswerToText(answers.environment);
+  const roomGuide = useDiscoveryRoomGuide(isGuided, marketId, environmentId);
   useEffect(() => {
     if (!isGuided) return;
     const settled = confirmedSteps.scale ? keepExplicitDiscoveryAnswer(answers, "scale") : answers;
@@ -332,11 +334,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   );
 
   // The full question set remains available for technical detail and saved answers.
-  const BASIC_IDS = useMemo(() => new Set<string>(BASIC_MODE_REQUIRED_IDS), []);
-  const modeQuestions = useMemo(() => {
-    const selected = essentialCapture ? discoveryQuestions.filter(question => BASIC_IDS.has(question.id)) : discoveryQuestions;
-    return isGuided ? orderFocusedDiscoveryQuestions(selected, essentialCapture) : selected;
-  }, [essentialCapture, isGuided, discoveryQuestions, BASIC_IDS]);
+  const modeQuestions = useDiscoveryCaptureQuestions(discoveryQuestions, essentialCapture, isGuided, roomGuide);
   const focusedInterviewQuestions = modeQuestions;
   const reviewAnswer: ReviewDiscoveryAnswer = (id, update, afterApply) => {
     const impact = discoveryAnswerChanges(answers, update(answers), discoveryQuestions, id);
@@ -856,7 +854,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
 
   function buildDiscoveryBrief(): StoredDiscoveryBrief {
     return compileDiscoveryBrief({
-      answers, notes, topology, discoveryQuestions, modeQuestions, basicQuestionIds: BASIC_IDS,
+      answers, notes, topology, discoveryQuestions, modeQuestions, basicQuestionIds,
       progressiveMode, selectedApplication, capturedSummary, opportunityDescription,
       sourceTemplateId, sourceTemplateName, clientName, contactName, siteName, budgetLevel,
       timeline, completionPercent, reviewPosition, confirmedSteps, confidenceByStep,
@@ -1109,6 +1107,7 @@ return (
       {showMarketContext ? (
         <DiscoveryMarketEntry
           allowTemplates={!roomBuilder && !isTemplateAuthoring}
+          prioritizeEnvironments={isGuided}
           marketId={marketId}
           environmentId={environmentId}
           onMarketChange={(nextMarket) => {
@@ -1140,12 +1139,13 @@ return (
           }}
         />
       ) : essentialCapture ? (
-        <DiscoveryEssentialCapture roomLayout={roomLayout} savedMessage={savedMessage} savePending={savePending} questions={modeQuestions} answers={answers} notes={notes} onAnswersChange={setAnswers} onNotesChange={setNotes} onReviewAnswer={reviewAnswer}
+        <DiscoveryEssentialCapture roomGuide={roomGuide} roomLayout={roomLayout} savedMessage={savedMessage} savePending={savePending} questions={modeQuestions} answers={answers} notes={notes} onAnswersChange={setAnswers} onNotesChange={setNotes} onReviewAnswer={reviewAnswer}
           onChanged={id => setConfirmedSteps(previous => ({ ...previous, [id]: false }))} onSave={saveDiscoveryToProject} onReviewDrawings={reviewDrawings}
           onContinue={() => moveForward("recommendations")} onRoomType={() => setEditingMarketContext(true)}
           onDetails={() => { setReviewScope("all"); setDetailedCapture(true); setBuilderActive(false); setInterviewActive(true); }} />
       ) : (builderActive || (isGuided && isTemplateAuthoring)) && !interviewActive ? (
         <DiscoveryRoomWizard
+          roomGuide={roomGuide}
           onReviewAnswer={reviewAnswer}
           templateAuthoring={isTemplateAuthoring}
           questions={modeQuestions} answers={answers} notes={notes} activeIndex={activeIndex}
@@ -1163,6 +1163,7 @@ return (
         <DiscoveryGuidedInterview
           onReviewAnswer={reviewAnswer}
           roomLayout={roomLayout}
+          roomGuide={roomGuide}
           onReviewDrawings={reviewDrawings}
           questions={focusedInterviewQuestions} answers={answers} notes={notes} confirmed={confirmedSteps} onConfirmedChange={setConfirmedSteps} onConfidenceChange={(stepId, confidence, score) => { setConfidenceByStep((previous) => ({ ...previous, [stepId]: confidence })); if (typeof score === "number") setConfidenceScoresByStep((previous) => ({ ...previous, [stepId]: score })); }} onAnswersChange={setAnswers} onNotesChange={setNotes} onExit={() => { setInterviewActive(false); setDetailedCapture(false); }} onComplete={() => moveForward("recommendations")} reviewPosition={reviewPosition} onReviewPositionChange={setReviewPosition} initialReviewOpen={reviewScope === "open"} strandedQuickStart={strandedQuickStart} applicationDrift={quickStartDrift} onOpenStrandedStep={openStrandedStep} onRemoveStranded={removeStrandedQuickStart} />
       ) : (

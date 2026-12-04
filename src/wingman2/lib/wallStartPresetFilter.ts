@@ -1,4 +1,5 @@
 import type { WallPresetTransport, WallStartPreset } from "./videowallDecision";
+import { wallWindowsPerDisplay } from "./wallFeedCapabilities";
 
 /**
  * The wall picker's filter. A rep arrives knowing roughly what the wall does —
@@ -44,7 +45,7 @@ export const wallPresetTransportLabels: Record<WallPresetTransport, string> = {
 export function wallStartPresetWindowCount(preset: WallStartPreset): number {
   const r = preset.requirements;
   return r.layout === "independent"
-    ? Math.max(1, Math.round(Number(r.columns) || 1) * Math.round(Number(r.rows) || 1))
+    ? Math.max(1, Math.round(Number(r.columns) || 1) * Math.round(Number(r.rows) || 1)) * wallWindowsPerDisplay(r)
     : Math.max(1, Math.round(Number(r.windows) || 1));
 }
 

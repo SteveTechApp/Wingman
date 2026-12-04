@@ -71,6 +71,20 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room facts and requirements remain authoritative. The market-selected
   template path remains available as an optional starting pattern.
 
+- In Simplified Discovery, choosing a market opens its environments first.
+  Each named environment points to an authored reference design with its
+  expected functions, source and display schedule, equipment quantities and
+  site checks. The reference is visible during the interview. Typical choices
+  appear first on the relevant questions. Environment-specific follow-ups join
+  the short walk when the rep's answers meet their existing prerequisites.
+  For example, selecting recording in a lecture theatre brings forward camera
+  coverage and microphone capture. Choosing multiview in an operations room
+  opens questions about where the composed picture goes and how operators
+  change it. A divisible room
+  asks the rep to describe combined and separate routes and test them at handover.
+  The reference schedule stays a comparison throughout. Only captured answers
+  and checked site evidence size the customer's system.
+
 - Hospitality · Bar or sports venue starts with one viewing area as an editable
   assumption in Simplified Discovery. Campus distribution starts building-wide
   and whole-home distribution starts with several rooms. A selected classroom
@@ -78,8 +92,16 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   survey. A recorded count of several spaces informs classroom coverage.
   The initial interview
   skips the scale question when the selected environment supplies a starting
-  answer. Discovery still asks how many display feeds are needed, which screens show different programmes
-  and how staff operate them. Venue coverage is independent of room dimensions
+  answer. Simplified Discovery also moves past the purpose question when the
+  room type already supplies a known use. The rep can edit both answers.
+  In distribution-focused spaces such as sports bars, signage areas and
+  campus deployments, the screen step asks for the total feeds, including an
+  exact count when known, and then what the screens need to show. A rep can add
+  a main display and repeaters if the layout calls for them. A previously
+  recorded layout stays in the walk and informs feed sizing. The sports-bar
+  path asks about TV and signage sources, programme routing and staff control.
+  An inbound broadcast belongs with the sources. Outbound capture, announcements
+  and calls are separate venue requirements. Venue coverage is independent of room dimensions
   and the choice of AV transport. Lecture-theatre, auditorium and residential
   prompts use examples that match those settings. Each market suggestion
   tracks its origin until confirmed or edited, so changing environments only

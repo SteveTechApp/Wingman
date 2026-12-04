@@ -51,7 +51,7 @@ import { VideowallStep } from "./VideowallStep";
 import { VideowallTransport } from "./VideowallTransport";
 import { VideowallVerdict } from "./VideowallVerdict";
 import { wallVariantLabel } from "../../lib/wallVariants";
-import { VideowallVisual } from "./VideowallVisual";
+import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
 import { WallStartingPointOriginNote } from "./WallStartingPointOriginNote";
 
 /** Expert access to the same wall questions, plus the complete design and survey review. */
@@ -316,11 +316,7 @@ export function VideowallExpertReview({
           <p className="vw-wizard-stage-intro">
             Drawn at the size and mounting height the answers set, with the source mapped onto it.
           </p>
-          <VideowallVisual
-            requirements={requirements}
-            onMappingChange={(mapping) => onUpdate({ mapping })}
-            onRequirementsChange={(next) => onUpdate(next)}
-          />
+          <VideowallLayoutBuilder requirements={requirements} onChange={onUpdate} />
           <VideowallReviewNav
             onBack={() => onReviewStage("decision")}
             backLabel="Back to the design"

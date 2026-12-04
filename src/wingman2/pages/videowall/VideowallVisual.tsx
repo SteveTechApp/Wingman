@@ -13,6 +13,7 @@ import {
 import { MIN_PROJECTOR_IMAGE_SHARE, wallProjectorSplits, type WallRequirements } from "../../lib/videowallOptions";
 import { formatMillimetres } from "../../lib/wallPhysicalSize";
 import { wallTransportPlan, type WallTransportLink } from "../../lib/videowallTransport";
+import { VideowallWindows, type WallWindowEditor } from "./VideowallWindows";
 
 /**
  * The wall as the customer will see it: real proportions, panel boundaries and
@@ -71,12 +72,13 @@ function DimensionLine({ dimension, labelSize }: { dimension: WallElevationDimen
   );
 }
 
-export function VideowallVisual({ requirements, onMappingChange, onRequirementsChange }: {
+export function VideowallVisual({ requirements, onMappingChange, onRequirementsChange, windowEditor }: {
   requirements: WallRequirements;
   /** Present when the rep may switch the mapping from the drawing itself. */
   onMappingChange?: (mapping: WallMapping) => void;
   /** Present when the warning may apply its one-tap fixes. */
   onRequirementsChange?: (next: WallRequirements) => void;
+  windowEditor?: WallWindowEditor;
 }) {
   const [undoRequirements, setUndoRequirements] = useState<WallRequirements | null>(null);
   // Which seam is under the pointer: the drawing follows the drag, so the rep
@@ -86,6 +88,7 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
   const recommendation = wallMappingRecommendation(requirements);
   const geometry = wallElevationGeometry(requirements);
   const { layout, overlay, frame, origin, margin, drawing, scale, labelSize: dimensionLabelSize } = geometry;
+  const showSamples = layout.windows.length > 1 && layout.windows.some(window => window.label);
   const dimensions = wallElevationDimensions(geometry);
   const mappingChoices = wallMappingChoices(requirements);
   // A mapping that costs a visible share of the wall needs to say so here, next
@@ -130,10 +133,6 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
   const bezel = Math.max(2, width * 0.004);
   const cellWidth = width / layout.columns;
   const cellHeight = height / layout.rows;
-  const windowWidth = width / layout.windowColumns;
-  const windowHeight = height / layout.windowRows;
-  const inset = Math.max(3, Math.min(windowWidth, windowHeight) * 0.03);
-  const labelSize = Math.max(14, Math.min(58, Math.min(windowWidth, windowHeight) * 0.18));
   const showPanelNumbers = layout.mode === "panels" && layout.panels <= 12;
   const radius = Math.min(14, width * 0.01);
   const cropped = overlay?.mode === "fill";
@@ -295,33 +294,8 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
             ) : (
               <rect className="vw-wall-screen" x={bezel} y={bezel} width={width - bezel * 2} height={height - bezel * 2} rx={Math.min(10, width * 0.012)} />
             )}
-            {layout.windows.map((window) => {
-              const x = window.column * windowWidth + inset;
-              const y = window.row * windowHeight + inset;
-              return (
-                <g key={window.index}>
-                  <rect
-                    className="vw-wall-window"
-                    data-tone={window.tone}
-                    x={x}
-                    y={y}
-                    width={windowWidth - inset * 2}
-                    height={windowHeight - inset * 2}
-                    rx={Math.min(10, windowWidth * 0.04)}
-                  />
-                  <text
-                    className="vw-wall-window-label"
-                    x={x + (windowWidth - inset * 2) / 2}
-                    y={y + (windowHeight - inset * 2) / 2}
-                    fontSize={labelSize}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                  >
-                    {window.label}
-                  </text>
-                </g>
-              );
-            })}
+            <VideowallWindows windows={layout.windows} wall={layout.wall} frameRef={wallFrameRef}
+              showSamples={showSamples} editor={windowEditor} />
             {layout.mode === "panels" ? (
               Array.from({ length: layout.panels }, (_, index) => {
                 const x = (index % layout.columns) * cellWidth;
@@ -608,6 +582,7 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
         <span>{layout.arrayLabel}</span>
         <span>{layout.pixelsLabel}</span>
         <span>{layout.windowLabel}</span>
+        <span>{requirements.sources} source{requirements.sources === 1 ? "" : "s"} available</span>
         <span data-wall-dimensions="true">{layout.physical.text}</span>
         <span data-wall-mounting="true">{`Bottom edge ${formatMillimetres(geometry.mounting.heightMm)} mm above the floor`}</span>
         {breaches.map((link) => (
@@ -636,6 +611,7 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
           </li>
         ))}
       </ul>
+      {showSamples && <p className="vw-wall-caption">Sample images represent the assigned sources.</p>}
       <figcaption className="vw-wall-caption">{layout.caption}</figcaption>
     </figure>
   );

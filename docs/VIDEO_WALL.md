@@ -102,7 +102,10 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   design.
 - A tiled LCD wall can use NHD-150-RX for up to six custom floating windows
   or nine preset windows at 1080p (eight at higher resolution), or NHD-0401-MV
-  for local HDMI preset multiview with up to four sources. These feed paths
+  for local HDMI preset multiview with up to four sources. The MX-0812-SCL
+  can also feed a shared LCD canvas from one of its mirrored preset multiview
+  outputs 1–4. Verify the selected mode and LCD tiling. A single local source
+  can connect directly to a compatible projector. These multiview paths
   require a multi-window layout. Guided and Expert share the feed and network
   choices, and a saved design retains its feed path when reopened.
 - A compatible NetworkHD 600 receiver can switch one picture full-screen or
@@ -112,6 +115,35 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   NHD-600-TRX for copper, NHD-600-TRXF for fibre, or NHD-610-TX v2 with
   NHD-610-RX for source-side Dante/AES67. Validate timing, stream scaling
   and controller integration for the selected build.
+- Picture Layout separates one wall-wide picture, one wall-wide multiview
+  canvas and independently fed LCDs. Per-LCD feeds can carry one source or
+  several windows. Capture the count per LCD, preset recall or live window
+  placement, and output refresh alongside the panel resolution. The 1GbE
+  per-panel multiview design uses one NHD-150-RX on each LCD. The 10GbE design
+  uses one compatible 600-series receiver on each LCD. Capture distinct sources
+  separately and confirm their assignments during design. A 4 × 4 wall at
+  sixteen windows per LCD has 256 window positions. If it has sixteen distinct
+  HDMI sources on NetworkHD 600, it needs at least 32 AV endpoint switch ports.
+  New switching appears in the equipment allowance and saved checks. Select a
+  dedicated single switch when it has the required port media, capacity and
+  power. Include control and management ports and verify any uplinks against
+  concurrent stream rates. [MX-0812-SCL specifications](https://www.wyrestorm.com/global/product/mx-0812-scl/)
+  [NetworkHD switch design guidance](https://www.wyrestorm.com/networkhd-technical-reference-guide/)
+- **Explore layouts** opens beside the elevation in both capture depths. Try
+  compatible layouts, select a window in the drawing or in the controls, and
+  assign any captured source. The available source count sizes the system.
+  The count on screen reflects only the sources shown in the current layout.
+  For example, a wall with 24 available sources can show sources 12 and 24 in
+  two windows. On independent LCDs, change the window count within the selected
+  network's capability and assign windows per display. In an NHD-150-RX
+  floating layout, drag a window inside its output, drag the selected window's
+  lower-right handle to resize it, or use the position and size sliders.
+  Layer 1 is the back layer. Put a window in a higher layer to cover the ones
+  behind it. Each separately fed LCD has its own window bounds and layers.
+  The sample pictures follow their assigned source numbers in the preview.
+  Apply records the geometry and layers in the brief, shared link and exported
+  elevation. Cancel returns to the saved layout. The saved composition is a
+  design drawing for review and commissioning.
 - Four surfaces name the wall workflow — both readings of Home, the Templates
   page header and the builder page the entry opens onto — so the entry's name and
   the sentence saying how a design begins live once, in `lib/wallEntry.ts`

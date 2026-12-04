@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../../app/routeCatalog";
 import type { WallStartPreset } from "../../lib/videowallDecision";
 import { VideowallStartPresets } from "./VideowallStartPresets";
-import { VideowallVisual } from "./VideowallVisual";
+import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
 import { VideowallTransport } from "./VideowallTransport";
 import { wallTransportPlan, withMeasuredRuns } from "../../lib/videowallTransport";
 import { wallSurveyDisplayCount, wallSurveyGaps } from "../../lib/wallSurvey";
@@ -23,7 +23,6 @@ import {
 } from "../../lib/wallPhysicalSize";
 import {
   wallWizardAnswers,
-  wallWizardApplicationPatch,
   wallWizardConcernChecks,
   wallWizardConcerns,
   wallWizardSteps,
@@ -37,6 +36,7 @@ import { VideowallFeedStep } from "./VideowallFeedStep";
 import { VideowallPictureGoal } from "./VideowallPictureGoal";
 import { VideowallNetworkOptions } from "./VideowallNetworkOptions";
 import { wallConnectionAspectChecks } from "../../lib/wallFeeding";
+import { wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 
 const RESULT = wallWizardSteps.length;
 /** Steps are addressed by name so inserting a question renumbers nothing by hand. */
@@ -437,7 +437,14 @@ export function VideowallWizard({
           <VideowallPictureGoal requirements={requirements} onChange={onChange} />
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.sources)}>Back</button>
-            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-intent-next" onClick={next}>Continue to network</button>
+            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-intent-next" onClick={() => {
+              if (!editing && !requirements.pictureGoal && !requirements.feedPath && requirements.network === "any" &&
+                requirements.application === "lcd-direct" && requirements.layout === "single") {
+                onChange({ application: "lcd-loop", pictureGoal: "single" });
+              }
+              next();
+            }}
+              disabled={requirements.sources < 2 && (requirements.pictureGoal === "multiple" || wallWindowsPerDisplay(requirements) > 1)}>Continue to network</button>
           </div>
         </section>
       ) : null}
@@ -469,7 +476,7 @@ export function VideowallWizard({
           <p className="vw-wizard-hint">
             The drawing shows the wall size, mounting height and source layout.
           </p>
-          <VideowallVisual requirements={requirements} onRequirementsChange={onChange} onMappingChange={(mapping) => onChange({ mapping })} />
+          <VideowallLayoutBuilder requirements={requirements} onChange={onChange} />
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.feeding)}>Back</button>
             <button type="button" className="vw-wizard-primary" onClick={next} disabled={needsNetworkHdBuild && !buildQualified}>Continue to must-haves</button>
@@ -538,7 +545,7 @@ export function VideowallWizard({
                 )}
               </section>
             </>,
-            layout: <VideowallVisual requirements={requirements} onRequirementsChange={onChange} onMappingChange={(mapping) => onChange({ mapping })} />,
+            layout: <VideowallLayoutBuilder requirements={requirements} onChange={onChange} />,
             survey: <VideowallTransport
               plan={transport}
               requirements={requirements}

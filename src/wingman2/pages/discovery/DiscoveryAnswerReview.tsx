@@ -1,5 +1,5 @@
 import { evaluateDiscoveryDecisionIntegrity } from "../../lib/discoveryDecisionIntegrity";
-import { minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
+import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { getDiscoveryQuestionLabel, getFullDiscoveryOptions } from "./discoveryQuestions";
 import { wmDiscoveryNormaliseAnswerList } from "./discoveryAnswerUtils";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
@@ -23,8 +23,13 @@ export function discoveryAnswerChanges(
   questions: DiscoveryQuestion[],
   changedId: string,
 ): { questionIds: string[]; advice: string[] } {
+  const displayFeeds = derivedDiscoveryDisplayFeeds(next);
+  const displayAdvice = displayFeeds && Number(previous["display-count-exact"]) > displayFeeds.max
+    ? ` The selected screens account for ${discoveryDisplayFeedLabel(displayFeeds)} video feeds.`
+    : ` The selected screens need at least ${minimumDiscoveryDisplayFeeds(next)} feeds.`;
   const affected = [...questions.map(question => question.id), ...Object.keys(exactAnswers)]
-    .filter(id => id !== changedId && (changedId !== "source-device-workflows" || !["sources", "source-count-exact", "source-connection"].includes(id)))
+    .filter(id => id !== changedId && !(exactAnswers[id]?.questionId === changedId && next[id])
+      && (changedId !== "source-device-workflows" || !["sources", "source-count-exact", "source-connection"].includes(id)))
     .flatMap(id => {
       const remaining = wmDiscoveryNormaliseAnswerList(next[id]);
       const removed = wmDiscoveryNormaliseAnswerList(previous[id]).filter(value => !remaining.includes(value));
@@ -33,9 +38,8 @@ export function discoveryAnswerChanges(
       const label = exactAnswers[id]?.label ?? question?.shortLabel ?? getDiscoveryQuestionLabel(id);
       const options = question?.options ?? getFullDiscoveryOptions(id);
       const names = removed.map(value => options.find(option => option.value === value)?.label ?? value);
-      const displayAdvice = id === "displays" || id === "display-count-exact"
-        ? ` The selected screens need at least ${minimumDiscoveryDisplayFeeds(next)} feeds.` : "";
-      return [{ id: exactAnswers[id]?.questionId ?? id, advice: `${label} will need review. Previously selected ${names.join(", ")}.${displayAdvice}` }];
+      const advice = id === "displays" || id === "display-count-exact" ? displayAdvice : "";
+      return [{ id: exactAnswers[id]?.questionId ?? id, advice: `${label} will need review. Previously selected ${names.join(", ")}.${advice}` }];
     });
   const previousConflicts = new Set(evaluateDiscoveryDecisionIntegrity([], previous).contradictions.map(issue => issue.title));
   const newConflicts = evaluateDiscoveryDecisionIntegrity([], next).contradictions.filter(issue =>

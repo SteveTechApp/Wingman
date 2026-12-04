@@ -9,6 +9,8 @@ import { minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { CarriedRoomFacts, carriedRoomFactLabels } from "../../components/CarriedRoomFacts";
 import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
+import { DiscoveryRoomGuidePanel } from "./DiscoveryRoomGuidePanel";
+import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
 // DiscoveryGuidedInterview — the hands-free voice Q&A mode for Discovery.
 //
 // Instead of working through option buttons, the rep (or the customer, on a
@@ -85,6 +87,7 @@ const exactCountField: Record<string, string> = {
 
 export type DiscoveryGuidedInterviewProps = {
   roomLayout?: React.ReactNode;
+  roomGuide?: DiscoveryRoomGuide;
   questions: DiscoveryQuestion[];
   answers: DiscoveryAnswers;
   notes: DiscoveryNotes;
@@ -131,6 +134,7 @@ function mergeNote(existing: string | undefined, next: string): string {
 
 export function DiscoveryGuidedInterview({
   roomLayout,
+  roomGuide,
   questions,
   answers,
   notes,
@@ -697,6 +701,7 @@ export function DiscoveryGuidedInterview({
 
   return (
     <div className="wm-guided-interview" data-wingman-guided-interview="true">
+      {roomGuide && <DiscoveryRoomGuidePanel guide={roomGuide} />}
       <section className="wm-guided-progress" aria-label="Interview progress">
         <div className="wm-guided-meter">
           <div className="wm-guided-meter-line">
@@ -841,6 +846,7 @@ export function DiscoveryGuidedInterview({
 
             <h2>{currentView.question}</h2>
             <p className="wm-guided-prompt">{currentView.prompt}</p>
+            {roomGuide?.questions[currentQuestion.id] && <p className="wm-ui-copy">{roomGuide.questions[currentQuestion.id]?.typical}</p>}
             {currentQuestion.id === "site-survey" && (
               <>
                 <RoomDimensionsFields

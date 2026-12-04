@@ -3,6 +3,39 @@ import { describe, expect, it } from "vitest";
 import { MAX_BLEND_OVERLAP_MM, MIN_PROJECTOR_IMAGE_SHARE, assessVideowallOptions, defaultWallRequirements, validateWallRequirements, wallAspectWarning, wallBlendOverlapMm, wallCanvasAspect, wallCanvasPlan, wallDisplayFeedCount, wallDisplayFeeds, wallFeedSummaryText, wallPanelRangeText, wallProjectorSplits, wallResolutionBudget, wallResolutionSummary, type WallRequirements } from "./videowallOptions";
 const assess = (id: string, changes: Partial<WallRequirements> = {}) => assessVideowallOptions({ ...defaultWallRequirements, ...changes }).find(option => option.id === id)!;
 describe("videowall design options", () => {
+  it("sizes a 4 × 4 wall from distinct sources and separately composed display feeds", () => {
+    const wall = { application: "lcd-direct", columns: 4, rows: 4, sources: 16, windows: 16,
+      pictureGoal: "independent", layout: "independent", windowsPerDisplay: 16, displayRefresh: 60,
+      network: "10g", networkProvision: "new", sourceLocation: "distributed", feedPath: "multiview-per-panel" } as const;
+    const sdvoe = assess("nhd600", wall);
+    expect(sdvoe.blockers).toEqual([]);
+    expect(sdvoe.equipment[0]).toMatchObject({ sku: "NHD-600-TRX", quantity: 32 });
+    expect(sdvoe.switchAllowance).toMatchObject({ endpointPorts: 32, speed: "10GbE" });
+    expect(sdvoe.checks.join(" ")).toContain("256 window positions");
+    expect(assess("nhd600", { ...wall, sources: 8 }).equipment[0].quantity).toBe(24);
+    expect(assess("nhd600", { ...wall, networkProvision: "existing" }).switchAllowance).toBeUndefined();
+    expect(assess("nhd600", { ...wall, customMode: "floating" }).blockers.join(" ")).toContain("live floating windows");
+
+    const nhd150Wall = { ...wall, network: "1g", sources: 9, sourceResolution: "1080p", windowsPerDisplay: 9 } as const;
+    const nhd150 = assess("nhd150", nhd150Wall);
+    expect(nhd150.blockers).toEqual([]);
+    expect(nhd150.equipment).toContainEqual(expect.objectContaining({ sku: "NHD-150-RX", quantity: 16 }));
+    expect(nhd150.switchAllowance).toMatchObject({ endpointPorts: 25, speed: "1GbE" });
+    expect(assess("nhd150", { ...nhd150Wall, sourceResolution: "4k30" }).blockers.join(" ")).toContain("limit");
+    expect(assess("nhd150", { ...nhd150Wall, customMode: "floating", windowsPerDisplay: 6 }).blockers).toEqual([]);
+    expect(assess("nhd500", nhd150Wall).blockers.join(" ")).toContain("separate multiview picture");
+  });
+
+  it("qualifies SCL mirrored presets for a shared LCD loop", () => {
+    const shared = { application: "lcd-loop", network: "none", sources: 8, windows: 4, pictureGoal: "multiple",
+      layout: "quad", feedPath: "scl-multiview", sourceLocation: "local" } as const;
+    const matrix = assess("mx-0812-scl", shared);
+    expect(matrix.blockers).toEqual([]);
+    expect(matrix.path).toContain("MX-0812-SCL · use one of mirrored outputs 1–4");
+    expect(assess("mx-0404-scl", shared).blockers.length).toBeGreaterThan(0);
+    expect(assess("mx-0812-scl", { ...shared, layout: "custom", customMode: "floating" }).blockers.length).toBeGreaterThan(0);
+  });
+
   it("orders one decoder for each independently fed LCD group", () => {
     const grouped = { application: "lcd-grouped", columns: 4, rows: 2, displayFeeds: 2,
       sources: 6, network: "1g", sourceLocation: "distributed", feedPath: "avoip-decoder" } as const;

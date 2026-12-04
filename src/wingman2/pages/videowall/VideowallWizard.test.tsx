@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { decideVideowall } from "../../lib/videowallDecision";
@@ -13,14 +14,20 @@ function requirements(overrides: Partial<WallRequirements> = {}): WallRequiremen
 
 function renderWizard(
   next: WallRequirements,
-  { atResult = true }: { atResult?: boolean } = {},
+  { atResult = true, applyChanges = false }: { atResult?: boolean; applyChanges?: boolean } = {},
 ) {
   const onChange = vi.fn();
-  const decision = decideVideowall(next);
-  render(
+  function Wizard() {
+    const [current, setCurrent] = useState(next);
+    const decision = decideVideowall(current);
+    function change(patch: Partial<WallRequirements>) {
+      onChange(patch);
+      if (applyChanges) setCurrent(previous => ({ ...previous, ...patch }));
+    }
+    return (
     <MemoryRouter>
       <VideowallWizard
-        requirements={next}
+        requirements={current}
         decision={decision}
         selected={decision.recommended?.option ?? null}
         message=""
@@ -29,7 +36,7 @@ function renderWizard(
         variantId=""
         concerns={[]}
         onConcerns={vi.fn()}
-        onChange={onChange}
+        onChange={change}
         onQualifyBuild={onChange}
         onChoosePanels={vi.fn()}
         onSave={vi.fn()}
@@ -41,10 +48,41 @@ function renderWizard(
         onApply={vi.fn()}
         onOpenExpert={vi.fn()}
       />
-    </MemoryRouter>,
-  );
+    </MemoryRouter>
+    );
+  }
+  render(<Wizard />);
   return { onChange };
 }
+
+it("keeps the source count and carries the requested per-LCD windows through Connection", () => {
+  const { onChange } = renderWizard(requirements({ columns: 4, rows: 4, sources: 8 }), { atResult: false, applyChanges: true });
+  fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
+  fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-picture-goal-independent"));
+  fireEvent.change(screen.getByLabelText("Windows on each display"), { target: { value: "16" } });
+  fireEvent.change(screen.getByLabelText("Display feed refresh rate"), { target: { value: "60" } });
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
+  fireEvent.click(screen.getByRole("button", { name: /Supply new 10Gb network switches/ }));
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+  expect(screen.getByTestId("videowall-feed-path-multiview-per-panel")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByTestId("videowall-feed-path-avoip-per-panel")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ feedPath: "multiview-per-panel" }));
+  expect(onChange.mock.calls.some(([patch]) => Object.hasOwn(patch, "sources"))).toBe(false);
+  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("16 windows per LCD · 256 positions");
+});
+
+it("asks for source evidence when one source is captured and multiview is requested", () => {
+  const { onChange } = renderWizard(requirements(), { atResult: false, applyChanges: true });
+  fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));
+  fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-picture-goal-multiple"));
+  expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sources");
+  expect(screen.getByTestId("videowall-wizard-intent-next")).toBeDisabled();
+});
 
 describe("VideowallWizard start step", () => {
   it("starts with a wall type question and proceeds through the Q&A", () => {

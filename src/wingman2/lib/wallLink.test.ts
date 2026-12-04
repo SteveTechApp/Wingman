@@ -24,6 +24,50 @@ function handWritten(payload: unknown) {
 }
 
 describe("wall link", () => {
+  it("round-trips a shared canvas plan with sources outside its visible window count", () => {
+    const design = wall({ application: "lcd-loop", sources: 24, layout: "custom", customMode: "fixed", windows: 2,
+      network: "10g", feedPath: "nhd600", windowSources: { s0: 24, s1: 12, s2: 20 }, windowPositions: { s0: [5, 10, 55, 80] } });
+    expect(wallLinkBrief(wallLinkToken(design))).toMatchObject({
+      sources: 24, windows: 2, windowSources: { s0: 24, s1: 12 }, windowPositions: { s0: [5, 10, 55, 80] },
+    });
+    expect(wallLinkBrief(wallLinkToken(design))?.windowSources).not.toHaveProperty("s2");
+  });
+
+  it("keeps a dense independent layout compact and restores the last assignment", () => {
+    const windowSources = Object.fromEntries(Array.from({ length: 4096 }, (_, index) =>
+      [`${Math.floor(index / 16)}.${index % 16}`, index % 1000 + 1]));
+    const design = wall({ application: "lcd-direct", columns: 16, rows: 16, layout: "independent", sources: 1000,
+      windowsPerDisplay: 16, network: "10g", feedPath: "multiview-per-panel", windowSources });
+    const token = wallLinkToken(design);
+    expect(token.length).toBeLessThan(12_000);
+    expect(wallLinkBrief(token)?.windowSources).toEqual(windowSources);
+  });
+  it("carries live per-display multiview and display timing through a shared brief", () => {
+    const design = wall({ application: "lcd-direct", columns: 4, rows: 4, sources: 9, windows: 16,
+      layout: "independent", pictureGoal: "independent", windowsPerDisplay: 6, customMode: "floating",
+      displayRefresh: 60, network: "1g", networkProvision: "new", feedPath: "multiview-per-panel" });
+    expect(wallLinkBrief(wallLinkToken(design))).toMatchObject({
+      sources: 9, windowsPerDisplay: 6, customMode: "floating", displayRefresh: 60,
+      networkProvision: "new", feedPath: "multiview-per-panel",
+    });
+  });
+
+  it("shares floating positions, layer order and source assignments across a full panel array", () => {
+    const keys = Array.from({ length: 256 * 6 }, (_, index) => `${Math.floor(index / 6)}.${index % 6}`);
+    const windowSources = Object.fromEntries(keys.map((key, index) => [key, index % 8 + 1]));
+    const windowPositions = Object.fromEntries(keys.map((key, index) => [
+      key, [index % 50, index % 20, 45, 75] as NonNullable<WallRequirements["windowPositions"]>[string],
+    ]));
+    const windowLayers = Object.fromEntries(keys.map((key, index) => [key, 6 - index % 6]));
+    const design = wall({
+      application: "lcd-direct", columns: 16, rows: 16, layout: "independent", pictureGoal: "independent",
+      sources: 8, sourceResolution: "4k30", windowsPerDisplay: 6, customMode: "floating",
+      network: "1g", feedPath: "multiview-per-panel", windowSources, windowPositions, windowLayers,
+    });
+    const token = wallLinkToken(design);
+    expect(token.length).toBeLessThan(16_000);
+    expect(wallLinkBrief(token)).toMatchObject({ windowSources, windowPositions, windowLayers });
+  });
   it("round-trips the feed even when a retained layout needs review", () => {
     const design = wall({ application: "lcd-loop", network: "none", feedPath: "scaling-switch",
       layout: "custom", customMode: "floating", windows: 4, sources: 3 });

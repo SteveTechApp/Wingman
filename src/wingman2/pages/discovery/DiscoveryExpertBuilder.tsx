@@ -16,9 +16,10 @@ import { DiscoveryDeviceConnections } from "./DiscoveryDeviceConnections";
 import { DISCOVERY_SITE_UNKNOWN, DiscoverySiteConditions } from "./DiscoverySiteConditions";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
 import { getOptionLabel, getQuestionView, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryNormaliseAnswerList } from "./discoveryAnswerUtils";
-import { reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
+import { applyExactQuantity, reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { DiscoveryCaptureSuggestion } from "./DiscoveryCaptureSuggestion";
+import { DiscoveryExactQuantity, displayQuantityBands } from "./DiscoveryExactQuantity";
 import { CarriedRoomAnswers } from "../../components/CarriedRoomFacts";
 import { RoomDecisionReading } from "../../components/RoomDecisionReading";
 import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
@@ -31,7 +32,7 @@ import { getExpertSurveySections, type ExpertSurveySectionId } from "./expertDis
 // dependent questions see the same scope as the equipment count.
 const exactQuantities: Record<string, { field: string; label: string; bands: Array<[number, string]> }> = {
   sources: { field: "source-count-exact", label: "Exact number of inputs", bands: [[1, "one-source"], [4, "two-four-sources"], [8, "five-eight-sources"], [256, "nine-plus-sources"]] },
-  displays: { field: "display-count-exact", label: "Exact number of video feed endpoints", bands: [[1, "one-display"], [2, "two-displays"], [8, "three-eight-displays"], [256, "nine-plus-displays"]] },
+  displays: { field: "display-count-exact", label: "Exact number of video feed endpoints", bands: displayQuantityBands },
   "uc-camera-count": { field: "camera-count-exact", label: "Exact number of cameras", bands: [[1, "one-camera"], [2, "two-cameras"], [4, "three-four-cameras"], [256, "five-plus-cameras"]] },
   "uc-microphone-count": { field: "microphone-feed-count-exact", label: "Exact number of microphone feeds", bands: [[1, "one-microphone-feed"], [4, "two-four-microphone-feeds"], [8, "five-eight-microphone-feeds"], [256, "nine-plus-microphone-feeds"]] },
 };
@@ -191,24 +192,15 @@ export function DiscoveryExpertBuilder(props: Props) {
       {customInputs && <DiscoveryInputQuestion question={question} answers={answers} onAnswersChange={props.onAnswersChange} onReviewAnswer={props.onReviewAnswer}
         onEdit={id => props.onConfirm(id, false)} onKvmSwitch={value => selectOption(question, value)} />}
       {sourceCount !== undefined && <p className="wm-ui-copy">{sourceCount} inputs counted from the source inventory.</p>}
-      {quantity && sourceCount === undefined && <ExactQuantity
+      {quantity && sourceCount === undefined && <DiscoveryExactQuantity
         key={String(answers[quantity.field] ?? "")}
         value={String(answers[quantity.field] ?? "")}
         label={quantity.label}
         min={question.id === "displays" ? minimumDiscoveryDisplayFeeds(answers) : 1}
         onApply={value => {
-          const band = quantity.bands.find(([maximum]) => Number(value) <= maximum)?.[1];
-          if (value && !question.options.some(option => option.value === band)) return;
-          const update = (previous: DiscoveryAnswers) => {
-            const next = { ...previous };
-            if (!value || !band) {
-              delete next[quantity.field];
-              return next;
-            }
-            next[quantity.field] = value;
-            next[question.id] = band;
-            return reconcileOperationalAnswer(previous, next, question.id, false);
-          };
+          const min = question.id === "displays" ? minimumDiscoveryDisplayFeeds(answers) : 1;
+          if (applyExactQuantity(answers, question, quantity.field, quantity.bands, value, min) === undefined) return;
+          const update = (previous: DiscoveryAnswers) => applyExactQuantity(previous, question, quantity.field, quantity.bands, value, min) ?? previous;
           const afterApply = () => props.onConfirm(question.id, false);
           if (props.onReviewAnswer) props.onReviewAnswer(question.id, update, afterApply);
           else {
@@ -385,23 +377,6 @@ export function DiscoveryExpertBuilder(props: Props) {
       </div>
     </div>
   </section>;
-}
-
-function ExactQuantity({ value, label, min, onApply }: {
-  value: string;
-  label: string;
-  min: number;
-  onApply: (value: string) => void;
-}) {
-  const [draft, setDraft] = useState(value);
-  return <form className="wm-expert-exact-quantity" onSubmit={event => {
-    event.preventDefault();
-    onApply(draft);
-  }}>
-    <label>{label} <input type="number" min={min} max="256" step="1" value={draft}
-      onChange={event => setDraft(event.target.value)} /></label>
-    <button type="submit" className="wm-ui-button wm-ui-button-secondary" disabled={draft === value}>Apply quantity</button>
-  </form>;
 }
 
 function expertHasAnswer(question: DiscoveryQuestion, answers: DiscoveryAnswers): boolean {

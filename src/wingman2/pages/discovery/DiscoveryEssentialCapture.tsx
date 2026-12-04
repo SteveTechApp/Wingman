@@ -1,8 +1,10 @@
 import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
-import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel } from "../../lib/discoveryDisplayCount";
+import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { readDiscoverySourceInputs } from "../../lib/discoverySourceInputs";
 import { listedDiscoverySourceCount, listedDiscoverySourceTypes, sourceQuantityKey } from "../../lib/discoverySourceCount";
-import { discoveryScaleIsInferred } from "./discoveryMarketContext";
+import { discoveryScaleIsInferred, getDiscoveryEnvironment } from "./discoveryMarketContext";
+import { isSportsVenue, usesDistributedDisplayQuestions } from "./discoveryEnvironmentQuestions";
+import { DiscoveryExactQuantity, displayQuantityBands } from "./DiscoveryExactQuantity";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { appendTranscriptNote, VoiceRequestCapture } from "../../components/VoiceRequestCapture";
 import { HDMI_WITH_USB_HOST, USB_C_MST } from "../../lib/discoveryLaptopConnections";
@@ -11,9 +13,11 @@ import { DiscoverySiteConditions } from "./DiscoverySiteConditions";
 import { CarriedRoomAnswers } from "../../components/CarriedRoomFacts";
 import { RoomDecisionReading } from "../../components/RoomDecisionReading";
 import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
-import { operationalQuestion, updateOperationalAnswer } from "./operationalDiscovery";
+import { applyExactQuantity, operationalQuestion, reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryOption, DiscoveryQuestion } from "./discoveryTypes";
+import { DiscoveryRoomGuidePanel } from "./DiscoveryRoomGuidePanel";
+import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
 
 const surveySections = [
   { id: "purpose", title: "Room purpose", questions: ["opportunity", "scale"] },
@@ -23,6 +27,17 @@ const surveySections = [
   { id: "control", title: "Room controls", questions: ["control"] },
   { id: "site", title: "Room & site", questions: ["locations-connections", "site-survey", "network-path", "avoip-profile"] },
 ];
+
+const roomFollowUps: Record<string, readonly string[]> = {
+  "display-behaviour": ["multiview-destination", "multiview-operation"],
+  "uc-platform": ["uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-routing", "uc-microphones", "audio-route", "audio-zones"],
+  usb: ["usb-kvm-operation"],
+  control: ["control-operation", "remote-management"],
+  "avoip-profile": ["commissioning"],
+};
+
+const screenLayoutQuestions = ["primary-display", "repeater-displays"];
+const venueSources = ["broadcast-tv-feeds", "signage-media-players"];
 
 const plainQuestions: Record<string, string> = {
   opportunity: "What will people use this room for?",
@@ -99,32 +114,62 @@ type Props = {
   onRoomType?: () => void;
   roomLayout?: ReactNode;
   savedMessage?: string;
+  roomGuide?: DiscoveryRoomGuide;
 };
 
 export function DiscoveryEssentialCapture(props: Props) {
   const [editScale, setEditScale] = useState(false);
+  const [editScreenLayout, setEditScreenLayout] = useState(false);
   const inferredScale = discoveryScaleIsInferred(props.answers);
   const scaleQuestion = props.questions.find(({ id }) => id === "scale");
   const listedSourceCount = listedDiscoverySourceCount(props.answers);
   const displayFeeds = derivedDiscoveryDisplayFeeds(props.answers);
   const questionsById = new Map(props.questions.map(question => [question.id, question]));
+  const distributedDisplays = usesDistributedDisplayQuestions(props.answers);
+  const showScreenLayout = !distributedDisplays || editScreenLayout || screenLayoutQuestions.some(id => {
+    const row = questionsById.get(id);
+    return (row && selectedValues(row, props.answers).some(isKnownAnswer)) || props.notes[id]?.trim();
+  });
+  const exactDisplayCount = String(props.answers["display-count-exact"] ?? "");
+  const minimumDisplayCount = minimumDiscoveryDisplayFeeds(props.answers);
+  const validDisplayCount = Number.isInteger(Number(exactDisplayCount))
+    && Number(exactDisplayCount) >= minimumDisplayCount && Number(exactDisplayCount) <= 256;
   const sections = surveySections.map(section => ({
     ...section,
-    rows: section.questions.flatMap(id => {
+    rows: section.questions.flatMap(id => [id, ...(roomFollowUps[id] ?? []).filter(followUp => props.roomGuide?.questions[followUp])]).flatMap(id => {
       const row = questionsById.get(id);
       if (!row || (id === "scale" && inferredScale && !editScale)
         || (id === "sources" && listedSourceCount !== undefined)
+        || (!showScreenLayout && screenLayoutQuestions.includes(id))
         || (id === "displays" && displayFeeds)) return [];
+      if (distributedDisplays && id === "displays") {
+        return [{
+          ...row,
+          contextualCopy: true as const,
+          question: row.contextualCopy ? row.question : "How many video feeds do the screens need?",
+          prompt: row.contextualCopy ? row.prompt : "Count the feeds going to screens, projectors and video wall processors across all areas.",
+          options: row.options.map(({ value, label }) => ({ value, label })),
+        }];
+      }
       return [operationalQuestion(row)];
     }),
   })).filter(section => section.rows.length > 0);
   const questions = sections.flatMap(section => section.rows);
-  const [questionId, setQuestionId] = useState(() => questions[0]?.id);
+  const [questionId, setQuestionId] = useState(() => {
+    const environment = getDiscoveryEnvironment(String(props.answers.market ?? ""), String(props.answers.environment ?? ""));
+    const purpose = questionsById.get("opportunity");
+    if (environment && purpose && selectedValues(purpose, props.answers).some(isKnownAnswer)) {
+      return questions.find(row => row.id !== "opportunity")?.id ?? purpose.id;
+    }
+    return questions[0]?.id;
+  });
   const [reviewing, setReviewing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const index = Math.max(0, questions.findIndex(({ id }) => id === questionId));
   const question = questions[index];
   const canonical = question && questionsById.get(question.id);
+  const guidance = question && props.roomGuide?.questions[question.id];
+  const typicalOptions = guidance?.options ?? [];
   const screenId = reviewing ? "review" : question?.id;
   const previousScreenId = useRef(screenId);
   const selected = question ? selectedValues(question, props.answers) : [];
@@ -144,6 +189,12 @@ export function DiscoveryEssentialCapture(props: Props) {
       const option = options.find(option => option.value === value);
       return option ? [{ ...option, label }] : [];
     });
+    if (isSportsVenue(props.answers)) {
+      primaryOptions = [
+        ...venueSources.flatMap(value => primaryOptions.filter(option => option.value === value)),
+        ...primaryOptions.filter(option => !venueSources.includes(option.value)),
+      ];
+    }
   }
   if (laptopQuestion) {
     primaryOptions = options.filter(({ value }) => Object.hasOwn(laptopMethods, value))
@@ -153,13 +204,20 @@ export function DiscoveryEssentialCapture(props: Props) {
     primaryOptions = options.filter(({ value }) => Object.hasOwn(everydayControlOptions, value))
       .map(({ value }) => ({ value, ...everydayControlOptions[value] }));
   }
-  const otherSourceOptions = sourceQuestion ? options.filter(option => !Object.hasOwn(everydaySources, option.value)) : [];
+  if (typicalOptions.length) {
+    const eligibleTypical = typicalOptions.flatMap(value => {
+      const option = primaryOptions.find(row => row.value === value) ?? options.find(row => row.value === value);
+      return option ? [option] : [];
+    });
+    primaryOptions = [...eligibleTypical, ...primaryOptions.filter(option => !typicalOptions.includes(option.value))];
+  }
+  const otherSourceOptions = sourceQuestion ? options.filter(option => !primaryOptions.some(row => row.value === option.value)) : [];
   const selectedOtherSources = otherSourceOptions.filter(option => selected.includes(option.value)).length;
   const laptopDetailOptions = laptopQuestion ? options.filter(({ value }) => Object.hasOwn(laptopDetails, value)
     && (value !== "byod-usbc-power" || selected.includes("byod-usbc-input") || selected.includes(USB_C_MST) || selected.includes(value))) : [];
   const extraControlOptions = controlQuestion ? options.filter(({ value }) => !Object.hasOwn(everydayControlOptions, value)) : [];
   const selectedExtraControls = extraControlOptions.filter(({ value }) => selected.includes(value)).length;
-  const hasAnswer = selected.some(isKnownAnswer);
+  const hasAnswer = selected.some(isKnownAnswer) || (question?.id === "displays" && validDisplayCount);
   const sourceRows = readDiscoverySourceInputs(props.answers["physical-source-inputs"])
     .filter(row => row.type || row.name.trim());
 
@@ -179,14 +237,21 @@ export function DiscoveryEssentialCapture(props: Props) {
     props.onChanged(id);
   }
 
-  function choose(value: string) {
-    if (!canonical) return;
-    const update = (previous: DiscoveryAnswers) => updateOperationalAnswer(previous, canonical, value, true);
-    if (props.onReviewAnswer) props.onReviewAnswer(canonical.id, update, () => props.onChanged(canonical.id));
+  function changeAnswer(id: string, update: (previous: DiscoveryAnswers) => DiscoveryAnswers) {
+    if (props.onReviewAnswer) props.onReviewAnswer(id, update, () => props.onChanged(id));
     else {
       props.onAnswersChange(update);
-      props.onChanged(canonical.id);
+      props.onChanged(id);
     }
+  }
+
+  function choose(value: string) {
+    if (canonical) changeAnswer(canonical.id, previous => updateOperationalAnswer(previous, canonical, value, true));
+  }
+
+  function applyDisplayCount(value: string) {
+    if (applyExactQuantity(props.answers, canonical, "display-count-exact", displayQuantityBands, value, minimumDisplayCount) === undefined) return;
+    changeAnswer("displays", previous => applyExactQuantity(previous, canonical, "display-count-exact", displayQuantityBands, value, minimumDisplayCount) ?? previous);
   }
 
   function renderOption(option: DiscoveryOption) {
@@ -194,6 +259,7 @@ export function DiscoveryEssentialCapture(props: Props) {
       <button type="button" key={option.value} className="wm-room-wizard-option" aria-pressed={selected.includes(option.value)}
         data-answer-value={option.value} onClick={() => choose(option.value)}>
         <strong>{option.label}</strong>
+        {typicalOptions.includes(option.value) && <small className="wm-ui-copy block">Typical for this room</small>}
         {option.help && <small className="wm-ui-copy block">{option.help}</small>}
       </button>
     );
@@ -210,6 +276,7 @@ export function DiscoveryEssentialCapture(props: Props) {
         <button type="button" className={reviewing ? "wm-guided-chip is-active" : "wm-guided-chip"} aria-current={reviewing ? "step" : undefined}
           onClick={() => setReviewing(true)}>Review</button>
       </nav>
+      {props.roomGuide && <DiscoveryRoomGuidePanel guide={props.roomGuide} />}
       {!reviewing && inferredScale && scaleQuestion && question?.id !== "scale" && (
         <p>
           Starting coverage is {scaleQuestion.options.find(option => option.value === props.answers.scale)?.label.toLowerCase()}.
@@ -227,7 +294,8 @@ export function DiscoveryEssentialCapture(props: Props) {
           </section>}
           {sections.map(section => (
             <details key={section.id} className="wm-essential-site-details">
-              <summary>{section.title} ({section.rows.filter(row => !selectedValues(row, props.answers).some(isKnownAnswer)).length} open)</summary>
+              <summary>{section.title} ({section.rows.filter(row => !(row.id === "displays" && validDisplayCount)
+                && !selectedValues(row, props.answers).some(isKnownAnswer)).length} open)</summary>
               <ul className="wm-guided-summary-list">
                 {section.rows.map(row => {
                   const values = selectedValues(row, props.answers);
@@ -235,7 +303,9 @@ export function DiscoveryEssentialCapture(props: Props) {
                     .map(option => reviewOptionLabel(row.id, option));
                   return <li key={row.id} className="wm-guided-summary-row">
                     <strong>{questionTitle(row)}</strong>
-                    <span>{labels.join(", ") || "To confirm"}</span>
+                    <span>{row.id === "displays" && validDisplayCount
+                      ? `${exactDisplayCount} video ${exactDisplayCount === "1" ? "feed" : "feeds"}`
+                      : labels.join(", ") || "To confirm"}</span>
                     {row.id === "site-survey" && <>
                       {values.includes("site-visit-by-others") && <p className="wm-ui-copy">Facilities or installation team to survey.</p>}
                       {roomDimensionsSummary(props.answers) && <p className="wm-ui-copy">{roomDimensionsSummary(props.answers)}</p>}
@@ -262,6 +332,7 @@ export function DiscoveryEssentialCapture(props: Props) {
                 {questionTitle(question)}
               </h2>
               <p className="wm-room-wizard-intro">{questionPrompt(question)}</p>
+              {guidance && <p className="wm-ui-copy" data-testid="discovery-room-question-guidance">{guidance.typical}</p>}
               {question.id === "opportunity" && <CarriedRoomAnswers answers={props.answers} decision={roomDecision}
                 onAnswerChange={(id, value) => {
                   props.onAnswersChange(previous => ({ ...previous, [id]: value }));
@@ -270,11 +341,19 @@ export function DiscoveryEssentialCapture(props: Props) {
               {question.id !== "usb" && question.selectionMode === "multiple" && <p className="wm-room-wizard-intro">Choose all that apply.</p>}
             </div>
           </header>
+          {question.id === "displays" && distributedDisplays && <DiscoveryExactQuantity
+            key={exactDisplayCount} value={exactDisplayCount} label="Exact number of video feeds"
+            min={minimumDisplayCount} onApply={applyDisplayCount} />}
           {question.id === "usb"
             ? <DiscoveryUsbOptions options={options} answer={props.answers.usb} onSelect={choose} />
             : <div className="wm-room-wizard-options" role="group" aria-labelledby="discovery-simple-question-title">
             {primaryOptions.map(renderOption)}
           </div>}
+          {question.id === "displays" && !showScreenLayout && questionsById.has("primary-display") &&
+            <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => {
+              setEditScreenLayout(true);
+              openQuestion("primary-display");
+            }}>Add main display and repeater details</button>}
           {otherSourceOptions.length > 0 && <details className="wm-essential-site-details">
             <summary>Other devices and feeds{selectedOtherSources ? ` (${selectedOtherSources} selected)` : ""}</summary>
             <div className="wm-room-wizard-options" role="group" aria-label="Other devices and feeds">
@@ -288,7 +367,8 @@ export function DiscoveryEssentialCapture(props: Props) {
             <details className="wm-essential-site-details">
               <summary>Device details (optional)</summary>
               <label className="wm-room-wizard-field-wide">Device names, equipment to keep and connections
-                <textarea value={props.notes[question.id] ?? ""} placeholder="Example: Keep the room PC in the rack. Visitors plug in laptops at the table."
+                <textarea value={props.notes[question.id] ?? ""} placeholder={question.contextualCopy
+                  ? question.capturePlaceholder : "Example: Keep the room PC in the rack. Visitors plug in laptops at the table."}
                   onChange={event => writeNote(question.id, event.target.value)} />
               </label>
             </details>
@@ -296,13 +376,16 @@ export function DiscoveryEssentialCapture(props: Props) {
           {question.id === "locations-connections" && (
             <details className="wm-essential-site-details">
               <summary>Record devices and cable routes (optional)</summary>
-              <label className="wm-room-wizard-field-wide">What connects to what?
+              <label className="wm-room-wizard-field-wide">{guidance?.note ?? "What connects to what?"}
                 <textarea value={props.notes[question.id] ?? ""} placeholder="Example: Table socket to front display via the rack. Cable route is about 15 m and needs measuring."
                   onChange={event => writeNote(question.id, event.target.value)} />
               </label>
               {props.roomLayout}
             </details>
           )}
+          {guidance?.note && question.id !== "locations-connections" && <label className="wm-room-wizard-field-wide">{guidance.note}
+            <textarea value={props.notes[question.id] ?? ""} onChange={event => writeNote(question.id, event.target.value)} />
+          </label>}
           {question.id === "repeater-displays" && displayFeeds && <p className="wm-ui-copy">Planned video feeds: {discoveryDisplayFeedLabel(displayFeeds)}.</p>}
           {sourceTypes.length > 0 && !readDiscoverySourceInputs(props.answers["physical-source-inputs"]).some(row => row.type || row.name.trim()) && <details className="wm-essential-site-details">
             <summary>Adjust source quantities ({listedSourceCount} counted)</summary>

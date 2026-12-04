@@ -18,6 +18,8 @@ import { RoomDimensionsFields, roomDimensionsSummary } from "./RoomDimensionsFie
 import { DiscoveryCaptureSuggestion } from "./DiscoveryCaptureSuggestion";
 import { getQuestionView } from "./discoveryAnswerUtils";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
+import { DiscoveryRoomGuidePanel } from "./DiscoveryRoomGuidePanel";
+import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
 
 const journey = [
   { id: "room", label: "Room & people", matches: (id: string) => ["opportunity", "scale"].includes(id) },
@@ -30,6 +32,7 @@ const journey = [
 
 type Props = {
   templateAuthoring?: boolean;
+  roomGuide?: DiscoveryRoomGuide;
   questions: DiscoveryQuestion[]; answers: DiscoveryAnswers; notes: DiscoveryNotes;
   activeIndex: number; onActiveIndexChange: (index: number) => void;
   onAnswersChange: (updater: DiscoveryAnswers | ((previous: DiscoveryAnswers) => DiscoveryAnswers)) => void;
@@ -93,9 +96,11 @@ export function DiscoveryRoomWizard(props: Props) {
     {stage === "questions" && <nav className="wm-room-journey-nav" aria-label="Room building steps">{journeySteps.map((step, index) => <button type="button" key={step.id}
       aria-current={index === activeJourney ? "step" : undefined} className={index === activeJourney ? "is-active" : ""}
       onClick={() => onActiveIndexChange(step.firstIndex)}>{step.label}</button>)}</nav>}
+    {props.roomGuide && <DiscoveryRoomGuidePanel guide={props.roomGuide} />}
     <div className="wm-room-wizard-layout"><div>
       {stage === "questions" ? <>
         <p className="wm-room-wizard-prompt">{question.prompt}</p>
+        {props.roomGuide?.questions[question.id] && <p className="wm-ui-copy">{props.roomGuide.questions[question.id]?.typical}</p>}
         {["sources", "displays"].includes(question.id) && <label>Exact number, if known (up to 256)<input type="number" min="1" max="256" step="1" value={String(answers[question.id === "sources" ? "source-count-exact" : "display-count-exact"] || "")} onChange={event => {
           const count = Number(event.target.value);
           if (event.target.value && (!Number.isInteger(count) || count < 1 || count > 256)) return;

@@ -6,6 +6,14 @@ function requirements(overrides: Partial<WallRequirements> = {}): WallRequiremen
   return { ...defaultWallRequirements, ...overrides };
 }
 
+it("keeps a directly connected projector on one HDMI survey run", () => {
+  const wall = requirements({ application: "projection", sources: 1, sourceLocation: "local",
+    sourceResolution: "1080p", network: "none", layout: "single", windows: 1 });
+  expect(wallTransportPlan(wall).allLinks).toEqual([expect.objectContaining({
+    id: "display-1", resolution: "1920 × 1080 @ 60 Hz", signalPath: "Source 1 → HDMI → Projector 1",
+  })]);
+});
+
 it("counts local quad encoder HDMI leads and network drops separately", () => {
   const wall = requirements({ application: "lcd-loop", network: "1g", sourceLocation: "local",
     sourceResolution: "1080p", layout: "quad", windows: 4, sources: 8,
@@ -253,12 +261,12 @@ describe("wallTransportPlan", () => {
 
     const projector = wallTransportPlan(requirements({
       application: "projection",
-      sources: 1,
+      sources: 2,
       sourceResolution: "4k60",
       displayResolution: "4k",
     }));
 
-    expect(projector.links[1]).toMatchObject({
+    expect(projector.links.find(link => link.id === "display-1")).toMatchObject({
       label: "Projector 1",
       bandwidth: "11.9 Gbps",
       status: "watch",

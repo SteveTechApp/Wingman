@@ -1,5 +1,5 @@
 import { wallLayoutChoices, type WallLayoutChoice } from "./videowallDecision";
-import { wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedWindowLimit } from "./wallFeedCapabilities";
+import { wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedWindowLimit, wallWindowsPerDisplay } from "./wallFeedCapabilities";
 import {
   defaultWallRequirements,
   wallProjectorCount,
@@ -87,7 +87,10 @@ export function wallWizardAnswers(r: WallRequirements): WallWizardAnswer[] {
     { key: "sources", step: STEP_INDEX.sources, label: "Sources", value: `${count} at ${sourceTiming(r)}` },
     { key: "network", step: STEP_INDEX.network, label: "Network", value: network },
     { key: "feeding", step: STEP_INDEX.feeding, label: "Connection", value: wallConnectionSummary(r) },
-    { key: "layout", step: STEP_INDEX.feeding, label: "Layout", value: layout },
+    { key: "layout", step: wallWindowsPerDisplay(r) > 1 ? STEP_INDEX.intent : STEP_INDEX.feeding, label: "Layout",
+      value: wallWindowsPerDisplay(r) > 1
+        ? `${wallWindowsPerDisplay(r)} windows per LCD · ${panels * wallWindowsPerDisplay(r)} window positions · ${r.customMode === "floating" ? "live placement" : "recalled layout"}${r.displayRefresh ? ` · ${r.displayRefresh} Hz display feeds` : ""}`
+        : layout },
   ];
 }
 
@@ -112,7 +115,7 @@ export function wallWizardTechnologyPatch(
       ledCanvasWidth: defaultWallRequirements.ledCanvasWidth,
       ledCanvasHeight: defaultWallRequirements.ledCanvasHeight,
     } : {}),
-    ...(currentTechnology !== technology ? { feedPath: undefined, multiviewSelected: false } : {}),
+    ...(currentTechnology !== technology ? { feedPath: undefined, multiviewSelected: false, pictureGoal: undefined, windowsPerDisplay: undefined, displayRefresh: undefined } : {}),
   };
 }
 
@@ -168,6 +171,14 @@ export function wallWizardLayoutPatch(choice: WallLayoutChoice): Partial<WallReq
 
 export function wallWizardCompatibleLayouts(requirements: WallRequirements): WallLayoutChoice[] {
   return wallWizardLayoutChoicesFor(requirements)
+    .filter(choice => {
+      if (requirements.pictureGoal === "single") return choice.value === "single";
+      if (requirements.pictureGoal === "independent") return choice.value === "independent";
+      if (requirements.pictureGoal !== "multiple") return true;
+      if (requirements.layout === "custom" && requirements.customMode === "floating") return choice.customMode === "floating";
+      return wallWizardLayoutIsMultiview(choice.value);
+    })
+    .filter(choice => choice.value !== "eight" || requirements.feedPath === "nhd150")
     .map(choice => choice.customMode
       ? { ...choice, windows: Math.min(choice.windows, wallFeedWindowLimit(requirements, choice.customMode)) }
       : choice)

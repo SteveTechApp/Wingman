@@ -45,6 +45,14 @@ describe("Discovery market entry", () => {
     expect(screen.getByRole("button", { name: /Describe this environment for a custom design/ })).toBeTruthy();
   });
 
+  it("lets the rep choose the environment directly in Simplified Discovery", () => {
+    const select = vi.fn();
+    render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments marketId="education" environmentId="" onMarketChange={vi.fn()} onEnvironmentSelect={select} /></MemoryRouter>);
+    fireEvent.click(screen.getByTestId("discovery-environment-lecture"));
+    expect(select).toHaveBeenCalledWith("lecture", "classroom");
+    expect(screen.getByText("Browse pre-built room designs")).toBeVisible();
+  });
+
   it("captures an environment outside the catalogue in the customer's words", () => {
     const onEnvironmentSelect = vi.fn();
     render(<MemoryRouter><DiscoveryMarketEntry marketId="other" environmentId="" onMarketChange={vi.fn()} onEnvironmentSelect={onEnvironmentSelect} /></MemoryRouter>);

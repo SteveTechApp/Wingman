@@ -12,6 +12,7 @@ import {
 } from "../../lib/wallFeeding";
 import { videowallNetworkChoices, videowallNetworkKeyFor } from "../../lib/videowallDraft";
 import type { WallRequirements } from "../../lib/videowallOptions";
+import { wallNhd150PresetLimit, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 
 const ledConnectionCopy = {
   "avoip-decoder": {
@@ -129,7 +130,11 @@ export function VideowallConnectionOptions({
         <p className="vw-wizard-hint">For NHD-150-RX multiview, select at least two sources and choose 1080p60 or 4K30 in Sources. For 4K60 multiview, consider NetworkHD 500 with HDMI multiview for up to four sources, or review 10GbE in Network.</p>
       )}
       {options.length === 0 ? (
-        <p className="vw-wizard-hint" role="status">No connection fits these answers. Go back to Network or Sources to review them.</p>
+        <p className="vw-wizard-hint" role="status">
+          {wallWindowsPerDisplay(requirements) > 1
+            ? `No per-display multiview connection fits. On 1GbE, NHD-150-RX supports up to six live windows or ${wallNhd150PresetLimit(requirements)} preset windows with compatible sources up to 4K30. On 10GbE, NetworkHD 600 can recall layouts with up to 16 windows per display.`
+            : "No connection fits these answers. Review Picture Layout, Network or Sources."}
+        </p>
       ) : (replacingFeed || !chosen) && (
         <p className="vw-wizard-hint" role="status">
           {replacingFeed && "Your previous connection is unavailable. "}

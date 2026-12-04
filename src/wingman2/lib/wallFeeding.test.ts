@@ -85,7 +85,7 @@ describe("wall feeding", () => {
     expect(wallFeedPaths(wall({ application: "lcd-direct" })).map((path) => path.key))
       .toEqual(["matrix-per-panel", "avoip-per-panel"]);
     const tiled = wallFeedPaths(wall({ application: "lcd-loop", sourceResolution: "1080p", sourceCustom: true })).map((path) => path.key);
-    expect(tiled).toEqual(["scaling-switch", "avoip-decoder", "nhd150", "nhd0401", "nhd600", "nhd500", "nhd500-multiview"]);
+    expect(tiled).toEqual(["scaling-switch", "scl-multiview", "avoip-decoder", "nhd150", "nhd0401", "nhd600", "nhd500", "nhd500-multiview"]);
     expect(wallFeedPaths(wall({ application: "lcd-direct", network: "10g" })).find((path) => path.key === "avoip-per-panel")?.patch.network).toBe("10g");
     // The model decides the list, so a stale path is not offered back.
     expect(wallFeedPaths(wall({ application: "lcd-direct" }), "per-panel")).toHaveLength(2);
@@ -96,7 +96,7 @@ describe("wall feeding", () => {
   it("keeps an explicit no-AVoIP answer across every local feed choice", () => {
     const local = wall({ network: "none", sourceCustom: true });
     const paths = wallFeedPaths(local);
-    expect(paths.map((path) => path.key)).toEqual(["scaling-switch", "nhd0401"]);
+    expect(paths.map((path) => path.key)).toEqual(["scaling-switch", "scl-multiview", "nhd0401"]);
     expect(wallFeedPathKeyFor(local)).toBe("scaling-switch");
     expect(wallConnectionSummary(local)).toContain("Scaling matrix switch");
     expect(wallFeedingChecks(local, "single-input", "nhd500")[1]).toContain("scaling matrix switch");
@@ -117,9 +117,9 @@ describe("wall feeding", () => {
       .every(option => option.blockers.length)).toBe(true);
 
     const lowBandwidth = { ...tiled, feedPath: "nhd150", network: "1g", sourceResolution: "1080p", sources: 9 } as const;
-    expect(wallWizardCompatibleLayouts(lowBandwidth).map(choice => choice.key)).toEqual(["split", "quad", "nine", "custom-floating"]);
+    expect(wallWizardCompatibleLayouts(lowBandwidth).map(choice => choice.key)).toEqual(["split", "quad", "eight", "nine", "custom-floating"]);
     expect(wallWizardCompatibleLayouts({ ...lowBandwidth, sourceResolution: "4k30" }).map(choice => choice.key))
-      .toEqual(["split", "quad", "custom-floating"]);
+      .toEqual(["split", "quad", "eight", "custom-floating"]);
     expect(wallWizardCompatibleLayouts({ ...lowBandwidth, sourceResolution: "4k60" })).toEqual([]);
 
     const fixed = { ...lowBandwidth, network: "10g", feedPath: "nhd600" } as const;

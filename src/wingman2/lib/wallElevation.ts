@@ -5,7 +5,7 @@ import {
   type WallRequirements,
 } from "./videowallOptions";
 import { wallTransportPlan } from "./videowallTransport";
-import { wallVisualLayout, type WallVisualLayout } from "./videowallVisual";
+import { wallFloatingWindowFill, wallVisualLayout, wallVisualWindowBox, wallWindowsInPaintOrder, type WallVisualLayout } from "./videowallVisual";
 import { formatMillimetres, wallPhysicalSize } from "./wallPhysicalSize";
 
 /**
@@ -856,10 +856,6 @@ export function wallElevationSvg(requirements: WallRequirements, options: WallEl
   const bezel = Math.max(2, width * 0.004);
   const cellWidth = width / layout.columns;
   const cellHeight = height / layout.rows;
-  const windowWidth = width / layout.windowColumns;
-  const windowHeight = height / layout.windowRows;
-  const inset = Math.max(3, Math.min(windowWidth, windowHeight) * 0.03);
-  const labelSize = Math.max(14, Math.min(58, Math.min(windowWidth, windowHeight) * 0.18));
   const showPanelNumbers = layout.mode === "panels" && layout.panels <= 12;
   const radius = Math.min(14, width * 0.01);
 
@@ -883,13 +879,12 @@ export function wallElevationSvg(requirements: WallRequirements, options: WallEl
       ? `<rect class="wall-elevation-screen" x="${bezel}" y="${bezel}" width="${width - bezel * 2}" height="${height - bezel * 2}" rx="${Math.min(10, width * 0.012)}" fill="#0b2433" stroke="#020b12" stroke-width="2" />`
       : "";
 
-  const windows = layout.windows.map((window) => {
-    const x = window.column * windowWidth + inset;
-    const y = window.row * windowHeight + inset;
-    const fill = TONE_FILLS[window.tone % TONE_FILLS.length];
-    return `<g>
-      <rect class="wall-elevation-window" x="${x}" y="${y}" width="${windowWidth - inset * 2}" height="${windowHeight - inset * 2}" rx="${Math.min(10, windowWidth * 0.04)}" fill="${fill}" stroke="#16b8b0" stroke-width="2" />
-      <text x="${x + (windowWidth - inset * 2) / 2}" y="${y + (windowHeight - inset * 2) / 2}" font-size="${labelSize}" font-weight="700" fill="#edf7fb" stroke="#041b25" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central">${escapeXml(window.label)}</text>
+  const windows = wallWindowsInPaintOrder(layout.windows).map((window) => {
+    const box = wallVisualWindowBox(window, layout.wall);
+    const fill = window.layer === undefined ? TONE_FILLS[window.tone % TONE_FILLS.length] : wallFloatingWindowFill(window.tone);
+    return `<g data-window-key="${window.key}">
+      <rect class="wall-elevation-window" x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="${box.radius}" fill="${fill}" stroke="#16b8b0" stroke-width="2" />
+      <text x="${box.x + box.width / 2}" y="${box.y + box.height / 2}" font-size="${box.labelSize}" font-weight="700" fill="#edf7fb" stroke="#041b25" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central">${escapeXml(window.label)}</text>
     </g>`;
   }).join("");
 

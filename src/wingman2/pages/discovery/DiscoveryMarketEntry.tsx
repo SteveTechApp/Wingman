@@ -10,6 +10,7 @@ import { DISCOVERY_MARKETS, DISCOVERY_TEMPLATE_MARKET, getDiscoveryMarket, photo
 
 type Props = {
   allowTemplates?: boolean;
+  prioritizeEnvironments?: boolean;
   marketId: string;
   environmentId: string;
   onMarketChange: (marketId: string) => void;
@@ -17,7 +18,7 @@ type Props = {
   onCancel?: () => void;
 };
 
-export function DiscoveryMarketEntry({ allowTemplates = true, marketId, environmentId, onMarketChange, onEnvironmentSelect, onCancel }: Props) {
+export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironments = false, marketId, environmentId, onMarketChange, onEnvironmentSelect, onCancel }: Props) {
   const [query, setQuery] = useState("");
   const [otherDescription, setOtherDescription] = useState("");
   const [describingOther, setDescribingOther] = useState(false);
@@ -30,6 +31,19 @@ export function DiscoveryMarketEntry({ allowTemplates = true, marketId, environm
     .filter((template) => templateMarkets.some((filter) => templateMatchesMarketFilter(template, filter)))
     .sort((left, right) => Number(templateMatchesMarketFilter(right, templateMarkets[0])) - Number(templateMatchesMarketFilter(left, templateMarkets[0])))
     .slice(0, 4);
+  const showTemplateStart = allowTemplates && !prioritizeEnvironments && !designingCustom && market?.id !== "other";
+  const showEnvironments = !showTemplateStart;
+  const templateCards = matchingTemplates.length > 0 && <div className="wm-discovery-market-entry__templates">
+    {matchingTemplates.map((template) => (
+      <article key={template.id}>
+        <img src={templateImageFor(template)} alt="" loading="lazy" />
+        <span>{template.vertical === DISCOVERY_TEMPLATE_MARKET[marketId] ? "This market" : `Related: ${template.vertical}`}</span>
+        <h4>{template.name}</h4>
+        <p>{template.summary}</p>
+        <Link to={`${routeCatalogByKey.templates.path}/${template.id}?fromDiscoveryMarket=${encodeURIComponent(marketId)}`}>Review &amp; use template <ArrowRight size={15} aria-hidden="true" /></Link>
+      </article>
+    ))}
+  </div>;
   const visibleMarkets = DISCOVERY_MARKETS.filter((item) =>
     `${item.label} ${item.environments.map((environment) => environment.label).join(" ")}`
       .toLowerCase().includes(query.trim().toLowerCase()),
@@ -39,9 +53,9 @@ export function DiscoveryMarketEntry({ allowTemplates = true, marketId, environm
     <section className="wm-discovery-market-entry wm-ui-card" aria-label="Opportunity context" data-testid="discovery-market-entry">
       <div className="wm-discovery-market-entry__heading">
         <span className="wm-discovery-market-entry__eyebrow">Room design</span>
-        <h2>{market ? (allowTemplates && !designingCustom && market.id !== "other" ? `How would you like to start in ${market.label}?` : `Where in ${market.label} will AV be used?`) : "Where will the AV be used?"}</h2>
+        <h2>{market ? (showTemplateStart ? `How would you like to start in ${market.label}?` : `Where in ${market.label} will AV be used?`) : "Where will the AV be used?"}</h2>
         <p>{market
-          ? (allowTemplates && !designingCustom && market.id !== "other" ? "Start with a pre-built template for a familiar setup, or describe the customer's environment for a custom design." : "Choose the closest environment. Wingman will use it to frame the next questions, not assume a product or network design.")
+          ? (showTemplateStart ? "Start with a pre-built template for a familiar setup, or describe the customer's environment for a custom design." : "Choose the closest environment. Wingman will use its typical functions and equipment to guide the questions for your room.")
           : "Choose a market or room type for relevant examples, or start blank and define the space yourself."}</p>
       </div>
 
@@ -76,27 +90,17 @@ export function DiscoveryMarketEntry({ allowTemplates = true, marketId, environm
           <button type="button" className="wm-discovery-market-entry__back" onClick={() => { setDesigningCustom(false); onMarketChange(""); }}>
             <ArrowLeft size={16} aria-hidden="true" /> Change market
           </button>
-          {allowTemplates && !designingCustom && market.id !== "other" && (
+          {showTemplateStart && (
             <div className="wm-discovery-market-entry__paths">
               <h3>Start from a pre-built room design</h3>
               <p>{matchingTemplates.length
                 ? "Review a market-relevant template and adapt its equipment schedule, or describe a different environment for a custom design."
                 : "There is no pre-built design for this market yet. Describe the environment and Wingman will guide the design."}</p>
-              {matchingTemplates.length > 0 && <div className="wm-discovery-market-entry__templates">
-                {matchingTemplates.map((template) => (
-                  <article key={template.id}>
-                    <img src={templateImageFor(template)} alt="" loading="lazy" />
-                    <span>{template.vertical === DISCOVERY_TEMPLATE_MARKET[marketId] ? "This market" : `Related: ${template.vertical}`}</span>
-                    <h4>{template.name}</h4>
-                    <p>{template.summary}</p>
-                    <Link to={`${routeCatalogByKey.templates.path}/${template.id}?fromDiscoveryMarket=${encodeURIComponent(marketId)}`}>Review &amp; use template <ArrowRight size={15} aria-hidden="true" /></Link>
-                  </article>
-                ))}
-              </div>}
+              {templateCards}
               <button type="button" className="wm-discovery-market-entry__custom" onClick={() => setDesigningCustom(true)}>Describe this environment for a custom design <ArrowRight size={17} aria-hidden="true" /></button>
             </div>
           )}
-          {(!allowTemplates || designingCustom || market.id === "other") && <div className="wm-discovery-market-entry__grid">
+          {showEnvironments && <div className="wm-discovery-market-entry__grid">
             {market.environments.map((environment) => (
               <button type="button" key={environment.id} data-testid={`discovery-environment-${environment.id}`} className="wm-discovery-market-entry__photo" aria-pressed={environmentId === environment.id}
                 onClick={() => environment.id === "other" ? setDescribingOther(true) : onEnvironmentSelect(environment.id, environment.suggestedApplication)}>
@@ -116,7 +120,7 @@ export function DiscoveryMarketEntry({ allowTemplates = true, marketId, environm
               </button>
             )}
           </div>}
-          {(!allowTemplates || designingCustom || market.id === "other") && describingOther && (
+          {showEnvironments && describingOther && (
             <form className="wm-discovery-market-entry__other" onSubmit={(event) => {
               event.preventDefault();
               if (otherDescription.trim()) onEnvironmentSelect("other", undefined, otherDescription.trim());
@@ -127,6 +131,10 @@ export function DiscoveryMarketEntry({ allowTemplates = true, marketId, environm
               <button type="submit">Continue with this environment</button>
             </form>
           )}
+          {prioritizeEnvironments && allowTemplates && templateCards && <details className="wm-discovery-market-entry__paths">
+            <summary>Browse pre-built room designs</summary>
+            {templateCards}
+          </details>}
         </>
       )}
       {onCancel && <button type="button" className="wm-discovery-market-entry__cancel" onClick={onCancel}>Keep current context</button>}

@@ -8,6 +8,7 @@ import {
   type WallRequirements,
 } from "./videowallOptions";
 import { wallLayoutChoices, type WallStartPreset } from "./videowallDecision";
+import { wallWindowsPerDisplay } from "./wallFeedCapabilities";
 
 /**
  * Where a set of wall answers came from.
@@ -181,7 +182,9 @@ const driftFields: DriftField[] = [
   {
     key: "windows",
     label: "Windows",
-    value: (r) => (r.layout === "independent" ? "one per panel" : `${r.windows}`),
+    value: (r) => r.layout === "independent"
+      ? wallWindowsPerDisplay(r) > 1 ? `${wallWindowsPerDisplay(r)} per panel` : "one per panel"
+      : `${r.windows}`,
   },
   {
     key: "location",

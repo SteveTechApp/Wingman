@@ -22,7 +22,7 @@ describe("wallDesignClipboard", () => {
       concernChecks: ["Confirm HDCP end to end."],
     });
 
-    expect(text).toContain("2 × 2 array; 4 sources");
+    expect(text).toContain("2 × 2 array · 4 sources");
     expect(text).toContain("NetworkHD 500");
     // The build's own part numbers, not the catalogue pair.
     expect(text).toContain("NHD-500-E-TX");
