@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { UiModeProvider } from "@/wingman2/data/uiMode";
 import { DISCOVERY_SNAPSHOT_KEY } from "@/wingman2/data/workflowHandoff";
+import { readDiscoveryHandoff, writeDiscoveryHandoff, type DiscoveryHandoff } from "@/wingman2/lib/discoveryTemplateHandoff";
 import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
 
 const namedRoom = {
@@ -11,6 +12,18 @@ const namedRoom = {
   environment: "lecture",
   opportunity: "classroom",
   scale: "single-large-room",
+};
+
+const legacyHandoff: DiscoveryHandoff = {
+  mode: "template-create",
+  answers: {
+    opportunity: "classroom",
+    "usb-path": ["user-laptop-host"],
+    "source-connection": ["cameras-ndi-network-streams"],
+    audio: ["mic-conferencing"],
+  },
+  notes: { distance: "12 m", infrastructure: "ceiling void" },
+  startAtQuestionId: "usb",
 };
 
 function seedNamedRoom() {
@@ -78,5 +91,45 @@ describe("named room guide on DiscoveryPage", () => {
 
     expect(await screen.findByRole("navigation", { name: "Interview navigation" })).toBeVisible();
     expectNamedRoomGuide();
+  });
+
+  it("adopts legacy handoff answers and opens its requested question", async () => {
+    // The handoff's start index is resolved in visible-question order, which
+    // this builder reads directly rather than the guided walk's focus order.
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    renderDiscoveryPage("/wingman/discovery", {
+      roomBuilder: true,
+      templateHandoff: legacyHandoff,
+    });
+
+    expect(await screen.findByRole("region", { name: "Full room builder" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "What needs a USB connection in this room?" })).toHaveAttribute(
+      "data-discovery-question-id",
+      "usb",
+    );
+    expect(screen.getByRole("button", { name: /Guest laptops use room devices/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const roomSoFar = screen.getByRole("complementary", { name: "Your room so far" });
+    expect(roomSoFar).toHaveTextContent("USB host & transport");
+    expect(roomSoFar).toHaveTextContent("Guest laptops use room devices");
+  });
+
+  it("consumes and clears a handoff stored by the previous screen", async () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    writeDiscoveryHandoff(legacyHandoff);
+    renderDiscoveryPage("/wingman/discovery", { roomBuilder: true });
+
+    expect(await screen.findByRole("region", { name: "Full room builder" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "What needs a USB connection in this room?" })).toHaveAttribute(
+      "data-discovery-question-id",
+      "usb",
+    );
+    expect(screen.getByRole("button", { name: /Guest laptops use room devices/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(readDiscoveryHandoff()).toBeNull();
   });
 });
