@@ -1,4 +1,3 @@
-import type { Ref } from "react";
 import { ArrowRight, CheckCheck, ListChecks, Sparkles } from "lucide-react";
 import { CarriedRoomFacts } from "../../components/CarriedRoomFacts";
 import { DiscoveryStrandedDefaultsNotice, type DiscoveryApplicationDrift } from "./DiscoveryStrandedDefaultsNotice";
@@ -7,6 +6,7 @@ import { getOptionLabel, type StrandedQuickStartDefault } from "./discoveryAnswe
 import { translateInterviewQuestion, type InterviewLangId } from "./discoveryGuidedInterviewI18n";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
 import type { RoomDecision } from "../../lib/roomBrief";
+import { answerReviewFallbackProps } from "./useAnswerReviewFocus";
 
 type ConfirmedUpdater = (value: Record<string, boolean> | ((previous: Record<string, boolean>) => Record<string, boolean>)) => void;
 
@@ -34,9 +34,7 @@ export function SummaryPanel({
   interviewLang = "en",
   speechLang = "en-GB",
   roomDecision,
-  headingRef,
 }: {
-  headingRef?: Ref<HTMLHeadingElement>;
   /** The room the captured answers decide, read back so the review shows it. */
   roomDecision?: RoomDecision;
   questions: DiscoveryQuestion[];
@@ -87,7 +85,7 @@ export function SummaryPanel({
           <Sparkles />
         </span>
         <div>
-          <h2 ref={headingRef} tabIndex={-1}>Interview complete</h2>
+          <h2 {...answerReviewFallbackProps} tabIndex={-1}>Interview complete</h2>
           <p>Here is everything Wingman noted from the conversation.</p>
         </div>
       </div>

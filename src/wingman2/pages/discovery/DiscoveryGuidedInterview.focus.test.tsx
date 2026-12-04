@@ -1,0 +1,43 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { DiscoveryGuidedInterview } from "./DiscoveryGuidedInterview";
+import type { DiscoveryQuestion } from "./discoveryTypes";
+
+const questions: DiscoveryQuestion[] = [
+  {
+    id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
+    options: [{ value: "a", label: "Option A" }],
+  },
+  {
+    id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
+    options: [{ value: "c", label: "Option C" }],
+  },
+];
+
+describe("DiscoveryGuidedInterview focus", () => {
+  it("moves focus to the completion heading and back to the question", () => {
+    render(
+      <DiscoveryGuidedInterview
+        questions={questions}
+        answers={{ q1: "a", q2: "c" }}
+        notes={{}}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+      />,
+    );
+
+    // Both answers are captured, so the walk opens in review mode at question
+    // one; each Next moves the reading and its focus together.
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    expect(screen.getByRole("heading", { name: "Interview complete" })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to questions" }));
+    expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
+  });
+});

@@ -2,9 +2,13 @@ import { useLayoutEffect, useRef, type Dispatch, type SetStateAction } from "rea
 
 type AnswerReview = { advice: string[]; apply: () => void };
 
+/** The heading a surface marks as the place focus belongs when the opener is gone. */
+export const answerReviewFallbackProps = {
+  "data-answer-review-fallback": "",
+} as const;
+
 const answerReviewFocusFallbacks = [
-  "[data-guided-question] h2",
-  ".wm-guided-summary h2",
+  "[data-answer-review-fallback]",
   "#discovery-simple-question-title",
   "[data-testid='discovery-room-wizard'] h2",
   ".wm-expert-question h4",
@@ -20,11 +24,16 @@ function activeAnswerReviewOpener(): HTMLElement | null {
     : null;
 }
 
-function focusAfterAnswerReview(): void {
+/**
+ * Focus the live surface's marked heading. The guided walk marks its current
+ * question or completion heading, so this hook never has to choose between
+ * them; other surfaces keep their own selector in the list.
+ */
+export function focusAnswerReviewFallback(): void {
   for (const selector of answerReviewFocusFallbacks) {
     const target = document.querySelector<HTMLElement>(selector);
     if (!target) continue;
-    target.focus({ preventScroll: true });
+    if (document.activeElement !== target) target.focus({ preventScroll: true });
     if (document.activeElement === target) return;
   }
 }
@@ -50,7 +59,7 @@ export function useAnswerReviewFocus(
       opener.focus({ preventScroll: true });
       if (document.activeElement === opener) return;
     }
-    focusAfterAnswerReview();
+    focusAnswerReviewFallback();
   }, [answerReview]);
 
   const close = (apply: boolean) => {
