@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { evaluateDiscoveryDecisionIntegrity } from "../../lib/discoveryDecisionIntegrity";
 import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { getDiscoveryQuestionLabel, getFullDiscoveryOptions } from "./discoveryQuestions";
@@ -55,6 +56,12 @@ export function DiscoveryAnswerReview({ advice, onKeep, onApply }: {
   onKeep: () => void;
   onApply: () => void;
 }) {
+  const keepRef = useRef<HTMLButtonElement>(null);
+  // A replacement review reuses this panel instead of remounting it, so
+  // autoFocus alone would leave the new advice unannounced to the keyboard.
+  useLayoutEffect(() => {
+    keepRef.current?.focus({ preventScroll: true });
+  }, [advice]);
   return (
     <section role="alert" aria-labelledby="discovery-answer-review-title"
       className="wm-discovery-answer-review wm-ui-card"
@@ -62,7 +69,7 @@ export function DiscoveryAnswerReview({ advice, onKeep, onApply }: {
       <h2 id="discovery-answer-review-title">This change affects earlier answers</h2>
       <ul>{advice.map(message => <li key={message}>{message}</li>)}</ul>
       <div className="wm-discovery-answer-review-actions">
-        <button type="button" autoFocus className="wm-ui-button wm-ui-button-secondary" onClick={onKeep}>Keep current answers</button>
+        <button ref={keepRef} type="button" className="wm-ui-button wm-ui-button-secondary" onClick={onKeep}>Keep current answers</button>
         <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={onApply}>Apply change</button>
       </div>
     </section>

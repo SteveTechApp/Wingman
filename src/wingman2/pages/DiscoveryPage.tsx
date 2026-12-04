@@ -48,6 +48,7 @@ import { DiscoveryRoomWizard } from "./discovery/DiscoveryRoomWizard";
 import { DiscoveryEssentialCapture } from "./discovery/DiscoveryEssentialCapture";
 import { DiscoveryExpertBuilder } from "./discovery/DiscoveryExpertBuilder";
 import { DiscoveryAnswerReview, discoveryAnswerChanges, type ReviewDiscoveryAnswer } from "./discovery/DiscoveryAnswerReview";
+import { useAnswerReviewFocus } from "./discovery/useAnswerReviewFocus";
 import { normalizeLegacyDiscoveryAnswers, reconcileOperationalAnswer, refreshRoomLayout, roomTemplateEquipment, mergeRoomTemplateEquipment } from "./discovery/operationalDiscovery";
 import { DiscoveryMarketEntry } from "./discovery/DiscoveryMarketEntry";
 import { DiscoveryMarketContextSummary } from "./discovery/DiscoveryMarketContextSummary";
@@ -209,6 +210,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     return roomTopologyHasDraft(stored) ? stored : createBlankProjectTopology();
   });
   const [answerReview, setAnswerReview] = useState<{ advice: string[]; apply: () => void } | null>(null);
+  const answerReviewFocus = useAnswerReviewFocus(answerReview, setAnswerReview);
   const [hasVideoWallBuilderHandoff] = useState(() =>
     typeof window !== "undefined" && Boolean(window.sessionStorage.getItem("wingman:video-wall-discovery")),
   );
@@ -348,8 +350,9 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       });
       afterApply?.();
     };
-    if (impact.advice.length) setAnswerReview({ advice: impact.advice, apply });
-    else apply();
+    if (!impact.advice.length) return apply();
+    answerReviewFocus.capture();
+    setAnswerReview({ advice: impact.advice, apply });
   };
 
   // Room questions can start immediately. Market and environment are optional
@@ -926,10 +929,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     }
     navigate(target === "proposal" ? routeCatalogByKey.proposal.path : routeCatalogByKey.recommendations.path);
   }
-
-  const answerReviewCard = answerReview ? <DiscoveryAnswerReview advice={answerReview.advice}
-    onKeep={() => setAnswerReview(null)} onApply={answerReview.apply} /> : null;
-
+  const answerReviewCard = answerReview ? <DiscoveryAnswerReview advice={answerReview.advice} onKeep={answerReviewFocus.keep} onApply={answerReviewFocus.apply} /> : null;
   if (resolveFollowUp) {
     const question = discoveryQuestions.find(({ id }) => id === editQuestionId);
     const hasAnswer = (id: string, values: DiscoveryAnswers) => {

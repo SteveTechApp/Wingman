@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { ArrowRight, CheckCheck, ListChecks, Sparkles } from "lucide-react";
 import { CarriedRoomFacts } from "../../components/CarriedRoomFacts";
 import { DiscoveryStrandedDefaultsNotice, type DiscoveryApplicationDrift } from "./DiscoveryStrandedDefaultsNotice";
@@ -33,7 +34,9 @@ export function SummaryPanel({
   interviewLang = "en",
   speechLang = "en-GB",
   roomDecision,
+  headingRef,
 }: {
+  headingRef?: Ref<HTMLHeadingElement>;
   /** The room the captured answers decide, read back so the review shows it. */
   roomDecision?: RoomDecision;
   questions: DiscoveryQuestion[];
@@ -84,7 +87,7 @@ export function SummaryPanel({
           <Sparkles />
         </span>
         <div>
-          <h2>Interview complete</h2>
+          <h2 ref={headingRef} tabIndex={-1}>Interview complete</h2>
           <p>Here is everything Wingman noted from the conversation.</p>
         </div>
       </div>

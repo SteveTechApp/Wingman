@@ -284,6 +284,19 @@ export function DiscoveryGuidedInterview({
 
   const safeIndex = Math.min(Math.max(index, 0), Math.max(walkQuestions.length - 1, 0));
   const currentQuestion = walkQuestions[safeIndex];
+  const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const summaryHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const previousQuestionId = useRef(currentQuestion?.id);
+  const previousShowSummary = useRef(showSummary);
+  useEffect(() => {
+    if (showSummary) {
+      if (!previousShowSummary.current) summaryHeadingRef.current?.focus({ preventScroll: true });
+    } else if (previousShowSummary.current || previousQuestionId.current !== currentQuestion?.id) {
+      questionHeadingRef.current?.focus({ preventScroll: true });
+    }
+    previousShowSummary.current = showSummary;
+    previousQuestionId.current = currentQuestion?.id;
+  }, [currentQuestion?.id, showSummary]);
   const application = wmDiscoveryAnswerToText(answers.opportunity);
   const currentView = useMemo(
     () => getQuestionView(currentQuestion, application),
@@ -775,6 +788,7 @@ export function DiscoveryGuidedInterview({
           interviewLang={activeInterviewLang}
           speechLang={activeSpeechLang}
           roomDecision={roomDecision}
+          headingRef={summaryHeadingRef}
         />
       ) : (
         <>
@@ -844,7 +858,7 @@ export function DiscoveryGuidedInterview({
               </span>
             </div>
 
-            <h2>{currentView.question}</h2>
+            <h2 ref={questionHeadingRef} tabIndex={-1}>{currentView.question}</h2>
             <p className="wm-guided-prompt">{currentView.prompt}</p>
             {roomGuide?.questions[currentQuestion.id] && <p className="wm-ui-copy">{roomGuide.questions[currentQuestion.id]?.typical}</p>}
             {currentQuestion.id === "site-survey" && (
