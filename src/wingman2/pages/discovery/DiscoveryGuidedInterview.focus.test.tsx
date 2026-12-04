@@ -16,7 +16,7 @@ const questions: DiscoveryQuestion[] = [
 ];
 
 describe("DiscoveryGuidedInterview focus", () => {
-  it("moves focus to the completion heading and back to the question", () => {
+  it("focuses the first question, the completion heading, and back to the question", () => {
     render(
       <DiscoveryGuidedInterview
         questions={questions}
@@ -30,7 +30,10 @@ describe("DiscoveryGuidedInterview focus", () => {
     );
 
     // Both answers are captured, so the walk opens in review mode at question
-    // one; each Next moves the reading and its focus together.
+    // one, focused before the rep moves it.
+    expect(screen.getByRole("heading", { name: "First question" })).toHaveFocus();
+
+    // Each Next moves the reading and its focus together.
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
 
@@ -38,6 +41,41 @@ describe("DiscoveryGuidedInterview focus", () => {
     expect(screen.getByRole("heading", { name: "Interview complete" })).toHaveFocus();
 
     fireEvent.click(screen.getByRole("button", { name: "Back to questions" }));
+    expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
+  });
+
+  it("focuses the first open question when resuming a partial walk", () => {
+    render(
+      <DiscoveryGuidedInterview
+        questions={questions}
+        answers={{ q1: "a" }}
+        notes={{}}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
+  });
+
+  it("focuses the first open question when entering focused re-verify", () => {
+    render(
+      <DiscoveryGuidedInterview
+        questions={questions}
+        answers={{ q1: "a", q2: "c" }}
+        notes={{}}
+        confirmed={{ q1: true, q2: false }}
+        onConfirmedChange={vi.fn()}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+        initialReviewOpen
+      />,
+    );
+
     expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
   });
 });

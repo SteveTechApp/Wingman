@@ -285,7 +285,10 @@ export function DiscoveryGuidedInterview({
 
   const safeIndex = Math.min(Math.max(index, 0), Math.max(walkQuestions.length - 1, 0));
   const currentQuestion = walkQuestions[safeIndex];
-  const previousQuestionId = useRef(currentQuestion?.id);
+  // Starting undefined makes the first question a transition into the walk,
+  // so keyboard and screen-reader users begin at the reading rather than the
+  // document body; later question changes use the same path.
+  const previousQuestionId = useRef<string | undefined>(undefined);
   const previousShowSummary = useRef(showSummary);
   useEffect(() => {
     if (showSummary) {
