@@ -284,7 +284,7 @@ export function templateVideoWallHandoff(template: TemplateLike): VideoWallHando
   const wallSku = bom.find((row) => /^SW-020\d/i.test(String(row.sku ?? "")))?.sku ?? "";
   const sixOutput = /SW-0206/i.test(wallSku);
 
-  const application: WallApplication = /led/.test(text)
+  const application: WallApplication = /\bleds?\b/.test(text)
     ? "led"
     : /projection/.test(text)
       ? "projection"

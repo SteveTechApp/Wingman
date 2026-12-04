@@ -216,6 +216,22 @@ describe("video wall handoff", () => {
     expect(templateVideoWallHandoff({ id: "boardroom", name: "Boardroom", bom: [{ sku: "MX-0404-SCL" }] })).toBeNull();
   });
 
+  it("keeps tiled LCD templates separate from direct-view LED templates", () => {
+    const tiled = templateVideoWallHandoff({
+      id: "tiled",
+      name: "Tiled video wall",
+      summary: "Eight narrow-bezel displays controlled by NetworkHD",
+    });
+    expect(tiled?.requirements.application).toBe("lcd-loop");
+
+    expect(templateVideoWallHandoff({
+      id: "led", name: "Atrium video wall", architecture: "Direct-view LED canvas",
+    })?.requirements.application).toBe("led");
+    expect(templateVideoWallHandoff({
+      id: "leds", name: "Atrium video wall", architecture: "Direct-view LEDs",
+    })?.requirements.application).toBe("led");
+  });
+
   it("carries the room template so the saved wall can record it", () => {
     const handoff = templateVideoWallHandoff({
       id: "retail-lcd-wall-processor",
