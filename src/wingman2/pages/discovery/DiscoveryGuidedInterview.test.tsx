@@ -89,6 +89,42 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
     expect(screen.getByText("Does not fit")).toBeVisible();
   });
+
+  it("prints the dropped partition under Does not fit in the completion summary", () => {
+    const questions: DiscoveryQuestion[] = [
+      {
+        id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "a", label: "Option A" }],
+      },
+      {
+        id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "c", label: "Option C" }],
+      },
+    ];
+    render(
+      <DiscoveryGuidedInterview
+        questions={questions}
+        answers={{ q1: "a", q2: "c", opportunity: "meeting-room", scale: "single-small-room", partition: "yes" }}
+        notes={{}}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+      />,
+    );
+
+    // Both questions are captured, so the walk opens in review mode; walking
+    // past the last question opens the completion summary.
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    expect(screen.getByText("Interview complete")).toBeTruthy();
+
+    const reading = screen.getByRole("region", { name: "Carried from the room decision" });
+    const heading = within(reading).getByText("Does not fit");
+    const list = heading.parentElement?.querySelector("ul");
+    expect(list).not.toBeNull();
+    expect(within(list as HTMLElement).getByText(/“Yes, there is a movable partition”/)).toBeVisible();
+  });
 });
 
 describe("DiscoveryGuidedInterview resume", () => {
