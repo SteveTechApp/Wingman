@@ -348,5 +348,17 @@ describe("Discovery answer review in the page flow", () => {
       expect(nextQuestionHeading).not.toBeNull();
       expect(nextQuestionHeading).toHaveFocus();
     });
+    await waitFor(() => {
+      const saved = readLatestDiscoverySnapshot();
+      expect(saved?.state.answers).toMatchObject({
+        opportunity: "classroom",
+        "primary-display": "three-large-flat-panels",
+        "repeater-displays": "one-two-repeater-displays",
+        displays: "three-eight-displays",
+      });
+      expect(saved?.state.answers).not.toHaveProperty("display-count-exact");
+      expect(saved?.state.confirmed).toMatchObject({ sources: true });
+      expect(saved?.state.confirmed).not.toHaveProperty("displays");
+    });
   });
 });
