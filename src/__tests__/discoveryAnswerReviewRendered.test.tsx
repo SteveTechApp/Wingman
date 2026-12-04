@@ -50,16 +50,16 @@ function completeGuidedAnswers() {
   return { ...answers, ...seededAnswers, "physical-source-inputs": capturedSourceInputs };
 }
 
-function seedGuidedDisplayChange() {
+function seedGuidedOpenQuestion(openQuestionId: "primary-display" | "displays") {
   const answers = completeGuidedAnswers();
   window.localStorage.setItem(DISCOVERY_SNAPSHOT_KEY, JSON.stringify({
     activeStepIndex: 0,
     state: {
       answers,
       // Focused review starts at the first row still marked "to be confirmed";
-      // every other row is settled so the display question is the one open row.
+      // every other row is settled so only the requested question is open.
       confirmed: Object.fromEntries(
-        Object.keys(answers).map((id) => [id, id !== "primary-display"]),
+        Object.keys(answers).map((id) => [id, id !== openQuestionId]),
       ),
     },
     brief: { savedAt, capturedPercent: 100 },
@@ -239,7 +239,7 @@ describe("Discovery answer review in the page flow", () => {
 
   it("opens the answer review inside the guided interview", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
-    seedGuidedDisplayChange();
+    seedGuidedOpenQuestion("primary-display");
     render(
       <MemoryRouter initialEntries={["/wingman/discovery?interview=1&review=open"]}>
         <UiModeProvider>
@@ -298,6 +298,55 @@ describe("Discovery answer review in the page flow", () => {
       expect(nextQuestionHeading).not.toBeNull();
       expect(nextQuestionHeading).toHaveFocus();
     });
+  });
+
+  it("lands focus on the completion heading when Apply finishes the final guided question", async () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    // Only the display total is open. Every row Apply reopens sits earlier in
+    // the focused walk, so this is the final question and applying its change
+    // must close the walk onto the completion summary.
+    seedGuidedOpenQuestion("displays");
+    render(
+      <MemoryRouter initialEntries={["/wingman/discovery?interview=1&review=open"]}>
+        <UiModeProvider>
+          <DiscoveryPage />
+        </UiModeProvider>
+      </MemoryRouter>,
+    );
+
+    const page = screen.getByRole("main");
+    const heading = await screen.findByRole("heading", {
+      name: "How many video feeds must the distribution system deliver?",
+    });
+    expect(heading.closest("[data-guided-question]")).toHaveAttribute(
+      "data-guided-question-id",
+      "displays",
+    );
+
+    expect(screen.getByRole("button", { name: "3-8 displays / outputs" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      screen.getByText("Last question in this walk — continuing opens the review of what was captured."),
+    ).toBeVisible();
+    const nine = screen.getByRole("button", { name: "9+ displays / outputs" });
+    nine.focus();
+    fireEvent.click(nine);
+
+    const review = await within(page).findByRole("alert", { name: "This change affects earlier answers" });
+    expect(review).toHaveTextContent("Exact display count will need review");
+    expect(within(review).getByRole("button", { name: "Keep current answers" })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Apply change" }));
+    expect(within(page).queryByRole("alert", { name: "This change affects earlier answers" })).not.toBeInTheDocument();
+
+    const summaryHeading = await screen.findByRole("heading", { name: "Interview complete", level: 2 });
+    expect(summaryHeading).toHaveAttribute("tabindex", "-1");
+    expect(summaryHeading).toBeVisible();
+    await waitFor(() => expect(summaryHeading).toHaveFocus());
+    expect(within(page).getByText("9+ displays / outputs")).toBeVisible();
+    expect(page.querySelector("[data-guided-question]")).toBeNull();
   });
 
   it("opens the answer review on the default full guided walk", async () => {
