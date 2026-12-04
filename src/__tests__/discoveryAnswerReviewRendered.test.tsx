@@ -344,9 +344,9 @@ describe("Discovery answer review in the page flow", () => {
     expect(within(page).queryByRole("alert", { name: "This change affects earlier answers" })).not.toBeInTheDocument();
     expect(reopenedThree).not.toBeInTheDocument();
     await waitFor(() => {
-      const nextQuestionHeading = document.querySelector<HTMLElement>("[data-guided-question] h2");
-      expect(nextQuestionHeading).not.toBeNull();
-      expect(nextQuestionHeading).toHaveFocus();
+      const nextQuestion = document.querySelector<HTMLElement>("[data-guided-question]");
+      expect(nextQuestion).toHaveAttribute("data-guided-question-id", "repeater-displays");
+      expect(nextQuestion?.querySelector("h2")).toHaveFocus();
     });
     await waitFor(() => {
       const saved = readLatestDiscoverySnapshot();
