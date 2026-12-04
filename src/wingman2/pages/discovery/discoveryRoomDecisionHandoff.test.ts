@@ -75,6 +75,16 @@ describe("the wizard's room becomes the brief's room", () => {
     expect(compile(handoff, String(handoff.opportunity ?? "")).roomModel?.displays).toBe("4");
   });
 
+  it("keeps the display option when the exact count is outside the capture range", () => {
+    const fallback = getVisibleDiscoveryQuestions(String(handoff.opportunity ?? ""), handoff)
+      .find((candidate) => candidate.id === "displays")
+      ?.options.find((option) => option.value === String(handoff.displays))?.label;
+    for (const exact of ["0", "257"]) {
+      const answers: Record<string, string | string[]> = { ...handoff, "display-count-exact": exact };
+      expect(compile(answers, String(answers.opportunity ?? "")).roomModel?.displays).toBe(fallback);
+    }
+  });
+
   it("lets a newer Discovery answer decide the room over the carried ladder answers", () => {
     // The handoff carried the call: this room joins video, and that is what makes
     // it the boardroom with a conferencing system per side. The rep then answers

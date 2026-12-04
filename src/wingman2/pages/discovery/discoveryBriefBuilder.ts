@@ -147,7 +147,10 @@ export function compileDiscoveryBrief({
     const nextBestQuestion = selectedApplication === "av-over-ip"
       ? getAvoipNextQuestion(avoipProfileValue, strategy.askNext)
       : strategy.askNext;
-    const displayCount = answerLabel("displays");
+    const displayCountLabel = answerLabel("displays");
+    const exactDisplayCount = Number(wmDiscoveryAnswerToText(answers["display-count-exact"]));
+    const displayCount = Number.isInteger(exactDisplayCount) && exactDisplayCount > 0 && exactDisplayCount <= 256
+      ? String(exactDisplayCount) : displayCountLabel;
     const primaryDisplayArrangement = answerLabel("primary-display");
     const repeaterDisplayCount = answerLabel("repeater-displays");
     const repeaterCountValue = wmDiscoveryNormaliseAnswerList(answers["repeater-displays"])[0] ?? "";
