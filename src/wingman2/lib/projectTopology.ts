@@ -315,6 +315,16 @@ function uniqueId(prefix: string, existing: Set<string>): string {
   return candidate;
 }
 
+/**
+ * A captured exact unit count, or null when it is not an integer in range.
+ * Shared with the brief compiler so the topology and the room model accept
+ * the same numbers instead of keeping two copies of the 1-256 rule.
+ */
+export function capturedExactCount(value: unknown, max = 256): number | null {
+  const count = Number(value);
+  return Number.isInteger(count) && count > 0 && count <= max ? count : null;
+}
+
 function displayCountFrom(value: unknown): number {
   const display = list(value).join(" ");
   if (display.includes("nine-plus")) return 4;
@@ -686,9 +696,8 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
     multiCameraRequired, ndiMultiCamera, standardMultiCamera, explicitNoCamera,
   } = sourcePlan;
 
-  const explicitDisplayCount = Number(answers["display-count-exact"]);
-  const outputCount = Number.isInteger(explicitDisplayCount) && explicitDisplayCount > 0 && explicitDisplayCount <= 256
-    ? explicitDisplayCount : displayCountFrom(answers.displays);
+  const explicitDisplayCount = capturedExactCount(answers["display-count-exact"]);
+  const outputCount = explicitDisplayCount ?? displayCountFrom(answers.displays);
   const displayDevices: ProjectDevice[] = [];
   const wallOutput = hasAnswer(answers, "displays", "video-wall-output") || /video wall|led wall/.test(blob);
   if (wallOutput) {

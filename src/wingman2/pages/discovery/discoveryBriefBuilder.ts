@@ -4,6 +4,7 @@ import type { StoredDiscoveryBrief } from "../../features/projects";
 import { buildDiscoveryRecommendationEvidence } from "../../lib/recommendationEvidence";
 import { deriveDiscoveryAudioDesign } from "../../lib/discoveryAudioDesign";
 import {
+  capturedExactCount,
   generateProjectTopologyFromDiscovery,
   normaliseProjectTopology,
   type ProjectTopology,
@@ -148,9 +149,8 @@ export function compileDiscoveryBrief({
       ? getAvoipNextQuestion(avoipProfileValue, strategy.askNext)
       : strategy.askNext;
     const displayCountLabel = answerLabel("displays");
-    const exactDisplayCount = Number(wmDiscoveryAnswerToText(answers["display-count-exact"]));
-    const displayCount = Number.isInteger(exactDisplayCount) && exactDisplayCount > 0 && exactDisplayCount <= 256
-      ? String(exactDisplayCount) : displayCountLabel;
+    const exactDisplayCount = capturedExactCount(wmDiscoveryAnswerToText(answers["display-count-exact"]));
+    const displayCount = exactDisplayCount !== null ? String(exactDisplayCount) : displayCountLabel;
     const primaryDisplayArrangement = answerLabel("primary-display");
     const repeaterDisplayCount = answerLabel("repeater-displays");
     const repeaterCountValue = wmDiscoveryNormaliseAnswerList(answers["repeater-displays"])[0] ?? "";

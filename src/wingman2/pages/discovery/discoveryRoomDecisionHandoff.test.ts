@@ -79,6 +79,7 @@ describe("the wizard's room becomes the brief's room", () => {
     const fallback = getVisibleDiscoveryQuestions(String(handoff.opportunity ?? ""), handoff)
       .find((candidate) => candidate.id === "displays")
       ?.options.find((option) => option.value === String(handoff.displays))?.label;
+    expect(fallback).toBeTruthy();
     for (const exact of ["0", "257"]) {
       const answers: Record<string, string | string[]> = { ...handoff, "display-count-exact": exact };
       expect(compile(answers, String(answers.opportunity ?? "")).roomModel?.displays).toBe(fallback);
