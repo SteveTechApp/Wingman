@@ -4,6 +4,7 @@ import { wallElevationGeometry, wallElevationSvg } from "../../lib/wallElevation
 import { defaultWallRequirements, type WallRequirements } from "../../lib/videowallOptions";
 import { VideowallVisual } from "./VideowallVisual";
 import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
+import { wallSampleTile } from "./wallSourceSampleArtwork";
 
 // jsdom has no PointerEvent, and React only registers pointer listeners where
 // the platform has one, so the seam drag would never reach the drawing in a
@@ -23,18 +24,20 @@ it("previews compatible layouts and assigns any available source without editing
     sources: 24, columns: 3, rows: 3, sourceResolution: "1080p", network: "1g", feedPath: "nhd150", pictureGoal: "multiple" } as const;
   const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
   fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
   expect(screen.getByText("24 sources available · 2 on screen")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Layout"), { target: { value: "quad" } });
   expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("4 windows");
   fireEvent.click(container.querySelector('[data-window-key="s1"]')!);
   fireEvent.change(screen.getByLabelText("Source for this window"), { target: { value: "24" } });
   expect(container.querySelector('[data-window-key="s1"] text')).toHaveTextContent("24");
-  expect(container.querySelector('[data-window-key="s1"] [data-window-sample]')).toHaveAttribute("data-window-sample", "6");
+  expect(container.querySelector('[data-window-key="s1"] [data-window-sample]')).toHaveAttribute("data-window-sample", "concert");
   expect(onChange).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("2 windows");
 
   fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
   fireEvent.change(screen.getByLabelText("Layout"), { target: { value: "custom-floating" } });
   fireEvent.change(screen.getByLabelText("Width (%)"), { target: { value: "35" } });
   fireEvent.change(screen.getByLabelText("Source for this window"), { target: { value: "24" } });
@@ -84,7 +87,7 @@ it("moves, resizes and layers floating windows in the draft and exports the appl
   fireEvent.change(screen.getByLabelText("Layer"), { target: { value: "2" } });
   expect([...container.querySelectorAll("[data-window-key]")].map(window => window.getAttribute("data-window-key"))).toEqual(["s1", "s0"]);
   expect(first).toHaveTextContent("8");
-  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "8");
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "departures");
   expect(onChange).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
   const patch = onChange.mock.lastCall?.[0];
@@ -94,6 +97,54 @@ it("moves, resizes and layers floating windows in the draft and exports the appl
   const svg = wallElevationSvg({ ...requirements, ...patch });
   expect(svg.indexOf('data-window-key="s1"')).toBeLessThan(svg.indexOf('data-window-key="s0"'));
   bounds.mockRestore();
+});
+
+it("uses room-appropriate preview samples and edits the selected source without touching other sources", () => {
+  const requirements: WallRequirements = {
+    ...defaultWallRequirements, application: "led", layout: "split", windows: 2, sources: 2,
+    sourceSampleSet: "education",
+  };
+  const onChange = vi.fn();
+  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+  expect(screen.queryByRole("group", { name: "Sample content" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
+  const first = container.querySelector('[data-window-key="s0"]')!;
+  const second = container.querySelector('[data-window-key="s1"]')!;
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "whiteboard");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "campus");
+  fireEvent.click(second);
+  fireEvent.change(screen.getByLabelText("Sample for source 2"), { target: { value: "news" } });
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  fireEvent.click(first);
+  const thumbnail = screen.getByRole("button", { name: "Business presentation" });
+  expect(thumbnail.style.backgroundSize).toBe("300% 300%");
+  expect(thumbnail.style.backgroundPosition).toBe("100% 0%");
+  expect(thumbnail.style.backgroundRepeat).toBe("no-repeat");
+  fireEvent.click(thumbnail);
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "revenue");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  fireEvent.change(screen.getByLabelText("Room or market"), { target: { value: "sports" } });
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "revenue");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  fireEvent.change(screen.getByLabelText("Sample for source 1"), { target: { value: "traffic" } });
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "traffic");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  expect(onChange).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
+    sourceSampleSet: "sports", sourceSamples: { 1: "traffic", 2: "news" },
+  }));
+  expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sources");
+  expect(screen.queryByRole("group", { name: "Sample content" })).not.toBeInTheDocument();
+  expect(screen.getByText("Layout applied to the design.")).toBeVisible();
+});
+
+it("maps sample labels to the two artwork sheets", () => {
+  expect(wallSampleTile("football")).toEqual({ sheet: 0, column: 0, row: 0 });
+  expect(wallSampleTile("traffic")).toEqual({ sheet: 0, column: 0, row: 1 });
+  expect(wallSampleTile("campus")).toEqual({ sheet: 1, column: 0, row: 2 });
+  expect(wallSampleTile("arrivals")).toEqual({ sheet: 1, column: 2, row: 2 });
 });
 
 describe("VideowallVisual physical dimensions", () => {

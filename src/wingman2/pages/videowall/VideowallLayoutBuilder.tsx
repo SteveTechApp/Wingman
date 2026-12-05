@@ -3,8 +3,10 @@ import { MAX_WALL_SOURCES, type WallRequirements } from "../../lib/videowallOpti
 import { FIXED_WINDOW_LIMIT, wallAllowsRepeatedSources, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedWindowLimit, wallLedProcessorInputCount, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 import { wallEditableWindowPosition, wallVisualLayout, wallWindowsInPaintOrder } from "../../lib/videowallVisual";
 import { wallUsesFloatingWindows, wallWindowPlan, type WallWindowPosition } from "../../lib/wallWindowPlan";
+import { wallSourceSamplePlan } from "../../lib/wallSourceSamples";
 import { wallWizardCompatibleLayouts, wallWizardLayoutIsSelected, wallWizardLayoutPatch } from "../../lib/videowallWizard";
 import { VideowallVisual } from "./VideowallVisual";
+import { WallSourceSampleControls } from "./WallSourceSampleControls";
 
 const positionFields = ["Left", "Top", "Width", "Height"] as const;
 
@@ -159,6 +161,7 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
           </select>
         </label>}
       </fieldset>
+      <WallSourceSampleControls requirements={preview} source={Number(selected.label)} onChange={stage} />
       {(!processorComposes && (preview.layout === "custom" || floating)) && <details>
         <summary>Window position and size</summary>
         <div className="vw-layout-sliders">
@@ -178,7 +181,7 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
         <button type="button" className="vw-wizard-secondary" onClick={() => setDraft(null)}>Cancel</button>
         <button type="button" className="vw-wizard-primary" disabled={!hasChanges || incompatible}
           onClick={() => {
-            onChange({ ...draft, ...wallWindowPlan(preview) });
+            onChange({ ...draft, ...wallWindowPlan(preview), ...wallSourceSamplePlan(preview) });
             setDraft(null);
             setApplied(true);
           }}>Apply layout</button>

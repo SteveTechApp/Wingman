@@ -3,12 +3,8 @@ import {
   wallEditableWindowPosition, wallFloatingWindowFill, wallVisualWindowBox, wallWindowsInPaintOrder, type WallVisualWindow,
 } from "../../lib/videowallVisual";
 import { wallDragWindow, type WallWindowPosition } from "../../lib/wallWindowPlan";
-import sourceSamples from "./assets/wall-source-samples.jpg";
-
-const SAMPLE_COLUMNS = 3;
-const SAMPLE_ROWS = 3;
-const SAMPLE_WIDTH = 320;
-const SAMPLE_HEIGHT = 180;
+import type { WallSourceSample } from "../../lib/wallSourceSamples";
+import { sampleSheetHeight, sampleSheetWidth, sampleTileHeight, sampleTileWidth, wallSampleTile, wallSourceSampleSheets } from "./wallSourceSampleArtwork";
 
 export type WallWindowEditor = {
   selectedKey: string;
@@ -28,11 +24,11 @@ type WindowDrag = {
   last: WallWindowPosition;
 };
 
-export function VideowallWindows({ windows, wall, frameRef, showSamples, editor }: {
+export function VideowallWindows({ windows, wall, frameRef, sampleFor, editor }: {
   windows: WallVisualWindow[];
   wall: { width: number; height: number };
   frameRef: RefObject<SVGRectElement | null>;
-  showSamples?: boolean;
+  sampleFor?: (source: number) => WallSourceSample;
   editor?: WallWindowEditor;
 }) {
   const drag = useRef<WindowDrag | null>(null);
@@ -71,16 +67,29 @@ export function VideowallWindows({ windows, wall, frameRef, showSamples, editor 
     if (drag.current?.pointer === event.pointerId) drag.current = null;
   }
 
+  function sampleArtwork(sample: WallSourceSample) {
+    const tile = wallSampleTile(sample);
+    return <g clipPath={`url(#${sampleId}-tile)`}>
+      <use href={`#${sampleId}-${tile.sheet}`} x={-tile.column * sampleTileWidth} y={-tile.row * sampleTileHeight} />
+    </g>;
+  }
+
   return <g onPointerMove={moveDrag} onPointerUp={event => { moveDrag(event); finishDrag(event); }}
     onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}>
-    {showSamples && <defs>
-      <image id={sampleId} href={sourceSamples} width={SAMPLE_WIDTH * SAMPLE_COLUMNS} height={SAMPLE_HEIGHT * SAMPLE_ROWS} />
-      <clipPath id={`${sampleId}-tile`}><rect width={SAMPLE_WIDTH} height={SAMPLE_HEIGHT} /></clipPath>
+    {sampleFor && <defs>
+      {wallSourceSampleSheets.map((sheet, index) => <image key={sheet} id={`${sampleId}-${index}`} href={sheet}
+        width={sampleSheetWidth} height={sampleSheetHeight} />)}
+      <clipPath id={`${sampleId}-tile`}><rect width={sampleTileWidth} height={sampleTileHeight} /></clipPath>
     </defs>}
     {wallWindowsInPaintOrder(windows).map(window => {
       const box = wallVisualWindowBox(window, wall);
-      const sample = (Number(window.label) - 1) % (SAMPLE_COLUMNS * SAMPLE_ROWS);
+      const sample = window.label ? sampleFor?.(Number(window.label)) : undefined;
       const inset = Math.min(3, box.radius / 2);
+      const badgeSize = Math.min(32, box.labelSize);
+      const badgeWidth = badgeSize * (window.label.length * 0.65 + 0.8);
+      const badgeHeight = badgeSize * 1.25;
+      const badgeX = box.x + badgeSize * 0.24;
+      const badgeY = box.y + box.height - badgeHeight - badgeSize * 0.24;
       return <g key={window.key}
         data-window-key={window.key}
         data-window-layer={window.layer}
@@ -92,16 +101,16 @@ export function VideowallWindows({ windows, wall, frameRef, showSamples, editor 
         <rect className="vw-wall-window" data-tone={window.tone}
           style={window.layer === undefined ? undefined : { fill: wallFloatingWindowFill(window.tone) }}
           x={box.x} y={box.y} width={box.width} height={box.height} rx={box.radius} />
-        {showSamples && sample >= 0 && <svg data-window-sample={sample + 1} aria-hidden="true" pointerEvents="none"
+        {sample && <svg data-window-sample={sample} aria-hidden="true" pointerEvents="none"
           x={box.x + inset} y={box.y + inset} width={box.width - 2 * inset} height={box.height - 2 * inset}
-          viewBox={`0 0 ${SAMPLE_WIDTH} ${SAMPLE_HEIGHT}`} preserveAspectRatio="xMidYMid meet">
-          <g clipPath={`url(#${sampleId}-tile)`}>
-            <use href={`#${sampleId}`} x={-(sample % SAMPLE_COLUMNS) * SAMPLE_WIDTH}
-              y={-Math.floor(sample / SAMPLE_COLUMNS) * SAMPLE_HEIGHT} />
-          </g>
+          viewBox={`0 0 ${sampleTileWidth} ${sampleTileHeight}`} preserveAspectRatio="xMidYMid meet">
+          {sampleArtwork(sample)}
         </svg>}
-        <text className="vw-wall-window-label" x={box.x + box.width / 2} y={box.y + box.height / 2}
-          fontSize={box.labelSize} textAnchor="middle" dominantBaseline="central">{window.label}</text>
+        {sample && <rect className="vw-wall-source-badge" x={badgeX} y={badgeY} width={badgeWidth} height={badgeHeight}
+          rx={badgeSize * 0.2} pointerEvents="none" />}
+        <text className="vw-wall-window-label" x={sample ? badgeX + badgeWidth / 2 : box.x + box.width / 2}
+          y={sample ? badgeY + badgeHeight / 2 : box.y + box.height / 2}
+          fontSize={sample ? badgeSize : box.labelSize} textAnchor="middle" dominantBaseline="central">{window.label}</text>
       </g>;
     })}
     {selected && handle && <g className="vw-wall-window-resize" data-window-resize={selected.key}

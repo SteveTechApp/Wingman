@@ -12,6 +12,7 @@ import {
 } from "../../lib/wallElevation";
 import { MIN_PROJECTOR_IMAGE_SHARE, wallProjectorSplits, type WallRequirements } from "../../lib/videowallOptions";
 import { formatMillimetres } from "../../lib/wallPhysicalSize";
+import { wallSampleForSource } from "../../lib/wallSourceSamples";
 import { wallTransportPlan, type WallTransportLink } from "../../lib/videowallTransport";
 import { VideowallWindows, type WallWindowEditor } from "./VideowallWindows";
 
@@ -88,7 +89,8 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
   const recommendation = wallMappingRecommendation(requirements);
   const geometry = wallElevationGeometry(requirements);
   const { layout, overlay, frame, origin, margin, drawing, scale, labelSize: dimensionLabelSize } = geometry;
-  const showSamples = layout.windows.length > 1 && layout.windows.some(window => window.label);
+  const showSamples = (layout.windows.length > 1 || windowEditor || requirements.sourceSampleSet || requirements.sourceSamples)
+    && layout.windows.some(window => window.label);
   const dimensions = wallElevationDimensions(geometry);
   const mappingChoices = wallMappingChoices(requirements);
   // A mapping that costs a visible share of the wall needs to say so here, next
@@ -295,7 +297,8 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
               <rect className="vw-wall-screen" x={bezel} y={bezel} width={width - bezel * 2} height={height - bezel * 2} rx={Math.min(10, width * 0.012)} />
             )}
             <VideowallWindows windows={layout.windows} wall={layout.wall} frameRef={wallFrameRef}
-              showSamples={showSamples} editor={windowEditor} />
+              sampleFor={showSamples ? source => wallSampleForSource(source, requirements) : undefined}
+              editor={windowEditor} />
             {layout.mode === "panels" ? (
               Array.from({ length: layout.panels }, (_, index) => {
                 const x = (index % layout.columns) * cellWidth;
@@ -607,11 +610,10 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
         {wallElevationKey(layout).map((item) => (
           <li key={item.kind} className="vw-wall-key-item" data-wall-key={item.kind}>
             <span className={`vw-wall-key-mark vw-wall-key-mark--${item.kind}`} aria-hidden="true">{item.mark}</span>
-            {item.text}
+            {showSamples && item.kind === "window" ? "Numbers identify sources. Images show sample content." : item.text}
           </li>
         ))}
       </ul>
-      {showSamples && <p className="vw-wall-caption">Sample images represent the assigned sources.</p>}
       <figcaption className="vw-wall-caption">{layout.caption}</figcaption>
     </figure>
   );
