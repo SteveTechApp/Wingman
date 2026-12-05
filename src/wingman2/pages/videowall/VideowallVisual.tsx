@@ -10,11 +10,12 @@ import {
   type WallElevationDimension,
   type WallMapping,
 } from "../../lib/wallElevation";
-import { MIN_PROJECTOR_IMAGE_SHARE, wallProjectorSplits, type WallRequirements } from "../../lib/videowallOptions";
+import { MIN_PROJECTOR_IMAGE_SHARE, wallProjectorSplits, wallSourcePixels, type WallRequirements } from "../../lib/videowallOptions";
+import { wallSourceSpanBounds, type WallSourceSpan } from "../../lib/videowallVisual";
 import { formatMillimetres } from "../../lib/wallPhysicalSize";
-import { wallSampleForSource } from "../../lib/wallSourceSamples";
 import { wallTransportPlan, type WallTransportLink } from "../../lib/videowallTransport";
 import { VideowallWindows, type WallWindowEditor } from "./VideowallWindows";
+import { wallSampleForSource } from "../../lib/wallSourceSamples";
 
 /**
  * The wall as the customer will see it: real proportions, panel boundaries and
@@ -73,29 +74,35 @@ function DimensionLine({ dimension, labelSize }: { dimension: WallElevationDimen
   );
 }
 
-export function VideowallVisual({ requirements, onMappingChange, onRequirementsChange, windowEditor }: {
+export function VideowallVisual({ requirements, onMappingChange, onRequirementsChange, windowEditor, sourceSpan }: {
   requirements: WallRequirements;
   /** Present when the rep may switch the mapping from the drawing itself. */
   onMappingChange?: (mapping: WallMapping) => void;
   /** Present when the warning may apply its one-tap fixes. */
   onRequirementsChange?: (next: WallRequirements) => void;
   windowEditor?: WallWindowEditor;
+  sourceSpan?: WallSourceSpan;
 }) {
   const [undoRequirements, setUndoRequirements] = useState<WallRequirements | null>(null);
   // Which seam is under the pointer: the drawing follows the drag, so the rep
   // sees where the boundary lands rather than dropping it on release.
   const [draggingSeam, setDraggingSeam] = useState<number | null>(null);
   const wallFrameRef = useRef<SVGRectElement | null>(null);
-  const recommendation = wallMappingRecommendation(requirements);
+  const recommendation = sourceSpan ? null : wallMappingRecommendation(requirements);
   const geometry = wallElevationGeometry(requirements);
-  const { layout, overlay, frame, origin, margin, drawing, scale, labelSize: dimensionLabelSize } = geometry;
+  const { layout, frame, origin, margin, drawing, scale, labelSize: dimensionLabelSize } = geometry;
+  const overlay = sourceSpan ? null : geometry.overlay;
+  const spanBounds = sourceSpan ? wallSourceSpanBounds(layout, sourceSpan) : null;
+  const spanLabel = sourceSpan && spanBounds
+    ? ` Source ${sourceSpan.source} preview across ${spanBounds.columns} by ${spanBounds.rows} displays, ${sourceSpan.mapping}.`
+    : "";
   const showSamples = (layout.windows.length > 1 || windowEditor || requirements.sourceSampleSet || requirements.sourceSamples)
     && layout.windows.some(window => window.label);
   const dimensions = wallElevationDimensions(geometry);
-  const mappingChoices = wallMappingChoices(requirements);
+  const mappingChoices = sourceSpan ? null : wallMappingChoices(requirements);
   // A mapping that costs a visible share of the wall needs to say so here, next
   // to the buttons that change it, rather than only in the printed caption.
-  const warning = wallMappingWarning(requirements);
+  const warning = sourceSpan ? null : wallMappingWarning(requirements);
   // The fixes re-shape the design rather than only its mapping, so they need
   // somewhere to put the result; without that they are not offered at all.
   const fixes = warning && onRequirementsChange ? wallMappingFixes(requirements) : [];
@@ -135,7 +142,7 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
   const bezel = Math.max(2, width * 0.004);
   const cellWidth = width / layout.columns;
   const cellHeight = height / layout.rows;
-  const showPanelNumbers = layout.mode === "panels" && layout.panels <= 12;
+  const showPanelNumbers = layout.mode === "panels" && (sourceSpan || layout.panels <= 12);
   const radius = Math.min(14, width * 0.01);
   const cropped = overlay?.mode === "fill";
 
@@ -251,7 +258,7 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
         <svg
           viewBox={`0 0 ${drawing.width} ${drawing.height}`}
           role="img"
-          aria-label={`${layout.ariaLabel}${overlay ? ` ${overlay.text}.` : ""}${breaches.length ? ` ${breaches.map((link) => `${link.label}: ${link.runMetres} m run exceeds the ${link.limitMetres} m limit.`).join(" ")}` : ""}${scale ? " A 1,700 mm person in a 2,040 mm doorway gives the scale." : ""}`}
+          aria-label={`${layout.ariaLabel}${spanLabel}${overlay ? ` ${overlay.text}.` : ""}${breaches.length ? ` ${breaches.map((link) => `${link.label}: ${link.runMetres} m run exceeds the ${link.limitMetres} m limit.`).join(" ")}` : ""}${scale ? " A 1,700 mm person in a 2,040 mm doorway gives the scale." : ""}`}
         >
           <defs>
             <pattern id={patternId} width={16} height={16} patternUnits="userSpaceOnUse">
@@ -297,8 +304,11 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
               <rect className="vw-wall-screen" x={bezel} y={bezel} width={width - bezel * 2} height={height - bezel * 2} rx={Math.min(10, width * 0.012)} />
             )}
             <VideowallWindows windows={layout.windows} wall={layout.wall} frameRef={wallFrameRef}
-              sampleFor={showSamples ? source => wallSampleForSource(source, requirements) : undefined}
-              editor={windowEditor} />
+              sampleFor={showSamples || sourceSpan ? source => wallSampleForSource(source, requirements) : undefined}
+              sourceSpan={sourceSpan && spanBounds ? {
+                selection: sourceSpan, box: spanBounds.box, pixels: wallSourcePixels(requirements),
+              } : undefined}
+              editor={sourceSpan ? undefined : windowEditor} />
             {layout.mode === "panels" ? (
               Array.from({ length: layout.panels }, (_, index) => {
                 const x = (index % layout.columns) * cellWidth;
@@ -605,7 +615,7 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
           </span>
         ) : null}
       </div>
-      {/* The drawing's two type sizes, said once for every place it prints. */}
+
       <ul className="vw-wall-key" aria-label="Drawing key">
         {wallElevationKey(layout).map((item) => (
           <li key={item.kind} className="vw-wall-key-item" data-wall-key={item.kind}>
@@ -614,6 +624,7 @@ export function VideowallVisual({ requirements, onMappingChange, onRequirementsC
           </li>
         ))}
       </ul>
+
       <figcaption className="vw-wall-caption">{layout.caption}</figcaption>
     </figure>
   );

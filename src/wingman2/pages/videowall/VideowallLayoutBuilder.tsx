@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { MAX_WALL_SOURCES, type WallRequirements } from "../../lib/videowallOptions";
+import { MAX_WALL_SOURCES, wallCanvasPixels, wallSourcePixels, type WallRequirements } from "../../lib/videowallOptions";
 import { FIXED_WINDOW_LIMIT, wallAllowsRepeatedSources, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedWindowLimit, wallLedProcessorInputCount, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
-import { wallEditableWindowPosition, wallVisualLayout, wallWindowsInPaintOrder } from "../../lib/videowallVisual";
+import { aspectLabelFor, wallEditableWindowPosition, wallSourceSpanBounds, wallVisualLayout, wallWindowsInPaintOrder, type WallSourceSpan } from "../../lib/videowallVisual";
 import { wallUsesFloatingWindows, wallWindowPlan, type WallWindowPosition } from "../../lib/wallWindowPlan";
 import { wallSourceSamplePlan } from "../../lib/wallSourceSamples";
 import { wallWizardCompatibleLayouts, wallWizardLayoutIsSelected, wallWizardLayoutPatch } from "../../lib/videowallWizard";
@@ -17,11 +17,22 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
   const [draft, setDraft] = useState<Partial<WallRequirements>>({});
   const [selectedKey, setSelectedKey] = useState("");
   const [applied, setApplied] = useState(false);
+  const [sourceSpan, setSourceSpan] = useState<WallSourceSpan | null>(null);
 
   const preview = { ...requirements, ...draft };
   const sourceCount = Math.max(0, Math.min(MAX_WALL_SOURCES, Math.floor(preview.sources) || 0));
   const layout = wallVisualLayout(preview);
   const selected = layout.windows.find(window => window.key === selectedKey) ?? layout.windows[0];
+  const canSpan = layout.mode === "panels" && layout.panels > 1 && sourceCount > 0;
+  const span = canSpan && sourceSpan ? {
+    ...sourceSpan,
+    source: Math.min(sourceCount, sourceSpan.source),
+    from: Math.min(layout.panels - 1, sourceSpan.from),
+    to: Math.min(layout.panels - 1, sourceSpan.to),
+  } : null;
+  const spanBounds = span ? wallSourceSpanBounds(layout, span) : null;
+  const spanPixels = spanBounds ? wallCanvasPixels({ ...preview, columns: spanBounds.columns, rows: spanBounds.rows }) : null;
+  const sourcePixels = wallSourcePixels(preview);
   const independent = preview.layout === "independent";
   const floating = wallUsesFloatingWindows(preview);
   const panelWindows = layout.windows.filter(window => window.panel === selected.panel);
@@ -142,7 +153,45 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
           </select>
         </label>}
       </fieldset>
-      <WallSourceSampleControls requirements={preview} source={Number(selected.label)} onChange={stage} />
+      {canSpan && <fieldset>
+        <legend>Source across displays</legend>
+        <button type="button" className="vw-wizard-secondary" aria-expanded={Boolean(span)}
+          onClick={() => setSourceSpan(span ? null : {
+            source: Number(selected.label) || 1, from: 0, to: layout.panels - 1, mapping: "stretch",
+          })}>
+          {span ? "Close span preview" : "Preview a source across displays"}
+        </button>
+        {span && spanPixels && <div className="vw-layout-span">
+          <label>
+            Source to preview
+            <select value={span.source} onChange={event => setSourceSpan({ ...span, source: Number(event.target.value) })}>
+              {Array.from({ length: sourceCount }, (_, index) => <option key={index} value={index + 1}>Source {index + 1}</option>)}
+            </select>
+          </label>
+          <p>Choose opposite corners of the display area.</p>
+          <div className="vw-layout-span-corners">
+            {(["from", "to"] as const).map(corner => <label key={corner}>
+              {corner === "from" ? "From display" : "To display"}
+              <select value={span[corner]} onChange={event => setSourceSpan({ ...span, [corner]: Number(event.target.value) })}>
+                {Array.from({ length: layout.panels }, (_, index) => <option key={index} value={index}>{index + 1}</option>)}
+              </select>
+            </label>)}
+          </div>
+          <label>
+            Scaling
+            <select value={span.mapping} onChange={event => setSourceSpan({ ...span, mapping: event.target.value as WallSourceSpan["mapping"] })}>
+              <option value="stretch">Stretch to fill</option>
+              <option value="fit">Fit with bars</option>
+              <option value="crop">Fill and crop</option>
+            </select>
+          </label>
+          <p role="status">
+            {aspectLabelFor(sourcePixels.width, sourcePixels.height)} source → {aspectLabelFor(spanPixels.width, spanPixels.height)} display area
+          </p>
+          <p>Preview only. The saved layout keeps its assigned feeds.</p>
+        </div>}
+      </fieldset>}
+      <WallSourceSampleControls requirements={preview} source={span?.source ?? Number(selected.label)} onChange={stage} />
       {(!processorComposes && (preview.layout === "custom" || floating)) && <details>
         <summary>Window position and size</summary>
         <div className="vw-layout-sliders">
@@ -171,6 +220,7 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
       {applied && <p role="status">Layout applied to the design.</p>}
     </aside>
     <VideowallVisual requirements={preview}
+      sourceSpan={span ?? undefined}
       onMappingChange={mapping => stage({ mapping })}
       onRequirementsChange={next => stage(Object.fromEntries(
         Object.entries(next).filter(([key, value]) => value !== preview[key as keyof WallRequirements]),

@@ -142,6 +142,46 @@ it("maps sample labels to the two artwork sheets", () => {
   expect(wallSampleTile("arrivals")).toEqual({ sheet: 1, column: 2, row: 2 });
 });
 
+it("previews one source across selected displays and compares scaling without assigning feeds", () => {
+  const onChange = vi.fn();
+  const requirements: WallRequirements = {
+    ...defaultWallRequirements, application: "lcd-direct", columns: 3, rows: 2,
+    layout: "independent", sources: 3, sourceSampleSet: "education",
+    windowSources: { "0.0": 3 },
+  };
+  const { container, rerender } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+  fireEvent.click(screen.getByRole("button", { name: "Preview a source across displays" }));
+  expect(screen.getByLabelText("Source to preview")).toHaveValue("3");
+  fireEvent.change(screen.getByLabelText("Source to preview"), { target: { value: "2" } });
+  fireEvent.change(screen.getByLabelText("From display"), { target: { value: "5" } });
+  fireEvent.change(screen.getByLabelText("To display"), { target: { value: "4" } });
+  const picture = container.querySelector('[data-wall-span="2"]')!;
+  const wall = container.querySelector(".vw-wall-frame")!;
+  expect(container.querySelectorAll("[data-wall-span]")).toHaveLength(1);
+  expect(picture).toHaveAttribute("data-span-sample", "campus");
+  expect(Number(picture.getAttribute("x"))).toBeCloseTo(Number(wall.getAttribute("width")) / 3);
+  expect(Number(picture.getAttribute("width"))).toBeCloseTo(Number(wall.getAttribute("width")) * 2 / 3);
+  expect(Number(picture.getAttribute("y"))).toBeCloseTo(Number(wall.getAttribute("height")) / 2);
+  expect(Number(picture.getAttribute("height"))).toBeCloseTo(Number(wall.getAttribute("height")) / 2);
+  expect(screen.getByText("16:9 source → 32:9 display area")).toBeVisible();
+  expect(picture).toHaveAttribute("preserveAspectRatio", "none");
+
+  fireEvent.change(screen.getByLabelText("Scaling"), { target: { value: "fit" } });
+  expect(picture).toHaveAttribute("preserveAspectRatio", "xMidYMid meet");
+  fireEvent.change(screen.getByLabelText("Scaling"), { target: { value: "crop" } });
+  expect(picture).toHaveAttribute("preserveAspectRatio", "xMidYMid slice");
+
+  rerender(<VideowallLayoutBuilder requirements={{ ...requirements, orientation: "portrait",
+    sourceCustom: true, sourceWidth: 1440, sourceHeight: 1080 }} onChange={onChange} />);
+  expect(picture).toHaveAttribute("viewBox", "0 0 1440 1080");
+  expect(screen.getByText("4:3 source → 9:8 display area")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Apply layout" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Close span preview" }));
+  expect(picture).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Source for this window")).toHaveValue("3");
+  expect(onChange).not.toHaveBeenCalled();
+});
+
 describe("VideowallVisual physical dimensions", () => {
   it("shows the chosen panel array separately from the source window count", () => {
     const container = renderWall({ application: "lcd-loop", layout: "quad", columns: 3, rows: 3, windows: 4 });

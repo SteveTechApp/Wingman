@@ -173,11 +173,16 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   context or the template market selects a starting set. Choose a room or
   market manually when needed, and choose a sample for any assigned source.
   The sample follows that source wherever it appears.
+  On a multi-display LCD array, the source span preview uses two opposite
+  display corners to place one continuous picture across a rectangular area
+  of the wall. Compare fit, crop and stretch at the captured input and display
+  aspect ratios, with panel seams still visible. Closing the preview returns
+  to the assigned feeds. The comparison stays outside the saved feed plan.
   Apply records the geometry, layers and sample choices in the brief and
   shared link. The exported elevation reads the same geometry and layers.
-  Discard changes returns to the applied layout with the controls
-  still open. The saved composition is a design drawing for review and
-  commissioning.
+  Discard changes returns to the applied layout with the controls still open.
+  The saved composition is a
+  design drawing for review and commissioning.
 - Four surfaces name the wall workflow — both readings of Home, the Templates
   page header and the builder page the entry opens onto — so the entry's name and
   the sentence saying how a design begins live once, in `lib/wallEntry.ts`

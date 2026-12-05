@@ -1,6 +1,7 @@
 import { useId, useRef, type PointerEvent, type RefObject } from "react";
 import {
-  wallEditableWindowPosition, wallFloatingWindowFill, wallVisualWindowBox, wallWindowsInPaintOrder, type WallVisualWindow,
+  wallEditableWindowPosition, wallFloatingWindowFill, wallVisualWindowBox, wallWindowsInPaintOrder,
+  type WallSourceSpan, type WallVisualWindow,
 } from "../../lib/videowallVisual";
 import { wallDragWindow, type WallWindowPosition } from "../../lib/wallWindowPlan";
 import type { WallSourceSample } from "../../lib/wallSourceSamples";
@@ -24,17 +25,23 @@ type WindowDrag = {
   last: WallWindowPosition;
 };
 
-export function VideowallWindows({ windows, wall, frameRef, sampleFor, editor }: {
+export function VideowallWindows({ windows, wall, frameRef, sampleFor, editor, sourceSpan }: {
   windows: WallVisualWindow[];
   wall: { width: number; height: number };
   frameRef: RefObject<SVGRectElement | null>;
   sampleFor?: (source: number) => WallSourceSample;
   editor?: WallWindowEditor;
+  sourceSpan?: {
+    selection: WallSourceSpan;
+    box: { x: number; y: number; width: number; height: number };
+    pixels: { width: number; height: number };
+  };
 }) {
   const drag = useRef<WindowDrag | null>(null);
   const sampleId = `vw-samples-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const selected = editor?.onPositionChange ? windows.find(window => window.key === editor.selectedKey) : undefined;
   const handle = selected ? wallVisualWindowBox(selected, wall) : undefined;
+  const spanSample = sourceSpan && sampleFor?.(sourceSpan.selection.source);
 
   function startDrag(event: PointerEvent<SVGGElement>, window: WallVisualWindow, resize = false) {
     if (!editor?.onPositionChange || window.layer === undefined || event.button !== 0 || drag.current) return;
@@ -113,6 +120,18 @@ export function VideowallWindows({ windows, wall, frameRef, sampleFor, editor }:
           fontSize={sample ? badgeSize : box.labelSize} textAnchor="middle" dominantBaseline="central">{window.label}</text>
       </g>;
     })}
+    {sourceSpan && spanSample && <g aria-hidden="true">
+      <rect className="vw-wall-span-background" {...sourceSpan.box} />
+      {/* Compose the source at its captured aspect ratio before scaling to the display rectangle. */}
+      <svg {...sourceSpan.box} overflow="hidden" data-wall-span={sourceSpan.selection.source} data-span-sample={spanSample}
+        viewBox={`0 0 ${sourceSpan.pixels.width} ${sourceSpan.pixels.height}`}
+        preserveAspectRatio={{ fit: "xMidYMid meet", crop: "xMidYMid slice", stretch: "none" }[sourceSpan.selection.mapping]}>
+        <svg width={sourceSpan.pixels.width} height={sourceSpan.pixels.height} overflow="hidden"
+          viewBox={`0 0 ${sampleTileWidth} ${sampleTileHeight}`} preserveAspectRatio="xMidYMid slice">
+          {sampleArtwork(spanSample)}
+        </svg>
+      </svg>
+    </g>}
     {selected && handle && <g className="vw-wall-window-resize" data-window-resize={selected.key}
       transform={`translate(${handle.x + handle.width} ${handle.y + handle.height})`}
       onPointerDown={event => startDrag(event, selected, true)}>

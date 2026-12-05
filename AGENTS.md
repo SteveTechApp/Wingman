@@ -998,11 +998,15 @@ states is one they trust by mistake.
   windows per LCD can change the decoder path on the selected network. In
   NHD-150-RX floating layouts, drag and resize within the selected decoder's
   output. Layers set which windows cover others. Source assignments, geometry
-  and layer order follow the saved brief into shared links and exported
-  elevations. Preview content follows the source across windows. Discovery
-  room type and template market can seed the sample set, and a rep can
-  override each source. These pictures describe sample screen content and
-  carry no equipment requirements. [Narrative](docs/VIDEO_WALL.md)
+  and layer order follow the saved
+  brief into shared links and exported elevations. Preview content follows
+  the source across windows. Discovery room type and template market can seed
+  the sample set, and a rep can override each source. These pictures describe
+  sample screen content and carry no equipment requirements.
+  The LCD source span preview maps one picture across a rectangle of displays
+  and compares fit, crop and stretch at the captured source and display
+  proportions. Its preview choices do not write feed assignments.
+  [Narrative](docs/VIDEO_WALL.md)
   An explicit no-AVoIP answer limits the shared connection choices to local
   paths. Choosing a local feed keeps the network answer, and the result cannot
   suggest overriding that exclusion as a shortcut to a viable design.

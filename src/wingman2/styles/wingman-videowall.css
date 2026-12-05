@@ -308,6 +308,7 @@
    never get letterboxed into a fixed-height box. */
 .vw-wall-stage > svg { display: block; width: 100%; height: auto; }
 .vw-wall-frame { fill: var(--vw-preview-deep); stroke: #355d72; stroke-width: 2; }
+.vw-wall-span-background { fill: #050b10; }
 .vw-wall-panel, .vw-wall-screen { fill: var(--vw-card-bg); stroke: var(--vw-preview-deep); stroke-width: 2; }
 .vw-wall--canvas .vw-wall-screen { fill: #09212f; }
 /* A window is composed content, not a physical screen: a dashed outline and a
@@ -334,6 +335,8 @@
 .vw-layout-sliders label span { display: flex; justify-content: space-between; gap: .5rem; }
 .vw-layout-sliders input { width: 100%; accent-color: var(--vw-aqua); }
 .vw-layout-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
+.vw-layout-span { display: grid; gap: .7rem; }
+.vw-layout-span-corners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 .vw-layout-sample-grid { display: grid; gap: .45rem; }
 .vw-layout-sample-grid button { width: 100%; aspect-ratio: 16 / 9; padding: 0; border-radius: 5px; border: 1px solid #466575; }
 .vw-layout-sample-grid button[aria-pressed="true"] { outline: 2px solid var(--vw-aqua); outline-offset: 1px; }
