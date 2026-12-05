@@ -978,7 +978,7 @@ states is one they trust by mistake.
   measured runs and cable limits. Projection starts with the measured runs.
   Open worksheet tools for offline capture or technical details for signal
   paths and installation records. The wall type owns display endpoints and
-  mount labels.
+  mount labels. A tiled LCD template does not imply an LED processor.
   [Narrative](docs/VIDEO_WALL.md)
 
 - The guided and expert builders start by choosing the wall type. Guided then

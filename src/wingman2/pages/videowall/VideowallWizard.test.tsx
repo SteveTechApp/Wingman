@@ -197,6 +197,29 @@ it("offers an LED canvas the processor, the multiviewers and a custom canvas", (
   expect(screen.getByTestId("videowall-feeding-processor-note")).toBeVisible();
 });
 
+it("chooses from one through four LED processor feeds independently of the number of sources", () => {
+  const { onChange } = renderWizard(requirements({
+    application: "led", network: "1g", networkProvision: "existing", sources: 8, sourceResolution: "4k30",
+  }), { atResult: false, applyChanges: true });
+  fireEvent.click(screen.getByRole("button", { name: /^LED video wall/ }));
+  fireEvent.click(screen.getByTestId("videowall-wizard-size-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-sources-next"));
+  fireEvent.click(screen.getByTestId("videowall-picture-goal-multiple"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-intent-next"));
+  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
+  const inputCount = screen.getByLabelText("HDMI feeds into the LED processor");
+  expect(within(inputCount).getAllByRole("option").map(option => option.getAttribute("value"))).toEqual(["1", "2", "3", "4"]);
+  expect(inputCount).toHaveValue("1");
+  fireEvent.change(inputCount, { target: { value: "3" } });
+  expect(onChange).toHaveBeenLastCalledWith({ ledProcessorInputs: 3 });
+  expect(screen.queryByTestId("videowall-feed-path-nhd150")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Three windows/ }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ layout: "custom", windows: 3, feedPath: "avoip-decoder" }));
+  expect(screen.getByRole("region", { name: "Wall construction and connectivity" })).toHaveTextContent("3 HDMI inputs in use");
+  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
+  expect(screen.getByTestId("videowall-wizard-step-visual")).toHaveTextContent("3 HDMI feeds enter the LED processor");
+});
+
 it("offers the sole compatible LED connection after the saved feed becomes unavailable", () => {
   const { onChange } = renderWizard(requirements({
     application: "led", network: "1g", networkProvision: "existing", sourceResolution: "4k60", feedPath: "nhd150",

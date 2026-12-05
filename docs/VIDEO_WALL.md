@@ -27,6 +27,8 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   download or import measurements. The wall type identifies the endpoints.
   An LCD design measures runs to its panels or panel groups. An LED design
   identifies the processor and can record one mount for the composed canvas.
+  Template handoff requires an explicit LED reference, so words such as
+  “tiled” and “controlled” keep their LCD application.
 - The technical table shows the hardware and signal path for each run. Local links
   show the video input and output leads. In a NetworkHD design, the source
   lead feeds the encoder, the encoder and decoder have separate switch links,
