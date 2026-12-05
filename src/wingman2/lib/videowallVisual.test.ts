@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultWallRequirements } from "./videowallOptions";
-import { wallVisualLayout, wallVisualWindowGrid } from "./videowallVisual";
+import { wallSourceSpanBounds, wallVisualLayout, wallVisualWindowGrid } from "./videowallVisual";
 
 describe("video wall elevation geometry", () => {
   it("lays out a 2 × 2 wall of 4K panels as one window in each panel", () => {
@@ -211,5 +211,48 @@ describe("video wall elevation geometry", () => {
     expect(layout.wall.height).toBeGreaterThan(0);
     expect(layout.wall.width).toBeLessThanOrEqual(1600);
     expect(layout.wall.height).toBeLessThanOrEqual(900);
+  });
+
+  it("turns opposite display corners into the rectangle between them", () => {
+    const layout = { columns: 3, rows: 2, wall: { width: 900, height: 600 } };
+
+    expect(wallSourceSpanBounds(layout, { source: 7, from: 0, to: 5, mapping: "stretch" })).toEqual({
+      columns: 3,
+      rows: 2,
+      box: { x: 0, y: 0, width: 900, height: 600 },
+    });
+  });
+
+  it("keeps a single-display span at that display's cell", () => {
+    const layout = { columns: 3, rows: 2, wall: { width: 900, height: 600 } };
+
+    expect(wallSourceSpanBounds(layout, { source: 1, from: 4, to: 4, mapping: "fit" })).toEqual({
+      columns: 1,
+      rows: 1,
+      box: { x: 300, y: 300, width: 300, height: 300 },
+    });
+  });
+
+  it("reads the same rectangle whichever corner is chosen first", () => {
+    const layout = { columns: 3, rows: 2, wall: { width: 900, height: 600 } };
+    const forward = { source: 1, from: 1, to: 4, mapping: "crop" as const };
+    const reverse = { ...forward, from: forward.to, to: forward.from };
+
+    expect(wallSourceSpanBounds(layout, reverse)).toEqual(wallSourceSpanBounds(layout, forward));
+    expect(wallSourceSpanBounds(layout, forward)).toEqual({
+      columns: 1,
+      rows: 2,
+      box: { x: 300, y: 0, width: 300, height: 600 },
+    });
+  });
+
+  it("spans every display on a row between two corners", () => {
+    const layout = { columns: 3, rows: 2, wall: { width: 900, height: 600 } };
+
+    expect(wallSourceSpanBounds(layout, { source: 2, from: 3, to: 5, mapping: "stretch" })).toEqual({
+      columns: 3,
+      rows: 1,
+      box: { x: 0, y: 300, width: 900, height: 300 },
+    });
   });
 });

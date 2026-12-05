@@ -22,6 +22,34 @@ import { wallUsesFloatingWindows, wallWindowKey, wallWindowLayer, wallWindowPosi
 
 export type WallVisualMode = "panels" | "canvas" | "screen";
 
+export type WallSourceSpan = {
+  source: number;
+  from: number;
+  to: number;
+  mapping: "fit" | "crop" | "stretch";
+};
+
+/** Opposite display corners select one rectangle, including the displays between them. */
+export function wallSourceSpanBounds(layout: Pick<WallVisualLayout, "columns" | "rows" | "wall">, span: WallSourceSpan) {
+  const firstColumn = span.from % layout.columns;
+  const lastColumn = span.to % layout.columns;
+  const firstRow = Math.floor(span.from / layout.columns);
+  const lastRow = Math.floor(span.to / layout.columns);
+  const columns = Math.abs(firstColumn - lastColumn) + 1;
+  const rows = Math.abs(firstRow - lastRow) + 1;
+  const cellWidth = layout.wall.width / layout.columns;
+  const cellHeight = layout.wall.height / layout.rows;
+  return {
+    columns, rows,
+    box: {
+      x: Math.min(firstColumn, lastColumn) * cellWidth,
+      y: Math.min(firstRow, lastRow) * cellHeight,
+      width: columns * cellWidth,
+      height: rows * cellHeight,
+    },
+  };
+}
+
 export type WallVisualWindow = {
   index: number;
   key: string;
@@ -159,7 +187,7 @@ function greatestDivisor(a: number, b: number): number {
   return b === 0 ? a : greatestDivisor(b, a % b);
 }
 
-function aspectLabelFor(width: number, height: number): string {
+export function aspectLabelFor(width: number, height: number): string {
   const divisor = greatestDivisor(width, height);
   return `${width / divisor}:${height / divisor}`;
 }
