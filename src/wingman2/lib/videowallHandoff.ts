@@ -8,6 +8,7 @@ import {
 import { wallPhysicalSize, wallSizeLabel } from "./wallPhysicalSize";
 import { listedDiscoverySourceCount } from "./discoverySourceCount";
 import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
+import { wallSamplesForRoom } from "./wallSourceSamples";
 
 /**
  * Discovery and templates both reach a point where the wall stops being a
@@ -241,6 +242,8 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
   if (!purpose) openQuestions.push("Wall content behaviour is not confirmed; confirm single canvas, independent tiles or multiview.");
 
   const room = (projectName ?? "").trim();
+  const sampleSet = wallSamplesForRoom(singleAnswer(answers, "market"),
+    [singleAnswer(answers, "environment"), singleAnswer(answers, "physical-room-type"), room].join(" "));
 
   return {
     source: "discovery",
@@ -254,6 +257,7 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
       windows,
       ...(!led ? { columns: arrayColumns, rows: arrayRows } : {}),
       sources,
+      ...(sampleSet && { sourceSampleSet: sampleSet }),
       ...(noNetwork ? { network: "none", sourceLocation: "local" } : networkRequested ? { sourceLocation: "distributed" } : {}),
       customMode: "fixed",
       ...(led && pixelCanvas ? { ledCanvasWidth: pixelCanvas.width, ledCanvasHeight: pixelCanvas.height } : {}),

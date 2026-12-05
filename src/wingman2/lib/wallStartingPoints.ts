@@ -12,6 +12,7 @@ import {
 } from "./videowallDecision";
 import { isWallFeedPath, restoredWallFeedPath } from "./wallFeedCapabilities";
 import { wallWindowPlan } from "./wallWindowPlan";
+import { wallSourceSamplePlan } from "./wallSourceSamples";
 
 /**
  * A rep's own starting point: the wall they just adjusted, kept so the same
@@ -52,7 +53,7 @@ export function wallStartingPointBrief(requirements: WallRequirements): WallRequ
     blendOverlapMm: _blendOverlapMm,
     ...answers
   } = requirements;
-  const brief: WallRequirements = { ...answers, ...wallWindowPlan(answers), measuredRuns: {}, linkDetails: {}, displayMounts: {} };
+  const brief: WallRequirements = { ...answers, ...wallWindowPlan(answers), ...wallSourceSamplePlan(answers), measuredRuns: {}, linkDetails: {}, displayMounts: {} };
   // The placement mode only exists on a custom layout; a wall that moved to a
   // fixed layout must not keep the floating mode it had before, or the same
   // brief would key differently after a reload.

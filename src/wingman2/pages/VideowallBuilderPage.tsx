@@ -136,7 +136,7 @@ export function VideoWallPage() {
       .filter(key => patch[key] !== requirements[key]);
     const keepsEquipmentSelection = changedKeys.every(key => [
       "measuredRuns", "linkDetails", "displayMounts", "surveyReview", "surveyDraftOverride", "linkConnections", "linkTransports",
-      "windowSources", "windowPositions", "windowLayers",
+      "windowSources", "windowPositions", "windowLayers", "sourceSampleSet", "sourceSamples",
     ].includes(key));
     setRequirements((current) => ({ ...current, ...patch }));
     if (!keepsEquipmentSelection) {

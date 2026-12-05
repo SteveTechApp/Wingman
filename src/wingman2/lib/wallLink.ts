@@ -1,6 +1,7 @@
 import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 import { startingPointRequirements, wallStartingPointBrief } from "./wallStartingPoints";
 import { wallUsesFloatingWindows, wallWindowKeys } from "./wallWindowPlan";
+import { wallSourceSamples } from "./wallSourceSamples";
 
 /**
  * A builder address names the wall it shows. `?wall=<token>` carries the
@@ -29,6 +30,22 @@ const windowPlanDigits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01
 const windowPlanRadices = [1024, 8, 128, 128, 128, 128];
 const packedWindowSize = 7;
 const unassignedWindowSource = 1023;
+const sampleSlotsPerBlock = 6;
+const sampleDigitsPerBlock = 5;
+const unsetSourceSample = 31;
+
+function encodePlanDigits(value: number, length: number): string {
+  let digits = "";
+  for (let i = 0; i < length; i++) {
+    digits = windowPlanDigits[value % 64] + digits;
+    value = Math.floor(value / 64);
+  }
+  return digits;
+}
+
+function decodePlanDigits(digits: string): number {
+  return Array.from(digits).reduce((value, digit) => value * 64 + windowPlanDigits.indexOf(digit), 0);
+}
 
 /** Seven URL-safe characters per slot hold the source, layer and four integer percentages. */
 function packFloatingWindowPlan(brief: WallRequirements): string | undefined {
@@ -41,13 +58,8 @@ function packFloatingWindowPlan(brief: WallRequirements): string | undefined {
       brief.windowLayers?.[key] ?? 0,
       ...(brief.windowPositions?.[key] ?? [0, 0, 0, 0]),
     ];
-    let value = fields.reduce((packed, field, index) => packed * windowPlanRadices[index] + field, 0);
-    let digits = "";
-    for (let i = 0; i < packedWindowSize; i++) {
-      digits = windowPlanDigits[value % 64] + digits;
-      value = Math.floor(value / 64);
-    }
-    return digits;
+    const value = fields.reduce((packed, field, index) => packed * windowPlanRadices[index] + field, 0);
+    return encodePlanDigits(value, packedWindowSize);
   }).join("");
 }
 
@@ -60,7 +72,7 @@ function unpackFloatingWindowPlan(packed: unknown, requirements: WallRequirement
   requirements.windowPositions = {};
   for (const [index, key] of keys.entries()) {
     const row = packed.slice(index * packedWindowSize, (index + 1) * packedWindowSize);
-    let value = Array.from(row).reduce((acc, digit) => acc * 64 + windowPlanDigits.indexOf(digit), 0);
+    let value = decodePlanDigits(row);
     const fields = new Array<number>(windowPlanRadices.length);
     for (let field = fields.length - 1; field >= 0; field--) {
       fields[field] = value % windowPlanRadices[field];
@@ -72,6 +84,36 @@ function unpackFloatingWindowPlan(packed: unknown, requirements: WallRequirement
     if (layer) requirements.windowLayers[key] = layer;
     if (width && height) requirements.windowPositions[key] = [x, y, width, height];
   }
+  return true;
+}
+
+function packSourceSamples(brief: WallRequirements): string {
+  return Array.from({ length: Math.ceil(brief.sources / sampleSlotsPerBlock) }, (_, block) => {
+    let value = 0;
+    for (let index = 1; index <= sampleSlotsPerBlock; index++) {
+      const sample = brief.sourceSamples?.[block * sampleSlotsPerBlock + index];
+      value = value * 32 + (sample ? wallSourceSamples.indexOf(sample) : unsetSourceSample);
+    }
+    return encodePlanDigits(value, sampleDigitsPerBlock);
+  }).join("");
+}
+
+function unpackSourceSamples(packed: unknown, requirements: WallRequirements): boolean {
+  if (typeof packed !== "string" || !/^[A-Za-z0-9_-]+$/.test(packed) ||
+    packed.length !== Math.ceil(requirements.sources / sampleSlotsPerBlock) * sampleDigitsPerBlock) return false;
+  const samples: NonNullable<WallRequirements["sourceSamples"]> = {};
+  for (let block = 0; block < packed.length / sampleDigitsPerBlock; block++) {
+    let value = decodePlanDigits(packed.slice(block * sampleDigitsPerBlock, (block + 1) * sampleDigitsPerBlock));
+    for (let index = sampleSlotsPerBlock; index > 0; index--) {
+      const code = value % 32;
+      value = Math.floor(value / 32);
+      if (code === unsetSourceSample) continue;
+      const sample = wallSourceSamples[code];
+      if (!sample) return false;
+      samples[block * sampleSlotsPerBlock + index] = sample;
+    }
+  }
+  requirements.sourceSamples = samples;
   return true;
 }
 
@@ -110,6 +152,13 @@ function briefDiff(requirements: WallRequirements): Record<string, unknown> {
     const value = brief[key as keyof WallRequirements];
     if (JSON.stringify(value) !== JSON.stringify(wallLinkDefaults[key as keyof WallRequirements])) {
       diff[key] = value;
+    }
+  }
+  if (brief.sourceSamples) {
+    const packed = packSourceSamples(brief);
+    if (packed.length + 21 < JSON.stringify(brief.sourceSamples).length) {
+      delete diff.sourceSamples;
+      diff.packedSourceSamples = packed;
     }
   }
   const packedPlan = packFloatingWindowPlan(brief);
@@ -158,10 +207,11 @@ export function wallLinkBrief(token: string | null | undefined): WallRequirement
     return null;
   }
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
-  const { packedWindowSources, packedWindowPlan, ...answers } = payload as Partial<WallRequirements> & {
-    packedWindowSources?: unknown; packedWindowPlan?: unknown;
+  const { packedWindowSources, packedWindowPlan, packedSourceSamples, ...answers } = payload as Partial<WallRequirements> & {
+    packedWindowSources?: unknown; packedWindowPlan?: unknown; packedSourceSamples?: unknown;
   };
   const requirements = { ...wallLinkDefaults, ...answers };
+  if (packedSourceSamples !== undefined && !unpackSourceSamples(packedSourceSamples, requirements)) return null;
   if (packedWindowPlan !== undefined && (packedWindowSources !== undefined || !unpackFloatingWindowPlan(packedWindowPlan, requirements))) return null;
   if (packedWindowSources !== undefined) {
     if (typeof packedWindowSources !== "string") return null;

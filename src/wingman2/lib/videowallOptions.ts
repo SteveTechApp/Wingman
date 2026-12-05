@@ -5,6 +5,7 @@ import type { WallSurveyReview } from "./wallSurveyReview";
 import { FIXED_WINDOW_LIMIT, FLOATING_WINDOW_LIMIT, MAX_LED_PROCESSOR_INPUTS, restoredWallFeedPath, wallAllowsRepeatedSources, wallFeedAllowsDesign, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedNetworkFits, wallLedProcessorInputCount, wallNhd150PresetLimit, wallWindowsPerDisplay, type WallFeedPathKey } from "./wallFeedCapabilities";
 export { FIXED_WINDOW_LIMIT, FLOATING_WINDOW_LIMIT } from "./wallFeedCapabilities";
 import { wallWindowPlan, type WallWindowPosition } from "./wallWindowPlan";
+import { wallSourceSamplePlan, type WallSourceSample, type WallSourceSampleSet } from "./wallSourceSamples";
 
 export type WallApplication = "lcd-direct" | "lcd-grouped" | "lcd-loop" | "led" | "projection";
 export type WallTechnology = "lcd" | "led" | "projection";
@@ -64,6 +65,8 @@ export type WallRequirements = {
   windowSources?: Record<string, number>;
   windowPositions?: Record<string, WallWindowPosition>;
   windowLayers?: Record<string, number>;
+  sourceSampleSet?: WallSourceSampleSet;
+  sourceSamples?: Record<number, WallSourceSample>;
   pictureGoal?: "single" | "multiple" | "independent";
   windowsPerDisplay?: number;
   displayRefresh?: 30 | 60;
@@ -1128,5 +1131,5 @@ export function normalizeWallDesignMetadata(requirements: WallRequirements): Wal
   const displayFeeds = requirements.application === "lcd-grouped"
     ? Math.min(wallPanelCount(requirements), Math.max(1, Math.round(Number(requirements.displayFeeds) || clampCount(requirements.rows))))
     : undefined;
-  return { ...requirements, ...wallWindowPlan(requirements), feedPath: restoredWallFeedPath(requirements), linkDetails, displayMounts: Object.keys(normalizedDisplayMounts).length ? normalizedDisplayMounts : undefined, displayFeeds, projectors, blendOverlapMm, projectorSplits, mapping: requirements.mapping === "fit" || requirements.mapping === "fill" ? requirements.mapping : undefined, panelMassOverride, mappingHistory, linkTransports, linkConnections: Object.keys(linkConnections).length ? linkConnections : undefined, surveyDraftOverride: requirements.surveyDraftOverride === true, roomHeightMm: Number.isFinite(requirements.roomHeightMm) && requirements.roomHeightMm! > 0 ? requirements.roomHeightMm : undefined };
+  return { ...requirements, ...wallWindowPlan(requirements), ...wallSourceSamplePlan(requirements), feedPath: restoredWallFeedPath(requirements), linkDetails, displayMounts: Object.keys(normalizedDisplayMounts).length ? normalizedDisplayMounts : undefined, displayFeeds, projectors, blendOverlapMm, projectorSplits, mapping: requirements.mapping === "fit" || requirements.mapping === "fill" ? requirements.mapping : undefined, panelMassOverride, mappingHistory, linkTransports, linkConnections: Object.keys(linkConnections).length ? linkConnections : undefined, surveyDraftOverride: requirements.surveyDraftOverride === true, roomHeightMm: Number.isFinite(requirements.roomHeightMm) && requirements.roomHeightMm! > 0 ? requirements.roomHeightMm : undefined };
 }

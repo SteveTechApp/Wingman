@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 import { wallStartingPointBrief } from "./wallStartingPoints";
+import { wallSourceSamples } from "./wallSourceSamples";
 import {
   WALL_LINK_PARAM,
   wallLinkBrief,
@@ -66,14 +67,16 @@ describe("wall link", () => {
       key, [index % 50, index % 20, 45, 75] as NonNullable<WallRequirements["windowPositions"]>[string],
     ]));
     const windowLayers = Object.fromEntries(keys.map((key, index) => [key, 6 - index % 6]));
+    const sourceSamples = Object.fromEntries(Array.from({ length: 1000 }, (_, index) => [index + 1, wallSourceSamples[index % wallSourceSamples.length]]));
     const design = wall({
       application: "lcd-direct", columns: 16, rows: 16, layout: "independent", pictureGoal: "independent",
-      sources: 8, sourceResolution: "4k30", windowsPerDisplay: 6, customMode: "floating",
+      sources: 1000, sourceResolution: "4k30", windowsPerDisplay: 6, customMode: "floating",
       network: "1g", feedPath: "multiview-per-panel", windowSources, windowPositions, windowLayers,
+      sourceSampleSet: "sports", sourceSamples,
     });
     const token = wallLinkToken(design);
     expect(token.length).toBeLessThan(16_000);
-    expect(wallLinkBrief(token)).toMatchObject({ windowSources, windowPositions, windowLayers });
+    expect(wallLinkBrief(token)).toMatchObject({ windowSources, windowPositions, windowLayers, sourceSampleSet: "sports", sourceSamples });
   });
   it("round-trips the feed even when a retained layout needs review", () => {
     const design = wall({ application: "lcd-loop", network: "none", feedPath: "scaling-switch",

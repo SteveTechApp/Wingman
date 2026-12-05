@@ -15,6 +15,15 @@ import {
 import { defaultWallRequirements, validateWallRequirements } from "./videowallOptions";
 
 describe("video wall handoff", () => {
+  it("sets sample content from the Discovery room, then the selected market", () => {
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "hospitality", environment: "sports",
+    })?.requirements.sourceSampleSet).toBe("sports");
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "healthcare",
+    })?.requirements.sourceSampleSet).toBe("healthcare");
+  });
+
   it("detects a wall output in discovery and seeds the builder", () => {
     const handoff = discoveryVideoWallHandoff({
       displays: ["video-wall-output"],
