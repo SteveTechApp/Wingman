@@ -39,6 +39,19 @@ describe("video wall handoff", () => {
     })?.requirements.sourceSampleSet).toBe("operations");
   });
 
+  it.each([
+    ["government", "chamber", "corporate"],
+    ["government", "courtroom", "corporate"],
+    ["government", "briefing", "corporate"],
+    ["government", "control", "operations"],
+    ["residential", "living", "events"],
+    ["residential", "whole-home", "events"],
+  ] as const)("seeds the %s/%s Discovery wall with %s samples", (market, environment, expected) => {
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market, environment,
+    })?.requirements.sourceSampleSet).toBe(expected);
+  });
+
   it("detects a wall output in discovery and seeds the builder", () => {
     const handoff = discoveryVideoWallHandoff({
       displays: ["video-wall-output"],

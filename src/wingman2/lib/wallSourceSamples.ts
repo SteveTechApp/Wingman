@@ -69,13 +69,17 @@ const marketSamples: Readonly<Record<string, WallSourceSampleSet>> = {
 
 /** Preview defaults use known room context and never change signal or equipment requirements. */
 export function wallSamplesForRoom(market: string, room: string): WallSourceSampleSet | undefined {
+  // Discovery supplies environment IDs such as "control", while template
+  // names supply the full room title. Both count as operational context, and
+  // that context must beat a generic "training" or "meeting" label.
+  const operationalRoom = /\b(operations|dispatch|control|situation|security command|incident)\b/i;
   if (/\b(sports?|stadium|arena)\b/i.test(room)) return "sports";
   if (/\b(classroom|lecture|teaching|classroom-education)\b/i.test(room)) return "education";
-  if (/\b(boardroom|meetings?|training|home office)\b/i.test(room)) return "corporate";
+  if (!operationalRoom.test(room) && /\b(boardroom|meetings?|training|home office)\b/i.test(room)) return "corporate";
   if (/\b(waiting|clinic|patient|consultation)\b/i.test(room)) return "healthcare";
   if (/\b(restaurant|dining|menu)\b/i.test(room)) return "hospitality";
   if (/\b(traffic|passenger|airport)\b/i.test(room)) return "traffic";
-  if (/\b(operations|dispatch|control room|control suite|situation room|security command|incident)\b/i.test(room)) return "operations";
+  if (operationalRoom.test(room)) return "operations";
   if (/\b(auditorium|worship|stage|ballroom|media room|multiroom|multi-room|whole-home|home entertainment|home cinema|home theater|home theatre|living room)\b/i.test(room)) return "events";
   const key = market.trim().toLowerCase();
   return Object.hasOwn(marketSamples, key) ? marketSamples[key] : undefined;

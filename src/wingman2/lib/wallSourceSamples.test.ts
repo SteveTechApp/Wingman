@@ -88,22 +88,35 @@ describe("wall sample sets by market", () => {
     expect(wallSamplesForRoom(template.vertical, template.name)).toBe(expected);
   });
 
-  it("keeps named control, situation and incident rooms ahead of the government fallback", () => {
-    expect(wallSamplesForRoom("government", "Government Control Suite — Ten-Feed Display Routing")).toBe("operations");
-    expect(wallSamplesForRoom("government", "Security Command Room — Approved VMS Display Feeds")).toBe("operations");
-    expect(wallSamplesForRoom("government", "Situation Room — Twelve-Feed Operational Wall")).toBe("operations");
-    expect(wallSamplesForRoom("government", "Incident Briefing Room — Five-Feed Local Matrix")).toBe("operations");
+  it("reads the canonical Discovery environment IDs", () => {
+    expect(wallSamplesForRoom("government", "control")).toBe("operations");
+    expect(wallSamplesForRoom("government", "situation")).toBe("operations");
+    // The public briefing/training environment is not an incident command room.
+    expect(wallSamplesForRoom("government", "briefing")).toBe("corporate");
+    expect(wallSamplesForRoom("residential", "living")).toBe("events");
+    expect(wallSamplesForRoom("residential", "whole-home")).toBe("events");
   });
 
-  it("keeps civic presentation rooms on the corporate set", () => {
-    expect(wallSamplesForRoom("government", "Council Chamber — Local Presentation and Public Record")).toBe("corporate");
-    expect(wallSamplesForRoom("government", "Courtroom — Controlled Evidence Presentation")).toBe("corporate");
+  it("lets operational context beat a generic meeting or training label", () => {
+    expect(wallSamplesForRoom("", "Training control room")).toBe("operations");
+    expect(wallSamplesForRoom("", "Operations meeting room")).toBe("operations");
+    expect(wallSamplesForRoom("", "Traffic control room")).toBe("traffic");
   });
 
-  it("recognises home entertainment and home office rooms without a market fallback", () => {
-    expect(wallSamplesForRoom("", "Residential Media Room — Local Source Selection")).toBe("events");
-    expect(wallSamplesForRoom("", "Multiroom Home — Four Entertainment Destinations")).toBe("events");
-    expect(wallSamplesForRoom("", "Home cinema")).toBe("events");
+  it("recognises every home entertainment label without a market fallback", () => {
+    for (const room of [
+      "Media room",
+      "Multiroom home",
+      "Multi-room home",
+      "Whole-home",
+      "Home entertainment",
+      "Home cinema",
+      "Home theater",
+      "Home theatre",
+      "Living room",
+    ]) {
+      expect(wallSamplesForRoom("", room)).toBe("events");
+    }
     expect(wallSamplesForRoom("", "Home Office — Single-Screen Video Meetings")).toBe("corporate");
   });
 });
