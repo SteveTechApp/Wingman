@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 // A fresh port avoids reusing a developer's long-running Vite server, whose
@@ -8,9 +11,17 @@ const uiPort = process.env.WINGMAN_E2E_UI_PORT || process.env.WINGMAN_UI_PORT ||
 const apiPort = process.env.WINGMAN_E2E_API_PORT || "8787";
 const baseURL = (process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${uiPort}`).replace(/\/+$/, "");
 // The Windows critical runner sets PLAYWRIGHT_BASE_URL because it boots its own
-// isolated API/UI pair. With no override, Playwright starts the dev pair; an
-// existing API is reused outside CI, while Vite is always fresh.
+// isolated API/UI pair. With no override, Playwright starts both servers fresh,
+// so the managed API's test-only data and auth limits cannot be bypassed.
 const managesDevServer = !process.env.PLAYWRIGHT_BASE_URL;
+// Keep the managed pair off the developer's runtime store, so a repeated direct
+// run starts with a clean account set. The critical runner uses the same isolation.
+const managedDataDir = managesDevServer
+  ? fs.mkdtempSync(path.join(os.tmpdir(), "wingman-playwright-data-"))
+  : "";
+if (managedDataDir) {
+  process.once("exit", () => fs.rmSync(managedDataDir, { recursive: true, force: true }));
+}
 
 /**
  * Wingman end-to-end test configuration.
@@ -18,8 +29,8 @@ const managesDevServer = !process.env.PLAYWRIGHT_BASE_URL;
  * Tests run against the Vite dev server. With no PLAYWRIGHT_BASE_URL this
  * config starts the API and Vite dev servers on loopback (defaults UI 4310,
  * API 8787; override with WINGMAN_E2E_UI_PORT / WINGMAN_UI_PORT and
- * WINGMAN_E2E_API_PORT). An existing API is reused outside CI; Vite is always
- * started fresh. A runner that owns its servers supplies PLAYWRIGHT_BASE_URL.
+ * WINGMAN_E2E_API_PORT). Both servers are always started fresh; a runner that
+ * owns its servers supplies PLAYWRIGHT_BASE_URL.
  *
  * Run tests: npx playwright test
  * Run specific: npx playwright test e2e/discovery-happy-path.spec.ts
@@ -63,7 +74,8 @@ export default defineConfig({
     {
       command: "node server/competitor-lookup-server.mjs",
       url: `http://127.0.0.1:${apiPort}/api/health`,
-      reuseExistingServer: !process.env.CI,
+      // Always start the API so its isolated data dir and test-only auth limit apply.
+      reuseExistingServer: false,
       timeout: 120_000,
       stdout: "pipe",
       stderr: "pipe",
@@ -71,6 +83,13 @@ export default defineConfig({
         PORT: apiPort,
         WINGMAN_UI_PORT: uiPort,
         WINGMAN_CORS_ALLOW_ORIGIN: `http://127.0.0.1:${uiPort}`,
+        WINGMAN_DATA_DIR: managedDataDir,
+        WINGMAN_STORAGE_MODE: "file",
+        WINGMAN_SESSION_COOKIE_SECURE: "false",
+        // The offline gate signs in repeatedly from loopback; the production
+        // 8/min auth bucket trips it. Match the critical runner's test-only limit
+        // so the documented direct command stands alone.
+        WINGMAN_AUTH_RATE_LIMIT_MAX_REQUESTS: "100",
       },
     },
     {
