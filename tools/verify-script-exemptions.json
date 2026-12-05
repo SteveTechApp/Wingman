@@ -73,6 +73,7 @@
         "test:crash-atomicity",
         "test:e2e",
         "test:e2e:a11y",
+        "test:e2e:guided-focus",
         "test:e2e:ui",
         "test:e2e:visual",
         "test:e2e:visual:update",

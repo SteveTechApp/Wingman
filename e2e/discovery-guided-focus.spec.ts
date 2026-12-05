@@ -15,7 +15,7 @@
  * ports with WINGMAN_E2E_UI_PORT (or WINGMAN_UI_PORT) and
  * WINGMAN_E2E_API_PORT, or set PLAYWRIGHT_BASE_URL to target an
  * already-running UI without starting either server.
- * Run: npx playwright test e2e/discovery-guided-focus.spec.ts
+ * Run: npm run test:e2e:guided-focus
  */
 import { expect, test, type Page } from "@playwright/test";
 

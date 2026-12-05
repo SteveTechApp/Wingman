@@ -258,6 +258,23 @@ jobs:
       - name: Run end-to-end smoke check
         run: npm run check:e2e-smoke
 
+      # The guided Discovery walk is keyboard-only. With PLAYWRIGHT_BASE_URL
+      # unset, the Playwright config starts its own API and Vite dev pair on
+      # loopback; every test gets a throwaway browser context. The named script
+      # is the same lane a developer runs locally.
+      - name: Run guided focus e2e lane
+        if: success() || failure()
+        run: npm run test:e2e:guided-focus
+
+      - name: Upload guided focus failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guided-focus-e2e-failure
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload end-to-end smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
