@@ -22,9 +22,21 @@ describe("video wall handoff", () => {
     expect(discoveryVideoWallHandoff({
       "display-behaviour": "video-wall-or-processor-feed", market: "healthcare",
     })?.requirements.sourceSampleSet).toBe("healthcare");
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "government",
+    })?.requirements.sourceSampleSet).toBe("corporate");
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "residential",
+    })?.requirements.sourceSampleSet).toBe("hospitality");
     expect(templateVideoWallHandoff({
       id: "rail-display", name: "Rail display", vertical: "Transportation", architecture: "LED video wall",
     })?.requirements.sourceSampleSet).toBe("traffic");
+    expect(templateVideoWallHandoff({
+      id: "emergency-briefing", name: "Emergency briefing wall", vertical: "Emergency Services", architecture: "LCD video wall",
+    })?.requirements.sourceSampleSet).toBe("operations");
+    expect(templateVideoWallHandoff({
+      id: "government-control-suite", name: "Government Control Suite — Ten-Feed Display Routing", vertical: "Government", architecture: "LCD video wall",
+    })?.requirements.sourceSampleSet).toBe("operations");
   });
 
   it("detects a wall output in discovery and seeds the builder", () => {
