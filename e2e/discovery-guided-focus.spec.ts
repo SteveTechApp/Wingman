@@ -9,9 +9,12 @@
  *   Next     -> the completion summary; Back to questions -> the last heading
  *   Apply on the final open row -> the completion summary
  *
- * The run uses the Playwright config's base URL (default
- * http://127.0.0.1:3000); start the local dev pair first, or set
- * PLAYWRIGHT_BASE_URL to an already-running UI at another address.
+ * The run uses the Playwright config's base URL. With PLAYWRIGHT_BASE_URL
+ * unset, Playwright starts the dev pair itself: the API on 8787 (reused
+ * outside CI when already running) and a fresh Vite on 4310. Override the
+ * ports with WINGMAN_E2E_UI_PORT (or WINGMAN_UI_PORT) and
+ * WINGMAN_E2E_API_PORT, or set PLAYWRIGHT_BASE_URL to target an
+ * already-running UI without starting either server.
  * Run: npx playwright test e2e/discovery-guided-focus.spec.ts
  */
 import { expect, test, type Page } from "@playwright/test";
