@@ -168,9 +168,14 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   lower-right handle to resize it, or use the position and size sliders.
   Layer 1 is the back layer. Put a window in a higher layer to cover the ones
   behind it. Each separately fed LCD has its own window bounds and layers.
-  The sample pictures follow their assigned source numbers in the preview.
-  Apply records the geometry and layers in the brief, shared link and exported
-  elevation. Discard changes returns to the applied layout with the controls
+  Sample content shows the actual picture a source could carry, such as a
+  football match, a whiteboard diagram or a departures board. Discovery room
+  context or the template market selects a starting set. Choose a room or
+  market manually when needed, and choose a sample for any assigned source.
+  The sample follows that source wherever it appears.
+  Apply records the geometry, layers and sample choices in the brief and
+  shared link. The exported elevation reads the same geometry and layers.
+  Discard changes returns to the applied layout with the controls
   still open. The saved composition is a design drawing for review and
   commissioning.
 - Four surfaces name the wall workflow — both readings of Home, the Templates
