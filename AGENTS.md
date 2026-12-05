@@ -358,8 +358,9 @@ states is one they trust by mistake.
   ad-hoc drive goes through the same helper, so a live check lands in its own
   throwaway profile and cannot write the signed-in browser's Discovery brief or
   project store. `tools/browser-isolation.test.mjs` holds it as a guard — no tool
-  may call `chromium.launch` directly — because a run that attached to the
-  developer's own browser would still read as a pass.
+  may call `chromium.launch` directly, and the Playwright config and e2e sources
+  may not name a persistent profile or saved session — because a run that
+  attached to the developer's own browser would still read as a pass.
 - On Windows, start preview servers with the PowerShell `Start-Process`
   recipe and stdout/stderr to DIFFERENT log files. `register_preview` with
   `replace: true` stops the previously registered server first.

@@ -354,9 +354,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   property of the tooling rather than a step each script remembers. Every tool's
   browser comes from `tools/lib/browser-launch.mjs`, which launches Playwright's
   temporary profile and refuses a persistent one by name; `tools/browser-isolation.test.mjs`
-  scans the tool sources and fails when any of them calls `chromium.launch`
-  directly or names `userDataDir`, `--user-data-dir`, `--profile-directory`,
-  `storageState` or `connectOverCDP`. The guard is a test rather than a runbook
+  scans the tool sources, `playwright.config.ts` and every e2e TypeScript
+  source, and fails when any of them calls `chromium.launch` directly or names
+  `userDataDir`, `--user-data-dir`, `--profile-directory`, `storageState`,
+  `connectOverCDP`, `launchPersistentContext` or a remote-debugging port. The
+  Playwright suite's own per-test contexts are its throwaway launcher, and the
+  same refusal check keeps a saved session out. The guard is a test rather than a runbook
   because the failure it prevents is invisible on the reading side: the check would
   still print its numbers, and the rep's saved room would be the only evidence.
 - The browser walk asks that question too, on every run, because a reading that

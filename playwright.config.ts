@@ -37,6 +37,9 @@ export default defineConfig({
   // Visual regression snapshot directory
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{projectName}/{arg}{ext}",
 
+  // Playwright gives every test a fresh context and launches its own browser.
+  // Keep this suite on throwaway contexts: do not attach a saved session or a
+  // persistent profile here.
   use: {
     baseURL,
     trace: "on-first-retry",
