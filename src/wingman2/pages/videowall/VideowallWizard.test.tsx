@@ -217,6 +217,24 @@ it("offers the sole compatible LED connection after the saved feed becomes unava
 });
 
 describe("VideowallWizard survey gaps", () => {
+  it("shows the selected build and actual cable paths before the editable survey", () => {
+    renderWizard(requirements({ application: "lcd-loop", sources: 1, network: "none", feedPath: "lcd-tile-input" }));
+    fireEvent.click(screen.getByTestId("videowall-section-survey"));
+    const build = screen.getByRole("region", { name: "Wall construction and connectivity" });
+    expect(build).toHaveAttribute("data-wall-build", "lcd-tiled-direct");
+    expect(within(build).getByRole("list", { name: "Planned video path" })).toHaveTextContent("Display loop-out");
+    fireEvent.click(within(build).getByText("Example cable runs from this design"));
+    expect(within(build).getByText("Source 1 → HDMI → Source to Panel 1")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Cable measurements" })).toBeVisible();
+  });
+
+  it("keeps projection on the measured survey without a construction build", () => {
+    renderWizard(requirements({ application: "projection", projectors: 2, sources: 1, network: "none" }));
+    fireEvent.click(screen.getByTestId("videowall-section-survey"));
+    expect(screen.queryByRole("region", { name: "Wall construction and connectivity" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Cable measurements" })).toBeVisible();
+  });
+
   it("flags each missing display link once survey work begins", () => {
     renderWizard(requirements({ columns: 4, rows: 2, measuredRuns: { "display-1": 4 } }));
 

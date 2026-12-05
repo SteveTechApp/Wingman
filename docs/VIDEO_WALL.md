@@ -4,7 +4,30 @@ The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
 decided the rule; `reports/browser-readings.md` is the current measurement.
 
-- Cabling & survey shows the hardware and signal path for each run. Local links
+- For LCD and LED, Connection shows the planned route for the selected feed.
+  The construction view on Cabling & survey follows the same wall requirements
+  and selected equipment. A tiled LCD shows the head feed and panel hops. A physically
+  grouped wall shows each group head, while NetworkHD groups use presets
+  over the individual receiver feeds. A dedicated LCD processor sends a
+  separate crop to each panel. On LED, a single prepared feed and multiple
+  inputs have different upstream paths and commissioning steps. The LED
+  cabinet data, receiving-card and power maps are confirmed with the supplier.
+  The Cabling & survey page uses real example runs from the cable plan and
+  keeps the editable schedule below the build, with technical details on
+  demand in Guided and the full schedule in Expert. Projection keeps its
+  layout and measured runs without a construction build. See the
+  [Samsung LCD wall example](https://www.samsung.com/za/business/smart-signage/video-wall/vhr-r-razor-narrow-bezel-video-wall-lh55vhrrbgbxen/),
+  [NetworkHD design guide](https://www.wyrestorm.com/networkhd-technical-reference-guide/) and
+  [NovaStar signal path example](https://oss.novastar.tech/uploads/2025/06/VX1000-All-in-One-Controller-User-Manual-V1.5.0.pdf#page=12).
+- Guided Cabling & survey shows the LCD, LED or projection type and the
+  cable runs that can be measured on site. For LCD and LED, the build appears
+  before the measured runs; projection starts with the measurements. Compare
+  the measured runs with the planning estimates and cable limits. Open Technical details for installation
+  fields and the full signal paths, or Survey worksheet tools to print,
+  download or import measurements. The wall type identifies the endpoints.
+  An LCD design measures runs to its panels or panel groups. An LED design
+  identifies the processor and can record one mount for the composed canvas.
+- The technical table shows the hardware and signal path for each run. Local links
   show the video input and output leads. In a NetworkHD design, the source
   lead feeds the encoder, the encoder and decoder have separate switch links,
   and the decoder sends HDMI to the display or compositor. A copper Ethernet
@@ -32,9 +55,14 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   firmware and wall mode before relying on either feature.
   [NHD-120-RX product page](https://www.wyrestorm.com/global/product/nhd-120-rx/)
   [NetworkHD Technical Reference Guide, page 12](https://www.audiovision.gr/wp-content/uploads/2025/09/NetworkHD_TechnicalReferenceGuide_v7.1.pdf).
-  For LED,
-  the LED processor input is context. The choice is which device sends video
-  to that input, with commissioning notes under Technical details. The cards
+  For LED, Connection captures one to four connected HDMI feeds. The source
+  count sizes upstream equipment independently. One feed can carry a prepared
+  canvas. With more feeds, use one source per input for direct HDMI, one
+  routed output per input from a scaling matrix, or one receiver per input
+  on the selected AV network. Layout separates switching a single picture
+  from showing simultaneous inputs. Verify the processor supports the chosen
+  input count, timing, scaling and layout. Cabling & survey lists every input
+  run separately. Technical details carries commissioning checks. The cards
   name which feeds carry a single picture, preset or live windows, or let the
   rep choose between a single picture and fixed multiview on the same page.
   Connection retains a compatible layout and carries the sole supported
@@ -57,9 +85,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   NetworkHD 600 fixed layouts offer up to 16 window positions on each decoder's
   HDMI output. A layout can reuse an available source, so choosing 16 windows
   keeps the captured source count and sizes encoders from that count. One decoder
-  can compose the feed to a single LED processor input. A processor with several
-  inputs can take a separate composed feed from each decoder, subject to its input
-  timing and mapping. Nine independently fed LCD panels can have a theoretical
+  can compose the feed to a single LED processor input. For a planned
+  multi-input LED wall, each receiver supplies a separate routed HDMI feed
+  and the selected processor composes the wall. Nine independently fed LCD panels can have a theoretical
   total of 144 window positions across nine decoders. Verify the actual source
   assignments, scaling and preset recall for the installation.
   Size independent NetworkHD feeds from the actual source inputs and display

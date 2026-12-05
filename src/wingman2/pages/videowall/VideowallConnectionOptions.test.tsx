@@ -25,5 +25,39 @@ describe("VideowallConnectionOptions", () => {
 
     fireEvent.change(feeds, { target: { value: "3" } });
     expect(onChange).toHaveBeenCalledWith({ ledProcessorInputs: 3 });
+    expect(screen.getByRole("region", { name: "Wall construction and connectivity" })).toBeVisible();
+  });
+
+  it("previews an LCD construction path and leaves projection without a build", () => {
+    const onChange = vi.fn();
+    const { unmount } = render(<VideowallConnectionOptions
+      requirements={{
+        ...defaultWallRequirements,
+        application: "lcd-loop",
+        columns: 3,
+        rows: 2,
+        sources: 1,
+        network: "none",
+        feedPath: "lcd-tile-input",
+      }}
+      onChange={onChange}
+    />);
+    expect(screen.getByRole("region", { name: "Wall construction and connectivity" })).toBeVisible();
+    unmount();
+
+    render(<VideowallConnectionOptions
+      requirements={{
+        ...defaultWallRequirements,
+        application: "projection",
+        projectors: 2,
+        sources: 1,
+        network: "none",
+        feedPath: "projector-direct-input",
+      }}
+      onChange={onChange}
+    />);
+    expect(screen.getByRole("group", { name: "What feeds the wall" })).toBeVisible();
+    expect(screen.getByText("Device sending the video")).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Wall construction and connectivity" })).toBeNull();
   });
 });

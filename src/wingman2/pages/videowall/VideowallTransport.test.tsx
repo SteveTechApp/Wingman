@@ -50,6 +50,61 @@ function plan(overrides: Partial<typeof defaultWallRequirements> = {}) {
   return wallTransportPlan({ ...defaultWallRequirements, ...overrides });
 }
 
+it("shows LCD measurements first and exposes the same survey tools and technical details on demand", () => {
+  const requirements = { ...defaultWallRequirements, application: "lcd-loop", columns: 4, rows: 2,
+    sources: 8, layout: "quad", windows: 4, network: "1g", feedPath: "nhd150" } as const;
+  const onMeasure = vi.fn();
+  const onChangeWallType = vi.fn();
+  render(<VideowallTransport simplified requirements={requirements} plan={wallTransportPlan(requirements)}
+    onMeasure={onMeasure} onMeasuredRuns={vi.fn()} onDisplayMounts={vi.fn()} onChangeWallType={onChangeWallType} />);
+  expect(screen.getByRole("heading", { name: "Cable measurements" })).toBeVisible();
+  expect(screen.getByText("LCD video wall")).toBeVisible();
+  expect(screen.getByText("0 of 16 runs measured")).toBeVisible();
+  expect(screen.getAllByRole("columnheader")).toHaveLength(4);
+  expect(screen.queryByText("LED processor")).toBeNull();
+  expect(screen.getByTestId("videowall-survey-download")).not.toBeVisible();
+  expect(screen.queryByLabelText("Mount for Panel 8")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Measured run for Panel 8 (metres)"), { target: { value: "3.5" } });
+  expect(onMeasure).toHaveBeenCalledWith(["display-8"], 3.5);
+  fireEvent.click(screen.getByText("Survey worksheet tools"));
+  expect(screen.getByRole("button", { name: "Download survey sheet" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Show technical details" }));
+  expect(screen.getByRole("columnheader", { name: "Raw video" })).toBeVisible();
+  expect(screen.getByLabelText("Mount for Panel 8")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Change wall type" }));
+  expect(onChangeWallType).toHaveBeenCalledOnce();
+});
+
+it("offers one canvas mount for a composed LED wall even when an old design carries LCD dimensions", () => {
+  const requirements = { ...defaultWallRequirements, application: "led", columns: 4, rows: 2 } as const;
+  render(<VideowallTransport requirements={requirements} plan={wallTransportPlan(requirements)} onDisplayMounts={vi.fn()} />);
+  expect(screen.getByRole("rowheader", { name: "LED processor" })).toBeVisible();
+  expect(screen.getByLabelText("Mount for LED canvas")).toBeVisible();
+  expect(screen.queryByLabelText("Mount for Panel 1")).toBeNull();
+});
+
+it("keeps the full survey tools, cable checks and display mounts visible in expert mode", () => {
+  const requirements = { ...defaultWallRequirements, layout: "independent", columns: 2, rows: 1,
+    sources: 1, measuredRuns: { "display-2": 9 } } as const;
+  render(<VideowallTransport requirements={requirements} plan={wallTransportPlan(requirements)}
+    onMeasure={vi.fn()} onMeasuredRuns={vi.fn()} onDisplayMounts={vi.fn()} />);
+  expect(screen.getByRole("heading", { name: "Signal paths and cable lengths" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Download survey sheet" })).toBeVisible();
+  expect(screen.getByText(/Print the worksheet to capture runs on paper/)).toBeVisible();
+  expect(screen.getByText("Drop worksheet photos here to read them.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Show technical details" })).toBeNull();
+  expect(screen.getByRole("list", { name: "Transport limits" })).toBeVisible();
+  expect(screen.getByLabelText("Mount for Panel 2")).toBeVisible();
+});
+
+it("shows one display mount for each projector in the full survey", () => {
+  const requirements = { ...defaultWallRequirements, application: "projection", projectors: 2,
+    layout: "single", windows: 1, sources: 1, network: "none" } as const;
+  render(<VideowallTransport requirements={requirements} plan={wallTransportPlan(requirements)} onDisplayMounts={vi.fn()} />);
+  expect(screen.getByLabelText("Mount for Projector 1")).toBeVisible();
+  expect(screen.getByLabelText("Mount for Projector 2")).toBeVisible();
+});
+
 class FakeRecognition {
   static current: FakeRecognition;
   continuous = false; interimResults = false; lang = "";

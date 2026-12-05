@@ -7,7 +7,7 @@ const sections = [
   { key: "brief", label: "Brief", hint: "Review the wall requirements" },
   { key: "recommendation", label: "Recommendation", hint: "Equipment and signal path" },
   { key: "layout", label: "Wall layout", hint: "Dimensions and source mapping" },
-  { key: "survey", label: "Cabling & survey", hint: "Runs and installation details" },
+  { key: "survey", label: "Cabling & survey", hint: "Review the wall, then measure and check each cable run" },
   { key: "save", label: "Save & export", hint: "Save the design or open a proposal" },
 ] as const;
 

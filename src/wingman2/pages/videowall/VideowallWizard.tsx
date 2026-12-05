@@ -5,6 +5,7 @@ import type { WallStartPreset } from "../../lib/videowallDecision";
 import { VideowallStartPresets } from "./VideowallStartPresets";
 import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
 import { VideowallTransport } from "./VideowallTransport";
+import { VideowallConstruction } from "./VideowallConstruction";
 import { wallTransportPlan, withMeasuredRuns } from "../../lib/videowallTransport";
 import { wallSurveyDisplayCount, wallSurveyGaps } from "../../lib/wallSurvey";
 import { VideowallSurveyWarning } from "./VideowallSurveyWarning";
@@ -550,20 +551,25 @@ export function VideowallWizard({
               </section>
             </>,
             layout: <VideowallLayoutBuilder requirements={requirements} onChange={onChange} />,
-            survey: <VideowallTransport
-              plan={transport}
-              requirements={requirements}
-              measuredRuns={requirements.measuredRuns}
-              linkDetails={requirements.linkDetails}
-              displayMounts={requirements.displayMounts}
-              onMeasure={measure}
-              onMeasuredRuns={applyMeasuredRuns}
-              onLinkDetails={(linkDetails) => onChange({ linkDetails })}
-              onDisplayMounts={(displayMounts) => onChange({ displayMounts })}
-              surveyReview={requirements.surveyReview}
-              onSurveyReview={(surveyReview) => onChange({ surveyReview })}
-              onRequirementsChange={(next) => onChange(next)}
-            />,
+            survey: <>
+              <VideowallConstruction requirements={requirements} option={selected} transport={transport} />
+              <VideowallTransport
+                simplified
+                plan={transport}
+                requirements={requirements}
+                measuredRuns={requirements.measuredRuns}
+                linkDetails={requirements.linkDetails}
+                displayMounts={requirements.displayMounts}
+                onMeasure={measure}
+                onMeasuredRuns={applyMeasuredRuns}
+                onLinkDetails={(linkDetails) => onChange({ linkDetails })}
+                onDisplayMounts={(displayMounts) => onChange({ displayMounts })}
+                surveyReview={requirements.surveyReview}
+                onSurveyReview={(surveyReview) => onChange({ surveyReview })}
+                onRequirementsChange={(next) => onChange(next)}
+                onChangeWallType={() => edit(STEP.picture)}
+              />
+            </>,
             recommendation: (
               <VideowallVerdict
                 decision={decision}

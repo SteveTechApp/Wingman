@@ -13,6 +13,7 @@ import {
 import { videowallNetworkChoices, videowallNetworkKeyFor } from "../../lib/videowallDraft";
 import type { WallRequirements } from "../../lib/videowallOptions";
 import { MAX_LED_PROCESSOR_INPUTS, wallLedProcessorInputCount, wallNhd150PresetLimit, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
+import { VideowallConstruction } from "./VideowallConstruction";
 
 const ledConnectionCopy = {
   "avoip-decoder": {
@@ -67,6 +68,7 @@ export function VideowallConnectionOptions({
     : paths.map((item) => ({ item, modelKey: model, modelPatch: undefined }));
   const chosen = requirements.feedPath ? wallFeedChoiceFor(requirements, model)
     : paths.find((item) => item.key === path) ?? wallFeedChoiceFor(requirements, model);
+  const previewChoice = chosen ? options.find(option => option.modelKey === model && option.item.key === chosen.key) : undefined;
   const replacingFeed = Boolean(requirements.feedPath && chosen?.key !== requirements.feedPath);
   const checks = wallFeedingChecks(requirements, model, chosen?.key);
   const panelNote = wallFeedingPanelNote(requirements);
@@ -190,6 +192,9 @@ export function VideowallConnectionOptions({
       </div>
     </div>
 
+    {previewChoice && <VideowallConstruction preview requirements={{
+      ...requirements, ...previewChoice.modelPatch, ...wallFeedSelectionPatch(previewChoice.item),
+    }} />}
     {aspectChecks.length > 0 && (
       <ul className="vw-builder-warning" aria-label="Wall aspect ratio checks">
         {aspectChecks.map(check => <li key={check}>{check}</li>)}

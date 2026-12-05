@@ -959,6 +959,27 @@ states is one they trust by mistake.
 
 ## Video wall
 
+- For LCD and LED, Connection previews the selected video path and Cabling &
+  survey reads that wall and its selected equipment into the construction and
+  commissioning view. Physical LCD loops, separate feeds and NetworkHD presets
+  describe different wiring. LED cabinet data and power remain supplier design
+  checks beyond the measured source-to-processor paths. Projection keeps its
+  layout and measured runs without a construction build.
+  [Narrative](docs/VIDEO_WALL.md)
+
+- LED Connection records one to four connected HDMI feeds independently of
+  source inventory. A single feed can carry an upstream composition. With
+  multiple feeds, size separately routed matrix or decoder outputs and
+  qualify the processor for switching or simultaneous windows. Each run keeps
+  its own input number in Cabling & survey. [Narrative](docs/VIDEO_WALL.md)
+
+- For LCD and LED, Guided Cabling & survey shows the wall build, then the
+  measured runs and cable limits. Projection starts with the measured runs.
+  Open worksheet tools for offline capture or technical details for signal
+  paths and installation records. The wall type owns display endpoints and
+  mount labels.
+  [Narrative](docs/VIDEO_WALL.md)
+
 - The guided and expert builders start by choosing the wall type. Guided then
   asks the size, sources, picture goal and network before offering wall-specific connection
   and layout choices. The first choice is the technology — LCD, LED or projection — while
