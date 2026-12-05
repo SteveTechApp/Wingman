@@ -134,6 +134,12 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     expect(items[0]).toHaveTextContent("the capture's own “Single small room” says one contained room");
     expect(items[0]).toHaveTextContent("Change “What is the approximate room or system scale?” to a larger room");
   });
+
+  it("omits Does not fit when the carried partition matches the room", () => {
+    const reading = renderGuidedSummary("no");
+    expect(within(reading).queryByText("Does not fit")).toBeNull();
+    expect(within(reading).getByText("No, it is one room")).toBeVisible();
+  });
 });
 
 describe("DiscoveryGuidedInterview resume", () => {
