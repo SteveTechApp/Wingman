@@ -58,24 +58,25 @@ const marketSamples: Readonly<Record<string, WallSourceSampleSet>> = {
   "sports & leisure": "sports", "house of worship": "events", broadcast: "events", "broadcast / media": "events",
   manufacturing: "operations", "manufacturing / logistics": "operations", "control rooms": "operations",
   energy: "operations", "energy / oil & gas": "operations", emergency: "operations", "emergency services": "operations",
-  // Civic and public-sector rooms default to meeting content; a room named
-  // "control room" still takes the operations set through the room match.
+  // Civic and public-sector rooms default to meeting content; rooms named for
+  // control, situation or incident work take the operations set through the
+  // room match.
   government: "corporate",
-  // Home entertainment is closest to the leisure set; a named meeting room
-  // still takes the corporate set through the room match.
-  residential: "hospitality",
+  // Home entertainment is closest to the events and broadcast set; a named
+  // home office still takes the corporate set through the room match.
+  residential: "events",
 };
 
 /** Preview defaults use known room context and never change signal or equipment requirements. */
 export function wallSamplesForRoom(market: string, room: string): WallSourceSampleSet | undefined {
   if (/\b(sports?|stadium|arena)\b/i.test(room)) return "sports";
   if (/\b(classroom|lecture|teaching|classroom-education)\b/i.test(room)) return "education";
-  if (/\b(boardroom|meeting|training)\b/i.test(room)) return "corporate";
+  if (/\b(boardroom|meetings?|training|home office)\b/i.test(room)) return "corporate";
   if (/\b(waiting|clinic|patient|consultation)\b/i.test(room)) return "healthcare";
   if (/\b(restaurant|dining|menu)\b/i.test(room)) return "hospitality";
   if (/\b(traffic|passenger|airport)\b/i.test(room)) return "traffic";
-  if (/\b(operations|dispatch|control room|control suite|situation room|security command)\b/i.test(room)) return "operations";
-  if (/\b(auditorium|worship|stage|ballroom)\b/i.test(room)) return "events";
+  if (/\b(operations|dispatch|control room|control suite|situation room|security command|incident)\b/i.test(room)) return "operations";
+  if (/\b(auditorium|worship|stage|ballroom|media room|multiroom|multi-room|whole-home|home entertainment|home cinema|home theater|home theatre|living room)\b/i.test(room)) return "events";
   const key = market.trim().toLowerCase();
   return Object.hasOwn(marketSamples, key) ? marketSamples[key] : undefined;
 }

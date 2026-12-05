@@ -27,7 +27,7 @@ describe("video wall handoff", () => {
     })?.requirements.sourceSampleSet).toBe("corporate");
     expect(discoveryVideoWallHandoff({
       "display-behaviour": "video-wall-or-processor-feed", market: "residential",
-    })?.requirements.sourceSampleSet).toBe("hospitality");
+    })?.requirements.sourceSampleSet).toBe("events");
     expect(templateVideoWallHandoff({
       id: "rail-display", name: "Rail display", vertical: "Transportation", architecture: "LED video wall",
     })?.requirements.sourceSampleSet).toBe("traffic");
