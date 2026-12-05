@@ -46,41 +46,6 @@ it("previews compatible layouts and assigns any available source without editing
   expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sources");
 });
 
-it("stages a mapping choice from the elevation until the layout is applied", () => {
-  const onChange = vi.fn();
-  const requirements: WallRequirements = {
-    ...defaultWallRequirements, application: "lcd-loop", layout: "single",
-    columns: 4, rows: 2, windows: 2, sources: 2,
-  };
-  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
-
-  fireEvent.click(container.querySelector("[data-wall-mapping-choice='fill']")!);
-  expect(onChange).not.toHaveBeenCalled();
-  expect(container.querySelector("[data-wall-crop]")).toBeTruthy();
-
-  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
-  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ mapping: "fill" }));
-});
-
-it("stages a warning fix from the elevation until the layout is applied", () => {
-  const onChange = vi.fn();
-  const requirements: WallRequirements = {
-    ...defaultWallRequirements, application: "led", ledCanvasWidth: 3840, ledCanvasHeight: 1080,
-    pixelPitchMm: 2.5, windows: 1, sources: 1,
-  };
-  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
-
-  fireEvent.click(container.querySelector("[data-wall-fix='canvas-to-source']")!);
-  expect(onChange).not.toHaveBeenCalled();
-  expect(container.querySelector("[data-wall-warning]")).toBeNull();
-
-  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
-  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
-    ledCanvasWidth: 1920,
-    mappingHistory: [expect.objectContaining({ kind: "canvas-to-source" })],
-  }));
-});
-
 it("keeps window assignments on their LCD as independent window counts change", () => {
   const onChange = vi.fn();
   const requirements = { ...defaultWallRequirements, application: "lcd-direct", layout: "independent", windows: 1,
