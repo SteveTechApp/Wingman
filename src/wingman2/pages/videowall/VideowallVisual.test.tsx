@@ -23,7 +23,6 @@ it("previews compatible layouts and assigns any available source without editing
   const requirements = { ...defaultWallRequirements, application: "lcd-loop", layout: "split", windows: 2,
     sources: 24, columns: 3, rows: 3, sourceResolution: "1080p", network: "1g", feedPath: "nhd150", pictureGoal: "multiple" } as const;
   const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
-  fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
   expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
   expect(screen.getByText("24 sources available · 2 on screen")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Layout"), { target: { value: "quad" } });
@@ -33,12 +32,12 @@ it("previews compatible layouts and assigns any available source without editing
   expect(container.querySelector('[data-window-key="s1"] text')).toHaveTextContent("24");
   expect(container.querySelector('[data-window-key="s1"] [data-window-sample]')).toHaveAttribute("data-window-sample", "concert");
   expect(onChange).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  fireEvent.click(screen.getByRole("button", { name: "Discard changes" }));
   expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("2 windows");
 
-  fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
   expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
   fireEvent.change(screen.getByLabelText("Layout"), { target: { value: "custom-floating" } });
+  fireEvent.change(screen.getByLabelText("Window", { exact: true }), { target: { value: "s0" } });
   fireEvent.change(screen.getByLabelText("Width (%)"), { target: { value: "35" } });
   fireEvent.change(screen.getByLabelText("Source for this window"), { target: { value: "24" } });
   fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
@@ -47,13 +46,47 @@ it("previews compatible layouts and assigns any available source without editing
   expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sources");
 });
 
+it("stages a mapping choice from the elevation until the layout is applied", () => {
+  const onChange = vi.fn();
+  const requirements: WallRequirements = {
+    ...defaultWallRequirements, application: "lcd-loop", layout: "single",
+    columns: 4, rows: 2, windows: 2, sources: 2,
+  };
+  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+
+  fireEvent.click(container.querySelector("[data-wall-mapping-choice='fill']")!);
+  expect(onChange).not.toHaveBeenCalled();
+  expect(container.querySelector("[data-wall-crop]")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ mapping: "fill" }));
+});
+
+it("stages a warning fix from the elevation until the layout is applied", () => {
+  const onChange = vi.fn();
+  const requirements: WallRequirements = {
+    ...defaultWallRequirements, application: "led", ledCanvasWidth: 3840, ledCanvasHeight: 1080,
+    pixelPitchMm: 2.5, windows: 1, sources: 1,
+  };
+  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+
+  fireEvent.click(container.querySelector("[data-wall-fix='canvas-to-source']")!);
+  expect(onChange).not.toHaveBeenCalled();
+  expect(container.querySelector("[data-wall-warning]")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
+    ledCanvasWidth: 1920,
+    mappingHistory: [expect.objectContaining({ kind: "canvas-to-source" })],
+  }));
+});
+
 it("keeps window assignments on their LCD as independent window counts change", () => {
   const onChange = vi.fn();
   const requirements = { ...defaultWallRequirements, application: "lcd-direct", layout: "independent", windows: 1,
     sources: 48, columns: 4, rows: 4, sourceResolution: "1080p", network: "10g", feedPath: "avoip-per-panel",
     windowSources: { "15.0": 48 } } as const;
   const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
-  fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
   fireEvent.change(screen.getByLabelText("Windows on each display"), { target: { value: "16" } });
   fireEvent.change(screen.getByLabelText("Display", { exact: true }), { target: { value: "15" } });
   expect(screen.getByLabelText("Source for this window")).toHaveValue("48");
@@ -73,7 +106,6 @@ it("moves, resizes and layers floating windows in the draft and exports the appl
   };
   const onChange = vi.fn();
   const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
-  fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
   const bounds = vi.spyOn(container.querySelector(".vw-wall-frame")!, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, 0, 1000, 500));
   const first = container.querySelector('[data-window-key="s0"]')!;
@@ -96,6 +128,7 @@ it("moves, resizes and layers floating windows in the draft and exports the appl
   });
   const svg = wallElevationSvg({ ...requirements, ...patch });
   expect(svg.indexOf('data-window-key="s1"')).toBeLessThan(svg.indexOf('data-window-key="s0"'));
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
   bounds.mockRestore();
 });
 
@@ -106,11 +139,8 @@ it("uses room-appropriate preview samples and edits the selected source without 
   };
   const onChange = vi.fn();
   const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
-  expect(screen.queryByRole("group", { name: "Sample content" })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Explore layouts" }));
   const first = container.querySelector('[data-window-key="s0"]')!;
   const second = container.querySelector('[data-window-key="s1"]')!;
-  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
   expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "whiteboard");
   expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "campus");
   fireEvent.click(second);
@@ -136,7 +166,7 @@ it("uses room-appropriate preview samples and edits the selected source without 
     sourceSampleSet: "sports", sourceSamples: { 1: "traffic", 2: "news" },
   }));
   expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sources");
-  expect(screen.queryByRole("group", { name: "Sample content" })).not.toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
   expect(screen.getByText("Layout applied to the design.")).toBeVisible();
 });
 

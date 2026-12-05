@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { MAX_WALL_SOURCES, type WallRequirements } from "../../lib/videowallOptions";
 import { FIXED_WINDOW_LIMIT, wallAllowsRepeatedSources, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedWindowLimit, wallLedProcessorInputCount, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 import { wallEditableWindowPosition, wallVisualLayout, wallWindowsInPaintOrder } from "../../lib/videowallVisual";
@@ -14,27 +14,9 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
   requirements: WallRequirements;
   onChange: (patch: Partial<WallRequirements>) => void;
 }) {
-  const [draft, setDraft] = useState<Partial<WallRequirements> | null>(null);
+  const [draft, setDraft] = useState<Partial<WallRequirements>>({});
   const [selectedKey, setSelectedKey] = useState("");
   const [applied, setApplied] = useState(false);
-  const editorRef = useRef<HTMLElement>(null);
-  const launchRef = useRef<HTMLButtonElement>(null);
-  const opened = useRef(false);
-  const editing = draft !== null;
-  useEffect(() => {
-    if (editing) {
-      opened.current = true;
-      editorRef.current?.focus();
-    } else if (opened.current) launchRef.current?.focus();
-  }, [editing]);
-
-  if (!draft) return <>
-    <div className="vw-layout-launch">
-      <button ref={launchRef} type="button" className="vw-wizard-secondary" onClick={() => { setSelectedKey(""); setDraft({}); setApplied(false); }}>Explore layouts</button>
-      {applied && <span role="status">Layout applied to the design.</span>}
-    </div>
-    <VideowallVisual requirements={requirements} onRequirementsChange={onChange} onMappingChange={mapping => onChange({ mapping })} />
-  </>;
 
   const preview = { ...requirements, ...draft };
   const sourceCount = Math.max(0, Math.min(MAX_WALL_SOURCES, Math.floor(preview.sources) || 0));
@@ -56,11 +38,13 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
     .filter(count => count === 1 || (sourceCount >= 2 && wallFeedMatchesPictureGoal({ ...preview, windowsPerDisplay: count }, "multiview-per-panel"))) : [];
 
   function stage(patch: Partial<WallRequirements>) {
+    setApplied(false);
     setDraft(current => ({ ...current, ...patch }));
   }
 
   function positionWindow(key: string, position: WallWindowPosition) {
-    setDraft(current => current && ({
+    setApplied(false);
+    setDraft(current => ({
       ...current,
       windowPositions: { ...(current.windowPositions ?? requirements.windowPositions), [key]: position },
     }));
@@ -91,13 +75,10 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
   const changedLayout = draft.layout !== undefined || draft.windows !== undefined || draft.windowsPerDisplay !== undefined;
   const incompatible = changedLayout && wallFeedLayoutConflict(preview);
 
-  return <section ref={editorRef} tabIndex={-1} className="vw-layout-builder" aria-label="Wall layout editor">
-    <VideowallVisual requirements={preview} windowEditor={{
-      selectedKey: selected.key, onSelect: setSelectedKey, onPositionChange: floating ? positionWindow : undefined,
-    }} />
+  return <section className="vw-layout-builder" aria-label="Wall layout editor">
     <aside className="vw-layout-controls">
       <header>
-        <h2>Explore layouts</h2>
+        <h2>Layout controls</h2>
         <p role="status">{sourceCount} sources available · {distinctOnWall} on screen</p>
         {floating && <p>Drag windows to move them. Drag the selected window’s corner to resize it.</p>}
       </header>
@@ -178,14 +159,22 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
       </details>}
       {incompatible && <p role="status">This layout needs a different connection. Choose a compatible layout before applying.</p>}
       <div className="vw-layout-actions">
-        <button type="button" className="vw-wizard-secondary" onClick={() => setDraft(null)}>Cancel</button>
+        <button type="button" className="vw-wizard-secondary" disabled={!hasChanges}
+          onClick={() => { setDraft({}); setApplied(false); }}>Discard changes</button>
         <button type="button" className="vw-wizard-primary" disabled={!hasChanges || incompatible}
           onClick={() => {
             onChange({ ...draft, ...wallWindowPlan(preview), ...wallSourceSamplePlan(preview) });
-            setDraft(null);
+            setDraft({});
             setApplied(true);
           }}>Apply layout</button>
       </div>
+      {applied && <p role="status">Layout applied to the design.</p>}
     </aside>
+    <VideowallVisual requirements={preview}
+      onMappingChange={mapping => stage({ mapping })}
+      onRequirementsChange={next => stage(Object.fromEntries(
+        Object.entries(next).filter(([key, value]) => value !== preview[key as keyof WallRequirements]),
+      ))}
+      windowEditor={{ selectedKey: selected.key, onSelect: setSelectedKey, onPositionChange: floating ? positionWindow : undefined }} />
   </section>;
 }

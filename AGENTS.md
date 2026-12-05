@@ -991,15 +991,16 @@ states is one they trust by mistake.
   constraint are held by shared connection choices in both builders. Save the
   chosen feed independently of the layout. Its hardware, the network and source
   timing constrain layouts and catalogue designs. Layout edits cannot increase
-  the known source count. Explore layouts stages picture and source changes
-  until Apply layout. A window can use any captured source, even when only a
-  few sources are visible. Independent assignments follow the display and
-  window within that display. A change to windows per LCD can change the
-  decoder path on the selected network. In NHD-150-RX floating layouts, drag
-  and resize within the selected decoder's output. Layers set which windows
-  cover others. Source assignments, geometry and layer order follow the saved
-  brief into shared links and exported elevations. The preview uses sample
-  images keyed to the assigned source number. [Narrative](docs/VIDEO_WALL.md)
+  the known source count. The layout and sample controls stay open with the
+  elevation and stage changes until Apply layout. A window can use any
+  captured source, even when only a few sources are visible. Independent
+  assignments follow the display and window within that display. A change to
+  windows per LCD can change the decoder path on the selected network. In
+  NHD-150-RX floating layouts, drag and resize within the selected decoder's
+  output. Layers set which windows cover others. Source assignments, geometry
+  and layer order follow the saved brief into shared links and exported
+  elevations. The preview uses sample images keyed to the assigned source
+  number. [Narrative](docs/VIDEO_WALL.md)
   An explicit no-AVoIP answer limits the shared connection choices to local
   paths. Choosing a local feed keeps the network answer, and the result cannot
   suggest overriding that exclusion as a shortcut to a viable design.

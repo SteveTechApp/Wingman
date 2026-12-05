@@ -157,7 +157,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   power. Include control and management ports and verify any uplinks against
   concurrent stream rates. [MX-0812-SCL specifications](https://www.wyrestorm.com/global/product/mx-0812-scl/)
   [NetworkHD switch design guidance](https://www.wyrestorm.com/networkhd-technical-reference-guide/)
-- **Explore layouts** opens beside the elevation in both capture depths. Try
+- **Layout controls** stay open with the elevation in both capture depths. Try
   compatible layouts, select a window in the drawing or in the controls, and
   assign any captured source. The available source count sizes the system.
   The count on screen reflects only the sources shown in the current layout.
@@ -170,8 +170,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   behind it. Each separately fed LCD has its own window bounds and layers.
   The sample pictures follow their assigned source numbers in the preview.
   Apply records the geometry and layers in the brief, shared link and exported
-  elevation. Cancel returns to the saved layout. The saved composition is a
-  design drawing for review and commissioning.
+  elevation. Discard changes returns to the applied layout with the controls
+  still open. The saved composition is a design drawing for review and
+  commissioning.
 - Four surfaces name the wall workflow — both readings of Home, the Templates
   page header and the builder page the entry opens onto — so the entry's name and
   the sentence saying how a design begins live once, in `lib/wallEntry.ts`
