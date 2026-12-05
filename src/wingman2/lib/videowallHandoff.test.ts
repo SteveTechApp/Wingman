@@ -15,13 +15,16 @@ import {
 import { defaultWallRequirements, validateWallRequirements } from "./videowallOptions";
 
 describe("video wall handoff", () => {
-  it("sets sample content from the Discovery room, then the selected market", () => {
+  it("sets sample content from the Discovery room and the template's market", () => {
     expect(discoveryVideoWallHandoff({
       "display-behaviour": "video-wall-or-processor-feed", market: "hospitality", environment: "sports",
     })?.requirements.sourceSampleSet).toBe("sports");
     expect(discoveryVideoWallHandoff({
       "display-behaviour": "video-wall-or-processor-feed", market: "healthcare",
     })?.requirements.sourceSampleSet).toBe("healthcare");
+    expect(templateVideoWallHandoff({
+      id: "rail-display", name: "Rail display", vertical: "Transportation", architecture: "LED video wall",
+    })?.requirements.sourceSampleSet).toBe("traffic");
   });
 
   it("detects a wall output in discovery and seeds the builder", () => {

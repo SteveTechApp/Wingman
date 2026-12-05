@@ -48,6 +48,7 @@ type NoteMap = Record<string, string | undefined>;
 type TemplateLike = {
   id: string;
   name: string;
+  vertical?: string;
   architecture?: string;
   summary?: string;
   concept?: { architectureFamily?: string };
@@ -308,6 +309,7 @@ export function templateVideoWallHandoff(template: TemplateLike): VideoWallHando
       columns: sixOutput ? 3 : 2,
       rows: 2,
       customMode: "fixed",
+      sourceSampleSet: wallSamplesForRoom(template.vertical ?? "", template.name),
     },
   };
 }
