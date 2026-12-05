@@ -90,21 +90,22 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     expect(screen.getByText("Does not fit")).toBeVisible();
   });
 
-  it("prints the dropped partition under Does not fit in the completion summary", () => {
-    const questions: DiscoveryQuestion[] = [
-      {
-        id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
-        options: [{ value: "a", label: "Option A" }],
-      },
-      {
-        id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
-        options: [{ value: "c", label: "Option C" }],
-      },
-    ];
+  const summaryQuestions: DiscoveryQuestion[] = [
+    {
+      id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
+      options: [{ value: "a", label: "Option A" }],
+    },
+    {
+      id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
+      options: [{ value: "c", label: "Option C" }],
+    },
+  ];
+
+  function renderGuidedSummary(partition: string) {
     render(
       <DiscoveryGuidedInterview
-        questions={questions}
-        answers={{ q1: "a", q2: "c", opportunity: "meeting-room", scale: "single-small-room", partition: "yes" }}
+        questions={summaryQuestions}
+        answers={{ q1: "a", q2: "c", opportunity: "meeting-room", scale: "single-small-room", partition }}
         notes={{}}
         onAnswersChange={vi.fn()}
         onNotesChange={vi.fn()}
@@ -118,12 +119,20 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     expect(screen.getByText("Interview complete")).toBeTruthy();
+    return screen.getByRole("region", { name: "Carried from the room decision" });
+  }
 
-    const reading = screen.getByRole("region", { name: "Carried from the room decision" });
+  it("prints the dropped partition and its fix under Does not fit in the completion summary", () => {
+    const reading = renderGuidedSummary("yes");
     const heading = within(reading).getByText("Does not fit");
-    const list = heading.parentElement?.querySelector("ul");
-    expect(list).not.toBeNull();
-    expect(within(list as HTMLElement).getByText(/“Yes, there is a movable partition”/)).toBeVisible();
+    const list = heading.nextElementSibling;
+    expect(list?.tagName).toBe("UL");
+
+    const items = within(list as HTMLElement).getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent("“Yes, there is a movable partition” fits none of the room types");
+    expect(items[0]).toHaveTextContent("the capture's own “Single small room” says one contained room");
+    expect(items[0]).toHaveTextContent("Change “What is the approximate room or system scale?” to a larger room");
   });
 });
 
