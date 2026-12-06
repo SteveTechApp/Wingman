@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertPortsFree } from "./lib/e2e-ports.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API_PORT = 8903;
@@ -37,9 +38,10 @@ function start(command, args, env, stdout, stderr, name) {
   return Number(fs.readFileSync(pidFile, "utf8").trim());
 }
 
-if (listeners(API_PORT).length || listeners(UI_PORT).length) {
-  throw new Error(`Critical E2E ports must be free before launch (API ${API_PORT}, UI ${UI_PORT}).`);
-}
+assertPortsFree([
+  { label: "API", port: API_PORT },
+  { label: "UI", port: UI_PORT },
+], listeners);
 
 let apiPid;
 let uiPid;
