@@ -337,7 +337,8 @@
 .vw-layout-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
 .vw-layout-span { display: grid; gap: .7rem; }
 .vw-layout-span-corners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.vw-layout-sample-grid { display: grid; gap: .45rem; }
+/* Three columns, matched to sampleSheetColumns in wallSourceSampleArtwork.ts. */
+.vw-layout-sample-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
 .vw-layout-sample-grid button { width: 100%; aspect-ratio: 16 / 9; padding: 0; border-radius: 5px; border: 1px solid #466575; }
 .vw-layout-sample-grid button[aria-pressed="true"] { outline: 2px solid var(--vw-aqua); outline-offset: 1px; }
 .vw-wall-editable-window { cursor: pointer; }

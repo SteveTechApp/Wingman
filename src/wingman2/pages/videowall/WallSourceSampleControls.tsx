@@ -40,8 +40,7 @@ export function WallSourceSampleControls({ requirements, source, onChange }: {
           {wallSourceSamples.map(id => <option key={id} value={id}>{wallSourceSampleLabels[id]}</option>)}
         </select>
       </label>
-      <div className="vw-layout-sample-grid" role="group" aria-label="Suggested sample content"
-        style={{ gridTemplateColumns: `repeat(${sampleSheetColumns}, minmax(0, 1fr))` }}>
+      <div className="vw-layout-sample-grid" role="group" aria-label="Suggested sample content">
         {wallSourceSampleSets[set].samples.slice(0, 6).map(id => {
           const { sheet, row, column } = wallSampleTile(id);
           return <button key={id} type="button" aria-label={wallSourceSampleLabels[id]} aria-pressed={id === sample}
