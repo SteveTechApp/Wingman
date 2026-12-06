@@ -7,10 +7,11 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), 
 const scripts = new Set(Object.keys(packageJson.scripts ?? {}));
 const errors = [];
 
-// Local agent worktrees are gitignored copies of this repo, so their docs are
-// not this checkout's contract: their links resolve against a reports/ folder
-// that only exists in the copy, and the nested copy would double every count.
-const SKIPPED_DIRECTORIES = [".git", ".freebuff", ".codex-worktrees", "archive", "dist", "node_modules", "reports"];
+// Local agent worktrees and work notes are gitignored and local to one machine,
+// so their docs are not this checkout's contract: their links resolve against a
+// reports/ folder that only exists in the copy, and the copy's documents join
+// the count.
+const SKIPPED_DIRECTORIES = [".git", ".freebuff", ".codex", ".codex-worktrees", ".wingman-work", "archive", "dist", "node_modules", "reports"];
 
 function walk(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
