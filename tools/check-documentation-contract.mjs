@@ -7,9 +7,18 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), 
 const scripts = new Set(Object.keys(packageJson.scripts ?? {}));
 const errors = [];
 
+// Local agent worktrees and work notes are gitignored and local to one machine,
+// so their docs are not this checkout's contract: their links resolve against a
+// reports/ folder that only exists in the copy, and the copy's documents join
+// the count.
+const SKIPPED_DIRECTORIES = [
+  ".git", ".freebuff", ".codex", ".codex-worktrees", ".wingman-work", ".cloud-attachments",
+  "archive", "dist", "node_modules", "reports", "test-results",
+];
+
 function walk(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    if ([".git", "archive", "dist", "node_modules", "reports"].includes(entry.name)) return [];
+    if (SKIPPED_DIRECTORIES.includes(entry.name)) return [];
     const absolute = path.join(directory, entry.name);
     return entry.isDirectory() ? walk(absolute) : [absolute];
   });
