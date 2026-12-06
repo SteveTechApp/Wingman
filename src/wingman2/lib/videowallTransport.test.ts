@@ -6,6 +6,30 @@ function requirements(overrides: Partial<WallRequirements> = {}): WallRequiremen
   return { ...defaultWallRequirements, ...overrides };
 }
 
+it("keeps a directly connected projector on one HDMI survey run", () => {
+  const wall = requirements({ application: "projection", sources: 1, sourceLocation: "local",
+    sourceResolution: "1080p", network: "none", layout: "single", windows: 1 });
+  expect(wallTransportPlan(wall).allLinks).toEqual([expect.objectContaining({
+    id: "display-1", resolution: "1920 × 1080 @ 60 Hz", signalPath: "Source 1 → HDMI → Projector 1",
+  })]);
+});
+
+it("names each LED input and keeps the source timing on the input runs", () => {
+  const wall = requirements({ application: "led", ledProcessorInputs: 3, sources: 8, windows: 3, layout: "custom",
+    network: "1g", sourceLocation: "distributed", feedPath: "avoip-decoder", sourceResolution: "4k30", measuredRuns: { "display-3": 24 } });
+  const option = assessVideowallOptions(wall).find(item => item.id === "nhd500")!;
+  const plan = wallTransportPlan(wall, option);
+  const feeds = plan.allLinks.filter(link => link.group === "display");
+  expect(feeds.map(link => link.label)).toEqual(["LED processor input 1", "LED processor input 2", "LED processor input 3"]);
+  expect(feeds[2]).toMatchObject({ id: "display-3", resolution: "3840 × 2160 @ 30 Hz", runMetres: 24 });
+  expect(feeds[2].signalPath).toContain("NHD-500-E-RX → short HDMI → LED processor input 3");
+
+  const direct = wallTransportPlan({ ...wall, sources: 4, windows: 4, layout: "quad", ledProcessorInputs: 4,
+    network: "none", sourceLocation: "local", feedPath: "led-processor-inputs" });
+  expect(direct.allLinks).toHaveLength(4);
+  expect(direct.allLinks[3].signalPath).toBe("Source 4 → HDMI → LED processor input 4");
+});
+
 it("counts local quad encoder HDMI leads and network drops separately", () => {
   const wall = requirements({ application: "lcd-loop", network: "1g", sourceLocation: "local",
     sourceResolution: "1080p", layout: "quad", windows: 4, sources: 8,
@@ -253,12 +277,12 @@ describe("wallTransportPlan", () => {
 
     const projector = wallTransportPlan(requirements({
       application: "projection",
-      sources: 1,
+      sources: 2,
       sourceResolution: "4k60",
       displayResolution: "4k",
     }));
 
-    expect(projector.links[1]).toMatchObject({
+    expect(projector.links.find(link => link.id === "display-1")).toMatchObject({
       label: "Projector 1",
       bandwidth: "11.9 Gbps",
       status: "watch",

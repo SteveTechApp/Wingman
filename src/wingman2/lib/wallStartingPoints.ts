@@ -11,6 +11,8 @@ import {
   type WallStartPreset,
 } from "./videowallDecision";
 import { isWallFeedPath, restoredWallFeedPath } from "./wallFeedCapabilities";
+import { wallWindowPlan } from "./wallWindowPlan";
+import { wallSourceSamplePlan } from "./wallSourceSamples";
 
 /**
  * A rep's own starting point: the wall they just adjusted, kept so the same
@@ -26,7 +28,7 @@ export const SAVED_WALL_STARTING_POINTS_KEY = "wingman:videowall-starting-points
 export const SAVED_WALL_STARTING_POINT_LIMIT = 6;
 
 const SAVED_DETAIL = "Your own answers — picking it sets the whole brief.";
-const LAYOUTS = ["single", "split", "quad", "nine", "custom", "independent"];
+const LAYOUTS = ["single", "split", "quad", "eight", "nine", "custom", "independent"];
 const LOCATIONS = ["local", "distributed"];
 const SOURCE_RESOLUTIONS = ["1080p", "4k30", "4k60"];
 const NETWORKS = ["any", "none", "1g", "10g"];
@@ -51,12 +53,18 @@ export function wallStartingPointBrief(requirements: WallRequirements): WallRequ
     blendOverlapMm: _blendOverlapMm,
     ...answers
   } = requirements;
-  const brief: WallRequirements = { ...answers, measuredRuns: {}, linkDetails: {}, displayMounts: {} };
+  const brief: WallRequirements = { ...answers, ...wallWindowPlan(answers), ...wallSourceSamplePlan(answers), measuredRuns: {}, linkDetails: {}, displayMounts: {} };
   // The placement mode only exists on a custom layout; a wall that moved to a
   // fixed layout must not keep the floating mode it had before, or the same
   // brief would key differently after a reload.
-  brief.customMode = brief.layout === "custom" && brief.customMode === "floating" ? "floating" : "fixed";
+  const perDisplay = brief.application === "lcd-direct" && brief.layout === "independent";
+  brief.customMode = (brief.layout === "custom" || (perDisplay && (brief.windowsPerDisplay ?? 1) > 1)) && brief.customMode === "floating" ? "floating" : "fixed";
+  if (!perDisplay) {
+    delete brief.windowsPerDisplay;
+    delete brief.displayRefresh;
+  }
   if (!wallUsesNetworkHdDisplayGroups(brief)) delete brief.networkHdDisplayGroups;
+  if (brief.application !== "led") delete brief.ledProcessorInputs;
   return brief;
 }
 
@@ -202,7 +210,7 @@ export function startingPointRequirements(value: unknown): WallRequirements | nu
   if (record.mapping !== undefined && !MAPPINGS.includes(String(record.mapping))) return null;
   const requirements: WallRequirements = { ...defaultWallRequirements, ...(record as Partial<WallRequirements>) };
   const feedPath = restoredWallFeedPath(requirements);
-  if (validateWallRequirements(requirements, { allowUnresolvedLayout: Boolean(feedPath) }).length) return null;
+  if (validateWallRequirements(requirements, { allowUnresolvedLayout: Boolean(feedPath || requirements.pictureGoal) }).length) return null;
   return wallStartingPointBrief(feedPath ? { ...requirements, feedPath } : requirements);
 }
 

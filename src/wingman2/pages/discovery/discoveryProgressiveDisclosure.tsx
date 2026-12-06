@@ -66,7 +66,7 @@ export const BASIC_MODE_REQUIRED_IDS = [
   "multiview-destination", "multiview-operation", "video-wall-technology", "video-wall-purpose",
 ] as const;
 
-const BASIC_MODE_REQUIRED_SET = new Set<string>(BASIC_MODE_REQUIRED_IDS);
+export const basicQuestionIds = new Set<string>(BASIC_MODE_REQUIRED_IDS);
 
 /**
  * Smart defaults keyed by application type. They provide editable starting
@@ -258,7 +258,7 @@ function filterQuestionsForMode(
   if (mode === "expert") return questions;
 
   // Basic mode: show only the high-impact required questions
-  return questions.filter((q) => BASIC_MODE_REQUIRED_SET.has(q.id));
+  return questions.filter((q) => basicQuestionIds.has(q.id));
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────

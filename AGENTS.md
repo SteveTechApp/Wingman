@@ -37,8 +37,17 @@ states is one they trust by mistake.
   recommendation. The room walk covers purpose, inputs, screens, sound and
   remote viewers, controls, then installation. The site step captures what
   stays, what connects where and who will check the open facts. A rep reviews
-  captured and open answers before handing off. Market and the full interview
-  are available when needed. For a product, open Product Finder and start from
+  captured and open answers before handing off. A named market and environment
+  select an authored reference schedule and promote relevant follow-ups in
+  Simplified Discovery. Canonical prerequisites still govern visibility. The
+  reference quantities and equipment remain examples until the rep captures
+  the actual room requirements. Blank and unlisted rooms use the general walk.
+  When the named room type supplies a purpose, the short walk starts at the
+  next question and the purpose stays editable. Distribution-focused rooms
+  ask for total video feeds before routing. Main display and repeater details
+  are optional and previously captured layouts stay editable.
+  The full interview is available when needed. For a product, open Product
+  Finder and start from
   the job. [Narrative](docs/DISCOVERY.md)
   Expert starts with the governed purpose and scale, then documents site
   evidence, develops the signal and operational design, and captures acceptance
@@ -349,8 +358,9 @@ states is one they trust by mistake.
   ad-hoc drive goes through the same helper, so a live check lands in its own
   throwaway profile and cannot write the signed-in browser's Discovery brief or
   project store. `tools/browser-isolation.test.mjs` holds it as a guard — no tool
-  may call `chromium.launch` directly — because a run that attached to the
-  developer's own browser would still read as a pass.
+  may call `chromium.launch` directly, and the Playwright config and e2e sources
+  may not name a persistent profile or saved session — because a run that
+  attached to the developer's own browser would still read as a pass.
 - On Windows, start preview servers with the PowerShell `Start-Process`
   recipe and stdout/stderr to DIFFERENT log files. `register_preview` with
   `replace: true` stops the previously registered server first.
@@ -950,8 +960,29 @@ states is one they trust by mistake.
 
 ## Video wall
 
+- For LCD and LED, Connection previews the selected video path and Cabling &
+  survey reads that wall and its selected equipment into the construction and
+  commissioning view. Physical LCD loops, separate feeds and NetworkHD presets
+  describe different wiring. LED cabinet data and power remain supplier design
+  checks beyond the measured source-to-processor paths. Projection keeps its
+  layout and measured runs without a construction build.
+  [Narrative](docs/VIDEO_WALL.md)
+
+- LED Connection records one to four connected HDMI feeds independently of
+  source inventory. A single feed can carry an upstream composition. With
+  multiple feeds, size separately routed matrix or decoder outputs and
+  qualify the processor for switching or simultaneous windows. Each run keeps
+  its own input number in Cabling & survey. [Narrative](docs/VIDEO_WALL.md)
+
+- For LCD and LED, Guided Cabling & survey shows the wall build, then the
+  measured runs and cable limits. Projection starts with the measured runs.
+  Open worksheet tools for offline capture or technical details for signal
+  paths and installation records. The wall type owns display endpoints and
+  mount labels. A tiled LCD template does not imply an LED processor.
+  [Narrative](docs/VIDEO_WALL.md)
+
 - The guided and expert builders start by choosing the wall type. Guided then
-  asks the size, sources and network before offering wall-specific connection
+  asks the size, sources, picture goal and network before offering wall-specific connection
   and layout choices. The first choice is the technology — LCD, LED or projection — while
   per-display, grouped and tiled feeds are connection models that follow it.
   Keeping those answers separate lets each wall type own its valid size, feed
@@ -960,7 +991,22 @@ states is one they trust by mistake.
   constraint are held by shared connection choices in both builders. Save the
   chosen feed independently of the layout. Its hardware, the network and source
   timing constrain layouts and catalogue designs. Layout edits cannot increase
-  the known source count or silently substitute a different feed.
+  the known source count. The layout and sample controls stay open with the
+  elevation and stage changes until Apply layout. A window can use any
+  captured source, even when only a few sources are visible. Independent
+  assignments follow the display and window within that display. A change to
+  windows per LCD can change the decoder path on the selected network. In
+  NHD-150-RX floating layouts, drag and resize within the selected decoder's
+  output. Layers set which windows cover others. Source assignments, geometry
+  and layer order follow the saved
+  brief into shared links and exported elevations. Preview content follows
+  the source across windows. Discovery room type and template market can seed
+  the sample set, and a rep can override each source. These pictures describe
+  sample screen content and carry no equipment requirements.
+  The LCD source span preview maps one picture across a rectangle of displays
+  and compares fit, crop and stretch at the captured source and display
+  proportions. Its preview choices do not write feed assignments.
+  [Narrative](docs/VIDEO_WALL.md)
   An explicit no-AVoIP answer limits the shared connection choices to local
   paths. Choosing a local feed keeps the network answer, and the result cannot
   suggest overriding that exclusion as a shortcut to a viable design.
@@ -972,7 +1018,11 @@ states is one they trust by mistake.
   layouts, and NetworkHD 600 for full-screen or up to 16 simultaneous windows
   per decoder in a fixed layout over 10GbE. Fixed layouts can reuse sources,
   so encoder quantities follow the distinct source count. Independent LCD
-  decoder feeds add their theoretical window capacity across panels.
+  decoder feeds retain the requested windows per LCD and display refresh.
+  NHD-150-RX and NetworkHD 600 compose per display within their qualified
+  source and layout limits. One display feed still uses one decoder. New AV
+  switching carries a minimum physical endpoint port allowance into the
+  design. Network capacity, media and the selected switch remain design checks.
   Independent feeds are sized by endpoints. Per-decoder composition limits
   apply when one output composes the windows. Confirm inter-switch capacity
   for the concurrent AV streams.

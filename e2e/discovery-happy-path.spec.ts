@@ -11,7 +11,9 @@
  *   7. Verify completion panel appears
  *   8. Click through to Recommendations
  *
- * Prerequisites: dev server running on http://127.0.0.1:3000
+ * Prerequisites: none. Playwright starts the API and Vite dev servers on
+ * 127.0.0.1 (UI 4310, API 8787); set PLAYWRIGHT_BASE_URL to target an
+ * already-running API/UI pair instead.
  * Run: npx playwright test e2e/discovery-happy-path.spec.ts
  */
 import { test, expect, type Page } from "@playwright/test";

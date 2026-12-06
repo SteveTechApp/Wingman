@@ -19,6 +19,29 @@ import { wallWizardAnswers, wallWizardCompatibleLayouts, wallWizardSteps } from 
 const wall = (overrides = {}) => ({ ...defaultWallRequirements, application: "lcd-loop" as const, columns: 2, rows: 2, ...overrides });
 
 describe("wall feeding", () => {
+  it("qualifies one routed output per connected LED processor input", () => {
+    const three = wall({ application: "led", network: "1g", sourceLocation: "distributed",
+      feedPath: "avoip-decoder", ledProcessorInputs: 3, sources: 8, layout: "custom", windows: 3, pictureGoal: "multiple" });
+    expect(wallFeedingAnswer(three)).toBe("3 HDMI feeds into the LED processor");
+    expect(wallFeedPaths(three).map(path => path.key)).toEqual(["avoip-decoder"]);
+    expect(wallWizardCompatibleLayouts(three).map(layout => layout.key)).toEqual(["split", "led-three-windows"]);
+    const networkOptions = assessVideowallOptions(three);
+    expect(networkOptions.find(option => option.id === "nhd500")).toMatchObject({
+      blockers: [],
+      equipment: expect.arrayContaining([{ sku: "NHD-500-E-RX", quantity: 3, role: expect.any(String) }]),
+    });
+    expect(networkOptions.find(option => option.id === "nhd150")?.blockers).not.toHaveLength(0);
+    const matrix = assessVideowallOptions({ ...three, feedPath: "scaling-switch", network: "none", sourceLocation: "local" })
+      .find(option => option.id === "mx-0812-scl");
+    expect(matrix?.blockers).toEqual([]);
+    const sixHundred = assessVideowallOptions({ ...three, feedPath: "nhd600", network: "10g" })
+      .find(option => option.id === "nhd600");
+    expect(sixHundred).toMatchObject({
+      blockers: [],
+      equipment: expect.arrayContaining([{ sku: "NHD-600-TRX", quantity: 11, role: expect.any(String) }]),
+    });
+  });
+
   it("asks wall type first and connection after size, sources and network", () => {
     expect(wallWizardSteps.map((step) => step.key))
       .toEqual(["picture", "size", "sources", "intent", "network", "feeding", "visual", "detail"]);
@@ -28,8 +51,7 @@ describe("wall feeding", () => {
   });
 
   it("offers only the models a wall of that kind can be built to", () => {
-    // An LED canvas here is one processor input; a cabinet-per-cabinet feed is
-    // a different design, so it is explained rather than offered as a control.
+    // The HDMI input count belongs to the processor, not the cabinets.
     expect(wallFeedingChoices(wall({ application: "led" })).map((choice) => choice.key)).toEqual(["single-input"]);
     expect(wallFeedingPanelNote(wall({ application: "led" }))).toContain("decoder and a sending card per panel");
     expect(wallFeedingPanelNote(wall({ application: "lcd-loop" }))).toBeNull();
@@ -85,7 +107,7 @@ describe("wall feeding", () => {
     expect(wallFeedPaths(wall({ application: "lcd-direct" })).map((path) => path.key))
       .toEqual(["matrix-per-panel", "avoip-per-panel"]);
     const tiled = wallFeedPaths(wall({ application: "lcd-loop", sourceResolution: "1080p", sourceCustom: true })).map((path) => path.key);
-    expect(tiled).toEqual(["scaling-switch", "avoip-decoder", "nhd150", "nhd0401", "nhd600", "nhd500", "nhd500-multiview"]);
+    expect(tiled).toEqual(["scaling-switch", "scl-multiview", "avoip-decoder", "nhd150", "nhd0401", "nhd600", "nhd500", "nhd500-multiview"]);
     expect(wallFeedPaths(wall({ application: "lcd-direct", network: "10g" })).find((path) => path.key === "avoip-per-panel")?.patch.network).toBe("10g");
     // The model decides the list, so a stale path is not offered back.
     expect(wallFeedPaths(wall({ application: "lcd-direct" }), "per-panel")).toHaveLength(2);
@@ -96,7 +118,7 @@ describe("wall feeding", () => {
   it("keeps an explicit no-AVoIP answer across every local feed choice", () => {
     const local = wall({ network: "none", sourceCustom: true });
     const paths = wallFeedPaths(local);
-    expect(paths.map((path) => path.key)).toEqual(["scaling-switch", "nhd0401"]);
+    expect(paths.map((path) => path.key)).toEqual(["scaling-switch", "scl-multiview", "nhd0401"]);
     expect(wallFeedPathKeyFor(local)).toBe("scaling-switch");
     expect(wallConnectionSummary(local)).toContain("Scaling matrix switch");
     expect(wallFeedingChecks(local, "single-input", "nhd500")[1]).toContain("scaling matrix switch");
@@ -117,9 +139,9 @@ describe("wall feeding", () => {
       .every(option => option.blockers.length)).toBe(true);
 
     const lowBandwidth = { ...tiled, feedPath: "nhd150", network: "1g", sourceResolution: "1080p", sources: 9 } as const;
-    expect(wallWizardCompatibleLayouts(lowBandwidth).map(choice => choice.key)).toEqual(["split", "quad", "nine", "custom-floating"]);
+    expect(wallWizardCompatibleLayouts(lowBandwidth).map(choice => choice.key)).toEqual(["split", "quad", "eight", "nine", "custom-floating"]);
     expect(wallWizardCompatibleLayouts({ ...lowBandwidth, sourceResolution: "4k30" }).map(choice => choice.key))
-      .toEqual(["split", "quad", "custom-floating"]);
+      .toEqual(["split", "quad", "eight", "custom-floating"]);
     expect(wallWizardCompatibleLayouts({ ...lowBandwidth, sourceResolution: "4k60" })).toEqual([]);
 
     const fixed = { ...lowBandwidth, network: "10g", feedPath: "nhd600" } as const;

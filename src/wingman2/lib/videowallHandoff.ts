@@ -8,6 +8,7 @@ import {
 import { wallPhysicalSize, wallSizeLabel } from "./wallPhysicalSize";
 import { listedDiscoverySourceCount } from "./discoverySourceCount";
 import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
+import { wallSamplesForRoom } from "./wallSourceSamples";
 
 /**
  * Discovery and templates both reach a point where the wall stops being a
@@ -47,6 +48,7 @@ type NoteMap = Record<string, string | undefined>;
 type TemplateLike = {
   id: string;
   name: string;
+  vertical?: string;
   architecture?: string;
   summary?: string;
   concept?: { architectureFamily?: string };
@@ -241,6 +243,8 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
   if (!purpose) openQuestions.push("Wall content behaviour is not confirmed; confirm single canvas, independent tiles or multiview.");
 
   const room = (projectName ?? "").trim();
+  const sampleSet = wallSamplesForRoom(singleAnswer(answers, "market"),
+    [singleAnswer(answers, "environment"), singleAnswer(answers, "physical-room-type"), room].join(" "));
 
   return {
     source: "discovery",
@@ -254,6 +258,7 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
       windows,
       ...(!led ? { columns: arrayColumns, rows: arrayRows } : {}),
       sources,
+      ...(sampleSet && { sourceSampleSet: sampleSet }),
       ...(noNetwork ? { network: "none", sourceLocation: "local" } : networkRequested ? { sourceLocation: "distributed" } : {}),
       customMode: "fixed",
       ...(led && pixelCanvas ? { ledCanvasWidth: pixelCanvas.width, ledCanvasHeight: pixelCanvas.height } : {}),
@@ -284,7 +289,7 @@ export function templateVideoWallHandoff(template: TemplateLike): VideoWallHando
   const wallSku = bom.find((row) => /^SW-020\d/i.test(String(row.sku ?? "")))?.sku ?? "";
   const sixOutput = /SW-0206/i.test(wallSku);
 
-  const application: WallApplication = /led/.test(text)
+  const application: WallApplication = /\bleds?\b/.test(text)
     ? "led"
     : /projection/.test(text)
       ? "projection"
@@ -304,6 +309,7 @@ export function templateVideoWallHandoff(template: TemplateLike): VideoWallHando
       columns: sixOutput ? 3 : 2,
       rows: 2,
       customMode: "fixed",
+      sourceSampleSet: wallSamplesForRoom(template.vertical ?? "", template.name),
     },
   };
 }

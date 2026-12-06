@@ -261,6 +261,19 @@ describe("buildDisplaySchedule", () => {
     expect(schedule?.mounting).toContain("9,800 × 2,900 mm opening");
   });
 
+  it("quotes the connected LED processor inputs on one canvas in the display schedule", () => {
+    const schedule = buildDisplaySchedule(proposalWith({}), [], wallFor({
+      application: "led", sources: 8, ledProcessorInputs: 3, network: "1g", sourceLocation: "distributed",
+      sourceResolution: "4k30", feedPath: "avoip-decoder", layout: "custom", windows: 3,
+    }));
+    expect(schedule?.rows).toHaveLength(1);
+    expect(schedule?.rows[0]).toMatchObject({
+      screen: "LED canvas", feeds: "3 processor inputs", scaling: "Scaled at the LED processor",
+    });
+    expect(schedule?.headline).toContain("3 HDMI feeds drive one 3820 × 2160 LED canvas.");
+    expect(schedule?.headline).toContain("8 source links and 3 display links");
+  });
+
   it("describes a projection screen as a single native feed", () => {
     const schedule = buildDisplaySchedule(
       proposalWith({}),

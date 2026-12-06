@@ -89,6 +89,57 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
     expect(screen.getByText("Does not fit")).toBeVisible();
   });
+
+  const summaryQuestions: DiscoveryQuestion[] = [
+    {
+      id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
+      options: [{ value: "a", label: "Option A" }],
+    },
+    {
+      id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
+      options: [{ value: "c", label: "Option C" }],
+    },
+  ];
+
+  function renderGuidedSummary(partition: string) {
+    render(
+      <DiscoveryGuidedInterview
+        questions={summaryQuestions}
+        answers={{ q1: "a", q2: "c", opportunity: "meeting-room", scale: "single-small-room", partition }}
+        notes={{}}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+      />,
+    );
+
+    // Both questions are captured, so the walk opens in review mode; walking
+    // past the last question opens the completion summary.
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    expect(screen.getByText("Interview complete")).toBeTruthy();
+    return screen.getByRole("region", { name: "Carried from the room decision" });
+  }
+
+  it("prints the dropped partition and its fix under Does not fit in the completion summary", () => {
+    const reading = renderGuidedSummary("yes");
+    const heading = within(reading).getByText("Does not fit");
+    const list = heading.nextElementSibling;
+    expect(list?.tagName).toBe("UL");
+
+    const items = within(list as HTMLElement).getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent("“Yes, there is a movable partition” fits none of the room types");
+    expect(items[0]).toHaveTextContent("the capture's own “Single small room” says one contained room");
+    expect(items[0]).toHaveTextContent("Change “What is the approximate room or system scale?” to a larger room");
+  });
+
+  it("omits Does not fit when the carried partition matches the room", () => {
+    const reading = renderGuidedSummary("no");
+    expect(within(reading).queryByText("Does not fit")).toBeNull();
+    expect(within(reading).getByText("No, it is one room")).toBeVisible();
+  });
 });
 
 describe("DiscoveryGuidedInterview resume", () => {

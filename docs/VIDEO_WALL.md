@@ -4,7 +4,32 @@ The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
 decided the rule; `reports/browser-readings.md` is the current measurement.
 
-- Cabling & survey shows the hardware and signal path for each run. Local links
+- For LCD and LED, Connection shows the planned route for the selected feed.
+  The construction view on Cabling & survey follows the same wall requirements
+  and selected equipment. A tiled LCD shows the head feed and panel hops. A physically
+  grouped wall shows each group head, while NetworkHD groups use presets
+  over the individual receiver feeds. A dedicated LCD processor sends a
+  separate crop to each panel. On LED, a single prepared feed and multiple
+  inputs have different upstream paths and commissioning steps. The LED
+  cabinet data, receiving-card and power maps are confirmed with the supplier.
+  The Cabling & survey page uses real example runs from the cable plan and
+  keeps the editable schedule below the build, with technical details on
+  demand in Guided and the full schedule in Expert. Projection keeps its
+  layout and measured runs without a construction build. See the
+  [Samsung LCD wall example](https://www.samsung.com/za/business/smart-signage/video-wall/vhr-r-razor-narrow-bezel-video-wall-lh55vhrrbgbxen/),
+  [NetworkHD design guide](https://www.wyrestorm.com/networkhd-technical-reference-guide/) and
+  [NovaStar signal path example](https://oss.novastar.tech/uploads/2025/06/VX1000-All-in-One-Controller-User-Manual-V1.5.0.pdf#page=12).
+- Guided Cabling & survey shows the LCD, LED or projection type and the
+  cable runs that can be measured on site. For LCD and LED, the build appears
+  before the measured runs; projection starts with the measurements. Compare
+  the measured runs with the planning estimates and cable limits. Open Technical details for installation
+  fields and the full signal paths, or Survey worksheet tools to print,
+  download or import measurements. The wall type identifies the endpoints.
+  An LCD design measures runs to its panels or panel groups. An LED design
+  identifies the processor and can record one mount for the composed canvas.
+  Template handoff requires an explicit LED reference, so words such as
+  “tiled” and “controlled” keep their LCD application.
+- The technical table shows the hardware and signal path for each run. Local links
   show the video input and output leads. In a NetworkHD design, the source
   lead feeds the encoder, the encoder and decoder have separate switch links,
   and the decoder sends HDMI to the display or compositor. A copper Ethernet
@@ -32,9 +57,14 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   firmware and wall mode before relying on either feature.
   [NHD-120-RX product page](https://www.wyrestorm.com/global/product/nhd-120-rx/)
   [NetworkHD Technical Reference Guide, page 12](https://www.audiovision.gr/wp-content/uploads/2025/09/NetworkHD_TechnicalReferenceGuide_v7.1.pdf).
-  For LED,
-  the LED processor input is context. The choice is which device sends video
-  to that input, with commissioning notes under Technical details. The cards
+  For LED, Connection captures one to four connected HDMI feeds. The source
+  count sizes upstream equipment independently. One feed can carry a prepared
+  canvas. With more feeds, use one source per input for direct HDMI, one
+  routed output per input from a scaling matrix, or one receiver per input
+  on the selected AV network. Layout separates switching a single picture
+  from showing simultaneous inputs. Verify the processor supports the chosen
+  input count, timing, scaling and layout. Cabling & survey lists every input
+  run separately. Technical details carries commissioning checks. The cards
   name which feeds carry a single picture, preset or live windows, or let the
   rep choose between a single picture and fixed multiview on the same page.
   Connection retains a compatible layout and carries the sole supported
@@ -57,9 +87,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   NetworkHD 600 fixed layouts offer up to 16 window positions on each decoder's
   HDMI output. A layout can reuse an available source, so choosing 16 windows
   keeps the captured source count and sizes encoders from that count. One decoder
-  can compose the feed to a single LED processor input. A processor with several
-  inputs can take a separate composed feed from each decoder, subject to its input
-  timing and mapping. Nine independently fed LCD panels can have a theoretical
+  can compose the feed to a single LED processor input. For a planned
+  multi-input LED wall, each receiver supplies a separate routed HDMI feed
+  and the selected processor composes the wall. Nine independently fed LCD panels can have a theoretical
   total of 144 window positions across nine decoders. Verify the actual source
   assignments, scaling and preset recall for the installation.
   Size independent NetworkHD feeds from the actual source inputs and display
@@ -102,7 +132,10 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   design.
 - A tiled LCD wall can use NHD-150-RX for up to six custom floating windows
   or nine preset windows at 1080p (eight at higher resolution), or NHD-0401-MV
-  for local HDMI preset multiview with up to four sources. These feed paths
+  for local HDMI preset multiview with up to four sources. The MX-0812-SCL
+  can also feed a shared LCD canvas from one of its mirrored preset multiview
+  outputs 1–4. Verify the selected mode and LCD tiling. A single local source
+  can connect directly to a compatible projector. These multiview paths
   require a multi-window layout. Guided and Expert share the feed and network
   choices, and a saved design retains its feed path when reopened.
 - A compatible NetworkHD 600 receiver can switch one picture full-screen or
@@ -112,6 +145,46 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   NHD-600-TRX for copper, NHD-600-TRXF for fibre, or NHD-610-TX v2 with
   NHD-610-RX for source-side Dante/AES67. Validate timing, stream scaling
   and controller integration for the selected build.
+- Picture Layout separates one wall-wide picture, one wall-wide multiview
+  canvas and independently fed LCDs. Per-LCD feeds can carry one source or
+  several windows. Capture the count per LCD, preset recall or live window
+  placement, and output refresh alongside the panel resolution. The 1GbE
+  per-panel multiview design uses one NHD-150-RX on each LCD. The 10GbE design
+  uses one compatible 600-series receiver on each LCD. Capture distinct sources
+  separately and confirm their assignments during design. A 4 × 4 wall at
+  sixteen windows per LCD has 256 window positions. If it has sixteen distinct
+  HDMI sources on NetworkHD 600, it needs at least 32 AV endpoint switch ports.
+  New switching appears in the equipment allowance and saved checks. Select a
+  dedicated single switch when it has the required port media, capacity and
+  power. Include control and management ports and verify any uplinks against
+  concurrent stream rates. [MX-0812-SCL specifications](https://www.wyrestorm.com/global/product/mx-0812-scl/)
+  [NetworkHD switch design guidance](https://www.wyrestorm.com/networkhd-technical-reference-guide/)
+- **Layout controls** stay open with the elevation in both capture depths. Try
+  compatible layouts, select a window in the drawing or in the controls, and
+  assign any captured source. The available source count sizes the system.
+  The count on screen reflects only the sources shown in the current layout.
+  For example, a wall with 24 available sources can show sources 12 and 24 in
+  two windows. On independent LCDs, change the window count within the selected
+  network's capability and assign windows per display. In an NHD-150-RX
+  floating layout, drag a window inside its output, drag the selected window's
+  lower-right handle to resize it, or use the position and size sliders.
+  Layer 1 is the back layer. Put a window in a higher layer to cover the ones
+  behind it. Each separately fed LCD has its own window bounds and layers.
+  Sample content shows the actual picture a source could carry, such as a
+  football match, a whiteboard diagram or a departures board. Discovery room
+  context or the template market selects a starting set. Choose a room or
+  market manually when needed, and choose a sample for any assigned source.
+  The sample follows that source wherever it appears.
+  On a multi-display LCD array, the source span preview uses two opposite
+  display corners to place one continuous picture across a rectangular area
+  of the wall. Compare fit, crop and stretch at the captured input and display
+  aspect ratios, with panel seams still visible. Closing the preview returns
+  to the assigned feeds. The comparison stays outside the saved feed plan.
+  Apply records the geometry, layers and sample choices in the brief and
+  shared link. The exported elevation reads the same geometry and layers.
+  Discard changes returns to the applied layout with the controls still open.
+  The saved composition is a
+  design drawing for review and commissioning.
 - Four surfaces name the wall workflow — both readings of Home, the Templates
   page header and the builder page the entry opens onto — so the entry's name and
   the sentence saying how a design begins live once, in `lib/wallEntry.ts`
@@ -471,7 +544,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   switching, per-panel matrix outputs and the local HDMI multiviewer as
   applicable. Picking a feed preserves that answer. Network-dependent designs
   remain ruled out in the catalogue comparison, and the result's suggested
-  changes keep the exclusion. The drawing is a reading of those answers rather than a
+  changes keep the exclusion. When the captured sources or panel feeds exceed
+  the fixed local matrices' eight-input / twelve-output ceiling, the network
+  step says so and, where a 1GbE design survives, offers that AVoIP recovery;
+  the blocked result repeats the ceiling. A custom chassis is a card-level
+  design outside the fixed-matrix sizing. The drawing is a reading of those answers rather than a
   question of its own, so it has a screen instead of stacking under the size
   controls that produced it, and the transport table belongs to the result's
   survey pass rather than to a question screen.

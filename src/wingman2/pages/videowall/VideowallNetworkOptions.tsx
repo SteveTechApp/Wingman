@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { videowallNetworkChoices, videowallNetworkKeyFor } from "../../lib/videowallDraft";
+import { reconcileWallNetworkChoice, type WallNetworkRecoveryAction } from "../../lib/wallNetworkRecovery";
+import { wallLocalCapacityNote, wallLocalCapacityRecovery } from "../../lib/wallLocalCapacity";
 import type { WallRequirements } from "../../lib/videowallOptions";
 
 const comparison = [
@@ -12,6 +15,12 @@ export function VideowallNetworkOptions({ requirements, onChange }: {
   requirements: WallRequirements;
   onChange: (patch: Partial<WallRequirements>) => void;
 }) {
+  const [recoveryNote, setRecoveryNote] = useState<string | null>(null);
+  const [recoveryAction, setRecoveryAction] = useState<WallNetworkRecoveryAction | null>(null);
+  const currentGap = videowallNetworkKeyFor(requirements) === "no-avoip" ? wallLocalCapacityNote(requirements) : null;
+  const note = recoveryNote ?? currentGap;
+  const action = recoveryAction ?? (currentGap ? wallLocalCapacityRecovery(requirements) : undefined) ?? null;
+  const actionIsPrimary = currentGap !== null;
   return <>
     <div className="vw-wizard-fieldset" role="group" aria-label="Network provision">
       <div className="vw-wizard-options">
@@ -19,14 +28,23 @@ export function VideowallNetworkOptions({ requirements, onChange }: {
           <button key={choice.key} type="button" aria-pressed={videowallNetworkKeyFor(requirements) === choice.key}
             onClick={() => {
               if (videowallNetworkKeyFor(requirements) !== choice.key) {
-                const patch = { ...choice.patch, feedPath: undefined, multiviewSelected: false };
-                onChange(patch);
+                const recovery = reconcileWallNetworkChoice(requirements, choice.patch);
+                setRecoveryNote(recovery.note ?? null);
+                setRecoveryAction(recovery.action ?? null);
+                onChange(recovery.patch);
               }
             }}>
             <strong>{choice.label}</strong><span>{choice.detail}</span>
           </button>
         ))}
       </div>
+      {note && <p className="vw-wizard-hint" role="status" data-testid="videowall-network-recovery">{note}</p>}
+      {action && <button type="button" className={actionIsPrimary ? "vw-wizard-primary" : "vw-wizard-secondary"} data-testid="videowall-network-recovery-action"
+        onClick={() => {
+          onChange(action.patch);
+          setRecoveryNote(action.note);
+          setRecoveryAction(null);
+        }}>{action.label}</button>}
     </div>
     <details className="vw-wizard-fieldset">
       <summary>What changes with a different connection?</summary>

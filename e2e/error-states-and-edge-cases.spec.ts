@@ -4,7 +4,9 @@
  * Covers empty/invalid inputs on Compare, Templates, Call Cards,
  * Proposal, Recommendations, and invalid URL handling.
  *
- * Prerequisites: dev server on http://127.0.0.1:3000
+ * Prerequisites: none. Playwright starts the API and Vite dev servers on
+ * 127.0.0.1 (UI 4310, API 8787); set PLAYWRIGHT_BASE_URL to target an
+ * already-running API/UI pair instead.
  * Run: npx playwright test e2e/error-states-and-edge-cases.spec.ts
  */
 import { test, expect } from "@playwright/test";

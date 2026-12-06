@@ -213,7 +213,7 @@ export function restoreVideowallDraft(
   }
   try {
     if (!r || !wallApplications.some((application) => application.value === r.application)
-      || !["single", "split", "quad", "nine", "custom", "independent"].includes(r.layout)
+      || !["single", "split", "quad", "eight", "nine", "custom", "independent"].includes(r.layout)
       || !["local", "distributed"].includes(r.sourceLocation)
       || !["1080p", "4k30", "4k60"].includes(r.sourceResolution)
       || !["any", "none", "1g", "10g"].includes(r.network)
@@ -224,7 +224,7 @@ export function restoreVideowallDraft(
       || !["1080p", "4k", undefined].includes(r.displayResolution)
       || ![undefined, true, false].includes(r.displayCustom)
       || ![undefined, true, false].includes(r.sourceCustom)
-      || validateWallRequirements(r, { allowUnresolvedLayout: Boolean(restoredWallFeedPath(r)) }).length) return fallback;
+      || validateWallRequirements(r, { allowUnresolvedLayout: Boolean(restoredWallFeedPath(r) || r.pictureGoal) }).length) return fallback;
     // The stored review is an audit record, so only a well-formed one comes
     // back: a rotted row is dropped rather than shown as a decision nobody made.
     const { surveyReview: rawSurveyReview, ...stored } = r as Record<string, unknown>;
@@ -300,7 +300,7 @@ export const videowallNetworkChoices: VideowallNetworkChoice[] = [
   {
     key: "new-10g",
     label: "Supply new 10Gb network switches",
-    detail: "Include new 10Gb switches for the AV network.",
+    detail: "Allow for dedicated managed AV switching. One switch can serve the room if it has the required ports and capacity.",
     patch: { sourceLocation: "distributed", network: "10g", networkProvision: "new" },
   },
   {

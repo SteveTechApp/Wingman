@@ -93,7 +93,7 @@ an error badge, it does not hang the page).
 ## 5. Before the session (facilitator checklist)
 
 - [ ] Staging deployed from the nominated commit; `/api/health` green; footer hash recorded.
-- [ ] Automation gate run and passing: `node tools/run-windows-critical-e2e.mjs --offline` (6/6 Chromium — the suite pins offline persistence, replay, the API-level conflict, both in-app banner resolutions (Keep server copy and Keep my edits), and responsive layouts). Do **not** run the spec with a bare `npx playwright test` — that invocation starts no API and fails on connection-refused (documented in `late-beta-v1-candidate.md`).
+- [ ] Automation gate run and passing: `node tools/run-windows-critical-e2e.mjs --offline` (6/6 Chromium — the suite pins offline persistence, replay, the API-level conflict, both in-app banner resolutions (Keep server copy and Keep my edits), and responsive layouts). A direct `npx playwright test e2e/offline-reconnect.spec.ts --project=chromium` now starts the API and Vite dev pair itself (UI 127.0.0.1:4310, API 127.0.0.1:8787); the earlier connection-refused result in `late-beta-v1-candidate.md` is retained as historical evidence.
 - [ ] UAT workspace + two named accounts created; one test project with a topology (cables visible in the site-survey checklist) seeded.
 - [ ] Project backend sync enabled on staging (`VITE_WINGMAN_ENABLE_PROJECT_BACKEND_SYNC`) — Drill D needs it.
 - [ ] Defect log opened (`defects.csv`); screenshots possible on every device; airplane mode reachable in one gesture on each phone.

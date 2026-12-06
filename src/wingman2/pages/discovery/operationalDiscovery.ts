@@ -1,7 +1,7 @@
 import { updateRoomPlan } from "../../lib/projectRoomGeometry";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { generateProjectTopologyFromDiscovery, type ProjectTopology } from "../../lib/projectTopology";
-import { minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
+import { derivedDiscoveryDisplayFeeds, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import type { DiscoveryNotes } from "./discoveryTypes";
 import { getFullDiscoveryOptions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
 import { applyDiscoveryPurposeScale, keepExplicitDiscoveryAnswer } from "./discoveryMarketContext";
@@ -251,11 +251,43 @@ export function reconcileOperationalAnswer(
   for (const id of ["uc-camera-count", "uc-microphone-count"]) {
     if (!visible.has(id)) delete next[exactField[id]];
   }
-  if (next["display-count-exact"] && Number(next["display-count-exact"]) < minimumDiscoveryDisplayFeeds(next)) {
+  const exactDisplayCount = Number(next["display-count-exact"]);
+  const displayFeeds = derivedDiscoveryDisplayFeeds(next);
+  if (next["display-count-exact"] &&
+    (exactDisplayCount < minimumDiscoveryDisplayFeeds(next) || exactDisplayCount > (displayFeeds?.max ?? Infinity))) {
     delete next["display-count-exact"];
   }
   return next;
 }
+
+/**
+ * Apply an exact count to its governed band in one place. Both capture depths
+ * ask for the same quantity, so the range ceiling, the band lookup and the
+ * reconciliation cannot drift between them.
+ */
+export function applyExactQuantity(
+  previous: DiscoveryAnswers,
+  question: DiscoveryQuestion | undefined,
+  field: string,
+  bands: ReadonlyArray<readonly [number, string]>,
+  value: string,
+  min = 1,
+): DiscoveryAnswers | undefined {
+  if (!question) return undefined;
+  const count = Number(value);
+  if (value && (!Number.isInteger(count) || count < Math.max(1, min) || count > 256)) return undefined;
+  const band = bands.find(([maximum]) => count <= maximum)?.[1];
+  if (value && !question.options.some(option => option.value === band)) return undefined;
+  const next = { ...previous };
+  if (!value || !band) {
+    delete next[field];
+    return next;
+  }
+  next[field] = value;
+  next[question.id] = band;
+  return reconcileOperationalAnswer(previous, next, question.id, false);
+}
+
 export function refreshRoomLayout(answers: DiscoveryAnswers, notes: DiscoveryNotes, existing: ProjectTopology): ProjectTopology {
   const generated = generateProjectTopologyFromDiscovery({ answers, notes, application: wmDiscoveryAnswerToText(answers.opportunity) });
   const generatedIds = new Set(generated.devices.map(device => device.id));

@@ -2,6 +2,7 @@ import type { StoredProjectProposal } from "../data/projectStore";
 import type { SalesBomRow } from "./salesReadiness";
 import { formatMillimetres, wallPhysicalSize } from "./wallPhysicalSize";
 import { wallDisplayFeeds, wallPanelRangeText, wallRequirementsFromSummary } from "./videowallOptions";
+import { wallLedProcessorInputCount } from "./wallFeedCapabilities";
 import {
   cleanDetailText,
   hasWallLinkDetail,
@@ -133,6 +134,8 @@ export function displayScalingLabel(recommended: unknown) {
   switch (recommended) {
     case "per-panel":
       return "Native 1:1 per panel";
+    case "processor":
+      return "Scaled at the LED processor";
     case "match":
       return "Native 1:1";
     case "fit":
@@ -285,14 +288,18 @@ function wallSchedule(summary: Record<string, unknown> | null): DisplaySchedule 
   let headline: string;
 
   if (application === "led") {
-    scheduleRows = [row(
+    const inputCount = wallRequirements ? wallLedProcessorInputCount(wallRequirements) : 1;
+    const ledRow = row(
       0,
       "LED canvas",
-      "1 processor input",
+      `${inputCount} processor input${inputCount === 1 ? "" : "s"}`,
       scaling,
       `${columns} × ${rows} cabinets mapped by the LED processor · ${windowText}`,
-    )];
-    headline = `One ${canvasText} LED canvas carries the content${sourceText ? ` from a ${sourceText} source` : ""}.`;
+    );
+    scheduleRows = [inputCount > 1 ? {
+      ...ledRow, resolution: "Confirm per HDMI input", transport: "See the cable runs for each connected input.", transportStatus: undefined,
+    } : ledRow];
+    headline = inputCount > 1 ? `${inputCount} HDMI feeds drive one ${canvasText} LED canvas.` : `One ${canvasText} LED canvas carries the content${sourceText ? ` from a ${sourceText} source` : ""}.`;
   } else if (application === "projection") {
     scheduleRows = [row(
       0,

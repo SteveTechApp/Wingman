@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { wallElevationGeometry } from "../../lib/wallElevation";
+import { wallElevationGeometry, wallElevationSvg } from "../../lib/wallElevation";
 import { defaultWallRequirements, type WallRequirements } from "../../lib/videowallOptions";
 import { VideowallVisual } from "./VideowallVisual";
+import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
+import { wallSampleTile } from "./wallSourceSampleArtwork";
 
 // jsdom has no PointerEvent, and React only registers pointer listeners where
 // the platform has one, so the seam drag would never reach the drawing in a
@@ -15,6 +17,170 @@ function renderWall(overrides: Partial<WallRequirements>) {
   const { container } = render(<VideowallVisual requirements={{ ...defaultWallRequirements, ...overrides }} />);
   return container;
 }
+
+it("previews compatible layouts and assigns any available source without editing the inventory", () => {
+  const onChange = vi.fn();
+  const requirements = { ...defaultWallRequirements, application: "lcd-loop", layout: "split", windows: 2,
+    sources: 24, columns: 3, rows: 3, sourceResolution: "1080p", network: "1g", feedPath: "nhd150", pictureGoal: "multiple" } as const;
+  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
+  expect(screen.getByText("24 sources available · 2 on screen")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Layout"), { target: { value: "quad" } });
+  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("4 windows");
+  fireEvent.click(container.querySelector('[data-window-key="s1"]')!);
+  fireEvent.change(screen.getByLabelText("Source for this window"), { target: { value: "24" } });
+  expect(container.querySelector('[data-window-key="s1"] text')).toHaveTextContent("24");
+  expect(container.querySelector('[data-window-key="s1"] [data-window-sample]')).toHaveAttribute("data-window-sample", "concert");
+  expect(onChange).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("2 windows");
+
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Layout"), { target: { value: "custom-floating" } });
+  fireEvent.change(screen.getByLabelText("Window", { exact: true }), { target: { value: "s0" } });
+  fireEvent.change(screen.getByLabelText("Width (%)"), { target: { value: "35" } });
+  fireEvent.change(screen.getByLabelText("Source for this window"), { target: { value: "24" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ layout: "custom", customMode: "floating",
+    windowSources: { s0: 24 }, windowPositions: { s0: [0, 0, 35, 50] } }));
+  expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sources");
+});
+
+it("keeps window assignments on their LCD as independent window counts change", () => {
+  const onChange = vi.fn();
+  const requirements = { ...defaultWallRequirements, application: "lcd-direct", layout: "independent", windows: 1,
+    sources: 48, columns: 4, rows: 4, sourceResolution: "1080p", network: "10g", feedPath: "avoip-per-panel",
+    windowSources: { "15.0": 48 } } as const;
+  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+  fireEvent.change(screen.getByLabelText("Windows on each display"), { target: { value: "16" } });
+  fireEvent.change(screen.getByLabelText("Display", { exact: true }), { target: { value: "15" } });
+  expect(screen.getByLabelText("Source for this window")).toHaveValue("48");
+  expect(container.querySelector('[data-window-key="15.0"] text')).toHaveTextContent("48");
+  fireEvent.change(screen.getByLabelText("Window", { exact: true }), { target: { value: "15.15" } });
+  fireEvent.change(screen.getByLabelText("Source for this window"), { target: { value: "47" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ windowsPerDisplay: 16, feedPath: "multiview-per-panel",
+    windowSources: { "15.0": 48, "15.15": 47 } }));
+});
+
+it("moves, resizes and layers floating windows in the draft and exports the applied paint order", () => {
+  const requirements: WallRequirements = {
+    ...defaultWallRequirements, application: "led", layout: "custom", customMode: "floating", windows: 2,
+    sources: 8, sourceResolution: "4k30", network: "1g", feedPath: "nhd150",
+    windowSources: { s0: 8 }, windowPositions: { s0: [0, 0, 40, 50] },
+  };
+  const onChange = vi.fn();
+  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+  const bounds = vi.spyOn(container.querySelector(".vw-wall-frame")!, "getBoundingClientRect")
+    .mockReturnValue(new DOMRect(0, 0, 1000, 500));
+  const first = container.querySelector('[data-window-key="s0"]')!;
+  fireEvent.pointerDown(first, { clientX: 100, clientY: 100, pointerId: 1, button: 0 });
+  fireEvent.pointerMove(first, { clientX: 500, clientY: 200, pointerId: 1 });
+  fireEvent.pointerUp(first, { clientX: 500, clientY: 200, pointerId: 1 });
+  const handle = container.querySelector('[data-window-resize="s0"]')!;
+  fireEvent.pointerDown(handle, { clientX: 800, clientY: 350, pointerId: 1, button: 0 });
+  fireEvent.pointerMove(handle, { clientX: 1100, clientY: 600, pointerId: 1 });
+  fireEvent.pointerUp(handle, { clientX: 1100, clientY: 600, pointerId: 1 });
+  fireEvent.change(screen.getByLabelText("Layer"), { target: { value: "2" } });
+  expect([...container.querySelectorAll("[data-window-key]")].map(window => window.getAttribute("data-window-key"))).toEqual(["s1", "s0"]);
+  expect(first).toHaveTextContent("8");
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "departures");
+  expect(onChange).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
+  const patch = onChange.mock.lastCall?.[0];
+  expect(patch).toMatchObject({
+    windowPositions: { s0: [40, 20, 60, 80] }, windowLayers: { s0: 2, s1: 1 }, windowSources: { s0: 8 },
+  });
+  const svg = wallElevationSvg({ ...requirements, ...patch });
+  expect(svg.indexOf('data-window-key="s1"')).toBeLessThan(svg.indexOf('data-window-key="s0"'));
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
+  bounds.mockRestore();
+});
+
+it("uses room-appropriate preview samples and edits the selected source without touching other sources", () => {
+  const requirements: WallRequirements = {
+    ...defaultWallRequirements, application: "led", layout: "split", windows: 2, sources: 2,
+    sourceSampleSet: "education",
+  };
+  const onChange = vi.fn();
+  const { container } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+  const first = container.querySelector('[data-window-key="s0"]')!;
+  const second = container.querySelector('[data-window-key="s1"]')!;
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "whiteboard");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "campus");
+  fireEvent.click(second);
+  fireEvent.change(screen.getByLabelText("Sample for source 2"), { target: { value: "news" } });
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  fireEvent.click(first);
+  const thumbnail = screen.getByRole("button", { name: "Business presentation" });
+  expect(thumbnail.style.backgroundSize).toBe("300% 300%");
+  expect(thumbnail.style.backgroundPosition).toBe("100% 0%");
+  expect(thumbnail.style.backgroundRepeat).toBe("no-repeat");
+  fireEvent.click(thumbnail);
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "revenue");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  fireEvent.change(screen.getByLabelText("Room or market"), { target: { value: "sports" } });
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "revenue");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  fireEvent.change(screen.getByLabelText("Sample for source 1"), { target: { value: "traffic" } });
+  expect(first.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "traffic");
+  expect(second.querySelector("[data-window-sample]")).toHaveAttribute("data-window-sample", "news");
+  expect(onChange).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Apply layout" }));
+  expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
+    sourceSampleSet: "sports", sourceSamples: { 1: "traffic", 2: "news" },
+  }));
+  expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sources");
+  expect(screen.getByRole("group", { name: "Sample content" })).toBeVisible();
+  expect(screen.getByText("Layout applied to the design.")).toBeVisible();
+});
+
+it("maps sample labels to the two artwork sheets", () => {
+  expect(wallSampleTile("football")).toEqual({ sheet: 0, column: 0, row: 0 });
+  expect(wallSampleTile("traffic")).toEqual({ sheet: 0, column: 0, row: 1 });
+  expect(wallSampleTile("campus")).toEqual({ sheet: 1, column: 0, row: 2 });
+  expect(wallSampleTile("arrivals")).toEqual({ sheet: 1, column: 2, row: 2 });
+});
+
+it("previews one source across selected displays and compares scaling without assigning feeds", () => {
+  const onChange = vi.fn();
+  const requirements: WallRequirements = {
+    ...defaultWallRequirements, application: "lcd-direct", columns: 3, rows: 2,
+    layout: "independent", sources: 3, sourceSampleSet: "education",
+    windowSources: { "0.0": 3 },
+  };
+  const { container, rerender } = render(<VideowallLayoutBuilder requirements={requirements} onChange={onChange} />);
+  fireEvent.click(screen.getByRole("button", { name: "Preview a source across displays" }));
+  expect(screen.getByLabelText("Source to preview")).toHaveValue("3");
+  fireEvent.change(screen.getByLabelText("Source to preview"), { target: { value: "2" } });
+  fireEvent.change(screen.getByLabelText("From display"), { target: { value: "5" } });
+  fireEvent.change(screen.getByLabelText("To display"), { target: { value: "4" } });
+  const picture = container.querySelector('[data-wall-span="2"]')!;
+  const wall = container.querySelector(".vw-wall-frame")!;
+  expect(container.querySelectorAll("[data-wall-span]")).toHaveLength(1);
+  expect(picture).toHaveAttribute("data-span-sample", "campus");
+  expect(Number(picture.getAttribute("x"))).toBeCloseTo(Number(wall.getAttribute("width")) / 3);
+  expect(Number(picture.getAttribute("width"))).toBeCloseTo(Number(wall.getAttribute("width")) * 2 / 3);
+  expect(Number(picture.getAttribute("y"))).toBeCloseTo(Number(wall.getAttribute("height")) / 2);
+  expect(Number(picture.getAttribute("height"))).toBeCloseTo(Number(wall.getAttribute("height")) / 2);
+  expect(screen.getByText("16:9 source → 32:9 display area")).toBeVisible();
+  expect(picture).toHaveAttribute("preserveAspectRatio", "none");
+
+  fireEvent.change(screen.getByLabelText("Scaling"), { target: { value: "fit" } });
+  expect(picture).toHaveAttribute("preserveAspectRatio", "xMidYMid meet");
+  fireEvent.change(screen.getByLabelText("Scaling"), { target: { value: "crop" } });
+  expect(picture).toHaveAttribute("preserveAspectRatio", "xMidYMid slice");
+
+  rerender(<VideowallLayoutBuilder requirements={{ ...requirements, orientation: "portrait",
+    sourceCustom: true, sourceWidth: 1440, sourceHeight: 1080 }} onChange={onChange} />);
+  expect(picture).toHaveAttribute("viewBox", "0 0 1440 1080");
+  expect(screen.getByText("4:3 source → 9:8 display area")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Apply layout" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Close span preview" }));
+  expect(picture).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Source for this window")).toHaveValue("3");
+  expect(onChange).not.toHaveBeenCalled();
+});
 
 describe("VideowallVisual physical dimensions", () => {
   it("shows the chosen panel array separately from the source window count", () => {

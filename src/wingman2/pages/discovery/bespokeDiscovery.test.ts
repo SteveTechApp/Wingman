@@ -98,6 +98,20 @@ describe("bespoke room discovery", () => {
     expect(impact.advice.join(" ")).toContain("need at least 4 feeds");
   });
 
+  it("flags a venue feed total that exceeds the newly entered screen layout", () => {
+    const answers = {
+      market: "hospitality", environment: "sports", opportunity: "hospitality",
+      "primary-display": "dual-large-flat-panels", displays: "nine-plus-displays", "display-count-exact": "12",
+    };
+    const questions = interview(answers);
+    const repeaters = questions.find(step => step.id === "repeater-displays")!;
+    const next = updateOperationalAnswer(answers, repeaters, "three-four-repeater-displays");
+    expect(next["display-count-exact"]).toBeUndefined();
+    const impact = discoveryAnswerChanges(answers, next, questions, repeaters.id);
+    expect(impact.questionIds).toContain("displays");
+    expect(impact.advice.join(" ")).toContain("5–6 video feeds");
+  });
+
   it("qualifies the number and feeds of production cameras independently of conferencing", () => {
     const answers = {
       opportunity: "classroom", "uc-purpose": ["recording-streaming", "live-stream-out"],

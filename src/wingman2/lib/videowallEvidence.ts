@@ -65,6 +65,7 @@ export function wallDesignEvidence(args: {
         : null,
     },
     signalPath: args.option.path,
+    ...(args.option.switchAllowance ? { switchAllowance: args.option.switchAllowance } : {}),
     checks: [...args.option.checks, ...args.checks],
     resolution: { canvas: resolution.canvas, display: resolution.display, source: resolution.source, mapping: resolution.label },
     canvasPlan: {

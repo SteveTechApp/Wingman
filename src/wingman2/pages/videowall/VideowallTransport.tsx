@@ -36,7 +36,7 @@ import {
 } from "../../lib/wallSurveyReview";
 import { printWallSurveyWorksheet } from "../../lib/wallSurveyWorksheet";
 import type { WallRequirements } from "../../lib/videowallOptions";
-import { wallPanelCount, wallProjectorCount } from "../../lib/videowallOptions";
+import { wallTechnologies, wallTechnologyForApplication } from "../../lib/videowallOptions";
 import {
   DETAIL_TEXT_LIMIT,
   WALL_LINK_DETAIL_FIELDS,
@@ -93,6 +93,7 @@ const DETAIL_LABEL: Record<WallLinkDetailField, string> = {
  * row afterwards.
  */
 export function VideowallTransport({
+  simplified = false,
   plan,
   requirements,
   measuredRuns,
@@ -106,7 +107,9 @@ export function VideowallTransport({
   onSurveyReview,
   onSheetImported,
   onRequirementsChange,
+  onChangeWallType,
 }: {
+  simplified?: boolean;
   plan: WallTransportPlan;
   /** The saved design, needed to draw the printable worksheet. */
   requirements?: WallRequirements;
@@ -132,7 +135,10 @@ export function VideowallTransport({
    * the same shape.
    */
   onRequirementsChange?: (next: WallRequirements) => void;
+  onChangeWallType?: () => void;
 }) {
+  const [showTechnical, setShowTechnical] = useState(false);
+  const compact = simplified && !showTechnical;
   const [photoProgress, setPhotoProgress] = useState<WallPhotoProgress[]>([]);
   const [surveyNote, setSurveyNote] = useState("");
   // What the last apply wrote, one entry per link. Held apart from the note so a
@@ -205,10 +211,11 @@ export function VideowallTransport({
   const groups = [
     { key: "source", title: "Source and processing links", links: plan.links.filter((link) => link.group === "source") },
     { key: "display", title: "Display links", links: plan.links.filter((link) => link.group === "display") },
-  ];
-  const displayCount = requirements?.application === "projection"
-    ? wallProjectorCount(requirements)
-    : requirements ? wallPanelCount(requirements) : 0;
+  ].filter(group => group.links.length > 0);
+  const application = requirements?.application;
+  const technology = application ? wallTechnologyForApplication(application) : undefined;
+  const technologyTitle = wallTechnologies.find(item => item.value === technology)?.title;
+  const displayCount = technology === "led" ? Math.min(1, plan.displayCount) : requirements ? plan.displayCount : 0;
 
   // A folded row stands for several links, so it shows a measured run only when
   // every member shares the same value.
@@ -491,83 +498,108 @@ export function VideowallTransport({
     note("Photo reading discarded. The design was not changed.");
   }
 
+  const surveyTools = <>
+    <div className="vw-transport-survey-actions">
+      <button type="button" data-testid="videowall-survey-download" onClick={downloadSurvey}>
+        Download survey sheet
+      </button>
+      {requirements ? (
+        <button type="button" data-testid="videowall-survey-print" onClick={printWorksheet}>
+          Print worksheet
+        </button>
+      ) : null}
+      <label className="vw-transport-survey-file">
+        <span>Import measurements</span>
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          data-testid="videowall-survey-import"
+          onChange={(event) => {
+            void importSurvey(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+      </label>
+      <label className="vw-transport-survey-file">
+        <span>{readingPhoto ? "Reading photos..." : "Read worksheet photos"}</span>
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          disabled={readingPhoto}
+          data-testid="videowall-survey-photo"
+          onChange={(event) => {
+            // Copy the selection before clearing the input, so every photo
+            // in the batch is still readable when the first one finishes.
+            void importWorksheetPhotos(Array.from(event.target.files ?? []));
+            event.target.value = "";
+          }}
+        />
+      </label>
+    </div>
+    {simplified ? (
+      <p className="vw-transport-basis">Import a completed survey sheet, or scan photos of the printed worksheet and review the readings before applying them. A blank measured run in an imported sheet clears that measurement.</p>
+    ) : (
+      <p className="vw-transport-basis">
+        Print the worksheet to capture runs on paper, or fill the sheet's measured run in metres and import it to
+        apply every run at once; the sheet lists every link once with its allowance and cable limit, and a blank
+        run clears that link. Display rows record housing, termination and run entry. A mount cell appears once per
+        display, and importing the sheet brings each answer back to its display. One or more photographs of the filled sheets read the written runs and install detail back onto
+        their link ids as a single review: each row shows the confidence the reader gave it, only the rows you
+        accept are applied, and every link no photo could make out becomes one short list to type. A blank row
+        keeps the design allowance, and a run or install cell can be corrected in the list before you apply it so
+        the design only ever sees the value you checked.
+      </p>
+    )}
+    {import.meta.env.DEV && <label className="vw-transport-basis">
+      <input type="checkbox" checked={samplePhotoRead} data-testid="videowall-survey-photo-mock"
+        onChange={(event) => setSamplePhotoRead(event.target.checked)} /> Use a sample reading (development only)
+    </label>}
+  </>;
+  const cableChecks = <ul className="vw-transport-flags" aria-label="Transport limits">
+    {plan.flags.map((flag) => <li key={flag}>{flag}</li>)}
+  </ul>;
+
   return (
     <section onDragOver={(event) => { if (onMeasuredRuns) event.preventDefault(); }} onDrop={(event) => { if (!onMeasuredRuns) return; event.preventDefault(); void importWorksheetPhotos(Array.from(event.dataTransfer.files).filter((file) => file.type.startsWith("image/"))); }} className="vw-transport" data-testid="videowall-transport" aria-labelledby="vw-transport-title">
       <header className="vw-transport-head">
         <div>
-          <p className="vw-transport-kicker">Transport estimate</p>
-          <h2 id="vw-transport-title">Signal paths and cable lengths</h2>
+          {!simplified && <p className="vw-transport-kicker">Transport estimate</p>}
+          <h2 id="vw-transport-title">{simplified ? "Cable measurements" : "Signal paths and cable lengths"}</h2>
+          {simplified && <p className="vw-transport-purpose">Enter the cable lengths measured on site. Wingman checks each run against its cable limit.</p>}
         </div>
-        <p className="vw-transport-headline">{plan.headline}</p>
+        {simplified ? (
+          <div className="vw-transport-survey-actions">
+            {technologyTitle && <span>{technologyTitle}</span>}
+            {onChangeWallType && <button type="button" onClick={onChangeWallType}>Change wall type</button>}
+          </div>
+        ) : <p className="vw-transport-headline">{plan.headline}</p>}
       </header>
 
-      <ul className="vw-transport-counts" aria-label="Link status">
-        <li data-status="ok">{plan.counts.ok} within limit</li>
-        <li data-status="watch">{plan.counts.watch} watch</li>
-        <li data-status="limit">{plan.counts.limit} over limit</li>
-      </ul>
+      <div className="vw-transport-overview">
+        <ul className="vw-transport-counts" aria-label="Link status">
+          {simplified
+            ? <li>{plan.measuredCount} of {plan.allLinks.length} runs measured</li>
+            : <li data-status="ok">{plan.counts.ok} within limit</li>}
+          {(!simplified || plan.counts.watch > 0) && <li data-status="watch">{plan.counts.watch} {simplified ? "to check" : "watch"}</li>}
+          {(!simplified || plan.counts.limit > 0) && <li data-status="limit">{plan.counts.limit} over limit</li>}
+        </ul>
+        {simplified && <div className="vw-transport-survey-actions">
+          <button type="button" aria-expanded={showTechnical} aria-controls="vw-survey-runs"
+            onClick={() => setShowTechnical(value => !value)}>
+            {showTechnical ? "Hide technical details" : "Show technical details"}
+          </button>
+        </div>}
+      </div>
 
       {onMeasuredRuns ? (
         <div className="vw-transport-survey">
-          <div className="vw-transport-survey-actions">
-            <button type="button" data-testid="videowall-survey-download" onClick={downloadSurvey}>
-              Download survey sheet
-            </button>
-            {requirements ? (
-              <button type="button" data-testid="videowall-survey-print" onClick={printWorksheet}>
-                Print worksheet
-              </button>
-            ) : null}
-            <label className="vw-transport-survey-file">
-              <span>Import measurements</span>
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                data-testid="videowall-survey-import"
-                onChange={(event) => {
-                  void importSurvey(event.target.files?.[0]);
-                  event.target.value = "";
-                }}
-              />
-            </label>
-            <label className="vw-transport-survey-file">
-              <span>{readingPhoto ? "Reading photos..." : "Read worksheet photos"}</span>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                disabled={readingPhoto}
-                data-testid="videowall-survey-photo"
-                onChange={(event) => {
-                  // Copy the selection before clearing the input, so every photo
-                  // in the batch is still readable when the first one finishes.
-                  void importWorksheetPhotos(Array.from(event.target.files ?? []));
-                  event.target.value = "";
-                }}
-              />
-            </label>
-          </div>
-          {import.meta.env.DEV ? (
-            <label className="vw-transport-basis" title="Development only: answers with sample rows instead of reading the photo, so the review and apply steps can be walked without a model key.">
-              <input
-                type="checkbox"
-                checked={samplePhotoRead}
-                data-testid="videowall-survey-photo-mock"
-                onChange={(event) => setSamplePhotoRead(event.target.checked)}
-              />{" "}
-              Use a sample reading (development only — no model call)
-            </label>
-          ) : null}
-          <p className="vw-transport-basis">
-            Print the worksheet to capture runs on paper, or fill the sheet's measured run in metres and import it to
-            apply every run at once; the sheet lists every link once with its allowance and cable limit, and a blank
-            run clears that link. Display rows record housing, termination and run entry. A mount cell appears once per
-            display, and importing the sheet brings each answer back to its display. One or more photographs of the filled sheets read the written runs and install detail back onto
-            their link ids as a single review: each row shows the confidence the reader gave it, only the rows you
-            accept are applied, and every link no photo could make out becomes one short list to type. A blank row
-            keeps the design allowance, and a run or install cell can be corrected in the list before you apply it so
-            the design only ever sees the value you checked.
-          </p>
+          {simplified ? (
+            <details className="vw-transport-disclosure">
+              <summary>Survey worksheet tools</summary>
+              {surveyTools}
+            </details>
+          ) : surveyTools}
           {surveyNote || surveyLanded.length ? (
             <div className="vw-transport-basis" role="status" data-testid="videowall-survey-status">
               {surveyNote ? <p>{surveyNote}</p> : null}
@@ -774,14 +806,14 @@ export function VideowallTransport({
         </div>
       ) : null}
 
-      {onDisplayMounts && displayCount > 0 ? (
+      {!compact && onDisplayMounts && displayCount > 0 ? (
         <fieldset className="vw-transport-display-mounts" data-testid="videowall-display-mounts">
           <legend>Display mounts</legend>
           <p className="vw-transport-basis">Record each display’s mount once. Its transport links inherit this value.</p>
           <div className="vw-transport-display-mounts__grid">
             {Array.from({ length: displayCount }, (_, index) => {
               const id = `display-${index + 1}`;
-              const label = requirements?.application === "projection" ? `Projector ${index + 1}` : `Panel ${index + 1}`;
+              const label = technology === "led" ? "LED canvas" : `${technology === "projection" ? "Projector" : "Panel"} ${index + 1}`;
               return (
                 <label key={id}>
                   <span>{label}</span>
@@ -799,25 +831,24 @@ export function VideowallTransport({
         </fieldset>
       ) : null}
 
-      <div className="vw-transport-table-wrap">
+      <div id="vw-survey-runs" className={compact ? "vw-transport-table-wrap vw-transport-table-wrap--compact" : "vw-transport-table-wrap"}>
         <table>
-          <caption>Cable, payload, run estimate and display-end detail for every source and display link.</caption>
+          <caption>{compact ? "Blank measurements use the planning estimate." : "Cable, payload, run estimate and display-end detail for every source and display link."}</caption>
           <thead>
             <tr>
-              <th scope="col">Link</th>
-              <th scope="col">Pixels @ rate</th>
-              <th scope="col">Raw video</th>
-              <th scope="col">Signal path and measured cable</th>
-              <th scope="col">Length estimate</th>
+              <th scope="col">{compact ? "Run" : "Link"}</th>
+              {!compact && <><th scope="col">Pixels @ rate</th><th scope="col">Raw video</th></>}
+              <th scope="col">{compact ? "Cable plan" : "Signal path and measured cable"}</th>
+              {!compact && <th scope="col">Length estimate</th>}
               <th scope="col">Measured run (m)</th>
-              <th scope="col">Display-end survey cells</th>
+              {!compact && <th scope="col">Display-end survey cells</th>}
               <th scope="col">Status</th>
             </tr>
           </thead>
           {groups.map((group) => (
             <tbody key={group.key}>
               <tr className="vw-transport-group">
-                <th scope="rowgroup" colSpan={8}>{group.title}</th>
+                <th scope="rowgroup" colSpan={compact ? 4 : 8}>{group.title}</th>
               </tr>
               {group.links.map((link) => {
                 const measured = measuredValue(link);
@@ -826,12 +857,11 @@ export function VideowallTransport({
                 return (
                 <tr key={link.id}>
                   <th scope="row">{link.label}</th>
-                  <td>{link.resolution}</td>
-                  <td>{link.bandwidth}</td>
+                  {!compact && <><td>{link.resolution}</td><td>{link.bandwidth}</td></>}
                   <td>
-                    {link.signalPath && <p>{link.signalPath}</p>}
+                    {!compact && link.signalPath && <p>{link.signalPath}</p>}
                     <strong>{link.cable}</strong>
-                    {link.memberIds.length === 1 ? connectionFields(link) : (
+                    {compact ? <p className="vw-transport-basis">{link.length}</p> : link.memberIds.length === 1 ? connectionFields(link) : (
                       <details>
                         <summary>Individual cable paths</summary>
                         {link.memberIds.map(id => {
@@ -841,7 +871,7 @@ export function VideowallTransport({
                       </details>
                     )}
                   </td>
-                  <td>{link.length}</td>
+                  {!compact && <td>{link.length}</td>}
                   <td>
                     {onMeasure ? (
                       <input
@@ -851,7 +881,7 @@ export function VideowallTransport({
                         inputMode="decimal"
                         className="vw-transport-measure"
                         aria-label={`Measured run for ${link.label} (metres)`}
-                        placeholder={partial ? "Mixed" : "Allowance"}
+                        placeholder={partial ? "Mixed" : compact ? "Estimate" : "Allowance"}
                         value={measured}
                         onChange={(event) => onMeasure(link.memberIds, event.target.value === "" ? null : Number(event.target.value))}
                       />
@@ -859,7 +889,7 @@ export function VideowallTransport({
                       <span className="vw-transport-basis">{link.basis === "measured" ? `${link.runMetres} m` : "Allowance"}</span>
                     )}
                   </td>
-                  <td>
+                  {!compact && <td>
                     {link.group === "source" ? <span className="vw-transport-basis">Run only · source end</span> : onLinkDetails ? (
                       <span className="vw-transport-detail">
                         {WALL_LINK_DETAIL_FIELDS.map((field) => (
@@ -888,10 +918,10 @@ export function VideowallTransport({
                     ) : (
                       <span className="vw-transport-basis">{install || "Not recorded"}</span>
                     )}
-                  </td>
+                  </td>}
                   <td>
                     <span className={`vw-transport-status vw-transport-status--${link.status}`}>
-                      {STATUS_LABEL[link.status]}
+                      {simplified && link.status === "watch" ? "Check" : STATUS_LABEL[link.status]}
                     </span>
                     {link.basis === "measured" ? <span className="vw-transport-basis"> measured</span> : null}
                     {link.extensionEquipment && link.note ? <p className="vw-transport-basis">{link.note}</p> : null}
@@ -917,22 +947,26 @@ export function VideowallTransport({
         </table>
       </div>
 
-      {onMeasure ? (
+      {!compact && onMeasure ? (
         <p className="vw-transport-basis">
           Enter the run measured on site for any link; leave it blank to keep the design allowance. Display links record
           the housing, termination and run entry at the screen; each display mount is recorded once above and inherited
-          by its links. A folded row writes one value to every link it covers.
+          by its links.
         </p>
       ) : null}
 
-      {plan.flags.length > 0 ? (
-        <ul className="vw-transport-flags" aria-label="Transport limits">
-          {plan.flags.map((flag) => <li key={flag}>{flag}</li>)}
-        </ul>
-      ) : null}
+      {onMeasure && groups.some(group => group.links.some(link => link.memberIds.length > 1)) && (
+        <p className="vw-transport-basis">A grouped row applies the measurement to every run it covers. Use the survey sheet to record them separately.</p>
+      )}
+      {plan.flags.length > 0 && (simplified ? (
+        <details className="vw-transport-disclosure">
+          <summary>Cable checks ({plan.flags.length})</summary>
+          {cableChecks}
+        </details>
+      ) : cableChecks)}
 
-      <p className="vw-transport-basis">{plan.assumptions.join(" ")}</p>
-      {onMeasuredRuns ? <p>Drop worksheet photos here to read them.</p> : null}
+      {!compact && <p className="vw-transport-basis">{plan.assumptions.join(" ")}</p>}
+      {!simplified && onMeasuredRuns ? <p>Drop worksheet photos here to read them.</p> : null}
       {photoProgress.length ? <ul aria-live="polite">{photoProgress.map((photo) => <li key={photo.index}>{photo.fileName}: {photo.state}{photo.state === "reading" ? <progress aria-label={`Reading ${photo.fileName}`} /> : null}{photo.result ? ` — ${photo.result}` : ""}</li>)}</ul> : null}
     </section>
   );

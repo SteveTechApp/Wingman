@@ -15,6 +15,43 @@ import {
 import { defaultWallRequirements, validateWallRequirements } from "./videowallOptions";
 
 describe("video wall handoff", () => {
+  it("sets sample content from the Discovery room and the template's market", () => {
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "hospitality", environment: "sports",
+    })?.requirements.sourceSampleSet).toBe("sports");
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "healthcare",
+    })?.requirements.sourceSampleSet).toBe("healthcare");
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "government",
+    })?.requirements.sourceSampleSet).toBe("corporate");
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market: "residential",
+    })?.requirements.sourceSampleSet).toBe("events");
+    expect(templateVideoWallHandoff({
+      id: "rail-display", name: "Rail display", vertical: "Transportation", architecture: "LED video wall",
+    })?.requirements.sourceSampleSet).toBe("traffic");
+    expect(templateVideoWallHandoff({
+      id: "emergency-briefing", name: "Emergency briefing wall", vertical: "Emergency Services", architecture: "LCD video wall",
+    })?.requirements.sourceSampleSet).toBe("operations");
+    expect(templateVideoWallHandoff({
+      id: "government-control-suite", name: "Government Control Suite — Ten-Feed Display Routing", vertical: "Government", architecture: "LCD video wall",
+    })?.requirements.sourceSampleSet).toBe("operations");
+  });
+
+  it.each([
+    ["government", "chamber", "corporate"],
+    ["government", "courtroom", "corporate"],
+    ["government", "briefing", "corporate"],
+    ["government", "control", "operations"],
+    ["residential", "living", "events"],
+    ["residential", "whole-home", "events"],
+  ] as const)("seeds the %s/%s Discovery wall with %s samples", (market, environment, expected) => {
+    expect(discoveryVideoWallHandoff({
+      "display-behaviour": "video-wall-or-processor-feed", market, environment,
+    })?.requirements.sourceSampleSet).toBe(expected);
+  });
+
   it("detects a wall output in discovery and seeds the builder", () => {
     const handoff = discoveryVideoWallHandoff({
       displays: ["video-wall-output"],
@@ -214,6 +251,22 @@ describe("video wall handoff", () => {
 
     expect(templateHasVideoWall({ id: "boardroom", name: "Boardroom", bom: [{ sku: "MX-0404-SCL" }] })).toBe(false);
     expect(templateVideoWallHandoff({ id: "boardroom", name: "Boardroom", bom: [{ sku: "MX-0404-SCL" }] })).toBeNull();
+  });
+
+  it("keeps tiled LCD templates separate from direct-view LED templates", () => {
+    const tiled = templateVideoWallHandoff({
+      id: "tiled",
+      name: "Tiled video wall",
+      summary: "Eight narrow-bezel displays controlled by NetworkHD",
+    });
+    expect(tiled?.requirements.application).toBe("lcd-loop");
+
+    expect(templateVideoWallHandoff({
+      id: "led", name: "Atrium video wall", architecture: "Direct-view LED canvas",
+    })?.requirements.application).toBe("led");
+    expect(templateVideoWallHandoff({
+      id: "leds", name: "Atrium video wall", architecture: "Direct-view LEDs",
+    })?.requirements.application).toBe("led");
   });
 
   it("carries the room template so the saved wall can record it", () => {

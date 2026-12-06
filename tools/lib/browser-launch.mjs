@@ -17,14 +17,14 @@ import { chromium } from "@playwright/test";
  * one allowed to call `chromium.launch`, and this guard refuses a profile.
  */
 
-const PERSISTENT_PROFILE = /userDataDir|user-data-dir|profile-directory|storageState|connectOverCDP|remote-debugging/i;
+export const PERSISTENT_PROFILE_PATTERN = /userDataDir|user-data-dir|profile-directory|storageState|connectOverCDP|launchPersistentContext|remote-debugging/i;
 
 export function assertThrowawayLaunchOptions(options = {}) {
   const text = JSON.stringify(options);
-  if (PERSISTENT_PROFILE.test(text)) {
+  if (PERSISTENT_PROFILE_PATTERN.test(text)) {
     throw new Error(
       "[browser-launch] A throwaway browser cannot take a persistent profile or a live session " +
-        "(userDataDir, --user-data-dir, --profile-directory, storageState, connectOverCDP). " +
+        "(userDataDir, --user-data-dir, --profile-directory, storageState, connectOverCDP, launchPersistentContext, remote-debugging). " +
         "Drop the option: the launch already gets a temporary profile of its own.",
     );
   }

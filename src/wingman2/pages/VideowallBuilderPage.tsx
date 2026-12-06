@@ -134,11 +134,12 @@ export function VideoWallPage() {
   function update(patch: Partial<WallRequirements>) {
     const changedKeys = (Object.keys(patch) as Array<keyof WallRequirements>)
       .filter(key => patch[key] !== requirements[key]);
-    const surveyOnly = changedKeys.every(key => [
+    const keepsEquipmentSelection = changedKeys.every(key => [
       "measuredRuns", "linkDetails", "displayMounts", "surveyReview", "surveyDraftOverride", "linkConnections", "linkTransports",
+      "windowSources", "windowPositions", "windowLayers", "sourceSampleSet", "sourceSamples",
     ].includes(key));
     setRequirements((current) => ({ ...current, ...patch }));
-    if (!surveyOnly) {
+    if (!keepsEquipmentSelection) {
       setOverrideId("");
       setVariantId(null);
     }

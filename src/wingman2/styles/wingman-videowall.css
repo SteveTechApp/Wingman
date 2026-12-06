@@ -306,8 +306,9 @@
 .vw-wall-stage { display: grid; place-items: center; width: 100%; max-width: 880px; margin-inline: auto; padding: 4px; border-radius: 10px; background: radial-gradient(120% 120% at 50% 0%, #0d2534 0%, #060f18 100%); overflow: hidden; }
 /* The drawing follows its own aspect ratio, so the dimension lines around it
    never get letterboxed into a fixed-height box. */
-.vw-wall-stage svg { display: block; width: 100%; height: auto; }
+.vw-wall-stage > svg { display: block; width: 100%; height: auto; }
 .vw-wall-frame { fill: var(--vw-preview-deep); stroke: #355d72; stroke-width: 2; }
+.vw-wall-span-background { fill: #050b10; }
 .vw-wall-panel, .vw-wall-screen { fill: var(--vw-card-bg); stroke: var(--vw-preview-deep); stroke-width: 2; }
 .vw-wall--canvas .vw-wall-screen { fill: #09212f; }
 /* A window is composed content, not a physical screen: a dashed outline and a
@@ -319,6 +320,42 @@
 .vw-wall-window[data-tone="4"] { fill: hsl(142 42% 26% / .38); }
 .vw-wall-window[data-tone="5"] { fill: hsl(192 55% 28% / .38); }
 .vw-wall-window-label { fill: var(--vw-text); font-weight: 700; paint-order: stroke; stroke: var(--vw-canvas-bg); stroke-width: 4px; stroke-linejoin: round; }
+.vw-wall-source-badge { fill: #061825; opacity: .9; }
+.vw-layout-builder { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.vw-layout-controls { display: grid; gap: .85rem; min-width: 0; padding: 1rem 1rem 1rem 0; border-inline-end: 1px solid #325365; }
+.vw-layout-controls h2 { margin: 0; font-size: 1.2rem; }
+.vw-layout-controls p { margin: .2rem 0 0; color: var(--vw-muted); }
+.vw-layout-controls fieldset { display: grid; min-width: 0; gap: .7rem; margin: 0; padding: .8rem; border: 1px solid #325365; border-radius: 8px; }
+.vw-layout-controls legend { padding-inline: .35rem; font-weight: 600; }
+.vw-layout-controls label { display: grid; gap: .3rem; font-size: .9rem; }
+.vw-layout-controls select { width: 100%; min-height: 2.5rem; padding: .35rem .55rem; color: var(--vw-text); background: #0d2534; border: 1px solid #325365; border-radius: 6px; }
+.vw-layout-controls summary { cursor: pointer; font-weight: 600; }
+.vw-layout-controls :is(select, input, summary, button):focus-visible { outline: 2px solid var(--vw-aqua); outline-offset: 3px; }
+.vw-layout-sliders { display: grid; gap: .55rem; margin-block-start: .7rem; }
+.vw-layout-sliders label span { display: flex; justify-content: space-between; gap: .5rem; }
+.vw-layout-sliders input { width: 100%; accent-color: var(--vw-aqua); }
+.vw-layout-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
+.vw-layout-span { display: grid; gap: .7rem; }
+.vw-layout-span-corners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+/* Three columns, matched to sampleSheetColumns in wallSourceSampleArtwork.ts. */
+.vw-layout-sample-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.vw-layout-sample-grid button { width: 100%; aspect-ratio: 16 / 9; padding: 0; border-radius: 5px; border: 1px solid #466575; }
+.vw-layout-sample-grid button[aria-pressed="true"] { outline: 2px solid var(--vw-aqua); outline-offset: 1px; }
+.vw-wall-editable-window { cursor: pointer; }
+.vw-wall-editable-window[data-window-draggable="true"] { cursor: grab; touch-action: none; }
+.vw-wall-editable-window[data-window-draggable="true"]:active { cursor: grabbing; }
+.vw-wall-window-resize { cursor: nwse-resize; touch-action: none; }
+.vw-wall-window-grip { fill: var(--vw-aqua); stroke: #081d2c; stroke-width: 2; pointer-events: none; }
+.vw-wall-editable-window .vw-wall-window-label,
+.vw-layout-builder [data-wall-bar],
+.vw-layout-builder [data-wall-content-frame] { pointer-events: none; }
+.vw-wall-editable-window:hover .vw-wall-window,
+.vw-wall-editable-window[data-window-selected="true"] .vw-wall-window { stroke-dasharray: none; }
+.vw-wall-editable-window[data-window-selected="true"] .vw-wall-window { stroke: #edf7fb; stroke-width: 5; }
+@media (max-width: 860px) {
+  .vw-layout-builder { grid-template-columns: minmax(0, 1fr); }
+  .vw-layout-controls { padding: 0 0 1rem; border-inline-end: 0; border-block-end: 1px solid #325365; }
+}
 /* The seam fills the gutter between panels and is drawn over the windows, so a
    window spanning several panels cannot be mistaken for the array itself. Its
    width comes from the drawing in drawing units, so the component sets it. */
@@ -362,12 +399,72 @@
 .vw-wall-meta span[data-wall-breach-link] { border-color: var(--vw-danger-border); color: var(--vw-danger-text); }
 .vw-wall-caption { color: var(--vw-muted); font-size: .75rem; line-height: 1.5; }
 
+/* Wall construction ------------------------------------------------------- */
+.vw-construction {
+  display: grid;
+  gap: 12px;
+  margin-block-end: 16px;
+  padding: 16px;
+  border: 1px solid var(--vw-border-soft);
+  border-radius: 12px;
+  background: var(--vw-preview-bg);
+}
+.vw-construction--preview { margin-block-end: 0; }
+.vw-construction h2 { margin: 0; color: var(--vw-text); font-size: 1.08rem; }
+.vw-construction header p, .vw-construction .vw-construction-size { margin: 4px 0 0; color: var(--vw-text-soft); font-size: .84rem; }
+.vw-construction-flow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(7rem, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+.vw-construction-flow li { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.vw-construction-connection { min-height: 1.8rem; color: var(--vw-muted); font-size: .7rem; line-height: 1.25; }
+.vw-construction-connection::before { content: "→"; margin-inline-end: 4px; color: var(--vw-aqua); }
+.vw-construction-stage {
+  display: grid;
+  grid-row: 2;
+  align-content: start;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--vw-border-soft);
+  border-radius: 8px;
+  background: var(--vw-card-bg);
+  color: var(--vw-text-soft);
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.vw-construction-stage strong { color: var(--vw-text); }
+.vw-construction-flow [data-kind="network"] .vw-construction-stage { border-color: var(--vw-border-accent); }
+.vw-construction-flow [data-kind="wall"] .vw-construction-stage { border-color: var(--vw-aqua); }
+.vw-construction-details { padding-block-start: 8px; border-block-start: 1px solid var(--vw-border-soft); }
+.vw-construction-details summary { cursor: pointer; color: var(--vw-text-soft); font-size: .86rem; font-weight: 650; }
+.vw-construction-details summary:focus-visible { outline: 2px solid var(--vw-highlight); outline-offset: 3px; }
+.vw-construction-steps { display: grid; gap: 12px; margin: 10px 0; font-size: .81rem; }
+.vw-construction-steps dt { color: var(--vw-text); font-weight: 650; }
+.vw-construction-steps dd { margin: 2px 0 0; color: var(--vw-text-soft); }
+.vw-construction-details a { color: var(--vw-highlight); font-size: .78rem; }
+@media (max-width: 900px) {
+  .vw-construction-flow { grid-auto-flow: row; grid-auto-columns: auto; gap: 5px; }
+  .vw-construction-connection { min-height: 0; margin-block-end: 4px; }
+  .vw-construction-connection::before { content: "↓"; }
+}
+
 /* Transport estimate ------------------------------------------------------ */
 .vw-transport { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--vw-border-soft); border-radius: 12px; background: var(--vw-preview-bg); }
 .vw-transport-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .vw-transport .vw-transport-kicker { color: var(--vw-muted); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
 .vw-transport h2 { margin: 4px 0 0; font-size: 1rem; }
 .vw-transport .vw-transport-headline { color: var(--vw-muted); font-size: .78rem; max-width: 56ch; }
+.vw-transport .vw-transport-purpose { margin: 4px 0 0; color: var(--vw-text-soft); }
+.vw-transport-overview { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.vw-transport-disclosure > summary { width: fit-content; cursor: pointer; color: var(--vw-text-soft); font-weight: 650; }
+.vw-transport-disclosure[open] > summary { margin-block-end: 8px; }
+.vw-transport-disclosure > summary:focus-visible { outline: 2px solid var(--vw-highlight); outline-offset: 3px; }
 .vw-transport-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .vw-transport-counts li { padding: 4px 10px; border: 1px solid var(--vw-border-soft); border-radius: 999px; background: var(--vw-card-bg); color: var(--vw-text-soft); font-size: .7rem; }
 .vw-transport-counts li[data-status="watch"] { border-color: var(--vw-warning-border); color: var(--vw-warning-heading); }
@@ -387,6 +484,12 @@
 .vw-transport .vw-transport-status--ok { color: var(--vw-success-text); background: var(--vw-success-bg); border: 1px solid var(--vw-success-border); }
 .vw-transport .vw-transport-status--watch { color: var(--vw-warning-heading); background: var(--vw-warning-bg); border: 1px solid var(--vw-warning-border); }
 .vw-transport .vw-transport-status--limit { color: var(--vw-danger-text); background: var(--vw-danger-bg); border: 1px solid var(--vw-danger-border); }
+.vw-transport-table-wrap--compact td p { margin: 2px 0 0; }
+@media (max-width: 580px) {
+  .vw-transport-table-wrap--compact :is(th, td) { padding-inline: 5px; }
+  .vw-transport-table-wrap--compact :is(thead th, tbody th[scope="row"], .vw-transport-status) { white-space: normal; }
+  .vw-transport-table-wrap--compact .vw-transport-measure { width: 4.4rem; }
+}
 .vw-transport-flags { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .vw-transport .vw-transport-flags li { padding: 8px 12px; border-left: 3px solid var(--vw-warning); border-radius: 4px; background: var(--vw-warning-bg); color: var(--vw-warning-text); font-size: .76rem; line-height: 1.45; }
 .vw-transport .vw-transport-basis { color: var(--vw-muted); font-size: .7rem; line-height: 1.5; }

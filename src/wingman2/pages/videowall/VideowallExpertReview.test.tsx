@@ -52,7 +52,7 @@ function renderReview(
   stage: WallReviewStageKey = "decision",
   startingPoint?: WallStartingPointOrigin,
 ) {
-  render(
+  return render(
     <ExpertReviewHarness
       requirements={{ ...defaultWallRequirements, ...overrides }}
       initialStage={stage}
@@ -164,6 +164,16 @@ describe("VideowallExpertReview", () => {
     expect(screen.getByTestId("videowall-expert-panel-transport")).toBeTruthy();
     expect(screen.queryByTestId("videowall-expert-panel-decision")).toBeNull();
     expect(screen.getByTestId("videowall-review-transport").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("shows the construction build for LCD and keeps the survey intro for projection", () => {
+    const { unmount } = renderReview({ application: "lcd-loop", sources: 1, network: "none", feedPath: "lcd-tile-input" }, "transport");
+    expect(screen.getByRole("region", { name: "Wall construction and connectivity" })).toBeTruthy();
+    unmount();
+
+    renderReview({ application: "projection", projectors: 2, sources: 1, network: "none" }, "transport");
+    expect(screen.queryByRole("region", { name: "Wall construction and connectivity" })).toBeNull();
+    expect(screen.getByText(/Every run the handoff needs/)).toBeTruthy();
   });
 
   it("moves the drawing and then the transport table into view, one at a time", () => {

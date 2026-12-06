@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../../app/routeCatalog";
 import type { WallStartPreset } from "../../lib/videowallDecision";
 import { VideowallStartPresets } from "./VideowallStartPresets";
-import { VideowallVisual } from "./VideowallVisual";
+import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
 import { VideowallTransport } from "./VideowallTransport";
+import { VideowallConstruction } from "./VideowallConstruction";
 import { wallTransportPlan, withMeasuredRuns } from "../../lib/videowallTransport";
 import { wallSurveyDisplayCount, wallSurveyGaps } from "../../lib/wallSurvey";
 import { VideowallSurveyWarning } from "./VideowallSurveyWarning";
@@ -23,7 +24,6 @@ import {
 } from "../../lib/wallPhysicalSize";
 import {
   wallWizardAnswers,
-  wallWizardApplicationPatch,
   wallWizardConcernChecks,
   wallWizardConcerns,
   wallWizardSteps,
@@ -37,6 +37,8 @@ import { VideowallFeedStep } from "./VideowallFeedStep";
 import { VideowallPictureGoal } from "./VideowallPictureGoal";
 import { VideowallNetworkOptions } from "./VideowallNetworkOptions";
 import { wallConnectionAspectChecks } from "../../lib/wallFeeding";
+import { wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
+import { wallLocalCapacityBlocksLocalDesign } from "../../lib/wallLocalCapacity";
 
 const RESULT = wallWizardSteps.length;
 /** Steps are addressed by name so inserting a question renumbers nothing by hand. */
@@ -170,6 +172,9 @@ export function VideowallWizard({
 
   const networkHdOptionId = decision.recommended?.option.id;
   const needsNetworkHdBuild = wallOptionVariants(networkHdOptionId ?? "").length > 0;
+  const localCapacityBlocked = step === STEP.network
+    && requirements.network === "none"
+    && wallLocalCapacityBlocksLocalDesign(requirements);
   const answer = requirements.networkHdBuild;
   const buildQualified = answer === "unknown" || (networkHdOptionId === "nhd600"
     ? answer === "copper" || answer === "fibre" || answer === "dante"
@@ -437,7 +442,14 @@ export function VideowallWizard({
           <VideowallPictureGoal requirements={requirements} onChange={onChange} />
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.sources)}>Back</button>
-            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-intent-next" onClick={next}>Continue to network</button>
+            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-intent-next" onClick={() => {
+              if (!editing && !requirements.pictureGoal && !requirements.feedPath && requirements.network === "any" &&
+                requirements.application === "lcd-direct" && requirements.layout === "single") {
+                onChange({ application: "lcd-loop", pictureGoal: "single" });
+              }
+              next();
+            }}
+              disabled={requirements.sources < 2 && (requirements.pictureGoal === "multiple" || wallWindowsPerDisplay(requirements) > 1)}>Continue to network</button>
           </div>
         </section>
       ) : null}
@@ -447,8 +459,8 @@ export function VideowallWizard({
           <VideowallNetworkOptions requirements={requirements} onChange={onChange} />
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.intent)}>Back</button>
-            <button type="button" className="vw-wizard-primary" data-testid="videowall-wizard-network-next" onClick={next} disabled={!videowallNetworkKeyFor(requirements)}>
-              Continue to connection
+            <button type="button" className={localCapacityBlocked ? "vw-wizard-secondary" : "vw-wizard-primary"} data-testid="videowall-wizard-network-next" onClick={next} disabled={!videowallNetworkKeyFor(requirements)}>
+              {localCapacityBlocked ? "Continue with no fixed local design" : "Continue to connection"}
             </button>
           </div>
         </section>
@@ -469,7 +481,7 @@ export function VideowallWizard({
           <p className="vw-wizard-hint">
             The drawing shows the wall size, mounting height and source layout.
           </p>
-          <VideowallVisual requirements={requirements} onRequirementsChange={onChange} onMappingChange={(mapping) => onChange({ mapping })} />
+          <VideowallLayoutBuilder requirements={requirements} onChange={onChange} />
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.feeding)}>Back</button>
             <button type="button" className="vw-wizard-primary" onClick={next} disabled={needsNetworkHdBuild && !buildQualified}>Continue to must-haves</button>
@@ -538,21 +550,26 @@ export function VideowallWizard({
                 )}
               </section>
             </>,
-            layout: <VideowallVisual requirements={requirements} onRequirementsChange={onChange} onMappingChange={(mapping) => onChange({ mapping })} />,
-            survey: <VideowallTransport
-              plan={transport}
-              requirements={requirements}
-              measuredRuns={requirements.measuredRuns}
-              linkDetails={requirements.linkDetails}
-              displayMounts={requirements.displayMounts}
-              onMeasure={measure}
-              onMeasuredRuns={applyMeasuredRuns}
-              onLinkDetails={(linkDetails) => onChange({ linkDetails })}
-              onDisplayMounts={(displayMounts) => onChange({ displayMounts })}
-              surveyReview={requirements.surveyReview}
-              onSurveyReview={(surveyReview) => onChange({ surveyReview })}
-              onRequirementsChange={(next) => onChange(next)}
-            />,
+            layout: <VideowallLayoutBuilder requirements={requirements} onChange={onChange} />,
+            survey: <>
+              <VideowallConstruction requirements={requirements} option={selected} transport={transport} />
+              <VideowallTransport
+                simplified
+                plan={transport}
+                requirements={requirements}
+                measuredRuns={requirements.measuredRuns}
+                linkDetails={requirements.linkDetails}
+                displayMounts={requirements.displayMounts}
+                onMeasure={measure}
+                onMeasuredRuns={applyMeasuredRuns}
+                onLinkDetails={(linkDetails) => onChange({ linkDetails })}
+                onDisplayMounts={(displayMounts) => onChange({ displayMounts })}
+                surveyReview={requirements.surveyReview}
+                onSurveyReview={(surveyReview) => onChange({ surveyReview })}
+                onRequirementsChange={(next) => onChange(next)}
+                onChangeWallType={() => edit(STEP.picture)}
+              />
+            </>,
             recommendation: (
               <VideowallVerdict
                 decision={decision}

@@ -8,6 +8,11 @@ type QuestionCopy = {
 
 const copyByEnvironment: Record<string, Record<string, QuestionCopy>> = {
   "hospitality/sports": {
+    "source-device-workflows": {
+      question: "What will supply the matches, channels and signage?",
+      prompt: "Select the devices or incoming feeds the venue will use.",
+      capturePlaceholder: "Example: Three satellite boxes in the rack and one signage player.",
+    },
     scale: {
       question: "Which areas of the bar or venue need AV?",
       prompt: "Choose the coverage across the venue. We’ll capture the number of screens and the cable routes separately.",
@@ -19,12 +24,16 @@ const copyByEnvironment: Record<string, Record<string, QuestionCopy>> = {
     },
     displays: {
       question: "How many screen feeds does the venue need?",
-      prompt: "Count TVs and projector feeds across all areas. Count a video wall as one feed if a single processor receives its picture.",
+      prompt: "Count every TV and projector feed across the bar, seating and any other areas. Count each feed sent to a video wall processor.",
       capturePlaceholder: "Example: Six bar TVs, two dining-area TVs and one terrace TV.",
     },
     "display-behaviour": {
-      question: "Which screens need to show different matches or channels?",
-      prompt: "Decide whether every screen shows the same picture or staff need to change the programme by screen or area.",
+      question: "What should the venue screens show?",
+      prompt: "Can every screen show the same programme, or do staff need different matches, channels or signage by screen or area?",
+    },
+    "uc-purpose": {
+      question: "Does the venue need microphones, cameras, recording or a live stream out?",
+      prompt: "Choose what the venue needs for announcements, events, calls or broadcasting its own content. TV channels and streams people watch are already covered as sources.",
     },
     "audio-zones": {
       question: "Which areas need separate sound or volume?",
@@ -67,10 +76,28 @@ export function isSportsVenue(answers: DiscoveryAnswers): boolean {
   return answers.market === "hospitality" && answers.environment === "sports";
 }
 
+const distributionEnvironments = new Set([
+  "hospitality/sports", "hospitality/guest", "retail/store", "retail/estate",
+  "healthcare/public", "manufacturing/warehouse", "transport/passenger",
+  "corporate/campus", "education/campus", "residential/whole-home",
+]);
+
+function isVenuePurpose(answers: DiscoveryAnswers): boolean {
+  return (!answers.environment || answers.environment === "custom-room") && answers.opportunity === "hospitality";
+}
+
+export function usesDistributedDisplayQuestions(answers: DiscoveryAnswers): boolean {
+  const application = [answers.opportunity].flat()[0];
+  return isVenuePurpose(answers) || (
+    (!application || ["hospitality", "av-over-ip", "not-sure"].includes(application))
+    && distributionEnvironments.has(`${answers.market}/${answers.environment}`)
+  );
+}
+
 export function discoveryEnvironmentQuestion(step: DiscoveryQuestion, answers: DiscoveryAnswers): DiscoveryQuestion {
   const copy = copyByEnvironment[`${answers.market}/${answers.environment}`]?.[step.id];
   if (step.id === "scale") {
-    const sports = isSportsVenue(answers) || (!answers.environment || answers.environment === "custom-room") && answers.opportunity === "hospitality";
+    const sports = isSportsVenue(answers) || isVenuePurpose(answers);
     const scaleCopy = sports ? copyByEnvironment["hospitality/sports"].scale : copy;
     const genericSingleRoom = ["single-small-room", "single-large-room"];
     const hasSavedRoomScale = genericSingleRoom.includes(String(answers.scale));

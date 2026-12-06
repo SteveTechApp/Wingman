@@ -2,10 +2,55 @@ import { useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DiscoveryEssentialCapture } from "./DiscoveryEssentialCapture";
-import { baseDiscoveryQuestions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { baseDiscoveryQuestions, canonicalDiscoveryQuestions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { DISCOVERY_MARKETS } from "./discoveryMarketContext";
+import { getDiscoveryRoomGuide } from "./discoveryRoomGuide";
 import type { DiscoveryAnswers, DiscoveryNotes } from "./discoveryTypes";
 
 describe("essential capture", () => {
+  it("maps every named environment to a governed reference schedule and question set", () => {
+    const canonicalIds = new Set(canonicalDiscoveryQuestions.map(question => question.id));
+    for (const market of DISCOVERY_MARKETS) {
+      for (const environment of market.environments.filter(item => item.id !== "other")) {
+        const guide = getDiscoveryRoomGuide(market.id, environment.id);
+        expect(guide, `${market.id}/${environment.id}`).toBeDefined();
+        expect(guide?.template.bom.some(row => row.type === "Required")).toBe(true);
+        expect(guide?.template.concept?.sources.length).toBeGreaterThan(0);
+        expect(Object.keys(guide?.questions ?? {}).every(id => canonicalIds.has(id))).toBe(true);
+      }
+    }
+    expect(getDiscoveryRoomGuide("", "custom-room")).toBeUndefined();
+    expect(getDiscoveryRoomGuide("education", "other")).toBeUndefined();
+  });
+
+  it("uses the lecture guide to bring capture follow-ups forward only after recording is selected", () => {
+    const guide = getDiscoveryRoomGuide("education", "lecture")!;
+    function Capture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({ opportunity: "classroom", market: "education", environment: "lecture" });
+      const questions = getVisibleDiscoveryQuestions("classroom", answers)
+        .filter(question => question.id === "uc-purpose" || guide.questions[question.id]);
+      return <DiscoveryEssentialCapture roomGuide={guide} questions={questions} answers={answers} notes={{}} onAnswersChange={setAnswers}
+        onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
+    }
+    render(<Capture />);
+    const reference = screen.getByTestId("discovery-room-guide");
+    fireEvent.click(within(reference).getByText(/Typical functions and equipment/));
+    expect(within(reference).getByRole("heading", { name: "Reference equipment and allowances" })).toBeVisible();
+    expect(within(reference).getAllByText(guide.template.bom[0].description, { exact: false }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Sound, calls & streaming" }));
+    const uc = screen.getByTestId("discovery-brief-question-uc-purpose");
+    const recording = uc.querySelector('[data-answer-value="recording-streaming"]')!;
+    expect(recording).toHaveAttribute("aria-pressed", "false");
+    expect(recording).toHaveTextContent("Typical for this room");
+    expect(screen.queryByTestId("discovery-brief-question-uc-camera")).toBeNull();
+    fireEvent.click(recording);
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-uc-camera")).toBeVisible();
+    expect(screen.getByTestId("discovery-room-question-guidance")).toHaveTextContent("presenter, demonstration and audience views");
+    for (const option of screen.getByTestId("discovery-brief-question-uc-camera").querySelectorAll('[data-answer-value]')) {
+      expect(option).toHaveAttribute("aria-pressed", "false");
+    }
+  });
   it("disables Save room brief while the write is in flight", () => {
     render(<DiscoveryEssentialCapture questions={baseDiscoveryQuestions.filter(question => question.id === "opportunity")} answers={{}} notes={{}}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
@@ -92,11 +137,58 @@ describe("essential capture", () => {
     render(<DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
       onContinue={vi.fn()} onDetails={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    expect(screen.getByTestId("discovery-brief-question-source-device-workflows")).toBeVisible();
     expect(screen.queryByTestId("discovery-brief-question-scale")).toBeNull();
     expect(screen.getByText(/Starting coverage is one viewing area/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Change coverage" }));
     expect(screen.getByTestId("discovery-brief-question-scale")).toBeVisible();
+  });
+
+  it.each([
+    { market: "hospitality", environment: "sports", opportunity: "hospitality" },
+    { market: "retail", environment: "store", opportunity: "hospitality" },
+    { opportunity: "hospitality" },
+  ])("starts with total feeds for a distribution-focused room (%j)", context => {
+    function Capture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({ opportunity: context.opportunity,
+        ...(context.market && { market: context.market }), ...(context.environment && { environment: context.environment }) });
+      return <DiscoveryEssentialCapture questions={getVisibleDiscoveryQuestions(context.opportunity, answers)}
+        answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
+        onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
+    }
+    render(<Capture />);
+    fireEvent.click(screen.getByRole("button", { name: "What people see" }));
+    expect(screen.getByTestId("discovery-brief-question-displays")).toBeVisible();
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Exact number of video feeds" }), { target: { value: "6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply quantity" }));
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    const routing = screen.getByTestId("discovery-brief-question-display-behaviour");
+    expect(within(routing).getByRole("button", { name: /Different content by display or zone/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByText(/What people see \(\d+ open\)/));
+    expect(screen.getByText("6 video feeds")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Edit .*repeater/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "What people see" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add main display and repeater details" }));
+    expect(screen.getByTestId("discovery-brief-question-primary-display")).toBeVisible();
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-repeater-displays")).toBeVisible();
+  });
+
+  it("keeps a previously captured main display and repeaters editable in the sports-bar path", () => {
+    const answers = {
+      market: "hospitality", environment: "sports", opportunity: "hospitality",
+      "primary-display": "dual-large-flat-panels", "repeater-displays": "three-four-repeater-displays",
+    };
+    render(<DiscoveryEssentialCapture questions={getVisibleDiscoveryQuestions("hospitality", answers)}
+      answers={answers} notes={{}} onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()}
+      onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "What people see" }));
+    expect(screen.getByRole("button", { name: "Two large flat panel displays" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByText("Planned video feeds: 5–6.")).toBeVisible();
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-display-behaviour")).toBeVisible();
   });
 
   it("shows inferred lecture-theatre capacity as an estimate and leaves dimensions open", () => {

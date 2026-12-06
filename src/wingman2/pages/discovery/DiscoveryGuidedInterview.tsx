@@ -9,6 +9,9 @@ import { minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { CarriedRoomFacts, carriedRoomFactLabels } from "../../components/CarriedRoomFacts";
 import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
+import { DiscoveryRoomGuidePanel } from "./DiscoveryRoomGuidePanel";
+import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
+import { answerReviewFallbackProps, focusAnswerReviewFallback } from "./useAnswerReviewFocus";
 // DiscoveryGuidedInterview — the hands-free voice Q&A mode for Discovery.
 //
 // Instead of working through option buttons, the rep (or the customer, on a
@@ -85,6 +88,7 @@ const exactCountField: Record<string, string> = {
 
 export type DiscoveryGuidedInterviewProps = {
   roomLayout?: React.ReactNode;
+  roomGuide?: DiscoveryRoomGuide;
   questions: DiscoveryQuestion[];
   answers: DiscoveryAnswers;
   notes: DiscoveryNotes;
@@ -131,6 +135,7 @@ function mergeNote(existing: string | undefined, next: string): string {
 
 export function DiscoveryGuidedInterview({
   roomLayout,
+  roomGuide,
   questions,
   answers,
   notes,
@@ -280,6 +285,20 @@ export function DiscoveryGuidedInterview({
 
   const safeIndex = Math.min(Math.max(index, 0), Math.max(walkQuestions.length - 1, 0));
   const currentQuestion = walkQuestions[safeIndex];
+  // Starting undefined makes the first question a transition into the walk,
+  // so keyboard and screen-reader users begin at the reading rather than the
+  // document body; later question changes use the same path.
+  const previousQuestionId = useRef<string | undefined>(undefined);
+  const previousShowSummary = useRef(showSummary);
+  useEffect(() => {
+    if (showSummary) {
+      if (!previousShowSummary.current) focusAnswerReviewFallback();
+    } else if (previousShowSummary.current || previousQuestionId.current !== currentQuestion?.id) {
+      focusAnswerReviewFallback();
+    }
+    previousShowSummary.current = showSummary;
+    previousQuestionId.current = currentQuestion?.id;
+  }, [currentQuestion?.id, showSummary]);
   const application = wmDiscoveryAnswerToText(answers.opportunity);
   const currentView = useMemo(
     () => getQuestionView(currentQuestion, application),
@@ -697,6 +716,7 @@ export function DiscoveryGuidedInterview({
 
   return (
     <div className="wm-guided-interview" data-wingman-guided-interview="true">
+      {roomGuide && <DiscoveryRoomGuidePanel guide={roomGuide} />}
       <section className="wm-guided-progress" aria-label="Interview progress">
         <div className="wm-guided-meter">
           <div className="wm-guided-meter-line">
@@ -839,8 +859,9 @@ export function DiscoveryGuidedInterview({
               </span>
             </div>
 
-            <h2>{currentView.question}</h2>
+            <h2 {...answerReviewFallbackProps} tabIndex={-1}>{currentView.question}</h2>
             <p className="wm-guided-prompt">{currentView.prompt}</p>
+            {roomGuide?.questions[currentQuestion.id] && <p className="wm-ui-copy">{roomGuide.questions[currentQuestion.id]?.typical}</p>}
             {currentQuestion.id === "site-survey" && (
               <>
                 <RoomDimensionsFields

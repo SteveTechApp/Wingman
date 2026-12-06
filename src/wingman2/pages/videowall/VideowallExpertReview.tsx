@@ -49,9 +49,10 @@ import { VideowallSizeFields } from "./VideowallSizeFields";
 import { VideowallStartPresets } from "./VideowallStartPresets";
 import { VideowallStep } from "./VideowallStep";
 import { VideowallTransport } from "./VideowallTransport";
+import { VideowallConstruction } from "./VideowallConstruction";
 import { VideowallVerdict } from "./VideowallVerdict";
 import { wallVariantLabel } from "../../lib/wallVariants";
-import { VideowallVisual } from "./VideowallVisual";
+import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
 import { WallStartingPointOriginNote } from "./WallStartingPointOriginNote";
 
 /** Expert access to the same wall questions, plus the complete design and survey review. */
@@ -316,11 +317,7 @@ export function VideowallExpertReview({
           <p className="vw-wizard-stage-intro">
             Drawn at the size and mounting height the answers set, with the source mapped onto it.
           </p>
-          <VideowallVisual
-            requirements={requirements}
-            onMappingChange={(mapping) => onUpdate({ mapping })}
-            onRequirementsChange={(next) => onUpdate(next)}
-          />
+          <VideowallLayoutBuilder requirements={requirements} onChange={onUpdate} />
           <VideowallReviewNav
             onBack={() => onReviewStage("decision")}
             backLabel="Back to the design"
@@ -334,9 +331,13 @@ export function VideowallExpertReview({
 
       {reviewStage === "transport" ? (
         <section className="vw-wizard-stage" data-testid="videowall-expert-panel-transport" aria-label="Transport and survey">
-          <p className="vw-wizard-stage-intro">
-            Every run the handoff needs, with the measured length and the install cells recorded per link.
-          </p>
+          {requirements.application === "projection" ? (
+            <p className="vw-wizard-stage-intro">
+              Every run the handoff needs, with the measured length and the install cells recorded per link.
+            </p>
+          ) : (
+            <VideowallConstruction requirements={requirements} option={selected} transport={transport} />
+          )}
           <VideowallSurveyWarning gaps={surveyGaps} linkCount={wallSurveyDisplayCount(transport)} requirements={requirements} />
           <VideowallTransport
             plan={transport}

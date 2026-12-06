@@ -341,7 +341,7 @@ describe("videowall decision", () => {
     if (optionId === "led-processor-inputs") {
       expect(option?.equipment).toEqual([]);
       expect(wallTransportPlan(reopened).allLinks.map((link) => link.label)).toEqual(
-        Array.from({ length: reopened.sources }, (_, index) => "Source " + (index + 1) + " to LED processor"),
+        Array.from({ length: reopened.sources }, (_, index) => `Source ${index + 1} to LED processor${reopened.sources > 1 ? ` input ${index + 1}` : ""}`),
       );
     }
   });
