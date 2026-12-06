@@ -249,6 +249,13 @@ function installMicrophoneSafety(): void {
   });
 
   window.setInterval(() => {
+    // The monitor is installed for the page's lifetime, but a document can be
+    // torn down under a module that outlives it (a test file's environment,
+    // for one), and reading `document` then throws instead of doing nothing.
+    if (typeof document === "undefined") {
+      return;
+    }
+
     const bodyText = document.body?.textContent ?? "";
 
     if (!bodyText.toLowerCase().includes("microphone stopped")) {
