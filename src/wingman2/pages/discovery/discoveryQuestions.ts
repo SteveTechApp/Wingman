@@ -1,8 +1,9 @@
 import { derivedDiscoveryDisplayFeeds, isStandalonePrimaryDisplay, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
+import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleProfile, displayRoleFitsRoom, readDiscoveryDisplayRoles } from "../../lib/discoveryDisplayRoles";
 import { readDiscoverySourceInputs } from "../../lib/discoverySourceInputs";
 import { discoveryEnvironmentQuestion, isSportsVenue } from "./discoveryEnvironmentQuestions";
 import { discoveryCompatibleOptions, requiresDiscoveryVideoNetwork } from "./discoveryCompatibleOptions";
-import { isNetworkDistributionExcluded } from "../../lib/discoveryNetworkScope";
+import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "../../lib/discoveryNetworkScope";
 import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, WIRED_CAMERA_TYPES } from "../../lib/discoveryCameraBridges";
 import { inferredDiscoveryCameraDestination } from "../../lib/discoveryCameraRouting";
 // Discovery question definitions, application-specific question sets, and the
@@ -49,7 +50,7 @@ const focusedQuestionOrder = [
   "opportunity", "scale", "source-device-workflows", "sources", "byod-connection-points", "wireless-presentation-operation",
   "uc-purpose", "stream-feed", "stream-audience", "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count",
   "uc-multi-camera-path", CAMERA_BRIDGE_VIEWS, "uc-camera-routing", "usb", "usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation",
-  "primary-display", "repeater-displays", "displays", "display-behaviour", "signal-standard",
+  DISPLAY_ROLES_QUESTION, "primary-display", "repeater-displays", "displays", "display-behaviour", "signal-standard",
   "multiview-destination", "multiview-operation", "audio", "audio-route",
   "audio-zones", "audio-programme", "uc-microphones", "uc-microphone-connection",
   "uc-microphone-count", "uc-audio-processing", "room-acoustics", "control", "control-operation", "remote-management", "network-path",
@@ -80,7 +81,11 @@ function insertAfter(questions: DiscoveryQuestion[], afterId: string, additions:
   return questions;
 }
 
-function getApplicationDiscoveryQuestions(selectedApplication: string): DiscoveryQuestion[] {
+function getApplicationDiscoveryQuestions(
+  selectedApplication: string,
+  wall: { requested: boolean; askTechnology: boolean },
+  videoNetwork: boolean,
+): DiscoveryQuestion[] {
   const beside = new Map([
     ["usb", ["usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation"]],
     ["control", ["control-operation", "remote-management"]],
@@ -100,9 +105,14 @@ function getApplicationDiscoveryQuestions(selectedApplication: string): Discover
 
   if (selectedApplication === "video-wall") {
     insertAfter(questions, "scale", [byId("video-wall-technology"), byId("video-wall-purpose")]);
+  } else if (wall.requested) {
+    insertAfter(questions, "display-behaviour", [
+      ...(wall.askTechnology ? [byId("video-wall-technology")] : []),
+      byId("video-wall-purpose"),
+    ]);
   }
 
-  if (selectedApplication !== "av-over-ip") return questions;
+  if (selectedApplication !== "av-over-ip" && !videoNetwork) return questions;
 
   // Insert directly after "signal-standard" so it stays grouped inside the
   // "Sources & displays" phase instead of trailing the whole question set.
@@ -115,8 +125,18 @@ function getApplicationDiscoveryQuestions(selectedApplication: string): Discover
 export function getVisibleDiscoveryQuestions(
   selectedApplication: string,
   answers: DiscoveryAnswers = {},
+  expertSurvey = false,
 ): DiscoveryQuestion[] {
-  const withApplicationQuestions = getApplicationDiscoveryQuestions(selectedApplication);
+  const displayProfile = discoveryDisplayRoleProfile(answers);
+  const displayRoles = readDiscoveryDisplayRoles(answers);
+  const hasRoleWall = displayRoles.some(role => role.wall);
+  const primaryWall = [answers["primary-display"]].flat().some(value => ["lcd-video-wall", "led-video-wall"].includes(value));
+  const wallFeed = [answers.displays].flat().includes("video-wall-output") ||
+    [answers["display-behaviour"]].flat().includes("video-wall-or-processor-feed");
+  const withApplicationQuestions = getApplicationDiscoveryQuestions(selectedApplication, {
+    requested: hasRoleWall || primaryWall || wallFeed,
+    askTechnology: Boolean(answers["video-wall-technology"]) || (wallFeed && !hasRoleWall && !primaryWall),
+  }, discoveryNetworkDistributionRequested({ networkPathSelection: answers["network-path"] }));
   const microphoneValues = Array.isArray(answers["uc-microphones"])
     ? answers["uc-microphones"]
     : [String(answers["uc-microphones"] ?? "")].filter(Boolean);
@@ -190,10 +210,14 @@ export function getVisibleDiscoveryQuestions(
   const exactDisplayFeeds = Number(answers["display-count-exact"]);
   const validExactDisplayFeeds = Number.isInteger(exactDisplayFeeds) && exactDisplayFeeds >= minimumDisplayFeeds && exactDisplayFeeds <= 256;
   const singleDisplayFeed = displayFeeds ? displayFeeds.max === 1
+    : displayRoles.length ? false
     : validExactDisplayFeeds ? exactDisplayFeeds === 1
     : minimumDisplayFeeds === 1 && ["one-display", "video-wall-output"].includes(displayCount);
 
   return withApplicationQuestions.filter((step) => {
+    if (step.id === DISPLAY_ROLES_QUESTION) return Boolean(displayProfile);
+    if (displayRoles.length && step.id === "displays") return false;
+    if (displayRoles.length && ["primary-display", "repeater-displays"].includes(step.id) && !answers[step.id]) return false;
     if (step.id === "usb-kvm-operation" && !usbValues.includes("remote-kvm")) return false;
     if (step.id === "usb-touch-operation" && !usbValues.includes("interactive-usb")) return false;
     if (step.id === "usb-peripheral-operation" && !usbValues.includes("switchable-host-usb")) return false;
@@ -204,7 +228,7 @@ export function getVisibleDiscoveryQuestions(
       && displayPlaybackOnly) return false;
     if (discoveryAudioQuestions.some((question) => question.id === step.id) && !discoveryHasAudio(answers)) return false;
     if (audioByOthers && ["audio-zones", "audio-programme", "room-acoustics", "uc-microphones", "uc-microphone-connection", "uc-microphone-count", "uc-audio-processing"].includes(step.id)) return false;
-    if (step.id === "network-path" && !answers["network-path"] && !isSportsVenue(answers) && selectedApplication !== "av-over-ip" && !networkPathRelevant && !["multi-room", "building-wide"].includes(String(answers.scale ?? ""))) return false;
+    if (step.id === "network-path" && !expertSurvey && !answers["network-path"] && !isSportsVenue(answers) && !networkPathRelevant && !["multi-room", "building-wide"].includes(String(answers.scale ?? ""))) return false;
     if (step.id === "avoip-profile" && isNetworkDistributionExcluded(answers["network-path"])) return false;
     if (selectedApplication === "video-wall" && [
       "displays", "uc-purpose", "uc-platform", "mtr-av-integration", "uc-microphones",
@@ -233,7 +257,19 @@ export function getVisibleDiscoveryQuestions(
     return true;
   }).map<DiscoveryQuestion>((step) => {
     let options = step.options;
-    const knownNonWallPrimary = isStandalonePrimaryDisplay(primaryDisplay);
+    const knownNonWallPrimary = !hasRoleWall && (displayRoles.length > 0 || isStandalonePrimaryDisplay(primaryDisplay));
+
+    if (step.id === DISPLAY_ROLES_QUESTION) return {
+      ...step,
+      contextualCopy: true,
+      question: displayProfile === "venue" ? "What will people watch around the venue?" : "What do operators and the control room need to see?",
+      prompt: displayProfile === "venue"
+        ? "Capture zoned TVs, menus or signage, and the main viewing surface together. Add the projector and any video wall the venue needs."
+        : "Capture the individual operator displays, shared dashboards and any wall the room needs.",
+      capturePlaceholder: displayProfile === "venue" ? step.capturePlaceholder
+        : "Example: Each operator has a desk screen. Shared displays show alarms and live dashboards.",
+      options: options.filter(option => option.value === "unknown-display-roles" || displayRoleFitsRoom(answers, option.value)),
+    };
 
     if (audioByOthers && step.id === "audio-route") {
       options = step.options.filter((option) => option.value.startsWith("switcher-feed-"));

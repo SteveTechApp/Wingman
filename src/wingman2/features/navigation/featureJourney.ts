@@ -27,7 +27,7 @@ type RelatedFeature = Omit<FeatureJourneyAction, "to"> & { mode?: string };
  * Three name the route:
  *
  * - `discovery` — the route is `/wingman/discovery` and renders
- *   `OpportunitiesPage`, whose nav row prints `Opportunities`. The strip says
+ *   `OpportunitiesPage`, whose nav row prints `Virtual Site Survey`. The strip says
  *   `Discovery`: the route's own name, and the work its entries send a rep to do
  *   (`Start Discovery`, `Validate in Discovery`, `Add to Discovery`).
  * - `products` — the route renders the product workspace

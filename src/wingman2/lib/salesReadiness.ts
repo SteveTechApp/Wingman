@@ -1,5 +1,6 @@
 import type { StoredCompareRun, StoredIngestAnalysis, StoredProductSelection, StoredRecommendationFeedback } from "../data/projectStore";
 import { readDiscoveryAudioDesign } from "./discoveryAudioDesign";
+import { CUSTOMER_COPY } from "./proposalCopy";
 import {
   buildGovernedDependencies,
   governedDependencyToBomRow,
@@ -141,7 +142,7 @@ function determineOutputPurpose(input: SalesReadinessInput): SalesReadinessPacka
     return {
       motion: "Product gap",
       summary: "Discovery has captured the room requirement, but no WyreStorm product has been selected yet.",
-      customerOutput: "This is an internal design brief, not a customer-ready proposal. It should not be exported as a BOM until Recommendations adds at least one core WyreStorm product.",
+      customerOutput: CUSTOMER_COPY.pendingDesign,
       nextAction: "Open Recommendations, load the Discovery brief, select the core WyreStorm product path, then return to Proposal Builder.",
     };
   }
@@ -180,7 +181,7 @@ function determineOutputPurpose(input: SalesReadinessInput): SalesReadinessPacka
     return {
       motion: "Room/tender BOM",
       summary: "Use Wingman to package the selected WyreStorm product path into a room or tender BOM.",
-      customerOutput: "A proposal draft with selected WyreStorm SKUs, design assumptions, dependency prompts, and evidence basis.",
+      customerOutput: "This draft describes the proposed WyreStorm equipment, design scope and site details still to confirm.",
       nextAction: "Validate architecture-sensitive items: endpoint counts, USB topology, network requirements, audio, control, wall behaviour, accessories, power and mounting.",
     };
   }

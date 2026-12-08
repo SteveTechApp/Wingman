@@ -1,7 +1,7 @@
 import type { StoredProjectProposal } from "../data/projectStore";
 import type { SalesBomRow } from "./salesReadiness";
 import { safeProposalWebUrl } from "./proposalSalesContent";
-import { CUSTOMER_COPY } from "./proposalCopy";
+import { CUSTOMER_COPY, customerCopyLines, customerCopyText } from "./proposalCopy";
 
 /** Presentation only: never infer room dimensions, manufacturers or shared quantities. */
 export function proposalRoomBrief(proposal: StoredProjectProposal, rows: SalesBomRow[]) {
@@ -14,8 +14,8 @@ export function proposalRoomBrief(proposal: StoredProjectProposal, rows: SalesBo
   }
   return {
     application: application?.application || proposal.title,
-    purpose: proposal.salesContent?.objectives || application?.customerNeed || proposal.summary,
-    facts: application?.technicalFacts.filter((fact) => fact.trim()) ?? [],
+    purpose: customerCopyText(proposal.salesContent?.objectives || application?.customerNeed || proposal.summary, ""),
+    facts: application?.technicalFacts.flatMap(fact => customerCopyLines(fact, "")) ?? [],
     highlights: application?.benefits.filter((benefit) => benefit.detail.trim()) ?? [],
     groups: [...groups].map(([role, equipment]) => ({ role, equipment })),
   };

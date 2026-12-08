@@ -34,7 +34,7 @@ import {
   wallStartingPointRecordText,
 } from "./wallStartingPointOrigin";
 import { buildInstallationSchedule, installationCategoryLabel, installationTableHeaders } from "./installationSchedule";
-import { CUSTOMER_COPY } from "./proposalCopy";
+import { CUSTOMER_COPY, customerBomRows, customerCopyLines, customerCopyText } from "./proposalCopy";
 import { buildDocumentAppendix, documentSectionPlan } from "./documentSections";
 import { HOUSE_DOCUMENT_BRAND, type DocumentDetail } from "./solutionTemplates";
 import { productDataRevision } from "./productDataRevision";
@@ -307,7 +307,7 @@ export function buildBomRows(products: StoredProductSelection[]): BomRow[] {
     type: "Required",
     status: product.status || "alternative",
     evidence: product.evidence?.[0] || "Selected WyreStorm product.",
-    notes: "Validate accessories, receiver/transmitter pairing, firmware, power, mounting, lifecycle, and regional suitability before issue.",
+    notes: "Final pairing, accessories, firmware, power, mounting and availability are subject to confirmation.",
   }));
 }
 
@@ -315,7 +315,7 @@ export function buildBomCsv(rows: BomRow[]) {
   const headers = ["Item", "SKU", "Description", "Role", "Qty", "Type", "Status", "Evidence", "Notes"];
   const lines = [
     headers.map(csvCell).join(","),
-    ...rows.map((row) =>
+    ...customerBomRows(rows).map((row) =>
       [row.item, row.sku, row.description, row.role, row.qty, row.type, row.status, row.evidence, row.notes].map(csvCell).join(","),
     ),
   ];
@@ -387,9 +387,13 @@ function appendixHtml(bomRows: BomRow[]) {
  * part of the document on screen and drop it from the quote. The default is the
  * house level, so a proposal that never chose one is the whole document.
  */
-export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomRow[], products: StoredProductSelection[] = [], media: ProductMediaIndex | null = null, videoWall: StoredVideowallSummary | null = null, detail: DocumentDetail = HOUSE_DOCUMENT_BRAND.detail) {
+export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[], products: StoredProductSelection[] = [], media: ProductMediaIndex | null = null, videoWall: StoredVideowallSummary | null = null, detail: DocumentDetail = HOUSE_DOCUMENT_BRAND.detail) {
+  const bomRows = customerBomRows(rows);
   const sections = documentSectionPlan(detail);
   const story = proposalSolutionStory(proposal, bomRows);
+  const customerRequirement = customerCopyText(proposal.salesContent?.objectives || proposal.applicationProposal?.customerNeed || proposal.summary,
+    "The requirement is still being confirmed.");
+  const architecture = customerCopyText(proposal.salesContent?.architecture, "");
   const displaySchedule = buildDisplaySchedule(proposal, bomRows, videoWall);
   // Only a saved wall carries a transport estimate, so the column appears only
   // when at least one row has a link basis to print.
@@ -438,18 +442,18 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
   const hasCoreProducts = proposal.products.length > 0;
   const readinessNotice = hasCoreProducts
     ? "This draft includes the selected WyreStorm products. We will confirm final specifications, accessories and dependencies before it is issued."
-    : "This export is a discovery/design brief only. No WyreStorm core products have been selected, so it must not be issued as a customer BOM.";
+    : "This draft records the requirements captured so far. The equipment selection is still in progress.";
 
-  const assumptions = proposal.assumptions.length
-    ? proposal.assumptions
-    : ["We will confirm final specifications, accessories, firmware notes, lifecycle and regional availability before this proposal is issued."];
+  const assumptions = customerCopyLines(proposal.assumptions.join("\n"),
+    "Final specifications, accessories and regional availability are still under review.");
 
   const requiredProductsLine = proposal.products.length
     ? escapeHtml(proposal.products.map((product: StoredProductSelection) => `${product.sku} - ${product.title || product.family || product.category || "Selected product"}`).join("; "))
-    : "No WyreStorm product shortlist has been added yet - Recommendation: open Recommendations or a room template before this is issued as a customer proposal.";
+    : CUSTOMER_COPY.noEquipment;
 
   const optionalRows = bomRows.filter((row) => row.type === "Optional");
-  const risksAndDependencies = [...(proposal.governanceWarnings ?? []), ...(proposal.validationNotes ?? [])];
+  const risksAndDependencies = [...(proposal.governanceWarnings ?? []), ...(proposal.validationNotes ?? [])]
+    .flatMap(item => customerCopyLines(item, ""));
   const governedDependencies = proposal.governedDependencies ?? [];
 
   const currentDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -743,10 +747,10 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
     </section>
 
   <h2>Executive Summary</h2>
-  <p>${escapeHtml(proposal.summary)}</p>
+  <p>${escapeHtml(customerCopyText(proposal.summary, "The project summary is still being confirmed."))}</p>
   ${
     proposal.outputPurpose
-      ? `<p>${escapeHtml(proposal.outputPurpose.customerOutput)}</p>`
+      ? `<p>${escapeHtml(customerCopyText(proposal.outputPurpose.customerOutput, CUSTOMER_COPY.pendingDesign))}</p>`
       : "<p>This document explains what we recommend, how it will work day to day, the equipment involved, and what still needs confirming before it becomes a final proposal.</p>"
   }
 
@@ -757,7 +761,7 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
   <ul>${story.acceptance.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
 
   <h2>What You Asked For</h2>
-  <p>${escapeHtml(proposal.salesContent?.objectives || proposal.applicationProposal?.customerNeed || proposal.summary || "Your requirement has not been confirmed yet.")}</p>  ${sections.has("discovery-conversation") ? buildDiscoveryConversationHtml(proposal) : ""}
+  <p>${escapeHtml(customerRequirement)}</p>  ${sections.has("discovery-conversation") ? buildDiscoveryConversationHtml(proposal) : ""}
   ${buildUnresolvedDiscoveryHtml(proposal)}
 
   ${sections.has("design-trace") ? buildCanonicalDesignHtml(proposal) : ""}
@@ -785,7 +789,7 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
     !sections.has("technical-architecture")
       ? ""
       : `<h2>Technical Architecture</h2>
-  ${proposal.salesContent?.architecture ? `<p>${escapeHtml(proposal.salesContent.architecture)}</p>` : ""}
+  ${architecture ? `<p>${escapeHtml(architecture)}</p>` : ""}
   <p>${proposal.designRevision?.recordedCableRoutes?.length
     ? "The recorded cable runs below come from the room design. Where shown, the equipment diagram illustrates the proposed architecture."
     : "The diagram and cable schedule below show how the system connects together. Both are built from the equipment schedule further on."}</p>
@@ -902,7 +906,7 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
   <ul>${
     risksAndDependencies.length
       ? risksAndDependencies.map((item) => `<li><strong>Risk:</strong> ${escapeHtml(item)}</li>`).join("")
-      : "<li><strong>Risk:</strong> Validate datasheets, lifecycle status, regional suitability, and dependencies before customer issue.</li>"
+      : "<li>Final product specifications, availability and site dependencies are still under review.</li>"
   }</ul>
   <h3>Dependencies</h3>
   ${
@@ -915,7 +919,7 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
   }
 
   <h2>Implementation and Next Steps</h2>
-  <ul>${proposal.repGuidance?.length ? proposal.repGuidance.map((item) => `<li>${escapeHtml(item)}</li>`).join("") : "<li>Confirm discovery assumptions and validate the final design before issue.</li>"}</ul>
+  <p>${escapeHtml(CUSTOMER_COPY.nextSteps)}</p>
 
   <div class="notice ${hasCoreProducts ? 'notice-success' : ''}">${escapeHtml(readinessNotice)}</div>
   <div class="notice">${escapeHtml(CUSTOMER_COPY.competitorExclusion)}</div>
@@ -950,20 +954,16 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
 
   <section data-wingman-proposal-safety-sections="true">
     <h2>Confirmed Requirement</h2>
-    <p>${escapeHtml(proposal.salesContent?.objectives || proposal.applicationProposal?.customerNeed || proposal.summary || "The customer requirement has not yet been confirmed.")}</p>
+    <p>${escapeHtml(customerRequirement)}</p>
 
     <h2>Design Assumptions</h2>
-    <ul>${
-      proposal.assumptions?.length
-        ? proposal.assumptions.map((assumption) => `<li>${escapeHtml(assumption)}</li>`).join("")
-        : "<li>No design assumptions have been confirmed. Validate room, source, display, distance, USB, audio, control, network and power requirements before issue.</li>"
-    }</ul>
+    <ul>${assumptions.map((assumption) => `<li>${escapeHtml(assumption)}</li>`).join("")}</ul>
 
     <h2>Recommended Architecture</h2>
     ${
       proposal.productFamilyScores?.[0]
         ? `<p><strong>${escapeHtml(proposal.productFamilyScores[0].family)}</strong> is our recommended product family.</p><p>${escapeHtml(proposal.productFamilyScores[0].reasons?.[0] || "The design still needs technical checks before this proposal is issued.")}</p>`
-        : "<p>No recommended architecture has been confirmed. Treat this export as a discovery/design draft until the system path is validated.</p>"
+        : "<p>The system architecture is still under review.</p>"
     }
 
     <h2>Required WyreStorm Products</h2>
@@ -982,17 +982,13 @@ export function buildProposalHtml(proposal: StoredProjectProposal, bomRows: BomR
 
     <h2>Risks / Needs Validation</h2>
     <ul>${
-      [...(proposal.governanceWarnings ?? []), ...(proposal.validationNotes ?? [])].length
-        ? [...(proposal.governanceWarnings ?? []), ...(proposal.validationNotes ?? [])].map((item) => `<li>${escapeHtml(item)}</li>`).join("")
-        : "<li>Validate datasheets, lifecycle status, dependencies, accessories, firmware and regional suitability before customer issue.</li>"
+      risksAndDependencies.length
+        ? risksAndDependencies.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
+        : "<li>Final product specifications, availability and site dependencies are still under review.</li>"
     }</ul>
 
     <h2>Next Steps</h2>
-    <ul>${
-      proposal.repGuidance?.length
-        ? proposal.repGuidance.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
-        : "<li>Confirm discovery assumptions, validate the architecture and approve the final product list before issue.</li>"
-    }</ul>
+    <p>${escapeHtml(CUSTOMER_COPY.nextSteps)}</p>
   </section>
 
   </div><!-- .wm-proposal-container -->

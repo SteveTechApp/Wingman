@@ -204,6 +204,8 @@ function countEvidence(input: RecommendationEvidenceInput) {
     fieldLine("Room type", roomModel.roomType),
     fieldLine("Source count", roomModel.sourceCount),
     fieldLine("Display count", roomModel.displayCount),
+    fieldLine("Display roles", roomModel.displayRoleSummary),
+    fieldLine("Display locations and content", roomModel.displayRoleDetails),
     fieldLine("Primary display arrangement", roomModel.primaryDisplayArrangement),
     fieldLine("Repeater screen count", roomModel.repeaterDisplayCount),
     fieldLine("Repeater purpose", roomModel.repeaterDisplayPurpose),
@@ -981,6 +983,8 @@ function salesDiscovery(input: RecommendationEvidenceInput) {
   const inference = inferenceFrom(input);
   const displayPlan = [
     roomModel.primaryDisplayArrangement ? `Primary display: ${text(roomModel.primaryDisplayArrangement)}` : "",
+    ...list(roomModel.displayRoleSummary),
+    text(roomModel.displayRoleDetails),
     roomModel.displayCount ? `Total feed endpoints: ${text(roomModel.displayCount)}` : "",
     roomModel.repeaterDisplayCount ? `Repeaters: ${text(roomModel.repeaterDisplayCount)}` : "",
     list(roomModel.repeaterDisplayPurpose).length ? `Repeater purpose: ${list(roomModel.repeaterDisplayPurpose).join(", ")}` : "",

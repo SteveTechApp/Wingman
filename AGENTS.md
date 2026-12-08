@@ -37,24 +37,33 @@ states is one they trust by mistake.
   recommendation. The room walk covers purpose, inputs, screens, sound and
   remote viewers, controls, then installation. The site step captures what
   stays, what connects where and who will check the open facts. A rep reviews
-  captured and open answers before handing off. A named market and environment
-  select an authored reference schedule and promote relevant follow-ups in
-  Simplified Discovery. Canonical prerequisites still govern visibility. The
+  captured and open answers before handing off. Fresh Simplified rooms start
+  with a template match or an explicit blank interview. Search by purpose or
+  browse by market and confirm the reference design before it shapes the
+  questions. The preview puts both actions above the template’s outcomes,
+  customer decisions and example connections. The full design carries the
+  equipment schedule. A named room shows common choices first and
+  promotes applicable follow-ups. Other compatible and previously recorded
+  choices stay editable. Browsing another market leaves the saved context
+  intact until a room is chosen. Canonical prerequisites govern visibility. The
   reference quantities and equipment remain examples until the rep captures
   the actual room requirements. Blank and unlisted rooms use the general walk.
   When the named room type supplies a purpose, the short walk starts at the
-  next question and the purpose stays editable. Distribution-focused rooms
-  ask for total video feeds before routing. Main display and repeater details
-  are optional and previously captured layouts stay editable.
+  next question and the purpose stays editable. Sports venues and control
+  rooms capture viewing roles and quantities before routing. A venue can
+  combine zoned TVs, signage, a main projector and LCD or LED walls. Wall
+  quantities count upstream feeds. Other distribution-focused rooms can capture
+  the total directly, and previously captured layouts stay editable.
   The full interview is available when needed. For a product, open Product
   Finder and start from
   the job. [Narrative](docs/DISCOVERY.md)
-  Expert starts with the governed purpose and scale, then documents site
-  evidence, develops the signal and operational design, and captures acceptance
-  and handover. The Expert sequence keeps prerequisites ahead of their
-  dependent questions. The active question is identified by ID so branching
-  cannot shift the rep onto a different question. Both views edit the same
-  answers so a rep can switch mid-sale. [Narrative](docs/DISCOVERY.md)
+  Expert opens Site conditions with editable room context and direct access
+  to every applicable section. Capture use in Room context, and occupancy,
+  coverage and layout in Site conditions. Display and AV network follow-ups
+  come from the relevant design answers. Each section shows its fields together.
+  Prerequisites govern the visible follow-ups, and a review link focuses its
+  owning field by ID. Both views edit the same answers so a rep can switch
+  mid-sale. [Narrative](docs/DISCOVERY.md)
 - Both depths owe the same outcome: a decided room — its type, what it needs with
   the reason each requirement was asked for, what still needs checking on site,
   what was assumed, and what would change the answer — then the WyreStorm
@@ -254,6 +263,8 @@ states is one they trust by mistake.
 - Simplified Discovery reuses the primary and repeater screen answers when
   the video feed count or range follows from them. A range is provisional
   equipment sizing. Walls and blended projection can need a separate total.
+  A display-role plan sizes feeds from confirmed quantities and keeps
+  incomplete quantities open. The brief and proposal carry each role.
   [Narrative](docs/DISCOVERY.md#display-feed-counts)
 - Simplified Discovery uses the captured input list or the quantities on the
   source-device question for the source count. The separate range question
@@ -389,6 +400,14 @@ states is one they trust by mistake.
 
 ## Project store
 
+- Workspace cache writes retain the account and workspace that queued them.
+  Signing out or switching accounts releases the current reading and cancels
+  its network sync. Work that finishes later cannot publish into the next
+  account. [Narrative](docs/PROJECT_STORE.md)
+- Agent discovery and pipeline use the signed-in workspace and the shared
+  project role filter. In normalized Supabase storage, per-project PUT reads
+  scoped records and retries against the guarded row revision without taking
+  the full snapshot lock. [Narrative](docs/BACKEND_API.md)
 - `createProjectLifecycleCommands` returns the four ways a project is written,
   and what separates them is the promise each makes about the gallery order and
   about what the rep is reading. `replaceStoredProject` rewrites the row where
@@ -666,6 +685,9 @@ states is one they trust by mistake.
   list is how they stopped agreeing — the report's copy lacked the two reviewed
   entries, so it failed on an import the guard allowed, which leaves a report a
   person cannot run rather than a stricter gate.
+- Compare's route-owned stylesheet loads with the Compare entry. Its selectors
+  apply only on that route, and the shared stylesheet still precedes it.
+  [Narrative](docs/QUALITY_GATES.md)
 - A route stylesheet's move is answered by the equivalence lib rather than by a
   byte diff: the split gate reads each page's own file against the rules the
   shared remainder still holds for that page, and a run has to come back proven
@@ -999,8 +1021,9 @@ states is one they trust by mistake.
   NHD-150-RX floating layouts, drag and resize within the selected decoder's
   output. Layers set which windows cover others. Source assignments, geometry
   and layer order follow the saved
-  brief into shared links and exported elevations. Preview content follows
-  the source across windows. Discovery room type and template market can seed
+  brief into shared links and exported elevations. A different placement mode
+  gets its own starting geometry while keeping source assignments. Preview
+  content follows the source across windows. Discovery room type and template market can seed
   the sample set, and a rep can override each source. These pictures describe
   sample screen content and carry no equipment requirements.
   The LCD source span preview maps one picture across a rectangle of displays
@@ -1164,6 +1187,16 @@ states is one they trust by mistake.
 
 ## Proposal output
 
+- Template Review keeps one set of project, template and equipment CSV
+  actions available across tabs. The full builder and reset sit with Room
+  design. Drawings offers each view once and keeps the Visio export on the
+  technical schematic. [Narrative](docs/TEMPLATE_REVIEW_DATA_FLOW.md)
+
+- The template equipment schedule keeps category navigation next to the
+  active section. Its compact selector reads the same selection as the
+  desktop rail. Quantity and inclusion edits still write the same schedule
+  used for drawings and proposals. [Narrative](docs/TEMPLATE_REVIEW_DATA_FLOW.md)
+
 - Diagrams & Schematics takes the project or SKU named in the link. A visual
   saved before the first proposal remains a project asset and is carried into
   that proposal when it is built. [Narrative](docs/PROPOSAL_OUTPUT.md)
@@ -1172,6 +1205,10 @@ states is one they trust by mistake.
   switch link. A desk box splits the lead only when a specific pass-through
   module and source path are allocated. Survey the leads separately from the
   installed run. [Narrative](docs/PROPOSAL_OUTPUT.md)
+- Technical drawing port labels stay inside their side of the device block.
+  Cable anchors follow any wrapped rows. Switches key unconfirmed media once
+  and keep full endpoint names in the cable schedule.
+  [Narrative](docs/PROPOSAL_OUTPUT.md)
 
 - `buildProposalHtml` is the only printed and PDF surface, so page setup,
   running headers and section order live there; the PDF export opens it and
@@ -1194,7 +1231,10 @@ states is one they trust by mistake.
 - Proposal copy has two layers: authoring guidance the wizard seeds into a draft,
   and the customer layer that may print. Export builders read only the customer
   layer and run free text through the same filter, because a rep's note is not
-  customer copy.
+  customer copy. Room architecture describes the scheduled signal paths.
+  The room brief and exports remove retired template asides from saved
+  copy. Printable next steps come from customer wording.
+  [Narrative](docs/PROPOSAL_OUTPUT.md)
 - An over-limit wall cable run and a surveyed run past the receiver's rating both
   hold the export, and each offers its own one-tap fix where the rep meets it —
   the template page applies the fix rather than describing it, and the project

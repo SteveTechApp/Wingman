@@ -20,18 +20,23 @@ describe("Expert room design workspace", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole("heading", { name: "Room requirements" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "What type of opportunity is this?" })).toBeVisible();
-    fireEvent.click(screen.getByText("Room identity, use and layout"));
-    expect(screen.getByRole("textbox", { name: "Room or space type" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Site conditions" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Virtual Site Survey" })).toBeVisible();
+    expect(screen.getByRole("group", { name: "Room context" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Room requirements/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Opportunity" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Scale" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Room or space description" })).toBeVisible();
     expect(screen.getByRole("checkbox", { name: "Divisible room" })).toBeVisible();
     expect(screen.getByRole("checkbox", { name: "Overflow space" })).toBeVisible();
     expect(screen.getByRole("checkbox", { name: "Outdoor area" })).toBeVisible();
     expect(screen.getByRole("spinbutton", { name: "Number of spaces or zones" })).toBeVisible();
     expect(screen.queryByText("Purpose and market context (optional)")).not.toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "Market / application" }), { target: { value: "Education, lecture capture" } });
-    fireEvent.change(screen.getByRole("textbox", { name: "Room or space type" }), { target: { value: "Seminar suite" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Room use or application" }), { target: { value: "Education, lecture capture" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Room or space description" }), { target: { value: "Seminar suite" } });
     fireEvent.change(screen.getByRole("spinbutton", { name: "Number of spaces or zones" }), { target: { value: "3" } });
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Expected number of people" }), { target: { value: "48" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Space and zone details" }), { target: { value: "Two seminar rooms and an overflow room." } });
     fireEvent.click(screen.getByRole("checkbox", { name: "Divisible room" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Overflow space" }));
     fireEvent.click(screen.getByRole("button", { name: /Site conditions/ }));
@@ -40,7 +45,7 @@ describe("Expert room design workspace", () => {
     expect(screen.getByRole("button", { name: /These details need an onsite check/ })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: /Verification & handover/ }));
     fireEvent.click(screen.getByRole("button", { name: /Verify the required AV functions/ }));
-    fireEvent.click(screen.getByText("Add an exact detail or voice note (optional)"));
+    fireEvent.click(screen.getByText("Add survey notes"));
     fireEvent.change(screen.getByRole("textbox", { name: "Design notes and exact details" }), {
       target: { value: "Test every lectern route with the site AV lead." },
     });
@@ -59,16 +64,20 @@ describe("Expert room design workspace", () => {
     const saved = snapshot.projects.find(project => project.id === snapshot.activeProjectId);
     expect(saved?.discoveryBrief?.roomModel).toMatchObject({
       physicalRoomType: "Seminar suite", marketApplication: "Education, lecture capture", spaceCount: "3", roomDimensions: "Length: 12 m",
+      roomOccupancy: "48", spaceNotes: "Two seminar rooms and an overflow room.", customerWording: "Education, lecture capture",
       commissioningRequirements: ["Verify the required AV functions"],
       commissioningDetails: "Test every lectern route with the site AV lead.",
     });
     expect(saved?.discoveryBrief?.discoveryAnswers).toMatchObject({
       "physical-space-features": ["Divisible room", "Overflow space"], "site-survey": "site-visit-needed",
+      scale: "multi-room",
     });
-    const sections = screen.getByRole("navigation", { name: "Room design sections" });
+    expect(saved?.discoveryBrief?.missingInformation?.join(" ")).not.toMatch(/what type of opportunity|approximate room or system scale/i);
+    expect(saved?.discoveryBrief?.topology?.devices ?? []).toEqual([]);
+    const sections = screen.getByRole("navigation", { name: "Survey sections" });
     fireEvent.click(within(sections).getByRole("button", { name: /Sources & inputs/ }));
     expect(screen.getByRole("region", { name: "Expert room design" })).toHaveAttribute("data-expert-section", "inputs");
-    expect(screen.getByRole("navigation", { name: "Expert survey navigation" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next question" })).not.toBeInTheDocument();
   });
 
   it("opens the requested technical section from a Proposal edit link, ahead of the market lead-in", async () => {
@@ -81,16 +90,16 @@ describe("Expert room design workspace", () => {
     expect(screen.queryByRole("button", { name: /Describe the environment/i })).not.toBeInTheDocument();
     expect(screen.queryByTestId("escalation-confirm")).not.toBeInTheDocument();
     expect(await screen.findByRole("region", { name: "Expert room design" })).toHaveAttribute("data-expert-section", "outputs");
-    expect(screen.getByRole("heading", { name: "Which video formats and compatibility constraints must the system support?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Picture quality" })).toHaveFocus();
   });
 
-  it("opens room requirements when a linked question is unavailable", async () => {
+  it("opens site conditions when a linked question is unavailable", async () => {
     render(
       <MemoryRouter initialEntries={["/wingman/discovery?edit=mtr-av-integration"]}>
         <UiModeProvider><DiscoveryPage /></UiModeProvider>
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "Room requirements" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Site conditions" })).toBeVisible();
   });
 });

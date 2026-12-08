@@ -388,12 +388,16 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   unreviewed pair is still listed: the ranking is a reading order, not permission
   to drop the tail. It lives in `verify:visual`, which has no strict twin, so
   `verify:strict` still runs it as it is.
+- Compare imports its scoped stylesheet from the lazy Compare entry. Dashboard
+  loads omit it and the shared stylesheet still loads first. The CSS import
+  guard reads that ownership from `LAZY_ROUTE_STYLESHEETS`, and the route-scope
+  check includes it alongside the styles imported by `src/main.tsx`.
 - `check:route-scope-liveness` (in `verify:visual`) is the route-scope
   counterpart of the dead-CSS gate, because neither existing reading can see
   this debt: a `.wm-route-<segment>` family is assembled at runtime, so every
   member of it is exempt from the class reading, and an attribute selector is
   not a class at all. It reads every stylesheet the app loads
-  (`GOVERNED_MAIN_CSS_IMPORTS`) and asks one question per value: does any page
+  and asks one question per value: does any page
   write it? The two spellings are two vocabularies rather than one fact written
   twice — `html[data-wingman-route="<key>"]` takes the `WingmanRouteKey`
   members, `.wm-route-<segment>` takes the manifest segments, and 14 of the 29

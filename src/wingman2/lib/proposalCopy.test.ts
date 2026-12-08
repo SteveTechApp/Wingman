@@ -9,7 +9,7 @@ import {
   isRepOnlyCopy,
 } from "./proposalCopy";
 import { proposalSolutionStory } from "./proposalSalesContent";
-import { buildProposalHtml } from "./proposalExport";
+import { buildBomCsv, buildProposalHtml } from "./proposalExport";
 import { buildProposalDocx } from "./proposalDocxExport";
 import { createProposalWizardDefaults } from "./proposalWizard";
 import type { StoredProjectProposal } from "../data/projectStore";
@@ -99,5 +99,37 @@ describe("proposal copy layers", () => {
     const xml = await zip.file("word/document.xml")!.async("string");
     expect(xml).not.toContain("[complete]");
     expect(xml).toContain("Displays / projection — model, size");
+  });
+
+  it("keeps architecture and equipment detail while omitting guidance from older drafts", async () => {
+    const aside = "No direct 100/500/600-series stream interchange is assumed.";
+    const system = `NetworkHD routes live event feeds to the concourse displays. ${aside}`;
+    const repGuidance = "Ask the sales engineering team which upgrade to offer.";
+    const siteRequirement = "The stadium IT team confirms the switch uplink capacity.";
+    const output = {
+      ...proposal,
+      repGuidance: [repGuidance],
+      validationNotes: [siteRequirement, "[internal] Check margin"],
+      salesContent: { objectives: "Show the live event on concourse displays.", solutionOverview: system, architecture: system, externalScope: "" },
+    };
+    const rows = [{ ...row, notes: `${system}\n[rep only] Review the discount.`, evidence: "Approved source schedule." }];
+    const wizard = { ...wizardFor(), architectureNarrative: system, proposedSolution: system, nextSteps: "[rep] Open Recommendations" };
+
+    const html = buildProposalHtml(output, rows);
+    const csv = buildBomCsv(rows);
+    const zip = await JSZip.loadAsync(await Packer.toBuffer(buildProposalDocx(output, rows, wizard)));
+    const xml = await zip.file("word/document.xml")!.async("string");
+    for (const document of [html, csv, xml]) {
+      expect(document).toContain("NetworkHD routes live event feeds to the concourse displays.");
+      expect(document).not.toContain("stream interchange");
+      expect(document).not.toContain(repGuidance);
+      expect(document).not.toContain("Check margin");
+      expect(document).not.toContain("Review the discount");
+      expect(document).not.toContain("Open Recommendations");
+    }
+    for (const document of [html, xml]) {
+      expect(document).toContain(siteRequirement);
+      expect(document).toContain(CUSTOMER_COPY.nextSteps);
+    }
   });
 });

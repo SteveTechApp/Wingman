@@ -12,31 +12,47 @@ export interface ProjectRepository {
   subscribe(listener: () => void): () => void;
   reset(): void;
   initializeScope?(scope: ProjectCacheScope): Promise<void>;
+  releaseScope?(): void;
 }
 
 function defaultSnapshot() {
   return createDefaultProjectStore();
 }
 
-let scopedCache: ProjectCache | null = null;
-let scopedSnapshot: ProjectStoreSnapshot | null = null;
+let activeScope: { cache: ProjectCache; snapshot: ProjectStoreSnapshot } | null = null;
+let scopeRevision = 0;
+let cacheQueue = Promise.resolve();
+
+function queueCacheWork(work: () => Promise<void>) {
+  const pending = cacheQueue.then(work);
+  cacheQueue = pending.catch(() => undefined);
+  return pending;
+}
+
+function notifyStore() {
+  window.dispatchEvent(new CustomEvent(PROJECT_STORE_EVENT));
+}
 
 async function initializeScope(scope: ProjectCacheScope) {
   if (typeof window === "undefined" || typeof indexedDB === "undefined") return;
-  const cache = createProjectCache(scope, createIndexedDbProjectCacheAdapter());
-  await cache.migrateLegacySnapshot(window.localStorage);
-  const index = await cache.readIndex();
-  const projects = (await Promise.all(index.projectIds.map((id) => cache.readProject(id))))
-    .filter((project): project is NonNullable<typeof project> => Boolean(project));
-  scopedCache = cache;
-  scopedSnapshot = decodeProjectStore({ ...index, projects });
-  window.dispatchEvent(new CustomEvent(PROJECT_STORE_EVENT));
+  const revision = ++scopeRevision;
+  await queueCacheWork(async () => {
+    if (revision !== scopeRevision) return;
+    const cache = createProjectCache(scope, createIndexedDbProjectCacheAdapter());
+    await cache.migrateLegacySnapshot(window.localStorage);
+    const index = await cache.readIndex();
+    const projects = (await Promise.all(index.projectIds.map((id) => cache.readProject(id))))
+      .filter((project): project is NonNullable<typeof project> => Boolean(project));
+    if (revision !== scopeRevision) return;
+    activeScope = { cache, snapshot: decodeProjectStore({ ...index, projects }) };
+    notifyStore();
+  });
 }
 
 export const projectRepository: ProjectRepository = {
   read() {
     if (typeof window === "undefined") return defaultSnapshot();
-    if (scopedSnapshot) return scopedSnapshot;
+    if (activeScope) return activeScope.snapshot;
 
     try {
       const raw = window.localStorage.getItem(PROJECT_STORE_KEY);
@@ -56,28 +72,32 @@ export const projectRepository: ProjectRepository = {
   write(snapshot) {
     if (typeof window === "undefined") return undefined;
     const normalized = decodeProjectStore(snapshot);
-    if (scopedCache) {
-      const previousIds = new Set(scopedSnapshot?.projects.map(({ id }) => id) ?? []);
-      scopedSnapshot = normalized;
-      void (async () => {
-        await Promise.all(normalized.projects.map((project) => { previousIds.delete(project.id); return scopedCache!.writeProject(project); }));
-        await Promise.all([...previousIds].map((id) => scopedCache!.deleteProject(id)));
-        await scopedCache!.writeIndex({
-          projectIds: normalized.projects.map(({ id }) => id),
+    const scope = activeScope;
+    if (scope) {
+      scope.snapshot = normalized;
+      void queueCacheWork(async () => {
+        const previous = await scope.cache.readIndex();
+        const projectIds = normalized.projects.map(({ id }) => id);
+        const retained = new Set(projectIds);
+        await Promise.all(normalized.projects.map((project) => scope.cache.writeProject(project)));
+        await Promise.all(previous.projectIds.filter((id) => !retained.has(id)).map((id) => scope.cache.deleteProject(id)));
+        await scope.cache.writeIndex({
+          projectIds,
           proposalDrafts: normalized.proposalDrafts,
           activeProjectId: normalized.activeProjectId,
           syncStatus: normalized.syncStatus,
         });
-      })().catch((error) => {
+      }).catch((error) => {
+        if (scope !== activeScope || scope.snapshot !== normalized) return;
         const quota = error instanceof DOMException && error.name === "QuotaExceededError";
-        scopedSnapshot = { ...normalized, syncStatus: { state: "error", message: quota ? "Project cache quota was exceeded. Changes remain available in this session." : "Project cache could not save changes. Changes remain available in this session.", updatedAt: new Date().toISOString() } };
-        window.dispatchEvent(new CustomEvent(PROJECT_STORE_EVENT));
+        scope.snapshot = { ...normalized, syncStatus: { state: "error", message: quota ? "Project cache quota was exceeded. Changes remain available in this session." : "Project cache could not save changes. Changes remain available in this session.", updatedAt: new Date().toISOString() } };
+        notifyStore();
       });
-      window.dispatchEvent(new CustomEvent(PROJECT_STORE_EVENT));
+      notifyStore();
       return normalized;
     }
     window.localStorage.setItem(PROJECT_STORE_KEY, JSON.stringify(normalized));
-    window.dispatchEvent(new CustomEvent(PROJECT_STORE_EVENT));
+    notifyStore();
     return normalized;
   },
 
@@ -93,14 +113,23 @@ export const projectRepository: ProjectRepository = {
 
   reset() {
     if (typeof window === "undefined") return;
-    if (scopedCache) {
-      scopedSnapshot = defaultSnapshot();
-      void scopedCache.clearWorkspace();
-      window.dispatchEvent(new CustomEvent(PROJECT_STORE_EVENT));
+    const scope = activeScope;
+    if (scope) {
+      scope.snapshot = defaultSnapshot();
+      void queueCacheWork(() => scope.cache.clearWorkspace()).catch((error) => {
+        console.error("[wingman] projectStore: cache reset failed", error);
+      });
+      notifyStore();
       return;
     }
     window.localStorage.removeItem(PROJECT_STORE_KEY);
-    window.dispatchEvent(new CustomEvent(PROJECT_STORE_EVENT));
+    notifyStore();
   },
   initializeScope,
+  releaseScope() {
+    scopeRevision += 1;
+    if (!activeScope) return;
+    activeScope = null;
+    notifyStore();
+  },
 };

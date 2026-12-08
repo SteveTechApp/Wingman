@@ -8,6 +8,7 @@ import {
 import { wallPhysicalSize, wallSizeLabel } from "./wallPhysicalSize";
 import { listedDiscoverySourceCount } from "./discoverySourceCount";
 import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
+import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines, readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
 import { wallSamplesForRoom } from "./wallSourceSamples";
 
 /**
@@ -153,7 +154,8 @@ export function hasDiscoveryVideoWallIntent(answers: AnswerMap): boolean {
   const purpose = singleAnswer(answers, "video-wall-purpose");
   const primary = answerToken(answers, "primary-display");
   return (
-    answerHas(answers["displays"], "video-wall-output")
+    readDiscoveryDisplayRoles(answers).some(role => role.wall)
+    || answerHas(answers["displays"], "video-wall-output")
     || answerHas(answers["display-behaviour"], "video-wall-or-processor-feed")
     || primary === "lcd-video-wall"
     || primary === "led-video-wall"
@@ -183,12 +185,17 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
   const primaryTechnology = primary === "lcd-video-wall" ? "lcd-array"
     : primary === "led-video-wall" ? "direct-view-led"
       : primary === "single-projector" || primary === "dual-projectors" ? "projection-canvas" : "";
-  const technology = primaryTechnology || (technologyAnswer === "wall-technology-unknown" ? "" : technologyAnswer);
+  const displayRoles = readDiscoveryDisplayRoles(answers);
+  const walls = displayRoles.filter(role => role.wall);
+  const roleTechnology = walls.length === 1 ? walls[0].wall === "lcd" ? "lcd-array" : "direct-view-led" : "";
+  const capturedTechnology = technologyAnswer === "wall-technology-unknown" ? "" : technologyAnswer;
+  const technology = walls.length ? roleTechnology : primaryTechnology || capturedTechnology;
   const purposeAnswer = answerToken(answers, "video-wall-purpose");
   const behaviour = answers["display-behaviour"];
   const purpose = purposeAnswer && purposeAnswer !== "wall-purpose-unknown" ? purposeAnswer
-    : answerHas(behaviour, "independent-routing-per-display") ? "independent-tiles"
-      : answerHas(behaviour, "multiview-on-one-output") ? "multi-source-canvas" : "";
+    : walls.length ? ""
+      : answerHas(behaviour, "independent-routing-per-display") ? "independent-tiles"
+        : answerHas(behaviour, "multiview-on-one-output") ? "multi-source-canvas" : "";
   const led = technology === "direct-view-led";
   const projection = technology === "projection-canvas";
   const independent = !led && !projection && purpose === "independent-tiles";
@@ -224,7 +231,10 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
   const networkRequested = discoveryNetworkDistributionRequested({ networkPathSelection: networkPath });
   const networkDetail = networkPath === "corporate-av-vlan" ? "Discovery records an existing organisation network with a dedicated AV VLAN."
     : networkPath === "dedicated-av-lan" ? "Discovery records a dedicated physical AV network." : undefined;
-  const roomDetails = [endpointDescription(answers), repeaterDescription(answers, notes), networkDetail, ...relevantNotes(notes, ["primary-display", "primary-display-panel-array", "video-wall-technology", "video-wall-purpose"])]
+  const displayDetails = displayRoles.length
+    ? discoveryDisplayRoleLines(answers)
+    : [endpointDescription(answers), repeaterDescription(answers, notes)];
+  const roomDetails = [...displayDetails, networkDetail, ...relevantNotes(notes, [DISPLAY_ROLES_QUESTION, "primary-display", "primary-display-panel-array", "video-wall-technology", "video-wall-purpose"])]
     .filter((detail): detail is string => Boolean(detail));
   const openQuestions: string[] = [];
   if (capturedSources === undefined && sourceBand !== "one-source") {
@@ -232,12 +242,13 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
   }
   if (multiWindow && sources < 2) openQuestions.push("Confirm which additional source should appear in the multiview layout.");
   if (networkRequested) openQuestions.push("Confirm the AV network speed, switch provision and uplink capacity.");
-  if (!technology) openQuestions.push("Wall technology is not confirmed; the builder's LCD workflow is only a temporary planning basis.");
+  if (walls.length > 1) openQuestions.push("Both LCD and LED walls were captured. Choose which wall to design here.");
+  else if (!technology) openQuestions.push("Wall technology is not confirmed; the builder's LCD workflow is only a temporary planning basis.");
   if (!led && !arrayKnown) openQuestions.push("Panel/cabinet array is not captured; the displayed 2 × 2 array is a temporary planning starting point, not a confirmed design.");
   if (led && !pixelCanvas) openQuestions.push("LED pixel canvas is not captured; confirm processor canvas dimensions.");
   if (led && !pitch) openQuestions.push("LED pixel pitch is not captured; confirm it before sizing the physical wall.");
   if (!led && !projection && !lcdPanelSize) openQuestions.push("LCD panel diagonal is not captured; confirm the panel size before treating physical dimensions as final.");
-  if (technologyAnswer && primaryTechnology && technologyAnswer !== primaryTechnology) {
+  if (!walls.length && technologyAnswer && primaryTechnology && technologyAnswer !== primaryTechnology) {
     openQuestions.push("Primary display selection and video wall technology answer differ; confirm which technology is correct.");
   }
   if (!purpose) openQuestions.push("Wall content behaviour is not confirmed; confirm single canvas, independent tiles or multiview.");

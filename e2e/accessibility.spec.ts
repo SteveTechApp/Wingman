@@ -905,3 +905,65 @@ test.describe("Accessibility - Live Regions", () => {
     // (This is informational)
   });
 });
+
+test("project template picker contains keyboard focus and returns it when dismissed", async ({ page }) => {
+  await page.goto("/wingman/projects");
+  const trigger = page.getByRole("button", { name: "From template" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+
+  const picker = page.getByRole("dialog", { name: "Choose a room template" });
+  const close = picker.getByRole("button", { name: "Close" });
+  const manage = picker.getByRole("link", { name: "Manage templates" });
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(manage).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("approval comments accept spaces and line breaks from the keyboard", async ({ page }) => {
+  await page.addInitScript(() => {
+    const date = "2026-12-06T12:00:00.000Z";
+    localStorage.setItem("wingman-project-store-v1", JSON.stringify({
+      activeProjectId: "review-room",
+      proposalDrafts: [],
+      projects: [{
+        id: "review-room",
+        name: "Review room",
+        owner: "Sales",
+        stage: "Proposal Builder",
+        status: "alternative",
+        updated: "Today",
+        resumeTo: "/wingman/proposal",
+        createdAt: date,
+        updatedAt: date,
+        proposal: {
+          title: "Review room proposal",
+          summary: "Route a laptop to the screen.",
+          sections: [],
+          products: [],
+          assumptions: [],
+          updatedAt: date,
+          approvalStatus: "pending",
+          submittedBy: "Sales",
+          submittedAt: date,
+        },
+      }],
+    }));
+  });
+  await page.goto("/wingman/approval-queue");
+  await page.getByRole("button", { name: "Request changes" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Request changes" });
+  const comment = dialog.getByRole("textbox", { name: "Comment for the proposer" });
+  await expect(comment).toBeFocused();
+  await page.keyboard.type("Check the cable");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Keep the display");
+  await expect(comment).toHaveValue("Check the cable\nKeep the display");
+  await expect(dialog.getByRole("button", { name: "Request changes" })).toBeEnabled();
+});

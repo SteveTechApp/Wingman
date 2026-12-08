@@ -11,6 +11,18 @@ The review now presents one task at a time:
 | Review and confirmations | Assumptions and unresolved site checks | Amend assumptions, add/edit checks, record supporting evidence, reopen a confirmation | Unresolved checks remain warnings/assumptions; confirmation evidence becomes a design note |
 | Drawings / Proposal | Current room brief and selected rows | Inspect outputs, return to the relevant editing step, then save/export | Source/display schedule notes derive from included rows, rather than the original template quantities |
 
+The template header offers the project save, template save and equipment CSV
+once across the workspace. Room design keeps the full builder and reset close
+to the editing controls. Drawings shows the three distinct views as buttons.
+The system schematic carries its Visio equipment concept export alongside SVG,
+PNG and print. Saving and opening Proposal Visuals is a separate action that
+loads the saved design into the project’s visual workspace.
+
+The schedule puts category counts in a side rail on wide screens and uses a
+category selector on narrow screens. The active category keeps its filter,
+add action, quantities and inclusion controls together. Saved equipment and
+the next review step sit directly below the active schedule.
+
 A narrative edit does not change physical routing or prove product compatibility. Material changes to architecture need the full room builder. Recording evidence is a user assertion, not an independent verification by Wingman. Supplier/model and scoped engineering allowances still require confirmation before pricing.
 
 Saving a custom template preserves an intentionally empty check list; completed checks must not reappear from fallback defaults. Browser reload discards unsaved edits, so use Save as project or Save as template to retain work.

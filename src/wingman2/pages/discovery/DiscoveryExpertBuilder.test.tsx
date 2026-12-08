@@ -22,13 +22,14 @@ describe("expert room builder", () => {
       onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()} onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />);
 
     expect(screen.getByRole("region", { name: "Expert room design" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Room requirements" })).toBeVisible();
-    expect(screen.getByRole("button", { name: /Meeting room \/ boardroom/ })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next: Site conditions" }));
+    expect(screen.getByRole("heading", { name: "Site conditions" })).toBeVisible();
+    expect(screen.getByRole("spinbutton", { name: "Number of spaces or zones" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Next question" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Site conditions/ }));
     expect(screen.getByRole("heading", { name: "Site conditions" })).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: /Displays & viewing/ }));
-    expect(screen.getByRole("heading", { name: "What is the primary display arrangement?" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Primary display" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Display behaviour" })).toBeVisible();
     expect(screen.getByRole("button", { name: /One large flat panel display/ })).toBeVisible();
   });
 
@@ -57,11 +58,10 @@ it("sets the camera band from an exact count and keeps the current link stable a
       onSave={vi.fn()} onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" initialQuestionId="uc-purpose" />;
   }
   render(<Survey />);
-  fireEvent.change(screen.getByRole("combobox", { name: "Question in this section" }), { target: { value: "uc-camera-count" } });
+  expect(document.getElementById("expert-field-uc-purpose")).toHaveFocus();
   fireEvent.change(screen.getByRole("spinbutton", { name: "Exact number of cameras" }), { target: { value: "3" } });
   fireEvent.click(screen.getByRole("button", { name: "Apply quantity" }));
   expect(screen.getByRole("button", { name: /Three or four cameras/ })).toHaveAttribute("aria-pressed", "true");
-  fireEvent.click(screen.getByRole("button", { name: "Next question" }));
   expect(document.getElementById("expert-question-uc-multi-camera-path")).toBeVisible();
 });
 
@@ -74,4 +74,5 @@ it("returns from a review check to its owning question", () => {
   fireEvent.click(screen.getByRole("button", { name: /Review & validation/ }));
   fireEvent.click(screen.getByRole("button", { name: /Open positions/ }));
   expect(document.getElementById("expert-question-locations-connections")).toBeVisible();
+  expect(document.getElementById("expert-field-locations-connections")).toHaveFocus();
 });

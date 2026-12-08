@@ -91,9 +91,8 @@ from the review step in Simplified or Expert view.
 
 ## 1. Start with the room, not the catalogue
 
-**Opportunities** is where a room is described. It opens with a room brief, and
-that order matters: deciding "which design" before you know what the room has to
-do is how a huddle ends up quoted as a boardroom.
+Open **Build a Room** in Simplified view or **Virtual Site Survey** in Expert
+view. Record what the room needs to do, then use the brief to select a design.
 
 The brief asks three facts a customer can answer without any AV vocabulary:
 

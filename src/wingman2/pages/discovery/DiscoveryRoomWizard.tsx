@@ -9,6 +9,8 @@ import { appendTranscriptNote, VoiceRequestCapture } from "../../components/Voic
 import { addEquipmentToRoom } from "../../lib/equipmentLibrary";
 import type { ProjectTopology } from "../../lib/projectTopology";
 import { projectTopologyEndToEndPathLines, projectTopologyEvidenceLines, projectTopologyMissingInformation, projectTopologySignalRequirementLines, projectTopologyTechnicalChecks } from "../../lib/projectTopologyReview";
+import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
+import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
 import { operationalQuestion, roomEquipmentSchedule, supportingRoomScope, updateOperationalAnswer } from "./operationalDiscovery";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { DiscoveryRoomLocations } from "./DiscoveryRoomLocations";
@@ -115,6 +117,15 @@ export function DiscoveryRoomWizard(props: Props) {
         </>
           : question.id === "usb" ? <DiscoveryUsbOptions options={question.options} answer={answers.usb} onSelect={choose} />
           : <div className="wm-room-wizard-options">{question.options.map(option => <button className="wm-room-wizard-option" type="button" key={option.value} aria-pressed={selected.includes(option.value)} onClick={() => choose(option.value)}>{option.label}</button>)}</div>}
+        {question.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={answers}
+          onChange={update => {
+          const afterApply = () => props.onConfirm(question.id, false);
+          if (props.onReviewAnswer) props.onReviewAnswer(DISPLAY_ROLES_QUESTION, update, afterApply);
+          else {
+            props.onAnswersChange(update);
+            afterApply();
+          }
+        }} />}
         <label>Tell Wingman how people will use this<textarea value={notes[question.id] || ""} onChange={event => { props.onNotesChange(previous => ({ ...previous, [question.id]: event.target.value })); props.onConfirm(question.id, false); }} placeholder={question.capturePlaceholder} /></label>
         <VoiceRequestCapture compact onTranscript={text => {
           props.onNotesChange(previous => ({ ...previous, [question.id]: appendTranscriptNote(previous[question.id] || "", text) }));

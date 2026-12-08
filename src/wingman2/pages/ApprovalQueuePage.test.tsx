@@ -127,21 +127,27 @@ describe("approval queue decisions", () => {
   });
 
   it("rejects with a comment without opening that project or moving it in the gallery", async () => {
-    postWingmanJson.mockResolvedValue({ ok: true, project: decided("project-alpha", "rejected", "Swap the decoder.") });
+    const notes = "Swap the decoder.\nKeep the same cable.";
+    postWingmanJson.mockResolvedValue({ ok: true, project: decided("project-alpha", "rejected", notes) });
 
     renderQueue();
     const card = screen.getByText("Alpha Room proposal").closest(".wm-approval-card")!;
     fireEvent.click(within(card as HTMLElement).getByRole("button", { name: "Request changes" }));
 
     const dialog = screen.getByRole("dialog");
-    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Swap the decoder." } });
+    const comment = within(dialog).getByRole("textbox", { name: "Comment for the proposer" });
+    fireEvent.keyDown(comment, { key: " " });
+    fireEvent.keyDown(comment, { key: "Enter" });
+    expect(dialog).toBeInTheDocument();
+    fireEvent.change(comment, { target: { value: notes } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Request changes" }));
 
     await waitFor(() => {
       expect(readProjectStore().projects.find((p) => p.id === "project-alpha")?.proposal?.approvalStatus).toBe("rejected");
     });
 
-    expect(readProjectStore().projects.find((p) => p.id === "project-alpha")?.proposal?.approvalComments).toBe("Swap the decoder.");
+    expect(postWingmanJson).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ comment: notes }));
+    expect(readProjectStore().projects.find((p) => p.id === "project-alpha")?.proposal?.approvalComments).toBe(notes);
     expect(readProjectStore().activeProjectId).toBe("project-bravo");
     expect(readProjectStore().projects.map((p) => p.id)).toEqual(["project-alpha", "project-bravo", "project-charlie"]);
   });

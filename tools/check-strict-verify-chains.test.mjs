@@ -146,12 +146,13 @@ describe("strict verify chains", () => {
     expect(problems[0]).toContain("node tools/data-revision-status.mjs");
   });
 
-  it("keeps catalogue data audits out of routine verification", () => {
+  it("checks evidence age in both verification lanes and leaves revision audits opt-in", () => {
     const scripts = JSON.parse(readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")).scripts;
     for (const stage of ["verify", "verify:strict"]) {
       const chain = expandVerifyChain(scripts, stage);
       expect(chain.has("check:visio-stencil")).toBe(true);
-      for (const audit of ["check:competitor-evidence-aging", "check:governance-data", "check:data-maintenance", "check:data-sources"]) {
+      expect(chain.has("check:competitor-evidence-aging")).toBe(true);
+      for (const audit of ["check:governance-data", "check:data-maintenance", "check:data-sources"]) {
         expect(chain.has(audit), audit).toBe(false);
       }
     }

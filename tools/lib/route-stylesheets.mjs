@@ -12,13 +12,12 @@ import path from "node:path";
  * catalogue stay in the legacy file, so a gate that reads "the route overrides"
  * has to read every file below or it will stop seeing rules that moved.
  *
- * `file` order is the order `src/main.tsx` imports them, which is the order the
- * browser applies them in. Page files load after the legacy file, so a rule that
+ * Page files load after the legacy file, so a rule that
  * would flip a tie with a later shared rule is left behind rather than moved.
  */
 export const ROUTE_PAGE_STYLESHEETS = Object.freeze([
   { route: "call-coach", key: "callCoach", segment: "call-coach", file: "wingman-route-call-coach.css", label: "Call Coach" },
-  { route: "compare", key: "compare", segment: "compare", file: "wingman-route-compare.css", label: "Compare" },
+  { route: "compare", key: "compare", segment: "compare", file: "wingman-route-compare.css", label: "Compare", importSite: "src/wingman2/pages/ComparePageNew.tsx" },
   { route: "dashboard", key: "dashboard", segment: "dashboard", file: "wingman-route-dashboard.css", label: "Dashboard" },
   { route: "discovery", key: "discovery", segment: "discovery", file: "wingman-route-discovery.css", label: "Discovery" },
   { route: "glossary", key: "glossary", segment: "glossary", file: "wingman-route-glossary.css", label: "Glossary" },
@@ -32,10 +31,14 @@ export const ROUTE_PAGE_STYLESHEETS = Object.freeze([
 /** The shared remainder: every route block that no single page owns. */
 export const LEGACY_ROUTE_OVERRIDES = "wingman-route-overrides.css";
 
+export const LAZY_ROUTE_STYLESHEETS = Object.freeze(ROUTE_PAGE_STYLESHEETS.filter((page) => page.importSite));
+const EAGER_ROUTE_STYLESHEETS = ROUTE_PAGE_STYLESHEETS.filter((page) => !page.importSite);
+
 /** Route-owned stylesheets in load order, legacy file first. */
 export const ROUTE_STYLESHEETS = Object.freeze([
   LEGACY_ROUTE_OVERRIDES,
-  ...ROUTE_PAGE_STYLESHEETS.map((page) => page.file),
+  ...EAGER_ROUTE_STYLESHEETS.map((page) => page.file),
+  ...LAZY_ROUTE_STYLESHEETS.map((page) => page.file),
 ]);
 
 /**
@@ -48,7 +51,8 @@ export const GOVERNED_MAIN_CSS_IMPORTS = Object.freeze([
   "./wingman2/styles/wingman-layer-reset.css",
   "./wingman2/styles/wingman-layer-layout.css",
   "./wingman2/styles/wingman-layer-components.css",
-  ...ROUTE_STYLESHEETS.map((file) => `./wingman2/styles/${file}`),
+  `./wingman2/styles/${LEGACY_ROUTE_OVERRIDES}`,
+  ...EAGER_ROUTE_STYLESHEETS.map((page) => `./wingman2/styles/${page.file}`),
   "./wingman2/styles/wingman-reference-theme.css",
   "./wingman2/styles/wingman-workflow-theme.css",
   "./wingman2/styles/wingman-polish-navigation.css",
@@ -67,18 +71,15 @@ export const GOVERNED_MAIN_CSS_IMPORTS = Object.freeze([
  * The files allowed to import a stylesheet themselves, repo-relative.
  *
  * `src/main.tsx` is the governed entry: the whole design system, the route
- * overrides and the companion themes all arrive through its import list. The
- * other two are reviewed exceptions — a page whose canvas is only ever mounted
- * on that route, and the diagram surface that ships its own presentation sheet —
- * so "a page must not bring its own CSS" is a rule with a written list rather
- * than a rule with silences. Both readers of that rule (`wm:guard-css` and the
- * page-density report) read this constant, because two copies of the list is how
- * the two stopped agreeing once already.
+ * shared overrides and the companion themes arrive through its import list.
+ * Lazy route and canvas imports have a single owner. The import guard and
+ * page-density report read the same list.
  */
 export const GOVERNED_CSS_IMPORT_SITES = Object.freeze([
   "src/main.tsx",
   "src/wingman2/pages/VideowallBuilderPage.tsx",
   "src/wingman2/components/VisualStudioCanvas.tsx",
+  ...LAZY_ROUTE_STYLESHEETS.map((page) => page.importSite),
 ]);
 
 /** Where the governed CSS files live, relative to the repo root. */

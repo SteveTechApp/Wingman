@@ -4,7 +4,7 @@ import { groupRecommendationChecks, resolveRecommendationCheck } from "./recomme
 describe("recommendation check resolution", () => {
   it.each([
     ["Source count and source connector types", ["sources", "source-connection", "source-device-workflows"]],
-    ["Display/output count and display behaviour", ["primary-display", "displays", "repeater-displays", "display-behaviour"]],
+    ["Display/output count and display behaviour", ["display-roles", "primary-display", "displays", "repeater-displays", "display-behaviour"]],
     ["Resolution, HDR, HDCP and EDID requirement", ["signal-standard"]],
     ["Audio system designed by others; confirm the audio feed", ["audio", "audio-route", "audio-zones", "audio-programme"]],
     ["Installed cable distance and infrastructure path", ["locations-connections", "network-path"]],

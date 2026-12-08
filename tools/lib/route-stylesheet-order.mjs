@@ -10,7 +10,7 @@
  *   - before — the page's own file first, then the rules the shared file still
  *     holds for that same page;
  *   - after — the shared file's copy first, then the page's file, which is the
- *     load order `src/main.tsx` declares.
+ *     load order declared by the shared entry and the lazy route entries.
  *
  * That first arrangement is not a reconstruction of the file before the split;
  * where a moved block sat among the leftovers is no longer in the tree. It is the

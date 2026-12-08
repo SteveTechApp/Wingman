@@ -1,3 +1,4 @@
+import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
 import { laptopConnectionMethods, needsLaptopInputStage } from "./discoveryLaptopConnections";
 import { AVOIP_DISPLAY_THRESHOLD } from "./avoipSizing";
 // Discovery system design.
@@ -163,7 +164,7 @@ function networkNarrativeIsLocal(room: Record<string, unknown>): boolean {
   return allLocal || noNetworkAndLocal;
 }
 
-function decideArchitecture(room: Record<string, unknown>): { architecture: SystemArchitecture; reason: string } {
+function decideArchitecture(room: Record<string, unknown>, wallIsMainSystem?: boolean): { architecture: SystemArchitecture; reason: string } {
   const blob = [
     lower(room.application),
     lower(room.outcome),
@@ -176,7 +177,7 @@ function decideArchitecture(room: Record<string, unknown>): { architecture: Syst
   const displays = parseCount(room.displayCount);
   const sources = parseCount(room.sourceCount);
 
-  if (/video[ -]?wall|led wall/.test(blob)) {
+  if (wallIsMainSystem ?? /video[ -]?wall|led wall/.test(blob)) {
     return { architecture: "video-wall", reason: "The brief describes a video wall or LED wall." };
   }
 
@@ -246,7 +247,10 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   const noNetworkDistribution = discoveryNetworkDistributionExcluded(room);
   const configuredVideowall = asRecord(room.configuredVideowall);
   const configuredLedAnswers = asRecord(configuredVideowall.ledAnswers);
-  const { architecture, reason } = decideArchitecture(room);
+  const displayRoles = readDiscoveryDisplayRoles(brief?.discoveryAnswers ?? {});
+  const roleWalls = displayRoles.filter(role => role.wall);
+  const wallIsMainSystem = displayRoles.length ? roleWalls.length === 1 && displayRoles.length === 1 : undefined;
+  const { architecture, reason } = decideArchitecture(room, wallIsMainSystem);
 
   const slots: SystemSlot[] = [];
   const openQuestions: string[] = [];
@@ -275,6 +279,9 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   const sourceEvidence = sources !== null ? `Sources captured: ${sources}` : "Source count not captured";
   const displayEvidence = displays !== null ? `Displays captured: ${displays}` : "Display count not captured";
 
+  for (const wall of roleWalls) {
+    if (!wallIsMainSystem) openQuestions.push(`Confirm the ${wall.label} processor, input formats and canvas layout as part of the room design.`);
+  }
   if (sources === null) openQuestions.push("How many sources need to reach the screens?");
   if (displays === null) openQuestions.push("How many displays does the room have?");
   if (!noNetworkDistribution && architecture !== "avoip" && displays !== null && displays > AVOIP_DISPLAY_THRESHOLD) {

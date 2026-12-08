@@ -1,216 +1,143 @@
 # Render stand-up runbook: Blueprint launch to verified staging
 
-Exact procedure for standing the Wingman staging deployment up from the
-committed Blueprint — every click, every secret, and the verification that
-makes the result "verified staging" rather than "a URL that opens".
+Use the [Render blueprint](../render.yaml) to stand up staging and verify that
+the frontend can sign in, save workspace projects, and read them after an API
+restart. See [Operations](OPERATIONS.md) for monitoring and recovery after setup.
 
-Ground truth: [`render.yaml`](../render.yaml) (both services, region
-`frankfurt`, `autoDeploy: false`), [`docs/OPERATIONS.md`](OPERATIONS.md)
-(secrets, rotation, monitoring), [`docs/SUPABASE_SETUP.md`](SUPABASE_SETUP.md)
-(database provisioning), [`docs/LAUNCH_DECISION_BRIEF.md`](LAUNCH_DECISION_BRIEF.md)
-(plan/region decisions). After this runbook, day-2 operations live in
-OPERATIONS.md — this document ends at a verified, monitored staging.
+## 0. Prerequisites
 
-## 0. Prerequisites (before opening Render)
+- [ ] GitHub access to the Wingman repository and access to the intended Render workspace.
+- [ ] Approval for the paid API compute plan and 1 GB persistent disk.
+- [ ] `npm run verify` passes on the commit you will deploy. Record the commit hash.
+- [ ] A quota-capped Gemini key if the staging test needs model-backed agents.
 
-- [ ] GitHub access to the Wingman repo — Render deploys from it via OAuth.
-- [ ] A Render account (the Render dashboard org that will own the services).
-- [ ] A Supabase account (one project per environment; do not reuse the local
-      dev project).
-- [ ] `npm run verify` green on the commit you will deploy (OPERATIONS.md
-      quick reference). Note the commit hash — you will match it on screen.
-- [ ] A Gemini API key with a quota cap set, per the launch brief decision
-      (the Blueprint wires `GEMINI_API_KEY`; without a value the service still
-      boots and the Guru runs locally derived).
-- [ ] 30–45 minutes; both Render services build Docker images from scratch on
-      first deploy.
+## 1. Prepare the staging store
 
-## 1. Provision Supabase (10 min)
+The blueprint uses file storage on an attached Render disk. For a fresh staging
+service, Render creates an empty disk. When replacing an existing file-backed
+service, back up the old writable data directory while that instance is still
+available. Restore the backed-up files under the new mounted data directory
+before accepting live edits.
 
-Do this first: the Render creation dialog asks for the Supabase credentials.
+If the existing service uses Supabase, preserve its database configuration
+during the upgrade. See [Supabase setup](SUPABASE_SETUP.md) and
+[storage operations](OPERATIONS.md#3-storage-operations).
 
-1. [supabase.com/dashboard](https://supabase.com/dashboard) → **New project**.
-2. Name: `wingman-staging` (or your convention). **Database password**:
-   generate, and store it in the password manager now — it is shown once.
-   **Region: West EU (London)** or the region closest to your users —
-   Frankfurt Render + a same-region database keeps sync latency low.
-   Plan: Free works for staging; the launch brief recommends Pro (~$25/mo)
-   for anything holding pilot data.
-3. Wait for provisioning (~2 min).
-4. Apply the schema: **SQL Editor** → **New query** → paste the full contents
-   of [`server/migrations/001_initial_schema.sql`](../server/migrations/001_initial_schema.sql)
-   → **Run**. On a fresh database, `002_scope_service_role_policies.sql` is
-   already included — running it again is a safe no-op if unsure.
-5. Collect credentials: **Project Settings** (gear) → **API** → copy
-   - **Project URL** → this is `SUPABASE_URL`
-   - **service_role key** → this is `SUPABASE_SERVICE_ROLE_KEY`
-     (**high-privilege — it bypasses RLS. It goes only into Render's secret
-     store, never into git, chat, or a screenshot.**)
+## 2. Launch the blueprint in Render
 
-## 2. Launch the Blueprint in Render (15 min)
+1. In the Render dashboard, choose **New + → Blueprint**.
+2. Select the Wingman repository and its staging branch. The checked-in
+   blueprint uses `main`. Authorize Render's GitHub app if prompted.
+3. Confirm both services are in **Frankfurt**. `wingman` uses `Dockerfile`
+   and checks `/`. `wingman-api` uses `Dockerfile.server` and checks `/api/ready`.
+4. Confirm the API uses paid compute plan `0.5c-512mb` (Starter) and has a 1 GB
+   disk named `wingman-runtime` mounted at `/var/data/wingman`. The free frontend
+   sends private requests to the paid API. Render requires paid compute for a
+   web service that receives private traffic or attaches a disk.
+   [Render private networking](https://render.com/docs/private-network) ·
+   [Render persistent disks](https://render.com/docs/disks)
+5. Enter the quota-capped `GEMINI_API_KEY` if needed. If Render prompts for a
+   value and the environment uses local agents, enter `SET-ME`.
+6. Click **Apply Services** to deploy both services. The first Docker builds
+   can take several minutes.
 
-1. Render dashboard → **New +** → **Blueprint**.
-2. Select the Wingman repository and the branch (`main` for staging).
-   Authorize Render's GitHub app if prompted.
-3. Render reads `render.yaml` and shows the two services it will create:
-   `wingman` (frontend, Dockerfile, health `/`) and `wingman-api`
-   (Dockerfile.server, health `/api/ready`), region **Frankfurt**.
-4. **Enter the `sync: false` secrets when prompted** — the Blueprint marks
-   these as "set manually", and creation cannot complete without values:
+`autoDeploy: false` keeps Git pushes from deploying automatically. Use
+**Manual Deploy → Deploy latest commit** for a later approved commit, then
+repeat the acceptance checks in §5. A disk-backed API redeploy briefly
+interrupts service while Render transfers the disk to the new instance.
+[Render disk limitations](https://render.com/docs/disks#disk-limitations-and-considerations)
 
-   | Service | Variable | Value |
-   |---|---|---|
-   | wingman-api | `SUPABASE_URL` | from §1 step 5 |
-   | wingman-api | `SUPABASE_SERVICE_ROLE_KEY` | from §1 step 5 |
-   | wingman-api | `GEMINI_API_KEY` | the quota-capped key (or a placeholder like `SET-ME` to be replaced in §3 — the service boots either way) |
+## 3. Verify the environment
 
-5. **Decision point — plan.** The Blueprint commits `plan: free` for both
-   services. Free web services spin down after ~15 minutes idle and cold-start
-   on the next request, which breaks in-flight sessions and makes monitoring
-   noisy. The launch brief recommends **Starter** for any environment a human
-   will use. If approved, change both services to Starter here (or afterwards
-   in each service's **Settings → Instance Type**; a plan change redeploys).
-6. **Confirm region** is Frankfurt (matches the database region choice; the
-   launch brief asks to confirm this explicitly). Change now if not — region
-   is fixed at creation.
-7. Click **Apply Services** (labelled **Apply** in some dashboard versions).
-   Render creates both services and starts the first builds. Expect the first
-   deploy of each to take several minutes (Docker build from scratch).
+Check **Environment** on each service against the table. Batch changes because
+Render can redeploy a service when its environment changes.
 
-> `autoDeploy: false` is deliberate: nothing deploys unless a human clicks
-> **Manual Deploy → Deploy latest commit**. Every later update follows §5.
-
-## 3. Secrets and environment verification (5 min)
-
-Open each service → **Environment** in the left sidebar and verify against
-this table (it is the Blueprint plus what the code reads). Change nothing that
-is already correct; the cross-service values are wired by Render.
-
-| Service | Variable | Expected |
+| Service | Variable | Expected value |
 |---|---|---|
-| wingman-api | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | real values from §1 (masked) |
-| wingman-api | `GEMINI_API_KEY` | real key (replace the §2 placeholder here if used) |
-| wingman-api | `WINGMAN_STORAGE_MODE` | `supabase-tables` |
-| wingman-api | `WINGMAN_STORAGE_FAIL_CLOSED` | `true` — a Supabase outage fails loudly, never silently falls back to a file store |
-| wingman-api | `WINGMAN_CORS_ALLOW_ORIGIN` | auto-wired to the frontend's `RENDER_EXTERNAL_URL` — do not overwrite by hand |
+| wingman-api | `GEMINI_API_KEY` | Quota-capped key for model-backed agents or `SET-ME` for local agents |
+| wingman-api | `WINGMAN_STORAGE_MODE` | `file` for the disk-backed blueprint |
+| wingman-api | `WINGMAN_DATA_DIR` | `/var/data/wingman`, the persistent disk mount |
+| wingman-api | `WINGMAN_STORAGE_FAIL_CLOSED` | `true`, which disables fallback if Supabase is enabled later |
+| wingman-api | `WINGMAN_CORS_ALLOW_ORIGIN` | The frontend's `RENDER_EXTERNAL_URL`, wired by the blueprint |
 | wingman-api | `WINGMAN_SESSION_COOKIE_SECURE` / `WINGMAN_SESSION_COOKIE_SAMESITE` | `true` / `Strict` |
-| wingman-api | `WINGMAN_CSRF_ENFORCE` | `true` — CSRF enforcement is ON from first boot; §6 step 7 proves it |
+| wingman-api | `WINGMAN_CSRF_ENFORCE` | `true` |
 | wingman-api | `NODE_ENV` | `production` |
-| wingman (frontend) | `BACKEND_HOST` / `BACKEND_PORT` | auto-wired from wingman-api |
-| wingman (frontend) | `VITE_WINGMAN_ENABLE_PROJECT_BACKEND_SYNC` | `true` — cross-device project sync (Drill D of the offline UAT needs it) |
-| wingman (frontend) | `VITE_WINGMAN_ENABLE_GURU_EXTERNAL_LOOKUP` | `false` — live web lookup stays off |
+| wingman | `BACKEND_HOST` / `BACKEND_PORT` | The API's private hostname and port, wired by the blueprint |
+| wingman | `VITE_WINGMAN_ENABLE_PROJECT_BACKEND_SYNC` | `true` |
+| wingman | `VITE_WINGMAN_ENABLE_GURU_EXTERNAL_LOOKUP` | `false` |
 
-Any edit here triggers a redeploy of that service — batch your changes.
+Check tracked environment files with `git ls-files -- '.env*'`. Keep real
+credentials in the Render environment settings or the provider's secret store.
 
-Secret hygiene check (OPERATIONS.md pre-launch list): `git ls-files | grep -i env`
-must return only `.env.example`. No secret from this section belongs anywhere
-except Render's Environment tab and the Supabase dashboard.
+## 4. Check first boot
 
-## 4. First boot and the one log line that matters
+1. Record the frontend and API URLs after both deploys finish.
+2. In the API logs, find `storage.mode.resolved`. The default blueprint should
+   report `configured: "file"`, `resolved: "file"`, and `failClosed: true`. An
+   intentionally Supabase-backed staging service should report
+   `supabase-tables` for both mode values.
+3. Confirm the deploy commit shown in Render matches the hash recorded in §0.
 
-1. When both deploys finish, note the URLs: `https://wingman-…onrender.com`
-   (frontend) and `https://wingman-api-…onrender.com` (backend).
-2. wingman-api → **Logs** tab: filter for `storage.mode.resolved`. This is the
-   first thing to check in any storage incident (OPERATIONS.md §4). Expected:
-   `"configured":"supabase-tables","resolved":"supabase-tables","failClosed":true`.
-   If `resolved` shows anything else, stop and fix §3 before continuing —
-   with fail-closed you would instead see write failures, not silent loss.
-3. wingman-api → **Events** tab: confirm the deploy commit hash matches the
-   commit you verified in §0.
+## 5. Verify staging
 
-## 5. Verified staging (the acceptance checks)
+Run these checks before inviting users. Replace `<api>` and `<app>` with
+the API and frontend hostnames.
 
-Run these in order; each has a pass condition. Do not invite users before all
-of them pass. `<api>` is the backend URL, `<app>` the frontend URL.
+1. **Liveness** — `curl https://<api>/api/health` returns HTTP 200 with `status: "ok"`.
+2. **Private proxy and readiness** — `curl https://<app>/api/ready` returns
+   HTTP 200 with `ready: true` and `storageMode: "file"` for the default
+   blueprint. That response passes through Nginx and the private network.
+3. **Frontend** — open `https://<app>/wingman` and confirm the app loads.
+4. **Write path** — create a disposable workspace owner in the staging UI.
+   Save a project with a recognizable name and edit one detail. Wait for the
+   Projects page to report that the project synced to the workspace.
+5. **Restart and independent session** — in `wingman-api`, choose
+   **Manual Deploy → Restart service**. When step 2 passes again, sign in from
+   a fresh browser profile. Find the project and confirm the edited detail.
+   [Render service restart](https://render.com/docs/deploys#restarting-a-service)
+6. **Session controls** — check that the successful save in step 4 used the
+   app's CSRF token and that the session cookie has Secure and SameSite Strict.
+7. **Telemetry readback** — while signed in as the staging workspace owner,
+   confirm the telemetry endpoint loads through the frontend. An empty event
+   list is valid.
+8. **Instance count** — confirm the API runs as one instance. Render attaches
+   each persistent disk to one instance and Wingman's rate limits are per
+   process. See [Operations](OPERATIONS.md#4-monitoring--logging).
 
-1. **Liveness** — `curl https://<api>/api/health` →
-   `{"status":"ok","timestamp":…,"version":…}` (HTTP 200).
-2. **Readiness incl. storage** — `curl https://<api>/api/ready` →
-   `{"ready":true,"timestamp":…,"storageMode":"supabase-tables"}` (HTTP 200).
-   A 503 here means the server cannot reach Supabase: check the project is not
-   paused and the credentials in §3.
-3. **Frontend serves the app** — open `<app>` in a browser: the Wingman UI
-   loads with no console errors. The footer/version shows the deployed commit.
-4. **Write path** — sign up a staging workspace owner through the UI
-   (or `curl -X POST https://<api>/api/wingman/auth/signup -H "Content-Type: application/json" -d '{"name":…,"company":…,"email":…,"password":…}'`).
-   Then confirm in Supabase **Table Editor** that rows appeared in
-   `wingman_users` and `wingman_workspaces` — this proves the write path
-   reaches the database, not just an in-process store.
-5. **Session + project round trip** — sign in, create a project, edit it,
-   reload the page: the project survives (server-authoritative round trip).
-   Sign in on a second browser profile: the project is there too.
-6. **CSRF proof (enforcement is already on)** —
-   - Browser flow: log in and save a project normally. The SPA's fetch wrapper
-     bootstraps `/api/csrf` automatically; normal use must work unaided.
-   - Negative test: with a signed-in session cookie, send a state-changing
-     request without the header —
-     `curl -X POST https://<api>/api/wingman/site-survey/sync -H "Content-Type: application/json" -b "wingman_session=<cookie>" -d '{}'`
-     → expect **403** (CSRF rejection). A 401 instead means the cookie was
-     stale — the app keeps one active session per account, so re-copy a fresh
-     one from the browser. Signup/login are exempt paths, so the negative
-     test must target an authenticated mutating route.
-7. **Telemetry readback** — `curl https://<api>/api/wingman/telemetry` with a
-   session cookie → returns recorded client errors (empty is fine; a 401 means
-   the cookie was not sent).
-8. **Cross-check the known constraint** — rate limiting is per-instance
-   (in-process). One instance of each service exists at this tier; note this
-   in the handover (§7) so nobody scales out without reading OPERATIONS.md §4.
+Record both URLs, the commit hash, the storage mode log line, and the result
+of each check in the launch checklist.
 
-Record: URLs, commit hash, `storage.mode.resolved` line, and the §5 pass
-states — this record is the staging entry in the launch checklist §4.
+## 6. Configure uptime monitoring
 
-## 6. Uptime monitoring (5 min)
+1. In the Render project's notification settings, enable deploy failure and
+   deploy success notifications.
+2. Monitor `https://<app>/api/ready` with an HTTP 200 and `"ready":true` check.
+   This covers the frontend proxy and the API. In file mode the write and
+   restart checks in §5 verify persistence.
+3. Monitor `https://<app>/` for frontend availability. Alert after two
+   consecutive failures and confirm both monitors report healthy.
 
-Render's own health checks (`healthCheckPath`) gate **deploys**, not uptime
-alerting — wire an external monitor for that.
-
-1. **Render notifications**: project → **Notifications** → connect email/Slack
-   and enable **Deploy failed** and **Deploy live** events. This catches build
-   and boot failures immediately.
-2. **External uptime monitor** (UptimeRobot, Better Stack, or equivalent — a
-   free tier suffices):
-   - Monitor 1: `https://<api>/api/ready`, interval 5 min, keyword/string
-     match `"ready":true`. This is the right target: it fails when the server
-     is down **or** storage is unreachable, which is the alert that matters.
-     (The decision brief's "wire monitoring to `/api/health`" is superseded
-     here: `/api/ready` is a superset — same liveness plus storage readiness —
-     and it is the Blueprint's own `healthCheckPath`.)
-   - Monitor 2: `https://<app>/` (HTTP 200) — catches frontend-only outages.
-3. **Alert rule** (OPERATIONS.md §4): page/alert after **2 consecutive failed
-   checks** — one blip is a deploy or a network hiccup, two is an outage.
-4. Verify the monitors are green, then kill nothing: the monitor's own first
-   alert storm is the usual misconfiguration (wrong keyword, HTTP vs HTTPS).
-
-## 7. Handover state (what exists after this runbook)
+## 7. Record the handover
 
 | Artifact | Where |
 |---|---|
-| Frontend URL, backend URL | from §5; also the CORS source of truth |
-| Deployed commit | §0 hash == §4 Events tab |
-| Secrets | Render Environment tabs + Supabase dashboard only; database password in the password manager |
-| Monitoring | Render notifications + two external monitors, 2-fail alert rule |
-| Staging record | §5 pass states, filed with the launch checklist |
+| Frontend and API URLs | §5 staging record |
+| Deployed commit | Render deploy record matched to the §0 hash |
+| Storage | API plan, disk mount and §5 restart result |
+| Secrets | Render Environment tab |
+| Monitoring | Render notifications and external checks from §6 |
 
-Day-2 procedures, all in OPERATIONS.md: key rotation every 90 days (§2),
-storage/backup operations (§3), log signals and per-instance rate-limit
-constraint (§4), incident response (§5), **rehearse rollback once against this
-staging** (§6), CSRF enablement history (§7 — already on here), file-store
-migration (§8 — not needed for a fresh staging database).
+Keep the storage and recovery procedures in [Operations](OPERATIONS.md)
+with the staging record. Production promotion follows the
+[launch checklist](LAUNCH_CHECKLIST.md).
 
-Launch-checklist items this runbook closes: §4 Production Infrastructure
-(Supabase provisioned + schema applied, secrets in the host secret manager,
-Blueprint services healthy, health check wired to an uptime monitor) and the
-staging prerequisites for §3 Feature Smoke and §7 User Acceptance.
+## 8. Troubleshoot
 
-## 8. Troubleshooting (the failures this stand-up actually produces)
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| `storage.mode.resolved` shows `resolved":"file"` (or a warning) | Supabase credentials missing/wrong at boot | Re-check §3 values; redeploy. With `FAIL_CLOSED=true` writes will also fail loudly — fix before proceeding. |
-| `/api/ready` 503 `storage is not ready` | Supabase unreachable or project paused | Supabase dashboard: unpause (free projects pause after inactivity); re-check URL/key; redeploy. |
-| First deploy fails on the frontend | Docker build cache cold / build error | Read the build log; verify locally with `npm run build` on the same commit. |
-| Frontend loads but API calls fail (CORS) | `WINGMAN_CORS_ALLOW_ORIGIN` overwritten by hand | Restore the auto-wired `fromService` value (§3); redeploy. |
-| Login works over HTTP but not HTTPS, or cookies vanish | Cookie flags / origin mismatch | Verify `WINGMAN_SESSION_COOKIE_SECURE=true`, `SameSite=Strict`, and that you are on the exact HTTPS external URL. |
-| A save silently disappears | You are NOT on this deployment (fail-closed forbids it) — or the payload hit the 1 MiB body cap | Check `/api/health/details` and the `storage.upsert.failed` error log; see ADR-0001 §1.3 payload ceiling. |
-| Free plan: the app is slow on first request after idle | Instance spun down | Expected on `free`; upgrade to Starter (§2 step 5) for anything user-facing. |
-| Mutating API calls 403 in the browser after a new deploy | CSRF cookie/token mismatch after a session change | Sign out/in (rebootstraps `/api/csrf`); if persistent, compare `/api/csrf` response with the `X-CSRF-Token` the SPA sends. |
+| Symptom | Check |
+|---|---|
+| Frontend loads but `/api/ready` returns an upstream error | Confirm both services are in the same region and workspace, the API has paid compute, and the frontend uses the private host and port from §3. |
+| Projects disappear after an API restart | Verify the API disk is mounted and `WINGMAN_DATA_DIR` equals its mount path. Check for `runtime/wingman-app-db.json` on the disk and restore the previous store if applicable. |
+| API readiness returns 503 in Supabase mode | Check the configured credentials and database availability. Correct the configuration and deploy it. |
+| Sign-in succeeds but the cookie disappears | Confirm the browser uses the exact frontend HTTPS URL, and check the Secure, SameSite, and origin values from §3. |
+| A project write returns 403 after sign-in | Check CSRF enforcement and that the frontend fetch bootstraps `/api/csrf` before submitting the write. |
+| The frontend responds slowly after an idle period | Check for a cold start on the free frontend tier. The paid API and its disk can stay available during the frontend cold start. |

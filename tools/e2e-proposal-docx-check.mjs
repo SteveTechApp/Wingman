@@ -98,11 +98,12 @@ async function waitForHealth(baseUrl, label, timeoutMs = 30_000) {
 async function walkDiscovery(page) {
   await page.goto(`${UI_BASE}/wingman/discovery`, { waitUntil: "networkidle", timeout: 60_000 });
   const expertView = page.locator(".wm-topbar-mode-toggle").getByTestId("ui-mode-expert");
-  await expertView.click();
   const marketEntry = page.getByTestId("discovery-market-entry");
   await marketEntry.getByTestId("discovery-market-corporate").click();
   await marketEntry.getByTestId("discovery-environment-meeting").click();
-  await page.getByTestId("discovery-essential-capture").waitFor({ state: "visible", timeout: 15_000 });
+  await page.getByRole("button", { name: "Use this template", exact: true }).click();
+  await expertView.click();
+  await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible", timeout: 15_000 });
   await page.getByTestId("discovery-room-builder-toggle").click();
   const wizard = page.getByTestId("discovery-room-wizard");
   await wizard.waitFor({ state: "visible", timeout: 10_000 });

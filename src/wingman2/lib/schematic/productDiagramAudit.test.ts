@@ -4,7 +4,7 @@ import { templateBomToSchematicBrief } from "./templateBomToSchematicBrief";
 import { buildWingmanSchematic } from "./wingmanSchematicEngine";
 import { buildNativeCableSchedule } from "./nativeCableSchedule";
 import { proposalSchematicBrief } from "./proposalSchematicBrief";
-import { technicalConnectionRoute } from "./technicalDrawingLayout";
+import { buildTechnicalDrawingLayout } from "./technicalDrawingLayout";
 import { productNodeKind } from "./schematicProductRules";
 describe("product diagram audit",()=>{
   it("expands a governed kit into three cable runs in the proposal schedule", () => {
@@ -75,7 +75,8 @@ describe("product diagram audit",()=>{
     const eight=buildWingmanSchematic({title:"Eight zones",products:[{sku:"MX-0808-KIT-V2"}],sources:[{label:"HDMI player"}],displays:[{label:"Display",quantity:8}]});
     expect(eight.nodes.filter(n=>n.id.startsWith("kit-rx"))).toHaveLength(8);
     const runs=eight.connections.filter(c=>c.transport==="hdbaset");
-    expect(new Set(runs.map((c,i)=>technicalConnectionRoute(eight,c,i)[1].x)).size).toBe(8);
+    const drawnRuns = buildTechnicalDrawingLayout(eight).connections.filter(({ connection }) => connection.transport === "hdbaset");
+    expect(new Set(drawnRuns.map(({ points }) => points[1].x)).size).toBe(8);
     expect(eight.connections.filter(c=>c.transport==="hdbaset").every(c=>c.maxLengthM===35)).toBe(true);
     const four=buildWingmanSchematic({title:"Four zones",products:[{sku:"MX-0404-KIT"}],displays:[{label:"Display",quantity:4}]});
     expect(four.nodes.filter(n=>n.id.startsWith("kit-rx"))).toHaveLength(3);

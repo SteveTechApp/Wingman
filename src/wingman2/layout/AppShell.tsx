@@ -10,6 +10,7 @@ import {
   routeByPath,
   routeCatalog,
   routeCatalogByKey,
+  SIMPLIFIED_DISCOVERY_LABEL,
   type WingmanRouteKey,
 } from "../app/routeCatalog";
 import { UiModeToggle } from "../components/UiModeToggle";
@@ -222,8 +223,10 @@ export function AppShell({ children }: AppShellProps) {
   const { uiText } = useWingmanLanguage();
 
   const activeRoute = useMemo(() => routeByPath(location.pathname), [location.pathname]);
+  const { isGuided } = useUiMode();
   const isDataManagerRoute = location.pathname.includes("/admin/data-manager");
-  const activeLabel = isDataManagerRoute ? "Data Manager" : activeRoute?.label ?? "Home";
+  const activeLabel = isDataManagerRoute ? "Data Manager"
+    : isGuided && activeRoute?.key === "discovery" ? SIMPLIFIED_DISCOVERY_LABEL : activeRoute?.label ?? "Home";
   const activeSummary = isDataManagerRoute ? "Governed product intelligence" : activeRoute?.summary ?? "WyreStorm technical sales workspace.";
   const activeRouteClass = isDataManagerRoute ? "wm-route-data-manager" : activeRoute ? `wm-route-${activeRoute.segment}` : "wm-route-dashboard";
   const guruSupportCue = activeRoute ? GURU_SUPPORT_BY_ROUTE[activeRoute.key] : undefined;
@@ -248,8 +251,9 @@ export function AppShell({ children }: AppShellProps) {
         : undefined,
     };
   }, [activeRoute?.key, activeSummary]);
-  const { isGuided } = useUiMode();
-  const primaryNav = useMemo(() => consolidatedPrimaryNavKeys.map((key) => routeCatalogByKey[key]), []);
+  const primaryNav = useMemo(() => consolidatedPrimaryNavKeys.map(key => key === "discovery" && isGuided
+    ? { ...routeCatalogByKey[key], navLabel: SIMPLIFIED_DISCOVERY_LABEL }
+    : routeCatalogByKey[key]), [isGuided]);
   // The surveys that still ask for a rep, counted by the same rule the cards
   // use, so the navigation says there is work before the list is opened. The
   // review model is imported on demand: the shell is on every route, so a static

@@ -19,7 +19,7 @@ describe("proposal visual template handoff", () => {
     expect(reviewPage).toContain("buildTemplateProject(template, selectedRows)");
     expect(reviewPage).toContain("upsertStoredProject(project)");
     expect(reviewPage).toContain("routeCatalogByKey.proposalVisuals.path");
-    expect(reviewPage + reviewChrome).toContain("Create visual");
+    expect(reviewChrome).toContain("onClick={proposal.createProposalVisual}");
   });
 
   it("applies the React Flow canvas foundation to the consolidated route", () => {

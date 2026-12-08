@@ -2139,40 +2139,11 @@ function buildHealthPayload() {
 }
 
 
-function allowLocalIntelligenceDraftBypass(req, url) {
-  const enabled = !["0", "false", "off", "no"].includes(
-    String(process.env.WINGMAN_ALLOW_LOCAL_INTELLIGENCE_DRAFT_BYPASS ?? "true").trim().toLowerCase()
-  );
-
-  if (!enabled) {
-    return false;
-  }
-
-  const pathname = String(url?.pathname || "");
-  const allowedPath = [
-    "/api/intelligence/drafts",
-    "/api/intelligence/build-competitor",
-    "/api/intelligence/build-wyrestorm",
-    "/api/intelligence/drafts/status",
-    "/api/governance/live-research/queue",
-    "/api/governance/live-research/approve",
-    "/api/governance/live-research/reject"
-  ].includes(pathname);
-
-  if (!allowedPath) {
-    return false;
-  }
-
-  const remoteAddress = String(req.socket?.remoteAddress || "");
-  const host = String(req.headers?.host || "").toLowerCase();
-
-  return (
-    remoteAddress === "127.0.0.1" ||
-    remoteAddress === "::1" ||
-    remoteAddress === "::ffff:127.0.0.1" ||
-    host.startsWith("127.0.0.1:") ||
-    host.startsWith("localhost:")
-  );
+function allowLocalIntelligenceDraftBypass(req) {
+  return process.env.NODE_ENV === "development" &&
+    process.env.WINGMAN_ALLOW_LOCAL_INTELLIGENCE_DRAFT_BYPASS === "true" &&
+    ["127.0.0.1", "::1"].includes(HOST) &&
+    ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket?.remoteAddress);
 }
 let shuttingDown = false;
 
@@ -2712,6 +2683,13 @@ const ROUTES = [
   },
 ];
 
+const routeKeys = new Set();
+for (const { method, path, pattern } of ROUTES) {
+  const key = `${method} ${path ?? pattern}`;
+  if (routeKeys.has(key)) throw new Error(`Duplicate API route: ${key}`);
+  routeKeys.add(key);
+}
+
 const server = http.createServer(async (req, res) => {
   const method = req.method || "GET";
   const url = new URL(req.url || "/", `http://${req.headers.host || `${HOST}:${PORT}`}`);
@@ -2757,7 +2735,7 @@ const server = http.createServer(async (req, res) => {
 
   // A declared permission gate is enforced uniformly (401 unauth / 403
   // insufficient), unless a local-only bypass explicitly applies.
-  if (!(route.localBypass && allowLocalIntelligenceDraftBypass(req, url))) {
+  if (!(route.localBypass && allowLocalIntelligenceDraftBypass(req))) {
     if (route.permission && !(await requireWingmanPermission(req, res, url, {
       permission: route.permission,
       deniedMessage: route.deniedMessage,

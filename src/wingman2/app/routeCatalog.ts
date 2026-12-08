@@ -116,6 +116,8 @@ export const routeCatalogByKey = Object.fromEntries(
   routeCatalog.map((route) => [route.key, route]),
 ) as Record<WingmanRouteKey, WingmanRoute>;
 
+export const SIMPLIFIED_DISCOVERY_LABEL = "Build a Room";
+
 export const consolidatedPrimaryNavKeys = [
   "dashboard",
   "discovery",

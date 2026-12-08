@@ -1,3 +1,4 @@
+import { displayRoleQuantityField, readDiscoveryDisplayRoles } from "../../lib/discoveryDisplayRoles";
 import { updateRoomPlan } from "../../lib/projectRoomGeometry";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { generateProjectTopologyFromDiscovery, type ProjectTopology } from "../../lib/projectTopology";
@@ -152,8 +153,8 @@ export function normalizeLegacyDiscoveryAnswers(answers: DiscoveryAnswers): Disc
   return next;
 }
 
-/** Keep the legacy source-origin profile in step with the user's concrete
- * source choices while Focused mode hides that overlapping profile question. */
+/** Keep the legacy source-origin profile in step with the recorded device
+ * choices while Focused mode hides that overlapping profile question. */
 export function sourceProfileForDeviceWorkflows(value: unknown): string[] {
   const devices = wmDiscoveryNormaliseAnswerList(value);
   const profile: string[] = [];
@@ -231,7 +232,7 @@ export function reconcileOperationalAnswer(
     visible = new Map(questions.map(question => [question.id, question.options]));
     for (const [key, answer] of Object.entries(next)) {
       const governedOptions = getFullDiscoveryOptions(key);
-      if (!governedOptions.length) continue;
+      if (!governedOptions.length || (key === "displays" && readDiscoveryDisplayRoles(next).length)) continue;
       const allowedOptions = visible.get(key);
       const selected = wmDiscoveryNormaliseAnswerList(answer);
       const remaining = selected.filter(value => allowedOptions?.some(option => option.value === value)
@@ -251,9 +252,13 @@ export function reconcileOperationalAnswer(
   for (const id of ["uc-camera-count", "uc-microphone-count"]) {
     if (!visible.has(id)) delete next[exactField[id]];
   }
+  const activeRoles = new Set(readDiscoveryDisplayRoles(next).map(role => role.value));
+  for (const role of readDiscoveryDisplayRoles(previous)) {
+    if (!activeRoles.has(role.value)) delete next[displayRoleQuantityField(role.value)];
+  }
   const exactDisplayCount = Number(next["display-count-exact"]);
   const displayFeeds = derivedDiscoveryDisplayFeeds(next);
-  if (next["display-count-exact"] &&
+  if (!activeRoles.size && next["display-count-exact"] &&
     (exactDisplayCount < minimumDiscoveryDisplayFeeds(next) || exactDisplayCount > (displayFeeds?.max ?? Infinity))) {
     delete next["display-count-exact"];
   }

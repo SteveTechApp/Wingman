@@ -88,6 +88,11 @@ const child = spawn(process.execPath, ["server/competitor-lookup-server.mjs"], {
   cwd: projectRoot,
   env: {
     ...process.env,
+    HOST: "127.0.0.1",
+    NODE_ENV: "production",
+    WINGMAN_ALLOW_LOCAL_INTELLIGENCE_DRAFT_BYPASS: "true",
+    WINGMAN_SESSION_COOKIE_SECURE: "false",
+    WINGMAN_STORAGE_MODE: "file",
     PORT: String(port),
     WINGMAN_UI_PORT: "3998",
     WINGMAN_DATA_DIR: throwawayDataDir,
@@ -118,8 +123,11 @@ try {
   const unauthChecks = [
     ["POST", "/api/competitor/resolveMatch", { manufacturer: "Extron", model: "IN1608" }],
     ["POST", "/api/competitor-lookup", { brand: "Extron", sku: "IN1608", query: "Extron IN1608" }],
+    ["POST", "/api/wingman/competitor-lookup", { brand: "Extron", sku: "IN1608", query: "Extron IN1608" }],
     ["POST", "/api/compare/match", { input: "Extron IN1608" }],
     ["GET", "/api/wingman/projects"],
+    ["GET", "/api/intelligence/drafts"],
+    ["GET", "/api/governance/live-research/queue"],
   ];
   for (const [method, pathname, body] of unauthChecks) {
     const response = await request(pathname, { method, body });
@@ -129,15 +137,6 @@ try {
       `${response.status} ${JSON.stringify(response.json)?.slice(0, 120)}`,
     );
   }
-
-  // The local-only intelligence draft bypass is a route-table flag: from
-  // loopback, the drafts endpoint is served without a session at all.
-  const draftsBypass = await request("/api/intelligence/drafts");
-  assert(
-    "GET /api/intelligence/drafts (loopback bypass) → 200 {ok:true}",
-    draftsBypass.status === 200 && draftsBypass.json?.ok === true,
-    `${draftsBypass.status} ${JSON.stringify(draftsBypass.json)?.slice(0, 120)}`,
-  );
 
   // --- 3. Unknown routes fall through to the uniform 404 envelope ---
   const missing = await request("/api/does-not-exist");

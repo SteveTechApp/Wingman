@@ -35,6 +35,24 @@ export function wallUsesFloatingWindows(r: WallRequirements): boolean {
     && wallFeedMatchesPictureGoal(r, "multiview-per-panel");
 }
 
+function wallWindowGeometryMode(r: WallRequirements) {
+  if (wallUsesFloatingWindows(r)) return "floating";
+  return r.layout === "custom" && r.customMode !== "floating" ? "fixed" : undefined;
+}
+
+export function wallWindowPositionsForLayout(r: WallRequirements): WallRequirements["windowPositions"] {
+  const mode = wallWindowGeometryMode(r);
+  // Saved fixed layouts with live layers carry a floating window plan.
+  if (!mode || (mode === "fixed" && Object.keys(r.windowLayers ?? {}).length)) return;
+  return r.windowPositions;
+}
+
+export function wallLayoutChangePatch(current: WallRequirements, patch: Partial<WallRequirements>): Partial<WallRequirements> {
+  const next = { ...current, ...patch };
+  if (wallWindowGeometryMode(next) === wallWindowGeometryMode(current) || next.windowPositions !== current.windowPositions) return patch;
+  return { ...patch, windowPositions: undefined, windowLayers: undefined };
+}
+
 export function wallWindowLayer(layer: unknown, fallback: number): number {
   return typeof layer === "number" && Number.isInteger(layer) && layer >= 1 && layer <= FLOATING_WINDOW_LIMIT ? layer : fallback;
 }
@@ -56,13 +74,14 @@ export function wallWindowPlan(r: WallRequirements): Pick<WallRequirements, "win
     return { windowSources: undefined, windowPositions: undefined, windowLayers: undefined };
   }
   const floating = wallUsesFloatingWindows(r);
+  const layoutPositions = wallWindowPositionsForLayout(r);
   const sources: NonNullable<WallRequirements["windowSources"]> = {};
   const positions: NonNullable<WallRequirements["windowPositions"]> = {};
   const layers: NonNullable<WallRequirements["windowLayers"]> = {};
   for (const key of wallWindowKeys(r)) {
     const source = r.windowSources?.[key];
     if (source !== undefined && Number.isInteger(source) && source >= 0) sources[key] = source <= r.sources ? source : 0;
-    const position = r.layout === "custom" || floating ? wallWindowPosition(r.windowPositions?.[key]) : undefined;
+    const position = wallWindowPosition(layoutPositions?.[key]);
     if (position) positions[key] = position;
     const layer = floating ? wallWindowLayer(r.windowLayers?.[key], 0) : 0;
     if (layer) layers[key] = layer;

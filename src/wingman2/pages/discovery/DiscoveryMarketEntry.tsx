@@ -7,22 +7,27 @@ import { roomTemplates } from "../../lib/roomTemplates";
 import { templateImageFor } from "../../lib/templateImages";
 import { templateMatchesMarketFilter } from "../../lib/templateMarkets";
 import { DISCOVERY_MARKETS, DISCOVERY_TEMPLATE_MARKET, getDiscoveryMarket, photoForDiscoveryEnvironment, photoForDiscoveryMarket, RELATED_TEMPLATE_MARKETS } from "./discoveryMarketContext";
+import type { DiscoveryEnvironment, DiscoveryMarket } from "./discoveryMarketContext";
+import { getDiscoveryRoomGuide } from "./discoveryRoomGuide";
+import { DiscoveryTemplatePreview } from "./DiscoveryTemplatePreview";
 
 type Props = {
   allowTemplates?: boolean;
   prioritizeEnvironments?: boolean;
+  templateFirst?: boolean;
   marketId: string;
   environmentId: string;
   onMarketChange: (marketId: string) => void;
-  onEnvironmentSelect: (environmentId: string, suggestedApplication?: string, description?: string) => void;
+  onEnvironmentSelect: (environmentId: string, suggestedApplication?: string, description?: string, marketId?: string) => void;
   onCancel?: () => void;
 };
 
-export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironments = false, marketId, environmentId, onMarketChange, onEnvironmentSelect, onCancel }: Props) {
+export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironments = false, templateFirst = false, marketId, environmentId, onMarketChange, onEnvironmentSelect, onCancel }: Props) {
   const [query, setQuery] = useState("");
   const [otherDescription, setOtherDescription] = useState("");
   const [describingOther, setDescribingOther] = useState(false);
   const [designingCustom, setDesigningCustom] = useState(false);
+  const [preview, setPreview] = useState<{ market: DiscoveryMarket; environment: DiscoveryEnvironment }>();
   const customTemplates = useCustomRoomTemplates();
   const market = getDiscoveryMarket(marketId);
   const relatedMarkets = RELATED_TEMPLATE_MARKETS[marketId] ?? [];
@@ -44,34 +49,80 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
       </article>
     ))}
   </div>;
-  const visibleMarkets = DISCOVERY_MARKETS.filter((item) =>
-    `${item.label} ${item.environments.map((environment) => environment.label).join(" ")}`
-      .toLowerCase().includes(query.trim().toLowerCase()),
+  const searchTerms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = (value: string) => searchTerms.every(term => value.toLowerCase().includes(term));
+  const matchingRooms = prioritizeEnvironments && searchTerms.length > 0
+    ? DISCOVERY_MARKETS.filter(item => item.id !== "other").flatMap(item => item.environments.flatMap(environment => {
+      const room = `${item.label} ${environment.label} ${environment.cue}`;
+      if (matches(room)) return [{ market: item, environment }];
+      const template = templateFirst ? getDiscoveryRoomGuide(item.id, environment.id)?.template : undefined;
+      return template && matches(`${room} ${template.name} ${template.summary}`) ? [{ market: item, environment }] : [];
+    })).sort((left, right) => Number(matches(right.environment.label)) - Number(matches(left.environment.label)))
+    : [];
+  const visibleMarkets = DISCOVERY_MARKETS.filter(item => matches(item.label) || (
+    matchingRooms.length === 0 && item.environments.some(environment => matches(`${item.label} ${environment.label}`))
+  ));
+  const previewGuide = preview && getDiscoveryRoomGuide(preview.market.id, preview.environment.id);
+  const marketSearch = <label className="wm-discovery-market-entry__search">
+    <Search size={18} aria-hidden="true" />
+    <input aria-label="Filter market and room examples" value={query} onChange={(event) => setQuery(event.target.value)}
+      placeholder={templateFirst ? "Search by room or purpose…" : "Find a market or room type…"} autoComplete="off" />
+  </label>;
+  const startBlank = <button type="button"
+    className={templateFirst ? "wm-ui-button wm-ui-button-secondary" : "wm-discovery-market-entry__custom"}
+    data-testid="discovery-start-blank-design"
+    onClick={() => onEnvironmentSelect("custom-room", undefined, "Custom room design — no market or template assumptions.")}>
+    {templateFirst ? "Start with room questions" : "Start with a blank AV design"} <ArrowRight size={17} aria-hidden="true" />
+  </button>;
+  const renderRoom = (roomMarket: DiscoveryMarket, environment: DiscoveryEnvironment, searchResult = false) => (
+    <button type="button" key={`${roomMarket.id}/${environment.id}`} data-testid={`discovery-environment-${environment.id}`}
+      className="wm-discovery-market-entry__photo" aria-pressed={marketId === roomMarket.id && environmentId === environment.id}
+      onClick={() => {
+        if (environment.id === "other") setDescribingOther(true);
+        else if (templateFirst && getDiscoveryRoomGuide(roomMarket.id, environment.id)) setPreview({ market: roomMarket, environment });
+        else if (searchResult) onEnvironmentSelect(environment.id, environment.suggestedApplication, undefined, roomMarket.id);
+        else onEnvironmentSelect(environment.id, environment.suggestedApplication);
+      }}>
+      <img src={photoForDiscoveryEnvironment(roomMarket.id, environment.id)} alt="" loading="lazy" />
+      <strong>{environment.label}</strong>
+      <ArrowRight size={17} aria-hidden="true" />
+      <span>{searchResult && `${roomMarket.label} · `}{environment.cue}</span>
+    </button>
+  );
+
+  if (preview && previewGuide) return (
+    <DiscoveryTemplatePreview guide={previewGuide} market={preview.market} onBack={() => setPreview(undefined)}
+      onUse={() => {
+        onEnvironmentSelect(preview.environment.id, preview.environment.suggestedApplication, undefined, preview.market.id);
+        setPreview(undefined);
+      }} />
   );
 
   return (
     <section className="wm-discovery-market-entry wm-ui-card" aria-label="Opportunity context" data-testid="discovery-market-entry">
       <div className="wm-discovery-market-entry__heading">
-        <span className="wm-discovery-market-entry__eyebrow">Room design</span>
-        <h2>{market ? (showTemplateStart ? `How would you like to start in ${market.label}?` : `Where in ${market.label} will AV be used?`) : "Where will the AV be used?"}</h2>
-        <p>{market
-          ? (showTemplateStart ? "Start with a pre-built template for a familiar setup, or describe the customer's environment for a custom design." : "Choose the closest environment. Wingman will use its typical functions and equipment to guide the questions for your room.")
-          : "Choose a market or room type for relevant examples, or start blank and define the space yourself."}</p>
+        {!templateFirst && <span className="wm-discovery-market-entry__eyebrow">Room design</span>}
+        <h2>{templateFirst ? (market ? `Choose a room in ${market.label}` : "Start with a room template")
+          : market ? (showTemplateStart ? `How would you like to start in ${market.label}?` : `Where in ${market.label} will AV be used?`) : "Where will the AV be used?"}</h2>
+        <p>{templateFirst
+          ? (market ? "Choose the room that comes closest to what the customer wants to do." : "Find a starting point by room name or browse by market.")
+          : market
+          ? (showTemplateStart ? "Start with a pre-built template for a familiar setup, or describe the customer's environment for a custom design." : "Choose the closest room type to get questions and choices for that space.")
+          : "Search for a room type or browse by market. You can also start with a blank design."}</p>
       </div>
 
       {!market ? (
         <>
-          <div className="wm-discovery-market-entry__start-options">
-            <button type="button" className="wm-discovery-market-entry__custom" data-testid="discovery-start-blank-design"
-              onClick={() => onEnvironmentSelect("custom-room", undefined, "Custom room design — no market or template assumptions.")}>
-              Start with a blank AV design <ArrowRight size={17} aria-hidden="true" />
-            </button>
-            <span className="wm-discovery-market-entry__or">or browse examples</span>
-            <label className="wm-discovery-market-entry__search">
-              <Search size={18} aria-hidden="true" />
-              <input aria-label="Filter market and room examples" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a market or room type…" autoComplete="off" />
-            </label>
+          <div className="wm-discovery-market-entry__start-options" data-template-first={templateFirst || undefined}>
+            {templateFirst ? <>{marketSearch}{startBlank}</> : <>
+              {startBlank}
+              <span className="wm-discovery-market-entry__or">or find a room type</span>
+              {marketSearch}
+            </>}
           </div>
+          {matchingRooms.length > 0 && <div className="wm-discovery-market-entry__grid" role="group" aria-label="Matching room types">
+            {matchingRooms.map(({ market: item, environment }) => renderRoom(item, environment, true))}
+          </div>}
           <div className="wm-discovery-market-entry__grid">
             {visibleMarkets.map((item) => (
               <button type="button" key={item.id} data-testid={`discovery-market-${item.id}`} className="wm-discovery-market-entry__photo"
@@ -83,11 +134,11 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
               </button>
             ))}
           </div>
-          {visibleMarkets.length === 0 && <p role="status">No matching market. Try another term or choose Other / not sure.</p>}
+          {visibleMarkets.length === 0 && matchingRooms.length === 0 && <p role="status">No matching room type or market. Try another term or start with a blank design.</p>}
         </>
       ) : (
         <>
-          <button type="button" className="wm-discovery-market-entry__back" onClick={() => { setDesigningCustom(false); onMarketChange(""); }}>
+          <button type="button" className="wm-discovery-market-entry__back" onClick={() => { setDesigningCustom(false); setDescribingOther(false); setOtherDescription(""); setQuery(""); onMarketChange(""); }}>
             <ArrowLeft size={16} aria-hidden="true" /> Change market
           </button>
           {showTemplateStart && (
@@ -101,15 +152,7 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
             </div>
           )}
           {showEnvironments && <div className="wm-discovery-market-entry__grid">
-            {market.environments.map((environment) => (
-              <button type="button" key={environment.id} data-testid={`discovery-environment-${environment.id}`} className="wm-discovery-market-entry__photo" aria-pressed={environmentId === environment.id}
-                onClick={() => environment.id === "other" ? setDescribingOther(true) : onEnvironmentSelect(environment.id, environment.suggestedApplication)}>
-                <img src={photoForDiscoveryEnvironment(marketId, environment.id)} alt="" loading="lazy" />
-                <strong>{environment.label}</strong>
-                <ArrowRight size={17} aria-hidden="true" />
-                <span>{environment.cue}</span>
-              </button>
-            ))}
+            {market.environments.map(environment => renderRoom(market, environment))}
             {market.id !== "other" && (
               <button type="button" className="wm-discovery-market-entry__photo"
                 onClick={() => setDescribingOther(true)}>

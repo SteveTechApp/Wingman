@@ -14,6 +14,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   (`.compare-verdict-lead--X .compare-verdict-lead__banner`), not a compound.
 - Compare/verdict styling lives in `wingman-workflow-theme.css` scoped under
   `html[data-wingman-route="compare"]`.
+- Release acceptance compares the competitor review register with the current
+  engine and committed decision baseline. The register names the models whose
+  lead SKU or decision type changed so a reviewer can check their evidence.
 - The page entry is being emptied into `src/wingman2/pages/compare/` the way the
   proposal wizard was: pure logic leaves, React stays. `compareProductTaxonomy`
   owns the tag vocabulary and its class/role/transport inference,

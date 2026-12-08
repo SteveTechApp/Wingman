@@ -45,9 +45,38 @@ export function discoveryScaleIsInferred(answers: DiscoveryAnswers): boolean {
 
 export function keepExplicitDiscoveryAnswer(answers: DiscoveryAnswers, field: string): DiscoveryAnswers {
   const key = inferenceKey(field);
-  if (!Object.hasOwn(answers, key)) return answers;
+  const siteCoverage = field === "scale" && Object.hasOwn(answers, "site-derived-scale");
+  if (!Object.hasOwn(answers, key) && !siteCoverage) return answers;
   const next = { ...answers };
   delete next[key];
+  if (siteCoverage) delete next["site-derived-scale"];
+  return next;
+}
+
+export function applyExpertDiscoveryRoomContext(answers: DiscoveryAnswers, marketId: string, environmentId: string): DiscoveryAnswers {
+  const purpose = getDiscoveryEnvironment(marketId, environmentId)?.suggestedApplication;
+  const knownUse = answers.opportunity && answers.opportunity !== "not-sure";
+  if (knownUse || !purpose || !["meeting-room", "classroom", "hospitality"].includes(purpose)) return answers;
+  return { ...answers, opportunity: purpose, [inferenceKey("opportunity")]: purpose };
+}
+
+export function applyRecordedSiteCoverage(answers: DiscoveryAnswers): DiscoveryAnswers {
+  const count = Number(answers["physical-space-count"]);
+  const validCount = Number.isInteger(count) && count > 0;
+  const features = [answers["physical-space-features"]].flat();
+  const existingSingle = !discoveryScaleIsInferred(answers) && typeof answers.scale === "string"
+    && ["single-room", "single-small-room", "single-large-room", "single-venue-area"].includes(answers.scale);
+  const scale = features.includes("AV spans floors or buildings") ? "building-wide"
+    : (validCount && count > 1) || features.includes("Multiple rooms or zones") ? "multi-room"
+      : validCount ? existingSingle ? String(answers.scale) : "single-room" : undefined;
+  if (!scale && (!answers["site-derived-scale"] || answers.scale !== answers["site-derived-scale"])) return answers;
+  if (existingSingle && scale === answers.scale) return answers;
+  const next = { ...keepExplicitDiscoveryAnswer(answers, "scale") };
+  delete next["venue-scale-from-purpose"];
+  if (scale) {
+    next.scale = scale;
+    next["site-derived-scale"] = scale;
+  } else delete next.scale;
   return next;
 }
 
@@ -145,17 +174,21 @@ const space = (id: string, label: string, cue: string, suggestedApplication?: st
 
 export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   { id: "corporate", label: "Corporate & enterprise", environments: [
+    space("huddle", "Huddle room or small meeting room", "Quick meetings, screen sharing and calls from laptops or a room system.", "meeting-room"),
     space("meeting", "Meeting or boardroom", "Check collaboration, laptop access and room control.", "meeting-room"),
     space("divisible", "Divisible meeting room", "Check separate and combined operation, AV routes and conferencing host ownership.", "meeting-room"),
     space("training", "Training or presentation room", "Check instructor inputs, hybrid participation and display feeds.", "meeting-room"),
     space("town-hall", "Town hall or auditorium", "Check presentation, overflow and live-stream destinations.", "av-over-ip"),
+    space("reception", "Reception or office lobby", "Visitor information, welcome screens and shared announcements.", "hospitality"),
     space("operations", "Operations or security centre", "Check operator sources, shared displays and availability.", "av-over-ip"),
     space("campus", "Multi-floor or campus distribution", "Check source sharing, network ownership and local control.", "av-over-ip"),
   ] },
   { id: "education", label: "Education & higher education", environments: [
     space("classroom", "Classroom or teaching space", "Check lectern sources, student visibility and room audio.", "classroom"),
     space("lecture", "Lecture theatre", "Check capture, overflow, confidence displays and accessibility.", "classroom"),
+    space("school-hall", "School assembly or multipurpose hall", "Assemblies, presentations, microphones and a main audience screen.", "classroom"),
     space("simulation", "Simulation or specialist lab", "Check multiple workstations, live feeds and observation.", "av-over-ip"),
+    space("esports", "Esports or gaming lab", "Player stations, spectator screens and optional live production.", "av-over-ip"),
     space("campus", "Campus-wide distribution", "Check shared sources, AV VLAN and IT ownership.", "av-over-ip"),
   ] },
   { id: "government", label: "Government & public sector", environments: [
@@ -184,17 +217,22 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   ] },
   { id: "healthcare", label: "Healthcare", environments: [
     space("teaching", "Clinical teaching or simulation", "Check demonstration sources, observation and recording.", "classroom"),
+    space("imaging", "Clinical imaging or case review room", "Share detailed images and agree who can see them.", "meeting-room"),
+    space("observation", "Clinical observation room", "Agree which live procedure feeds observers can view and where.", "av-over-ip"),
     space("consultation", "Consultation or meeting room", "Check collaboration, privacy and device ownership.", "meeting-room"),
     space("coordination", "Coordination or command room", "Check shared operational views and availability.", "av-over-ip"),
     space("public", "Waiting-area information", "Check content zones and scheduling.", "hospitality"),
   ] },
   { id: "hospitality", label: "Hospitality & leisure", environments: [
     space("sports", "Bar or sports venue", "Check simultaneous feeds, zones and staff control.", "hospitality"),
+    space("restaurant", "Restaurant or dining area", "Guest screens, background music and staff control.", "hospitality"),
     space("hotel", "Hotel or conference venue", "Check room changes, event sources and distribution.", "hospitality"),
+    space("cinema", "Private cinema or screening room", "Film playback, the main screen and the cinema sound system.", "hospitality"),
     space("guest", "Guest or public areas", "Check signage, entertainment and audio zones.", "hospitality"),
   ] },
   { id: "retail", label: "Retail", environments: [
     space("store", "Store displays and signage", "Check content scheduling and display zones.", "hospitality"),
+    space("menu-boards", "Quick-service restaurant or digital menu boards", "Menu players, counter screens and changes by time of day.", "hospitality"),
     space("experience", "Experience or demonstration area", "Check interactive sources and staff control.", "video-wall"),
     space("estate", "Multi-site retail estate", "Check content ownership and local versus central control.", "av-over-ip"),
   ] },
@@ -206,16 +244,20 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   { id: "venues", label: "Venues, sport & worship", environments: [
     space("arena", "Arena or stadium", "Check many display zones and live sources.", "av-over-ip"),
     space("auditorium", "Auditorium or worship space", "Check live presentation, overflow and recording.", "av-over-ip"),
+    space("worship", "Chapel or sanctuary", "Lyrics, readings and service audio, with overflow or livestreaming if required.", "classroom"),
     space("event", "Event or performance space", "Check changing sources, operator control and displays.", "video-wall"),
   ] },
   { id: "broadcast", label: "Broadcast & media", environments: [
     space("studio", "Studio or production suite", "Check live source routing and monitoring.", "av-over-ip"),
+    space("podcast", "Podcast or content studio", "Microphones, cameras, playback, recording and optional livestreaming.", "av-over-ip"),
     space("gallery", "Production gallery", "Check operator views, multiview and latency.", "av-over-ip"),
     space("newsroom", "Newsroom display environment", "Check live feeds and content control.", "video-wall"),
+    space("edit-review", "Edit suite or client review room", "Choose which edit stations and media players feed the review screen.", "meeting-room"),
   ] },
   { id: "residential", label: "Residential", environments: [
     space("living", "Living or entertainment room", "Check source sharing and simple control.", "meeting-room"),
     space("whole-home", "Whole-home distribution", "Check zones, source sharing and infrastructure.", "av-over-ip"),
+    space("home-office", "Home office or study", "Work laptop sharing, a local display and calls when needed.", "meeting-room"),
   ] },
   { id: "other", label: "Other / not sure", environments: [
     space("other", "Describe the environment", "Capture the customer's words; Wingman will work from the technical needs."),
@@ -258,11 +300,23 @@ export function photoForDiscoveryMarket(marketId: string): string {
   return `/template-photos/${MARKET_PHOTOS[marketId] ?? MARKET_PHOTOS.other}`;
 }
 
-// Two environments have no dedicated space photo yet; the scenes below are the
-// closest existing image and keep every environment visually distinct.
+// Use the corresponding reference scene where there is no dedicated space photo.
 const ENVIRONMENT_PHOTO_FALLBACKS: Record<string, string> = {
+  "corporate/huddle": "scene-corporate-huddle-apollo.jpg",
   "corporate/divisible": "discovery-boardroom-v2.jpg",
   "corporate/training": "photo-flexible-learning.jpg",
+  "corporate/reception": "scene-corporate-reception-townhall-networkhd100.jpg",
+  "education/school-hall": "scene-education-school-hall-hdbaset-projector.jpg",
+  "education/esports": "scene-education-esports-media-lab-networkhd500.jpg",
+  "healthcare/imaging": "scene-healthcare-mdt-imaging-review-networkhd500.jpg",
+  "healthcare/observation": "scene-healthcare-theatre-observation-networkhd500.jpg",
+  "hospitality/restaurant": "scene-hospitality-restaurant-bar-matrix.jpg",
+  "hospitality/cinema": "scene-hospitality-private-cinema-screening-room-matrix.jpg",
+  "retail/menu-boards": "scene-retail-qsr-menu-boards-networkhd100.jpg",
+  "venues/worship": "scene-worship-small-sanctuary-hdbaset.jpg",
+  "broadcast/podcast": "scene-broadcast-podcast-content-studio-ndi-networkhd500.jpg",
+  "broadcast/edit-review": "scene-broadcast-edit-review-matrix.jpg",
+  "residential/home-office": "scene-residential-home-office-byod.jpg",
 };
 
 export function photoForDiscoveryEnvironment(marketId: string, environmentId: string): string {

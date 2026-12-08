@@ -1,0 +1,658 @@
+[
+  {
+    "manufacturer": "Airtame",
+    "sku": "Airtame 2"
+  },
+  {
+    "manufacturer": "Airtame",
+    "sku": "Airtame Hub"
+  },
+  {
+    "manufacturer": "AMX",
+    "sku": "DVX-2265-4K"
+  },
+  {
+    "manufacturer": "AMX",
+    "sku": "DXL-RX-4K60"
+  },
+  {
+    "manufacturer": "AMX",
+    "sku": "NMX-DEC-N2322"
+  },
+  {
+    "manufacturer": "AMX",
+    "sku": "NMX-DEC-N2422A"
+  },
+  {
+    "manufacturer": "AMX",
+    "sku": "NMX-ENC-N2312"
+  },
+  {
+    "manufacturer": "AMX",
+    "sku": "NMX-ENC-N2412A"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-HDR-H2H-44MA"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OME-MS42"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OME-SW32"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OME-TX11-WP"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OMNI-111"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OMNI-112"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OMNI-121"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OMNI-122"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OMNI-311"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-OMNI-324"
+  },
+  {
+    "manufacturer": "Atlona",
+    "sku": "AT-UHD-PRO3-88M"
+  },
+  {
+    "manufacturer": "AVPro Edge",
+    "sku": "AC-DA12-AUHD-GEN2"
+  },
+  {
+    "manufacturer": "AVPro Edge",
+    "sku": "AC-MX-42X"
+  },
+  {
+    "manufacturer": "AVPro Edge",
+    "sku": "AC-MX-44HDBT"
+  },
+  {
+    "manufacturer": "AVPro Edge",
+    "sku": "MXNet-10G-TCVR"
+  },
+  {
+    "manufacturer": "AVPro Edge",
+    "sku": "MXNet-1G-D"
+  },
+  {
+    "manufacturer": "AVPro Edge",
+    "sku": "MXNet-1G-E"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "C-10"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "C-5"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CLICKSHARE-BAR-PRO"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CLICKSHARE-C-10"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CLICKSHARE-CX-20"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CLICKSHARE-CX-30"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CS-100"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CS-100 Huddle"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CX-20"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CX-20 Gen2"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CX-30"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CX-30 Gen2"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CX-50"
+  },
+  {
+    "manufacturer": "Barco",
+    "sku": "CX-50 Gen2"
+  },
+  {
+    "manufacturer": "Binary",
+    "sku": "B-660-MTRX-4x4"
+  },
+  {
+    "manufacturer": "BirdDog",
+    "sku": "MAKI ULTRA"
+  },
+  {
+    "manufacturer": "BirdDog",
+    "sku": "X1 30x"
+  },
+  {
+    "manufacturer": "Black Box",
+    "sku": "MCXG2DC01"
+  },
+  {
+    "manufacturer": "Black Box",
+    "sku": "MCXG2DF01"
+  },
+  {
+    "manufacturer": "Black Box",
+    "sku": "MCXG2EC01"
+  },
+  {
+    "manufacturer": "Black Box",
+    "sku": "MCXG2EF01"
+  },
+  {
+    "manufacturer": "Black Box",
+    "sku": "MCXG2TD11"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "C44-KIT"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "C88CS"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "HMX44-18G-KIT"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "HMX88-18G-KIT"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP200UHD-RX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP200UHD-TX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP250UHD-RX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP250UHD-TX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP300UHD-RX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP300UHD-TX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP350UHD-RX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP350UHD-TX"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "IP510UHD-TZ"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "MX44VW"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "PLA88CS"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "SW41AB-V2"
+  },
+  {
+    "manufacturer": "Blustream",
+    "sku": "WMF72"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "AM-3200-WF-I"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-MD8X8"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-MD8X8-CPU3"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-NVX-350"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-NVX-351"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-NVX-360"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-NVX-363"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-NVX-384"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-NVX-D30"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "DM-NVX-E30"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "HD-DA2-4KZ-E"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "HD-MD4X2-4KZ-E"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "HD-RX-4K-510-C-E"
+  },
+  {
+    "manufacturer": "Crestron",
+    "sku": "UC-SB1-CAM-FLEX"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "EL-42M-PIP"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "EL-44M-VW"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "INX-HDMI"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "IP-7000C-TX"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "IP-7000RX"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "OR-32SDMI"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "OR-32USBC-4K22"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "OR-44-4K22"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "OR-88U-4K22"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "OUTX-HDMI"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "PUV-2608TX"
+  },
+  {
+    "manufacturer": "CYP",
+    "sku": "PUV-44XPL-AVLC-KIT"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "DTP CROSSPOINT 84"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "DTP CROSSPOINT 84 4K"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "DTP T USW 233"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "DTP2 R 211"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "DTP3 CROSSPOINT 42"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "FOX3 SR 201"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "IN1804"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV 10E 501"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV 10SD 501"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV D 121"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV E 101"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV E 121"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV E 501"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV SD 121"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "NAV SD 501"
+  },
+  {
+    "manufacturer": "Extron",
+    "sku": "SHARELINK-PRO-1100"
+  },
+  {
+    "manufacturer": "HDANYWHERE",
+    "sku": "MHUB44100A"
+  },
+  {
+    "manufacturer": "HDANYWHERE",
+    "sku": "MHUBPRO24440"
+  },
+  {
+    "manufacturer": "HDANYWHERE",
+    "sku": "MHUBPRO288100"
+  },
+  {
+    "manufacturer": "HDANYWHERE",
+    "sku": "MHUBU41140"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "MC-RX1"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "MC-RX2"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "MC-TX1"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "MC-TX2"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "MC-TX3"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "MC-TXWP1"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "UL-508POE"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "UL-518AVP"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "UL-717WP2"
+  },
+  {
+    "manufacturer": "Just Add Power",
+    "sku": "UL-747POE"
+  },
+  {
+    "manufacturer": "Kramer",
+    "sku": "VIA-GO2"
+  },
+  {
+    "manufacturer": "Kramer",
+    "sku": "VM-4H2"
+  },
+  {
+    "manufacturer": "Kramer",
+    "sku": "VS-42H2"
+  },
+  {
+    "manufacturer": "Kramer",
+    "sku": "VS-44DT"
+  },
+  {
+    "manufacturer": "Kramer",
+    "sku": "VS-44H2A"
+  },
+  {
+    "manufacturer": "Kramer",
+    "sku": "VS-66H2"
+  },
+  {
+    "manufacturer": "Kramer",
+    "sku": "VS-88H2A"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "DA2-HDMI"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "MMX4x2-HDMI"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "MMX6x2-HT200"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "MMX6x2-HT210"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "MMX8x4-HT400MC"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "MMX8x4-HT420M"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "UCX-1x1-C40"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "UCX-2x2-H40"
+  },
+  {
+    "manufacturer": "Lightware",
+    "sku": "UCX-4x2-HC40"
+  },
+  {
+    "manufacturer": "Logitech",
+    "sku": "Rally Bar"
+  },
+  {
+    "manufacturer": "Logitech",
+    "sku": "Rally Bar Mini"
+  },
+  {
+    "manufacturer": "Marshall",
+    "sku": "CV420-30X-IP"
+  },
+  {
+    "manufacturer": "Mersive",
+    "sku": "Solstice Pod Gen3"
+  },
+  {
+    "manufacturer": "Poly",
+    "sku": "Poly Studio X32"
+  },
+  {
+    "manufacturer": "Poly",
+    "sku": "Poly Studio X52"
+  },
+  {
+    "manufacturer": "Poly",
+    "sku": "Poly Studio X72"
+  },
+  {
+    "manufacturer": "Sony",
+    "sku": "SRG-300H"
+  },
+  {
+    "manufacturer": "Sony",
+    "sku": "SRG-XP1"
+  },
+  {
+    "manufacturer": "SY Electronics",
+    "sku": "APOLLO-42"
+  },
+  {
+    "manufacturer": "SY Electronics",
+    "sku": "MSU-44-18G"
+  },
+  {
+    "manufacturer": "SY Electronics",
+    "sku": "MUHDBT-44P"
+  },
+  {
+    "manufacturer": "SY Electronics",
+    "sku": "WIZARD-4"
+  },
+  {
+    "manufacturer": "SY Electronics",
+    "sku": "XCALIBUR-44"
+  },
+  {
+    "manufacturer": "Turtle AV",
+    "sku": "BOARDROOM BUDDIES"
+  },
+  {
+    "manufacturer": "Visionary",
+    "sku": "D5200"
+  },
+  {
+    "manufacturer": "Visionary",
+    "sku": "E5200"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZUHD60-1E"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZUHD60-2D"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZUHD60-2EMP"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZY-4K-DEC"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZY-4K-ENC"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZyPer4K Decoder"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZyPer4K Encoder"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZyPerUHD Decoder"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZyPerUHD Encoder"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZyPerUHD60 Decoder"
+  },
+  {
+    "manufacturer": "ZeeVee",
+    "sku": "ZyPerUHD60 Encoder"
+  }
+]

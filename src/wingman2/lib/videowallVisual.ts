@@ -12,7 +12,7 @@ import {
 } from "./videowallOptions";
 import { FIXED_WINDOW_LIMIT, wallLedProcessorInputCount, wallWindowsPerDisplay } from "./wallFeedCapabilities";
 import { wallPhysicalSize, type WallPhysicalSize } from "./wallPhysicalSize";
-import { wallUsesFloatingWindows, wallWindowKey, wallWindowLayer, wallWindowPosition, type WallWindowPosition } from "./wallWindowPlan";
+import { wallUsesFloatingWindows, wallWindowKey, wallWindowLayer, wallWindowPosition, wallWindowPositionsForLayout, type WallWindowPosition } from "./wallWindowPlan";
 
 /**
  * Geometry for the wall elevation drawing. The component owns the SVG; this
@@ -262,6 +262,7 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
 
   const sources = Math.max(1, Math.round(Number(r.sources) || 1));
   const floating = wallUsesFloatingWindows(r);
+  const positions = wallWindowPositionsForLayout(r);
   const windows: WallVisualWindow[] = Array.from({ length: count }, (_, index) => {
     const panel = isIndependent ? Math.floor(index / perDisplay) : 0;
     const slot = isIndependent ? index % perDisplay : index;
@@ -276,7 +277,7 @@ export function wallVisualLayout(r: WallRequirements): WallVisualLayout {
       key,
       panel,
       slot,
-      position: r.layout === "custom" || floating ? wallWindowPosition(r.windowPositions?.[key]) : undefined,
+      position: wallWindowPosition(positions?.[key]),
       layer: floating ? wallWindowLayer(r.windowLayers?.[key], slot + 1) : undefined,
       output: floating && isIndependent ? { columns, rows, column: panel % columns, row: Math.floor(panel / columns) } : undefined,
       column,

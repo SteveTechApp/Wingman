@@ -168,6 +168,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   network's capability and assign windows per display. In an NHD-150-RX
   floating layout, drag a window inside its output, drag the selected window's
   lower-right handle to resize it, or use the position and size sliders.
+  The example names the selected design. Switching from floating to fixed
+  placement starts with the fixed window grid and keeps the source assignments.
+  A linked or saved fixed wall carrying floating layers also opens on that
+  grid. Fixed positions authored for the current design are saved and can be
+  reset from Window position and size.
   Layer 1 is the back layer. Put a window in a higher layer to cover the ones
   behind it. Each separately fed LCD has its own window bounds and layers.
   Sample content shows the actual picture a source could carry, such as a
@@ -225,7 +230,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   destinations and names the route rather than the way the manifest's `label`
   prints, and the page's chrome still prints that label on arrival. The strip's
   own rule lives in that module, in two classes. Three words name the route —
-  `Discovery` for the Opportunities route, `Product Workspace` for the Products
+  `Discovery` for the Virtual Site Survey route, `Product Workspace` for the Products
   route, `Video Wall` for this one — and two name the work, because those entries
   offer what the rep gets rather than a page title: `product detail` is what the
   Product Positioning page's entries say (its `label` is `Product Positioning`,

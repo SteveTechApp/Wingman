@@ -28,13 +28,17 @@ services:
   - type: web
     name: wingman-api
     runtime: docker
-    plan: free
+    plan: 0.5c-512mb
     region: frankfurt
     branch: main
     dockerfilePath: ./Dockerfile.server
     dockerContext: .
     autoDeploy: false
     healthCheckPath: /api/ready
+    disk:
+      name: wingman-runtime
+      mountPath: /var/data/wingman
+      sizeGB: 1
     envVars:
       - key: HOST
         value: 0.0.0.0
@@ -56,7 +60,9 @@ services:
       - key: WINGMAN_STORAGE_MODE
         value: file
       - key: WINGMAN_STORAGE_FAIL_CLOSED
-        value: "false"
+        value: "true"
+      - key: WINGMAN_DATA_DIR
+        value: /var/data/wingman
       - key: LOOKUP_ENABLE_LIVE_ENRICHMENT
         value: "true"
       - key: GEMINI_API_KEY

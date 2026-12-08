@@ -11,7 +11,7 @@ export async function fetchProjectHydration(endpoint: string, init: RequestInit,
     const payload = await response.json() as { projects?: unknown[] };
     return { status: response.status, projects: Array.isArray(payload.projects) ? payload.projects : null };
   } catch (error) {
-    console.error("[wingman] projectStore: project hydration failed", error);
+    if (!init.signal?.aborted) console.error("[wingman] projectStore: project hydration failed", error);
     return { status: 0, projects: null };
   }
 }

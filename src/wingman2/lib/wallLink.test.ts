@@ -41,6 +41,17 @@ describe("wall link", () => {
     expect(wallLinkBrief(wallLinkToken(design))?.windowSources).not.toHaveProperty("s2");
   });
 
+  it("opens an older NetworkHD 600 link on its fixed grid when it carries floating layers", () => {
+    const restored = wallLinkBrief(handWritten({
+      application: "lcd-loop", columns: 3, rows: 3, sources: 8, windows: 4,
+      network: "10g", feedPath: "nhd600", layout: "custom", customMode: "fixed",
+      windowPositions: { s0: [14, 20, 49, 47] }, windowLayers: { s0: 2 }, windowSources: { s0: 8 },
+    }));
+    expect(restored).toMatchObject({ customMode: "fixed", windowSources: { s0: 8 } });
+    expect(restored?.windowPositions).toBeUndefined();
+    expect(restored?.windowLayers).toBeUndefined();
+  });
+
   it("keeps a dense independent layout compact and restores the last assignment", () => {
     const windowSources = Object.fromEntries(Array.from({ length: 4096 }, (_, index) =>
       [`${Math.floor(index / 16)}.${index % 16}`, index % 1000 + 1]));

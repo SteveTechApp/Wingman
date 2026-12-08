@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import YAML from "js-yaml";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -25,10 +26,20 @@ const files = {
   agentRoutes: read("server/routes/agents.mjs"),
   dockerfile: read("Dockerfile"),
   nginx: read("nginx/default.conf.template"),
-  render: read("render.yaml"),
   retiredStorage: read("src/wingman2/lib/retiredStorage.ts"),
   crmWebhook: read("src/wingman2/lib/crmWebhook.ts"),
 };
+
+const renderServices = YAML.load(read("render.yaml")).services;
+const renderApp = renderServices.find(({ name }) => name === "wingman");
+const renderApi = renderServices.find(({ name }) => name === "wingman-api");
+const renderMount = renderApi?.disk?.mountPath ?? "";
+const renderDataDir = renderApi?.envVars?.find(({ key }) => key === "WINGMAN_DATA_DIR")?.value;
+const renderBackendLinked = renderApp?.type === "web" && renderApi?.type === "web"
+  && [["BACKEND_HOST", "host"], ["BACKEND_PORT", "port"]].every(([key, property]) =>
+    renderApp.envVars?.some((entry) => entry.key === key && entry.fromService?.type === renderApi.type
+      && entry.fromService?.name === renderApi.name && entry.fromService?.property === property),
+  );
 
 const checks = [
   ["Template cards use the BOM-backed room template source", files.templates.includes('from "../lib/roomTemplates"')],
@@ -80,10 +91,15 @@ const checks = [
   ["Guru server route executes the agent", files.agentRoutes.includes("await runGuruAgent(body)")],
   ["Frontend container compiles project sync configuration", files.dockerfile.includes("ARG VITE_WINGMAN_ENABLE_PROJECT_BACKEND_SYNC=true")],
   ["Frontend proxy uses its configured backend service", files.nginx.includes("http://${BACKEND_HOST}:${BACKEND_PORT}/api/")],
-  ["Render Blueprint builds both application images", files.render.includes("dockerfilePath: ./Dockerfile") && files.render.includes("dockerfilePath: ./Dockerfile.server")],
-  ["Render links the frontend to the backend private address", files.render.includes("property: host") && files.render.includes("property: port")],
-  ["Render never deploys on every push without a checks gate or an explicit pause", (files.render.match(/autoDeploy: false|autoDeployTrigger: checksPass/g) || []).length === 2],
-  ["Render health-checks the frontend and backend", files.render.includes("healthCheckPath: /") && files.render.includes("healthCheckPath: /api/ready")],
+  ["Render Blueprint builds both application images", renderApp?.dockerfilePath === "./Dockerfile" && renderApi?.dockerfilePath === "./Dockerfile.server"],
+  ["Render links the frontend to a private address on a paid backend in the same region", renderBackendLinked
+    && Boolean(renderApi?.region && renderApi.region === renderApp?.region && renderApi.plan && renderApi.plan !== "free")],
+  ["Render persists the runtime data directory outside the image's compiled catalogue", Boolean(renderApi?.disk?.name)
+    && path.posix.isAbsolute(renderMount) && renderMount === renderDataDir
+    && !/^(?:\/$|\/app\/?$|\/app\/data(?:\/|$))/.test(path.posix.normalize(renderMount))],
+  ["Render never deploys on every push without a checks gate or an explicit pause", [renderApp, renderApi].every((service) =>
+    service?.autoDeploy === false || service?.autoDeployTrigger === "checksPass")],
+  ["Render health-checks the frontend and backend", renderApp?.healthCheckPath === "/" && renderApi?.healthCheckPath === "/api/ready"],
 ];
 
 const failed = checks.filter(([, passes]) => !passes);

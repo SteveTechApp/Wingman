@@ -12,6 +12,7 @@ The dated criterion-by-criterion release position is maintained in
 ## 1. Build & Quality Gate (Blocker)
 
 - [ ] `npm run verify` passes clean on the build machine (source validation, typecheck, build and repository guards).
+- [ ] `npm run verify:strict` passes with the current catalogue, including evidence review and product-story coverage.
 - [ ] `npm run test` passes clean.
 - [ ] No `.bak` files in `src/` (run the cleanup command in the project notes).
 - [ ] React Router v7 future-flag warnings are gone (flags enabled in `main.tsx`).

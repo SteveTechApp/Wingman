@@ -5,10 +5,9 @@
  * SchematicProjectBrief adapted from the template via
  * templateBomToSchematicBrief.
  *
- * This is the template-page equivalent of wholeProjectVisualDiagram.ts:
- * it produces the same VisualDiagramModel shape but reads from template
- * BOM rows instead of a saved StoredProject. The template page can then
- * feed this directly to the VisualStudioCanvas component.
+ * This is the template-page equivalent of wholeProjectVisualDiagram.ts.
+ * The technical sheet and editable Visio equipment concept share the
+ * same model built from the current template rows.
  */
 
 import type { RoomTemplate, TemplateBomRow } from "../roomTemplates";
@@ -195,13 +194,12 @@ function connectedNodeIdSet(schematic: SchematicModel): Set<string> {
 
 /**
  * Builds a VisualDiagramModel from a RoomTemplate and its current BOM rows,
- * so the template review page can feed the VisualStudioCanvas directly
- * without requiring a saved StoredProject.
+ * including the technical schematic for the template drawing.
  */
 export function buildTemplateVisualDiagram(
   template: RoomTemplate,
   rows: TemplateBomRow[],
-): VisualDiagramModel {
+): VisualDiagramModel & { technicalSchematic: SchematicModel } {
   const brief = templateBomToSchematicBrief(template, rows);
   const schematic = buildWingmanSchematic(brief);
 

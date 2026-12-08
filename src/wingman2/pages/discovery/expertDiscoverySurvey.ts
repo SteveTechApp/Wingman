@@ -1,12 +1,13 @@
-import type { DiscoveryQuestion } from "./discoveryTypes";
+import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
+import { isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryHasAnswer } from "./discoveryAnswerUtils";
+import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 
 // Order the visible governed questions by the evidence each design decision
 // needs. The interview has its own conversational order over the same IDs.
 export const expertSurveySections = [
-  { id: "brief", title: "Room requirements", description: "Purpose, people and operational scope", questions: ["opportunity", "scale"] },
   { id: "site", title: "Site conditions", description: "Existing equipment, dimensions, structure, access and services", questions: ["site-survey", "site-lighting-provision", "site-lighting-acoustics"] },
   { id: "inputs", title: "Sources & inputs", description: "Installed devices, guest connections and incoming feeds", questions: ["source-device-workflows", "source-connection", "sources", "byod-connection-points", "wireless-presentation-operation"] },
-  { id: "outputs", title: "Displays & viewing", description: "Viewing surfaces, video feeds, routing and formats", questions: ["primary-display", "video-wall-technology", "video-wall-purpose", "repeater-displays", "displays", "display-behaviour", "signal-standard"] },
+  { id: "outputs", title: "Displays & viewing", description: "Viewing surfaces, video feeds, routing and formats", questions: ["display-roles", "primary-display", "video-wall-technology", "video-wall-purpose", "repeater-displays", "displays", "display-behaviour", "signal-standard"] },
   { id: "capture", title: "Calls & capture", description: "Meeting hosts, outbound streams, cameras and picture destinations", questions: ["uc-purpose", "stream-feed", "stream-audience", "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-bridge-views", "uc-camera-routing"] },
   { id: "audio", title: "Audio", description: "Playback, microphone pickup, processing and listening zones", questions: ["audio", "audio-programme", "audio-zones", "audio-route", "uc-microphones", "uc-microphone-count", "uc-microphone-connection", "uc-audio-processing", "room-acoustics"] },
   { id: "routing", title: "Signal paths & infrastructure", description: "USB hosts, network provision, endpoints and installed cable routes", questions: ["usb", "usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation", "network-path", "avoip-profile", "multiview-destination", "multiview-operation", "locations-connections"] },
@@ -18,8 +19,20 @@ export const expertSurveySections = [
 
 const filedQuestionIds = new Set<string>(expertSurveySections.flatMap(section => [...section.questions]));
 
+export function isExpertSurveyQuestion(question: DiscoveryQuestion): boolean {
+  return question.id !== "opportunity" && question.id !== "scale";
+}
+
+export function hasExpertSurveySystemEvidence(answers: DiscoveryAnswers): boolean {
+  return [
+    "sources", "source-device-workflows", "physical-source-inputs", "primary-display", "displays",
+    DISPLAY_ROLES_QUESTION, "display-behaviour", "network-path", "locations-connections",
+  ].some(id => wmDiscoveryHasAnswer(answers[id]) && !isUnknownDiscoveryValue(wmDiscoveryAnswerToText(answers[id])));
+}
+
 export function getExpertSurveySections(questions: DiscoveryQuestion[]) {
-  const byId = new Map(questions.map(question => [question.id, question]));
+  const surveyQuestions = questions.filter(isExpertSurveyQuestion);
+  const byId = new Map(surveyQuestions.map(question => [question.id, question]));
   return expertSurveySections.map(section => {
     const rows = section.questions.flatMap(id => {
       const question = byId.get(id);
@@ -27,9 +40,9 @@ export function getExpertSurveySections(questions: DiscoveryQuestion[]) {
     });
     // Keep newly governed questions reachable while their place in the
     // survey is being decided.
-    if (section.id === "brief") rows.push(...questions.filter(question => !filedQuestionIds.has(question.id)));
+    if (section.id === "site") rows.push(...surveyQuestions.filter(question => !filedQuestionIds.has(question.id)));
     return { ...section, rows };
-  }).filter(section => section.rows.length > 0 || section.id === "equipment" || section.id === "review");
+  }).filter(section => section.rows.length > 0 || section.id === "site" || section.id === "equipment" || section.id === "review");
 }
 
 export type ExpertSurveySectionId = (typeof expertSurveySections)[number]["id"];

@@ -324,6 +324,40 @@ describe("phase-1 agent routes (discovery, architect, validate, run-pipeline, pr
     expect(json?.ok).toBe(false);
   });
 
+  it("uses fresh, role-filtered project data from the signed-in workspace", async () => {
+    const created = await request("/api/wingman/projects/agent-project", {
+      method: "PUT",
+      cookie: sessionCookie,
+      body: { id: "agent-project", name: "Boardroom AV", baseRevision: 0 },
+    });
+    expect(created.status).toBe(200);
+    const comment = await request("/api/wingman/projects/agent-project/comments", {
+      cookie: sessionCookie,
+      body: { body: "Internal review", audience: "internal" },
+    });
+    expect(comment.status).toBe(200);
+    const invited = await request("/api/wingman/workspace/invitations", {
+      cookie: sessionCookie,
+      body: { email: "agents-customer@example.com", role: "customer" },
+    });
+    expect(invited.status).toBe(200);
+    const token = new URL(invited.json.invitation.acceptUrl, BASE).searchParams.get("token");
+    const accepted = await fetch(`${BASE}/api/wingman/invitations/accept`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, name: "Agents Customer", password: "agents-customer-pass" }),
+    });
+    expect(accepted.status).toBe(200);
+    const customerCookie = accepted.headers.getSetCookie().find((value) => value.startsWith("wingman_session=")).split(";")[0];
+    const result = await request("/api/wingman/agents/run-pipeline", {
+      cookie: customerCookie,
+      body: { projectId: "agent-project", userInput: "Boardroom presentation" },
+    });
+    expect(result.status).toBe(200);
+    expect(result.json.projectContext.workspace.id).toBe(created.json.workspace.id);
+    expect(result.json.projectContext.project).toMatchObject({ name: "Boardroom AV", comments: [], auditTrail: [] });
+  });
+
   it("POST /api/wingman/agents/discovery derives a boardroom brief from a realistic opportunity description", async () => {
     const { status, json } = await request("/api/wingman/agents/discovery", {
       cookie: sessionCookie,
@@ -356,8 +390,8 @@ describe("phase-1 agent routes (discovery, architect, validate, run-pipeline, pr
     expect(data.recommendedNextAction).toBe("architect");
     expect(data.confidence).toBeGreaterThan(0.5);
     expect(data.missingInformation).toEqual([]);
-    // Throwaway data dir: no stored workspace/project for this id.
-    expect(data.projectContext.workspace).toBeNull();
+    // The workspace comes from the session even before the project is saved.
+    expect(data.projectContext.workspace).toMatchObject({ name: "Agents Co" });
     expect(data.projectContext.projectId).toBe("proj-e2e-boardroom");
     expect(data.roomProfile.audioBreakoutRequired).toBe(true);
   });
@@ -461,8 +495,8 @@ describe("phase-1 agent routes (discovery, architect, validate, run-pipeline, pr
     expect(json.architecture.recommendedNextAction).toBe("validate");
     expect(["pass", "pass-with-warnings"]).toContain(json.validation.status);
     expect(json.status).toBe(json.validation.status);
-    expect(json.projectContext.workspace).toBeNull();
-    // The raw route context carries workspace/project objects; the discovery's
+    expect(json.projectContext.workspace).toMatchObject({ name: "Agents Co" });
+    // The route context carries workspace/project objects; the discovery's
     // own context echoes the requested project id.
     expect(json.discovery.projectContext.projectId).toBe("proj-e2e-training");
   });

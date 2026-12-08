@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { DiscoveryMarketEntry } from "./DiscoveryMarketEntry";
@@ -51,6 +51,26 @@ describe("Discovery market entry", () => {
     fireEvent.click(screen.getByTestId("discovery-environment-lecture"));
     expect(select).toHaveBeenCalledWith("lecture", "classroom");
     expect(screen.getByText("Browse pre-built room designs")).toBeVisible();
+  });
+
+  it("previews stadium fit and example connections before applying the template", () => {
+    const select = vi.fn();
+    render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments templateFirst marketId="venues" environmentId=""
+      onMarketChange={vi.fn()} onEnvironmentSelect={select} /></MemoryRouter>);
+    fireEvent.click(screen.getByTestId("discovery-environment-arena"));
+
+    const preview = within(screen.getByTestId("discovery-template-match"));
+    expect(preview.getByRole("heading", { name: "Arena or stadium" })).toHaveFocus();
+    expect(preview.getByRole("region", { name: "What this template covers" })).toHaveTextContent("VIP rooms get independent, approved channel selection.");
+    expect(preview.getByRole("region", { name: "Confirm with the customer" })).toHaveTextContent("Confirm the content rights");
+    expect(preview.getByRole("region", { name: "Example connections" })).toHaveTextContent("Concourse display40");
+    expect(preview.queryByText("Reference equipment and allowances")).toBeNull();
+    expect(preview.getByRole("link", { name: "Open full template design" })).toHaveAttribute(
+      "href", "/wingman/templates/hospitality-stadium-concourse-vip-nhd500?fromDiscoveryMarket=venues",
+    );
+    expect(select).not.toHaveBeenCalled();
+    fireEvent.click(preview.getByRole("button", { name: "Use this template" }));
+    expect(select).toHaveBeenCalledWith("arena", "av-over-ip", undefined, "venues");
   });
 
   it("captures an environment outside the catalogue in the customer's words", () => {

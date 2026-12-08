@@ -10,7 +10,7 @@ import { featureJourneyActions, featureJourneyRouteKeys } from "./featureJourney
  * one it is. `NAMED_DIFFERENTLY` names the route: `Discovery` is the route and the
  * work, `Product Workspace` is the page a rep lands on, `Video Wall` is the wall
  * page's short form, and each of those pages prints something else in its chrome
- * (`Opportunities`, `Products`, `Video wall designer`). `NAMED_AS_THE_MOVE` names
+ * (`Virtual Site Survey`, `Products`, `Video wall designer`). `NAMED_AS_THE_MOVE` names
  * what a rep does there and what they carry into it: `Position` for the Product
  * Positioning page, and `response` for Responses, whose own nav row already says
  * `Build response`.
@@ -32,7 +32,7 @@ import { featureJourneyActions, featureJourneyRouteKeys } from "./featureJourney
  * `lib/wallEntry.ts`, which points back at it.
  */
 const NAMED_DIFFERENTLY = [
-  { routeKey: "discovery", navigation: "Discovery", pageLabel: "Opportunities" },
+  { routeKey: "discovery", navigation: "Discovery", pageLabel: "Virtual Site Survey" },
   { routeKey: "products", navigation: "Product Workspace", pageLabel: "Products" },
   { routeKey: "videowall", navigation: "Video Wall", pageLabel: "Video wall designer" },
 ] as const satisfies readonly { routeKey: WingmanRouteKey; navigation: string; pageLabel: string }[];

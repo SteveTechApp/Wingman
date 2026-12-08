@@ -1,8 +1,10 @@
+import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
+import { buildDiscoveryDisplayDestinations, type DiscoveryDisplayDestination } from "./projectTopologyDisplayPlan";
 import { derivedDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
 import { avCopperCategory, avVideoTiming, type AvCopperCategory, type AvVideoTiming } from "./avCableLimits";
 import { HDMI_WITH_USB_HOST, USB_C_MST, withLaptopUsbHost } from "./discoveryLaptopConnections";
 import { readDiscoverySourceInputs, roomAvOutputTypes, sourceInputConnectors, uniqueSourceInputId } from "./discoverySourceInputs";
-import { isNetworkDistributionExcluded } from "./discoveryNetworkScope";
+import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
 import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, TEAMS_BRIDGE_SETUP } from "./discoveryCameraBridges";
 import { discoveryCameraDestinations } from "./discoveryCameraRouting";
 import { buildDiscoverySourcePlan } from "./projectTopologySourcePlan";
@@ -495,12 +497,13 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
   const blob = textBlob(answers, notes, application);
   const scale = list(answers.scale).join(" ");
   const chosenCameraPath = list(answers["uc-multi-camera-path"])[0];
-  const networked = (/av-over-ip|distributed|building-wide|campus|managed-network|av vlan|networkhd|network-video-sources|cameras-ndi-network-streams/.test(blob)
+  const networkDistribution = discoveryNetworkDistributionRequested({ networkPathSelection: answers["network-path"] });
+  const networked = (networkDistribution || /av-over-ip|distributed|building-wide|campus|managed-network|av vlan|networkhd|network-video-sources|cameras-ndi-network-streams/.test(blob)
     || ["source-position-network", "source-position-other-room", "source-position-other-building"].some((value) => list(answers["locations-connections"]).includes(value))
     || list(answers["uc-purpose"]).includes("live-stream-out")
     || list(answers["uc-camera"]).includes("ndi-network-camera")
     || chosenCameraPath === CAMERA_BRIDGE.networkHd || chosenCameraPath === CAMERA_BRIDGE.ndiUc) && !isNetworkDistributionExcluded(answers["network-path"]);
-  const avOverIpVideo = networked && (chosenCameraPath === CAMERA_BRIDGE.networkHd || /av-over-ip|networkhd|av vlan|network-video-sources|cameras-ndi-network-streams/.test(blob));
+  const avOverIpVideo = networked && (networkDistribution || chosenCameraPath === CAMERA_BRIDGE.networkHd || /av-over-ip|networkhd|av vlan|network-video-sources|cameras-ndi-network-streams/.test(blob));
   const timestamp = nowIso();
   const locationIds = new Set<string>();
   const deviceIds = new Set<string>();
@@ -575,10 +578,13 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
   const explicitDisplayCount = Number(answers["display-count-exact"]);
   const outputCount = derivedDiscoveryDisplayFeeds(answers)?.min ?? (Number.isInteger(explicitDisplayCount) && explicitDisplayCount > 0 && explicitDisplayCount <= 256
     ? explicitDisplayCount : displayCountFrom(answers.displays));
-  const displayDevices: ProjectDevice[] = [];
+  const displayRoles = readDiscoveryDisplayRoles(answers);
+  const displayDestinations: DiscoveryDisplayDestination[] = [];
   const wallOutput = hasAnswer(answers, "displays", "video-wall-output") || /video wall|led wall/.test(blob);
-  if (wallOutput) {
-    displayDevices.push(addDevice({
+  if (displayRoles.length) {
+    displayDestinations.push(...buildDiscoveryDisplayDestinations(answers, addLocation, addDevice));
+  } else if (wallOutput) {
+    const device = addDevice({
       id: "device-wall-processor",
       name: /led wall/.test(blob) ? "LED processor / display canvas" : "Video wall / wall processor",
       category: "display",
@@ -586,10 +592,11 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
       quantity: 1,
       thirdParty: true,
       status: "assumed",
-    }));
+    });
+    displayDestinations.push({ device, key: device.id });
   } else {
     for (let index = 0; index < outputCount; index += 1) {
-      displayDevices.push(addDevice({
+      const device = addDevice({
         id: `device-display-${index + 1}`,
         name: outputCount > 1 ? `Display / output ${index + 1}` : "Main display / projector",
         category: "display",
@@ -597,7 +604,8 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
         quantity: 1,
         thirdParty: true,
         status: "assumed",
-      }));
+      });
+      displayDestinations.push({ device, key: device.id });
     }
   }
 
@@ -832,7 +840,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
   };
   const basebandVideo: ProjectConnectionService[] = ["video", "embedded-audio"];
   const networkVideo: ProjectConnectionService[] = ["av-over-ip", "ethernet", "video", "embedded-audio"];
-  function addLocalVideoPath(from: ProjectDevice, to: ProjectDevice, connector: "hdmi" | "usb-c" | "unknown", fromPort?: string) {
+  function addLocalVideoPath(from: ProjectDevice, to: ProjectDevice, connector: "hdmi" | "usb-c" | "unknown", fromPort?: string, toPort?: string) {
     const fromLocation = locationById.get(from.locationId) ?? rack;
     const toLocation = locationById.get(to.locationId) ?? rack;
     const estimate = estimateBetween(fromLocation, toLocation, scale);
@@ -840,16 +848,18 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
     if (transport !== "hdbaset-3") {
       const direct = addConnection(from, to, basebandVideo, transport === "hdmi" ? connector : transport);
       direct.fromPort = fromPort;
+      direct.toPort = toPort;
       return;
     }
+    const pathId = [from.id, to.id, toPort].filter(Boolean).join("-");
     const tx = addDevice({
-      id: `extender-tx-${from.id}-${to.id}`, name: `HDBaseT transmitter at ${from.name}`,
+      id: `extender-tx-${pathId}`, name: `HDBaseT transmitter at ${from.name}`,
       category: "hdbaset-transmitter", signalRole: "processor", locationId: from.locationId,
       quantity: from.quantity, thirdParty: false, status: "assumed",
       notes: "Planning placeholder. Confirm source input (HDMI or USB-C), required USB services and matched receiver.",
     });
     const rx = addDevice({
-      id: `extender-rx-${from.id}-${to.id}`, name: `HDBaseT receiver at ${to.name}`,
+      id: `extender-rx-${pathId}`, name: `HDBaseT receiver at ${to.name}`,
       category: "hdbaset-receiver", signalRole: "processor", locationId: to.locationId,
       quantity: from.quantity, thirdParty: false, status: "assumed",
       notes: "Planning placeholder. Verify the matching transmitter, supported timing and installed cable category.",
@@ -864,6 +874,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
       trunk.toUnit = unit;
       const output = addConnection(rx, to, basebandVideo, "hdmi", "Short HDMI output lead from the receiver.");
       output.fromUnit = unit;
+      output.toPort = toPort;
     }
   }
   function addVideoSource(source: ProjectDevice, connector: "hdmi" | "usb-c" | "unknown", fromPort?: string) {
@@ -1002,17 +1013,17 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
     );
   }
 
-  displayDevices.forEach((display) => {
+  displayDestinations.forEach(({ device: display, key, inputPort }) => {
     if (ndiMainDisplayDecoder) {
-      addConnection(ndiMainDisplayDecoder, display, basebandVideo, "hdmi");
+      addConnection(ndiMainDisplayDecoder, display, basebandVideo, "hdmi").toPort = inputPort;
       return;
     }
     if (!videoNetwork) {
-      addLocalVideoPath(core, display, "hdmi");
+      addLocalVideoPath(core, display, "hdmi", undefined, inputPort);
       return;
     }
     const decoder = addDevice({
-      id: `decoder-${display.id}`,
+      id: `decoder-${key}`,
       name: `Decoder for ${display.name}`,
       category: "avoip-decoder",
       signalRole: "processor",
@@ -1033,6 +1044,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
     delete drop.estimateReason;
     const output = addConnection(decoder, display, basebandVideo, "hdmi", "Short decoder output lead. Confirm the display input and native timing.");
     output.fromPort = decoder.ports?.[1].id;
+    output.toPort = inputPort;
   });
 
   const camera = devices.find(item => item.id === "device-camera");

@@ -10,6 +10,9 @@
  * `--preserve`: in-place refresh via SNAPSHOT_COMPETITOR_DECISIONS=refresh -
  * only rows whose outcome changed are updated, and approved rows keep their
  * approval unless their outcome moved (which fails loudly, requiring re-review).
+ *
+ * `--review-register`: record changed leads and decision types without updating
+ * the baseline, so the changed results can be reviewed before release.
  */
 
 import { spawnSync } from "node:child_process";
@@ -17,7 +20,8 @@ import { spawnSync } from "node:child_process";
 const testFile = "src/wingman2/lib/competitorMatchDecisions.snapshot.test.ts";
 const preserve = process.argv.includes("--preserve");
 const acceptDemotions = process.argv.includes("--accept-demotions");
-const mode = preserve ? "refresh" : "write";
+const reportOnly = process.argv.includes("--review-register");
+const mode = reportOnly ? "review-register" : preserve ? "refresh" : "write";
 
 // `shell: true` so the npx shim resolves on every platform (cmd.exe on
 // Windows, sh elsewhere).
@@ -35,6 +39,8 @@ if (write.status !== 0) {
   console.error(`[snapshot] failed to ${mode} the baseline ledger`);
   process.exit(write.status ?? 1);
 }
+
+if (reportOnly) process.exit(0);
 
 console.log("[snapshot] verifying the written baseline against the live engine...");
 const verify = spawnSync("npx", ["vitest", "run", "--config", "vitest.config.catalogue.ts", testFile], {

@@ -1,4 +1,5 @@
-import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel } from "../../lib/discoveryDisplayCount";
+import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines, readDiscoveryDisplayRoles } from "../../lib/discoveryDisplayRoles";
+import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { inferredDiscoveryCameraDestination } from "../../lib/discoveryCameraRouting";
 import { listedDiscoverySourceCount } from "../../lib/discoverySourceCount";
 import { HDMI_WITH_USB_HOST, USB_C_MST, hasLaptopConnection, withLaptopUsbHost } from "../../lib/discoveryLaptopConnections";
@@ -43,6 +44,7 @@ import type { DiscoveryMode } from "./discoveryProgressiveDisclosure";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion, DiscoverySummaryItem } from "./discoveryTypes";
 import { roomEquipmentSchedule, supportingRoomScope } from "./operationalDiscovery";
 import { roomDimensionsSummary } from "./RoomDimensionsFields";
+import { hasExpertSurveySystemEvidence } from "./expertDiscoverySurvey";
 import { decisionForCapturedRoom, type RoomDecision } from "../../lib/roomBrief";
 import { TEMPLATE_MARKETS } from "../../lib/templateMarkets";
 
@@ -54,6 +56,7 @@ export type DiscoveryBriefBuilderInput = {
   modeQuestions: DiscoveryQuestion[];
   basicQuestionIds: ReadonlySet<string>;
   progressiveMode: DiscoveryMode;
+  expertSurvey?: boolean;
   selectedApplication: string;
   capturedSummary: DiscoverySummaryItem[];
   opportunityDescription: string;
@@ -91,7 +94,7 @@ export function deriveDiscoveryRoomDecision(
 
 export function compileDiscoveryBrief({
   answers, notes, topology, discoveryQuestions, modeQuestions,
-  basicQuestionIds: BASIC_IDS, progressiveMode, selectedApplication,
+  basicQuestionIds: BASIC_IDS, progressiveMode, expertSurvey, selectedApplication,
   capturedSummary, opportunityDescription, sourceTemplateId, sourceTemplateName,
   clientName, contactName, siteName, budgetLevel, timeline, completionPercent,
   reviewPosition, confirmedSteps, confidenceByStep, confidenceScoresByStep,
@@ -142,12 +145,14 @@ export function compileDiscoveryBrief({
     const environmentLabel = environmentId === "other"
       ? wmDiscoveryAnswerToText(answers["environment-detail"])
       : getDiscoveryEnvironment(marketId, environmentId)?.label ?? "";
+    const roomUse = wmDiscoveryAnswerToText(answers["market-application"]).trim();
     const networkPath = answerLabel("network-path");
     const networkPathSelection = wmDiscoveryAnswerToText(answers["network-path"]);
     const noNetworkDistribution = isNetworkDistributionExcluded(networkPathSelection);
     const summaryText = [
       marketLabel && `Market: ${marketLabel}`,
       environmentLabel && `Environment: ${environmentLabel}`,
+      roomUse && `Room use: ${roomUse}`,
       ...capturedSummary
       .map((item) => `${item.label}: ${item.answer}${item.note ? ` - ${item.note}` : ""}`)
     ].filter(Boolean).join("\n");
@@ -166,19 +171,28 @@ export function compileDiscoveryBrief({
       const value = Number(answers[id]);
       return Number.isInteger(value) && value > 0 && value <= 256 ? String(value) : fallback;
     };
+    const displayRoles = readDiscoveryDisplayRoles(answers);
+    const displayRoleSummary = discoveryDisplayRoleLines(answers);
+    const roleWalls = displayRoles.filter(role => role.wall);
     const displayFeeds = derivedDiscoveryDisplayFeeds(answers);
-    const displayCount = displayFeeds ? discoveryDisplayFeedLabel(displayFeeds) : exactCount("display-count-exact", answerLabel("displays"));
-    const primaryDisplayArrangement = answerLabel("primary-display");
-    const repeaterDisplayCount = answerLabel("repeater-displays");
+    const displayCount = displayFeeds ? discoveryDisplayFeedLabel(displayFeeds)
+      : displayRoles.length ? "" : exactCount("display-count-exact", answerLabel("displays"));
+    const primaryRole = displayRoles.find(role => role.value === "main-projector")
+      ?? displayRoles.find(role => role.value === "feature-display");
+    const primaryDisplayArrangement = displayRoles.length
+      ? (primaryRole ?? (displayRoles.length === 1 ? roleWalls[0] : undefined))?.label ?? ""
+      : answerLabel("primary-display");
+    const repeaterDisplayCount = displayRoles.length ? "" : answerLabel("repeater-displays");
     const repeaterCountValue = wmDiscoveryNormaliseAnswerList(answers["repeater-displays"])[0] ?? "";
-    const repeaterPurposeValues = repeaterCountValue === "no-repeater-displays" ? []
+    const repeaterPurposeValues = displayRoles.length || repeaterCountValue === "no-repeater-displays" ? []
       : wmDiscoveryNormaliseAnswerList(answers["display-behaviour"])
         .filter(value => ["overflow-viewing", "room-wide-visibility"].includes(value));
     const repeaterDisplayPurpose = repeaterPurposeValues.map(value =>
       getFullDiscoveryOptions("display-behaviour").find(option => option.value === value)?.label ?? value,
     );
     const scaleLabel = answerLabel("scale");
-    const displayBehaviour = answerLabels("display-behaviour").join(", ") || answerLabel("displays");
+    const primaryWall = /^(lcd|led)-video-wall$/.test(wmDiscoveryAnswerToText(answers["primary-display"]));
+    const displayBehaviour = answerLabels("display-behaviour").join(", ") || (displayRoles.length ? "" : answerLabel("displays"));
     const signalStandard = answerLabel("signal-standard");
     const listedSourceCount = listedDiscoverySourceCount(answers);
     const sourceCount = listedSourceCount === undefined ? (answers["source-count-exact"] === "0" ? "0" : exactCount("source-count-exact", answerLabel("sources"))) : String(listedSourceCount);
@@ -275,7 +289,8 @@ export function compileDiscoveryBrief({
           ? "Video conferencing and recording / live streaming"
           : wingmanUnifiedCommsWorkflows.join(", ") || "Not yet confirmed";
 
-    const activeTopology = roomTopologyHasDraft(topology)
+    const capturedApplication = answers.opportunity && answers.opportunity !== answers["environment-inferred-opportunity"];
+    const activeTopology = roomTopologyHasDraft(topology) || (expertSurvey && !hasExpertSurveySystemEvidence(answers) && !capturedApplication)
       ? normaliseProjectTopology(topology)
       : generateProjectTopologyFromDiscovery({ answers, notes, application: selectedApplication, existing: topology });
     const sourceLocationNames = Array.from(new Set(activeTopology.devices
@@ -290,7 +305,7 @@ export function compileDiscoveryBrief({
     const qualityTags = signalQualityTags(signalStandard);
     const audioDesign = deriveDiscoveryAudioDesign(answers, notes);
     const processingNeeds = [
-      wmDiscoveryAnswerIncludes(answers["display-behaviour"], "video-wall-or-processor-feed") || wmDiscoveryAnswerIncludes(answers.displays, "video-wall-output") ? "Video wall processing" : "",
+      roleWalls.length || primaryWall || wmDiscoveryAnswerIncludes(answers["display-behaviour"], "video-wall-or-processor-feed") || wmDiscoveryAnswerIncludes(answers.displays, "video-wall-output") ? "Video wall processing" : "",
       wmDiscoveryAnswerIncludes(answers["display-behaviour"], "multiview-on-one-output") ? "Multiview" : "",
       avoipProfileValue === "multiview-avoip" ? "Multiview" : "",
       ...multiviewDestinations.map((item) => `Multiview destination: ${item}`),
@@ -298,14 +313,14 @@ export function compileDiscoveryBrief({
       ...audioProcessing.map((item) => `Audio processing: ${item}`),
       ...(audioDesign ? [audioDesign.direction, audioDesign.zoning, audioDesign.route, audioDesign.signalPath].filter((line): line is string => Boolean(line)) : []),
     ].filter(Boolean);
-    const missingInformationQuestions = progressiveMode === "expert"
+    const missingInformationQuestions = expertSurvey ? modeQuestions : progressiveMode === "expert"
       ? discoveryQuestions
       : discoveryQuestions.filter((step) =>
           BASIC_IDS.has(step.id) || wmDiscoveryHasAnswer(answers[step.id]),
         );
     const missingInformation = missingInformationQuestions.flatMap((step) => {
       if (step.id === "sources" && listedSourceCount !== undefined) return [];
-      if (step.id === "displays" && displayFeeds) return [];
+      if (step.id === "displays" && (displayFeeds || displayRoles.length)) return [];
       const answer = answers[step.id] ?? "";
       const answerText = answerLabel(step.id);
       const note = notes[step.id]?.trim() ?? "";
@@ -323,6 +338,13 @@ export function compileDiscoveryBrief({
 
     if (displayFeeds && displayFeeds.min !== displayFeeds.max) {
       missingInformation.push("Confirm the exact number of repeater screens before finalising equipment quantities.");
+    }
+
+    for (const role of displayRoles) {
+      if (role.feeds === undefined && role.quantityLabel) missingInformation.push(`Confirm the ${role.quantityLabel.toLowerCase()}.`);
+    }
+    if (displayRoles.length && minimumDiscoveryDisplayFeeds(answers) > 256) {
+      missingInformation.push("Confirm a combined display feed count of 256 or fewer.");
     }
 
     projectTopologyMissingInformation(activeTopology).forEach((item) => {
@@ -352,7 +374,7 @@ export function compileDiscoveryBrief({
       missingInformation.push("Verify the named control platform, device interfaces and programming and commissioning ownership.");
     }
     if ((listedSourceCount === undefined && /two-four|five-eight|nine-plus/.test(wmDiscoveryAnswerToText(answers.sources)) && !answers["source-count-exact"]) ||
-        (!displayFeeds && /three-eight|nine-plus/.test(wmDiscoveryAnswerToText(answers.displays)) && !answers["display-count-exact"])) {
+        (!displayRoles.length && !displayFeeds && /three-eight|nine-plus/.test(wmDiscoveryAnswerToText(answers.displays)) && !answers["display-count-exact"])) {
       missingInformation.push("Confirm exact source and output quantities for switch and endpoint sizing.");
     }
 
@@ -405,7 +427,7 @@ export function compileDiscoveryBrief({
         roomDecisionSummary: roomDecision?.summary,
         roomOccupancy: wmDiscoveryAnswerToText(answers["room-occupancy"]),
         roomDimensions: roomDimensionsSummary(answers),
-        marketApplication: wmDiscoveryAnswerToText(answers["market-application"]).trim(),
+        marketApplication: roomUse,
         physicalRoomType: wmDiscoveryAnswerToText(answers["physical-room-type"]),
         spaceCount: wmDiscoveryAnswerToText(answers["physical-space-count"]),
         spaceFeatures: wmDiscoveryAnswerToText(answers["physical-space-features"]),
@@ -424,7 +446,7 @@ export function compileDiscoveryBrief({
         application,
         applicationType: application,
         outcome: opportunityDescription || application,
-        customerWording: notes.opportunity?.trim() || "",
+        customerWording: notes.opportunity?.trim() || roomUse,
         scale: scaleLabel || undefined,
         roomSize: scaleLabel || undefined,
         devices: [sourceCount, ...sourceConnections, ...sourceDeviceWorkflows].filter(Boolean),
@@ -441,6 +463,9 @@ export function compileDiscoveryBrief({
         displayCount,
         displays: displayCount,
         primaryDisplayArrangement,
+        displayRoleSummary,
+        displayRoleDetails: customerNote(DISPLAY_ROLES_QUESTION),
+        ...(roleWalls.length === 1 ? { wallType: roleWalls[0].wall } : {}),
         repeaterDisplayCount,
         repeaterDisplayPurpose,
         displayArrangement: displayBehaviour,
@@ -507,7 +532,7 @@ export function compileDiscoveryBrief({
         networkAvailability: noNetworkDistribution || ["corporate-av-vlan", "dedicated-av-lan"].includes(networkPathSelection) ? networkPath : networkSummary,
         processingNeeds,
         processingRequirement: processingNeeds[0] ?? "",
-        videoWallRequirement:
+        videoWallRequirement: roleWalls.length ? roleWalls.map(role => role.label).join(", ") : primaryWall ? primaryDisplayArrangement :
           wmDiscoveryAnswerIncludes(answers["display-behaviour"], "video-wall-or-processor-feed") || wmDiscoveryAnswerIncludes(answers.displays, "video-wall-output")
             ? displayBehaviour
             : "Not indicated",

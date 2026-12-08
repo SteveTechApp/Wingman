@@ -53,6 +53,8 @@ import {
   stopGuidedSpeech,
   type GuidedAnswerMatch,
 } from "./discoveryGuidedInterviewLogic";
+import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
+import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
 import { reconcileOperationalAnswer } from "./operationalDiscovery";
 import {
   guidedVoicePreview,
@@ -232,8 +234,7 @@ export function DiscoveryGuidedInterview({
   const [interim, setInterim] = useState("");
   const [heard, setHeard] = useState("");
   const [match, setMatch] = useState<GuidedAnswerMatch | null>(null);
-  // Voice input and spoken prompts are opt-in; opening the interview must not
-  // turn either feature on without the user's action.
+  // The rep starts voice input and spoken prompts explicitly.
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [trailOpen, setTrailOpen] = useState(false);
   const [micError, setMicError] = useState("");
@@ -1071,6 +1072,15 @@ export function DiscoveryGuidedInterview({
                 })}
               </div>
               </>}
+              {currentQuestion.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={answers}
+                onChange={update => {
+          const afterApply = () => onConfirmedChange?.(previous => ({ ...previous, [DISPLAY_ROLES_QUESTION]: false }));
+          if (onReviewAnswer) onReviewAnswer(DISPLAY_ROLES_QUESTION, update, afterApply);
+          else {
+            onAnswersChange(update);
+            afterApply();
+          }
+        }} />}
               {["sources", "displays", "uc-camera-count", "uc-microphone-count"].includes(currentQuestion.id) && (
                 <label>
                   {currentQuestion.id === "uc-microphone-count" ? "Exact number of microphone feeds" : "Exact count if known"}

@@ -19,9 +19,9 @@ function AddressProbe() {
 }
 
 function panel(validation = allowed, entry = "/wingman/templates?tab=proposal") {
-  const actions = { create: vi.fn(), export: vi.fn(), schedule: vi.fn(), saveProject: vi.fn(), saveTemplate: vi.fn() };
+  const actions = { create: vi.fn(), export: vi.fn() };
   const rendered = render(<MemoryRouter initialEntries={[entry]}>
-    <TemplateProposalPanel template={template} validation={validation} readinessScore={72} surveyGaps={[]} onRecordSurveyDetail={null} onScheduleDisplayRunSpans={null} bomRows={bomRows} installation={null} onCreateProposal={actions.create} onExportProposal={actions.export} onExportSchedule={actions.schedule} onSaveProject={actions.saveProject} onSaveTemplate={actions.saveTemplate} />
+    <TemplateProposalPanel template={template} validation={validation} readinessScore={72} surveyGaps={[]} onRecordSurveyDetail={null} onScheduleDisplayRunSpans={null} bomRows={bomRows} installation={null} onCreateProposal={actions.create} onExportProposal={actions.export} />
     <AddressProbe />
   </MemoryRouter>);
   return { ...actions, unmount: rendered.unmount };
@@ -50,15 +50,15 @@ describe("template system proposal review", () => {
     expect(actions.create).not.toHaveBeenCalled();
   });
 
-  it("moves through assumptions and issue while keeping equipment export available", () => {
+  it("moves through assumptions and issue while keeping proposal export available", () => {
     const actions = panel();
     fireEvent.click(screen.getByTestId("template-preissue-issue"));
     expect(visible("template-preissue-panel-issue")).toBe(true);
     expect(screen.getByTestId("template-preissue-issue-summary").textContent).toContain("2 assumptions labelled");
     fireEvent.click(screen.getByTestId("template-preissue-assumptions"));
     expect(visible("template-preissue-panel-assumptions")).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Export equipment schedule" }));
-    expect(actions.schedule).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Export proposal" }));
+    expect(actions.export).toHaveBeenCalledOnce();
   });
 
   it("writes and resumes the selected review stage", () => {
@@ -68,7 +68,7 @@ describe("template system proposal review", () => {
     first.unmount();
     window.localStorage.setItem(templatePreIssueStageStorageKey(template.id), "issue");
     render(<MemoryRouter initialEntries={["/wingman/templates?tab=proposal"]}>
-      <TemplateProposalPanel template={template} validation={allowed} readinessScore={72} surveyGaps={[]} onRecordSurveyDetail={null} onScheduleDisplayRunSpans={null} bomRows={bomRows} installation={null} onCreateProposal={vi.fn()} onExportProposal={vi.fn()} onExportSchedule={vi.fn()} onSaveProject={vi.fn()} onSaveTemplate={vi.fn()} />
+      <TemplateProposalPanel template={template} validation={allowed} readinessScore={72} surveyGaps={[]} onRecordSurveyDetail={null} onScheduleDisplayRunSpans={null} bomRows={bomRows} installation={null} onCreateProposal={vi.fn()} onExportProposal={vi.fn()} />
     </MemoryRouter>);
     expect(visible("template-preissue-panel-issue")).toBe(true);
   });

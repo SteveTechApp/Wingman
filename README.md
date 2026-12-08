@@ -6,7 +6,7 @@ The application helps sales and pre-sales users move from customer requirements 
 
 [![Evidence freshness](https://github.com/SteveTechApp/Wingman/actions/workflows/wyrestorm-freshness.yml/badge.svg)](https://github.com/SteveTechApp/Wingman/actions/workflows/wyrestorm-freshness.yml)
 
-Catalogue acceptance and automatic evidence-freshness checks are temporarily opt-in while product data is revised. Wingman defaults to local storage without Supabase. See [data revision mode](docs/DATA_REVISION_MODE.md) for everyday checks, regeneration commands and restoring the full gates.
+Routine verification checks competitor evidence age. Strict release verification also checks catalogue acceptance. Wingman defaults to file storage without Supabase. See [data revision mode](docs/DATA_REVISION_MODE.md) for verification and regeneration commands.
 
 ## Active App Files
 

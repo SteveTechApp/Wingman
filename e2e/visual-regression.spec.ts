@@ -87,7 +87,10 @@ test.describe("Visual regression - Dashboard", () => {
 test.describe("Visual regression - Discovery", () => {
   test("discovery page initial state matches baseline", async ({ page }) => {
     await page.goto("/wingman/discovery");
+    await expect(page.getByRole("heading", { name: "Start with a room template" })).toBeVisible();
     await waitForPageReady(page);
+    await dismissConnectionNotice(page);
+    await page.evaluate(async () => { await document.fonts.ready; });
 
     await expect(page).toHaveScreenshot("discovery-initial.png", {
       fullPage: true,

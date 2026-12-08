@@ -12,13 +12,16 @@
  * baseline must be re-snapshot deliberately.
  */
 
+import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { fullProductIndexRecords } from "./testHelpers/fullProductIndexRecords";
 const index = { products: fullProductIndexRecords };
 import {
   buildLedgerFromEngine,
+  COMPETITOR_DECISION_REVIEW_PATH,
   diffLedgerAgainstEngine,
   formatFlips,
+  pendingOutcomeReviews,
   readLedgerFile,
   refreshLedgerOutcomes,
   writeLedgerFile,
@@ -122,6 +125,18 @@ describe("competitor match decision ledger snapshot", () => {
     }
     const ledger = readLedgerFile();
     const { flips, approvedCount, coveredCount } = await diffLedgerAgainstEngine(ledger);
+    const reviewRows = pendingOutcomeReviews(flips);
+
+    if (process.env.SNAPSHOT_COMPETITOR_DECISIONS === "review-register") {
+      fs.writeFileSync(COMPETITOR_DECISION_REVIEW_PATH, `${JSON.stringify(reviewRows, null, 2)}\n`, "utf8");
+      console.log(`[review-register] ${reviewRows.length} comparisons have a changed lead or decision that needs review.`);
+      return;
+    }
+
+    expect(
+      JSON.parse(fs.readFileSync(COMPETITOR_DECISION_REVIEW_PATH, "utf8")),
+      "Refresh the pending review register with node tools/snapshot-competitor-match-decisions.mjs --review-register",
+    ).toEqual(reviewRows);
 
     // The gate's honest failure: every approved row must have a baseline.
     expect(coveredCount, `ledger must cover all ${approvedCount} approved competitor rows`).toBe(approvedCount);

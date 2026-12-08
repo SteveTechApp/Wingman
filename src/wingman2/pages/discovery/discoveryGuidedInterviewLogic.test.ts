@@ -55,6 +55,7 @@ const VISIBILITY_BATTERY: Array<[string, DiscoveryAnswers]> = [
   ["av-over-ip", UC_ENABLED],
   ["video-wall", { "video-wall-purpose": "multi-source-canvas" }],
   ["video-wall", {}],
+  ["hospitality", { market: "hospitality", environment: "sports", opportunity: "hospitality" }],
   ["classroom", {}],
   ["", {}],
 ];

@@ -1,6 +1,6 @@
 # Videowall and multiview options
 
-Research checked 13 October 2026. The builder is at `/wingman/videowall`, linked from Home and Opportunities in both views. Recommendations are design directions with commissioning checks, not final quotations.
+Research checked 13 October 2026. The builder is at `/wingman/videowall`, linked from Home and Virtual Site Survey in both views. Recommendations are design directions with commissioning checks, not final quotations.
 
 ## Architecture choices
 

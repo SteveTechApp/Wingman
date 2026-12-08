@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { routeCatalogByKey } from "../../app/routeCatalog";
+import { routeCatalogByKey, SIMPLIFIED_DISCOVERY_LABEL } from "../../app/routeCatalog";
 import type { WallStartPreset } from "../../lib/videowallDecision";
 import { VideowallStartPresets } from "./VideowallStartPresets";
 import { VideowallLayoutBuilder } from "./VideowallLayoutBuilder";
@@ -195,7 +195,7 @@ export function VideowallWizard({
         </div>
         <div className="vw-builder-header-actions">
           <button type="button" data-testid="videowall-wizard-expert" onClick={onOpenExpert}>Expert view</button>
-          <Link to={routeCatalogByKey.discovery.path}>Back to Opportunities</Link>
+          <Link to={routeCatalogByKey.discovery.path}>Back to {SIMPLIFIED_DISCOVERY_LABEL}</Link>
         </div>
       </header>
 
@@ -481,7 +481,7 @@ export function VideowallWizard({
           <p className="vw-wizard-hint">
             The drawing shows the wall size, mounting height and source layout.
           </p>
-          <VideowallLayoutBuilder requirements={requirements} onChange={onChange} />
+          <VideowallLayoutBuilder requirements={requirements} designTitle={selected?.title} onChange={onChange} />
           <div className="vw-wizard-nav">
             <button type="button" className="vw-wizard-secondary" onClick={() => back(STEP.feeding)}>Back</button>
             <button type="button" className="vw-wizard-primary" onClick={next} disabled={needsNetworkHdBuild && !buildQualified}>Continue to must-haves</button>
@@ -550,7 +550,7 @@ export function VideowallWizard({
                 )}
               </section>
             </>,
-            layout: <VideowallLayoutBuilder requirements={requirements} onChange={onChange} />,
+            layout: <VideowallLayoutBuilder requirements={requirements} designTitle={selected?.title} onChange={onChange} />,
             survey: <>
               <VideowallConstruction requirements={requirements} option={selected} transport={transport} />
               <VideowallTransport

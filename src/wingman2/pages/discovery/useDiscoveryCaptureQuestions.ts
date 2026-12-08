@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { basicQuestionIds } from "./discoveryProgressiveDisclosure";
 import { orderFocusedDiscoveryQuestions } from "./discoveryQuestions";
+import { isExpertSurveyQuestion } from "./expertDiscoverySurvey";
 import { getDiscoveryRoomGuide, type DiscoveryRoomGuide } from "./discoveryRoomGuide";
 import type { DiscoveryQuestion } from "./discoveryTypes";
 
@@ -21,11 +22,13 @@ export function useDiscoveryCaptureQuestions(
   essentialCapture: boolean,
   isGuided: boolean,
   roomGuide: DiscoveryRoomGuide | undefined,
+  expertSurvey = false,
 ) {
   return useMemo(() => {
     const selected = essentialCapture
       ? questions.filter(question => basicQuestionIds.has(question.id) || roomGuide?.questions[question.id])
       : questions;
+    if (expertSurvey) return selected.filter(isExpertSurveyQuestion);
     return isGuided ? orderFocusedDiscoveryQuestions(selected, essentialCapture) : selected;
-  }, [essentialCapture, isGuided, questions, roomGuide]);
+  }, [essentialCapture, expertSurvey, isGuided, questions, roomGuide]);
 }

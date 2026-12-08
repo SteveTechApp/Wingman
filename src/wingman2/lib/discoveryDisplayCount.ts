@@ -1,3 +1,5 @@
+import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
+
 const PRIMARY_FEED_MINIMUM: Record<string, number> = {
   "dual-large-flat-panels": 2,
   "three-large-flat-panels": 3,
@@ -22,8 +24,9 @@ export function isStandalonePrimaryDisplay(value: unknown): boolean {
   return ["single-large-flat-panel", "dual-large-flat-panels", "three-large-flat-panels", "single-projector", "dual-projectors"]
     .includes(String(value));
 }
-
 export function minimumDiscoveryDisplayFeeds(answers: Record<string, unknown>): number {
+  const roles = readDiscoveryDisplayRoles(answers);
+  if (roles.length) return roles.reduce((sum, role) => sum + (role.feeds ?? 1), 0);
   return (PRIMARY_FEED_MINIMUM[String(answers["primary-display"])] ?? 1)
     + (REPEATER_FEED_MINIMUM[String(answers["repeater-displays"])] ?? 0);
 }
@@ -41,6 +44,12 @@ function selectedValue(value: unknown): string {
 }
 
 export function derivedDiscoveryDisplayFeeds(answers: Record<string, unknown>) {
+  const roles = readDiscoveryDisplayRoles(answers);
+  if (roles.length) {
+    if (roles.some(role => role.feeds === undefined)) return undefined;
+    const count = roles.reduce((sum, role) => sum + (role.feeds ?? 0), 0);
+    return count <= 256 ? { min: count, max: count } : undefined;
+  }
   const primary = selectedValue(answers["primary-display"]);
   const repeater = selectedValue(answers["repeater-displays"]);
   // A pair of projectors may share a blended canvas, and a wall's upstream

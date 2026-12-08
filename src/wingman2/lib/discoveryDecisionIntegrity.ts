@@ -2,7 +2,8 @@ import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "../pag
 import { canonicalDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
 import { findStrandedQuickStartDefaults, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryNormaliseAnswerList } from "../pages/discovery/discoveryAnswerUtils";
 import { findQuickStartApplicationDrift, plainLanguageLabels } from "../pages/discovery/discoveryQuickStart";
-import { DISPLAY_FEED_MAXIMUM, isStandalonePrimaryDisplay, minimumDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
+import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
+import { derivedDiscoveryDisplayFeeds, DISPLAY_FEED_MAXIMUM, isStandalonePrimaryDisplay, minimumDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
 
 export type DiscoveryIssueKind = "contradiction" | "underspecified" | "stranded" | "drift";
 
@@ -218,9 +219,11 @@ export function evaluateDiscoveryDecisionIntegrity(
   // Display count vs display behaviour mirrors the interview's option
   // filtering. A one-feed wall processor is valid when the primary display is
   // an LCD/LED wall; a single flat panel or projector cannot also be a wall.
-  const singleDisplay = has(answers, "displays", "one-display") && !values(answers, "displays").some((value) => value !== "one-display");
+  const displayRoles = readDiscoveryDisplayRoles(answers);
+  const singleDisplay = displayRoles.length ? derivedDiscoveryDisplayFeeds(answers)?.max === 1
+    : has(answers, "displays", "one-display") && !values(answers, "displays").some((value) => value !== "one-display");
   const primaryDisplay = values(answers, "primary-display")[0] ?? "";
-  const knownNonWallPrimary = isStandalonePrimaryDisplay(primaryDisplay);
+  const knownNonWallPrimary = displayRoles.length ? !displayRoles.some(role => role.wall) : isStandalonePrimaryDisplay(primaryDisplay);
   if (has(answers, "opportunity", "av-over-ip") &&
       !has(answers, "environment-inferred-opportunity", "av-over-ip") &&
       has(answers, "network-path", "no-network-distribution")) {
@@ -251,7 +254,7 @@ export function evaluateDiscoveryDecisionIntegrity(
   const exactFeeds = Number(values(answers, "display-count-exact")[0]);
   const maxFeeds = Math.min(DISPLAY_FEED_MAXIMUM[values(answers, "displays")[0] ?? ""] ?? Infinity, exactFeeds > 0 ? exactFeeds : Infinity);
   const minimumFeeds = minimumDiscoveryDisplayFeeds(answers);
-  if (minimumFeeds > maxFeeds) {
+  if (!displayRoles.length && minimumFeeds > maxFeeds) {
     addContradiction(
       ["primary-display", "repeater-displays", "displays"],
       "Display count is below the selected display needs",
@@ -267,7 +270,14 @@ export function evaluateDiscoveryDecisionIntegrity(
     addContradiction(["uc-purpose", "uc-platform"], "Platform outside selected scope", "A conferencing platform is captured while UC workflows are explicitly out of scope.", "Should conferencing remain in scope, or should the platform selection be removed?");
   }
 
+  if (displayRoles.length && minimumFeeds > 256) {
+    addContradiction(["display-roles"], "Display feed count is too high",
+      "The recorded display types and quantities exceed the 256-feed limit.",
+      "Which display quantities or upstream wall feed counts should be adjusted?");
+  }
+
   for (const question of questions) {
+    if (question.id === "displays" && displayRoles.length) continue;
     if (!unansweredOrUnknown(answers, notes, question)) continue;
     underspecified.push({
       kind: "underspecified",

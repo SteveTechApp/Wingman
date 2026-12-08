@@ -3800,7 +3800,6 @@ async function assertTemplateSaveNotice(page) {
   await page.goto(`${base}${TEMPLATE_REVIEW_ROUTE}`, { waitUntil: "networkidle" });
 
   await page.getByRole("button", { name: "Save as project" }).click();
-  await page.locator("details.wm-template-overflow > summary").click();
   await page.getByRole("button", { name: "Save as template" }).click();
 
   const notice = page.locator(".wm-template-save-notice");
