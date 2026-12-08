@@ -413,7 +413,7 @@ it("asks source count and network provision on separate screens", () => {
   });
 });
 
-it("lets the user return to a completed answer from the progress buttons", () => {
+it("returns to a completed answer from the progress buttons", () => {
   renderWizard(requirements({ network: "1g", networkProvision: "existing" }), { atResult: false });
 
   fireEvent.click(screen.getByRole("button", { name: /^LCD video wall/ }));

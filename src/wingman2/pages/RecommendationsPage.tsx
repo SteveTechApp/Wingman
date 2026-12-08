@@ -70,6 +70,7 @@ import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvide
 import { groupRecommendationChecks, groupVerificationTopics } from "../lib/recommendationResolution";
 import { listedDiscoverySourceCount } from "../lib/discoverySourceCount";
 import { derivedDiscoveryDisplayFeeds } from "../lib/discoveryDisplayCount";
+import { DISPLAY_ROLES_QUESTION, readDiscoveryDisplayRoles } from "../lib/discoveryDisplayRoles";
 import { operationalQuestion } from "./discovery/operationalDiscovery";
 import {
   DiscoveryStrandedDefaultsNotice,
@@ -183,7 +184,7 @@ export function RecommendationsPage() {
   const readActiveProjectDiscoverySnapshot = () => {
     const latest = readLatestDiscoverySnapshot();
     // Recommendations may be used directly from a Discovery session before
-    // the user creates/selects a saved project. Keep that local handoff; once
+    // a rep creates or selects a saved project. Keep that local handoff; once
     // a project is active, only accept its matching snapshot or its own stored
     // Discovery state so a different project's answers cannot leak across.
     if (!activeProject) return latest;
@@ -507,6 +508,8 @@ export function RecommendationsPage() {
   }, [discoveryAnswers, brief]);
   const { roomQuestions, verification } = groupRecommendationChecks(missingInformation, visibleDiscoveryQuestions, (id) => {
     if (id === "sources" && listedDiscoverySourceCount(discoveryAnswers) !== undefined) return true;
+    if (id === DISPLAY_ROLES_QUESTION) return readDiscoveryDisplayRoles(discoveryAnswers).length > 0
+      && Boolean(derivedDiscoveryDisplayFeeds(discoveryAnswers));
     if (id === "displays" && derivedDiscoveryDisplayFeeds(discoveryAnswers)) return true;
     const answer = discoveryAnswers[id];
     return wmDiscoveryHasAnswer(answer) && !isUnknownDiscoveryValue(wmDiscoveryAnswerToText(answer));

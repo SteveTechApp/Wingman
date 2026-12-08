@@ -78,7 +78,7 @@ export function buildTemplateProposal(
     products, assumptions: [...template.assumptions, ...template.validationItems.map((item) => `Unverified: ${item}`)],
     outputPurpose: {
       motion: "Room/tender BOM", summary: `Use this as a ${template.vertical} ${template.application.toLowerCase()} boilerplate.`,
-      customerOutput: "A pre-populated WyreStorm BOM with supporting AV design notes, assumptions, and validation points.",
+      customerOutput: "This proposal describes the WyreStorm equipment, system design and site details to confirm.",
       nextAction: "Adjust quantities and optional rows, then validate site-specific dependencies before customer issue.",
     },
     governedDependencies: [], bomRows, evidence: bomRows.map((row) => `${row.sku}: ${row.evidence}`),

@@ -1,9 +1,9 @@
 import { roomAvEndpointOptions } from "../../lib/discoverySourceInputs";
-// Governed Discovery question content. Selection and visibility logic stays in
-// discoveryQuestions.ts; this module owns the question definitions.
+// Governed question definitions. Selection and visibility live in discoveryQuestions.ts.
 import type { DiscoveryQuestion } from "./discoveryTypes";
 import { bespokeDiscoveryQuestions } from "./bespokeDiscoveryQuestions";
 import { discoveryAudioQuestions } from "./discoveryAudioQuestions";
+import { displayRolesQuestion } from "./discoveryDisplayQuestions";
 export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
   ...bespokeDiscoveryQuestions,
   {
@@ -194,6 +194,7 @@ export const baseDiscoveryQuestions: DiscoveryQuestion[] = [
       },
     ],
   },
+  displayRolesQuestion,
   {
     id: "primary-display",
     shortLabel: "Primary display",
@@ -1089,10 +1090,10 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
       { value: "byod-hdmi-usb-host", label: "HDMI + USB host", help: "Use HDMI for picture and sound and a separate USB cable for room devices." },
       { value: "byod-usbc-input", label: "USB-C for picture and room devices", help: "Verify the laptop and port support video output and the required USB data rate." },
       { value: "byod-usbc-mst", label: "USB-C MST for separate extended desktops", help: "Confirm the laptop, displays and equipment support the intended extended desktop layout." },
-      { value: "byod-usbc-power", label: "Charge the laptop over USB-C Power Delivery", help: "Record the laptop power requirement and confirm the supported wattage at the user connection." },
+      { value: "byod-usbc-power", label: "Charge the laptop over USB-C Power Delivery", help: "Record the laptop’s power requirement and check the wattage available at the USB-C socket." },
       { value: "byod-in-desk-box", label: "In-desk connection box (IDB)", help: "A flush-fitted box at the table with the agreed HDMI and/or USB-C connections." },
       { value: "byod-table-fly-lead", label: "Fly-lead on the table", help: "A ready-to-use HDMI or USB-C lead sits on the table; confirm reach and cable management." },
-      { value: "byod-wall-plate", label: "Wall plate near the user's seat", help: "A fixed connection point on the wall, with a cable run to the AV system." },
+      { value: "byod-wall-plate", label: "Wall plate near the seat", help: "A fixed connection point on the wall, with a cable run to the AV system." },
       { value: "byod-floor-box", label: "Floor box by the table or seats", help: "A floor service box provides the connection point; confirm location and cable route." },
       { value: "byod-lectern-panel", label: "Connection panel at the lectern", help: "A presenter plugs in at the lectern rather than at the audience tables." },
       { value: "byod-wireless-receiver", label: "Wireless presentation receiver in the room", help: "People present without a video cable; choose guest, staff and dongle features in the next step." },

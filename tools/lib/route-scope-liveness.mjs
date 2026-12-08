@@ -39,7 +39,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseRules } from "./dead-css.mjs";
-import { GOVERNED_MAIN_CSS_IMPORTS } from "./route-stylesheets.mjs";
+import { GOVERNED_MAIN_CSS_IMPORTS, LAZY_ROUTE_STYLESHEETS } from "./route-stylesheets.mjs";
 
 /** The reviewed dead scopes the gate is held to. */
 export const ROUTE_SCOPE_BASELINE_FILE = "tools/wingman-route-scope-liveness-baseline.json";
@@ -220,7 +220,10 @@ export function deadRouteScopesIn(text, writers, file) {
 /** Every governed stylesheet read, in the order the app loads them, plus the total. */
 export function routeScopeReport({ root = process.cwd() } = {}) {
   const writers = routeScopeWriters({ root });
-  const files = GOVERNED_MAIN_CSS_IMPORTS.map((entry) => entry.replace(/^\.\//, "src/"));
+  const files = [
+    ...GOVERNED_MAIN_CSS_IMPORTS.map((entry) => entry.replace(/^\.\//, "src/")),
+    ...LAZY_ROUTE_STYLESHEETS.map(({ file }) => `src/wingman2/styles/${file}`),
+  ];
   const dead = new Map();
   let rules = 0;
   let scoped = 0;

@@ -244,6 +244,17 @@ textarea:focus {
   color: #f8fafc;
 }
 
+.wm-modal-dialog {
+  position: fixed;
+  z-index: 99999;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* --------------------------------------------------------------------------
    Responsive layout
    -------------------------------------------------------------------------- */

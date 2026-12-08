@@ -26,10 +26,10 @@ const resolutionRules: ResolutionRule[] = [
     questionIds: ["sources", "source-connection", "source-device-workflows"],
   },
   {
-    matches: /display\/output count|display count|routed output count/i,
+    matches: /display\/output count|display count|display feed count|routed output count|number of (zoned tvs|menu boards|operator displays|shared status displays|feeds to the (lcd|led) wall)/i,
     category: "Displays",
     explanation: "Confirm the primary display arrangement, feed count and how the screens should behave.",
-    questionIds: ["primary-display", "displays", "repeater-displays", "display-behaviour"],
+    questionIds: ["display-roles", "primary-display", "displays", "repeater-displays", "display-behaviour"],
   },
   {
     matches: /resolution|hdr|hdcp|edid|signal standard/i,

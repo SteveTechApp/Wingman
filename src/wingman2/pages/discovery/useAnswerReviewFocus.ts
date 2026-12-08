@@ -11,7 +11,7 @@ const answerReviewFocusFallbacks = [
   "[data-answer-review-fallback]",
   "#discovery-simple-question-title",
   "[data-testid='discovery-room-wizard'] h2",
-  ".wm-expert-question h4",
+  "#expert-survey-section-title",
   "#discovery-follow-up",
 ] as const;
 

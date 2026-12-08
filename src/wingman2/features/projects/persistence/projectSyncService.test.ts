@@ -25,6 +25,12 @@ function snapshot(projects: StoredProject[] = []): ProjectStoreSnapshot {
   return { projects, proposalDrafts: [], activeProjectId: projects[0]?.id ?? null };
 }
 
+function deferredResponse() {
+  let resolve!: (response: Response) => void;
+  const pending = new Promise<Response>((complete) => { resolve = complete; });
+  return { pending, resolve };
+}
+
 function memoryRepository(initial: ProjectStoreSnapshot): ProjectRepository & { current: ProjectStoreSnapshot } {
   return {
     current: initial,
@@ -124,7 +130,7 @@ describe("projectSyncService", () => {
 
   it("hydrates once per session and can be reset for a later session", async () => {
     const repository = memoryRepository(snapshot());
-    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ projects: [] }), {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ projects: [] }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     }));
@@ -134,6 +140,71 @@ describe("projectSyncService", () => {
     service.resetSession();
     await service.hydrate();
     expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("drops a completed hydration after the session is reset", async () => {
+    const repository = memoryRepository(snapshot());
+    const previous = deferredResponse();
+    const fetchImpl = vi.fn<typeof fetch>()
+      .mockReturnValueOnce(previous.pending)
+      .mockResolvedValueOnce(Response.json({ projects: [project({ id: "second-room" })] }));
+    const service = createProjectSyncService({ repository, backendEnabled: true, fetchImpl, now: () => NOW });
+
+    const oldHydration = service.hydrate();
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce());
+    service.resetSession();
+    await service.hydrate();
+    previous.resolve(Response.json({ projects: [project({ id: "first-room" })] }));
+    await oldHydration;
+
+    expect(fetchImpl.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(repository.current.projects.map(({ id }) => id)).toEqual(["second-room"]);
+  });
+
+  it("drops a completed push after switching workspace sessions", async () => {
+    const repository = memoryRepository(snapshot([project({ syncRevision: 2 })]));
+    const previous = deferredResponse();
+    const fetchImpl = vi.fn<typeof fetch>().mockReturnValueOnce(previous.pending);
+    const service = createProjectSyncService({ repository, backendEnabled: true, fetchImpl, now: () => NOW, debounceMs: 10 });
+
+    service.schedule(snapshot([project({ name: "Previous edit", syncRevision: 2 })]), repository.current);
+    await vi.runAllTimersAsync();
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce());
+    service.resetSession();
+    const next = snapshot([project({ name: "Another workspace", syncRevision: 1 })]);
+    repository.write(next);
+    previous.resolve(Response.json({ project: project({ name: "Previous edit", syncRevision: 3 }) }));
+    await vi.runAllTimersAsync();
+
+    expect(fetchImpl.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(repository.current).toEqual(next);
+  });
+
+  it("waits for the current push and uses its accepted revision in the queued push", async () => {
+    const original = snapshot([project({ syncRevision: 2 })]);
+    const repository = memoryRepository(original);
+    const first = deferredResponse();
+    const second = deferredResponse();
+    const fetchImpl = vi.fn<typeof fetch>().mockReturnValueOnce(first.pending).mockReturnValueOnce(second.pending);
+    const service = createProjectSyncService({ repository, backendEnabled: true, fetchImpl, now: () => NOW, debounceMs: 10 });
+
+    const firstEdit = snapshot([project({ name: "First edit", syncRevision: 2 })]);
+    repository.write(firstEdit);
+    service.schedule(firstEdit, original);
+    await vi.runAllTimersAsync();
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce());
+    const secondEdit = snapshot([project({ name: "Second edit", syncRevision: 2 })]);
+    repository.write(secondEdit);
+    service.schedule(secondEdit, firstEdit);
+    await vi.runAllTimersAsync();
+    expect(fetchImpl).toHaveBeenCalledOnce();
+
+    first.resolve(Response.json({ project: project({ name: "First edit", syncRevision: 3 }) }));
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(String(fetchImpl.mock.calls[1][1]?.body))).toMatchObject({ name: "Second edit", baseRevision: 3 });
+    second.resolve(Response.json({ project: project({ name: "Second edit", syncRevision: 4 }) }));
+    await vi.waitFor(() => expect(repository.current.projects[0].syncRevision).toBe(4));
+    expect(repository.current.projects[0].name).toBe("Second edit");
   });
 
   it("recovers from a rejected session after re-authentication", async () => {

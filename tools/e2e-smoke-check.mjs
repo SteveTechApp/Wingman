@@ -288,11 +288,13 @@ async function resetBrowserStoreBeforeBoot(page) {
 async function walkDiscovery(page) {
   await resetBrowserStoreBeforeBoot(page);
   const simple = page.getByTestId("discovery-essential-capture");
-  await openPage(page, "/wingman/discovery", simple);
+  const picker = page.getByTestId("discovery-market-entry");
+  await openPage(page, "/wingman/discovery", picker);
+  await picker.getByTestId("discovery-market-corporate").click();
+  await picker.getByTestId("discovery-environment-meeting").click();
+  await page.getByTestId("discovery-use-template").click();
   const purpose = simple.getByTestId("discovery-brief-question-opportunity");
   const meeting = purpose.locator('[data-answer-value="meeting-room"]');
-  await meeting.click();
-  await simple.getByTestId("discovery-simple-next").click();
 
   const viewSwitcher = page.locator(".wm-topbar-mode-toggle");
   const simplifiedView = viewSwitcher.getByTestId("ui-mode-focused");
@@ -300,6 +302,7 @@ async function walkDiscovery(page) {
   await expertView.click();
   await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible" });
   await simplifiedView.click();
+  await simple.getByTestId("discovery-simple-section-purpose").click();
   await meeting.waitFor({ state: "visible" });
   if ((await meeting.getAttribute("aria-pressed")) !== "true") {
     throw new Error("[e2e-smoke] Simplified view lost the room answer after switching modes.");

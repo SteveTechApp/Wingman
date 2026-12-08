@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildHdbasetPresentationSchematic } from "./hdbasetPresentationSchematic";
-import { technicalConnectionRoute, technicalDevicePosition } from "./technicalDrawingLayout";
+import { buildTechnicalDrawingLayout, DRAWING_NODE_WIDTH } from "./technicalDrawingLayout";
 import type { SchematicProjectBrief } from "./schematicTypes";
 import { roomTemplates } from "../roomTemplates";
 import { templateBomToSchematicBrief } from "./templateBomToSchematicBrief";
@@ -50,11 +50,20 @@ describe("HDBaseT presentation connection profile", () => {
   });
   it("routes cables orthogonally and ends exactly at the named equipment port", () => {
     const model=buildHdbasetPresentationSchematic(brief)!;
-    model.connections.forEach((c,index)=>{
-      const points=technicalConnectionRoute(model,c,index);
+    const first = model.connections[0];
+    first.toPort = "HDMI input from the permanently installed lectern PC";
+    const { devices, connections } = buildTechnicalDrawingLayout(model);
+    const { portRows } = devices.find(device => device.node.id === first.to)!;
+    expect(portRows[0].input!.lines.length).toBeGreaterThan(1);
+    expect(portRows[1].y - portRows[0].y).toBeGreaterThan(30);
+    connections.forEach(({ connection, points }) => {
       points.slice(1).forEach((point,i)=>expect(point.x===points[i].x || point.y===points[i].y).toBe(true));
-      const destination=technicalDevicePosition(model,model.nodes.find(n=>n.id===c.to)!);
-      expect(points.at(-1)?.x).toBe(destination.x);
+      const source = devices.find(device => device.node.id === connection.from)!;
+      const destination = devices.find(device => device.node.id === connection.to)!;
+      const output = source.portRows.find(row => row.output?.name === connection.fromPort)!;
+      const input = destination.portRows.find(row => row.input?.name === connection.toPort)!;
+      expect(points[0]).toEqual({ x: source.x + DRAWING_NODE_WIDTH, y: source.y + output.y });
+      expect(points.at(-1)).toEqual({ x: destination.x, y: destination.y + input.y });
     });
   });
 });

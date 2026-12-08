@@ -53,10 +53,14 @@ export function createIndexedDbProjectCacheAdapter(databaseName = "wingman-proje
     return new Promise<T>((resolve, reject) => {
       const tx = db.transaction("entries", mode);
       const operation = action(tx.objectStore("entries"));
-      operation.onsuccess = () => resolve(operation.result);
-      operation.onerror = () => reject(operation.error);
-      tx.oncomplete = () => db.close();
-      tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(operation.result);
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error ?? new Error("Project cache transaction was aborted."));
+      };
     });
   };
   return {

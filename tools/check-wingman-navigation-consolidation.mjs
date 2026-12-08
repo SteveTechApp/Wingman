@@ -99,7 +99,7 @@ assert(
 assert(
   ['"dashboard"', '"discovery"', '"products"', '"compare"', '"responsePack"', '"projects"'].every((key) => primaryNavBlock.includes(key)) &&
     !['"visualDesigner"', '"callCoach"', '"documents"', '"templates"', '"learn"', '"profile"'].some((key) => primaryNavBlock.includes(key)),
-  "Primary navigation should contain only Home, Opportunities, Products, Compare, Responses and Projects.",
+  "Primary navigation should contain only Home, Virtual Site Survey, Products, Compare, Responses and Projects.",
 );
 
 assert(

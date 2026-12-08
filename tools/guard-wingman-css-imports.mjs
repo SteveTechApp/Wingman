@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   GOVERNED_MAIN_CSS_IMPORTS,
   GOVERNED_CSS_IMPORT_SITES,
+  LAZY_ROUTE_STYLESHEETS,
   ROUTE_PAGE_STYLESHEETS,
   ROUTE_STYLESHEETS,
 } from "./lib/route-stylesheets.mjs";
@@ -118,6 +119,16 @@ if (
   console.error("Blocked: src/main.tsx must import only the governed Wingman global styles in the required order.");
   console.error(`Found: ${mainCssImports.length ? mainCssImports.join(", ") : "none"}`);
   process.exit(1);
+}
+
+for (const { importSite, file } of LAZY_ROUTE_STYLESHEETS) {
+  const entry = path.resolve(root, importSite);
+  const stylesheet = path.resolve(root, "src/wingman2/styles", file);
+  const imports = [...fs.readFileSync(entry, "utf8").matchAll(/import\s+["']([^"']+\.css)["'];/g)];
+  if (imports.length !== 1 || path.resolve(path.dirname(entry), imports[0][1]) !== stylesheet) {
+    console.error(`Blocked: ${importSite} must import ${file} as its only stylesheet.`);
+    process.exit(1);
+  }
 }
 
 const videoWallPage = path.join(root, "src", "wingman2", "pages", "VideowallBuilderPage.tsx");

@@ -66,8 +66,8 @@
     "key": "discovery",
     "path": "/wingman/discovery",
     "segment": "discovery",
-    "label": "Opportunities",
-    "navLabel": "Opportunities",
+    "label": "Virtual Site Survey",
+    "navLabel": "Virtual Site Survey",
     "pageFile": "DiscoveryPage.tsx",
     "summary": "Capture room, source, display, audio, network and customer requirement details."
   },

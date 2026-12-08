@@ -133,12 +133,13 @@ describe("Discovery rendered workflow handoff", () => {
 
     const customerWording =
       "The lecturer must switch the room without calling support, and the rack stays in the comms room.";
-    fireEvent.click(screen.getByText("Add an exact detail or voice note (optional)"));
-    const noteBox = screen.getAllByRole("textbox", { name: /design notes and exact details/i })[0];
+    const noteBox = screen.getByRole("textbox", { name: "Room use or application" });
+    expect(noteBox).toHaveFocus();
     fireEvent.change(noteBox, {
       target: { value: customerWording },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Classroom \/ teaching space/i }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Market", exact: true }), { target: { value: "education" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Room type", exact: true }), { target: { value: "classroom" } });
 
     expect(noteBox).toHaveValue(customerWording);
   });
@@ -150,8 +151,7 @@ describe("Discovery rendered workflow handoff", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByText("Room identity, use and layout"));
-    const market = screen.getByRole("textbox", { name: "Market / application" });
+    const market = screen.getByRole("textbox", { name: "Room use or application" });
     fireEvent.change(market, { target: { value: "Hospitality, sports bar" } });
     expect(market).toHaveValue("Hospitality, sports bar");
 

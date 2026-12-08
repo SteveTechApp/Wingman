@@ -102,11 +102,7 @@ describe("Discovery answer review in the page flow", () => {
     );
 
     const page = screen.getByRole("main");
-    const pickQuestion = (value: string) => fireEvent.change(
-      screen.getByRole("combobox", { name: "Question in this section" }),
-      { target: { value } },
-    );
-    const heading = await screen.findByRole("heading", { name: "What is the primary display arrangement?" });
+    const heading = await screen.findByRole("heading", { name: "Primary display" });
     const dual = screen.getByRole("button", { name: "Two large flat panel displays" });
     const three = screen.getByRole("button", { name: "Three large flat panel displays" });
     expect(heading).toBeVisible();
@@ -139,13 +135,11 @@ describe("Discovery answer review in the page flow", () => {
       expect(saved?.state.confirmed).toEqual({ displays: true, sources: true });
     });
 
-    pickQuestion("displays");
-    expect(await screen.findByRole("heading", { name: "How many video feeds must the distribution system deliver?" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Displays" })).toBeVisible();
     expect(screen.getByRole("button", { name: /^3-8 displays \/ outputs/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("spinbutton", { name: /Exact number of video feed endpoints/ })).toHaveValue(3);
 
-    pickQuestion("primary-display");
-    expect(await screen.findByRole("heading", { name: "What is the primary display arrangement?" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Primary display" })).toBeVisible();
     const secondThree = screen.getByRole("button", { name: "Three large flat panel displays" });
     secondThree.focus();
     expect(secondThree).toHaveFocus();
@@ -170,8 +164,7 @@ describe("Discovery answer review in the page flow", () => {
       expect(saved?.state.confirmed).not.toHaveProperty("displays");
     });
 
-    pickQuestion("displays");
-    expect(await screen.findByRole("heading", { name: "How many video feeds must the distribution system deliver?" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Displays" })).toBeVisible();
     expect(screen.getByRole("button", { name: /^3-8 displays \/ outputs/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("spinbutton", { name: /Exact number of video feed endpoints/ })).toHaveValue(null);
   });
@@ -186,19 +179,15 @@ describe("Discovery answer review in the page flow", () => {
     );
 
     const page = screen.getByRole("main");
-    await screen.findByRole("heading", { name: "What is the primary display arrangement?" });
+    await screen.findByRole("heading", { name: "Primary display" });
     const three = screen.getByRole("button", { name: "Three large flat panel displays" });
     three.focus();
     fireEvent.click(three);
     const firstReview = await within(page).findByRole("alert", { name: "This change affects earlier answers" });
     expect(within(firstReview).getByRole("button", { name: "Keep current answers" })).toHaveFocus();
 
-    // Move behind the review to another question whose change invalidates the
-    // exact display count. The review replaces its advice in place, so closing
+    // Edit a second field in the same section. The review replaces its advice in place, so closing
     // must return to this control, not the one that opened the first review.
-    fireEvent.change(screen.getByRole("combobox", { name: "Question in this section" }), {
-      target: { value: "displays" },
-    });
     const nine = await screen.findByRole("button", { name: /^9\+ displays \/ outputs/ });
     nine.focus();
     expect(nine).toHaveFocus();
@@ -224,7 +213,7 @@ describe("Discovery answer review in the page flow", () => {
     );
 
     const page = screen.getByRole("main");
-    const heading = await screen.findByRole("heading", { name: "What is the primary display arrangement?" });
+    const heading = await screen.findByRole("heading", { name: "Primary display" });
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     expect(document.activeElement).toBe(document.body);
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T06:45:10.541Z",
+  "generatedAt": "2026-12-07T06:22:04.679Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -38,7 +38,7 @@
   "hashes": {
     "data-sources/wyrestorm/products.csv": "4c989dde2c376aceabdc104bbb8275e1cf294e708b62254ad0977aea12e219db",
     "data-sources/wyrestorm/lifecycle.csv": "4c21a3f96f9dc796e84fcf1dc249bb9d41c745a0a2132111a48fca662ecad1fe",
-    "data-sources/wyrestorm/enrichment.json": "bab5c01c598826863e3dcb26c91848cd9a57ab4dc352de046cdf3ef139f3a61f",
+    "data-sources/wyrestorm/enrichment.json": "506431c5046f35060aadee2ab93a1f1878b91f310923cd53544e432a1fcf2e34",
     "data-sources/competitors/airtame.csv": "32c4e3d6638941b92937ff71f18c202a036075bc41814f74f3bca716e3693dde",
     "data-sources/competitors/amx.csv": "a68d96199dc3232207cc9788c7a41080c5d5d765f4d71794da1fd435f98d5068",
     "data-sources/competitors/atlona.csv": "50605b11ef81d01ccfea554d759fc5aeedc8cf7a1b7caccda7f2518146450822",

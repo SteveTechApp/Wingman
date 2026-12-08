@@ -9,14 +9,20 @@ import type { DiscoveryAnswers, DiscoveryNotes } from "./discoveryTypes";
 
 describe("essential capture", () => {
   it("maps every named environment to a governed reference schedule and question set", () => {
-    const canonicalIds = new Set(canonicalDiscoveryQuestions.map(question => question.id));
+    const canonicalById = new Map(canonicalDiscoveryQuestions.map(question => [question.id, question]));
     for (const market of DISCOVERY_MARKETS) {
       for (const environment of market.environments.filter(item => item.id !== "other")) {
         const guide = getDiscoveryRoomGuide(market.id, environment.id);
         expect(guide, `${market.id}/${environment.id}`).toBeDefined();
         expect(guide?.template.bom.some(row => row.type === "Required")).toBe(true);
         expect(guide?.template.concept?.sources.length).toBeGreaterThan(0);
-        expect(Object.keys(guide?.questions ?? {}).every(id => canonicalIds.has(id))).toBe(true);
+        for (const [id, guidance] of Object.entries(guide?.questions ?? {})) {
+          const question = canonicalById.get(id);
+          expect(question, `${market.id}/${environment.id}: ${id}`).toBeDefined();
+          for (const value of guidance?.options ?? []) {
+            expect(question?.options.map(option => option.value), `${market.id}/${environment.id}: ${id}`).toContain(value);
+          }
+        }
       }
     }
     expect(getDiscoveryRoomGuide("", "custom-room")).toBeUndefined();
@@ -50,6 +56,77 @@ describe("essential capture", () => {
     for (const option of screen.getByTestId("discovery-brief-question-uc-camera").querySelectorAll('[data-answer-value]')) {
       expect(option).toHaveAttribute("aria-pressed", "false");
     }
+  });
+  it("leads menu-board capture with relevant sources and recovers an atypical saved source", () => {
+    const guide = getDiscoveryRoomGuide("retail", "menu-boards")!;
+    const context = { market: "retail", environment: "menu-boards", opportunity: "hospitality" };
+    function Capture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
+      return <DiscoveryEssentialCapture roomGuide={guide} questions={getVisibleDiscoveryQuestions("hospitality", answers)}
+        answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
+        onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
+    }
+    render(<Capture />);
+    fireEvent.click(screen.getByRole("button", { name: "What connects" }));
+    const player = screen.getByRole("button", { name: /Media or signage player/ });
+    expect(player).toHaveAttribute("aria-pressed", "false");
+    const laptop = screen.getByText("Laptops people bring").closest("button")!;
+    expect(laptop).not.toBeVisible();
+    fireEvent.click(screen.getByText("Other devices and feeds"));
+    fireEvent.click(laptop);
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: "What connects" }));
+    expect(screen.getByRole("button", { name: /Laptops people bring/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-byod-connection-points")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sound, calls & streaming" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+    expect(screen.getByRole("heading", { name: "Does the site need to capture any sound or video?" })).toBeVisible();
+    expect(screen.getByText("Video conferencing")).not.toBeVisible();
+    expect(screen.getByTestId("discovery-brief-question-uc-purpose").querySelector('[data-answer-value="unknown-uc"]')).toBeVisible();
+  });
+
+  it("keeps specialist laptop connections available without leading with them in a huddle room", () => {
+    const guide = getDiscoveryRoomGuide("corporate", "huddle")!;
+    const answers = { market: "corporate", environment: "huddle", opportunity: "meeting-room", "source-device-workflows": ["user-laptops"] };
+    const questions = getVisibleDiscoveryQuestions("meeting-room", answers).filter(row => row.id === "byod-connection-points");
+    render(<DiscoveryEssentialCapture roomGuide={guide} questions={questions} answers={answers} notes={{}}
+      onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
+    expect(screen.getByRole("button", { name: /HDMI cable/ })).toBeVisible();
+    const mst = screen.getByText("USB-C MST");
+    expect(mst).not.toBeVisible();
+    fireEvent.click(screen.getByText("Other laptop connections"));
+    expect(mst).toBeVisible();
+  });
+
+  it("asks a podcast studio for its outgoing stream before asking about cameras", () => {
+    const guide = getDiscoveryRoomGuide("broadcast", "podcast")!;
+    const context = { market: "broadcast", environment: "podcast", opportunity: "av-over-ip", "environment-inferred-opportunity": "av-over-ip" };
+    function Capture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
+      return <DiscoveryEssentialCapture roomGuide={guide} questions={getVisibleDiscoveryQuestions("av-over-ip", answers)}
+        answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
+        onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
+    }
+    render(<Capture />);
+    fireEvent.click(screen.getByRole("button", { name: "Sound, calls & streaming" }));
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    const purpose = screen.getByTestId("discovery-brief-question-uc-purpose");
+    const stream = purpose.querySelector('[data-answer-value="live-stream-out"]')!;
+    expect(stream).toBeVisible();
+    expect(purpose.querySelector('[data-answer-value="video-conferencing"]')).not.toBeVisible();
+    fireEvent.click(stream);
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    const feed = screen.getByTestId("discovery-brief-question-stream-feed");
+    fireEvent.click(feed.querySelector('[data-answer-value="stream-presentation"]')!);
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-stream-audience")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByText(/Sound, calls & streaming \(\d+ open\)/));
+    fireEvent.click(screen.getByText(/Room & site \(\d+ open\)/));
+    expect(screen.queryByRole("button", { name: /Edit .*camera/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Edit .*video over the network/i })).toBeNull();
   });
   it("disables Save room brief while the write is in flight", () => {
     render(<DiscoveryEssentialCapture questions={baseDiscoveryQuestions.filter(question => question.id === "opportunity")} answers={{}} notes={{}}
@@ -148,7 +225,7 @@ describe("essential capture", () => {
     { market: "hospitality", environment: "sports", opportunity: "hospitality" },
     { market: "retail", environment: "store", opportunity: "hospitality" },
     { opportunity: "hospitality" },
-  ])("starts with total feeds for a distribution-focused room (%j)", context => {
+  ])("offers total feed capture when a distribution-focused room has no display mix (%j)", context => {
     function Capture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>({ opportunity: context.opportunity,
         ...(context.market && { market: context.market }), ...(context.environment && { environment: context.environment }) });
@@ -158,6 +235,9 @@ describe("essential capture", () => {
     }
     render(<Capture />);
     fireEvent.click(screen.getByRole("button", { name: "What people see" }));
+    if (screen.queryByTestId("discovery-brief-question-display-roles")) {
+      fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+    }
     expect(screen.getByTestId("discovery-brief-question-displays")).toBeVisible();
     fireEvent.change(screen.getByRole("spinbutton", { name: "Exact number of video feeds" }), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply quantity" }));
@@ -169,6 +249,9 @@ describe("essential capture", () => {
     expect(screen.getByText("6 video feeds")).toBeVisible();
     expect(screen.queryByRole("button", { name: /Edit .*repeater/i })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "What people see" }));
+    if (screen.queryByTestId("discovery-brief-question-display-roles")) {
+      fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+    }
     fireEvent.click(screen.getByRole("button", { name: "Add main display and repeater details" }));
     expect(screen.getByTestId("discovery-brief-question-primary-display")).toBeVisible();
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
@@ -184,11 +267,36 @@ describe("essential capture", () => {
       answers={answers} notes={{}} onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()}
       onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "What people see" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
     expect(screen.getByRole("button", { name: "Two large flat panel displays" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByText("Planned video feeds: 5–6.")).toBeVisible();
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByTestId("discovery-brief-question-display-behaviour")).toBeVisible();
+  });
+
+  it("captures zoned TVs, signage, a projector and a wall together", () => {
+    function VenueCapture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({ market: "hospitality", environment: "sports", opportunity: "hospitality" });
+      return <DiscoveryEssentialCapture questions={getVisibleDiscoveryQuestions("hospitality", answers)}
+        answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
+        onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
+    }
+    render(<VenueCapture />);
+    fireEvent.click(screen.getByRole("button", { name: "What people see" }));
+    for (const role of ["Zoned TVs for matches and channels", "Menu boards and digital signage", "Main projector", "LED video wall for shared viewing"]) {
+      fireEvent.click(screen.getByRole("button", { name: role }));
+    }
+    fireEvent.change(screen.getByLabelText("Number of zoned TVs"), { target: { value: "6" } });
+    fireEvent.change(screen.getByLabelText("Number of menu boards or signage displays"), { target: { value: "2" } });
+    expect(screen.getByText("Confirm the remaining quantities to total the video feeds.")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Number of feeds to the LED wall"), { target: { value: "2" } });
+    expect(screen.getByText("11 video feeds captured.")).toBeVisible();
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-video-wall-purpose")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByText(/What people see \(\d+ open\)/));
+    expect(screen.getByText(/Main projector · LED video wall — 2 upstream feeds · Total video feeds: 11/)).toBeVisible();
   });
 
   it("shows inferred lecture-theatre capacity as an estimate and leaves dimensions open", () => {

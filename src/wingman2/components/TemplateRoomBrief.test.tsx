@@ -9,6 +9,18 @@ import { getCustomRoomTemplates, saveRoomTemplateCopy } from "../lib/customRoomT
 
 afterEach(cleanup);
 describe("room review data flow", () => {
+  it("describes the stadium system without carrying older design asides into the room brief", () => {
+    const stadium = roomTemplates.find(template => template.id === "hospitality-stadium-concourse-vip-nhd500")!;
+    expect(stadium.architecture).toContain("NetworkHD 500-series encoder");
+    expect(stadium.bom.map(row => row.notes).join(" ")).not.toContain("stream interchange");
+
+    render(<TemplateRoomBrief template={{
+      ...stadium, architecture: `${stadium.architecture} No direct 100/500/600-series stream interchange is assumed.`,
+    }} onChange={() => {}} />);
+    expect(screen.getByText(stadium.architecture)).toBeVisible();
+    expect(screen.queryByText(/stream interchange/)).toBeNull();
+  });
+
   it("carries edited requirements, physical room and evidence-backed checks into saved output", () => {
     window.localStorage.clear();
     let latest = { ...roomTemplates[0], validationItems: ["Confirm room access"] };

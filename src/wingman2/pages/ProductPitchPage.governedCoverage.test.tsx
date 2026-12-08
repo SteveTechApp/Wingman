@@ -9,7 +9,7 @@ import { normaliseSkuKey } from "../lib/skuAliasResolver";
 import { ProductPitchPage } from "./ProductPitchPage";
 import { UiModeProvider } from "../data/uiMode";
 
-// The mocked profiles module (MX-0402-MST stripped) is the source of truth for
+// The mocked profiles module (MX-0402-MST-V2 stripped) is the source of truth for
 // the badge tier each selector row must show.
 import governedProfiles from "../../../data/governance/wyrestorm-technical-profiles.json";
 
@@ -27,7 +27,7 @@ vi.mock("../lib/productIntelligenceIndexCache", async () => {
 });
 
 // Simulate coverage losses at the data source (see the harness JSDoc for the
-// mock-path depth rule): MX-0402-MST loses its governed profile so its card
+// mock-path depth rule): MX-0402-MST-V2 loses its governed profile so its card
 // must honestly downgrade to text-inferred, and HALO-30 / APO-COM-MIC lose
 // theirs so the review-required badge scenarios below stay exercisable now
 // that the confirmation pass has verified every profile in the tracked data.
@@ -35,7 +35,7 @@ vi.mock("../../../data/governance/wyrestorm-technical-profiles.json", async () =
   const actual = (await vi.importActual(
     "../../../data/governance/wyrestorm-technical-profiles.json",
   )) as { default: { profiles: Array<{ sku: string }> } };
-  return { default: governedProfilesWithoutSkus(actual.default, ["MX-0402-MST", "HALO-30", "APO-COM-MIC"]) };
+  return { default: governedProfilesWithoutSkus(actual.default, ["MX-0402-MST-V2", "HALO-30", "APO-COM-MIC"]) };
 });
 
 describe("product pitch governed-coverage render", () => {
@@ -219,14 +219,14 @@ describe("product pitch governed-coverage render", () => {
   });
 
   it("honestly shows the inferred-data badge in the selector when a governed profile is lost", async () => {
-    // MX-0402-MST loses BOTH its governed profile (JSON mock above) and its
+    // MX-0402-MST-V2 loses both its governed profile (JSON mock above) and its
     // official-page technicalProfile (one-shot index mock below), so only
     // marketing text and catalogue evidence remain - the resolver must land on
     // text-inferred, one rung down from official-structured on the ladder.
     const indexWithoutProfile = {
       ...index,
       products: index.products.map((p) =>
-        p.sku === "MX-0402-MST" ? { ...p, technicalProfile: undefined } : p,
+        p.sku === "MX-0402-MST-V2" ? { ...p, technicalProfile: undefined } : p,
       ),
     } as typeof index;
     // The page reads the summary payload; the one-shot stripped index must
@@ -240,9 +240,9 @@ describe("product pitch governed-coverage render", () => {
     );
 
     const input = await screen.findByLabelText("Search products");
-    fireEvent.change(input, { target: { value: "MX-0402" } });
+    fireEvent.change(input, { target: { value: "MX-0402-MST-V2" } });
 
-    // Wait for the MX-0402-MST row specifically: the selector also renders
+    // Wait for the active V2 row specifically: the selector also renders
     // "Recently viewed" / "Suggested from project" prelude cards with the same
     // result-card class (and those persist across tests), so waiting for any
     // card can pass before the debounced search results arrive.
@@ -250,7 +250,7 @@ describe("product pitch governed-coverage render", () => {
       () => {
         expect(
           Array.from(document.querySelectorAll(".wm-product-pitch-result-card")).some((el) =>
-            el.textContent?.includes("MX-0402-MST"),
+            el.querySelector(".wm-product-pitch-result-sku")?.textContent?.trim() === "MX-0402-MST-V2",
           ),
         ).toBe(true);
       },
@@ -258,7 +258,7 @@ describe("product pitch governed-coverage render", () => {
     );
 
     const row = Array.from(document.querySelectorAll(".wm-product-pitch-result-card")).find((el) =>
-      el.textContent?.includes("MX-0402-MST"),
+      el.querySelector(".wm-product-pitch-result-sku")?.textContent?.trim() === "MX-0402-MST-V2",
     );
     expect(row, "the profile-stripped matrix row is present in the selector results").toBeTruthy();
     const badge = row?.querySelector(".compare-native-governance-badge");

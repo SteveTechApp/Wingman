@@ -24,12 +24,15 @@ export const CUSTOMER_COPY = {
     "Delivery and acceptance — installation, training, support, acceptance tests and dates to be agreed.",
   ].join("\n"),
   noEquipment: "No equipment is recorded for this room in this draft.",
+  pendingDesign: "The system design and equipment schedule are still being developed.",
   noSchematic:
     "The signal path and cable schedule for this system are not yet confirmed and will be issued with the final design.",
   noOperation:
     "The day-to-day operating sequence for this system is not yet confirmed and will be agreed before this proposal is issued.",
   noBenefits:
     "The benefits for this system will be agreed against your own business measures before this proposal is issued.",
+  nextSteps:
+    "We will confirm the final design, equipment schedule, responsibilities and site requirements with you.",
   /**
    * The standing comparison notice beside the readiness line. It belongs to the
    * copy layer rather than to the export builder so the one sentence the gate
@@ -65,9 +68,14 @@ const REP_ONLY_MARKERS: RegExp[] = [
   /\[rep[^\]]*\]/i,
   /\brep only\b/i,
   /\binternal note\b/i,
+  /^This is an internal design brief,/i,
   /^\s*add (?:bom|equipment)\b/i,
   /^\s*replace each\b/i,
 ];
+
+// Older templates could store these sentences inside otherwise usable copy.
+// Remove the sentences themselves so the surrounding design detail survives.
+const LEGACY_TEMPLATE_ASIDES = /[ \t]*(?:No direct 100\/500\/600-series stream interchange is assumed\.|No separate 500-series multiview processor is included\.)/gi;
 
 export function isRepOnlyCopy(line: string): boolean {
   return REP_ONLY_MARKERS.some((marker) => marker.test(line));
@@ -80,6 +88,7 @@ export function isRepOnlyCopy(line: string): boolean {
  */
 export function customerCopyLines(value: string | undefined | null, fallback: string): string[] {
   const kept = String(value ?? "")
+    .replace(LEGACY_TEMPLATE_ASIDES, "")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0 && !isRepOnlyCopy(line));
@@ -92,4 +101,8 @@ export function customerCopyLines(value: string | undefined | null, fallback: st
 
 export function customerCopyText(value: string | undefined | null, fallback: string): string {
   return customerCopyLines(value, fallback).join("\n");
+}
+
+export function customerBomRows<Row extends { evidence: string; notes: string }>(rows: readonly Row[]): Row[] {
+  return rows.map(row => ({ ...row, evidence: customerCopyText(row.evidence, ""), notes: customerCopyText(row.notes, "") }));
 }

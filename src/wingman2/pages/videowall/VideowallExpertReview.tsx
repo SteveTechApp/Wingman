@@ -317,7 +317,7 @@ export function VideowallExpertReview({
           <p className="vw-wizard-stage-intro">
             Drawn at the size and mounting height the answers set, with the source mapped onto it.
           </p>
-          <VideowallLayoutBuilder requirements={requirements} onChange={onUpdate} />
+          <VideowallLayoutBuilder requirements={requirements} designTitle={selected?.title} onChange={onUpdate} />
           <VideowallReviewNav
             onBack={() => onReviewStage("decision")}
             backLabel="Back to the design"

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MAX_WALL_SOURCES, wallCanvasPixels, wallSourcePixels, type WallRequirements } from "../../lib/videowallOptions";
 import { FIXED_WINDOW_LIMIT, wallAllowsRepeatedSources, wallFeedLayoutConflict, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedWindowLimit, wallLedProcessorInputCount, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 import { aspectLabelFor, wallEditableWindowPosition, wallSourceSpanBounds, wallVisualLayout, wallWindowsInPaintOrder, type WallSourceSpan } from "../../lib/videowallVisual";
-import { wallUsesFloatingWindows, wallWindowPlan, type WallWindowPosition } from "../../lib/wallWindowPlan";
+import { wallLayoutChangePatch, wallUsesFloatingWindows, wallWindowPlan, wallWindowPositionsForLayout, type WallWindowPosition } from "../../lib/wallWindowPlan";
 import { wallSourceSamplePlan } from "../../lib/wallSourceSamples";
 import { wallWizardCompatibleLayouts, wallWizardLayoutIsSelected, wallWizardLayoutPatch } from "../../lib/videowallWizard";
 import { VideowallVisual } from "./VideowallVisual";
@@ -10,8 +10,9 @@ import { WallSourceSampleControls } from "./WallSourceSampleControls";
 
 const positionFields = ["Left", "Top", "Width", "Height"] as const;
 
-export function VideowallLayoutBuilder({ requirements, onChange }: {
+export function VideowallLayoutBuilder({ requirements, designTitle, onChange }: {
   requirements: WallRequirements;
+  designTitle?: string;
   onChange: (patch: Partial<WallRequirements>) => void;
 }) {
   const [draft, setDraft] = useState<Partial<WallRequirements>>({});
@@ -50,14 +51,15 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
 
   function stage(patch: Partial<WallRequirements>) {
     setApplied(false);
-    setDraft(current => ({ ...current, ...patch }));
+    setDraft(current => ({ ...current, ...wallLayoutChangePatch({ ...requirements, ...current }, patch) }));
   }
 
   function positionWindow(key: string, position: WallWindowPosition) {
     setApplied(false);
     setDraft(current => ({
       ...current,
-      windowPositions: { ...(current.windowPositions ?? requirements.windowPositions), [key]: position },
+      windowPositions: { ...wallWindowPositionsForLayout({ ...requirements, ...current }), [key]: position },
+      ...(!floating ? { windowLayers: undefined } : {}),
     }));
   }
 
@@ -90,6 +92,7 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
     <aside className="vw-layout-controls">
       <header>
         <h2>Layout controls</h2>
+        {designTitle && <p>Example layout for {designTitle}</p>}
         <p role="status">{sourceCount} sources available · {distinctOnWall} on screen</p>
         {floating && <p>Drag windows to move them. Drag the selected window’s corner to resize it.</p>}
       </header>
@@ -205,6 +208,8 @@ export function VideowallLayoutBuilder({ requirements, onChange }: {
               }} />
           </label>)}
         </div>
+        {preview.windowPositions && <button type="button" className="vw-wizard-secondary"
+          onClick={() => stage({ windowPositions: undefined, windowLayers: undefined })}>Reset window positions</button>}
       </details>}
       {incompatible && <p role="status">This layout needs a different connection. Choose a compatible layout before applying.</p>}
       <div className="vw-layout-actions">

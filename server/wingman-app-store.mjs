@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import { isIP } from "node:net";
 import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -29,6 +30,10 @@ const AUDIT_RETENTION = Math.max(50, Number(process.env.WINGMAN_AUDIT_RETENTION 
 const TELEMETRY_RETENTION = Math.max(50, Number(process.env.WINGMAN_TELEMETRY_RETENTION || 400));
 const AUTH_RATE_LIMIT_WINDOW_MS = Math.max(5_000, Number(process.env.WINGMAN_AUTH_RATE_LIMIT_WINDOW_MS || 60_000));
 const AUTH_RATE_LIMIT_MAX_REQUESTS = Math.max(1, Number(process.env.WINGMAN_AUTH_RATE_LIMIT_MAX_REQUESTS || 8));
+const AUTH_RATE_BUCKET_LIMIT = 10_000;
+const TRUSTED_AUTH_PROXY_PEERS = new Set(
+  String(process.env.WINGMAN_TRUSTED_AUTH_PROXY_PEERS || "").split(",").map(normalizeIpAddress).filter(Boolean),
+);
 const SESSION_COOKIE_SECURE = !["0", "false", "off", "no"].includes(
   String(process.env.WINGMAN_SESSION_COOKIE_SECURE ?? (process.env.NODE_ENV === "production" ? "true" : "false"))
     .trim()
@@ -109,6 +114,7 @@ async function withStoreLock(fn) {
   return run;
 }
 const authRateBuckets = new Map();
+let nextAuthRatePruneAt = 0;
 
 function nowIso() {
   return new Date().toISOString();
@@ -819,14 +825,12 @@ function auditEventRowForCommit(event, workspaceIdFallback = null) {
 
 /**
  * Commit ONE project row through the migration-015 wingman_project_put RPC
- * (supabase-tables mode). Returns true on success; refuses with
- * ProjectRowStaleError when the row moved past the expected revision (the
- * caller re-reads and retries); returns false on any other remote failure
- * (lastStorageWarning is set, mirroring the whole-snapshot writers).
+ * (supabase-tables mode). Returns a failure reason or null on success.
+ * A moved revision raises ProjectRowStaleError so the caller can re-merge.
  */
 async function commitProjectRowViaRpc({ projectRow, expectedRevision, auditRow }) {
   const client = getSupabaseAdmin();
-  if (!client) return false;
+  if (!client) return "Supabase project storage is unavailable.";
 
   const tooLarge = snapshotCommitPayloadTooLargeError(
     { projects: [projectRow] },
@@ -838,8 +842,7 @@ async function commitProjectRowViaRpc({ projectRow, expectedRevision, auditRow }
       bytes: tooLarge.bytes,
       maxBytes: tooLarge.maxBytes,
     });
-    lastStorageWarning = tooLarge.error;
-    return false;
+    return tooLarge.error;
   }
 
   const rpcT0 = STORE_PROFILE ? performance.now() : 0;
@@ -852,9 +855,8 @@ async function commitProjectRowViaRpc({ projectRow, expectedRevision, auditRow }
     storeProfile("storage.profile.project_put_rpc", { ms: roundMs(performance.now() - rpcT0), ok: !error });
   }
   if (error) {
-    lastStorageWarning = error.message;
     logWingmanEvent("error", "storage.project_put.failed", { reason: error.message });
-    return false;
+    return error.message || "The deployment store rejected the project write.";
   }
   if (data && typeof data === "object" && data.committed === false) {
     if (data.stale === true) {
@@ -867,13 +869,11 @@ async function commitProjectRowViaRpc({ projectRow, expectedRevision, auditRow }
       );
     }
     const refusal = typeof data.reason === "string" && data.reason ? data.reason : "wingman_project_put refused the commit without a reason.";
-    lastStorageWarning = refusal;
     logWingmanEvent("error", "storage.project_put.refused", { reason: refusal });
-    return false;
+    return refusal;
   }
 
-  lastStorageWarning = "";
-  return true;
+  return data?.committed === true ? null : "The deployment store did not confirm the project write.";
 }
 
 async function writeDbToSupabaseTables(db) {
@@ -1678,23 +1678,36 @@ function pruneExpiredSessions(db) {
   });
 }
 
-function requestClientAddress(req) {
-  const forwardedFor = tidy(req?.headers?.["x-forwarded-for"]);
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0];
-    if (first) return tidy(first).toLowerCase();
+function normalizeIpAddress(value) {
+  const address = tidy(value).toLowerCase();
+  const mappedIpv4 = address.startsWith("::ffff:") ? address.slice(7) : "";
+  if (isIP(mappedIpv4) === 4) return mappedIpv4;
+  return isIP(address) ? address : "";
+}
+
+function authRateLimitAddress(req) {
+  const peer = normalizeIpAddress(req?.socket?.remoteAddress);
+  if (TRUSTED_AUTH_PROXY_PEERS.has(peer)) {
+    return normalizeIpAddress(req?.headers?.["x-real-ip"]) || peer;
   }
-  const realIp = tidy(req?.headers?.["x-real-ip"]);
-  if (realIp) return realIp.toLowerCase();
-  return tidy(req?.socket?.remoteAddress || req?.connection?.remoteAddress || "unknown").toLowerCase();
+  return peer || "unknown";
 }
 
 function takeAuthRateLimitToken(req, action) {
-  const key = `${tidy(action).toLowerCase()}:${requestClientAddress(req) || "unknown"}`;
+  const key = `${action}:${authRateLimitAddress(req)}`;
   const nowMs = Date.now();
+  if (nowMs >= nextAuthRatePruneAt) {
+    for (const [candidate, bucket] of authRateBuckets) {
+      if (nowMs - bucket.windowStart >= AUTH_RATE_LIMIT_WINDOW_MS) authRateBuckets.delete(candidate);
+    }
+    nextAuthRatePruneAt = nowMs + AUTH_RATE_LIMIT_WINDOW_MS;
+  }
   const current = authRateBuckets.get(key);
 
   if (!current || nowMs - current.windowStart >= AUTH_RATE_LIMIT_WINDOW_MS) {
+    if (!current && authRateBuckets.size >= AUTH_RATE_BUCKET_LIMIT) {
+      return { ok: false, remaining: 0, retryAfterMs: AUTH_RATE_LIMIT_WINDOW_MS };
+    }
     authRateBuckets.set(key, {
       windowStart: nowMs,
       count: 1,
@@ -1739,7 +1752,7 @@ function publicWorkspace(workspace) {
     name: workspace.name,
     slug: workspace.slug,
     tier: workspace.tier || "pilot",
-    memberCount: getWorkspaceMemberships(workspace).length,
+    memberCount: workspace.memberCount ?? getWorkspaceMemberships(workspace).length,
   };
 }
 
@@ -2383,8 +2396,12 @@ const DEV_SESSION_COMPANY = "Wingman Local";
 
 /** True when the request arrived from a browser on this machine. */
 function isLocalDevRequest(req) {
-  const address = requestClientAddress(req);
-  if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(address)) return false;
+  const isLoopback = (address) => ["127.0.0.1", "::1"].includes(normalizeIpAddress(address));
+  if (!isLoopback(req?.socket?.remoteAddress)) return false;
+  const forwarded = tidy(req?.headers?.["x-forwarded-for"]).split(",").map((value) => value.trim()).filter(Boolean);
+  const realIp = tidy(req?.headers?.["x-real-ip"]);
+  if (realIp) forwarded.push(realIp);
+  if (!forwarded.every(isLoopback)) return false;
   // The UI reaches this API through Vite's proxy, which keeps the browser's
   // Host, so a dev browser names localhost. A tunnel or a network address does
   // not, and must not be handed an account on this store.
@@ -2721,6 +2738,83 @@ function findProject(state, projectId) {
   return asArray(state.projects).find((project) => project.id === projectId);
 }
 
+function workspaceProject(db, auth, projectId) {
+  const stored = asArray(ensureWorkspaceState(db, auth.workspace.id).projects)
+    .find((project) => tidy(project?.id) === projectId);
+  return stored ? sanitizeProject(stored, auth.workspace.id, auth.user.id) : null;
+}
+
+async function readSupabaseProject(auth, projectId) {
+  const client = getSupabaseAdmin();
+  if (!client) throw new Error("Supabase project storage is unavailable.");
+  const { data, error } = await client.from(SUPABASE_WINGMAN_PROJECTS_TABLE)
+    .select("payload")
+    .eq("workspace_id", auth.workspace.id)
+    .eq("id", projectId)
+    .maybeSingle();
+  if (error) throw new Error("Could not read the workspace project.", { cause: error });
+  return data?.payload ? sanitizeProject(data.payload, auth.workspace.id, auth.user.id) : null;
+}
+
+async function readSupabaseProjectAuth(req, url) {
+  const token = getTokenFromRequest(req, url);
+  if (!token) return { ok: false, error: "Authentication required." };
+  const client = getSupabaseAdmin();
+  if (!client) throw new Error("Supabase project storage is unavailable.");
+  const { data: row, error } = await client.from(SUPABASE_WINGMAN_SESSIONS_TABLE)
+    .select("id,token_hash,user_id,workspace_id,created_at,expires_at,last_seen_at")
+    .eq("token_hash", hashToken(token))
+    .maybeSingle();
+  if (error) throw new Error("Could not read the workspace session.", { cause: error });
+  if (!row || !(Date.parse(row.expires_at) > Date.now())) {
+    return { ok: false, error: "Session not found or expired." };
+  }
+  const [user, workspace, membership, memberCount, ownerMembership] = await Promise.all([
+    client.from(SUPABASE_WINGMAN_USERS_TABLE)
+      .select("id,name,company,email,role,status").eq("id", row.user_id).maybeSingle(),
+    client.from(SUPABASE_WINGMAN_WORKSPACES_TABLE)
+      .select("id,name,slug,tier,owner_user_id,created_at").eq("id", row.workspace_id).maybeSingle(),
+    client.from(SUPABASE_WINGMAN_MEMBERS_TABLE)
+      .select("user_id,role,created_at").eq("user_id", row.user_id).eq("workspace_id", row.workspace_id).maybeSingle(),
+    client.from(SUPABASE_WINGMAN_MEMBERS_TABLE)
+      .select("id", { count: "exact", head: true }).eq("workspace_id", row.workspace_id),
+    // Imported workspaces may have an owner in the workspace row only.
+    client.from(SUPABASE_WINGMAN_MEMBERS_TABLE)
+      .select("id", { count: "exact", head: true }).eq("workspace_id", row.workspace_id).eq("role", "owner"),
+  ]);
+  const failure = [user, workspace, membership, memberCount, ownerMembership].find((result) => result.error);
+  if (failure) throw new Error("Could not read workspace membership.", { cause: failure.error });
+  const session = {
+    id: row.id, tokenHash: row.token_hash, userId: row.user_id, workspaceId: row.workspace_id,
+    createdAt: row.created_at, expiresAt: row.expires_at, lastSeenAt: row.last_seen_at,
+  };
+  const db = {
+    sessions: [session],
+    users: user.data ? [user.data] : [],
+    workspaces: workspace.data ? [{
+      id: workspace.data.id,
+      name: workspace.data.name,
+      slug: workspace.data.slug,
+      tier: workspace.data.tier,
+      ownerUserId: workspace.data.owner_user_id,
+      createdAt: workspace.data.created_at,
+      memberships: membership.data ? [{
+        userId: membership.data.user_id, role: membership.data.role, createdAt: membership.data.created_at,
+      }] : [],
+      memberCount: (memberCount.count ?? 0) + (ownerMembership.count ? 0 : 1),
+    }] : [],
+  };
+  return getAuthContext(req, url, db);
+}
+
+export async function readWingmanProjectForAuth(auth, projectId) {
+  if (!auth.ok || !projectId) return null;
+  const project = configuredStorageMode() === "supabase-tables"
+    ? await readSupabaseProject(auth, projectId)
+    : await withStoreLock(async () => workspaceProject(await readDb(), auth, projectId));
+  return project ? projectForClient(project, auth.workspaceRole) : null;
+}
+
 /**
  * PUT /api/wingman/projects/:id — per-project revisioned sync
  * (ADR-0001 Phase 1).
@@ -2742,11 +2836,12 @@ function findProject(state, projectId) {
  * whole-store lock's full read-modify-write cycle of every table.
  */
 export async function handleWingmanProjectPut(req, res, url, projectId, { sendJson, parseJsonBody }) {
-  return withStoreLock(async () => {
+  const tableStorage = configuredStorageMode() === "supabase-tables";
+  const save = async () => {
     let body = null;
     for (let attempt = 1; attempt <= SNAPSHOT_RETRY_MAX_ATTEMPTS; attempt += 1) {
-      const db = await readDb();
-      const auth = getAuthContext(req, url, db);
+      const db = tableStorage ? null : await readDb();
+      const auth = tableStorage ? await readSupabaseProjectAuth(req, url) : getAuthContext(req, url, db);
       if (!auth.ok) {
         sendJson(res, 401, { ok: false, error: auth.error });
         return;
@@ -2785,9 +2880,9 @@ export async function handleWingmanProjectPut(req, res, url, projectId, { sendJs
         }
       }
 
-      const state = ensureWorkspaceState(db, auth.workspace.id);
-      const previousProjects = normalizeProjectsForWorkspace(state.projects, auth.workspace.id, auth.user.id);
-      const existing = previousProjects.find((candidate) => candidate.id === projectId) || null;
+      const existing = tableStorage
+        ? await readSupabaseProject(auth, projectId)
+        : workspaceProject(db, auth, projectId);
       const expectedRevision = existing ? Math.max(0, Number(existing.syncRevision) || 0) : 0;
       const incoming = normalizeProjectsForWorkspace([body], auth.workspace.id, auth.user.id);
       const merged = mergeWorkspaceProjects(existing ? [existing] : [], incoming, auth.workspace.id, auth.user.id)[0];
@@ -2813,22 +2908,20 @@ export async function handleWingmanProjectPut(req, res, url, projectId, { sendJs
         workspaceId: auth.workspace.id,
       });
 
-      if (configuredStorageMode() === "supabase-tables") {
+      if (tableStorage) {
         // Single-row guarded commit; the row's own revision is the concurrency
         // guard, so overlapping per-project saves serialize on the row instead
         // of the whole-store lock's snapshot cycle.
         try {
-          const committed = await commitProjectRowViaRpc({
+          const failure = await commitProjectRowViaRpc({
             projectRow: projectRowForCommit(merged, auth.workspace.id),
             expectedRevision,
             auditRow: auditEventRowForCommit(workspaceAudit),
           });
-          if (!committed) {
-            const reason = lastStorageWarning || "the deployment store rejected the write.";
-            logWingmanEvent("error", "storage.project_put.failed", { reason });
+          if (failure) {
             sendJson(res, 503, {
               ok: false,
-              error: `Project save failed: ${reason} Local changes were preserved.`,
+              error: `Project save failed: ${failure} Local changes were preserved.`,
             });
             return;
           }
@@ -2867,6 +2960,7 @@ export async function handleWingmanProjectPut(req, res, url, projectId, { sendJs
       // File and single-row `supabase` modes: apply the merged row in memory
       // and write through the store's regular whole-state path (there is no
       // per-row remote commit to target in these modes).
+      const state = ensureWorkspaceState(db, auth.workspace.id);
       state.projects = [...asArray(state.projects).filter((project) => project.id !== merged.id), merged]
         .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
       if (!state.activeProjectId) state.activeProjectId = merged.id;
@@ -2890,7 +2984,8 @@ export async function handleWingmanProjectPut(req, res, url, projectId, { sendJs
       });
       return;
     }
-  });
+  };
+  return tableStorage ? save() : withStoreLock(save);
 }
 
 /**
@@ -2907,9 +3002,7 @@ export async function handleWingmanProjectGet(req, res, url, projectId, { sendJs
       return;
     }
 
-    const state = ensureWorkspaceState(db, auth.workspace.id);
-    state.projects = normalizeProjectsForWorkspace(state.projects, auth.workspace.id, auth.user.id);
-    const project = findProject(state, projectId);
+    const project = workspaceProject(db, auth, projectId);
     if (!project) {
       sendJson(res, 404, { ok: false, error: "Project not found." });
       return;

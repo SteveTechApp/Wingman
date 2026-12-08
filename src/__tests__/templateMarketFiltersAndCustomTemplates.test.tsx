@@ -312,7 +312,7 @@ describe("Template-to-summary handoff", () => {
     fireEvent.click(screen.getByRole("button", { name: template.name }));
 
     expect(screen.getByRole("heading", { name: template.name, level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continue to proposal" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Proposal" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /customer wording/i })).not.toBeInTheDocument();
   });
 });

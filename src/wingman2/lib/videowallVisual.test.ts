@@ -1,8 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { defaultWallRequirements } from "./videowallOptions";
+import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 import { wallSourceSpanBounds, wallVisualLayout, wallVisualWindowGrid } from "./videowallVisual";
+import { wallLayoutChangePatch } from "./wallWindowPlan";
 
 describe("video wall elevation geometry", () => {
+  it("starts a NetworkHD 600 layout on its fixed grid after leaving floating multiview", () => {
+    const floating: WallRequirements = {
+      ...defaultWallRequirements,
+      application: "lcd-loop", columns: 3, rows: 3, windows: 4, sources: 8,
+      layout: "custom", customMode: "floating", network: "1g", feedPath: "nhd150",
+      windowSources: { s0: 8 }, windowPositions: { s0: [14, 20, 49, 47] },
+    };
+    const change = wallLayoutChangePatch(floating, { customMode: "fixed", network: "10g", feedPath: "nhd600" });
+    const layout = wallVisualLayout({ ...floating, ...change });
+    expect(layout.panels).toBe(9);
+    expect(layout.windows).toHaveLength(4);
+    expect(layout.windows.map(({ column, row, position, layer }) => [column, row, position, layer])).toEqual([
+      [0, 0, undefined, undefined], [1, 0, undefined, undefined],
+      [0, 1, undefined, undefined], [1, 1, undefined, undefined],
+    ]);
+    expect(layout.windows[0]?.label).toBe("8");
+  });
   it("lays out a 2 × 2 wall of 4K panels as one window in each panel", () => {
     const layout = wallVisualLayout({ ...defaultWallRequirements, application: "lcd-direct", layout: "independent", columns: 2, rows: 2, sources: 4 });
     expect(layout.mode).toBe("panels");

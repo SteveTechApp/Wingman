@@ -6,13 +6,18 @@ const hostValues = ["room-pc-uc", "byod-byom", "switchable-host-usb"];
 const useValues = ["interactive-usb", "remote-kvm"];
 const connectionValues = ["room-host-usb2", "usb3-high-bandwidth-path", "usb-extension-required"];
 
-export function DiscoveryUsbOptions({ options, answer, onSelect }: {
+export function DiscoveryUsbOptions({ options, answer, onSelect, typicalUses }: {
   options: DiscoveryOption[];
   answer: DiscoveryAnswerValue | undefined;
   onSelect: (value: string) => void;
+  typicalUses?: readonly string[];
 }) {
   const selected = discoveryUsbSelections(answer);
   const [showConnectionDetails] = useState(() => connectionValues.some(value => selected.includes(value)));
+  const roomUses = [...hostValues, ...useValues];
+  const otherUses = typicalUses ? roomUses.filter(value => !typicalUses.includes(value)) : [];
+  const visibleHosts = hostValues.filter(value => !otherUses.includes(value) && options.some(option => option.value === value));
+  const visibleUses = useValues.filter(value => !otherUses.includes(value) && options.some(option => option.value === value));
 
   function renderGroup(label: string, values: string[]) {
     const choices = values.flatMap(value => options.filter(option => option.value === value));
@@ -34,13 +39,21 @@ export function DiscoveryUsbOptions({ options, answer, onSelect }: {
 
   return (
     <div className="grid gap-3">
-      <strong>Who uses the room devices?</strong>
-      {renderGroup("Who uses the room devices?", hostValues)}
-      {options.some(option => useValues.includes(option.value)) && <>
+      {visibleHosts.length > 0 && <>
+        <strong>Who uses the room devices?</strong>
+        {renderGroup("Who uses the room devices?", visibleHosts)}
+      </>}
+      {visibleUses.length > 0 && <>
         <strong>How do people control a computer?</strong>
-        {renderGroup("How do people control a computer?", useValues)}
+        {renderGroup("How do people control a computer?", visibleUses)}
       </>}
       {renderGroup("USB scope", ["no-usb", "unknown-usb"])}
+      {options.some(option => otherUses.includes(option.value)) && (
+        <details className="wm-essential-site-details" open={otherUses.some(value => selected.includes(value))}>
+          <summary>Other USB uses</summary>
+          {renderGroup("Other USB uses", otherUses)}
+        </details>
+      )}
       {options.some(option => connectionValues.includes(option.value)) && (
         <details className="wm-essential-site-details" open={showConnectionDetails}>
           <summary>USB speed and cable distance (optional)</summary>

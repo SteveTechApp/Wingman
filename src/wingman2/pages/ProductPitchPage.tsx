@@ -49,26 +49,19 @@ function useProductPitchDensityClass() {
   }, []);
 }
 
-function openProductCheatSheet(product: ProductSpec, narrative: ProductNarrative, imageUrl?: string) {
-  const html = buildProductCheatSheetHtml({
+function productCheatSheetBlob(product: ProductSpec, narrative: ProductNarrative, imageUrl?: string) {
+  return new Blob([buildProductCheatSheetHtml({
     product,
     narrative,
     imageUrl,
     generatedOn: new Date().toLocaleDateString(),
-  });
+  })], { type: "text/html;charset=utf-8" });
+}
 
-  const win = window.open("", "_blank", "noopener,noreferrer");
-
-  if (win) {
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-    return;
-  }
-
-  // Pop-up blocked: fall back to downloading the cheat-sheet as a file so it is
-  // still available offline.
-  downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), `${product.sku}-cheat-sheet.html`, { revokeDelayMs: 1000 });
+function openProductCheatSheet(product: ProductSpec, narrative: ProductNarrative, imageUrl?: string) {
+  const url = URL.createObjectURL(productCheatSheetBlob(product, narrative, imageUrl));
+  window.open(url, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 type ProductTab = "overview" | "features" | "design" | "spec" | "competitors" | "workflow";
@@ -862,6 +855,11 @@ function ProductWorkspace({
                 onClick={() => openProductCheatSheet(product, narrative, imageUrl)}
               >
                 Print cheat-sheet
+              </button>
+              <button className="wm-ui-button wm-ui-button-secondary" type="button"
+                onClick={() => downloadBlob(productCheatSheetBlob(product, narrative, imageUrl), `${product.sku}-cheat-sheet.html`, { revokeDelayMs: 1000 })}
+              >
+                Download cheat-sheet
               </button>
               <ReportProblemButton sku={product.sku} productName={product.name} />
               <AdminProductRecordEditor

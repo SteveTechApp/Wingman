@@ -56,7 +56,7 @@ const pageContracts = {
     ],
     tokens: {
       card: ["wm-expert-section-content", "wm-room-wizard"],
-      title: ["wm-expert-builder-heading", "wm-room-wizard-heading"],
+      title: ["wm-expert-survey-heading", "wm-room-wizard-heading"],
     },
   },
   "src/wingman2/pages/DashboardPage.tsx": {

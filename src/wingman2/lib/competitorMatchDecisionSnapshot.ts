@@ -27,6 +27,10 @@ export const COMPETITOR_DECISION_LEDGER_PATH = path.resolve(
   HERE,
   "../../../data/governance/competitor-match-decisions.json",
 );
+export const COMPETITOR_DECISION_REVIEW_PATH = path.resolve(
+  HERE,
+  "../../../data/governance/competitor-match-review.json",
+);
 
 type CompetitorRow = Record<string, unknown>;
 
@@ -381,4 +385,13 @@ export function formatFlips(flips: OutcomeFlip[]): string {
     (flip) => `- ${flip.manufacturer} ${flip.sku}: ${flip.field} flipped (${flip.committed} → ${flip.current})`,
   );
   return lines.join("\n");
+}
+
+/** The approval register does not change when the current engine result needs review. */
+export function pendingOutcomeReviews(flips: OutcomeFlip[]): Array<{ manufacturer: string; sku: string }> {
+  const byIdentity = new Map<string, { manufacturer: string; sku: string }>();
+  for (const { field, manufacturer, sku } of flips) {
+    if (field !== "topSkus") byIdentity.set(`${manufacturer}::${sku}`, { manufacturer, sku });
+  }
+  return [...byIdentity.values()];
 }

@@ -1,11 +1,11 @@
 import { TemplateProposalPanel } from "../components/TemplateProposalPanel";
-import { ProjectScopeSchedule, ProjectScopeSectionTabs } from "../components/ProjectScopeSchedule";
-import { completeProjectServiceRows, PROJECT_SCOPE_SECTIONS, projectScopeScheduleSections, projectScopeSection, type ProjectScopeSectionId } from "../lib/projectScope";
+import { ProjectScopeSchedule } from "../components/ProjectScopeSchedule";
+import { completeProjectServiceRows, PROJECT_SCOPE_SECTIONS, projectScopeSection, type ProjectScopeSectionId } from "../lib/projectScope";
 import { lazy, Suspense, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, Check, CheckCircle2, ChevronRight, Download, FileText,
-  LayoutTemplate, MoreHorizontal, RotateCcw, Save, X,
+  ArrowLeft, ArrowUpRight, Check, CheckCircle2, Download,
+  LayoutTemplate, RotateCcw, Save, X,
   AlertTriangle,
 } from "lucide-react";
 import { routeCatalogByKey } from "../app/routeCatalog";
@@ -20,12 +20,10 @@ import { TemplateLineageNote } from "../components/TemplateLineageNote";
 import { OpenTemplateLink } from "../components/OpenTemplateLink";
 import { TemplateRoomBrief, TemplateDesignReview } from "../components/TemplateRoomBrief";
 import { NativeTemplateSchematic } from "../components/NativeTemplateSchematic";
-import VisualStudioCanvas from "../components/visualStudioCanvasEntry";
 import { InDeskConnectivityWizard } from "../components/InDeskConnectivityWizard";
 import { EquipmentLibraryPanel } from "../components/EquipmentLibraryPanel";
 import { canonicalManufacturerName, isWyreStormManufacturer } from "../lib/equipmentLibrary";
 import { applyProductPageDetailsToBomRow, type ProductPageDetails } from "../lib/productPageIntake";
-import { buildTemplateVisualDiagram } from "../lib/schematic/templateVisualDiagram";
 import { useCustomRoomTemplates } from "../lib/customRoomTemplates";
 import { roomTemplates, type TemplateBomRow, type RoomTemplate } from "../lib/roomTemplates";
 import { applyHdbtReceiver } from "../lib/hdbtDisplayReceiver";
@@ -41,6 +39,12 @@ import { useProductPageDetails } from "./template/useProductPageDetails";
 import { useTemplateProposal } from "./template/useTemplateProposal";
 const tabs = ["Room design", "Drawings", "Proposal"] as const;
 type Tab = (typeof tabs)[number];
+const tabId = (tab: Tab) => tab.toLowerCase().replaceAll(" ", "-");
+const drawingViews = [
+  { id: "native", label: "System schematic" },
+  { id: "generated", label: "Equipment block diagram" },
+  { id: "excalidraw", label: "Reference diagram" },
+] as const;
 function normalizeProductIdentity(row: TemplateBomRow): TemplateBomRow {
   if (!row.manufacturer?.trim()) return row;
   const manufacturer = canonicalManufacturerName(row.manufacturer);
@@ -58,8 +62,6 @@ export function TemplateReviewPage() {
   const [briefEdits, setBriefEdits] = useState<Partial<RoomTemplate>>({});
   const editedTemplate = useMemo(() => selectedTemplate ? { ...selectedTemplate, ...briefEdits } : undefined, [selectedTemplate, briefEdits]);
   const [designStep, setDesignStep] = useState<"brief" | "schedule" | "review">("brief");
-  // The schedule's design sections sit in the tab row beside Room design /
-  // Drawings / Proposal, so the page owns which one is on screen.
   const [scopeSection, setScopeSection] = useState<ProjectScopeSectionId>("inputs");
   const [selectedRows, setSelectedRows] = useState<TemplateBomRow[]>(() => selectedTemplate ? completeProjectServiceRows(selectedTemplate.bom, selectedTemplate.id).map(normalizeProductIdentity) : []);
   // A surveyed run chooses the display receiver, so the schedule, the drawings,
@@ -88,12 +90,18 @@ export function TemplateReviewPage() {
   // The design this visit saved, kept whole because the confirmation names it.
   const [savedTemplate, setSavedTemplate] = useState<{ id: string; name: string } | null>(null);
   const [detailRow, setDetailRow] = useState<TemplateBomRow | null>(null);
-  const scopeSections = useMemo(() => projectScopeScheduleSections(selectedRows), [selectedRows]);
-  const [connectivityView, setConnectivityView] = useState<"excalidraw" | "generated" | "native" | "visual-studio">("native");
+  const [connectivityView, setConnectivityView] = useState<(typeof drawingViews)[number]["id"]>("native");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const workspaceNavigation = useRef<HTMLDivElement>(null);
   // The template the page was showing: a shared stage link sets the tab on the
   // first render, and only a move to another template may reset it.
   const mountedTemplateId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (activeTab === "Room design" && designStep === "schedule" && window.matchMedia?.("(max-width: 760px)").matches) {
+      workspaceNavigation.current?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "instant" });
+    }
+  }, [activeTab, designStep]);
 
   useEffect(() => {
     if (selectedTemplate) {
@@ -196,28 +204,28 @@ export function TemplateReviewPage() {
     event.preventDefault(); chooseTab(tabs[next]); tabRefs.current[next]?.focus();
   }
 
+  const stepActions = <div className="wm-review-step-actions">
+    {designStep !== "brief" && <button type="button" onClick={() => setDesignStep(designStep === "review" ? "schedule" : "brief")}>Previous step</button>}
+    <button type="button" onClick={() => { if (designStep === "review") chooseTab("Proposal"); else setDesignStep(designStep === "brief" ? "schedule" : "review"); }}>
+      {designStep === "brief" ? "Review equipment and services" : designStep === "schedule" ? "Review assumptions and checks" : "Preview proposal"}
+    </button>
+  </div>;
+
   return (
-    <div className="wm-template-workspace wm-room-design-page pb-10" data-wingman-template-detail-page="true">
+    <div className="wm-template-workspace wm-room-design-page pb-10" data-wingman-template-detail-page="true"
+      data-room-design-step={activeTab === "Room design" ? designStep : undefined}>
       <header className="wm-template-compact-header">
-        <div className="wm-template-breadcrumb"><Link to={routeCatalogByKey.templates.path}>Templates</Link><ChevronRight /> <span>{template.name}</span></div>
+        <Link className="wm-template-return" to={routeCatalogByKey.templates.path}><ArrowLeft /> All templates</Link>
         <div className="wm-template-header-row">
           <div>
             <div className="wm-template-title-line"><h1>{template.name}</h1>{dirty ? <span className="wm-status is-unsaved">Unsaved changes</span> : <span className="wm-status is-saved"><Check /> {savedProjectPath || savedTemplate ? "Saved" : "Template starting point"}</span>}</div>
             <p>{template.summary}</p>
             <TemplateLineageNote template={template} />
           </div>
-          <div className="wm-template-header-actions">
-            <Link className="wm-button wm-button-secondary" to={routeCatalogByKey.templates.path}><ArrowLeft /> Back to templates</Link>
-            {wallHandoff ? <button className="wm-button wm-button-secondary" type="button" onClick={openFullRoomBuilder}>Design the wall</button> : null}
-            <button className="wm-button wm-button-secondary" type="button" onClick={proposal.saveProject}><Save /> Save as project</button>
-            <button className="wm-button is-primary" type="button" onClick={() => setActiveTab("Proposal")}><FileText /> Continue to proposal</button>
-            <details className="wm-template-overflow"><summary className="wm-icon-button" aria-label="More template actions"><MoreHorizontal /></summary><div>
-              <button type="button" onClick={openFullRoomBuilder}>Open full room builder</button>
-              <button type="button" onClick={proposal.createProposalVisual}><LayoutTemplate /> Create visual</button>
-              <button type="button" onClick={resetEquipment}><RotateCcw /> Reset room schedule</button>
-              <button type="button" onClick={proposal.exportSchedule}><Download /> Export BOM</button>
-              <button type="button" onClick={proposal.saveTemplate}><LayoutTemplate /> Save as template</button>
-            </div></details>
+          <div className="wm-template-header-actions" role="group" aria-label="Save and export room design">
+            <button className="wm-button is-primary" type="button" onClick={proposal.saveProject}><Save /> Save as project</button>
+            <button className="wm-button wm-button-secondary" type="button" onClick={proposal.saveTemplate}><LayoutTemplate /> Save as template</button>
+            <button className="wm-button wm-button-secondary" type="button" onClick={proposal.exportSchedule}><Download /> Export equipment CSV</button>
           </div>
         </div>
         <div className="wm-template-context-strip"><img src={templateImageFor(template)} alt={`${template.name} application`} />
@@ -237,25 +245,37 @@ export function TemplateReviewPage() {
         {savedTemplate ? <OpenTemplateLink template={savedTemplate} /> : null}
       </div> : null}
 
-      <div className="wm-template-tab-row">
+      <div className="wm-template-tab-row" ref={workspaceNavigation}>
         <div className="wm-template-tabs" role="tablist" aria-label="Template workspace">
-          {tabs.map((tab, index) => <button key={tab} ref={(node) => { tabRefs.current[index] = node; }} type="button" role="tab" id={`template-tab-${tab}`} aria-selected={activeTab === tab} aria-controls={`template-panel-${tab}`} tabIndex={activeTab === tab ? 0 : -1} onClick={() => chooseTab(tab)} onKeyDown={(event) => onTabKeyDown(event, index)}>{tab}{tab === "Room design" && dirty ? <i aria-label="Unsaved changes" /> : null}</button>)}
+          {tabs.map((tab, index) => <button key={tab} ref={(node) => { tabRefs.current[index] = node; }} type="button" role="tab" id={`template-tab-${tabId(tab)}`} aria-selected={activeTab === tab} aria-controls={`template-panel-${tabId(tab)}`} tabIndex={activeTab === tab ? 0 : -1} onClick={() => chooseTab(tab)} onKeyDown={(event) => onTabKeyDown(event, index)}>{tab}{tab === "Room design" && dirty ? <i aria-label="Unsaved changes" /> : null}</button>)}
         </div>
-        {activeTab === "Room design" && designStep === "schedule" ? <ProjectScopeSectionTabs sections={scopeSections} sectionId={scopeSection} onSection={setScopeSection} /> : null}
+        {activeTab === "Room design" && <div className="wm-template-context-actions">
+          <label className="wm-review-step">Room design step
+            <select value={designStep} onChange={event => setDesignStep(event.target.value as typeof designStep)}>
+              <option value="brief">1. Room brief</option><option value="schedule">2. Equipment and services</option><option value="review">3. Review and confirmations</option>
+            </select>
+          </label>
+          <button className="wm-button wm-button-secondary" type="button" onClick={openFullRoomBuilder}><ArrowUpRight /> {wallHandoff ? "Open video wall builder" : "Open room builder"}</button>
+          <button className="wm-button wm-template-reset" type="button" onClick={resetEquipment}><RotateCcw /> Reset room edits</button>
+        </div>}
       </div>
 
-      <main id={`template-panel-${activeTab}`} role="tabpanel" aria-labelledby={`template-tab-${activeTab}`} tabIndex={0}>
+      <main id={`template-panel-${tabId(activeTab)}`} role="tabpanel" aria-labelledby={`template-tab-${tabId(activeTab)}`} tabIndex={0}>
         {activeTab === "Drawings" ? (
           <div className="wm-template-connectivity">
-            <label className="wm-drawing-choice">Drawing view <select value={connectivityView} onChange={event => setConnectivityView(event.target.value as typeof connectivityView)}><option value="native">System schematic — current room connections</option><option value="visual-studio">Drawing studio — technical sheet and exports</option><option value="generated">Equipment block diagram</option><option value="excalidraw">Reference diagram — illustrative only</option></select></label>
+            <div className="wm-template-drawing-bar">
+              <div className="wm-template-drawing-views" role="group" aria-label="Drawing view">
+                {drawingViews.map(view => <button key={view.id} className="wm-button" type="button" aria-pressed={connectivityView === view.id}
+                  onClick={() => setConnectivityView(view.id)}>{view.label}</button>)}
+              </div>
+              <button className="wm-button wm-button-secondary" type="button" onClick={proposal.createProposalVisual}><ArrowUpRight /> Save &amp; open Proposal Visuals</button>
+            </div>
             {connectivityView === "excalidraw" ? (
               <Suspense fallback={<div className="wm-excalidraw-empty"><p>Loading block schematic…</p></div>}>
                 <ExcalidrawBlockSchematic />
               </Suspense>
             ) : connectivityView === "native" ? (
               <NativeTemplateSchematic template={template} rows={displayRows} />
-            ) : connectivityView === "visual-studio" ? (
-              <VisualStudioCanvas model={buildTemplateVisualDiagram(template, displayRows)} mode="technical" />
             ) : (
               <TemplateSchematic template={template} rows={displayRows} />
             )}
@@ -263,15 +283,15 @@ export function TemplateReviewPage() {
         ) : null}
 
         {activeTab === "Room design" ? <>
-          <div className="wm-review-step"><label>Working on <select aria-label="Room design step" value={designStep} onChange={event => setDesignStep(event.target.value as typeof designStep)}><option value="brief">1. Room brief</option><option value="schedule">2. Equipment and services</option><option value="review">3. Review and confirmations</option></select></label><p>Template → your brief and schedule → checked design → saved project and proposal.</p></div>
           {designStep === "brief" ? <TemplateRoomBrief template={template} onChange={updateBrief} rows={displayRows} /> : null}
           {designStep === "review" ? <TemplateDesignReview template={template} onChange={updateBrief} /> : null}
-          {designStep === "schedule" ? <ProjectScopeSchedule template={template} rows={displayRows} sectionId={scopeSection} onQuantity={updateRowQty} onToggle={toggleRow} onEdit={setDetailRow} onAdd={addScopeItem}
+          {designStep === "schedule" ? <ProjectScopeSchedule template={template} rows={displayRows} sectionId={scopeSection} onSection={setScopeSection}
+            onQuantity={updateRowQty} onToggle={toggleRow} onEdit={setDetailRow} onAdd={addScopeItem} footer={stepActions}
             library={<EquipmentLibraryPanel locations={[{ id: "room", name: template.name }]} onSelect={(item, _location, quantity) => {
               const own = isWyreStormManufacturer(item.manufacturer);
               mutateRows(rows => [...rows, { id: crypto.randomUUID(), sku: own ? item.model : `BY-OTHERS:${item.model}`, description: `${item.manufacturer} ${item.model}`, role: item.role, qty: quantity, type: "Validate", status: "validate", manufacturer: item.manufacturer, model: item.model, owner: own ? "wyrestorm" : "integrator", productRelationship: own ? undefined : item.relationship, evidence: item.sourceUrl || "Specifications to confirm", notes: [item.description, item.connections, item.specifications, item.accessories, item.notes].filter(Boolean).join("; ") }]);
             }} />} /> : null}
-          <div className="wm-review-step-actions">{designStep !== "brief" ? <button type="button" onClick={() => setDesignStep(designStep === "review" ? "schedule" : "brief")}>Previous step</button> : null}<button type="button" onClick={() => { if (designStep === "review") setActiveTab("Proposal"); else setDesignStep(designStep === "brief" ? "schedule" : "review"); }}>{designStep === "brief" ? "Review equipment and services" : designStep === "schedule" ? "Review assumptions and checks" : "Preview proposal"}</button></div>
+          {designStep !== "schedule" && stepActions}
         </> : null}
 
         {activeTab === "Proposal" ? (
@@ -288,9 +308,6 @@ export function TemplateReviewPage() {
             installation={proposal.installation}
             onCreateProposal={proposal.createProposal}
             onExportProposal={proposal.exportProposal}
-            onExportSchedule={proposal.exportSchedule}
-            onSaveProject={proposal.saveProject}
-            onSaveTemplate={proposal.saveTemplate}
           />
         ) : null}
       </main>

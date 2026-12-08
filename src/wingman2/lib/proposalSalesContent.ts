@@ -2,7 +2,7 @@ import type { StoredProjectProposal } from "../data/projectStore";
 import { getProductDisplayImage, type ProductMediaIndex } from "../data/productMedia";
 import type { SalesBomRow } from "./salesReadiness";
 import { inferSchematicArchitecture } from "./roomSchematicEngine";
-import { CUSTOMER_COPY, customerCopyLines } from "./proposalCopy";
+import { CUSTOMER_COPY, customerCopyLines, customerCopyText } from "./proposalCopy";
 
 export function safeProposalWebUrl(value?: string): string | undefined {
   try {
@@ -49,7 +49,8 @@ export function proposalSolutionStory(proposal: StoredProjectProposal, rows: Sal
   if (!operation.length) operation.push("The equipment schedule defines the proposed building blocks. Agree the source-to-destination routes and normal operating sequence before confirming the complete user experience.");
   const acceptance = proposalAcceptanceCriteria(proposal);
   return {
-    overview: proposal.salesContent?.solutionOverview || proposal.applicationProposal?.solutionOverview || "The proposed solution brings the scheduled equipment together around the customer's agreed operating requirements. Final interfaces, room controls and delivery responsibilities are set out below.",
+    overview: customerCopyText(proposal.salesContent?.solutionOverview || proposal.applicationProposal?.solutionOverview,
+      "The proposed solution brings the scheduled equipment together around the customer's agreed operating requirements. Final interfaces, room controls and delivery responsibilities are set out below."),
     operation: proposal.applicationProposal?.userJourney.some((step) => step.trim())
       ? proposal.applicationProposal.userJourney.filter((step) => step.trim()) : operation,
     acceptance: acceptance.length ? acceptance : ["Demonstrate each agreed source-to-destination route and room mode using the customer's normal tasks.", "Record the test results, train the nominated users and agree the support handover before acceptance."],

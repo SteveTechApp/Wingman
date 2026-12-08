@@ -29,18 +29,17 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
 - Expert Discovery adapts the programming, design coordination and verification
   sequence from [AVIXA's AV project guidance](https://www.avixa.org/explore/articles/guidelines-for-managing-and-coordinating-audio-visual-system-design-and-installation-following-avixa-standards-for-successful-projects)
   and its [performance verification framework](https://www.avixa.org/resources/standards/av-systems-performance-verification).
-  The first section captures governed room purpose and scope. Site conditions
-  record measured dimensions, existing equipment to retain, structure,
-  lighting, access and services before the rep specifies systems. Deployment
-  details stay open where a site visit or a responsible party still owes evidence.
-- The system sequence puts sources ahead of viewing, call and capture scope
-  ahead of its host, stream and camera decisions, and AV paths ahead of room
-  controls and the equipment schedule. An exact quantity also updates its
-  governed range when the rep applies it. The Expert outline orders only
-  currently applicable questions. Navigation follows the next visible
-  question and stays on the current question ID as answers change. Shared
-  answer reconciliation previews any removed dependent answers before applying
-  the edit.
+  Expert opens Site conditions. Room context carries the market, room type,
+  description and intended use. Site conditions capture the count of spaces,
+  occupancy, layout and building coverage alongside measured dimensions,
+  retained equipment, structure, lighting, access and services. A rep can
+  go straight to any section and complete its applicable fields together.
+  Display selections and the AV network path open the relevant design fields.
+  Open items stay visible for the site visit or responsible party.
+- The survey lists prerequisites ahead of their dependent fields within a
+  section. Exact quantities also update their governed ranges. Shared answer
+  reconciliation previews any removed dependent answers before applying an
+  edit. Save and export are available from every section.
 - Verification and handover captures the agreed tests, responsibility,
   training and as-built records. The shared brief supplies those requirements
   and the rep's acceptance notes to the proposal draft. Review shows the
@@ -71,12 +70,24 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room facts and requirements remain authoritative. The market-selected
   template path remains available as an optional starting pattern.
 
-- In Simplified Discovery, choosing a market opens its environments first.
-  Each named environment points to an authored reference design with its
-  expected functions, source and display schedule, equipment quantities and
-  site checks. The reference is visible during the interview. Typical choices
-  appear first on the relevant questions. Environment-specific follow-ups join
-  the short walk when the rep's answers meet their existing prerequisites.
+- Fresh Simplified room capture opens with a template choice. A rep can
+  search by purpose or browse by market, preview the closest authored design,
+  then use it to guide the questions or open its full design. Both actions
+  appear at the top of the preview, which shows the room outcomes, decisions
+  to confirm and a short example of connected sources and destinations. Open
+  the full design for the complete equipment schedule. When the purpose
+  is unclear, **Start with room questions** opens a blank interview. Resumed
+  briefs and targeted question links keep their entry points. Browsing or
+  previewing a template leaves the current brief intact until the rep
+  confirms the choice. The reference includes an example schedule, equipment
+  and site checks.
+  Relevant choices appear first. A disclosure keeps other compatible choices
+  accessible and opens when it contains a recorded answer. Unknown and
+  out-of-scope answers are available wherever the question supports them.
+  Environment-specific follow-ups join the short walk when captured answers
+  meet their prerequisites. For example, a menu-board job starts with content
+  players and incoming feeds, and a podcast studio asks where the programme
+  will go before asking for a camera when its feed needs one.
   For example, selecting recording in a lecture theatre brings forward camera
   coverage and microphone capture. Choosing multiview in an operations room
   opens questions about where the composed picture goes and how operators
@@ -94,12 +105,14 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   skips the scale question when the selected environment supplies a starting
   answer. Simplified Discovery also moves past the purpose question when the
   room type already supplies a known use. The rep can edit both answers.
-  In distribution-focused spaces such as sports bars, signage areas and
-  campus deployments, the screen step asks for the total feeds, including an
-  exact count when known, and then what the screens need to show. A rep can add
-  a main display and repeaters if the layout calls for them. A previously
-  recorded layout stays in the walk and informs feed sizing. The sports-bar
-  path asks about TV and signage sources, programme routing and staff control.
+  A sports bar captures the viewing mix before programme routing. The rep can
+  select zoned TVs, menu or signage displays, a main projector and LED or LCD
+  walls together, then enter quantities and note locations or content. An
+  operations room asks about operator displays, shared status screens and
+  walls. Other distribution-focused rooms such as campuses can capture the
+  total directly and add a main display or repeaters. A previously recorded
+  layout stays editable. The sports-bar path asks about TV and signage sources,
+  programme routing and staff control.
   An inbound broadcast belongs with the sources. Outbound capture, announcements
   and calls are separate venue requirements. Venue coverage is independent of room dimensions
   and the choice of AV transport. Lecture-theatre, auditorium and residential
@@ -713,7 +726,15 @@ choose a range and complete the device list later.
 
 ## Display feed counts
 
-Simplified Discovery combines a known primary display arrangement with the
+When the rep records viewing roles, Discovery adds up the confirmed display and
+upstream wall feed quantities. A main projector contributes one video feed.
+The wall's LCD tiles or LED cabinets are recorded in the wall design. A role
+with an open quantity stays visible in the review and brief. Each confirmed
+role is carried into the topology, recommendations and proposal. A mixed
+room can continue to recommendations and open the wall designer from its
+display section when the wall is ready to size.
+
+For other layouts, Simplified Discovery combines a known primary display arrangement with the
 repeater answer. It carries the exact count or range into the room brief and
 uses the lower bound of a range for provisional equipment quantities. The
 actual number of repeaters stays open for confirmation when a range is used.

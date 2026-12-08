@@ -304,7 +304,9 @@ export function ProfilePage() {
       clearProductIntelligenceIndexCache();
       setSession(null);
       resetProjectBackendSyncSessionState();
-      setStatus("Signed out. Projects remain available in this browser.");
+      setStatus(projectBackendSyncEnabled()
+        ? "Signed out. Sign in to reopen your workspace projects."
+        : "Signed out. Projects remain available in this browser.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Sign out failed.");
     } finally {

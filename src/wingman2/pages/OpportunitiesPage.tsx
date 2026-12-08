@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { routeCatalogByKey } from "../app/routeCatalog";
+import { routeCatalogByKey, SIMPLIFIED_DISCOVERY_LABEL } from "../app/routeCatalog";
 import { useUiMode } from "../data/uiMode";
 import { DiscoveryPage } from "./DiscoveryPage";
 
@@ -24,9 +24,9 @@ function OpportunitiesCapture() {
   useEffect(() => { if (expert) setMode("unguided"); }, [expert, setMode]);
   return <>
     {isGuided && <nav className="wm-discovery-entry-actions wm-ui-card flex flex-wrap gap-2 p-3" aria-label="What are you helping the customer with?">
-      <span className="wm-ui-button wm-ui-button-primary" aria-current="page">Plan a room</span>
+      <span className="wm-ui-button wm-ui-button-primary" aria-current="page">{SIMPLIFIED_DISCOVERY_LABEL}</span>
       <Link className="wm-ui-button wm-ui-button-secondary" to={routeCatalogByKey.productFinder.path}>Find a product for a job</Link>
-      <Link className="wm-ui-button wm-ui-button-secondary" to={routeCatalogByKey.templates.path}>Start from a room template</Link>
+      <Link className="wm-ui-button wm-ui-button-secondary" to={routeCatalogByKey.templates.path}>Browse template library</Link>
     </nav>}
     <DiscoveryPage roomBuilder />
   </>;

@@ -18,6 +18,20 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   manufacturer/model.
 - `parseJsonBody` enforces `MAX_JSON_BODY_BYTES` (413); a CSRF double-submit
   guard exists but is inert until `WINGMAN_CSRF_ENFORCE=true`.
+- Agent discovery and pipeline routes read the current project from the
+  authenticated workspace through the same role filter as the single-project
+  endpoint. Customer sessions see customer-visible comments and shares.
+- Governance routes require a session and the declared permission. A
+  loopback-bound development process can opt in to the local governance routes
+  with `WINGMAN_ALLOW_LOCAL_INTELLIGENCE_DRAFT_BYPASS=true`.
+  Auth throttles use the socket peer. With `WINGMAN_TRUSTED_AUTH_PROXY_PEERS`
+  set to exact proxy IP addresses, the API accepts `X-Real-IP` from those
+  peers. The proxy must overwrite that header on every request. Idle buckets
+  expire and the process caps the number of tracked buckets.
+- In normalized Supabase storage, a project PUT reads its session, workspace
+  identity, applicable membership and target project. The guarded commit
+  handles concurrent writes and the retry rechecks membership and revision.
+  Full snapshot handlers retain their generation guard and store lock.
 - A development server holds a real workspace session instead of a browser-side
   stand-in. `POST /api/wingman/auth/dev-session`
   (`handleWingmanAuthDevSessionPost`) creates one fixed local owner

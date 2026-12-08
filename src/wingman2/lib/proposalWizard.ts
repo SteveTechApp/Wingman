@@ -1,4 +1,4 @@
-import { REP_COPY } from "./proposalCopy";
+import { CUSTOMER_COPY, REP_COPY } from "./proposalCopy";
 export type ProposalDocumentType =
   | "technical-proposal"
   | "application-proposal"
@@ -230,12 +230,7 @@ export function createProposalWizardDefaults(input: {
       "Phase 4 | Commissioning and acceptance testing | Dates to be agreed | Validate agreed routing, control, audio and USB workflows",
       "Phase 5 | Handover and close-out | Dates to be agreed | Training, documentation and customer sign-off",
     ].join("\n"),
-    nextSteps: [
-      "Confirm the customer and project details.",
-      "Approve the proposed architecture and product schedule.",
-      "Resolve the listed validation items.",
-      "Confirm the proposed architecture, product schedule and implementation programme.",
-    ].join("\n"),
+    nextSteps: CUSTOMER_COPY.nextSteps,
     solutionConfirmed: false,
     continueWithoutBom: false,
     reviewConfirmed: false,

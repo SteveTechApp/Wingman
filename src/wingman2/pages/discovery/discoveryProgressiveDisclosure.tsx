@@ -53,6 +53,7 @@ export const BASIC_MODE_REQUIRED_IDS = [
   "network-path",        // Corporate AV VLAN or dedicated physical AV LAN, when distributed
   "sources",             // How many sources? — drives input count
   "primary-display",     // What are the room's main displays or projection surfaces?
+  "display-roles",        // Which viewing roles apply to the selected room?
   "displays",            // How many displays? — drives output count
   "repeater-displays",   // How many extra screens repeat or extend the primary viewing area?
   "display-behaviour",   // How should displays behave? — key architectural decision

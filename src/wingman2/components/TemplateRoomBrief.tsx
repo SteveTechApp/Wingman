@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { RoomTemplate, TemplateBomRow } from "../lib/roomTemplates";
 import { hasHdbtDisplayReceiver, hdbtDisplayReceiverForTemplate, quotesHdbtDisplayReceiver } from "../lib/hdbtDisplayReceiver";
+import { customerCopyText } from "../lib/proposalCopy";
 
 /** A cleared field is no measurement, not zero metres. */
 function readRunMetres(value: string): number | undefined {
@@ -33,9 +34,9 @@ export function TemplateRoomBrief({ template, onChange, rows }: { template: Room
       <label>System design and operation<textarea value={template.architecture} onChange={e => onChange({ architecture: e.target.value })} /></label>
       <p>These edits update the saved design and proposal narrative. Change equipment in the next step; a narrative edit does not change routing or product compatibility.</p>
     </div> : <div>
-      <h3>What the room needs to do</h3><p>{template.story?.requirement || template.customerNarrative}</p>
-      <h3>People and physical room</h3><p>{template.concept?.occupancy || template.scale}{template.concept ? ` · ${template.concept.environment}` : ""}</p>{template.concept ? <p>{template.concept.construction}</p> : null}
-      <h3>How the system works</h3><p>{template.architecture}</p>
+      <h3>What the room needs to do</h3><p>{customerCopyText(template.story?.requirement || template.customerNarrative, "")}</p>
+      <h3>People and physical room</h3><p>{template.concept?.occupancy || template.scale}{template.concept ? ` · ${customerCopyText(template.concept.environment, "")}` : ""}</p>{template.concept ? <p>{customerCopyText(template.concept.construction, "")}</p> : null}
+      <h3>How the system works</h3><p>{customerCopyText(template.architecture, "")}</p>
       {receiverNote ? <><h3>Display receiver</h3><p>{receiverNote}</p></> : null}
     </div>}
   </section>;

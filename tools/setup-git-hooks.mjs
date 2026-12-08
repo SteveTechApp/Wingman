@@ -1,3 +1,5 @@
+if (process.env.CI || !existsSync('.git')) process.exit(0);
+
 import { existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 

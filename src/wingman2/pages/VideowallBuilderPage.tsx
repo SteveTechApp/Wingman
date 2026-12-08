@@ -24,6 +24,7 @@ import { wallStartingPointOrigin, type WallStartingPointOrigin } from "../lib/wa
 import { clearVideoWallHandoff, readVideoWallHandoff, wallHandoffNote, wallHandoffSavedOrigin } from "../lib/videowallHandoff";
 import { wallWizardConcernChecks, wallWizardLayoutPatch, type WallReviewStageKey } from "../lib/videowallWizard";
 import { wallFeedAllowsLayout, wallFeedLayoutKey } from "../lib/wallFeedCapabilities";
+import { wallLayoutChangePatch } from "../lib/wallWindowPlan";
 import { useUiMode } from "../data/uiMode";
 import { restoreVideowallDraft, VIDEO_WALL_DRAFT_KEY } from "../lib/videowallDraft";
 import { useVideowallDraftAutosave } from "./videowall/useVideowallDraftAutosave";
@@ -138,7 +139,7 @@ export function VideoWallPage() {
       "measuredRuns", "linkDetails", "displayMounts", "surveyReview", "surveyDraftOverride", "linkConnections", "linkTransports",
       "windowSources", "windowPositions", "windowLayers", "sourceSampleSet", "sourceSamples",
     ].includes(key));
-    setRequirements((current) => ({ ...current, ...patch }));
+    setRequirements((current) => ({ ...current, ...wallLayoutChangePatch(current, patch) }));
     if (!keepsEquipmentSelection) {
       setOverrideId("");
       setVariantId(null);
@@ -173,6 +174,13 @@ export function VideoWallPage() {
 
   function choosePanels(columns: number, rows: number) {
     update({ columns, rows });
+  }
+
+  function unblock(next: WallRequirements) {
+    update(next);
+    setOverrideId("");
+    setVariantId(null);
+    setMessage("Requirement changed to open the catalogue.");
   }
 
   function payload(option: WallOption) {
@@ -309,7 +317,7 @@ export function VideoWallPage() {
           onCopy={copy}
           onCopyLink={copyLink}
           onRestart={restart}
-          onUnblock={(next) => { setRequirements(next); setOverrideId(""); setVariantId(null); setMessage("Requirement changed to open the catalogue."); }}
+          onUnblock={unblock}
           onUse={() => { setOverrideId(""); setVariantId(null); setMessage("Showing Wingman's recommendation."); }}
           onApply={(id) => { setOverrideId(id); setVariantId(null); setMessage(""); }}
           variantId={variantId}
@@ -329,7 +337,7 @@ export function VideoWallPage() {
         </div>
         <div className="vw-builder-header-actions">
           <button type="button" data-testid="videowall-open-wizard" onClick={() => setMode("guided")}>Guided wizard</button>
-          <Link to={routeCatalogByKey.discovery.path}>Back to Opportunities</Link>
+          <Link to={routeCatalogByKey.discovery.path}>Back to {routeCatalogByKey.discovery.label}</Link>
         </div>
       </header>
 
@@ -361,7 +369,7 @@ export function VideoWallPage() {
         variantId={variantId}
         onVariant={chooseVariant}
         onUse={() => { setOverrideId(""); setVariantId(null); setMessage("Showing Wingman's recommendation."); }}
-        onUnblock={(next) => { setRequirements(next); setOverrideId(""); setVariantId(null); setMessage("Requirement changed to open the catalogue."); }}
+        onUnblock={unblock}
         onApply={(id) => { setOverrideId(id); setVariantId(null); setMessage(""); }}
         onSelect={(id) => { setOverrideId(id === recommended?.id ? "" : id); setVariantId(null); setMessage(""); }}
       />

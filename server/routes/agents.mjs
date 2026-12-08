@@ -1,9 +1,7 @@
 import fs from "node:fs/promises";
-import { getWingmanRequestAuth } from "../wingman-app-store.mjs";
+import { getWingmanRequestAuth, readWingmanProjectForAuth } from "../wingman-app-store.mjs";
 import {
-  LEGACY_WINGMAN_APP_DB_FILE,
   PRODUCT_INTELLIGENCE_DB_FILE,
-  WINGMAN_APP_DB_FILE,
   WINGMAN_CANONICAL_PRODUCT_STORE_FILE,
 } from "../catalog/files.mjs";
 import { runGuruAgent } from "../agents/guruAgent.mjs";
@@ -304,26 +302,7 @@ function dedupeRecords(records) {
   return Array.from(bySku.values());
 }
 
-let appDbCache = null;
 let catalogCache = null;
-
-async function loadAppDb() {
-  if (appDbCache) return appDbCache;
-  const fallback = {
-      users: [],
-      workspaces: [],
-      projectsByWorkspace: {},
-      invitations: [],
-      sessions: [],
-      auditEvents: [],
-      telemetryEvents: [],
-    };
-  appDbCache = await readJsonFile(
-    WINGMAN_APP_DB_FILE,
-    await readJsonFile(LEGACY_WINGMAN_APP_DB_FILE, fallback),
-  );
-  return appDbCache;
-}
 
 async function loadCatalogContext() {
   if (catalogCache) return catalogCache;
@@ -351,39 +330,11 @@ async function loadCatalogContext() {
   return catalogCache;
 }
 
-function findWorkspace(db, workspaceId) {
-  const workspaces = asArray(db?.workspaces);
-  return workspaces.find((workspace) =>
-    tidy(workspace?.id) === tidy(workspaceId) || tidy(workspace?.slug) === tidy(workspaceId)
-  ) ?? null;
-}
-
-function findProject(db, workspaceId, projectId) {
-  const projectsByWorkspace = db?.projectsByWorkspace ?? {};
-  const workspaceProjects = asArray(projectsByWorkspace?.[workspaceId]);
-  const direct = workspaceProjects.find((project) => tidy(project?.id) === tidy(projectId));
-  if (direct) return direct;
-
-  for (const projects of Object.values(projectsByWorkspace)) {
-    const match = asArray(projects).find((project) => tidy(project?.id) === tidy(projectId));
-    if (match) return match;
-  }
-  return null;
-}
-
-async function getProjectContext(workspaceId, projectId) {
-  const db = await loadAppDb();
-  const workspace = findWorkspace(db, workspaceId);
-  const project = findProject(db, workspaceId, projectId);
-
+async function getProjectContext(auth, projectId) {
+  const workspace = auth.workspace;
   return {
-    workspace: workspace ? {
-      id: tidy(workspace.id),
-      name: tidy(workspace.name),
-      slug: tidy(workspace.slug),
-      tier: tidy(workspace.tier),
-    } : null,
-    project: project ? cloneJson(project, {}) : null,
+    workspace: { id: workspace.id, name: workspace.name, slug: workspace.slug, tier: workspace.tier },
+    project: projectId ? await readWingmanProjectForAuth(auth, projectId) : null,
   };
 }
 
@@ -827,19 +778,18 @@ function deriveValidation(input = {}, catalogContext = { bySku: new Map() }) {
   };
 }
 
-async function runPhase1Pipeline(payload = {}) {
-  const projectContext = await getProjectContext(payload.workspaceId, payload.projectId);
+async function runPhase1Pipeline(payload, projectContext) {
   const catalogContext = await loadCatalogContext();
 
   const discovery = deriveDiscovery(payload, projectContext);
   const architecture = deriveArchitecture({
-    workspaceId: payload.workspaceId,
+    workspaceId: projectContext.workspace.id,
     projectId: payload.projectId,
     brief: discovery,
     options: payload.options ?? {},
   }, catalogContext);
   const validation = deriveValidation({
-    workspaceId: payload.workspaceId,
+    workspaceId: projectContext.workspace.id,
     projectId: payload.projectId,
     brief: discovery,
     architecture,
@@ -872,17 +822,6 @@ export async function handleAgentsRoute(req, res) {
   }
 
   const isHealthRoute = (pathname === "/api/wingman/agents" || pathname === "/api/wingman/agents/health") && method === "GET";
-  if (!isHealthRoute) {
-    const auth = await getWingmanRequestAuth(req, url);
-    if (!auth.ok) {
-      sendJson(res, 401, {
-        ok: false,
-        error: auth.error || "Authentication required.",
-      });
-      return true;
-    }
-  }
-
   if (isHealthRoute) {
     const catalogContext = await loadCatalogContext();
     sendJson(res, 200, {
@@ -897,10 +836,17 @@ export async function handleAgentsRoute(req, res) {
     return true;
   }
 
+  const auth = await getWingmanRequestAuth(req, url);
+  if (!auth.ok) {
+    sendJson(res, 401, { ok: false, error: auth.error || "Authentication required." });
+    return true;
+  }
+
   if (pathname === "/api/wingman/agents/run-pipeline" && method === "POST") {
     try {
       const body = await parseJsonBody(req);
-      sendJson(res, 200, await runPhase1Pipeline(body));
+      const projectContext = await getProjectContext(auth, tidy(body.projectId));
+      sendJson(res, 200, await runPhase1Pipeline(body, projectContext));
     } catch (error) {
       sendJson(res, error?.statusCode === 413 ? 413 : 400, {
         ok: false,
@@ -914,7 +860,7 @@ export async function handleAgentsRoute(req, res) {
   if (pathname === "/api/wingman/agents/discovery" && method === "POST") {
     try {
       const body = await parseJsonBody(req);
-      const projectContext = await getProjectContext(body.workspaceId, body.projectId);
+      const projectContext = await getProjectContext(auth, tidy(body.projectId));
       sendJson(res, 200, {
         ok: true,
         phase: "discovery",

@@ -18,7 +18,6 @@
         "check:classification-consistency",
         "check:compare-decision",
         "check:compare-source-repair",
-        "check:competitor-evidence-aging",
         "check:competitor-intelligence",
         "check:data-maintenance",
         "check:data-sources",

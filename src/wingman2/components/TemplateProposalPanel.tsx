@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Download, FileText, LayoutTemplate, Save } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import type { InstallationSchedule } from "../lib/installationSchedule";
 import type { ExportValidationResult } from "../lib/proposalExportValidation";
 import type { DependencyPrompt } from "../lib/dependencyScope";
@@ -26,9 +26,6 @@ export type TemplateProposalPanelProps = {
   installation: InstallationSchedule | null;
   onCreateProposal: () => void;
   onExportProposal: () => void;
-  onExportSchedule: () => void;
-  onSaveProject: () => void;
-  onSaveTemplate: () => void;
 };
 
 export function TemplateProposalPanel(props: TemplateProposalPanelProps) {
@@ -38,8 +35,7 @@ export function TemplateProposalPanel(props: TemplateProposalPanelProps) {
 function TemplateProposalWalk({
   template, validation, readinessScore, surveyGaps, onRecordSurveyDetail,
   onScheduleDisplayRunSpans, dependencyPrompts, onRecordDependency, bomRows,
-  installation, onCreateProposal, onExportProposal, onExportSchedule,
-  onSaveProject, onSaveTemplate,
+  installation, onCreateProposal, onExportProposal,
 }: TemplateProposalPanelProps) {
   const flow = { blockers: validation.blockers.length, warnings: validation.warnings.length, validationItems: template.validationItems.length };
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,9 +68,6 @@ function TemplateProposalWalk({
       <div className="wm-preissue-actions">
         <button className="wm-button is-primary is-full" type="button" onClick={onCreateProposal} disabled={blocked} title={blockedTitle("Create proposal")}><FileText /> Create proposal</button>
         <button className="wm-button wm-button-secondary is-full" type="button" onClick={onExportProposal} disabled={blocked} title={blockedTitle("Export proposal")}><Download /> Export proposal</button>
-        <button className="wm-button wm-button-secondary is-full" type="button" onClick={onExportSchedule}><Download /> Export equipment schedule</button>
-        <button className="wm-button wm-button-secondary is-full" type="button" onClick={onSaveProject}><Save /> Save as project</button>
-        <button className="wm-button wm-button-secondary is-full" type="button" onClick={onSaveTemplate}><LayoutTemplate /> Save as template</button>
       </div>
     </div>
     <div className="wm-preissue-rail-row"><TemplatePreIssueRail stage={stage} stages={stages} onStage={chooseStage} /><TemplatePreIssueShare stage={stage} stages={stages} /></div>

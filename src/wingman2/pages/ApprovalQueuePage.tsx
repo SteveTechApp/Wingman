@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Dialog } from "@base-ui/react/dialog";
 import {
   CheckCircle,
   Clock,
@@ -8,6 +9,7 @@ import {
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { PageHero } from "../components/PageHero";
+import { ModalDialog } from "../components/ModalDialog";
 import {
   usePendingApprovals,
   useApproveProposal,
@@ -58,42 +60,34 @@ function CommentModal({
   onClose: () => void;
 }) {
   const [comment, setComment] = useState("");
+  const commentId = useId();
 
   return (
-    <div className="wm-modal-backdrop" role="button" aria-label="Close comment dialog" tabIndex={-1} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={(e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") onClose(); }}>
-      <div
-        className="wm-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="comment-modal-title"
-      >
-        <h3 id="comment-modal-title">{title}</h3>
-        <textarea
-          className="wm-modal-textarea"
-          rows={4}
-          placeholder="Add comments for the proposer (required for rejection, optional for approval)..."
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-        />
-        <div className="wm-modal-actions">
-          <button
-            type="button"
-            className="wm-button wm-button-secondary"
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="wm-button is-primary"
-            onClick={() => onSubmit(comment)}
-            disabled={requiresComment && !comment.trim()}
-          >
-            {requiresComment ? "Request changes" : "Approve"}
-          </button>
-        </div>
+    <ModalDialog backdropClassName="wm-modal-backdrop" className="wm-modal" onClose={onClose}>
+      <Dialog.Title>{title}</Dialog.Title>
+      <label htmlFor={commentId} className="sr-only">Comment for the proposer</label>
+      <textarea
+        id={commentId}
+        className="wm-modal-textarea"
+        rows={4}
+        placeholder="Add comments for the proposer (required for rejection, optional for approval)..."
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+      />
+      <div className="wm-modal-actions">
+        <Dialog.Close className="wm-button wm-button-secondary">
+          Cancel
+        </Dialog.Close>
+        <button
+          type="button"
+          className="wm-button is-primary"
+          onClick={() => onSubmit(comment)}
+          disabled={requiresComment && !comment.trim()}
+        >
+          {requiresComment ? "Request changes" : "Approve"}
+        </button>
       </div>
-    </div>
+    </ModalDialog>
   );
 }
 

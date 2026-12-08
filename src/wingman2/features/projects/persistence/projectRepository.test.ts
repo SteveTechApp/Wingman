@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PROJECT_STORE_EVENT, PROJECT_STORE_KEY, projectRepository } from "./projectRepository";
+import * as cacheModule from "./projectCache";
+import type { StoredProject } from "../model/projectTypes";
 
 describe("projectRepository", () => {
   beforeEach(() => window.localStorage.clear());
@@ -51,4 +53,47 @@ it("persists migrated wall ownership on read and does not restore explicitly cle
   first.projects[0].videowall = { ...first.projects[0].videowall!, projectId: undefined, ownershipCleared: true };
   projectRepository.write(first);
   expect(projectRepository.read().projects[0].videowall?.projectId).toBeUndefined();
+});
+
+it("persists a queued write only in its original workspace after switching scopes", async () => {
+  const adapter = cacheModule.createMemoryProjectCacheAdapter();
+  const createAdapter = vi.spyOn(cacheModule, "createIndexedDbProjectCacheAdapter").mockReturnValue(adapter);
+  vi.stubGlobal("indexedDB", {});
+  const first = { workspaceId: "first", userId: "user" };
+  const second = { workspaceId: "second", userId: "user" };
+  const firstCache = cacheModule.createProjectCache(first, adapter);
+  const secondCache = cacheModule.createProjectCache(second, adapter);
+  const project = {
+    id: "room", name: "First room", owner: "Owner", stage: "Discovery", status: "alternative", updated: "Now",
+    resumeTo: "/wingman/discovery", createdAt: "2026-12-06", updatedAt: "2026-12-06",
+  } satisfies StoredProject;
+  let releaseWrite!: () => void;
+  const delay = new Promise<void>((resolve) => { releaseWrite = resolve; });
+  const writeEntry = adapter.set;
+  try {
+    window.localStorage.clear();
+    await firstCache.writeProject({ ...project, id: "removed-room" });
+    await secondCache.writeProject({ ...project, id: "removed-room", name: "Second room" });
+    await projectRepository.initializeScope!(first);
+    adapter.set = vi.fn(async (key, value) => {
+      if (key === "workspace:first:user:user:project:room") await delay;
+      await writeEntry(key, value);
+    });
+    projectRepository.write({ projects: [project], proposalDrafts: [], activeProjectId: "room" });
+    await vi.waitFor(() => expect(adapter.set).toHaveBeenCalledWith("workspace:first:user:user:project:room", expect.anything()));
+
+    projectRepository.releaseScope!();
+    expect(projectRepository.read().projects.some(({ id }) => id === "room")).toBe(false);
+    const switchScope = projectRepository.initializeScope!(second);
+    releaseWrite();
+    await switchScope;
+    expect((await firstCache.readIndex()).projectIds).toEqual(["room"]);
+    expect((await secondCache.readIndex()).projectIds).toEqual(["removed-room"]);
+    expect(projectRepository.read().projects[0].name).toBe("Second room");
+  } finally {
+    releaseWrite();
+    projectRepository.releaseScope!();
+    createAdapter.mockRestore();
+    vi.unstubAllGlobals();
+  }
 });

@@ -10,7 +10,7 @@ import type { StoredProjectProposal, StoredProductSelection, StoredVideowallSumm
 import { downloadBlob } from "./downloadBlob";
 import { powerBudgetSummary } from "./powerBudget";
 import type { SalesBomRow } from "./salesReadiness";
-import { getProposalDocumentTypeConfig, linesFromText, type ProposalWizardDraft } from "./proposalWizard";
+import { getProposalDocumentTypeConfig, type ProposalWizardDraft } from "./proposalWizard";
 import { extractUnresolvedDiscoveryItems } from "./unresolvedDiscoveryItems";
 import {
   CAPTURE_CONFIDENCE_EXPLAINER,
@@ -41,7 +41,7 @@ import {
   wallStartingPointFromSummary,
   wallStartingPointRecordText,
 } from "./wallStartingPointOrigin";
-import { CUSTOMER_COPY, customerCopyText } from "./proposalCopy";
+import { CUSTOMER_COPY, customerBomRows, customerCopyLines, customerCopyText } from "./proposalCopy";
 import { WALL_SURVEY_COLUMN_KEY } from "./wallSurvey";
 import {
   buildDocumentAppendix,
@@ -122,8 +122,7 @@ export function bullet(text: string) {
 }
 
 function bulletLines(value: string, fallback: string) {
-  const values = linesFromText(value);
-  return (values.length ? values : [fallback]).map(bullet);
+  return customerCopyLines(value, fallback).map(bullet);
 }
 
 export function cell(text: string, width: number, options: { bold?: boolean; fill?: string; align?: (typeof AlignmentType)[keyof typeof AlignmentType] } = {}) {
@@ -226,7 +225,7 @@ function installationTable(schedule: InstallationSchedule) {
 }
 
 function pipeTable(value: string, headers: string[], widths: number[]) {
-  const rows = linesFromText(value).map((line) => line.split("|").map((part) => part.trim()));
+  const rows = customerCopyLines(value, "").map((line) => line.split("|").map((part) => part.trim()));
   return fixedTable(widths, [
     tableRow({ tableHeader: true, children: headers.map((title, index) => cell(title, widths[index], { bold: true, fill: PALE })) }),
     ...(rows.length ? rows : [["To be confirmed"]]).map((parts) => tableRow({ children: widths.map((width, index) => cell(parts[index] || "TBC", width)) })),
@@ -784,7 +783,8 @@ function appendixTable(appendix: DocumentAppendix) {
  * default is the house level, so a proposal that never chose one — every
  * document issued before the level reached print — is the whole document.
  */
-export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: SalesBomRow[], wizard: ProposalWizardDraft, assets: ProposalDocxAssets = {}, videoWall: StoredVideowallSummary | null = null, detail: DocumentDetail = HOUSE_DOCUMENT_BRAND.detail) {
+export function buildProposalDocx(proposal: StoredProjectProposal, rows: SalesBomRow[], wizard: ProposalWizardDraft, assets: ProposalDocxAssets = {}, videoWall: StoredVideowallSummary | null = null, detail: DocumentDetail = HOUSE_DOCUMENT_BRAND.detail) {
+  const bomRows = customerBomRows(rows);
   const config = getProposalDocumentTypeConfig(wizard.documentType);
   const displaySchedule = buildDisplaySchedule(proposal, bomRows, videoWall);
   const company = proposal.companyName || "WyreStorm";
@@ -793,7 +793,7 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
   // the scope and install detail table cannot list different survey detail.
   const installationSchedule = buildInstallationSchedule(wallRequirementsFromSummary(videoWall));
   const installation = installationSchedule ? installationTable(installationSchedule) : null;
-  const risks = [...(proposal.governanceWarnings ?? []), ...(proposal.validationNotes ?? [])];
+  const risks = [...(proposal.governanceWarnings ?? []), ...(proposal.validationNotes ?? [])].flatMap(item => customerCopyLines(item, ""));
   const application = proposal.applicationProposal;
   const story = proposalSolutionStory(proposal, bomRows);
   const children: Array<Paragraph | Table> = [
@@ -820,7 +820,7 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
     if (sections.has(id)) addSection(children, title, content);
   };
 
-  addPlannedSection("executive-summary", "Executive Summary", [paragraph(wizard.executiveSummary || proposal.summary || "Executive summary to be confirmed.", { justified: true })]);
+  addPlannedSection("executive-summary", "Executive Summary", [paragraph(customerCopyText(wizard.executiveSummary || proposal.summary, "The project summary is still being confirmed."), { justified: true })]);
   const brief = proposalRoomBrief(proposal, bomRows);
   addPlannedSection("room-at-a-glance", "Room at a glance", [
     paragraph(brief.application, { bold: true }), paragraph(wizard.customerObjectives || brief.purpose),
@@ -836,7 +836,7 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
     ...(!brief.groups.length ? [paragraph(CUSTOMER_COPY.noEquipment)] : []),
   ]);
   addPlannedSection("solution-overview", "Solution Overview", [
-    paragraph(wizard.proposedSolution || story.overview, { justified: true }),
+    paragraph(customerCopyText(wizard.proposedSolution, story.overview), { justified: true }),
     heading("How the solution will work", 2), ...story.operation.map((item, index) => paragraph(`${index + 1}. ${item}`)),
     heading("What successful delivery looks like", 2), ...story.acceptance.map(bullet),
   ]);
@@ -847,11 +847,11 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
     heading("Business outcomes", 2),
     ...application.benefits.map((benefit) => bullet(`${benefit.title}: ${benefit.detail}`)),
   ]);
-  addPlannedSection("client-objectives", "Client Objectives and Current Challenge", [paragraph(wizard.customerObjectives || proposal.summary || "The client objectives require confirmation.", { justified: true })]);
+  addPlannedSection("client-objectives", "Client Objectives and Current Challenge", [paragraph(customerCopyText(wizard.customerObjectives || proposal.summary, "The client objectives require confirmation."), { justified: true })]);
   addPlannedSection("discovery-conversation", "Discovery Conversation", discoveryConversationContent(proposal));
   addPlannedSection("unresolved-discovery-items", "Unresolved Discovery Items", unresolvedDiscoveryContent(proposal));
   addPlannedSection("design-trace", "What You Asked For and How We Designed It", canonicalDesignContent(proposal));
-  addPlannedSection("proposed-solution-and-business-value", "Proposed Solution and Business Value", [paragraph(wizard.proposedSolution || "The proposed solution requires confirmation.", { justified: true }), bullet("A supportable architecture aligned to the stated operational requirement."), bullet("A controlled route from design approval through delivery and acceptance."), bullet("Clear ownership of equipment, services, dependencies and by-others scope.")]);
+  addPlannedSection("proposed-solution-and-business-value", "Proposed Solution and Business Value", [paragraph(customerCopyText(wizard.proposedSolution, story.overview), { justified: true }), bullet("A supportable architecture aligned to the stated operational requirement."), bullet("A controlled route from design approval through delivery and acceptance."), bullet("Clear ownership of equipment, services, dependencies and by-others scope.")]);
   addPlannedSection("scope-of-work", "Scope of Work", [heading("Included scope", 2), ...bulletLines(wizard.inclusions, "Supply of the WyreStorm equipment listed in this proposal."), heading("Delivery activities", 2), ...["Validate the final design and interfaces against site conditions.", "Supply and configure the listed WyreStorm hardware where expressly included.", "Complete functional testing and record acceptance results where commissioning is included."].map(bullet), heading("Not included / by others", 2), ...bulletLines(wizard.exclusions, "No exclusions have been recorded.")]);
   if (displaySchedule) {
     // The transport column only exists when a saved wall supplied the link
@@ -971,7 +971,8 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
     scopeTable(proposal),
   ]);
   addPlannedSection("technical-architecture", "Technical Architecture", [
-    paragraph(wizard.architectureNarrative || application?.solutionOverview || "The technical architecture requires confirmation.", { justified: true }),
+    paragraph(customerCopyText(wizard.architectureNarrative,
+      customerCopyText(application?.solutionOverview, "The technical architecture requires confirmation.")), { justified: true }),
     ...(assets.schematic ? [imageParagraph(assets.schematic, 560, 620)] : []),
     paragraph("Concept signal-flow diagram: confirm physical connections, cable routes, third-party interfaces and operating modes before installation.", { colour: MUTED }),
     ...(!assets.schematic ? [architectureTable(application?.architectureDiagram || "")] : []),
@@ -998,8 +999,8 @@ export function buildProposalDocx(proposal: StoredProjectProposal, bomRows: Sale
   if (acceptanceCriteria.length) addPlannedSection("testing-and-acceptance", "Testing and Acceptance Criteria", acceptanceCriteria.map(bullet));
   addPlannedSection("timeline-and-phases", "Timeline and Phases", [paragraph("The programme below is indicative and begins after design and scope approval, stock confirmation and site readiness.", { colour: MUTED }), pipeTable(wizard.implementationTimeline, ["Phase", "Activity", "Indicative timing", "Dependency / output"], [1250, 2500, 1500, 4110])]);
   addPlannedSection("responsibilities-and-dependencies", "Responsibilities and Dependencies", [heading("Responsibilities", 2), ...bulletLines(wizard.responsibilities, "Responsibilities are to be agreed."), heading("Dependencies", 2), ...bulletLines(wizard.dependencies, "Dependencies are to be confirmed.")]);
-  addPlannedSection("assumptions-risks-and-exclusions", "Assumptions, Risks and Exclusions", [heading("Assumptions", 2), ...bulletLines(wizard.assumptions, "Final assumptions are to be confirmed."), heading("Open risks and validation", 2), ...(risks.length ? risks : ["Validate datasheets, lifecycle, accessories, firmware, regional suitability and site dependencies before order."]).map(bullet)]);
-  addPlannedSection("next-steps", "Next Steps", bulletLines(wizard.nextSteps, "Confirm the final design, equipment schedule, responsibilities and site dependencies."));
+  addPlannedSection("assumptions-risks-and-exclusions", "Assumptions, Risks and Exclusions", [heading("Assumptions", 2), ...bulletLines(wizard.assumptions, "Final assumptions are to be confirmed."), heading("Open risks and validation", 2), ...(risks.length ? risks : ["Final product specifications, availability and site dependencies are still under review."]).map(bullet)]);
+  addPlannedSection("next-steps", "Next Steps", bulletLines(wizard.nextSteps, CUSTOMER_COPY.nextSteps));
   // The appendix is the document's last content section and its own level's
   // only addition, so the legal notice below still closes every document.
   const appendix = buildDocumentAppendix(bomRows);

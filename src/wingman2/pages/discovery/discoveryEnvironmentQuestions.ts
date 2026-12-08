@@ -77,9 +77,9 @@ export function isSportsVenue(answers: DiscoveryAnswers): boolean {
 }
 
 const distributionEnvironments = new Set([
-  "hospitality/sports", "hospitality/guest", "retail/store", "retail/estate",
-  "healthcare/public", "manufacturing/warehouse", "transport/passenger",
-  "corporate/campus", "education/campus", "residential/whole-home",
+  "hospitality/sports", "hospitality/guest", "hospitality/restaurant", "retail/store", "retail/estate", "retail/menu-boards",
+  "healthcare/public", "manufacturing/production", "manufacturing/warehouse", "transport/passenger",
+  "corporate/campus", "corporate/reception", "education/campus", "residential/whole-home",
 ]);
 
 function isVenuePurpose(answers: DiscoveryAnswers): boolean {

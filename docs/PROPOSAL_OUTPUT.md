@@ -36,6 +36,13 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   to that box. Confirm the run length and supported timing for each cable
   independently.
 
+- Technical drawing blocks keep distinct label columns when ports appear on
+  both sides. Long names wrap, and the connection anchors follow the resulting
+  row heights. A switch port marked with an asterisk still needs its copper or
+  fibre medium checked. The drawing gives that key once per switch and the
+  cable schedule retains the full port names. The same SVG carries the drawing
+  legend and cable IDs on screen, in exports and in saved project visuals.
+
 - `buildProposalHtml` in `src/wingman2/lib/proposalExport.ts` is the only
   printed/PDF surface: the PDF export opens it and calls `window.print`, and
   `check:proposal-output-parity` renders the same HTML to PDF. Page setup lives
@@ -82,6 +89,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   drops rep-only lines and substitutes the customer wording when nothing else
   is left — the wizard writes the prompts into `externalScope`, so a stored
   draft can otherwise carry them straight into the document.
+  The room brief and proposal describe the scheduled signal paths. The copy
+  layer removes retired cross-series comments from older template text and
+  carries the surrounding design detail into the document and equipment
+  schedule. HTML and PDF print customer next steps. Word also accepts
+  customer next steps written in the draft and filters out authoring lines.
   `check:proposal-wizard` fails if either export builder names `REP_COPY` or
   carries a rep marker, so new guidance has to be added to the rep layer.
   The wizard's own markers are split with the component: the entry

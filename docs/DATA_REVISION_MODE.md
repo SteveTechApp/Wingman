@@ -15,47 +15,35 @@ on persistent storage if those changes need to survive.
 - `npm run check:compare-core`: comparison, technology, role and verdict tests.
 - `npm run build`: compile the UI without rewriting catalogue sources.
 - `npm run build:prepare-data`: regenerate catalogues and indexes after data edits.
-- `npm run verify`: normal checks with catalogue acceptance paused.
+- `npm run verify`: routine application and data checks, including competitor evidence age.
 
-Generation still requires readable, structurally valid inputs. It no longer runs
-automatic semantic repairs or AVoIP source rewrites. Comparison continues to use
-the regenerated product facts and evidence. Role, topology, capacity, lifecycle
-and unknown-evidence rules remain active; missing facts do not become verified
-equivalence merely because acceptance gates are paused.
+The NHD-0401-MV record uses the reviewed HDMI, control and power specification.
+Other records still need reconciliation where reviewed profiles and generated
+product data disagree. Comparison uses the regenerated facts alongside its role,
+topology, and capacity checks.
 
 ## Retained checks
 
-`npm run test:catalogue` runs the current-data acceptance suites on demand.
-`npm run test:strict` runs all ordinary suites and marks the same acceptance
-pause at its own `exclude`, derived from the base config so a new exclusion
-cannot be lost. The opt-in boundary is therefore visible and consistent.
-The former verification chains remain available as `verify:data:strict`,
-`verify:contract:strict` and `verify:build:strict`. `npm run verify:strict` combines
-the ordinary suite and former verification stages. The pause prints explicitly at the
-start of the data stage — `npm run notice:data-revision`, which both
-`verify:data` and `verify:data:strict` run — and it does not report that the
-catalogue passed quality checks. The
-reference-resolution, governance and generated-manifest guards still run in the
-default `verify:data` lane, after that notice, and the room-template lifecycle,
-realism and signal-path gates run in the default `verify:contract` lane, because
-they protect the data a rep quotes rather than certifying the catalogue; the
-acceptance suites stay opt-in through `npm run test:catalogue`.
+`npm run test:catalogue` runs catalogue acceptance on its own.
+`npm run test:strict` includes ordinary behavioural tests and catalogue
+acceptance while preserving the separate crash-atomicity lane. Use
+`npm run verify:strict` for release verification. It runs the strict suite
+and the build, data, contract, and visual gates.
 
-The acceptance lane currently has recorded debt: 10 tests fail across six
-suites that assert full current-data coverage — `productStoryCoverage`,
-`ProductPitchPage.governedCoverage`, `competitorMatchDecisions.snapshot`,
-`governedCatalogueDataIntegrity`, `governedCoverage` and
-`nhd0401DataIntegrity`. That is why the strict lane keeps the pause rather than
-reporting a green catalogue certification. Reduce the debt in the catalogue
-revision and restore those suites to `test:strict` before release certification.
+Release acceptance remains blocked on uncovered active-product stories,
+technical profiles awaiting human confirmation, and competitor decisions
+that need evidence review. The comparison change register identifies models
+whose lead SKU or decision type changed against the committed baseline.
+Review those directions against manufacturer evidence before issuing affected
+recommendations. Refresh the register with
+`node tools/snapshot-competitor-match-decisions.mjs --review-register`.
+The register leaves the decision baseline and its review status intact.
 
-Automatic governed-data, evidence-freshness and vendor-refresh workflow jobs are
-paused unless repository variable `WINGMAN_ENABLE_DATA_GATES` is `true`.
-Automatic Supabase jobs are paused unless `WINGMAN_ENABLE_SUPABASE_GATES` is
-`true`. No live database contents or secrets are changed by this revision.
+CI runs the evidence-age gate as part of `verify:data`. The governed-data,
+live evidence-freshness and vendor-refresh workflows are manually dispatched.
+Automatic Supabase jobs run when `WINGMAN_ENABLE_SUPABASE_GATES` is `true`.
 
-Evidence age is not one of the paused jobs. `check:competitor-evidence-aging`
-runs inside both default data lanes and holds every competitor catalogue row to
+`check:competitor-evidence-aging` runs in both data lanes and holds approved competitor evidence to
 the same 60-day warn and 120-day failure clock as a confirmed WyreStorm profile,
 read from `data/governance/profile-confirmation-aging.json`. A paused refresh
 job therefore cannot let a quoted competitor spec go quiet.

@@ -1,6 +1,7 @@
+import { routeCatalogByKey } from "../../app/routeCatalog";
 import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
 import { DiscoveryInputQuestion, hasFocusedAnswer } from "./DiscoveryInputQuestion";
-import { minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
+import { derivedDiscoveryDisplayFeeds, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { listedDiscoverySourceCount } from "../../lib/discoverySourceCount";
 import type { DiscoveryDecisionIssue } from "../../lib/discoveryDecisionIntegrity";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type Ref, type SetStateAction } from "react";
@@ -15,16 +16,20 @@ import { DiscoveryRoomLocations } from "./DiscoveryRoomLocations";
 import { DiscoveryDeviceConnections } from "./DiscoveryDeviceConnections";
 import { DISCOVERY_SITE_UNKNOWN, DiscoverySiteConditions } from "./DiscoverySiteConditions";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
-import { getOptionLabel, getQuestionView, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryNormaliseAnswerList } from "./discoveryAnswerUtils";
+import { getOptionLabel, getQuestionView, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryHasAnswer, wmDiscoveryNormaliseAnswerList } from "./discoveryAnswerUtils";
+import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
+import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
 import { applyExactQuantity, reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
+import { answerReviewFallbackProps } from "./useAnswerReviewFocus";
 import { DiscoveryCaptureSuggestion } from "./DiscoveryCaptureSuggestion";
 import { DiscoveryExactQuantity, displayQuantityBands } from "./DiscoveryExactQuantity";
-import { CarriedRoomAnswers } from "../../components/CarriedRoomFacts";
 import { RoomDecisionReading } from "../../components/RoomDecisionReading";
 import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
 import { RoomDimensionsFields, roomDimensionsSummary } from "./RoomDimensionsFields";
 import { appendTranscriptNote, VoiceRequestCapture } from "../../components/VoiceRequestCapture";
+import { DiscoverySurveySpaces } from "./DiscoverySurveySpaces";
+import { getFullDiscoveryOptions } from "./discoveryQuestions";
 import { getExpertSurveySections, type ExpertSurveySectionId } from "./expertDiscoverySurvey";
 
 
@@ -44,7 +49,11 @@ type Props = {
   confirmed: Record<string, boolean>;
   topology: ProjectTopology;
   issues: DiscoveryDecisionIssue[];
-  onRoomContext?: () => void;
+  roomContext?: ReactNode;
+  projectDetails?: ReactNode;
+  displayTools?: ReactNode;
+  audioSummary?: ReactNode;
+  onOpenRoomBuilder?: () => void;
   onAnswersChange: Dispatch<SetStateAction<DiscoveryAnswers>>;
   onReviewAnswer?: ReviewDiscoveryAnswer;
   onNotesChange: Dispatch<SetStateAction<DiscoveryNotes>>;
@@ -69,17 +78,12 @@ export function DiscoveryExpertBuilder(props: Props) {
   const lastAnchor = useRef<string | undefined>(undefined);
   const isFollowUp = Boolean(props.followUp);
   const [cursor, setCursor] = useState<{ sectionId: ExpertSurveySectionId; questionId?: string }>({
-    sectionId: "brief",
+    sectionId: "site",
   });
   const previousCursor = useRef(cursor);
-  const sectionRail = useRef<HTMLElement>(null);
-  const activeSectionButton = useRef<HTMLButtonElement>(null);
   const sections = useMemo(() => getExpertSurveySections(questions), [questions]);
-  const activeIndex = Math.max(0, sections.findIndex(section => section.id === cursor.sectionId));
-  const active = sections[activeIndex];
+  const active = sections.find(section => section.id === cursor.sectionId) ?? sections[0];
   const activeSection = active.id;
-  const questionIndex = Math.max(0, active.rows.findIndex(question => question.id === cursor.questionId));
-  const activeQuestion = active.rows[questionIndex];
 
   useEffect(() => {
     if (isFollowUp) followUpPanel.current?.focus();
@@ -91,43 +95,39 @@ export function DiscoveryExpertBuilder(props: Props) {
       lastAnchor.current = undefined;
       return;
     }
+    if (id === "opportunity" && props.roomContext) {
+      lastAnchor.current = id;
+      document.getElementById("expert-room-use")?.focus();
+      return;
+    }
+    if (id === "scale") {
+      lastAnchor.current = id;
+      setCursor({ sectionId: "site", questionId: "site-survey" });
+      return;
+    }
     const section = sections.find(candidate => candidate.rows.some(question => question.id === id));
     if (!section) return;
     lastAnchor.current = id;
     setCursor({ sectionId: section.id, questionId: id });
-  }, [isFollowUp, props.initialQuestionId, sections]);
+  }, [isFollowUp, props.initialQuestionId, props.roomContext, sections]);
   useEffect(() => {
     const previous = previousCursor.current;
     if (previous === cursor) return;
     previousCursor.current = cursor;
-    const target = previous.sectionId === cursor.sectionId && cursor.questionId
-      ? questionHeading.current : sectionHeading.current;
+    const target = cursor.questionId ? questionHeading.current ?? sectionHeading.current : sectionHeading.current;
     target?.focus();
   }, [cursor]);
-  useEffect(() => {
-    const rail = sectionRail.current;
-    const button = activeSectionButton.current;
-    if (!rail || !button || rail.scrollWidth <= rail.clientWidth) return;
-    const railBounds = rail.getBoundingClientRect();
-    const buttonBounds = button.getBoundingClientRect();
-    if (buttonBounds.left < railBounds.left || buttonBounds.right > railBounds.right) {
-      rail.scrollLeft += buttonBounds.left - railBounds.left;
-    }
-  }, [activeSection]);
-
   const application = wmDiscoveryAnswerToText(answers.opportunity);
-  const captured = questions.filter(question => expertHasAnswer(question, answers)).length;
-  const selectedFeatures = wmDiscoveryNormaliseAnswerList(answers["physical-space-features"]);
-  const setPhysicalAnswer = (id: string, value: string) =>
-    props.onAnswersChange(previous => ({ ...previous, [id]: value }));
-  const roomUse = questions.find(question => question.id === "opportunity");
-  const roomScale = questions.find(question => question.id === "scale");
+  const roomUse = wmDiscoveryAnswerToText(answers["market-application"])
+    || getFullDiscoveryOptions("opportunity").find(option => option.value === answers.opportunity && option.value !== "not-sure")?.label;
+  const roomScale = getFullDiscoveryOptions("scale").find(option => option.value === answers.scale && option.value !== "unknown-scale")?.label;
   const commissioningQuestion = questions.find(question => question.id === "commissioning");
   const commissioning = commissioningQuestion && expertHasAnswer(commissioningQuestion, answers)
     ? getOptionLabel(commissioningQuestion, answers.commissioning, application) : "";
   const roomSummary = [
-    roomUse && expertHasAnswer(roomUse, answers) && `Use: ${getOptionLabel(roomUse, answers.opportunity, application)}`,
-    roomScale && expertHasAnswer(roomScale, answers) && `Scale: ${getOptionLabel(roomScale, answers.scale, application)}`,
+    roomUse && `Use: ${roomUse}`,
+    roomScale && `Coverage: ${roomScale}`,
+    answers["physical-space-count"] && `Spaces or zones: ${String(answers["physical-space-count"])}`,
     answers["room-occupancy"] && `${String(answers["room-occupancy"])} people`,
     roomDimensionsSummary(answers) && `Room: ${roomDimensionsSummary(answers)}`,
   ].filter(Boolean) as string[];
@@ -146,17 +146,14 @@ export function DiscoveryExpertBuilder(props: Props) {
     setCursor({ sectionId, questionId });
   }
 
-  const nextQuestion = active.rows[questionIndex + 1];
-  const previousQuestion = active.rows[questionIndex - 1];
-  const nextSection = sections[activeIndex + 1];
-  const previousSection = sections[activeIndex - 1];
-
   function updateSiteSurvey(update: (previous: DiscoveryAnswers) => DiscoveryAnswers) {
     props.onAnswersChange(previous => {
       const next = update(previous);
       const status = next["site-survey"];
       if (status && status !== "site-details-recorded") return next;
-      const hasDetails = Boolean(roomDimensionsSummary(next)) || Object.entries(next).some(([id, value]) => {
+      const hasSpaceFacts = ["physical-space-count", "room-occupancy", "physical-space-features", "physical-space-notes"]
+        .some(id => wmDiscoveryHasAnswer(next[id]));
+      const hasDetails = hasSpaceFacts || Boolean(roomDimensionsSummary(next)) || Object.entries(next).some(([id, value]) => {
         const detail = String(value).trim();
         return id.startsWith("site-") && id !== "site-survey" && detail
           && detail !== DISCOVERY_SITE_UNKNOWN && !/^By others(?:[.:]|$)/i.test(detail);
@@ -176,12 +173,8 @@ export function DiscoveryExpertBuilder(props: Props) {
     const locationFollowUp = followUp && question.id === "locations-connections";
     return <ExpertQuestion key={question.id} question={question} application={application}
       answer={answers[question.id]} note={notes[question.id] ?? ""} confirmed={Boolean(confirmed[question.id])}
-      headingRef={followUp ? undefined : questionHeading}
-      lead={question.id === "opportunity" && <CarriedRoomAnswers answers={answers} decision={roomDecision}
-        onAnswerChange={(id, value) => {
-          props.onAnswersChange(previous => ({ ...previous, [id]: value }));
-          props.onConfirm(question.id, false);
-        }} />}
+      headingRef={cursor.questionId === question.id ? questionHeading : undefined}
+      followUp={followUp}
       hasAnswer={expertHasAnswer(question, answers)} hideOptions={customInputs || locationFollowUp || sourceCount !== undefined}
       onSelect={value => selectOption(question, value)} onNoteChange={value => {
         props.onNotesChange(previous => ({ ...previous, [question.id]: value }));
@@ -192,6 +185,15 @@ export function DiscoveryExpertBuilder(props: Props) {
       {customInputs && <DiscoveryInputQuestion question={question} answers={answers} onAnswersChange={props.onAnswersChange} onReviewAnswer={props.onReviewAnswer}
         onEdit={id => props.onConfirm(id, false)} onKvmSwitch={value => selectOption(question, value)} />}
       {sourceCount !== undefined && <p className="wm-ui-copy">{sourceCount} inputs counted from the source inventory.</p>}
+      {question.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={answers}
+        onChange={update => {
+          const afterApply = () => props.onConfirm(question.id, false);
+          if (props.onReviewAnswer) props.onReviewAnswer(DISPLAY_ROLES_QUESTION, update, afterApply);
+          else {
+            props.onAnswersChange(update);
+            afterApply();
+          }
+        }} />}
       {quantity && sourceCount === undefined && <DiscoveryExactQuantity
         key={String(answers[quantity.field] ?? "")}
         value={String(answers[quantity.field] ?? "")}
@@ -226,101 +228,65 @@ export function DiscoveryExpertBuilder(props: Props) {
   }
 
   if (props.followUp) {
-    const question = questions.find(({ id }) => id === props.initialQuestionId);
-    return <section ref={followUpPanel} tabIndex={-1} className="wm-room-wizard mx-auto max-w-5xl"
+    const contextFollowUp = props.initialQuestionId === "opportunity" && props.roomContext;
+    const coverageFollowUp = props.initialQuestionId === "scale";
+    const question = questions.find(({ id }) => id === (coverageFollowUp ? "site-survey" : props.initialQuestionId));
+    const available = Boolean(contextFollowUp || question);
+    return <section id="discovery-follow-up" ref={followUpPanel} tabIndex={-1} className="wm-room-wizard mx-auto max-w-5xl"
       aria-label="Discovery follow-up" data-testid="discovery-follow-up">
-      {question ? renderQuestion(question, true) : <p className="wm-ui-copy">This question is no longer part of the room brief.</p>}
+      {coverageFollowUp && <DiscoverySurveySpaces answers={answers} notes={notes} onChange={updateSiteSurvey} onNotesChange={props.onNotesChange} />}
+      {contextFollowUp || (question ? renderQuestion(question, true) : <p className="wm-ui-copy">This question is no longer part of the room brief.</p>)}
       <div className="wm-essential-section-controls">
         <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.followUp.onReturn}>
-          {question ? "Save and return to summary" : "Return to summary"}
+          {available ? "Save and return to summary" : "Return to summary"}
         </button>
-        {question && props.followUp.onNext && <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.followUp.onNext}>
+        {available && props.followUp.onNext && <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.followUp.onNext}>
           Save and open next question
         </button>}
       </div>
     </section>;
   }
 
-  return <section className="wm-room-wizard" aria-label="Expert room design" data-testid="discovery-expert-builder" data-expert-section={activeSection}>
-    <header className="wm-expert-builder-heading">
-      <div><h2>Expert room survey</h2>
-        <p>Document the use and site conditions, define the system, then review the design and acceptance requirements.</p></div>
-      <div className="wm-expert-capture-count"><strong>{captured}</strong><span>of {questions.length} applicable questions answered</span></div>
+  return <section className="wm-room-wizard wm-expert-survey" aria-label="Expert room design" data-testid="discovery-expert-builder" data-expert-section={activeSection}>
+    <header className="wm-expert-survey-heading">
+      <h1>{routeCatalogByKey.discovery.label}</h1>
+      <div className="wm-expert-survey-actions">
+        {props.onOpenRoomBuilder && <button type="button" className="wm-ui-button wm-ui-button-secondary"
+          data-testid="discovery-room-builder-toggle" onClick={props.onOpenRoomBuilder}>Room builder</button>}
+        <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onExport}>Export room brief</button>
+        <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.onSave} disabled={props.savePending}>Save room brief</button>
+      </div>
     </header>
+    {props.roomContext}
+    {props.projectDetails}
+    <p className="wm-discovery-save-status" role="status" aria-live="polite" aria-atomic="true">{props.savedMessage}</p>
     <div className="wm-expert-builder-layout">
-      <nav ref={sectionRail} data-testid="discovery-room-sections" className="wm-expert-section-nav" aria-label="Room design sections">
+      <nav data-testid="discovery-room-sections" className="wm-expert-section-nav" aria-label="Survey sections">
         {sections.map(section => {
           const done = section.rows.filter(question => expertHasAnswer(question, answers)).length;
           const isActive = activeSection === section.id;
-          return <button type="button" key={section.id} ref={isActive ? activeSectionButton : undefined} className={isActive ? "is-active" : ""}
-            aria-current={isActive ? "step" : undefined} onClick={() => open(section.id)}>
-            <span><strong>{section.title}</strong><small>{section.description}</small></span>
-            {section.rows.length > 0 && <em aria-label={`${done} of ${section.rows.length} answered`}>{done}/{section.rows.length}</em>}
+          return <button type="button" key={section.id} className={isActive ? "is-active" : ""}
+            aria-current={isActive ? "true" : undefined} onClick={() => open(section.id)}>
+            <strong>{section.title}</strong>
+            {section.rows.length > 0 && <em aria-label={`${done} of ${section.rows.length} captured`}>{done}/{section.rows.length}</em>}
           </button>;
         })}
       </nav>
-      <div className="wm-expert-section-content">
+      <label className="wm-expert-survey-section-select">Survey section
+        <select value={activeSection} onChange={event => open(event.target.value as ExpertSurveySectionId)}>
+          {sections.map(section => <option key={section.id} value={section.id}>{section.title}</option>)}
+        </select>
+      </label>
+      <section className="wm-expert-section-content" aria-labelledby="expert-survey-section-title">
         <header>
-          <h3 ref={sectionHeading} tabIndex={-1}>{active.title}</h3>
-          <p>{active.description}</p>
-          {active.rows.length > 1 && <label className="wm-expert-question-picker">Question in this section
-            <select value={activeQuestion.id} onChange={event => open(activeSection, event.target.value)}>
-              {active.rows.map(row => <option key={row.id} value={row.id}>{row.shortLabel}</option>)}
-            </select>
-          </label>}
+          <h2 id="expert-survey-section-title" ref={sectionHeading} tabIndex={-1}>{active.title}</h2>
         </header>
-        {activeQuestion && renderQuestion(activeQuestion)}
-        {activeQuestion?.id === "opportunity" && <details className="wm-essential-site-details">
-          <summary>Room identity, use and layout</summary>
-          <div className="wm-room-wizard-fields">
-            <label>Room or space type
-              <input value={String(answers["physical-room-type"] ?? "")} placeholder="e.g. Divisible seminar room, sports bar, outdoor terrace"
-                onChange={event => setPhysicalAnswer("physical-room-type", event.target.value)} />
-            </label>
-            <label>Number of spaces or zones
-              <input type="number" min="1" step="1" value={String(answers["physical-space-count"] ?? "")}
-                onChange={event => setPhysicalAnswer("physical-space-count", event.target.value)} />
-            </label>
-            <label>{notes["room-occupancy"]?.startsWith("Starting estimate") ? "Expected number of people (starting estimate)" : "Expected number of people"}
-              <input type="number" min="1" value={String(answers["room-occupancy"] ?? "")}
-                onChange={event => setPhysicalAnswer("room-occupancy", event.target.value)} />
-              {notes["room-occupancy"] && <small>{notes["room-occupancy"]}</small>}
-            </label>
-          </div>
-          <fieldset className="wm-expert-space-features">
-            <legend>Which layouts apply?</legend>
-            {["Divisible room", "Overflow space", "Outdoor area", "Multiple rooms or zones"].map(feature => (
-              <label key={feature}>
-                <input type="checkbox" checked={selectedFeatures.includes(feature)}
-                  onChange={event => {
-                    const checked = event.target.checked;
-                    props.onAnswersChange(previous => {
-                      const value = previous["physical-space-features"];
-                      const current = Array.isArray(value) ? value : [];
-                      return { ...previous, "physical-space-features": checked ? [...current, feature] : current.filter(item => item !== feature) };
-                    });
-                  }} />
-                {feature}
-              </label>
-            ))}
-          </fieldset>
-          <div className="wm-room-wizard-fields">
-            <label>Space and zone details
-              <textarea value={String(answers["physical-space-notes"] ?? "")}
-                placeholder="e.g. Room A and B share a movable partition. The terrace receives overflow video."
-                onChange={event => setPhysicalAnswer("physical-space-notes", event.target.value)} />
-            </label>
-            <label>Market / application
-              <input value={String(answers["market-application"] ?? "")} placeholder="e.g. Education, lecture capture"
-                onChange={event => setPhysicalAnswer("market-application", event.target.value)} />
-            </label>
-          </div>
-          {props.onRoomContext && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onRoomContext}>
-            Choose market and environment
-          </button>}
-        </details>}
+        {activeSection === "outputs" && props.displayTools}
+        {activeSection === "audio" && props.audioSummary}
+        {activeSection === "site" && <DiscoverySurveySpaces
+          answers={answers} notes={notes} onChange={updateSiteSurvey} onNotesChange={props.onNotesChange} />}
+        {active.rows.map(question => renderQuestion(question))}
         {activeSection === "equipment" && <>
-          <p>Keep an item as a role placeholder until the manufacturer and model are confirmed. WyreStorm equipment, competitor alternatives, and complementary products retain separate identities.</p>
           <details className="wm-expert-equipment-library"><summary>Add from saved equipment</summary><EquipmentLibraryPanel locations={topology.locations} onSelect={(item, location, quantity) => props.onTopologyChange(addEquipmentToRoom(topology, item, location, quantity))} /></details>
           <DiscoveryRoomLocations topology={topology} onChange={props.onTopologyChange} />
           <h4>Current equipment</h4>
@@ -356,30 +322,17 @@ export function DiscoveryExpertBuilder(props: Props) {
           </ul> : <p>No Discovery checks are currently flagged.</p>}
           <p>{topology.devices.length} equipment items, {topology.locations.length} locations, and {topology.connections.length} signal or infrastructure routes are in the room design. Unknowns remain marked for follow-up; they do not prevent saving or continuing.</p>
         </>}
-        <nav className="wm-expert-question-navigation" aria-label="Expert survey navigation">
-          {(previousQuestion || previousSection) && <button type="button" className="wm-ui-button wm-ui-button-secondary"
-            onClick={() => previousQuestion ? open(activeSection, previousQuestion.id) : open(previousSection.id, previousSection.rows.at(-1)?.id)}>
-            {previousQuestion ? "Previous question" : `Back: ${previousSection.title}`}
-          </button>}
-          {activeQuestion && <span>Question {questionIndex + 1} of {active.rows.length}</span>}
-          {(nextQuestion || nextSection) && <button type="button" className="wm-ui-button wm-ui-button-primary"
-            onClick={() => nextQuestion ? open(activeSection, nextQuestion.id) : open(nextSection.id)}>
-            {nextQuestion ? "Next question" : `Next: ${nextSection.title}`}
-          </button>}
-        </nav>
-        <div className="wm-room-wizard-actions">
-          <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onSave} disabled={props.savePending}>Save room brief</button>
-          <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onExport}>Export room brief</button>
-          {activeSection === "review" && props.onReviewDrawings && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onReviewDrawings}>Review drawings</button>}
-          {activeSection === "review" && <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.onContinue}>Continue to WyreStorm recommendations</button>}
-        </div>
-        <p className="wm-discovery-save-status" role="status" aria-live="polite" aria-atomic="true">{props.savedMessage}</p>
-      </div>
+        {activeSection === "review" && <div className="wm-room-wizard-actions">
+          {props.onReviewDrawings && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onReviewDrawings}>Review drawings</button>}
+          <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.onContinue}>Continue to WyreStorm recommendations</button>
+        </div>}
+      </section>
     </div>
   </section>;
 }
 
 function expertHasAnswer(question: DiscoveryQuestion, answers: DiscoveryAnswers): boolean {
+  if (question.id === DISPLAY_ROLES_QUESTION && !derivedDiscoveryDisplayFeeds(answers)) return false;
   if (question.id === "source-device-workflows" && hasFocusedAnswer(answers, question.id)) return true;
   if (question.id === "sources" && listedDiscoverySourceCount(answers) !== undefined) return true;
   return wmDiscoveryNormaliseAnswerList(answers[question.id]).some(value =>
@@ -387,33 +340,31 @@ function expertHasAnswer(question: DiscoveryQuestion, answers: DiscoveryAnswers)
     !["not-sure", "site-visit-needed", "site-visit-by-others"].includes(value));
 }
 
-function ExpertQuestion({ question, application, answer, note, confirmed, hasAnswer, onSelect, onNoteChange, onConfirm, onConfirmCapture, children, lead, hideOptions, headingRef }: {
+function ExpertQuestion({ question, application, answer, note, confirmed, hasAnswer, onSelect, onNoteChange, onConfirm, onConfirmCapture, children, hideOptions, headingRef, followUp }: {
   question: DiscoveryQuestion; application: string; answer: string | string[] | undefined; note: string; confirmed: boolean;
   onSelect: (value: string) => void; onNoteChange: (value: string) => void; onConfirm: (value: boolean) => void;
   onConfirmCapture: (values: string[], confidence?: "high" | "matched" | "low") => void;
   children?: ReactNode;
-  /** The carried fact this question already has an answer for, printed with the question. */
-  lead?: ReactNode;
   hasAnswer: boolean;
   hideOptions?: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
+  followUp: boolean;
 }) {
   const view = getQuestionView(question, application);
   const selected = Array.isArray(answer) ? answer : answer ? [answer] : [];
-  return <article className="wm-expert-question" id={`expert-question-${question.id}`}>
-    <header><div><h4 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{view.question}</h4><p>{view.prompt}</p></div>
+  return <article className="wm-expert-question" id={`expert-question-${question.id}`} aria-labelledby={`expert-field-${question.id}`}>
+    <header><div><h3 id={`expert-field-${question.id}`} ref={headingRef} tabIndex={headingRef ? -1 : undefined}
+      {...(headingRef ? answerReviewFallbackProps : {})}>{followUp ? view.question : view.shortLabel}</h3>{followUp && <p>{view.prompt}</p>}</div>
       <span className={hasAnswer ? "is-captured" : ""}>
         {hasAnswer ? confirmed ? "Confirmed" : "Captured" : question.optional ? "Optional" : "Open"}
       </span>
     </header>
-    {lead}
     {!hideOptions && (question.id === "usb"
       ? <DiscoveryUsbOptions options={view.options} answer={answer} onSelect={onSelect} />
       : <>
-        {question.selectionMode === "multiple" && <p className="wm-ui-copy">Select all that apply.</p>}
-        <div className="wm-room-wizard-options">{view.options.map(option => <button type="button" className="wm-room-wizard-option" key={option.value}
+        <div className="wm-room-wizard-options" role="group" aria-labelledby={`expert-field-${question.id}`}>{view.options.map(option => <button type="button" className="wm-room-wizard-option" key={option.value}
           data-answer-value={option.value} aria-pressed={selected.includes(option.value)} onClick={() => onSelect(option.value)}>
-          <strong>{option.label}</strong>{option.help && <small>{option.help}</small>}
+          <strong>{option.label}</strong>{followUp && option.help && <small>{option.help}</small>}
         </button>)}</div>
       </>)}
     {children}
@@ -421,13 +372,13 @@ function ExpertQuestion({ question, application, answer, note, confirmed, hasAns
       <input type="checkbox" checked={confirmed} onChange={event => onConfirm(event.target.checked)} /> Confirmed with the customer or site team
     </label>}
     <details>
-      <summary>{note.trim() ? "Review saved detail or add a note" : "Add an exact detail or voice note (optional)"}</summary>
-      <label>Design notes and exact details<textarea value={note} placeholder={question.capturePlaceholder} onChange={event => onNoteChange(event.target.value)} /></label>
+      <summary>{note.trim() ? "Survey notes recorded" : "Add survey notes"}</summary>
+      <label>Design notes and exact details<textarea value={note} placeholder={followUp ? question.capturePlaceholder : undefined} onChange={event => onNoteChange(event.target.value)} /></label>
       {/* Keep the room choices as the default answer; exact wording stays
           available when a customer or installer gives a useful detail. */}
       <VoiceRequestCapture compact onTranscript={text => onNoteChange(appendTranscriptNote(note, text))} />
-      {!hideOptions && <DiscoveryCaptureSuggestion step={question} view={view} note={note} onConfirm={onConfirmCapture} />}
+      {followUp && !hideOptions && <DiscoveryCaptureSuggestion step={question} view={view} note={note} onConfirm={onConfirmCapture} />}
     </details>
-    <details><summary>Technical design impact</summary><p>{view.why}</p></details>
+    {followUp && <details><summary>Technical design impact</summary><p>{view.why}</p></details>}
   </article>;
 }

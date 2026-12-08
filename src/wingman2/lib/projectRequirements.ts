@@ -29,7 +29,7 @@ function statusForValue(value: string): StoredRequirementStatus {
     return "unknown";
   }
 
-  if (normalized.includes("unknown") || normalized.includes("not confirmed") || normalized.includes("not sure")) {
+  if (normalized.includes("unknown") || normalized.includes("not confirmed") || normalized.includes("not sure") || normalized.includes("quantity to confirm") || normalized.includes("feed count to confirm")) {
     return "unknown";
   }
 
@@ -113,6 +113,14 @@ export function buildRequirementRecordsFromProject(project: StoredProject): Stor
       source: "Discovery",
       whyItMatters: "Display count drives receiver, decoder, output, and wall processing requirements.",
     },
+    ...(textValue(roomModel.displayRoleSummary, "") ? [{
+      id: "display-roles",
+      label: "Display roles and quantities",
+      value: [textValue(roomModel.displayRoleSummary, ""), textValue(roomModel.displayRoleDetails, "")].filter(Boolean).join(" · "),
+      category: "Displays",
+      source: "Discovery",
+      whyItMatters: "TVs, signage, projection and walls serve different content and need their own feed and installation plans.",
+    }] : []),
     {
       id: "display-behaviour",
       label: "Display behaviour",
@@ -218,6 +226,7 @@ const REQUIREMENT_QUESTION_IDS: Record<string, string> = {
   "source-locations": "locations-connections",
   "source-control": "control",
   "display-count": "displays",
+  "display-roles": "display-roles",
   "display-behaviour": "display-behaviour",
   "usb-transport": "usb",
   "signal-distance": "locations-connections",

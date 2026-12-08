@@ -4,6 +4,14 @@ The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
 decided the rule; `reports/browser-readings.md` is the current measurement.
 
+- The IndexedDB cache is scoped by workspace and user. The repository queues
+  writes against the cache they originated in, and waits for each transaction
+  before the next operation. Switching sessions releases the active scope
+  while preserving its saved projects for the next sign-in. The sync service
+  aborts the old request and guards each response before updating projects or
+  status. It finishes one push before sending a queued edit, carrying forward
+  the accepted revision when the earlier edit merged without conflicts. The
+  persistence tests cover delayed reads and writes across a session switch.
 - `createProjectLifecycleCommands`
   (`src/wingman2/features/projects/commands/projectLifecycle.ts`) returns the
   four ways a project is written, and each makes a different promise about the

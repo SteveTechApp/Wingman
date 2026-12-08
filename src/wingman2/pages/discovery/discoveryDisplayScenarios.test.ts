@@ -11,6 +11,27 @@ function displayBehaviourOptions(answers: Record<string, string | string[]>) {
 }
 
 describe("primary and repeater display scenarios", () => {
+  it("opens wall and network follow-ups from technical answers with no opportunity selected", () => {
+    const questionIds = (answers: Record<string, string>) =>
+      getVisibleDiscoveryQuestions("", answers, true).map(question => question.id);
+    expect(questionIds({})).toContain("network-path");
+    expect(questionIds({})).not.toContain("avoip-profile");
+    expect(questionIds({ "network-path": "corporate-av-vlan" })).toContain("avoip-profile");
+    expect(questionIds({ "network-path": "no-network-distribution" })).not.toContain("avoip-profile");
+    expect(questionIds({ "primary-display": "lcd-video-wall" })).toContain("video-wall-purpose");
+    expect(questionIds({ displays: "video-wall-output" })).toContain("video-wall-technology");
+    expect(questionIds({ "primary-display": "lcd-video-wall" })).toContain("uc-purpose");
+  });
+
+  it("offers operator and dashboard screens in a control room", () => {
+    const question = getVisibleDiscoveryQuestions("av-over-ip", {
+      market: "energy", environment: "control", opportunity: "av-over-ip",
+    }).find(step => step.id === "display-roles");
+    expect(question?.options.map(option => option.value)).toEqual([
+      "operator-displays", "status-displays", "lcd-wall", "led-wall", "unknown-display-roles",
+    ]);
+  });
+
   it("offers the requested primary display arrangements in the essential flow", () => {
     const primary = canonicalDiscoveryQuestions.find((question) => question.id === "primary-display")!;
     expect(BASIC_MODE_REQUIRED_IDS).toContain("primary-display");

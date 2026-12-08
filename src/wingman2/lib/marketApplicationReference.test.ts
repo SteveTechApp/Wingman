@@ -6,6 +6,7 @@ import { compileDiscoveryBrief } from "../pages/discovery/discoveryBriefBuilder"
 import { getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
 import type { DiscoveryAnswers } from "../pages/discovery/discoveryTypes";
 import { buildSystemDesign } from "./discoverySystemDesign";
+import { discoveryVideoWallHandoff } from "./videowallHandoff";
 import { marketApplicationReference } from "./marketApplicationReference";
 import { clearProductIntelligenceIndexCache } from "./productIntelligenceIndexCache";
 import { normaliseProjectTopology } from "./projectTopology";
@@ -94,6 +95,38 @@ describe("brochure schematics applied to captured Discovery", () => {
       ["multiview", "NHD-150-RX", 1],
       ["avoip-control", "NHD-CTL-PRO-V2", 1],
     ]);
+  });
+
+  it("carries a mixed venue display plan through the brief, topology and wall handoff", () => {
+    const answers = {
+      ...sportsVenue,
+      "display-roles": ["zoned-tvs", "menu-signage", "main-projector", "led-wall"],
+      "display-role-count-zoned-tvs": "6",
+      "display-role-count-menu-signage": "2",
+      "display-role-count-led-wall": "2",
+      "primary-display": "single-projector",
+      "display-behaviour": ["independent-routing-per-display", "video-wall-or-processor-feed"],
+      "network-path": "no-network-distribution",
+    };
+    const brief = compile(answers);
+    expect(brief.roomModel).toMatchObject({
+      displayCount: "11",
+      primaryDisplayArrangement: "Main projector",
+      videoWallRequirement: "LED video wall",
+      displayRoleSummary: ["Zoned TVs for matches and channels — 6", "Menu boards and digital signage — 2",
+        "Main projector", "LED video wall — 2 upstream feeds"],
+    });
+    const topology = normaliseProjectTopology(brief.roomModel?.topology);
+    expect(topology.devices.filter(device => device.category === "display")).toHaveLength(10);
+    expect(topology.connections.filter(connection => connection.toDeviceId === "device-led-wall")
+      .map(connection => connection.toPort)).toEqual(["video-in-1", "video-in-2"]);
+    expect(buildSystemDesign(brief).architecture).toBe("matrix");
+    expect(discoveryVideoWallHandoff(answers)?.requirements).toMatchObject({ application: "led", layout: "single" });
+
+    const pending = compile({ ...answers, "display-role-count-menu-signage": "" });
+    expect(pending.roomModel?.displayCount).toBe("");
+    expect(pending.missingInformation).toContain("Confirm the number of menu boards or signage displays.");
+    expect(normaliseProjectTopology(pending.roomModel?.topology).devices.some(device => device.id.startsWith("device-menu-signage"))).toBe(false);
   });
 
   it("does not size multiple composed outputs from the sports venue example", () => {

@@ -1,6 +1,6 @@
 import { ArrowRight, Search, Zap, ArrowLeftRight, Sparkles, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { routeCatalogByKey } from "../app/routeCatalog";
+import { routeCatalogByKey, SIMPLIFIED_DISCOVERY_LABEL } from "../app/routeCatalog";
 import { setActiveProjectId, useProjectStore } from "../data/projectStore";
 import { ProjectActionMenu } from "./ProjectActionMenu";
 import { StatusChip } from "./StatusChip";
@@ -31,7 +31,7 @@ type JourneyCard = {
 
 const journeys: JourneyCard[] = [
   {
-    title: "Discover",
+    title: SIMPLIFIED_DISCOVERY_LABEL,
     description:
       "Answer what the room has to do and how many people it holds. Wingman works out the room type and what it needs, then carries it into the brief.",
     icon: Search,
@@ -238,7 +238,7 @@ function OnboardingTip() {
     <div className="wm-guided-tip" role="status">
       <Sparkles size={16} className="wm-guided-tip-icon" />
       <p>
-        <strong>Welcome to Wingman.</strong> Start with <strong>Discovery</strong> — answer what the room has to do and Wingman works out what it needs.
+        <strong>Welcome to Wingman.</strong> Open <strong>{SIMPLIFIED_DISCOVERY_LABEL}</strong> and describe what the room needs to do.
         No technical knowledge needed.
       </p>
     </div>
