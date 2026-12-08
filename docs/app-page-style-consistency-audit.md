@@ -21,7 +21,7 @@ Generated: deterministic static analysis report
 | CatalogBrowserPage.tsx | /wingman/catalog-browser | Covered by AppShell | 0 | 3 | 2 | 0 |
 | ComparePageNew.tsx | /wingman/compare | Covered by AppShell | 0 | 0 | 0 | 0 |
 | DashboardPage.tsx | /wingman | Covered by AppShell | 1 | 2 | 0 | 0 |
-| DiscoveryPage.tsx | /wingman/discovery | Covered by AppShell | 0 | 6 | 3 | 0 |
+| DiscoveryPage.tsx | /wingman/discovery | Covered by AppShell | 0 | 6 | 2 | 0 |
 | GlossaryPage.tsx | /wingman/glossary | Covered by AppShell | 1 | 4 | 0 | 0 |
 | HelpPage.tsx | /wingman/help | Covered by AppShell | 2 | 0 | 0 | 0 |
 | IngestPage.tsx | /wingman/ingest | Covered by AppShell | 1 | 0 | 0 | 0 |
