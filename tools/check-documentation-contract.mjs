@@ -11,7 +11,10 @@ const errors = [];
 // so their docs are not this checkout's contract: their links resolve against a
 // reports/ folder that only exists in the copy, and the copy's documents join
 // the count.
-const SKIPPED_DIRECTORIES = [".git", ".freebuff", ".codex", ".codex-worktrees", ".wingman-work", "archive", "dist", "node_modules", "reports"];
+const SKIPPED_DIRECTORIES = [
+  ".git", ".freebuff", ".codex", ".codex-worktrees", ".wingman-work", ".cloud-attachments",
+  "archive", "dist", "node_modules", "reports", "test-results",
+];
 
 function walk(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

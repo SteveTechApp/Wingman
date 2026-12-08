@@ -16,7 +16,7 @@ describe("sample content grid", () => {
     // The tiles are cropped from a sheet with sampleSheetColumns columns, so a
     // grid that lays them out on a different count silently mislays the crop.
     // Every stylesheet is read, because a later rule anywhere in the cascade wins.
-    const sheets = stylesheets(join(process.cwd(), "src/wingman2/styles"));
+    const sheets = stylesheets(join(process.cwd(), "src/wingman2"));
     expect(sheets.length, "the stylesheets").toBeGreaterThan(0);
 
     const declarations = sheets.flatMap((file) =>
