@@ -1,7 +1,15 @@
 import { roomTemplates, type RoomTemplate } from "../../lib/roomTemplates";
 import { getDiscoveryEnvironment } from "./discoveryMarketContext";
+import type { DiscoveryOption } from "./discoveryTypes";
 
-type QuestionGuidance = { typical: string; options?: readonly string[]; note?: string; question?: string };
+type QuestionGuidance = {
+  typical: string;
+  options?: readonly string[];
+  optionDetails?: Readonly<Partial<Record<string, Partial<Omit<DiscoveryOption, "value">>>>>;
+  capturePlaceholder?: string;
+  note?: string;
+  question?: string;
+};
 const choices = (typical: string, ...options: string[]): QuestionGuidance => ({ typical, options });
 
 // Each workflow promotes governed questions into the short interview. The
@@ -49,7 +57,13 @@ const workflows = {
     "audio-route": { typical: "Check which audio feeds go to the speakers, calls and programme output." },
   },
   operations: {
-    "source-device-workflows": choices("Count operator computers, incoming video feeds and any specialist systems. Identify which are kept or supplied by others.", "room-pc-uc-source", "network-remote-feeds", "customer-existing-source"),
+    "source-device-workflows": {
+      ...choices("List the computers and feeds operators need to view. Include an existing system if it supplies a separate picture.", "operational-workstations", "network-remote-feeds", "customer-existing-source"),
+      optionDetails: {
+        "operational-workstations": { label: "Operator workstations", help: "Confirm which computers at the desks or in the equipment rack supply a picture." },
+        "network-remote-feeds": { label: "Feeds from another room or site", help: "Identify the originating system and where its feed enters the control room." },
+      },
+    },
     "display-behaviour": choices("Check which screens operators control separately, what everyone shares, and how many sources need to appear together.", "independent-routing-per-display", "multiview-on-one-output", "video-wall-or-processor-feed"),
     "primary-display": choices("Identify the shared display or operator displays people will use to monitor feeds.", "dual-large-flat-panels", "three-large-flat-panels", "lcd-video-wall", "led-video-wall"),
     "uc-purpose": {
@@ -216,6 +230,41 @@ const equipmentChecks: Partial<Record<WorkflowName, readonly string[]>> = {
   operations: ["Operator screens and a shared display or wall", "Source routing and optional KVM for the workstations in scope", "Spare or fallback paths for the views the customer needs during a fault"],
 };
 
+const roomConnections: Readonly<Partial<Record<string, Record<string, QuestionGuidance>>>> = {
+  "education/school-hall": {
+    "source-device-workflows": {
+      question: "Which devices will staff and presenters use in the hall?",
+      ...choices("In the reference design, the school computer and visiting laptop share the hall projector. Choose which devices the school will use.", "room-pc-uc-source", "user-laptops"),
+      optionDetails: {
+        "room-pc-uc-source": { label: "School computer", help: "Staff use the fixed PC for slides or videos. The reference hall takes its HDMI output at the stage." },
+        "user-laptops": { label: "Presenter’s laptop", help: "Staff or visiting presenters share slides from their own laptop at the stage or lectern." },
+        "cameras-production": { help: "Choose this if the audience needs to see a live camera picture on the hall screen." },
+      },
+      capturePlaceholder: "Example: Keep the school PC at the stage. Visiting presenters plug in beside the lectern.",
+    },
+    "byod-connection-points": {
+      question: "How will presenters connect a laptop at the stage?",
+      ...choices("Confirm which cables visiting presenters need. The reference hall uses USB-C video at the stage.", "byod-usbc-input", "byod-hdmi-input"),
+      optionDetails: {
+        "byod-usbc-input": { help: "Share slides and sound from a laptop that supports video over USB-C." },
+        "byod-hdmi-input": { help: "Share picture and sound from a laptop with HDMI output or a suitable adapter." },
+        "byod-lectern-panel": { label: "Connection panel at the stage or lectern" },
+      },
+    },
+  },
+  "venues/arena": {
+    "source-device-workflows": {
+      question: "Where will the concourse and VIP screens get their content?",
+      ...choices("The stadium reference distributes live event or TV feeds and signage from the central equipment area. Confirm what needs to reach the screens.", "broadcast-tv-feeds", "signage-media-players"),
+      optionDetails: {
+        "broadcast-tv-feeds": { label: "Live event or TV feed", help: "Confirm each approved programme feed the concourse or VIP staff need to select." },
+        "signage-media-players": { label: "Signage and public information players", help: "Confirm where notices, schedules and promotional content originate." },
+      },
+      capturePlaceholder: "Example: The central rack receives event TV. A separate player supplies notices for the concourse screens.",
+    },
+  },
+};
+
 export type DiscoveryRoomGuide = {
   roomLabel: string;
   cue: string;
@@ -236,6 +285,6 @@ export function getDiscoveryRoomGuide(marketId: string, environmentId: string): 
     cue: environment.cue,
     template,
     equipmentChecks: workflowNames.flatMap(name => equipmentChecks[name] ?? []),
-    questions: Object.assign({}, ...workflowNames.map(name => workflows[name])),
+    questions: Object.assign({}, ...workflowNames.map(name => workflows[name]), roomConnections[`${marketId}/${environmentId}`]),
   };
 }

@@ -1,8 +1,8 @@
 import type { ScheduleItem } from "../../lib/roomTemplateDeployment";
 import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
 
-function formatItem([label, count]: ScheduleItem): string {
-  return `${count} × ${label}`;
+function formatItem([label, count, position]: ScheduleItem): string {
+  return `${count} × ${label}${position ? ` (${position})` : ""}`;
 }
 
 export function DiscoveryRoomGuidePanel({ guide }: { guide: DiscoveryRoomGuide }) {

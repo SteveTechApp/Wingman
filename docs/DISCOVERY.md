@@ -95,16 +95,32 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   asks the rep to describe combined and separate routes and test them at handover.
   The reference schedule stays a comparison throughout. Only captured answers
   and checked site evidence size the customer's system.
+  The preview and room guide show where reference sources and destinations sit.
+  A school hall suggests the school PC and the presenter’s stage connection.
+  A stadium suggests event feeds and signage from the central equipment area.
+  The saved brief carries that example layout separately from captured devices.
+  Other local sources and incoming feeds remain available, while previously
+  recorded outgoing feeds have their own disclosure. The physical device
+  editor and full interview support new outgoing routes.
+  **Record devices and positions** opens the shared physical source editor.
+  The rep can name the actual lectern, technical desk, equipment rack or
+  remote location and record its connector. When quick source choices exist,
+  the editor starts from those selections and quantities and leaves positions
+  and connectors open. Each location name carries through the design topology.
 
 - Hospitality · Bar or sports venue starts with one viewing area as an editable
   assumption in Simplified Discovery. Campus distribution starts building-wide
   and whole-home distribution starts with several rooms. A selected classroom
   starts with one teaching space, with room dimensions and capacity open for
   survey. A recorded count of several spaces informs classroom coverage.
-  The initial interview
-  skips the scale question when the selected environment supplies a starting
-  answer. Simplified Discovery also moves past the purpose question when the
-  room type already supplies a known use. The rep can edit both answers.
+  The school assembly hall starts as one large room and a huddle room starts
+  as one small room. Named environments carry a coverage default wherever
+  the room type establishes a sensible starting scope. The short walk skips
+  that prompt and shows the assumption beside **Change coverage**. It also
+  moves past an already known purpose, which stays editable in Room purpose.
+  Broad environments with variable coverage ask for it. Actual site details
+  take precedence. The template's dimensions, seat counts and equipment
+  quantities stay as examples.
   A sports bar captures the viewing mix before programme routing. The rep can
   select zoned TVs, menu or signage displays, a main projector and LED or LCD
   walls together, then enter quantities and note locations or content. An

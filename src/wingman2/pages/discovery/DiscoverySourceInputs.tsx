@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { deskBoxQuestions, readDiscoveryDeskBox } from "../../lib/discoveryDeskBox";
-import { isTableByod, roomAvEndpointGroups, roomAvEndpointOptions, roomAvOutputTypes, sourceInputConnectors, sourceInputPositions, type DiscoverySourceInput } from "../../lib/discoverySourceInputs";
+import { DISCOVERY_SOURCE_INPUT_MAX, isTableByod, roomAvEndpointGroups, roomAvEndpointOptions, roomAvOutputTypes, sourceInputConnectors, sourceInputLocationAndConnection, sourceInputPositions, type DiscoverySourceInput } from "../../lib/discoverySourceInputs";
 import type { DiscoveryOption } from "./discoveryTypes";
 
 export function DiscoverySourceInputs({ rows, types, localVideoOnly, onChange }: {
@@ -12,8 +12,16 @@ export function DiscoverySourceInputs({ rows, types, localVideoOnly, onChange }:
   const [expanded, setExpanded] = useState<string | null>();
   const addedInput = useRef<string | null>(null);
   const activeRow = expanded === undefined ? rows.at(-1)?.id : expanded;
+  const optionByType = new Map([...roomAvEndpointOptions, ...types].map(option => [option.value, option]));
+  const additionalDevices = types.filter(({ value }) => value !== "unknown-source-devices"
+    && !roomAvEndpointOptions.some(option => option.value === value));
+  const endpointGroups = roomAvEndpointGroups.map((group, index) => ({
+    ...group,
+    options: [...group.options, ...additionalDevices.filter(option => index === (option.value === "network-remote-feeds" ? 1 : 0))],
+  }));
 
   function addRow() {
+    if (rows.length >= DISCOVERY_SOURCE_INPUT_MAX) return;
     const id = crypto.randomUUID();
     addedInput.current = id;
     setExpanded(id);
@@ -31,12 +39,11 @@ export function DiscoverySourceInputs({ rows, types, localVideoOnly, onChange }:
     {localVideoOnly && <p>Local video cabling is selected. To add a video feed over the AV network, revisit the network answer.</p>}
     {rows.map((row, index) => {
       const direction = roomAvOutputTypes.has(row.type) ? "Output feed" : "Source input";
-      const currentOption = roomAvEndpointOptions.find(option => option.value === row.type);
-      const legacyOption = row.type && !currentOption ? types.find(option => option.value === row.type) : undefined;
+      const currentOption = optionByType.get(row.type);
+      const unlistedType = row.type && !endpointGroups.some(group => group.options.some(option => option.value === row.type));
       const summary = [
-        row.name.trim() || currentOption?.label || legacyOption?.label || `${direction} ${index + 1}`,
-        sourceInputPositions.find(option => option.value === row.position)?.label,
-        row.deskBox ? "In-desk connection box" : sourceInputConnectors.find(option => option.value === row.connector)?.label,
+        row.name.trim() || currentOption?.label || `${direction} ${index + 1}`,
+        ...sourceInputLocationAndConnection(row),
       ].filter(Boolean).join(" · ");
       const isExpanded = activeRow === row.id;
       return <details className="wm-room-input-row" key={row.id} open={isExpanded}>
@@ -54,15 +61,15 @@ export function DiscoverySourceInputs({ rows, types, localVideoOnly, onChange }:
               }
             }} onChange={event => {
               const type = event.target.value;
-              const newLabel = roomAvEndpointOptions.find(option => option.value === type)?.label;
+              const newLabel = optionByType.get(type)?.label;
               editRow(row.id, { type, name: !row.name || row.name === currentOption?.label ? newLabel ?? "" : row.name });
             }}>
               <option value="">Choose a device or feed</option>
-              {legacyOption && <option value={legacyOption.value}>{legacyOption.label}</option>}
-              {roomAvEndpointGroups.map(group => <optgroup key={group.label} label={group.label}>
+              {unlistedType && <option value={row.type}>{currentOption?.label ?? row.type}</option>}
+              {endpointGroups.map(group => <optgroup key={group.label} label={group.label}>
                 {group.options.filter(option =>
                   !localVideoOnly || !option.value.startsWith("avoip-feed-") || option.value === row.type
-                ).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                ).map(option => <option key={option.value} value={option.value}>{optionByType.get(option.value)?.label}</option>)}
               </optgroup>)}
             </select></label>
             {(row.type || row.name) && <>
@@ -70,6 +77,10 @@ export function DiscoverySourceInputs({ rows, types, localVideoOnly, onChange }:
               <label>Position<select aria-label="Position" value={row.position} onChange={event => editRow(row.id, { position: event.target.value })}>
                 {sourceInputPositions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select></label>
+              <label>Position name (optional)
+                <input value={row.positionName ?? ""} placeholder="e.g. Stage-left lectern or control booth rack"
+                  onChange={event => editRow(row.id, { positionName: event.target.value })} />
+              </label>
               <label>Connection<select aria-label="Connection" value={row.deskBox ? "desk-box" : row.connector} onChange={event => {
                 const connector = event.target.value;
                 editRow(row.id, connector === "desk-box"
@@ -104,6 +115,7 @@ export function DiscoverySourceInputs({ rows, types, localVideoOnly, onChange }:
         </fieldset>
       </details>;
     })}
-    <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={addRow}>Add device or feed</button>
+    <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={addRow}
+      disabled={rows.length >= DISCOVERY_SOURCE_INPUT_MAX}>Add device or feed</button>
   </section>;
 }

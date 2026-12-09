@@ -19,9 +19,9 @@ function ExampleEndpoints({ label, items }: { label: string; items: readonly Sch
     <div>
       <h4>{label}</h4>
       <ul>
-        {items.slice(0, 4).map(([name, count], index) => (
+        {items.slice(0, 4).map(([name, count, position], index) => (
           <li key={`${name}-${index}`}>
-            <span>{name}</span>
+            <span>{name}{position && <small className="wm-ui-copy block">{position}</small>}</span>
             <strong>{count}</strong>
           </li>
         ))}

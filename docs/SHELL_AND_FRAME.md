@@ -39,6 +39,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   shared navigation still comes from `AppShell`. The production-critical
   browser test opens the panel without changing the URL, clicks through to Home
   outside its bounds, and checks dismissal by Escape and by selecting Home.
+- Simplified Home places Ask Guru in the quick-start grid. It opens the shared
+  assistant and closing it returns focus to the card. The other workflow pages
+  and Expert Home use the floating launcher. The Simplified Home workspace
+  grows past the viewport when it needs to scroll and fills the viewport below
+  any status banners on short pages.
 
 - `.wm-polish-hero` is a two-column grid (icon, copy), so a header written with
   three children puts its third — the action row — in the icon column. Settings'

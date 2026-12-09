@@ -63,7 +63,11 @@ describe("Discovery market entry", () => {
     expect(preview.getByRole("heading", { name: "Arena or stadium" })).toHaveFocus();
     expect(preview.getByRole("region", { name: "What this template covers" })).toHaveTextContent("VIP rooms get independent, approved channel selection.");
     expect(preview.getByRole("region", { name: "Confirm with the customer" })).toHaveTextContent("Confirm the content rights");
-    expect(preview.getByRole("region", { name: "Example connections" })).toHaveTextContent("Concourse display40");
+    const examples = within(preview.getByRole("region", { name: "Example connections" }));
+    const concourse = examples.getByText("Concourse display").closest("li")!;
+    expect(concourse).toHaveTextContent("four public zones");
+    expect(within(concourse).getByText("40", { exact: true })).toBeVisible();
+    expect(examples.getByText("head end", { exact: true })).toBeVisible();
     expect(preview.queryByText("Reference equipment and allowances")).toBeNull();
     expect(preview.getByRole("link", { name: "Open full template design" })).toHaveAttribute(
       "href", "/wingman/templates/hospitality-stadium-concourse-vip-nhd500?fromDiscoveryMarket=venues",
@@ -119,7 +123,28 @@ describe("Discovery market entry", () => {
     expect(clearUnchangedDiscoveryEnvironmentInference(answers, notes).answers.scale).toBeUndefined();
     expect(applyDiscoveryEnvironmentInference({ scale: "building-wide" }, {}, "education", "classroom").answers.scale).toBe("building-wide");
     expect(applyDiscoveryEnvironmentInference({ "physical-space-count": "3" }, {}, "education", "classroom").answers.scale).toBe("multi-room");
-    expect(inferDiscoveryEnvironment("corporate", "meeting")).toEqual({ answers: {} });
+  });
+
+  it.each([
+    ["education", "school-hall", "single-large-room"],
+    ["corporate", "huddle", "single-small-room"],
+    ["corporate", "meeting", "single-room"],
+    ["venues", "arena", "multi-room"],
+    ["education", "campus", "building-wide"],
+  ])("starts %s/%s with %s as editable coverage", (market, room, scale) => {
+    const { answers, notes } = applyDiscoveryEnvironmentInference({}, {}, market, room);
+    expect(answers).toMatchObject({ scale, "environment-inferred-scale": scale });
+    for (const field of ["room-length", "room-width", "room-height", "room-occupancy", "displays", "source-device-workflows"]) {
+      expect(answers).not.toHaveProperty(field);
+    }
+    expect(clearUnchangedDiscoveryEnvironmentInference(answers, notes).answers.scale).toBeUndefined();
+  });
+
+  it("leaves variable coverage open and lets actual site coverage override a hall starting point", () => {
+    expect(inferDiscoveryEnvironment("hospitality", "hotel").answers.scale).toBeUndefined();
+    expect(inferDiscoveryEnvironment("", "custom-room").answers.scale).toBeUndefined();
+    expect(applyDiscoveryEnvironmentInference({ "physical-space-count": "2" }, {}, "education", "school-hall").answers.scale).toBe("multi-room");
+    expect(applyDiscoveryEnvironmentInference({ scale: "single-room" }, {}, "education", "school-hall").answers.scale).toBe("single-room");
   });
 
   it("preserves facts already captured while inferring only the missing lecture-theatre facts", () => {
