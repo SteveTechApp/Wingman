@@ -43,7 +43,7 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "corporate-agile-collaboration-zone-networkhd500": "scene-corporate-agile-collaboration-zone-networkhd500.jpg",
   "education-primary-classroom-interactive-panel": "scene-education-primary-classroom-interactive-panel.jpg",
   "education-university-lecture-theatre-networkhd500": "scene-education-university-lecture-theatre-networkhd500.jpg",
-  "education-simulation-suite-networkhd100": "scene-education-simulation-suite-networkhd100-5.jpg",
+  "education-simulation-suite-networkhd100": "scene-education-simulation-suite-networkhd100-6.jpg",
   "control-room-security-operations-networkhd600": "scene-control-room-security-operations-networkhd600.jpg",
   "control-room-network-operations-centre-networkhd600": "scene-control-room-network-operations-centre-networkhd600.jpg",
   "control-room-traffic-management-networkhd500": "scene-control-room-traffic-management-networkhd500.jpg",
