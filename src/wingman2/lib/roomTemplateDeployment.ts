@@ -3,7 +3,7 @@ import type { DisplayRole, SourceFamily } from "./roomRoleVocabulary";
 import type { TemplateArchitectureFamily, TemplateCapability } from "./templateApplicationProfiles";
 import { audioDesignNotes, roomAudioBom, validRoomAudio, type RoomAudioDesign } from "./roomTemplateAudio";
 import { getTemplateMarketStory, readTemplateMarketStory, type TemplateMarketStory } from "./templateMarketStories";
-import { completeProjectServiceRows } from "./projectScope";
+import { completeProjectServiceRows, type ProjectScopeSectionId } from "./projectScope";
 import { hdbtUsbDataRequired } from "./hdbtDisplayReceiver";
 
 export type RoomTransport = "apollo" | "hdbt" | "matrix4" | "matrix8" | "hybrid" | "nhd100" | "nhd500" | "nhd600" | "wall" | "studio" | "pods";
@@ -58,7 +58,9 @@ export type RoomDeploymentDesign = {
   speakers: number; microphones: number; audio: RoomAudioDesign; uc?: "byod" | "room"; recording?: boolean;
   signage?: boolean; resilience?: boolean; accessibility?: boolean;
   inputExtensions?: number;
-  additionalScope?: Array<{ key: string; description: string; qty: number; notes: string }>;
+  /** Authored scope rows. \`scopeSection\` places the row in the room's schedule
+   * beside the work it belongs to instead of the catch-all additional section. */
+  additionalScope?: Array<{ key: string; description: string; qty: number; notes: string; scopeSection?: ProjectScopeSectionId }>;
   rationale: string; alternative: string; constraints: string[];
   completion?: RoomCompletionDesign;
   /** Authored market story. Published designs resolve theirs by id; custom designs may carry one directly. */
@@ -115,8 +117,7 @@ const APOLLO_GUEST_AT_BAR_SENTENCE = "A guest laptop is a separate presentation 
 const APOLLO_GUEST_AT_TABLE_SENTENCE = "A guest laptop at the table reaches the bar's HDMI input through the scheduled source input extension.";
 const APOLLO_GUEST_AT_PLATE_SENTENCE = "A guest laptop at the table reaches the bar through the passive table input plate and its short installed HDMI tail.";
 
-const descriptions: Record<Exclude<RoomTransport, "hdbt">, string> = {
-  apollo: `${APOLLO_ROOM_SENTENCE} ${APOLLO_GUEST_AT_BAR_SENTENCE}`,
+const descriptions: Record<Exclude<RoomTransport, "hdbt" | "apollo">, string> = {
   matrix4: "An MX-0404-HDMI routes up to four HDMI sources independently to four output ports. Each scheduled display has a complete EX-70-H2 transmitter/receiver set, dedicated category run and short HDMI tails. Design the installed path at 1080p60 with runs at or below 35m; verify the exact resolution and cable limit before approving a higher-format design. USB, microphone and control paths are separate from the video matrix.",
   matrix8: "An MX-0808-KIT-V2 routes up to eight HDMI sources to eight independent HDBaseT zones. Its eight receivers are included in the kit and are not purchased again. Each used zone gets a dedicated category run and HDMI tail, with a 35m maximum design allowance. Mirrored HDMI sockets are not extra independent routes. Confirm the required colour format; 4K60 4:4:4 is not the baseline for this kit.",
   hybrid: "One MX-1007-HYB serves the local room. Up to four display destinations use HDMI outputs with complete EX-70-H2 extender sets; any fifth and sixth destinations use the two native HDBaseT 3.0 outputs with RX3-100 receivers. Source devices present HDMI locally at the rack. The NetworkHD ports are unused in this base design. Audio and USB conferencing are separately scheduled and commissioned.",
@@ -161,7 +162,7 @@ function apolloDescription(d: RoomDeploymentDesign): string {
   return `${APOLLO_ROOM_SENTENCE} ${guestRoute}`;
 }
 
-/** The architecture sentence for a design; HDBaseT and Apollo read their own room. */
+/** The architecture sentence for a design; HDBaseT and Apollo are built from their own room. */
 function descriptionFor(d: RoomDeploymentDesign): string {
   if (d.transport === "hdbt") return hdbtDescription(d);
   if (d.transport === "apollo") return apolloDescription(d);
@@ -197,11 +198,11 @@ function core(d: RoomDeploymentDesign): TemplateBomRow[] {
 function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   const rows: TemplateBomRow[] = [], inputs = total(d.sources), outputs = total(d.outputs);
   const networked = d.transport.startsWith("nhd"), integrated = d.transport === "apollo";
-  const add = (key: string, description: string, qty: number, notes: string, owner = "integrator") => {
+  const add = (key: string, description: string, qty: number, notes: string, owner = "integrator", scopeSection?: ProjectScopeSectionId) => {
     rows.push({
       ...row(`${d.id}-${key}`, `BY-OTHERS-${key.toUpperCase()}`, description, `${description} by others`, qty, notes),
       type: "Validate", status: "validate", evidence: "Scope allowance only. Select and verify a compatible manufacturer and model before design sign-off.",
-      owner, manufacturer: "", model: "",
+      owner, manufacturer: "", model: "", scopeSection,
     });
   };
   d.sources.forEach(([description, qty, location], i) => add(`source-${i + 1}`, description, qty, `Source position: ${location}. Supply or confirm the existing device, authorised content/software and the nominated HDMI/USB-C interface. Include power, mounting and any required output adapter. Source HDMI tails are at most 5m unless an input extension is explicitly scheduled.`, "customer"));
@@ -264,7 +265,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   add("labour", "Installation labour, access equipment and making good", 1, "Measured labour allowance: survey cable routes and access restrictions, quantify engineering days, lifting, furniture/ceiling works and out-of-hours attendance.");
   add("commissioning", "Programming, commissioning, acceptance testing and training", 1, "System allowance: exercise every source/output route, audio/USB path, start/stop sequence and recovery mode; record results and train the operators.");
   add("design", "Survey, project management, CAD/Visio and as-built documentation", 1, "System allowance: issue room elevations, source/output schedule, schematics, rack/power drawings, cable schedule and responsibility matrix before installation.");
-  for (const item of d.additionalScope ?? []) add(item.key, item.description, item.qty, item.notes);
+  for (const item of d.additionalScope ?? []) add(item.key, item.description, item.qty, item.notes, "integrator", item.scopeSection);
   return rows;
 }
 
