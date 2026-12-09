@@ -35,7 +35,7 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "hospitality-local-pub-8x8-matrix": "scene-hospitality-local-pub-8x8-matrix-4.jpg",
   "hospitality-large-casino-nhd500": "scene-hospitality-large-casino-nhd500-6.jpg",
   "hospitality-bingo-club-nhd100-led-wall": "scene-hospitality-bingo-club-nhd100-led-wall-2.jpg",
-  "hospitality-stadium-concourse-vip-nhd500": "scene-hospitality-stadium-concourse-vip-nhd500-4.jpg",
+  "hospitality-stadium-concourse-vip-nhd500": "scene-hospitality-stadium-concourse-vip-nhd500-5.jpg",
   "government-security-command-nhd100-bridge": "scene-government-security-command-nhd100-bridge.jpg",
   "government-situation-control-room-nhd600": "scene-government-situation-control-room-nhd600-2.jpg",
   "corporate-teams-room-medium-apollo": "scene-corporate-teams-room-medium-apollo.jpg",
