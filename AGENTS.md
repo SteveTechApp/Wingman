@@ -263,11 +263,14 @@ states is one they trust by mistake.
   [Narrative](docs/DISCOVERY.md#presentation-switcher-qualification)
 - A reference design is checked against the space it stands for, and only the
   facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
-  discovery environment four of them — a display count, a network family, the
-  display roles and the source families — and the design declares the same two
-  lists, compared both ways. The count and the network catch a design at the
-  wrong scale; the roles and the families catch one at the right scale for a
-  different room. The rest of the room is already in the design, so it is not
+  discovery environment a display count, a network family, the display roles and
+  the source families — and, only where the space's own label or cue settles it,
+  which of the four capabilities the room owes: signage, recording, uc and
+  microphones. The count and the network catch a design at the wrong scale; the
+  roles and the families catch one at the right scale for a different room. The
+  capability is one way, because the cue is the rep's question rather than a
+  specification: a space that names one owes it, and a design may carry one the
+  cue never named. The rest of the room is already in the design, so it is not
   restated.
   `spaceExpectationFit` compares every declared fact with the design, and the
   design must meet all of them. There are no exceptions: a mismatch fails the

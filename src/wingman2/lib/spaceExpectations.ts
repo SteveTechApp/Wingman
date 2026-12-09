@@ -1,6 +1,7 @@
 import type { RoomTemplate } from "./roomTemplates";
 import type { RoomTransport } from "./roomTemplateDeployment";
 import type { DisplayRole, SourceFamily } from "./roomRoleVocabulary";
+import type { TemplateCapability } from "./templateApplicationProfiles";
 
 /**
  * What a room type has to state for its reference design to be checked. Every
@@ -10,10 +11,16 @@ import type { DisplayRole, SourceFamily } from "./roomRoleVocabulary";
  * scale; the roles and the source families catch one built at the right scale
  * for a different room, which is the failure a count alone cannot see.
  *
- * The design must meet every stated fact, and may not add a role or a source
- * family the space did not name. Everything else about the room — its size,
- * audio, control and layout — is already written in the design, so restating it
- * here would be a second copy that can drift.
+ * A fifth fact is stated only where the space's own words settle it: the label
+ * and cue are the rep's question, so a space that says "signage", "recording",
+ * "hybrid" or "microphones" owes that capability in its design, and one that
+ * says nothing of the kind is not compared on it. That keeps the check to what
+ * the rep was shown, instead of inventing a feature list for a room.
+ *
+ * The design must meet every stated fact, and may not add a role, a source
+ * family or a capability the space did not name. Everything else about the
+ * room — its size, audio, control and layout — is already written in the
+ * design, so restating it here would be a second copy that can drift.
  */
 export type SpaceNetwork = "local-switching" | "hdbaset" | "av-over-ip" | "video-wall";
 
@@ -26,7 +33,11 @@ export type SpaceExpectation = {
   roles: readonly DisplayRole[];
   /** What feeds the room. */
   sources: readonly SourceFamily[];
+  /** What the space's wording asks the room to do, where it settles that. */
+  capabilities?: readonly TemplateCapability[];
 };
+
+export const SPACE_CAPABILITIES: readonly TemplateCapability[] = ["signage", "recording", "uc", "microphones"];
 
 const local = (roles: DisplayRole[], sources: SourceFamily[]): SpaceExpectation =>
   ({ displays: 1, network: "local-switching", roles, sources });
@@ -44,12 +55,14 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["participant"],
     sources: ["computer", "conferencing", "feed", "laptop"],
+    capabilities: ["uc"],
   },
   "corporate/training": {
     displays: 3,
     network: "local-switching",
     roles: ["confidence", "teaching"],
     sources: ["camera", "computer", "conferencing", "laptop"],
+    capabilities: ["uc"],
   },
   "corporate/town-hall": {
     displays: 1,
@@ -62,6 +75,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["signage"],
     sources: ["feed", "signage"],
+    capabilities: ["signage"],
   },
   "corporate/operations": {
     displays: 20,
@@ -87,12 +101,14 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "av-over-ip",
     roles: ["audience", "confidence", "overflow"],
     sources: ["camera", "computer", "feed", "laptop"],
+    capabilities: ["recording"],
   },
   "education/school-hall": {
     displays: 1,
     network: "hdbaset",
     roles: ["audience"],
     sources: ["computer", "laptop"],
+    capabilities: ["microphones"],
   },
   "education/simulation": {
     displays: 8,
@@ -118,18 +134,21 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["participant", "public"],
     sources: ["camera", "computer", "conferencing"],
+    capabilities: ["recording"],
   },
   "government/courtroom": {
     displays: 5,
     network: "local-switching",
     roles: ["operator", "public"],
     sources: ["computer", "conferencing", "feed"],
+    capabilities: ["recording"],
   },
   "government/briefing": {
     displays: 5,
     network: "local-switching",
     roles: ["overflow", "participant"],
     sources: ["computer", "conferencing", "feed"],
+    capabilities: ["uc"],
   },
   "government/control": {
     displays: 10,
@@ -180,6 +199,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "hdbaset",
     roles: ["participant"],
     sources: ["computer", "conferencing", "laptop"],
+    capabilities: ["uc"],
   },
   "energy/training": {
     displays: 3,
@@ -211,6 +231,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["signage"],
     sources: ["computer", "dashboard", "signage"],
+    capabilities: ["signage"],
   },
 
   "healthcare/teaching": {
@@ -218,6 +239,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["participant", "teaching"],
     sources: ["camera", "computer"],
+    capabilities: ["recording"],
   },
   "healthcare/imaging": {
     displays: 3,
@@ -243,6 +265,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["public", "signage"],
     sources: ["feed", "signage"],
+    capabilities: ["signage"],
   },
 
   "hospitality/sports": {
@@ -269,6 +292,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["audience", "signage"],
     sources: ["media-player", "signage"],
+    capabilities: ["signage"],
   },
 
   "retail/store": {
@@ -276,12 +300,14 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["signage"],
     sources: ["media-player"],
+    capabilities: ["signage"],
   },
   "retail/menu-boards": {
     displays: 8,
     network: "local-switching",
     roles: ["signage"],
     sources: ["media-player"],
+    capabilities: ["signage"],
   },
   "retail/experience": {
     displays: 8,
@@ -294,6 +320,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "av-over-ip",
     roles: ["signage"],
     sources: ["media-player"],
+    capabilities: ["signage"],
   },
 
   "transport/operations": {
@@ -307,12 +334,14 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["public", "signage"],
     sources: ["media-player"],
+    capabilities: ["signage"],
   },
   "transport/training": {
     displays: 3,
     network: "local-switching",
     roles: ["confidence", "teaching"],
     sources: ["camera", "computer", "conferencing", "laptop"],
+    capabilities: ["recording"],
   },
 
   "venues/arena": {
@@ -326,6 +355,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "av-over-ip",
     roles: ["audience", "confidence", "overflow"],
     sources: ["camera", "computer", "media-player"],
+    capabilities: ["recording"],
   },
   "venues/worship": {
     displays: 1,
@@ -351,6 +381,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     network: "local-switching",
     roles: ["preview", "programme"],
     sources: ["camera"],
+    capabilities: ["microphones", "recording"],
   },
   "broadcast/gallery": {
     displays: 6,
@@ -402,6 +433,7 @@ export type SpaceExpectationFit = {
   extraRoles: DisplayRole[];
   missingSources: SourceFamily[];
   extraSources: SourceFamily[];
+  missingCapabilities: TemplateCapability[];
 };
 
 const absent = <T extends string>(declared: readonly T[], design: readonly T[] | undefined) =>
@@ -413,6 +445,9 @@ export function spaceExpectationFit(expectation: SpaceExpectation, template: Roo
   const referenceNetwork = transportNetwork[template.concept?.transport ?? "matrix4"];
   const designRoles = template.concept?.roles;
   const designSources = template.concept?.sourceFamilies;
+  const declaredCapabilities = expectation.capabilities;
+  const designCapabilities = (template.concept?.capabilities ?? [])
+    .filter((capability) => SPACE_CAPABILITIES.includes(capability));
   return {
     displays: expectation.displays,
     referenceDisplays,
@@ -424,5 +459,6 @@ export function spaceExpectationFit(expectation: SpaceExpectation, template: Roo
     extraRoles: absent(designRoles ?? [], expectation.roles),
     missingSources: absent(expectation.sources, designSources),
     extraSources: absent(designSources ?? [], expectation.sources),
+    missingCapabilities: absent(declaredCapabilities ?? [], designCapabilities),
   };
 }

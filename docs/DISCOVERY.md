@@ -734,11 +734,14 @@ Prefer fewer add-ons, then fewer sources sharing a switcher input.
 
 A room type is the first thing a rep knows, so the reference design offered for
 it has to be the right room. `SPACE_EXPECTATIONS` in
-`src/wingman2/lib/spaceExpectations.ts` declares just the two facts that can be
+`src/wingman2/lib/spaceExpectations.ts` declares only the facts that can be
 compared with a design: how many displays a typical space of that type needs,
-and which network family it uses. The size, sources, audio, control and layout
-are already written in the design, so they are not restated — a second copy of a
-fact is a copy that can drift.
+which network family it uses, what its displays are for, what feeds them, and —
+only where the space's own label or cue settles it — which of the four
+capabilities the room owes: signage, recording, uc (a call system) and
+microphones. The size, audio, control and layout are already written in the
+design, so they are not restated — a second copy of a fact is a copy that can
+drift.
 
 `spaceExpectationFit` compares the declared count and family with the design the
 Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every
@@ -771,12 +774,23 @@ computer, a media player and signage. The design declares the same two lists, an
 the network but puts the wrong screens in the room fails the spec, and so does
 one that adds a role or a source family the space never named.
 
-Four facts are the whole check, and they are the four a wrong room changes. Size,
-audio, control and layout stay in the design, because a copy of those is a fifth
-thing to drift. Filling the two lists for every space is what moved the check
-from the scale of a room to the room itself: before it, a design that met the
-count and the network passed with no screens or sources of its own, and nothing
-said so.
+The capability comparison is one way, because the cue is the rep's question and
+not a specification. A space that says "signage", "recording", "hybrid" or
+"microphones" owes that capability in its design; a space that says none of
+them is not compared on it, and a design may carry a capability the cue never
+named — a divisible boardroom has microphones whether its one-line cue mentions
+them or not. Reading the other direction would strip real rooms to the size of a
+prompt.
+
+Five facts are the whole check, and they are the ones a wrong room changes. Size,
+audio balance, control and layout stay in the design, because a copy of those is
+another thing to drift. Filling the two lists for every space is what moved the
+check from the scale of a room to the room itself: before it, a design that met
+the count and the network passed with no screens or sources of its own, and
+nothing said so. The capability comparison is narrower still: twenty of the
+sixty spaces have a cue that settles one, and the auditorium failed it, because
+its activity passed the programme to "the venue recording system" while its
+schedule held no capture path at all.
 
 ## Source quantities
 
