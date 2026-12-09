@@ -750,10 +750,10 @@ the production gallery, the newsroom, the corporate campus, remote-site
 monitoring, the retail estate and the reception lobby.
 
 The same rule fixed five designs that started beside the wrong room: the town hall
-now has an audience screen and a lobby repeat over the network, the divisible
-boardroom one screen per half, the interview studio and podcast room a preview
-display beside the programme monitor, and the library commons now runs over the
-network across two floors.
+now has one audience screen sized for the room, the divisible boardroom one screen
+per half, the interview studio and podcast room a preview display beside the
+programme monitor, and the library commons now runs over the network across two
+floors.
 
 The town hall count follows the room, not the design. A 20m × 15m room seating
 60–100 staff puts the furthest seat about 18m from the screen, so one display
@@ -763,14 +763,20 @@ rep captures it as its own destination with its own display count. That is why
 the expectation is one display and the design schedules one.
 
 A count and a network family cannot tell a room from a room that looks like it.
-Eleven spaces also state what their displays are for and what kind of source
-feeds them, using the small shared vocabularies in `roomRoleVocabulary.ts` — for
-example audience and overflow screens fed by a computer, a media player and
-signage. The design declares the same two lists, and `spaceExpectationFit`
-compares them, so a design that fits the count and the network but puts the
-wrong screens in the room fails the spec. A space that states no roles is not
-compared on them, which is why the lists are added only where the room type's own
-wording settles the answer.
+Every space therefore also states what its displays are for and what kinds of
+source feed them, using the small shared vocabularies in
+`roomRoleVocabulary.ts` — audience and overflow screens, for example, fed by a
+computer, a media player and signage. The design declares the same two lists, and
+`spaceExpectationFit` compares them both ways: a design that fits the count and
+the network but puts the wrong screens in the room fails the spec, and so does
+one that adds a role or a source family the space never named.
+
+Four facts are the whole check, and they are the four a wrong room changes. Size,
+audio, control and layout stay in the design, because a copy of those is a fifth
+thing to drift. Filling the two lists for every space is what moved the check
+from the scale of a room to the room itself: before it, a design that met the
+count and the network passed with no screens or sources of its own, and nothing
+said so.
 
 ## Source quantities
 

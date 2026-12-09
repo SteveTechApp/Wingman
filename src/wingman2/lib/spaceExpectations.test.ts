@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DISCOVERY_MARKETS } from "../pages/discovery/discoveryMarketContext";
 import { getDiscoveryRoomGuide } from "../pages/discovery/discoveryRoomGuide";
 import { DISPLAY_ROLES, SOURCE_FAMILIES } from "./roomRoleVocabulary";
+import { roomTemplates } from "./roomTemplates";
 import { SPACE_EXPECTATIONS, spaceExpectation, spaceExpectationFit } from "./spaceExpectations";
 
 const referenced = DISCOVERY_MARKETS.flatMap((market) => market.environments
@@ -15,19 +16,21 @@ const fitFor = (key: string) => {
 };
 
 describe("space expectations", () => {
-  it("states a count and network for every space, and roles or sources only in the shared words", () => {
+  it("states a count, a network, display roles and source families for every space", () => {
     const missing = referenced.filter((key) => !spaceExpectation(...(key.split("/") as [string, string])));
     const extra = Object.keys(SPACE_EXPECTATIONS).filter((key) => !referenced.includes(key));
     expect({ missing, extra }).toEqual({ missing: [], extra: [] });
     for (const [key, expectation] of Object.entries(SPACE_EXPECTATIONS)) {
       expect(Object.keys(expectation).sort(), key).toEqual(
-        expect.arrayContaining(["displays", "network"]),
+        expect.arrayContaining(["displays", "network", "roles", "sources"]),
       );
       expect(Object.keys(expectation).sort().filter((field) => !["displays", "network", "roles", "sources"].includes(field)), key).toEqual([]);
       expect(expectation.displays, key).toBeGreaterThan(0);
       expect(["local-switching", "hdbaset", "av-over-ip", "video-wall"], key).toContain(expectation.network);
-      for (const role of expectation.roles ?? []) expect(DISPLAY_ROLES, key).toContain(role);
-      for (const family of expectation.sources ?? []) expect(SOURCE_FAMILIES, key).toContain(family);
+      expect(expectation.roles.length, key).toBeGreaterThan(0);
+      expect(expectation.sources.length, key).toBeGreaterThan(0);
+      for (const role of expectation.roles) expect(DISPLAY_ROLES, key).toContain(role);
+      for (const family of expectation.sources) expect(SOURCE_FAMILIES, key).toContain(family);
     }
   });
 
@@ -49,7 +52,18 @@ describe("space expectations", () => {
     expect(mismatches).toEqual([]);
   });
 
-  it("declares the roles and sources on the design whenever the space states them", () => {
+  it("fails a design that meets the count and network but serves another room", () => {
+    const living = roomTemplates.find((template) => template.id === "residential-media-matrix")!;
+    const fit = spaceExpectationFit(spaceExpectation("corporate", "huddle")!, living);
+    expect(fit.displaysDiffer).toBe(false);
+    expect(fit.networkDiffers).toBe(false);
+    expect(fit.missingRoles).toEqual(["participant"]);
+    expect(fit.extraRoles).toEqual(["audience"]);
+    expect(fit.missingSources).toEqual(["laptop"]);
+    expect(fit.extraSources).toEqual(["media-player"]);
+  });
+
+  it("declares the roles and source families on every design it compares", () => {
     const undeclared: string[] = [];
     for (const key of referenced) {
       const [marketId, environmentId] = key.split("/") as [string, string];

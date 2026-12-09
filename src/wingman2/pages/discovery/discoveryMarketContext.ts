@@ -327,7 +327,7 @@ const ENVIRONMENT_PHOTO_FALLBACKS: Record<string, string> = {
   "hospitality/cinema": "scene-hospitality-private-cinema-screening-room-matrix.jpg",
   "retail/menu-boards": "scene-retail-qsr-menu-boards-networkhd100.jpg",
   "venues/worship": "scene-worship-small-sanctuary-hdbaset.jpg",
-  "broadcast/podcast": "scene-broadcast-podcast-content-studio-ndi-networkhd500.jpg",
+  "broadcast/podcast": "scene-broadcast-podcast-content-studio-ndi-networkhd500-2.jpg",
   "broadcast/edit-review": "scene-broadcast-edit-review-matrix.jpg",
   "residential/home-office": "scene-residential-home-office-byod.jpg",
 };

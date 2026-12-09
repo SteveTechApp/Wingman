@@ -117,13 +117,13 @@ export const STORY_PART_2: Record<string, import("./templateMarketStories").Temp
   },
   "corporate-teams-room-medium-apollo": {
     requirement:
-      "We need a medium meeting room that runs booked Teams or Zoom meetings from a room console, with the room camera, microphones and speakers working for both room meetings and guest laptops.",
+      "We need a medium meeting room that runs booked Teams or Zoom meetings from a room console, with the room camera, microphones and speakers working, and a table connection so a guest laptop can present.",
     situation:
       "The room is booked through the corporate calendar but today the meeting always starts on someone's laptop, and the room's camera and audio are not used. The company wants a consistent, supported meeting experience like its smaller huddle rooms.",
     roomInUse: [
       "A booked meeting starts from the room console and the platform joins automatically.",
       "The room compute presents through the display while the bar provides camera, microphone and speakers.",
-      "A guest laptop can share content through the approved ingest without taking over the room.",
+      "A guest laptop at the table shares a picture through the bar's HDMI input without taking over the room.",
       "The meeting ends and the room is immediately available for the next booking.",
     ],
     successLooksLike: [
@@ -134,7 +134,7 @@ export const STORY_PART_2: Record<string, import("./templateMarketStories").Temp
     ],
     customerDecisions: [
       "Confirm the meeting platform and licence ownership.",
-      "Decide whether the room supports guest laptops for full conferencing or content sharing only.",
+      "Decide whether guests present content only or run the call from their own laptop.",
       "Agree the room calendar and scheduling integration.",
     ],
   },
@@ -230,27 +230,27 @@ export const STORY_PART_2: Record<string, import("./templateMarketStories").Temp
       "Agree assistive-listening provision for the theatre.",
     ],
   },
-  "education-stem-science-lab-networkhd100": {
+  "education-simulation-suite-networkhd100": {
     requirement:
-      "We need the science laboratory's bench screens to show the teacher's computer lesson or a close-up demonstration, so every bench can see the detail without crowding around the experiment.",
+      "We need the simulation suite's four learner stations and its seminar room to see the bay camera, the patient monitor and the instructor's content, so a session can be watched and debriefed.",
     situation:
-      "Practical science teaching depends on pupils seeing fine detail — a titration, a circuit, a dissection. Today only the front screen works and half the class cannot see it, so the teacher repeats demonstrations bench by bench.",
+      "Learners crowd around the bay to see the monitor, and the seminar room watches through the glass with no picture of its own. Debriefs then rely on memory, because nothing from the session is shown on a screen afterwards.",
     roomInUse: [
-      "The lesson starts with the teaching PC displayed on all eight bench screens.",
-      "The teacher switches to the document camera for a close-up demonstration of the experiment.",
-      "Benches keep the demonstration visible while pupils set up their own work.",
-      "At the end of the lesson the screens return to the standard display.",
+      "The instructor sends the bay camera and the patient monitor to the four learner stations.",
+      "The seminar room observes the live bay on its own displays without entering it.",
+      "A station's output is shown to the whole group so two attempts can be compared.",
+      "The session ends and the instructor recalls the debrief layout on the seminar and instructor displays.",
     ],
     successLooksLike: [
-      "Every bench sees the demonstration in enough detail to follow it.",
-      "The teacher switches between the computer and the camera without leaving the bench.",
-      "The equipment survives a working laboratory environment.",
-      "Bench screens are readable at close working distance without glare problems.",
+      "Every learner sees the bay detail without crowding around it.",
+      "The seminar room follows the session without entering the bay.",
+      "The instructor can show any station for comparison.",
+      "AV stays read-only and apart from the simulation equipment.",
     ],
     customerDecisions: [
-      "Confirm the bench layout and screen positions.",
-      "Decide whether any bench needs an independent feed for its own work.",
-      "Agree the protective measures needed for a laboratory environment.",
+      "Which simulation and monitor outputs are approved for display?",
+      "How is recorded material used in debrief, and with whose consent?",
+      "Should the seminar room hear the bay audio as well as see it?",
     ],
   },
   "control-room-security-operations-networkhd600": {

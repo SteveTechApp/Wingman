@@ -111,7 +111,7 @@ const families: Record<RoomTransport, TemplateArchitectureFamily> = {
 const HDBT_RECEIVER_RULE = "Any HDBaseT receiver suited to the cable run will do: the matched receiver is only needed where USB data travels with the picture, for an interactive display or USB KVM.";
 
 const descriptions: Record<Exclude<RoomTransport, "hdbt">, string> = {
-  apollo: "The laptop connects to the Apollo bar by USB-C; HDMI presentation also needs the documented USB host connection for conferencing. The bar feeds one display over HDMI and supplies the room camera, microphone and loudspeakers. Calls run on the connected computer.",
+  apollo: "The Apollo bar supplies the room camera, microphone and loudspeakers, feeds one display over HDMI and works as the USB peripheral of the room computer, which runs the call. A guest laptop is a separate presentation input to the bar.",
   matrix4: "An MX-0404-HDMI routes up to four HDMI sources independently to four output ports. Each scheduled display has a complete EX-70-H2 transmitter/receiver set, dedicated category run and short HDMI tails. Design the installed path at 1080p60 with runs at or below 35m; verify the exact resolution and cable limit before approving a higher-format design. USB, microphone and control paths are separate from the video matrix.",
   matrix8: "An MX-0808-KIT-V2 routes up to eight HDMI sources to eight independent HDBaseT zones. Its eight receivers are included in the kit and are not purchased again. Each used zone gets a dedicated category run and HDMI tail, with a 35m maximum design allowance. Mirrored HDMI sockets are not extra independent routes. Confirm the required colour format; 4K60 4:4:4 is not the baseline for this kit.",
   hybrid: "One MX-1007-HYB serves the local room. Up to four display destinations use HDMI outputs with complete EX-70-H2 extender sets; any fifth and sixth destinations use the two native HDBaseT 3.0 outputs with RX3-100 receivers. Source devices present HDMI locally at the rack. The NetworkHD ports are unused in this base design. Audio and USB conferencing are separately scheduled and commissioned.",
@@ -139,9 +139,24 @@ function hdbtDescription(d: RoomDeploymentDesign): string {
   return `The SW-130-TX-UK selects one HDMI/USB-C presentation source at a time and sends it over a dedicated category cable to the HDBaseT receiver at the far end, then HDMI to the ${destination}.${needsUsbData(d) ? " USB touch return uses the matched USB host/device path, which is why this room takes the matched receiver." : ` ${HDBT_RECEIVER_RULE}`} Design at 1080p60 or 4K30; the receiver's higher rating does not raise the transmitter limit, and USB-C is not a laptop charging supply.`;
 }
 
-/** The architecture sentence for a design; only HDBaseT has a room-specific variant. */
+/**
+ * An Apollo room's sentence has to say how the guest picture reaches the bar:
+ * a laptop at the table is not at the bar's HDMI socket, so the room either
+ * schedules an input extension or claims a short HDMI tail it cannot reach.
+ */
+function apolloDescription(d: RoomDeploymentDesign): string {
+  const tableInput = d.sources.some(([name, , location]) => /laptop|guest|present/i.test(name) && /table/i.test(location));
+  const base = descriptions.apollo;
+  return tableInput && d.inputExtensions
+    ? `${base} The guest laptop at the table reaches the bar's HDMI input through the scheduled source input extension, and the bar switches to that picture.`
+    : base;
+}
+
+/** The architecture sentence for a design; HDBaseT and Apollo read their own room. */
 function descriptionFor(d: RoomDeploymentDesign): string {
-  return d.transport === "hdbt" ? hdbtDescription(d) : descriptions[d.transport];
+  if (d.transport === "hdbt") return hdbtDescription(d);
+  if (d.transport === "apollo") return apolloDescription(d);
+  return descriptions[d.transport];
 }
 
 function row(id: string, sku: string, description: string, role: string, qty: number, notes: string): TemplateBomRow {
@@ -401,7 +416,7 @@ export function createDeploymentTemplate(d: RoomDeploymentDesign): RoomTemplate 
   return {
     id: d.id, name: d.name, vertical: d.vertical, application: d.activity, scale: `${d.occupancy} · ${sourceCount} source positions · ${outputCount} outputs`,
     summary: d.activity, customerNarrative: story ? `${story.requirement} ${story.situation} ${statement}` : statement, architecture: descriptionFor(d), concept, story,
-    bom: completeProjectServiceRows([...core(d), ...(d.inputExtensions ? [row(`${d.id}-source-extension`, "EX-70-H2", "Complete source-to-rack HDBaseT extender set (TX and RX)", "Remote source input extension", d.inputExtensions, "One transmitter at each remote source and one receiver into rack HDMI. Use dedicated category cable; baseline 1080p60 and routes at or below 35m, with higher formats confirmed separately. These are additional to the display extension sets.")] : []), ...completeScope(d), ...completion.rows], d.id),
+    bom: completeProjectServiceRows([...core(d), ...(d.inputExtensions ? [row(`${d.id}-source-extension`, "EX-70-H2", "Complete source-to-input HDBaseT extender set (TX and RX)", "Remote source input extension", d.inputExtensions, "One transmitter at each remote source and one receiver at the room's HDMI input, in the rack or at the video bar. Use dedicated category cable; baseline 1080p60 and routes at or below 35m, with higher formats confirmed separately. These are additional to the display extension sets.")] : []), ...completeScope(d), ...completion.rows], d.id),
     designNotes: [
       ...(story ? [
         { label: "Customer requirement", description: story.requirement },

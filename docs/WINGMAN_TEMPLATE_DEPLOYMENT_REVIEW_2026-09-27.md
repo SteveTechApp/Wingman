@@ -876,6 +876,8 @@ Zones carry the same selected event programme unless an independent source is ex
 
 Template ID: `education-stem-science-lab-networkhd100` · Market: Education
 
+> Renamed on 2026-12-09 to `education-simulation-suite-networkhd100`, when the design became a four-station simulation suite with a supervised simulation bay and a glazed seminar room for observation. The rest of this section records the design as it stood on the review date.
+
 **Concept.** A 14m × 10m teaching lab with eight bench viewing positions and a protected teacher demonstration zone. Assume solid laboratory partitions, cleanable protected mounts and segregated cable routes clear of wet or chemical work areas. Designed for 24–32 learners. The tutor chooses a computer lesson or close-up demonstration for each bench display, keeping important detail visible without crowding around the experiment.
 
 **Sources.** 1 × Teaching PC HDMI (teacher rack); 1 × Demonstration/document camera HDMI (teacher bench).

@@ -370,48 +370,48 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
   },
   "emergency-tactical-coordination-hybrid": {
     requirement:
-      "We need a coordination room where the chair compares incident information and maps while liaison officers share a laptop, and remote teams join through an approved conferencing platform.",
+      "We need an incident command room where the commander compares the incident dashboard, maps and an approved live camera feed on a decision screen, with a fallback display if a source fails, and remote agencies join through an approved platform.",
     situation:
-      "Multi-agency coordination happens in person and remotely, and the room must switch quickly between routine meetings and live incidents. Today laptops are passed around and remote teams cannot see the room's information.",
+      "Multi-agency command happens in person and remotely, and the room must switch quickly between routine meetings and live incidents. Today one screen is shared by swapping cables, and when a source fails the room loses the picture it depends on.",
     roomInUse: [
-      "The meeting starts with the incident PC and mapping feed on the two front displays.",
-      "A liaison officer connects a laptop at the table and shares it to one display.",
+      "The room opens with the incident dashboard and mapping on the decision screen.",
+      "An approved live camera feed is added beside the dashboard for the response.",
+      "When a source fails, the fallback display shows the agreed minimum picture at the command position.",
       "Remote teams join through the conferencing platform and hear the room through ceiling microphones.",
-      "The meeting closes and the room returns to the standard state.",
     ],
     successLooksLike: [
-      "The room shares one incident picture during coordination.",
-      "Liaison laptops can be shown quickly and safely.",
+      "The room shares one incident picture during command.",
+      "A failed source does not leave the room without a picture.",
       "Remote teams hear and are heard clearly.",
       "The room stays within its approved security boundary.",
     ],
     customerDecisions: [
       "Confirm how remote agencies connect and what the security policy allows.",
-      "Decide the standard and incident display layouts.",
-      "Agree who operates the room and how presets are managed.",
+      "Decide the decision and fallback layouts, and who may change them.",
+      "Agree who operates the room and how faults are reported.",
     ],
   },
   "emergency-dispatch-control-networkhd600": {
     requirement:
-      "We need the dispatch review room to show authorised CAD, mapping and VMS composite outputs on three shared screens, with workstation operation and incident communications kept independent.",
+      "We need the dispatch centre to show authorised CAD, mapping and VMS outputs on operator overview displays and one shared status screen, with dispatching, radio and telephony kept independent.",
     situation:
-      "Supervisors review live dispatch activity during incidents and need a shared picture without interrupting dispatchers at their positions. Today information is shared verbally or by crowding around a workstation.",
+      "Dispatchers work at their own positions, but the floor has no shared picture of incident load and resources, so a supervisor asks across the room during a surge. When a feed drops, the picture is simply lost.",
     roomInUse: [
-      "The shift starts with the standard CAD and mapping layout on the review screens.",
-      "An incident escalates and the VMS composite is promoted to a review screen.",
-      "Dispatchers continue working on their independent systems throughout.",
-      "The incident closes and the review screens return to the standard layout.",
+      "The shift starts with the standard CAD and mapping layout on the overview displays and the status screen.",
+      "An incident escalates and the approved VMS composite takes the status screen.",
+      "A feed drops and the status screen holds the last approved picture while dispatching continues.",
+      "The incident closes and the room returns to its standard layout.",
     ],
     successLooksLike: [
-      "Supervisors share a live picture of dispatch activity.",
-      "Dispatch and communications systems remain independent of the AV system.",
+      "Dispatchers see the shared picture without leaving their positions.",
+      "Dispatch, radio and telephony keep running when AV fails.",
       "Source permissions are explicit and auditable.",
-      "The room recovers cleanly after a failure.",
+      "The room returns to a known layout after a failure.",
     ],
     customerDecisions: [
       "Confirm which CAD, mapping and VMS outputs are approved for shared display.",
-      "Decide the standard and incident layouts.",
-      "Agree failure-recovery procedures with the control room's management.",
+      "Decide which picture the status screen holds when a feed is lost.",
+      "Agree who may change routes, and how faults are reported.",
     ],
   },
   "emergency-shared-status-networkhd100": {

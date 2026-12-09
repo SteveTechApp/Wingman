@@ -44,6 +44,12 @@ function walkForAnswerMaps(
   }
   if (!isPlainObject(value)) return;
 
+  // A compiled room model is a rendered view, not an answer map: it reuses the
+  // question names but holds display labels (`scale: "One room"`), so reading
+  // it as answers reports a rule nobody ever answered. The saved answers are
+  // audited where they sit; the model's own marker is what separates the two.
+  if (typeof value.decidedRoomType === "string") return;
+
   const keys = Object.keys(value);
   if (keys.some((key) => ID_KEYS.has(key))) {
     out.audited += 1;
@@ -113,6 +119,20 @@ describe("saved discovery data never carries cross-field contradictions", () => 
     expect(out.audited).toBe(1);
     expect(out.problems.length).toBeGreaterThan(0);
     expect(out.problems[0]).toMatch(/contradicts displays "video-wall-output"/);
+  });
+
+  it("walker reads saved answers, not the compiled room model's labels", () => {
+    const fixture = {
+      id: "proj-compiled-model",
+      discoveryBrief: {
+        roomModel: { decidedRoomType: "Meeting room, two screens", scale: "One room", displays: "Three to eight displays" },
+        discoveryAnswers: { scale: "single-room", displays: "three-eight-displays" },
+      },
+    };
+    const out: WalkerResult = { audited: 0, problems: [] };
+    walkForAnswerMaps(fixture, "ws-synthetic/proj-compiled-model", out);
+    expect(out.audited).toBe(1);
+    expect(out.problems).toEqual([]);
   });
 
   it("walker leaves a consistent nested answer map untouched", () => {
