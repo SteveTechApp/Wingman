@@ -730,6 +730,41 @@ Prefer fewer add-ons, then fewer sources sharing a switcher input.
 
 [SW-620-TX-W](https://www.wyrestorm.com/global/product/sw-620-tx-w/) · [SW-640L-TX-W](https://www.wyrestorm.com/product/sw-640l-tx-w/) · [SW-660-TX-W](https://www.wyrestorm.com/product/sw-660-tx-w/) · [MX-0402-MST v2](https://www.wyrestorm.com/product/mx-0402-mst-v2/) · [MX-0403-H3-MST](https://www.wyrestorm.com/blog/mx-0403-h3-mst-conference-switcher/)
 
+## Space expectations
+
+A room type is the first thing a rep knows, so the reference design offered for
+it has to be the right room. `SPACE_EXPECTATIONS` in
+`src/wingman2/lib/spaceExpectations.ts` declares just the two facts that can be
+compared with a design: how many displays a typical space of that type needs,
+and which network family it uses. The size, sources, audio, control and layout
+are already written in the design, so they are not restated — a second copy of a
+fact is a copy that can drift.
+
+`spaceExpectationFit` compares the declared count and family with the design the
+Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every
+environment with a reference design needs an entry, and the design must meet both
+facts. There are no exceptions. A mismatch fails the spec, and the design is
+fixed rather than explained away in prose. Where the nearest authored design
+stood for another room, the space got its own design in `roomTemplatesSpaces.ts`:
+the production gallery, the newsroom, the corporate campus, remote-site
+monitoring, the retail estate and the reception lobby.
+
+The same rule fixed five designs that started beside the wrong room: the town hall
+now has an audience screen and a lobby repeat over the network, the divisible
+boardroom one screen per half, the interview studio and podcast room a preview
+display beside the programme monitor, and the library commons now runs over the
+network across two floors.
+
+A count and a network family cannot tell a room from a room that looks like it.
+Eleven spaces also state what their displays are for and what kind of source
+feeds them, using the small shared vocabularies in `roomRoleVocabulary.ts` — for
+example audience and overflow screens fed by a computer, a media player and
+signage. The design declares the same two lists, and `spaceExpectationFit`
+compares them, so a design that fits the count and the network but puts the
+wrong screens in the room fails the spec. A space that states no roles is not
+compared on them, which is why the lists are added only where the room type's own
+wording settles the answer.
+
 ## Source quantities
 
 In Simplified Discovery the source-device question comes before the estimated

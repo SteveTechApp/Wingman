@@ -191,6 +191,12 @@ stylesheet the gate scans when the allowlist needs draining.
 
 ## Approved exceptions
 
+### 2026-12-09 — Space expectation check (project workflow chunk)
+
+The branch adds eleven reference designs and their market stories, together with the display-role and source-family declarations the wider space check compares. The designs are authored data in `roomTemplates`, which the project workflow chunk imports, so that chunk moves from 260,508 B to 273,942 B.
+
+The growth is authored room data that the Discovery and template surfaces read, not a new dependency. The alternatives tried were: trimming the four new scenes is not possible because the story and schedule text is what the check compares, and moving the authored catalogue behind a lazy route is a refactor of every reader, which does not belong in this change. Only this one limit moves; the eager, total-JS and CSS limits are unchanged.
+
 ### 2026-12-03 — Discovery capture workspace merge (initial JS, total JS, total CSS)
 
 This merge lands the room-first Discovery capture workspace and its catalogue

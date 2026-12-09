@@ -131,8 +131,8 @@ describe("complete deployment concepts", () => {
       }
     }
     const boardroom = roomTemplates.find((t) => t.id === "corporate-boardroom-networkhd500")!;
-    expect(boardroom.concept).toMatchObject({ transport: "matrix4", sourceCount: 4, outputCount: 3 });
-    expect(boardroom.bom.find((r) => r.role === "Display extension set")?.qty).toBe(3);
+    expect(boardroom.concept).toMatchObject({ transport: "matrix4", sourceCount: 4, outputCount: 2 });
+    expect(boardroom.bom.find((r) => r.role === "Display extension set")?.qty).toBe(2);
   });
   it("attributes compatible WyreStorm options to the room jobs that can use them", () => {
     const boardroom = roomTemplates.find((template) => template.id === "corporate-boardroom-networkhd500")!;
@@ -207,7 +207,7 @@ describe("complete deployment concepts", () => {
   it("does not invent extra schematic screens from spare matrix ports", () => {
     const template = roomTemplates.find((t) => t.id === "corporate-boardroom-networkhd500")!;
     const brief = templateBomToSchematicBrief(template, template.bom);
-    expect(brief.displays?.reduce((n, row) => n + (row.quantity ?? 1), 0)).toBe(3);
+    expect(brief.displays?.reduce((n, row) => n + (row.quantity ?? 1), 0)).toBe(2);
     expect(brief.sources?.reduce((n, row) => n + (row.quantity ?? 1), 0)).toBe(4);
   });
   it("carries the concept and selected third-party supplier into the sales proposal", () => {

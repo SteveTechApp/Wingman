@@ -1210,6 +1210,8 @@ Zones carry the same selected event programme unless an independent source is ex
 
 Template ID: `corporate-reception-townhall-networkhd100` · Market: Corporate
 
+> Renamed on 2026-12-09 to `corporate-townhall-audience-overflow-networkhd100`, when the design became an audience screen and a lobby overflow repeat. Reception now has its own design, `corporate-reception-welcome-matrix`. The rest of this section records the design as it stood on the review date.
+
 **Concept.** A 20m × 15m all-hands area adjoining a reception, with all six display routes within 35m of one rack. Assume masonry perimeter walls, a serviceable ceiling and secure rack space; verify structural suspension points, daylight control, ventilation and room acoustics. Designed for 60–100 staff plus reception visitors. Staff show corporate information during normal hours and route the approved event programme to selected screens for an all-hands meeting.
 
 **Sources.** 1 × Corporate information player HDMI (rack); 1 × Event programme HDMI (rack); 1 × Guest presentation HDMI (presentation point).
