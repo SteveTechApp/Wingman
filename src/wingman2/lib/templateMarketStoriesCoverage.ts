@@ -137,4 +137,28 @@ export const COVERAGE_MARKET_STORIES: Record<string, TemplateMarketStory> = {
     ["The signage player shows the morning welcome to arrivals at the desk.", "A building announcement takes over both screens for the duration of the message.", "The screens return to the normal welcome and information loop after the announcement."],
     ["A visitor arriving at the desk sees a current welcome message.", "Announcements override the loop on both screens without a staff action.", "The lobby stays quiet because the screens carry no sound."],
     ["Who releases the announcement feed, and how does it override the schedule?", "What content is approved for the lobby and who updates it?"]),
+  "education-campus-distribution-networkhd500": story(
+    "We need seven information screens across two campus buildings to show opening information, room status and events, with control in each building and IT owning the network.",
+    "The two buildings publish separately today, so a room change or an event is updated twice and often disagrees. The institution wants one source of content on a network its IT team already runs and can trace.",
+    ["The campus CMS publishes the morning opening information to both buildings.", "A room change appears on the circulation screens in the building concerned.", "Estates staff send the event programme to the entrance screens for a talk."],
+    ["Both buildings show the same approved information.", "A message reaches one building without touching the other.", "IT can trace and repair a screen on the campus network."],
+    ["Which team owns the content and the AV VLAN?", "Should each building keep a local player as a fallback?"]),
+  "manufacturing-control-room-operator-matrix": story(
+    "We need controllers to compare throughput, quality and machine status at their own positions, while the floor sees the current target and line state.",
+    "Controllers walk to a single screen to compare dashboards, and the floor has no current target visible. The room needs its own views without giving the AV system any control of the line.",
+    ["A controller opens the throughput and quality dashboards at their own screen.", "The shift board shows the current target and line state to the floor.", "A quality alert is reviewed from the approved dashboard without touching machine control."],
+    ["Each controller can compare the feeds they are responsible for.", "The floor sees the current target without asking a controller.", "AV remains read-only and separate from plant control."],
+    ["Which dashboards are approved for display, and who publishes them?", "Does the shift board need its own player at the line entrance?"]),
+  "healthcare-coordination-capacity-matrix": story(
+    "We need coordinators to see bed capacity and patient flow at their own screens, with one shared board showing the current escalation state to the room.",
+    "Capacity is currently read from printed boards and separate systems, so two coordinators can work from different numbers. The room needs one approved view and a shared escalation board without patient data leaving the clinical systems.",
+    ["A coordinator opens the bed-capacity dashboard at their own screen.", "The shared board shows the current escalation state to the room.", "A patient-flow change is reviewed and the escalation view is updated."],
+    ["Every coordinator reads the same approved capacity figures.", "The room can see the escalation state without asking.", "Patient information stays inside the clinical systems."],
+    ["Which clinical systems may publish to the room, and who owns them?", "What may the corridor see through the glazing?"]),
+  "hospitality-guest-areas-signage-matrix": story(
+    "We need six guest-facing screens across the lobby, lift lobbies and restaurant entrance to show welcome information, events and an approved television feed.",
+    "Each area runs its own player and memory stick today, so event information is out of date in some zones and the television feed appears where it should not. Guest services want one place to publish and one list of what each zone may show.",
+    ["The lobby screens show the welcome information and today's events.", "A lift lobby carries the message reception sent to that zone.", "The restaurant entrance shows the approved television feed until the evening service starts."],
+    ["Every zone shows current information without a site visit.", "Reception can send a message to one zone and clear it.", "The television feed appears only where it is approved."],
+    ["Which zones may show the television feed, and until when?", "Who publishes events content, and how is it approved?"]),
 };

@@ -755,6 +755,16 @@ boardroom one screen per half, the interview studio and podcast room a preview
 display beside the programme monitor, and the library commons now runs over the
 network across two floors.
 
+A count and a network family cannot tell a room from a room that looks like it.
+Eleven spaces also state what their displays are for and what kind of source
+feeds them, using the small shared vocabularies in `roomRoleVocabulary.ts` — for
+example audience and overflow screens fed by a computer, a media player and
+signage. The design declares the same two lists, and `spaceExpectationFit`
+compares them, so a design that fits the count and the network but puts the
+wrong screens in the room fails the spec. A space that states no roles is not
+compared on them, which is why the lists are added only where the room type's own
+wording settles the answer.
+
 ## Source quantities
 
 In Simplified Discovery the source-device question comes before the estimated

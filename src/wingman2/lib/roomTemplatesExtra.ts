@@ -12,6 +12,8 @@ export const extraRoomDesigns: RoomDeploymentDesign[] = [
     transport: "nhd100",
     sources: [["Corporate information player HDMI",1,"rack"],["Event programme HDMI",1,"rack"],["Guest presentation HDMI",1,"presentation point"]],
     outputs: [["Audience display",1,"front wall"],["Overflow lobby repeat",1,"lobby"]],
+    roles: ["audience", "overflow"],
+    sourceFamilies: ["computer", "media-player", "signage"],
     speakers: 8,
     microphones: 2,
     rationale: "The lobby repeat sits outside one rack's 35m cable limit, so the selected source is encoded once and decoded at each of the two screens. No wider estate is implied.",

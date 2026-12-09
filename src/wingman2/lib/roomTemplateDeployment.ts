@@ -1,4 +1,5 @@
 import type { RoomTemplate, TemplateBomRow } from "./roomTemplates";
+import type { DisplayRole, SourceFamily } from "./roomRoleVocabulary";
 import type { TemplateArchitectureFamily, TemplateCapability } from "./templateApplicationProfiles";
 import { audioDesignNotes, roomAudioBom, validRoomAudio, type RoomAudioDesign } from "./roomTemplateAudio";
 import { getTemplateMarketStory, readTemplateMarketStory, type TemplateMarketStory } from "./templateMarketStories";
@@ -50,6 +51,10 @@ export type RoomCompletionDesign = {
 export type RoomDeploymentDesign = {
   id: string; name: string; vertical: string; space: string; construction: string; occupancy: string;
   activity: string; transport: RoomTransport; sources: ScheduleItem[]; outputs: ScheduleItem[];
+  /** What the displays are for. Declared only where the space check reads it. */
+  roles?: DisplayRole[];
+  /** What feeds the room. Declared only where the space check reads it. */
+  sourceFamilies?: SourceFamily[];
   speakers: number; microphones: number; audio: RoomAudioDesign; uc?: "byod" | "room"; recording?: boolean;
   signage?: boolean; resilience?: boolean; accessibility?: boolean;
   inputExtensions?: number;
@@ -62,6 +67,7 @@ export type RoomDeploymentDesign = {
 export type RoomConcept = {
   statement: string; environment: string; construction: string; occupancy: string;
   sources: ScheduleItem[]; outputs: ScheduleItem[]; sourceCount: number; outputCount: number;
+  roles?: DisplayRole[]; sourceFamilies?: SourceFamily[];
   transport: RoomTransport; architectureFamily: TemplateArchitectureFamily;
   rationale: string; alternative: string; signalFlow: string[]; capabilities: TemplateCapability[];
   audio?: RoomAudioDesign;
@@ -386,6 +392,7 @@ export function createDeploymentTemplate(d: RoomDeploymentDesign): RoomTemplate 
   const concept: RoomConcept = {
     statement, environment: d.space, construction: d.construction, occupancy: d.occupancy,
     sources: d.sources, outputs: d.outputs, sourceCount, outputCount, transport: d.transport,
+    roles: d.roles, sourceFamilies: d.sourceFamilies,
     architectureFamily: families[d.transport], rationale: d.rationale, alternative: d.alternative, capabilities, audio: d.audio,
     signalFlow: [schedule(d.sources), descriptionFor(d), schedule(d.outputs)],
     completion: d.completion,

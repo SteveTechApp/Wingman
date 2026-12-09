@@ -148,6 +148,7 @@ export const marketCoverageDesigns: RoomDeploymentDesign[] = [
     space: "A 7m × 5m acoustically treated interview room with two camera positions, a production desk and controlled lighting.", construction, occupancy: "Two contributors and one operator",
     activity: "An operator selects the presenter or guest camera for the recorded programme, seeing the live programme and the next camera at the desk while monitoring the interview audio on headphones.",
     transport: "studio", sources: [["Presenter camera HDMI", 1, "front camera position"], ["Guest camera HDMI", 1, "side camera position"]], outputs: [["Programme confidence display", 1, "production desk"], ["Next-camera preview display", 1, "production desk"]],
+    roles: ["programme", "preview"], sourceFamilies: ["camera"],
     speakers: 0, microphones: 2, audio: studio, recording: true,
     rationale: "Two HDMI cameras and a preview and programme view at one desk match a local capture host; an SDI router or broadcast network is not implied.",
     alternative: "Use a dedicated production switcher with preview, tally, intercom and synchronisation if the show needs those functions; AV room routing does not replace a broadcast production system.",
