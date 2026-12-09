@@ -100,6 +100,18 @@ describe("essential capture", () => {
     expect(mst).toBeVisible();
   });
 
+  it("keeps a saved outgoing feed editable outside the incoming source choices", () => {
+    const answers = { opportunity: "classroom", "source-device-workflows": ["streaming-feed-out"] };
+    const questions = getVisibleDiscoveryQuestions("classroom", answers).filter(row => ["source-device-workflows", "sources"].includes(row.id));
+    render(<DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
+      onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
+    const inputs = screen.getByRole("group", { name: "What will send picture or sound into the room?" });
+    expect(within(inputs).queryByText("Streaming feed from the room")).toBeNull();
+    const outgoing = screen.getByRole("group", { name: "Recorded feeds going out of the room" });
+    expect(within(outgoing).getByRole("button", { name: "Streaming feed from the room" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Skip for now" })).toBeVisible();
+  });
+
   it("asks a podcast studio for its outgoing stream before asking about cameras", () => {
     const guide = getDiscoveryRoomGuide("broadcast", "podcast")!;
     const context = { market: "broadcast", environment: "podcast", opportunity: "av-over-ip", "environment-inferred-opportunity": "av-over-ip" };

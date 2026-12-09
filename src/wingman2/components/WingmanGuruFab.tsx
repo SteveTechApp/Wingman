@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 
 type WingmanGuruFabProps = {
   open: boolean;
+  visible?: boolean;
   onClick: () => void;
   hasContextualTransfer?: boolean;
 };
@@ -119,6 +120,7 @@ function defaultPosition(
 
 export function WingmanGuruFab({
   open,
+  visible = true,
   onClick,
   hasContextualTransfer = false,
 }: WingmanGuruFabProps) {
@@ -181,7 +183,7 @@ export function WingmanGuruFab({
 
     applyPositionToButton(initial);
     setPosition(initial);
-  }, [applyPositionToButton, clampPosition, dismissed, open]);
+  }, [applyPositionToButton, clampPosition, dismissed, open, visible]);
 
   useEffect(() => {
     if (open) return;
@@ -190,6 +192,7 @@ export function WingmanGuruFab({
     if (!authorisedLauncher) return;
 
     function hideDuplicateLaunchers() {
+      if (!authorisedLauncher?.isConnected) return;
       document
         .querySelectorAll<HTMLElement>('[data-wingman-guru-launcher="true"]')
         .forEach((launcher) => {
@@ -207,7 +210,7 @@ export function WingmanGuruFab({
     observer.observe(document.body, { childList: true, subtree: true });
 
     return () => observer.disconnect();
-  }, [open, dismissed]);
+  }, [open, dismissed, visible]);
   useEffect(() => { if (open) setDismissed(false); }, [open]);
 
   useEffect(() => {
@@ -291,11 +294,14 @@ export function WingmanGuruFab({
 
   useEffect(() => {
     return () => {
-      if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
+      if (clickTimerRef.current !== null) {
+        window.clearTimeout(clickTimerRef.current);
+        clickTimerRef.current = null;
+      }
     };
-  }, []);
+  }, [visible]);
 
-  if (open) return null;
+  if (open || !visible) return null;
 
   const currentPosition = position ?? defaultPosition(buttonRef.current);
 

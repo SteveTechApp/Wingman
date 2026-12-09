@@ -48,8 +48,9 @@ states is one they trust by mistake.
   intact until a room is chosen. Canonical prerequisites govern visibility. The
   reference quantities and equipment remain examples until the rep captures
   the actual room requirements. Blank and unlisted rooms use the general walk.
-  When the named room type supplies a purpose, the short walk starts at the
-  next question and the purpose stays editable. Sports venues and control
+  When the room type supplies purpose and starting coverage, the short walk
+  skips those prompts and keeps both answers editable. The coverage is
+  provisional until the rep confirms what the system serves. Sports venues and control
   rooms capture viewing roles and quantities before routing. A venue can
   combine zoned TVs, signage, a main projector and LCD or LED walls. Wall
   quantities count upstream feeds. Other distribution-focused rooms can capture
@@ -272,7 +273,12 @@ states is one they trust by mistake.
   inputs. [Narrative](docs/DISCOVERY.md#source-quantities)
 - Discovery source capture separates the broad workflow (installed sources,
   user devices, network video), the specific source families and positions,
-  and who selects content and how. Include central rack, local rack, lectern,
+  and who selects content and how. Simplified shows the room’s likely inputs
+  first and separates incoming video from already recorded outgoing feeds.
+  A brief retains the named room’s reference source and destination layout
+  as examples. Record devices and positions uses the shared physical input
+  record, with a separate name for each actual connection position.
+  Include central rack, local rack, lectern,
   table, display and remote locations; preserve device type, quantity,
   ownership, connector and source-selection behavior in the room model and
   proposal requirements. A table BYOD connection box records laptop-facing
@@ -330,6 +336,9 @@ states is one they trust by mistake.
 - Simplified navigation opens beside its header control and leaves the current
   page visible and clickable. The menu closes when the rep clicks outside it
   or follows a link, including the current page. [Narrative](docs/SHELL_AND_FRAME.md)
+- Simplified Home gives Guru one entry in the quick-start grid. Its workspace
+  fills short pages and grows with long ones, so the assistant needs no
+  separate space below the cards. [Narrative](docs/SHELL_AND_FRAME.md)
 
 ## Worktree & dev workflow
 

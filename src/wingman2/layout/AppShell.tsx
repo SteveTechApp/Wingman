@@ -26,8 +26,7 @@ import { useWingmanLanguage } from "../data/wingmanLanguage";
 import wingmanBrandLogo from "../../assets/branding/wingman-brand-logo.png";
 import { getWingmanSession, type WingmanWorkspaceSession } from "../api/wingmanApi";
 
-// The Guru avatar is a draggable floating button shown on every route; its
-// drag engine is meaningful code and the Guru drawer behind it is heavy, so
+// The floating Guru button has a drag engine, and the drawer is heavy, so
 // both stay in a lazy chunk out of the eager app-core bundle.
 const WingmanGuruFab = lazy(() => import("../components/WingmanGuruFab"));
 const WingmanGuruDrawer = lazy(() => import("../components/WingmanGuruDrawer"));
@@ -210,6 +209,7 @@ export function AppShell({ children }: AppShellProps) {
   const [guruOpen, setGuruOpen] = useState(false);
   const [guruMounted, setGuruMounted] = useState(false);
   const [guruSeedPrompt, setGuruSeedPrompt] = useState<string | null>(null);
+  const guruTrigger = useRef<HTMLElement | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navButton = useRef<HTMLButtonElement>(null);
   const focusedMenu = useRef<HTMLDivElement>(null);
@@ -224,6 +224,7 @@ export function AppShell({ children }: AppShellProps) {
 
   const activeRoute = useMemo(() => routeByPath(location.pathname), [location.pathname]);
   const { isGuided } = useUiMode();
+  const isGuidedHome = isGuided && activeRoute?.key === "dashboard";
   const isDataManagerRoute = location.pathname.includes("/admin/data-manager");
   const activeLabel = isDataManagerRoute ? "Data Manager"
     : isGuided && activeRoute?.key === "discovery" ? SIMPLIFIED_DISCOVERY_LABEL : activeRoute?.label ?? "Home";
@@ -334,13 +335,16 @@ export function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     function handleOpenGuru(event: Event) {
-      const customEvent = event as CustomEvent<{ prompt?: string }>;
+      const customEvent = event as CustomEvent<{ prompt?: string; trigger?: HTMLElement }>;
       const nextPrompt = typeof customEvent.detail?.prompt === "string" ? customEvent.detail.prompt.trim() : "";
 
       if (nextPrompt) {
         setGuruSeedPrompt(nextPrompt);
       }
 
+      if (customEvent.detail?.trigger instanceof HTMLElement) {
+        guruTrigger.current = customEvent.detail.trigger;
+      }
       setGuruOpen(true);
     }
 
@@ -579,6 +583,7 @@ export function AppShell({ children }: AppShellProps) {
         <Suspense fallback={null}>
         <WingmanGuruFab
           open={guruOpen}
+          visible={!isGuidedHome}
           onClick={() => setGuruOpen((current) => !current)}
           hasContextualTransfer={Boolean(guruSupportCue)}
         />
@@ -587,7 +592,11 @@ export function AppShell({ children }: AppShellProps) {
         <Suspense fallback={null}>
           <WingmanGuruDrawer
             open={guruOpen}
-            onClose={() => setGuruOpen(false)}
+            onClose={() => {
+              setGuruOpen(false);
+              guruTrigger.current?.focus();
+              guruTrigger.current = null;
+            }}
             contextLabel={activeLabel}
             contextSummary={activeSummary}
             activityContext={guruActivityContext}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 import { UiModeProvider } from "../data/uiMode";
@@ -8,6 +8,7 @@ import { DISCOVERY_SNAPSHOT_KEY, readLatestDiscoverySnapshot, writeLatestDiscove
 import { getCustomRoomTemplates } from "../lib/customRoomTemplates";
 import { roomTemplates } from "../lib/roomTemplates";
 import { PROJECT_SCOPE_SECTIONS, projectScopeSection } from "../lib/projectScope";
+import { readDiscoverySourceInputs } from "../lib/discoverySourceInputs";
 import { OpportunitiesPage } from "./OpportunitiesPage";
 import { TemplatesPage } from "./TemplatesPage";
 import { TemplateReviewPage } from "./TemplateReviewPage";
@@ -66,6 +67,99 @@ describe("Simplified and Expert room workflows", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save as project" }));
     const project = readProjectStore().projects.find(item => item.name === template.name)!;
     expect(project.productSelections?.find(item => item.sku === row.sku)?.quantity).toBe(3);
+  });
+  it("starts the school hall with its coverage and opens the first room-specific question", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    mount();
+    fireEvent.click(screen.getByTestId("discovery-market-education"));
+    fireEvent.click(screen.getByTestId("discovery-environment-school-hall"));
+    fireEvent.click(screen.getByTestId("discovery-use-template"));
+
+    expect(screen.getByText("Starting coverage is one large room.")).toBeVisible();
+    const sourceQuestion = screen.getByTestId("discovery-brief-question-source-device-workflows");
+    expect(sourceQuestion).toBeVisible();
+    const primary = within(sourceQuestion).getByRole("group", { name: "Which devices will staff and presenters use in the hall?" });
+    expect(within(primary).getByRole("button", { name: /School computer/ })).toHaveAttribute("aria-pressed", "false");
+    const presenter = within(primary).getByRole("button", { name: /Presenter’s laptop/ });
+    expect(presenter).toHaveAttribute("aria-pressed", "false");
+    expect(within(primary).queryByRole("button", { name: /signage|production/i })).toBeNull();
+    fireEvent.click(within(sourceQuestion).getByText("Other devices and feeds", { exact: true }));
+    expect(within(sourceQuestion).queryByRole("button", { name: /Streaming feed from the room|AV over IP feed from the room/ })).toBeNull();
+    expect(screen.queryByTestId("discovery-brief-question-scale")).toBeNull();
+    expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({
+      opportunity: "classroom", scale: "single-large-room", "environment-inferred-scale": "single-large-room",
+    });
+    expect(readLatestDiscoverySnapshot()?.state.answers).not.toHaveProperty("room-occupancy");
+    expect(readLatestDiscoverySnapshot()?.state.answers).not.toHaveProperty("physical-source-inputs");
+    expect(readLatestDiscoverySnapshot()?.brief.roomModel?.referenceLayout).toMatchObject({
+      templateId: "education-school-hall-hdbaset-projector",
+      sources: expect.arrayContaining([["School PC HDMI output", 1, "stage input point"]]),
+    });
+
+    fireEvent.click(presenter);
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByRole("heading", { name: "How will presenters connect a laptop at the stage?" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /USB-C cable/ })).toBeVisible();
+    expect(screen.getByText("HDMI + USB host")).not.toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Change coverage" }));
+    expect(screen.getByTestId("discovery-brief-question-scale")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Multiple rooms \/ zones/ }));
+    expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ scale: "multi-room" });
+    expect(readLatestDiscoverySnapshot()?.state.answers).not.toHaveProperty("environment-inferred-scale");
+  });
+  it("records actual school hall source positions separately from the reference layout", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    mount();
+    fireEvent.click(screen.getByTestId("discovery-market-education"));
+    fireEvent.click(screen.getByTestId("discovery-environment-school-hall"));
+    fireEvent.click(screen.getByTestId("discovery-use-template"));
+    fireEvent.click(screen.getByRole("button", { name: /School computer/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Presenter’s laptop/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Record devices and positions" }));
+
+    const laptop = within(screen.getByRole("group", { name: "Source input 2" }));
+    expect(laptop.getByLabelText("Position", { exact: true })).toHaveValue("unknown");
+    expect(laptop.getByLabelText("Connection", { exact: true })).toHaveValue("unknown");
+    fireEvent.change(laptop.getByLabelText("Position", { exact: true }), { target: { value: "lectern" } });
+    fireEvent.change(laptop.getByLabelText("Position name (optional)"), { target: { value: "Stage-left lectern" } });
+    fireEvent.change(laptop.getByLabelText("Connection", { exact: true }), { target: { value: "usb-c" } });
+
+    fireEvent.click(screen.getByText("School computer · Position to confirm · Connection to confirm"));
+    const schoolPc = within(screen.getByRole("group", { name: "Source input 1" }));
+    fireEvent.change(schoolPc.getByLabelText("Position", { exact: true }), { target: { value: "central-rack" } });
+    fireEvent.change(schoolPc.getByLabelText("Position name (optional)"), { target: { value: "Control booth rack" } });
+    fireEvent.change(schoolPc.getByLabelText("Connection", { exact: true }), { target: { value: "hdmi" } });
+
+    const snapshot = readLatestDiscoverySnapshot();
+    expect(snapshot?.state.answers).toMatchObject({ "source-count-exact": "2" });
+    expect(snapshot?.brief.topology?.locations).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "Stage-left lectern", type: "lectern" }),
+      expect.objectContaining({ name: "Control booth rack", type: "central-rack" }),
+    ]));
+    expect(readDiscoverySourceInputs(snapshot?.brief.discoveryAnswers?.["physical-source-inputs"])).toMatchObject([
+      { type: "room-pc-uc-source", connector: "hdmi", positionName: "Control booth rack" },
+      { type: "user-laptops", connector: "usb-c", positionName: "Stage-left lectern" },
+    ]);
+    expect(snapshot?.brief.roomModel?.referenceLayout).toMatchObject({
+      sources: expect.arrayContaining([["School PC HDMI output", 1, "stage input point"]]),
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByText(/^What connects \(/));
+    expect(screen.getByText("School computer · Control booth rack · HDMI")).toBeVisible();
+    expect(screen.getByText("Presenter’s laptop · Stage-left lectern · USB-C video")).toBeVisible();
+  });
+  it("fills missing coverage when an older school hall draft is reopened", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    writeLatestDiscoverySnapshot({
+      projectId: undefined, projectName: undefined, activeStepIndex: 0, savedAt: "2026-12-08T09:00:00Z",
+      state: { answers: { market: "education", environment: "school-hall", opportunity: "classroom", "room-length": "24" }, notes: {}, clientName: "School" },
+      brief: { capturedPercent: 5 },
+    });
+    mount();
+    expect(screen.getByText("Starting coverage is one large room.")).toBeVisible();
+    expect(screen.getByTestId("discovery-brief-question-source-device-workflows")).toBeVisible();
+    expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ "room-length": "24", scale: "single-large-room" });
   });
   it("retains template equipment edits when switching from Focused to Expert", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");

@@ -1608,7 +1608,7 @@ export function WingmanGuruDrawer({
     }
 
     const timer = window.setTimeout(() => {
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
       messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight, behavior: "smooth" });
     }, 60);
 

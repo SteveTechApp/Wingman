@@ -14,7 +14,7 @@ import { projectIsOpen } from "../features/projects";
 import { WALL_ENTRY_INTRO, WALL_ENTRY_NAME } from "../lib/wallEntry";
 
 /* ------------------------------------------------------------------ */
-/*  Start cards — five equal paths into the work                       */
+/*  Start cards                                                       */
 /* ------------------------------------------------------------------ */
 
 type JourneyCard = {
@@ -108,6 +108,28 @@ function JourneyCard({ card, index }: { card: JourneyCard; index: number }) {
       </div>
       <ChevronRight size={18} />
     </Link>
+  );
+}
+
+function GuruJourneyCard() {
+  return (
+    <button
+      type="button"
+      className="wm-guided-journey wm-guided-guru-card"
+      data-wingman-guru-launcher="true"
+      aria-labelledby="wm-guided-guru-title"
+      aria-describedby="wm-guided-guru-description"
+      onClick={(event) => window.dispatchEvent(new CustomEvent("wingman:open-guru", {
+        detail: { trigger: event.currentTarget },
+      }))}
+    >
+      <img src="/wingman-guru-icon.png" alt="" width={48} height={48} decoding="async" />
+      <span className="wm-guided-journey-copy">
+        <strong id="wm-guided-guru-title">Ask Guru</strong>
+        <span id="wm-guided-guru-description">Get help with AV connections, terminology and WyreStorm products.</span>
+        <span className="wm-guided-journey-cta" aria-hidden="true">Open assistant <ArrowRight size={14} /></span>
+      </span>
+    </button>
   );
 }
 
@@ -277,6 +299,7 @@ export function GuidedDashboard({ greeting, displayName }: { greeting: string; d
         </div>
         <div className="wm-guided-journeys-cards">
           {journeys.map((card, index) => <JourneyCard key={card.title} card={card} index={index} />)}
+          <GuruJourneyCard />
         </div>
       </section>
 

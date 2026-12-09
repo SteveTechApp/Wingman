@@ -2,9 +2,9 @@ import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
 import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines } from "../../lib/discoveryDisplayRoles";
 import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
-import { readDiscoverySourceInputs } from "../../lib/discoverySourceInputs";
-import { listedDiscoverySourceCount, listedDiscoverySourceTypes, sourceQuantityKey } from "../../lib/discoverySourceCount";
-import { discoveryScaleIsInferred, getDiscoveryEnvironment } from "./discoveryMarketContext";
+import { DISCOVERY_SOURCE_INPUT_MAX, readDiscoverySourceInputs, roomAvEndpointGroups, roomAvOutputTypes, sourceInputLocationAndConnection } from "../../lib/discoverySourceInputs";
+import { discoverySourceQuantity, listedDiscoverySourceCount, listedDiscoverySourceTypes, sourceQuantityKey } from "../../lib/discoverySourceCount";
+import { discoveryCoverageDescription, discoveryScaleIsInferred, getDiscoveryEnvironment } from "./discoveryMarketContext";
 import { isSportsVenue, usesDistributedDisplayQuestions } from "./discoveryEnvironmentQuestions";
 import { requiresDiscoveryVideoNetwork } from "./discoveryCompatibleOptions";
 import { DiscoveryExactQuantity, displayQuantityBands } from "./DiscoveryExactQuantity";
@@ -21,6 +21,7 @@ import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryOption, DiscoveryQuestion } from "./discoveryTypes";
 import { DiscoveryRoomGuidePanel } from "./DiscoveryRoomGuidePanel";
 import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
+import { applyDiscoverySourceRows, DiscoveryInputQuestion } from "./DiscoveryInputQuestion";
 
 const surveySections = [
   { id: "purpose", title: "Room purpose", questions: ["opportunity", "scale"] },
@@ -41,11 +42,12 @@ const roomFollowUps: Record<string, readonly string[]> = {
 
 const screenLayoutQuestions = ["primary-display", "repeater-displays"];
 const venueSources = ["broadcast-tv-feeds", "signage-media-players"];
+const incomingSourceTypes = new Set([...roomAvEndpointGroups[1].options.map(({ value }) => value), "network-remote-feeds"]);
 
 const plainQuestions: Record<string, string> = {
   opportunity: "What will people use this room for?",
-  scale: "How big is the space?",
-  "source-device-workflows": "What equipment or feeds need to connect?",
+  scale: "Which areas need AV?",
+  "source-device-workflows": "What will send picture or sound into the room?",
   sources: "About how many sources will the room need?",
   "byod-connection-points": "How should people connect their own laptops?",
   "primary-display": "What will people look at?",
@@ -123,8 +125,10 @@ type Props = {
 export function DiscoveryEssentialCapture(props: Props) {
   const [editScale, setEditScale] = useState(false);
   const [editScreenLayout, setEditScreenLayout] = useState(false);
+  const [recordSourceRows, setRecordSourceRows] = useState(false);
   const inferredScale = discoveryScaleIsInferred(props.answers);
   const scaleQuestion = props.questions.find(({ id }) => id === "scale");
+  const startingCoverage = inferredScale && discoveryCoverageDescription(props.answers.scale);
   const listedSourceCount = listedDiscoverySourceCount(props.answers);
   const displayFeeds = derivedDiscoveryDisplayFeeds(props.answers);
   const questionsById = new Map(props.questions.map(question => [question.id, question]));
@@ -173,7 +177,12 @@ export function DiscoveryEssentialCapture(props: Props) {
   });
   const [reviewing, setReviewing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const index = Math.max(0, questions.findIndex(({ id }) => id === questionId));
+  const hasInferredCoverage = inferredScale && !editScale;
+  // An older draft may mount on the coverage question before its room default
+  // has been restored. Continue past the known purpose when that question drops out.
+  const activeQuestionId = hasInferredCoverage && questionId === "scale"
+    ? questions.find(({ id }) => id !== "opportunity")?.id : questionId;
+  const index = Math.max(0, questions.findIndex(({ id }) => id === activeQuestionId));
   const question = questions[index];
   const canonical = question && questionsById.get(question.id);
   const guidance = question && props.roomGuide?.questions[question.id];
@@ -192,6 +201,8 @@ export function DiscoveryEssentialCapture(props: Props) {
   const sourceTypes = sourceQuestion ? listedDiscoverySourceTypes(props.answers) : [];
   const controlQuestion = question?.id === "control";
   const options = question?.options ?? [];
+  const outgoingOptions = sourceQuestion
+    ? options.filter(option => roomAvOutputTypes.has(option.value) && selected.includes(option.value)) : [];
   let primaryOptions = options;
   if (sourceQuestion) {
     primaryOptions = Object.entries(everydaySources).flatMap(([value, label]) => {
@@ -215,8 +226,10 @@ export function DiscoveryEssentialCapture(props: Props) {
   }
   const optionLabels = new Map(primaryOptions.map(option => [option.value, option]));
   const displayedOptions = options
-    .filter(({ value }) => !laptopQuestion || !Object.hasOwn(laptopDetails, value))
-    .map(option => optionLabels.get(option.value) ?? option);
+    .filter(({ value }) => (!sourceQuestion || !roomAvOutputTypes.has(value))
+      && (!laptopQuestion || !Object.hasOwn(laptopDetails, value)))
+    .map(option => contextualOption(question?.id, optionLabels.get(option.value) ?? option, props.roomGuide));
+  primaryOptions = primaryOptions.flatMap(({ value }) => displayedOptions.filter(option => option.value === value));
   const typical = typicalOptions.flatMap(value => displayedOptions.filter(option => option.value === value));
   if (typical.length && question?.id !== "usb") {
     primaryOptions = [...typical, ...displayedOptions.filter(({ value }) => !typicalOptions.includes(value) &&
@@ -224,15 +237,26 @@ export function DiscoveryEssentialCapture(props: Props) {
   }
   const otherOptions = question?.id !== "usb" && (typical.length || sourceQuestion || controlQuestion)
     ? displayedOptions.filter(option => !primaryOptions.some(row => row.value === option.value)) : [];
-  const otherOptionLabel = sourceQuestion ? "Other devices and feeds"
-    : controlQuestion ? "More control options"
+  const otherOptionLabel = controlQuestion ? "More control options"
       : laptopQuestion ? "Other laptop connections" : "Other options for this room";
-  const selectedOther = otherOptions.filter(option => selected.includes(option.value)).length;
+  const disclosures = sourceQuestion ? [
+    { label: "Other devices and feeds", options: otherOptions.filter(option => !incomingSourceTypes.has(option.value)) },
+    { label: "Incoming feeds from another system or location", options: otherOptions.filter(option => incomingSourceTypes.has(option.value)) },
+    { label: "Recorded feeds going out of the room", options: outgoingOptions },
+  ] : [{ label: otherOptionLabel, options: otherOptions }];
   const laptopDetailOptions = laptopQuestion ? options.filter(({ value }) => Object.hasOwn(laptopDetails, value)
-    && (value !== "byod-usbc-power" || selected.includes("byod-usbc-input") || selected.includes(USB_C_MST) || selected.includes(value))) : [];
-  const hasAnswer = selected.some(isKnownAnswer) || (question?.id === "displays" && validDisplayCount);
+    && (value !== "byod-usbc-power" || selected.includes("byod-usbc-input") || selected.includes(USB_C_MST) || selected.includes(value)))
+    .map(option => contextualOption(question?.id, { value: option.value, label: laptopDetails[option.value] }, props.roomGuide)) : [];
+  const hasAnswer = selected.some(value => countsForQuestion(question?.id, value)) || (question?.id === "displays" && validDisplayCount);
   const sourceRows = readDiscoverySourceInputs(props.answers["physical-source-inputs"])
     .filter(row => row.type || row.name.trim());
+  const showSourceRows = sourceQuestion && (recordSourceRows || sourceRows.length > 0);
+  const rowsToRecord = sourceQuestion && !showSourceRows ? [...sourceTypes, ...outgoingOptions.map(option => option.value)]
+    .map(type => ({
+      type, label: contextualOption(question?.id, options.find(option => option.value === type) ?? { value: type, label: type }, props.roomGuide).label,
+      count: roomAvOutputTypes.has(type) ? 1 : discoverySourceQuantity(props.answers, type),
+    })) : [];
+  const canRecordRows = rowsToRecord.reduce((sum, item) => sum + item.count, 0) <= DISCOVERY_SOURCE_INPUT_MAX;
 
   useEffect(() => {
     if (previousScreenId.current === screenId) return;
@@ -262,6 +286,17 @@ export function DiscoveryEssentialCapture(props: Props) {
     if (canonical) changeAnswer(canonical.id, previous => updateOperationalAnswer(previous, canonical, value, true));
   }
 
+  function openSourceRows() {
+    if (!canRecordRows) return;
+    setRecordSourceRows(true);
+    if (!rowsToRecord.length) return;
+    const rows = rowsToRecord.flatMap(({ type, label, count }) => Array.from({ length: count }, (_, index) => ({
+      id: crypto.randomUUID(), type, name: count === 1 ? label : `${label} ${index + 1}`,
+      position: "unknown", connector: "unknown",
+    })));
+    changeAnswer("source-device-workflows", previous => applyDiscoverySourceRows(previous, rows));
+  }
+
   function applyDisplayCount(value: string) {
     if (applyExactQuantity(props.answers, canonical, "display-count-exact", displayQuantityBands, value, minimumDisplayCount) === undefined) return;
     changeAnswer("displays", previous => applyExactQuantity(previous, canonical, "display-count-exact", displayQuantityBands, value, minimumDisplayCount) ?? previous);
@@ -272,7 +307,7 @@ export function DiscoveryEssentialCapture(props: Props) {
       <button type="button" key={option.value} className="wm-room-wizard-option" aria-pressed={selected.includes(option.value)}
         data-answer-value={option.value} onClick={() => choose(option.value)}>
         <strong>{option.label}</strong>
-        {typicalOptions.includes(option.value) && <small className="wm-ui-copy block">Typical for this room</small>}
+        {typicalOptions.includes(option.value) && !sourceQuestion && <small className="wm-ui-copy block">Typical for this room</small>}
         {option.help && <small className="wm-ui-copy block">{option.help}</small>}
       </button>
     );
@@ -290,9 +325,9 @@ export function DiscoveryEssentialCapture(props: Props) {
           onClick={() => setReviewing(true)}>Review</button>
       </nav>
       {props.roomGuide && <DiscoveryRoomGuidePanel guide={props.roomGuide} />}
-      {!reviewing && inferredScale && scaleQuestion && question?.id !== "scale" && (
+      {!reviewing && startingCoverage && scaleQuestion && question?.id !== "scale" && (
         <p>
-          Starting coverage is {scaleQuestion.options.find(option => option.value === props.answers.scale)?.label.toLowerCase()}.
+          Starting coverage is {startingCoverage}.
           {" "}<button type="button" className="wm-ui-button wm-ui-button-secondary"
             onClick={() => { setEditScale(true); setQuestionId("scale"); }}>Change coverage</button>
         </p>
@@ -309,13 +344,13 @@ export function DiscoveryEssentialCapture(props: Props) {
             <details key={section.id} className="wm-essential-site-details">
               <summary>{section.title} ({section.rows.filter(row => {
                 if (row.id === DISPLAY_ROLES_QUESTION) return !displayFeeds || !discoveryDisplayRoleLines(props.answers).length;
-                return !(row.id === "displays" && validDisplayCount) && !selectedValues(row, props.answers).some(isKnownAnswer);
+                return !(row.id === "displays" && validDisplayCount) && !selectedValues(row, props.answers).some(value => countsForQuestion(row.id, value));
               }).length} open)</summary>
               <ul className="wm-guided-summary-list">
                 {section.rows.map(row => {
                   const values = selectedValues(row, props.answers);
                   const labels = row.options.filter(option => values.includes(option.value) && isKnownAnswer(option.value))
-                    .map(option => reviewOptionLabel(row.id, option));
+                    .map(option => reviewOptionLabel(row.id, option, props.roomGuide));
                   return <li key={row.id} className="wm-guided-summary-row">
                     <strong>{titleFor(row)}</strong>
                     <span>{row.id === DISPLAY_ROLES_QUESTION && labels.length
@@ -328,8 +363,11 @@ export function DiscoveryEssentialCapture(props: Props) {
                       {roomDimensionsSummary(props.answers) && <p className="wm-ui-copy">{roomDimensionsSummary(props.answers)}</p>}
                       {props.answers["site-existing-av-audio"] && <p className="wm-ui-copy">Existing AV: {props.answers["site-existing-av-audio"]}</p>}
                     </>}
-                    {row.id === "source-device-workflows" && sourceRows.length > 0 &&
-                      <p className="wm-ui-copy">{sourceRows.map(source => source.name.trim() || source.type).join(", ")}</p>}
+                    {row.id === "source-device-workflows" && sourceRows.map(source => {
+                      const option = row.options.find(item => item.value === source.type);
+                      const name = source.name.trim() || (option ? reviewOptionLabel(row.id, option, props.roomGuide) : source.type);
+                      return <p className="wm-ui-copy" key={source.id}>{[name, ...sourceInputLocationAndConnection(source)].join(" · ")}</p>;
+                    })}
                     {props.notes[row.id]?.trim() && <p className="wm-ui-copy">{props.notes[row.id]}</p>}
                     <button type="button" className="wm-guided-chip" aria-label={`Edit ${titleFor(row)}`}
                       onClick={() => openQuestion(row.id)}>Edit answer</button>
@@ -355,7 +393,7 @@ export function DiscoveryEssentialCapture(props: Props) {
                   props.onAnswersChange(previous => ({ ...previous, [id]: value }));
                   props.onChanged("opportunity");
                 }} />}
-              {question.id !== "usb" && question.selectionMode === "multiple" && <p className="wm-room-wizard-intro">Choose all that apply.</p>}
+              {!showSourceRows && question.id !== "usb" && question.selectionMode === "multiple" && <p className="wm-room-wizard-intro">Choose all that apply.</p>}
             </div>
           </header>
           {question.id === "opportunity" && props.onRoomType && (
@@ -366,7 +404,7 @@ export function DiscoveryEssentialCapture(props: Props) {
             min={minimumDisplayCount} onApply={applyDisplayCount} />}
           {question.id === "usb"
             ? <DiscoveryUsbOptions options={options} typicalUses={guidance?.options} answer={props.answers.usb} onSelect={choose} />
-            : <div className="wm-room-wizard-options" role="group" aria-labelledby="discovery-simple-question-title">
+            : !showSourceRows && <div className="wm-room-wizard-options" role="group" aria-labelledby="discovery-simple-question-title">
             {primaryOptions.map(renderOption)}
           </div>}
           {question.id === DISPLAY_ROLES_QUESTION && <DiscoveryDisplayRoleQuantities answers={props.answers}
@@ -376,25 +414,34 @@ export function DiscoveryEssentialCapture(props: Props) {
               setEditScreenLayout(true);
               openQuestion("primary-display");
             }}>Add main display and repeater details</button>}
-          {otherOptions.length > 0 && <details className="wm-essential-site-details" open={selectedOther > 0}>
-            <summary>{otherOptionLabel}{selectedOther ? ` (${selectedOther} selected)` : ""}</summary>
-            <div className="wm-room-wizard-options" role="group" aria-label={otherOptionLabel}>
-              {otherOptions.map(renderOption)}
-            </div>
-          </details>}
-          {sourceQuestion && sourceRows.length > 0 && (
-            <p className="wm-ui-copy">Named devices and feeds: {sourceRows.map(row => row.name.trim() || row.type).join(", ")}.</p>
-          )}
+          {!showSourceRows && disclosures.filter(group => group.options.length > 0).map(group => {
+            const selectedCount = group.options.filter(option => selected.includes(option.value)).length;
+            return <details key={group.label} className="wm-essential-site-details" open={selectedCount > 0}>
+              <summary>{group.label}{selectedCount ? ` (${selectedCount} selected)` : ""}</summary>
+              <div className="wm-room-wizard-options" role="group" aria-label={group.label}>
+                {group.options.map(renderOption)}
+              </div>
+            </details>;
+          })}
+          {showSourceRows && <DiscoveryInputQuestion question={{ ...question, options: options.map(option => contextualOption(question.id, option, props.roomGuide)) }}
+            answers={props.answers} onAnswersChange={props.onAnswersChange} onReviewAnswer={props.onReviewAnswer} onEdit={props.onChanged} />}
+          {sourceQuestion && !showSourceRows && canRecordRows && <button type="button" className="wm-ui-button wm-ui-button-secondary"
+            onClick={openSourceRows}>Record devices and positions</button>}
           {sourceQuestion && (
             <details className="wm-essential-site-details">
               <summary>Device details (optional)</summary>
               <label className="wm-room-wizard-field-wide">Device names, equipment to keep and connections
-                <textarea value={props.notes[question.id] ?? ""} placeholder={question.contextualCopy
-                  ? question.capturePlaceholder : "Example: Keep the room PC in the rack. Visitors plug in laptops at the table."}
+                <textarea value={props.notes[question.id] ?? ""} placeholder={guidance?.capturePlaceholder ?? (question.contextualCopy
+                  ? question.capturePlaceholder : "Example: Keep the room PC in the rack. Visitors plug in laptops at the table.")}
                   onChange={event => writeNote(question.id, event.target.value)} />
               </label>
             </details>
           )}
+          {sourceQuestion && !showSourceRows && !canRecordRows && <p className="wm-ui-copy">
+            The individual device list can hold up to {DISCOVERY_SOURCE_INPUT_MAX} devices and feeds. Adjust the quantities to record them individually.
+          </p>}
+          {showSourceRows && !sourceRows.length && <button type="button" className="wm-ui-button wm-ui-button-secondary"
+            onClick={() => setRecordSourceRows(false)}>Use source type choices</button>}
           {question.id === DISPLAY_ROLES_QUESTION && <details className="wm-essential-site-details">
             <summary>Viewing areas and content (optional)</summary>
             <label className="wm-room-wizard-field-wide">Where are the screens, and what will they show?
@@ -416,10 +463,10 @@ export function DiscoveryEssentialCapture(props: Props) {
             <textarea value={props.notes[question.id] ?? ""} onChange={event => writeNote(question.id, event.target.value)} />
           </label>}
           {question.id === "repeater-displays" && displayFeeds && <p className="wm-ui-copy">Planned video feeds: {discoveryDisplayFeedLabel(displayFeeds)}.</p>}
-          {sourceTypes.length > 0 && !readDiscoverySourceInputs(props.answers["physical-source-inputs"]).some(row => row.type || row.name.trim()) && <details className="wm-essential-site-details">
+          {sourceTypes.length > 0 && !showSourceRows && <details className="wm-essential-site-details">
             <summary>Adjust source quantities ({listedSourceCount} counted)</summary>
             <div className="wm-room-wizard-fields">
-              {options.filter(option => sourceTypes.includes(option.value)).map(option => {
+              {displayedOptions.filter(option => sourceTypes.includes(option.value)).map(option => {
                 const key = sourceQuantityKey(option.value);
                 return <label key={key}>{option.label}
                   <input type="number" min="1" max="256" step="1" value={String(props.answers[key] ?? "1")} onChange={event => {
@@ -435,7 +482,7 @@ export function DiscoveryEssentialCapture(props: Props) {
           {laptopDetailOptions.length > 0 && <details className="wm-essential-site-details">
             <summary>Plug-in locations and charging (optional)</summary>
             <div className="wm-room-wizard-options" role="group" aria-label="Optional laptop connection details">
-              {laptopDetailOptions.map(({ value }) => renderOption({ value, label: laptopDetails[value] }))}
+              {laptopDetailOptions.map(renderOption)}
             </div>
           </details>}
           {!laptopQuestion && !controlQuestion && question.why && <details><summary>Why we ask</summary><p className="wm-ui-copy">{question.why}</p></details>}
@@ -510,6 +557,10 @@ function isKnownAnswer(value: string): boolean {
   return !value.startsWith("unknown-") && value !== "not-sure" && value !== "site-visit-needed" && value !== "site-visit-by-others";
 }
 
+function countsForQuestion(id: string | undefined, value: string): boolean {
+  return isKnownAnswer(value) && (id !== "source-device-workflows" || !roomAvOutputTypes.has(value));
+}
+
 function questionTitle(question: DiscoveryQuestion, guide?: DiscoveryRoomGuide): string {
   return question.contextualCopy ? question.question : guide?.questions[question.id]?.question ?? plainQuestions[question.id] ?? question.question;
 }
@@ -518,6 +569,7 @@ function questionPrompt(question: DiscoveryQuestion): string {
   if (question.contextualCopy) return question.prompt;
   switch (question.id) {
     case "opportunity": return "Choose the closest match for what people need to do.";
+    case "scale": return "Choose which part of the site the AV will serve. Add actual dimensions in Room & site.";
     case "source-device-workflows": return "Include fixed room equipment, devices people bring and video from elsewhere.";
     case "sources": return "Count the devices or feeds that can send a picture.";
     case "byod-connection-points": return "Choose how people will connect a laptop they bring.";
@@ -529,7 +581,14 @@ function questionPrompt(question: DiscoveryQuestion): string {
   }
 }
 
-function reviewOptionLabel(id: string, option: DiscoveryOption): string {
+function contextualOption(id: string | undefined, option: DiscoveryOption, guide?: DiscoveryRoomGuide): DiscoveryOption {
+  const detail = id && guide?.questions[id]?.optionDetails?.[option.value];
+  return detail ? { ...option, ...detail } : option;
+}
+
+function reviewOptionLabel(id: string, option: DiscoveryOption, guide?: DiscoveryRoomGuide): string {
+  const contextualLabel = guide?.questions[id]?.optionDetails?.[option.value]?.label;
+  if (contextualLabel) return contextualLabel;
   switch (id) {
     case "source-device-workflows": return everydaySources[option.value] ?? option.label;
     case "byod-connection-points": return laptopMethods[option.value]?.label ?? laptopDetails[option.value] ?? option.label;

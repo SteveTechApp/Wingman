@@ -7,9 +7,13 @@ export const sourceInputPositions: { value: ProjectLocationType; label: string }
   { value: "floor-box", label: "Floor box" },
   { value: "display-wall", label: "Display wall" },
   { value: "room-rack", label: "Room equipment rack" },
-  { value: "central-rack", label: "Central rack / control room" },
+  { value: "local-cupboard", label: "Local equipment cupboard" },
+  { value: "central-rack", label: "Central equipment rack" },
   { value: "network", label: "AV network" },
   { value: "other-room", label: "Another room" },
+  { value: "other-floor", label: "Another floor" },
+  { value: "other-building", label: "Another building" },
+  { value: "custom", label: "Technical desk, production booth or other position" },
   { value: "unknown", label: "Position to confirm" },
 ];
 
@@ -44,15 +48,24 @@ export const roomAvEndpointGroups = [
 
 export const roomAvEndpointOptions = roomAvEndpointGroups.flatMap(group => group.options);
 export const roomAvOutputTypes = new Set(roomAvEndpointGroups[2].options.map(option => option.value));
+export const DISCOVERY_SOURCE_INPUT_MAX = 256;
 
 export type DiscoverySourceInput = {
   id: string;
   name: string;
   type: string;
   position: string;
+  positionName?: string;
   connector: string;
   deskBox?: DiscoveryDeskBox;
 };
+
+export function sourceInputLocationAndConnection(row: DiscoverySourceInput) {
+  return [
+    row.positionName?.trim() || sourceInputPositions.find(option => option.value === row.position)?.label,
+    row.deskBox ? "In-desk connection box" : sourceInputConnectors.find(option => option.value === row.connector)?.label,
+  ].filter(Boolean);
+}
 
 export function isTableByod(row: DiscoverySourceInput): boolean {
   return row.type === "user-laptops" && row.position === "table";
@@ -63,10 +76,13 @@ export function readDiscoverySourceInputs(value: unknown): DiscoverySourceInput[
   try {
     const parsed: unknown = JSON.parse(value);
     if (!Array.isArray(parsed)) return [];
-    return parsed.slice(0, 256).filter((row): row is DiscoverySourceInput =>
+    return parsed.slice(0, DISCOVERY_SOURCE_INPUT_MAX).filter((row): row is DiscoverySourceInput =>
       row && typeof row === "object" && /^[a-z0-9-]+$/i.test(row.id) &&
       [row.name, row.type, row.position, row.connector].every(value => typeof value === "string"))
-      .map(row => ({ ...row, deskBox: isTableByod(row) ? readDiscoveryDeskBox(row.deskBox) : undefined }));
+      .map(row => ({ ...row,
+        ...(row.positionName !== undefined && { positionName: typeof row.positionName === "string" ? row.positionName : undefined }),
+        deskBox: isTableByod(row) ? readDiscoveryDeskBox(row.deskBox) : undefined,
+      }));
   } catch {
     return [];
   }

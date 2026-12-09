@@ -4748,6 +4748,12 @@ html[data-wingman-ui-mode="guided"] .wingman-workspace {
   width: 100% !important;
   max-width: none !important;
   margin-left: 0 !important;
+  zoom: 0.9;
+}
+/* Keep the scrollable workspace at full viewport height after scaling. */
+html[data-wingman-ui-mode="guided"]:not([data-wingman-route="dashboard"]) .wingman-workspace {
+  max-height: none;
+  height: calc(100dvh / 0.9);
 }
 html[data-wingman-ui-mode="guided"] .wingman-mobile-nav-button {
   display: inline-flex !important;
@@ -4789,10 +4795,15 @@ html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-gui
 @media (min-width: 981px) {
   html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] .wingman-shell > .wingman-workspace > .wingman-app-main > .wingman-page-host { padding-bottom: 0 !important; }
 }
-html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"],
-html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] body,
-html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] #root {
-  overflow-x: hidden !important;
+html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] body > #root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh !important;
+}
+html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] #root > .wingman-shell {
+  display: flex !important;
+  flex: 1 0 auto;
+  min-height: 0 !important;
 }
 .wm-guided-dashboard {
   --guided-aqua: #5de6ed;
@@ -4853,6 +4864,26 @@ html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] #root {
 .wm-guided-journey-copy h3 { margin: 5px 0; font-size: 1.05rem; }
 .wm-guided-journey-copy p { min-height: 0; font-size: .76rem; line-height: 1.4; }
 .wm-guided-journey-cta { margin-top: auto; padding-top: 8px; font-size: .78rem; }
+/* Guru shares the grid card treatment while retaining native button behavior. */
+html[data-wingman-route="dashboard"] .wingman-page-host .wm-guided-journeys-cards > button.wm-guided-guru-card[data-wingman-guru-launcher] {
+  display: grid;
+  grid-template-columns: var(--guided-guru-icon-size, 48px) minmax(0, 1fr);
+  align-items: start;
+  justify-content: stretch;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 7% 0%, rgba(34, 211, 190, .14), transparent 60%), #0a2032;
+  color: inherit;
+  text-align: start;
+  white-space: normal;
+}
+.wm-guided-guru-card > img {
+  width: var(--guided-guru-icon-size, 48px);
+  height: auto;
+}
+.wm-guided-guru-card strong { margin: 5px 0; font-size: 1.05rem; line-height: 1.3; }
+.wm-guided-guru-card .wm-guided-journey-copy > span { font-size: .76rem; line-height: 1.4; }
 /* The heading carries the way out of the strip, three cards wide, so it is a row
    with the copy at its start and the link at its end. The link wraps under the
    copy in the narrow bands rather than squeezing the title, which is the one
@@ -4929,6 +4960,7 @@ html[data-wingman-ui-mode="guided"][data-wingman-route="dashboard"] #root {
   .wm-guided-journeys-cards { grid-template-columns: 1fr; }
   .wm-guided-journey { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px; }
   .wm-guided-journey-icon { width: 32px; height: 32px; }
+  .wm-guided-guru-card { --guided-guru-icon-size: 36px; }
   /* The verb gives way to the name here: the column is ~256px, so keeping
      "Open template: " would spend the line on the same six words twice. The
      link's accessible name still says it navigates to a template. */

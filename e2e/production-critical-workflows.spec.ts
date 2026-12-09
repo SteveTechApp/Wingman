@@ -107,6 +107,38 @@ test.describe("Windows production-critical workflows", () => {
     await expect(page).toHaveURL(homeUrl);
   });
 
+  test("Simplified Home opens Guru from the quick-start grid", async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1050 });
+    await page.addInitScript(() => {
+      localStorage.setItem("wingman-ui-mode-v1", "guided");
+      localStorage.setItem("wingman-project-store-v1", JSON.stringify({ projects: [], activeProjectId: null }));
+    });
+    await page.goto(BASE);
+
+    const launcher = page.getByRole("region", { name: "Quick start" }).getByRole("button", { name: "Ask Guru" });
+    const drawer = page.locator("[data-wingman-guru-drawer]");
+    await expect(launcher).toBeInViewport();
+    await expect(page.locator("[data-wingman-guru-launcher]")).toHaveCount(1);
+    await expect.poll(() => page.locator(".wingman-workspace").evaluate(
+      (workspace) => Math.abs(workspace.getBoundingClientRect().bottom - window.innerHeight),
+    )).toBeLessThanOrEqual(2);
+    await launcher.press("Enter");
+    await expect(drawer).toHaveAttribute("data-open", "true");
+    await drawer.getByRole("button", { name: "Close Guru assistant" }).click();
+    await expect(launcher).toBeFocused();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await launcher.click({ position: { x: 30, y: 30 } });
+    await expect(drawer).toHaveAttribute("data-open", "true");
+    await expect(drawer.locator("#wingman-guru-question")).toBeFocused();
+    await drawer.getByRole("button", { name: "Close Guru assistant" }).click();
+    await expect(launcher).toBeFocused();
+    await expect(launcher).toBeInViewport();
+
+    await page.goto(`${BASE}/discovery`);
+    await expect(page.getByRole("button", { name: /^Open Guru technical assistant/ })).toBeVisible();
+  });
+
   test("Product Finder reveals extender matches and applies cable requirements", async ({ page }) => {
     await resetAt(page, "/product-finder");
     const finder = page.getByTestId("product-finder-wizard");
