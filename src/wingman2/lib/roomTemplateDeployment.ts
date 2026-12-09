@@ -110,8 +110,13 @@ const families: Record<RoomTransport, TemplateArchitectureFamily> = {
  */
 const HDBT_RECEIVER_RULE = "Any HDBaseT receiver suited to the cable run will do: the matched receiver is only needed where USB data travels with the picture, for an interactive display or USB KVM.";
 
+const APOLLO_ROOM_SENTENCE = "The Apollo bar supplies the room camera, microphone and loudspeakers, feeds one display over HDMI and works as the USB peripheral of the room computer, which runs the call.";
+const APOLLO_GUEST_AT_BAR_SENTENCE = "A guest laptop is a separate presentation input to the bar.";
+const APOLLO_GUEST_AT_TABLE_SENTENCE = "A guest laptop at the table reaches the bar's HDMI input through the scheduled source input extension.";
+const APOLLO_GUEST_AT_PLATE_SENTENCE = "A guest laptop at the table reaches the bar through the passive table input plate and its short installed HDMI tail.";
+
 const descriptions: Record<Exclude<RoomTransport, "hdbt">, string> = {
-  apollo: "The Apollo bar supplies the room camera, microphone and loudspeakers, feeds one display over HDMI and works as the USB peripheral of the room computer, which runs the call. A guest laptop is a separate presentation input to the bar.",
+  apollo: `${APOLLO_ROOM_SENTENCE} ${APOLLO_GUEST_AT_BAR_SENTENCE}`,
   matrix4: "An MX-0404-HDMI routes up to four HDMI sources independently to four output ports. Each scheduled display has a complete EX-70-H2 transmitter/receiver set, dedicated category run and short HDMI tails. Design the installed path at 1080p60 with runs at or below 35m; verify the exact resolution and cable limit before approving a higher-format design. USB, microphone and control paths are separate from the video matrix.",
   matrix8: "An MX-0808-KIT-V2 routes up to eight HDMI sources to eight independent HDBaseT zones. Its eight receivers are included in the kit and are not purchased again. Each used zone gets a dedicated category run and HDMI tail, with a 35m maximum design allowance. Mirrored HDMI sockets are not extra independent routes. Confirm the required colour format; 4K60 4:4:4 is not the baseline for this kit.",
   hybrid: "One MX-1007-HYB serves the local room. Up to four display destinations use HDMI outputs with complete EX-70-H2 extender sets; any fifth and sixth destinations use the two native HDBaseT 3.0 outputs with RX3-100 receivers. Source devices present HDMI locally at the rack. The NetworkHD ports are unused in this base design. Audio and USB conferencing are separately scheduled and commissioned.",
@@ -140,16 +145,20 @@ function hdbtDescription(d: RoomDeploymentDesign): string {
 }
 
 /**
- * An Apollo room's sentence has to say how the guest picture reaches the bar:
- * a laptop at the table is not at the bar's HDMI socket, so the room either
- * schedules an input extension or claims a short HDMI tail it cannot reach.
+ * An Apollo room's second sentence says where the guest picture arrives, and
+ * that is one fact: the laptop is at the bar, or at the table and reaching the
+ * bar by plate and tail, or at the table and reaching it by a scheduled input
+ * extension. Writing two of those sentences says it twice, so the table case
+ * replaces the bar sentence rather than following it.
  */
 function apolloDescription(d: RoomDeploymentDesign): string {
   const tableInput = d.sources.some(([name, , location]) => /laptop|guest|present/i.test(name) && /table/i.test(location));
-  const base = descriptions.apollo;
-  return tableInput && d.inputExtensions
-    ? `${base} The guest laptop at the table reaches the bar's HDMI input through the scheduled source input extension, and the bar switches to that picture.`
-    : base;
+  const guestRoute = !tableInput
+    ? APOLLO_GUEST_AT_BAR_SENTENCE
+    : d.inputExtensions
+      ? APOLLO_GUEST_AT_TABLE_SENTENCE
+      : APOLLO_GUEST_AT_PLATE_SENTENCE;
+  return `${APOLLO_ROOM_SENTENCE} ${guestRoute}`;
 }
 
 /** The architecture sentence for a design; HDBaseT and Apollo read their own room. */

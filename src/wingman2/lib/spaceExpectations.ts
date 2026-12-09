@@ -66,7 +66,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
   },
   "corporate/town-hall": {
     displays: 1,
-    network: "av-over-ip",
+    network: "hdbaset",
     roles: ["audience"],
     sources: ["computer", "media-player", "signage"],
   },
