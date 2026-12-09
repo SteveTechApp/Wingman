@@ -1,6 +1,7 @@
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines, readDiscoveryDisplayRoles } from "../../lib/discoveryDisplayRoles";
 import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { inferredDiscoveryCameraDestination } from "../../lib/discoveryCameraRouting";
+import { getDiscoveryRoomGuide } from "./discoveryRoomGuide";
 import { listedDiscoverySourceCount } from "../../lib/discoverySourceCount";
 import { HDMI_WITH_USB_HOST, USB_C_MST, hasLaptopConnection, withLaptopUsbHost } from "../../lib/discoveryLaptopConnections";
 import { readDiscoverySourceInputs } from "../../lib/discoverySourceInputs";
@@ -141,6 +142,7 @@ export function compileDiscoveryBrief({
     const marketId = wmDiscoveryAnswerToText(answers.market);
     const roomDecision = roomDecisionFromDiscovery(answers, marketId);
     const environmentId = wmDiscoveryAnswerToText(answers.environment);
+    const referenceTemplate = getDiscoveryRoomGuide(marketId, environmentId)?.template;
     const marketLabel = getDiscoveryMarket(marketId)?.label ?? "";
     const environmentLabel = environmentId === "other"
       ? wmDiscoveryAnswerToText(answers["environment-detail"])
@@ -440,6 +442,12 @@ export function compileDiscoveryBrief({
         commissioningDetails: customerNote("commissioning"),
         market: marketLabel,
         environment: environmentLabel,
+        ...(referenceTemplate?.concept && { referenceLayout: {
+          templateId: referenceTemplate.id,
+          templateName: referenceTemplate.name,
+          sources: referenceTemplate.concept.sources,
+          destinations: referenceTemplate.concept.outputs,
+        } }),
         networkPath,
         networkPathSelection: networkPathSelection || undefined,
         roomType: application,

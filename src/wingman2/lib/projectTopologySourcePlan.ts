@@ -159,7 +159,10 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
   if (physicalInputs.length) {
     physicalInputs.forEach((row, index) => {
       const position = sourceInputPositions.find(option => option.value === row.position);
-      const location = addLocation(`location-source-${row.position}`, position?.label ?? "Position to confirm", position?.value ?? "unknown");
+      const positionName = row.positionName?.trim();
+      const positionKey = positionName && Array.from(positionName, character => character.codePointAt(0)!.toString(36)).join("-");
+      const locationId = `location-source-${row.position}${positionKey ? `-${positionKey}` : ""}`;
+      const location = addLocation(locationId, positionName || position?.label || "Position to confirm", position?.value ?? "unknown");
       const connector = sourceInputConnectors.find(option => option.value === row.connector);
       const outbound = roomAvOutputTypes.has(row.type);
       const name = row.name.trim() || `${outbound ? "Output feed" : "Source input"} ${index + 1}`;
