@@ -63,7 +63,7 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "hospitality-restaurant-bar-matrix": "scene-hospitality-restaurant-bar-matrix.jpg",
   "retail-qsr-menu-boards-networkhd100": "scene-retail-qsr-menu-boards-networkhd100.jpg",
   "retail-car-showroom-customer-experience-networkhd500": "scene-retail-car-showroom-customer-experience-networkhd500.jpg",
-  "government-courtroom-hearing-room-matrix": "scene-government-courtroom-hearing-room-matrix.jpg",
+  "government-courtroom-hearing-room-matrix": "scene-government-courtroom-hearing-room-matrix-2.jpg",
   "government-emergency-briefing-room-networkhd500": "scene-government-emergency-briefing-room-networkhd500.jpg",
   "healthcare-telemedicine-consult-room-apollo": "scene-healthcare-telemedicine-consult-room-apollo.jpg",
   "healthcare-theatre-observation-networkhd500": "scene-healthcare-theatre-observation-networkhd500.jpg",

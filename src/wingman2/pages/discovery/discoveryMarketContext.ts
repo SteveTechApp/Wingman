@@ -206,7 +206,7 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   ] },
   { id: "government", label: "Government & public sector", environments: [
     space("chamber", "Council or committee chamber", "Check speaker visibility, public feeds and recording.", "meeting-room", "single-room"),
-    space("courtroom", "Courtroom or hearing room", "Check evidence sources, controlled display and recording.", "av-over-ip", "single-room"),
+    space("courtroom", "Courtroom or hearing room", "Check evidence sources, controlled display and recording.", "meeting-room", "single-room"),
     space("briefing", "Public briefing or training room", "Check presentation, hybrid participation and overflow.", "meeting-room", "single-room"),
     space("control", "Security or operations centre", "Check operator routing, shared displays and resilience.", "av-over-ip", "single-room"),
   ] },
@@ -263,8 +263,8 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   { id: "broadcast", label: "Broadcast & media", environments: [
     space("studio", "Studio or production suite", "Check live source routing and monitoring.", "av-over-ip", "single-room"),
     space("podcast", "Podcast or content studio", "Microphones, cameras, playback, recording and optional livestreaming.", "av-over-ip", "single-room"),
-    space("gallery", "Production gallery", "Check operator views, multiview and latency.", "av-over-ip", "single-room"),
-    space("newsroom", "Newsroom display environment", "Check live feeds and content control.", "video-wall", "single-room"),
+    space("gallery", "Production gallery", "Check operator views, multiview and latency.", "hospitality", "single-room"),
+    space("newsroom", "Newsroom display environment", "Check live feeds and content control.", "hospitality", "single-room"),
     space("edit-review", "Edit suite or client review room", "Choose which edit stations and media players feed the review screen.", "meeting-room", "single-room"),
   ] },
   { id: "residential", label: "Residential", environments: [
