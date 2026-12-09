@@ -47,7 +47,9 @@ function walkForAnswerMaps(
   // A compiled room model is a rendered view, not an answer map: it reuses the
   // question names but holds display labels (`scale: "One room"`), so reading
   // it as answers reports a rule nobody ever answered. The saved answers are
-  // audited where they sit; the model's own marker is what separates the two.
+  // audited where they sit — `discoveryAnswers` is the brief's sibling of
+  // `roomModel`, not a child of it — so skipping the model keeps the audit and
+  // the spec below fails if that stops being true.
   if (typeof value.decidedRoomType === "string") return;
 
   const keys = Object.keys(value);
@@ -133,6 +135,24 @@ describe("saved discovery data never carries cross-field contradictions", () => 
     walkForAnswerMaps(fixture, "ws-synthetic/proj-compiled-model", out);
     expect(out.audited).toBe(1);
     expect(out.problems).toEqual([]);
+  });
+
+  it("a compiled room model cannot hide the answers saved beside it", () => {
+    // The store's brief keeps `discoveryAnswers` next to `roomModel`. If a later
+    // shape moved the answers under the model, the marker skip would swallow a
+    // real contradiction, so this pins that the sibling is still audited.
+    const fixture = {
+      id: "proj-model-and-bad-answers",
+      discoveryBrief: {
+        roomModel: { decidedRoomType: "Meeting room, two screens", scale: "One room", displays: "Three to eight displays" },
+        discoveryAnswers: { scale: "single-small-room", displays: "video-wall-output" },
+      },
+    };
+    const out: WalkerResult = { audited: 0, problems: [] };
+    walkForAnswerMaps(fixture, "ws-synthetic/proj-model-and-bad-answers", out);
+    expect(out.audited).toBe(1);
+    expect(out.problems.length).toBeGreaterThan(0);
+    expect(out.problems[0]).toMatch(/contradicts displays "video-wall-output"/);
   });
 
   it("walker leaves a consistent nested answer map untouched", () => {
