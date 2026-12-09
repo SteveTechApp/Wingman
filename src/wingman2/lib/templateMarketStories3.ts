@@ -69,27 +69,27 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
       "Agree the acoustic study and array design with the specialist audio contractor.",
     ],
   },
-  "corporate-townhall-audience-overflow-networkhd100": {
+  "corporate-townhall-audience-screen-networkhd100": {
     requirement:
-      "We need the all-hands area to show corporate information daily and send an approved event programme to the audience screen and the lobby overflow repeat during a town hall.",
+      "We need the all-hands area to show corporate information daily and put an approved event programme on the audience screen during a town hall.",
     situation:
-      "The company holds all-hands meetings in the largest room it has and seats the extra attendees in the lobby, where they currently see nothing. The room screen and the lobby screen are not connected, so staff run a second laptop and a temporary link for every meeting.",
+      "The company holds all-hands meetings in its largest room and the screen at the front is too small for the back row. Staff also connect a laptop by a temporary cable when a guest presents.",
     roomInUse: [
       "The audience screen runs the standard corporate information loop through the working day.",
-      "Before a town hall the facilities team recalls the event preset and both screens switch to the event programme.",
-      "A presenter connects at the presentation point and their content appears on the audience screen and the lobby repeat.",
-      "After the event both screens return to their normal content.",
+      "Before a town hall the facilities team recalls the event preset and the screen switches to the event programme.",
+      "A presenter connects at the presentation point and their content appears on the audience screen.",
+      "After the event the screen returns to its normal content.",
     ],
     successLooksLike: [
       "The audience screen shows the standard content every day without staff intervention.",
-      "Overflow guests in the lobby see and hear the same event as the room.",
+      "Everyone in the room, including the back row, can read the content.",
       "Event and everyday content never mix unexpectedly.",
       "Speech is clear across the all-hands area for presenters and Q&A.",
     ],
     customerDecisions: [
       "Confirm the everyday content and who maintains it.",
       "Decide the event layout and whether a camera or mixer is needed for hybrid town halls.",
-      "Agree which spaces repeat the event and who can start the event preset.",
+      "Decide whether an overflow room must repeat the event; if it must, capture that room as its own destination.",
     ],
   },
   "corporate-training-suite-matrix-uc": {

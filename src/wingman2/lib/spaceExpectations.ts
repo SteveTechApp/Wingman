@@ -34,9 +34,9 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
   "corporate/divisible": { displays: 2, network: "local-switching" },
   "corporate/training": { displays: 3, network: "local-switching" },
   "corporate/town-hall": {
-    displays: 2,
+    displays: 1,
     network: "av-over-ip",
-    roles: ["audience", "overflow"],
+    roles: ["audience"],
     sources: ["computer", "media-player", "signage"],
   },
   "corporate/reception": {

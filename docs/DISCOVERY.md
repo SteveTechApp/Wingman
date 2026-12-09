@@ -755,6 +755,13 @@ boardroom one screen per half, the interview studio and podcast room a preview
 display beside the programme monitor, and the library commons now runs over the
 network across two floors.
 
+The town hall count follows the room, not the design. A 20m × 15m room seating
+60–100 staff puts the furthest seat about 18m from the screen, so one display
+about 5m wide keeps text legible and the side seats stay inside the viewing cone.
+A repeat in the lobby is a different space; when the customer asks for one, the
+rep captures it as its own destination with its own display count. That is why
+the expectation is one display and the design schedules one.
+
 A count and a network family cannot tell a room from a room that looks like it.
 Eleven spaces also state what their displays are for and what kind of source
 feeds them, using the small shared vocabularies in `roomRoleVocabulary.ts` — for

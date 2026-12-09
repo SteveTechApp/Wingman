@@ -55,7 +55,7 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "broadcast-podcast-content-studio-ndi-networkhd500": "scene-broadcast-podcast-content-studio-ndi-networkhd500.jpg",
   "retail-bank-branch-networkhd100": "scene-retail-bank-branch-networkhd100.jpg",
   "worship-large-auditorium-imag-networkhd600": "scene-worship-large-auditorium-imag-networkhd600.jpg",
-  "corporate-townhall-audience-overflow-networkhd100": "scene-corporate-townhall-audience-overflow-networkhd100.jpg",
+  "corporate-townhall-audience-screen-networkhd100": "scene-corporate-townhall-audience-screen-networkhd100.jpg",
   "corporate-training-suite-matrix-uc": "scene-corporate-training-suite-matrix-uc.jpg",
   "education-library-learning-commons-networkhd100": "scene-education-library-learning-commons-networkhd100.jpg",
   "education-esports-media-lab-networkhd500": "scene-education-esports-media-lab-networkhd500.jpg",
