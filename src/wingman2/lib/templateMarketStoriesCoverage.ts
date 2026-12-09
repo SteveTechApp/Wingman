@@ -82,7 +82,7 @@ export const COVERAGE_MARKET_STORIES: Record<string, TemplateMarketStory> = {
     "Interviews currently use one camera and inconsistent computer audio. A controlled room should provide repeatable camera selection, close microphone capture and synchronised recording without implying a complete broadcast studio.",
     ["The operator checks camera framing, exposure and both microphone inputs.", "Presenter or guest camera is selected for the recorded programme.", "The operator reviews synchronisation and saves the recording under the agreed retention policy."],
     ["The recording contains the intended selected camera picture.", "Both voices are clean and synchronised with the video.", "Programme monitoring and headphone listening do not create recording feedback."],
-    ["Are preview, tally, intercom or live streaming required beyond this capture scope?", "Which recording formats, consent rules and storage policies apply?"]),
+    ["Are tally, intercom or live streaming required beyond this capture scope?", "Which recording formats, consent rules and storage policies apply?"]),
   "broadcast-edit-review-matrix": story(
     "We need editors and clients to compare workstation playback and reference material on two room screens while colour-critical mastering stays on a validated direct reference chain.",
     "Client reviews currently take place around an editing desk and interrupt the editor's reference monitoring. The room needs a separate shared review experience with clear limits on grading and broadcast-compliance claims.",
