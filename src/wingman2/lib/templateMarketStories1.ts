@@ -25,14 +25,14 @@ export const STORY_PART_1: Record<string, import("./templateMarketStories").Temp
   },
   "corporate-boardroom-networkhd500": {
     requirement:
-      "We need a boardroom where any approved source — the room PC, a guest laptop or the visitor feed — can be shown on either front screen or the side confidence display, while the conferencing system handles remote participants independently.",
+      "We need a divisible boardroom where any approved source — the room PC, a guest laptop or the visitor feed — can be shown on either half's screen, while the conferencing system handles remote participants independently.",
     situation:
       "The boardroom is used for both internal reviews and external meetings. Presenters currently swap cables behind the credenza to choose a screen, and the conference audio is a separate system that nobody wants to re-cable for every meeting.",
     roomInUse: [
       "The room PC is already on the front screens when the meeting starts, showing the agenda.",
       "A guest presenter connects at the table and the chair routes the laptop to both front screens with one action.",
       "Remote participants join through the room conferencing compute; ceiling speakers carry their voices and the table microphones carry the room.",
-      "The side confidence display keeps the presenter's view visible while the front screens show the shared document.",
+      "With the partition closed, each half keeps its own picture instead of showing the other group's document.",
     ],
     successLooksLike: [
       "Any approved source reaches any screen without moving furniture or re-plugging cables.",
@@ -43,7 +43,7 @@ export const STORY_PART_1: Record<string, import("./templateMarketStories").Temp
     customerDecisions: [
       "Confirm which visitor sources are allowed and where the approved patch point lives.",
       "Decide whether the conferencing platform is a room system or BYOD, since that changes the compute and USB path.",
-      "Agree the confidence display's normal content — presenter view, timing or room status.",
+      "Agree how the two halves behave when the partition opens and closes.",
     ],
   },
 

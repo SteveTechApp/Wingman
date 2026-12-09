@@ -8,10 +8,9 @@ import type { RoomTransport } from "./roomTemplateDeployment";
  * layout — is already written in the design itself, so restating it here would
  * be a second copy that can drift.
  *
- * One entry per discovery environment, keyed `<market>/<environment>`. A
- * difference between the entry and the design is declared with the reason it is
- * allowed; the spec fails on a difference with no reason, and on a reason left
- * on a design that now matches.
+ * One entry per discovery environment, keyed `<market>/<environment>`. There are
+ * no exceptions: the design the Simplified flow starts from must meet both
+ * facts, and a mismatch fails the spec so the design or the entry is fixed.
  */
 export type SpaceNetwork = "local-switching" | "hdbaset" | "av-over-ip" | "video-wall";
 
@@ -20,27 +19,16 @@ export type SpaceExpectation = {
   displays: number;
   /** The network family a typical room of this type uses. */
   network: SpaceNetwork;
-  /** Why the reference design schedules a different number of displays. */
-  countNote?: string;
-  /** Why the reference design uses a different network. */
-  networkNote?: string;
 };
 
 const local: SpaceExpectation = { displays: 1, network: "local-switching" };
-const note = (entry: SpaceExpectation, text: string): SpaceExpectation => ({ ...entry, countNote: text });
 
 export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Object.freeze({
   "corporate/huddle": local,
   "corporate/meeting": local,
-  "corporate/divisible": note({ displays: 2, network: "local-switching" },
-    "The reference design schedules three displays: the two halves and a shared front screen. A typical divisible room has one per half, and the third only where the halves also work together."),
+  "corporate/divisible": { displays: 2, network: "local-switching" },
   "corporate/training": { displays: 3, network: "local-switching" },
-  "corporate/town-hall": {
-    displays: 1,
-    network: "av-over-ip",
-    countNote: "The reference design is a reception-and-town-hall area with six displays; a town hall normally has one screen sized for the audience and repeats only at overflow.",
-    networkNote: "The reference design routes its displays from one local matrix; a larger town hall with overflow spaces shares the source over the network.",
-  },
+  "corporate/town-hall": { displays: 2, network: "av-over-ip" },
   "corporate/reception": { displays: 2, network: "local-switching" },
   "corporate/operations": { displays: 20, network: "av-over-ip" },
   "corporate/campus": { displays: 12, network: "av-over-ip" },
@@ -50,11 +38,7 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
   "education/school-hall": { displays: 1, network: "hdbaset" },
   "education/simulation": { displays: 8, network: "local-switching" },
   "education/esports": { displays: 6, network: "av-over-ip" },
-  "education/campus": {
-    displays: 7,
-    network: "av-over-ip",
-    networkNote: "A building-wide learning commons shares content between floors over the network; the reference design is a single-floor matrix of seven zones.",
-  },
+  "education/campus": { displays: 7, network: "av-over-ip" },
 
   "government/chamber": { displays: 4, network: "local-switching" },
   "government/courtroom": { displays: 5, network: "local-switching" },
@@ -103,10 +87,8 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
   "venues/worship": { displays: 1, network: "hdbaset" },
   "venues/event": { displays: 4, network: "local-switching" },
 
-  "broadcast/studio": note({ displays: 2, network: "local-switching" },
-    "The reference design schedules one programme confidence display; a studio normally adds a preview view at the production desk so the operator sees the next shot as well as the live one."),
-  "broadcast/podcast": note({ displays: 2, network: "local-switching" },
-    "The reference design schedules one confidence monitor; a content studio normally adds a contributor or preview screen at the control position."),
+  "broadcast/studio": { displays: 2, network: "local-switching" },
+  "broadcast/podcast": { displays: 2, network: "local-switching" },
   "broadcast/gallery": { displays: 6, network: "local-switching" },
   "broadcast/newsroom": { displays: 8, network: "local-switching" },
   "broadcast/edit-review": { displays: 2, network: "local-switching" },

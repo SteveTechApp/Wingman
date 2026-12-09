@@ -265,8 +265,8 @@ states is one they trust by mistake.
   facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
   discovery environment a display count and a network family, because the rest of
   the room is already written in the design and a second copy would drift.
-  `spaceExpectationFit` compares those two with the design; a difference needs a
-  stated reason, a reason on a matching design fails the spec, and the design is
+  `spaceExpectationFit` compares those two with the design, and the design must
+  meet both. There are no exceptions: a mismatch fails the spec, and the design is
   fixed rather than only explained.
   [Narrative](docs/DISCOVERY.md#space-expectations)
 - Simplified Discovery reuses the primary and repeater screen answers when

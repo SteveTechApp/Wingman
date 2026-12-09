@@ -742,12 +742,18 @@ fact is a copy that can drift.
 
 `spaceExpectationFit` compares the declared count and family with the design the
 Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every
-environment with a reference design needs an entry, a difference needs a stated
-reason, and a reason left on a design that now matches fails. A difference is a
-last resort. Where the nearest authored design stood for another room, the space
-got its own design in `roomTemplatesSpaces.ts` instead of a note: the production
-gallery, the newsroom, the corporate campus, remote-site monitoring, the retail
-estate and the reception lobby.
+environment with a reference design needs an entry, and the design must meet both
+facts. There are no exceptions. A mismatch fails the spec, and the design is
+fixed rather than explained away in prose. Where the nearest authored design
+stood for another room, the space got its own design in `roomTemplatesSpaces.ts`:
+the production gallery, the newsroom, the corporate campus, remote-site
+monitoring, the retail estate and the reception lobby.
+
+The same rule fixed five designs that started beside the wrong room: the town hall
+now has an audience screen and a lobby repeat over the network, the divisible
+boardroom one screen per half, the interview studio and podcast room a preview
+display beside the programme monitor, and the library commons now runs over the
+network across two floors.
 
 ## Source quantities
 

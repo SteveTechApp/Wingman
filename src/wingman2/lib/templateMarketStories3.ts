@@ -6,7 +6,7 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
     situation:
       "The studio produces podcasts and video content for clients, but today the cameras are recorded separately and the audio is synced in editing, which doubles post-production time and loses spontaneity.",
     roomInUse: [
-      "The presenters take their seats and the producer checks the two camera views on the confidence monitor.",
+      "The presenters take their seats and the producer checks the two camera views on the preview display while the programme monitor shows the recording.",
       "Recording starts with close-miked speech and the producer selecting the active camera.",
       "The producer switches to the wide camera for a two-person discussion.",
       "The session ends and the recorded programme is ready for editing with synchronised audio.",
@@ -71,25 +71,25 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
   },
   "corporate-reception-townhall-networkhd100": {
     requirement:
-      "We need the reception and all-hands area to show corporate information daily and route an approved event programme to selected screens for town halls.",
+      "We need the all-hands area to show corporate information daily and send an approved event programme to the audience screen and the lobby overflow repeat during a town hall.",
     situation:
-      "The area doubles as the company's front door and its town-hall venue. Today reception has its own screen and events use a portable projector, so the two never work as one space and setup takes too long.",
+      "The company holds all-hands meetings in the largest room it has and seats the extra attendees in the lobby, where they currently see nothing. The room screen and the lobby screen are not connected, so staff run a second laptop and a temporary link for every meeting.",
     roomInUse: [
-      "Reception screens run the standard corporate information loop through the working day.",
-      "Before a town hall the facilities team recalls the event preset and the all-hands screens switch to the event programme.",
-      "A presenter connects at the presentation point and their content appears on the event screens.",
-      "After the event the reception screens return to their normal content.",
+      "The audience screen runs the standard corporate information loop through the working day.",
+      "Before a town hall the facilities team recalls the event preset and both screens switch to the event programme.",
+      "A presenter connects at the presentation point and their content appears on the audience screen and the lobby repeat.",
+      "After the event both screens return to their normal content.",
     ],
     successLooksLike: [
-      "Reception looks professional every day without staff intervention.",
-      "Town halls use the installed screens instead of a portable projector.",
-      "Event and reception content never mix unexpectedly.",
+      "The audience screen shows the standard content every day without staff intervention.",
+      "Overflow guests in the lobby see and hear the same event as the room.",
+      "Event and everyday content never mix unexpectedly.",
       "Speech is clear across the all-hands area for presenters and Q&A.",
     ],
     customerDecisions: [
-      "Confirm the reception content and who maintains it.",
+      "Confirm the everyday content and who maintains it.",
       "Decide the event layout and whether a camera or mixer is needed for hybrid town halls.",
-      "Agree the switching permissions between reception and event modes.",
+      "Agree which spaces repeat the event and who can start the event preset.",
     ],
   },
   "corporate-training-suite-matrix-uc": {
@@ -117,9 +117,9 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
   },
   "education-library-learning-commons-networkhd100": {
     requirement:
-      "We need the library to show opening information, room status and event content on seven screens around the entrance and circulation areas, while group-room work stays private.",
+      "We need the library to show opening information, room status and event content on seven screens across both floors of the entrance and circulation areas, while group-room work stays private.",
     situation:
-      "The learning commons is a shared study space, and students need to know which group rooms are free and what is happening on site. Today information is on a noticeboard and screens show a fixed welcome slide.",
+      "The learning commons is a shared study space spread over two floors, and students need to know which group rooms are free and what is happening on site. Today information is on a noticeboard and screens show a fixed welcome slide.",
     roomInUse: [
       "The library opens and the screens show the standard opening information and room-status board.",
       "Students check the circulation screens for free group rooms and event times.",

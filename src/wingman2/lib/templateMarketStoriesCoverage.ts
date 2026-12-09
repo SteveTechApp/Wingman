@@ -78,7 +78,7 @@ export const COVERAGE_MARKET_STORIES: Record<string, TemplateMarketStory> = {
     ["Passengers can read current information from the agreed waiting positions.", "Public screens do not expose operational or restricted information.", "AV faults do not affect signalling, PA or evacuation systems."],
     ["Who owns information freshness and what fallback is required?", "Which languages, accessibility provisions and protected display positions are needed?"]),
   "broadcast-interview-production-studio": story(
-    "We need an operator to capture a two-person interview using presenter and guest cameras, a single programme monitor and a separately mixed microphone feed.",
+    "We need an operator to capture a two-person interview using presenter and guest cameras, a programme monitor, a preview display and a separately mixed microphone feed.",
     "Interviews currently use one camera and inconsistent computer audio. A controlled room should provide repeatable camera selection, close microphone capture and synchronised recording without implying a complete broadcast studio.",
     ["The operator checks camera framing, exposure and both microphone inputs.", "Presenter or guest camera is selected for the recorded programme.", "The operator reviews synchronisation and saves the recording under the agreed retention policy."],
     ["The recording contains the intended selected camera picture.", "Both voices are clean and synchronised with the video.", "Programme monitoring and headphone listening do not create recording feedback."],
