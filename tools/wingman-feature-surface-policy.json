@@ -85,6 +85,7 @@
     "src/wingman2/components/TemplateCompletionChecklist.tsx": "Reusable completeness presentation for a future template review tab; templateCompletionChecklistTab regression protects rendering.",
     "src/wingman2/lib/competitorMatchDecisionSnapshot.ts": "Competitor decision snapshot CLI and regression fixture builder.",
     "src/wingman2/lib/scenarioValidation.ts": "Behavioural recommendation scenario test harness.",
+    "src/wingman2/lib/spaceExpectations.ts": "Reference-design check only: spaceExpectations.test.ts compares each discovery environment's declared display count and network with the design that starts it. No product surface imports it, so the room facts stay in one place.",
     "src/wingman2/lib/templateCompletionChecklist.ts": "Template coverage scorecard CLI and checklist tests consume it.",
     "src/wingman2/lib/templateRealismAuditEntry.ts": "Bundled dynamically by tools/check-template-realism.mjs.",
     "src/wingman2/lib/testHelpers/fullProductIndexRecords.ts": "Full product fixtures for catalogue and recommendation tests.",

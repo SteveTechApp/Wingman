@@ -730,6 +730,25 @@ Prefer fewer add-ons, then fewer sources sharing a switcher input.
 
 [SW-620-TX-W](https://www.wyrestorm.com/global/product/sw-620-tx-w/) · [SW-640L-TX-W](https://www.wyrestorm.com/product/sw-640l-tx-w/) · [SW-660-TX-W](https://www.wyrestorm.com/product/sw-660-tx-w/) · [MX-0402-MST v2](https://www.wyrestorm.com/product/mx-0402-mst-v2/) · [MX-0403-H3-MST](https://www.wyrestorm.com/blog/mx-0403-h3-mst-conference-switcher/)
 
+## Space expectations
+
+A room type is the first thing a rep knows, so the reference design offered for
+it has to be the right room. `SPACE_EXPECTATIONS` in
+`src/wingman2/lib/spaceExpectations.ts` declares just the two facts that can be
+compared with a design: how many displays a typical space of that type needs,
+and which network family it uses. The size, sources, audio, control and layout
+are already written in the design, so they are not restated — a second copy of a
+fact is a copy that can drift.
+
+`spaceExpectationFit` compares the declared count and family with the design the
+Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every
+environment with a reference design needs an entry, a difference needs a stated
+reason, and a reason left on a design that now matches fails. A difference is a
+last resort. Where the nearest authored design stood for another room, the space
+got its own design in `roomTemplatesSpaces.ts` instead of a note: the production
+gallery, the newsroom, the corporate campus, remote-site monitoring, the retail
+estate and the reception lobby.
+
 ## Source quantities
 
 In Simplified Discovery the source-device question comes before the estimated

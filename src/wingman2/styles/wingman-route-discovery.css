@@ -310,6 +310,7 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview__fit li::mar
   color: var(--wm-ref-aqua);
 }
 
+
 html[data-wingman-route="discovery"] .wm-discovery-template-preview__diagram {
   padding: clamp(16px, 2vw, 25px);
   border: 1px solid var(--wm-ref-border);

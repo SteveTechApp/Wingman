@@ -1,6 +1,7 @@
 import { extraRoomDesigns } from "./roomTemplatesExtra";
 import { emergencyRoomDesigns } from "./roomTemplatesEmergency";
 import { marketCoverageDesigns } from "./roomTemplatesMarketCoverage";
+import { spaceRoomDesigns } from "./roomTemplatesSpaces";
 import { createDeploymentTemplate, type RoomConcept, type RoomDeploymentDesign } from "./roomTemplateDeployment";
 import type { TemplateApplicationProfile } from "./templateApplicationProfiles";
 import type { TemplateMarketStory } from "./templateMarketStories";
@@ -972,4 +973,4 @@ const roomDesigns: RoomDeploymentDesign[] = [
   },
 ];
 
-export const roomTemplates: RoomTemplate[] = [...roomDesigns, ...extraRoomDesigns, ...emergencyRoomDesigns, ...marketCoverageDesigns].map(createDeploymentTemplate);
+export const roomTemplates: RoomTemplate[] = [...roomDesigns, ...extraRoomDesigns, ...emergencyRoomDesigns, ...marketCoverageDesigns, ...spaceRoomDesigns].map(createDeploymentTemplate);

@@ -261,6 +261,14 @@ states is one they trust by mistake.
   Request Decoder uses customer wording to classify the application. Its
   follow-up questions cannot count as evidence for the handoff.
   [Narrative](docs/DISCOVERY.md#presentation-switcher-qualification)
+- A reference design is checked against the space it stands for, and only the two
+  facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
+  discovery environment a display count and a network family, because the rest of
+  the room is already written in the design and a second copy would drift.
+  `spaceExpectationFit` compares those two with the design; a difference needs a
+  stated reason, a reason on a matching design fails the spec, and the design is
+  fixed rather than only explained.
+  [Narrative](docs/DISCOVERY.md#space-expectations)
 - Simplified Discovery reuses the primary and repeater screen answers when
   the video feed count or range follows from them. A range is provisional
   equipment sizing. Walls and blended projection can need a separate total.

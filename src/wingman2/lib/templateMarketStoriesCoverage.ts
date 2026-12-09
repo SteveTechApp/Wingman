@@ -101,4 +101,40 @@ export const COVERAGE_MARKET_STORIES: Record<string, TemplateMarketStory> = {
     ["The resident connects the approved work laptop to the room bar.", "The meeting platform selects the bar as its camera and USB audio device.", "The resident shares documents and disconnects the laptop when the call finishes."],
     ["The far-end participants see the intended framing and hear clear speech.", "One active USB audio device avoids competing microphones and speakers.", "Work content remains within the employer-approved laptop and meeting platform."],
     ["Does the work laptop support the required USB-C video and host functions?", "What camera privacy, acoustic separation and approved meeting-platform rules apply?"]),
+  "broadcast-production-gallery-networkhd600": story(
+    "We need the gallery to see every camera, playback and graphics feed at once, and each operator to keep their own preview and programme picture while the programme runs.",
+    "The gallery currently watches one programme monitor and calls camera changes by voice alone. A three-desk gallery needs a multiview wall and per-desk monitoring fed from the same sources the director sees, without a second routing system.",
+    ["The director opens the multiview wall before the bulletin and places each camera in its own window.", "An operator sends playback and graphics to the desk monitors while the programme runs.", "After the recording, the team replays the finished programme on the wall to agree the next show's changes."],
+    ["Every camera, playback and graphics source is visible on the wall at the same time.", "Each desk keeps its own preview and programme picture through a live cut.", "A recorded programme can be reviewed in the gallery without touching the production routing."],
+    ["Which feeds must the multiview wall carry, and how many windows does the director need?", "Who operates each desk, and may any feed be withheld from a desk?"]),
+  "broadcast-newsroom-networkhd500": story(
+    "We need the whole newsroom floor to see the live programme, the rolling feeds and the assignment board from any desk, without asking an engineer to change a screen.",
+    "The newsroom shares one television on the far wall and staff walk over to read the assignment board. The refurbishment adds screens around the floor, and the newsroom computer system should choose what each one shows.",
+    ["The news editor opens the assignment board on the screens facing the desk groups.", "A live feed is sent to the screens beside the duty desk when a story breaks.", "The programme plays on the wall screens so anyone on the floor can follow the broadcast."],
+    ["Every desk can read at least one screen without leaving its seat.", "The newsroom system can change any screen without a site visit.", "A single screen failure does not take the rest of the newsroom display set down."],
+    ["Which screens follow the newsroom system, and which stay on one fixed feed?", "Who may push a live feed to the open floor, and what must never appear there?"]),
+  "corporate-campus-distribution-networkhd500": story(
+    "We need the all-hands programme and the corporate information channel on screens across three floors, while each meeting room keeps its own laptop input and local control.",
+    "Each floor currently runs its own players and a meeting cannot be shown upstairs without moving a laptop. The estate needs one head-end source set that every floor can follow, over the building's existing cabling.",
+    ["The communications team starts an all-hands programme from the central rack.", "A floor manager chooses the all-hands feed for the collaboration zones on that floor.", "A meeting room uses its own laptop input without touching the shared sources."],
+    ["The same programme reaches every floor at the same moment.", "A room keeps its local input and control while the shared sources are available.", "A floor can be isolated for maintenance without stopping the other floors."],
+    ["Who may publish to the shared sources, and which rooms must follow them?", "Which network owns the AV traffic, and what multicast configuration is agreed?"]),
+  "energy-remote-site-monitoring-networkhd500": story(
+    "We need the approved dashboards and camera views from two remote sites on eight displays in our central room, with each site's alarms and local sound left on its own systems.",
+    "Each site is watched locally today, and a second site would need a second person. The central room can watch both sites if approved display feeds cross the site network and nothing else does.",
+    ["The morning shift brings up the dashboards for both sites on the monitoring displays.", "An operator sends one site's camera view to a larger display during an incident.", "The operator returns every display to its normal site layout before handover."],
+    ["Four displays per site show the approved dashboards and camera views.", "Site alarms and local sound continue to work if the AV link is lost.", "A route change in the monitoring room never reaches a site's control system."],
+    ["Which feeds may leave each site, and who approves them?", "What network path, bandwidth and recovery time does each site accept?"]),
+  "retail-estate-networkhd500": story(
+    "We need the same promotions on eight screens in each of three stores, with a local schedule for opening hours and no store staff able to change the approved content.",
+    "Each store currently loads its own players by hand and campaigns start on different days. Head office needs to publish once and still let a store keep its own opening hours.",
+    ["Head office publishes the seasonal promotion to all three stores.", "A store player keeps the local opening-hours content running before trading starts.", "A store manager checks the screens at opening and reports a blank screen through the usual process."],
+    ["All three stores show the new promotion on the same day.", "Each store keeps its own schedule without a visit from head office.", "A store that loses its network link keeps showing its last approved content."],
+    ["Who approves content, and may a store change anything locally?", "What should each store show when the central system cannot reach it?"]),
+  "corporate-reception-welcome-matrix": story(
+    "We need visitors to see a welcome screen behind the reception desk and the day's announcements above the waiting seats, with staff doing nothing but answering the desk.",
+    "The lobby currently has one screen showing a generic loop and a printed notice stand. The new reception should greet visitors with approved content and repeat building announcements without a separate audio system.",
+    ["The signage player shows the morning welcome to arrivals at the desk.", "A building announcement takes over both screens for the duration of the message.", "The screens return to the normal welcome and information loop after the announcement."],
+    ["A visitor arriving at the desk sees a current welcome message.", "Announcements override the loop on both screens without a staff action.", "The lobby stays quiet because the screens carry no sound."],
+    ["Who releases the announcement feed, and how does it override the schedule?", "What content is approved for the lobby and who updates it?"]),
 };
