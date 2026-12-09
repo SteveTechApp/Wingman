@@ -4748,12 +4748,6 @@ html[data-wingman-ui-mode="guided"] .wingman-workspace {
   width: 100% !important;
   max-width: none !important;
   margin-left: 0 !important;
-  zoom: 0.9;
-}
-/* Keep the scrollable workspace at full viewport height after scaling. */
-html[data-wingman-ui-mode="guided"]:not([data-wingman-route="dashboard"]) .wingman-workspace {
-  max-height: none;
-  height: calc(100dvh / 0.9);
 }
 html[data-wingman-ui-mode="guided"] .wingman-mobile-nav-button {
   display: inline-flex !important;
