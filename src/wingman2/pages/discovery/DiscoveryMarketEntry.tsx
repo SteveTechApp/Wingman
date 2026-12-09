@@ -18,7 +18,7 @@ type Props = {
   marketId: string;
   environmentId: string;
   onMarketChange: (marketId: string) => void;
-  onEnvironmentSelect: (environmentId: string, suggestedApplication?: string, description?: string, marketId?: string) => void;
+  onEnvironmentSelect: (environmentId: string, suggestedApplication?: string, description?: string, marketId?: string, designId?: string) => void;
   onCancel?: () => void;
 };
 
@@ -94,8 +94,8 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
     <DiscoveryTemplatePreview guide={previewGuide} market={preview.market}
       alternatives={getDiscoveryRoomGuideAlternatives(preview.market.id, preview.environment.id)}
       onBack={() => setPreview(undefined)}
-      onUse={() => {
-        onEnvironmentSelect(preview.environment.id, preview.environment.suggestedApplication, undefined, preview.market.id);
+      onUse={(designId) => {
+        onEnvironmentSelect(preview.environment.id, preview.environment.suggestedApplication, undefined, preview.market.id, designId);
         setPreview(undefined);
       }} />
   );

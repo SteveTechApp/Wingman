@@ -99,4 +99,13 @@ describe("space expectations", () => {
     }
     expect(undeclared).toEqual([]);
   });
+
+  it("starts the meeting walk from the second design once a rep picks it", () => {
+    const primary = getDiscoveryRoomGuide("corporate", "meeting")!;
+    const chosen = getDiscoveryRoomGuide("corporate", "meeting", "corporate-boardroom-laptop-first-matrix")!;
+    expect(chosen.template.id).toBe("corporate-boardroom-laptop-first-matrix");
+    expect(chosen.template.id).not.toBe(primary.template.id);
+    const outputs = chosen.template.concept?.outputs ?? [];
+    expect(outputs.reduce((total, output) => total + output[1], 0)).toBe(2);
+  });
 });

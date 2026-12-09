@@ -317,7 +317,8 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const marketId = wmDiscoveryAnswerToText(answers.market);
   const environmentId = wmDiscoveryAnswerToText(answers.environment);
   const expertSurvey = !isGuided && !isTemplateAuthoring && !builderActive;
-  const roomGuide = useDiscoveryRoomGuide(isGuided, marketId, environmentId);
+  const roomDesignId = wmDiscoveryAnswerToText(answers["room-design"]);
+  const roomGuide = useDiscoveryRoomGuide(isGuided, marketId, environmentId, roomDesignId);
   useEffect(() => {
     if (!isGuided) return;
     const settled = confirmedSteps.scale ? keepExplicitDiscoveryAnswer(answers, "scale") : answers;
@@ -931,7 +932,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     if (DISCOVERY_TEMPLATE_MARKET[nextMarket]) setTemplateDraftMarket(DISCOVERY_TEMPLATE_MARKET[nextMarket]);
   }
 
-  function updateEnvironment(nextEnvironment: string, description?: string, nextMarket = marketId) {
+  function updateEnvironment(nextEnvironment: string, description?: string, nextMarket = marketId, designId?: string) {
     const changingRoom = marketId !== nextMarket || environmentId !== nextEnvironment;
     const current = changingRoom
       ? clearUnchangedDiscoveryEnvironmentInference(answers, notes, confirmedSteps)
@@ -941,7 +942,10 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     const inferred = expertSurvey ? {
       answers: applyExpertDiscoveryRoomContext(current.answers, nextMarket, nextEnvironment), notes: current.notes,
     } : applyDiscoveryEnvironmentInference(current.answers, current.notes, nextMarket, nextEnvironment);
-    setAnswers({ ...inferred.answers, market: nextMarket, environment: nextEnvironment, "environment-detail": description ?? "" });
+    // The chosen design is kept with the answer that named it, so the walk, the
+    // brief and the saved project read the same reference design.
+    const chosenDesign = designId ?? (changingRoom ? "" : wmDiscoveryAnswerToText(answers["room-design"]));
+    setAnswers({ ...inferred.answers, market: nextMarket, environment: nextEnvironment, "environment-detail": description ?? "", "room-design": chosenDesign });
     setNotes(inferred.notes);
     if (DISCOVERY_TEMPLATE_MARKET[nextMarket]) setTemplateDraftMarket(DISCOVERY_TEMPLATE_MARKET[nextMarket]);
     setRoomPickerMarket(undefined);
@@ -1071,8 +1075,8 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
           marketId={roomPickerMarket ?? marketId}
           environmentId={roomPickerMarket === undefined || roomPickerMarket === marketId ? environmentId : ""}
           onMarketChange={setRoomPickerMarket}
-          onEnvironmentSelect={(id, _application, description, resultMarket) =>
-            updateEnvironment(id, description, resultMarket ?? roomPickerMarket ?? marketId)}
+          onEnvironmentSelect={(id, _application, description, resultMarket, designId) =>
+            updateEnvironment(id, description, resultMarket ?? roomPickerMarket ?? marketId, designId)}
         />
       ) : essentialCapture ? (
         <DiscoveryEssentialCapture roomGuide={roomGuide} roomLayout={roomLayout} savedMessage={savedMessage} savePending={savePending} questions={modeQuestions} answers={answers} notes={notes} onAnswersChange={setAnswers} onNotesChange={setNotes} onReviewAnswer={reviewAnswer}
