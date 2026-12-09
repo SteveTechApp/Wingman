@@ -203,6 +203,7 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
     space("simulation", "Simulation or specialist lab", "Check multiple workstations, live feeds and observation.", "av-over-ip", "single-room"),
     space("esports", "Esports or gaming lab", "Player stations, spectator screens and optional live production.", "av-over-ip", "single-room"),
     space("campus", "Campus-wide distribution", "Check shared sources, AV VLAN and IT ownership.", "av-over-ip", "building-wide"),
+    space("library", "Library or learning commons", "Check information screens, bookable rooms and event content across floors.", "av-over-ip", "building-wide"),
   ] },
   { id: "government", label: "Government & public sector", environments: [
     space("chamber", "Council or committee chamber", "Check speaker visibility, public feeds and recording.", "meeting-room", "single-room"),
@@ -224,7 +225,7 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   ] },
   { id: "manufacturing", label: "Manufacturing & logistics", environments: [
     space("production", "Production-floor visualisation", "Check operational data, viewing distance and zones.", "av-over-ip"),
-    space("operations", "Operations or control centre", "Check workstation routing and shared situational views.", "av-over-ip", "single-room"),
+    space("operations", "Operations or control centre", "Check workstation routing and shared situational views.", "hospitality", "single-room"),
     space("quality", "Quality or engineering room", "Check inspection sources and detailed display needs.", "meeting-room", "single-room"),
     space("warehouse", "Warehouse information displays", "Check content zones, schedules and source ownership.", "hospitality"),
   ] },
@@ -233,7 +234,7 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
     space("imaging", "Clinical imaging or case review room", "Share detailed images and agree who can see them.", "meeting-room", "single-room"),
     space("observation", "Clinical observation room", "Agree which live procedure feeds observers can view and where.", "av-over-ip", "single-room"),
     space("consultation", "Consultation or meeting room", "Check collaboration, privacy and device ownership.", "meeting-room", "single-room"),
-    space("coordination", "Coordination or command room", "Check shared operational views and availability.", "av-over-ip", "single-room"),
+    space("coordination", "Coordination or command room", "Check shared operational views and availability.", "hospitality", "single-room"),
     space("public", "Waiting-area information", "Check content zones and scheduling.", "hospitality", "single-venue-area"),
   ] },
   { id: "hospitality", label: "Hospitality & leisure", environments: [

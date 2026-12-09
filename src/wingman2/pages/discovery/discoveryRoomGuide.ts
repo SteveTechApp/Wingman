@@ -176,6 +176,7 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "education/simulation": ["education-simulation-suite-networkhd100", "teaching", "precision", "capture"],
   "education/esports": ["education-esports-media-lab-networkhd500", "operations", "capture", "production"],
   "education/campus": ["education-campus-distribution-networkhd500", "distribution"],
+  "education/library": ["education-library-learning-commons-networkhd100", "distribution", "signage"],
   "government/chamber": ["government-council-chamber-hybrid-streaming", "meeting", "capture"],
   "government/courtroom": ["government-courtroom-hearing-room-matrix", "precision", "capture", "hearing"],
   "government/briefing": ["government-emergency-briefing-room-networkhd500", "teaching", "meeting"],
@@ -273,11 +274,29 @@ export type DiscoveryRoomGuide = {
   questions: Readonly<Partial<Record<string, QuestionGuidance>>>;
 };
 
-export function getDiscoveryRoomGuide(marketId: string, environmentId: string): DiscoveryRoomGuide | undefined {
+/**
+ * A space starts from one reference design. Where a second design answers the
+ * same room without that room's starting assumption — a boardroom whose only
+ * source is a visiting laptop — it is listed here and the rep can preview it.
+ */
+const referenceAlternatives: Readonly<Record<string, readonly string[]>> = {
+  "corporate/meeting": ["corporate-boardroom-laptop-first-matrix"],
+};
+
+export function getDiscoveryRoomGuideAlternatives(marketId: string, environmentId: string): DiscoveryRoomGuide[] {
+  return (referenceAlternatives[`${marketId}/${environmentId}`] ?? [])
+    .map((templateId) => getDiscoveryRoomGuide(marketId, environmentId, templateId))
+    .filter((guide): guide is DiscoveryRoomGuide => Boolean(guide));
+}
+
+export function getDiscoveryRoomGuide(marketId: string, environmentId: string, chosenTemplateId?: string): DiscoveryRoomGuide | undefined {
   const environment = getDiscoveryEnvironment(marketId, environmentId);
   const reference = references[`${marketId}/${environmentId}`];
   if (!environment || !reference) return;
-  const [templateId, ...workflowNames] = reference;
+  const [primaryTemplateId, ...workflowNames] = reference;
+  const templateId = chosenTemplateId ?? primaryTemplateId;
+  const allowed = templateId === primaryTemplateId || (referenceAlternatives[`${marketId}/${environmentId}`] ?? []).includes(templateId);
+  if (!allowed) return;
   const template = roomTemplates.find(item => item.id === templateId);
   if (!template) return;
   return {

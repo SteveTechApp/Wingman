@@ -12,6 +12,8 @@ type Props = {
   market: DiscoveryMarket;
   onBack: () => void;
   onUse: () => void;
+  /** Second designs for the same room, where the room's starting design assumes something the room does not have. */
+  alternatives?: readonly DiscoveryRoomGuide[];
 };
 
 function ExampleEndpoints({ label, items }: { label: string; items: readonly ScheduleItem[] }) {
@@ -30,7 +32,7 @@ function ExampleEndpoints({ label, items }: { label: string; items: readonly Sch
   );
 }
 
-export function DiscoveryTemplatePreview({ guide, market, onBack, onUse }: Props) {
+export function DiscoveryTemplatePreview({ guide, market, onBack, onUse, alternatives = [] }: Props) {
   const preview = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -95,6 +97,23 @@ export function DiscoveryTemplatePreview({ guide, market, onBack, onUse }: Props
             {sources.length > 0 && destinations.length > 0 && <ArrowRight size={20} aria-hidden="true" />}
             {destinations.length > 0 && <ExampleEndpoints label="Destinations" items={destinations} />}
           </div>
+        </section>
+      )}
+
+      {alternatives.length > 0 && (
+        <section aria-labelledby="discovery-template-alternatives">
+          <h3 id="discovery-template-alternatives">Other design for this room</h3>
+          <ul>
+            {alternatives.map(alternative => (
+              <li key={alternative.template.id}>
+                <span>{alternative.template.name}</span>
+                <Link className="wm-discovery-template-preview__design-link"
+                  to={`${routeCatalogByKey.templates.path}/${alternative.template.id}?fromDiscoveryMarket=${encodeURIComponent(market.id)}`}>
+                  Review this design <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </section>

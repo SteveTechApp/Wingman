@@ -122,6 +122,13 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     roles: ["audience"],
     sources: ["computer"],
   },
+  "education/library": {
+    displays: 7,
+    network: "av-over-ip",
+    roles: ["signage"],
+    sources: ["feed", "media-player", "signage"],
+    capabilities: ["signage"],
+  },
   "education/campus": {
     displays: 7,
     network: "av-over-ip",
@@ -411,6 +418,22 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
   },
   "residential/home-office": local(["participant"], ["laptop"]),
 });
+
+export const DESIGN_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Object.freeze({
+  // A space's facts describe the reference design it starts from. A second
+  // reference for the same space carries its own, because a laptop-first
+  // boardroom has two screens, no room computer and one laptop source.
+  "corporate-boardroom-laptop-first-matrix": {
+    displays: 2,
+    network: "local-switching",
+    roles: ["participant"],
+    sources: ["laptop"],
+  },
+});
+
+export function designExpectation(templateId: string): SpaceExpectation | undefined {
+  return DESIGN_EXPECTATIONS[templateId];
+}
 
 export function spaceExpectation(marketId: string, environmentId: string): SpaceExpectation | undefined {
   return SPACE_EXPECTATIONS[`${marketId}/${environmentId}`];

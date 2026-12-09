@@ -3,7 +3,7 @@ import { DISCOVERY_MARKETS } from "../pages/discovery/discoveryMarketContext";
 import { getDiscoveryRoomGuide } from "../pages/discovery/discoveryRoomGuide";
 import { DISPLAY_ROLES, SOURCE_FAMILIES } from "./roomRoleVocabulary";
 import { roomTemplates } from "./roomTemplates";
-import { SPACE_CAPABILITIES, SPACE_EXPECTATIONS, spaceExpectation, spaceExpectationFit } from "./spaceExpectations";
+import { DESIGN_EXPECTATIONS, SPACE_CAPABILITIES, SPACE_EXPECTATIONS, spaceExpectation, spaceExpectationFit } from "./spaceExpectations";
 
 const referenced = DISCOVERY_MARKETS.flatMap((market) => market.environments
   .filter((environment) => getDiscoveryRoomGuide(market.id, environment.id))
@@ -54,6 +54,20 @@ describe("space expectations", () => {
       if (fit.missingCapabilities.length) mismatches.push(`${key}: design does not do ${fit.missingCapabilities.join(", ")} the space asks for`);
     }
     expect(mismatches).toEqual([]);
+  });
+
+  it("checks each second reference design against its own facts", () => {
+    const problems: string[] = [];
+    for (const [templateId, expectation] of Object.entries(DESIGN_EXPECTATIONS)) {
+      const template = roomTemplates.find(item => item.id === templateId);
+      if (!template) { problems.push(`${templateId}: no such design`); continue; }
+      const fit = spaceExpectationFit(expectation, template);
+      if (fit.displaysDiffer) problems.push(`${templateId}: ${fit.referenceDisplays} displays, ${fit.displays} declared`);
+      if (fit.networkDiffers) problems.push(`${templateId}: ${fit.referenceNetwork} design, ${fit.network} declared`);
+      if (fit.missingRoles.length) problems.push(`${templateId}: no ${fit.missingRoles.join(", ")} display`);
+      if (fit.missingSources.length) problems.push(`${templateId}: no ${fit.missingSources.join(", ")} source`);
+    }
+    expect(problems).toEqual([]);
   });
 
   it("fails a design that meets the count and network but serves another room", () => {
