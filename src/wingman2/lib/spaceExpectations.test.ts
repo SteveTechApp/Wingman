@@ -3,7 +3,10 @@ import { DISCOVERY_MARKETS } from "../pages/discovery/discoveryMarketContext";
 import { getDiscoveryRoomGuide } from "../pages/discovery/discoveryRoomGuide";
 import { DISPLAY_ROLES, SOURCE_FAMILIES } from "./roomRoleVocabulary";
 import { roomTemplates } from "./roomTemplates";
-import { DESIGN_EXPECTATIONS, SPACE_CAPABILITIES, SPACE_EXPECTATIONS, spaceExpectation, spaceExpectationFit } from "./spaceExpectations";
+import { ROOM_FACTS, SPACE_CAPABILITIES, spaceExpectation, spaceExpectationFit } from "./spaceExpectations";
+
+const spaceKeys = Object.keys(ROOM_FACTS).filter((key) => key.includes("/"));
+const designKeys = Object.keys(ROOM_FACTS).filter((key) => !key.includes("/"));
 
 const referenced = DISCOVERY_MARKETS.flatMap((market) => market.environments
   .filter((environment) => getDiscoveryRoomGuide(market.id, environment.id))
@@ -18,9 +21,10 @@ const fitFor = (key: string) => {
 describe("space expectations", () => {
   it("states a count, a network, display roles and source families for every space", () => {
     const missing = referenced.filter((key) => !spaceExpectation(...(key.split("/") as [string, string])));
-    const extra = Object.keys(SPACE_EXPECTATIONS).filter((key) => !referenced.includes(key));
+    const extra = spaceKeys.filter((key) => !referenced.includes(key));
     expect({ missing, extra }).toEqual({ missing: [], extra: [] });
-    for (const [key, expectation] of Object.entries(SPACE_EXPECTATIONS)) {
+    for (const key of spaceKeys) {
+      const expectation = ROOM_FACTS[key];
       expect(Object.keys(expectation).sort(), key).toEqual(
         expect.arrayContaining(["displays", "network", "roles", "sources"]),
       );
@@ -58,7 +62,8 @@ describe("space expectations", () => {
 
   it("checks each second reference design against its own facts", () => {
     const problems: string[] = [];
-    for (const [templateId, expectation] of Object.entries(DESIGN_EXPECTATIONS)) {
+    for (const templateId of designKeys) {
+      const expectation = ROOM_FACTS[templateId];
       const template = roomTemplates.find(item => item.id === templateId);
       if (!template) { problems.push(`${templateId}: no such design`); continue; }
       const fit = spaceExpectationFit(expectation, template);

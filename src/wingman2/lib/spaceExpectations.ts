@@ -42,7 +42,15 @@ export const SPACE_CAPABILITIES: readonly TemplateCapability[] = ["signage", "re
 const local = (roles: DisplayRole[], sources: SourceFamily[]): SpaceExpectation =>
   ({ displays: 1, network: "local-switching", roles, sources });
 
-export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Object.freeze({
+/**
+ * One map for every room the check compares. A space key (`market/environment`)
+ * states the facts its starting design must meet; a design id states the facts
+ * for a second design of the same space, which answers a different room and so
+ * carries its own count, roles and sources. A room is described once, under one
+ * key, and `spaceExpectationFit` compares those facts with the design's own
+ * declared roles, sources, count and transport.
+ */
+export const ROOM_FACTS: Readonly<Record<string, SpaceExpectation>> = Object.freeze({
   "corporate/huddle": local(["participant"], ["laptop"]),
   "corporate/meeting": {
     displays: 1,
@@ -417,12 +425,9 @@ export const SPACE_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Ob
     sources: ["feed", "media-player"],
   },
   "residential/home-office": local(["participant"], ["laptop"]),
-});
 
-export const DESIGN_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = Object.freeze({
-  // A space's facts describe the reference design it starts from. A second
-  // reference for the same space carries its own, because a laptop-first
-  // boardroom has two screens, no room computer and one laptop source.
+  // A second design for the meeting space: two screens, no room computer and
+  // one laptop source, so it is described here rather than in a second map.
   "corporate-boardroom-laptop-first-matrix": {
     displays: 2,
     network: "local-switching",
@@ -432,18 +437,42 @@ export const DESIGN_EXPECTATIONS: Readonly<Record<string, SpaceExpectation>> = O
 });
 
 export function designExpectation(templateId: string): SpaceExpectation | undefined {
-  return DESIGN_EXPECTATIONS[templateId];
+  return ROOM_FACTS[templateId];
 }
 
 export function spaceExpectation(marketId: string, environmentId: string): SpaceExpectation | undefined {
-  return SPACE_EXPECTATIONS[`${marketId}/${environmentId}`];
+  return ROOM_FACTS[`${marketId}/${environmentId}`];
 }
 
-const transportNetwork: Record<RoomTransport, SpaceNetwork> = {
+export const transportNetwork: Record<RoomTransport, SpaceNetwork> = {
   apollo: "local-switching", studio: "local-switching", hdbt: "hdbaset", pods: "hdbaset",
   matrix4: "local-switching", matrix8: "local-switching", hybrid: "local-switching",
   nhd100: "av-over-ip", nhd500: "av-over-ip", nhd600: "av-over-ip", wall: "video-wall",
 };
+
+/** The network family a design's transport gives it. */
+export function designNetwork(template: RoomTemplate): SpaceNetwork {
+  return transportNetwork[template.concept?.transport ?? "matrix4"];
+}
+
+const distributedHint = /across floors|building-wide|whole building|across the (site|campus|building)|multiple buildings|network boundaries|AV VLAN|central control|distribut/i;
+const localHint = /\bone room\b|\bsingle room\b|\bthis room\b|\bin the room\b/i;
+
+/**
+ * The purpose hint a rep reads and the network family of the design offered for
+ * it must agree. A hint that names a reach across a building cannot sit on a
+ * local switcher, and a hint that names one small room cannot sit on a
+ * distributed network.
+ */
+export function hintNetworkConflict(cue: string, coverage: string | undefined, network: SpaceNetwork): string | undefined {
+  if (distributedHint.test(cue) && network !== "av-over-ip") {
+    return `hint names a distributed reach but the design is ${network}`;
+  }
+  if ((localHint.test(cue) || coverage === "single-small-room") && network === "av-over-ip") {
+    return `hint names one small room but the design is ${network}`;
+  }
+  return undefined;
+}
 
 export type SpaceExpectationFit = {
   displays: number;

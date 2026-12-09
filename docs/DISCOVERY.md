@@ -733,15 +733,23 @@ Prefer fewer add-ons, then fewer sources sharing a switcher input.
 ## Space expectations
 
 A room type is the first thing a rep knows, so the reference design offered for
-it has to be the right room. `SPACE_EXPECTATIONS` in
+it has to be the right room. `ROOM_FACTS` in
 `src/wingman2/lib/spaceExpectations.ts` declares only the facts that can be
 compared with a design: how many displays a typical space of that type needs,
 which network family it uses, what its displays are for, what feeds them, and —
 only where the space's own label or cue settles it — which of the four
 capabilities the room owes: signage, recording, uc (a call system) and
-microphones. The size, audio, control and layout are already written in the
+microphones. The map is keyed by space (`market/environment`) for the design a
+space starts from, and by design id for a second design of the same space, so
+one room is described once and each design is checked against its own facts. The size, audio, control and layout are already written in the
 design, so they are not restated — a second copy of a fact is a copy that can
 drift.
+
+The purpose hint under the space name is checked against the same design.
+`hintNetworkConflict` fails a hint that names a reach across a building when
+the design is a local switcher, and a hint that names one small room when the
+design is distributed. A hint that promises more than the design delivers is a
+hint a rep cannot trust.
 
 `spaceExpectationFit` compares the declared count and family with the design the
 Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every

@@ -240,7 +240,7 @@ export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   { id: "hospitality", label: "Hospitality & leisure", environments: [
     space("sports", "Bar or sports venue", "Check simultaneous feeds, zones and staff control.", "hospitality", "single-venue-area"),
     space("restaurant", "Restaurant or dining area", "Guest screens, background music and staff control.", "hospitality", "single-venue-area"),
-    space("hotel", "Hotel or conference venue", "Check room changes, event sources and distribution.", "hospitality"),
+    space("hotel", "Hotel or conference venue", "Check room changes, event sources and staff reset.", "hospitality"),
     space("cinema", "Private cinema or screening room", "Film playback, the main screen and the cinema sound system.", "hospitality", "single-room"),
     space("guest", "Guest or public areas", "Check signage, entertainment and audio zones.", "hospitality"),
   ] },
@@ -324,7 +324,7 @@ const ENVIRONMENT_PHOTO_FALLBACKS: Record<string, string> = {
   "education/esports": "scene-education-esports-media-lab-networkhd500.jpg",
   "healthcare/imaging": "scene-healthcare-mdt-imaging-review-networkhd500.jpg",
   "healthcare/observation": "scene-healthcare-theatre-observation-networkhd500.jpg",
-  "hospitality/restaurant": "scene-hospitality-restaurant-bar-matrix-2.jpg",
+  "hospitality/restaurant": "scene-hospitality-restaurant-bar-matrix-3.jpg",
   "hospitality/cinema": "scene-hospitality-private-cinema-screening-room-matrix.jpg",
   "retail/menu-boards": "scene-retail-qsr-menu-boards-networkhd100.jpg",
   "venues/worship": "scene-worship-small-sanctuary-hdbaset.jpg",
