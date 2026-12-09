@@ -318,7 +318,7 @@ const ENVIRONMENT_PHOTO_FALLBACKS: Record<string, string> = {
   "corporate/huddle": "scene-corporate-huddle-apollo.jpg",
   "corporate/divisible": "discovery-boardroom-v2.jpg",
   "corporate/training": "photo-flexible-learning.jpg",
-  "corporate/reception": "scene-corporate-reception-townhall-networkhd100.jpg",
+  "corporate/reception": "scene-corporate-reception-welcome-matrix.jpg",
   "education/school-hall": "scene-education-school-hall-hdbaset-projector.jpg",
   "education/esports": "scene-education-esports-media-lab-networkhd500.jpg",
   "healthcare/imaging": "scene-healthcare-mdt-imaging-review-networkhd500.jpg",

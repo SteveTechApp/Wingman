@@ -166,7 +166,7 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "corporate/meeting": ["corporate-teams-room-medium-apollo", "meeting"],
   "corporate/divisible": ["corporate-boardroom-networkhd500", "meeting", "divisible"],
   "corporate/training": ["corporate-training-suite-matrix-uc", "meeting", "teaching"],
-  "corporate/town-hall": ["corporate-reception-townhall-networkhd100", "distribution", "teaching", "capture", "hall"],
+  "corporate/town-hall": ["corporate-townhall-audience-overflow-networkhd100", "distribution", "teaching", "capture", "hall"],
   "corporate/reception": ["corporate-reception-welcome-matrix", "signage"],
   "corporate/operations": ["control-room-security-operations-networkhd600", "operations"],
   "corporate/campus": ["corporate-campus-distribution-networkhd500", "distribution"],

@@ -69,7 +69,7 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
       "Agree the acoustic study and array design with the specialist audio contractor.",
     ],
   },
-  "corporate-reception-townhall-networkhd100": {
+  "corporate-townhall-audience-overflow-networkhd100": {
     requirement:
       "We need the all-hands area to show corporate information daily and send an approved event programme to the audience screen and the lobby overflow repeat during a town hall.",
     situation:

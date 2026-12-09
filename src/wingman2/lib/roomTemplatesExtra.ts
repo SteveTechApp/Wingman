@@ -2,7 +2,7 @@ import type { RoomDeploymentDesign } from "./roomTemplateDeployment";
 
 export const extraRoomDesigns: RoomDeploymentDesign[] = [
   {
-    id: "corporate-reception-townhall-networkhd100",
+    id: "corporate-townhall-audience-overflow-networkhd100",
     name: "Town Hall — Audience Screen and Overflow Repeat",
     vertical: "Corporate",
     space: "A 20m × 15m all-hands area with a front audience screen and a lobby repeat for overflow, beyond one rack's cable limit.",
