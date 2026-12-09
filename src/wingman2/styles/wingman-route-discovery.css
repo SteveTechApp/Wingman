@@ -246,6 +246,31 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview__design-name
   line-height: 1.45;
 }
 
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs legend {
+  margin-bottom: 6px;
+  color: var(--wm-ref-copy);
+  font-size: 0.85rem;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs input {
+  margin-top: 2px;
+}
+
 html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions {
   display: flex;
   flex-wrap: wrap;
