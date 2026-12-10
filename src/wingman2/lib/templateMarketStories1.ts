@@ -231,27 +231,28 @@ export const STORY_PART_1: Record<string, import("./templateMarketStories").Temp
       "Agree the network boundary and security approval route for the AV fabric.",
     ],
   },
-  "venue-worship-overflow-networkhd500": {
+  "venue-auditorium-presentation-overflow-networkhd500": {
     requirement:
-      "We need the main hall and the overflow rooms, foyer and nursery to see the service programme — camera, lyrics or announcements — with audio that is delayed correctly for each space.",
+      "We need the auditorium's main screen, side repeaters, stage confidence monitor and overflow room to show presentation, playback or a live stage camera, with each destination on its own picture.",
     situation:
-      "The venue fills the main hall on Sundays and overflows into adjacent rooms. Today those rooms receive a picture over a temporary link and audio through a portable speaker, which is never in sync and often inaudible.",
+      "The hall hosts talks, launches and recorded events. Today one projector feeds the main screen and the stage has no confidence view, so presenters cannot see their own slide and the overflow room receives nothing.",
     roomInUse: [
-      "The production team selects the live camera programme for the main hall screens before the service.",
-      "Overflow, foyer and nursery receive the same programme at their own levels, with delay aligned to the main PA.",
-      "Lyrics and announcement content are switched in as the service moves through its order.",
-      "After the service the system returns to the standard welcome display.",
+      "The house team puts the presentation on the main screen and side repeaters before doors open.",
+      "The confidence monitor shows the current slide to the presenter at the stage.",
+      "A live stage camera takes the repeaters during a demonstration.",
+      "The overflow room receives the programme, and the recording system takes its feed in the control room.",
+      "After the event the screens return to the venue welcome display.",
     ],
     successLooksLike: [
-      "Overflow congregations hear and see the service in sync with the main hall.",
-      "The nursery gets a controlled, appropriate feed with its own volume.",
-      "The production team changes sources without leaving the booth.",
-      "The system uses the existing building routes without new disruptive cabling.",
+      "Every seat and the overflow room see a sharp picture.",
+      "The presenter sees the current slide without turning round.",
+      "Each destination can hold its own picture.",
+      "Lip sync is correct at the stage, the side seats and the overflow room.",
     ],
     customerDecisions: [
-      "Confirm what each overflow space is allowed to show and at what volume.",
-      "Decide who operates the system on Sundays and what training they need.",
-      "Agree the camera and vision mixer arrangements upstream of the AV system.",
+      "Which destinations need their own picture, and which always mirror the main screen?",
+      "Where does the recording system take its feed, and what is recorded?",
+      "Who operates the room, and what training do they need?",
     ],
   },
   "transport-operations-signage": {

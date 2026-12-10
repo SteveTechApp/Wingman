@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { routeCatalogByKey } from "../../app/routeCatalog";
@@ -11,7 +11,10 @@ type Props = {
   guide: DiscoveryRoomGuide;
   market: DiscoveryMarket;
   onBack: () => void;
-  onUse: () => void;
+  /** The walk starts from the design the rep picked here, so the choice is passed back. */
+  onUse: (designId: string) => void;
+  /** Second designs for the same room, where the room's starting design assumes something the room does not have. */
+  alternatives?: readonly DiscoveryRoomGuide[];
 };
 
 function ExampleEndpoints({ label, items }: { label: string; items: readonly ScheduleItem[] }) {
@@ -30,18 +33,21 @@ function ExampleEndpoints({ label, items }: { label: string; items: readonly Sch
   );
 }
 
-export function DiscoveryTemplatePreview({ guide, market, onBack, onUse }: Props) {
+export function DiscoveryTemplatePreview({ guide, market, onBack, onUse, alternatives = [] }: Props) {
   const preview = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [selectedId, setSelectedId] = useState(guide.template.id);
   useEffect(() => {
     preview.current?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
   }, []);
 
-  const { template } = guide;
+  const designs = [guide, ...alternatives];
+  const active = designs.find(design => design.template.id === selectedId) ?? guide;
+  const { template } = active;
   const outcomes = template.story?.successLooksLike.slice(0, 4) ?? [];
   const customerDecisions = template.story?.customerDecisions ?? [];
-  const checks = (customerDecisions.length ? customerDecisions : guide.equipmentChecks).slice(0, 3);
+  const checks = (customerDecisions.length ? customerDecisions : active.equipmentChecks).slice(0, 3);
   const sources = template.concept?.sources ?? [];
   const destinations = template.concept?.outputs ?? [];
   const templateUrl = `${routeCatalogByKey.templates.path}/${template.id}?fromDiscoveryMarket=${encodeURIComponent(market.id)}`;
@@ -57,8 +63,28 @@ export function DiscoveryTemplatePreview({ guide, market, onBack, onUse }: Props
           <p className="wm-discovery-template-preview__market">{market.label}</p>
           <h2 id="discovery-template-match" ref={heading} tabIndex={-1}>{guide.roomLabel}</h2>
           <p className="wm-discovery-template-preview__design-name">{template.name}</p>
+          {designs.length > 1 && (
+            <fieldset className="wm-discovery-template-preview__designs">
+              <legend>Choose the design for this room</legend>
+              {designs.map(design => (
+                <label key={design.template.id}>
+                  <input
+                    type="radio"
+                    name="discovery-room-design"
+                    value={design.template.id}
+                    checked={design.template.id === active.template.id}
+                    onChange={() => setSelectedId(design.template.id)}
+                  />
+                  <span>
+                    <strong>{design.template.name}</strong>
+                    <small className="wm-ui-copy block">{design.template.summary}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="wm-discovery-template-preview__actions">
-            <button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-use-template" onClick={onUse}>
+            <button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-use-template" onClick={() => onUse(active.template.id)}>
               Use this template <ArrowRight size={16} aria-hidden="true" />
             </button>
             <Link className="wm-discovery-template-preview__design-link" to={templateUrl}>

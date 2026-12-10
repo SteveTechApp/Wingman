@@ -3152,6 +3152,131 @@ html[data-wingman-route="templates"] .wm-solution-card-grid {
   scrollbar-gutter: stable;
 }
 
+/* The library layout sheet loads after this one and repeats the page prefix, so
+   it returns the page, browser and card grid to the document flow; the shared
+   frame rule also pins every page host to height:auto !important. On a tall,
+   wide screen the library is a workspace: lift that frame rule on this page
+   only and bound the card column, so the chrome stays put and the cards get
+   the one scrollbar. Narrow or short screens cannot show a whole card in that
+   column, so they keep the natural page flow and a page scrollbar instead. */
+html[data-wingman-route="templates"] .wingman-app-main > .wingman-page-host:has(.wm-templates-page) {
+  padding: 8px 12px 10px !important;
+}
+
+/* The custom-template builder is the discovery page on this route, so it does
+   not get the discovery route's scroll rules. Let the app main scroll instead
+   of clipping Save and Cancel below the fold. */
+html[data-wingman-route="templates"] .wingman-app-main:has(.wm-discovery-capture-page) {
+  overflow-y: auto;
+}
+
+@media (min-width: 1200px) and (min-height: 860px) {
+  /* The shared frame rule pins every page host to the document flow with
+     !important (wingman-ui-consistency.css). Lift it for this page only, or
+     the card column cannot be bounded. */
+  html[data-wingman-route="templates"] .wingman-app-main > .wingman-page-host:has(.wm-templates-page) {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden;
+  }
+
+  /* The shared "More tools" strip sits after the page. In the fixed layout it
+     would fall below the page host's clipped edge, out of reach but still in
+     the tab order, so it is left out until the page scrolls on a small screen. */
+  html[data-wingman-route="templates"] .wingman-app-main > .wingman-page-host:has(.wm-templates-page) > .wm-feature-journey {
+    display: none;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page .wm-template-browser {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    align-content: stretch;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page
+    > .wm-template-browser
+    > section.wm-template-results.wm-section-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page
+    .wm-template-results-heading,
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page
+    .wm-template-source-filter,
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page
+    .wm-template-results .wm-workflow-navigation {
+    flex: 0 0 auto;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page
+    .wm-template-results .wm-workflow-navigation {
+    margin: 0 0 8px;
+    padding: 4px;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page
+    .wm-template-results .wm-workflow-navigation button {
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: 0.72rem;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page
+    .wm-template-results > div:has(> .wm-solution-card-grid) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page .wm-solution-card-grid {
+    flex: 1 1 auto;
+    /* Auto rows collapsed to a quarter of the panel once the grid had a bounded
+       height; max-content keeps every card at the height of its own content. */
+    grid-auto-rows: max-content;
+    min-height: 0;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Short or narrow windows cannot show a whole card in a fixed column, so the
+   whole library page scrolls. The market filter keeps its own row when the
+   browser stacks it above the results. */
+@media (max-width: 1199px), (max-height: 859px) {
+  html[data-wingman-route="templates"] .wingman-app-main:has(.wm-templates-page) {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-wingman-route="templates"] .wingman-workspace main.wm-templates-page.wm-page .wm-template-browser {
+    grid-template-rows: auto auto;
+  }
+}
+
 html[data-wingman-route="templates"] .wm-solution-card {
   --template-accent: var(--wm-ref-aqua);
   position: relative;

@@ -733,12 +733,23 @@ Prefer fewer add-ons, then fewer sources sharing a switcher input.
 ## Space expectations
 
 A room type is the first thing a rep knows, so the reference design offered for
-it has to be the right room. `SPACE_EXPECTATIONS` in
-`src/wingman2/lib/spaceExpectations.ts` declares just the two facts that can be
+it has to be the right room. `ROOM_FACTS` in
+`src/wingman2/lib/spaceExpectations.ts` declares only the facts that can be
 compared with a design: how many displays a typical space of that type needs,
-and which network family it uses. The size, sources, audio, control and layout
-are already written in the design, so they are not restated — a second copy of a
-fact is a copy that can drift.
+which network family it uses, what its displays are for, what feeds them, and —
+only where the space's own label or cue settles it — which of the four
+capabilities the room owes: signage, recording, uc (a call system) and
+microphones. The map is keyed by space (`market/environment`) for the design a
+space starts from, and by design id for a second design of the same space, so
+one room is described once and each design is checked against its own facts. The size, audio, control and layout are already written in the
+design, so they are not restated — a second copy of a fact is a copy that can
+drift.
+
+The purpose hint under the space name is checked against the same design.
+`hintNetworkConflict` fails a hint that names a reach across a building when
+the design is a local switcher, and a hint that names one small room when the
+design is distributed. A hint that promises more than the design delivers is a
+hint a rep cannot trust.
 
 `spaceExpectationFit` compares the declared count and family with the design the
 Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every
@@ -750,20 +761,44 @@ the production gallery, the newsroom, the corporate campus, remote-site
 monitoring, the retail estate and the reception lobby.
 
 The same rule fixed five designs that started beside the wrong room: the town hall
-now has an audience screen and a lobby repeat over the network, the divisible
-boardroom one screen per half, the interview studio and podcast room a preview
-display beside the programme monitor, and the library commons now runs over the
-network across two floors.
+now has one audience screen sized for the room, the divisible boardroom one screen
+per half, the interview studio and podcast room a preview display beside the
+programme monitor, and the library commons now runs over the network across two
+floors.
+
+The town hall count follows the room, not the design. A 20m × 15m room seating
+60–100 staff puts the furthest seat about 18m from the screen, so one display
+about 5m wide keeps text legible and the side seats stay inside the viewing cone.
+A repeat in the lobby is a different space; when the customer asks for one, the
+rep captures it as its own destination with its own display count. That is why
+the expectation is one display and the design schedules one.
 
 A count and a network family cannot tell a room from a room that looks like it.
-Eleven spaces also state what their displays are for and what kind of source
-feeds them, using the small shared vocabularies in `roomRoleVocabulary.ts` — for
-example audience and overflow screens fed by a computer, a media player and
-signage. The design declares the same two lists, and `spaceExpectationFit`
-compares them, so a design that fits the count and the network but puts the
-wrong screens in the room fails the spec. A space that states no roles is not
-compared on them, which is why the lists are added only where the room type's own
-wording settles the answer.
+Every space therefore also states what its displays are for and what kinds of
+source feed them, using the small shared vocabularies in
+`roomRoleVocabulary.ts` — audience and overflow screens, for example, fed by a
+computer, a media player and signage. The design declares the same two lists, and
+`spaceExpectationFit` compares them both ways: a design that fits the count and
+the network but puts the wrong screens in the room fails the spec, and so does
+one that adds a role or a source family the space never named.
+
+The capability comparison is one way, because the cue is the rep's question and
+not a specification. A space that says "signage", "recording", "hybrid" or
+"microphones" owes that capability in its design; a space that says none of
+them is not compared on it, and a design may carry a capability the cue never
+named — a divisible boardroom has microphones whether its one-line cue mentions
+them or not. Reading the other direction would strip real rooms to the size of a
+prompt.
+
+Five facts are the whole check, and they are the ones a wrong room changes. Size,
+audio balance, control and layout stay in the design, because a copy of those is
+another thing to drift. Filling the two lists for every space is what moved the
+check from the scale of a room to the room itself: before it, a design that met
+the count and the network passed with no screens or sources of its own, and
+nothing said so. The capability comparison is narrower still: twenty of the
+sixty spaces have a cue that settles one, and the auditorium failed it, because
+its activity passed the programme to "the venue recording system" while its
+schedule held no capture path at all.
 
 ## Source quantities
 

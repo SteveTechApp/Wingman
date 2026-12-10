@@ -262,12 +262,23 @@ states is one they trust by mistake.
   follow-up questions cannot count as evidence for the handoff.
   [Narrative](docs/DISCOVERY.md#presentation-switcher-qualification)
 - A reference design is checked against the space it stands for, and only the
-  facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
-  discovery environment a display count and a network family, and adds the
-  display roles and source families where the room type's own wording settles
-  them. The rest of the room is already in the design, so it is not restated.
+  facts that can be compared are declared once, in `ROOM_FACTS`: a space key
+  (`market/environment`) gives its starting design a display count, a network
+  family, the display roles and the source families, and a design id gives a
+  second design for the same space its own — and, only where the space's own
+  label or cue settles it, which of the four capabilities the room owes:
+  signage, recording, uc and microphones. One map holds both, so a room is
+  described in one place and a second design cannot be checked against the
+  first design's facts. The count and the network catch a design at the wrong scale; the
+  roles and the families catch one at the right scale for a different room. The
+  capability is one way, because the cue is the rep's question rather than a
+  specification: a space that names one owes it, and a design may carry one the
+  cue never named. The rest of the room is already in the design, so it is not
+  restated.
   `spaceExpectationFit` compares every declared fact with the design, and the
-  design must meet all of them. There are no exceptions: a mismatch fails the
+  design must meet all of them. The purpose hint a rep reads is checked the same
+  way: `hintNetworkConflict` fails a hint that names a reach across a building
+  on a local design, and a hint that names one small room on a distributed one. There are no exceptions: a mismatch fails the
   spec, and the design is fixed rather than only explained.
   [Narrative](docs/DISCOVERY.md#space-expectations)
 - Simplified Discovery reuses the primary and repeater screen answers when

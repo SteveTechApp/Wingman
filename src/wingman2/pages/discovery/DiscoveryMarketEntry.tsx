@@ -8,7 +8,7 @@ import { templateImageFor } from "../../lib/templateImages";
 import { templateMatchesMarketFilter } from "../../lib/templateMarkets";
 import { DISCOVERY_MARKETS, DISCOVERY_TEMPLATE_MARKET, getDiscoveryMarket, photoForDiscoveryEnvironment, photoForDiscoveryMarket, RELATED_TEMPLATE_MARKETS } from "./discoveryMarketContext";
 import type { DiscoveryEnvironment, DiscoveryMarket } from "./discoveryMarketContext";
-import { getDiscoveryRoomGuide } from "./discoveryRoomGuide";
+import { getDiscoveryRoomGuide, getDiscoveryRoomGuideAlternatives } from "./discoveryRoomGuide";
 import { DiscoveryTemplatePreview } from "./DiscoveryTemplatePreview";
 
 type Props = {
@@ -18,7 +18,7 @@ type Props = {
   marketId: string;
   environmentId: string;
   onMarketChange: (marketId: string) => void;
-  onEnvironmentSelect: (environmentId: string, suggestedApplication?: string, description?: string, marketId?: string) => void;
+  onEnvironmentSelect: (environmentId: string, suggestedApplication?: string, description?: string, marketId?: string, designId?: string) => void;
   onCancel?: () => void;
 };
 
@@ -91,9 +91,11 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
   );
 
   if (preview && previewGuide) return (
-    <DiscoveryTemplatePreview guide={previewGuide} market={preview.market} onBack={() => setPreview(undefined)}
-      onUse={() => {
-        onEnvironmentSelect(preview.environment.id, preview.environment.suggestedApplication, undefined, preview.market.id);
+    <DiscoveryTemplatePreview guide={previewGuide} market={preview.market}
+      alternatives={getDiscoveryRoomGuideAlternatives(preview.market.id, preview.environment.id)}
+      onBack={() => setPreview(undefined)}
+      onUse={(designId) => {
+        onEnvironmentSelect(preview.environment.id, preview.environment.suggestedApplication, undefined, preview.market.id, designId);
         setPreview(undefined);
       }} />
   );

@@ -142,7 +142,8 @@ export function compileDiscoveryBrief({
     const marketId = wmDiscoveryAnswerToText(answers.market);
     const roomDecision = roomDecisionFromDiscovery(answers, marketId);
     const environmentId = wmDiscoveryAnswerToText(answers.environment);
-    const referenceTemplate = getDiscoveryRoomGuide(marketId, environmentId)?.template;
+    const chosenDesignId = wmDiscoveryAnswerToText(answers["room-design"]);
+    const referenceTemplate = getDiscoveryRoomGuide(marketId, environmentId, chosenDesignId || undefined)?.template;
     const marketLabel = getDiscoveryMarket(marketId)?.label ?? "";
     const environmentLabel = environmentId === "other"
       ? wmDiscoveryAnswerToText(answers["environment-detail"])

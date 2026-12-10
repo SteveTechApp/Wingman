@@ -12,6 +12,18 @@ type QuestionGuidance = {
 };
 const choices = (typical: string, ...options: string[]): QuestionGuidance => ({ typical, options });
 
+// A second design for a space answers a different room, so it can change what the
+// walk asks. Only the questions the design settles are overridden here; the rest
+// keep the space's own guidance. The key is the design id a rep picked.
+export const designWorkflows: Record<string, Record<string, QuestionGuidance>> = {
+  "corporate-boardroom-laptop-first-matrix": {
+    "source-device-workflows": choices("Confirm which laptop presents into the room bar. This design has no room computer, so the laptop is the only source.", "user-laptops"),
+    "primary-display": choices("Confirm the front display and the second screen this design carries, and whether they show the same picture or different ones.", "dual-large-flat-panels", "single-large-flat-panel"),
+    "uc-purpose": choices("Confirm that calls and content both come from the presenter's laptop through the room bar, with no separate room system.", "video-conferencing"),
+    usb: choices("Confirm the laptop runs the call and uses the room bar's camera, microphones and speakers over one USB connection.", "byod-byom"),
+  },
+};
+
 // Each workflow promotes governed questions into the short interview. The
 // canonical visibility rules still decide when their prerequisites are met.
 const workflows = {
@@ -166,16 +178,17 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "corporate/meeting": ["corporate-teams-room-medium-apollo", "meeting"],
   "corporate/divisible": ["corporate-boardroom-networkhd500", "meeting", "divisible"],
   "corporate/training": ["corporate-training-suite-matrix-uc", "meeting", "teaching"],
-  "corporate/town-hall": ["corporate-townhall-audience-overflow-networkhd100", "distribution", "teaching", "capture", "hall"],
+  "corporate/town-hall": ["corporate-townhall-audience-screen-networkhd100", "distribution", "teaching", "capture", "hall"],
   "corporate/reception": ["corporate-reception-welcome-matrix", "signage"],
   "corporate/operations": ["control-room-security-operations-networkhd600", "operations"],
   "corporate/campus": ["corporate-campus-distribution-networkhd500", "distribution"],
   "education/classroom": ["education-classroom-hdbaset", "teaching"],
   "education/lecture": ["education-university-lecture-theatre-networkhd500", "teaching", "capture"],
   "education/school-hall": ["education-school-hall-hdbaset-projector", "teaching", "capture", "hall"],
-  "education/simulation": ["education-stem-science-lab-networkhd100", "teaching", "precision", "capture"],
+  "education/simulation": ["education-simulation-suite-networkhd100", "teaching", "precision", "capture"],
   "education/esports": ["education-esports-media-lab-networkhd500", "operations", "capture", "production"],
   "education/campus": ["education-campus-distribution-networkhd500", "distribution"],
+  "education/library": ["education-library-learning-commons-networkhd100", "distribution", "signage"],
   "government/chamber": ["government-council-chamber-hybrid-streaming", "meeting", "capture"],
   "government/courtroom": ["government-courtroom-hearing-room-matrix", "precision", "capture", "hearing"],
   "government/briefing": ["government-emergency-briefing-room-networkhd500", "teaching", "meeting"],
@@ -186,7 +199,7 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "emergency/station": ["emergency-station-briefing-hdbaset", "teaching"],
   "energy/control": ["energy-operations-dashboard-matrix", "operations"],
   "energy/remote": ["energy-remote-site-monitoring-networkhd500", "distribution", "operations"],
-  "energy/engineering": ["energy-shift-briefing-hdbaset", "meeting", "precision"],
+  "energy/engineering": ["engineering-collaboration-hdbaset", "meeting", "precision"],
   "energy/training": ["energy-training-review-matrix", "teaching", "capture"],
   "manufacturing/production": ["manufacturing-production-status-matrix", "signage"],
   "manufacturing/operations": ["manufacturing-control-room-operator-matrix", "operations"],
@@ -211,7 +224,7 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "transport/passenger": ["transport-passenger-information-matrix", "signage"],
   "transport/training": ["corporate-training-suite-matrix-uc", "teaching", "capture"],
   "venues/arena": ["hospitality-stadium-concourse-vip-nhd500", "distribution", "venue"],
-  "venues/auditorium": ["venue-worship-overflow-networkhd500", "venue", "capture"],
+  "venues/auditorium": ["venue-auditorium-presentation-overflow-networkhd500", "venue", "capture"],
   "venues/worship": ["worship-small-sanctuary-hdbaset", "capture", "hall"],
   "venues/event": ["hospitality-ballroom-hybrid", "venue", "capture"],
   "broadcast/studio": ["broadcast-interview-production-studio", "precision", "capture", "production"],
@@ -273,11 +286,29 @@ export type DiscoveryRoomGuide = {
   questions: Readonly<Partial<Record<string, QuestionGuidance>>>;
 };
 
-export function getDiscoveryRoomGuide(marketId: string, environmentId: string): DiscoveryRoomGuide | undefined {
+/**
+ * A space starts from one reference design. Where a second design answers the
+ * same room without that room's starting assumption — a boardroom whose only
+ * source is a visiting laptop — it is listed here and the rep can preview it.
+ */
+const referenceAlternatives: Readonly<Record<string, readonly string[]>> = {
+  "corporate/meeting": ["corporate-boardroom-laptop-first-matrix"],
+};
+
+export function getDiscoveryRoomGuideAlternatives(marketId: string, environmentId: string): DiscoveryRoomGuide[] {
+  return (referenceAlternatives[`${marketId}/${environmentId}`] ?? [])
+    .map((templateId) => getDiscoveryRoomGuide(marketId, environmentId, templateId))
+    .filter((guide): guide is DiscoveryRoomGuide => Boolean(guide));
+}
+
+export function getDiscoveryRoomGuide(marketId: string, environmentId: string, chosenTemplateId?: string): DiscoveryRoomGuide | undefined {
   const environment = getDiscoveryEnvironment(marketId, environmentId);
   const reference = references[`${marketId}/${environmentId}`];
   if (!environment || !reference) return;
-  const [templateId, ...workflowNames] = reference;
+  const [primaryTemplateId, ...workflowNames] = reference;
+  const templateId = chosenTemplateId ?? primaryTemplateId;
+  const allowed = templateId === primaryTemplateId || (referenceAlternatives[`${marketId}/${environmentId}`] ?? []).includes(templateId);
+  if (!allowed) return;
   const template = roomTemplates.find(item => item.id === templateId);
   if (!template) return;
   return {
@@ -285,6 +316,6 @@ export function getDiscoveryRoomGuide(marketId: string, environmentId: string): 
     cue: environment.cue,
     template,
     equipmentChecks: workflowNames.flatMap(name => equipmentChecks[name] ?? []),
-    questions: Object.assign({}, ...workflowNames.map(name => workflows[name]), roomConnections[`${marketId}/${environmentId}`]),
+    questions: Object.assign({}, ...workflowNames.map(name => workflows[name]), roomConnections[`${marketId}/${environmentId}`], designWorkflows[templateId]),
   };
 }

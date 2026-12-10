@@ -3,7 +3,7 @@ import type { DisplayRole, SourceFamily } from "./roomRoleVocabulary";
 import type { TemplateArchitectureFamily, TemplateCapability } from "./templateApplicationProfiles";
 import { audioDesignNotes, roomAudioBom, validRoomAudio, type RoomAudioDesign } from "./roomTemplateAudio";
 import { getTemplateMarketStory, readTemplateMarketStory, type TemplateMarketStory } from "./templateMarketStories";
-import { completeProjectServiceRows } from "./projectScope";
+import { completeProjectServiceRows, type ProjectScopeSectionId } from "./projectScope";
 import { hdbtUsbDataRequired } from "./hdbtDisplayReceiver";
 
 export type RoomTransport = "apollo" | "hdbt" | "matrix4" | "matrix8" | "hybrid" | "nhd100" | "nhd500" | "nhd600" | "wall" | "studio" | "pods";
@@ -58,7 +58,9 @@ export type RoomDeploymentDesign = {
   speakers: number; microphones: number; audio: RoomAudioDesign; uc?: "byod" | "room"; recording?: boolean;
   signage?: boolean; resilience?: boolean; accessibility?: boolean;
   inputExtensions?: number;
-  additionalScope?: Array<{ key: string; description: string; qty: number; notes: string }>;
+  /** Authored scope rows. \`scopeSection\` places the row in the room's schedule
+   * beside the work it belongs to instead of the catch-all additional section. */
+  additionalScope?: Array<{ key: string; description: string; qty: number; notes: string; scopeSection?: ProjectScopeSectionId }>;
   rationale: string; alternative: string; constraints: string[];
   completion?: RoomCompletionDesign;
   /** Authored market story. Published designs resolve theirs by id; custom designs may carry one directly. */
@@ -110,8 +112,12 @@ const families: Record<RoomTransport, TemplateArchitectureFamily> = {
  */
 const HDBT_RECEIVER_RULE = "Any HDBaseT receiver suited to the cable run will do: the matched receiver is only needed where USB data travels with the picture, for an interactive display or USB KVM.";
 
-const descriptions: Record<Exclude<RoomTransport, "hdbt">, string> = {
-  apollo: "The laptop connects to the Apollo bar by USB-C; HDMI presentation also needs the documented USB host connection for conferencing. The bar feeds one display over HDMI and supplies the room camera, microphone and loudspeakers. Calls run on the connected computer.",
+const APOLLO_ROOM_SENTENCE = "The Apollo bar supplies the room camera, microphone and loudspeakers, feeds one display over HDMI and works as the USB peripheral of the room computer, which runs the call.";
+const APOLLO_GUEST_AT_BAR_SENTENCE = "A guest laptop is a separate presentation input to the bar.";
+const APOLLO_GUEST_AT_TABLE_SENTENCE = "A guest laptop at the table reaches the bar's HDMI input through the scheduled source input extension.";
+const APOLLO_GUEST_AT_PLATE_SENTENCE = "A guest laptop at the table reaches the bar through the passive table input plate and its short installed HDMI tail.";
+
+const descriptions: Record<Exclude<RoomTransport, "hdbt" | "apollo">, string> = {
   matrix4: "An MX-0404-HDMI routes up to four HDMI sources independently to four output ports. Each scheduled display has a complete EX-70-H2 transmitter/receiver set, dedicated category run and short HDMI tails. Design the installed path at 1080p60 with runs at or below 35m; verify the exact resolution and cable limit before approving a higher-format design. USB, microphone and control paths are separate from the video matrix.",
   matrix8: "An MX-0808-KIT-V2 routes up to eight HDMI sources to eight independent HDBaseT zones. Its eight receivers are included in the kit and are not purchased again. Each used zone gets a dedicated category run and HDMI tail, with a 35m maximum design allowance. Mirrored HDMI sockets are not extra independent routes. Confirm the required colour format; 4K60 4:4:4 is not the baseline for this kit.",
   hybrid: "One MX-1007-HYB serves the local room. Up to four display destinations use HDMI outputs with complete EX-70-H2 extender sets; any fifth and sixth destinations use the two native HDBaseT 3.0 outputs with RX3-100 receivers. Source devices present HDMI locally at the rack. The NetworkHD ports are unused in this base design. Audio and USB conferencing are separately scheduled and commissioned.",
@@ -139,16 +145,35 @@ function hdbtDescription(d: RoomDeploymentDesign): string {
   return `The SW-130-TX-UK selects one HDMI/USB-C presentation source at a time and sends it over a dedicated category cable to the HDBaseT receiver at the far end, then HDMI to the ${destination}.${needsUsbData(d) ? " USB touch return uses the matched USB host/device path, which is why this room takes the matched receiver." : ` ${HDBT_RECEIVER_RULE}`} Design at 1080p60 or 4K30; the receiver's higher rating does not raise the transmitter limit, and USB-C is not a laptop charging supply.`;
 }
 
-/** The architecture sentence for a design; only HDBaseT has a room-specific variant. */
+/**
+ * An Apollo room's second sentence says where the guest picture arrives, and
+ * that is one fact: the laptop is at the bar, or at the table and reaching the
+ * bar by plate and tail, or at the table and reaching it by a scheduled input
+ * extension. Writing two of those sentences says it twice, so the table case
+ * replaces the bar sentence rather than following it.
+ */
+function apolloDescription(d: RoomDeploymentDesign): string {
+  const tableInput = d.sources.some(([name, , location]) => /laptop|guest|present/i.test(name) && /table/i.test(location));
+  const guestRoute = !tableInput
+    ? APOLLO_GUEST_AT_BAR_SENTENCE
+    : d.inputExtensions
+      ? APOLLO_GUEST_AT_TABLE_SENTENCE
+      : APOLLO_GUEST_AT_PLATE_SENTENCE;
+  return `${APOLLO_ROOM_SENTENCE} ${guestRoute}`;
+}
+
+/** The architecture sentence for a design; HDBaseT and Apollo are built from their own room. */
 function descriptionFor(d: RoomDeploymentDesign): string {
-  return d.transport === "hdbt" ? hdbtDescription(d) : descriptions[d.transport];
+  if (d.transport === "hdbt") return hdbtDescription(d);
+  if (d.transport === "apollo") return apolloDescription(d);
+  return descriptions[d.transport];
 }
 
 function row(id: string, sku: string, description: string, role: string, qty: number, notes: string): TemplateBomRow {
   return { id, sku, description, role, qty, type: "Required", status: "included", evidence: "Quantity follows the authored room concept and source/output schedule; confirm by site survey.", notes, owner: "wyrestorm" };
 }
-function optionalProductRow(id: string, sku: string, description: string, role: string, notes: string, qty = 1): TemplateBomRow {
-  return { ...row(id, sku, description, role, qty, notes), type: "Optional", status: "optional", evidence: "Compatible WyreStorm option; include only when confirmed by discovery and the final signal/control design." };
+function optionalProductRow(id: string, sku: string, description: string, role: string, notes: string, qty = 1, scopeSection?: ProjectScopeSectionId): TemplateBomRow {
+  return { ...row(id, sku, description, role, qty, notes), type: "Optional", status: "optional", scopeSection, evidence: "Compatible WyreStorm option; include only when confirmed by discovery and the final signal/control design." };
 }
 function core(d: RoomDeploymentDesign): TemplateBomRow[] {
   const inputCount = total(d.sources), outputCount = total(d.outputs);
@@ -173,11 +198,11 @@ function core(d: RoomDeploymentDesign): TemplateBomRow[] {
 function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   const rows: TemplateBomRow[] = [], inputs = total(d.sources), outputs = total(d.outputs);
   const networked = d.transport.startsWith("nhd"), integrated = d.transport === "apollo";
-  const add = (key: string, description: string, qty: number, notes: string, owner = "integrator") => {
+  const add = (key: string, description: string, qty: number, notes: string, owner = "integrator", scopeSection?: ProjectScopeSectionId) => {
     rows.push({
       ...row(`${d.id}-${key}`, `BY-OTHERS-${key.toUpperCase()}`, description, `${description} by others`, qty, notes),
       type: "Validate", status: "validate", evidence: "Scope allowance only. Select and verify a compatible manufacturer and model before design sign-off.",
-      owner, manufacturer: "", model: "",
+      owner, manufacturer: "", model: "", scopeSection,
     });
   };
   d.sources.forEach(([description, qty, location], i) => add(`source-${i + 1}`, description, qty, `Source position: ${location}. Supply or confirm the existing device, authorised content/software and the nominated HDMI/USB-C interface. Include power, mounting and any required output adapter. Source HDMI tails are at most 5m unless an input extension is explicitly scheduled.`, "customer"));
@@ -210,7 +235,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   }
   if (networked) {
     rows.push(optionalProductRow(`${d.id}-synergy-flow-panel`, "SYN-TP10-B", "SYN-TP10-B · Synergy Flow dedicated touch panel", "Room control option",
-      "Choose this only for a Synergy Flow design; it is the dedicated panel, not a standalone NetworkHD controller. Confirm the matching SYN-CTL-FL10 processor, current availability, drivers, programming and whether the free NetworkHD Touch App on a customer tablet is sufficient for source routing."));
+      "Choose this only for a Synergy Flow design; it is the dedicated panel, not a standalone NetworkHD controller. Confirm the matching SYN-CTL-FL10 processor, current availability, drivers, programming and whether the free NetworkHD Touch App on a customer tablet is sufficient for source routing.", 1, "control"));
   }
   if (integrated && /meeting|huddle|boardroom|conference|training|collaboration/i.test(`${d.name} ${d.space}`)) {
     rows.push(optionalProductRow(`${d.id}-apollo-extension-mic`, "APO-SKY-MIC", "APO-SKY-MIC · Apollo companion ceiling microphone", "UC microphone option",
@@ -221,7 +246,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   if (d.transport === "studio" && !d.uc) add("production-host", "Production computer, USB ingest cable and recording software", 1, "Connect bridge USB video and the audio mixer interface to the same host; include headphones, monitoring and sync test. This computer also fulfils the recording-platform allowance; do not purchase a second recording PC.");
   if (d.recording) add("recording", "Capture/streaming appliance or ingest interface, storage and licences", 1, "One complete platform allowance. Provide a supported camera/programme ingest, separate agreed audio feed, network connectivity, recording consent, retention and access controls. A display decoder alone is not a recorder.");
   if (d.recording) {
-    add("capture-feed", "Presentation/programme recording split and ingest interface", 1, "One selected programme feed: include a format-compatible HDMI distribution amplifier or a verified source loop-out, signal cables and capture input. This branch does not consume a scheduled display destination. Multiple isolated recordings need additional ingest channels and storage.");
+    add("capture-feed", "Presentation/programme recording split and ingest interface", 1, "One selected programme feed: include a format-compatible HDMI distribution amplifier or a verified source loop-out, signal cables and capture input. This branch does not consume a scheduled display destination. Multiple isolated recordings need additional ingest channels and storage.", "integrator", "control");
     if (!d.sources.some(([name]) => /camera|vision|programme/i.test(name))) add("capture-camera", "Lecture/training camera with power, mount and capture connection", 1, "One presenter view into the capture platform; provide a second video ingest channel and synchronise it with presentation and audio.");
   }
   if (d.signage) add("cms", "Content management licences, scheduling and monitoring", inputs, "One allowance per scheduled content player/feed; the source devices are counted above. Confirm ownership, network access, recurring subscriptions, permitted content and local playback on WAN loss.", "customer");
@@ -240,7 +265,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   add("labour", "Installation labour, access equipment and making good", 1, "Measured labour allowance: survey cable routes and access restrictions, quantify engineering days, lifting, furniture/ceiling works and out-of-hours attendance.");
   add("commissioning", "Programming, commissioning, acceptance testing and training", 1, "System allowance: exercise every source/output route, audio/USB path, start/stop sequence and recovery mode; record results and train the operators.");
   add("design", "Survey, project management, CAD/Visio and as-built documentation", 1, "System allowance: issue room elevations, source/output schedule, schematics, rack/power drawings, cable schedule and responsibility matrix before installation.");
-  for (const item of d.additionalScope ?? []) add(item.key, item.description, item.qty, item.notes);
+  for (const item of d.additionalScope ?? []) add(item.key, item.description, item.qty, item.notes, "integrator", item.scopeSection);
   return rows;
 }
 
@@ -262,11 +287,11 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
   const notes: Array<{ label: string; description: string }> = [];
   const completion = d.completion;
   if (!completion) return { rows, notes };
-  const add = (key: string, description: string, qty: number, notes: string) => {
+  const add = (key: string, description: string, qty: number, notes: string, scopeSection?: ProjectScopeSectionId) => {
     rows.push({
       ...row(`${d.id}-${key}`, `BY-OTHERS-${key.toUpperCase()}`, description, `${description} by others`, qty, notes),
       type: "Validate", status: "validate", evidence: "Scope allowance only. Select and verify a compatible manufacturer and model before design sign-off.",
-      owner: "integrator", manufacturer: "", model: "",
+      owner: "integrator", manufacturer: "", model: "", scopeSection,
     });
   };
 
@@ -287,7 +312,7 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
       notes.push({ label: "Brightness versus ambient light", description: `The stated ambient condition (${ambient}) drives panel brightness: ${brightness[ambient]}. Confirm the measured ambient level on survey; a domestic-grade panel will look washed out and reflects the room back at the audience.` });
     }
     if (hf.speechPrivacy) {
-      add("sound-masking", "Sound masking / speech-privacy system (emitters, control and tuning)", 1, "One measured allowance: emitters and control tuned to the stated privacy requirement, with comfort and acoustic survey. Isolation (wall/floor construction) is a building scope decision and is separate from masking.");
+      add("sound-masking", "Sound masking / speech-privacy system (emitters, control and tuning)", 1, "One measured allowance: emitters and control tuned to the stated privacy requirement, with comfort and acoustic survey. Isolation (wall/floor construction) is a building scope decision and is separate from masking.", "audio");
       notes.push({ label: "Speech privacy", description: "The design assumes conversations must not be intelligible outside the room. Masking emitters plus partition/isolation scope deliver that; a conferencing bar or DSP does not." });
     }
     if (hf.cameraFov) {
@@ -357,7 +382,7 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
       notes.push({ label: "Assistive listening (recommended)", description: "Assistive listening is not mandated for this application but is commonly expected: confirm with the venue whether to include it, and price it as an option if not required." });
     }
     if (compliance.lifeSafetyAudioPriority) {
-      add("va-paging-interface", "Voice-alarm / paging priority interface (life-safety mute and override)", 1, "One engineered interface allowance: emergency/voice-alarm override of programme audio, priority hierarchy and mute contacts, designed with the fire/life-safety contractor. Programme audio must always yield to life-safety announcements.");
+      add("va-paging-interface", "Voice-alarm / paging priority interface (life-safety mute and override)", 1, "One engineered interface allowance: emergency/voice-alarm override of programme audio, priority hierarchy and mute contacts, designed with the fire/life-safety contractor. Programme audio must always yield to life-safety announcements.", "audio");
       notes.push({ label: "Life-safety audio priority", description: "Programme audio in this space must yield to life-safety/voice-alarm announcements. That interface is a governed, engineered connection designed with the fire/life-safety authority — it is never a software setting on an amplifier." });
     }
     if (compliance.recordingConsentPolicy) {
@@ -401,7 +426,7 @@ export function createDeploymentTemplate(d: RoomDeploymentDesign): RoomTemplate 
   return {
     id: d.id, name: d.name, vertical: d.vertical, application: d.activity, scale: `${d.occupancy} · ${sourceCount} source positions · ${outputCount} outputs`,
     summary: d.activity, customerNarrative: story ? `${story.requirement} ${story.situation} ${statement}` : statement, architecture: descriptionFor(d), concept, story,
-    bom: completeProjectServiceRows([...core(d), ...(d.inputExtensions ? [row(`${d.id}-source-extension`, "EX-70-H2", "Complete source-to-rack HDBaseT extender set (TX and RX)", "Remote source input extension", d.inputExtensions, "One transmitter at each remote source and one receiver into rack HDMI. Use dedicated category cable; baseline 1080p60 and routes at or below 35m, with higher formats confirmed separately. These are additional to the display extension sets.")] : []), ...completeScope(d), ...completion.rows], d.id),
+    bom: completeProjectServiceRows([...core(d), ...(d.inputExtensions ? [row(`${d.id}-source-extension`, "EX-70-H2", "Complete source-to-input HDBaseT extender set (TX and RX)", "Remote source input extension", d.inputExtensions, "One transmitter at each remote source and one receiver at the room's HDMI input, in the rack or at the video bar. Use dedicated category cable; baseline 1080p60 and routes at or below 35m, with higher formats confirmed separately. These are additional to the display extension sets.")] : []), ...completeScope(d), ...completion.rows], d.id),
     designNotes: [
       ...(story ? [
         { label: "Customer requirement", description: story.requirement },

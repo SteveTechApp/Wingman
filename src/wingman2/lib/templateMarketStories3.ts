@@ -69,27 +69,50 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
       "Agree the acoustic study and array design with the specialist audio contractor.",
     ],
   },
-  "corporate-townhall-audience-overflow-networkhd100": {
+  "corporate-townhall-audience-screen-networkhd100": {
     requirement:
-      "We need the all-hands area to show corporate information daily and send an approved event programme to the audience screen and the lobby overflow repeat during a town hall.",
+      "We need the all-hands area to show corporate information daily and put an approved event programme on the audience screen during a town hall.",
     situation:
-      "The company holds all-hands meetings in the largest room it has and seats the extra attendees in the lobby, where they currently see nothing. The room screen and the lobby screen are not connected, so staff run a second laptop and a temporary link for every meeting.",
+      "The company holds all-hands meetings in its largest room and the screen at the front is too small for the back row. Staff also connect a laptop by a temporary cable when a guest presents.",
     roomInUse: [
       "The audience screen runs the standard corporate information loop through the working day.",
-      "Before a town hall the facilities team recalls the event preset and both screens switch to the event programme.",
-      "A presenter connects at the presentation point and their content appears on the audience screen and the lobby repeat.",
-      "After the event both screens return to their normal content.",
+      "Before a town hall the facilities team recalls the event preset and the screen switches to the event programme.",
+      "A presenter connects at the presentation point and their content appears on the audience screen.",
+      "After the event the screen returns to its normal content.",
     ],
     successLooksLike: [
       "The audience screen shows the standard content every day without staff intervention.",
-      "Overflow guests in the lobby see and hear the same event as the room.",
+      "Everyone in the room, including the back row, can read the content.",
       "Event and everyday content never mix unexpectedly.",
       "Speech is clear across the all-hands area for presenters and Q&A.",
     ],
     customerDecisions: [
       "Confirm the everyday content and who maintains it.",
       "Decide the event layout and whether a camera or mixer is needed for hybrid town halls.",
-      "Agree which spaces repeat the event and who can start the event preset.",
+      "Decide whether an overflow room must repeat the event; if it must, capture that room as its own destination.",
+    ],
+  },
+  "corporate-boardroom-laptop-first-matrix": {
+    requirement:
+      "We need a boardroom where a visiting laptop is the whole presentation source and its picture appears on both front screens.",
+    situation:
+      "The boardroom has two screens but no room computer. Today a cable trails across the table and only one screen shows the laptop, so the second screen is wasted and the room feels unfinished.",
+    roomInUse: [
+      "A presenter connects at the table and the picture appears on both front screens.",
+      "A remote call runs on the laptop with its own camera and audio.",
+      "The presenter disconnects and the screens show no signal rather than the last content.",
+      "A second laptop takes the table connection without moving furniture.",
+    ],
+    successLooksLike: [
+      "Either table connector puts the laptop on both screens.",
+      "The room adds no computer, camera or microphone the customer must maintain.",
+      "Picture and sound stay in step on both screens.",
+      "No cable crosses the table during a meeting.",
+    ],
+    customerDecisions: [
+      "Confirm which laptops and connectors the room must accept.",
+      "Decide whether the room ever needs two different pictures.",
+      "Confirm who owns calls, cameras and audio when the laptop is away.",
     ],
   },
   "corporate-training-suite-matrix-uc": {
@@ -370,48 +393,48 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
   },
   "emergency-tactical-coordination-hybrid": {
     requirement:
-      "We need a coordination room where the chair compares incident information and maps while liaison officers share a laptop, and remote teams join through an approved conferencing platform.",
+      "We need an incident command room where the commander compares the incident dashboard, maps and an approved live camera feed on a decision screen, with a fallback display if a source fails, and remote agencies join through an approved platform.",
     situation:
-      "Multi-agency coordination happens in person and remotely, and the room must switch quickly between routine meetings and live incidents. Today laptops are passed around and remote teams cannot see the room's information.",
+      "Multi-agency command happens in person and remotely, and the room must switch quickly between routine meetings and live incidents. Today one screen is shared by swapping cables, and when a source fails the room loses the picture it depends on.",
     roomInUse: [
-      "The meeting starts with the incident PC and mapping feed on the two front displays.",
-      "A liaison officer connects a laptop at the table and shares it to one display.",
+      "The room opens with the incident dashboard and mapping on the decision screen.",
+      "An approved live camera feed is added beside the dashboard for the response.",
+      "When a source fails, the fallback display shows the agreed minimum picture at the command position.",
       "Remote teams join through the conferencing platform and hear the room through ceiling microphones.",
-      "The meeting closes and the room returns to the standard state.",
     ],
     successLooksLike: [
-      "The room shares one incident picture during coordination.",
-      "Liaison laptops can be shown quickly and safely.",
+      "The room shares one incident picture during command.",
+      "A failed source does not leave the room without a picture.",
       "Remote teams hear and are heard clearly.",
       "The room stays within its approved security boundary.",
     ],
     customerDecisions: [
       "Confirm how remote agencies connect and what the security policy allows.",
-      "Decide the standard and incident display layouts.",
-      "Agree who operates the room and how presets are managed.",
+      "Decide the decision and fallback layouts, and who may change them.",
+      "Agree who operates the room and how faults are reported.",
     ],
   },
   "emergency-dispatch-control-networkhd600": {
     requirement:
-      "We need the dispatch review room to show authorised CAD, mapping and VMS composite outputs on three shared screens, with workstation operation and incident communications kept independent.",
+      "We need the dispatch centre to show authorised CAD, mapping and VMS outputs on operator overview displays and one shared status screen, with dispatching, radio and telephony kept independent.",
     situation:
-      "Supervisors review live dispatch activity during incidents and need a shared picture without interrupting dispatchers at their positions. Today information is shared verbally or by crowding around a workstation.",
+      "Dispatchers work at their own positions, but the floor has no shared picture of incident load and resources, so a supervisor asks across the room during a surge. When a feed drops, the picture is simply lost.",
     roomInUse: [
-      "The shift starts with the standard CAD and mapping layout on the review screens.",
-      "An incident escalates and the VMS composite is promoted to a review screen.",
-      "Dispatchers continue working on their independent systems throughout.",
-      "The incident closes and the review screens return to the standard layout.",
+      "The shift starts with the standard CAD and mapping layout on the overview displays and the status screen.",
+      "An incident escalates and the approved VMS composite takes the status screen.",
+      "A feed drops and the status screen holds the last approved picture while dispatching continues.",
+      "The incident closes and the room returns to its standard layout.",
     ],
     successLooksLike: [
-      "Supervisors share a live picture of dispatch activity.",
-      "Dispatch and communications systems remain independent of the AV system.",
+      "Dispatchers see the shared picture without leaving their positions.",
+      "Dispatch, radio and telephony keep running when AV fails.",
       "Source permissions are explicit and auditable.",
-      "The room recovers cleanly after a failure.",
+      "The room returns to a known layout after a failure.",
     ],
     customerDecisions: [
       "Confirm which CAD, mapping and VMS outputs are approved for shared display.",
-      "Decide the standard and incident layouts.",
-      "Agree failure-recovery procedures with the control room's management.",
+      "Decide which picture the status screen holds when a feed is lost.",
+      "Agree who may change routes, and how faults are reported.",
     ],
   },
   "emergency-shared-status-networkhd100": {

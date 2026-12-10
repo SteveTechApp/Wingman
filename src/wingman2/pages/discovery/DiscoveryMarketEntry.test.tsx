@@ -74,7 +74,21 @@ describe("Discovery market entry", () => {
     );
     expect(select).not.toHaveBeenCalled();
     fireEvent.click(preview.getByRole("button", { name: "Use this template" }));
-    expect(select).toHaveBeenCalledWith("arena", "av-over-ip", undefined, "venues");
+    expect(select).toHaveBeenCalledWith("arena", "av-over-ip", undefined, "venues", "hospitality-stadium-concourse-vip-nhd500");
+  });
+
+  it("starts the walk from the second design a rep picks inside the room card", () => {
+    const select = vi.fn();
+    render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments templateFirst marketId="corporate" environmentId=""
+      onMarketChange={vi.fn()} onEnvironmentSelect={select} /></MemoryRouter>);
+    fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
+
+    const preview = within(screen.getByTestId("discovery-template-match"));
+    fireEvent.click(preview.getByRole("radio", { name: /Laptop-First Presentation/i }));
+    expect((preview.getByRole("radio", { name: /Laptop-First Presentation/i }) as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(preview.getByRole("button", { name: "Use this template" }));
+    expect(select).toHaveBeenCalledWith("meeting", "meeting-room", undefined, "corporate", "corporate-boardroom-laptop-first-matrix");
   });
 
   it("captures an environment outside the catalogue in the customer's words", () => {
