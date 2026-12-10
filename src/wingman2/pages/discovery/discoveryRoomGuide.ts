@@ -12,6 +12,18 @@ type QuestionGuidance = {
 };
 const choices = (typical: string, ...options: string[]): QuestionGuidance => ({ typical, options });
 
+// A second design for a space answers a different room, so it can change what the
+// walk asks. Only the questions the design settles are overridden here; the rest
+// keep the space's own guidance. The key is the design id a rep picked.
+export const designWorkflows: Record<string, Record<string, QuestionGuidance>> = {
+  "corporate-boardroom-laptop-first-matrix": {
+    "source-device-workflows": choices("Confirm which laptop presents into the room bar. This design has no room computer, so the laptop is the only source.", "user-laptops"),
+    "primary-display": choices("Confirm the front display and the second screen this design carries, and whether they show the same picture or different ones.", "dual-large-flat-panels", "single-large-flat-panel"),
+    "uc-purpose": choices("Confirm that calls and content both come from the presenter's laptop through the room bar, with no separate room system.", "video-conferencing"),
+    usb: choices("Confirm the laptop runs the call and uses the room bar's camera, microphones and speakers over one USB connection.", "byod-byom"),
+  },
+};
+
 // Each workflow promotes governed questions into the short interview. The
 // canonical visibility rules still decide when their prerequisites are met.
 const workflows = {
@@ -304,6 +316,6 @@ export function getDiscoveryRoomGuide(marketId: string, environmentId: string, c
     cue: environment.cue,
     template,
     equipmentChecks: workflowNames.flatMap(name => equipmentChecks[name] ?? []),
-    questions: Object.assign({}, ...workflowNames.map(name => workflows[name]), roomConnections[`${marketId}/${environmentId}`]),
+    questions: Object.assign({}, ...workflowNames.map(name => workflows[name]), roomConnections[`${marketId}/${environmentId}`], designWorkflows[templateId]),
   };
 }

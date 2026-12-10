@@ -113,4 +113,14 @@ describe("space expectations", () => {
     const outputs = chosen.template.concept?.outputs ?? [];
     expect(outputs.reduce((total, output) => total + output[1], 0)).toBe(2);
   });
+  it("changes the meeting questions once a rep picks the laptop-first design", () => {
+    const primary = getDiscoveryRoomGuide("corporate", "meeting")!;
+    const chosen = getDiscoveryRoomGuide("corporate", "meeting", "corporate-boardroom-laptop-first-matrix")!;
+    const key = "source-device-workflows";
+    expect(chosen.questions[key]?.typical).not.toBe(primary.questions[key]?.typical);
+    expect(chosen.questions[key]?.typical).toMatch(/no room computer/i);
+    expect(chosen.questions[key]?.options).toEqual(["user-laptops"]);
+    expect(primary.questions[key]?.options).toContain("room-pc-uc-source");
+  });
+
 });
