@@ -172,8 +172,8 @@ function descriptionFor(d: RoomDeploymentDesign): string {
 function row(id: string, sku: string, description: string, role: string, qty: number, notes: string): TemplateBomRow {
   return { id, sku, description, role, qty, type: "Required", status: "included", evidence: "Quantity follows the authored room concept and source/output schedule; confirm by site survey.", notes, owner: "wyrestorm" };
 }
-function optionalProductRow(id: string, sku: string, description: string, role: string, notes: string, qty = 1): TemplateBomRow {
-  return { ...row(id, sku, description, role, qty, notes), type: "Optional", status: "optional", evidence: "Compatible WyreStorm option; include only when confirmed by discovery and the final signal/control design." };
+function optionalProductRow(id: string, sku: string, description: string, role: string, notes: string, qty = 1, scopeSection?: ProjectScopeSectionId): TemplateBomRow {
+  return { ...row(id, sku, description, role, qty, notes), type: "Optional", status: "optional", scopeSection, evidence: "Compatible WyreStorm option; include only when confirmed by discovery and the final signal/control design." };
 }
 function core(d: RoomDeploymentDesign): TemplateBomRow[] {
   const inputCount = total(d.sources), outputCount = total(d.outputs);
@@ -235,7 +235,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   }
   if (networked) {
     rows.push(optionalProductRow(`${d.id}-synergy-flow-panel`, "SYN-TP10-B", "SYN-TP10-B · Synergy Flow dedicated touch panel", "Room control option",
-      "Choose this only for a Synergy Flow design; it is the dedicated panel, not a standalone NetworkHD controller. Confirm the matching SYN-CTL-FL10 processor, current availability, drivers, programming and whether the free NetworkHD Touch App on a customer tablet is sufficient for source routing."));
+      "Choose this only for a Synergy Flow design; it is the dedicated panel, not a standalone NetworkHD controller. Confirm the matching SYN-CTL-FL10 processor, current availability, drivers, programming and whether the free NetworkHD Touch App on a customer tablet is sufficient for source routing.", 1, "control"));
   }
   if (integrated && /meeting|huddle|boardroom|conference|training|collaboration/i.test(`${d.name} ${d.space}`)) {
     rows.push(optionalProductRow(`${d.id}-apollo-extension-mic`, "APO-SKY-MIC", "APO-SKY-MIC · Apollo companion ceiling microphone", "UC microphone option",
@@ -246,7 +246,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   if (d.transport === "studio" && !d.uc) add("production-host", "Production computer, USB ingest cable and recording software", 1, "Connect bridge USB video and the audio mixer interface to the same host; include headphones, monitoring and sync test. This computer also fulfils the recording-platform allowance; do not purchase a second recording PC.");
   if (d.recording) add("recording", "Capture/streaming appliance or ingest interface, storage and licences", 1, "One complete platform allowance. Provide a supported camera/programme ingest, separate agreed audio feed, network connectivity, recording consent, retention and access controls. A display decoder alone is not a recorder.");
   if (d.recording) {
-    add("capture-feed", "Presentation/programme recording split and ingest interface", 1, "One selected programme feed: include a format-compatible HDMI distribution amplifier or a verified source loop-out, signal cables and capture input. This branch does not consume a scheduled display destination. Multiple isolated recordings need additional ingest channels and storage.");
+    add("capture-feed", "Presentation/programme recording split and ingest interface", 1, "One selected programme feed: include a format-compatible HDMI distribution amplifier or a verified source loop-out, signal cables and capture input. This branch does not consume a scheduled display destination. Multiple isolated recordings need additional ingest channels and storage.", "integrator", "control");
     if (!d.sources.some(([name]) => /camera|vision|programme/i.test(name))) add("capture-camera", "Lecture/training camera with power, mount and capture connection", 1, "One presenter view into the capture platform; provide a second video ingest channel and synchronise it with presentation and audio.");
   }
   if (d.signage) add("cms", "Content management licences, scheduling and monitoring", inputs, "One allowance per scheduled content player/feed; the source devices are counted above. Confirm ownership, network access, recurring subscriptions, permitted content and local playback on WAN loss.", "customer");
@@ -287,11 +287,11 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
   const notes: Array<{ label: string; description: string }> = [];
   const completion = d.completion;
   if (!completion) return { rows, notes };
-  const add = (key: string, description: string, qty: number, notes: string) => {
+  const add = (key: string, description: string, qty: number, notes: string, scopeSection?: ProjectScopeSectionId) => {
     rows.push({
       ...row(`${d.id}-${key}`, `BY-OTHERS-${key.toUpperCase()}`, description, `${description} by others`, qty, notes),
       type: "Validate", status: "validate", evidence: "Scope allowance only. Select and verify a compatible manufacturer and model before design sign-off.",
-      owner: "integrator", manufacturer: "", model: "",
+      owner: "integrator", manufacturer: "", model: "", scopeSection,
     });
   };
 
@@ -312,7 +312,7 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
       notes.push({ label: "Brightness versus ambient light", description: `The stated ambient condition (${ambient}) drives panel brightness: ${brightness[ambient]}. Confirm the measured ambient level on survey; a domestic-grade panel will look washed out and reflects the room back at the audience.` });
     }
     if (hf.speechPrivacy) {
-      add("sound-masking", "Sound masking / speech-privacy system (emitters, control and tuning)", 1, "One measured allowance: emitters and control tuned to the stated privacy requirement, with comfort and acoustic survey. Isolation (wall/floor construction) is a building scope decision and is separate from masking.");
+      add("sound-masking", "Sound masking / speech-privacy system (emitters, control and tuning)", 1, "One measured allowance: emitters and control tuned to the stated privacy requirement, with comfort and acoustic survey. Isolation (wall/floor construction) is a building scope decision and is separate from masking.", "audio");
       notes.push({ label: "Speech privacy", description: "The design assumes conversations must not be intelligible outside the room. Masking emitters plus partition/isolation scope deliver that; a conferencing bar or DSP does not." });
     }
     if (hf.cameraFov) {
@@ -382,7 +382,7 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
       notes.push({ label: "Assistive listening (recommended)", description: "Assistive listening is not mandated for this application but is commonly expected: confirm with the venue whether to include it, and price it as an option if not required." });
     }
     if (compliance.lifeSafetyAudioPriority) {
-      add("va-paging-interface", "Voice-alarm / paging priority interface (life-safety mute and override)", 1, "One engineered interface allowance: emergency/voice-alarm override of programme audio, priority hierarchy and mute contacts, designed with the fire/life-safety contractor. Programme audio must always yield to life-safety announcements.");
+      add("va-paging-interface", "Voice-alarm / paging priority interface (life-safety mute and override)", 1, "One engineered interface allowance: emergency/voice-alarm override of programme audio, priority hierarchy and mute contacts, designed with the fire/life-safety contractor. Programme audio must always yield to life-safety announcements.", "audio");
       notes.push({ label: "Life-safety audio priority", description: "Programme audio in this space must yield to life-safety/voice-alarm announcements. That interface is a governed, engineered connection designed with the fire/life-safety authority — it is never a software setting on an amplifier." });
     }
     if (compliance.recordingConsentPolicy) {

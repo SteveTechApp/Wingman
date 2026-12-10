@@ -89,7 +89,7 @@ export const marketCoverageDesigns: RoomDeploymentDesign[] = [
     sourceFamilies: ["dashboard"],
     speakers: 0, microphones: 0, audio: silent, signage: true, rationale: "Two read-only dashboard feeds and four surveyed local outputs fit a fixed matrix; screen sharing is separate from machine control and plant networking.",
     alternative: matrixAlternative, constraints: [...industrialChecks, "Specify enclosure, cleaning and mounting for the measured environment; keep displays clear of machine sightlines and access routes."],
-    additionalScope: [{ key: "industrial-display-protection", description: "Site-rated display enclosure and environmental protection", qty: 4, notes: "Select ingress, impact, thermal and cleaning suitability with the site engineer. Standard commercial panels and AV hardware are not industrial safety devices." }],
+    additionalScope: [{ key: "industrial-display-protection", description: "Site-rated display enclosure and environmental protection", qty: 4, scopeSection: "mounts", notes: "Select ingress, impact, thermal and cleaning suitability with the site engineer. Standard commercial panels and AV hardware are not industrial safety devices." }],
   },
   {
     id: "manufacturing-shift-training-hdbaset", name: "Factory Briefing — Shift and Safety Training", vertical: "Manufacturing / Logistics",
@@ -167,7 +167,7 @@ export const marketCoverageDesigns: RoomDeploymentDesign[] = [
     rationale: "Two HDMI cameras and a preview and programme view at one desk match a local capture host; an SDI router or broadcast network is not implied.",
     alternative: "Use a dedicated production switcher with preview, tally, intercom and synchronisation if the show needs those functions; AV room routing does not replace a broadcast production system.",
     constraints: ["Confirm camera HDMI formats, USB ingest compatibility, recording storage and audio/video synchronisation.", "Preview and programme come from the same capture host; no genlock, tally, intercom or broadcast redundancy is included. Agree recording consent and content retention."],
-    additionalScope: [{ key: "studio-lighting", description: "Interview lighting and background treatment", qty: 1, notes: "Select flicker-safe luminaires, mounting, power and lighting control; measure exposure and camera colour matching." }],
+    additionalScope: [{ key: "studio-lighting", description: "Interview lighting and background treatment", qty: 1, scopeSection: "rack", notes: "Select flicker-safe luminaires, mounting, power and lighting control; measure exposure and camera colour matching." }],
   },
   {
     id: "broadcast-edit-review-matrix", name: "Edit Review Room — Workstation and Client Playback", vertical: "Broadcast / Media",
