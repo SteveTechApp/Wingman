@@ -70,7 +70,14 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room facts and requirements remain authoritative. The market-selected
   template path remains available as an optional starting pattern.
 
-- Fresh Simplified room capture opens with a template choice. A rep can
+- Fresh Simplified room capture asks what people need to do. Small meetings
+  capture the call host, main screens and equipment to retain. Sports bars
+  capture viewing roles and feed quantities first, then simultaneous content
+  and input count. Review uses the same answers as full Discovery. The
+  recommended setup leads straight to a Proposal Builder draft with open
+  checks. Home opens the saved proposal for its owning project or shows the
+  room review when a draft has yet to be built.
+  **Browse other rooms** opens the template choice. A rep can
   search by purpose or browse by market, preview the closest authored design,
   then use it to guide the questions or open its full design. Both actions
   appear at the top of the preview, which shows the room outcomes, decisions
@@ -769,7 +776,7 @@ wording settles the answer.
 
 In Simplified Discovery the source-device question comes before the estimated
 source count. Each selected device or incoming feed starts at one. The rep can
-adjust quantities on that question. The room brief and generated topology use
+adjust the quantity directly on each selected device or incoming feed card. The room brief and generated topology use
 the captured quantities, so the next question does not ask for the total again.
 Where a physical input list is available it supplies the total, excluding
 outbound feeds. If the device list is skipped or marked unknown, the rep can

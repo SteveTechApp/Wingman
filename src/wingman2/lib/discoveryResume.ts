@@ -35,6 +35,10 @@ export function discoveryResumeUrl(projectId?: string): string {
   return `${routeCatalogByKey.discovery.path}?${DISCOVERY_RESUME_INTERVIEW_QUERY}${projectId ? `&projectId=${encodeURIComponent(projectId)}` : ""}`;
 }
 
+export function purposeFirstDiscoveryUrl(projectId: string): string {
+  return `${routeCatalogByKey.discovery.path}?${new URLSearchParams({ resume: "project", roomFlow: "purpose", projectId })}`;
+}
+
 export function discoveryDrawingsUrl(projectId?: string): string {
   const params = new URLSearchParams({ view: "drawings" });
   if (projectId) params.set("projectId", projectId);

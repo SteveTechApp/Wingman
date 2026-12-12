@@ -183,6 +183,7 @@ export function ProposalCompletionWizard() {
       project={project}
       projects={projects}
       profile={profile}
+      openDraftReview={query.get("roomFlow") === "purpose"}
     />
   );
 }
@@ -191,10 +192,12 @@ function ProposalCompletionWizardContent({
   project,
   projects,
   profile,
+  openDraftReview,
 }: {
   project: StoredProject;
   projects: StoredProject[];
   profile: WingmanProfile;
+  openDraftReview: boolean;
 }) {
   const discovery = useMemo(() => readDiscovery(project), [project]);
   const discoveryWithCompletion = useMemo(
@@ -380,7 +383,7 @@ function ProposalCompletionWizardContent({
     ],
   );
 
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeStep, setActiveStep] = useState(openDraftReview ? steps.length - 1 : 0);
   const [draft, setDraft] = useState<ProposalWizardDraft>(() =>
     loadProposalWizardDraft(project.id, defaults),
   );
@@ -778,13 +781,18 @@ function ProposalCompletionWizardContent({
     saveProposalWizardDraft(draft);
   }, [draft]);
 
+  const hasSavedProposal = Boolean(project.proposal);
   useEffect(() => {
+    if (openDraftReview && !hasSavedProposal) {
+      saveProjectProposalToProject(proposal, project.id);
+      return;
+    }
     const timer = window.setTimeout(() => {
       saveProjectProposalToProject(proposal, project.id);
     }, 250);
 
     return () => window.clearTimeout(timer);
-  }, [proposal, project.id]);
+  }, [proposal, project.id, hasSavedProposal, openDraftReview]);
 
   function updateDraft<K extends keyof ProposalWizardDraft>(
     key: K,

@@ -244,7 +244,9 @@ describe("ProposalCompletionWizard", () => {
   it("clears a display run past the receiver's rating from the export gate", () => {
     seedDisplayRunProject();
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review open checks" }));
+
+    expect(screen.getByRole("heading", { name: "Review and export" })).toHaveFocus();
 
     // The block names the run, and the action under it names the spans it will
     // create — without the rep opening the details toggle first.
@@ -269,7 +271,7 @@ describe("ProposalCompletionWizard", () => {
   it("records an explicitly required dependency prompt from the export gate", () => {
     seedDisplayRunProject({ controlNeeds: ["Touch panel control programming required"] });
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     // The control requirement is an explicit room need, so it is offered where
     // the block is read and can be recorded without leaving the page.
@@ -295,7 +297,7 @@ describe("ProposalCompletionWizard", () => {
     seedExportReadyProject({ "display-1": 3, "display-2": 3 });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     const panel = document.querySelector("[data-wall-survey]");
     expect(panel?.getAttribute("data-wall-survey")).toBe("incomplete");
@@ -322,7 +324,7 @@ describe("ProposalCompletionWizard", () => {
     });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     // Only Panel 1's termination is short, so that is the only cell offered.
     expect(screen.getByLabelText("Termination for Panel 1")).toBeTruthy();
@@ -349,7 +351,7 @@ describe("ProposalCompletionWizard", () => {
     });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     expect(document.querySelector("[data-wall-survey]")).toBeNull();
     expect(screen.getByRole("button", { name: /Export formatted DOCX/ }).hasAttribute("disabled")).toBe(false);
@@ -359,7 +361,7 @@ describe("ProposalCompletionWizard", () => {
     seedExportReadyProject({ "display-1": 3, "display-2": 40 });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     // The document would print its own over-limit link, so it cannot be issued.
     for (const name of [/Export formatted DOCX/, /Export PDF/, /Export HTML/]) {
@@ -368,7 +370,7 @@ describe("ProposalCompletionWizard", () => {
     expect(document.querySelector("[data-wall-transport-blocked]")?.textContent).toContain("blocked until each over-limit run is fixed");
 
     // The named blocker carries the panel, the measured run and the fix that clears it.
-    fireEvent.click(screen.getByRole("button", { name: "Show details" }));
+    expect(screen.getByRole("button", { name: "Hide details" })).toBeVisible();
     // The wall panel lists the link; the Export Validation list names the
     // blocker and carries the fix, so match the entry that has both.
     const item = [...document.querySelectorAll(".wm-proposal-validation-item--blocker")]
@@ -382,7 +384,7 @@ describe("ProposalCompletionWizard", () => {
     seedExportReadyProject({ "display-1": 3, "display-2": 3 });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     expect(screen.getByRole("button", { name: /Export formatted DOCX/ }).hasAttribute("disabled")).toBe(false);
     expect(screen.getByRole("button", { name: /Export HTML/ }).hasAttribute("disabled")).toBe(false);
@@ -406,7 +408,7 @@ describe("ProposalCompletionWizard", () => {
   it("offers direct export access and keeps team review optional without sign-off checkboxes", () => {
     seedActiveProject();
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
     expect(screen.getByText("Optional team review")).not.toBeNull();
     expect(screen.queryByLabelText(/I have reviewed/)).toBeNull();
     expect(screen.queryByText("Final approval")).toBeNull();
@@ -423,7 +425,7 @@ describe("ProposalCompletionWizard", () => {
       },
     });
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
     expect(screen.getByRole("button", { name: /Export formatted DOCX/ })).not.toBeDisabled();
     expect(screen.getByRole("button", { name: /Export HTML/ })).not.toBeDisabled();
   });
