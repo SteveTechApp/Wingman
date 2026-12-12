@@ -131,8 +131,12 @@ describe("complete deployment concepts", () => {
       }
     }
     const boardroom = roomTemplates.find((t) => t.id === "corporate-boardroom-networkhd500")!;
-    expect(boardroom.concept).toMatchObject({ transport: "matrix4", sourceCount: 4, outputCount: 2 });
-    expect(boardroom.bom.find((r) => r.role === "Display extension set")?.qty).toBe(2);
+    expect(boardroom.concept).toMatchObject({ transport: "matrix8", sourceCount: 8, outputCount: 2 });
+    expect(boardroom.bom.filter((row) => row.sku.startsWith("BY-OTHERS-SOURCE-")).map(row => row.qty)).toEqual([2, 2, 2, 2]);
+    expect(boardroom.bom.find((row) => row.sku === "MX-0808-KIT-V2")?.qty).toBe(1);
+    expect(boardroom.bom.find((row) => row.role === "Remote source input extension")?.qty).toBe(2);
+    expect(boardroom.bom.find((row) => row.sku === "BY-OTHERS-UC-HOST")?.qty).toBe(2);
+    expect(boardroom.bom.find((row) => row.sku === "BY-OTHERS-USB-PATH")?.qty).toBe(2);
   });
   it("attributes compatible WyreStorm options to the room jobs that can use them", () => {
     const boardroom = roomTemplates.find((template) => template.id === "corporate-boardroom-networkhd500")!;
@@ -208,7 +212,7 @@ describe("complete deployment concepts", () => {
     const template = roomTemplates.find((t) => t.id === "corporate-boardroom-networkhd500")!;
     const brief = templateBomToSchematicBrief(template, template.bom);
     expect(brief.displays?.reduce((n, row) => n + (row.quantity ?? 1), 0)).toBe(2);
-    expect(brief.sources?.reduce((n, row) => n + (row.quantity ?? 1), 0)).toBe(4);
+    expect(brief.sources?.map(row => row.quantity)).toEqual([2, 2, 2, 2]);
   });
   it("carries the concept and selected third-party supplier into the sales proposal", () => {
     const template = roomTemplates[0];

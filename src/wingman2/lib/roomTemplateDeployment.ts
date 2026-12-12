@@ -58,6 +58,7 @@ export type RoomDeploymentDesign = {
   speakers: number; microphones: number; audio: RoomAudioDesign; uc?: "byod" | "room"; recording?: boolean;
   signage?: boolean; resilience?: boolean; accessibility?: boolean;
   inputExtensions?: number;
+  ucHostCount?: number;
   additionalScope?: Array<{ key: string; description: string; qty: number; notes: string }>;
   rationale: string; alternative: string; constraints: string[];
   completion?: RoomCompletionDesign;
@@ -185,20 +186,21 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   add("mounts", "Display/projector mounts and structural fixings", outputs, `One mounting assembly per output, including a screen where projection is selected. ${d.construction} Confirm load rating, sightlines, ventilation and safe service access.`);
   rows.push(...roomAudioBom(d.id, d.audio, d.microphones));
   if (d.uc) {
+    const hostCount = d.ucHostCount ?? 1;
     if (!integrated && d.transport !== "studio") {
       const largeRoom = /lecture|theatre|auditorium|courtroom|large|command|operations/i.test(`${d.name} ${d.space} ${d.occupancy}`);
       const cameraSku = largeRoom ? "CAM-420-PTZ" : "CAM-210-PTZ";
       rows.push(optionalProductRow(`${d.id}-uc-camera-option`, cameraSku, `${cameraSku} · dedicated UC camera`, "UC camera option",
         `Select this WyreStorm USB/HDMI PTZ camera where the room needs a separate camera; verify its field of view, mounting, host USB path, format and platform compatibility against the actual room. ${largeRoom ? "The room scale suggests the 4K dual-lens model; confirm coverage on survey." : "Step up to the 4K dual-lens model only if the room coverage or framing requirement calls for it."}`));
-      add("uc-camera", "Camera field-of-view and platform confirmation", 1, `The listed WyreStorm camera is an option, not an assumed fit. Confirm framing, host input, platform support and mounting on survey; choose a compatible alternative if required.`);
+      add("uc-camera", "Camera field-of-view and platform confirmation", hostCount, `The listed WyreStorm camera is an option, not an assumed fit. Confirm framing, host input, platform support and mounting on survey; choose a compatible alternative if required.`);
     }
-    add("uc-host", d.uc === "room" ? "Room conferencing console, compute integration and platform licence" : "BYOD conferencing host, software and USB access", 1, d.uc === "room" ? "Complete a supported compute/console/licence bundle and verify peripheral compatibility. Where compute is named in the source schedule, fulfil that line rather than buying a second PC. The video bar is a USB peripheral, not a standalone Teams/Zoom Room." : "Use the laptop in the source schedule where present; otherwise supply one approved conferencing laptop. This allowance completes software/licensing and host connectivity without duplicating an existing computer.", "customer");
+    add("uc-host", d.uc === "room" ? "Room conferencing console, compute integration and platform licence" : "BYOD conferencing host, software and USB access", hostCount, d.uc === "room" ? "Complete a supported compute/console/licence bundle and verify peripheral compatibility. Where compute is named in the source schedule, fulfil that line rather than buying a second PC. The video bar is a USB peripheral, not a standalone Teams/Zoom Room." : "Use the laptop in the source schedule where present; otherwise supply one approved conferencing laptop. This allowance completes software/licensing and host connectivity without duplicating an existing computer.", "customer");
     if (!integrated) {
       if (d.transport === "nhd500") {
         rows.push(optionalProductRow(`${d.id}-uc-usb`, "NHD-USB-TRX", "NHD-USB-TRX · USB 2.0 over IP extension pair", "USB device management option",
           "Use one host-side and one room-side transceiver when the conferencing host and room camera/microphone peripherals are separated over the NetworkHD 500 fabric. Confirm USB device count, bandwidth, switching behaviour, network ports and endpoint placement.", 2));
       }
-      add("usb-path", "USB host switching/extension and compliant USB cables", 1, "One engineered path allowance: name host and device ends, select tested USB bandwidth/distance, include power/hubs and any required HDMI content capture. HDMI matrix routing does not switch USB. Include the NHD-USB-TRX option only where the NetworkHD 500 USB path is appropriate. Keep a single active conferencing host.");
+      add("usb-path", "USB host switching/extension and compliant USB cables", hostCount, "Per host: name host and device ends, select tested USB bandwidth/distance, include power/hubs and any required HDMI content capture. HDMI matrix routing does not switch USB. Include the NHD-USB-TRX option only where the NetworkHD 500 USB path is appropriate. Verify which host is active in each operating mode.");
     }
     if (integrated) add("uc-mount", "Video bar bracket and mounting allowance", 1, "Use the included mounting hardware where suitable; select a compatible additional bracket only if needed. Camera, microphone, DSP and speakers are inside the Apollo bar; no separate room audio package is assumed. Acoustic treatment is separately scheduled.");
   }

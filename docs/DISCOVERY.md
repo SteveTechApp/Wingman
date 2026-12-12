@@ -739,6 +739,12 @@ Prefer fewer add-ons, then fewer sources sharing a switcher input.
 
 ## Space expectations
 
+The one-screen-per-half boardroom reference has four HDMI inputs per half.
+Its 8×8 matrix serves eight inputs and two display routes. Each half has its
+own conferencing host, USB path and audio zone. Verify that the closed
+partition isolates both halves and that opening it enables shared presentation
+and one active conferencing host.
+
 A room type is the first thing a rep knows, so the reference design offered for
 it has to be the right room. `SPACE_EXPECTATIONS` in
 `src/wingman2/lib/spaceExpectations.ts` declares just the two facts that can be

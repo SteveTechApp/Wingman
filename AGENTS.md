@@ -268,6 +268,9 @@ states is one they trust by mistake.
   Request Decoder uses customer wording to classify the application. Its
   follow-up questions cannot count as evidence for the handoff.
   [Narrative](docs/DISCOVERY.md#presentation-switcher-qualification)
+- The divisible boardroom reference provides one of each input per half.
+  Size switching for both input sets and verify separate conferencing paths.
+  [Narrative](docs/DISCOVERY.md#space-expectations)
 - A reference design is checked against the space it stands for, and only the
   facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
   discovery environment a display count and a network family, and adds the
