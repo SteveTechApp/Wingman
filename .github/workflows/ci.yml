@@ -275,6 +275,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run proposal review browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/proposal-review-actions.spec.ts --project=chromium --output=test-results/proposal-review
+
+      - name: Upload proposal review failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proposal-review-e2e-failure
+          path: test-results/proposal-review/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload end-to-end smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

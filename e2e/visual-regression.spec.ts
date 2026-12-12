@@ -85,8 +85,9 @@ test.describe("Visual regression - Dashboard", () => {
 });
 
 test.describe("Visual regression - Discovery", () => {
-  test("discovery page initial state matches baseline", async ({ page }) => {
+  test("discovery template chooser matches baseline", async ({ page }) => {
     await page.goto("/wingman/discovery");
+    await page.getByRole("button", { name: "Browse other rooms" }).click();
     await expect(page.getByRole("heading", { name: "Start with a room template" })).toBeVisible();
     await waitForPageReady(page);
     await dismissConnectionNotice(page);

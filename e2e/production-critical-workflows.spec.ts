@@ -32,6 +32,7 @@ async function resetAt(page: Page, path: string) {
 
 async function completeDiscovery(page: Page) {
   await resetAt(page, "/discovery");
+  await page.getByRole("button", { name: "Browse other rooms" }).click();
   await page.getByTestId("discovery-start-blank-design").click();
   const questions = page.getByTestId("discovery-essential-capture");
   const heading = questions.locator("h2[data-discovery-question-id]");

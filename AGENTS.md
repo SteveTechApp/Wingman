@@ -37,8 +37,12 @@ states is one they trust by mistake.
   recommendation. The room walk covers purpose, inputs, screens, sound and
   remote viewers, controls, then installation. The site step captures what
   stays, what connects where and who will check the open facts. A rep reviews
-  captured and open answers before handing off. Fresh Simplified rooms start
-  with a template match or an explicit blank interview. Search by purpose or
+  captured and open answers before handing off. Fresh Simplified rooms offer
+  purpose-first paths for small meetings and sports bars. Their short answers
+  use the same Discovery record and the recommendation handoff builds the
+  proposal draft. Home reopens the saved draft by project ID and takes an
+  unfinished room in either path to its room review. Other rooms start with a
+  template match or an explicit blank interview. Search by purpose or
   browse by market and confirm the reference design before it shapes the
   questions. The preview puts both actions above the template’s outcomes,
   customer decisions and example connections. The full design carries the
@@ -166,6 +170,9 @@ states is one they trust by mistake.
   Builder. That creates a full draft with the captured room/site facts, selected
   products, BOM, architecture and open checks; it remains a draft until the rep
   resolves readiness items and issues it.
+- Proposal Builder leads with **Review open checks** while customer export is
+  blocked. The action focuses the review step and opens export validation details.
+  [Narrative](docs/PROPOSAL_OUTPUT.md)
 - Recommendation Resolve is a route back to the governed Discovery question
   that owns each answer, not a second store of guessed room facts. Repeated
   checks for the same question yield one action. Resolve opens that editor on
@@ -261,6 +268,9 @@ states is one they trust by mistake.
   Request Decoder uses customer wording to classify the application. Its
   follow-up questions cannot count as evidence for the handoff.
   [Narrative](docs/DISCOVERY.md#presentation-switcher-qualification)
+- The divisible boardroom reference provides one of each input per half.
+  Size switching for both input sets and verify separate conferencing paths.
+  [Narrative](docs/DISCOVERY.md#space-expectations)
 - A reference design is checked against the space it stands for, and only the
   facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
   discovery environment a display count and a network family, and adds the
@@ -277,7 +287,7 @@ states is one they trust by mistake.
   incomplete quantities open. The brief and proposal carry each role.
   [Narrative](docs/DISCOVERY.md#display-feed-counts)
 - Simplified Discovery uses the captured input list or the quantities on the
-  source-device question for the source count. The separate range question
+  selected device and incoming-feed cards for the source count. The separate range question
   appears when the source list is open. Outbound feeds are not counted as
   inputs. [Narrative](docs/DISCOVERY.md#source-quantities)
 - Discovery source capture separates the broad workflow (installed sources,
