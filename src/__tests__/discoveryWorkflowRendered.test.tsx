@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import index from "../../public/product-intelligence-summary.json";
 
-import { readProjectStore, writeProjectStore, type ProjectStoreSnapshot } from "@/wingman2/data/projectStore";
+import { readProjectStore, setActiveProjectId, writeProjectStore, type ProjectStoreSnapshot } from "@/wingman2/data/projectStore";
 import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
+import { GuidedDashboard } from "@/wingman2/components/GuidedDashboard";
+import { OpportunitiesPage } from "@/wingman2/pages/OpportunitiesPage";
 import { ProposalPage } from "@/wingman2/pages/ProposalPage";
 import { RecommendationsPage } from "@/wingman2/pages/RecommendationsPage";
 import { UiModeProvider } from "@/wingman2/data/uiMode";
@@ -210,5 +212,70 @@ describe("Discovery rendered workflow handoff", () => {
       saved.discoveryBrief?.recommendationEvidence?.customerRequirement,
     );
     expect(project?.productSelections?.some(({ sku, quantity }) => Boolean(sku) && quantity > 0)).toBe(true);
+  });
+
+  it.each(["small meeting room", "sports bar"])("builds and reopens a purpose-first %s proposal from Home", async room => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    render(
+      <MemoryRouter initialEntries={["/wingman"]}>
+        <UiModeProvider>
+          <Link to="/wingman">Home</Link>
+          <Routes>
+            <Route path="/wingman" element={<GuidedDashboard greeting="Hello" displayName="" />} />
+            <Route path="/wingman/discovery" element={<OpportunitiesPage />} />
+            <Route path="/wingman/recommendations" element={<RecommendationsPage />} />
+            <Route path="/wingman/proposal" element={<ProposalPage />} />
+          </Routes>
+        </UiModeProvider>
+      </MemoryRouter>,
+    );
+    const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+    fireEvent.click(screen.getByRole("link", { name: /Build a Room/i }));
+    if (room === "small meeting room") {
+      press(/Hold small meetings/);
+      press("Their own laptop");
+      press("One shared screen");
+      fireEvent.change(screen.getByRole("textbox", { name: "Equipment to keep" }), { target: { value: "Existing display" } });
+      press("Continue");
+    } else {
+      press(/Show sports and other content in a bar/);
+      press(/Zoned TVs for matches/);
+      press(/Menu boards and digital signage/);
+      press("Continue");
+      fireEvent.change(screen.getByRole("spinbutton", { name: "Number of zoned TVs" }), { target: { value: "12" } });
+      expect(screen.getByText("Confirm the remaining quantities to total the video feeds.")).toBeVisible();
+      fireEvent.change(screen.getByRole("spinbutton", { name: /Number of menu boards/ }), { target: { value: "3" } });
+      press("Continue");
+      press("Choose separately by area or screen");
+      fireEvent.change(screen.getByRole("spinbutton", { name: "Available feeds" }), { target: { value: "4" } });
+      press("Review room");
+    }
+    press("See recommended setup");
+    fireEvent.click(await screen.findByRole("button", { name: "Build AV proposal draft" }));
+    const project = await waitFor(() => {
+      const store = readProjectStore();
+      const saved = store.projects.find(item => item.id === store.activeProjectId);
+      expect(saved?.proposal?.approvalStatus).toBe("draft");
+      return saved!;
+    });
+    expect(project.discoveryBrief?.discoveryAnswers).toMatchObject(room === "small meeting room" ? {
+      "uc-purpose": ["video-conferencing"],
+      "uc-platform": ["byom-user-laptop"],
+      "primary-display": "single-large-flat-panel",
+      "site-existing-av-audio": "Existing display",
+    } : {
+      "display-role-count-zoned-tvs": "12",
+      "display-role-count-menu-signage": "3",
+      "display-behaviour": ["independent-routing-per-display"],
+      "source-count-exact": "4",
+    });
+    expect(await screen.findByRole("heading", { name: "Review and export" })).toBeVisible();
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
+    act(() => { setActiveProjectId(null); });
+    const reopen = screen.getByRole("link", { name: `Open proposal draft for ${project.name}` });
+    expect(reopen.getAttribute("href")).toContain(`projectId=${project.id}`);
+    fireEvent.click(reopen);
+    expect(await screen.findByRole("heading", { name: "Review and export" })).toBeVisible();
+    expect(readProjectStore().activeProjectId).toBe(project.id);
   });
 });

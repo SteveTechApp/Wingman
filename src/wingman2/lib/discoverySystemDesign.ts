@@ -467,6 +467,7 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
         label: "Presentation switcher",
         purpose: "Gives the room one place to connect and puts the chosen source on the screen.",
         quantity: 1,
+        minimumInputs: sources ?? undefined,
         derivedFrom: [sourceEvidence, reason],
         required: true,
         supply: "wyrestorm",

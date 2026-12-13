@@ -63,6 +63,60 @@ beforeAll(() => {
 });
 
 describe("brochure schematics applied to captured Discovery", () => {
+  it("uses the compact casting switcher for a two-input, single-screen huddle room", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "huddle", opportunity: "meeting",
+      "source-count-exact": "2", displays: "one-display", "display-count-exact": "1",
+      "display-behaviour": ["same-content-all-displays"],
+      "byod-connection-points": ["byod-hdmi-input", "byod-wireless-receiver"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-220-TX-W");
+  });
+  it("selects an integrated wired meeting-room switcher for independently routed screens", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "matrix")?.candidates[0]?.sku).toBe("MX-0402-MST-V2");
+    expect(result.design.slots.some(slot => slot.kind === "presentation-core")).toBe(false);
+    expect(referenceFor(compile({ ...brief.discoveryAnswers, "display-behaviour": ["same-content-all-displays"] }))).toBeUndefined();
+  });
+
+  it("selects the wireless core when a dual-display meeting room needs casting", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      "byod-connection-points": ["byod-usbc-input", "byod-wireless-receiver"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "matrix")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
+    expect(result.design.slots.some(slot => slot.kind === "presentation-core")).toBe(false);
+  });
+
+  it("pairs the three-output core with its receiver only for a documented HDBaseT run", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      displays: "three-eight-displays", "display-count-exact": "3",
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const route = {
+      id: "remote-display", fromDeviceId: "core", toDeviceId: "remote",
+      services: ["video"], transport: "hdbaset-3", cableCategory: "Cat6", videoTiming: "1080p60",
+      lengthMode: "confirmed", lengthMetres: 40, status: "confirmed",
+    } as const;
+    brief.topology = normaliseProjectTopology({
+      devices: [{ id: "core", name: "Switcher", role: "processing" }, { id: "remote", name: "Remote display", role: "destination" }],
+      connections: [route],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "matrix")?.candidates.map(row => row.sku)).toEqual(["MX-0403-H3-MST"]);
+    expect(result.systemSlots.find(entry => entry.slot.kind === "extension")?.candidates.map(row => row.sku)).toEqual(["RX3-100"]);
+    brief.topology.connections[0].lengthMetres = 101;
+    expect(referenceFor(brief)).toBeUndefined();
+  });
   it("uses the current dual-display classroom matrix and leaves an unapproved bar out of the selection", async () => {
     const brief = compile(classroom);
     const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});

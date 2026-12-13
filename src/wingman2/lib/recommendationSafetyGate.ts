@@ -38,7 +38,7 @@ export type RecommendationSafetyContext = {
 };
 
 const RX3_SKU = "RX3-100";
-const RX3_ALLOWED_PAIRS = new Set(["SW-120-TX3", "MX-1007-HYB"]);
+const RX3_ALLOWED_PAIRS = new Set(["SW-120-TX3", "MX-1007-HYB", "MX-0403-H3-MST"]);
 
 function recordOf(value: unknown): Record<string, unknown> {
   if (value && typeof value === "object" && !Array.isArray(value)) {

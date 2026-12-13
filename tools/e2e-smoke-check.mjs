@@ -289,7 +289,9 @@ async function walkDiscovery(page) {
   await resetBrowserStoreBeforeBoot(page);
   const simple = page.getByTestId("discovery-essential-capture");
   const picker = page.getByTestId("discovery-market-entry");
-  await openPage(page, "/wingman/discovery", picker);
+  const browse = page.getByTestId("discovery-browse-other-rooms");
+  await openPage(page, "/wingman/discovery", browse);
+  await browse.click();
   await picker.getByTestId("discovery-market-corporate").click();
   await picker.getByTestId("discovery-environment-meeting").click();
   await page.getByTestId("discovery-use-template").click();

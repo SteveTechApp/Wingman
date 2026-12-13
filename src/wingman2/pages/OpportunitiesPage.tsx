@@ -18,9 +18,10 @@ function OpportunitiesCapture() {
   const [params] = useSearchParams();
   const expert = params.get("expert") === "1";
   const interview = params.get("interview") === "1";
+  const purposeResume = params.get("roomFlow") === "purpose";
   const [resumeBuilder] = useState(() => ["projectId", "edit", "resume"].some(key => params.has(key)));
-  useEffect(() => { if (resumeBuilder && !interview) setMode("unguided");
-  }, [resumeBuilder, interview, setMode]);
+  useEffect(() => { if (resumeBuilder && !interview && !purposeResume) setMode("unguided");
+  }, [resumeBuilder, interview, purposeResume, setMode]);
   useEffect(() => { if (expert) setMode("unguided"); }, [expert, setMode]);
   return <>
     {isGuided && <nav className="wm-discovery-entry-actions wm-ui-card flex flex-wrap gap-2 p-3" aria-label="What are you helping the customer with?">

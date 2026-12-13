@@ -1,7 +1,8 @@
+import { PurposeFirstRecommendation } from "./recommendations/PurposeFirstRecommendation";
 import { useWorkflowPage } from "../components/WorkflowPages";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowRight, Boxes, Check, CheckCircle2, Link2, PackageCheck, PencilLine, Plus, RefreshCw, Route, ShieldCheck, XCircle } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   RecommendationBrandLandscape,
   RecommendationHandoffLinks,
@@ -17,6 +18,8 @@ import { RoomDecisionRequirements } from "../components/RoomDecisionReading";
 import {
   saveProductSelectionToCurrentProject,
   saveDiscoveryBriefToProject,
+  readProjectStore,
+  setActiveProjectId,
   useProjectStore,
   type StoredDiscoveryBrief,
   type StoredProductSelection,
@@ -30,6 +33,7 @@ import {
   type FinderNeedDraft,
 } from "../data/workflowHandoff";
 import { discoveryResolveQuestionUrl, discoveryResumeUrl } from "../lib/discoveryResume";
+import { useUiMode } from "../data/uiMode";
 import { deriveDiscoveryRoomDecision } from "./discovery/discoveryBriefBuilder";
 import {
   type SystemSlot,
@@ -181,6 +185,9 @@ function quoteStatusLabel(brief: StoredDiscoveryBrief | null) {
 
 export function RecommendationsPage() {
   const { activeProject } = useProjectStore();
+  const { isGuided } = useUiMode();
+  const [params] = useSearchParams();
+  const roomProjectId = params.get("roomFlow") === "purpose" ? params.get("projectId") : null;
   const readActiveProjectDiscoverySnapshot = () => {
     const latest = readLatestDiscoverySnapshot();
     // Recommendations may be used directly from a Discovery session before
@@ -203,7 +210,9 @@ export function RecommendationsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    const latestBrief = readLatestDiscoveryBrief();
+    const roomProject = roomProjectId ? readProjectStore().projects.find(project => project.id === roomProjectId) : undefined;
+    if (roomProject && readProjectStore().activeProjectId !== roomProject.id) setActiveProjectId(roomProject.id);
+    const latestBrief = roomProjectId ? roomProject?.discoveryBrief : readLatestDiscoveryBrief();
 
     if (!latestBrief) {
       setLoadState("missing");
@@ -242,7 +251,7 @@ export function RecommendationsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [roomProjectId]);
 
   const matches = useMemo(
     () =>
@@ -421,14 +430,16 @@ export function RecommendationsPage() {
   }
 
   function buildProposalDraft() {
-    if (!activeProject) {
+    if (!activeProject || (roomProjectId && activeProject.id !== roomProjectId)) {
       setMessage("Save the Discovery brief to a project before building its proposal.");
       return;
     }
     // The room and its cable schedule are useful in a draft while the equipment
     // roles are still open. The proposal readiness checks govern issue.
     if (!addWholeSystemToProject()) refreshDesignProject(activeProject.id);
-    navigate(routeCatalogByKey.proposal.path);
+    navigate(roomProjectId
+      ? `${routeCatalogByKey.proposal.path}?${new URLSearchParams({ projectId: roomProjectId, roomFlow: "purpose" })}`
+      : routeCatalogByKey.proposal.path);
   }
 
   const roomModel = useMemo(() => brief?.roomModel ?? {}, [brief]);
@@ -782,6 +793,7 @@ export function RecommendationsPage() {
     : unfilledSlots.length
       ? "Resolve unfilled product roles"
       : "Review system validation";
+  const purposeOverview = isGuided && roomProjectId && stage === "overview";
 
   return (
     <main
@@ -792,11 +804,11 @@ export function RecommendationsPage() {
       <PageHero
         eyebrow="Discovery recommendations"
         title="Recommended system"
-        purpose="Wingman has translated the Discovery brief into the product roles, quantities and dependencies needed to make the design work as one system."
-        nextMove="Review the proposed architecture, confirm unresolved checks, then add the complete system to the active project."
+        purpose={purposeOverview ? "Review the setup and create a proposal draft for this room." : "Wingman has translated the Discovery brief into the product roles, quantities and dependencies needed to make the design work as one system."}
+        nextMove={purposeOverview ? "Open checks carry into the draft for confirmation." : "Review the proposed architecture, confirm unresolved checks, then add the complete system to the active project."}
       />
 
-      {brief && loadState === "ready" ? (
+      {brief && loadState === "ready" && !purposeOverview ? (
         <nav className="wm-rec-stage-picker" aria-label="Recommendation stages">
           
           <div className="wm-rec-stage-picker__tabs" role="tablist" aria-label="Recommendation review steps">
@@ -878,7 +890,12 @@ export function RecommendationsPage() {
       {brief && loadState === "ready" ? (
         <>
           <div className="wm-rec-stage-content" data-recommendation-stage={stage}>
-          {stage === "overview" ? (
+          {purposeOverview ? (
+            <PurposeFirstRecommendation architecture={design.architectureReason} projectId={roomProjectId}
+              slots={systemSlots} chosenFor={chosenFor} hasOpenRoles={requiredSystemSlots.length > resolvedSystemSlots.length}
+              questionCount={roomQuestions.length} questions={renderRoomQuestions(roomQuestions)} verification={verification}
+              onBuildProposal={buildProposalDraft} onReviewSystem={() => openStage("build")} />
+          ) : stage === "overview" ? (
           <>
           <div className="wm-rec-context-card">
           <SectionCard

@@ -94,6 +94,18 @@ from the review step in Simplified or Expert view.
 Open **Build a Room** in Simplified view or **Virtual Site Survey** in Expert
 view. Record what the room needs to do, then use the brief to select a design.
 
+For a small meeting room, choose **Hold small meetings**, then capture how
+people run calls, how many screens they need and what equipment stays. For a
+sports bar, choose **Show sports and other content in a bar**, then capture
+viewing roles and quantities, which areas need different content at the same
+time, and the number of inputs. Use **Browse other rooms** for templates and
+other designs.
+
+Select **See recommended setup** when the room is ready to review, then
+**Build AV proposal draft**. Site and technical checks carry forward for
+confirmation before issue. From Home, select the project marked **Open
+proposal draft** to reopen it.
+
 The brief asks three facts a customer can answer without any AV vocabulary:
 
 - the market or vertical,

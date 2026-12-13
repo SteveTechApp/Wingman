@@ -9,7 +9,8 @@ import { SurveyReconfirmAction } from "./SurveyReconfirmAction";
 import { OpenTemplateLink } from "./OpenTemplateLink";
 import { templatesSavedFromProject } from "../lib/templateLineage";
 import { useCustomRoomTemplates } from "../lib/customRoomTemplates";
-import { discoveryResumeInfo, discoveryResumeUrl } from "../lib/discoveryResume";
+import { discoveryResumeInfo, discoveryResumeUrl, purposeFirstDiscoveryUrl } from "../lib/discoveryResume";
+import { purposeFirstRoom } from "../lib/discoveryPurposeFirst";
 import { projectIsOpen } from "../features/projects";
 import { WALL_ENTRY_INTRO, WALL_ENTRY_NAME } from "../lib/wallEntry";
 
@@ -185,16 +186,24 @@ function RecentProjects() {
           const savedTemplates = templatesSavedFromProject(project.id, customTemplates);
           const resume = discoveryResumeInfo(project.discoveryBrief);
           const resumeInterview = resume && resume.hasContent && !resume.complete;
-          const href = resumeInterview
+          const hasProposal = Boolean(project.proposal);
+          const roomFlow = purposeFirstRoom(project.discoveryBrief?.discoveryAnswers);
+          const discoveryHref = roomFlow ? purposeFirstDiscoveryUrl(project.id) : discoveryResumeUrl(project.id);
+          const href = hasProposal
+            ? `${routeCatalogByKey.proposal.path}?${new URLSearchParams({ projectId: project.id, ...(roomFlow && { roomFlow: "purpose" }) })}`
+            : roomFlow ? discoveryHref : resumeInterview
             ? discoveryResumeUrl()
             : `${routeCatalogByKey.projects.path}/${project.id}`;
+          const action = hasProposal
+            ? project.proposal?.approvalStatus === "approved" || project.proposal?.approvalStatus === "pending" ? "Open proposal" : "Open proposal draft"
+            : roomFlow ? "Review room" : undefined;
 
           return (
             <article key={project.id} className="wm-guided-recent-card">
               <StatusChip label={project.status} variant={project.status} />
               <span className="wm-guided-recent-copy">
                 <strong>{project.name}</strong>
-                <small>{project.stage}</small>
+                <small>{action ?? project.stage}</small>
                 {/* The short flags a card can carry, grouped so a phone can put
                     two on a line: each is a reading rather than a sentence, and
                     one per line turned a room with a survey into rows of chips.
@@ -227,14 +236,15 @@ function RecentProjects() {
               {/* The card's destination lies under its content instead of around
                   it: the survey flag is a link of its own, and a control cannot
                   be nested inside another one. The flag sits above this hit area. */}
-              <Link className="wm-guided-recent-hit" to={href} onClick={() => setActiveProjectId(project.id)} aria-label={`Open ${project.name}`} />
+              <Link className="wm-guided-recent-hit" to={href} onClick={() => setActiveProjectId(project.id)}
+                aria-label={action ? `${action} for ${project.name}` : `Open ${project.name}`} />
               <ProjectActionMenu
                 name={project.name}
                 projectId={project.id}
                 templates={customTemplates}
                 onEdit={() => {
                   setActiveProjectId(project.id);
-                  navigate(discoveryResumeUrl(project.id));
+                  navigate(discoveryHref);
                 }}
                 onCopy={() => copyProject(project.id)}
                 onDelete={() => deleteProject(project.id)}

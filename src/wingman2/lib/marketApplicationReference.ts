@@ -2,6 +2,7 @@ import type { StoredDiscoveryBrief } from "../data/projectStore";
 import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "./discoveryNetworkScope";
 import type { SystemArchitecture, SystemSlotKind } from "./discoverySystemDesign";
 import { NETWORKHD_CONTROLLER_SKU } from "./networkHdAvoipEquivalence";
+import { hdBaseTCheck } from "./avCableLimits";
 
 export type MarketApplicationReference = {
   title: string;
@@ -55,6 +56,10 @@ export function marketApplicationReference(
     && recordedModes.some(mode => mode.partitionState === "closed");
   const has500Video = architecture === "avoip" && has("avoip-profile", "networkhd-500")
     && !has("display-behaviour", "multiview-on-one-output");
+  const wirelessLaptopInput = laptopMethods.includes("byod-wireless-receiver");
+  const corporateMeeting = has("market", "corporate")
+    && ["huddle", "meeting", "boardroom", "executive"].some(environment => has("environment", environment))
+    && recordedModes.length === 0 && !has("scale", "divisible-room");
 
   if (has("market", "corporate") && has500Video && splitAndCombined) {
     return {
@@ -75,6 +80,56 @@ export function marketApplicationReference(
       signalPath: "The MX-0804-EDC routes presenter sources to local displays and connects the CAM-210-PTZ to the room PC over USB. The example routes amplified room audio separately.",
       checks: ["Verify the PC’s USB assignment and content-share path, the installed display routes and which device handles echo cancellation if the room has a separate audio system."],
       preferred: { matrix: "MX-0804-EDC", camera: "CAM-210-PTZ" },
+      integratedMatrixInput: true,
+    };
+  }
+
+  if (corporateMeeting && withinLocalRoutes && wirelessLaptopInput && directLaptopInput
+    && architecture === "presentation" && displayCount === 1 && sourceCount === 2
+    && has("uc-purpose", "no-uc")) {
+    return {
+      title: "Small meeting room with wired sharing and casting",
+      source: "WyreStorm SW-220-TX-W huddle room application",
+      signalPath: "Local sources connect at the switcher and the selected picture goes to the room display. Wireless guests cast to the switcher.",
+      checks: ["Verify the required casting protocols and guest network access, the wired input mix and the display format."],
+      preferred: { "presentation-core": "SW-220-TX-W" },
+    };
+  }
+
+  const displayRuns = (brief?.topology?.connections ?? []).filter(route =>
+    route.services.includes("video") && ["hdbaset-2", "hdbaset-3", "fibre-mm", "fibre-sm"].includes(route.transport));
+  const remoteDisplayRun = displayRuns.length === 1 ? displayRuns[0] : undefined;
+  const remoteLimit = hdBaseTCheck("hdbaset-3", remoteDisplayRun?.videoTiming, remoteDisplayRun?.cableCategory).limitMetres;
+  if (corporateMeeting && withinLocalRoutes && architecture === "matrix"
+    && displayCount === 3 && noMoreThanFourSources && directLaptopInput && !wirelessLaptopInput
+    && laptopMethods.every(method => method === "byod-usbc-input" || method === "byod-hdmi-input")
+    && has("display-behaviour", "independent-routing-per-display")
+    && remoteDisplayRun?.transport === "hdbaset-3" && remoteDisplayRun.lengthMode === "confirmed"
+    && remoteDisplayRun.services.every(service => service === "video")
+    && remoteLimit !== null
+    && (remoteDisplayRun.lengthMetres ?? 0) > 0 && (remoteDisplayRun.lengthMetres ?? Infinity) <= remoteLimit) {
+    return {
+      title: "Meeting room with two local displays and one extended display",
+      source: "WyreStorm MX-0403-H3-MST Quickstart Guide, wiring diagram",
+      signalPath: "Two HDMI outputs feed the local displays. The third output uses HDBaseT 3.0 to an RX3-100, then HDMI to the remote display.",
+      checks: ["Verify the installed cable grade, resolution, remote display route and peripheral bandwidth. Confirm the output assignments and required independent routing before issue."],
+      preferred: { matrix: "MX-0403-H3-MST", extension: "RX3-100" },
+      integratedMatrixInput: true,
+    };
+  }
+
+  if (corporateMeeting && withinLocalRoutes && architecture === "matrix"
+    && twoDisplays && noMoreThanFourSources && directLaptopInput
+    && has("display-behaviour", "independent-routing-per-display")
+    && !has("display-behaviour", "multiview-on-one-output")) {
+    return {
+      title: wirelessLaptopInput ? "Dual-display meeting room with wired and wireless sharing" : "Wired dual-display meeting room",
+      source: `WyreStorm Corporate Solutions, PDF page ${wirelessLaptopInput ? 8 : 7}`,
+      signalPath: wirelessLaptopInput
+        ? "The SW-640L-TX-W accepts wired and wireless presenters. Verify its two display paths and how the selected host gets the room USB peripherals."
+        : "The MX-0402-MST v2 takes local USB-C and HDMI sources and feeds two displays. A room PC or laptop can own conferencing where the USB path supports it.",
+      checks: ["Check the physical input mix, the two display routes and the laptop’s dual-video mode if required. Verify which host owns each USB peripheral and how content reaches the call."],
+      preferred: { matrix: wirelessLaptopInput ? "SW-640L-TX-W" : "MX-0402-MST-V2" },
       integratedMatrixInput: true,
     };
   }

@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -272,6 +271,45 @@ jobs:
         with:
           name: guided-focus-e2e-failure
           path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Run proposal review browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/proposal-review-actions.spec.ts --project=chromium --output=test-results/proposal-review
+
+      - name: Upload proposal review failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proposal-review-e2e-failure
+          path: test-results/proposal-review/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Run meeting-room switcher browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/meeting-room-switcher-parity.spec.ts --project=chromium --output=test-results/meeting-room-switcher
+
+      - name: Upload meeting-room switcher failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meeting-room-switcher-e2e-failure
+          path: test-results/meeting-room-switcher/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Run video wall output browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/video-wall-output-parity.spec.ts --project=chromium --output=test-results/video-wall-output
+
+      - name: Upload video wall output failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-wall-output-e2e-failure
+          path: test-results/video-wall-output/
           if-no-files-found: ignore
           retention-days: 7
 

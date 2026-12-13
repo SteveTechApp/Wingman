@@ -98,6 +98,7 @@ async function waitForHealth(baseUrl, label, timeoutMs = 30_000) {
 async function walkDiscovery(page) {
   await page.goto(`${UI_BASE}/wingman/discovery`, { waitUntil: "networkidle", timeout: 60_000 });
   const expertView = page.locator(".wm-topbar-mode-toggle").getByTestId("ui-mode-expert");
+  await page.getByTestId("discovery-browse-other-rooms").click();
   const marketEntry = page.getByTestId("discovery-market-entry");
   await marketEntry.getByTestId("discovery-market-corporate").click();
   await marketEntry.getByTestId("discovery-environment-meeting").click();
@@ -322,7 +323,7 @@ async function fillProposalTo100(page) {
   if (!(await firstEmptyTextarea.inputValue()).trim()) {
     await firstEmptyTextarea.fill("Confirm access, containment and final site dimensions before installation.");
   }
-  await page.getByRole("button", { name: "Go to export" }).click();
+  await page.getByRole("button", { name: /^(Go to export|Review open checks)$/ }).click();
   await page.waitForTimeout(500);
 
   const installChecks = page.getByTestId("survey-install-details").locator("input[type='checkbox']");

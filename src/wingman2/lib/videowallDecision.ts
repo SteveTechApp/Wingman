@@ -159,7 +159,7 @@ function windowsFor(r: WallRequirements) {
 export function wallPreferenceOrder(r: WallRequirements): string[] {
   if (r.application === "lcd-loop" && r.feedPath === "lcd-tile-input") return ["lcd-tile-input"];
   if (r.application === "projection" && r.feedPath === "projector-direct-input") return ["projector-direct-input"];
-  if (wallWindowsPerDisplay(r) > 1) return ["nhd150", "nhd600"];
+  if (wallWindowsPerDisplay(r) > 1) return ["nhd600"];
   if (r.application === "led" && r.feedPath === "led-processor-inputs") return ["led-processor-inputs"];
   const direct = r.application === "lcd-direct";
   const independent = r.layout === "independent";

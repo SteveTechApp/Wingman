@@ -303,7 +303,8 @@ export function DiscoveryEssentialCapture(props: Props) {
   }
 
   function renderOption(option: DiscoveryOption) {
-    return (
+    const counted = sourceQuestion && sourceTypes.includes(option.value);
+    const button = (
       <button type="button" key={option.value} className="wm-room-wizard-option" aria-pressed={selected.includes(option.value)}
         data-answer-value={option.value} onClick={() => choose(option.value)}>
         <strong>{option.label}</strong>
@@ -311,6 +312,26 @@ export function DiscoveryEssentialCapture(props: Props) {
         {option.help && <small className="wm-ui-copy block">{option.help}</small>}
       </button>
     );
+    if (!counted) return button;
+    const key = sourceQuantityKey(option.value);
+    return <div className="wm-source-quantity-card" key={option.value}>
+      {button}
+      <label>
+        Quantity
+        <input className="wm-ui-input" aria-label={`Quantity for ${option.label}`} type="number" min="1" max="256" step="1"
+          value={String(props.answers[key] ?? "1")}
+          onChange={event => {
+            const value = event.target.value;
+            const count = Number(value);
+            if (value && (!Number.isInteger(count) || count < 1 || count > 256)) return;
+            props.onAnswersChange(previous => ({ ...previous, [key]: value }));
+            props.onChanged("source-device-workflows");
+          }}
+          onBlur={() => {
+            if (props.answers[key] === "") props.onAnswersChange(previous => ({ ...previous, [key]: "1" }));
+          }} />
+      </label>
+    </div>;
   }
 
   return (
@@ -463,22 +484,9 @@ export function DiscoveryEssentialCapture(props: Props) {
             <textarea value={props.notes[question.id] ?? ""} onChange={event => writeNote(question.id, event.target.value)} />
           </label>}
           {question.id === "repeater-displays" && displayFeeds && <p className="wm-ui-copy">Planned video feeds: {discoveryDisplayFeedLabel(displayFeeds)}.</p>}
-          {sourceTypes.length > 0 && !showSourceRows && <details className="wm-essential-site-details">
-            <summary>Adjust source quantities ({listedSourceCount} counted)</summary>
-            <div className="wm-room-wizard-fields">
-              {displayedOptions.filter(option => sourceTypes.includes(option.value)).map(option => {
-                const key = sourceQuantityKey(option.value);
-                return <label key={key}>{option.label}
-                  <input type="number" min="1" max="256" step="1" value={String(props.answers[key] ?? "1")} onChange={event => {
-                    const value = event.target.value;
-                    props.onAnswersChange(previous => ({ ...previous, [key]: value }));
-                    props.onChanged("source-device-workflows");
-                  }} />
-                </label>;
-              })}
-            </div>
-            <p className="wm-ui-copy">One device or feed per selection unless you change its quantity.</p>
-          </details>}
+          {sourceTypes.length > 0 && !showSourceRows && <p className="wm-ui-copy" role="status">
+            {listedSourceCount} {listedSourceCount === 1 ? "input" : "inputs"} counted.
+          </p>}
           {laptopDetailOptions.length > 0 && <details className="wm-essential-site-details">
             <summary>Plug-in locations and charging (optional)</summary>
             <div className="wm-room-wizard-options" role="group" aria-label="Optional laptop connection details">

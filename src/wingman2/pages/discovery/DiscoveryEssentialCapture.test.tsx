@@ -185,9 +185,11 @@ describe("essential capture", () => {
     const devices = screen.getByTestId("discovery-brief-question-source-device-workflows");
     fireEvent.click(devices.querySelector('[data-answer-value="room-pc-uc-source"]')!);
     fireEvent.click(devices.querySelector('[data-answer-value="signage-media-players"]')!);
-    fireEvent.click(screen.getByText("Adjust source quantities (2 counted)"));
-    fireEvent.change(screen.getByLabelText(/(?:media player|signage)/i), { target: { value: "3" } });
-    expect(screen.getByText("Adjust source quantities (4 counted)")).toBeVisible();
+    expect(screen.getByText("2 inputs counted.")).toBeVisible();
+    const mediaQuantity = screen.getByRole("spinbutton", { name: /Quantity for .*signage/i });
+    expect(mediaQuantity).toBeVisible();
+    fireEvent.change(mediaQuantity, { target: { value: "3" } });
+    expect(screen.getByText("4 inputs counted.")).toBeVisible();
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByTestId("discovery-brief-question-displays")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
