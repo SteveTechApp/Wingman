@@ -17,12 +17,8 @@ describe("videowall design options", () => {
     expect(assess("nhd600", { ...wall, customMode: "floating" }).blockers.join(" ")).toContain("live floating windows");
 
     const nhd150Wall = { ...wall, network: "1g", sources: 9, sourceResolution: "1080p", windowsPerDisplay: 9 } as const;
-    const nhd150 = assess("nhd150", nhd150Wall);
-    expect(nhd150.blockers).toEqual([]);
-    expect(nhd150.equipment).toContainEqual(expect.objectContaining({ sku: "NHD-150-RX", quantity: 16 }));
-    expect(nhd150.switchAllowance).toMatchObject({ endpointPorts: 25, speed: "1GbE" });
-    expect(assess("nhd150", { ...nhd150Wall, sourceResolution: "4k30" }).blockers.join(" ")).toContain("limit");
-    expect(assess("nhd150", { ...nhd150Wall, customMode: "floating", windowsPerDisplay: 6 }).blockers).toEqual([]);
+    expect(assess("nhd150", nhd150Wall).blockers.join(" ")).toContain("Use NetworkHD 600 over 10GbE");
+    expect(assess("nhd600", nhd150Wall).blockers.length).toBeGreaterThan(0);
     expect(assess("nhd500", nhd150Wall).blockers.join(" ")).toContain("separate multiview picture");
   });
 

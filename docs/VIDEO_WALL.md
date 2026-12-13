@@ -148,10 +148,13 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
 - Picture Layout separates one wall-wide picture, one wall-wide multiview
   canvas and independently fed LCDs. Per-LCD feeds can carry one source or
   several windows. Capture the count per LCD, preset recall or live window
-  placement, and output refresh alongside the panel resolution. The 1GbE
-  per-panel multiview design uses one NHD-150-RX on each LCD. The 10GbE design
-  uses one compatible 600-series receiver on each LCD. Capture distinct sources
-  separately and confirm their assignments during design. A 4 × 4 wall at
+  placement, and output refresh alongside the panel resolution. NetworkHD 600
+  provides the per-panel multiview design over 10GbE with fixed recalled layouts.
+  NHD-150-RX composes one HDMI feed for an individual display or wall processor
+  input. Any tiling of that feed belongs to the downstream device. With one
+  source per output, qualify NetworkHD decoders or a local scaling matrix
+  against the chosen transport and timing. Capture distinct sources separately
+  and confirm their assignments during design. A 4 × 4 wall at
   sixteen windows per LCD has 256 window positions. If it has sixteen distinct
   HDMI sources on NetworkHD 600, it needs at least 32 AV endpoint switch ports.
   New switching appears in the equipment allowance and saved checks. Select a

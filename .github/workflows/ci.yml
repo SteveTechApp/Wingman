@@ -300,6 +300,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run video wall output browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/video-wall-output-parity.spec.ts --project=chromium --output=test-results/video-wall-output
+
+      - name: Upload video wall output failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-wall-output-e2e-failure
+          path: test-results/video-wall-output/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload end-to-end smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

@@ -82,10 +82,18 @@ export function reconcileWallNetworkChoice(
   }
   if (next.network === "1g") {
     const perDisplay = next.layout === "independent" ? next.windowsPerDisplay ?? 1 : 1;
+    if (perDisplay > 1) {
+      const recovery = reconcileWallNetworkChoice(requirements, { network: "10g", networkProvision: undefined });
+      return {
+        patch,
+        note: "Per-display multiview requires NetworkHD 600 over 10GbE. The requested windows per LCD are retained.",
+        action: { label: "Use 10GbE", patch: recovery.patch, note: recovery.note ?? "Network changed to 10GbE." },
+      };
+    }
     // NHD-150 is the only 1GbE multiview path for these answers, and it does
     // not carry 4K60 at all. Do not quietly downgrade a contractual 4K60
     // source; offer 4K30 as an explicit action and size the windows for it.
-    const needsNhd150 = perDisplay > 1 || next.layout === "custom" || next.layout === "eight" || next.layout === "nine";
+    const needsNhd150 = next.layout === "custom" || next.layout === "eight" || next.layout === "nine";
     const timingConflict = next.sourceResolution === "4k60" && needsNhd150;
     if (timingConflict) {
       notes.push("NHD-150 cannot carry 4K60. Use 4K30 for this design, or choose a 10GbE network.");
@@ -99,17 +107,7 @@ export function reconcileWallNetworkChoice(
       patch.windows = 8;
       notes.push("NHD-150 supports up to 8 windows at 4K30, so the nine-window preset changed to eight.");
     }
-    if (perDisplay > 1) {
-      const target = Math.max(1, Math.min(perDisplay, limit, next.sources));
-      if (target !== perDisplay) {
-        patch.windowsPerDisplay = target;
-        notes.push(`NHD-150 supports up to ${limit} windows per display on 1GbE, so the window count was reduced from ${perDisplay} to ${target}.`);
-      }
-      if (next.customMode === "floating" && target > FLOATING_WINDOW_LIMIT) {
-        patch.customMode = "fixed";
-        notes.push(`NHD-150 supports up to ${FLOATING_WINDOW_LIMIT} live windows per display, so live placement changed to recalled layouts.`);
-      }
-    } else if (next.layout === "custom" && next.customMode === "floating") {
+    if (next.layout === "custom" && next.customMode === "floating") {
       const target = Math.max(1, Math.min(next.windows, FLOATING_WINDOW_LIMIT, next.sources));
       if (target !== next.windows) {
         patch.windows = target;

@@ -1070,8 +1070,10 @@ states is one they trust by mistake.
   per decoder in a fixed layout over 10GbE. Fixed layouts can reuse sources,
   so encoder quantities follow the distinct source count. Independent LCD
   decoder feeds retain the requested windows per LCD and display refresh.
-  NHD-150-RX and NetworkHD 600 compose per display within their qualified
-  source and layout limits. One display feed still uses one decoder. New AV
+  Per-panel multiview uses NetworkHD 600 over 10GbE with recalled layouts.
+  NHD-150-RX supplies one composed HDMI input. Any tiling of that feed belongs
+  to the downstream wall processor or display. One source per LCD can use a
+  compatible decoder or a local scaling matrix. New AV
   switching carries a minimum physical endpoint port allowance into the
   design. Network capacity, media and the selected switch remain design checks.
   Independent feeds are sized by endpoints. Per-decoder composition limits
