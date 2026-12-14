@@ -204,12 +204,34 @@ async function assertManifestRoutesRender(page) {
   const queryState = [];
   const heroRoutes = [];
   const pageErrors = [];
+  const assetErrors = new Set();
+  const context = page.context();
+  const previewOrigin = `http://127.0.0.1:${port}`;
+  const recordAssetError = (request, detail) => {
+    const url = new URL(request.url());
+    if (url.origin !== previewOrigin || !/\.(?:m?js|css)$/.test(url.pathname)) return;
+    assetErrors.add(`${url.pathname} ${detail}`);
+  };
+  const recordRequestFailure = (request) => {
+    const origin = request.serviceWorker() ? "service worker fetch" : "page fetch";
+    recordAssetError(request, `${request.failure()?.errorText ?? "request failed"} (${origin})`);
+  };
+  const recordAssetResponse = (response) => {
+    const contentType = response.headers()["content-type"] ?? "";
+    if (response.status() >= 400 || contentType.startsWith("text/html")) {
+      const source = response.fromServiceWorker() ? "service worker response" : "preview response";
+      recordAssetError(response.request(), `HTTP ${response.status()} ${contentType || "without content type"} (${source})`);
+    }
+  };
   const recordPageError = (error) => pageErrors.push(error.message || String(error));
   page.on("pageerror", recordPageError);
+  context.on("requestfailed", recordRequestFailure);
+  context.on("response", recordAssetResponse);
 
   try {
     for (const route of routes) {
       pageErrors.length = 0;
+      assetErrors.clear();
       // The shell renders before the route's own chunk does, so the network
       // going idle is what says the chunk was asked for and arrived.
       await page.goto(`http://127.0.0.1:${port}${route.path}`, { waitUntil: "networkidle" });
@@ -218,7 +240,8 @@ async function assertManifestRoutesRender(page) {
         .waitFor({ state: "detached", timeout: ROUTE_RENDER_TIMEOUT })
         .then(() => true)
         .catch(() => false);
-      const why = pageErrors.length ? ` (${pageErrors[0]})` : "";
+      const details = [...pageErrors.slice(0, 1), ...[...assetErrors].slice(-8)];
+      const why = details.length ? ` (${details.join("; ")})` : "";
 
       const crash = await routeCrash(page);
       if (crash) {
@@ -305,6 +328,8 @@ async function assertManifestRoutesRender(page) {
     }
   } finally {
     page.off("pageerror", recordPageError);
+    context.off("requestfailed", recordRequestFailure);
+    context.off("response", recordAssetResponse);
   }
 
   if (failures.length) {
