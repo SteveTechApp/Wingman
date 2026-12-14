@@ -33,7 +33,7 @@ Generated: deterministic static analysis report
 | ProfilePage.tsx | /wingman/settings | Covered by AppShell | 1 | 3 | 12 | 0 |
 | ProjectsPage.tsx | /wingman/projects | Covered by AppShell | 1 | 1 | 0 | 0 |
 | ProposalPage.tsx | /wingman/proposal | Covered by AppShell | 0 | 2 | 1 | 0 |
-| ProposalVisualsPage.tsx | /wingman/proposal-visuals | Covered by AppShell | 1 | 0 | 8 | 1 |
+| ProposalVisualsPage.tsx | /wingman/proposal-visuals | Covered by AppShell | 1 | 0 | 9 | 1 |
 | QuoteSafetyDashboardPage.tsx | /wingman/quote-safety | Covered by AppShell | 1 | 6 | 0 | 0 |
 | RecommendationsPage.tsx | /wingman/recommendations | Covered by AppShell | 0 | 3 | 8 | 0 |
 | SalesHelperPage.tsx | /wingman/sales-helper | Covered by AppShell | 1 | 1 | 0 | 0 |

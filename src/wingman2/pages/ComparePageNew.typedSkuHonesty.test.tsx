@@ -84,6 +84,17 @@ describe("compare page typed-SKU honesty render", () => {
     expect(matrixOptions.textContent).toContain("MX-0404-SCL");
     expect(matrixOptions.textContent).not.toContain("MX-0804-EDC");
     expect(matrixOptions.textContent).not.toContain("MX-0808-SCL");
+
+    const choices = within(matrixOptions).getAllByRole("button", { name: /Compare with/i });
+    expect(choices.length).toBeGreaterThan(0);
+    expect(matrixOptions.querySelector(".compare-native-option-card")).toBeNull();
+
+    const selectedSku = choices[0].getAttribute("aria-label")?.replace("Compare with ", "") ?? "";
+    fireEvent.click(choices[0]);
+
+    expect(await screen.findByLabelText(`Main WyreStorm match: ${selectedSku}`)).toBeInTheDocument();
+    expect(within(screen.getByLabelText("WyreStorm product card")).getByText(selectedSku)).toBeInTheDocument();
+    expect(choices[0]).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows explainable presentation-switcher alternatives when no direct MFT62 equivalent exists", async () => {
