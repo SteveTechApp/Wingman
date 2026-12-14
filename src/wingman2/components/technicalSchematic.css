@@ -1,2 +1,27 @@
 .wm-technical-schematic{width:100%;min-width:0}.wm-technical-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px}.wm-technical-actions p{flex:1;min-width:240px;font-size:13px;color:#bacddd}.wm-technical-actions button{padding:8px 14px;border:1px solid #476b83;border-radius:6px;background:#102d40;color:white;cursor:pointer}.wm-technical-schematic .wm-diagram-drawing svg text{filter:none;text-shadow:none}.wm-technical-schematic .wm-diagram-drawing svg{border:none;border-radius:0}
 
+
+.wm-technical-review {
+  max-height: min(55vh, 32rem);
+  overflow: auto;
+  margin: 0 16px 12px;
+  padding: 16px;
+}
+
+.wm-technical-review:not([hidden]) {
+  display: grid;
+  gap: 16px;
+}
+
+.wm-technical-review ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+}
+
+.wm-technical-review li span {
+  display: block;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}

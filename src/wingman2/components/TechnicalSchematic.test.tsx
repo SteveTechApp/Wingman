@@ -29,11 +29,13 @@ describe("technical drawing output",()=>{
     expect(save.mock.calls[0][0].svg).toMatch(/^data:image\/svg\+xml;base64,/);
     expect(save.mock.calls[0][0].width).toBeGreaterThan(1000);
   });
-  it("keys the stadium switch ports once and retains their full names in the exported schedule", async () => {
+  it("keeps unresolved stadium routes in the review panel and out of the exported drawing", async () => {
     const template = roomTemplates.find(item => item.id === "hospitality-stadium-concourse-vip-nhd500")!;
     const stadium = buildWingmanSchematic(templateBomToSchematicBrief(template, template.bom));
     const sw = stadium.nodes.find(node => node.kind === "network-switch")!;
-    const { container } = render(<TechnicalSchematic model={stadium}/>);
+    const editEquipment = vi.fn();
+    const reviewConnections = vi.fn();
+    const { container } = render(<TechnicalSchematic model={stadium} onEditEquipment={editEquipment} onReviewConnections={reviewConnections}/>);
     const switchBlock = container.querySelector(`[data-device-id="${sw.id}"]`)!;
     const ports = [...switchBlock.querySelectorAll("[data-port-side]")];
     expect(ports.length).toBeGreaterThan(70);
@@ -56,7 +58,20 @@ describe("technical drawing output",()=>{
     });
     const svg = new DOMParser().parseFromString(xml, "image/svg+xml");
     const fullPort = unconfirmed[0].querySelector("title")!.textContent!;
-    expect([...svg.querySelectorAll("text")].some(node => node.textContent?.includes(`[${fullPort}]`))).toBe(true);
+    expect(svg.documentElement.textContent).not.toContain(`[${fullPort}]`);
+    expect(svg.documentElement.textContent).not.toContain("UNRESOLVED EQUIPMENT");
+    expect(svg.documentElement.textContent).not.toContain("DESIGN NOTES / OPEN ITEMS");
     expect(svg.querySelector('[aria-label="Drawing legend"]')).not.toBeNull();
+    expect(screen.queryByRole("region", { name: "Schematic open items" })).not.toBeInTheDocument();
+    const review = screen.getByRole("button", { name: /Review open items/ });
+    fireEvent.click(review);
+    const panel = screen.getByRole("region", { name: "Schematic open items" });
+    expect(panel).toHaveTextContent(`[${fullPort}]`);
+    fireEvent.click(screen.getByRole("button", { name: "Edit equipment and services" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review room connections" }));
+    expect(editEquipment).toHaveBeenCalledOnce();
+    expect(reviewConnections).toHaveBeenCalledOnce();
+    fireEvent.click(review);
+    expect(review).toHaveAttribute("aria-expanded", "false");
   });
 });

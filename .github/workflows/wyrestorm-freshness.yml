@@ -1,6 +1,6 @@
 name: WyreStorm Evidence Freshness
 
-# Manually dispatched freshness audit for the governed WyreStorm data. The evidence
+# Weekly and manually dispatched freshness audit for governed product data. The evidence
 # URLs in data/governance/wyrestorm-technical-profiles.json point at official
 # product pages; the audit found such pages silently returning 404 (NHD-E
 # series). This job live-checks every evidence URL on both sides of the trust
@@ -21,6 +21,8 @@ name: WyreStorm Evidence Freshness
 # away.
 
 on:
+  schedule:
+    - cron: '23 7 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -112,6 +114,19 @@ jobs:
         continue-on-error: true
         run: npm run check:competitor-evidence-liveness
 
+      - name: Check competitor catalogue review dates
+        id: gate-competitor-aging
+        continue-on-error: true
+        run: npm run check:competitor-evidence-aging
+
+      - name: Upload competitor review queue
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: competitor-evidence-review
+          path: reports/competitor-evidence-aging.json
+          if-no-files-found: ignore
+
       # Writes the five-gate result table to the run summary (visible on the
       # Actions run page), then fails the job if any gate failed so a drift
       # turns the run red and the README status badge too.
@@ -129,13 +144,14 @@ jobs:
             echo "| Confirmation backlog (report-only) | ${{ steps.gate-aging-report.outputs.count_unconfirmed || 'n/a' }} unconfirmed · ${{ steps.gate-aging-report.outputs.count_aging || 'n/a' }} aging · ${{ steps.gate-aging-report.outputs.count_overdue || 'n/a' }} overdue — ${{ steps.gate-aging-report.outcome }} |"
             echo "| Competitor decision drift | ${{ steps.gate-competitor.outcome }} |"
             echo "| Approved competitor evidence liveness | ${{ steps.gate-evidence-competitor.outcome }} |"
+            echo "| Competitor catalogue review dates | ${{ steps.gate-competitor-aging.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ steps.gate-liveness.outcome }}" != "success" ] || \
              [ "${{ steps.gate-drift.outcome }}" != "success" ] || \
              [ "${{ steps.gate-review-pass.outcome }}" != "success" ] || \
              [ "${{ steps.gate-aging-report.outcome }}" != "success" ] || \
              [ "${{ steps.gate-competitor.outcome }}" != "success" ] || \
-             [ "${{ steps.gate-evidence-competitor.outcome }}" != "success" ]; then
+             [ "${{ steps.gate-evidence-competitor.outcome }}" != "success" ] || +             [ "${{ steps.gate-competitor-aging.outcome }}" != "success" ]; then
             echo "::error::One or more freshness gates failed - see the run summary."
             exit 1
           fi

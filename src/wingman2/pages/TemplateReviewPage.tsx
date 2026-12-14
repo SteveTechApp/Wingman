@@ -259,7 +259,6 @@ export function TemplateReviewPage() {
           <button className="wm-button wm-template-reset" type="button" onClick={resetEquipment}><RotateCcw /> Reset room edits</button>
         </div>}
       </div>
-
       <main id={`template-panel-${tabId(activeTab)}`} role="tabpanel" aria-labelledby={`template-tab-${tabId(activeTab)}`} tabIndex={0}>
         {activeTab === "Drawings" ? (
           <div className="wm-template-connectivity">
@@ -275,7 +274,9 @@ export function TemplateReviewPage() {
                 <ExcalidrawBlockSchematic />
               </Suspense>
             ) : connectivityView === "native" ? (
-              <NativeTemplateSchematic template={template} rows={displayRows} />
+              <NativeTemplateSchematic template={template} rows={displayRows}
+                onEditEquipment={() => { setDesignStep("schedule"); chooseTab("Room design"); tabRefs.current[0]?.focus(); }}
+                onReviewConnections={openFullRoomBuilder} />
             ) : (
               <TemplateSchematic template={template} rows={displayRows} />
             )}

@@ -171,6 +171,7 @@ function matchesMarketNetwork(
   if (slot.kind === "avoip-control" || slot.kind === "multiview") return sku === reference.preferred[slot.kind];
   if (slot.kind !== "avoip-encoder" && slot.kind !== "avoip-decoder") return true;
   if (sku === reference.preferred[slot.kind]) return true;
+  if (reference.networkKvm) return false;
   // The sports example is sized as one encoder per separately captured input.
   // A four-HDMI chassis needs the sources to share a location before sizing it.
   if (reference.networkSeries === "100" && sku === "NHD-124-TX") return false;

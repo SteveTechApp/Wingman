@@ -313,6 +313,45 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run Extron live search browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/extron-live-search.spec.ts --project=chromium --output=test-results/extron-live-search
+
+      - name: Upload Extron live search failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extron-live-search-e2e-failure
+          path: test-results/extron-live-search/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Run schematic review browser regression
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/schematic-open-items.spec.ts --project=chromium --output=test-results/schematic-open-items
+
+      - name: Upload schematic review failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schematic-review-e2e-failure
+          path: test-results/schematic-open-items/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Run Proposal Visuals browser regression
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/proposal-visuals-handoff.spec.ts --project=chromium --output=test-results/proposal-visuals-handoff
+
+      - name: Upload Proposal Visuals failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proposal-visuals-handoff-e2e-failure
+          path: test-results/proposal-visuals-handoff/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload end-to-end smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

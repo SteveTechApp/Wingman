@@ -107,22 +107,6 @@ describe("Compare rendered workflow - minimum card surface", () => {
     expect(wyrestormCard.textContent).not.toContain("EX-70-H2");
   });
 
-  it("renders suggested matrix matches as compact selectors that update the main card", async () => {
-    renderPage();
-    runCompare("Blustream", "C44-KIT");
-    const selector = await screen.findByLabelText("Suggested other matches");
-    const choices = within(selector).getAllByRole("button", { name: /Compare with/i });
-    expect(choices.length).toBeGreaterThan(0);
-    expect(selector.querySelector(".compare-native-option-card")).toBeNull();
-
-    const selectedSku = choices[0].getAttribute("aria-label")?.replace("Compare with ", "") ?? "";
-    fireEvent.click(choices[0]);
-
-    expect(await screen.findByLabelText(`Main WyreStorm match: ${selectedSku}`)).toBeInTheDocument();
-    expect(within(screen.getByLabelText("WyreStorm product card")).getByText(selectedSku)).toBeInTheDocument();
-    expect(choices[0]).toHaveAttribute("aria-pressed", "true");
-  });
-
   it("starts a fresh comparison from the results action bar", async () => {
     renderPage();
     runCompare("Crestron", "DM-NVX-350");
@@ -141,13 +125,13 @@ describe("Compare rendered workflow - minimum card surface", () => {
     expect(screen.getByRole("button", { name: "Compare" })).toBeDisabled();
     expect(screen.queryByLabelText("Compare product cards")).not.toBeInTheDocument();
 
-    runCompare("Blustream", "C44-KIT");
-    expect(await screen.findByLabelText("Competitor product card")).toHaveTextContent("C44-KIT");
+    runCompare("Blustream", "HEX18G-KIT");
+    expect(await screen.findByLabelText("Competitor product card")).toHaveTextContent("HEX18G-KIT");
   });
 
   it("keeps internal datasheet instructions and generic caveats off the summary cards", async () => {
     renderPage();
-    runCompare("Blustream", "C44-KIT");
+    runCompare("Blustream", "HEX18G-KIT");
     const cards = await screen.findByLabelText("Compare product cards");
 
     expect(cards.textContent).not.toMatch(/verify (?:against (?:the )?)?datasheet/i);

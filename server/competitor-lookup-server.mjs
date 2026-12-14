@@ -2236,6 +2236,7 @@ const ROUTES = [
           manufacturer: tidy(body.manufacturer),
           model: tidy(body.model),
           productUrl: tidy(body.productUrl),
+          preferLive: body.preferLive === true,
         });
         // "Could not resolve a match" is a valid business outcome (the client
         // branches on `ok`), not a malformed request - so it stays a 200 with
