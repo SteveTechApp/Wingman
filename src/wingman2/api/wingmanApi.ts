@@ -317,11 +317,12 @@ export function runCompetitorLookup(input: { brand: string; sku: string; query?:
   });
 }
 
-export function runCompetitorMatch(input: { manufacturer: string; model: string; productUrl?: string }) {
+export function runCompetitorMatch(input: { manufacturer: string; model: string; productUrl?: string; preferLive?: boolean }) {
   return postWingmanJson<CompetitorMatchResponse>("/api/competitor/resolveMatch", {
     manufacturer: input.manufacturer,
     model: input.model,
     productUrl: input.productUrl || "",
+    ...(input.preferLive ? { preferLive: true } : {}),
   });
 }
 

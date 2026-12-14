@@ -1,3 +1,5 @@
+import { buildCompetitorProfile } from "./compareProfileCuration";
+import { requiresHdbasetKit } from "../../lib/compareVerdictPipeline";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { CompetitorMatchResponse } from "../../api/wingmanApi";
 import type { WyreStormProduct } from "../../features/compare";
@@ -284,4 +286,17 @@ describe("compare live research result", () => {
   it("leaves the local sheet alone when nothing was researched", () => {
     expect(mergeLiveResearchCompetitorSummary(baseSummary, null)).toBe(baseSummary);
   });
+});
+
+
+it("keeps Extron DTP transmitters separate from documented HDBaseT models", () => {
+  const dtp = buildCompetitorProfile("Extron", "DTP3 T 301", "");
+  expect(dtp.productClass).toBe("Extron DTP extender");
+  expect(dtp.transport).toBe("Extron DTP twisted-pair AV");
+  expect(dtp.requestedTags).not.toContain("hdbaset");
+  expect(requiresHdbasetKit(dtp)).toBe(false);
+
+  const compatible = buildCompetitorProfile("Extron", "DTP3 T 202", "");
+  expect(compatible.transport).toBe("HDBaseT");
+  expect(compatible.productClass).toBe("HDBaseT extender");
 });

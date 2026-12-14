@@ -313,6 +313,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run Extron live search browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/extron-live-search.spec.ts --project=chromium --output=test-results/extron-live-search
+
+      - name: Upload Extron live search failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extron-live-search-e2e-failure
+          path: test-results/extron-live-search/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload end-to-end smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

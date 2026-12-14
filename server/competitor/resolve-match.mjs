@@ -149,7 +149,7 @@ function enhanceCompetitorProfile(profile) {
     next.category = "Presentation Switcher";
   }
 
-  if (blob.includes("hdbaset")) {
+  if (blob.includes("hdbaset") && !profile?.technologyProfile?.canonicalTransport) {
     next.transport = "HDBaseT";
   }
 
@@ -174,7 +174,7 @@ function enhanceCompetitorProfile(profile) {
 }
 function detectTransport(blob) {
   const b = normalise(blob);
-  if (b.includes("hdbaset") || b.includes("dtp")) return "HDBaseT";
+  if (b.includes("hdbaset")) return "HDBaseT";
   if (b.includes("sdvoe")) return "AVoIP";
   if (b.includes("jpeg2000") || b.includes("j2k")) return "AVoIP";
   if (b.includes("h.264") || b.includes("h264") || b.includes("h.265") || b.includes("h265")) return "AVoIP";
@@ -2036,6 +2036,7 @@ export async function resolveCompetitorMatch(payload) {
   const manufacturer = tidy(payload?.manufacturer);
   const model = tidy(payload?.model);
   const productUrl = tidy(payload?.productUrl);
+  const preferLive = payload?.preferLive === true;
 
   const cacheKey = JSON.stringify({
     manufacturer: normalise(manufacturer),
@@ -2043,7 +2044,7 @@ export async function resolveCompetitorMatch(payload) {
     productUrl,
   });
 
-  const cached = MATCH_CACHE.get(cacheKey);
+  const cached = preferLive ? undefined : MATCH_CACHE.get(cacheKey);
   if (cached) {
     if (cached.competitor_lookup_mode === "live") {
       // A live result may have been approved in Data Manager since this cache
@@ -2070,7 +2071,7 @@ export async function resolveCompetitorMatch(payload) {
     }
   }
 
-  const storedCompetitorRecord = await loadCompetitorIntelligenceRecord(manufacturer, model);
+  const storedCompetitorRecord = preferLive ? null : await loadCompetitorIntelligenceRecord(manufacturer, model);
 
   let competitorProfile = null;
   let competitorResolvedUrl = "";
@@ -2198,7 +2199,7 @@ export async function resolveCompetitorMatch(payload) {
     },
   };
 
-  MATCH_CACHE.set(cacheKey, result);
+  if (!preferLive) MATCH_CACHE.set(cacheKey, result);
   return result;
 }
 

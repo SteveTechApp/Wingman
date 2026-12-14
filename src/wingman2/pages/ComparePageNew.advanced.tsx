@@ -57,9 +57,6 @@ import {
   compareRunStarted,
   compareSkuSuggestions,
   competitorSkusAfterRun,
-  liveLookupFailed,
-  liveLookupPlan,
-  liveLookupSettled,
   liveResearchToScoredCandidate,
   lookupCompareIntelligence,
   mergeLiveResearchCompetitorSummary,
@@ -68,14 +65,11 @@ import {
 } from "./compare/compareRunLookup";
 import {
   fetchApprovedCompetitorDecisions,
-  runCompetitorMatch,
-  WingmanApiError,
-  type CompetitorMatchResponse,
 } from "../api/wingmanApi";
+import { useCompareLiveLookup } from "./compare/useCompareLiveLookup";
 import { buildWyrestormIoSnapshot } from "./compare/compareComparisonFacts";
 import {
   assessLiveCompetitorResearch,
-  type LiveCompetitorResearchStatus,
 } from "../lib/liveCompetitorResearch";
 import { CompareShowdown } from "../components/compare/CompareShowdown";
 import { setActiveProjectId } from "../features/projects";
@@ -172,12 +166,8 @@ function ComparePageNew() {
   // justifying the suggested WyreStorm replacement - before the overview.
   const [, setResultTab] = useState<CompareResultTab>("overview");
   const [candidateIndex, setCandidateIndex] = useState(0);
-  const [liveResearchStatus, setLiveResearchStatus] = useState<LiveCompetitorResearchStatus>("idle");
-  const [liveResearchResult, setLiveResearchResult] = useState<CompetitorMatchResponse | null>(null);
-  const [liveResearchError, setLiveResearchError] = useState("");
-  const [liveResearchNeedsSignIn, setLiveResearchNeedsSignIn] = useState(false);
+  const [preferLive, setPreferLive] = useState(false);
   const [liveResearchAttempt, setLiveResearchAttempt] = useState(0);
-  const liveResearchSequence = useRef(0);
   // Verified battle cards are supplemental evidence. The governed Compare
   // runtime remains authoritative for recommendation, project save and proposal handoff.
   const navigate = useNavigate();
@@ -525,65 +515,14 @@ function ComparePageNew() {
     : [];
   const matrixAlternatives = (exactSizeMatrixAlternatives.length ? exactSizeMatrixAlternatives : matrixCandidatePool).slice(0, 3);
 
-  const requestLiveLookup = needsLiveLookup({
+  const requestLiveLookup = preferLive || needsLiveLookup({
     profile,
     brand: effectiveBrand,
     sku: competitorInput,
   });
 
-  useEffect(() => {
-    const sequence = ++liveResearchSequence.current;
-    setLiveResearchNeedsSignIn(false);
-    const plan = liveLookupPlan({
-      onResults: compareStage === "results",
-      hasCompared,
-      requestLiveLookup,
-      manufacturer: effectiveBrand,
-      sku: competitorInput,
-    });
-
-    if (!plan.run) {
-      setLiveResearchStatus("idle");
-      setLiveResearchResult(null);
-      setLiveResearchError("");
-      return;
-    }
-
-    let cancelled = false;
-    setLiveResearchStatus("loading");
-    setLiveResearchResult(null);
-    setLiveResearchError("");
-
-    // Applying the outcome is the page's job; deciding what a settled lookup
-    // means belongs to the module, so both branches land the same three values.
-    runCompetitorMatch(plan.request)
-      .then((response) => {
-        if (cancelled || sequence !== liveResearchSequence.current) return;
-        const outcome = liveLookupSettled(response);
-        setLiveResearchResult(outcome.result);
-        setLiveResearchStatus(outcome.status);
-        setLiveResearchError(outcome.error);
-      })
-      .catch((error) => {
-        if (cancelled || sequence !== liveResearchSequence.current) return;
-        setLiveResearchNeedsSignIn(error instanceof WingmanApiError && error.status === 401);
-        const outcome = liveLookupFailed(error);
-        setLiveResearchResult(outcome.result);
-        setLiveResearchStatus(outcome.status);
-        setLiveResearchError(outcome.error);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    compareStage,
-    competitorInput,
-    effectiveBrand,
-    hasCompared,
-    liveResearchAttempt,
-    requestLiveLookup,
-  ]);
+  const { liveResearchStatus, liveResearchResult, liveResearchError, liveResearchNeedsSignIn, resetLiveResearch } =
+    useCompareLiveLookup({ onResults: compareStage === "results", hasCompared, requestLiveLookup, effectiveBrand, competitorInput, preferLive, liveResearchAttempt });
 
   const liveResearchAssessment = useMemo(
     () =>
@@ -642,7 +581,8 @@ function ComparePageNew() {
 
   // One place applies what starting a run changes, so a picked SKU and a typed
   // one cannot land the rep in different states.
-  const startCompareRun = useCallback((): void => {
+  const startCompareRun = useCallback((searchLive = false): void => {
+    setPreferLive(searchLive);
     const started = compareRunStarted();
     setHasCompared(started.hasCompared);
     setWorkflowStep(started.workflowStep);
@@ -815,9 +755,7 @@ function ComparePageNew() {
     setCustomSkuStore([]);
     setCustomManufacturerStore([]);
     setCommittedSku(null);
-    setLiveResearchStatus("idle");
-    setLiveResearchResult(null);
-    setLiveResearchError("");
+    resetLiveResearch();
     setRestoredComparison(null);
     setRestoreMessage("");
 
@@ -900,6 +838,7 @@ function ComparePageNew() {
             </div>
             <div className="wm-compare-sku-actions">
               <button className="compare-native-more wm-ui-button wm-ui-button-primary" data-testid="compare-submit" type="submit" disabled={!hasCompetitorSelection}>Compare</button>
+              <button className="compare-native-more wm-ui-button" type="button" disabled={!hasCompetitorSelection || !effectiveBrand || effectiveBrand === "CUSTOM"} onClick={() => startCompareRun(true)}>Search manufacturer live</button>
               <div className="wm-compare-sku-action-copy"><span>{competitorInput || "Enter a competitor SKU to continue"}</span><small>The engine evaluates current product data each time.</small></div>
             </div>
           </form>
@@ -938,6 +877,12 @@ function ComparePageNew() {
                   <button type="button" className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" data-testid="compare-save-history" onClick={saveComparisonHistory} aria-label="Save comparison to history">Save comparison</button>
                   <Link className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(activeCandidate.product.sku)}&source=compare`}>Product details</Link>
                 </> : null}
+                {effectiveBrand && effectiveBrand !== "CUSTOM" && hasCompetitorSelection ? (
+                  <button className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" type="button" disabled={liveResearchStatus === "loading"} onClick={() => {
+                    setPreferLive(true);
+                    setLiveResearchAttempt((attempt) => attempt + 1);
+                  }}>Search manufacturer live</button>
+                ) : null}
                 <button className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary ms-auto" type="button" onClick={resetCompare}>New Compare</button>
               </div>
               {activeCandidate ? <>

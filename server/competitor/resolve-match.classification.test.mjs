@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { compareInternals } from "./resolve-match.mjs";
+import { describe, expect, it, vi } from "vitest";
+import { resolveCompetitorLiveLookup } from "./live-lookup.mjs";
+import { compareInternals, resolveCompetitorMatch } from "./resolve-match.mjs";
 
 const { domainFromStructuredCategory, roleFromStructuredCategory, isApprovedCompetitorIntelligenceRecord } = compareInternals;
 
@@ -217,4 +218,27 @@ describe("buildRankedCandidate", () => {
     expect(result.match_score).toBeGreaterThan(0);
     expect(result.profile.role).toBe("Distribution Amplifier");
   });
+});
+
+
+vi.mock("./live-lookup.mjs", () => ({ resolveCompetitorLiveLookup: vi.fn() }));
+
+it("calls manufacturer lookup when explicitly requested for a locally catalogued SKU", async () => {
+  vi.mocked(resolveCompetitorLiveLookup).mockResolvedValue({
+    ok: false,
+    error: "Manufacturer lookup unavailable",
+  });
+
+  const result = await resolveCompetitorMatch({
+    manufacturer: "Extron",
+    model: "NAV D 501",
+    preferLive: true,
+  });
+
+  expect(resolveCompetitorLiveLookup).toHaveBeenCalledWith({
+    manufacturer: "Extron",
+    model: "NAV D 501",
+    productUrl: "",
+  });
+  expect(result).toMatchObject({ ok: false, error: "Manufacturer lookup unavailable" });
 });
