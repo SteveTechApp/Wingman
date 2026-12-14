@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T12:51:26.764Z",
+  "generatedAt": "2026-12-14T12:58:43.348Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -43,7 +43,7 @@
     "data-sources/competitors/amx.csv": "5d872ecbb9c9abd7e4b019d05cf218aa2e619bc62e5dd1786e8b93ba1c8e1442",
     "data-sources/competitors/atlona.csv": "383ba6a1f28b25570cf1a8538ec619e8550ab376084c6e47df1e823200ab040a",
     "data-sources/competitors/avpro-edge.csv": "6c638aeb21bff7932335fb0770fe245bc47eed01445153a5f3b0889a1edf8c53",
-    "data-sources/competitors/barco.csv": "7e8beed8cc99de828811255f87c84fb34492cc0a7714922895c37c755194ca3a",
+    "data-sources/competitors/barco.csv": "71a4176528dbe586876a93f2c06716890484767d2e7945e16b8b8f848ac34c40",
     "data-sources/competitors/binary.csv": "3d7e672aa5e566017f545fc76a789bd9a723b350fb9307c386f9dae4b2866e0d",
     "data-sources/competitors/birddog.csv": "7dc9d9999f3e3c4c06b8f1f4a84e328c28b69e5b7ed4b2dfcf212e4d105a0722",
     "data-sources/competitors/black-box.csv": "f00430b2ebfb1c88b072b64af2ce859ac42eb801e78b1de75c373e497d7572d1",
@@ -53,7 +53,7 @@
     "data-sources/competitors/datapath.csv": "3475f398c036d5a5bf16442022db4ce602b181638d26b148275e05de5fdb2dcf",
     "data-sources/competitors/extron.csv": "256c561260a88fd4f68660e57166ccd5b383c6196f47065737d2449f1fd05f67",
     "data-sources/competitors/hdanywhere.csv": "73155d6b4a042c6e939881a1e60f244f61f61fd205eb4896365d1c819a10dc03",
-    "data-sources/competitors/just-add-power.csv": "4f0128c784f71f394d99228988a58a1335a585df174a60587dc6cbc5d5b91e7e",
+    "data-sources/competitors/just-add-power.csv": "c8766430c11494583c432d7668f2ce4ce2e1735c927f04e51b1b63a16bbf6f24",
     "data-sources/competitors/kramer.csv": "f036d9bcf2f1a1199525d4c4b13a73b264b08fd5d96e28e7829167909dffb44a",
     "data-sources/competitors/lightware.csv": "b3a8298341a330daf52f430bb7f95a368fd981e235a0059d3066eec7fe89a613",
     "data-sources/competitors/logitech.csv": "e839a1cff68b2a44f67de10bf1b193af985954ceff3ae820f735761fe92a4926",
