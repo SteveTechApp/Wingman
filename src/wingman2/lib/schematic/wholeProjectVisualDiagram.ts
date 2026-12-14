@@ -174,6 +174,7 @@ function buildNodes(
   connectedNodeIds: Set<string>,
   flaggedNodeIds: Set<string>,
 ): VisualDiagramNode[] {
+  const rowsByColumn = new Map<number, number>();
   return schematic.nodes.map((node) => {
     const hasSku = Boolean(node.sku);
     const kind = mapNodeKind(node.kind, hasSku);
@@ -197,6 +198,8 @@ function buildNodes(
       ? `${baseSubtitle} | no paired connection — check port pairing.`
       : baseSubtitle;
 
+    const row = rowsByColumn.get(node.column) ?? 0;
+    rowsByColumn.set(node.column, row + 1);
     const visualNode: VisualDiagramNode = {
       id: node.id,
       label,
@@ -205,7 +208,7 @@ function buildNodes(
       status,
       emphasis: emphasisForKind(node.kind),
       column: node.column,
-      row: node.lane,
+      row,
     };
 
     return visualNode;
@@ -269,7 +272,11 @@ export function buildWholeProjectVisualDiagram(project: StoredProject | null | u
   const connectedNodeIds = connectedNodeIdSet(schematic);
   const flaggedNodeIds = findFlaggedNodeIds(schematic);
 
-  const nodes = buildNodes(schematic, connectedNodeIds, flaggedNodeIds);
+  const openEquipment = schematic.nodes.filter((node) => !connectedNodeIds.has(node.id) &&
+    (node.metadata?.unresolvedScope || node.kind === "accessory" || /^BY-OTHERS(?:[:\-]|$)/i.test(node.sku ?? "")));
+  const openEquipmentIds = new Set(openEquipment.map((node) => node.id));
+  const diagram = { ...schematic, nodes: schematic.nodes.filter((node) => !openEquipmentIds.has(node.id)) };
+  const nodes = buildNodes(diagram, connectedNodeIds, flaggedNodeIds);
   const edges = buildEdges(schematic);
 
   const blockerMessages = schematic.warnings
@@ -306,6 +313,7 @@ export function buildWholeProjectVisualDiagram(project: StoredProject | null | u
     ],
     nodes,
     edges,
+    openEquipment: [...new Set(openEquipment.map(node => node.label))],
     technicalSchematic: schematic,
   };
 }

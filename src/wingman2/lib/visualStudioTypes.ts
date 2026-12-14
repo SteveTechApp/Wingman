@@ -52,6 +52,7 @@ export interface VisualDiagramEdge {
 }
 
 export interface VisualDiagramModel {
+  openEquipment?: string[];
   id: string;
   title: string;
   subtitle: string;

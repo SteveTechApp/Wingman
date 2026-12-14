@@ -228,6 +228,12 @@ export function ProposalVisualsPage() {
                   <>
                     {!project ? <p className="wm-ui-copy">This is a product-only view. You can export it here, or choose a project to build and save a system diagram.</p> : null}
                     <VisualStudioCanvas key={`${source}:${kind}`} model={model} mode={kind === "technical-schematic" ? "technical" : "customer"} onSaveAsset={project ? saveRender : undefined} />
+                    {kind === "block-diagram" && Boolean(model.openEquipment?.length) && (
+                      <details className="wm-ui-card mt-4 p-4">
+                        <summary>Equipment outside the signal path ({model.openEquipment?.length})</summary>
+                        <ul className="mt-2 list-disc pl-5">{model.openEquipment?.map(label => <li key={label}>{label}</li>)}</ul>
+                      </details>
+                    )}
                   </>
                 )}
               </>

@@ -143,10 +143,13 @@ export default defineConfig({
   // Inline configuration prevents parent/nested checkouts from supplying a v3 PostCSS relic.
   css: { postcss: { plugins: [] } },
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  // Prebundle the lazy diagram runtime with the shell on the first dev load.
+  optimizeDeps: { include: ["@xyflow/react", "react", "react-dom", "react-dom/client", "react/jsx-dev-runtime"] },
   build: {
     chunkSizeWarningLimit: 850,
     rolldownOptions: {
