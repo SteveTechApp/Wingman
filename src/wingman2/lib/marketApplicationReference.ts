@@ -12,13 +12,20 @@ export type MarketApplicationReference = {
   preferred: Partial<Record<SystemSlotKind, string>>;
   networkSeries?: "100" | "500";
   displayMultiview?: boolean;
+  networkKvm?: boolean;
   integratedMatrixInput?: boolean;
 };
 
 const networkHd500 = {
-  "avoip-encoder": "NHD-510-TX",
-  "avoip-decoder": "NHD-500-RX-V2",
+  "avoip-encoder": "NHD-500-E-TX",
+  "avoip-decoder": "NHD-500-E-RX",
   "avoip-control": NETWORKHD_CONTROLLER_SKU,
+};
+
+const networkHd500Kvm = {
+  ...networkHd500,
+  "avoip-encoder": "NHD-500-TX-V2",
+  "avoip-decoder": "NHD-500-RX-V2",
 };
 
 function values(value: unknown): unknown[] {
@@ -61,11 +68,23 @@ export function marketApplicationReference(
     && ["huddle", "meeting", "boardroom", "executive"].some(environment => has("environment", environment))
     && recordedModes.length === 0 && !has("scale", "divisible-room");
 
+  if (has500Video && has("usb", "remote-kvm")) {
+    return {
+      title: "NetworkHD 500 keyboard and mouse KVM",
+      source: "WyreStorm NetworkHD 500 V2 product specifications",
+      signalPath: "Connect the computer to the NHD-500-TX V2 USB host port and the operator keyboard and mouse to the NHD-500-RX V2 HID ports.",
+      checks: ["Confirm which source computers and display positions need KVM before finalising endpoint counts. Use Lite endpoints for HDMI-only positions. Verify how USB follows video switching and qualify cameras and microphones separately."],
+      preferred: networkHd500Kvm,
+      networkSeries: "500",
+      networkKvm: true,
+    };
+  }
+
   if (has("market", "corporate") && has500Video && splitAndCombined) {
     return {
       title: "Divisible meeting room",
       source: "WyreStorm Corporate Solutions, PDF page 11",
-      signalPath: "NHD-510-TX brings each room’s sources onto NetworkHD. NHD-500-RX v2 drives the displays. USB devices such as the CAM-210-PTZ use NHD-USB-TRX in Device Mode.",
+      signalPath: "Use NHD-500-E-TX and NHD-500-E-RX for the HDMI video paths. The brochure illustrates a separate USB path. Verify the camera format and USB transport against each active host.",
       checks: ["Verify which sources, displays and USB hosts are active in each partition mode. Confirm how the operator changes modes and how audio stays isolated with the partition closed."],
       preferred: networkHd500,
       networkSeries: "500",
@@ -153,7 +172,7 @@ export function marketApplicationReference(
     return {
       title: "Distributed lecture theatre",
       source: "WyreStorm Education Solutions, PDF page 15",
-      signalPath: "NHD-510-TX and NHD-500-RX v2 distribute lectern and room PC video to teaching displays. The example puts the USB cameras and audio DSP on separate paths through NHD-USB-TRX.",
+      signalPath: "Use NHD-500-E-TX and NHD-500-E-RX for lectern and room PC HDMI video. Qualify the separate USB paths from the cameras and audio DSP to the conferencing host.",
       checks: ["Confirm which displays repeat the teaching image and which need their own feed. Verify camera and DSP USB destinations and the record or stream feed if required."],
       preferred: networkHd500,
       networkSeries: "500",
@@ -194,5 +213,15 @@ export function marketApplicationReference(
     };
   }
 
+  if (has500Video && has("usb", "no-usb")) {
+    return {
+      title: "NetworkHD 500 HDMI distribution",
+      source: "WyreStorm NetworkHD 500 Series Lite product specifications",
+      signalPath: "NHD-500-E-TX connects HDMI sources and NHD-500-E-RX drives HDMI displays over the managed AV network.",
+      checks: ["Confirm the endpoint connections and switch capacity. Qualify any required fibre, Dante or other services before finalising the endpoints."],
+      preferred: networkHd500,
+      networkSeries: "500",
+    };
+  }
   return undefined;
 }

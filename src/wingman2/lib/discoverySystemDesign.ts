@@ -254,6 +254,9 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
 
   const slots: SystemSlot[] = [];
   const openQuestions: string[] = [];
+  if (architecture === "avoip" && [brief?.discoveryAnswers?.usb].flat().includes("usb3-high-bandwidth-path")) {
+    openQuestions.push("Qualify a separate USB 3.x path from each high-bandwidth peripheral to its host. Confirm device format, data rate, transfer type, power and installed distance before specifying transport.");
+  }
 
   const sources = parseCount(room.sourceCount);
   const displays = parseCount(room.displayCount);

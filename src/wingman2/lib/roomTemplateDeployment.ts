@@ -117,7 +117,7 @@ const descriptions: Record<Exclude<RoomTransport, "hdbt">, string> = {
   matrix8: "An MX-0808-KIT-V2 routes up to eight HDMI sources to eight independent HDBaseT zones. Its eight receivers are included in the kit and are not purchased again. Each used zone gets a dedicated category run and HDMI tail, with a 35m maximum design allowance. Mirrored HDMI sockets are not extra independent routes. Confirm the required colour format; 4K60 4:4:4 is not the baseline for this kit.",
   hybrid: "One MX-1007-HYB serves the local room. Up to four display destinations use HDMI outputs with complete EX-70-H2 extender sets; any fifth and sixth destinations use the two native HDBaseT 3.0 outputs with RX3-100 receivers. Source devices present HDMI locally at the rack. The NetworkHD ports are unused in this base design. Audio and USB conferencing are separately scheduled and commissioned.",
   nhd100: "An NHD-120-TX connects each scheduled HDMI source and an NHD-120-RX connects each display. The NHD-CTL-PRO-V2 manages routes over a dedicated 1Gb multicast AV network. Content players and existing video systems supply the scheduled HDMI feeds. The base design shows one source per display. Agreed multi-window layouts require compatible processing.",
-  nhd500: "Each scheduled HDMI source connects to a NetworkHD 500-series encoder. An NHD-500-RX connects each display over HDMI, and the NHD-CTL-PRO-V2 manages video routing over a 1Gb AV network. Where included, programme audio, USB conferencing and control each follow their own signal path.",
+  nhd500: "A NetworkHD 500-series encoder connects each scheduled HDMI source. Use NHD-500-E-TX for HDMI-only sources or NHD-500-DNT-TX where the design calls for Dante source audio. An NHD-500-E-RX connects each display over HDMI, and the NHD-CTL-PRO-V2 manages video routing over a 1Gb AV network. Where included, programme audio, USB conferencing and control each follow their own signal path.",
   nhd600: "An NHD-600-TRX in transmit mode connects each HDMI source, and a separate NHD-600-TRX in receive mode connects each display. The NHD-CTL-PRO-V2 manages routes over a 10Gb AV network. The 600-series provides built-in processing for any agreed video wall or multiview layouts. Latency depends on the selected mode and the full display chain.",
   wall: "An SW-0204-VW processes the selected HDMI content into a four-panel LCD canvas. Four short HDMI links feed four matching panels, with one maintained bezel/EDID layout. The panels are outputs of one composition, not four independent routed rooms. A CMS player supplies the correctly proportioned artwork.",
   studio: "Two HDMI camera feeds enter CAM-0402-NDI-BRG at the production desk. Its selected/composited HDMI output drives a local confidence monitor and its USB output feeds the production computer. Microphone audio is mixed separately into the recording workflow. HDMI/USB outputs share the programme; an independent preview bus needs a separate production switcher.",
@@ -165,10 +165,11 @@ function core(d: RoomDeploymentDesign): TemplateBomRow[] {
   if (d.transport === "studio") return [add("CAM-0402-NDI-BRG", "Camera bridge with HDMI and USB programme output", "Camera production bridge")];
   const controller = add("NHD-CTL-PRO-V2", "NetworkHD route controller", "AV routing controller");
   if (d.transport === "nhd600") return [controller, add("NHD-600-TRX", "600-series transceiver configured as transmitter", "Source encoder", inputCount), add("NHD-600-TRX", "600-series transceiver configured as receiver", "Display decoder", outputCount)];
-  const series = d.transport === "nhd100" ? "120" : "500";
-  const encoderSku = d.transport === "nhd500" && d.audio.dante ? "NHD-500-DNT-TX" : `NHD-${series}-TX`;
-  const encoderLabel = encoderSku === "NHD-500-DNT-TX" ? "500-series source encoder with Dante/AES67 audio output" : `${series}-series source encoder`;
-  return [controller, add(encoderSku, encoderLabel, "Source encoder", inputCount), add(`NHD-${series}-RX`, `${series}-series display decoder`, "Display decoder", outputCount)];
+  if (d.transport === "nhd100") return [controller, add("NHD-120-TX", "120-series source encoder", "Source encoder", inputCount), add("NHD-120-RX", "120-series display decoder", "Display decoder", outputCount)];
+  const encoder = d.audio.dante
+    ? add("NHD-500-DNT-TX", "500-series source encoder with Dante/AES67 audio output", "Source encoder", inputCount)
+    : add("NHD-500-E-TX", "500-series HDMI source encoder", "Source encoder", inputCount);
+  return [controller, encoder, add("NHD-500-E-RX", "500-series HDMI display decoder", "Display decoder", outputCount)];
 }
 
 function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
@@ -198,7 +199,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
     if (!integrated) {
       if (d.transport === "nhd500") {
         rows.push(optionalProductRow(`${d.id}-uc-usb`, "NHD-USB-TRX", "NHD-USB-TRX · USB 2.0 over IP extension pair", "USB device management option",
-          "Use one host-side and one room-side transceiver when the conferencing host and room camera/microphone peripherals are separated over the NetworkHD 500 fabric. Confirm USB device count, bandwidth, switching behaviour, network ports and endpoint placement.", 2));
+          "Use one host-side and one room-side transceiver when the conferencing host and room camera/microphone peripherals are separated over the NetworkHD 500 fabric. Confirm the peripheral and host work within the supported USB 2.0 mode, including transfer type, simultaneous camera and microphone load, power and hub limits. For a device requiring USB 3.x, plan a separate qualified point-to-point USB path.", 2));
       }
       add("usb-path", "USB host switching/extension and compliant USB cables", hostCount, "Per host: name host and device ends, select tested USB bandwidth/distance, include power/hubs and any required HDMI content capture. HDMI matrix routing does not switch USB. Include the NHD-USB-TRX option only where the NetworkHD 500 USB path is appropriate. Verify which host is active in each operating mode.");
     }

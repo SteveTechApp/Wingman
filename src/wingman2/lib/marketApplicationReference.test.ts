@@ -208,10 +208,36 @@ describe("brochure schematics applied to captured Discovery", () => {
     const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
     expect(result.marketReference?.title).toBe("Distributed lecture theatre");
     expect(result.systemSlots.map(entry => [entry.slot.kind, entry.candidates[0]?.sku, entry.slot.quantity])).toEqual([
-      ["avoip-encoder", "NHD-510-TX", 2],
-      ["avoip-decoder", "NHD-500-RX-V2", 5],
+      ["avoip-encoder", "NHD-500-E-TX", 2],
+      ["avoip-decoder", "NHD-500-E-RX", 5],
       ["avoip-control", "NHD-CTL-PRO-V2", 1],
     ]);
+  });
+
+  it("defaults an untemplated HDMI-only NetworkHD 500 room to Lite endpoints", async () => {
+    const brief = compile({
+      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500", usb: ["no-usb"],
+      "source-count-exact": "2", "display-count-exact": "5",
+      "display-behaviour": ["independent-routing-per-display"], "signal-standard": ["1080p-standard-hdmi"],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(Object.fromEntries(result.systemSlots.map(entry => [entry.slot.kind, entry.candidates[0]?.sku])))
+      .toMatchObject({ "avoip-encoder": "NHD-500-E-TX", "avoip-decoder": "NHD-500-E-RX" });
+  });
+
+  it("keeps HDMI-only endpoints out of NetworkHD 500 KVM recommendations", async () => {
+    const brief = compile({
+      market: "education", environment: "lecture", opportunity: "classroom",
+      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500",
+      usb: ["remote-kvm", "room-host-usb2"],
+      "source-count-exact": "2", "display-count-exact": "5",
+      "display-behaviour": ["independent-routing-per-display"], "signal-standard": ["1080p-standard-hdmi"],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    const endpointSkus = (kind: string) => result.systemSlots.find(entry => entry.slot.kind === kind)
+      ?.candidates.map(candidate => candidate.sku);
+    expect(endpointSkus("avoip-encoder")).toEqual(["NHD-500-TX-V2"]);
+    expect(endpointSkus("avoip-decoder")).toEqual(["NHD-500-RX-V2"]);
   });
 
   it("uses the matrix and USB PTZ as a pair for local hybrid training", async () => {

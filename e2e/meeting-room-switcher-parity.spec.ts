@@ -77,6 +77,14 @@ async function openRecommendationBuild(page: Page) {
   await build.click();
 }
 
+const networkHd500Room: DiscoveryAnswers = {
+  market: "education", environment: "lecture", opportunity: "classroom",
+  "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500",
+  sources: "two-four-sources", "source-count-exact": "2", displays: "three-eight-displays",
+  "display-count-exact": "5", "display-behaviour": ["independent-routing-per-display"],
+  "signal-standard": ["1080p-standard-hdmi"],
+};
+
 const marketScenarios: {
   name: string;
   answers: DiscoveryAnswers;
@@ -95,16 +103,10 @@ const marketScenarios: {
   },
   {
     name: "distributed lecture theatre",
-    answers: {
-      market: "education", environment: "lecture", opportunity: "classroom",
-      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500",
-      sources: "two-four-sources", "source-count-exact": "2", displays: "three-eight-displays",
-      "display-count-exact": "5", "display-behaviour": ["independent-routing-per-display"],
-      "signal-standard": ["1080p-standard-hdmi"],
-    },
+    answers: networkHd500Room,
     roles: [
-      { name: "Source encoder", sku: "NHD-510-TX", quantity: 2 },
-      { name: "Display decoder", sku: "NHD-500-RX-V2", quantity: 5 },
+      { name: "Source encoder", sku: "NHD-500-E-TX", quantity: 2 },
+      { name: "Display decoder", sku: "NHD-500-E-RX", quantity: 5 },
       { name: "AV-over-IP controller", sku: "NHD-CTL-PRO-V2", quantity: 1 },
     ],
   },
@@ -137,6 +139,67 @@ for (const scenario of marketScenarios) {
         });
         await expect(card.getByText(role.sku, { exact: true })).toBeVisible();
         await expect(card.getByText(`Qty ${role.quantity}`, { exact: true })).toBeVisible();
+      }
+    });
+  }
+}
+
+
+const networkHd500UsbScenarios: {
+  name: string;
+  answers: DiscoveryAnswers;
+  encoder: string;
+  decoder: string;
+  separateUsbPath?: boolean;
+}[] = [
+  {
+    name: "HDMI-only video",
+    answers: { usb: ["no-usb"] },
+    encoder: "NHD-500-E-TX",
+    decoder: "NHD-500-E-RX",
+  },
+  {
+    name: "keyboard and mouse KVM",
+    answers: { usb: ["remote-kvm", "room-host-usb2"] },
+    encoder: "NHD-500-TX-V2",
+    decoder: "NHD-500-RX-V2",
+  },
+  {
+    name: "a USB 3.x camera",
+    answers: {
+      usb: ["room-pc-uc", "usb3-high-bandwidth-path"],
+      "uc-purpose": ["video-conferencing"],
+      "uc-platform": ["room-pc-conferencing"],
+      "uc-camera": ["fixed-usb-camera"],
+      "uc-camera-count": "one-camera",
+    },
+    encoder: "NHD-500-E-TX",
+    decoder: "NHD-500-E-RX",
+    separateUsbPath: true,
+  },
+];
+
+for (const scenario of networkHd500UsbScenarios) {
+  for (const { view, mode } of modes) {
+    test(`${view} recommends NetworkHD 500 endpoints for ${scenario.name}`, async ({ page }) => {
+      await submitRoom(page, { ...networkHd500Room, ...scenario.answers }, mode);
+      await openRecommendationBuild(page);
+
+      for (const [role, sku] of [
+        ["Source encoder", scenario.encoder],
+        ["Display decoder", scenario.decoder],
+      ]) {
+        const card = page.getByRole("article").filter({
+          has: page.getByRole("heading", { name: role, exact: true }),
+        });
+        await expect(card.locator(".wm-rec-lead-product").getByText(sku, { exact: true })).toBeVisible();
+      }
+
+      const separateUsbPath = page.getByText("Qualify a separate USB 3.x path", { exact: false });
+      if (scenario.separateUsbPath) {
+        await expect(separateUsbPath).toBeVisible();
+      } else {
+        await expect(separateUsbPath).toHaveCount(0);
       }
     });
   }

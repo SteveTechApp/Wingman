@@ -151,6 +151,7 @@ describe("complete deployment concepts", () => {
 
     const worship = roomTemplates.find((template) => template.id === "hospitality-large-sportsbar-nhd500")!;
     expect(worship.bom.find((row) => row.sku === "NHD-500-DNT-TX")).toMatchObject({ qty: worship.concept!.sourceCount, owner: "wyrestorm" });
+    expect(worship.bom.find((row) => row.sku === "NHD-500-E-RX")).toMatchObject({ qty: worship.concept!.outputCount });
     expect(worship.bom.find((row) => row.sku === "AMP-2120-DNT")).toMatchObject({ qty: 1, owner: "wyrestorm" });
     expect(worship.bom.some((row) => /speaker/i.test(row.sku) && row.owner === "wyrestorm")).toBe(false);
 
