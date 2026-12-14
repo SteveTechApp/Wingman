@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { DiagramViewport } from "./DiagramViewport";
 import type { SchematicModel } from "../lib/schematic/schematicTypes";
 import {
@@ -8,8 +8,10 @@ import {
 import { downloadBlob } from "../lib/downloadBlob";
 
 
-export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio }: { model: SchematicModel; onSaveAsset?: (render: { svg: string; width: number; height: number }) => void; onExportConceptVisio?: () => void }) {
+export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio, onEditEquipment, onReviewConnections }: { model: SchematicModel; onSaveAsset?: (render: { svg: string; width: number; height: number }) => void; onExportConceptVisio?: () => void; onEditEquipment?: () => void; onReviewConnections?: () => void }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const reviewId = useId();
+  const [reviewOpen, setReviewOpen] = useState(false);
   const arrowId = useId().replace(/:/g,"");
   const { devices, connections } = buildTechnicalDrawingLayout(model);
   const scope = model.nodes.filter(node => node.metadata?.unresolvedScope);
@@ -18,9 +20,11 @@ export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio }:
   const graphBottom = Math.max(360, ...devices.map(device => device.y + device.height + 40));
   const nodesById = new Map(model.nodes.map(node => [node.id, node]));
   const scheduleY = graphBottom + 45;
-  const scopeY = scheduleY + 64 + model.connections.length * 30;
-  const notesY = scopeY + 55 + scope.length * 30;
-  const height = notesY + notes.length * 44 + 125;
+  const documented = connections.filter(({ connection }) => connection.evidence === "manufacturer" && connection.fromPort && connection.toPort);
+  const documentedIds = new Set(documented.map(({ connection }) => connection.id));
+  const openRoutes = connections.filter(({ connection }) => !documentedIds.has(connection.id));
+  const openCount = scope.length + openRoutes.length + notes.length;
+  const height = documented.length ? scheduleY + 135 + documented.length * 30 : graphBottom + 105;
   const filename = model.id.replace(/[^a-z0-9-]/gi,"-");
   const svgBlob = () => new Blob([new XMLSerializer().serializeToString(svgRef.current!)], {type:"image/svg+xml"});
   const saveAsset = () => {
@@ -38,8 +42,32 @@ export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio }:
     popup.document.write('<!doctype html><title>AV schematic</title><style>@page{size:A3 landscape;margin:10mm}body{margin:0}svg{width:100%;height:auto}</style>');
     popup.document.body.appendChild(svgRef.current!.cloneNode(true));popup.document.close();popup.focus();popup.print();
   };
+  const reviewActions = <>
+    {openCount > 0 && <div className="wm-technical-actions">
+      <button type="button" aria-expanded={reviewOpen} aria-controls={reviewId} onClick={() => setReviewOpen(!reviewOpen)}>Review open items ({openCount})</button>
+    </div>}
+    {openCount > 0 && <section id={reviewId} className="wm-technical-review wm-ui-card" aria-label="Schematic open items" hidden={!reviewOpen}>
+      {scope.length > 0 && <section>
+        <h3>Equipment and delivery scope</h3>
+        {onEditEquipment && <button type="button" className="wm-button" onClick={onEditEquipment}>Edit equipment and services</button>}
+        <ul>{scope.map(node => <li key={node.id}>
+          <strong>{String(node.metadata?.quantity ?? 1)} × {node.label}</strong>
+          <span>{node.sku || "Confirm supplier, model or delivery owner"}</span>
+        </li>)}</ul>
+      </section>}
+      {openRoutes.length > 0 && <section>
+        <h3>Connections to verify</h3>
+        {onReviewConnections && <button type="button" className="wm-button" onClick={onReviewConnections}>Review room connections</button>}
+        <ul>{openRoutes.map(({ connection, cableId }) => <li key={connection.id}>
+          <strong>{cableId} · {connection.label}</strong>
+          <span>{nodesById.get(connection.from)?.label} [{connection.fromPort || "Confirm port"}] → {nodesById.get(connection.to)?.label} [{connection.toPort || "Confirm port"}]</span>
+        </li>)}</ul>
+      </section>}
+      {notes.length > 0 && <section><h3>Design checks</h3><ul>{notes.map(note => <li key={note}>{note}</li>)}</ul></section>}
+    </section>}
+  </>;
   return <div className="wm-technical-schematic">
-    <DiagramViewport title="Technical AV schematic" width={width} height={height} light actions={<div className="wm-technical-actions"><p>Design development · interface and installation checks remain open</p><button type="button" onClick={()=>downloadBlob(svgBlob(),`${filename}.svg`)}>Export SVG</button><button type="button" onClick={exportPng}>Export PNG</button><button type="button" onClick={printDrawing}>Print drawing</button>{onSaveAsset && <button type="button" onClick={saveAsset}>Save to project</button>}{onExportConceptVisio && <button type="button" onClick={onExportConceptVisio} title="Exports the equipment concept as editable Visio shapes; use SVG for this port-level technical drawing.">Export equipment concept (Visio)</button>}</div>}>
+    <DiagramViewport title="Technical AV schematic" width={width} height={height} light actions={<>{reviewActions}<div className="wm-technical-actions"><p>Design development · interface and installation checks remain open</p><button type="button" onClick={()=>downloadBlob(svgBlob(),`${filename}.svg`)}>Export SVG</button><button type="button" onClick={exportPng}>Export PNG</button><button type="button" onClick={printDrawing}>Print drawing</button>{onSaveAsset && <button type="button" onClick={saveAsset}>Save to project</button>}{onExportConceptVisio && <button type="button" onClick={onExportConceptVisio} title="Exports the equipment concept as editable Visio shapes; use SVG for this port-level technical drawing.">Export equipment concept (Visio)</button>}</div></>}>
 
       <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={`Technical AV schematic for ${model.title}`} style={{fontFamily:"Arial, sans-serif",background:"white",color:"#152b3c"}}>
         <rect width={width} height={height} fill="white"/>
@@ -54,7 +82,7 @@ export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio }:
           <text x="101" y="112" fontSize="13" fill="#152b3c">Proposed connection with documented interfaces</text>
           <path d="M418 108h34" stroke="#152b3c" strokeWidth="1.6" strokeDasharray="5 4"/>
           <text x="461" y="112" fontSize="13" fill="#152b3c">Route to verify</text>
-          <text x="584" y="112" fontSize="13" fill="#152b3c">Cable IDs match the schedule below</text>
+          <text x="584" y="112" fontSize="13" fill="#152b3c">Cable IDs identify routes</text>
           {devices.some(device => device.mediumUnconfirmed) && <text x="825" y="112" fontSize="13" fill="#152b3c">* Confirm copper or fibre</text>}
         </g>
         {[...new Set(devices.map(({ node }) => node.column))].map(column => {
@@ -93,9 +121,9 @@ export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio }:
             {row.output && <DrawingPort port={row.output} x={x + DRAWING_NODE_WIDTH} y={y + row.y} side="right"/>}
           </g>)}
         </g>)}
-        <text x="40" y={scheduleY} fontSize="14" fontWeight="700" fill="#152b3c">CABLE / CONNECTION SCHEDULE</text>
+        {documented.length > 0 && <><text x="40" y={scheduleY} fontSize="14" fontWeight="700" fill="#152b3c">CABLE / CONNECTION SCHEDULE</text>
         <text x="40" y={scheduleY+23} fontSize="12" fill="#334c60">Confirm installed lengths and terminations on site.</text>
-        {connections.map(({ connection: c, cableId }, index) => {
+        {documented.map(({ connection: c, cableId }, index) => {
           const from = nodesById.get(c.from);
           const to = nodesById.get(c.to);
           const y = scheduleY + 57 + index * 30;
@@ -105,10 +133,7 @@ export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio }:
             <text x="570" y={y} fontSize="12" fill="#152b3c">{from?.sku ?? from?.label} [{c.fromPort ?? "PORT TBD"}] → {to?.sku ?? to?.label} [{c.toPort ?? "PORT TBD"}]</text>
           </g>;
         })}
-        <text x="40" y={scopeY+10} fontSize="14" fontWeight="700" fill="#152b3c">UNRESOLVED EQUIPMENT / DELIVERY SCOPE · NO CONNECTIONS ISSUED</text>
-        {scope.map((node,index)=><text key={node.id} x="40" y={scopeY+36+index*30} fontSize="12" fill="#152b3c">{String(node.metadata?.quantity ?? 1)} × {node.label}{node.sku ? ` · ${node.sku}` : " · supplier/model to confirm"}</text>)}
-        <text x="40" y={notesY} fontSize="14" fontWeight="700" fill="#152b3c">DESIGN NOTES / OPEN ITEMS</text>
-        {notes.map((note,index)=><text key={index} x="40" y={notesY+23+index*44} fontSize="12" fill="#152b3c">{[note.slice(0,180),note.slice(180)].filter(Boolean).map((line,i)=><tspan key={i} x="40" dy={i ? 17 : 0}>{line}</tspan>)}</text>)}
+        </>}
         <line x1="20" x2={width-20} y1={height-70} y2={height-70} stroke="#152b3c"/><text x="40" y={height-47} fontSize="12" fill="#152b3c">PREPARED BY: WyreStorm Wingman     CLIENT / PROJECT: to confirm     DRAWING: AV-201     ISSUE: Rev A</text><text x="40" y={height-30} fontSize="11" fill="#334c60">A complete installation drawing requires approved third-party models, port allocations, cable lengths, power and control design.</text>
       </svg>
     </DiagramViewport>
