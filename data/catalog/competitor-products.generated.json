@@ -14,8 +14,8 @@
     "summary": "Wireless HDMI screen-sharing receiver with 1080p60 output, USB-C connectivity, and optional PoE, for meeting-room and digital-signage casting.",
     "sourceUrl": "https://airtame.com/wp-content/uploads/2019/09/Airtame-2-Technical-Specification-September-2019.pdf",
     "evidenceSource": "https://airtame.com/wp-content/uploads/2019/09/Airtame-2-Technical-Specification-September-2019.pdf",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "receiver / dongle",
     "transport": "Wireless",
@@ -49,10 +49,8 @@
       "Digital signage mode"
     ],
     "video": {
-      "maxResolution": "1080p60 4:4:4",
-      "hdmi": "1.4",
-      "chroma": "4:4:4",
-      "chromaEvidence": "inferred"
+      "maxResolution": "1080p60 HDMI output",
+      "hdmi": "1.4"
     },
     "matrixOutputs": 1,
     "routedOutputs": 1,
@@ -60,9 +58,7 @@
     "specs": {
       "video": {
         "maxResolution": "1920x1080@60Hz",
-        "hdmi": "1.4",
-        "chroma": "4:4:4",
-        "chromaEvidence": "inferred"
+        "hdmi": "1.4"
       },
       "wireless": {
         "standard": "802.11a/b/g/n/ac",
@@ -74,7 +70,7 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "Chroma 4:4:4 inferred: 1080p fits well within any HDMI generation's bandwidth at full chroma.",
+    "knownLimitations": "Output is limited to 1920 × 1080 at 60 Hz. PoE requires the optional Airtame adapter.",
     "closestWyrestormArchitecture": "Wireless presentation receiver",
     "closestWyrestormSkuOrFamily": "APO-DG2 (Apollo wireless casting dongle)",
     "notes": "Verified against official Airtame 2 technical specification PDF: 1080p60 HDMI out, 802.11ac wireless, USB-C, optional PoE adapter. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
@@ -14819,10 +14815,10 @@
     "approvalStatus": "approved",
     "sourceTier": "official-product-page",
     "summary": "Standalone multi-display controller for slicing one selected canvas across four outputs.",
-    "sourceUrl": "https://www.datapath.co.uk/datapath-products/video-wall-controllers/datapath-fx4/",
-    "evidenceSource": "https://www.datapath.co.uk/datapath-products/video-wall-controllers/datapath-fx4/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "sourceUrl": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4__Datasheet__25-A.pdf",
+    "evidenceSource": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4__Datasheet__25-A.pdf",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "video-wall-processor",
     "transport": "HDMI / DisplayPort",
@@ -14871,11 +14867,11 @@
     "physicalOutputs": 5,
     "mirroredOutputs": 1,
     "ioEvidenceStatus": "verified",
-    "matrixSizeEvidence": "Official specification says four outputs and selected input",
+    "matrixSizeEvidence": "VITEC Fx4 datasheet: one selected input canvas, four processed outputs and one loop-through.",
     "quoteSafety": "comparison-only-verify",
     "specs": {},
     "aliases": [],
-    "knownLimitations": "Not a 3x4 matrix; inputs are choices for one processed canvas.",
+    "knownLimitations": "DisplayPort accepts up to 2160p60; HDMI inputs accept up to 2160p30. Four processed outputs are separate from the DisplayPort loop-through.",
     "closestWyrestormArchitecture": "Video wall processor",
     "closestWyrestormSkuOrFamily": "EXP-SW-0401-8K / SW-0206-VW",
     "notes": "Govern as video-wall/display processor rather than routed matrix. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
@@ -14895,26 +14891,34 @@
     "approvalStatus": "approved",
     "sourceTier": "official-product-page",
     "summary": "HDR-capable four-output multi-display controller.",
-    "sourceUrl": "https://www.datapath.co.uk/datapath-products/video-wall-controllers/x-series/",
-    "evidenceSource": "https://www.datapath.co.uk/datapath-products/video-wall-controllers/x-series/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "sourceUrl": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4_HDR__Datasheet__25-A.pdf",
+    "evidenceSource": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4_HDR__Datasheet__25-A.pdf",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "medium",
     "role": "video-wall-processor",
-    "transport": "HDMI / DisplayPort",
+    "transport": "HDMI",
     "technology": "VIDEO_WALL",
     "topology": "one-to-many",
     "directionality": "unidirectional",
     "inputs": [
       {
-        "type": "DisplayPort / HDMI",
-        "count": 3
+        "type": "HDMI 2.0",
+        "count": 1
+      },
+      {
+        "type": "HDMI 1.4",
+        "count": 2
       }
     ],
     "outputs": [
       {
-        "type": "display outputs",
+        "type": "HDMI 1.4 processed output",
         "count": 4
+      },
+      {
+        "type": "HDMI 2.0 loop-through",
+        "count": 1
       }
     ],
     "control": [
@@ -14928,7 +14932,8 @@
       "multi-display processing"
     ],
     "video": {
-      "maxResolution": "4K60 HDR"
+      "hdmi": "2.0",
+      "maxResolution": "2160p60 HDR input; up to 1200p60 per processed output"
     },
     "matrixInputs": 1,
     "routedInputs": 1,
@@ -14936,14 +14941,14 @@
     "matrixOutputs": 4,
     "routedOutputs": 4,
     "routedOutputCount": 4,
-    "physicalOutputs": 4,
+    "physicalOutputs": 5,
     "mirroredOutputs": 0,
     "ioEvidenceStatus": "derived",
-    "matrixSizeEvidence": "Official X-Series page",
+    "matrixSizeEvidence": "VITEC Fx4-HDR datasheet: three selectable HDMI inputs, four processed outputs and one loop-through.",
     "quoteSafety": "comparison-only-verify",
     "specs": {},
     "aliases": [],
-    "knownLimitations": "Verify detailed I/O against current datasheet; not a routed matrix.",
+    "knownLimitations": "One selected input canvas. The HDMI 2.0 loop-through follows the input timing and is separate from the four processed outputs.",
     "closestWyrestormArchitecture": "Video wall processor",
     "closestWyrestormSkuOrFamily": "EXP-SW-0401-8K / SW-0206-VW",
     "notes": "Likely WyreStorm comparison is video-wall processing not switching. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
@@ -14957,41 +14962,42 @@
     "brand": "Datapath",
     "manufacturer": "Datapath",
     "family": "",
-    "category": "Distribution Amplifier",
-    "subcategory": "4K splitter",
+    "category": "Video Wall Processor",
+    "subcategory": "Fixed canvas splitter",
     "status": "approved",
     "approvalStatus": "approved",
     "sourceTier": "official-product-page",
-    "summary": "Compact one-to-four 4K display splitter.",
-    "sourceUrl": "https://www.datapath.co.uk/datapath-products/",
-    "evidenceSource": "https://www.datapath.co.uk/datapath-products/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "summary": "Splits one input canvas into four synchronized 1080p60 HDMI outputs.",
+    "sourceUrl": "https://www.datapath.co.uk/datapath-products/graphics-products/iqs4/",
+    "evidenceSource": "https://www.datapath.co.uk/datapath-products/graphics-products/iqs4/",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "medium",
-    "role": "splitter",
-    "transport": "HDMI / DisplayPort",
-    "technology": "DISTRIBUTION",
-    "topology": "splitter/one-to-many",
+    "role": "video-wall-processor",
+    "transport": "HDMI",
+    "technology": "VIDEO_WALL",
+    "topology": "one-to-many",
     "directionality": "unidirectional",
     "inputs": [
       {
-        "type": "video input",
+        "type": "HDMI 2.0",
         "count": 1
       }
     ],
     "outputs": [
       {
-        "type": "display output",
+        "type": "HDMI 1.4",
         "count": 4
       }
     ],
     "control": [],
     "audio": [],
     "features": [
-      "compact 4K splitter"
+      "Single input canvas split across four synchronized HD outputs",
+      "HDCP 2.2"
     ],
     "video": {
-      "maxResolution": "4K"
+      "maxResolution": "4K input canvas; 1080p60 per output"
     },
     "matrixInputs": 0,
     "routedInputs": 0,
@@ -15000,16 +15006,16 @@
     "routedOutputs": 0,
     "routedOutputCount": 0,
     "physicalOutputs": 4,
-    "mirroredOutputs": 4,
+    "mirroredOutputs": 0,
     "ioEvidenceStatus": "derived",
-    "matrixSizeEvidence": "Official Datapath range identifies compact 4K splitter",
+    "matrixSizeEvidence": "Official IQS4 specifications: one HDMI 2.0 input and four HD HDMI outputs.",
     "quoteSafety": "comparison-only-verify",
     "specs": {},
     "aliases": [],
-    "knownLimitations": "Detailed formats and connector types require datasheet confirmation.",
-    "closestWyrestormArchitecture": "4K distribution amplifier",
-    "closestWyrestormSkuOrFamily": "EXP-SP-0104-H2",
-    "notes": "Compare as mirrored distribution only. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "knownLimitations": "Each output carries its assigned part of the input canvas. Confirm the supplied canvas timing and quadrant mapping.",
+    "closestWyrestormArchitecture": "Video wall processor",
+    "closestWyrestormSkuOrFamily": "SW-0206-VW",
+    "notes": "Fixed canvas splitting. Compare wall processing and output timings before proposing a substitute.",
     "sourceFile": "data-sources/competitors/datapath.csv",
     "comparisonOnly": true
   },
@@ -25159,8 +25165,8 @@
     "summary": "Logitech Logitech Rally Bar All-in-One Video Conferencing System: all-in-one UC video bar for medium-to-large rooms with a motorized PTZ camera (15X (5X optical, 3X digital) zoom), AI Viewfinder for room awareness, 6-mic beamforming array with RightSound noise suppression, and up to 2x HDMI 1080p60 display outputs.",
     "sourceUrl": "https://hub.sync.logitech.com/Rally-Bar/post/rally-bar---specifications-y6v2UoNh2YbpNKh",
     "evidenceSource": "https://hub.sync.logitech.com/Rally-Bar/post/rally-bar---specifications-y6v2UoNh2YbpNKh",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "uc-soundbar",
     "transport": "HDMI + USB + Logitech CollabOS",
@@ -25177,10 +25183,6 @@
       {
         "type": "HDMI 1.4",
         "count": 2
-      },
-      {
-        "type": "USB (Type-A/Type-C)",
-        "count": 4
       }
     ],
     "control": [
@@ -25206,9 +25208,7 @@
       "cameraMaxResolution": "4K30",
       "hdmiPassthrough": "1080p60 (no 4K passthrough)",
       "hdmi": "1.4",
-      "chroma": "4:4:4",
-      "chromaEvidence": "inferred",
-      "maxResolution": "4K (camera capture; HDMI passthrough capped at 1080p60) 4:4:4"
+      "maxResolution": "4K30 camera capture; 1080p60 HDMI output and passthrough"
     },
     "matrixInputs": 1,
     "routedInputs": 1,
@@ -25224,9 +25224,7 @@
       "video": {
         "cameraMaxResolution": "4K30",
         "hdmiPassthrough": "1080p60 (no 4K passthrough)",
-        "hdmi": "1.4",
-        "chroma": "4:4:4",
-        "chromaEvidence": "inferred"
+        "hdmi": "1.4"
       },
       "audio": {
         "micPickupRange": "7m / 23 ft",
@@ -25238,10 +25236,14 @@
       "routedInputCount": 1,
       "routedOutputCount": 2,
       "physicalOutputCount": 2,
-      "mirroredOutputCount": 0
+      "mirroredOutputCount": 0,
+      "usb": {
+        "typeAUsb2": 3,
+        "typeCUsb3": 1
+      }
     },
     "aliases": [],
-    "knownLimitations": "Camera captures up to 4K, but built-in HDMI outputs are capped at 1080p60 passthrough (no native 4K HDMI output). 4 (10.2Gbps max) cannot carry uncompressed 4K60 4:4:4, delivery must be chroma-subsampled. Chroma 4:4:4 inferred: 1080p fits well within any HDMI generation's bandwidth at full chroma.",
+    "knownLimitations": "HDMI output and passthrough are limited to 1080p60. Two built-in display outputs are supported in appliance mode. In-call camera resolution depends on the conferencing platform.",
     "closestWyrestormArchitecture": "UC soundbar / all-in-one video bar",
     "closestWyrestormSkuOrFamily": "APO-VX20-UC-V2 / HALO-VX10-V2",
     "notes": "Added during competitor SKU-coverage expansion (UC soundbar category - new competitor brand added since Logitech is a leading UC video bar maker not previously covered). Verified via Logitech official Hub/product spec pages. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
@@ -25260,26 +25262,27 @@
     "status": "approved",
     "approvalStatus": "approved",
     "sourceTier": "structured-catalog",
-    "summary": "Logitech Logitech Rally Bar Mini All-in-One Video Conferencing System: all-in-one UC video bar for small-to-medium rooms with a motorized PTZ camera (4X HD digital zoom zoom), AI Viewfinder for room awareness, 6-mic beamforming array with RightSound noise suppression, and up to 1x HDMI 1080p60 display outputs.",
+    "summary": "All-in-one UC bar for small and medium rooms with a motorized PTZ camera, 4x digital zoom, six beamforming microphones and two 1080p60 HDMI display outputs.",
     "sourceUrl": "https://hub.sync.logitech.com/rallybarmini/post/specifications---rally-bar-mini-K3ptSACa3kgpz8h",
     "evidenceSource": "https://hub.sync.logitech.com/rallybarmini/post/specifications---rally-bar-mini-K3ptSACa3kgpz8h",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "uc-soundbar",
     "transport": "HDMI + USB + Logitech CollabOS",
     "technology": "UC Soundbar",
     "topology": "point-to-point",
     "directionality": "one-to-many",
-    "inputs": [],
-    "outputs": [
+    "inputs": [
       {
         "type": "HDMI 1.4",
         "count": 1
-      },
+      }
+    ],
+    "outputs": [
       {
-        "type": "USB (Type-A/Type-C)",
-        "count": 4
+        "type": "HDMI 1.4",
+        "count": 2
       }
     ],
     "control": [
@@ -25294,52 +25297,52 @@
     ],
     "features": [
       "All-in-one video bar for small-to-medium rooms",
-      "Motorized PTZ camera, 4X HD digital zoom zoom",
+      "Motorized PTZ camera with 4x HD digital zoom",
       "AI Viewfinder for persistent room awareness (RightSight)",
       "RightLight natural skin-tone rendering",
       "6-mic beamforming array with AI noise suppression (RightSound)",
-      "Up to 1x HDMI display outputs (1080p60 each)",
+      "Two HDMI display outputs at up to 1080p60 in appliance mode",
       "Logitech CollabOS platform + Logitech Sync remote management"
     ],
     "video": {
       "cameraMaxResolution": "4K30",
       "hdmiPassthrough": "1080p60 (no 4K passthrough)",
       "hdmi": "1.4",
-      "chroma": "4:4:4",
-      "chromaEvidence": "inferred",
-      "maxResolution": "4K (camera capture; HDMI passthrough capped at 1080p60) 4:4:4"
+      "maxResolution": "4K30 camera capture; 1080p60 HDMI output and passthrough"
     },
-    "matrixInputs": 0,
-    "routedInputs": 0,
-    "routedInputCount": 0,
-    "matrixOutputs": 1,
-    "routedOutputs": 1,
-    "routedOutputCount": 1,
-    "physicalOutputs": 1,
+    "matrixInputs": 1,
+    "routedInputs": 1,
+    "routedInputCount": 1,
+    "matrixOutputs": 2,
+    "routedOutputs": 2,
+    "routedOutputCount": 2,
+    "physicalOutputs": 2,
     "ioEvidenceStatus": "derived",
-    "matrixSizeEvidence": "Spec sheet: 1x HDMI 1.4 outputs, 0x HD",
+    "matrixSizeEvidence": "Logitech Rally Bar Mini specifications: one HDMI input and two HDMI outputs.",
     "specs": {
       "video": {
         "cameraMaxResolution": "4K30",
         "hdmiPassthrough": "1080p60 (no 4K passthrough)",
-        "hdmi": "1.4",
-        "chroma": "4:4:4",
-        "chromaEvidence": "inferred"
+        "hdmi": "1.4"
       },
       "audio": {
-        "micPickupRange": "15 ft / 4.5m",
+        "micPickupRange": "7m / 23 ft",
         "micCount": 6
       },
       "roomSize": "small-to-medium rooms",
-      "matrixInputs": 0,
-      "matrixOutputs": 1,
-      "routedInputCount": 0,
-      "routedOutputCount": 1,
-      "physicalOutputCount": 1,
-      "mirroredOutputCount": 0
+      "matrixInputs": 1,
+      "matrixOutputs": 2,
+      "routedInputCount": 1,
+      "routedOutputCount": 2,
+      "physicalOutputCount": 2,
+      "mirroredOutputCount": 0,
+      "usb": {
+        "typeAUsb2": 3,
+        "typeCUsb3": 1
+      }
     },
     "aliases": [],
-    "knownLimitations": "Camera captures up to 4K, but built-in HDMI outputs are capped at 1080p60 passthrough (no native 4K HDMI output). 4 (10.2Gbps max) cannot carry uncompressed 4K60 4:4:4, delivery must be chroma-subsampled. Chroma 4:4:4 inferred: 1080p fits well within any HDMI generation's bandwidth at full chroma.",
+    "knownLimitations": "HDMI output and passthrough are limited to 1080p60. Two built-in display outputs are supported in appliance mode. In-call camera resolution depends on the conferencing platform.",
     "closestWyrestormArchitecture": "Compact UC soundbar / all-in-one video bar",
     "closestWyrestormSkuOrFamily": "HALO-VX10-V2",
     "notes": "Added during competitor SKU-coverage expansion (UC soundbar category - new competitor brand added since Logitech is a leading UC video bar maker not previously covered). Verified via Logitech official Hub/product spec pages. Note: Rally Bar Mini has no HDMI input (built-in camera/mic/speaker only, single HDMI output). | 2026-08-15 batch review: evidence-complete row promoted to approved.",
@@ -26144,10 +26147,10 @@
     "approvalStatus": "approved",
     "sourceTier": "sku-seed",
     "summary": "Subscription software add-on for Solstice Gen3 Pods enabling multi-display active-learning content routing and broadcast messaging for classrooms.",
-    "sourceUrl": "https://documentation.mersive.com/en/solstice-active-learning.html",
-    "evidenceSource": "https://documentation.mersive.com/en/solstice-active-learning.html",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://documentation.mersive.com/en/solstice/solstice-active-learning.html",
+    "evidenceSource": "https://documentation.mersive.com/en/solstice/solstice-active-learning.html",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "software add-on",
     "transport": "",
@@ -26161,11 +26164,11 @@
     ],
     "audio": [],
     "features": [
-      "Drag-and-drop content routing between displays",
-      "Broadcast messaging to all displays",
-      "Facilitator control app for laptops/tablets",
-      "Requires Solstice Gen3 Pod (SW 4.5+) with active subscription",
-      "Up to 4 (SGE) or 8 (Unlimited) routed connections"
+      "Content routing between displays",
+      "Broadcast messaging",
+      "Facilitator control app",
+      "Gen3 Pod with software 4.5 or later and Active Learning subscription",
+      "Connection limits depend on licensing"
     ],
     "video": {},
     "specs": {
@@ -26175,7 +26178,7 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "Requires a Solstice Gen3 Pod and an active Active Learning subscription; not a standalone hardware product.",
+    "knownLimitations": "Requires a Gen3 Pod running software 4.5 or later and a current Active Learning subscription. Small Group Edition allows four total connections including video routing. Unlimited licensing allows up to eight Active Learning routing connections.",
     "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
     "closestWyrestormSkuOrFamily": "Software licence add-on; WyreStorm has no equivalent software SKU",
     "notes": "Verified via Mersive official documentation: software subscription feature for Solstice Gen3 Pods, not standalone hardware. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
@@ -26241,10 +26244,10 @@
     "approvalStatus": "approved",
     "sourceTier": "sku-seed",
     "summary": "Third-generation Solstice wireless collaboration pod supporting up to two HDMI displays (4K single / 1080p dual), USB 3.0 peripheral ports, and PoE+ or DC power.",
-    "sourceUrl": "https://documentation.mersive.com/content/pdf/gen3_pod_specs.pdf",
-    "evidenceSource": "https://documentation.mersive.com/content/pdf/gen3_pod_specs.pdf",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://documentation.mersive.com/en/solstice/deploy-solstice/solstice-setup/gen3-solstice-pod-specs.html",
+    "evidenceSource": "https://documentation.mersive.com/en/solstice/deploy-solstice/solstice-setup/gen3-solstice-pod-specs.html",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "receiver / pod",
     "transport": "Wireless",
@@ -26252,6 +26255,10 @@
     "topology": "wireless presentation",
     "directionality": "unidirectional",
     "inputs": [
+      {
+        "type": "HDMI 1.4b",
+        "count": 1
+      },
       {
         "type": "Wireless",
         "count": 1
@@ -26263,8 +26270,12 @@
     ],
     "outputs": [
       {
-        "type": "HDMI",
-        "count": 2
+        "type": "HDMI 2.0",
+        "count": 1
+      },
+      {
+        "type": "HDMI 1.4",
+        "count": 1
       }
     ],
     "control": [
@@ -26283,23 +26294,30 @@
     ],
     "video": {
       "usbStandard": "USB 3.0",
-      "singleDisplay": "4K",
-      "dualDisplay": "1080p",
-      "hdmi": "2.0",
-      "chroma": "4:4:4",
-      "chromaEvidence": "inferred",
-      "maxResolution": "4K (single display) / 1080p (dual display) 4:4:4"
+      "singleDisplay": "4K30",
+      "dualDisplay": "1080p60",
+      "hdmiInput": "1.4b",
+      "hdmiOutputs": [
+        "2.0",
+        "1.4"
+      ],
+      "maxResolution": "4K30 single display; 1080p60 dual displays"
     },
+    "matrixInputs": 1,
+    "routedInputs": 1,
+    "routedInputCount": 1,
     "matrixOutputs": 2,
     "routedOutputs": 2,
     "routedOutputCount": 2,
     "specs": {
       "video": {
-        "singleDisplay": "4K",
-        "dualDisplay": "1080p",
-        "hdmi": "2.0",
-        "chroma": "4:4:4",
-        "chromaEvidence": "inferred"
+        "singleDisplay": "4K30",
+        "dualDisplay": "1080p60",
+        "hdmiInput": "1.4b",
+        "hdmiOutputs": [
+          "2.0",
+          "1.4"
+        ]
       },
       "power": {
         "poe": "802.3at Type 2",
@@ -26307,7 +26325,7 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "Chroma 4:4:4 inferred: 1080p fits well within any HDMI generation's bandwidth at full chroma.",
+    "knownLimitations": "4K output uses HDMI 1 only. Using both HDMI outputs limits each to 1080p. Confirm firmware and HDCP compatibility for the installed unit.",
     "closestWyrestormArchitecture": "Wireless presentation receiver",
     "closestWyrestormSkuOrFamily": "APO-DG2",
     "notes": "Verified against official Mersive Gen3 Pod spec sheet: dual HDMI out, 2x USB 3.0 Type-A, PoE+ or 12VDC | 2026-08-15 batch review: evidence-complete row promoted to approved.",
