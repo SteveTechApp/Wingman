@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T12:21:37.055Z",
+  "generatedAt": "2026-12-14T12:32:55.716Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -46,7 +46,7 @@
     "data-sources/competitors/barco.csv": "7e8beed8cc99de828811255f87c84fb34492cc0a7714922895c37c755194ca3a",
     "data-sources/competitors/binary.csv": "3d7e672aa5e566017f545fc76a789bd9a723b350fb9307c386f9dae4b2866e0d",
     "data-sources/competitors/birddog.csv": "7dc9d9999f3e3c4c06b8f1f4a84e328c28b69e5b7ed4b2dfcf212e4d105a0722",
-    "data-sources/competitors/black-box.csv": "671d935a2df959bb07ba48565e8c4241e88916ae5010726b96c21bd28a51840b",
+    "data-sources/competitors/black-box.csv": "f00430b2ebfb1c88b072b64af2ce859ac42eb801e78b1de75c373e497d7572d1",
     "data-sources/competitors/blustream.csv": "d6e0838ed8a1687c21e6de41101aaf116ce70aa8f33e6e646c146b3426fad94c",
     "data-sources/competitors/crestron.csv": "d3beaaa16419acb1742dee03c3248340b74892ff6067f2b169c6666976d1a810",
     "data-sources/competitors/cyp.csv": "f89fae0afaf7e91e5b088c8f505d1c727a5e29a432688f0173ca0904c0cfd66b",
@@ -66,7 +66,7 @@
     "data-sources/competitors/sy-electronics.csv": "44b278534714c796dcc50752acfe1cea30b610cf2efc86bb690ecdc94fe938dd",
     "data-sources/competitors/turtle-av.csv": "fd7db0fbd3f95a9e481d17a0e3f34e4c07fc1bdee109372b071ea0e2590c9c57",
     "data-sources/competitors/visionary.csv": "f0310c98e46f24385d1590a4513b74fe4d531852be96c0f1d4073f8af84449f2",
-    "data-sources/competitors/zeevee.csv": "513da47093e0ac3deee4f2c53d41a100e6b1e1f183ddbb929d22d8a1566cb6db"
+    "data-sources/competitors/zeevee.csv": "1399f31ce0f98524ecc39f193f321e482d72a808157a6715bc25575b24c64a59"
   },
   "counts": {
     "wyrestorm": 347,
