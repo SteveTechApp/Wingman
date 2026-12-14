@@ -868,6 +868,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     }
     const savedProject = saveDiscoveryToOwningProject();
     if (target === "recommendations" && videoWallConfigurationPending && !purposeFirst) {
+      if (videoWallHandoff) writeVideoWallHandoff(videoWallHandoff);
       navigate(routeCatalogByKey.videowall.path);
       return;
     }
