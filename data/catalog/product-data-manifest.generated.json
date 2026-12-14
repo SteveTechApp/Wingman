@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T12:14:36.972Z",
+  "generatedAt": "2026-12-14T12:18:04.594Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -60,11 +60,11 @@
     "data-sources/competitors/marshall.csv": "ae29e729a78975ef32308762dbfbb5dee9492871f3fde6e8538a47a475cb1893",
     "data-sources/competitors/matrox-video.csv": "0f2f37b2a804ce43f673c89dbc3ab45415376d3516a187d20b69be329eed55bb",
     "data-sources/competitors/mersive.csv": "703b749182c9ba74c63fe60877b213dbded5bad25a01b1feea216e1ff76b672e",
-    "data-sources/competitors/poly.csv": "c557368525212bbbb45ada2b8aa470a831c98ebd0701861baea48d17436658a0",
+    "data-sources/competitors/poly.csv": "a6df459985b231d04aa4a74c928ce9eb12a66a2bd998fd08457ada2715fc557c",
     "data-sources/competitors/q-sys.csv": "65795d0515167ad26331971f7264a26b3f238af6a1d77d395eab30900e856013",
     "data-sources/competitors/sony.csv": "ba794010a0213efbf65aa4d150042f46a2274fa4f3e66b4c485499e8f61c5f56",
     "data-sources/competitors/sy-electronics.csv": "44b278534714c796dcc50752acfe1cea30b610cf2efc86bb690ecdc94fe938dd",
-    "data-sources/competitors/turtle-av.csv": "539ed2ca3d2ac30192caad59690d1b37acc3cc69a6ea7d091bb80e5472f1c72e",
+    "data-sources/competitors/turtle-av.csv": "fd7db0fbd3f95a9e481d17a0e3f34e4c07fc1bdee109372b071ea0e2590c9c57",
     "data-sources/competitors/visionary.csv": "f0310c98e46f24385d1590a4513b74fe4d531852be96c0f1d4073f8af84449f2",
     "data-sources/competitors/zeevee.csv": "513da47093e0ac3deee4f2c53d41a100e6b1e1f183ddbb929d22d8a1566cb6db"
   },
