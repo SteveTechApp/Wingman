@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T05:12:11.797Z",
+  "generatedAt": "2026-12-14T05:20:42.138Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -57,7 +57,7 @@
     "data-sources/competitors/kramer.csv": "bc395c1ab954ef3bf4f73824657beec24e6a6576b8a8a930565e0480f4783be5",
     "data-sources/competitors/lightware.csv": "7451b4c73184768acf0d5922a0ffdc83c55cdaa7475d9464675679229d15644c",
     "data-sources/competitors/logitech.csv": "e839a1cff68b2a44f67de10bf1b193af985954ceff3ae820f735761fe92a4926",
-    "data-sources/competitors/marshall.csv": "265a31d60cb952cfbfc2a40ef20e44e7c2149547621a5a2eb85840a06bedcf51",
+    "data-sources/competitors/marshall.csv": "ae29e729a78975ef32308762dbfbb5dee9492871f3fde6e8538a47a475cb1893",
     "data-sources/competitors/matrox-video.csv": "0f2f37b2a804ce43f673c89dbc3ab45415376d3516a187d20b69be329eed55bb",
     "data-sources/competitors/mersive.csv": "703b749182c9ba74c63fe60877b213dbded5bad25a01b1feea216e1ff76b672e",
     "data-sources/competitors/poly.csv": "c557368525212bbbb45ada2b8aa470a831c98ebd0701861baea48d17436658a0",

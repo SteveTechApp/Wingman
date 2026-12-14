@@ -686,6 +686,9 @@ states is one they trust by mistake.
   opt-in. Data Manager scans manufacturer sources for existing local SKUs and
   records the latest capture without assigning lifecycle or approval.
   [Narrative](docs/QUALITY_GATES.md)
+- The weekly evidence workflow surfaces stale approved competitor records in
+  manufacturer batches. Only a verified manufacturer review advances the
+  stored review date. [Narrative](docs/DATA_REVISION_MODE.md)
 - The opt-in vendor refresh sanity gate compares captured specification-line coverage,
   not serialized profile size: verbose marketing copy and catalogue-wide tag
   clouds can shrink while product-scoped technical evidence stays complete. A

@@ -39,14 +39,19 @@ recommendations. Refresh the register with
 `node tools/snapshot-competitor-match-decisions.mjs --review-register`.
 The register leaves the decision baseline and its review status intact.
 
-CI runs the evidence-age gate as part of `verify:data`. The governed-data,
-live evidence-freshness and vendor-refresh workflows are manually dispatched.
+CI runs the evidence-age gate as part of `verify:data`. The live
+evidence-freshness workflow also runs weekly and can be dispatched manually.
+The governed-data and vendor-refresh workflows are manually dispatched.
 Automatic Supabase jobs run when `WINGMAN_ENABLE_SUPABASE_GATES` is `true`.
 
 `check:competitor-evidence-aging` runs in both data lanes and holds approved competitor evidence to
 the same 60-day warn and 120-day failure clock as a confirmed WyreStorm profile,
 read from `data/governance/profile-confirmation-aging.json`. A paused refresh
 job therefore cannot let a quoted competitor spec go quiet.
+The weekly workflow uploads a review queue grouped by manufacturer, including
+the source CSV and evidence URL for approved entries past the warning age.
+It checks liveness and age without writing catalogue data or advancing a
+review date. A reviewer checks the official source and updates the record.
 
 To restore remote persistence, configure `WINGMAN_STORAGE_MODE=supabase-tables`,
 the Supabase credentials, and `WINGMAN_STORAGE_FAIL_CLOSED=true`. See

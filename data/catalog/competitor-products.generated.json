@@ -25432,12 +25432,12 @@
     "subcategory": "PTZ Camera",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "sku-seed",
+    "sourceTier": "official-product-page",
     "summary": "Marshall 30x optical zoom PTZ block camera with 8.5MP sensor, simultaneous HDMI 2.0 and IP triple-streaming (H.264/H.265/MJPEG), RS-232/IP/USB control.",
-    "sourceUrl": "https://www.bhphotovideo.com/c/product/1512533-REG/marshall_electronics_cv420_30x_ip_zoom_block_8_5mp.html",
-    "evidenceSource": "https://www.bhphotovideo.com/c/product/1512533-REG/marshall_electronics_cv420_30x_ip_zoom_block_8_5mp.html",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV420-30X-IP.php",
+    "evidenceSource": "https://marshall-usa.com/discontinued/cameras/CV420-30X-IP.php",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "camera",
     "transport": "IP",
@@ -25472,11 +25472,12 @@
     ],
     "video": {
       "hdmi": "2.0",
-      "maxResolution": "4K30 (UHD, HDMI) / 4K60 (IP triple-stream)"
+      "maxResolution": "UHD up to 59.94p in documented modes"
     },
     "matrixOutputs": 1,
     "routedOutputs": 1,
     "routedOutputCount": 1,
+    "quoteSafety": "comparison-only-verify",
     "specs": {
       "camera": {
         "opticalZoom": "30x",
@@ -25484,14 +25485,14 @@
         "sensorMP": 8.5
       },
       "video": {
-        "maxResolution": "UHD 4K30 (HDMI 2.0), IP triple-stream"
+        "maxResolution": "UHD up to 59.94p in documented modes"
       }
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "Marshall lists this model as discontinued.  Confirm HDMI and IP timing for the required simultaneous mode.",
     "closestWyrestormArchitecture": "Broadcast PTZ camera with IP streaming",
     "closestWyrestormSkuOrFamily": "CAM-420-PTZ",
-    "notes": "Verified via Marshall/B&H product data: 30x zoom, 8.5MP, HDMI 2.0 + IP triple-stream, RS-232/IP/USB control. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Reviewed against Marshall's archived product documentation. Confirm replacement and availability for new installations.",
     "sourceFile": "data-sources/competitors/marshall.csv",
     "comparisonOnly": true
   },
@@ -25579,11 +25580,11 @@
     "status": "approved",
     "approvalStatus": "approved",
     "sourceTier": "sku-seed",
-    "summary": "Marshall 30x optical zoom broadcast PTZ camera with 8MP sensor, simultaneous HDMI/3G-SDI/IP triple-stream output, PoE+, and VISCA/Pelco/ONVIF control.",
-    "sourceUrl": "https://marshall-usa.com/cameras/CV630-IP/",
-    "evidenceSource": "https://marshall-usa.com/cameras/CV630-IP/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "summary": "25x optical-zoom PTZ camera with UHD30 capture, HDMI, 3G-SDI and IP streaming.",
+    "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV630-IP.php",
+    "evidenceSource": "https://marshall-usa.com/discontinued/cameras/CV630-IP.php",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "camera",
     "transport": "IP",
@@ -25615,26 +25616,27 @@
       "Embedded stereo audio input"
     ],
     "features": [
-      "30x optical zoom",
+      "25x optical zoom",
       "8MP 1/2.5\" sensor",
       "340° pan / 120° tilt",
       "PoE+",
       "VISCA / VISCA-over-IP / Pelco / ONVIF"
     ],
     "video": {
-      "maxResolution": "4K (UHD 3840x2160)"
+      "maxResolution": "UHD 3840x2160p29.97"
     },
     "matrixOutputs": 1,
     "routedOutputs": 1,
     "routedOutputCount": 1,
+    "quoteSafety": "comparison-only-verify",
     "specs": {
       "camera": {
-        "opticalZoom": "30x",
-        "focalRange": "4.6-135mm",
+        "opticalZoom": "25x",
+        "focalRange": "4.8-120mm",
         "sensorMP": 8
       },
       "video": {
-        "maxResolution": "UHD 3840x2160"
+        "maxResolution": "UHD 3840x2160p29.97"
       },
       "mechanical": {
         "pan": "340deg",
@@ -25642,10 +25644,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "Marshall lists this model as discontinued.",
     "closestWyrestormArchitecture": "Broadcast PTZ camera with IP streaming",
     "closestWyrestormSkuOrFamily": "CAM-420-PTZ",
-    "notes": "Verified via Marshall official CV630-IP product page: 30x zoom, 8MP, HDMI/3G-SDI/IP triple-stream, PoE+, VISCA/Pelco/ONVIF. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Reviewed against Marshall's archived product documentation. Confirm replacement and availability for new installations.",
     "sourceFile": "data-sources/competitors/marshall.csv",
     "comparisonOnly": true
   },
@@ -25662,10 +25664,10 @@
     "approvalStatus": "approved",
     "sourceTier": "structured-catalog",
     "summary": "Marshall CV630-NDI: mid-tier PTZ camera with an 8MP 1/2.5-inch sensor, 30x optical zoom, and simultaneous HDMI, 3G-SDI, and NDI|HX2 networked output at UHD 3840x2160p30.",
-    "sourceUrl": "https://marshall-usa.com/cameras/CV630-NDI/",
-    "evidenceSource": "https://marshall-usa.com/cameras/CV630-NDI/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV630-NDI.php",
+    "evidenceSource": "https://marshall-usa.com/discontinued/cameras/CV630-NDI.php",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "ptz-camera",
     "transport": "HDMI / 3G-SDI / NDI|HX2",
@@ -25731,10 +25733,10 @@
     "aliases": [
       "CV630-NDIW"
     ],
-    "knownLimitations": "UHD capped at 30fps (not 60fps); NDI|HX2 is a compressed NDI variant rather than full-bandwidth NDI.",
+    "knownLimitations": "Marshall lists this model as discontinued. UHD capped at 30fps (not 60fps); NDI|HX2 is a compressed NDI variant rather than full-bandwidth NDI.",
     "closestWyrestormArchitecture": "Mid-tier PTZ camera with NDI",
     "closestWyrestormSkuOrFamily": "CAM-210-NDI-PTZ",
-    "notes": "Added during competitor SKU-coverage expansion (PTZ camera category). Verified via Marshall Electronics official product page. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Reviewed against Marshall's archived product documentation. Confirm replacement and availability for new installations.",
     "sourceFile": "data-sources/competitors/marshall.csv",
     "comparisonOnly": true
   },
@@ -25751,10 +25753,10 @@
     "approvalStatus": "approved",
     "sourceTier": "structured-catalog",
     "summary": "Marshall CV730-BHN: flagship broadcast PTZ camera with a 9.2MP 1/1.8-inch sensor, 30x optical zoom, and simultaneous 12G-SDI, HDMI, and multi-format networked output (Full-NDI, NDI|HX3, NDI|HX2, IP/HEVC) at UHD 3840x2160p60.",
-    "sourceUrl": "https://marshall-usa.com/cameras/CV730-BHN-WHN/",
-    "evidenceSource": "https://marshall-usa.com/cameras/CV730-BHN-WHN/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV730-BHN-WHN.php",
+    "evidenceSource": "https://marshall-usa.com/discontinued/cameras/CV730-BHN-WHN.php",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "ptz-camera",
     "transport": "12G-SDI / HDMI / Full-NDI / NDI|HX3 / NDI|HX2 / IP (HEVC)",
@@ -25788,7 +25790,7 @@
       "9.2MP 1/1.8-inch Sony sensor",
       "30x optical zoom (6.5mm-202mm)",
       "UHD 3840x2160p60 simultaneous 12G-SDI, HDMI, and networked output",
-      "Supports Full-NDI, NDI|HX3, NDI|HX2, and IP (HEVC) simultaneously"
+      "Network modes include Full NDI, NDI|HX3, NDI|HX2 and IP/HEVC"
     ],
     "video": {
       "maxResolution": "UHD 3840x2160p60",
@@ -25824,10 +25826,10 @@
     "aliases": [
       "CV730-WHN"
     ],
-    "knownLimitations": "Premium multi-format flagship tier; higher cost than single-format CV730-NDI/CV730-IP variants.",
+    "knownLimitations": "Marshall lists this model as discontinued. Confirm firmware, network mode and simultaneous interfaces for the installation.",
     "closestWyrestormArchitecture": "Broadcast PTZ camera, multi-format IP/NDI",
     "closestWyrestormSkuOrFamily": "CAM-420-PTZ",
-    "notes": "Added during competitor SKU-coverage expansion (PTZ camera category). Verified via Marshall Electronics official product page. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Reviewed against Marshall's archived product documentation. Confirm replacement and availability for new installations.",
     "sourceFile": "data-sources/competitors/marshall.csv",
     "comparisonOnly": true
   },
@@ -25844,10 +25846,10 @@
     "approvalStatus": "approved",
     "sourceTier": "sku-seed",
     "summary": "Marshall 30x optical zoom PTZ camera with native NDI|HX2 output at UHD60, simultaneous 12G-SDI and HDMI 2.0, PoE++, and VISCA/Pelco control.",
-    "sourceUrl": "https://marshall-usa.com/cameras/CV730-NDI/",
-    "evidenceSource": "https://marshall-usa.com/cameras/CV730-NDI/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV730-NDI.php",
+    "evidenceSource": "https://marshall-usa.com/discontinued/cameras/CV730-NDI.php",
+    "lastReviewed": "2026-12-14",
+    "reviewer": "Codex manufacturer-source review",
     "confidence": "high",
     "role": "camera",
     "transport": "NDI",
@@ -25879,9 +25881,9 @@
       "Embedded Audio"
     ],
     "features": [
-      "World's first NDI|HX2 PTZ at UHD60",
+      "NDI|HX2 up to UHD60",
       "30x optical zoom",
-      "8.5MP 1/1.8\" Sony sensor",
+      "9.2MP 1/1.8-inch Sony sensor",
       "0.05 lux low-light",
       "VISCA/VISCA-IP/Pelco D control",
       "PoE++ (802.3bt)"
@@ -25893,10 +25895,11 @@
     "matrixOutputs": 1,
     "routedOutputs": 1,
     "routedOutputCount": 1,
+    "quoteSafety": "comparison-only-verify",
     "specs": {
       "camera": {
         "opticalZoom": "30x",
-        "sensorMP": 8.5,
+        "sensorMP": 9.2,
         "minLux": 0.05
       },
       "video": {
@@ -25912,10 +25915,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "Marshall lists this model as discontinued.",
     "closestWyrestormArchitecture": "Broadcast PTZ camera with NDI",
     "closestWyrestormSkuOrFamily": "CAM-420-PTZ",
-    "notes": "Verified via Marshall official CV730-NDI product page: native NDI|HX2, 30x zoom, 8.5MP Sony sensor, 12G-SDI/HDMI2.0/NDI outputs, PoE++. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Reviewed against Marshall's archived product documentation. Confirm replacement and availability for new installations.",
     "sourceFile": "data-sources/competitors/marshall.csv",
     "comparisonOnly": true
   },

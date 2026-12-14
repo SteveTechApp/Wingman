@@ -154,6 +154,7 @@ export function auditCompetitorEvidenceAging({ rows, baseline, policy, at }) {
       reviewedOn,
       ageDays: age,
       sourceFile: row?.sourceFile || "",
+      evidenceSource: row?.evidenceSource || "",
       pinned: pinnedBySku.has(sku),
     });
   }
@@ -212,6 +213,9 @@ export function auditCompetitorEvidenceAging({ rows, baseline, policy, at }) {
       oldestAgeDays: oldest[0]?.ageDays ?? null,
     },
     overLimit: [...overLimit].sort((left, right) => right.ageDays - left.ageDays),
+    reviewQueue: oldest.filter(row => row.approvalStatus === "approved").sort((left, right) =>
+      left.manufacturer.localeCompare(right.manufacturer) || right.ageDays - left.ageDays || left.sku.localeCompare(right.sku),
+    ),
     oldestOverWarn: oldest.slice(0, 5),
     failures,
   };
@@ -251,6 +255,7 @@ function writeReport(result) {
       pinned,
     })),
     oldestOverWarn: result.oldestOverWarn,
+    reviewQueue: result.reviewQueue,
     failures: result.failures,
   };
   fs.mkdirSync(path.dirname(REPORT_FILE), { recursive: true });
