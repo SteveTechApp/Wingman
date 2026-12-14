@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T12:36:24.723Z",
+  "generatedAt": "2026-12-14T12:39:55.687Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -42,7 +42,7 @@
     "data-sources/competitors/airtame.csv": "aa1da0aadd261f70d498bc81a36ae899302084858bfc8a22f76e70ca4d12f012",
     "data-sources/competitors/amx.csv": "5d872ecbb9c9abd7e4b019d05cf218aa2e619bc62e5dd1786e8b93ba1c8e1442",
     "data-sources/competitors/atlona.csv": "383ba6a1f28b25570cf1a8538ec619e8550ab376084c6e47df1e823200ab040a",
-    "data-sources/competitors/avpro-edge.csv": "953761f33d9a20d5d8c783408c4274a03573147f68381155687548700c87ff98",
+    "data-sources/competitors/avpro-edge.csv": "6c638aeb21bff7932335fb0770fe245bc47eed01445153a5f3b0889a1edf8c53",
     "data-sources/competitors/barco.csv": "7e8beed8cc99de828811255f87c84fb34492cc0a7714922895c37c755194ca3a",
     "data-sources/competitors/binary.csv": "3d7e672aa5e566017f545fc76a789bd9a723b350fb9307c386f9dae4b2866e0d",
     "data-sources/competitors/birddog.csv": "7dc9d9999f3e3c4c06b8f1f4a84e328c28b69e5b7ed4b2dfcf212e4d105a0722",
