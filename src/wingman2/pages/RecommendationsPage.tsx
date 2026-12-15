@@ -345,7 +345,17 @@ export function RecommendationsPage() {
     );
   }
 
+  function persistReviewedBriefToActiveProject() {
+    if (!activeProject || !brief) return;
+    if (!activeProject.discoveryBrief
+      || activeProject.discoveryBrief.savedAt !== brief.savedAt
+      || JSON.stringify(activeProject.discoveryBrief) !== JSON.stringify(brief)) {
+      saveDiscoveryBriefToProject(brief, activeProject.id);
+    }
+  }
+
   function addWholeSystemToProject(): boolean {
+    persistReviewedBriefToActiveProject();
     if (selectionBlockedByStrand || !activeProject) return false;
     const omitted = new Set((activeProject?.productOmissions ?? []).map((entry) => entry.sku.trim().toUpperCase()));
     // A role the rep has already filled keeps their product: the batch must not
@@ -425,8 +435,10 @@ export function RecommendationsPage() {
       setMessage("Save the Discovery brief to a project before building its proposal.");
       return;
     }
-    // The room and its cable schedule are useful in a draft while the equipment
-    // roles are still open. The proposal readiness checks govern issue.
+    // addWholeSystemToProject persists the brief shown here when it is newer
+    // than the saved copy, so the proposal reads the room answers the rep just
+    // reviewed. The room and its cable schedule are useful in a draft while the
+    // equipment roles are still open; readiness checks govern issue.
     if (!addWholeSystemToProject()) refreshDesignProject(activeProject.id);
     navigate(routeCatalogByKey.proposal.path);
   }

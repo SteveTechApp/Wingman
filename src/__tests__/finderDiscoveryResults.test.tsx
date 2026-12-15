@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // page) - this test exercises that real handoff path end to end against the
 // real WyreStorm catalogue.
 
-import { DISCOVERY_BRIEF_KEY } from "@/wingman2/data/workflowHandoff";
+import { DISCOVERY_BRIEF_KEY, DISCOVERY_SNAPSHOT_KEY } from "@/wingman2/data/workflowHandoff";
 import { readProjectStore, setActiveProjectId } from "@/wingman2/data/projectStore";
 import { loadProductIntelligenceIndex, loadProductIntelligenceSummary } from "@/wingman2/lib/productIntelligenceIndexCache";
 import { RecommendationsPage } from "@/wingman2/pages/RecommendationsPage";
@@ -69,26 +69,32 @@ describe("Recommendations Discovery handoff", () => {
     // brief alone is not a project, so attach it to the seeded workspace
     // project before asking Recommendations to write product selections.
     setActiveProjectId("northbridge-meeting-room-refresh");
-    window.localStorage.setItem(DISCOVERY_BRIEF_KEY, JSON.stringify({
+    window.localStorage.setItem(DISCOVERY_SNAPSHOT_KEY, JSON.stringify({
+      projectId: "northbridge-meeting-room-refresh",
+      activeStepIndex: 4,
+      state: {},
       savedAt: "2026-06-24T09:00:00.000Z",
-      capturedPercent: 100,
-      inference: {},
-      roomModel: {
-        roomType: "Distributed AV / AV-over-IP",
-        outcome: "Critical 10G campus routing with multiple independent displays.",
-        devices: ["5–8 sources", "Mostly fixed HDMI sources"],
-        sourceCount: "5–8 sources",
-        displayCount: "9+ displays / outputs",
-        displayBehaviour: "Different content by display or zone",
-        signalStandard: "4K60 HDR / HDCP-sensitive",
-        usbOwnership: "No USB / conferencing",
-        usbTopologyRisk: "No USB path needed",
-        audioPath: "Display audio only",
-        controlNeeds: ["Third-party control"],
-        cableRun: "70-100m+",
-        network: "Use existing customer network",
-        avoipProfile: "Zero latency / lossless / 10Gb / SDVoE",
-        avoipSeriesHint: "NetworkHD 600",
+      brief: {
+        savedAt: "2026-06-24T09:00:00.000Z",
+        capturedPercent: 100,
+        inference: {},
+        roomModel: {
+          roomType: "Distributed AV / AV-over-IP",
+          outcome: "Critical 10G campus routing with multiple independent displays.",
+          devices: ["5–8 sources", "Mostly fixed HDMI sources"],
+          sourceCount: "5–8 sources",
+          displayCount: "9+ displays / outputs",
+          displayBehaviour: "Different content by display or zone",
+          signalStandard: "4K60 HDR / HDCP-sensitive",
+          usbOwnership: "No USB / conferencing",
+          usbTopologyRisk: "No USB path needed",
+          audioPath: "Display audio only",
+          controlNeeds: ["Third-party control"],
+          cableRun: "70-100m+",
+          network: "Use existing customer network",
+          avoipProfile: "Zero latency / lossless / 10Gb / SDVoE",
+          avoipSeriesHint: "NetworkHD 600",
+        },
       },
     }));
 

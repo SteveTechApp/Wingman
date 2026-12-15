@@ -703,20 +703,28 @@ export function readLatestDiscoveryBrief(): StoredDiscoveryBrief | null {
   const snapshotBrief = snapshot?.brief;
   const currentProject = getCurrentWorkflowProject(readProjectStore());
   const projectBrief = currentProject?.discoveryBrief;
-  // A snapshot that names no project is a room the rep has not attached yet. It
-  // is a draft, not that project's capture, so an active project's own brief is
-  // what the app resumes — otherwise whichever draft autosaved last (a check run,
-  // a different room) would silently replace the capture the rep opened.
-  const snapshotNamesCurrentProject = Boolean(snapshot?.projectId) && snapshot?.projectId === currentProject?.id;
-  if (snapshotBrief && (!projectBrief || snapshotNamesCurrentProject)) {
-    const snapshotTime = Date.parse(snapshotBrief.savedAt ?? snapshot?.savedAt ?? "");
-    const projectTime = Date.parse(projectBrief?.savedAt ?? "");
-    if (!projectBrief || !Number.isFinite(projectTime) || (Number.isFinite(snapshotTime) && snapshotTime >= projectTime)) {
-      return snapshotBrief;
+
+  if (currentProject) {
+    // A snapshot belongs to the active project only when it names that exact
+    // project. An unattached draft or a snapshot naming another project must
+    // never replace — or stand in for — the capture stored on this project.
+    const snapshotNamesCurrentProject = Boolean(snapshot?.projectId) && snapshot?.projectId === currentProject.id;
+    if (snapshotBrief && snapshotNamesCurrentProject) {
+      const snapshotTime = Date.parse(snapshotBrief.savedAt ?? snapshot?.savedAt ?? "");
+      const projectTime = Date.parse(projectBrief?.savedAt ?? "");
+      if (!projectBrief || !Number.isFinite(projectTime) || (Number.isFinite(snapshotTime) && snapshotTime >= projectTime)) {
+        return snapshotBrief;
+      }
     }
+    return projectBrief ?? null;
   }
-  if (projectBrief) return projectBrief;
-  if (snapshotBrief) return snapshotBrief;
+
+  // With no saved project open, only an unattached draft can supply a brief.
+  // A snapshot naming a project that is not here belongs to that missing
+  // project, not to whatever page is now asking.
+  if (snapshot) {
+    return snapshot.projectId ? null : snapshotBrief ?? null;
+  }
 
   try {
     const raw = window.localStorage.getItem(DISCOVERY_BRIEF_KEY);

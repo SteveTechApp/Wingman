@@ -37,20 +37,7 @@ import { templateImageFor } from "../lib/templateImages";
 import { useTemplateHandoff } from "./template/useTemplateHandoff";
 import { useProductPageDetails } from "./template/useProductPageDetails";
 import { useTemplateProposal } from "./template/useTemplateProposal";
-const tabs = ["Room design", "Drawings", "Proposal"] as const;
-type Tab = (typeof tabs)[number];
-const tabId = (tab: Tab) => tab.toLowerCase().replaceAll(" ", "-");
-const drawingViews = [
-  { id: "native", label: "System schematic" },
-  { id: "generated", label: "Equipment block diagram" },
-  { id: "excalidraw", label: "Reference diagram" },
-] as const;
-function normalizeProductIdentity(row: TemplateBomRow): TemplateBomRow {
-  if (!row.manufacturer?.trim()) return row;
-  const manufacturer = canonicalManufacturerName(row.manufacturer);
-  if (isWyreStormManufacturer(manufacturer)) return { ...row, manufacturer, productRelationship: undefined };
-  return { ...row, manufacturer, owner: row.owner === "wyrestorm" ? "integrator" : row.owner, productRelationship: row.productRelationship || "complementary" };
-}
+import { TemplateStepActions, drawingViews, normalizeProductIdentity, tabId, tabs, type Tab } from "./template/templateReviewChrome";
 
 export function TemplateReviewPage() {
   const { templateId } = useParams();
@@ -204,12 +191,7 @@ export function TemplateReviewPage() {
     event.preventDefault(); chooseTab(tabs[next]); tabRefs.current[next]?.focus();
   }
 
-  const stepActions = <div className="wm-review-step-actions">
-    {designStep !== "brief" && <button type="button" onClick={() => setDesignStep(designStep === "review" ? "schedule" : "brief")}>Previous step</button>}
-    <button type="button" onClick={() => { if (designStep === "review") chooseTab("Proposal"); else setDesignStep(designStep === "brief" ? "schedule" : "review"); }}>
-      {designStep === "brief" ? "Review equipment and services" : designStep === "schedule" ? "Review assumptions and checks" : "Preview proposal"}
-    </button>
-  </div>;
+  const stepActions = <TemplateStepActions designStep={designStep} onChooseTab={chooseTab} onChooseStep={setDesignStep} />;
 
   return (
     <div className="wm-template-workspace wm-room-design-page pb-10" data-wingman-template-detail-page="true"
