@@ -15,6 +15,7 @@ import { proposalReadiness } from "../../lib/proposalReadiness";
 import { buildTemplateProposal, buildTemplateProject, savedTemplateWall, templateBomRows, templateProducts } from "../../lib/templateReviewProposal";
 import { templateDocumentDetail } from "../../lib/solutionTemplates";
 import type { RoomTemplate, TemplateBomRow } from "../../lib/roomTemplates";
+import type { CustomRoomTemplate } from "../../lib/customRoomTemplates";
 import { recordWallInstallDetail } from "../../features/projects";
 
 /**
@@ -89,17 +90,20 @@ export function useTemplateProposal({
   // The same technical checks the main wizard runs, including over-limit runs.
   const wallRequirements = useMemo(() => wallTransportRequirements(wallRequirementsFromSummary(savedWall)), [savedWall]);
   const installation = useMemo(() => buildInstallationSchedule(wallRequirements), [wallRequirements]);
+  const customRoom = template as CustomRoomTemplate | undefined;
   const exportValidation = useMemo(
     () => validateProposalExport({
       products,
       bomRows,
+      topology: customRoom?.topology,
+      routeReview: { templateId: customRoom?.sourceTemplateId || template?.id, answers: customRoom?.discoveryAnswers },
       wallRequirements,
       // The run the receiver serves: a receiver measured past its rating
       // cannot carry the link, so re-measuring on this page moves the gate — and
       // a run carried in spans is measured against the span, not the whole run.
       displayRunMetres: template?.servedRunMetres ?? template?.surveyedRunMetres,
     }),
-    [products, bomRows, wallRequirements, template?.surveyedRunMetres, template?.servedRunMetres],
+    [products, bomRows, wallRequirements, template, customRoom],
   );
   const transport = wallRequirements ? wallTransportPlan(wallRequirements) : null;
   const surveyGaps = transport ? wallSurveyGaps(transport, wallRequirements?.linkDetails) : [];
@@ -139,7 +143,7 @@ export function useTemplateProposal({
   }
 
   async function exportProposal() {
-    if (!template) return;
+    if (!template || !exportValidation.allowed) return;
     const proposal = buildTemplateProposal(template, selectedRows, wallRequirements);
     proposal.bomRows = bomRows;
     proposal.products = proposal.products.map(product => ({ ...product, quantity: draft.bomQuantities[product.sku] ?? product.quantity }));

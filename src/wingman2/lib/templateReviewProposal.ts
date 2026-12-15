@@ -1,7 +1,10 @@
+import { templateRoomBuilderHandoff } from "./templateRoomBuilderHandoff";
+import { roomRouteReviewFor } from "./roomRouteReview";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { templateReviewDesignNotes } from "./templateReviewDesignNotes";
 import type { StoredProductSelection, StoredProject, StoredProjectProposal, StoredVideowallSummary } from "../data/projectStore";
 import type { RoomTemplate, TemplateBomRow } from "./roomTemplates";
+import type { CustomRoomTemplate } from "./customRoomTemplates";
 import type { SalesBomRow } from "./salesReadiness";
 import { buildWingmanCoachState } from "./wingmanCoach";
 import { compileTemplateApplicationProposal } from "./proposalCompiler";
@@ -102,6 +105,10 @@ export function buildTemplateProject(template: RoomTemplate, rows: TemplateBomRo
   // receiver serves beside it, so a project rebuilt from this template is not
   // blocked for a run the design already answered.
   const servedRun = surveyedRun ? template.servedRunMetres : undefined;
+  const customRoom = template as Partial<CustomRoomTemplate>;
+  const sourceTemplateId = customRoom.sourceTemplateId || template.id;
+  const topology = customRoom.topology ?? (roomRouteReviewFor(sourceTemplateId, customRoom.discoveryAnswers)
+    ? templateRoomBuilderHandoff(template, rows).topology : undefined);
   return {
     id: `template-${template.id}-${Date.now()}`, name: template.name, owner: "Wingman user", stage: "Templates",
     status: "recommended", updated: "Just now", resumeTo: `${routeCatalogByKey.templates.path}/${template.id}`,
@@ -109,6 +116,8 @@ export function buildTemplateProject(template: RoomTemplate, rows: TemplateBomRo
     discoveryBrief: {
       savedAt: timestamp,
       capturedPercent: 72,
+      ...(topology && { topology }),
+      ...(customRoom.discoveryAnswers && { discoveryAnswers: customRoom.discoveryAnswers }),
       roomModel: {
         clientName: loadTemplateDraft(template.id)?.personalisation.customerName || "",
         siteName: loadTemplateDraft(template.id)?.personalisation.site || "",
@@ -120,7 +129,7 @@ export function buildTemplateProject(template: RoomTemplate, rows: TemplateBomRo
         inferredArchitectureDirection: template.architecture,
         ...(surveyedRun ? { cableRun: `${surveyedRun} m`, longestRun: `${surveyedRun} m` } : {}),
         ...(servedRun ? { servedRun: `${servedRun} m` } : {}),
-        sourceTemplateId: template.id,
+        sourceTemplateId,
         sourceTemplateName: template.name,
       },
       inference: { summary: template.customerNarrative, architecture: template.architecture },

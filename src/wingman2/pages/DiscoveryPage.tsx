@@ -92,9 +92,10 @@ const discoveryAuditMarkers = [
 export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBuilder?: boolean; templateHandoff?: DiscoveryHandoff }) {
   const { isGuided, setMode } = useUiMode();
   const [searchParams] = useSearchParams();
-  const [entryHandoff] = useState(() => templateHandoff ?? readDiscoveryHandoff());
+  const routeReview = searchParams.get("routeReview") === "1";
+  const [entryHandoff] = useState(() => templateHandoff ?? (searchParams.has("projectId") ? undefined : readDiscoveryHandoff()));
   const isTemplateAuthoring = Boolean(entryHandoff && entryHandoff.mode !== "standard");
-  const [builderActive, setBuilderActive] = useState(() => roomBuilder && isTemplateAuthoring && !searchParams.has("edit") && searchParams.get("interview") !== "1");
+  const [builderActive, setBuilderActive] = useState(() => routeReview || (roomBuilder && isTemplateAuthoring && !searchParams.has("edit") && searchParams.get("interview") !== "1"));
   const editQuestionId = searchParams.get("edit")?.trim() ?? "";
   const resolveFollowUp = !isTemplateAuthoring && isDiscoveryResolveFollowUp(searchParams);
   const isLocationsFollowUp = resolveFollowUp && editQuestionId === "locations-connections";
@@ -134,6 +135,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       Boolean(window.sessionStorage.getItem("wingman.roomBuilderSeedProduct"))
     );
   const hasIntentionalDiscoveryEntry =
+    (routeReview && searchParams.has("projectId")) ||
     Boolean(editQuestionId) ||
     searchParams.get("resume") === "project" ||
     searchParams.get("interview") === "1" ||
@@ -233,7 +235,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const [budgetLevel, setBudgetLevel] = useState(() => draftField("budgetLevel"));
   const [timeline, setTimeline] = useState(() => draftField("timeline"));
   const [detailedCapture, setDetailedCapture] = useState(() => !isGuided || isTemplateAuthoring || Boolean(editQuestionId) || searchParams.get("interview") === "1");
-  const essentialCapture = isGuided && !detailedCapture && !isTemplateAuthoring;
+  const essentialCapture = isGuided && !detailedCapture && !isTemplateAuthoring && !routeReview;
   const progressiveMode: ProgressiveMode = essentialCapture ? "basic" : "expert";
   // Pending escalation: set when a non-basic question is edited in basic mode —
   // shows a confirmation dialog before switching to Expert.
@@ -375,7 +377,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const purposeFirstCapture = Boolean(fastRoom || purposeEntry);
   const namedQuestionOnScreen =
     Boolean(editQuestionId) && modeQuestions.some((question) => question.id === editQuestionId);
-  const showMarketContext = !expertSurvey && (editingMarketContext || newSimplifiedRoom || (
+  const showMarketContext = !routeReview && !expertSurvey && (editingMarketContext || newSimplifiedRoom || (
     ((isGuided && searchParams.get("interview") === "1") || isTemplateAuthoring) && !environmentId && !namedQuestionOnScreen &&
     (Boolean(marketId) || !selectedApplication)
   ));
@@ -1106,6 +1108,17 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
           onDetails={() => { setReviewScope("all"); setDetailedCapture(true); setBuilderActive(false); setInterviewActive(true); }} />
       ) : (builderActive || (isGuided && isTemplateAuthoring)) && !interviewActive ? (
         <DiscoveryRoomWizard
+          startAtEquipment={routeReview}
+          onSaveAndReturnToProposal={routeReview && searchParams.has("projectId") ? () => {
+            try {
+              const project = saveDiscoveryToOwningProject({ preserveWorkflow: true });
+              const params = new URLSearchParams({ projectId: project.id });
+              if (searchParams.get("roomFlow") === "purpose") params.set("roomFlow", "purpose");
+              navigate(`${routeCatalogByKey.proposal.path}?${params}`);
+            } catch {
+              setSavedMessage("Discovery could not be saved. Retry before returning to the proposal.");
+            }
+          } : undefined}
           roomGuide={roomGuide}
           onReviewAnswer={reviewAnswer}
           templateAuthoring={isTemplateAuthoring}

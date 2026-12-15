@@ -140,7 +140,7 @@ export function buildDiscoveryHandoffFromTemplate(template: RoomTemplate | Custo
   if (isCustomTemplate(template) && template.discoveryAnswers && Object.keys(template.discoveryAnswers).length > 0) {
     return {
       mode: "standard",
-      sourceTemplateId: template.id,
+      sourceTemplateId: template.sourceTemplateId || template.id,
       sourceTemplateName: template.name,
       answers: template.discoveryAnswers,
       notes: template.discoveryNotes ?? {},
