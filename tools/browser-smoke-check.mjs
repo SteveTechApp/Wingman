@@ -1,4 +1,5 @@
-import { execFileSync, spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -84,6 +85,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 const port = Number(process.env.WINGMAN_BROWSER_SMOKE_PORT || 4177);
+const compareFailureFlag = "--inject-compare-module-503";
+const injectCompareFailure = process.argv.includes(compareFailureFlag);
 const previewCommand = process.platform === "win32" ? "cmd.exe" : "npx";
 const previewArgs = process.platform === "win32"
   ? ["/d", "/s", "/c", `npx vite preview --host 127.0.0.1 --port ${port}`]
@@ -192,13 +195,15 @@ async function routeCrash(page) {
  * chrome, and the walk fails it by name. The journey strip under the page is the
  * shell's, not the page's, so it is not counted as content.
  */
-async function assertManifestRoutesRender(page) {
+async function assertManifestRoutesRender(page, routePath) {
   const manifestRoutes = JSON.parse(
     readFileSync(path.join(projectRoot, "src/wingman2/app/route-manifest.json"), "utf8"),
   );
   const parameterisedRoutes = registeredParameterisedRoutes();
   const successors = declaredRouteSuccessors();
-  const routes = [...manifestRoutes, ...parameterisedRoutes];
+  const routes = [...manifestRoutes, ...parameterisedRoutes]
+    .filter((route) => !routePath || route.path === routePath);
+  assert.ok(routes.length, `No manifest route found for ${routePath}`);
   const failures = [];
   const replaced = [];
   const queryState = [];
@@ -4481,26 +4486,22 @@ async function assertRouteOrderSettlement(page) {
   }
 }
 
-recordBuildOnRunSummary(build);
+function assertCompareFailureDiagnostics() {
+  // Share the running preview, but let the real smoke error handler set the
+  // exit code in a separate process. The intentional failure has no CI summary.
+  const { GITHUB_STEP_SUMMARY: _summary, ...env } = process.env;
+  const result = spawnSync(process.execPath, [__filename, compareFailureFlag], {
+    cwd: projectRoot, env, encoding: "utf8", timeout: 60_000, windowsHide: true,
+  });
+  if (result.error) throw result.error;
+  const output = result.stderr ?? "";
+  assert.equal(result.status, 1, `Expected the injected Compare smoke check to exit 1.\n${output}`);
+  assert.match(output, /\/wingman\/compare \(Competitor Compare\) died behind the error boundary/);
+  assert.match(output, /\/assets\/ComparePageNew-[\w-]+\.js HTTP 503 text\/plain \(preview response\)/);
+  console.log("[browser-smoke] Confirmed a Compare module HTTP 503 reports the asset and fails the smoke check.");
+}
 
-stopWindowsPortListener();
-
-const preview = spawn(previewCommand, previewArgs, {
-  cwd: projectRoot,
-  env: {
-    ...process.env,
-    WINGMAN_UI_PORT: String(port),
-  },
-  stdio: "ignore",
-  windowsHide: true,
-});
-
-let browser;
-try {
-  await waitForPreview();
-  browser = await launchBrowser();
-  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
-
+async function runBrowserSmoke(page) {
   page.on("pageerror", error => console.error(error.stack));
   await assertPageText(page, "/wingman/ingest", "Decode the incoming request");
   await assertPageText(page, "/wingman/compare", "Competitor Compare");
@@ -4601,7 +4602,36 @@ try {
 
   await assertManifestRoutesRender(page);
 
+  assertCompareFailureDiagnostics();
   console.log("[browser-smoke] Verified built app pages, Compare workflow, project detail route, video wall options, and every manifest route in a real browser.");
+}
+
+let preview;
+let browser;
+try {
+  if (!injectCompareFailure) {
+    recordBuildOnRunSummary(build);
+    stopWindowsPortListener();
+    preview = spawn(previewCommand, previewArgs, {
+      cwd: projectRoot,
+      env: { ...process.env, WINGMAN_UI_PORT: String(port) },
+      stdio: "ignore",
+      windowsHide: true,
+    });
+  }
+  await waitForPreview();
+  browser = await launchBrowser();
+  const viewport = { width: 1366, height: 900 };
+  if (injectCompareFailure) {
+    // Service workers can answer from cache before Playwright sees the request.
+    const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+    await context.route(/\/assets\/ComparePageNew-[\w-]+\.js$/, (route) =>
+      route.fulfill({ status: 503, contentType: "text/plain", body: "Compare module unavailable" }),
+    );
+    await assertManifestRoutesRender(await context.newPage(), "/wingman/compare");
+  } else {
+    await runBrowserSmoke(await browser.newPage({ viewport }));
+  }
 } catch (error) {
   // A failure is pasted into an issue or a review, and every reading here is a
   // reading of one build: two runs against different bundles disagree for that
@@ -4623,6 +4653,8 @@ try {
   process.exitCode = 1;
 } finally {
   if (browser) await browser.close();
-  preview.kill("SIGTERM");
-  stopWindowsPortListener();
+  if (preview) {
+    preview.kill("SIGTERM");
+    stopWindowsPortListener();
+  }
 }
