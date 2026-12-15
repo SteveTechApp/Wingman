@@ -53,7 +53,7 @@ describe("Discovery market entry", () => {
     expect(screen.getByText("Browse pre-built room designs")).toBeVisible();
   });
 
-  it("previews stadium fit and example connections before applying the template", () => {
+  it("previews stadium fit and example connections before opening the template or starting the walk", () => {
     const select = vi.fn();
     render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments templateFirst marketId="venues" environmentId=""
       onMarketChange={vi.fn()} onEnvironmentSelect={select} /></MemoryRouter>);
@@ -69,11 +69,12 @@ describe("Discovery market entry", () => {
     expect(within(concourse).getByText("40", { exact: true })).toBeVisible();
     expect(examples.getByText("head end", { exact: true })).toBeVisible();
     expect(preview.queryByText("Reference equipment and allowances")).toBeNull();
-    expect(preview.getByRole("link", { name: "Open full template design" })).toHaveAttribute(
-      "href", "/wingman/templates/hospitality-stadium-concourse-vip-nhd500?fromDiscoveryMarket=venues",
+    expect(preview.getByRole("link", { name: "Use this template" })).toHaveAttribute(
+      "href", "/wingman/templates/hospitality-stadium-concourse-vip-nhd500?fromDiscoveryMarket=venues&step=schedule",
     );
+    expect(preview.getByRole("button", { name: "Answer room questions" })).toBeVisible();
     expect(select).not.toHaveBeenCalled();
-    fireEvent.click(preview.getByRole("button", { name: "Use this template" }));
+    fireEvent.click(preview.getByRole("button", { name: "Answer room questions" }));
     expect(select).toHaveBeenCalledWith("arena", "av-over-ip", undefined, "venues", "hospitality-stadium-concourse-vip-nhd500");
   });
 
@@ -87,7 +88,10 @@ describe("Discovery market entry", () => {
     fireEvent.click(preview.getByRole("radio", { name: /Laptop-First Presentation/i }));
     expect((preview.getByRole("radio", { name: /Laptop-First Presentation/i }) as HTMLInputElement).checked).toBe(true);
 
-    fireEvent.click(preview.getByRole("button", { name: "Use this template" }));
+    expect(preview.getByRole("link", { name: "Use this template" })).toHaveAttribute(
+      "href", "/wingman/templates/corporate-boardroom-laptop-first-matrix?fromDiscoveryMarket=corporate&step=schedule",
+    );
+    fireEvent.click(preview.getByRole("button", { name: "Answer room questions" }));
     expect(select).toHaveBeenCalledWith("meeting", "meeting-room", undefined, "corporate", "corporate-boardroom-laptop-first-matrix");
   });
 

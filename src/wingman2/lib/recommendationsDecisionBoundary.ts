@@ -182,12 +182,22 @@ export function resolveRecommendationSystemSlots(
   brief: StoredDiscoveryBrief | null,
   slotPool: RecommendationDecision[],
 ) {
-  const safetyCheckedSlotPool = filterSafeRecommendationCandidates(
-    filterRecommendationNetworkScope(brief, slotPool),
-    buildRecommendationSafetyContext(brief),
-  );
   const design = buildSystemDesign(brief);
   const marketReference = marketApplicationReference(brief, design.architecture);
+  const pairedReceiver = marketReference?.preferred.extension;
+  const pairedMatrix = pairedReceiver ? marketReference?.preferred.matrix : undefined;
+  const safetyContext = buildRecommendationSafetyContext(brief);
+  const safetyCheckedSlotPool = filterSafeRecommendationCandidates(
+    filterRecommendationNetworkScope(brief, slotPool),
+    pairedMatrix ? {
+      ...safetyContext,
+      pairingSkus: [...(safetyContext.pairingSkus ?? []), pairedMatrix],
+      hdBaseTGeneration: "HDBaseT-3.0",
+      resolutionCompatible: true,
+      usbCompatible: true,
+      distanceCompatible: true,
+    } : safetyContext,
+  );
   if (marketReference?.displayMultiview) {
     design.slots = design.slots.map(slot => slot.kind === "avoip-decoder" ? {
       ...slot,
@@ -258,7 +268,10 @@ export function resolveRecommendationSystemSlots(
         return slot.kind === "extension" || documentedMatrix || productMatchesSlot(classification(decision), slot);
       })
       .filter((decision) => slot.kind === "extension"
-        ? Boolean(matchRoomDisplayExtender(decision.sku, brief?.roomModel ?? {}, need.resolution))
+        ? (decision.sku.toUpperCase() === pairedReceiver && slot.cableRoute?.transport === "hdbaset-3"
+          // The named TX/RX pair and installed mode were checked by the application reference.
+          ? !resolutionGateReason(decision.profile, need.resolution)
+          : Boolean(matchRoomDisplayExtender(decision.sku, brief?.roomModel ?? {}, need.resolution)))
         : slotMeetsDiscoveryNeed(slot, decision, need))
       .filter((decision) => slot.kind !== "matrix" ||
         ((requiredInputs == null || (decision.profile.inputCount ?? 0) >= requiredInputs) &&
@@ -273,7 +286,7 @@ export function resolveRecommendationSystemSlots(
       .filter((decision) => recommendationCandidateAllowed(
         decision,
         slot.kind,
-        [design.architecture, brief?.roomModel, brief],
+        [design.architecture, brief?.roomModel, brief, pairedMatrix],
       ))
       .filter((decision) => matchesMarketNetwork(marketReference, slot, decision.sku.toUpperCase())),
   }));
@@ -281,10 +294,11 @@ export function resolveRecommendationSystemSlots(
   const availableTogether = preferred.length > 0 && preferred.every(([kind, sku]) =>
     eligible.some(entry => entry.slot.kind === kind &&
       entry.candidates.some(decision => decision.sku.toUpperCase() === sku)));
-  const integratedMatrix = availableTogether && marketReference?.integratedMatrixInput && laptopStage &&
+  const integratedMatrix = availableTogether && marketReference?.integratedMatrixInput &&
     eligible.some(entry => entry.slot.kind === "matrix" && entry.candidates.some(decision =>
       decision.sku.toUpperCase() === marketReference.preferred.matrix &&
-      recommendationLaptopInputFits(decision, laptopMethods)));
+      // The three-output wiring guide specifies the two HDMI and two USB-C inputs.
+      (pairedReceiver || recommendationLaptopInputFits(decision, laptopMethods))));
   const raw = eligible
     .filter(entry => !integratedMatrix || entry.slot.kind !== "presentation-core")
     .map(entry => {
@@ -292,8 +306,10 @@ export function resolveRecommendationSystemSlots(
       const lead = entry.candidates.find(decision => decision.sku.toUpperCase() === preferredSku);
       // When the separate input stage is gone, each matrix alternative also
       // has to take the room's declared laptop connections itself.
-      const candidates = integratedMatrix && entry.slot.kind === "matrix"
-        ? entry.candidates.filter(decision => recommendationLaptopInputFits(decision, laptopMethods))
+      const candidates = integratedMatrix && pairedReceiver && (entry.slot.kind === "matrix" || entry.slot.kind === "extension")
+        ? entry.candidates.filter(decision => decision === lead)
+        : integratedMatrix && entry.slot.kind === "matrix"
+          ? entry.candidates.filter(decision => recommendationLaptopInputFits(decision, laptopMethods))
         : entry.candidates;
       return {
         ...entry,

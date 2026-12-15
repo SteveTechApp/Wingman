@@ -63,6 +63,94 @@ beforeAll(() => {
 });
 
 describe("brochure schematics applied to captured Discovery", () => {
+  it("pairs the three-output core with its receiver only for a documented HDBaseT run", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      displays: "three-eight-displays", "display-count-exact": "3",
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const route = {
+      id: "remote-display", fromDeviceId: "core", toDeviceId: "remote",
+      services: ["video", "embedded-audio"], transport: "hdbaset-3", cableCategory: "Cat6", videoTiming: "1080p60",
+      lengthMode: "confirmed", lengthMetres: 40, status: "confirmed",
+    } as const;
+    brief.topology = normaliseProjectTopology({
+      devices: [
+        { id: "core", name: "Switcher", category: "switching-core", signalRole: "processor" },
+        { id: "remote", name: "Remote display", category: "display", signalRole: "destination" },
+      ],
+      connections: [route],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "matrix")?.candidates.map(row => row.sku)).toEqual(["MX-0403-H3-MST"]);
+    expect(result.systemSlots.find(entry => entry.slot.kind === "extension")?.candidates.map(row => row.sku)).toEqual(["RX3-100"]);
+    brief.topology.connections[0].lengthMetres = 101;
+    expect(referenceFor(brief)).toBeUndefined();
+  });
+
+  it("accepts a normal generated display route with embedded audio once confirmed", () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      displays: "three-eight-displays", "display-count-exact": "3",
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const topology = brief.topology;
+    if (!topology) throw new Error("Expected generated topology");
+    const longVideoRoutes = topology.connections.filter(route =>
+      route.transport === "hdbaset-3" && route.services.includes("video"));
+    expect(longVideoRoutes).toHaveLength(3);
+    const [remoteRun, ...localRuns] = longVideoRoutes;
+    expect(localRuns).toHaveLength(2);
+    expect(remoteRun.services).toEqual(["video", "embedded-audio"]);
+    expect(topology.devices.find(device => device.id === remoteRun.fromDeviceId)?.category).toBe("hdbaset-transmitter");
+    expect(topology.devices.find(device => device.id === remoteRun.toDeviceId)?.category).toBe("hdbaset-receiver");
+    // Model the other two screens as local HDMI routes, keeping the generated
+    // transmitter, receiver and embedded-audio trunk shape for the remote run.
+    localRuns.forEach((route) => {
+      route.transport = "hdmi";
+      route.status = "confirmed";
+      route.lengthMode = "confirmed";
+      route.lengthMetres = 2;
+      route.cableCategory = undefined;
+    });
+    remoteRun.status = "confirmed";
+    remoteRun.lengthMode = "confirmed";
+    remoteRun.lengthMetres = 40;
+    remoteRun.videoTiming = "1080p60";
+    remoteRun.cableCategory = "Cat6";
+    expect(referenceFor(brief)?.title).toBe("Meeting room with two local displays and one extended display");
+    expect(referenceFor(brief)?.preferred).toMatchObject({ matrix: "MX-0403-H3-MST", extension: "RX3-100" });
+  });
+
+  it("rejects a matching-length route that is not a confirmed display run", () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      displays: "three-eight-displays", "display-count-exact": "3",
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const route = {
+      id: "remote-display", fromDeviceId: "core", toDeviceId: "remote",
+      services: ["video"], transport: "hdbaset-3", cableCategory: "Cat6", videoTiming: "1080p60",
+      lengthMode: "confirmed", lengthMetres: 40, status: "confirmed",
+    } as const;
+    brief.topology = normaliseProjectTopology({
+      devices: [
+        { id: "core", name: "Switcher", category: "switching-core", signalRole: "processor" },
+        { id: "camera", name: "Camera", category: "camera", signalRole: "source" },
+        { id: "remote", name: "Remote display", category: "display", signalRole: "destination" },
+      ],
+      connections: [route],
+    });
+    expect(referenceFor(brief)).toBeDefined();
+    brief.topology.connections[0].status = "assumed";
+    expect(referenceFor(brief)).toBeUndefined();
+    brief.topology.connections[0].status = "confirmed";
+    brief.topology.connections[0].services = ["video", "usb-3"];
+    expect(referenceFor(brief)).toBeUndefined();
+    brief.topology.connections[0].services = ["video"];
+    brief.topology.connections[0].fromDeviceId = "camera";
+    expect(referenceFor(brief)).toBeUndefined();
+  });
   it("uses the current dual-display classroom matrix and leaves an unapproved bar out of the selection", async () => {
     const brief = compile(classroom);
     const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});

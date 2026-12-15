@@ -1,5 +1,6 @@
 import type { TemplateBomRow } from "../../lib/roomTemplates";
 import { canonicalManufacturerName, isWyreStormManufacturer } from "../../lib/equipmentLibrary";
+import { TEMPLATE_DESIGN_STEP_PARAM } from "../../lib/templateDesignStep";
 
 export const tabs = ["Room design", "Drawings", "Proposal"] as const;
 export type Tab = (typeof tabs)[number];
@@ -15,6 +16,20 @@ export function normalizeProductIdentity(row: TemplateBomRow): TemplateBomRow {
   const manufacturer = canonicalManufacturerName(row.manufacturer);
   if (isWyreStormManufacturer(manufacturer)) return { ...row, manufacturer, productRelationship: undefined };
   return { ...row, manufacturer, owner: row.owner === "wyrestorm" ? "integrator" : row.owner, productRelationship: row.productRelationship || "complementary" };
+}
+
+export function templateTabSearch(search: URLSearchParams, tab: Tab, preIssueStageParam: string): URLSearchParams | null {
+  const next = new URLSearchParams(search);
+  let changed = false;
+  if (tab !== "Proposal" && next.has(preIssueStageParam)) {
+    next.delete(preIssueStageParam);
+    changed = true;
+  }
+  if (tab !== "Room design" && next.has(TEMPLATE_DESIGN_STEP_PARAM)) {
+    next.delete(TEMPLATE_DESIGN_STEP_PARAM);
+    changed = true;
+  }
+  return changed ? next : null;
 }
 
 export function TemplateStepActions({ designStep, onChooseTab, onChooseStep }: {

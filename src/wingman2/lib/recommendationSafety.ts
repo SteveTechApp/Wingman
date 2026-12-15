@@ -30,12 +30,12 @@ export type RecommendationCandidateLike = {
 };
 
 /**
- * RX3-100 is a paired HDBaseT 3.0 receiver for SW-120-TX3 or MX-1007-HYB.
+ * RX3-100 is a paired HDBaseT 3.0 receiver.
  * It is never a generic answer to "the display is far away".
  */
 export function isRx3ReceiverPairConfirmed(context: readonly unknown[]): boolean {
   const text = searchable(context).join(" ");
-  if (/\b(?:SW-120-TX3(?:-[A-Z0-9]+)?|MX-1007-HYB)\b/i.test(text)) return true;
+  if (/\b(?:SW-120-TX3(?:-[A-Z0-9]+)?|MX-1007-HYB|MX-0403-H3-MST)\b/i.test(text)) return true;
   return /HDBaseT\s*3(?:\.0)?/.test(text) && /(?:transmitter|TX3|hybrid matrix)/i.test(text);
 }
 

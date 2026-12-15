@@ -30,6 +30,7 @@ import { applyHdbtReceiver } from "../lib/hdbtDisplayReceiver";
 import { templateDependencyPrompts } from "../lib/dependencyScope";
 import { templateRowWrites } from "./template/templateRowWrites";
 import { TEMPLATE_PRE_ISSUE_STAGE_PARAM } from "../lib/templatePreIssuePass";
+import { templateDesignStepFromSearch, templateDesignStepSearch, type TemplateDesignStep } from "../lib/templateDesignStep";
 import type { ProductSearchResult } from "../lib/productSearch";
 import { classifyProduct, checkRoleCompatibility } from "../lib/roleCompatibility";
 import { getTemplateApplicationProfile } from "../lib/templateApplicationProfiles";
@@ -37,7 +38,7 @@ import { templateImageFor } from "../lib/templateImages";
 import { useTemplateHandoff } from "./template/useTemplateHandoff";
 import { useProductPageDetails } from "./template/useProductPageDetails";
 import { useTemplateProposal } from "./template/useTemplateProposal";
-import { TemplateStepActions, drawingViews, normalizeProductIdentity, tabId, tabs, type Tab } from "./template/templateReviewChrome";
+import { TemplateStepActions, drawingViews, normalizeProductIdentity, tabId, tabs, templateTabSearch, type Tab } from "./template/templateReviewChrome";
 
 export function TemplateReviewPage() {
   const { templateId } = useParams();
@@ -48,7 +49,12 @@ export function TemplateReviewPage() {
   const selectedTemplate = useMemo(() => availableTemplates.find((template) => template.id === templateId), [availableTemplates, templateId]);
   const [briefEdits, setBriefEdits] = useState<Partial<RoomTemplate>>({});
   const editedTemplate = useMemo(() => selectedTemplate ? { ...selectedTemplate, ...briefEdits } : undefined, [selectedTemplate, briefEdits]);
-  const [designStep, setDesignStep] = useState<"brief" | "schedule" | "review">("brief");
+  const [designStep, setDesignStep] = useState<TemplateDesignStep>(
+    () => templateDesignStepFromSearch(searchParams) ?? "brief",
+  );
+  // The mount effect reads the step the address names without resetting the
+  // brief and row edits whenever the address changes.
+  const addressDesignStep = useRef<TemplateDesignStep | null>(templateDesignStepFromSearch(searchParams));
   const [scopeSection, setScopeSection] = useState<ProjectScopeSectionId>("inputs");
   const [selectedRows, setSelectedRows] = useState<TemplateBomRow[]>(() => selectedTemplate ? completeProjectServiceRows(selectedTemplate.bom, selectedTemplate.id).map(normalizeProductIdentity) : []);
   // A surveyed run chooses the display receiver, so the schedule, the drawings,
@@ -60,17 +66,16 @@ export function TemplateReviewPage() {
   const [activeTab, setActiveTab] = useState<Tab>(() =>
     searchParams.get(TEMPLATE_PRE_ISSUE_STAGE_PARAM) ? "Proposal" : "Room design",
   );
-  /**
-   * Leaving the Proposal tab drops the stage from the address: an address that
-   * names a stage nobody can see is one a reload would jump back to.
-   */
+  // Leaving a tab drops its address-only stage so a reload cannot jump back.
   function chooseTab(tab: Tab) {
     setActiveTab(tab);
-    if (tab !== "Proposal" && searchParams.has(TEMPLATE_PRE_ISSUE_STAGE_PARAM)) {
-      const next = new URLSearchParams(searchParams);
-      next.delete(TEMPLATE_PRE_ISSUE_STAGE_PARAM);
-      setSearchParams(next, { replace: true });
-    }
+    if (tab !== "Room design") setDesignStep("brief");
+    const next = templateTabSearch(searchParams, tab, TEMPLATE_PRE_ISSUE_STAGE_PARAM);
+    if (next) setSearchParams(next, { replace: true });
+  }
+  function chooseDesignStep(step: TemplateDesignStep) {
+    setDesignStep(step);
+    setSearchParams(templateDesignStepSearch(searchParams, step), { replace: true });
   }
   const [dirty, setDirty] = useState(false);
   const [savedProjectPath, setSavedProjectPath] = useState("");
@@ -91,8 +96,16 @@ export function TemplateReviewPage() {
   }, [activeTab, designStep]);
 
   useEffect(() => {
+    addressDesignStep.current = templateDesignStepFromSearch(searchParams);
+  }, [searchParams]);
+
+  useEffect(() => {
     if (selectedTemplate) {
-      setBriefEdits({}); setDesignStep("brief"); setScopeSection("inputs");
+      setBriefEdits({});
+      // The address can name the room-design step: Simplified Discovery's
+      // "Use this template" opens the equipment schedule, not the brief.
+      setDesignStep(addressDesignStep.current ?? "brief");
+      setScopeSection("inputs");
       setSelectedRows(completeProjectServiceRows(selectedTemplate.bom, selectedTemplate.id).map(normalizeProductIdentity)); setDirty(false);
       // The address decides the tab on the first render; only a move to another
       // template resets it here, so a shared stage link is not overwritten by
@@ -191,7 +204,7 @@ export function TemplateReviewPage() {
     event.preventDefault(); chooseTab(tabs[next]); tabRefs.current[next]?.focus();
   }
 
-  const stepActions = <TemplateStepActions designStep={designStep} onChooseTab={chooseTab} onChooseStep={setDesignStep} />;
+  const stepActions = <TemplateStepActions designStep={designStep} onChooseTab={chooseTab} onChooseStep={chooseDesignStep} />;
 
   return (
     <div className="wm-template-workspace wm-room-design-page pb-10" data-wingman-template-detail-page="true"
@@ -233,7 +246,7 @@ export function TemplateReviewPage() {
         </div>
         {activeTab === "Room design" && <div className="wm-template-context-actions">
           <label className="wm-review-step">Room design step
-            <select value={designStep} onChange={event => setDesignStep(event.target.value as typeof designStep)}>
+            <select value={designStep} onChange={event => chooseDesignStep(event.target.value as TemplateDesignStep)}>
               <option value="brief">1. Room brief</option><option value="schedule">2. Equipment and services</option><option value="review">3. Review and confirmations</option>
             </select>
           </label>

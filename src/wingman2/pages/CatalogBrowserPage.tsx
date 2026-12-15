@@ -340,7 +340,7 @@ export function CatalogBrowserPage() {
               data-catalog-group={visualGroup}
             >
               <Link
-                to={`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(product.sku)}`}
+                to={`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(product.sku)}${product.lifecycle.excludeFromNewRecommendations ? "&reference=1" : ""}`}
                 className="wm-catalog-product-link"
               >
                 <span className="wm-catalog-product-meta">

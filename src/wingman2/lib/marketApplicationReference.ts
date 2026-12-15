@@ -2,6 +2,42 @@ import type { StoredDiscoveryBrief } from "../data/projectStore";
 import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "./discoveryNetworkScope";
 import type { SystemArchitecture, SystemSlotKind } from "./discoverySystemDesign";
 import { NETWORKHD_CONTROLLER_SKU } from "./networkHdAvoipEquivalence";
+import { hdBaseTCheck } from "./avCableLimits";
+import type { ProjectConnection, ProjectDevice, ProjectTopology } from "./projectTopology";
+
+const DISPLAY_RUN_TRANSPORTS = new Set(["hdbaset-2", "hdbaset-3", "fibre-mm", "fibre-sm"]);
+const DISPLAY_RUN_SERVICES = new Set(["video", "embedded-audio"]);
+
+function carriesOnlyVideo(route: ProjectConnection): boolean {
+  return route.services.includes("video")
+    && route.services.every(service => DISPLAY_RUN_SERVICES.has(service));
+}
+
+function isRoutingDevice(device: ProjectDevice | undefined): boolean {
+  if (!device || /receiver|decoder/i.test(device.category)) return false;
+  if (device.signalRole === "processor") return true;
+  if (device.signalRole && device.signalRole !== "other") return false;
+  return /switching-core|avoip-core|matrix|switcher|presentation|processor|transmitter|splitter|distribution/i.test(device.category);
+}
+
+function isDisplayDevice(device: ProjectDevice | undefined): boolean {
+  if (!device) return false;
+  if (device.signalRole && ["source", "processor", "infrastructure"].includes(device.signalRole)) return false;
+  return device.signalRole === "destination"
+    || /display|projector|video[\s-]*wall|led[\s-]*wall|screen|monitor/i.test(device.category);
+}
+
+function isDisplayRun(route: ProjectConnection, topology: ProjectTopology, deviceById: Map<string, ProjectDevice>): boolean {
+  if (!DISPLAY_RUN_TRANSPORTS.has(route.transport) || !carriesOnlyVideo(route)) return false;
+  if (!isRoutingDevice(deviceById.get(route.fromDeviceId))) return false;
+  const destination = deviceById.get(route.toDeviceId);
+  if (isDisplayDevice(destination)) return true;
+  return destination?.category === "hdbaset-receiver" && topology.connections.some((next) =>
+    next.id !== route.id
+    && next.fromDeviceId === destination.id
+    && carriesOnlyVideo(next)
+    && isDisplayDevice(deviceById.get(next.toDeviceId)));
+}
 
 export type MarketApplicationReference = {
   title: string;
@@ -55,6 +91,10 @@ export function marketApplicationReference(
     && recordedModes.some(mode => mode.partitionState === "closed");
   const has500Video = architecture === "avoip" && has("avoip-profile", "networkhd-500")
     && !has("display-behaviour", "multiview-on-one-output");
+  const wirelessLaptopInput = laptopMethods.includes("byod-wireless-receiver");
+  const corporateMeeting = has("market", "corporate")
+    && ["huddle", "meeting", "boardroom", "executive"].some(environment => has("environment", environment))
+    && recordedModes.length === 0 && !has("scale", "divisible-room");
 
   if (has("market", "corporate") && has500Video && splitAndCombined) {
     return {
@@ -75,6 +115,29 @@ export function marketApplicationReference(
       signalPath: "The MX-0804-EDC routes presenter sources to local displays and connects the CAM-210-PTZ to the room PC over USB. The example routes amplified room audio separately.",
       checks: ["Verify the PC’s USB assignment and content-share path, the installed display routes and which device handles echo cancellation if the room has a separate audio system."],
       preferred: { matrix: "MX-0804-EDC", camera: "CAM-210-PTZ" },
+      integratedMatrixInput: true,
+    };
+  }
+
+  const topology = brief?.topology;
+  const deviceById = new Map((topology?.devices ?? []).map(device => [device.id, device]));
+  const displayRuns = topology ? topology.connections.filter(route => isDisplayRun(route, topology, deviceById)) : [];
+  const remoteDisplayRun = displayRuns.length === 1 ? displayRuns[0] : undefined;
+  const remoteLimit = hdBaseTCheck("hdbaset-3", remoteDisplayRun?.videoTiming, remoteDisplayRun?.cableCategory).limitMetres;
+  if (corporateMeeting && withinLocalRoutes && architecture === "matrix"
+    && displayCount === 3 && noMoreThanFourSources && directLaptopInput && !wirelessLaptopInput
+    && laptopMethods.every(method => method === "byod-usbc-input" || method === "byod-hdmi-input")
+    && has("display-behaviour", "independent-routing-per-display")
+    && remoteDisplayRun?.transport === "hdbaset-3" && remoteDisplayRun.status === "confirmed"
+    && remoteDisplayRun.lengthMode === "confirmed"
+    && remoteLimit !== null
+    && (remoteDisplayRun.lengthMetres ?? 0) > 0 && (remoteDisplayRun.lengthMetres ?? Infinity) <= remoteLimit) {
+    return {
+      title: "Meeting room with two local displays and one extended display",
+      source: "WyreStorm MX-0403-H3-MST Quickstart Guide, wiring diagram",
+      signalPath: "Two HDMI outputs feed the local displays. The third output uses HDBaseT 3.0 to an RX3-100, then HDMI to the remote display.",
+      checks: ["Verify the installed cable grade, resolution, remote display route and peripheral bandwidth. Confirm the output assignments and required independent routing before issue."],
+      preferred: { matrix: "MX-0403-H3-MST", extension: "RX3-100" },
       integratedMatrixInput: true,
     };
   }

@@ -178,8 +178,7 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview {
   color: var(--wm-ref-text);
 }
 
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__back,
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__design-link {
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -205,8 +204,7 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview :is(button, 
   outline-offset: 4px;
 }
 
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__back:hover,
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__design-link:hover {
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__back:hover {
   text-decoration: underline;
 }
 
@@ -279,11 +277,12 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions {
   margin: 22px 0 10px;
 }
 
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions button {
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
+  text-decoration: none;
 }
 
 html[data-wingman-route="discovery"] .wm-discovery-template-preview__next-step {
