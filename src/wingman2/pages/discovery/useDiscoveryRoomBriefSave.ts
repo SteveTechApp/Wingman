@@ -34,11 +34,12 @@ export function useDiscoveryRoomBriefSave({
   const savePendingRef = useRef(false);
   const [savePending, setSavePending] = useState(false);
 
-  function saveDiscoveryToOwningProject() {
+  function saveDiscoveryToOwningProject({ preserveWorkflow = false } = {}) {
     const ownership = ownershipRef.current;
     const savedProject = saveDiscoveryBriefToProject(
       buildBrief(),
       ownership ? ownership.projectId ?? null : undefined,
+      { preserveWorkflow },
     );
     ownershipRef.current = {
       projectId: savedProject.id,

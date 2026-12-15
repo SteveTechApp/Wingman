@@ -3,20 +3,47 @@ import type { CustomRoomTemplate } from "./customRoomTemplates";
 import { buildDiscoveryHandoffFromTemplate } from "./discoveryTemplateHandoff";
 import { normaliseProjectTopology } from "./projectTopology";
 import { isWyreStormManufacturer } from "./equipmentLibrary";
+import { roomRouteReviewFor } from "./roomRouteReview";
 
 export function templateRoomBuilderHandoff(template: RoomTemplate | CustomRoomTemplate, rows: TemplateBomRow[]) {
   const handoff = buildDiscoveryHandoffFromTemplate(template);
   const topology = normaliseProjectTopology(handoff.topology);
+  const review = roomRouteReviewFor(handoff.sourceTemplateId, handoff.answers);
+  if (review && topology.devices.length) return { ...handoff, topology };
   if (!topology.locations.length) topology.locations = [{ id: "template-room", name: "Room — positions to confirm", type: "unknown" }];
   topology.devices = rows.filter(row => row.qty > 0 && row.status !== "excluded").map(row => {
     const previous = topology.devices.find(device => device.id === row.id);
     const thirdParty = row.sku.startsWith("BY-OTHERS") || Boolean(row.manufacturer && !isWyreStormManufacturer(row.manufacturer));
+    const signalRole = row.sku.startsWith("BY-OTHERS-SOURCE-") ? "source"
+      : row.sku.startsWith("BY-OTHERS-DISPLAY-") ? "destination"
+      : ["Local routing core", "Local UC core"].includes(row.role) ? "processor" : "other";
     return { ...previous, id: row.id, name: row.description, category: row.role,
       locationId: previous?.locationId || topology.locations[0].id,
       manufacturer: row.manufacturer || (thirdParty ? "" : "WyreStorm"), sku: row.model || row.sku,
-      quantity: row.qty, thirdParty, status: "assumed" as const, notes: row.notes };
+      quantity: row.qty, thirdParty, status: "assumed" as const, notes: row.notes,
+      ...(review && {
+        signalRole: previous?.signalRole ?? signalRole,
+        ownership: previous?.ownership ?? (thirdParty ? "third-party" : "wyrestorm"),
+      } as const) };
   });
   const ids = new Set(topology.devices.map(device => device.id));
   topology.connections = topology.connections.filter(connection => ids.has(connection.fromDeviceId) && ids.has(connection.toDeviceId));
+  if (review === "divisible-boardroom" && !topology.operatingModes?.length) {
+    topology.operatingModes = [
+      { id: "partition-open", name: "Combined boardroom", partitionState: "open" },
+      { id: "partition-closed", name: "Independent halves", partitionState: "closed" },
+    ];
+    const display = topology.devices.find(device => device.signalRole === "destination" && device.quantity === 2);
+    const sources = topology.devices.filter(device => device.signalRole === "source" && device.quantity === 2);
+    if (display) {
+      const independentPaths = sources.flatMap(source => [1, 2].map(unit => ({
+        id: `independent-${source.id}-${unit}`,
+        fromDeviceId: source.id, fromUnit: unit, toDeviceId: display.id, toUnit: unit,
+        services: ["video" as const], operatingModeIds: ["partition-closed"],
+      })));
+      topology.signalRequirements = independentPaths;
+      topology.signalExclusions = independentPaths.map(path => ({ ...path, id: `isolate-${path.id}`, toUnit: 3 - path.toUnit }));
+    }
+  }
   return { ...handoff, topology };
 }

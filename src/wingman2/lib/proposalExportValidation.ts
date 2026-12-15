@@ -25,6 +25,7 @@ import {
 import type { WallRequirements } from "./videowallOptions";
 import { buildInstallationSchedule } from "./installationSchedule";
 import { buildNetworkHdChainAssurance, networkHdFamily } from "./productChainValidation";
+import { roomRouteReviewFor, roomRouteReviewIssues } from "./roomRouteReview";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -606,6 +607,7 @@ export function validateProposalExport({
   products,
   bomRows,
   topology,
+  routeReview,
   discoveryConversation,
   wallRequirements,
   displayRunMetres,
@@ -613,6 +615,7 @@ export function validateProposalExport({
   products: StoredProductSelection[];
   bomRows: SalesBomRow[];
   topology?: { connections: Array<{ lengthMetres?: number; services?: string[] }> };
+  routeReview?: { templateId?: unknown; answers?: Record<string, unknown> };
   discoveryConversation?: DiscoveryConversationItem[];
   /** Saved wall design, when the proposal carries one. */
   wallRequirements?: WallRequirements | null;
@@ -624,7 +627,17 @@ export function validateProposalExport({
    */
   displayRunMetres?: number | null;
 }): ExportValidationResult {
+  const room = roomRouteReviewFor(routeReview?.templateId, routeReview?.answers);
+  const uc = [routeReview?.answers?.["uc-purpose"]].flat();
+  const conferencing = uc.includes("video-conferencing") || uc.includes("conferencing-recording")
+    || (!uc.some(Boolean) && (routeReview?.templateId === "corporate-huddle-apollo"
+      || routeReview?.templateId === "corporate-boardroom-networkhd500"));
+  const routeIssues = room ? roomRouteReviewIssues(topology, room, conferencing) : [];
   const allBlockers: ExportValidationBlocker[] = [
+    ...routeIssues.map((message, index): ExportValidationBlocker => ({
+      id: `room-route-review-${index}`, domain: "discovery", severity: "blocker", message,
+      fix: "Open room route review, enter the missing route details and record the verification evidence.",
+    })),
     ...validateReach(products, topology),
     ...validatePowerBudget(products),
     ...validateChainCompleteness(products, bomRows),

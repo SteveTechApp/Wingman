@@ -47,7 +47,7 @@ export function createDiscoveryCommands(context: ProjectCommandContext, lifecycl
   const { now, read, write, createId, createAuditId } = context;
   const { getActiveProject, getCurrentWorkflowProject, upsertStoredProject, createWorkflowProject } = lifecycle;
   return {
-    saveDiscoveryBriefToProject(brief: StoredDiscoveryBrief, projectId?: string | null) {
+    saveDiscoveryBriefToProject(brief: StoredDiscoveryBrief, projectId?: string | null, { preserveWorkflow = false } = {}) {
       const timestamp = now();
       const snapshot = read();
       const existing = projectId === undefined ? getCurrentWorkflowProject(snapshot) : projectId ? snapshot.projects.find((project) => project.id === projectId) ?? null : null;
@@ -56,7 +56,9 @@ export function createDiscoveryCommands(context: ProjectCommandContext, lifecycl
       const auditDetail = existing?.discoveryBrief ? `Discovery updated — ${capturedPercent}% captured` : `Discovery created — ${capturedPercent}% captured`;
       const audit = { id: createAuditId?.() ?? createId("audit"), action: existing ? "discovery-save" : "discovery-create", detail: auditDetail, scope: "discovery", severity: "info" as const, actorName: "Wingman user", createdAt: timestamp };
       return upsertStoredProject(existing ? {
-        ...existing, name: existing.discoveryBrief ? existing.name : projectNameFromDiscoveryBrief(brief), stage: "Discovery", status: "recommended", updated: "Just now", resumeTo: routeCatalogByKey.recommendations.path, updatedAt: timestamp, discoveryBrief: brief, auditTrail: [audit, ...(existing.auditTrail ?? [])].slice(0, 50), workflow,
+        ...existing, name: existing.discoveryBrief ? existing.name : projectNameFromDiscoveryBrief(brief),
+        ...(!preserveWorkflow && { stage: "Discovery", status: "recommended", resumeTo: routeCatalogByKey.recommendations.path, workflow } as const),
+        updated: "Just now", updatedAt: timestamp, discoveryBrief: brief, auditTrail: [audit, ...(existing.auditTrail ?? [])].slice(0, 50),
       } : createWorkflowProject({ name: projectNameFromDiscoveryBrief(brief), stage: "Discovery", status: "recommended", resumeTo: routeCatalogByKey.recommendations.path, discoveryBrief: brief, auditTrail: [audit], workflow }));
     },
     productSelectionsFromVideowallSummary(summary: Record<string, unknown>, savedAt = now()) { return productSelectionsFromVideowallSummary(summary, savedAt); },

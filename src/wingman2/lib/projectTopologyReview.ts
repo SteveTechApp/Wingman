@@ -1,5 +1,5 @@
 import { projectRouteCableCheck } from "./projectRouteCableCheck";
-import { normaliseProjectTopology, PROJECT_TRANSPORT_OPTIONS, projectDeviceLocationId, type ProjectConnectionScope, type ProjectConnectionService, type ProjectDevice } from "./projectTopology";
+import { normaliseProjectTopology, PROJECT_TRANSPORT_OPTIONS, projectDeviceLocationId, type ProjectConnection, type ProjectConnectionScope, type ProjectTopology, type ProjectConnectionService, type ProjectDevice } from "./projectTopology";
 
 export function projectTopologyLongestRun(value: unknown): number | undefined {
   const topology = normaliseProjectTopology(value);
@@ -18,13 +18,21 @@ export type ProjectTopologyDistanceSummary = {
 
 export type ProjectTopologyTechnicalCheck = {
   id: string;
-  category: "compatibility" | "processor-capacity" | "network" | "installation-length";
+  category: "compatibility" | "processor-capacity" | "network" | "installation-length" | "operating-mode";
   title: string;
   detail: string;
   status: "open" | "verified";
   evidence?: string;
   evidenceFingerprint: string;
 };
+
+export function isSignalRequirementEndpoint(device: ProjectDevice | undefined, direction: "input" | "output", services?: ProjectConnectionService[]) {
+  if (device?.signalRole === (direction === "output" ? "source" : "destination")) return true;
+  const isUsb = (service: ProjectConnectionService) => service === "usb-2" || service === "usb-3";
+  return Boolean(device?.ports?.some(port => port.direction === direction
+    && (services ? services.length && services.every(service => isUsb(service) && port.services.includes(service))
+      : port.services.some(isUsb))));
+}
 
 /** Concrete evidence checks for the technical decisions a route graph cannot prove by reachability alone. */
 export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyTechnicalCheck[] {
@@ -87,6 +95,14 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
       detail: "Confirm the processor supports each required input-to-output route, signal format, scaling or conversion, simultaneous route count, latency and any mode-dependent switching. Device-level reachability alone does not prove internal crosspoint behavior.",
     });
   });
+  for (const mode of topology.operatingModes ?? []) {
+    if (mode.partitionState !== "open" && mode.partitionState !== "closed") continue;
+    checks.push({
+      id: `operating-mode-${mode.id}`, category: "operating-mode",
+      title: `Verify routes with the partition ${mode.partitionState}: ${mode.name}`,
+      detail: "Record the tested routing preset, successful required paths and the isolation tests for any prohibited paths in this mode.",
+    });
+  }
   return checks.map((check) => {
     let evidenceContext: unknown = topology;
     if (["compatibility", "network", "installation-length"].includes(check.category)) {
@@ -96,11 +112,22 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
       const from = connection && deviceById.get(connection.fromDeviceId);
       const to = connection && deviceById.get(connection.toDeviceId);
       evidenceContext = { connection, from, to };
+    } else if (check.category === "operating-mode") {
+      evidenceContext = {
+        mode: topology.operatingModes?.find((item) => `operating-mode-${item.id}` === check.id),
+        devices: topology.devices, locations: topology.locations, connections: topology.connections,
+        requirements: topology.signalRequirements, exclusions: topology.signalExclusions,
+      };
     } else {
       const deviceId = check.id.replace(/^processor-(?:capacity|routing)-/, "");
       evidenceContext = {
         device: deviceById.get(deviceId),
         connections: topology.connections.filter((connection) => connection.fromDeviceId === deviceId || connection.toDeviceId === deviceId),
+        ...(topology.operatingModes?.length && {
+          modes: topology.operatingModes,
+          requirements: topology.signalRequirements,
+          exclusions: topology.signalExclusions,
+        }),
       };
     }
     const evidenceFingerprint = JSON.stringify(evidenceContext);
@@ -158,7 +185,34 @@ export function projectTopologySummary(value: unknown): string {
   ].filter(Boolean).join("; ");
 }
 
-export function projectTopologyMissingInformation(value: unknown): string[] {
+/** Follow physical route segments while retaining the ingress port at each processor. */
+function topologyServicePathFinder(topology: ProjectTopology, devices: Map<string, ProjectDevice>) {
+  return (from: string, fromUnit: number, to: string, toUnit: number, service: ProjectConnectionService, modeId?: string) => {
+    const queue: Array<{ id: string; unit: number; input?: string; path: ProjectConnection[] }> = [
+      { id: from, unit: fromUnit, path: [] },
+    ];
+    const visited = new Set<string>();
+    for (let index = 0; index < queue.length; index++) {
+      const current = queue[index];
+      const key = JSON.stringify([current.id, current.unit, current.input]);
+      if (visited.has(key)) continue;
+      visited.add(key);
+      if (current.id === to && current.unit === toUnit) return current.path;
+      for (const segment of topology.connections) {
+        const unit = segment.toUnit ?? 1;
+        if (segment.fromDeviceId !== current.id || (segment.fromUnit ?? 1) !== current.unit
+          || current.unit > (devices.get(current.id)?.quantity ?? 0) || unit > (devices.get(segment.toDeviceId)?.quantity ?? 0)
+          || !segment.services.includes(service)
+          || (modeId && segment.operatingModeIds?.length && !segment.operatingModeIds.includes(modeId))
+          || (segment.fromInputPortIds?.length && !segment.fromInputPortIds.includes(current.input ?? ""))) continue;
+        queue.push({ id: segment.toDeviceId, unit, input: segment.toPort, path: [...current.path, segment] });
+      }
+    }
+    return undefined;
+  };
+}
+
+export function projectTopologyMissingInformation(value: unknown, { routesOnly = false } = {}): string[] {
   const topology = normaliseProjectTopology(value);
   const missing: string[] = [];
   if (!topology.devices.length) missing.push("Add the sources, processing devices and destinations required by this room.");
@@ -247,6 +301,9 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
     const to = deviceById.get(connection.toDeviceId);
     const fromUnit = connection.fromUnit ?? 1;
     const toUnit = connection.toUnit ?? 1;
+    if (connection.fromInputPortIds?.some((id) => !from?.ports?.some((port) => port.id === id && port.direction === "input"))) {
+      missing.push(`Select valid processor input ports for route ${connection.id}.`);
+    }
     if (!validUnit(from, fromUnit) || !validUnit(to, toUnit)) {
       missing.push(`Route ${from?.name ?? connection.fromDeviceId} unit ${fromUnit} to ${to?.name ?? connection.toDeviceId} unit ${toUnit} refers to a unit outside the recorded equipment quantity.`);
     }
@@ -295,33 +352,7 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
       if (unit) missing.push(`Choose at least one intended source and required service for ${unitLabel(destination, unit)} and every other destination unit not yet mapped.`);
     }
   }
-  const hasServicePath = (fromDeviceId: string, fromUnit: number, toDeviceId: string, toUnit: number, service: ProjectConnectionService, modeId?: string) => {
-    const start = `${fromDeviceId}\u001f${fromUnit}`;
-    const target = `${toDeviceId}\u001f${toUnit}`;
-    const visited = new Set<string>([start]);
-    const pending = [start];
-    while (pending.length) {
-      const current = pending.shift()!;
-      if (current === target) return true;
-      for (const connection of topology.connections) {
-        const fromDevice = deviceById.get(connection.fromDeviceId);
-        const toDevice = deviceById.get(connection.toDeviceId);
-        const fromUnit = connection.fromUnit ?? 1;
-        const toUnit = connection.toUnit ?? 1;
-        if (`${connection.fromDeviceId}\u001f${fromUnit}` !== current
-          || !validUnit(fromDevice, fromUnit)
-          || !validUnit(toDevice, toUnit)
-          || !connection.services.includes(service)
-          || (modeId && connection.operatingModeIds?.length && !connection.operatingModeIds.includes(modeId))) continue;
-        const next = `${connection.toDeviceId}\u001f${toUnit}`;
-        if (!visited.has(next)) {
-          visited.add(next);
-          pending.push(next);
-        }
-      }
-    }
-    return false;
-  };
+  const hasServicePath = topologyServicePathFinder(topology, deviceById);
   requirements.forEach((requirement) => {
     const from = deviceById.get(requirement.fromDeviceId);
     const to = deviceById.get(requirement.toDeviceId);
@@ -329,8 +360,9 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
       missing.push(`Required signal path ${requirement.id} refers to equipment that is no longer in the room inventory.`);
       return;
     }
-    if (from.signalRole !== "source" || to.signalRole !== "destination") {
-      missing.push(`Required signal path ${requirement.id} must start at a source and end at a destination.`);
+    if (!isSignalRequirementEndpoint(from, "output", requirement.services)
+      || !isSignalRequirementEndpoint(to, "input", requirement.services)) {
+      missing.push(`Required signal path ${requirement.id} must start at a source and end at a destination or use declared USB interfaces.`);
     }
     if (from.id === to.id) {
       missing.push(`Required signal path ${requirement.id} must connect different source and destination equipment.`);
@@ -390,6 +422,7 @@ export function projectTopologyMissingInformation(value: unknown): string[] {
   if (topology.connections.some((item) => item.services.includes("usb-3") && (item.lengthMetres ?? 0) > 3 && item.transport === "usb-data")) {
     missing.push("Validate the high-bandwidth USB 3.x extension method; the current direct USB path exceeds the planning allowance.");
   }
+  if (routesOnly) return [...new Set(missing)];
   if (topology.connections.some((item) => ["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(item.transport)
     || item.services.some((service) => ["av-over-ip", "dante-aes67"].includes(service)))) {
     missing.push("Confirm network ownership, switch suitability, multicast/IGMP, bandwidth and VLAN policy with IT.");
@@ -499,43 +532,10 @@ export function projectTopologyEndToEndPathLines(value: unknown): string[] {
   const topology = normaliseProjectTopology(value);
   const devices = new Map(topology.devices.map((device) => [device.id, device]));
   const modes = topology.operatingModes ?? [];
-  const nodeKey = (deviceId: string, unit: number) => `${deviceId}\u001f${unit}`;
+  const findPath = topologyServicePathFinder(topology, devices);
   const describeDevice = (deviceId: string, unit: number) => {
     const device = devices.get(deviceId);
     return `${device?.name ?? deviceId}${device && device.quantity > 1 ? ` · unit ${unit}` : ""}`;
-  };
-  const findPath = (fromDeviceId: string, fromUnit: number, toDeviceId: string, toUnit: number, service: ProjectConnectionService, modeId?: string) => {
-    const start = nodeKey(fromDeviceId, fromUnit);
-    const target = nodeKey(toDeviceId, toUnit);
-    const queue = [start];
-    const previous = new Map<string, { prior: string; connection: (typeof topology.connections)[number] }>();
-    const visited = new Set([start]);
-    while (queue.length) {
-      const current = queue.shift()!;
-      if (current === target) break;
-      for (const connection of topology.connections) {
-        const fromUnitOnRoute = connection.fromUnit ?? 1;
-        const toUnitOnRoute = connection.toUnit ?? 1;
-        if (nodeKey(connection.fromDeviceId, fromUnitOnRoute) !== current
-          || !connection.services.includes(service)
-          || (modeId && connection.operatingModeIds?.length && !connection.operatingModeIds.includes(modeId))) continue;
-        const next = nodeKey(connection.toDeviceId, toUnitOnRoute);
-        if (visited.has(next)) continue;
-        visited.add(next);
-        previous.set(next, { prior: current, connection });
-        queue.push(next);
-      }
-    }
-    if (!visited.has(target)) return undefined;
-    const path: (typeof topology.connections)[number][] = [];
-    let cursor = target;
-    while (cursor !== start) {
-      const step = previous.get(cursor);
-      if (!step) return undefined;
-      path.unshift(step.connection);
-      cursor = step.prior;
-    }
-    return path;
   };
   const lines: string[] = [];
   for (const requirement of topology.signalRequirements ?? []) {

@@ -22,5 +22,5 @@ export function discoverySnapshotFromProject(project: StoredProject): DiscoveryS
     confirmed[row.stepId] = row.confirmed === true && matches.length > 0;
   }
   const room = brief.roomModel ?? {};
-  return { projectId: project.id, projectName: project.name, activeStepIndex: 0, brief, savedAt: project.updatedAt ?? "", state: { answers, notes, confirmed, clientName: room.clientName ?? project.owner, contactName: room.contactName ?? "", siteName: room.siteName ?? "", topology: brief.topology ?? room.topology } };
+  return { projectId: project.id, projectName: project.name, activeStepIndex: 0, brief, savedAt: project.updatedAt ?? "", state: { answers, notes, confirmed, clientName: room.clientName ?? project.owner, contactName: room.contactName ?? "", siteName: room.siteName ?? "", sourceTemplateId: room.sourceTemplateId, sourceTemplateName: room.sourceTemplateName, topology: brief.topology ?? room.topology } };
 }

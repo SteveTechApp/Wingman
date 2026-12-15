@@ -9,6 +9,98 @@ import { defaultWallRequirements, type WallRequirements } from "./videowallOptio
 import type { DiscoveryConversationItem } from "../data/projectStore";
 import type { SalesBomRow } from "./salesReadiness";
 import { createBlankProjectTopology, type ProjectDevice, type ProjectConnection } from "./projectTopology";
+import { projectTopologyTechnicalChecks } from "./projectTopologyReview";
+
+describe("required room routes at proposal export", () => {
+  const partitionReview = { answers: { market: "corporate", environment: "divisible" } };
+  const port = (id: string, direction: "input" | "output") =>
+    ({ id, name: id, direction, connector: "HDMI", services: ["video" as const], status: "confirmed" as const });
+  const device = (id: string, signalRole: ProjectDevice["signalRole"], quantity: number, ports: ProjectDevice["ports"]): ProjectDevice =>
+    ({ id, name: id, category: signalRole ?? "other", signalRole, quantity, ports, locationId: "room", ownership: "third-party", thirdParty: true, status: "confirmed" });
+  const cable: Pick<ProjectConnection, "services" | "transport" | "lengthMode" | "lengthMetres" | "status"> =
+    { services: ["video"], transport: "hdmi", lengthMode: "confirmed", lengthMetres: 2, status: "confirmed" };
+  const check = (topology: ReturnType<typeof createBlankProjectTopology>, routeReview: { answers: Record<string, unknown> } = partitionReview) =>
+    validateProposalExport({ products: [], bomRows: [], topology, routeReview });
+  function recordEvidence(topology: ReturnType<typeof createBlankProjectTopology>) {
+    topology.technicalCheckRecords = projectTopologyTechnicalChecks(topology).map(item => ({
+      checkId: item.id, evidenceFingerprint: item.evidenceFingerprint, evidence: "Test fixture AV review record", reviewedAt: "2026-12-15",
+    }));
+  }
+  function boardroom() {
+    const topology = createBlankProjectTopology();
+    topology.locations = [{ id: "room", name: "Boardroom", type: "central-rack" }];
+    topology.devices = [
+      device("laptop", "source", 2, [port("out", "output")]),
+      device("matrix", "processor", 1, [port("in1", "input"), port("in2", "input"), port("out1", "output"), port("out2", "output")]),
+      device("display", "destination", 2, [port("in", "input")]),
+    ];
+    topology.operatingModes = [
+      { id: "combined", name: "Combined room", partitionState: "open" },
+      { id: "independent", name: "Independent halves", partitionState: "closed" },
+    ];
+    topology.connections = [1, 2].flatMap(unit => [
+      { ...cable, id: `input${unit}`, fromDeviceId: "laptop", fromUnit: unit, fromPort: "out", toDeviceId: "matrix", toPort: `in${unit}` },
+      { ...cable, id: `combined${unit}`, fromDeviceId: "matrix", fromPort: `out${unit}`, fromInputPortIds: ["in1"], toDeviceId: "display", toPort: "in", toUnit: unit, operatingModeIds: ["combined"] },
+      { ...cable, id: `independent${unit}`, fromDeviceId: "matrix", fromPort: `out${unit}`, fromInputPortIds: [`in${unit}`], toDeviceId: "display", toPort: "in", toUnit: unit, operatingModeIds: ["independent"] },
+    ]);
+    topology.signalRequirements = [1, 2].flatMap(unit => [
+      { id: `share${unit}`, fromDeviceId: "laptop", fromUnit: 1, toDeviceId: "display", toUnit: unit, services: ["video"], operatingModeIds: ["combined"] },
+      { id: `local${unit}`, fromDeviceId: "laptop", fromUnit: unit, toDeviceId: "display", toUnit: unit, services: ["video"], operatingModeIds: ["independent"] },
+    ]);
+    topology.signalExclusions = [1, 2].map(unit => ({
+      id: `isolate${unit}`, fromDeviceId: "laptop", fromUnit: unit, toDeviceId: "display", toUnit: 3 - unit,
+      services: ["video"], operatingModeIds: ["independent"],
+    }));
+    return topology;
+  }
+
+  it("requires distinct evidence for both boardroom states and reopens checks after route edits", () => {
+    const topology = boardroom();
+    expect(check(topology).blockers.map(item => item.message).join(" ")).toMatch(/partition open.*partition closed/);
+    recordEvidence(topology);
+    expect(check(topology).blockers).toEqual([]);
+    topology.connections = topology.connections.map(route => route.id === "independent2" ? { ...route, fromInputPortIds: ["in1", "in2"] } : route);
+    expect(check(topology).blockers.map(item => item.message).join(" ")).toMatch(/partition closed/);
+    recordEvidence(topology);
+    expect(check(topology).blockers.map(item => item.message).join(" ")).toMatch(/isolat|prohibited/i);
+  });
+
+  it("blocks when the partition mode or combined-room route is missing", () => {
+    const topology = boardroom();
+    topology.connections = topology.connections.filter(route => route.id !== "combined2");
+    recordEvidence(topology);
+    expect(check(topology).blockers.map(item => item.message).join(" ")).toContain("Combined room");
+    topology.operatingModes = topology.operatingModes?.filter(mode => mode.id !== "independent");
+    expect(check(topology).blockers.map(item => item.message).join(" ")).toContain("partition closed");
+  });
+
+  it("blocks a small meeting room until its video path is verified", () => {
+    const topology = createBlankProjectTopology();
+    topology.locations = [{ id: "room", name: "Meeting room", type: "table" }];
+    topology.devices = [device("laptop", "source", 1, [port("out", "output")]), device("display", "destination", 1, [port("in", "input")])];
+    topology.connections = [{ ...cable, id: "video", fromDeviceId: "laptop", fromPort: "out", toDeviceId: "display", toPort: "in" }];
+    topology.signalRequirements = [{ id: "share", fromDeviceId: "laptop", fromUnit: 1, toDeviceId: "display", toUnit: 1, services: ["video"] }];
+    const review = { answers: { market: "corporate", environment: "huddle" } };
+    expect(check(topology, review).blockers.map(item => item.message).join(" ")).toContain("Verify interface compatibility");
+    recordEvidence(topology);
+    expect(check(topology, review).blockers).toEqual([]);
+    const callReview = { answers: { ...review.answers, "uc-purpose": "video-conferencing" } };
+    expect(check(topology, callReview).blockers.map(item => item.message).join(" ")).toContain("required USB path");
+    topology.devices[0].ports?.push({ ...port("host", "input"), connector: "USB-C", services: ["usb-2"] });
+    topology.devices.push(device("videobar", "other", 1, [
+      { ...port("camera-and-mic", "output"), connector: "USB-C", services: ["usb-2"] },
+    ]));
+    topology.connections.push({
+      ...cable, id: "peripherals", fromDeviceId: "videobar", fromPort: "camera-and-mic", toDeviceId: "laptop", toPort: "host",
+      transport: "usb-data", services: ["usb-2"],
+    });
+    topology.signalRequirements?.push({
+      id: "call", fromDeviceId: "videobar", fromUnit: 1, toDeviceId: "laptop", toUnit: 1, services: ["usb-2"],
+    });
+    recordEvidence(topology);
+    expect(check(topology, callReview).blockers).toEqual([]);
+  });
+});
 
 it("verifies NetworkHD stream families and explicit HDMI handoffs before issue", () => {
   const skus = ["NHD-120-TX", "NHD-120-RX", "NHD-500-TX", "NHD-500-RX"];

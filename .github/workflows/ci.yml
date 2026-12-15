@@ -287,6 +287,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run room route-review browser regressions
+        id: room-route-review
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/room-route-review.spec.ts --project=chromium --output=test-results/room-route-review
+
+      - name: Upload room route-review failure diagnostics
+        if: failure() && steps.room-route-review.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: room-route-review-e2e-failure
+          path: test-results/room-route-review/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Run meeting-room switcher browser regressions
         if: success() || failure()
         run: npm run test:e2e -- e2e/meeting-room-switcher-parity.spec.ts --project=chromium --output=test-results/meeting-room-switcher

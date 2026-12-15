@@ -88,6 +88,21 @@ describe("ProposalCompletionWizard", () => {
     }
   });
 
+  it("links route blockers to the same saved project's route editor", () => {
+    seedActiveProject();
+    const project = readProjectStore().projects.find(item => item.id === "acme-hq-boardroom")!;
+    upsertStoredProject({
+      ...project,
+      discoveryBrief: { roomModel: { sourceTemplateId: "corporate-boardroom-networkhd500" } },
+    });
+    renderWizard();
+    fireEvent.click(screen.getByRole("button", { name: "Review open checks" }));
+    expect(screen.getByRole("link", { name: "Review room routes" }).getAttribute("href"))
+      .toBe(`/wingman/discovery?projectId=${project.id}&routeReview=1`);
+    expect(screen.getByText(/Add an operating mode for the partition closed/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Export formatted DOCX/ }).hasAttribute("disabled")).toBe(true);
+  });
+
   it("keeps the discovery brief export available before the wizard is complete", () => {
     // Without a discovery conversation there is nothing to hand off, so the
     // button stays disabled even though the brief export is not gated on

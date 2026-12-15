@@ -33,6 +33,8 @@ const journey = [
 ] as const;
 
 type Props = {
+  startAtEquipment?: boolean;
+  onSaveAndReturnToProposal?: () => void;
   templateAuthoring?: boolean;
   roomGuide?: DiscoveryRoomGuide;
   questions: DiscoveryQuestion[]; answers: DiscoveryAnswers; notes: DiscoveryNotes;
@@ -50,7 +52,7 @@ type Props = {
 };
 export function DiscoveryRoomWizard(props: Props) {
   const { questions, answers, notes, activeIndex, onActiveIndexChange, topology } = props;
-  const [stage, setStage] = useState<"questions" | "equipment" | "review">("questions");
+  const [stage, setStage] = useState<"questions" | "equipment" | "review">(props.startAtEquipment ? "equipment" : "questions");
   const [checkEvidenceDrafts, setCheckEvidenceDrafts] = useState<Record<string, string>>({});
   const heading = useRef<HTMLHeadingElement>(null);
   const canonical = questions[Math.min(activeIndex, questions.length - 1)];
@@ -162,7 +164,12 @@ export function DiscoveryRoomWizard(props: Props) {
         <h3>Room and site conditions</h3><ul>{Object.entries(answers).filter(([id, value]) => id.startsWith("site-") && id !== "site-survey" && Boolean(value)).map(([id, value]) => <li key={id}><strong>{id.replace("site-", "").replaceAll("-", " ")}</strong>: {String(value)}</li>)}</ul>
         <h3>Open design checks</h3>{openDesignItems.length ? <ul>{openDesignItems.map((row) => <li key={row}>{row}</li>)}</ul> : <p>No topology gaps are currently recorded. Confirm site measurements, product compatibility, specialist calculations and acceptance criteria before issuing the design.</p>}
         <p>Equipment names and routes describe the design intent. Confirm exact specifications, quantities, compatibility and installation conditions before issue.</p>
-        <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("equipment")}>Edit room design</button><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { onActiveIndexChange(0); setStage("questions"); }}>Review requirements</button>        <button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-save-brief" onClick={props.onSave} disabled={props.savePending}>{props.templateAuthoring ? "Save Custom Template" : "Save room brief"}</button><button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-export-brief" onClick={props.onExport}>Export completion brief</button>{props.onReviewDrawings && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onReviewDrawings}>Review drawings</button>}{!props.templateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-find-products" onClick={props.onComplete}>Find products for this design</button>}</div>
+        {props.onSaveAndReturnToProposal ? (
+          <div className="wm-room-wizard-actions">
+            <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("equipment")}>Edit room design</button>
+            <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.onSaveAndReturnToProposal}>Save and return to proposal</button>
+          </div>
+        ) : <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setStage("equipment")}>Edit room design</button><button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { onActiveIndexChange(0); setStage("questions"); }}>Review requirements</button>        <button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-save-brief" onClick={props.onSave} disabled={props.savePending}>{props.templateAuthoring ? "Save Custom Template" : "Save room brief"}</button><button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-export-brief" onClick={props.onExport}>Export completion brief</button>{props.onReviewDrawings && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onReviewDrawings}>Review drawings</button>}{!props.templateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-primary" data-testid="discovery-find-products" onClick={props.onComplete}>Find products for this design</button>}</div>}
       </>}
       <p className="wm-discovery-save-status" data-testid="discovery-save-status" role="status" aria-live="polite" aria-atomic="true">{props.savedMessage}</p>
     </div><aside className="wm-room-wizard-summary" aria-label="Your room so far"><h3>Your room so far</h3>

@@ -116,6 +116,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
     feedbackRating,
     finalReadinessScore,
     installation,
+    openDraftReview,
     profile,
     project,
     proposal,
@@ -634,6 +635,12 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                     <div className="wm-proposal-validation-blockers">
                       <p className="wm-proposal-validation-summary">
                         <strong>{exportValidation.blockers.length} blocker(s) must be resolved before export</strong>
+                        {exportValidation.blockers.some(({ id }: ExportValidationResult["blockers"][number]) => id.startsWith("room-route-review-")) && (
+                          <Link className="wm-ui-button wm-ui-button-secondary"
+                            to={`${routeCatalogByKey.discovery.path}?${new URLSearchParams({ projectId: project.id, routeReview: "1", ...(openDraftReview && { roomFlow: "purpose" }) })}`}>
+                            Review room routes
+                          </Link>
+                        )}
                       </p>
                       {(showValidationDetails || displayRunFix || dependencyScopeFixes) && (
                         <ul>
