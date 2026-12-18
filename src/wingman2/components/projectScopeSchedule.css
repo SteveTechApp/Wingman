@@ -1,4 +1,3 @@
-.wm-room-design-page.wm-template-workspace { display:block!important; height:auto!important; min-height:100%; overflow:visible!important; padding:20px!important; }
 .wm-room-design-page .wm-template-header-row { grid-template-columns:minmax(0,1fr) auto!important; align-items:center!important; }
 .wm-room-design-page .wm-template-compact-header { padding:18px!important; }
 .wm-room-design-page .wm-template-title-line h1 { font-size:clamp(23px,2vw,34px)!important; line-height:1.15!important; }
@@ -11,7 +10,6 @@ html[data-wingman-route="templates"] .wm-room-design-page .wm-template-header-ac
 .wm-room-design-page .wm-template-context-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .wm-room-design-page .wm-template-reset { border-color:transparent; background:transparent; color:var(--wm-ref-copy); }
 .wm-room-design-page .wm-template-reset:hover { color:var(--wm-ref-text); }
-.wm-room-design-page > main { height:auto!important; max-height:none!important; overflow:visible!important; padding:0!important; }
 .wm-room-design-page .wm-template-context-strip { display:none!important; }
 .wm-room-design-page.wm-template-workspace[data-room-design-step="schedule"] { width:100%; max-width:1480px; margin-inline:auto; }
 
@@ -156,7 +154,6 @@ html[data-wingman-route="templates"] .wm-room-design-page .wm-design-schedule .w
   .wm-design-schedule__section-picker select { width:100%; }
 }
 @media(max-width:560px) {
-  .wm-room-design-page.wm-template-workspace { padding:12px!important; }
   .wm-room-design-page .wm-template-compact-header { padding:12px!important; }
   .wm-room-design-page .wm-template-header-actions .wm-button svg { display:none; }
   html[data-wingman-route="templates"] .wm-room-design-page .wm-template-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:visible; }
@@ -196,8 +193,6 @@ html[data-wingman-route="templates"] .wm-room-design-page .wm-template-drawing-v
 .wm-room-design-page .wm-preissue-walk { grid-template-columns:minmax(0,1fr); }
 .wm-room-design-page .wm-proposal-table-scroll { max-width:100%; overflow:auto; }
 .wm-room-design-page .wm-proposal-table-scroll:focus-visible { outline:2px solid var(--wm-ref-aqua); outline-offset:2px; }
-.wingman-app-main:has(.wm-room-design-page) { overflow-y:auto!important; }
-.wingman-page-host:has(.wm-room-design-page) { height:auto!important; overflow:visible!important; }
 .wm-room-design-page .wm-equipment-drawer label { display:grid; gap:6px; margin:14px 0; color:#bad1de; font-size:13px; }
 .wm-room-design-page .wm-equipment-drawer textarea { min-height:100px; padding:10px; border:1px solid #345565; border-radius:6px; background:#071c2b; color:#edf6fa; font:inherit; }
 .wm-room-design-page .wm-review-step { display:flex; align-items:center; gap:10px; padding-block:8px; color:var(--wm-ref-copy); font-size:.85rem; white-space:nowrap; }

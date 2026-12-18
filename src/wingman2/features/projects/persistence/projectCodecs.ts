@@ -5,6 +5,7 @@ import { normaliseProjectTopology } from "../../../lib/projectTopology";
 import { TEMPLATE_MARKETS } from "../../../lib/templateMarkets";
 import { ARCHETYPE_DISPLAY_COUNTS } from "../../../lib/roomBriefDisplayCounts";
 import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "../../../lib/strandedBriefQuoteSafety";
+import { markProjectResultStaleness, normalizeResultRevisionLock } from "../../../lib/resultRevisionLock";
 import type { StatusVariant } from "../../../types";
 import type {
   DiscoveryConversationItem,
@@ -44,6 +45,7 @@ import type {
   StoredVideowallSummary,
   StoredWorkflowState,
 } from "../model/projectTypes";
+import type { RevisionDriftKind } from "../../../lib/resultRevisionLock";
 
 const projectStages: ProjectStage[] = ["Discovery", "Competitor Compare", "Proposal Builder", "Recommendations", "Templates", "Support"];
 
@@ -167,6 +169,16 @@ function normalizeProductFamilyScores(value: unknown): StoredProductFamilyScore[
     .filter((item): item is StoredProductFamilyScore => Boolean(item));
 }
 
+function normalizeStaleKinds(value: unknown): RevisionDriftKind[] | undefined {
+  const kinds = stringArray(value).filter((kind): kind is RevisionDriftKind => kind === "brief" || kind === "product-data");
+  return kinds.length ? kinds : undefined;
+}
+
+function normalizeStaleReasonList(value: unknown): string[] | undefined {
+  const reasons = stringArray(value);
+  return reasons.length ? reasons : undefined;
+}
+
 export function normalizeRecommendationEvidence(value: unknown): StoredRecommendationEvidence | undefined {
   const record = objectRecord(value);
   if (!record) return undefined;
@@ -196,6 +208,10 @@ export function normalizeRecommendationEvidence(value: unknown): StoredRecommend
     quoteSafetyMessage: stringValue(record.quoteSafetyMessage, "Do not quote yet - confirm the missing information first."),
     confidence: normalizeEvidenceConfidence(record.confidence),
     nextBestQuestion: stringValue(record.nextBestQuestion, undefined),
+    inputRevision: normalizeResultRevisionLock(record.inputRevision),
+    ...(record.stale === true ? { stale: true } : {}),
+    staleKinds: normalizeStaleKinds(record.staleKinds),
+    staleReasons: normalizeStaleReasonList(record.staleReasons),
   };
 }
 
@@ -549,6 +565,11 @@ function normalizeProjectProposal(value: unknown): StoredProjectProposal | undef
     surveyAcceptanceCriteria: surveyAcceptanceCriteria.length ? surveyAcceptanceCriteria : undefined,
     visualBlocks: normalizeProposalVisualBlocks(record.visualBlocks),
     readinessScore: Number.isFinite(Number(record.readinessScore)) ? Number(record.readinessScore) : undefined,
+    readinessRevision: normalizeResultRevisionLock(record.readinessRevision),
+    approvalRevision: normalizeResultRevisionLock(record.approvalRevision),
+    ...(record.stale === true ? { stale: true } : {}),
+    staleKinds: normalizeStaleKinds(record.staleKinds),
+    staleReasons: normalizeStaleReasonList(record.staleReasons),
     companyName: stringValue(record.companyName, undefined),
     preparedBy: stringValue(record.preparedBy, undefined),
     proposalFooter: stringValue(record.proposalFooter, undefined),
@@ -877,7 +898,7 @@ export function decodeStoredProject(value: unknown): StoredProject | null {
   if (syncConflict) project.syncConflict = syncConflict;
   else delete project.syncConflict;
 
-  return project;
+  return markProjectResultStaleness(project);
 }
 
 function normalizeAuditTrail(value: unknown): ProjectAuditEntry[] {

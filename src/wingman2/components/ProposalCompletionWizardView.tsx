@@ -16,13 +16,14 @@ import {
   ThumbsUp,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { NeedsSiteSurveyFlag } from "./NeedsSiteSurveyFlag";
 import { DiscoveryConversationReview } from "./DiscoveryConversationReview";
 import { VerifyBeforeQuoteNote } from "./VerifyBeforeQuoteNote";
 import { CrmSharePanel } from "./CrmSharePanel";
+import { CopyFollowUpDraftButton } from "./CopyFollowUpDraftButton";
 import { SiteSurveyChecklist } from "./SiteSurveyChecklist";
 import { ProposalWallGate } from "./ProposalWallGate";
 import {
@@ -138,6 +139,24 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
     wallSurvey,
     wallTransport
   } = view;
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const focusReviewOnEntry = useRef(false);
+  useEffect(() => {
+    if (activeStep === 4 && focusReviewOnEntry.current) {
+      focusReviewOnEntry.current = false;
+      reviewHeading.current?.focus();
+    }
+  }, [activeStep]);
+
+  function openProposalReview() {
+    if (customerOutputBlocked) setShowValidationDetails(true);
+    if (activeStep === 4) {
+      reviewHeading.current?.focus();
+    } else {
+      focusReviewOnEntry.current = true;
+      setActiveStep(4);
+    }
+  }
   return (
     <div
       className="wm-proposal-wizard-page wm-response-studio"
@@ -148,9 +167,13 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
           <span>Customer response</span>
           <h1>Make the proposal yours.</h1>
           <p>
-            Your captured room details are already included. Add anything missing or go straight to export.
+            {customerOutputBlocked
+              ? "Your draft includes your room details. Review the open checks before exporting for customer issue."
+              : "Your captured room details are already included. Add anything missing or go straight to export."}
           </p>
-          <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={() => setActiveStep(4)}>Go to export</button>
+          <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={openProposalReview}>
+            {customerOutputBlocked ? "Review open checks" : "Go to export"}
+          </button>
         </div>
 
         <div
@@ -523,7 +546,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
             <>
               <div className="wm-proposal-step-heading">
                 <span>Step 5 of 5</span>
-                <h2>Review and export</h2>
+                <h2 ref={reviewHeading} tabIndex={-1} className="scroll-mt-36">Review and export</h2>
                 <p>
                   Generate your document from the captured information. Open details remain visible; no manager sign-off is required.
                 </p>
@@ -717,11 +740,23 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                   <FileText aria-hidden="true" />
                   Export discovery brief
                 </button>
+
+                <CopyFollowUpDraftButton
+                  project={{ ...project, proposal }}
+                  testId="proposal-copy-follow-up-draft"
+                />
               </div>
 
               {exportMessage ? (
                 <p className="wm-proposal-export-message">
                   {exportMessage}
+                </p>
+              ) : null}
+
+              {project.proposal?.stale ? (
+                <p className="wm-proposal-approval-note wm-proposal-approval-note--pending" role="status" data-proposal-stale="true">
+                  Readiness was stale because the brief or governed product data changed. Review and save this proposal to recompute it before issue.
+                  {project.proposal.staleReasons?.length ? ` ${project.proposal.staleReasons.join(" ")}` : ""}
                 </p>
               ) : null}
 
@@ -785,7 +820,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 <p className="wm-proposal-crm-intro">
                   Send this proposal to your CRM to create or update the opportunity record.
                 </p>
-                <CrmSharePanel project={project} />
+                <CrmSharePanel project={{ ...project, proposal }} />
               </div>
 
               <SiteSurveyChecklist project={project} />

@@ -1,6 +1,7 @@
 import { ArrowRight, Search, Zap, ArrowLeftRight, Sparkles, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { routeCatalogByKey, SIMPLIFIED_DISCOVERY_LABEL } from "../app/routeCatalog";
+import { GURU_ENTRY_NAME, SEE_ALL_PROJECTS_LABEL } from "../app/appLabels";
+import { GUIDED_ROUTE_LABELS, routeCatalogByKey, SIMPLIFIED_DISCOVERY_LABEL } from "../app/routeCatalog";
 import { setActiveProjectId, useProjectStore } from "../data/projectStore";
 import { ProjectActionMenu } from "./ProjectActionMenu";
 import { StatusChip } from "./StatusChip";
@@ -9,7 +10,9 @@ import { SurveyReconfirmAction } from "./SurveyReconfirmAction";
 import { OpenTemplateLink } from "./OpenTemplateLink";
 import { templatesSavedFromProject } from "../lib/templateLineage";
 import { useCustomRoomTemplates } from "../lib/customRoomTemplates";
-import { discoveryResumeInfo, discoveryResumeUrl } from "../lib/discoveryResume";
+import { discoveryResumeUrl } from "../lib/discoveryResume";
+import { projectNextBestAction } from "../lib/projectNextBestAction";
+import { ProjectNextBestAction } from "./ProjectNextBestAction";
 import { projectIsOpen } from "../features/projects";
 import { WALL_ENTRY_INTRO, WALL_ENTRY_NAME } from "../lib/wallEntry";
 
@@ -33,7 +36,7 @@ const journeys: JourneyCard[] = [
   {
     title: SIMPLIFIED_DISCOVERY_LABEL,
     description:
-      "Answer what the room has to do and how many people it holds. Wingman works out the room type and what it needs, then carries it into the brief.",
+      "Start from a room template or answer a few room questions. Wingman turns the answers into a brief and matched WyreStorm products.",
     icon: Search,
     to: routeCatalogByKey.discovery.path,
     accent: "aqua",
@@ -41,7 +44,7 @@ const journeys: JourneyCard[] = [
     step: "Work out what the room is",
   },
   {
-    title: "Compare a competitor",
+    title: GUIDED_ROUTE_LABELS.compare,
     description:
       "Enter a competitor SKU or paste a product name. Wingman finds the closest WyreStorm match and shows what to check before quoting.",
     icon: ArrowLeftRight,
@@ -51,9 +54,9 @@ const journeys: JourneyCard[] = [
     step: "Find the WyreStorm alternative",
   },
   {
-    title: "Decode a request",
+    title: GUIDED_ROUTE_LABELS.ingest,
     description:
-      "Paste an email, RFQ, BOM or rough notes. Wingman extracts the requirements, flags unknowns and suggests what to do next.",
+      "Paste, dictate or upload an email, RFQ, BOM or rough notes. Wingman extracts the requirements, flags unknowns and suggests what to do next.",
     icon: Zap,
     to: routeCatalogByKey.ingest.path,
     accent: "violet",
@@ -61,9 +64,9 @@ const journeys: JourneyCard[] = [
     step: "Turn notes into requirements",
   },
   {
-    title: "Find one product",
+    title: GUIDED_ROUTE_LABELS.productFinder,
     description:
-      "Describe the application or customer need. Wingman finds suitable WyreStorm products and shows the fit checks to review.",
+      "Choose what the product must do, then answer a few questions about the job. Wingman finds suitable WyreStorm products and shows the fit checks to review.",
     icon: PackageSearch,
     to: routeCatalogByKey.productFinder.path,
     accent: "blue",
@@ -90,6 +93,7 @@ function JourneyCard({ card, index }: { card: JourneyCard; index: number }) {
     <Link
       to={card.to}
       className={`wm-guided-journey wm-polish-card wm-polish-${card.accent}${card.className ? ` ${card.className}` : ""}`}
+      data-testid="dashboard-journey-card"
       aria-label={card.ariaLabel}
       style={{ animationDelay: `${index * 80}ms` }}
     >
@@ -117,6 +121,7 @@ function GuruJourneyCard() {
       type="button"
       className="wm-guided-journey wm-guided-guru-card"
       data-wingman-guru-launcher="true"
+      aria-haspopup="dialog"
       aria-labelledby="wm-guided-guru-title"
       aria-describedby="wm-guided-guru-description"
       onClick={(event) => window.dispatchEvent(new CustomEvent("wingman:open-guru", {
@@ -125,7 +130,7 @@ function GuruJourneyCard() {
     >
       <img src="/wingman-guru-icon.png" alt="" width={48} height={48} decoding="async" />
       <span className="wm-guided-journey-copy">
-        <strong id="wm-guided-guru-title">Ask Guru</strong>
+        <strong id="wm-guided-guru-title">{GURU_ENTRY_NAME}</strong>
         <span id="wm-guided-guru-description">Get help with AV connections, terminology and WyreStorm products.</span>
         <span className="wm-guided-journey-cta" aria-hidden="true">Open assistant <ArrowRight size={14} /></span>
       </span>
@@ -172,7 +177,7 @@ function RecentProjects() {
             rail uses to reach the same list, not a second button — the hero owns
             the page's one primary action. */}
         <Link to={routeCatalogByKey.projects.path} className="wm-reference-text-link">
-          See all projects
+          {SEE_ALL_PROJECTS_LABEL}
           <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
@@ -183,11 +188,8 @@ function RecentProjects() {
           // count, so the card does not also carry a chip above it saying how
           // many there are; one read of the store feeds both readings.
           const savedTemplates = templatesSavedFromProject(project.id, customTemplates);
-          const resume = discoveryResumeInfo(project.discoveryBrief);
-          const resumeInterview = resume && resume.hasContent && !resume.complete;
-          const href = resumeInterview
-            ? discoveryResumeUrl()
-            : `${routeCatalogByKey.projects.path}/${project.id}`;
+          const nextAction = projectNextBestAction(project);
+          const href = nextAction?.to ?? `${routeCatalogByKey.projects.path}/${project.id}`;
 
           return (
             <article key={project.id} className="wm-guided-recent-card">
@@ -195,6 +197,7 @@ function RecentProjects() {
               <span className="wm-guided-recent-copy">
                 <strong>{project.name}</strong>
                 <small>{project.stage}</small>
+                <ProjectNextBestAction project={project} variant="guided" />
                 {/* The short flags a card can carry, grouped so a phone can put
                     two on a line: each is a reading rather than a sentence, and
                     one per line turned a room with a survey into rows of chips.
@@ -260,8 +263,8 @@ function OnboardingTip() {
     <div className="wm-guided-tip" role="status">
       <Sparkles size={16} className="wm-guided-tip-icon" />
       <p>
-        <strong>Welcome to Wingman.</strong> Open <strong>{SIMPLIFIED_DISCOVERY_LABEL}</strong> and describe what the room needs to do.
-        No technical knowledge needed.
+        <strong>Welcome to Wingman.</strong> Open <strong>{SIMPLIFIED_DISCOVERY_LABEL}</strong>, pick a room template or answer a few room questions.
+        Wingman turns the answers into a brief and matched WyreStorm products. No technical knowledge needed.
       </p>
     </div>
   );
@@ -278,7 +281,7 @@ export function GuidedDashboard({ greeting, displayName }: { greeting: string; d
       data-wingman-page="guided-home"
       aria-label="Wingman guided home"
     >
-      <header className="wm-guided-hero">
+      <header className="wm-guided-hero" data-testid="dashboard-hero">
         <div className="wm-guided-hero-copy">
           <div className="wm-polish-eyebrow">WyreStorm sales intelligence</div>
           <h1>{greeting}{displayName ? `, ${displayName}` : ""}</h1>

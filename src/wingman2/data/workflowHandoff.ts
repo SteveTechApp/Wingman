@@ -11,6 +11,8 @@ import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvide
 import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "../lib/discoveryNetworkScope";
 import { affirmativePeripheralAnswers, discoveryUsbTransportExcluded } from "../lib/discoveryPeripheralScope";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
+import { resolveDiscoveryExactCounts, type DiscoveryCount, type DiscoveryExactCountsResult } from "../lib/discoveryExactCounts";
+import { affirmativeRequirementText } from "../lib/solutionKeywordMatching";
 import { baseDiscoveryQuestions, getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
 import type { DiscoveryAnswers, DiscoveryNotes } from "../pages/discovery/discoveryTypes";
 import {
@@ -146,18 +148,61 @@ function ucBlobFromBrief(roomModel: Record<string, unknown>) {
   ].flatMap(affirmativePeripheralAnswers).map(lower).join(" ");
 }
 
-function technicalRequirementFromBrief(roomModel: Record<string, unknown>) {
-  const outcome = lower(roomModel.outcome);
-  const devices = list(roomModel.devices).join(" ").toLowerCase();
-  const displays = lower(roomModel.displayBehaviour);
-  const roomType = lower(roomModel.roomType);
-  const avoipProfile = lower(roomModel.avoipProfile);
+function answerValues(answers: Record<string, unknown> | undefined, id: string): string[] {
+  const value = answers?.[id];
+  if (Array.isArray(value)) return value.map((item) => text(item)).filter(Boolean);
+  const single = text(value);
+  return single ? [single] : [];
+}
+
+function answerIncludes(answers: Record<string, unknown> | undefined, id: string, value: string): boolean {
+  return answerValues(answers, id).includes(value);
+}
+
+/** Structured video-wall intent from question IDs/options, with prose only as a negation-safe fallback. */
+function structuredVideoWall(roomModel: Record<string, unknown>, answers?: Record<string, unknown>): boolean {
+  if (answerValues(answers, "primary-display").some((value) => value === "lcd-video-wall" || value === "led-video-wall")) return true;
+  if (answerIncludes(answers, "display-behaviour", "video-wall-or-processor-feed")) return true;
+  if (answerIncludes(answers, "displays", "video-wall-output")) return true;
+  if (answerValues(answers, "video-wall-technology").some((value) => value && !/^unknown/.test(value))) return true;
+  const affirmative = affirmativeRequirementText([
+    roomModel.outcome,
+    roomModel.displayBehaviour,
+    roomModel.videoWallRequirement,
+    roomModel.primaryDisplayArrangement,
+  ]).toLowerCase();
+  return /\bvideo[ -]?wall\b|\bwall processor\b|\bsignage\b|\bled wall\b|\blcd wall\b/.test(affirmative);
+}
+
+/** Structured AV-over-IP intent; an explicit local/no-network answer always wins. */
+function structuredAvOverIp(roomModel: Record<string, unknown>, answers?: Record<string, unknown>): boolean {
+  if (discoveryNetworkDistributionExcluded(roomModel)) return false;
+  const path = answerValues(answers, "network-path");
+  if (path.some((value) => ["corporate-av-vlan", "dedicated-av-lan", "unknown-network-path"].includes(value))) return true;
+  if (answerValues(answers, "avoip-profile").some((value) => value && !/^unknown/.test(value))) return true;
+  return discoveryNetworkDistributionRequested(roomModel);
+}
+
+function structuredMultiview(roomModel: Record<string, unknown>, answers?: Record<string, unknown>): boolean {
+  if (answerIncludes(answers, "display-behaviour", "multiview-on-one-output")) return true;
+  if (answerIncludes(answers, "avoip-profile", "multiview-avoip")) return true;
+  if (answerValues(answers, "multiview-destination").some((value) => value && !/^unknown|not yet confirmed/i.test(value))) return true;
+  if (answerValues(answers, "multiview-operation").some((value) => value && !/^unknown|not yet confirmed/i.test(value))) return true;
+  const requirement = affirmativeRequirementText([roomModel.multiviewRequirement]).toLowerCase();
+  return /\brequired\b/.test(requirement);
+}
+
+function technicalRequirementFromBrief(roomModel: Record<string, unknown>, answers?: Record<string, unknown>) {
+  const outcome = affirmativeRequirementText([roomModel.outcome]).toLowerCase();
+  const devices = affirmativeRequirementText([roomModel.devices, roomModel.sourceTypes, roomModel.fixedRoomDevices, roomModel.visitorByodDevices]).toLowerCase();
+  const displays = affirmativeRequirementText([roomModel.displayBehaviour, roomModel.primaryDisplayArrangement, roomModel.displayArrangement]).toLowerCase();
+  const roomType = affirmativeRequirementText([roomModel.roomType, roomModel.application, roomModel.applicationType]).toLowerCase();
+  const avoipProfile = affirmativeRequirementText([roomModel.avoipProfile, roomModel.avoipSeriesHint]).toLowerCase();
   const uc = ucBlobFromBrief(roomModel);
 
-  if (!discoveryNetworkDistributionExcluded(roomModel) &&
-      (discoveryNetworkDistributionRequested(roomModel) || includesAny(avoipProfile + roomType, ["av-over-ip", "av over ip", "networkhd"]))) return "Distribute AV over network";
-  if (includesAny(displays, ["multiview", "several sources on one output"])) return "Create multiview layout";
-  if (includesAny(outcome + displays, ["video wall", "signage", "large format", "wall processor", "wall"])) return "Build LCD video wall";
+  if (!discoveryNetworkDistributionExcluded(roomModel) && (structuredAvOverIp(roomModel, answers) || includesAny(avoipProfile + roomType, ["av-over-ip", "av over ip", "networkhd"]))) return "Distribute AV over network";
+  if (structuredMultiview(roomModel, answers) || includesAny(displays, ["multiview", "several sources on one output"])) return "Create multiview layout";
+  if (structuredVideoWall(roomModel, answers)) return "Build LCD video wall";
   if (includesAny(outcome + devices + uc, ["capture", "stream", "record", "ndi camera", "ndi / network"])) return "Bring NDI camera into AV system";
   if (includesAny(outcome + roomType, ["route", "several displays", "multi-zone", "sports bar", "hospitality"])) return "Route sources to multiple displays";
   if (includesAny(displays, ["different content", "independent routing"])) return "Route sources to multiple displays";
@@ -167,9 +212,9 @@ function technicalRequirementFromBrief(roomModel: Record<string, unknown>) {
   return "";
 }
 
-function productPathFromRequirement(requirement: string, roomModel: Record<string, unknown>) {
+function productPathFromRequirement(requirement: string, roomModel: Record<string, unknown>, answers?: Record<string, unknown>) {
   const uc = ucBlobFromBrief(roomModel);
-  const blob = [
+  const blob = affirmativeRequirementText([
     requirement,
     roomModel.roomType,
     roomModel.application,
@@ -178,13 +223,13 @@ function productPathFromRequirement(requirement: string, roomModel: Record<strin
     roomModel.audioPath,
     roomModel.avoipProfile,
     roomModel.avoipSeriesHint,
-    list(roomModel.devices).join(" "),
+    roomModel.devices,
     uc,
-  ].join(" ").toLowerCase();
+  ]).toLowerCase();
 
-  if (includesAny(blob, ["video wall", "signage", "wall"])) return "Video wall";
+  if (structuredVideoWall(roomModel, answers) || includesAny(blob, ["video wall", "signage", "wall processor"])) return "Video wall";
   if (includesAny(blob, ["ndi", "camera", "capture", "stream"])) return "NDI / camera";
-  if (!discoveryNetworkDistributionExcluded(roomModel) && includesAny(blob, ["distribute av over network", "av-over-ip", "av over ip", "avoip", "networkhd"])) return "AVoIP";
+  if (!discoveryNetworkDistributionExcluded(roomModel) && (structuredAvOverIp(roomModel, answers) || includesAny(blob, ["distribute av over network", "av-over-ip", "av over ip", "avoip", "networkhd"]))) return "AVoIP";
   if (includesAny(blob, ["multi-zone", "several displays", "route", "distributed"])) return "Matrix / routing";
   if (includesAny(blob, ["wireless", "casting", "airplay", "miracast"])) return "Wireless presentation";
   if (includesAny(blob, ["uc", "meeting", "teams", "zoom", "mtr", "byod", "byom", "microphone", "speakerphone"])) return "UC / conferencing";
@@ -237,7 +282,11 @@ function multiviewRequested(roomModel: Record<string, unknown>) {
  * answered. The question counts "feeds or pickup zones" and the bands are
  * ceilings, so a 5–8 answer is five feeds until a survey says otherwise.
  */
-function microphoneFeedsFromBrief(roomModel: Record<string, unknown>) {
+function microphoneFeedsFromBrief(roomModel: Record<string, unknown>, count?: DiscoveryCount) {
+  if (count) {
+    if (count.source === "conflict" || count.source === "missing") return "";
+    if (count.count !== null) return String(count.count);
+  }
   const raw = lower(roomModel.microphoneCount);
   if (!raw || /not yet confirmed|unknown/.test(raw)) return "";
   if (/^one\b/.test(raw)) return "1";
@@ -273,6 +322,7 @@ function buildDecisionEvidence(
   state: Record<string, unknown>,
   meta: { missingItems: string[] },
   roomModel: Record<string, unknown>,
+  answers?: Record<string, unknown>,
 ): DiscoveryDecisionEvidence[] {
   const entries: DiscoveryDecisionEvidence[] = [];
   const add = (field: string, value: unknown, source: DiscoveryDecisionEvidence["source"], reason?: string) => {
@@ -291,6 +341,29 @@ function buildDecisionEvidence(
   add("application", roomModel.applicationType, "customer");
   add("source-count", roomModel.sourceCount, "customer");
   add("display-count", roomModel.displayCount, "customer");
+  const counts = resolveDiscoveryExactCounts({ answers, roomModel });
+  for (const key of ["sources", "displays", "microphones", "seats"] as const) {
+    const count = counts.counts[key];
+    const isExact = count.source === "exact";
+    entries.push({
+      field: `${key}-count-exact`,
+      value: count.count !== null ? String(count.count) : count.label,
+      state: isExact ? "confirmed" : count.count === null ? "unknown" : "inferred",
+      source: "customer",
+      confidence: isExact ? "high" : "low",
+      ...(isExact ? {} : { reason: "Derived from the captured band or legacy value; confirm before treating as exact." }),
+    });
+  }
+  for (const conflict of counts.conflicts) {
+    entries.push({
+      field: "count-conflict",
+      value: conflict,
+      state: "conflict",
+      source: "customer",
+      confidence: "low",
+      reason: "Extracted counts disagree; ask the rep to confirm before sizing or quoting.",
+    });
+  }
   add("cable-run", roomModel.longestRun, "topology");
   add("resolution", roomModel.resolutionRequirement, "customer");
   add("usb", roomModel.usbTransport, "customer");
@@ -390,19 +463,23 @@ function audioFromBrief(roomModel: Record<string, unknown>) {
   return "Unknown";
 }
 
-function processingFromBrief(roomModel: Record<string, unknown>) {
-  const blob = [roomModel.outcome, roomModel.displayBehaviour].join(" ").toLowerCase();
-  const avoip = [roomModel.roomType, roomModel.avoipProfile, roomModel.avoipSeriesHint].map(lower).join(" ");
-  if (includesAny(blob, ["video wall", "wall"])) return "Video wall processing";
-  if (includesAny(blob, ["multiview"]) || multiviewRequested(roomModel)) return "Multiview";
-  if (!discoveryNetworkDistributionExcluded(roomModel) && includesAny(avoip, ["av-over-ip", "av over ip", "networkhd"])) return "AVoIP routing";
+function processingFromBrief(roomModel: Record<string, unknown>, answers?: Record<string, unknown>) {
+  const blob = affirmativeRequirementText([roomModel.outcome, roomModel.displayBehaviour, roomModel.processingRequirement]).toLowerCase();
+  const avoip = affirmativeRequirementText([roomModel.roomType, roomModel.avoipProfile, roomModel.avoipSeriesHint]).toLowerCase();
+  if (structuredVideoWall(roomModel, answers) || includesAny(blob, ["video wall", "wall processor"])) return "Video wall processing";
+  if (includesAny(blob, ["multiview"]) || structuredMultiview(roomModel, answers) || multiviewRequested(roomModel)) return "Multiview";
+  if (!discoveryNetworkDistributionExcluded(roomModel) && (structuredAvOverIp(roomModel, answers) || includesAny(avoip, ["av-over-ip", "av over ip", "networkhd"]))) return "AVoIP routing";
   if (includesAny(blob, ["same content"])) return "No processing";
   if (includesAny(blob, ["different content", "source per display"])) return "Matrix / routing";
   return "No processing";
 }
 
-function inputCountFromBrief(value: unknown) {
-  const sourceCount = lower(value);
+function inputCountFromBrief(value: unknown, count?: DiscoveryCount) {
+  if (count) {
+    if (count.source === "conflict" || count.source === "missing") return "Unknown";
+    if ((count.source === "exact" || count.source === "derived") && count.exact !== undefined) return String(count.exact);
+  }
+  const sourceCount = lower(count?.label ?? value);
   if (includesAny(sourceCount, ["9+"])) return "9+";
   if (includesAny(sourceCount, ["5-8", "5–8"])) return "5-8";
   if (includesAny(sourceCount, ["2-4", "2–4", "3-4", "3–4"])) return "3-4";
@@ -411,8 +488,12 @@ function inputCountFromBrief(value: unknown) {
   return "Unknown";
 }
 
-function outputCountFromBrief(value: unknown) {
-  const displayCount = lower(value);
+function outputCountFromBrief(value: unknown, count?: DiscoveryCount) {
+  if (count) {
+    if (count.source === "conflict" || count.source === "missing") return "Unknown";
+    if ((count.source === "exact" || count.source === "derived") && count.exact !== undefined) return String(count.exact);
+  }
+  const displayCount = lower(count?.label ?? value);
   if (includesAny(displayCount, ["9+"])) return "9+";
   if (includesAny(displayCount, ["3-8", "3–8", "3-4", "3–4"])) return "3-4";
   if (includesAny(displayCount, ["2 display", "2 displays"])) return "2";
@@ -486,7 +567,7 @@ export function legacyStateToDiscoveryNotes(state: Record<string, unknown>): Dis
 }
 
 export function applicationFromLegacyState(state: Record<string, unknown>): string {
-  const blob = [text(state.outcome), text(state.roomType)].join(" ").toLowerCase();
+  const blob = affirmativeRequirementText([state.outcome, state.roomType]).toLowerCase();
   if (includesAny(blob, ["video wall", "signage", "led wall", "wall processor"])) return "video-wall";
   if (includesAny(blob, ["distributed", "many rooms", "campus", "networkhd"])) return "av-over-ip";
   if (includesAny(blob, ["classroom", "teaching", "lecture"])) return "classroom";
@@ -511,10 +592,11 @@ export function buildDiscoveryBriefFromState(
   const resolutionRequirement = resolutionFromBrief(state);
   const usbTransport = usbFromBrief(state);
   const audioPath = audioFromBrief(state);
-  const processing = processingFromBrief(state);
+  const discoveryAnswers = legacyStateToDiscoveryAnswers(state);
+  const discoveryAnswersRecord = discoveryAnswers as Record<string, unknown>;
+  const processing = processingFromBrief(state, discoveryAnswersRecord);
   const status = quoteSafetyStatus(meta.missingItems);
   const nextBestQuestion = nextQuestionFromMissingItems(meta.missingItems);
-  const discoveryAnswers = legacyStateToDiscoveryAnswers(state);
   const discoveryNotes = legacyStateToDiscoveryNotes(state);
   const selectedApplication = applicationFromLegacyState(state);
   const questions = getVisibleDiscoveryQuestions(selectedApplication, discoveryAnswers);
@@ -529,6 +611,9 @@ export function buildDiscoveryBriefFromState(
     distanceSummary?.endpointRouteMaxMetres ?? 0,
   ) || undefined;
 
+  const legacyAffirmative = affirmativeRequirementText([state.outcome, state.displayBehaviour]).toLowerCase();
+  const legacyWall = structuredVideoWall({ outcome: state.outcome, displayBehaviour: state.displayBehaviour }, discoveryAnswersRecord)
+    || /\bmultiview\b/.test(legacyAffirmative);
   const roomModel = {
     ...state,
     customerWording: text(state.notes, text(state.outcome, "Customer outcome not captured yet")),
@@ -555,7 +640,7 @@ export function buildDiscoveryBriefFromState(
     processingRequirement: processing,
     controlNeeds: list(state.controlNeeds),
     networkAvailability: text(state.network, "Unknown"),
-    videoWallRequirement: /wall|signage|multiview/i.test([state.outcome, state.displayBehaviour].join(" "))
+    videoWallRequirement: legacyWall
       ? text(state.displayBehaviour, text(state.outcome, "Video wall or multiview requirement detected"))
       : "Not indicated",
     budgetStyle: "Not confirmed",
@@ -572,34 +657,48 @@ export function buildDiscoveryBriefFromState(
     ])),
   };
 
+  const exactCountsResult = resolveDiscoveryExactCounts({
+    answers: discoveryAnswersRecord,
+    roomModel,
+  });
+  const countConflicts = exactCountsResult.conflicts;
+  const roomModelWithCounts = {
+    ...roomModel,
+    exactCounts: exactCountsResult.counts,
+    countConflicts,
+    missingInformation: Array.from(new Set([...(roomModel.missingInformation ?? []), ...countConflicts])),
+    nextBestQuestion: countConflicts[0] ?? roomModel.nextBestQuestion,
+    quoteSafetyStatus: countConflicts.length ? "do-not-quote-yet" as const : roomModel.quoteSafetyStatus,
+  };
+
   const brief: StoredDiscoveryBrief = {
     savedAt: timestamp,
     topology: structuredTopology,
-    roomModel,
+    roomModel: roomModelWithCounts,
     inference: {
       architecture: meta.designDirection,
       summary: `${text(state.roomType, "Room")} / ${text(state.outcome, "Customer outcome")}. ${meta.designDirection}.`,
       confidence: meta.confidence,
       missing: meta.missingItems,
       risks: meta.missingItems,
-      evidence: signalStandardAssumptions(roomModel),
-      quoteSafetyStatus: status,
-      nextBestQuestion,
+      evidence: signalStandardAssumptions(roomModelWithCounts),
+      quoteSafetyStatus: roomModelWithCounts.quoteSafetyStatus,
+      nextBestQuestion: countConflicts[0] ?? nextBestQuestion,
       productDirection: [],
       avoid: [],
     },
     capturedPercent: meta.capturedPercent,
     returnRoute: meta.returnRoute ?? routeCatalogByKey.discovery.path,
-    missingInformation: roomModel.missingInformation,
-    nextBestQuestion: roomModel.missingInformation[0] ?? nextBestQuestion,
-    quoteSafetyStatus: roomModel.quoteSafetyStatus,
+    missingInformation: roomModelWithCounts.missingInformation,
+    nextBestQuestion: roomModelWithCounts.nextBestQuestion,
+    quoteSafetyStatus: roomModelWithCounts.quoteSafetyStatus,
   };
 
-  const evidence = buildDecisionEvidence(state, meta, roomModel);
+  const evidence = buildDecisionEvidence(state, meta, roomModelWithCounts, discoveryAnswersRecord);
   return {
     ...brief,
     roomModel: {
-      ...roomModel,
+      ...roomModelWithCounts,
       decisionEvidence: evidence,
       decisionIntegrity: summarizeDecisionIntegrity(evidence),
     },
@@ -740,13 +839,16 @@ export function discoveryBriefToFinderNeed(brief: StoredDiscoveryBrief | null): 
   if (!brief?.roomModel) return null;
 
   const roomModel = asRecord(brief.roomModel);
+  const answers = brief.discoveryAnswers as Record<string, unknown> | undefined;
+  const counts = resolveDiscoveryExactCounts({ answers, roomModel });
   const devices = list(roomModel.devices).length ? list(roomModel.devices) : list(roomModel.sourceTypes);
-  const requirement = technicalRequirementFromBrief(roomModel);
+  const requirement = technicalRequirementFromBrief(roomModel, answers);
   const evidence = Array.isArray(roomModel.decisionEvidence) ? roomModel.decisionEvidence as DiscoveryDecisionEvidence[] : [];
   const hasUnresolvedEvidence =
     evidence.some((item) => item.state === "unknown" || item.state === "conflict") ||
+    counts.conflicts.length > 0 ||
     brief.quoteSafetyStatus === "do-not-quote-yet";
-  const productPath = hasUnresolvedEvidence ? "Needs confirmation before product path" : productPathFromRequirement(requirement, roomModel);
+  const productPath = hasUnresolvedEvidence ? "Needs confirmation before product path" : productPathFromRequirement(requirement, roomModel, answers);
   const usbRequirement = usbFromBrief(roomModel);
   const requiresUsb = usbRequirement !== "No USB" && usbRequirement !== "Unknown";
 
@@ -761,16 +863,16 @@ export function discoveryBriefToFinderNeed(brief: StoredDiscoveryBrief | null): 
     signalType: requiresUsb ? "HDMI + USB" : "HDMI video",
     sourceConnector: sourceConnectorFromDevices(devices, roomModel),
     displayConnector: "",
-    inputs: inputCountFromBrief(roomModel.sourceCount),
-    outputs: outputCountFromBrief(roomModel.displayCount),
+    inputs: inputCountFromBrief(roomModel.sourceCount, counts.counts.sources),
+    outputs: outputCountFromBrief(roomModel.displayCount, counts.counts.displays),
     distance: mapDistance(roomModel.cableRun ?? roomModel.longestRun),
     resolution: resolutionFromBrief(roomModel),
     usb: usbRequirement,
     audio: audioFromBrief(roomModel),
     network: networkFromBrief(roomModel),
-    processing: processingFromBrief(roomModel),
+    processing: processingFromBrief(roomModel, answers),
     control: controlFromBrief(roomModel),
-    microphones: microphoneFeedsFromBrief(roomModel),
+    microphones: microphoneFeedsFromBrief(roomModel, counts.counts.microphones),
     avoipProfile: discoveryNetworkDistributionExcluded(roomModel) ? "" : text(roomModel.avoipProfile),
     avoipSeriesHint: discoveryNetworkDistributionExcluded(roomModel) ? "" : text(roomModel.avoipSeriesHint),
   };

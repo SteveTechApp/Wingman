@@ -25,7 +25,7 @@ export const STORY_PART_1: Record<string, import("./templateMarketStories").Temp
   },
   "corporate-boardroom-networkhd500": {
     requirement:
-      "We need a divisible boardroom where any approved source — the room PC, a guest laptop or the visitor feed — can be shown on either half's screen, while the conferencing system handles remote participants independently.",
+      "We need two halves that can each present and run a call independently when divided. With the partition open, an approved source can feed both screens.",
     situation:
       "The boardroom is used for both internal reviews and external meetings. Presenters currently swap cables behind the credenza to choose a screen, and the conference audio is a separate system that nobody wants to re-cable for every meeting.",
     roomInUse: [
@@ -35,7 +35,7 @@ export const STORY_PART_1: Record<string, import("./templateMarketStories").Temp
       "With the partition closed, each half keeps its own picture instead of showing the other group's document.",
     ],
     successLooksLike: [
-      "Any approved source reaches any screen without moving furniture or re-plugging cables.",
+      "Each half has its own PC, guest laptop input, conferencing compute and approved visitor input. In combined mode, staff can share an approved source across both screens.",
       "The far end hears the whole table, including the quietest speaker, without echo.",
       "The visitor feed can be shown or withheld without exposing the internal network.",
       "A member of the executive assistant team can run the room without an AV technician present.",

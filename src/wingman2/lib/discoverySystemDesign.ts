@@ -1,5 +1,6 @@
 import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
-import { laptopConnectionMethods, needsLaptopInputStage } from "./discoveryLaptopConnections";
+import { guestLaptopsUseRoomUsb, laptopConnectionMethods, needsLaptopInputStage, usbOwnershipKnown, wirelessDongleRequested, wirelessPresentationWorkflow } from "./discoveryLaptopConnections";
+import { isDivisibleRoom, isMultiWayDivisible } from "./discoveryDivisibleRooms";
 import { AVOIP_DISPLAY_THRESHOLD } from "./avoipSizing";
 // Discovery system design.
 //
@@ -23,6 +24,7 @@ import { AVOIP_DISPLAY_THRESHOLD } from "./avoipSizing";
 
 import type { StoredDiscoveryBrief } from "../data/projectStore";
 import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "./discoveryNetworkScope";
+import { resolveDiscoveryExactCounts, type DiscoveryCount, type DiscoveryExactCounts } from "./discoveryExactCounts";
 import { normaliseProjectTopology, type ProjectTransport } from "./projectTopology";
 import type { ProductClassificationFacts } from "./productRoleResolution";
 
@@ -164,7 +166,15 @@ function networkNarrativeIsLocal(room: Record<string, unknown>): boolean {
   return allLocal || noNetworkAndLocal;
 }
 
-function decideArchitecture(room: Record<string, unknown>, wallIsMainSystem?: boolean): { architecture: SystemArchitecture; reason: string } {
+function countForSizing(entry: DiscoveryCount | undefined, fallbackRaw: unknown): number | null {
+  if (entry) {
+    if (entry.source === "conflict") return null;
+    if (entry.count !== null) return entry.count;
+  }
+  return parseCount(fallbackRaw);
+}
+
+function decideArchitecture(room: Record<string, unknown>, wallIsMainSystem?: boolean, counts?: DiscoveryExactCounts): { architecture: SystemArchitecture; reason: string } {
   const blob = [
     lower(room.application),
     lower(room.outcome),
@@ -174,8 +184,8 @@ function decideArchitecture(room: Record<string, unknown>, wallIsMainSystem?: bo
   ].join(" ");
   const networkBlob = lower(room.network);
 
-  const displays = parseCount(room.displayCount);
-  const sources = parseCount(room.sourceCount);
+  const displays = countForSizing(counts?.displays, room.displayCount);
+  const sources = countForSizing(counts?.sources, room.sourceCount);
 
   if (wallIsMainSystem ?? /video[ -]?wall|led wall/.test(blob)) {
     return { architecture: "video-wall", reason: "The brief describes a video wall or LED wall." };
@@ -250,13 +260,18 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   const displayRoles = readDiscoveryDisplayRoles(brief?.discoveryAnswers ?? {});
   const roleWalls = displayRoles.filter(role => role.wall);
   const wallIsMainSystem = displayRoles.length ? roleWalls.length === 1 && displayRoles.length === 1 : undefined;
-  const { architecture, reason } = decideArchitecture(room, wallIsMainSystem);
+  const exactCountsResult = resolveDiscoveryExactCounts({
+    answers: brief?.discoveryAnswers as Record<string, unknown> | undefined,
+    roomModel: room,
+  });
+  const exactCounts = exactCountsResult.counts;
+  const { architecture, reason } = decideArchitecture(room, wallIsMainSystem, exactCounts);
 
   const slots: SystemSlot[] = [];
-  const openQuestions: string[] = [];
+  const openQuestions: string[] = [...exactCountsResult.conflicts];
 
-  const sources = parseCount(room.sourceCount);
-  const displays = parseCount(room.displayCount);
+  const sources = countForSizing(exactCounts.sources, room.sourceCount);
+  const displays = countForSizing(exactCounts.displays, room.displayCount);
   const primaryDisplayArrangement = lower(room.primaryDisplayArrangement);
   const inferredWallType = /\bled\b|direct[- ]view/.test(primaryDisplayArrangement)
     ? "led"
@@ -294,7 +309,23 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   const laptopMethods = laptopConnectionMethods(room);
   const laptopInputRequired = needsLaptopInputStage(laptopMethods);
   if (laptopMethods.mst) {
-    openQuestions.push("Confirm laptop and display MST support, then map each independent desktop output to its destination. If sent over AV-over-IP, each independently routed HDMI feed needs its own encoder input.");
+    openQuestions.push("Confirm laptop and display MST support, then map each independent desktop output to its destination. If sent over AV-over-IP, each independently routed HDMI feed needs its own encoder input. USB-C MST is display routing, not USB device switching.");
+  }
+  const fixedRoomDevices = (Array.isArray(room.fixedRoomDevices) ? room.fixedRoomDevices : []).map(text).filter(Boolean);
+  const visitorByodDevices = (Array.isArray(room.visitorByodDevices) ? room.visitorByodDevices : []).map(text).filter(Boolean);
+  const wirelessWorkflow = wirelessPresentationWorkflow(room);
+  const wirelessDongle = wirelessDongleRequested(room);
+  const hasUsbOwnership = usbOwnershipKnown(room);
+  if (wirelessWorkflow === "uc") {
+    openQuestions.push("Wireless UC/BYOM: confirm a compatible wireless host core (for example SW-640L-TX-W or SW-620-TX-W), which fixed room USB devices the visiting laptop uses, USB bandwidth and host takeover/return, and whether a dongle workflow such as APO-DG2 is required. APO-DG2 is a dongle accessory, not a standalone receiver.");
+  } else if (wirelessWorkflow === "unconfirmed") {
+    openQuestions.push("Confirm whether wireless sharing is presentation-only or wireless UC/BYOM (visitor laptop uses the room camera, microphone or speakers), and whether a compatible dongle workflow such as APO-DG2 is required.");
+  }
+  if (laptopInputRequired && fixedRoomDevices.length && !hasUsbOwnership) {
+    openQuestions.push("Confirm which fixed room USB devices the visiting laptop uses, who owns them, and how the host takes over and returns them on disconnect. USB-C MST is display routing, not USB device switching.");
+  }
+  if (visitorByodDevices.length && fixedRoomDevices.length && !hasUsbOwnership && architecture !== "presentation" && architecture !== "distribution") {
+    openQuestions.push("Fixed room devices and visitor BYOD devices are both recorded. Confirm their connections, whether visitor laptops use fixed room USB peripherals, and what additional hardware or control logic is required.");
   }
   if (laptopInputRequired && architecture !== "presentation" && architecture !== "distribution") {
     slots.push({
@@ -467,6 +498,7 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
         label: "Presentation switcher",
         purpose: "Gives the room one place to connect and puts the chosen source on the screen.",
         quantity: 1,
+        minimumInputs: sources ?? undefined,
         derivedFrom: [sourceEvidence, reason],
         required: true,
         supply: "wyrestorm",
@@ -485,6 +517,45 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   // needs a receiver at each display that is too far for a direct cable. This
   // is the most commonly forgotten line on a quote.
   const topology = normaliseProjectTopology(brief?.topology ?? room.topology);
+  const operatingModes = topology.operatingModes ?? [];
+  const closedModes = operatingModes.filter(mode => mode.partitionState === "closed");
+  const openModes = operatingModes.filter(mode => mode.partitionState === "open");
+  const environmentAnswers = Array.isArray(brief?.discoveryAnswers?.environment)
+    ? (brief?.discoveryAnswers?.environment as unknown[])
+    : [brief?.discoveryAnswers?.environment];
+  const divisibleRoom = isDivisibleRoom({
+    environment: environmentAnswers,
+    roomText: [
+      lower(room.physicalRoomType), lower(room.spaceFeatures), lower(room.spaceNotes), lower(room.roomDecisionSummary), lower(room.application),
+    ].join(" "),
+    operatingModes,
+  });
+  if (divisibleRoom) {
+    if (!openModes.length || !closedModes.length) {
+      openQuestions.push("Record every operating mode for the divisible room — each separate partition (partition closed) and the combined room (partition open) — and confirm which sources, displays, USB hosts and audio zones are active in each mode.");
+    } else {
+      const multiWay = isMultiWayDivisible(operatingModes);
+      openQuestions.push(multiWay
+        ? "Multi-way divisible room: map video, USB, audio and control for every individual partition and every combined state; each partition needs its own source/display/USB path and isolation, with one partition-state interlock and control preset per mode."
+        : "Divisible room modes are recorded: verify source, display, USB and audio isolation in each separated mode and shared routing in combined mode; include a control preset and partition-state interlock for every mode.");
+    }
+  }
+  const switchingSlot = slots.find(slot => slot.kind === "matrix")
+    ?? [...slots].reverse().find(slot => slot.kind === "presentation-core");
+  if (switchingSlot) {
+    if (fixedRoomDevices.length || visitorByodDevices.length) {
+      switchingSlot.derivedFrom.push(`Device scope: fixed room devices [${fixedRoomDevices.join(", ") || "none listed"}]; visitor BYOD devices [${visitorByodDevices.join(", ") || "none listed"}]`);
+    }
+    if (wirelessWorkflow !== "none") {
+      const workflow = wirelessWorkflow === "uc"
+        ? "wireless UC/BYOM using room USB peripherals"
+        : wirelessWorkflow === "presentation"
+          ? "presentation-only wireless sharing"
+          : "wireless sharing with UC/BYOM not yet confirmed";
+      switchingSlot.derivedFrom.push(`Wireless workflow: ${workflow}${wirelessDongle ? "; plug-in dongle requested (APO-DG2 is a dongle accessory, not a standalone receiver)" : ""}`);
+    }
+    if (guestLaptopsUseRoomUsb(room)) switchingSlot.derivedFrom.push("Visitor laptops use fixed room USB devices; select a core with switched USB host/device ports separate from video routing");
+  }
   const possibleExtensionRoutes = topology.connections.filter(route => route.services.includes("video") &&
     !route.services.includes("av-over-ip") && ["hdbaset-2", "hdbaset-3", "fibre-mm", "fibre-sm"].includes(route.transport));
   const extensionRoutes = possibleExtensionRoutes.filter(route => route.generatedByDiscovery !== true || route.lengthMode === "confirmed");
@@ -538,7 +609,11 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   if (Array.isArray(room.cameraTypes) && room.cameraTypes.some(value => value !== "no-camera-source")) {
     openQuestions.push("Verify camera formats, positions and bridge capacity for every intended destination.");
   }
-  const microphoneFeeds = microphoneFeedCount(room.microphoneCount);
+  const microphoneFeeds = exactCounts.microphones.source === "conflict"
+    ? null
+    : exactCounts.microphones.count !== null
+      ? exactCounts.microphones.count
+      : microphoneFeedCount(room.microphoneCount);
   if (!audioByOthers && (isUc || text(room.microphoneNeeds)) && !/no microphones/.test(lower(room.microphoneNeeds))) {
     slots.push({
       kind: "microphone",
@@ -551,7 +626,7 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
       quantity: 1,
       derivedFrom: [
         text(room.microphoneNeeds) ? `Microphone requirement: ${text(room.microphoneNeeds)}` : "Room is used for calls",
-        microphoneFeeds ? `Microphone feeds captured: ${text(room.microphoneCount)}` : "",
+        microphoneFeeds ? `Microphone feeds captured: ${exactCounts.microphones.exact !== undefined ? exactCounts.microphones.exact : text(room.microphoneCount) || exactCounts.microphones.count}` : "",
       ].filter((line): line is string => Boolean(line)),
       required: Boolean(text(room.microphoneNeeds)) || isUc,
       supply: "wyrestorm",
@@ -577,7 +652,7 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
       ],
       required: true,
       supply: "wyrestorm",
-      match: { tokens: ["amplifier", "dsp"], primaryCategory: ["Audio"] },
+      match: { tokens: ["amplifier", "dsp"], primaryCategory: ["Audio"], excludeTokens: ["microphone", "speakerphone"] },
     });
   }
 
@@ -590,8 +665,10 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   // the matrix/AV-over-IP control role, and treating them as a separate keypad
   // double-counts control in otherwise complete BOMs. Only an explicit touch,
   // keypad, button or panel request earns a control slot here.
+  const modeControlNeeded = divisibleRoom
+    && /presets|modes|layout|routing|touch|keypad|control panel|button/i.test(`${controlNeed} ${listText(room.controlOperations)}`);
   const needsControlSurface = !controlByOthers &&
-    /touch|keypad|button panel|control panel/.test(controlNeed) &&
+    (/touch|keypad|button panel|control panel/.test(controlNeed) || modeControlNeeded) &&
     !/\bnone\b|not required|without control|\bno (?:room |separate |dedicated |physical )?(?:control|touch panel|keypad)\b/i.test(controlNeed);
   if (needsControlSurface) {
     slots.push({
@@ -599,7 +676,10 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
       label: "Room control interface",
       purpose: "Gives the presenter or staff one fixed way to select sources and start the room, so the system is usable without a laptop.",
       quantity: 1,
-      derivedFrom: [`Control requirement: ${text(room.controlNeeds)}`],
+      derivedFrom: [
+        `Control requirement: ${text(room.controlNeeds)}`,
+        ...(divisibleRoom ? ["Divisible room: one control preset and partition-state interlock per separate and combined operating mode"] : []),
+      ],
       required: true,
       supply: "wyrestorm",
       match: { tokens: ["control", "keypad"], excludeTokens: ["networkhd-control", "controller", "avoip-infrastructure"] },

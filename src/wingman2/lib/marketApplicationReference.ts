@@ -3,10 +3,14 @@ import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionReque
 import type { SystemArchitecture, SystemSlotKind } from "./discoverySystemDesign";
 import { NETWORKHD_CONTROLLER_SKU } from "./networkHdAvoipEquivalence";
 import { hdBaseTCheck } from "./avCableLimits";
+import { guestLaptopsUseRoomUsb, wirelessDongleRequested, wirelessPresentationWorkflow } from "./discoveryLaptopConnections";
+import { hasSeparateAndCombinedModes, isMultiWayDivisible } from "./discoveryDivisibleRooms";
 import type { ProjectConnection, ProjectDevice, ProjectTopology } from "./projectTopology";
 
 const DISPLAY_RUN_TRANSPORTS = new Set(["hdbaset-2", "hdbaset-3", "fibre-mm", "fibre-sm"]);
 const DISPLAY_RUN_SERVICES = new Set(["video", "embedded-audio"]);
+const APO_DG2_DISCLAIMER = "APO-DG2 is a dongle accessory, not a standalone receiver.";
+const APO_DG2_DONGLE_OPTION = "APO-DG2 dongles only for the confirmed button workflow";
 
 function carriesOnlyVideo(route: ProjectConnection): boolean {
   return route.services.includes("video")
@@ -48,6 +52,7 @@ export type MarketApplicationReference = {
   networkSeries?: "100" | "500";
   displayMultiview?: boolean;
   integratedMatrixInput?: boolean;
+  coversMirroredOutputs?: boolean;
 };
 
 const networkHd500 = {
@@ -87,21 +92,44 @@ export function marketApplicationReference(
   const directLaptopInput = laptopMethods.includes("byod-usbc-input") || laptopMethods.includes("byod-hdmi-input");
   const isTraining = has("environment", "training") || /training/i.test(String(room.physicalRoomType ?? ""));
   const recordedModes = brief?.topology?.operatingModes ?? [];
-  const splitAndCombined = recordedModes.some(mode => mode.partitionState === "open")
-    && recordedModes.some(mode => mode.partitionState === "closed");
+  const splitAndCombined = hasSeparateAndCombinedModes(recordedModes);
+  const threeWayDivisible = isMultiWayDivisible(recordedModes);
   const has500Video = architecture === "avoip" && has("avoip-profile", "networkhd-500")
     && !has("display-behaviour", "multiview-on-one-output");
-  const wirelessLaptopInput = laptopMethods.includes("byod-wireless-receiver");
+  const wirelessWorkflow = wirelessPresentationWorkflow(room);
+  const wirelessLaptopInput = wirelessWorkflow !== "none";
+  const guestUsbShared = guestLaptopsUseRoomUsb(room);
+  const wirelessDongle = wirelessDongleRequested(room);
+  const wirelessUc = wirelessWorkflow === "uc";
+  const wirelessUnconfirmed = wirelessWorkflow === "unconfirmed";
   const corporateMeeting = has("market", "corporate")
     && ["huddle", "meeting", "boardroom", "executive"].some(environment => has("environment", environment))
     && recordedModes.length === 0 && !has("scale", "divisible-room");
 
-  if (has("market", "corporate") && has500Video && splitAndCombined) {
+  const divisibleMarket = has("market", "corporate") ? "corporate"
+    : has("market", "education") ? "education"
+      : has("market", "hospitality") ? "hospitality"
+        : undefined;
+  if (has500Video && splitAndCombined && divisibleMarket) {
+    const educationDivisible = divisibleMarket === "education";
+    const hospitalityDivisible = divisibleMarket === "hospitality";
+    const divisibleRoomKind = educationDivisible ? "teaching room" : hospitalityDivisible ? "conferencing room" : "meeting room";
     return {
-      title: "Divisible meeting room",
-      source: "WyreStorm Corporate Solutions, PDF page 11",
-      signalPath: "NHD-510-TX brings each room’s sources onto NetworkHD. NHD-500-RX v2 drives the displays. USB devices such as the CAM-210-PTZ use NHD-USB-TRX in Device Mode.",
-      checks: ["Verify which sources, displays and USB hosts are active in each partition mode. Confirm how the operator changes modes and how audio stays isolated with the partition closed."],
+      title: `${threeWayDivisible ? "3-way divisible" : "Divisible"} ${divisibleRoomKind}`,
+      source: educationDivisible
+        ? "WyreStorm Education Solutions, PDF page 12"
+        : hospitalityDivisible
+          ? "WyreStorm Hospitality & Retail Solutions, PDF page 13"
+          : "WyreStorm Corporate Solutions, PDF page 11",
+      signalPath: educationDivisible
+        ? "NHD-510-TX brings each classroom’s USB-C/HDMI laptop sources onto NetworkHD; NHD-500-TX-V2 handles room PC and document-camera inputs where required. NHD-500-RX v2 drives each partition’s display or projector, and CAM-210-PTZ cameras use NHD-USB-TRX in Device Mode."
+        : hospitalityDivisible
+          ? "NHD-510-TX, NHD-500-TX-V2 and NHD-500-IW-TX-V2 bring laptop, room PC and wall-plate sources onto NetworkHD. NHD-500-RX v2 drives each partition’s displays. Use the NetworkHD Touch App with NHD-CTL-PRO-V2 to switch separated and combined modes; keep Dante/audio zones on their own scheduled path."
+          : "NHD-510-TX brings each room’s sources onto NetworkHD (use IDB-300 table connections where required). NHD-500-RX v2 drives each partition’s displays. USB devices such as the CAM-210-PTZ use NHD-USB-TRX in Device Mode.",
+      checks: [
+        `Operating modes recorded: ${recordedModes.map(mode => `${mode.name || mode.id} (${mode.partitionState || "state unknown"})`).join(", ")}. Verify which sources, displays, USB hosts and audio zones are active in each separate partition mode and in every combined mode${threeWayDivisible ? ", including each partition individually for this multi-way room" : ""}.`,
+        "Confirm how the operator changes modes and how partition-state sensing/interlock prevents invalid routes. Choose one control route — free NetworkHD Touch App/NHD-CTL-PRO-V2 for routing, Synergy Flow SYN-CTL-FL10 + SYN-TP10-B for presets and logic, or a named third-party controller — and keep video, USB and audio isolated when partitions are closed.",
+      ],
       preferred: networkHd500,
       networkSeries: "500",
     };
@@ -116,6 +144,63 @@ export function marketApplicationReference(
       checks: ["Verify the PC’s USB assignment and content-share path, the installed display routes and which device handles echo cancellation if the room has a separate audio system."],
       preferred: { matrix: "MX-0804-EDC", camera: "CAM-210-PTZ" },
       integratedMatrixInput: true,
+    };
+  }
+
+  if (corporateMeeting && withinLocalRoutes && directLaptopInput && !wirelessLaptopInput
+    && architecture === "presentation" && displayCount !== undefined && displayCount <= 2
+    && (has("uc-purpose", "no-uc") || guestUsbShared || laptopMethods.includes("byod-usbc-mst"))) {
+    return {
+      title: "Laptop-first meeting room with a presentation switcher",
+      source: "WyreStorm MX-0402-MST-V2 product application",
+      signalPath: "The MX-0402-MST-V2 presentation switcher takes the scheduled HDMI and USB-C visitor inputs, feeds the room display and switches USB host data independently from video. Use USB-C MST for two extended desktops only where the laptop and displays support it, and add extension only where the installed HDMI route needs it. If wireless presentation or wireless UC/BYOM is required, make SW-640L-TX-W the core instead of adding a separate wireless box.",
+      checks: [
+        "Confirm the HDMI/USB-C connector mix, USB-C MST and charging support, installed display route reach and the physical display count. Verify fixed room USB devices (camera, microphone, touch or capture) and host takeover/return; with none, the visiting laptop uses its own devices. USB-C MST is display routing, not USB device switching.",
+        `Confirm whether wireless sharing is presentation-only or wireless UC/BYOM. ${APO_DG2_DISCLAIMER} Pair APO-DG2 with a compatible wireless core such as SW-640L-TX-W.`,
+      ],
+      preferred: { "presentation-core": "MX-0402-MST-V2" },
+    };
+  }
+
+  if (corporateMeeting && withinLocalRoutes && wirelessLaptopInput && directLaptopInput
+    && architecture === "presentation" && displayCount === 1 && sourceCount === 2
+    && has("uc-purpose", "no-uc") && !guestUsbShared && !wirelessUnconfirmed && !wirelessDongle) {
+    return {
+      title: "Small meeting room with wired sharing and casting",
+      source: "WyreStorm SW-220-TX-W huddle room application",
+      signalPath: "Local sources connect at the switcher and the selected picture goes to the room display. Wireless guests cast to the switcher. No fixed room USB peripherals are assumed to be shared with visiting laptops.",
+      checks: ["Verify the required casting protocols and guest network access, the wired input mix, the display format and that wireless sharing is presentation-only; wireless UC/BYOM or fixed room USB devices need a different wireless host core."],
+      preferred: { "presentation-core": "SW-220-TX-W" },
+    };
+  }
+
+  if (corporateMeeting && withinLocalRoutes && wirelessLaptopInput && directLaptopInput
+    && ((architecture === "presentation" && displayCount !== undefined && displayCount <= 2)
+      || (architecture === "distribution" && twoDisplays))) {
+    const mirroredOutputs = architecture === "distribution";
+    const displayTarget = mirroredOutputs ? "both displays in mirrored mode" : "the room display";
+    return {
+      title: wirelessUc
+        ? "Meeting room with wireless UC (BYOM) and wired sharing"
+        : wirelessUnconfirmed
+          ? "Meeting room with wired and wireless sharing (confirm UC/BYOM)"
+          : "Meeting room with wired and wireless presentation",
+      source: "WyreStorm SW-640L-TX-W product application",
+      signalPath: wirelessUc
+        ? `SW-640L-TX-W accepts wired presenters and is the wireless host core for room USB peripherals${wirelessDongle ? `; add ${APO_DG2_DONGLE_OPTION}` : ""}. It drives ${displayTarget} and switches the room camera, microphone or speakers to the selected host. ${APO_DG2_DISCLAIMER}`
+        : wirelessUnconfirmed
+          ? `SW-640L-TX-W accepts wired and wireless presenters and drives ${displayTarget}. Confirm whether wireless sharing is presentation-only or wireless UC/BYOM (visitor laptop uses room camera, microphone or speakers) before fixing the USB path and dongle choice; ${APO_DG2_DISCLAIMER}`
+          : `SW-640L-TX-W accepts wired and wireless presenters and drives ${displayTarget}${wirelessDongle ? `; add ${APO_DG2_DONGLE_OPTION}` : ""}. No fixed room USB devices are assumed unless Discovery confirms the visitor laptop uses them.`,
+      checks: [
+        wirelessUc
+          ? `Confirm which fixed room USB devices the visiting laptop uses, USB 3.x bandwidth and host takeover/return, and verify APO-DG2 compatibility with SW-640L-TX-W where dongles are requested. ${APO_DG2_DISCLAIMER}`
+          : wirelessUnconfirmed
+            ? "Confirm wireless sharing is presentation-only or wireless UC/BYOM using room camera, microphone or speakers, then design the switched USB/BYOM path and APO-DG2 dongle compatibility with SW-640L-TX-W where required."
+            : "Confirm wireless sharing is presentation-only; if the visitor laptop must use room camera, microphone or speakers, design the switched USB/BYOM path and APO-DG2 dongle compatibility with SW-640L-TX-W.",
+        "Verify the wired input mix, display format/count and whether the outputs feed separate displays or mirror the same picture.",
+      ],
+      preferred: { "presentation-core": "SW-640L-TX-W" },
+      ...(mirroredOutputs ? { coversMirroredOutputs: true } : {}),
     };
   }
 
@@ -142,9 +227,75 @@ export function marketApplicationReference(
     };
   }
 
+  if (corporateMeeting && withinLocalRoutes && architecture === "matrix"
+    && twoDisplays && noMoreThanFourSources && directLaptopInput
+    && has("display-behaviour", "independent-routing-per-display")
+    && !has("display-behaviour", "multiview-on-one-output")) {
+    return {
+      title: wirelessLaptopInput ? "Dual-display meeting room with wired and wireless sharing" : "Wired dual-display meeting room",
+      source: `WyreStorm Corporate Solutions, PDF page ${wirelessLaptopInput ? 8 : 7}`,
+      signalPath: wirelessLaptopInput
+        ? `SW-640L-TX-W accepts wired and wireless presenters${wirelessUc ? " and is the wireless host core for room USB peripherals, switching the room camera, microphone or speakers to the selected host" : ""}${wirelessDongle ? `; add ${APO_DG2_DONGLE_OPTION}` : ""}. Verify its two display paths and how the selected host gets the room USB peripherals. ${APO_DG2_DISCLAIMER}`
+        : "The MX-0402-MST v2 takes local USB-C and HDMI sources (2 HDMI + 2 USB-C) and feeds two displays, with separate USB host switching and USB-C MST for two extended desktops where the laptop and displays support it. A room host or visiting laptop can own conferencing only where the switched USB path supports it.",
+      checks: [
+        "Check the physical input mix, the two display routes and the laptop’s USB-C MST/dual-video mode and charging if required. Verify which host owns each USB peripheral, whether fixed room USB devices are shared, and how content reaches the call. USB-C MST is display routing, not USB device switching.",
+      ],
+      preferred: { matrix: wirelessLaptopInput ? "SW-640L-TX-W" : "MX-0402-MST-V2" },
+      integratedMatrixInput: true,
+    };
+  }
+
+  if (has("market", "education") && has("environment", "classroom") && withinLocalRoutes
+    && wirelessLaptopInput && directLaptopInput) {
+    const classroomTitle = wirelessUc
+      ? "Classroom with wireless UC and wired sharing"
+      : wirelessUnconfirmed
+        ? "Classroom with wired and wireless sharing (confirm UC/BYOM)"
+        : "Classroom with wired and wireless presentation";
+    const classroomSignalPath = wirelessUc
+      ? `SW-640L-TX-W accepts wired HDMI/USB-C and wireless presenters${wirelessDongle ? `, with ${APO_DG2_DONGLE_OPTION}` : ""}; it supports up to four-source multiview on one screen, dual display outputs and USB 3.0 device/host switching so the selected host gets the room camera and speakerphone. ${APO_DG2_DISCLAIMER}`
+      : wirelessUnconfirmed
+        ? `SW-640L-TX-W accepts wired HDMI/USB-C and wireless presenters and supports up to four-source multiview, dual display outputs and USB 3.0 device switching. Confirm whether wireless sharing is presentation-only or wireless UC/BYOM using the room camera or speakerphone before fixing the USB path and dongle choice; ${APO_DG2_DISCLAIMER}`
+        : `SW-640L-TX-W accepts wired HDMI/USB-C and wireless presenters${wirelessDongle ? `, with ${APO_DG2_DONGLE_OPTION}` : ""}; it supports up to four-source multiview, dual display outputs and USB 3.0 device switching. ${APO_DG2_DISCLAIMER}`;
+    const classroomChecks = [
+      `Confirm the 2 HDMI + 2 USB-C input mix, USB 3.x camera/speakerphone bandwidth and host takeover/return${architecture === "matrix" || architecture === "distribution" ? ", and whether the two displays mirror or route independently" : " and the display route"}.`,
+      `Confirm AirPlay/Miracast/dongle policy, guest network access and whether wireless sharing is presentation-only or wireless UC/BYOM using room camera, microphone or speakers; ${APO_DG2_DISCLAIMER}`,
+    ];
+    if (architecture === "matrix" && twoDisplays && noMoreThanFourSources
+      && has("display-behaviour", "independent-routing-per-display")) {
+      return {
+        title: classroomTitle,
+        source: "WyreStorm Education Solutions, PDF page 9",
+        signalPath: classroomSignalPath,
+        checks: classroomChecks,
+        preferred: { matrix: "SW-640L-TX-W" },
+        integratedMatrixInput: true,
+      };
+    }
+    if (architecture === "distribution" && twoDisplays) {
+      return {
+        title: classroomTitle,
+        source: "WyreStorm Education Solutions, PDF page 9",
+        signalPath: `${classroomSignalPath} Both displays show the same selected picture from the dual HDMI outputs, so no separate splitter is required.`,
+        checks: classroomChecks,
+        preferred: { "presentation-core": "SW-640L-TX-W" },
+        coversMirroredOutputs: true,
+      };
+    }
+    if (architecture === "presentation" && displayCount === 1 && (sourceCount === undefined || sourceCount <= 4)) {
+      return {
+        title: classroomTitle,
+        source: "WyreStorm Education Solutions, PDF page 9",
+        signalPath: classroomSignalPath,
+        checks: classroomChecks,
+        preferred: { "presentation-core": "SW-640L-TX-W" },
+      };
+    }
+  }
+
   if (has("market", "education") && has("environment", "classroom") && architecture === "matrix"
     && withinLocalRoutes && twoDisplays && noMoreThanFourSources
-    && directLaptopInput && has("uc-platform", "microsoft-teams-room") && has("mtr-av-integration", "mtr-feed-to-av-only")
+    && directLaptopInput && !wirelessLaptopInput && has("uc-platform", "microsoft-teams-room") && has("mtr-av-integration", "mtr-feed-to-av-only")
     && has("uc-camera", "fixed-usb-camera") && values(answers["uc-camera"]).length === 1
     && (exactCount(room.cameraCount) === 1 || has("uc-camera-count", "one-camera"))) {
     return {

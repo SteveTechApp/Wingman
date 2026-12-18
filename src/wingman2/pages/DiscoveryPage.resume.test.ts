@@ -36,8 +36,9 @@ describe("existing Discovery resume warning", () => {
     // The dashboard/project-card resume links land on `?resume=project&interview=1`;
     // the page must open straight into the interview and treat the visit as intentional
     // (no existing-discovery warning), so the interview resumes at the first open question.
-    expect(source).toContain('searchParams.get("interview") === "1"');
-    expect(source).toContain('searchParams.get("interview") === "1"');
+    expect(source).toContain('const interviewRequested = searchParams.get("interview") === "1";');
+    expect(source).toContain("const hasIntentionalDiscoveryEntry = interviewRequested || hasDiscoveryEntryIntent;");
+    expect(source).toContain("() => interviewRequested,");
   });
 });
 

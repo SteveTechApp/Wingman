@@ -219,10 +219,12 @@ export function matchSpokenAnswer(
 
   const scores = profiles.map((profile) => {
     let score = 0;
+    let phraseScore = 0;
     const matchedKeywords: string[] = [];
     profile.phrases.forEach((phrase) => {
       if (text.includes(phrase.text)) {
         score += phrase.weight;
+        phraseScore += phrase.weight;
         matchedKeywords.push(phrase.text);
       }
     });
@@ -233,7 +235,7 @@ export function matchSpokenAnswer(
         matchedKeywords.push(keyword);
       }
     });
-    return { value: profile.value, score, matchedKeywords };
+    return { value: profile.value, score, phraseScore, matchedKeywords };
   });
 
   const unknownHints = unknownPhrasesFor(lang).some((phrase) =>
@@ -273,8 +275,8 @@ export function matchSpokenAnswer(
     const top = selected[0];
     if (top.value.startsWith("no-") || isGuidedUncertaintyOption(top.value)) {
       selected = [top];
-    } else if (top.score >= 3) {
-      selected = selected.filter((entry) => entry.score >= 3);
+    } else if (top.phraseScore >= 3) {
+      selected = selected.filter((entry) => entry.phraseScore >= 3);
     }
   }
 

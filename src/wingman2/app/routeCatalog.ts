@@ -116,7 +116,21 @@ export const routeCatalogByKey = Object.fromEntries(
   routeCatalog.map((route) => [route.key, route]),
 ) as Record<WingmanRouteKey, WingmanRoute>;
 
-export const SIMPLIFIED_DISCOVERY_LABEL = "Build a Room";
+export const GUIDED_ROUTE_LABELS = {
+  discovery: "Build a Room",
+  ingest: "Decode a request",
+  compare: "Compare a competitor",
+  productFinder: "Find one product",
+} as const satisfies Partial<Record<WingmanRouteKey, string>>;
+
+type GuidedRouteKey = keyof typeof GUIDED_ROUTE_LABELS;
+
+/** The name a rep followed from Simplified Home, where the route's own label differs. */
+export function guidedRouteLabel(key: WingmanRouteKey): string | undefined {
+  return key in GUIDED_ROUTE_LABELS ? GUIDED_ROUTE_LABELS[key as GuidedRouteKey] : undefined;
+}
+
+export const SIMPLIFIED_DISCOVERY_LABEL = GUIDED_ROUTE_LABELS.discovery;
 
 export const consolidatedPrimaryNavKeys = [
   "dashboard",

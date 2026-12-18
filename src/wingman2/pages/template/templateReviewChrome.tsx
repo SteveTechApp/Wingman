@@ -1,14 +1,13 @@
 import type { TemplateBomRow } from "../../lib/roomTemplates";
 import { canonicalManufacturerName, isWyreStormManufacturer } from "../../lib/equipmentLibrary";
-import { TEMPLATE_DESIGN_STEP_PARAM } from "../../lib/templateDesignStep";
+import { TEMPLATE_DESIGN_STEP_PARAM, type TemplateDesignStep } from "../../lib/templateDesignStep";
 
 export const tabs = ["Room design", "Drawings", "Proposal"] as const;
 export type Tab = (typeof tabs)[number];
 export const tabId = (tab: Tab) => tab.toLowerCase().replaceAll(" ", "-");
 export const drawingViews = [
   { id: "native", label: "System schematic" },
-  { id: "generated", label: "Equipment block diagram" },
-  { id: "excalidraw", label: "Reference diagram" },
+  { id: "room", label: "3D room model" },
 ] as const;
 
 export function normalizeProductIdentity(row: TemplateBomRow): TemplateBomRow {
@@ -33,9 +32,9 @@ export function templateTabSearch(search: URLSearchParams, tab: Tab, preIssueSta
 }
 
 export function TemplateStepActions({ designStep, onChooseTab, onChooseStep }: {
-  designStep: "brief" | "schedule" | "review";
+  designStep: TemplateDesignStep;
   onChooseTab: (tab: Tab) => void;
-  onChooseStep: (step: "brief" | "schedule" | "review") => void;
+  onChooseStep: (step: TemplateDesignStep) => void;
 }) {
   return <div className="wm-review-step-actions">
     {designStep !== "brief" && <button type="button" onClick={() => onChooseStep(designStep === "review" ? "schedule" : "brief")}>Previous step</button>}

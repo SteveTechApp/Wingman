@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { GovernedDataBadge, governedBadgeMeta, weakestLinkTier } from "./GovernedDataBadge";
+import {
+  CATALOGUE_GROUNDED_STORY_LABEL,
+  resolveProductEvidenceStatus,
+} from "../lib/productEvidenceFreshness";
 
 // The governed badge is shared by the Compare, Product Pitch and Catalog pages
 // so every product card tells the same data-tier story. These tiers are the
@@ -30,6 +34,60 @@ describe("GovernedDataBadge", () => {
     expect(container.textContent).toContain("Verified governed data");
     expect(container.querySelector(".compare-native-governance-badge.is-verified")).toBeTruthy();
     expect(getByTitle("Data source: Verified governed data")).toBeTruthy();
+    expect(container.querySelector(".compare-native-governance-evidence")).toBeNull();
+  });
+
+  it("shows the evidence check date and keeps the canonical tier wording", () => {
+    const now = new Date("2026-12-18T12:00:00Z");
+    const evidence = resolveProductEvidenceStatus({
+      profile: {
+        sku: "SW-TEST",
+        status: "verified",
+        verifiedBy: "Alex Reviewer",
+        evidence: [{ reviewedOn: "2026-11-01", sourceUrl: "https://example.test/sw-test" }],
+      },
+      now,
+    });
+    const { container } = render(<GovernedDataBadge tier="verified-profile" evidence={evidence} />);
+    const badge = container.querySelector(".compare-native-governance-badge");
+    const note = container.querySelector(".compare-native-governance-evidence");
+    expect(badge?.textContent).toBe("Verified governed data");
+    expect(badge?.className).toContain("is-verified");
+    expect(note?.textContent).toBe("Verified · checked 2026-11-01");
+    expect(note?.getAttribute("data-evidence-state")).toBe("verified-current");
+    expect(note?.getAttribute("title")).toContain("Human-confirmed by Alex Reviewer");
+    expect(note?.getAttribute("title")).toContain("https://example.test/sw-test");
+    expect(container.querySelector(".compare-native-governance-story")).toBeNull();
+  });
+
+  it("adds a visible catalogue-grounded story marker without replacing the tier badge", () => {
+    const evidence = resolveProductEvidenceStatus({
+      profile: {
+        sku: "SW-TEST",
+        status: "verified",
+        verifiedBy: "Alex Reviewer",
+        evidence: [{ reviewedOn: "2026-11-01" }],
+      },
+      story: { provenance: "catalogue-grounded" },
+      now: new Date("2026-12-18T12:00:00Z"),
+    });
+    const { container } = render(<GovernedDataBadge tier="verified-profile" evidence={evidence} />);
+    expect(container.querySelector(".compare-native-governance-badge")?.textContent).toBe("Verified governed data");
+    expect(container.querySelector(".compare-native-governance-evidence")?.textContent).toBe("Verified · checked 2026-11-01");
+    const story = container.querySelector(".compare-native-governance-story");
+    expect(story?.textContent).toBe(CATALOGUE_GROUNDED_STORY_LABEL);
+    expect(story?.getAttribute("data-evidence-story")).toBe("catalogue-grounded");
+  });
+
+  it("does not duplicate the story marker when the technical status already names it", () => {
+    const evidence = resolveProductEvidenceStatus({
+      story: { provenance: "catalogue-grounded" },
+      now: new Date("2026-12-18T12:00:00Z"),
+    });
+    const { container } = render(<GovernedDataBadge tier="missing" evidence={evidence} />);
+    expect(container.querySelectorAll("[data-evidence-story='catalogue-grounded']")).toHaveLength(1);
+    expect(container.querySelector(".compare-native-governance-story")).toBeNull();
+    expect(container.querySelector(".compare-native-governance-evidence")?.textContent).toBe("Catalogue-grounded · not yet spot-checked");
   });
 });
 

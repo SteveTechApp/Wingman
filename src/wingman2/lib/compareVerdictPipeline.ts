@@ -73,6 +73,8 @@ export type ScoredCandidate = {
   blockers: string[];
   dependencies: string[];
   outcomeLabel: string;
+  /** Evidence or fixes that would raise this verdict (empty for GOOD MATCH). */
+  raiseVerdict?: string[];
   requirements?: RigorousMatch["decision"]["requirements"];
   necessaryCoverage?: RigorousMatch["decision"]["necessaryCoverage"];
   evidenceCompleteness?: number;
@@ -102,6 +104,7 @@ export function isStandaloneHdbasetEndpoint(domain: string, role: string, identi
 export function requiresHdbasetKit(profile: PipelineCompetitorProfile): boolean {
   const spec = profile.resolvedSpec;
   return !!spec && !spec.features?.receiverKit
+    && !(spec.technology?.vendorTechnology === "Extron DTP" && spec.transport !== "HDBaseT")
     && isStandaloneHdbasetEndpoint(spec.domain ?? "", spec.role || profile.role, [profile.sku, spec.title, profile.role].join(" "));
 }
 

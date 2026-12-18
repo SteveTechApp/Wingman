@@ -142,6 +142,24 @@ describe("product pitch governed-coverage render", () => {
     // The verified badge sits directly above the trail.
     const badge = screen.getByText("Verified governed data");
     expect(badge.className).toContain("is-verified");
+    const evidence = document.querySelector(".compare-native-governance-evidence");
+    expect(evidence?.textContent).toMatch(/^Verified · /);
+  });
+
+  it("shows review-required age and the catalogue-grounded story marker in the workspace", async () => {
+    render(
+      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=M4300-XSM4324CS-24X"]}>
+        <ProductPitchPage />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole("heading", { name: "M4300-XSM4324CS-24X", level: 1 });
+    const badge = document.querySelector(".compare-native-governance-badge");
+    expect(badge?.textContent).toContain("Official data - review required");
+    const evidence = document.querySelector(".compare-native-governance-evidence");
+    expect(evidence?.textContent).toMatch(/^Review required · /);
+    const story = document.querySelector(".compare-native-governance-story");
+    expect(story?.textContent).toBe("Catalogue-grounded story — not yet spot-checked");
   });
 
   it("renders the reviewer trail on a verified result row with its evidence link", async () => {
@@ -152,17 +170,24 @@ describe("product pitch governed-coverage render", () => {
     );
 
     const input = await screen.findByLabelText("Search products");
-    fireEvent.change(input, { target: { value: "MX-0808-SCL" } });
+    fireEvent.change(input, { target: { value: "MX-0808-SCL-V2" } });
 
+    // Wait for the searched row itself: prelude cards from recently viewed
+    // products can satisfy a generic "any result card" wait before the
+    // debounced search results arrive.
     await waitFor(
       () => {
-        expect(document.querySelectorAll(".wm-product-pitch-result-card").length).toBeGreaterThan(0);
+        expect(
+          Array.from(document.querySelectorAll(".wm-product-pitch-result-card")).some((candidate) =>
+            candidate.querySelector(".wm-product-pitch-result-sku")?.textContent?.trim() === "MX-0808-SCL-V2",
+          ),
+        ).toBe(true);
       },
       { timeout: 5000 },
     );
 
     const row = Array.from(document.querySelectorAll(".wm-product-pitch-result-card")).find((candidate) =>
-      candidate.querySelector(".wm-product-pitch-result-sku")?.textContent?.includes("MX-0808-SCL"),
+      candidate.querySelector(".wm-product-pitch-result-sku")?.textContent?.trim() === "MX-0808-SCL-V2",
     );
     expect(row).toBeDefined();
 
@@ -171,7 +196,7 @@ describe("product pitch governed-coverage render", () => {
     expect(row!.tagName.toLowerCase()).toBe("div");
     expect(row!.querySelector("button")).toBeNull();
     const openLink = row!.querySelector("a.wm-product-pitch-result-name");
-    expect(openLink?.getAttribute("href")).toContain("sku=MX-0808-SCL");
+    expect(openLink?.getAttribute("href")).toContain("sku=MX-0808-SCL-V2");
 
     // The same reviewer trail as the workspace hero: who, which fields, source.
     const trail = row!.querySelector(".wm-governed-reviewer-trail");
@@ -179,7 +204,7 @@ describe("product pitch governed-coverage render", () => {
     expect(trail!.textContent).toContain("Confirmed by Steve Goodwin · 2026-08-16");
     expect(trail!.textContent).toContain("Max resolution · Routed I/O · Power");
     const evidenceLink = trail!.querySelector("a");
-    expect(evidenceLink?.getAttribute("href")).toBe("https://www.wyrestorm.com/product/mx-0808-scl/");
+    expect(evidenceLink?.getAttribute("href")).toBe("https://www.wyrestorm.com/product/mx-0808-scl-v2/");
   });
 
   it("renders the product workspace header badge at the honest official tier", async () => {

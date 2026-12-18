@@ -8,6 +8,7 @@ import type {
 } from "../data/projectStore";
 import { projectTopologyEvidenceLines } from "./projectTopologyReview";
 import { discoveryNetworkDistributionExcluded, isNetworkDistributionProduct } from "./discoveryNetworkScope";
+import { currentResultRevision } from "./resultRevisionLock";
 
 const ROLE_DEFINITIONS: Array<{ role: StoredDesignRoleCoverage["role"]; label: string; patterns: RegExp }> = [
   { role: "source", label: "Sources and source connections", patterns: /source|laptop|camera|player|input|transmit|encoder|tx\b/i },
@@ -144,7 +145,7 @@ export function compileDesignProposal(project: StoredProject, compiledAt = new D
     ...(roomDecision?.verifyOnSite ?? []).map((item) => `Confirm on site: ${item}`),
     ...((roomDecision?.unresolved.length ?? 0) > 0 ? [`Room type still needs confirmation between: ${roomDecision?.unresolved.join(", ")}.`] : []),
   ];
-  const draft: StoredDesignProposalRevision = { schemaVersion: 1, revisionId: "", contentHash: "", projectId: project.id, projectName: project.name, compiledAt, customerRequirement, interpretedRequirement: requirements.map((item) => item.interpretation).join(" · ") || "Wingman cannot interpret the requirement yet.", architecture, requirements, roleCoverage: coverage, productOverviews: products, assumptions: unique([...(project.proposal?.assumptions ?? []), ...decisionAssumptions]), blockers, warnings: unique([...warnings, ...decisionWarnings]), canIssue: blockers.length === 0 };
+  const draft: StoredDesignProposalRevision = { schemaVersion: 1, revisionId: "", contentHash: "", projectId: project.id, projectName: project.name, sourceRevision: currentResultRevision(project.discoveryBrief, project), compiledAt, customerRequirement, interpretedRequirement: requirements.map((item) => item.interpretation).join(" · ") || "Wingman cannot interpret the requirement yet.", architecture, requirements, roleCoverage: coverage, productOverviews: products, assumptions: unique([...(project.proposal?.assumptions ?? []), ...decisionAssumptions]), blockers, warnings: unique([...warnings, ...decisionWarnings]), canIssue: blockers.length === 0 };
   const topology = project.discoveryBrief?.topology;
   if (topology?.connections.some((route) => route.generatedByDiscovery === false)) {
     draft.recordedCableRoutes = projectTopologyEvidenceLines(topology);
@@ -168,7 +169,7 @@ export function withRefreshedDesignRevision(project: StoredProject, compiledAt =
       ...project.proposal,
       designRevision,
       ...(project.proposal.approvalStatus === "approved" && !approvalStillMatches
-        ? { approvalStatus: "draft" as const, approvedBy: undefined, approvedAt: undefined, approvedRevisionHash: undefined, approvalComments: "Approval cleared because the design changed." }
+        ? { approvalStatus: "draft" as const, approvedBy: undefined, approvedAt: undefined, approvedRevisionHash: undefined, approvalRevision: undefined, approvalComments: "Approval cleared because the design changed." }
         : {}),
     },
     updatedAt: compiledAt,

@@ -1,6 +1,6 @@
 import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 import { startingPointRequirements, wallStartingPointBrief } from "./wallStartingPoints";
-import { wallUsesFloatingWindows, wallWindowKeys } from "./wallWindowPlan";
+import { wallWindowKeys } from "./wallWindowPlan";
 import { wallSourceSamples } from "./wallSourceSamples";
 
 /**
@@ -49,7 +49,8 @@ function decodePlanDigits(digits: string): number {
 
 /** Seven URL-safe characters per slot hold the source, layer and four integer percentages. */
 function packFloatingWindowPlan(brief: WallRequirements): string | undefined {
-  if ((!brief.windowPositions && !brief.windowLayers) || !wallUsesFloatingWindows(brief)) return undefined;
+  // Preserve authored positions even if the saved design no longer qualifies.
+  if ((!brief.windowPositions && !brief.windowLayers) || brief.customMode !== "floating") return undefined;
   // Older and hand-authored positions may use fractional percentages.
   if (Object.values(brief.windowPositions ?? {}).some(position => !position.every(Number.isInteger))) return undefined;
   return Array.from(wallWindowKeys(brief), key => {

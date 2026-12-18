@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DISCOVERY_MARKETS } from "../pages/discovery/discoveryMarketContext";
-import { getDiscoveryRoomGuide } from "../pages/discovery/discoveryRoomGuide";
+import { designWorkflows, getDiscoveryRoomGuide, getDiscoveryRoomGuideAlternatives } from "../pages/discovery/discoveryRoomGuide";
 import { DISPLAY_ROLES, SOURCE_FAMILIES } from "./roomRoleVocabulary";
 import { roomTemplates } from "./roomTemplates";
-import { ROOM_FACTS, SPACE_CAPABILITIES, spaceExpectation, spaceExpectationFit } from "./spaceExpectations";
+import { DESIGNS_WITHOUT_SPACE, ROOM_FACTS, SPACE_CAPABILITIES, spaceExpectation, spaceExpectationFit } from "./spaceExpectations";
 
 const spaceKeys = Object.keys(ROOM_FACTS).filter((key) => key.includes("/"));
 const designKeys = Object.keys(ROOM_FACTS).filter((key) => !key.includes("/"));
@@ -105,6 +105,22 @@ describe("space expectations", () => {
     expect(undeclared).toEqual([]);
   });
 
+  it("names every reference design no space reaches", () => {
+    const reachable = new Set<string>();
+    for (const market of DISCOVERY_MARKETS) {
+      for (const environment of market.environments) {
+        const guide = getDiscoveryRoomGuide(market.id, environment.id);
+        if (guide) reachable.add(guide.template.id);
+        for (const alternative of getDiscoveryRoomGuideAlternatives(market.id, environment.id)) reachable.add(alternative.template.id);
+      }
+    }
+    const unidentified = roomTemplates
+      .filter((template) => !reachable.has(template.id) && !DESIGNS_WITHOUT_SPACE.includes(template.id))
+      .map((template) => template.id);
+    const stale = DESIGNS_WITHOUT_SPACE.filter((id) => reachable.has(id) || !roomTemplates.some((template) => template.id === id));
+    expect({ unidentified, stale }).toEqual({ unidentified: [], stale: [] });
+  });
+
   it("starts the meeting walk from the second design once a rep picks it", () => {
     const primary = getDiscoveryRoomGuide("corporate", "meeting")!;
     const chosen = getDiscoveryRoomGuide("corporate", "meeting", "corporate-boardroom-laptop-first-matrix")!;
@@ -113,6 +129,7 @@ describe("space expectations", () => {
     const outputs = chosen.template.concept?.outputs ?? [];
     expect(outputs.reduce((total, output) => total + output[1], 0)).toBe(2);
   });
+
   it("changes the meeting questions once a rep picks the laptop-first design", () => {
     const primary = getDiscoveryRoomGuide("corporate", "meeting")!;
     const chosen = getDiscoveryRoomGuide("corporate", "meeting", "corporate-boardroom-laptop-first-matrix")!;
@@ -123,4 +140,34 @@ describe("space expectations", () => {
     expect(primary.questions[key]?.options).toContain("room-pc-uc-source");
   });
 
+  // A switched USB host can serve two laptops, so only a named room computer
+  // makes the answer one the schedule has to carry.
+  const roomComputerOptions = /^(room-pc-uc-source|room-pc-uc)$/;
+  const namesComputer = /comput|room pc|\bpc\b|uc appliance/i;
+  const saysNoRoomComputer = /no room computer/i;
+
+  it("offers no room computer on a design whose schedule lists none", () => {
+    const problems: string[] = [];
+    for (const key of spaceKeys) {
+      const [marketId, environmentId] = key.split("/") as [string, string];
+      const primary = getDiscoveryRoomGuide(marketId, environmentId);
+      const guides = [...(primary ? [primary] : []), ...getDiscoveryRoomGuideAlternatives(marketId, environmentId)];
+      for (const guide of guides) {
+        const { template } = guide;
+        const hasComputer = (template.concept?.sources ?? []).some((source) => namesComputer.test(String(source[0])))
+          || template.bom.some((row) => namesComputer.test(row.description));
+        if (hasComputer) continue;
+        const offered = [
+          ...(guide.questions["source-device-workflows"]?.options ?? []),
+          ...(guide.questions.usb?.options ?? []),
+        ].filter((option) => roomComputerOptions.test(option));
+        if (offered.length) problems.push(`${template.id}: offers ${offered.join(", ")} but lists no computer`);
+        const guidance = designWorkflows[template.id];
+        if (guidance && !Object.values(guidance).some((entry) => saysNoRoomComputer.test(entry.typical))) {
+          problems.push(`${template.id}: the guidance does not say the design has no room computer`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
 });

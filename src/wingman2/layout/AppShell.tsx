@@ -3,9 +3,18 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { Database, Menu, Plus, X, CheckCircle } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useUiMode } from "../data/uiMode";
+import {
+  HELP_CONTROL_ARIA_LABEL,
+  HELP_CONTROL_LABEL,
+  HELP_CONTROL_TITLE,
+  NAVIGATION_CLOSE_LABEL,
+  NAVIGATION_MENU_LABEL,
+  NAVIGATION_OPEN_LABEL,
+} from "../app/appLabels";
 
 import {
   consolidatedPrimaryNavKeys,
+  guidedRouteLabel,
   primarySectionForRoute,
   routeByPath,
   routeCatalog,
@@ -14,6 +23,7 @@ import {
   type WingmanRouteKey,
 } from "../app/routeCatalog";
 import { UiModeToggle } from "../components/UiModeToggle";
+import { WingmanGuruLauncher } from "../components/WingmanGuruLauncher";
 import { WingmanViewportFitControl } from "../components/WingmanViewportFitControl";
 import { FeatureJourneyStrip } from "../components/FeatureJourneyStrip";
 import {
@@ -210,6 +220,30 @@ export function AppShell({ children }: AppShellProps) {
   const [guruMounted, setGuruMounted] = useState(false);
   const [guruSeedPrompt, setGuruSeedPrompt] = useState<string | null>(null);
   const guruTrigger = useRef<HTMLElement | null>(null);
+  const closeGuru = useCallback(() => {
+    setGuruOpen(false);
+    const trigger = guruTrigger.current;
+    guruTrigger.current = null;
+    if (!trigger) return;
+
+    const restoreFocus = () => {
+      if (trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+        return;
+      }
+      if (trigger.id === "wingman-guru-launcher") {
+        document.getElementById("wingman-guru-launcher")?.focus({ preventScroll: true });
+      }
+    };
+
+    if (trigger.isConnected) {
+      restoreFocus();
+    } else {
+      // The floating launcher unmounts while its drawer is open. Wait for its
+      // replacement to render, then return focus to it.
+      window.requestAnimationFrame(restoreFocus);
+    }
+  }, []);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navButton = useRef<HTMLButtonElement>(null);
   const focusedMenu = useRef<HTMLDivElement>(null);
@@ -226,8 +260,8 @@ export function AppShell({ children }: AppShellProps) {
   const { isGuided } = useUiMode();
   const isGuidedHome = isGuided && activeRoute?.key === "dashboard";
   const isDataManagerRoute = location.pathname.includes("/admin/data-manager");
-  const activeLabel = isDataManagerRoute ? "Data Manager"
-    : isGuided && activeRoute?.key === "discovery" ? SIMPLIFIED_DISCOVERY_LABEL : activeRoute?.label ?? "Home";
+  const guidedLabel = isGuided && activeRoute ? guidedRouteLabel(activeRoute.key) : undefined;
+  const activeLabel = isDataManagerRoute ? "Data Manager" : guidedLabel ?? activeRoute?.label ?? "Home";
   const activeSummary = isDataManagerRoute ? "Governed product intelligence" : activeRoute?.summary ?? "WyreStorm technical sales workspace.";
   const activeRouteClass = isDataManagerRoute ? "wm-route-data-manager" : activeRoute ? `wm-route-${activeRoute.segment}` : "wm-route-dashboard";
   const guruSupportCue = activeRoute ? GURU_SUPPORT_BY_ROUTE[activeRoute.key] : undefined;
@@ -397,7 +431,7 @@ export function AppShell({ children }: AppShellProps) {
   const onNavigationClick = isGuided ? closeFocusedMenu : undefined;
   const navigation = (
     <>
-        <nav className={`wingman-nav ${isGuided ? "wingman-nav--guided" : ""}`} aria-label="Wingman navigation">
+        <nav className={`wingman-nav ${isGuided ? "wingman-nav--guided" : ""}`} aria-label={NAVIGATION_MENU_LABEL}>
           {primaryNav.map(({ path, navLabel, icon: Icon, summary, key }) => (
             <NavLink
               key={path}
@@ -446,8 +480,8 @@ export function AppShell({ children }: AppShellProps) {
           <NavLink to={routeCatalogByKey.profile.path} onClick={onNavigationClick} title="Account and workspace settings" aria-label="Settings" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
             Settings
           </NavLink>
-          <NavLink to={routeCatalogByKey.help.path} onClick={onNavigationClick} title="How Wingman works, step by step" aria-label="Help: how Wingman works, step by step" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
-            Help
+          <NavLink to={routeCatalogByKey.help.path} onClick={onNavigationClick} title={HELP_CONTROL_TITLE} aria-label={HELP_CONTROL_ARIA_LABEL} className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
+            {HELP_CONTROL_LABEL}
           </NavLink>
           <NavLink to={routeCatalogByKey.terms.path} onClick={onNavigationClick} title="Terms & legal disclaimer" aria-label="Terms and legal disclaimer" className={({ isActive }) => ["wingman-sidebar-footer-link", isActive ? "wingman-sidebar-footer-link-active" : ""].filter(Boolean).join(" ")}>
             Terms &amp; legal
@@ -462,7 +496,7 @@ export function AppShell({ children }: AppShellProps) {
       type="button"
       className="wingman-mobile-nav-button"
       onClick={() => setMobileNavOpen((current) => !current)}
-      aria-label={mobileNavOpen ? "Close Wingman navigation" : "Open Wingman navigation"}
+      aria-label={mobileNavOpen ? NAVIGATION_CLOSE_LABEL : NAVIGATION_OPEN_LABEL}
       aria-expanded={mobileNavOpen}
       aria-controls={!isGuided || mobileNavOpen ? navigationPanelId : undefined}
     >
@@ -577,6 +611,20 @@ export function AppShell({ children }: AppShellProps) {
             {activeRoute ? <FeatureJourneyStrip routeKey={activeRoute.key} context={{ projectId: guruActivityContext.project?.id, sku: activeRoute.key === "compare" ? new URLSearchParams(location.search).get("wyrestormSku") || undefined : guruActivityContext.project?.selectedSkus[0] }} /> : null}
           </div>
         </main>
+        {!isGuidedHome && (
+          <div className="wingman-mobile-guru-dock">
+            <WingmanGuruLauncher
+              variant="docked"
+              className="wingman-mobile-guru-button"
+              open={guruOpen}
+              hasContextualTransfer={Boolean(guruSupportCue)}
+              onClick={(event) => {
+                guruTrigger.current = event.currentTarget;
+                setGuruOpen((current) => !current);
+              }}
+            />
+          </div>
+        )}
       </div>
 
       <>
@@ -584,7 +632,10 @@ export function AppShell({ children }: AppShellProps) {
         <WingmanGuruFab
           open={guruOpen}
           visible={!isGuidedHome}
-          onClick={() => setGuruOpen((current) => !current)}
+          onClick={(trigger) => {
+            if (trigger) guruTrigger.current = trigger;
+            setGuruOpen((current) => !current);
+          }}
           hasContextualTransfer={Boolean(guruSupportCue)}
         />
         </Suspense>
@@ -592,11 +643,7 @@ export function AppShell({ children }: AppShellProps) {
         <Suspense fallback={null}>
           <WingmanGuruDrawer
             open={guruOpen}
-            onClose={() => {
-              setGuruOpen(false);
-              guruTrigger.current?.focus();
-              guruTrigger.current = null;
-            }}
+            onClose={closeGuru}
             contextLabel={activeLabel}
             contextSummary={activeSummary}
             activityContext={guruActivityContext}

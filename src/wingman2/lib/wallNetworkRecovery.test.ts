@@ -155,14 +155,16 @@ describe("reconcileWallNetworkChoice", () => {
     expect(result.note).toMatch(/up to 6 live windows.*16 to 6/i);
   });
 
-  it("switches per-display floating windows above six to fixed on 1GbE", () => {
+  it("keeps the per-display requirement open on 1GbE and offers 10GbE explicitly", () => {
     const result = reconcileWallNetworkChoice(requirements({
       application: "lcd-direct", layout: "independent", customMode: "floating",
       windowsPerDisplay: 16, pictureGoal: "independent", sourceResolution: "1080p",
     }), { network: "1g" });
 
-    expect(result.patch).toMatchObject({ network: "1g", windowsPerDisplay: 9, customMode: "fixed" });
-    expect(result.note).toMatch(/up to 9 windows per display.*16 to 9.*live placement changed/i);
+    expect(result.patch).toMatchObject({ network: "1g" });
+    expect(result.patch).not.toHaveProperty("windowsPerDisplay");
+    expect(result.note).toContain("requires NetworkHD 600 over 10GbE");
+    expect(result.action).toMatchObject({ label: "Use 10GbE", patch: { network: "10g", customMode: "fixed" } });
   });
 
   it("ignores a stale per-display count when the layout is not independent", () => {

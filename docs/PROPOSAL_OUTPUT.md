@@ -4,6 +4,10 @@ The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
 decided the rule; `reports/browser-readings.md` is the current measurement.
 
+- A draft with customer export blockers offers **Review open checks**. It
+  focuses **Review and export** and expands export validation so the rep can
+  see what to resolve. When customer export is available, the shortcut reads
+  **Go to export**.
 - Recommendation handoff's “Build AV proposal draft” action saves the available
   WyreStorm system roles, refreshes `designProject`, and opens Proposal Builder.
   The proposal combines `StoredDiscoveryBrief.roomDecision` with the detailed

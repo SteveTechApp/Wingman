@@ -15,9 +15,12 @@ export function DiscoverySourceInputs({ rows, types, localVideoOnly, onChange }:
   const optionByType = new Map([...roomAvEndpointOptions, ...types].map(option => [option.value, option]));
   const additionalDevices = types.filter(({ value }) => value !== "unknown-source-devices"
     && !roomAvEndpointOptions.some(option => option.value === value));
-  const endpointGroups = roomAvEndpointGroups.map((group, index) => ({
+  const endpointGroups = roomAvEndpointGroups.map(group => ({
     ...group,
-    options: [...group.options, ...additionalDevices.filter(option => index === (option.value === "network-remote-feeds" ? 1 : 0))],
+    options: [...group.options, ...additionalDevices.filter(option =>
+      group.id === "incoming" ? option.value === "network-remote-feeds"
+        : group.id === "fixed" && option.value !== "network-remote-feeds"
+    )],
   }));
 
   function addRow() {

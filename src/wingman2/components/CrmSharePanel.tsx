@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { ExternalLink, Copy, Check, Building2, Send, Settings, History, AlertCircle, AlertTriangle, Loader2, ChevronDown, ChevronUp, RotateCcw, Trash2 } from "lucide-react";
 import type { StoredProject } from "../data/projectStore";
+import { CopyFollowUpDraftButton } from "./CopyFollowUpDraftButton";
 import {
   getWebhookUrl,
   setWebhookUrl,
@@ -572,7 +573,7 @@ export function CrmSharePanel({ project }: { project: StoredProject }) {
       </header>
 
       {/* Copy summary */}
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap gap-2">
         <button
           type="button"
           className="wm-ui-button wm-ui-button-secondary text-xs flex items-center gap-2"
@@ -590,6 +591,11 @@ export function CrmSharePanel({ project }: { project: StoredProject }) {
             </>
           )}
         </button>
+        <CopyFollowUpDraftButton
+          project={project}
+          className="wm-ui-button wm-ui-button-secondary text-xs flex items-center gap-2"
+          testId="crm-copy-follow-up-draft"
+        />
       </div>
 
       {/* CRM links */}

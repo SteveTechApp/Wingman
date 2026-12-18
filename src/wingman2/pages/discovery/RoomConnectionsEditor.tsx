@@ -156,8 +156,8 @@ export function RoomConnectionsEditor({ topology, onChange, showBoard = true }: 
   return <section aria-label="Room signal connections">
     {showBoard && <RoomCableBoard topology={topology} onChange={onChange} />}
     <h3>Room operating modes</h3>
-    <p>Record partition states such as combined and divided. Required paths and routes can be scoped to a state, and isolation rules check that protected zones cannot receive prohibited signals.</p>
-    <div className="wm-room-wizard-fields"><label>Operating mode name<input aria-label="New operating mode name" value={modeName} onChange={(event) => setModeName(event.target.value)} placeholder="e.g. Partition closed" /></label>
+    <p>Record every operating mode of a divisible room: each separate partition with the partition closed, and each combined room with the partition open. For a 3-way divisible room add each room on its own, each two-room combination and the full combined room. Required paths and routes can be scoped to a mode, and isolation rules check that protected zones cannot receive prohibited signals while partitions are closed.</p>
+    <div className="wm-room-wizard-fields"><label>Operating mode name<input aria-label="New operating mode name" value={modeName} onChange={(event) => setModeName(event.target.value)} placeholder="e.g. Left room (partition closed)" /></label>
       <button type="button" className="wm-ui-button wm-ui-button-secondary" disabled={!modeName.trim()} onClick={addOperatingMode}>Add operating mode</button></div>
     {operatingModes.map((mode) => <fieldset key={mode.id}><legend>{mode.name}</legend><div className="wm-room-wizard-fields">
       <label>Mode name<input aria-label={`Operating mode name ${mode.id}`} value={mode.name} onChange={(event) => updateOperatingMode(mode.id, { name: event.target.value })} /></label>

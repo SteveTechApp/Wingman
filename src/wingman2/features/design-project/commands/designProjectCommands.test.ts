@@ -29,7 +29,7 @@ describe("Design Project commands", () => {
     let snapshot: ProjectStoreSnapshot = { projects: [project], proposalDrafts: [], activeProjectId: project.id };
     const context = { read: () => snapshot, write: (next: ProjectStoreSnapshot) => { snapshot = next; }, now: () => now, createId: (prefix: string) => `${prefix}-1` };
     createDesignProjectCommands(context, createProjectLifecycleCommands(context)).refreshDesignProject(project.id);
-    expect(snapshot.projects[0].proposal).toMatchObject({ approvalStatus: "draft", approvalComments: "Submission recalled because the design changed." });
+    expect(snapshot.projects[0].proposal).toMatchObject({ approvalStatus: "draft", approvalComments: "Submission recalled because the design (or its brief / product data) changed." });
     expect(snapshot.projects[0].proposal?.submittedRevisionHash).toBeUndefined();
   });
 });

@@ -410,7 +410,7 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
       { objection: "Can users present wirelessly from any device?", response: "Check the required wireless platforms and customer IT policy before confirming." }
     ],
     attachProducts: [
-      { sku: "SW-640-TX-W", reason: "Step up where more inputs or dual-output workflow is required." },
+      { sku: "SW-640L-TX-W", reason: "Step up where more inputs or dual-output workflow is required." },
       { productFamily: "CAM cameras", reason: "Attach where conferencing cameras are part of BYOD/BYOM." },
       { productFamily: "APO UC audio", reason: "Attach where room audio/microphone support is needed." }
     ],
@@ -433,55 +433,6 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
     },
     followUpWording: "This sounds like a meeting-room presentation requirement with wireless sharing. SW-620L-TX-W may be relevant if the customer needs a combination of wired and wireless presentation in a BYOD/BYOM style room. We should confirm required wireless platforms, USB/conferencing expectations, display outputs, network policy and whether a certified UC appliance is required.",
     reviewGates: ["Confirm BYOD/BYOM vs certified UC appliance.", "Confirm wireless platform support.", "Confirm IT/network policy."],
-    dataConfidence: "MEDIUM",
-    lastReviewed: "2026-06-04"
-  },
-  {
-    sku: "SW-640-TX-W",
-    productName: "Wireless presentation switcher with expanded room capability",
-    productFamily: "Presentation Switcher",
-    technologyType: "Wireless / wired presentation switching",
-    salientPoint: "A step-up presentation switcher for rooms needing more inputs, output flexibility or a stronger meeting-room workflow.",
-    oneLinePositioning: "Use this when SW-620L-TX-W style wireless presentation is relevant but the room needs more capability.",
-    oneMinuteBrief: "The SW-640-TX-W does the same wired-and-wireless room sharing as the SW-620L-TX-W but takes more inputs and handles busier rooms - for example more sources or a second display. Reach for it when a compact presentation switcher would run short on connections.",
-    bestFitApplications: ["larger meeting rooms", "boardrooms", "training rooms", "dual-display presentation", "BYOD/BYOM spaces"],
-    weakFitApplications: ["single-input rooms", "large distributed AV", "certified Teams Room appliance replacement"],
-    customerProblems: ["Users need flexible wired and wireless presentation.", "The room has more than a basic single-display requirement.", "Guest and fixed sources need to be handled cleanly."],
-    wyrestormFit: ["Shows how WyreStorm can cover the meeting-room source, USB and display workflow.", "Provides natural attach paths to cameras, audio and extension."],
-    openingQuestions: ["How many wired sources are required?", "Do users need wireless presentation?", "How many displays or outputs are needed?", "Is USB conferencing involved?", "Is the customer expecting BYOD or a certified room appliance?"],
-    qualificationQuestions: ["Which wireless platforms are required?", "Are there fixed room PCs or only laptops?", "Is dual display needed?", "What USB devices are in the room?", "Is local control required?"],
-    technicalCheckQuestions: ["Confirm inputs/outputs.", "Confirm wireless support.", "Confirm USB workflow.", "Confirm network policy.", "Confirm resolution/HDCP."],
-    listenForTriggers: ["larger meeting room", "dual display", "wireless presentation", "BYOD", "USB camera", "guest presenters"],
-    disqualifiers: ["Do not present as a Teams-certified endpoint.", "Do not ignore network/wireless policy.", "Do not recommend if a simple smaller switcher fits better."],
-    caveats: ["Confirm exact source/output and USB requirements before selection.", "Wireless performance depends on environment and IT policy.", "WyreStorm UC is Zoom-certified, not Teams-certified; Teams rooms must be tested before install."],
-    objectionHandling: [
-      { objection: "Why not the smaller model?", response: "Use the smaller model where the room is simpler. Step up when the room has more inputs, outputs or workflow requirements." },
-      { objection: "Does this replace a UC codec?", response: "No. It supports BYOD/BYOM room workflows; check whether the customer needs a certified UC appliance." }
-    ],
-    attachProducts: [
-      { sku: "SW-620L-TX-W", reason: "Use where the requirement is smaller or simpler." },
-      { productFamily: "CAM cameras", reason: "Attach for BYOD/BYOM camera needs." },
-      { productFamily: "APO UC audio", reason: "Attach for room microphone/speaker needs." }
-    ],
-    competitorAngles: [
-      { competitorCategory: "wireless meeting-room switcher", positioningNote: "Compare full room workflow: sources, displays, wireless, USB, control and IT policy.", compareSearchTerms: ["wireless switcher", "BYOD meeting room", "presentation switcher"] }
-    ],
-    audienceNotes: {
-      DISTRIBUTOR: "Use as a step-up meeting-room call-out product.",
-      DEALER: "Lead with practical room workflow rather than only wireless casting.",
-      INTEGRATOR: "Validate USB, wireless, outputs and control.",
-      CONSULTANT: "Frame as a BYOD/BYOM presentation switcher.",
-      END_USER: "Explain that it makes meeting-room connection easier for wired and supported wireless users."
-    },
-    callModeNotes: {
-      INBOUND_SUPPORT: "Check if the room is beyond the smaller wireless switcher.",
-      PRODUCT_CALLOUT: "Target boardroom and training-room refresh.",
-      COMPETITOR_DISPLACEMENT: "Compare the complete room workflow.",
-      PROJECT_DISCOVERY: "Capture input/output, USB, display and wireless policy.",
-      TRAINING: "Use to explain step-up selection."
-    },
-    followUpWording: "This looks like a meeting-room presentation requirement where wireless sharing and a more capable room workflow may be needed. SW-640-TX-W may be relevant if the room has more inputs, output requirements or USB/BYOD expectations than a smaller switcher can handle. We should confirm sources, displays, wireless protocols, USB devices and IT policy before confirming.",
-    reviewGates: ["Confirm inputs/outputs.", "Confirm USB/BYOD workflow.", "Confirm wireless/IT policy."],
     dataConfidence: "MEDIUM",
     lastReviewed: "2026-06-04"
   },
@@ -699,7 +650,7 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
     ],
     attachProducts: [
       { productFamily: "Displays and mounts", reason: "The video bar mounts to a room display, usually supplied by others." },
-      { sku: "APO-DG2-PRO", reason: "Add wireless casting and conferencing to the same room." }
+      { sku: "APO-DG2", reason: "Add wireless casting and conferencing to the same room." }
     ],
     competitorAngles: [
       { competitorCategory: "all-in-one UC video bar", positioningNote: "Compare camera field of view, framing, mic pickup range, room-size suitability and platform certification.", compareSearchTerms: ["UC video bar", "all-in-one video bar", "conference camera"] }
@@ -964,7 +915,7 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     reviewGates: ["Confirm Apollo compatibility.", "Confirm pickup coverage and table layout.", "Confirm whether one companion mic is enough."],
   },
   {
-    sku: "APO-DG2-PRO",
+    sku: "APO-DG2",
     productName: "Apollo wireless casting and conferencing dongle",
     productFamily: "APO UC / Wireless",
     technologyType: "USB-C wireless presentation and conferencing dongle",
@@ -980,7 +931,7 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     listenForTriggers: ["Guests hate plugging into the room.", "They want wireless presentation without confusion.", "The room works technically but users still struggle.", "They need a smoother BYOD presentation flow."],
     competitorCategory: "wireless presentation dongle",
     competitorSearchTerms: ["wireless casting dongle", "wireless conferencing dongle", "USB-C presentation dongle"],
-    followUpWording: "This sounds like a user-experience problem more than a signal-routing problem. APO-DG2-PRO is worth bringing in when the room needs faster guest presentation, easier BYOD use and less friction around how people connect. Before quote, confirm Apollo ecosystem fit, customer wireless policy, host laptop expectations and whether the workflow is casting only or includes conferencing handoff.",
+    followUpWording: "This sounds like a user-experience problem more than a signal-routing problem. APO-DG2 is worth bringing in when the room needs faster guest presentation, easier BYOD use and less friction around how people connect. Before quote, confirm Apollo ecosystem fit, customer wireless policy, host laptop expectations and whether the workflow is casting only or includes conferencing handoff.",
     reviewGates: ["Confirm Apollo ecosystem compatibility.", "Confirm wireless policy.", "Confirm host and conferencing workflow."],
   },
   {

@@ -21,7 +21,6 @@ import {
   useProjectStore,
 } from "../features/projects";
 import { CrmSharePanel } from "../components/CrmSharePanel";
-import { buildRecommendationEvidence } from "../lib/recommendationEvidence";
 import { discoveryDrawingsUrl, discoveryResumeInfo, discoveryResumeUrl } from "../lib/discoveryResume";
 import { projectRoomTemplate, saveProjectAsRoomTemplate } from "../lib/customRoomTemplates";
 import { getProjectRequirementRecords } from "../lib/projectRequirements";
@@ -39,6 +38,7 @@ import { projectDetailSections } from "../lib/projectAnchors";
 import { AuditEntryLinks } from "./project/AuditEntryLinks";
 import { useProjectAnchorJump } from "./project/useProjectAnchorJump";
 import { DealOutcomeSection } from "./project/DealOutcomeSection";
+import { useProjectRecommendationEvidence } from "./project/useProjectRecommendationEvidence";
 
 import { ProjectWorkflowNavigator } from "./project/ProjectWorkflowNavigator";
 import { ProjectPanel } from "./project/ProjectPanel";
@@ -209,21 +209,7 @@ export function ProjectDetailPage() {
   const [showBlockerReview, setShowBlockerReview] = useState(false);
   const [activeBlockerIndex, setActiveBlockerIndex] = useState(0);
   const [blockerDraft, setBlockerDraft] = useState("");
-  const recommendationEvidence = useMemo(
-    () =>
-      project
-        ? project.recommendationEvidence ??
-          project.discoveryBrief?.recommendationEvidence ??
-          buildRecommendationEvidence({
-            source: "Project Detail",
-            project,
-            discoveryBrief: project.discoveryBrief,
-            product: project.productSelections?.[0] ?? null,
-            compare: project.compareRuns?.[0] ?? null,
-          })
-        : null,
-    [project],
-  );
+  const recommendationEvidence = useProjectRecommendationEvidence(project);
 
   const selectedProducts = useMemo(() => project?.productSelections ?? [], [project?.productSelections]);
   const productFamilyScores = useMemo(
@@ -352,15 +338,17 @@ export function ProjectDetailPage() {
         id: "proposal-draft",
         label: proposal.title,
         source: "Response",
-        status:
-          typeof proposal.readinessScore === "number"
+        status: proposal.stale
+          ? "Stale - recompute readiness"
+          : typeof proposal.readinessScore === "number"
             ? `${proposal.readinessScore}% ready`
             : "Draft saved",
-        detail:
-          proposal.outputPurpose?.nextAction ||
-          proposal.summary ||
-          proposal.governanceWarnings?.[0] ||
-          "Response draft exists for this project.",
+        detail: proposal.stale
+          ? proposal.staleReasons?.join(" ") || "The brief or governed product data changed after this readiness score was saved. Refresh the proposal before issue."
+          : proposal.outputPurpose?.nextAction ||
+            proposal.summary ||
+            proposal.governanceWarnings?.[0] ||
+            "Response draft exists for this project.",
         timestamp: formatProjectTimestamp(proposal.updatedAt),
         route: responsePath,
       });
@@ -385,6 +373,8 @@ export function ProjectDetailPage() {
       !hasProductDirection ? "Product direction has not been saved." : null,
       evidenceCount === 0 ? "No evidence has been saved against this project." : null,
       weakRequirementCount > 0 ? `${weakRequirementCount} requirement${weakRequirementCount === 1 ? "" : "s"} still need confirmation or review.` : null,
+      proposal?.stale ? "Proposal readiness is stale because its brief or governed product data changed. Refresh the proposal before issue." : null,
+      recommendationEvidence?.stale ? "Recommendation evidence is stale because its brief or governed product data changed." : null,
       quoteSafetyStatus === "do-not-quote-yet" ? "Recommendation evidence is marked do not quote." : null,
     ]);
 

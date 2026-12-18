@@ -108,7 +108,7 @@ for (const leadMm of [0, 210, 230]) {
           footer: text(table?.tFoot?.rows[0]?.cells[0]),
           rows: [...(table?.tBodies[0]?.rows ?? [])].map((row) => ({
             item: text(row.cells[0]),
-            description: text(row.cells[1]),
+            description: text(row.cells[2]),
             runningFooter: "",
           })),
         };
@@ -139,7 +139,7 @@ for (const leadMm of [0, 210, 230]) {
       expect(printed.rows.length, `${label} carries the header with no line under it, which is the orphan header the lead is meant to avoid`).toBeGreaterThan(0);
 
       const last = printed.rows[printed.rows.length - 1];
-      const lastOrdinal = Number(last.item.slice(4));
+      const lastOrdinal = Number(last.item);
       if (lastOrdinal === ROW_COUNT) {
         expect(printed.footer, `${label} ends on the schedule's last line and does not print the item count`).toBe(TOTAL);
       } else {
@@ -153,7 +153,7 @@ for (const leadMm of [0, 210, 230]) {
     // Each line once, and whole: a row split across a page boundary would print its
     // description's opening on one sheet and its end on the next.
     for (let index = 0; index < ROW_COUNT; index++) {
-      const item = `ROW-${String(index + 1).padStart(3, "0")}`;
+      const item = String(index + 1);
       const carrying = pages.filter((printed) => printed.rows.some((row) => row.item === item));
       expect(carrying, `${item} should be printed on exactly one page after a ${leadMm}mm lead`).toHaveLength(1);
       const row = carrying[0].rows.find((candidate) => candidate.item === item)!;

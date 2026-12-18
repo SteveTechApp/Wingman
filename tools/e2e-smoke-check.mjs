@@ -290,9 +290,16 @@ async function walkDiscovery(page) {
   const simple = page.getByTestId("discovery-essential-capture");
   const picker = page.getByTestId("discovery-market-entry");
   await openPage(page, "/wingman/discovery", picker);
+  await picker.getByTestId("discovery-browse-room-templates").click();
   await picker.getByTestId("discovery-market-corporate").click();
   await picker.getByTestId("discovery-environment-meeting").click();
-  await page.getByTestId("discovery-use-template").click();
+  const useTemplate = page.getByTestId("discovery-use-template");
+  await useTemplate.waitFor({ state: "visible" });
+  const useTemplateHref = await useTemplate.getAttribute("href");
+  if (!useTemplateHref?.startsWith("/wingman/templates/")) {
+    throw new Error(`[e2e-smoke] Use this template link did not target a template workspace: ${useTemplateHref}`);
+  }
+  await page.getByTestId("discovery-answer-room-questions").click();
   const purpose = simple.getByTestId("discovery-brief-question-opportunity");
   const meeting = purpose.locator('[data-answer-value="meeting-room"]');
 

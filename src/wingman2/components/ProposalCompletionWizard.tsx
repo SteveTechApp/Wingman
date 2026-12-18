@@ -48,6 +48,7 @@ import { runProposalExport, type ProposalExportContext } from "../lib/proposalWi
 import { updateSavedWallRequirements } from "../lib/savedWallUpdates";
 import { wallRequirementsFromSummary } from "../lib/videowallOptions";
 import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../lib/wallSurvey";
+import { currentResultRevision } from "../lib/resultRevisionLock";
 import { buildInstallationSchedule } from "../lib/installationSchedule";
 import { wallTransportPlan, wallTransportRequirements } from "../lib/videowallTransport";
 import { servedDisplayRunMetres } from "../lib/hdbtDisplayReceiver";
@@ -680,6 +681,11 @@ function ProposalCompletionWizardContent({
         salesReadiness.validationNotes,
       visualBlocks,
       readinessScore: finalReadinessScore,
+      readinessRevision: currentResultRevision(project.discoveryBrief, project),
+      approvalRevision: project.proposal?.approvalRevision,
+      stale: false,
+      staleKinds: undefined,
+      staleReasons: undefined,
       verification: project.proposal?.verification,
       applicationProposal,
       surveyAcceptanceCriteria,
@@ -715,7 +721,7 @@ function ProposalCompletionWizardContent({
         ...baseProposal,
         designRevision,
         ...((baseProposal.approvalStatus === "approved" && !approvedMatches) || (baseProposal.approvalStatus === "pending" && !submittedMatches)
-          ? { approvalStatus: "draft" as const, approvedBy: undefined, approvedAt: undefined, approvedRevisionHash: undefined, submittedBy: undefined, submittedAt: undefined, submittedRevisionHash: undefined, approvalComments: "Approval cleared because the design changed." }
+          ? { approvalStatus: "draft" as const, approvedBy: undefined, approvedAt: undefined, approvedRevisionHash: undefined, approvalRevision: undefined, submittedBy: undefined, submittedAt: undefined, submittedRevisionHash: undefined, approvalComments: "Approval cleared because the design changed." }
           : {}),
       };
     },

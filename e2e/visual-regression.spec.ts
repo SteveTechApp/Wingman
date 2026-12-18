@@ -27,35 +27,45 @@ async function dismissConnectionNotice(page: import("@playwright/test").Page) {
 }
 
 async function openCompletedRecommendation(page: import("@playwright/test").Page) {
-  const answers: Record<string, string> = {
-    "What type of opportunity is this?": "Meeting room / boardroom",
-    "What is the approximate room or system scale?": "Single large room",
-    "How many source positions are likely?": "2-4 sources",
-    "How many displays or outputs are needed?": "1 display / output",
-    "How should the displays behave?": "Same content on all displays",
-    "What camera, microphone or capture workflows are required?": "No camera or microphone requirements",
+  const answers: Record<string, string | string[]> = {
+    opportunity: "meeting-room",
+    scale: "single-large-room",
+    "source-device-workflows": ["user-laptops", "room-pc-uc-source"],
+    "byod-connection-points": "byod-hdmi-input",
+    usb: "no-usb",
+    "repeater-displays": "no-repeater-displays",
+    control: "simple-auto",
+    "primary-display": "single-large-flat-panel",
+    displays: "one-display",
+    "display-behaviour": "same-content-all-displays",
+    "signal-standard": "1080p-standard-hdmi",
+    "uc-purpose": "no-uc",
+    audio: "no-room-audio",
+    "locations-connections": "source-position-table",
+    "site-survey": "site-visit-needed",
   };
   await page.goto("/wingman/discovery");
   await clearBrowserState(page);
   await page.reload({ waitUntil: "networkidle" });
-  for (let turn = 0; turn < 12; turn += 1) {
-    const finish = page.getByRole("button", { name: "Next: find matching products", exact: true });
-    if (await finish.isVisible({ timeout: 700 }).catch(() => false)) {
-      await finish.click();
-      await page.waitForURL("**/wingman/recommendations");
-      await page.getByRole("button", { name: "Review proposed system" }).click();
-      return;
+  await page.getByTestId("discovery-start-blank-design").click();
+  const questions = page.getByTestId("discovery-essential-capture");
+  const heading = questions.locator("h2[data-discovery-question-id]");
+  await expect(heading).toBeVisible();
+  for (let turn = 0; turn < 24; turn += 1) {
+    const id = await heading.getAttribute("data-discovery-question-id");
+    const answer = answers[id ?? ""];
+    for (const value of Array.isArray(answer) ? answer : answer ? [answer] : []) {
+      await questions.locator(`button.wm-room-wizard-option[data-answer-value="${value}"]`).click();
     }
-    const heading = page.locator("main h2").first();
-    const question = (await heading.innerText()).trim();
-    await page.locator("button.wm-discovery-option").filter({ hasText: answers[question] }).first().click();
-    await page.waitForTimeout(200);
-    if ((await heading.innerText()).trim() === question) {
-      const next = page.getByRole("button", { name: "Continue", exact: true });
-      if (await next.isEnabled()) await next.click();
-    }
+    const next = questions.getByTestId("discovery-simple-next");
+    if (!(await next.isVisible())) break;
+    await next.click();
   }
-  throw new Error("Recommendation visual fixture did not complete Discovery.");
+  await questions.getByRole("button", { name: "Review room brief" }).click();
+  await expect(questions.getByRole("heading", { name: "Review the room brief" })).toBeVisible();
+  await questions.getByRole("button", { name: "See room recommendations" }).click();
+  await page.waitForURL("**/wingman/recommendations");
+  await page.getByRole("tab", { name: /Build/ }).click();
 }
 
 test.describe("Visual regression - Dashboard", () => {
@@ -74,20 +84,19 @@ test.describe("Visual regression - Dashboard", () => {
     await page.goto("/wingman/dashboard");
     await waitForPageReady(page);
 
-    // Screenshot just the hero/header area
-    const hero = page.locator('[class*="hero"], [class*="Hero"], main').first();
-    if ((await hero.count()) > 0) {
-      await expect(hero).toHaveScreenshot("dashboard-hero.png", {
-        maxDiffPixelRatio: 0.01,
-      });
-    }
+    // Screenshot just the guided home hero/header area
+    const hero = page.getByTestId("dashboard-hero");
+    await expect(hero).toBeVisible();
+    await expect(hero).toHaveScreenshot("dashboard-hero.png", {
+      maxDiffPixelRatio: 0.01,
+    });
   });
 });
 
 test.describe("Visual regression - Discovery", () => {
   test("discovery page initial state matches baseline", async ({ page }) => {
     await page.goto("/wingman/discovery");
-    await expect(page.getByRole("heading", { name: "Start with a room template" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Not sure where to start?" })).toBeVisible();
     await waitForPageReady(page);
     await dismissConnectionNotice(page);
     await page.evaluate(async () => { await document.fonts.ready; });
@@ -101,22 +110,22 @@ test.describe("Visual regression - Discovery", () => {
   test("discovery page with progressive disclosure matches baseline", async ({
     page,
   }) => {
+    // Keep the room-questions section inside the scroll container's viewport so
+    // its element screenshot is not clipped at the bottom.
+    await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto("/wingman/discovery");
+    // The room-questions walk is the current progressive disclosure surface.
+    await page.getByTestId("discovery-start-blank-design").click();
+    const progressiveDisclosure = page.getByTestId("discovery-essential-capture");
+    await expect(progressiveDisclosure).toBeVisible();
     await waitForPageReady(page);
 
-    // Check if progressive disclosure is visible
-    const progressiveDisclosure = page.locator(
-      '[class*="progressive"], [class*="Progressive"], [class*="mode-toggle"]'
+    await expect(progressiveDisclosure).toHaveScreenshot(
+      "discovery-progressive-disclosure.png",
+      {
+        maxDiffPixelRatio: 0.01,
+      }
     );
-
-    if ((await progressiveDisclosure.count()) > 0) {
-      await expect(progressiveDisclosure.first()).toHaveScreenshot(
-        "discovery-progressive-disclosure.png",
-        {
-          maxDiffPixelRatio: 0.01,
-        }
-      );
-    }
   });
 });
 
@@ -137,19 +146,15 @@ test.describe("Visual regression - Compare", () => {
     await page.goto("/wingman/compare");
     await waitForPageReady(page);
 
-    // Focus on the brand selector area
-    const brandSelector = page.locator(
-      '[class*="brand"], [class*="Brand"], [role="combobox"]'
-    ).first();
-
-    if ((await brandSelector.count()) > 0) {
-      await expect(brandSelector).toHaveScreenshot(
-        "compare-brand-selector.png",
-        {
-          maxDiffPixelRatio: 0.01,
-        }
-      );
-    }
+    // Focus on the manufacturer selector area
+    const brandSelector = page.getByRole("combobox", { name: /^Manufacturer$/i });
+    await expect(brandSelector).toBeVisible();
+    await expect(brandSelector).toHaveScreenshot(
+      "compare-brand-selector.png",
+      {
+        maxDiffPixelRatio: 0.01,
+      }
+    );
   });
 });
 
@@ -171,18 +176,14 @@ test.describe("Visual regression - Battle Cards", () => {
     await waitForPageReady(page);
 
     // Find the first brand card/section
-    const firstBrand = page.locator(
-      '[class*="brand"], [class*="Brand"], [data-brand]'
-    ).first();
-
-    if ((await firstBrand.count()) > 0) {
-      await expect(firstBrand).toHaveScreenshot(
-        "battle-cards-brand-section.png",
-        {
-          maxDiffPixelRatio: 0.01,
-        }
-      );
-    }
+    const firstBrand = page.locator(".wm-bc-brand-group").first();
+    await expect(firstBrand).toBeVisible();
+    await expect(firstBrand).toHaveScreenshot(
+      "battle-cards-brand-section.png",
+      {
+        maxDiffPixelRatio: 0.01,
+      }
+    );
   });
 });
 
@@ -202,18 +203,14 @@ test.describe("Visual regression - Product Call Cards", () => {
     await waitForPageReady(page);
 
     // Focus on the product grid area
-    const productGrid = page.locator(
-      '[class*="product-grid"], [class*="ProductGrid"], [class*="product-list"]'
-    ).first();
-
-    if ((await productGrid.count()) > 0) {
-      await expect(productGrid).toHaveScreenshot(
-        "product-call-cards-grid.png",
-        {
-          maxDiffPixelRatio: 0.01,
-        }
-      );
-    }
+    const productGrid = page.locator(".wm-pcc-product-grid");
+    await expect(productGrid).toBeVisible();
+    await expect(productGrid).toHaveScreenshot(
+      "product-call-cards-grid.png",
+      {
+        maxDiffPixelRatio: 0.01,
+      }
+    );
   });
 });
 
@@ -324,7 +321,7 @@ test.describe("Visual regression - Populated decisions", () => {
 
   test("template proposal review matches baseline", async ({ page }) => {
     await page.goto("/wingman/templates", { waitUntil: "networkidle" });
-    await page.locator(".wm-library-tile").first().click();
+    await page.locator("button.wm-template-library-card__open").first().click();
     await page.getByRole("tab", { name: "Proposal", exact: true }).click();
     await expect(page.getByRole("tabpanel")).toContainText(/assumption|risk/i);
     await dismissConnectionNotice(page);
@@ -340,29 +337,24 @@ test.describe("Visual regression - Color scheme", () => {
     await page.goto("/wingman/dashboard");
     await waitForPageReady(page);
 
-    const primaryButton = page.locator(
-      'button[class*="primary"], button[class*="Primary"], button:has-text("Start")'
-    ).first();
-
-    if ((await primaryButton.count()) > 0) {
-      await expect(primaryButton).toHaveScreenshot("button-primary.png", {
-        maxDiffPixelRatio: 0.01,
-      });
-    }
+    // The guided home has no primary button; switch to Expert view for the
+    // header's New Project primary button.
+    await page.getByTestId("ui-mode-expert").click();
+    const primaryButton = page.locator("button.wingman-new-project-button");
+    await expect(primaryButton).toBeVisible();
+    await expect(primaryButton).toHaveScreenshot("button-primary.png", {
+      maxDiffPixelRatio: 0.01,
+    });
   });
 
   test("card component styles match baseline", async ({ page }) => {
     await page.goto("/wingman/dashboard");
     await waitForPageReady(page);
 
-    const card = page.locator(
-      '[class*="card"], [class*="Card"], [class*="section-card"]'
-    ).first();
-
-    if ((await card.count()) > 0) {
-      await expect(card).toHaveScreenshot("card-component.png", {
-        maxDiffPixelRatio: 0.01,
-      });
-    }
+    const card = page.locator('[data-testid="dashboard-journey-card"][href="/wingman/discovery"]');
+    await expect(card).toBeVisible();
+    await expect(card).toHaveScreenshot("card-component.png", {
+      maxDiffPixelRatio: 0.01,
+    });
   });
 });

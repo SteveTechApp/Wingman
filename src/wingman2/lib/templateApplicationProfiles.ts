@@ -1,7 +1,7 @@
 import { roomTemplates, type RoomTemplate, type TemplateBomRow } from "./roomTemplates";
 import { normalizeTemplateMarket } from "./templateMarkets";
 
-export type TemplateArchitectureFamily = "Local UC" | "HDBaseT" | "Matrix" | "AV over IP" | "Video wall" | "Hybrid";
+export type TemplateArchitectureFamily = "Local UC" | "HDBaseT" | "Matrix" | "Presentation" | "AV over IP" | "Video wall" | "Hybrid";
 export type TemplateCapability = "video" | "audio" | "microphones" | "uc" | "control" | "network" | "recording" | "signage" | "resilience" | "accessibility";
 export type TemplateReviewStatus = "reviewed" | "needs-review";
 // The site validation items a profile could restate are rendered from the room
@@ -14,7 +14,7 @@ export type TemplateDesignFacts = { requiredSkuCount: number; sourceEndpointCoun
 export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "corporate-huddle-apollo": "scene-corporate-huddle-apollo.jpg",
   "corporate-boardroom-networkhd500": "scene-corporate-boardroom-networkhd500-2.jpg",
-  "corporate-boardroom-laptop-first-matrix": "scene-corporate-boardroom-laptop-first-matrix.jpg",
+  "corporate-boardroom-laptop-first-matrix": "scene-corporate-boardroom-laptop-first-matrix-2.jpg",
   "education-classroom-hdbaset": "scene-education-classroom-hdbaset.jpg",
   "education-lecture-capture-networkhd": "scene-education-lecture-capture-networkhd.jpg",
   "retail-signage-networkhd100": "scene-retail-signage-networkhd100.jpg",
@@ -22,9 +22,9 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "hospitality-sports-bar-networkhd": "scene-hospitality-sports-bar-networkhd-2.jpg",
   "hospitality-ballroom-hybrid": "scene-hospitality-ballroom-hybrid.jpg",
   "healthcare-simulation-lab": "scene-healthcare-simulation-lab.jpg",
-  "government-control-room-networkhd600": "scene-government-control-room-networkhd600.jpg",
+  "government-control-room-networkhd600": "scene-government-control-room-networkhd600-3.jpg",
   "venue-auditorium-presentation-overflow-networkhd500": "scene-venue-auditorium-presentation-overflow-networkhd500.jpg",
-  "transport-operations-signage": "scene-transport-operations-signage.jpg",
+  "transport-operations-signage": "scene-transport-operations-signage-2.jpg",
   "residential-media-matrix": "scene-residential-media-matrix.jpg",
   "corporate-multi-camera-meeting-bridge": "scene-corporate-multi-camera-meeting-bridge.jpg",
   "education-school-hall-hdbaset-projector": "scene-education-school-hall-hdbaset-projector.jpg",
@@ -36,7 +36,7 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "hospitality-large-casino-nhd500": "scene-hospitality-large-casino-nhd500-8.jpg",
   "hospitality-bingo-club-nhd100-led-wall": "scene-hospitality-bingo-club-nhd100-led-wall-2.jpg",
   "hospitality-stadium-concourse-vip-nhd500": "scene-hospitality-stadium-concourse-vip-nhd500-5.jpg",
-  "government-security-command-nhd100-bridge": "scene-government-security-command-nhd100-bridge.jpg",
+  "government-security-command-nhd100-bridge": "scene-government-security-command-nhd100-bridge-2.jpg",
   "government-situation-control-room-nhd600": "scene-government-situation-control-room-nhd600-2.jpg",
   "corporate-teams-room-medium-apollo": "scene-corporate-teams-room-medium-apollo.jpg",
   "corporate-experience-centre-networkhd600": "scene-corporate-experience-centre-networkhd600.jpg",
@@ -45,8 +45,8 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "education-university-lecture-theatre-networkhd500": "scene-education-university-lecture-theatre-networkhd500.jpg",
   "education-simulation-suite-networkhd100": "scene-education-simulation-suite-networkhd100-6.jpg",
   "control-room-security-operations-networkhd600": "scene-control-room-security-operations-networkhd600.jpg",
-  "control-room-network-operations-centre-networkhd600": "scene-control-room-network-operations-centre-networkhd600.jpg",
-  "control-room-traffic-management-networkhd500": "scene-control-room-traffic-management-networkhd500.jpg",
+  "control-room-network-operations-centre-networkhd600": "scene-control-room-network-operations-centre-networkhd600-3.jpg",
+  "control-room-traffic-management-networkhd500": "scene-control-room-traffic-management-networkhd500-2.jpg",
   "government-council-chamber-hybrid-streaming": "scene-government-council-chamber-hybrid-streaming.jpg",
   "healthcare-mdt-imaging-review-networkhd500": "scene-healthcare-mdt-imaging-review-networkhd500.jpg",
   "healthcare-clinic-waiting-patient-calling-networkhd100": "scene-healthcare-clinic-waiting-patient-calling-networkhd100.jpg",
@@ -70,9 +70,9 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "healthcare-theatre-observation-networkhd500": "scene-healthcare-theatre-observation-networkhd500.jpg",
   "emergency-station-briefing-hdbaset": "scene-emergency-station-briefing-hdbaset.jpg",
   "emergency-tactical-coordination-hybrid": "scene-emergency-tactical-coordination-hybrid.jpg",
-  "emergency-dispatch-control-networkhd600": "scene-emergency-dispatch-control-networkhd600-2.jpg",
+  "emergency-dispatch-control-networkhd600": "scene-emergency-dispatch-control-networkhd600-3.jpg",
   "emergency-shared-status-networkhd100": "emergency-shared-status-v1.png",
-  "energy-operations-dashboard-matrix": "scene-energy-operations-dashboard-matrix.jpg",
+  "energy-operations-dashboard-matrix": "scene-energy-operations-dashboard-matrix-2.jpg",
   "engineering-collaboration-hdbaset": "scene-engineering-collaboration-hdbaset.jpg",
   "energy-training-review-matrix": "scene-energy-training-review-matrix.jpg",
   "energy-visitor-information-matrix": "scene-energy-visitor-information-matrix.jpg",
@@ -85,17 +85,17 @@ export const TEMPLATE_IMAGE_KEYS: Readonly<Record<string, string>> = Object.free
   "worship-small-sanctuary-hdbaset": "scene-worship-small-sanctuary-hdbaset.jpg",
   "transport-passenger-information-matrix": "scene-transport-passenger-information-matrix.jpg",
   "broadcast-interview-production-studio": "scene-broadcast-interview-production-studio-2.jpg",
-  "broadcast-production-gallery-networkhd600": "scene-broadcast-production-gallery-networkhd600.jpg",
-  "broadcast-newsroom-networkhd500": "scene-broadcast-newsroom-networkhd500.jpg",
+  "broadcast-production-gallery-networkhd600": "scene-broadcast-production-gallery-networkhd600-2.jpg",
+  "broadcast-newsroom-networkhd500": "scene-broadcast-newsroom-networkhd500-2.jpg",
   "corporate-campus-distribution-networkhd500": "scene-corporate-campus-distribution-networkhd500-2.jpg",
-  "energy-remote-site-monitoring-networkhd500": "scene-energy-remote-site-monitoring-networkhd500.jpg",
+  "energy-remote-site-monitoring-networkhd500": "scene-energy-remote-site-monitoring-networkhd500-2.jpg",
   "retail-estate-networkhd500": "scene-retail-estate-networkhd500-3.jpg",
   "corporate-reception-welcome-matrix": "scene-corporate-reception-welcome-matrix.jpg",
   "education-campus-distribution-networkhd500": "scene-education-campus-distribution-networkhd500.jpg",
   "manufacturing-control-room-operator-matrix": "scene-manufacturing-control-room-operator-matrix-4.jpg",
-  "healthcare-coordination-capacity-matrix": "scene-healthcare-coordination-capacity-matrix-4.jpg",
+  "healthcare-coordination-capacity-matrix": "scene-healthcare-coordination-capacity-matrix-5.jpg",
   "hospitality-guest-areas-signage-matrix": "scene-hospitality-guest-areas-signage-matrix.jpg",
-  "broadcast-edit-review-matrix": "scene-broadcast-edit-review-matrix.jpg",
+  "broadcast-edit-review-matrix": "scene-broadcast-edit-review-matrix-2.jpg",
   "residential-multiroom-entertainment-matrix": "scene-residential-multiroom-entertainment-matrix.jpg",
   "residential-home-office-byod": "scene-residential-home-office-byod.jpg",
 });
@@ -112,6 +112,7 @@ function architectureFor(template: RoomTemplate): TemplateArchitectureFamily {
   if (/video wall|led wall|lcd wall/.test(text)) return "Video wall";
   if (/hybrid matrix/.test(text)) return "Hybrid";
   if (/av-over-ip|networkhd/.test(text)) return "AV over IP";
+  if (/mx-0402-mst|presentation switcher|presentation core/.test(text)) return "Presentation";
   if (/hybrid matrix|matrix/.test(text)) return "Matrix";
   if (/hdbaset/.test(text)) return "HDBaseT";
   if (/apollo|local uc|video bar/.test(text)) return "Local UC";

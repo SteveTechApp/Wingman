@@ -20,7 +20,7 @@ const feedCapabilities = {
   "nhd500-multiview": { layouts: ["split", "quad"], designs: ["nhd500-multiview"] },
   "matrix-per-panel": { layouts: ["independent"], designs: ["mx-0404-scl", "mx-0812-scl"] },
   "avoip-per-panel": { layouts: ["independent"], designs: ["nhd120", "nhd500", "nhd600"] },
-  "multiview-per-panel": { layouts: ["independent"], designs: ["nhd150", "nhd600"] },
+  "multiview-per-panel": { layouts: ["independent"], designs: ["nhd600"] },
 } satisfies Record<string, { layouts: LayoutKey[]; designs: string[] }>;
 
 export type WallFeedPathKey = keyof typeof feedCapabilities;
@@ -88,9 +88,7 @@ export function wallFeedMatchesPictureGoal(r: WallRequirements, path: WallFeedPa
   if (!wallFeedAllowsLedInputs(r, path)) return false;
   if (wallLedProcessorInputCount(r, path) > 1) return r.pictureGoal !== "independent";
   if (wallWindowsPerDisplay(r) > 1) return path === "multiview-per-panel" && (
-    r.network === "any" || (r.network === "10g" && r.customMode === "fixed") || (r.network === "1g" &&
-      r.sourceResolution !== "4k60" && wallWindowsPerDisplay(r) <= (r.customMode === "floating" ? FLOATING_WINDOW_LIMIT : wallNhd150PresetLimit(r)) &&
-      wallWindowsPerDisplay(r) <= r.sources));
+    (r.network === "any" || r.network === "10g") && r.customMode === "fixed");
   if (path === "multiview-per-panel") return false;
   if (r.pictureGoal === "independent") return path.endsWith("-per-panel");
   if (r.pictureGoal === "single") return (feedCapabilities[path].layouts as LayoutKey[]).includes("single");
@@ -128,7 +126,8 @@ export function wallFeedAllowsDesign(r: WallRequirements, id: string): boolean {
 
 export function wallFeedNetworkFits(path: WallFeedPathKey, network: WallRequirements["network"]): boolean {
   if (network === "any") return true;
-  if (path === "avoip-per-panel" || path === "multiview-per-panel") return network === "1g" || network === "10g";
+  if (path === "avoip-per-panel") return network === "1g" || network === "10g";
+  if (path === "multiview-per-panel") return network === "10g";
   if (path === "nhd600") return network === "10g";
   if (path === "avoip-decoder" || path === "nhd150" || path === "nhd500" || path === "nhd500-multiview") return network === "1g";
   return network === "none";

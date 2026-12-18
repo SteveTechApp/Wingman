@@ -21,6 +21,7 @@ import {
   normaliseProjectTopology,
 } from "./projectTopology";
 import { projectTopologyConnectionTypes, projectTopologyEvidenceLines, projectTopologySummary } from "./projectTopologyReview";
+import { currentResultRevision } from "./resultRevisionLock";
 
 export type RecommendationEvidenceProduct = {
   sku: string;
@@ -1116,12 +1117,18 @@ export function buildRecommendationEvidence(input: RecommendationEvidenceInput):
     quoteSafetyMessage: quoteSafetyMessage(status, missing, strandedBrief),
     confidence: confidence(status, missing),
     nextBestQuestion: avDecision.nextBestQuestion || nextBestQuestion(input, missing),
+    inputRevision: currentResultRevision(discoveryFrom(input) ?? input.project?.discoveryBrief, input.project),
+    stale: false,
   };
 }
 
-export function buildDiscoveryRecommendationEvidence(brief: StoredDiscoveryBrief): StoredRecommendationEvidence {
+export function buildDiscoveryRecommendationEvidence(
+  brief: StoredDiscoveryBrief,
+  project?: Pick<StoredProject, "requirements" | "productSelections"> | null,
+): StoredRecommendationEvidence {
   return buildRecommendationEvidence({
     source: "Discovery",
     discoveryBrief: brief,
+    ...(project ? { project: project as StoredProject } : {}),
   });
 }

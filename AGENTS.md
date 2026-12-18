@@ -37,12 +37,13 @@ states is one they trust by mistake.
   recommendation. The room walk covers purpose, inputs, screens, sound and
   remote viewers, controls, then installation. The site step captures what
   stays, what connects where and who will check the open facts. A rep reviews
-  captured and open answers before handing off. Fresh Simplified rooms start
-  with a template match or an explicit blank interview. Search by purpose or
-  browse by market and confirm the reference design before it shapes the
-  questions. The preview puts both actions above the template’s outcomes,
-  customer decisions and example connections. The full design carries the
-  equipment schedule. A named room shows common choices first and
+  captured and open answers before handing off. Fresh Simplified rooms lead
+  with room questions. **Browse room templates** opens the picker to search
+  by purpose or browse by market and confirm the reference design. The preview
+  puts both actions above the template’s outcomes, customer decisions and
+  example connections. **Use this template** opens the equipment schedule in the
+  template workspace; **Answer room questions** starts the guided capture
+  from the reference design. A named room shows common choices first and
   promotes applicable follow-ups. Other compatible and previously recorded
   choices stay editable. Browsing another market leaves the saved context
   intact until a room is chosen. Canonical prerequisites govern visibility. The
@@ -275,10 +276,17 @@ states is one they trust by mistake.
   specification: a space that names one owes it, and a design may carry one the
   cue never named. The rest of the room is already in the design, so it is not
   restated.
+  A design no space reaches is named in `DESIGNS_WITHOUT_SPACE` rather than given
+  a fact, because a fact is written for the room and it answers no room yet;
+  the spec fails on an unlisted design and on a listed one that gains a space.
   `spaceExpectationFit` compares every declared fact with the design, and the
   design must meet all of them. The purpose hint a rep reads is checked the same
   way: `hintNetworkConflict` fails a hint that names a reach across a building
-  on a local design, and a hint that names one small room on a distributed one. There are no exceptions: a mismatch fails the
+  on a local design, and a hint that names one small room on a distributed one.
+  It cannot judge a hint that names neither, so a single room on a distributed
+  design can pass on its wording alone; the single-room spaces where that
+  happens are named in the spec, which fails on a new one and on a listed hint
+  that gains a direction. A hint that names both directions still fails. There are no exceptions: a mismatch fails the
   spec, and the design is fixed rather than only explained.
   [Narrative](docs/DISCOVERY.md#space-expectations)
 - Simplified Discovery reuses the primary and repeater screen answers when
@@ -1071,8 +1079,10 @@ states is one they trust by mistake.
   per decoder in a fixed layout over 10GbE. Fixed layouts can reuse sources,
   so encoder quantities follow the distinct source count. Independent LCD
   decoder feeds retain the requested windows per LCD and display refresh.
-  NHD-150-RX and NetworkHD 600 compose per display within their qualified
-  source and layout limits. One display feed still uses one decoder. New AV
+  Per-panel multiview uses NetworkHD 600 over 10GbE with recalled layouts.
+  NHD-150-RX supplies one composed HDMI input. Any tiling of that feed belongs
+  to the downstream wall processor or display. One source per LCD can use a
+  compatible decoder or a local scaling matrix. New AV
   switching carries a minimum physical endpoint port allowance into the
   design. Network capacity, media and the selected switch remain design checks.
   Independent feeds are sized by endpoints. Per-decoder composition limits

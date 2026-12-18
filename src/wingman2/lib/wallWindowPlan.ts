@@ -73,8 +73,9 @@ export function wallWindowPlan(r: WallRequirements): Pick<WallRequirements, "win
   if (!r.windowSources && !r.windowPositions && !r.windowLayers) {
     return { windowSources: undefined, windowPositions: undefined, windowLayers: undefined };
   }
-  const floating = wallUsesFloatingWindows(r);
-  const layoutPositions = wallWindowPositionsForLayout(r);
+  // Keep saved geometry when a floating layout is retained for review.
+  const floating = r.customMode === "floating" && (r.layout === "custom" || r.layout === "independent");
+  const layoutPositions = floating ? r.windowPositions : wallWindowPositionsForLayout(r);
   const sources: NonNullable<WallRequirements["windowSources"]> = {};
   const positions: NonNullable<WallRequirements["windowPositions"]> = {};
   const layers: NonNullable<WallRequirements["windowLayers"]> = {};

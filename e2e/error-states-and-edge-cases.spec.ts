@@ -25,16 +25,11 @@ test.describe("Error states and edge cases", () => {
   test("compare page: empty inputs — button disabled or page stable", async ({ page }) => {
     await navigateAndClear(page, "/compare");
 
-    // Find submit button
-    const submitBtn = page.locator("button").filter({ hasText: /Compare|Submit/i }).first();
-    const btnCount = await submitBtn.count();
-    if (btnCount > 0) {
-      const isDisabled = await submitBtn.isDisabled().catch(() => false);
-      // Either disabled (correct) or clicking is safe
-      if (!isDisabled) {
-        await submitBtn.click().catch(() => {});
-      }
-    }
+    await expect(page.locator('[data-wingman-page="compare"]')).toBeVisible({ timeout: 15_000 });
+    const submitBtn = page.getByTestId("compare-submit");
+    await expect(submitBtn).toBeVisible();
+    await expect(submitBtn).toBeDisabled();
+
     // Page must exist — no crash
     const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
     expect(bodyHTML.length).toBeGreaterThan(10);
@@ -43,12 +38,19 @@ test.describe("Error states and edge cases", () => {
   test("compare page: malformed SKU should not crash", async ({ page }) => {
     await navigateAndClear(page, "/compare");
 
-    // Enter junk
-    const inputs = page.locator("input");
-    const count = await inputs.count();
-    if (count >= 1) {
-      await inputs.first().fill("!@#").catch(() => {});
-    }
+    const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
+    await expect(brandInput).toBeVisible({ timeout: 15_000 });
+    await brandInput.fill("Crestron");
+
+    const skuInput = page.getByRole("combobox", { name: "Competitor SKU", exact: true });
+    await expect(skuInput).toBeVisible();
+    await skuInput.fill("!@#");
+    await expect(skuInput).toHaveValue("!@#");
+
+    const submitBtn = page.getByTestId("compare-submit");
+    await expect(submitBtn).toBeEnabled();
+    await submitBtn.click();
+    await expect(page.getByTestId("compare-result")).toBeVisible({ timeout: 15_000 });
 
     const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
     expect(bodyHTML.length).toBeGreaterThan(10);

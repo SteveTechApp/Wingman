@@ -99,6 +99,7 @@ export function rigorousMatchToCandidate(match: RigorousMatch, profile: Competit
           : []),
       ],
       outcomeLabel: match.decision.summary,
+      raiseVerdict: match.decision.raiseVerdict,
       requirements: match.decision.requirements,
       necessaryCoverage: match.decision.necessaryCoverage,
       fitPenalty: (match as { compareEligibility?: { fitPenalty?: number } }).compareEligibility?.fitPenalty,

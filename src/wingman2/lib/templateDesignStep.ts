@@ -12,14 +12,15 @@ export type TemplateDesignStep = "brief" | "schedule" | "review";
 
 const templateDesignSteps: readonly TemplateDesignStep[] = ["brief", "schedule", "review"];
 
-export function templateDesignStepFromSearch(search: URLSearchParams): TemplateDesignStep | null {
-  const step = search.get(TEMPLATE_DESIGN_STEP_PARAM);
+export function templateDesignStepFromSearch(search: URLSearchParams | string): TemplateDesignStep | null {
+  const params = typeof search === "string" ? new URLSearchParams(search) : search;
+  const step = params.get(TEMPLATE_DESIGN_STEP_PARAM);
   return templateDesignSteps.includes(step as TemplateDesignStep) ? step as TemplateDesignStep : null;
 }
 
 /** The address with this step on it; the brief is the default, so its name is removed. */
 export function templateDesignStepSearch(
-  search: URLSearchParams,
+  search: URLSearchParams | string,
   step: TemplateDesignStep,
 ): URLSearchParams {
   const next = new URLSearchParams(search);

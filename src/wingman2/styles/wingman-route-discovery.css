@@ -147,9 +147,18 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options .
   margin: 0;
 }
 
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__template-browser {
+  padding-top: 14px;
+  border-top: 1px solid rgba(93, 230, 237, .18);
+}
+
 @media (min-width: 761px) {
   html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options[data-template-first] {
     grid-template-columns: minmax(240px, 420px) max-content;
+  }
+
+  html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options[data-room-questions-first] {
+    grid-template-columns: max-content max-content;
   }
 }
 
@@ -250,6 +259,7 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs {
   margin: 12px 0 0;
   padding: 0;
   border: 0;
+  min-inline-size: 0;
 }
 
 html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs legend {

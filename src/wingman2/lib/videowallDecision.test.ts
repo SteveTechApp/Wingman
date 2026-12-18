@@ -22,6 +22,22 @@ import { wallTransportPlan } from "./videowallTransport";
 const decide = (changes: Partial<WallRequirements> = {}) =>
   decideVideowall({ ...defaultWallRequirements, ...changes });
 
+it("requires NetworkHD 600 only when each LCD output needs multiple sources", () => {
+  const array = { application: "lcd-direct", columns: 4, rows: 2, sources: 6,
+    pictureGoal: "independent", layout: "independent", sourceResolution: "1080p", customMode: "fixed" } as const;
+  const multiview = { ...array, windowsPerDisplay: 2, feedPath: "multiview-per-panel", sourceLocation: "distributed" } as const;
+  expect(decide({ ...multiview, network: "1g" }).recommended).toBeNull();
+  expect(decide({ ...multiview, network: "10g" }).recommended?.option).toMatchObject({
+    id: "nhd600", equipment: expect.arrayContaining([expect.objectContaining({ sku: "NHD-600-TRX", quantity: 14 })]),
+  });
+  const single = { ...array, windowsPerDisplay: 1 } as const;
+  const networkOptions = assessVideowallOptions({ ...defaultWallRequirements, ...single, network: "1g", feedPath: "avoip-per-panel" });
+  for (const id of ["nhd120", "nhd500"]) {
+    expect(networkOptions.find(option => option.id === id)?.blockers).toEqual([]);
+  }
+  expect(decide({ ...single, network: "none", sourceLocation: "local", feedPath: "matrix-per-panel" }).recommended?.option.id).toBe("mx-0812-scl");
+});
+
 function viableIds(requirements: WallRequirements) {
   return assessVideowallOptions(requirements)
     .filter((option) => option.blockers.length === 0)

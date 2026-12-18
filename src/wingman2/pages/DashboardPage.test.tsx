@@ -140,6 +140,59 @@ describe("DashboardPage", () => {
     expect(card!.getAttribute("href")).toContain("interview=1");
   });
 
+  it("shows the next best action on the expert card and focus rail, and hides it when the deal is closed", () => {
+    const now = new Date().toISOString();
+    upsertStoredProject({
+      id: "acme-readiness",
+      name: "Acme Readiness Room",
+      owner: "Steve",
+      stage: "Proposal Builder",
+      status: "alternative",
+      updated: "Just now",
+      resumeTo: routeCatalogByKey.proposal.path,
+      createdAt: now,
+      updatedAt: now,
+      proposal: {
+        title: "Draft",
+        summary: "Draft",
+        sections: [],
+        products: [],
+        assumptions: [],
+        updatedAt: now,
+        readinessScore: 62,
+      },
+    });
+    upsertStoredProject({
+      id: "acme-closed",
+      name: "Acme Closed Room",
+      owner: "Steve",
+      stage: "Proposal Builder",
+      status: "recommended",
+      updated: "Just now",
+      resumeTo: routeCatalogByKey.proposal.path,
+      createdAt: now,
+      updatedAt: now,
+      dealOutcome: "won",
+    });
+
+    const recentProjects = renderDashboard();
+    const openCard = recentProjects.getByText("Acme Readiness Room").closest("article")!;
+    const action = within(openCard).getByTestId("project-next-best-action");
+    expect(action.getAttribute("data-next-action-kind")).toBe("proposal-readiness");
+    expect(action.textContent).toContain("Finish the proposal");
+    expect(action.textContent).toContain("62%");
+    expect(openCard.querySelector(".wm-reference-project-open")?.getAttribute("href"))
+      .toBe("/wingman/proposal?projectId=acme-readiness");
+
+    const closedCard = recentProjects.getByText("Acme Closed Room").closest("article")!;
+    expect(within(closedCard).queryByTestId("project-next-best-action")).toBeNull();
+    expect(within(closedCard).queryByTestId("dashboard-resume-position")).toBeNull();
+
+    const focus = within(screen.getByLabelText("Dashboard focus panel"));
+    expect(focus.getByText("Finish the proposal")).toBeTruthy();
+    expect(focus.queryByText("Acme Closed Room")).toBeNull();
+  });
+
   it("flags a project whose last survey review cleared rows", () => {
     const reviewedAt = "2026-10-20T14:12:00.000Z";
     upsertStoredProject({
@@ -613,6 +666,40 @@ describe("dashboard saved-as-a-template flag", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit project" }));
     expect(screen.getByRole("status").textContent).toBe("?resume=project&interview=1&projectId=focused-edit");
     expect(readProjectStore().activeProjectId).toBe("focused-edit");
+  });
+
+  it("shows the next best action on an open focused project card", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    recentProject("focused-readiness", "Focused Readiness Room", {
+      stage: "Proposal Builder",
+      resumeTo: "/wingman/proposal",
+      updatedAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+      proposal: {
+        title: "Draft",
+        summary: "Draft",
+        sections: [],
+        products: [],
+        assumptions: [],
+        updatedAt: new Date().toISOString(),
+        readinessScore: 62,
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/wingman"]}>
+        <UiModeProvider><DashboardPage /></UiModeProvider>
+      </MemoryRouter>,
+    );
+
+    const recent = within(screen.getByLabelText("Continue where you left off"));
+    const card = recent.getByText("Focused Readiness Room").closest("article")!;
+    const action = within(card).getByTestId("project-next-best-action");
+    expect(action.getAttribute("data-next-action-kind")).toBe("proposal-readiness");
+    expect(action.textContent).toContain("Finish the proposal");
+    expect(action.textContent).toContain("62%");
+    expect(within(card).getByRole("link", { name: "Open Focused Readiness Room" }).getAttribute("href"))
+      .toBe("/wingman/proposal?projectId=focused-readiness");
   });
 
   it("offers the way to every unfinished room from the focused strip", () => {

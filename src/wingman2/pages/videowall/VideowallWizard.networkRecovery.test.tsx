@@ -229,71 +229,29 @@ it("uses the network-step AVoIP recovery to carry the 16-source wall to a design
   expect(screen.getByRole("heading", { name: /NetworkHD 500/ })).toBeVisible();
 });
 
-it("caps 16 per-LCD windows to NHD-150 capacity on 1GbE instead of stranding the wizard", () => {
+it.each(["4k60", "1080p"] as const)("keeps 16 windows per LCD at %s and offers NetworkHD 600 over 10GbE", sourceResolution => {
   const { onChange } = renderWizard(requirements({
     application: "lcd-direct", columns: 4, rows: 4, sources: 16,
     layout: "independent", customMode: "fixed", windowsPerDisplay: 16,
-    pictureGoal: "independent", sourceResolution: "4k60",
+    pictureGoal: "independent", sourceResolution,
   }));
   reachNetworkStep();
 
   fireEvent.click(screen.getByRole("button", { name: /Use an existing 1Gb network/ }));
 
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
-    network: "1g",
-    windowsPerDisplay: 8,
-    feedPath: undefined,
-    multiviewSelected: false,
-  }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ network: "1g" }));
   expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("sourceResolution");
-  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(/cannot carry 4K60.*Use 4K30.*10GbE/i);
-  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(/NHD-150 supports up to 8 windows per display/i);
+  expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("windowsPerDisplay");
+  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent("Per-display multiview requires NetworkHD 600 over 10GbE.");
 
   fireEvent.click(screen.getByTestId("videowall-network-recovery-action"));
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
-    network: "1g",
-    windowsPerDisplay: 8,
-    sourceResolution: "4k30",
-  }));
-  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent("Source timing changed to 4K30.");
-
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ network: "10g" }));
   fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
 
   expect(screen.getByTestId("videowall-feed-path-multiview-per-panel")).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("button", { name: "Continue to design" })).toBeEnabled();
   fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
-
   expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
-  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("8 windows per LCD · 128 positions");
-});
-
-it("caps 16 per-LCD windows to nine at 1080p on 1GbE", () => {
-  const { onChange } = renderWizard(requirements({
-    application: "lcd-direct", columns: 4, rows: 4, sources: 16,
-    layout: "independent", customMode: "fixed", windowsPerDisplay: 16,
-    pictureGoal: "independent", sourceResolution: "1080p",
-  }));
-  reachNetworkStep();
-
-  fireEvent.click(screen.getByRole("button", { name: /Use an existing 1Gb network/ }));
-
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
-    network: "1g",
-    windowsPerDisplay: 9,
-    feedPath: undefined,
-    multiviewSelected: false,
-  }));
-  expect(screen.queryByTestId("videowall-network-recovery-action")).toBeNull();
-  expect(screen.getByTestId("videowall-network-recovery")).toHaveTextContent(/up to 9 windows per display.*16 to 9/i);
-
-  fireEvent.click(screen.getByTestId("videowall-wizard-network-next"));
-
-  expect(screen.getByTestId("videowall-feed-path-multiview-per-panel")).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("button", { name: "Continue to design" })).toBeEnabled();
-  fireEvent.click(screen.getByRole("button", { name: "Continue to design" }));
-
-  expect(screen.getByTestId("videowall-wizard-step-visual")).toBeVisible();
-  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("9 windows per LCD · 144 positions");
+  expect(screen.getByTestId("videowall-visual-selection")).toHaveTextContent("16 windows per LCD · 256 positions");
 });
 
 it("resets a 16-window fixed custom layout to an NHD-150 preset on 1GbE", () => {

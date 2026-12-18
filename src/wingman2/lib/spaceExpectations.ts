@@ -436,6 +436,44 @@ export const ROOM_FACTS: Readonly<Record<string, SpaceExpectation>> = Object.fre
   },
 });
 
+/**
+ * Reference designs the template library offers before Discovery has an
+ * environment for them. They are named here so a new design cannot arrive
+ * unnoticed: the spec fails when a design is neither reachable from a space
+ * nor listed, and when a listed design gains a space. No fact is written for
+ * them, because a design-id key describes a second design of one space, and
+ * these answer no space yet.
+ */
+export const DESIGNS_WITHOUT_SPACE: readonly string[] = Object.freeze([
+  "education-lecture-capture-networkhd",
+  "retail-lcd-wall-processor",
+  "corporate-multi-camera-meeting-bridge",
+  "education-flexible-learning-networkhd500",
+  "education-hybrid-collaboration-nhd500-dante",
+  "education-active-learning-nhd600-local-inputs",
+  "hospitality-large-sportsbar-nhd500",
+  "hospitality-local-pub-8x8-matrix",
+  "hospitality-large-casino-nhd500",
+  "hospitality-bingo-club-nhd100-led-wall",
+  "government-security-command-nhd100-bridge",
+  "government-situation-control-room-nhd600",
+  "corporate-experience-centre-networkhd600",
+  "corporate-agile-collaboration-zone-networkhd500",
+  "education-primary-classroom-interactive-panel",
+  "control-room-network-operations-centre-networkhd600",
+  "control-room-traffic-management-networkhd500",
+  "leisure-gym-fitness-club-networkhd100",
+  "transport-airport-lounge-fids-networkhd500",
+  "retail-bank-branch-networkhd100",
+  "worship-large-auditorium-imag-networkhd600",
+  "hospitality-hotel-meeting-room-apollo-hdbaset",
+  "emergency-shared-status-networkhd100",
+  "energy-visitor-information-matrix",
+  "manufacturing-shift-training-hdbaset",
+  "sports-coaching-analysis-matrix",
+  "sports-esports-review-matrix",
+]);
+
 export function designExpectation(templateId: string): SpaceExpectation | undefined {
   return ROOM_FACTS[templateId];
 }
@@ -458,6 +496,16 @@ export function designNetwork(template: RoomTemplate): SpaceNetwork {
 const distributedHint = /across floors|building-wide|whole building|across the (site|campus|building)|multiple buildings|network boundaries|AV VLAN|central control|distribut/i;
 const localHint = /\bone room\b|\bsingle room\b|\bthis room\b|\bin the room\b/i;
 
+/** Whether a hint names a reach across more than one room. */
+export function hintNamesAReach(cue: string): boolean {
+  return distributedHint.test(cue);
+}
+
+/** Whether a hint names one room, by its wording or by the space's own coverage. */
+export function hintNamesOneRoom(cue: string, coverage: string | undefined): boolean {
+  return localHint.test(cue) || coverage === "single-small-room";
+}
+
 /**
  * The purpose hint a rep reads and the network family of the design offered for
  * it must agree. A hint that names a reach across a building cannot sit on a
@@ -465,10 +513,10 @@ const localHint = /\bone room\b|\bsingle room\b|\bthis room\b|\bin the room\b/i;
  * distributed network.
  */
 export function hintNetworkConflict(cue: string, coverage: string | undefined, network: SpaceNetwork): string | undefined {
-  if (distributedHint.test(cue) && network !== "av-over-ip") {
+  if (hintNamesAReach(cue) && network !== "av-over-ip") {
     return `hint names a distributed reach but the design is ${network}`;
   }
-  if ((localHint.test(cue) || coverage === "single-small-room") && network === "av-over-ip") {
+  if (hintNamesOneRoom(cue, coverage) && network === "av-over-ip") {
     return `hint names one small room but the design is ${network}`;
   }
   return undefined;

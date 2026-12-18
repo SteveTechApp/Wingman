@@ -1,7 +1,7 @@
 import { TemplateProposalPanel } from "../components/TemplateProposalPanel";
 import { ProjectScopeSchedule } from "../components/ProjectScopeSchedule";
 import { completeProjectServiceRows, PROJECT_SCOPE_SECTIONS, projectScopeSection, type ProjectScopeSectionId } from "../lib/projectScope";
-import { lazy, Suspense, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowUpRight, Check, CheckCircle2, Download,
@@ -10,12 +10,7 @@ import {
 } from "lucide-react";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { PageHero } from "../components/PageHero";
-// The static reference diagrams are small, but keep them behind the lazy route
-// chunk so the template page itself never pays for them.
-const ExcalidrawBlockSchematic = lazy(() =>
-  import("../components/ExcalidrawBlockSchematic"),
-);
-import { TemplateSchematic } from "../components/TemplateSchematic";
+const TemplateRoomModel = lazy(() => import("./template/TemplateRoomModel"));
 import { TemplateLineageNote } from "../components/TemplateLineageNote";
 import { OpenTemplateLink } from "../components/OpenTemplateLink";
 import { TemplateRoomBrief, TemplateDesignReview } from "../components/TemplateRoomBrief";
@@ -30,7 +25,7 @@ import { applyHdbtReceiver } from "../lib/hdbtDisplayReceiver";
 import { templateDependencyPrompts } from "../lib/dependencyScope";
 import { templateRowWrites } from "./template/templateRowWrites";
 import { TEMPLATE_PRE_ISSUE_STAGE_PARAM } from "../lib/templatePreIssuePass";
-import { templateDesignStepFromSearch, templateDesignStepSearch, type TemplateDesignStep } from "../lib/templateDesignStep";
+import { TEMPLATE_DESIGN_STEP_PARAM, templateDesignStepFromSearch, templateDesignStepSearch, type TemplateDesignStep } from "../lib/templateDesignStep";
 import type { ProductSearchResult } from "../lib/productSearch";
 import { classifyProduct, checkRoleCompatibility } from "../lib/roleCompatibility";
 import { getTemplateApplicationProfile } from "../lib/templateApplicationProfiles";
@@ -85,6 +80,7 @@ export function TemplateReviewPage() {
   const [connectivityView, setConnectivityView] = useState<(typeof drawingViews)[number]["id"]>("native");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const workspaceNavigation = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
   // The template the page was showing: a shared stage link sets the tab on the
   // first render, and only a move to another template may reset it.
   const mountedTemplateId = useRef<string | null>(null);
@@ -98,6 +94,15 @@ export function TemplateReviewPage() {
   useEffect(() => {
     addressDesignStep.current = templateDesignStepFromSearch(searchParams);
   }, [searchParams]);
+
+  // The panel is the detail page's only scroll container, so a new tab, step
+  // or section must start at its top instead of the previous reading's offset.
+  useLayoutEffect(() => {
+    if (panelRef.current) {
+      panelRef.current.scrollTop = 0;
+      panelRef.current.scrollLeft = 0;
+    }
+  }, [activeTab, designStep, selectedTemplate?.id, scopeSection, connectivityView, savedProjectPath, savedTemplate]);
 
   useEffect(() => {
     if (selectedTemplate) {
@@ -255,7 +260,7 @@ export function TemplateReviewPage() {
         </div>}
       </div>
 
-      <main id={`template-panel-${tabId(activeTab)}`} role="tabpanel" aria-labelledby={`template-tab-${tabId(activeTab)}`} tabIndex={0}>
+      <main ref={panelRef} id={`template-panel-${tabId(activeTab)}`} role="tabpanel" aria-labelledby={`template-tab-${tabId(activeTab)}`} tabIndex={0}>
         {activeTab === "Drawings" ? (
           <div className="wm-template-connectivity">
             <div className="wm-template-drawing-bar">
@@ -263,16 +268,16 @@ export function TemplateReviewPage() {
                 {drawingViews.map(view => <button key={view.id} className="wm-button" type="button" aria-pressed={connectivityView === view.id}
                   onClick={() => setConnectivityView(view.id)}>{view.label}</button>)}
               </div>
-              <button className="wm-button wm-button-secondary" type="button" onClick={proposal.createProposalVisual}><ArrowUpRight /> Save &amp; open Proposal Visuals</button>
+              {connectivityView === "native" && <button className="wm-button wm-button-secondary" type="button" onClick={proposal.createProposalVisual}><ArrowUpRight /> Save &amp; open Proposal Visuals</button>}
             </div>
-            {connectivityView === "excalidraw" ? (
-              <Suspense fallback={<div className="wm-excalidraw-empty"><p>Loading block schematic…</p></div>}>
-                <ExcalidrawBlockSchematic />
+            {connectivityView === "room" ? (
+              <Suspense fallback={<p role="status">Loading 3D room model…</p>}>
+                <TemplateRoomModel template={template} rows={displayRows} />
               </Suspense>
-            ) : connectivityView === "native" ? (
-              <NativeTemplateSchematic template={template} rows={displayRows} />
             ) : (
-              <TemplateSchematic template={template} rows={displayRows} />
+              <NativeTemplateSchematic template={template} rows={displayRows}
+                onEditEquipment={() => { chooseTab("Room design"); chooseDesignStep("schedule"); tabRefs.current[0]?.focus(); }}
+                onReviewConnections={openFullRoomBuilder} />
             )}
           </div>
         ) : null}

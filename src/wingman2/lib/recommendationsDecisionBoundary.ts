@@ -1,8 +1,9 @@
-import { matchRoomDisplayExtender } from "./avExtenderModes";
+import { isDocumentedExtenderKit, matchRoomDisplayExtender } from "./avExtenderModes";
 import { laptopConnectionMethods, needsLaptopInputStage } from "./discoveryLaptopConnections";
 import { resolveProductTechnicalData } from "./governedProductTechnicalData";
 import { wyrestormCapabilityVerdict } from "./wyrestormCapabilityProfiles";
 import { recommendationCandidateAllowed } from "./recommendationSafety";
+import { validateRecommendedConnection, type ConnectionValidationResult } from "./recommendedConnectionValidation";
 import {
   buildRecommendationSafetyContext,
   filterSafeRecommendationCandidates,
@@ -10,15 +11,42 @@ import {
 import type { StoredDiscoveryBrief } from "../data/projectStore";
 import { discoveryBriefToFinderNeed, type FinderNeedDraft } from "../data/workflowHandoff";
 import { buildSystemDesign, parseCount, productMatchesSlot, ucAllInOneCoverage, type SystemSlot, type SystemSlotKind } from "./discoverySystemDesign";
+import { resolveDiscoveryExactCounts, discoveryCountForSizing } from "./discoveryExactCounts";
 import { discoveryNetworkDistributionExcluded, isNetworkDistributionProduct } from "./discoveryNetworkScope";
 import { marketApplicationReference, type MarketApplicationReference } from "./marketApplicationReference";
-import { NETWORKHD_AVOIP_FAMILIES } from "./networkHdAvoipEquivalence";
+import { NETWORKHD_AVOIP_FAMILIES, type NetworkHdAvoipSeries } from "./networkHdAvoipEquivalence";
+import { networkHdFamily } from "./productChainValidation";
 import { micFeedGateReason, micFeedNeed, processingGateReason, resolutionGateReason } from "./productClassification";
 import { loadWingmanProductSelectorDecisions, type ProductSelectorDecision, type ProductSelectorRequest } from "./productSelectorEngine";
 import { readClassificationFacts } from "./productStoryEngine";
+import { explainLeadRanking, type LeadRankingExplanation } from "./leadRankingExplanation";
+import { affirmativeRequirementLabels, affirmativeRequirementText } from "./solutionKeywordMatching";
+import {
+  SOLUTION_RANKING_POLICY,
+  registryRoleFitsSlot,
+  solutionRankingInfluence,
+  weightedSolutionRankingBoost,
+  type SolutionRankingInfluence,
+} from "./wyrestormSolutionKnowledge";
 
 export type RecommendationDecision = Awaited<ReturnType<typeof loadWingmanProductSelectorDecisions>>[number];
-export type RecommendationSystemSlotResult = { slot: SystemSlot; candidates: RecommendationDecision[]; ucCovered?: boolean };
+export type RecommendationRankingEntry = {
+  sku: string;
+  selectorScore: number;
+  registryBoost: number;
+  totalScore: number;
+  combinationId?: string;
+  combinationTitle?: string;
+  matchedTerms: string[];
+  matchedHints: string[];
+};
+export type RecommendationSystemSlotResult = {
+  slot: SystemSlot;
+  candidates: RecommendationDecision[];
+  ranking?: RecommendationRankingEntry[];
+  ucCovered?: boolean;
+  leadExplanation?: LeadRankingExplanation;
+};
 
 export function recommendationRequest(need: Partial<FinderNeedDraft>): ProductSelectorRequest {
   return {
@@ -109,6 +137,129 @@ function classification(decision: ProductSelectorDecision) {
   return readClassificationFacts(decision.product as Record<string, unknown>);
 }
 
+/** Structured room fields used for requirement matching; customer notes stay out. */
+const RECOMMENDATION_STRUCTURED_FIELDS = [
+  "application",
+  "applicationType",
+  "outcome",
+  "sourceCount",
+  "displayCount",
+  "displayBehaviour",
+  "displayBehaviourSelection",
+  "signalStandard",
+  "resolutionRequirement",
+  "cableRun",
+  "longestRun",
+  "distanceInfrastructureNotes",
+  "usbTransport",
+  "usbOwnership",
+  "usbTopologyRisk",
+  "laptopConnectionMethods",
+  "audioPath",
+  "audioNeeds",
+  "audioRoute",
+  "controlNeeds",
+  "networkAvailability",
+  "network",
+  "networkPathSelection",
+  "devices",
+  "unifiedCommunicationsRequirement",
+  "processingNeeds",
+  "microphoneNeeds",
+  "microphoneCount",
+  "cameraNeeds",
+  "cameraCount",
+  "wallType",
+  "primaryDisplayArrangement",
+  "sourceLocation",
+  "avoipProfile",
+  "avoipSeriesHint",
+  "roomType",
+  "roomTypeSelection",
+  "scale",
+] as const;
+
+/** Affirmative structured Discovery answers, never customer notes or the whole room object. */
+function recommendationStructuredAnswerValues(brief: StoredDiscoveryBrief | null): unknown[] {
+  const answers = brief?.discoveryAnswers;
+  return answers && typeof answers === "object" && !Array.isArray(answers)
+    ? Object.values(answers as Record<string, unknown>)
+    : [];
+}
+
+function recommendationStructuredRoomValues(brief: StoredDiscoveryBrief | null): unknown[] {
+  const room = (brief?.roomModel ?? {}) as Record<string, unknown>;
+  return RECOMMENDATION_STRUCTURED_FIELDS.map((field) => room[field]).filter((value) => value !== undefined && value !== null);
+}
+
+function recommendationBaseRankingText(
+  brief: StoredDiscoveryBrief | null,
+  design: ReturnType<typeof buildSystemDesign>,
+): string {
+  return affirmativeRequirementText([
+    ...recommendationRoomAnswers(brief),
+    ...recommendationStructuredRoomValues(brief),
+    ...recommendationStructuredAnswerValues(brief),
+    design.architecture,
+    design.architectureReason,
+  ]);
+}
+
+function recommendationSlotRankingText(slot: SystemSlot): string {
+  // The generic role label ("Matrix switcher", "Presentation switcher") is
+  // shared by unrelated products. Match the slot purpose and the captured
+  // requirement so a documented combination only influences a real fit.
+  return [slot.purpose, ...slot.derivedFrom].join(" ");
+}
+
+/** Short, readable room answers for the lead explanation. */
+function recommendationRoomAnswers(brief: StoredDiscoveryBrief | null): string[] {
+  const room = brief?.roomModel ?? {};
+  const answers: string[] = [];
+  const add = (value: unknown) => {
+    const label = (Array.isArray(value) ? value : [value])
+      .map((entry) => String(entry ?? "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join(", ");
+    if (label && !answers.some((entry) => entry.toLowerCase() === label.toLowerCase())) answers.push(label);
+  };
+  const addCount = (value: unknown, noun: string) => {
+    const raw = String(value ?? "").replace(/\s+/g, " ").trim();
+    if (!raw) return;
+    add(/[a-z]/i.test(raw) ? raw : `${raw} ${noun}${raw === "1" ? "" : "s"}`);
+  };
+  add(room.outcome);
+  addCount(room.sourceCount, "source");
+  addCount(room.displayCount, "display");
+  add(room.avoipSeriesHint);
+  add(room.avoipProfile);
+  add(room.displayBehaviour);
+  add(room.resolutionRequirement ?? room.signalStandard);
+  add(room.application ?? room.applicationType);
+  add(room.roomType ?? room.physicalRoomType);
+  add(room.network ?? room.networkAvailability);
+  add(room.devices);
+  add(room.controlNeeds);
+  add(room.audioPath);
+  add(room.cableRun ?? room.longestRun);
+  add(room.usbOwnership);
+  add(room.usbTopologyRisk);
+  add(room.unifiedCommunicationsRequirement);
+  add(room.ucPurpose);
+  add(room.conferencingPlatform);
+  add(room.cameraNeeds);
+  add(room.microphoneNeeds);
+  add(room.scale);
+  return affirmativeRequirementLabels(answers);
+}
+
+function recommendationCandidateEvidence(decision: RecommendationDecision): string | undefined {
+  const spec = decision.profile.specEvidence;
+  const usb = spec.usb ? (/^usb\b/i.test(spec.usb) ? spec.usb : `USB ${spec.usb}`) : null;
+  const parts = [spec.io, usb, spec.reach].filter(Boolean);
+  return parts.length ? parts.join(". ") : undefined;
+}
+
 export function filterRecommendationNetworkScope(
   brief: StoredDiscoveryBrief | null,
   decisions: RecommendationDecision[],
@@ -162,20 +313,222 @@ export function recommendationLaptopInputFits(
     (!methods.usbC || methods.mst || usbCVideo);
 }
 
+/** Infer the NetworkHD family from the room's own AV-over-IP answers when no named market reference was matched. */
+function requestedNetworkHdSeries(
+  brief: StoredDiscoveryBrief | null,
+  architecture: ReturnType<typeof buildSystemDesign>["architecture"],
+  reference: MarketApplicationReference | undefined,
+): NetworkHdAvoipSeries | undefined {
+  if (reference?.networkSeries) return reference.networkSeries;
+  if (architecture !== "avoip") return undefined;
+  const room = (brief?.roomModel ?? {}) as Record<string, unknown>;
+  const answers = brief?.discoveryAnswers ?? {};
+  const profileValues = [answers["avoip-profile"]].flat().map((value) => String(value ?? "")).join(" ");
+  const text = [
+    room.avoipProfile,
+    room.avoipSeriesHint,
+    room.network,
+    room.networkAvailability,
+    room.networkPathSelection,
+    room.application,
+    room.outcome,
+    room.primaryDisplayArrangement,
+    room.displayBehaviour,
+    profileValues,
+  ].flat().map((value) => String(value ?? "")).join(" ").toLowerCase();
+  // Explicit series choices always win.
+  if (/\bnetworkhd[\s-]*600\b|\b600[\s-]*series\b/.test(text)) return "600";
+  if (/\bnetworkhd[\s-]*500\b|\b500[\s-]*series\b/.test(text)) return "500";
+  if (/\bnetworkhd[\s-]*100\b|\b100[\s-]*series\b/.test(text)) return "100";
+  if (/\b(?:10\s*g(?:b|be|ig)?|10gbe|sdvoe)\b|zero[\s-]*latency|\buncompressed\b/.test(text)) return "600";
+  if (/\b(?:h\.?264|h\.?265|hevc)\b/.test(text)) return "100";
+  if (/\bvisually[\s-]*lossless\b|\bjpeg[\s-]*2000\b/.test(text)) return "500";
+  // AV-over-IP with no proven codec/network class defaults to the safe 1GbE
+  // visually-lossless family, as the equivalence truth table does.
+  return "500";
+}
+
 function matchesMarketNetwork(
   reference: MarketApplicationReference | undefined,
   slot: SystemSlot,
   sku: string,
+  networkSeries: NetworkHdAvoipSeries | undefined,
 ): boolean {
-  if (!reference?.networkSeries) return true;
-  if (slot.kind === "avoip-control" || slot.kind === "multiview") return sku === reference.preferred[slot.kind];
+  if (!networkSeries) return true;
+  if (slot.kind === "avoip-control" || slot.kind === "multiview") {
+    return !reference?.preferred[slot.kind] || sku === reference.preferred[slot.kind];
+  }
   if (slot.kind !== "avoip-encoder" && slot.kind !== "avoip-decoder") return true;
-  if (sku === reference.preferred[slot.kind]) return true;
+  if (reference?.preferred[slot.kind] && sku === reference.preferred[slot.kind]) return true;
   // The sports example is sized as one encoder per separately captured input.
   // A four-HDMI chassis needs the sources to share a location before sizing it.
-  if (reference.networkSeries === "100" && sku === "NHD-124-TX") return false;
-  return NETWORKHD_AVOIP_FAMILIES[reference.networkSeries].members
-    .some(member => member.sku === sku && slot.kind === `avoip-${member.role}`);
+  if (networkSeries === "100" && sku === "NHD-124-TX") return false;
+  return networkHdFamily(sku) === networkSeries;
+}
+
+type RecommendationConnectionPlan = {
+  id: string;
+  fromSlot?: SystemSlotKind;
+  toSlot?: SystemSlotKind;
+  kitSlot?: SystemSlotKind;
+  transport: string;
+  services: string[];
+  lengthMetres?: number;
+  powerRequired?: boolean;
+  onlyNonKit?: boolean;
+};
+
+function recommendationUsbService(brief: StoredDiscoveryBrief | null): "usb-2" | "usb-3" | "usb-kvm" | null {
+  const room = (brief?.roomModel ?? {}) as Record<string, unknown>;
+  const values = [
+    room.usb,
+    room.usbNeeds,
+    room.usbOwnership,
+    room.usbTopologyRisk,
+    room.devices,
+    room.ucPurpose,
+    room.cameraNeeds,
+    room.microphoneNeeds,
+    room.audioPath,
+  ];
+  const combined = values
+    .flatMap((value) => Array.isArray(value) ? value : [value])
+    .map((value) => String(value ?? ""))
+    .filter(Boolean)
+    .join(" ");
+  if (!combined.trim()) return null;
+  if (/\bno usb (?:transport|path|requirement) (?:is )?required\b|\bno usb devices? required\b|\bwithout (?:a )?usb (?:transport|peripheral) path\b/i.test(combined)) return null;
+  if (/\bkvm\b/i.test(combined)) return "usb-kvm";
+  if (/\busb\s*3(?:\.\d|x)?\b|\busb-?3\b/i.test(combined)) return "usb-3";
+  if (/\busb\s*2(?:\.\d)?\b/i.test(combined)) return "usb-2";
+  if (/\busb (?:camera|microphone|devices?|peripherals?|extension|host|transport|path)\b|\bbyom\b|\btouch(?:screen)?\b|\bwebcam\b|room pc owns usb|usb-c[^.;]{0,20}host|guest laptops?[^.;]{0,20}usb/i.test(combined)) return "usb-2";
+  if (/\busb\b/i.test(combined) && /\b(?:extension|extend|transport|path|camera|microphone|devices?|peripherals?|host|touch(?:screen)?|webcam|kvm|byod|byom)\b/i.test(combined)) return "usb-2";
+  return null;
+}
+
+function recommendationNeedsLinkPower(brief: StoredDiscoveryBrief | null): boolean {
+  const room = (brief?.roomModel ?? {}) as Record<string, unknown>;
+  const combined = [
+    room.powerNeeds,
+    room.power,
+    room.remotePower,
+    room.electrical,
+    room.requirementText,
+    room.outcome,
+    room.summary,
+    (brief as Record<string, unknown> | null)?.summary,
+    (brief as Record<string, unknown> | null)?.title,
+  ].map((value) => String(value ?? "")).join(" ");
+  if (/\bno (?:poh|poe|remote power)\b/i.test(combined)) return false;
+  return /\b(?:poh|poe|remote power|power over)\b/i.test(combined);
+}
+
+function recommendationNetworkTransport(brief: StoredDiscoveryBrief | null): string {
+  const room = (brief?.roomModel ?? {}) as Record<string, unknown>;
+  const text = [room.network, room.networkPathSelection, room.avoipProfile].map((value) => String(value ?? "")).join(" ").toLowerCase();
+  if (/shared|corporate|existing|client network|not dedicated/.test(text) && !/dedicated/.test(text)) return "shared-ip-network";
+  return "ip-av-vlan";
+}
+
+function buildRecommendationConnectionPlans(
+  design: ReturnType<typeof buildSystemDesign>,
+  brief: StoredDiscoveryBrief | null,
+): RecommendationConnectionPlan[] {
+  const kinds = new Set(design.slots.map((slot) => slot.kind));
+  const plans: RecommendationConnectionPlan[] = [];
+  const usbService = recommendationUsbService(brief);
+  const avoipServices = ["video", "av-over-ip", ...(usbService ? [usbService] : [])];
+  const switchingKind: SystemSlotKind | undefined = kinds.has("matrix")
+    ? "matrix"
+    : kinds.has("presentation-core")
+      ? "presentation-core"
+      : undefined;
+  const encoderKind = kinds.has("avoip-encoder") ? "avoip-encoder" : undefined;
+  const decoderKind: SystemSlotKind | undefined = kinds.has("avoip-decoder")
+    ? "avoip-decoder"
+    : kinds.has("multiview") && (design.architecture === "avoip" || kinds.has("avoip-control"))
+      ? "multiview"
+      : undefined;
+  if (encoderKind && decoderKind) {
+    plans.push({
+      id: "recommended-connection-avoip-stream",
+      fromSlot: encoderKind,
+      toSlot: decoderKind,
+      transport: recommendationNetworkTransport(brief),
+      services: avoipServices,
+    });
+  }
+  if (encoderKind && switchingKind) {
+    plans.push({
+      id: "recommended-connection-hdmi-to-encoder",
+      fromSlot: switchingKind,
+      toSlot: encoderKind,
+      transport: "hdmi",
+      services: ["video"],
+    });
+  }
+  if (kinds.has("presentation-core") && kinds.has("matrix")) {
+    plans.push({
+      id: "recommended-connection-presentation-to-matrix",
+      fromSlot: "presentation-core",
+      toSlot: "matrix",
+      transport: "hdmi",
+      services: ["video"],
+    });
+  }
+  if (kinds.has("presentation-core") && kinds.has("splitter")) {
+    plans.push({
+      id: "recommended-connection-presentation-to-splitter",
+      fromSlot: "presentation-core",
+      toSlot: "splitter",
+      transport: "hdmi",
+      services: ["video"],
+    });
+  }
+  const extensionSlot = design.slots.find((slot) => slot.kind === "extension");
+  const extensionRoute = extensionSlot?.cableRoute;
+  if (extensionSlot && extensionRoute?.transport) {
+    const services = ["video", ...(usbService ? [usbService] : [])];
+    const lengthMetres = extensionRoute.reach > 0 ? extensionRoute.reach : undefined;
+    const powerRequired = recommendationNeedsLinkPower(brief);
+    plans.push({
+      id: "recommended-connection-extension-kit",
+      kitSlot: "extension",
+      transport: extensionRoute.transport,
+      services,
+      ...(lengthMetres !== undefined ? { lengthMetres } : {}),
+      ...(powerRequired ? { powerRequired: true } : {}),
+    });
+    if (switchingKind) {
+      plans.push({
+        id: "recommended-connection-extension-link",
+        fromSlot: switchingKind,
+        toSlot: "extension",
+        transport: extensionRoute.transport,
+        services,
+        ...(lengthMetres !== undefined ? { lengthMetres } : {}),
+        ...(powerRequired ? { powerRequired: true } : {}),
+        onlyNonKit: true,
+      });
+    }
+  } else if (extensionSlot) {
+    // Legacy room answers carry a cable run but no topology transport. Still
+    // validate each extender kit's own governed ports, power and USB path.
+    const room = (brief?.roomModel ?? {}) as Record<string, unknown>;
+    const runText = [room.cableRun, room.longestRun, room.requirementText].map((value) => String(value ?? "")).join(" ");
+    const run = runText.match(/(\d+(?:\.\d+)?)\s*m\b/i);
+    const lengthMetres = run ? Number.parseFloat(run[1]) : undefined;
+    const powerRequired = recommendationNeedsLinkPower(brief);
+    plans.push({
+      id: "recommended-connection-extension-kit",
+      kitSlot: "extension",
+      transport: "unknown",
+      services: ["video", ...(usbService ? [usbService] : [])],
+      ...(lengthMetres !== undefined && Number.isFinite(lengthMetres) ? { lengthMetres } : {}),
+      ...(powerRequired ? { powerRequired: true } : {}),
+    });
+  }
+  return plans;
 }
 
 export function resolveRecommendationSystemSlots(
@@ -184,6 +537,7 @@ export function resolveRecommendationSystemSlots(
 ) {
   const design = buildSystemDesign(brief);
   const marketReference = marketApplicationReference(brief, design.architecture);
+  const networkSeries = requestedNetworkHdSeries(brief, design.architecture, marketReference);
   const pairedReceiver = marketReference?.preferred.extension;
   const pairedMatrix = pairedReceiver ? marketReference?.preferred.matrix : undefined;
   const safetyContext = buildRecommendationSafetyContext(brief);
@@ -208,6 +562,9 @@ export function resolveRecommendationSystemSlots(
       match: { tokens: ["decoder", "multiview-processor"] },
     } : slot);
   }
+  if (marketReference?.coversMirroredOutputs) {
+    design.slots = design.slots.filter(slot => slot.kind !== "splitter");
+  }
   const laptopMethods = laptopConnectionMethods(brief?.roomModel ?? {});
   const laptopStage = needsLaptopInputStage(laptopMethods);
   const laptopFeedsDownstream = laptopStage && design.architecture !== "presentation";
@@ -222,8 +579,16 @@ export function resolveRecommendationSystemSlots(
     return true;
   };
   const need = discoveryBriefToFinderNeed(brief) ?? {};
-  const requiredInputs = parseCount(brief?.roomModel?.sourceCount);
-  const requiredOutputs = parseCount(brief?.roomModel?.displayCount);
+  const exactCounts = resolveDiscoveryExactCounts({
+    answers: brief?.discoveryAnswers as Record<string, unknown> | undefined,
+    roomModel: brief?.roomModel,
+  });
+  const requiredInputs = exactCounts.counts.sources.source === "conflict"
+    ? null
+    : discoveryCountForSizing(exactCounts.counts.sources) ?? parseCount(brief?.roomModel?.sourceCount);
+  const requiredOutputs = exactCounts.counts.displays.source === "conflict"
+    ? null
+    : discoveryCountForSizing(exactCounts.counts.displays) ?? parseCount(brief?.roomModel?.displayCount);
   const room = brief?.roomModel;
   const cameraTypes = Array.isArray(room?.cameraTypes) ? room.cameraTypes : [];
   const requiredCameraTypes = new Set(cameraTypes.flatMap(value => {
@@ -252,9 +617,35 @@ export function resolveRecommendationSystemSlots(
     MICROPHONE_SLOTS.has(slot.kind)
     && moreFeedsThanOneBar
     && Boolean(ucAllInOneCoverage(classification(decision)));
-  const eligible: RecommendationSystemSlotResult[] = design.slots.map((slot) => ({
-    slot,
-    candidates: slot.supply === "external" ? [] : safetyCheckedSlotPool
+  const baseInfluence = solutionRankingInfluence(
+    recommendationBaseRankingText(brief, design),
+    SOLUTION_RANKING_POLICY.defaultInfluenceLimit,
+  );
+  const roomAnswers = recommendationRoomAnswers(brief);
+  type RecommendationScoreBreakdown = {
+    selectorScore: number;
+    registryBoost: number;
+    totalScore: number;
+  };
+  type EligibleRecommendationSlot = {
+    slot: SystemSlot;
+    candidates: RecommendationDecision[];
+    influence: Map<string, SolutionRankingInfluence>;
+    scoreBreakdown: Map<string, RecommendationScoreBreakdown>;
+  };
+  const eligible: EligibleRecommendationSlot[] = design.slots.map((slot) => {
+    const influence = new Map<string, SolutionRankingInfluence>(
+      [...baseInfluence].filter(([, entry]) => registryRoleFitsSlot(entry.role, slot.kind)),
+    );
+    for (const [sku, entry] of solutionRankingInfluence(
+      recommendationSlotRankingText(slot),
+      SOLUTION_RANKING_POLICY.recommendationSlotInfluenceLimit,
+    )) {
+      if (!registryRoleFitsSlot(entry.role, slot.kind)) continue;
+      const existing = influence.get(sku);
+      if (!existing || entry.boost > existing.boost) influence.set(sku, entry);
+    }
+    const ranked = slot.supply === "external" ? [] : safetyCheckedSlotPool
       .filter((decision) => decision.eligible)
       // A product kept out of proposal BOMs by its governed readiness gate
       // cannot become a BOM candidate through Recommendations either.
@@ -288,8 +679,80 @@ export function resolveRecommendationSystemSlots(
         slot.kind,
         [design.architecture, brief?.roomModel, brief, pairedMatrix],
       ))
-      .filter((decision) => matchesMarketNetwork(marketReference, slot, decision.sku.toUpperCase())),
-  }));
+      .filter((decision) => matchesMarketNetwork(marketReference, slot, decision.sku.toUpperCase(), networkSeries))
+      .map((decision, order) => {
+        const registryBoost = weightedSolutionRankingBoost(influence, decision.sku, "recommendations");
+        return {
+          decision,
+          order,
+          selectorScore: decision.score,
+          registryBoost,
+          totalScore: decision.score + registryBoost,
+        };
+      })
+      .sort((left, right) => right.totalScore - left.totalScore || left.order - right.order);
+    const candidates = ranked.map((entry) => entry.decision);
+    const scoreBreakdown = new Map<string, RecommendationScoreBreakdown>(ranked.map((entry) => [
+      entry.decision.sku,
+      { selectorScore: entry.selectorScore, registryBoost: entry.registryBoost, totalScore: entry.totalScore },
+    ]));
+    return { slot, candidates, influence, scoreBreakdown };
+  });
+
+  const connectionPlans = buildRecommendationConnectionPlans(design, brief);
+  const pairValidationCache = new Map<string, ConnectionValidationResult>();
+  const validatePair = (plan: RecommendationConnectionPlan, fromSku: string, toSku: string, kit = false) => {
+    const key = `${plan.id}|${kit ? "kit" : "link"}|${fromSku}|${toSku}`;
+    const cached = pairValidationCache.get(key);
+    if (cached) return cached;
+    const result = validateRecommendedConnection({
+      id: plan.id,
+      fromSku,
+      toSku,
+      ...(kit ? { mode: "kit" as const } : {}),
+      services: plan.services,
+      transport: plan.transport,
+      ...(plan.lengthMetres !== undefined ? { lengthMetres: plan.lengthMetres } : {}),
+      ...(plan.powerRequired ? { powerRequired: true } : {}),
+    });
+    pairValidationCache.set(key, result);
+    return result;
+  };
+  for (const plan of connectionPlans) {
+    if (plan.kitSlot) {
+      const entry = eligible.find((candidate) => candidate.slot.kind === plan.kitSlot);
+      if (!entry) continue;
+      entry.candidates = entry.candidates.filter((decision) => {
+        if (!isDocumentedExtenderKit(decision.sku)) return true;
+        return validatePair(plan, decision.sku, decision.sku, true).allowed;
+      });
+      continue;
+    }
+    const fromEntry = eligible.find((candidate) => candidate.slot.kind === plan.fromSlot);
+    const toEntry = eligible.find((candidate) => candidate.slot.kind === plan.toSlot);
+    if (!fromEntry || !toEntry || !fromEntry.candidates.length || !toEntry.candidates.length) continue;
+    const toCandidates = plan.onlyNonKit && plan.toSlot === "extension"
+      ? toEntry.candidates.filter((decision) => !isDocumentedExtenderKit(decision.sku))
+      : toEntry.candidates;
+    if (!toCandidates.length) continue;
+    const validFrom = new Set<string>();
+    const validTo = new Set<string>();
+    for (const fromCandidate of fromEntry.candidates) {
+      for (const toCandidate of toCandidates) {
+        if (!validatePair(plan, fromCandidate.sku, toCandidate.sku).allowed) continue;
+        validFrom.add(fromCandidate.sku);
+        validTo.add(toCandidate.sku);
+      }
+    }
+    if (plan.onlyNonKit && plan.toSlot === "extension") {
+      // A downstream receiver mismatch removes only the unproven receiver.
+      // The switching core can still serve local displays on its own.
+      toEntry.candidates = toEntry.candidates.filter((decision) => isDocumentedExtenderKit(decision.sku) || validTo.has(decision.sku));
+    } else {
+      fromEntry.candidates = fromEntry.candidates.filter((decision) => validFrom.has(decision.sku));
+      toEntry.candidates = toEntry.candidates.filter((decision) => validTo.has(decision.sku));
+    }
+  }
   const preferred = Object.entries(marketReference?.preferred ?? {});
   const availableTogether = preferred.length > 0 && preferred.every(([kind, sku]) =>
     eligible.some(entry => entry.slot.kind === kind &&
@@ -302,7 +765,8 @@ export function resolveRecommendationSystemSlots(
   const raw = eligible
     .filter(entry => !integratedMatrix || entry.slot.kind !== "presentation-core")
     .map(entry => {
-      const preferredSku = availableTogether ? marketReference?.preferred[entry.slot.kind] : undefined;
+      const preferredSku = availableTogether && (!marketReference?.integratedMatrixInput || integratedMatrix)
+        ? marketReference?.preferred[entry.slot.kind] : undefined;
       const lead = entry.candidates.find(decision => decision.sku.toUpperCase() === preferredSku);
       // When the separate input stage is gone, each matrix alternative also
       // has to take the room's declared laptop connections itself.
@@ -311,13 +775,59 @@ export function resolveRecommendationSystemSlots(
         : integratedMatrix && entry.slot.kind === "matrix"
           ? entry.candidates.filter(decision => recommendationLaptopInputFits(decision, laptopMethods))
         : entry.candidates;
+      const orderedCandidates = (lead ? [lead, ...candidates.filter(decision => decision !== lead)] : candidates).slice(0, 4);
+      const ranking = orderedCandidates.map((decision) => {
+        const influence = entry.influence.get(decision.sku.trim().toUpperCase());
+        const breakdown = entry.scoreBreakdown.get(decision.sku) ?? {
+          selectorScore: decision.score,
+          registryBoost: 0,
+          totalScore: decision.score,
+        };
+        return {
+          sku: decision.sku,
+          ...breakdown,
+          ...(influence ? {
+            combinationId: influence.combinationId,
+            combinationTitle: influence.combinationTitle,
+          } : {}),
+          matchedTerms: influence?.matchedTerms ?? [],
+          matchedHints: influence?.matchedHints ?? [],
+        };
+      });
+      const explanationLead = orderedCandidates[0];
+      const explanationNext = orderedCandidates[1];
+      const leadInfluence = explanationLead
+        ? entry.influence.get(explanationLead.sku.trim().toUpperCase())
+        : undefined;
+      const nextInfluence = explanationNext
+        ? entry.influence.get(explanationNext.sku.trim().toUpperCase())
+        : undefined;
+      const leadExplanation = explanationLead ? explainLeadRanking({
+        lead: {
+          sku: explanationLead.sku,
+          profile: explanationLead.profile,
+          warningReasons: explanationLead.warningReasons,
+          evidence: recommendationCandidateEvidence(explanationLead),
+          combination: leadInfluence,
+        },
+        next: explanationNext ? {
+          sku: explanationNext.sku,
+          profile: explanationNext.profile,
+          warningReasons: explanationNext.warningReasons,
+          evidence: recommendationCandidateEvidence(explanationNext),
+          combination: nextInfluence,
+        } : undefined,
+        answerLabels: roomAnswers,
+      }) : undefined;
       return {
         ...entry,
         slot: lead && marketReference ? {
           ...entry.slot,
           derivedFrom: [...entry.slot.derivedFrom, marketReference.source],
         } : entry.slot,
-        candidates: (lead ? [lead, ...candidates.filter(decision => decision !== lead)] : candidates).slice(0, 4),
+        candidates: orderedCandidates,
+        ranking,
+        leadExplanation,
       };
     });
   if (integratedMatrix) design.slots = raw.map(entry => entry.slot);
@@ -336,12 +846,33 @@ export function resolveRecommendationSystemSlots(
     if (requiredCameraTypes.size > 0) coverage.delete("camera");
     coverage.forEach((kind) => coveredByUc.add(kind));
   }
+  const systemSlots: RecommendationSystemSlotResult[] = raw.map(({ slot, candidates, ranking, leadExplanation }) =>
+    coveredByUc.has(slot.kind)
+      ? { slot, candidates: [], ucCovered: true }
+      : { slot, candidates, ...(ranking.length ? { ranking } : {}), ...(leadExplanation ? { leadExplanation } : {}) },
+  );
+  const connections: ConnectionValidationResult[] = [];
+  for (const plan of connectionPlans) {
+    if (plan.kitSlot) {
+      const lead = raw.find((entry) => entry.slot.kind === plan.kitSlot)?.candidates[0];
+      if (!lead || !isDocumentedExtenderKit(lead.sku)) continue;
+      connections.push(validatePair(plan, lead.sku, lead.sku, true));
+      continue;
+    }
+    const fromEntry = raw.find((entry) => entry.slot.kind === plan.fromSlot);
+    const toEntry = raw.find((entry) => entry.slot.kind === plan.toSlot);
+    const fromLead = fromEntry?.candidates[0];
+    const toLead = plan.onlyNonKit && plan.toSlot === "extension"
+      ? toEntry?.candidates.find((decision) => !isDocumentedExtenderKit(decision.sku))
+      : toEntry?.candidates[0];
+    if (!fromLead || !toLead) continue;
+    connections.push(validatePair(plan, fromLead.sku, toLead.sku));
+  }
   return {
     design,
     marketReference,
-    systemSlots: coveredByUc.size === 0 ? raw : raw.map((entry) => coveredByUc.has(entry.slot.kind)
-      ? { ...entry, candidates: [], ucCovered: true }
-      : entry),
+    systemSlots,
+    connections,
   };
 }
 

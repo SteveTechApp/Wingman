@@ -377,7 +377,7 @@ export function extractTags(text: string): string[] {
     tags.push("network audio");
   }
   if (includesAny(text, ["USB", "UC", "BYOD", "BYOM", "TEAMS", "ZOOM", "USB-C"])) tags.push("usb");
-  if (includesAny(text, ["HDBASET", "DTP"])) tags.push("hdbaset");
+  if (text.includes("HDBASET")) tags.push("hdbaset");
   if (includesAny(text, ["4K60", "60HZ", "HDMI 2.0"])) tags.push("4k60");
   if (includesAny(text, ["4:4:4", "444"])) tags.push("444");
   if (includesAny(text, ["18G", "18GBPS", "18GB"])) tags.push("18g");

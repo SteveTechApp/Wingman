@@ -34,17 +34,25 @@ function seedRoomBrief() {
     state: { answers: { market: "corporate", environment: "meeting", opportunity: "meeting-room" }, notes: {}, clientName: "Original customer" },
     brief: { capturedPercent: 5 }, savedAt: "" });
 }
+function browseRoomTemplates() {
+  fireEvent.click(screen.getByRole("button", { name: "Browse room templates" }));
+}
 
 describe("Simplified and Expert room workflows", () => {
   beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
-  it("starts Simplified Discovery with templates and opens the chosen template's equipment schedule", () => {
+  it("starts Simplified Discovery with room questions and opens the chosen template's equipment schedule", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
     expect(screen.getByRole("heading", { name: "Build a Room" })).toBeVisible();
     expect(screen.getByTestId("discovery-market-entry")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Start with a room template" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Not sure where to start?" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Start with room questions" }).className).toContain("wm-ui-button-primary");
+    expect(screen.queryByTestId("discovery-market-corporate")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Filter market and room examples" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "What will people use this room for?" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Full room builder" })).toBeNull();
+    browseRoomTemplates();
+    expect(screen.getByRole("button", { name: "Hide room templates" })).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     expect(screen.getByRole("heading", { name: "Choose a room in Corporate & enterprise" })).toBeVisible();
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
@@ -86,6 +94,7 @@ describe("Simplified and Expert room workflows", () => {
   it("opens the room questions when the rep chooses the secondary action", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    browseRoomTemplates();
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
     fireEvent.click(screen.getByRole("button", { name: "Answer room questions" }));
@@ -111,6 +120,7 @@ describe("Simplified and Expert room workflows", () => {
   it("starts the school hall with its coverage and opens the first room-specific question", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    browseRoomTemplates();
     fireEvent.click(screen.getByTestId("discovery-market-education"));
     fireEvent.click(screen.getByTestId("discovery-environment-school-hall"));
     fireEvent.click(screen.getByTestId("discovery-answer-room-questions"));
@@ -151,6 +161,7 @@ describe("Simplified and Expert room workflows", () => {
   it("records actual school hall source positions separately from the reference layout", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    browseRoomTemplates();
     fireEvent.click(screen.getByTestId("discovery-market-education"));
     fireEvent.click(screen.getByTestId("discovery-environment-school-hall"));
     fireEvent.click(screen.getByTestId("discovery-answer-room-questions"));
@@ -225,6 +236,7 @@ describe("Simplified and Expert room workflows", () => {
   it("opens a room directly from search and leaves its brief intact when a market change is cancelled", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    browseRoomTemplates();
     fireEvent.change(screen.getByRole("textbox", { name: "Filter market and room examples" }), { target: { value: "digital menu boards" } });
     fireEvent.click(screen.getByRole("button", { name: /Quick-service restaurant or digital menu boards/ }));
     fireEvent.click(screen.getByRole("button", { name: "Back to room matches" }));
@@ -256,6 +268,7 @@ describe("Simplified and Expert room workflows", () => {
   it("switches an open focused discovery into the Expert survey when the global view changes", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
+    browseRoomTemplates();
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
     fireEvent.click(screen.getByRole("button", { name: "Answer room questions" }));

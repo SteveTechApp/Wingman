@@ -8,6 +8,7 @@ import { changedLaneLabels, projectLaneLabel } from "../data/projectSyncConflict
 import { projectPresentation } from "../lib/projectPresentation";
 import { templatesSavedFromProject } from "../lib/templateLineage";
 import { OpenTemplateLink } from "./OpenTemplateLink";
+import { ProjectNextBestAction } from "./ProjectNextBestAction";
 import { SavedWallStatus } from "./SavedWallStatus";
 import { StatusChip, type StatusChipVariant } from "./StatusChip";
 import { SurveyReconfirmAction } from "./SurveyReconfirmAction";
@@ -152,6 +153,7 @@ export function ProjectGalleryCard({
         />
       </div>
       <div className="wm-project-card-updated" data-label="Updated">{project.updated}</div>
+      <ProjectNextBestAction project={project} />
       <div className="wm-project-card-actions" data-label="Actions">
         <div className="wm-project-row-actions">
           <span className="wm-project-row-links">

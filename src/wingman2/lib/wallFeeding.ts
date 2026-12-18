@@ -1,5 +1,5 @@
 import { wallLedAspectChecks, wallProjectorCount, wallSingleDecoderAspectChecks, type WallRequirements } from "./videowallOptions";
-import { FIXED_WINDOW_LIMIT, wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedNetworkFits, wallLedProcessorInputCount, wallNhd150PresetLimit, wallWindowsPerDisplay, type WallFeedPathKey } from "./wallFeedCapabilities";
+import { FIXED_WINDOW_LIMIT, wallFeedAllowsLayout, wallFeedLayoutKey, wallFeedMatchesPictureGoal, wallFeedNetworkFits, wallLedProcessorInputCount, wallWindowsPerDisplay, type WallFeedPathKey } from "./wallFeedCapabilities";
 
 /**
  * How the wall is fed, asked once the wall's size is known: does one canvas
@@ -153,9 +153,9 @@ const FEED_PATHS: WallFeedPath[] = [
   {
     key: "nhd150",
     label: "NHD-150-RX multiview",
-    detail: "API-controllable NetworkHD 100 multiview: up to 6 floating windows or 9 preset 1080p windows, then one tiled canvas.",
+    detail: "NetworkHD 100 multiview sends one composed HDMI feed to one display or processor input.",
     patch: { sourceLocation: "distributed", network: "1g" },
-    check: "NHD-150-RX is API-controllable and composes windows itself: up to 6 custom floating windows or 9 preset 1080p windows (8 higher-resolution streams). The wall receives one canvas; confirm the input and output timing.",
+    check: "NHD-150-RX composes up to 6 custom floating windows or 9 preset 1080p windows (8 higher-resolution streams) on one output. A separate processor or display-owned tiling maps that feed across panels.",
   },
   {
     key: "nhd0401",
@@ -202,8 +202,8 @@ const FEED_PATHS: WallFeedPath[] = [
   {
     key: "multiview-per-panel",
     label: "One multiview receiver per display",
-    detail: "Each LCD receives its own composed picture. Use a compatible NHD-150-RX on 1GbE or a NetworkHD 600 receiver on 10GbE.",
-    patch: { sourceLocation: "distributed", network: "1g" },
+    detail: "Each LCD receives its own composed picture from a NetworkHD 600 receiver on 10GbE.",
+    patch: { sourceLocation: "distributed", network: "10g" },
     check: "Verify the peak streams at each receiver, source assignments, output timing and layout recall for every LCD.",
   },
   {
@@ -243,9 +243,6 @@ export function wallFeedPaths(r: WallRequirements, model = wallFeedingKeyFor(r))
     (path.key !== "nhd500" || r.sourceCustom))
     .map((path) => r.network === "none"
       ? { ...path, patch: { ...path.patch, network: "none", networkProvision: undefined } }
-      : path.key === "multiview-per-panel"
-      ? { ...path, patch: { ...path.patch, network: r.network === "10g" || (r.network === "any" && r.customMode === "fixed" &&
-        (r.sourceResolution === "4k60" || wallWindowsPerDisplay(r) > Math.min(r.sources, wallNhd150PresetLimit(r)))) ? "10g" as const : "1g" as const } }
       : path.key === "avoip-per-panel"
       ? { ...path, patch: { ...path.patch, network: r.network === "10g" ? "10g" as const : "1g" as const } }
       : path);

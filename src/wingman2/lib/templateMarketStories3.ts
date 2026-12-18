@@ -98,21 +98,24 @@ export const STORY_PART_3: Record<string, import("./templateMarketStories").Temp
     situation:
       "The boardroom has two screens but no room computer. Today a cable trails across the table and only one screen shows the laptop, so the second screen is wasted and the room feels unfinished.",
     roomInUse: [
-      "A presenter connects at the table and the picture appears on both front screens.",
+      "A presenter connects an HDMI or USB-C laptop at the table and the picture appears on both front screens.",
+      "A USB-C laptop uses MST for two extended desktops when the presenter needs notes on one screen and content on the other.",
       "A remote call runs on the laptop with its own camera and audio.",
       "The presenter disconnects and the screens show no signal rather than the last content.",
       "A second laptop takes the table connection without moving furniture.",
     ],
     successLooksLike: [
       "Either table connector puts the laptop on both screens.",
+      "The presentation switcher handles video and laptop USB host data without a separate matrix and extender set.",
       "The room adds no computer, camera or microphone the customer must maintain.",
       "Picture and sound stay in step on both screens.",
       "No cable crosses the table during a meeting.",
     ],
     customerDecisions: [
-      "Confirm which laptops and connectors the room must accept.",
+      "Confirm which laptops and connectors the room must accept, including USB-C MST and charging.",
+      "Confirm whether fixed room USB devices or wireless sharing (presentation-only or wireless UC/BYOM) are needed; either changes the switcher core choice.",
       "Decide whether the room ever needs two different pictures.",
-      "Confirm who owns calls, cameras and audio when the laptop is away.",
+      "Confirm who owns calls, cameras, audio and control when the laptop is away.",
     ],
   },
   "corporate-training-suite-matrix-uc": {

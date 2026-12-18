@@ -11,9 +11,11 @@ import {
 import { filterRecommendationNetworkScope, recommendationLaptopInputFits, recommendationSlotRequest, resolveRecommendationSystemSlots } from "./recommendationsDecisionBoundary";
 import { buildDiscoveryBriefFromState } from "../data/workflowHandoff";
 import { signalQualityTags } from "../pages/discovery/discoveryAnswerUtils";
+import type { SystemSlotKind } from "./discoverySystemDesign";
 import { laptopConnectionMethods } from "./discoveryLaptopConnections";
 import { selectWingmanProducts } from "./productSelectorEngine";
 import { fullProductIndexRecords } from "./testHelpers/fullProductIndexRecords";
+import { registryRoleFitsSlot, solutionRankingInfluence } from "./wyrestormSolutionKnowledge";
 
 // The three Discovery answers that used to reach nothing: picture quality, the
 // multiview destinations, and the microphone feed count. Each one is asserted
@@ -47,6 +49,22 @@ const routingRoom = {
 function slotsFor(roomModel: Record<string, unknown>) {
   const pool = selectWingmanProducts(fullProductIndexRecords as never, recommendationSlotRequest());
   return resolveRecommendationSystemSlots(brief(roomModel), pool as never).systemSlots;
+}
+
+type SlotPoolDecision = ReturnType<typeof selectWingmanProducts>[number];
+
+function candidatesFor(
+  roomModel: Record<string, unknown>,
+  prepare: (decision: SlotPoolDecision) => SlotPoolDecision,
+  kind: SystemSlotKind,
+) {
+  const pool = selectWingmanProducts(fullProductIndexRecords as never, recommendationSlotRequest());
+  const slots = resolveRecommendationSystemSlots(brief(roomModel), pool.map(prepare) as never).systemSlots;
+  return slots.find(({ slot }) => slot.kind === kind)?.candidates.map(({ sku }) => sku) ?? [];
+}
+
+function withInputCount(decision: SlotPoolDecision, inputCount: number): SlotPoolDecision {
+  return { ...decision, profile: { ...decision.profile, inputCount } };
 }
 
 describe("Discovery answers reach the product selector", () => {
@@ -265,5 +283,81 @@ describe("Discovery answers reach the product selector", () => {
     expect(microphone(manyFeeds)?.candidates.length).toBeGreaterThan(0);
     // One feed is what an integrated bar already provides.
     expect(microphone(oneFeed)?.ucCovered).toBe(true);
+  });
+
+  it("uses the combination registry to choose the room audio lead before the slot is shown", () => {
+    const audioCandidates = (roomModel: Record<string, unknown>, scores: Record<string, number>) => candidatesFor(
+      roomModel,
+      (decision) => scores[decision.sku] === undefined ? decision : { ...decision, score: scores[decision.sku] },
+      "room-audio",
+    );
+
+    const generic = audioCandidates({
+      ...routingRoom,
+      audioNeeds: "Room speakers need an amplifier",
+      audioPath: "Room speakers / amplifier",
+    }, { "AMP-2120": 100, "AMP-260-DNT": 107 });
+    expect(generic[0]).toBe("AMP-2120");
+
+    const dante = audioCandidates({
+      ...routingRoom,
+      audioNeeds: "Room speakers need an amplifier",
+      audioPath: "Room speakers / amplifier",
+      audioRoute: "Dante network audio",
+    }, { "AMP-2120": 107, "AMP-260-DNT": 100 });
+    expect(dante).toContain("AMP-2120");
+    expect(dante).toContain("AMP-260-DNT");
+    expect(dante[0]).toBe("AMP-260-DNT");
+    expect(dante.indexOf("AMP-260-DNT")).toBeLessThan(dante.indexOf("AMP-2120"));
+  });
+
+  it("scopes room and slot registry boosts to matching slot roles", () => {
+    // The room text matches the video-bar combination, but its
+    // "UC video bar and room switcher" role does not fit a camera slot.
+    expect(solutionRankingInfluence("Video conferencing").get("APO-VX20-UC-V2")?.role)
+      .toBe("UC video bar and room switcher");
+    expect(registryRoleFitsSlot("UC video bar and room switcher", "camera")).toBe(false);
+    const camera = candidatesFor(
+      { ...routingRoom, unifiedCommunicationsRequirement: "Video conferencing", microphoneNeeds: "No microphones" },
+      (decision) => decision.sku === "CAM-210-PTZ" ? { ...decision, score: 1000 }
+        : decision.sku === "APO-VX20-UC-V2" ? { ...decision, score: 999 } : decision,
+      "camera",
+    );
+    expect(camera.slice(0, 2)).toEqual(["CAM-210-PTZ", "APO-VX20-UC-V2"]);
+
+    // "Program audio only" does not match the audio combination, but the
+    // room-audio slot purpose mentions "speakers". The matching role receives
+    // the slot-level boost and moves AMP-2120 ahead.
+    expect(solutionRankingInfluence("Program audio only").get("AMP-2120")).toBeUndefined();
+    const audio = candidatesFor(
+      { ...routingRoom, audioNeeds: "Program audio only" },
+      (decision) => decision.sku === "AMP-2120" ? { ...decision, score: 1000 }
+        : decision.sku === "AMP-260-DNT" ? { ...decision, score: 1007 } : decision,
+      "room-audio",
+    );
+    expect(audio.slice(0, 2)).toEqual(["AMP-2120", "AMP-260-DNT"]);
+
+    // The presentation-core slot text includes generated "visitor BYOD devices"
+    // wording. That matches the SW-620 combination's optional APO-DG2 role
+    // "Wireless casting dongle", which does not fit presentation-core. Give
+    // the dongle an eligible input count so only the role gate is under test.
+    expect(solutionRankingInfluence("visitor BYOD devices").get("APO-DG2")?.role)
+      .toBe("Wireless casting dongle");
+    expect(registryRoleFitsSlot("Wireless casting dongle", "presentation-core")).toBe(false);
+    const presentation = candidatesFor(
+      {
+        application: "Meeting room",
+        outcome: "Staff presentations",
+        sourceCount: "2",
+        displayCount: "1",
+        fixedRoomDevices: ["Display"],
+        visitorByodDevices: ["Guest laptops"],
+      },
+      (decision) => decision.sku === "SW-220-TX-W" ? { ...decision, score: 1000 }
+        : decision.sku === "APO-DG2" ? { ...withInputCount(decision, 2), score: 999 }
+          : decision,
+      "presentation-core",
+    );
+    expect(presentation.slice(0, 2)).toEqual(["SW-220-TX-W", "APO-DG2"]);
   });
 });

@@ -1,5 +1,10 @@
 # Compare feature
 
+In Competitor Compare, choose a manufacturer and enter an exact model to see
+local SKU suggestions. **Search manufacturer live** checks the manufacturer's
+sources for that model even when Wingman already has a local record. The
+normal Compare action still uses the governed local evidence where available.
+
 The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
 decided the rule; `reports/browser-readings.md` is the current measurement.

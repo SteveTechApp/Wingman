@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import {
   readProjectStore,
@@ -244,7 +244,9 @@ describe("ProposalCompletionWizard", () => {
   it("clears a display run past the receiver's rating from the export gate", () => {
     seedDisplayRunProject();
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review open checks" }));
+
+    expect(screen.getByRole("heading", { name: "Review and export" })).toHaveFocus();
 
     // The block names the run, and the action under it names the spans it will
     // create — without the rep opening the details toggle first.
@@ -269,7 +271,7 @@ describe("ProposalCompletionWizard", () => {
   it("records an explicitly required dependency prompt from the export gate", () => {
     seedDisplayRunProject({ controlNeeds: ["Touch panel control programming required"] });
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     // The control requirement is an explicit room need, so it is offered where
     // the block is read and can be recorded without leaving the page.
@@ -295,7 +297,7 @@ describe("ProposalCompletionWizard", () => {
     seedExportReadyProject({ "display-1": 3, "display-2": 3 });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     const panel = document.querySelector("[data-wall-survey]");
     expect(panel?.getAttribute("data-wall-survey")).toBe("incomplete");
@@ -322,7 +324,7 @@ describe("ProposalCompletionWizard", () => {
     });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     // Only Panel 1's termination is short, so that is the only cell offered.
     expect(screen.getByLabelText("Termination for Panel 1")).toBeTruthy();
@@ -349,7 +351,7 @@ describe("ProposalCompletionWizard", () => {
     });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     expect(document.querySelector("[data-wall-survey]")).toBeNull();
     expect(screen.getByRole("button", { name: /Export formatted DOCX/ }).hasAttribute("disabled")).toBe(false);
@@ -359,7 +361,7 @@ describe("ProposalCompletionWizard", () => {
     seedExportReadyProject({ "display-1": 3, "display-2": 40 });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     // The document would print its own over-limit link, so it cannot be issued.
     for (const name of [/Export formatted DOCX/, /Export PDF/, /Export HTML/]) {
@@ -368,7 +370,7 @@ describe("ProposalCompletionWizard", () => {
     expect(document.querySelector("[data-wall-transport-blocked]")?.textContent).toContain("blocked until each over-limit run is fixed");
 
     // The named blocker carries the panel, the measured run and the fix that clears it.
-    fireEvent.click(screen.getByRole("button", { name: "Show details" }));
+    expect(screen.getByRole("button", { name: "Hide details" })).toBeVisible();
     // The wall panel lists the link; the Export Validation list names the
     // blocker and carries the fix, so match the entry that has both.
     const item = [...document.querySelectorAll(".wm-proposal-validation-item--blocker")]
@@ -382,7 +384,7 @@ describe("ProposalCompletionWizard", () => {
     seedExportReadyProject({ "display-1": 3, "display-2": 3 });
 
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
 
     expect(screen.getByRole("button", { name: /Export formatted DOCX/ }).hasAttribute("disabled")).toBe(false);
     expect(screen.getByRole("button", { name: /Export HTML/ }).hasAttribute("disabled")).toBe(false);
@@ -406,7 +408,7 @@ describe("ProposalCompletionWizard", () => {
   it("offers direct export access and keeps team review optional without sign-off checkboxes", () => {
     seedActiveProject();
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
     expect(screen.getByText("Optional team review")).not.toBeNull();
     expect(screen.queryByLabelText(/I have reviewed/)).toBeNull();
     expect(screen.queryByText("Final approval")).toBeNull();
@@ -423,7 +425,7 @@ describe("ProposalCompletionWizard", () => {
       },
     });
     renderWizard();
-    fireEvent.click(screen.getByRole("button", { name: "Go to export" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Go to export|Review open checks)$/ }));
     expect(screen.getByRole("button", { name: /Export formatted DOCX/ })).not.toBeDisabled();
     expect(screen.getByRole("button", { name: /Export HTML/ })).not.toBeDisabled();
   });
@@ -925,6 +927,71 @@ function exactFiguresBrief(): StoredDiscoveryBrief {
     const infraLink = screen.getByRole("link", { name: /Edit Infrastructure in Discovery/ });
     expect(infraLink.textContent).toContain("47 m video");
     expect(infraLink.textContent).toContain("7 m USB");
+  });
+
+  it("copies a follow-up draft from the proposal export actions", async () => {
+    seedActiveProject();
+    const current = readProjectStore().projects.find(
+      (project) => project.id === "acme-hq-boardroom",
+    )!;
+    upsertStoredProject({
+      ...current,
+      discoveryBrief: {
+        capturedPercent: 88,
+        roomModel: { application: "Meeting room / boardroom", contactName: "Jane" },
+        roomDecision: {
+          archetype: "meeting-single",
+          roomType: "Meeting room, single screen",
+          summary: "A larger meeting room with one shared display and a joined call.",
+          requirements: [
+            {
+              key: "display",
+              label: "One display",
+              quantity: "one large screen",
+              because: "one shared screen serves the whole room.",
+              askedBy: "What is the approximate room or system scale?",
+            },
+          ],
+          verifyOnSite: ["Viewing distance and screen size from the furthest seat."],
+          assumptions: [],
+          changesIf: [],
+          market: "",
+          questionsAsked: 2,
+          unresolved: [],
+          displayCount: 1,
+        },
+        missingInformation: [
+          "Confirm the exact number of repeater screens before finalising equipment quantities.",
+        ],
+      },
+      productSelections: [
+        { sku: "SW-620-TX-W", title: "Presentation switcher", quantity: 1 },
+      ],
+    });
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    renderWizard();
+    fireEvent.click(screen.getByRole("button", { name: /Review and export/ }));
+
+    const button = screen.getByTestId("proposal-copy-follow-up-draft");
+    expect(button.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(button);
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const draft = writeText.mock.calls[0][0] as string;
+    expect(draft).toContain("Meeting room, single screen");
+    expect(draft).toContain("SW-620-TX-W");
+    expect(draft).toContain(
+      "- Can you confirm viewing distance and screen size from the furthest seat?",
+    );
+    expect(draft).toContain(
+      "- Can you confirm the exact number of repeater screens before finalising equipment quantities?",
+    );
+    expect(draft).toContain("Next step");
   });
 
   it("blocks export with a chain-specific message when a TX has no matching RX in the BOM", () => {

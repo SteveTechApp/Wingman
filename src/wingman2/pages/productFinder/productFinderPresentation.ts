@@ -1,3 +1,6 @@
+import { affirmativeRequirementText } from "../../lib/solutionKeywordMatching";
+import { preferredSkuForCombination, solutionRankingInfluence, weightedSolutionRankingBoost } from "../../lib/wyrestormSolutionKnowledge";
+
 type PresentationOption = { id: string; label: string; detail: string };
 type PresentationQuestion = { id: string; prompt: string; help: string; options: PresentationOption[] };
 
@@ -152,7 +155,7 @@ type PresentationProfile = {
 const nativeCasting = ["airplay", "miracast"] as const;
 const currentCasting = [...nativeCasting, "dongle"];
 const bothHosts = ["hdmi", "usbc"] as const;
-const dongle = "Wireless meetings require a compatible APO-DG2 or APO-DG2-PRO dongle.";
+const dongle = "Wireless meetings require a compatible WyreStorm APO-DG2 dongle. Confirm the selected model supports it.";
 const dualOutputs = { displays: 2, independent: true, mirror: true, mst: true } as const;
 
 // Manufacturer technical I/O tables take priority over the headline resolution.
@@ -284,11 +287,26 @@ export function matchPresentationProduct(sku: string, answers: Record<string, st
   return { description, excess };
 }
 
-const hdmiInputSwitcher = "EXP-SW-0401-H2";
-const hdmiSplitter = "EXP-SP-0102-H2";
-const hdmiExtender = "EX3-100-EARC";
+// Companion SKUs come from the documented combinations so Product Finder and
+// Guru cannot offer different companions for the same requirement.
+const hdmiInputSwitcher = preferredSkuForCombination("presentation-hdmi-switcher-addon") ?? "";
+const hdmiSplitter = preferredSkuForCombination("presentation-hdmi-splitter-addon") ?? "";
+const hdmiExtender = preferredSkuForCombination("long-run-hdmi-extender") ?? "";
 
 type PresentationCompanion = { sku: string; role: string; connection: string };
+
+const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
+function presentationRequirementText(answers: Record<string, string>): string {
+  const selected = [connection, meeting, layout, wiredSources, usbCSources, wirelessMethod, displayLink, wiredVideo, charging]
+    .flatMap((question) => question.options
+      .filter((choice) => choice.id === answers[question.id])
+      .flatMap((choice) => [choice.label, choice.detail]));
+  const count = Number(answers[wiredSources.id]);
+  const wiredInputs = Number.isFinite(count) && count > 0
+    ? `${count} ${countWords[count] ?? ""} wired inputs` : "";
+  return affirmativeRequirementText([...selected, wiredInputs]);
+}
 
 export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, answers: Record<string, string>) {
   const screen = answers[layout.id];
@@ -296,6 +314,7 @@ export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, a
   const meetingMode = answers[meeting.id];
   const count = Number(answers[wiredSources.id]);
   const usbCount = input === "presentation-hdmi" ? 0 : Number(answers[usbCSources.id] ?? NaN);
+  const solutionInfluence = solutionRankingInfluence(presentationRequirementText(answers));
   const canShareHdmiInput = (screen === "presentation-one-at-time" || screen === "presentation-mst" || screen === "presentation-mirror")
     && (meetingMode === "share-only" || meetingMode === "meeting-usbc" || meetingMode === "meeting-wireless")
     && (input === "presentation-hdmi" || input === "presentation-both" || input === "presentation-mixed")
@@ -308,7 +327,7 @@ export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, a
     const hdmiDeficit = count - usbCount - profile.hdmi;
 
     const expandsHdmi = canShareHdmiInput && hdmiDeficit >= 1 && hdmiDeficit <= 3 && profile.hdmi > 0
-      && sku !== hdmiInputSwitcher && eligibleSkus.has(hdmiInputSwitcher);
+      && hdmiInputSwitcher.length > 0 && sku !== hdmiInputSwitcher && eligibleSkus.has(hdmiInputSwitcher);
     if (expandsHdmi) {
       coreAnswers[wiredSources.id] = String(count - hdmiDeficit);
       companions.push({
@@ -320,14 +339,14 @@ export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, a
 
     const remote = answers[displayLink.id] === "remote-hdbaset";
     if (remote && (!screen || screen === "presentation-one-at-time") && !profile.remote
-      && profile.displays > 0 && eligibleSkus.has(hdmiExtender)) {
+      && hdmiExtender.length > 0 && profile.displays > 0 && eligibleSkus.has(hdmiExtender)) {
       coreAnswers[displayLink.id] = "local-hdmi";
       companions.push({
         sku: hdmiExtender,
         role: "Reach the remote screen",
         connection: `Connect ${sku} by HDMI to the extender transmitter, run category cable to the paired receiver, then connect the receiver to the screen by HDMI. Verify up to 70 m on Cat6 or 100 m on Cat6a. Room USB devices connect separately to the presentation system.`,
       });
-    } else if (!remote && screen === "presentation-mirror" && profile.displays > 0
+    } else if (!remote && screen === "presentation-mirror" && hdmiSplitter.length > 0 && profile.displays > 0
       && eligibleSkus.has(hdmiSplitter) && (!profile.mirror || (!profile.dual4k60 && answers[wiredVideo.id] === "4k60"))) {
       coreAnswers[layout.id] = "presentation-one-at-time";
       companions.push({
@@ -339,7 +358,10 @@ export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, a
 
     if (!companions.length) return [];
     const match = matchPresentationProduct(sku, coreAnswers);
-    return match ? [{ sku, companions, sharedHdmiInputs: expandsHdmi ? hdmiDeficit : 0, ...match }] : [];
+    const weightedRegistryBoost = weightedSolutionRankingBoost(solutionInfluence, sku, "presentation");
+    return match ? [{ sku, companions, sharedHdmiInputs: expandsHdmi ? hdmiDeficit : 0, weightedRegistryBoost, ...match }] : [];
   }).sort((left, right) => left.companions.length - right.companions.length
-    || left.sharedHdmiInputs - right.sharedHdmiInputs || left.excess - right.excess || left.sku.localeCompare(right.sku))[0];
+    || left.sharedHdmiInputs - right.sharedHdmiInputs
+    || (left.excess * 2 - left.weightedRegistryBoost) - (right.excess * 2 - right.weightedRegistryBoost)
+    || left.sku.localeCompare(right.sku))[0];
 }

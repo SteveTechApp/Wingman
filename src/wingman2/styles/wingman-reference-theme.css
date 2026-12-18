@@ -1516,3 +1516,109 @@ button.wingman-guru-fab[data-wingman-guru-floating-active="true"]
     margin-left: 22px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Narrow-screen Guru entry point
+   The floating launcher is hidden below the desktop workspace breakpoint so
+   it cannot cover controls or text. A docked row below the scrolling workspace
+   gives the same Guru entry point its own space in the layout instead.
+   -------------------------------------------------------------------------- */
+.wingman-mobile-guru-dock {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  button.wingman-guru-fab,
+  button.wingman-guru-dismiss {
+    display: none !important;
+  }
+
+  .wingman-workspace:has(> .wingman-mobile-guru-dock) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .wingman-mobile-guru-dock {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(4, 13, 24, 0.94), rgba(3, 9, 18, 0.99));
+    border-top: 1px solid rgba(93, 230, 237, 0.2);
+    box-shadow: 0 -12px 28px rgba(0, 4, 12, 0.28);
+  }
+
+  .wingman-mobile-guru-dock .wingman-mobile-guru-button {
+    display: inline-flex;
+    width: 100%;
+    max-width: 440px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 5px 16px;
+    color: #eafcfd;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 750;
+    letter-spacing: 0.01em;
+    background: linear-gradient(135deg, rgba(9, 58, 70, 0.96), rgba(6, 29, 45, 0.98));
+    border: 1px solid rgba(93, 230, 237, 0.42);
+    border-radius: 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+  }
+
+  .wingman-mobile-guru-dock .wingman-mobile-guru-button:hover {
+    background: linear-gradient(135deg, rgba(12, 78, 88, 0.98), rgba(7, 40, 58, 0.99));
+    border-color: rgba(93, 230, 237, 0.7);
+  }
+
+  .wingman-mobile-guru-dock .wingman-mobile-guru-button img {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+  }
+
+}
+
+/* Keep more of a short landscape viewport for the page while preserving the
+   44px touch target. */
+@media (max-width: 1100px) and (max-height: 480px) {
+  .wingman-mobile-guru-dock {
+    padding-top: 5px;
+    padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Root-level strips (the offline banner and the storage note) sit above the app
+   shell. Let the shell take the remaining viewport height on routes with a
+   fixed-height workspace so a strip never pushes the docked Guru row or the
+   bottom of the page below the viewport. Dashboard routes manage their own
+   page scrolling, so they are excluded. */
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-offline-banner),
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-storage-reclaim) {
+  display: flex;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-offline-banner) > .wingman-shell,
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-storage-reclaim) > .wingman-shell {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-offline-banner) > .wingman-shell > .wingman-workspace,
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-storage-reclaim) > .wingman-shell > .wingman-workspace,
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-offline-banner) > .wingman-shell > .wingman-sidebar,
+html:not([data-wingman-route="dashboard"]) body #root:has(> .wm-storage-reclaim) > .wingman-shell > .wingman-sidebar {
+  height: 100%;
+  max-height: 100%;
+}

@@ -99,6 +99,7 @@ async function walkDiscovery(page) {
   await page.goto(`${UI_BASE}/wingman/discovery`, { waitUntil: "networkidle", timeout: 60_000 });
   const expertView = page.locator(".wm-topbar-mode-toggle").getByTestId("ui-mode-expert");
   const marketEntry = page.getByTestId("discovery-market-entry");
+  await marketEntry.getByTestId("discovery-browse-room-templates").click();
   await marketEntry.getByTestId("discovery-market-corporate").click();
   await marketEntry.getByTestId("discovery-environment-meeting").click();
   await page.getByRole("button", { name: "Use this template", exact: true }).click();

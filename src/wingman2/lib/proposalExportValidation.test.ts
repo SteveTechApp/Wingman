@@ -7,8 +7,32 @@ import {
 } from "./proposalExportValidation";
 import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 import type { DiscoveryConversationItem } from "../data/projectStore";
-import type { SalesBomRow } from "./salesReadiness";
 import { createBlankProjectTopology, type ProjectDevice, type ProjectConnection } from "./projectTopology";
+
+function topologyFor(
+  devices: Array<Partial<ProjectDevice> & Pick<ProjectDevice, "id" | "name">>,
+  connections: Array<Partial<ProjectConnection> & Pick<ProjectConnection, "fromDeviceId" | "toDeviceId">>,
+): ReturnType<typeof createBlankProjectTopology> {
+  const topology = createBlankProjectTopology();
+  topology.locations = [{ id: "room", name: "Room", type: "room-rack" }];
+  topology.devices = devices.map((device) => ({
+    category: "other",
+    locationId: "room",
+    quantity: 1,
+    thirdParty: false,
+    status: "confirmed",
+    ...device,
+  })) as ProjectDevice[];
+  topology.connections = connections.map((connection, index) => ({
+    id: `link-${index + 1}`,
+    services: ["video"],
+    transport: "hdmi",
+    lengthMode: "unknown",
+    status: "confirmed",
+    ...connection,
+  })) as ProjectConnection[];
+  return topology;
+}
 
 it("verifies NetworkHD stream families and explicit HDMI handoffs before issue", () => {
   const skus = ["NHD-120-TX", "NHD-120-RX", "NHD-500-TX", "NHD-500-RX"];
@@ -382,28 +406,81 @@ describe("validateProposalExport checks that carry their own domain", () => {
   // One test per domain the guard asks for: each names the domain on the entry
   // the check produced, so `check:export-validation-domains` can see the check
   // run rather than take the registry's word for it.
-  it("warns that a long run has no documented reach", () => {
+  it("reports a mode-dependent connection reach warning without a product-wide false warning", () => {
+    const topology = topologyFor(
+      [
+        {
+          id: "tx", sku: "TX-35-IW", name: "In-wall transmitter", category: "transmitter", quantity: 2,
+          ports: [{ id: "out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" }],
+        },
+        {
+          id: "rx", sku: "RX-35-POH", name: "Display receiver", category: "receiver",
+          ports: [{ id: "in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" }],
+        },
+      ],
+      [{
+        id: "long-display-run", fromDeviceId: "tx", fromUnit: 2, fromPort: "out",
+        toDeviceId: "rx", toPort: "in",
+        transport: "hdbaset-2", lengthMode: "confirmed", lengthMetres: 50,
+      }],
+    );
     const result = validateProposalExport({
-      products: [{ sku: "EX-35-8K" }],
+      products: [
+        { sku: "TX-35-IW", quantity: 2 },
+        { sku: "RX-35-POH", quantity: 1 },
+        // An unrelated product on the BOM must not be blamed for this run.
+        { sku: "MX-0402-MST-V2", quantity: 1 },
+      ],
       bomRows: [],
-      topology: { connections: [{ lengthMetres: 40 }] },
+      topology,
     });
-    const warning = result.warnings.find((entry) => entry.id === "reach-EX-35-8K-unknown");
+    const warning = result.warnings.find((entry) => entry.id.startsWith("connection-long-display-run-reach-"));
 
     expect(result.allowed).toBe(true);
+    expect(result.blockers).toEqual([]);
+    expect(result.engineeringReady).toBe(false);
+    expect(result.openChecks).toEqual(result.warnings);
     expect(warning?.domain).toBe("reach");
-    expect(warning?.message).toContain("40m cable run");
+    expect(warning?.severity).toBe("warning");
+    expect(warning?.message).toContain("In-wall transmitter unit 2");
+    expect(warning?.message).toContain("HDMI OUT");
+    expect(warning?.message).toContain("HDBaseT 2.0");
+    expect(warning?.message).toContain("50 m confirmed");
+    expect(result.warnings.some((entry) => entry.id.startsWith("reach-"))).toBe(false);
+    expect(result.warnings.some((entry) => entry.id.includes("MX-0402-MST-V2"))).toBe(false);
   });
 
-  it("warns about a product whose consumption its profile does not state", () => {
+  it("reports link power failure through the connection validator, tied to its unit and BOM product", () => {
+    const topology = topologyFor(
+      [
+        {
+          id: "tx", sku: "NHD-120-TX", name: "Encoder", category: "transmitter", quantity: 2,
+          ports: [{ id: "out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" }],
+        },
+        {
+          id: "rx", sku: "NHD-120-RX", name: "Decoder", category: "receiver",
+          ports: [{ id: "in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" }],
+        },
+      ],
+      [{
+        id: "power-link", fromDeviceId: "tx", toDeviceId: "rx", fromPort: "out", toPort: "in",
+        transport: "ip-av-vlan", services: ["video", "power"], lengthMode: "confirmed", lengthMetres: 100,
+      }],
+    );
     const result = validateProposalExport({
-      products: [{ sku: "APO-VX20-UC-V2", quantity: 1 }],
+      products: [{ sku: "NHD-120-TX", quantity: 2 }, { sku: "NHD-120-RX", quantity: 1 }],
       bomRows: [],
+      topology,
     });
-    const warning = result.warnings.find((entry) => entry.id === "power-unknown");
+    const blocker = result.blockers.find((entry) => entry.id.startsWith("connection-power-link-power-"));
 
-    expect(warning?.domain).toBe("power");
-    expect(warning?.message).toContain("APO-VX20-UC-V2");
+    expect(result.allowed).toBe(false);
+    expect(result.engineeringReady).toBe(false);
+    expect(blocker?.domain).toBe("power");
+    expect(blocker?.sku).toBe("NHD-120-TX");
+    expect(blocker?.message).toContain("Encoder");
+    expect(blocker?.message).toContain("IP AV-VLAN");
+    expect(blocker?.message).toContain("100 m confirmed");
   });
 
   it("blocks a selected product its lifecycle record no longer allows quoting", () => {
@@ -452,5 +529,92 @@ describe("validateProposalExport checks that carry their own domain", () => {
     expect(result.allowed).toBe(false);
     expect(blocker?.domain).toBe("display-run");
     expect(blocker?.message).toContain("130 m display run");
+  });
+});
+
+describe("validateProposalExport required signal paths", () => {
+  const sourceAndDisplay = () => [
+    { id: "source", name: "Laptop", signalRole: "source" as const, category: "source" },
+    { id: "display", name: "Display", signalRole: "destination" as const, category: "display" },
+  ];
+
+  it("blocks a required source-to-destination path with no recorded route", () => {
+    const topology = topologyFor(sourceAndDisplay(), []);
+    topology.signalRequirements = [{
+      id: "laptop-to-display", fromDeviceId: "source", fromUnit: 1,
+      toDeviceId: "display", toUnit: 1, services: ["video"],
+    }];
+    const result = validateProposalExport({ products: [], bomRows: [], topology });
+    const blocker = result.blockers.find((entry) => entry.id.startsWith("signal-path-laptop-to-display"));
+
+    expect(result.allowed).toBe(false);
+    expect(result.engineeringReady).toBe(false);
+    expect(blocker?.domain).toBe("signal-path");
+    expect(blocker?.severity).toBe("blocker");
+    expect(blocker?.message).toContain("No recorded directed route carries video from Laptop to Display");
+    expect(blocker?.fix).toContain("does not infer all-to-all routing");
+  });
+
+  it("keeps an unconfirmed route open while the export stays allowed", () => {
+    const topology = topologyFor(sourceAndDisplay(), [{
+      id: "laptop-link", fromDeviceId: "source", toDeviceId: "display",
+      services: ["video"], transport: "hdmi", lengthMode: "confirmed", lengthMetres: 5,
+      status: "assumed",
+    }]);
+    topology.signalRequirements = [{
+      id: "laptop-to-display", fromDeviceId: "source", fromUnit: 1,
+      toDeviceId: "display", toUnit: 1, services: ["video"],
+    }];
+    const result = validateProposalExport({ products: [], bomRows: [], topology });
+    const open = result.warnings.find((entry) => entry.id.startsWith("signal-path-laptop-to-display"));
+
+    expect(result.allowed).toBe(true);
+    expect(result.engineeringReady).toBe(false);
+    expect(result.blockers).toEqual([]);
+    expect(open?.domain).toBe("signal-path");
+    expect(open?.severity).toBe("warning");
+    expect(open?.message).toContain("assumed or unknown");
+    expect(result.openChecks.some((entry) => entry.id === open?.id)).toBe(true);
+  });
+
+  it("accepts a confirmed path carrying the required service and reports engineering readiness", () => {
+    const topology = topologyFor(sourceAndDisplay(), [{
+      id: "laptop-link", fromDeviceId: "source", toDeviceId: "display",
+      services: ["video"], transport: "hdmi", lengthMode: "confirmed", lengthMetres: 5,
+      status: "confirmed",
+    }]);
+    topology.signalRequirements = [{
+      id: "laptop-to-display", fromDeviceId: "source", fromUnit: 1,
+      toDeviceId: "display", toUnit: 1, services: ["video"],
+    }];
+    const result = validateProposalExport({ products: [], bomRows: [], topology });
+
+    expect(result.allowed).toBe(true);
+    expect(result.engineeringReady).toBe(true);
+    expect(result.openChecks).toEqual([]);
+    expect(result.warnings.some((entry) => entry.domain === "signal-path")).toBe(false);
+  });
+
+  it("checks the path in every recorded operating mode and names the mode that is missing it", () => {
+    const topology = topologyFor(sourceAndDisplay(), [{
+      id: "split-only-link", fromDeviceId: "source", toDeviceId: "display",
+      services: ["video"], transport: "hdmi", lengthMode: "confirmed", lengthMetres: 5,
+      status: "confirmed", operatingModeIds: ["split"],
+    }]);
+    topology.operatingModes = [
+      { id: "split", name: "Split rooms", partitionState: "closed" },
+      { id: "combined", name: "Combined room", partitionState: "open" },
+    ];
+    topology.signalRequirements = [{
+      id: "combined-video", fromDeviceId: "source", fromUnit: 1,
+      toDeviceId: "display", toUnit: 1, services: ["video"],
+    }];
+    const result = validateProposalExport({ products: [], bomRows: [], topology });
+    const blocker = result.blockers.find((entry) => entry.id.includes("combined-video-combined-video-missing"));
+
+    expect(result.allowed).toBe(false);
+    expect(blocker?.domain).toBe("signal-path");
+    expect(blocker?.message).toContain("No recorded directed route carries video from Laptop to Display in Combined room");
+    expect(result.blockers.some((entry) => entry.id.includes("combined-video-split"))).toBe(false);
   });
 });

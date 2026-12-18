@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { discoveryBriefToFinderNeed } from "../data/workflowHandoff";
 import { compileDiscoveryBrief } from "../pages/discovery/discoveryBriefBuilder";
 import { getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { DISCOVERY_MARKETS } from "../pages/discovery/discoveryMarketContext";
 import type { DiscoveryAnswers } from "../pages/discovery/discoveryTypes";
 import { buildSystemDesign } from "./discoverySystemDesign";
 import { discoveryVideoWallHandoff } from "./videowallHandoff";
@@ -63,6 +64,212 @@ beforeAll(() => {
 });
 
 describe("brochure schematics applied to captured Discovery", () => {
+  it("uses the compact casting switcher for a two-input, single-screen huddle room", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "huddle", opportunity: "meeting",
+      "source-count-exact": "2", displays: "one-display", "display-count-exact": "1",
+      "display-behaviour": ["same-content-all-displays"],
+      "byod-connection-points": ["byod-hdmi-input", "byod-wireless-receiver"],
+      usb: ["no-usb"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-220-TX-W");
+  });
+  it("selects the wireless host core when a huddle room asks for a dongle workflow", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "huddle", opportunity: "meeting",
+      "source-count-exact": "2", displays: "one-display", "display-count-exact": "1",
+      "display-behaviour": ["same-content-all-displays"],
+      "byod-connection-points": ["byod-hdmi-input", "byod-wireless-receiver"],
+      "wireless-presentation-operation": ["button-dongle-workflow"],
+      usb: ["no-usb"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const reference = referenceFor(brief);
+    expect(reference?.preferred["presentation-core"]).toBe("SW-640L-TX-W");
+    expect(reference?.signalPath).toMatch(/APO-DG2 dongles only for the confirmed button workflow/i);
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
+  });
+  it("selects an integrated wired meeting-room switcher for independently routed screens", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "matrix")?.candidates[0]?.sku).toBe("MX-0402-MST-V2");
+    expect(result.design.slots.some(slot => slot.kind === "presentation-core")).toBe(false);
+    expect(referenceFor(compile({ ...brief.discoveryAnswers, "display-behaviour": ["same-content-all-displays"] }))).toBeUndefined();
+  });
+
+  it("selects the presentation-switcher core for a wired single-screen meeting room needing MST and room USB devices", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      displays: "one-display", "display-count-exact": "1",
+      "display-behaviour": ["same-content-all-displays"],
+      "byod-connection-points": ["byod-hdmi-input", "byod-usbc-input", "byod-usbc-mst"],
+      usb: ["byod-byom"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const reference = referenceFor(brief);
+    expect(reference?.preferred["presentation-core"]).toBe("MX-0402-MST-V2");
+    expect(reference?.signalPath).toMatch(/USB-C MST/i);
+    expect(reference?.checks.join(" ")).toMatch(/APO-DG2 is a dongle accessory/i);
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("MX-0402-MST-V2");
+  });
+
+  it("selects the wireless host core for a single-screen meeting room needing wireless UC", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      displays: "one-display", "display-count-exact": "1",
+      "display-behaviour": ["same-content-all-displays"],
+      "byod-connection-points": ["byod-hdmi-input", "byod-usbc-input", "byod-wireless-receiver"],
+      usb: ["byod-byom"],
+    });
+    const reference = referenceFor(brief);
+    expect(reference?.preferred["presentation-core"]).toBe("SW-640L-TX-W");
+    expect(reference?.title).toMatch(/wireless UC/i);
+    expect(reference?.signalPath).toMatch(/wireless host core/i);
+    expect(reference?.checks.join(" ")).toMatch(/APO-DG2 is a dongle accessory, not a standalone receiver/i);
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
+  });
+
+  it("records fixed room devices, MST and BYOD USB ownership as design evidence", () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      "byod-connection-points": ["byod-usbc-input", "byod-usbc-mst"],
+      usb: ["byod-byom"],
+      "source-device-workflows": ["room-pc-uc-source", "user-laptops"],
+      "physical-source-inputs": JSON.stringify([
+        { id: "fixed-pc", name: "Finance room PC", type: "room-pc-uc-source", position: "room-rack", connector: "hdmi" },
+        { id: "visitor", name: "Visitor laptop", type: "user-laptops", position: "table", connector: "usb-c" },
+      ]),
+    });
+    expect(brief.roomModel?.fixedRoomDevices).toEqual(["Finance room PC"]);
+    expect(brief.roomModel?.visitorByodDevices).toEqual(["Visitor laptop"]);
+    expect(brief.roomModel?.usbGuestHostShared).toBe(true);
+    expect(brief.roomModel?.usbOwnershipKnown).toBe(true);
+    const design = buildSystemDesign(brief);
+    expect(design.openQuestions.join(" ")).toMatch(/MST/i);
+    expect(design.openQuestions.join(" ")).toMatch(/USB-C MST is display routing, not USB device switching/i);
+    const switching = design.slots.find(slot => slot.kind === "matrix") ?? design.slots.find(slot => slot.kind === "presentation-core");
+    expect(switching?.derivedFrom.join(" ")).toMatch(/fixed room devices/i);
+    expect(switching?.derivedFrom.join(" ")).toMatch(/visitor BYOD devices/i);
+  });
+
+  it("keeps wireless presentation versus wireless UC unconfirmed when USB needs are unknown", () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      displays: "one-display", "display-count-exact": "1",
+      "display-behaviour": ["same-content-all-displays"],
+      "byod-connection-points": ["byod-hdmi-input", "byod-usbc-input", "byod-wireless-receiver"],
+      usb: ["unknown-usb"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    expect(brief.roomModel?.usbOwnershipKnown).toBe(false);
+    const reference = referenceFor(brief);
+    expect(reference?.preferred["presentation-core"]).toBe("SW-640L-TX-W");
+    expect(reference?.title).toMatch(/confirm UC\/BYOM/i);
+    expect(reference?.signalPath).toMatch(/Confirm whether wireless sharing is presentation-only or wireless UC\/BYOM/i);
+    const design = buildSystemDesign(brief);
+    expect(design.openQuestions.join(" ")).toMatch(/Confirm whether wireless sharing is presentation-only or wireless UC\/BYOM/i);
+    const switching = design.slots.find(slot => slot.kind === "presentation-core");
+    expect(switching?.derivedFrom.join(" ")).toMatch(/not yet confirmed/i);
+  });
+
+  it("keeps wireless presentation versus wireless UC unconfirmed for transport-only USB answers", () => {
+    for (const usbAnswer of ["room-host-usb2", "usb3-high-bandwidth-path", "usb-extension-required"]) {
+      const brief = compile({
+        ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+        displays: "one-display", "display-count-exact": "1",
+        "display-behaviour": ["same-content-all-displays"],
+        "byod-connection-points": ["byod-hdmi-input", "byod-usbc-input", "byod-wireless-receiver"],
+        usb: [usbAnswer],
+        "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+      });
+      expect(brief.roomModel?.usbOwnershipKnown, usbAnswer).toBe(false);
+      expect(brief.roomModel?.usbGuestHostShared, usbAnswer).toBe(false);
+      const reference = referenceFor(brief);
+      expect(reference?.preferred["presentation-core"], usbAnswer).toBe("SW-640L-TX-W");
+      expect(reference?.title, usbAnswer).toMatch(/confirm UC\/BYOM/i);
+      expect(reference?.signalPath, usbAnswer).toMatch(/Confirm whether wireless sharing is presentation-only or wireless UC\/BYOM/i);
+      const design = buildSystemDesign(brief);
+      expect(design.openQuestions.join(" "), usbAnswer).toMatch(/Confirm whether wireless sharing is presentation-only or wireless UC\/BYOM/i);
+      expect(design.slots.find(slot => slot.kind === "presentation-core")?.derivedFrom.join(" "), usbAnswer).toMatch(/not yet confirmed/i);
+    }
+  });
+
+  it("keeps incoming room feeds out of fixed-device ownership and treats the wireless receiver as fixed infrastructure", () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      "source-device-workflows": ["wireless-casting-source", "streaming-feed-in", "user-laptops"],
+      "physical-source-inputs": JSON.stringify([
+        { id: "rx", name: "Room wireless receiver", type: "wireless-casting-source", position: "room-rack", connector: "hdmi" },
+        { id: "stream", name: "Remote stream feed", type: "streaming-feed-in", position: "network", connector: "shared-ip-network" },
+      ]),
+    });
+    expect(brief.roomModel?.fixedRoomDevices).toEqual(["Room wireless receiver"]);
+    expect(brief.roomModel?.fixedRoomDevices).not.toContain("Remote stream feed");
+    expect(brief.roomModel?.visitorByodDevices).toEqual(["Local laptop connection (BYOD)"]);
+  });
+
+  it("selects the wireless core when a dual-display meeting room needs casting", async () => {
+    const brief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      "byod-connection-points": ["byod-usbc-input", "byod-wireless-receiver"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+    });
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "matrix")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
+    expect(result.design.slots.some(slot => slot.kind === "presentation-core")).toBe(false);
+    const mirroredBrief = compile({
+      ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
+      "byod-connection-points": ["byod-usbc-input", "byod-wireless-receiver"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
+      "display-behaviour": ["same-content-all-displays"],
+    });
+    const mirroredReference = referenceFor(mirroredBrief);
+    expect(mirroredReference?.coversMirroredOutputs).toBe(true);
+    expect(mirroredReference?.preferred["presentation-core"]).toBe("SW-640L-TX-W");
+    const mirroredResult = await loadRecommendationsDecisionBoundary(mirroredBrief, discoveryBriefToFinderNeed(mirroredBrief) ?? {});
+    expect(mirroredResult.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
+    expect(mirroredResult.systemSlots.some(entry => entry.slot.kind === "splitter")).toBe(false);
+  });
+
+  it("selects the wireless core for a classroom with wired and wireless sharing", async () => {
+    const answers: DiscoveryAnswers = {
+      ...classroom,
+      "byod-connection-points": ["byod-hdmi-input", "byod-usbc-input", "byod-wireless-receiver"],
+      "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [], "uc-camera-count": "", "mtr-av-integration": "",
+    };
+    const brief = compile(answers);
+    const reference = referenceFor(brief);
+    expect(reference?.title).toMatch(/wired and wireless/i);
+    expect(reference?.source).toContain("Education Solutions, PDF page 9");
+    expect(reference?.preferred.matrix).toBe("SW-640L-TX-W");
+    expect(reference?.signalPath).toMatch(/four-source multiview/i);
+    expect(reference?.checks.join(" ")).toMatch(/APO-DG2 is a dongle accessory/i);
+    const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
+    expect(result.systemSlots.find(entry => entry.slot.kind === "matrix")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
+    const singleDisplay = referenceFor(compile({
+      ...answers,
+      displays: "one-display", "display-count-exact": "1",
+      "display-behaviour": ["same-content-all-displays"],
+    }));
+    expect(singleDisplay?.preferred["presentation-core"]).toBe("SW-640L-TX-W");
+    expect(singleDisplay?.source).toContain("Education Solutions, PDF page 9");
+    const mirrored = compile({ ...answers, "display-behaviour": ["same-content-all-displays"] });
+    const mirroredReference = referenceFor(mirrored);
+    expect(mirroredReference?.coversMirroredOutputs).toBe(true);
+    expect(mirroredReference?.preferred["presentation-core"]).toBe("SW-640L-TX-W");
+    const mirroredResult = await loadRecommendationsDecisionBoundary(mirrored, discoveryBriefToFinderNeed(mirrored) ?? {});
+    expect(mirroredResult.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
+    expect(mirroredResult.systemSlots.some(entry => entry.slot.kind === "splitter")).toBe(false);
+  });
+
   it("pairs the three-output core with its receiver only for a documented HDBaseT run", async () => {
     const brief = compile({
       ...classroom, market: "corporate", environment: "meeting", opportunity: "meeting",
@@ -232,6 +439,78 @@ describe("brochure schematics applied to captured Discovery", () => {
       { id: "combined", name: "Combined", partitionState: "open" },
     ] });
     expect(referenceFor(compile(answers, topology))?.networkSeries).toBe("500");
+  });
+
+  it("applies the divisible-room NetworkHD 500 reference to teaching and hotel spaces", () => {
+    const topology = normaliseProjectTopology({ operatingModes: [
+      { id: "separate", name: "Separate", partitionState: "closed" },
+      { id: "combined", name: "Combined", partitionState: "open" },
+    ] });
+    const educationBrief = compile({
+      market: "education", environment: "classroom", opportunity: "classroom",
+      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500",
+      control: ["presets-schedules"],
+    }, topology);
+    const education = referenceFor(educationBrief);
+    expect(education?.title).toBe("Divisible teaching room");
+    expect(education?.source).toContain("Education Solutions, PDF page 12");
+    expect(education?.signalPath).toMatch(/NHD-500-TX-V2/);
+    expect(education?.signalPath).toMatch(/NHD-USB-TRX/);
+    expect(education?.preferred).toMatchObject({ "avoip-encoder": "NHD-510-TX", "avoip-decoder": "NHD-500-RX-V2" });
+    const educationDesign = buildSystemDesign(educationBrief);
+    expect(educationDesign.openQuestions.join(" ")).toMatch(/Divisible room modes are recorded/i);
+    expect(educationDesign.slots.find(slot => slot.kind === "control")?.derivedFrom.join(" "))
+      .toMatch(/Divisible room: one control preset/i);
+
+    const hospitality = referenceFor(compile({
+      market: "hospitality", environment: "hotel", opportunity: "hospitality",
+      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500",
+    }, topology));
+    expect(hospitality?.title).toBe("Divisible conferencing room");
+    expect(hospitality?.source).toContain("Hospitality & Retail Solutions, PDF page 13");
+    expect(hospitality?.signalPath).toMatch(/NHD-500-IW-TX-V2/);
+    expect(hospitality?.signalPath).toMatch(/NetworkHD Touch App/);
+  });
+
+  it("keeps the Corporate divisible-room reference out of other markets", () => {
+    const topology = normaliseProjectTopology({ operatingModes: [
+      { id: "separate", name: "Separate", partitionState: "closed" },
+      { id: "combined", name: "Combined", partitionState: "open" },
+    ] });
+    const outsideMarkets = DISCOVERY_MARKETS
+      .map(({ id }) => id)
+      .filter(id => !["corporate", "education", "hospitality"].includes(id));
+    expect(outsideMarkets.length).toBeGreaterThan(0);
+    for (const market of outsideMarkets) {
+      const brief = compile({
+        market, environment: "divisible", opportunity: "meeting-room",
+        "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500",
+      }, topology);
+      expect(buildSystemDesign(brief).architecture, market).toBe("avoip");
+      expect(referenceFor(brief), market).toBeUndefined();
+    }
+  });
+
+  it("maps three-way divisible-room modes and requires a control preset per mode", () => {
+    const answers = { market: "corporate", environment: "divisible", opportunity: "meeting-room",
+      "network-path": "dedicated-av-lan", "avoip-profile": "networkhd-500" };
+    expect(buildSystemDesign(compile(answers)).openQuestions.join(" ")).toMatch(/Record every operating mode/i);
+    const topology = normaliseProjectTopology({ operatingModes: [
+      { id: "left", name: "Left room", partitionState: "closed" },
+      { id: "right", name: "Right room", partitionState: "closed" },
+      { id: "third", name: "Third room", partitionState: "closed" },
+      { id: "combined", name: "Combined", partitionState: "open" },
+    ] });
+    const brief = compile(answers, topology);
+    const reference = referenceFor(brief);
+    expect(reference?.networkSeries).toBe("500");
+    expect(reference?.title).toMatch(/3-way divisible/i);
+    expect(reference?.checks.join(" ")).toMatch(/each partition individually/i);
+    expect(reference?.checks.join(" ")).toMatch(/Synergy Flow SYN-CTL-FL10/i);
+    expect(buildSystemDesign(brief).openQuestions.join(" ")).toMatch(/Multi-way divisible room/i);
+    const design = buildSystemDesign(brief);
+    expect(design.slots.some(slot => slot.kind === "presentation-core")).toBe(false);
+    expect(design.slots.some(slot => slot.kind === "matrix")).toBe(false);
   });
 
   it("resolves the manufacturer’s matched NetworkHD 500 roles for a distributed lecture theatre", async () => {

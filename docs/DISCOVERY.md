@@ -9,11 +9,14 @@ copper Ethernet channel including patch cords. Unknown physical media, USB
 capabilities and endpoint-specific limits remain checks for the installer.
 
 
-Simplified Discovery starts with a short room Q&A. Each question shows its
-choices and any useful explanation on one screen. A rep can skip an unknown
-answer, see recommendations early, add room context, or open the full
-interview. Product jobs go to Product Finder. Expert opens the full room
-record and reads the same answers, including those captured in Simplified.
+Fresh Simplified Discovery leads with **Start with room questions**, which
+opens a blank room Q&A. **Browse room templates** opens the room picker:
+preview a room template, open its equipment schedule, or start the room
+questions from it. Each question shows its choices and any useful explanation
+on one screen. A rep can skip an unknown answer, see
+recommendations early, add room context, or open the full interview. Product
+jobs go to Product Finder. Expert opens the full room record and reads the same
+answers, including those captured in Simplified.
 
 The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
@@ -70,17 +73,17 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room facts and requirements remain authoritative. The market-selected
   template path remains available as an optional starting pattern.
 
-- Fresh Simplified room capture opens with a template choice. A rep can
-  search by purpose or browse by market, preview the closest authored design,
-  then use it to guide the questions or open its full design. Both actions
-  appear at the top of the preview, which shows the room outcomes, decisions
-  to confirm and a short example of connected sources and destinations. Open
-  the full design for the complete equipment schedule. When the purpose
-  is unclear, **Start with room questions** opens a blank interview. Resumed
-  briefs and targeted question links keep their entry points. Browsing or
-  previewing a template leaves the current brief intact until the rep
-  confirms the choice. The reference includes an example schedule, equipment
-  and site checks.
+- Fresh Simplified room capture leads with **Start with room questions**, an
+  explicit blank interview. **Browse room templates** opens the template
+  picker, where a rep can search by purpose or browse by market and preview the
+  closest authored design. Both preview actions appear at the top of the
+  preview, which shows the room outcomes, decisions to confirm and a short
+  example of connected sources and destinations. **Use this template** opens
+  the equipment schedule in the template workspace. **Answer room questions**
+  starts the guided capture from the design. Resumed briefs and targeted
+  question links keep their entry points. Browsing or previewing a template leaves the current
+  brief intact until the rep starts the room questions. The reference
+  includes an example schedule, equipment and site checks.
   Relevant choices appear first. A disclosure keeps other compatible choices
   accessible and opens when it contains a recorded answer. Unknown and
   out-of-scope answers are available wherever the question supports them.
@@ -749,7 +752,14 @@ The purpose hint under the space name is checked against the same design.
 `hintNetworkConflict` fails a hint that names a reach across a building when
 the design is a local switcher, and a hint that names one small room when the
 design is distributed. A hint that promises more than the design delivers is a
-hint a rep cannot trust.
+hint a rep cannot trust. It reads two directions and cannot judge a hint that
+names neither, so a single room on a distributed design can pass on its
+wording alone. The six single-room spaces where that happens — the operations
+room, the lecture theatre, the esports lab, the control room, the observation
+room and the auditorium — are named in `spaceHintNetwork.test.ts`, which fails
+when a seventh appears and when one of the six gains a direction the check can
+read. A venue area or a wider site is not listed, because its hint does not
+have to name a reach.
 
 `spaceExpectationFit` compares the declared count and family with the design the
 Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every
@@ -759,6 +769,13 @@ fixed rather than explained away in prose. Where the nearest authored design
 stood for another room, the space got its own design in `roomTemplatesSpaces.ts`:
 the production gallery, the newsroom, the corporate campus, remote-site
 monitoring, the retail estate and the reception lobby.
+
+Some reference designs are reached from the template library before Discovery
+has an environment for them. `DESIGNS_WITHOUT_SPACE` names those designs, so a
+new one cannot arrive unnoticed: the spec fails when a design is neither
+reachable from a space nor listed, and when a listed design gains a space. They
+carry no fact, because a fact is written for the room and these answer no room
+yet.
 
 The same rule fixed five designs that started beside the wrong room: the town hall
 now has one audience screen sized for the room, the divisible boardroom one screen

@@ -207,6 +207,88 @@ describe("CrmSharePanel payload preview", () => {
     expect(text).toContain("A: Single large room");
   });
 
+  it("copies a follow-up draft with the room, products and open questions", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    const project = fixtureProject();
+    project.discoveryBrief = {
+      ...project.discoveryBrief,
+      roomDecision: {
+        archetype: "meeting-dual",
+        roomType: "Meeting room, two screens",
+        summary: "A fixed table and two screens.",
+        requirements: [
+          {
+            key: "display",
+            label: "Two displays",
+            quantity: "two screens",
+            because: "both screens share the room's content.",
+            askedBy: "What is the approximate room or system scale?",
+          },
+        ],
+        verifyOnSite: ["Seat positions and sight lines to both screens."],
+        assumptions: [],
+        changesIf: [],
+        market: "",
+        questionsAsked: 2,
+        unresolved: [],
+        displayCount: 2,
+      },
+      missingInformation: ["Confirm the display count."],
+    };
+    project.proposal = {
+      title: "Boardroom AV Upgrade",
+      summary: "Boardroom",
+      sections: [],
+      products: [],
+      assumptions: [],
+      updatedAt: "2026-12-01T00:00:00.000Z",
+      outputPurpose: {
+        motion: "Room/tender BOM",
+        summary: "Package the selected path.",
+        customerOutput: "Draft.",
+        nextAction: "Validate architecture-sensitive items: endpoint counts and cable routes.",
+      },
+    };
+
+    render(<CrmSharePanel project={project} />);
+    fireEvent.click(screen.getByTestId("crm-copy-follow-up-draft"));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const draft = writeText.mock.calls[0][0] as string;
+    expect(draft).toContain("Meeting room, two screens");
+    expect(draft).toContain("- Two displays: two screens");
+    expect(draft).toContain("- 2 × NHD-500-TX — NetworkHD TX");
+    expect(draft).toContain("Open questions");
+    expect(draft).toContain("- Can you confirm seat positions and sight lines to both screens?");
+    expect(draft).toContain("- Can you confirm the display count?");
+    expect(draft).toContain("We will validate these design details with you: endpoint counts and cable routes.");
+    await waitFor(() =>
+      expect(screen.getByTestId("crm-copy-follow-up-draft").textContent).toContain(
+        "Follow-up draft copied",
+      ),
+    );
+  });
+
+  it("says when the browser refuses to copy the follow-up draft", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+      configurable: true,
+    });
+
+    render(<CrmSharePanel project={fixtureProject()} />);
+    fireEvent.click(screen.getByTestId("crm-copy-follow-up-draft"));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("crm-copy-follow-up-draft").textContent).toContain(
+        "Could not copy follow-up draft",
+      ),
+    );
+  });
+
   it("notes when there is no discovery conversation to copy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {

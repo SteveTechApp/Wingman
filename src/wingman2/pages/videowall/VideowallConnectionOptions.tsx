@@ -12,7 +12,7 @@ import {
 } from "../../lib/wallFeeding";
 import { videowallNetworkChoices, videowallNetworkKeyFor } from "../../lib/videowallDraft";
 import type { WallRequirements } from "../../lib/videowallOptions";
-import { MAX_LED_PROCESSOR_INPUTS, wallLedProcessorInputCount, wallNhd150PresetLimit, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
+import { MAX_LED_PROCESSOR_INPUTS, wallLedProcessorInputCount, wallWindowsPerDisplay } from "../../lib/wallFeedCapabilities";
 import { VideowallConstruction } from "./VideowallConstruction";
 
 const ledConnectionCopy = {
@@ -159,7 +159,7 @@ export function VideowallConnectionOptions({
       {options.length === 0 ? (
         <p className="vw-wizard-hint" role="status">
           {wallWindowsPerDisplay(requirements) > 1
-            ? `No per-display multiview connection fits. On 1GbE, NHD-150-RX supports up to six live windows or ${wallNhd150PresetLimit(requirements)} preset windows with compatible sources up to 4K30. On 10GbE, NetworkHD 600 can recall layouts with up to 16 windows per display.`
+            ? "Per-display multiview requires NetworkHD 600 over 10GbE with a fixed recalled layout. Verify the output timing and window count for each LCD."
             : "No connection fits these answers. Review Picture Layout, Network or Sources."}
         </p>
       ) : (replacingFeed || !chosen) && (
