@@ -24,7 +24,9 @@ import {
   type WingmanWorkspaceSession,
 } from "../api/wingmanApi";
 import { governedDecisionLabel } from "../lib/governedCompareRuntime";
-import { discoveryResumeInfo, discoveryResumeUrl } from "../lib/discoveryResume";
+import { discoveryResumeUrl } from "../lib/discoveryResume";
+import { projectNextBestAction, stageNextStep } from "../lib/projectNextBestAction";
+import { ProjectNextBestAction } from "../components/ProjectNextBestAction";
 import type { CompetitorMatchDecision } from "../lib/competitorMatchDecisionLedger";
 import {
   governedConfirmationBacklog,
@@ -91,35 +93,11 @@ const primaryActions = [
   ),
 ];
 
-type DashboardProject = {
-  id: string;
-  name: string;
-  scope?: string;
-  stage: ProjectStage;
-  owner: string;
-  status: StatusVariant;
-  updated: string;
-  resumeTo: string;
-  discoveryBrief?: StoredProject["discoveryBrief"];
-  proposal?: StoredProject["proposal"];
-  compareRuns?: StoredProject["compareRuns"];
-  recommendationEvidence?: StoredProject["recommendationEvidence"];
-  workflow?: StoredProject["workflow"];
-  videowall?: StoredProject["videowall"];
-};
+type DashboardProject = StoredProject & { scope?: string };
 
 type DashboardProgress = {
   label: string;
   value: number;
-};
-
-const STAGE_NEXT_STEP: Partial<Record<ProjectStage, string>> = {
-  Discovery: "Continue discovery",
-  "Competitor Compare": "Review competitor match",
-  "Proposal Builder": "Finish proposal and BOM",
-  Recommendations: "Review matched products",
-  Templates: "Adapt the room template",
-  Support: "Continue the support review",
 };
 
 const SHOW_HOME_GOVERNANCE = false;
@@ -129,10 +107,6 @@ const STATUS_LABEL: Record<StatusVariant, string> = {
   alternative: "In progress",
   caution: "Needs review",
 };
-
-function nextStepFor(stage: ProjectStage) {
-  return STAGE_NEXT_STEP[stage] ?? "Continue project";
-}
 
 function projectScopeLine(project: { stage: ProjectStage; owner: string; scope?: string }) {
   return project.scope ?? `${project.stage} / ${project.owner}`;
@@ -757,6 +731,7 @@ export function DashboardPage() {
   }));
 
   const recentProjects = sourceProjects.slice(0, 3);
+  const openRecentProjects = recentProjects.filter((project) => !project.dealOutcome);
   const displayName = readDisplayName();
 
   return (
@@ -820,8 +795,7 @@ export function DashboardPage() {
             <div className="wm-reference-project-grid">
               {recentProjects.map((project) => {
                 const progress = projectProgress(project);
-                const resume = discoveryResumeInfo(project.discoveryBrief);
-                const resumeInterview = resume && resume.hasContent && !resume.complete;
+                const nextAction = projectNextBestAction(project);
 
                 return (
                   <article
@@ -846,7 +820,7 @@ export function DashboardPage() {
                       </span>
                       <ProjectActionMenu name={project.name} projectId={project.id} templates={customTemplates} onEdit={() => { setActiveProjectId(project.id); navigate(discoveryResumeUrl(project.id)); }} onCopy={() => copyProject(project.id)} onDelete={() => deleteProject(project.id)} />
                     </div>
-                    <Link className="wm-reference-project-open" to={resumeInterview ? discoveryResumeUrl() : `${routeCatalogByKey.projects.path}/${project.id}`} onClick={() => setActiveProjectId(project.id)}>
+                    <Link className="wm-reference-project-open" to={nextAction?.to ?? `${routeCatalogByKey.projects.path}/${project.id}`} onClick={() => setActiveProjectId(project.id)}>
                     <div className="wm-reference-project-name">
                       <span className="wm-reference-project-icon">
                         <CheckCircle2 aria-hidden="true" />
@@ -862,15 +836,7 @@ export function DashboardPage() {
                         <strong>{progress.value}%</strong>
                       </div>
                     ) : null}
-                    <div className="wm-reference-project-next">
-                      {resumeInterview ? (
-                        <span data-testid="dashboard-resume-position">
-                          Resume interview — next: {resume!.nextQuestion || `open question ${resume!.answeredCount + 1}`} · {resume!.answeredCount} answered
-                        </span>
-                      ) : (
-                        nextStepFor(project.stage)
-                      )}
-                    </div>
+                    {nextAction ? <ProjectNextBestAction project={project} variant="dashboard" /> : null}
                     </Link>
                   </article>
                 );
@@ -885,21 +851,24 @@ export function DashboardPage() {
               <Target aria-hidden="true" />
               <h2>Today&apos;s Focus</h2>
             </div>
-            {recentProjects.length === 0 ? <p>Your project tasks will appear here.</p> : null}
+            {openRecentProjects.length === 0 ? <p>Your project tasks will appear here.</p> : null}
             <div className="wm-reference-focus-list">
-              {recentProjects.map((project) => (
-                <Link
-                  key={project.id}
-                  to={project.resumeTo}
-                  onClick={() => setActiveProjectId(project.id)}
-                >
-                  <span className="wm-reference-focus-marker" />
-                  <span>
-                    <strong>{nextStepFor(project.stage)}</strong>
-                    <small>{project.name}</small>
-                  </span>
-                </Link>
-              ))}
+              {openRecentProjects.map((project) => {
+                const nextAction = projectNextBestAction(project);
+                return (
+                  <Link
+                    key={project.id}
+                    to={nextAction?.to ?? project.resumeTo}
+                    onClick={() => setActiveProjectId(project.id)}
+                  >
+                    <span className="wm-reference-focus-marker" />
+                    <span>
+                      <strong>{nextAction?.label ?? stageNextStep(project.stage)}</strong>
+                      <small>{project.name}</small>
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
             <Link to={routeCatalogByKey.projects.path} className="wm-reference-text-link">
               See all tasks

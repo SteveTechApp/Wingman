@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { matchesPositiveTerm, matchesTerm } from "./lib/product-fact-terms.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -199,19 +200,22 @@ function uniqueObjects(values, keySelector) {
   return output;
 }
 
-// Word-boundary term match: a short token like "ndi" must NOT match inside a
-// longer word ("i-ndi-viduals"). Terms may contain spaces/hyphens/dots/slashes,
-// so we only require the boundaries to be non-alphanumeric.
-function matchesTerm(text, term) {
-  const needle = lower(term).trim();
-  if (!needle) return false;
-  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(lower(text));
+// PoE-family terms are often explicitly negated in official copy (for example
+// "24x10G non PoE", "No PoE or PoH" or "PoE support: No"). The shared matcher
+// in tools/lib/product-fact-terms.mjs treats a negated match as absent, so a
+// non-PoE switch does not gain a PoE feature, Power signal domain or power flag
+// from its own product description. The fact-consistency gate uses the same
+// matcher, so extraction and checking cannot drift apart.
+function includesAnyPositive(text, terms) {
+  return terms.some((term) => matchesPositiveTerm(text, term, { relatedTerms: terms }));
 }
 
 function includesAny(text, terms) {
   return terms.some((term) => matchesTerm(text, term));
 }
+
+const POE_FEATURE_RULE = FEATURE_RULES.find((rule) => rule.id === "poe");
+const POE_POWER_TERMS = POE_FEATURE_RULE?.terms ?? [];
 
 function normaliseSkuKey(value) {
   return upper(value).replace(/[^A-Z0-9]/g, "");
@@ -785,7 +789,7 @@ function baseClassification(product, text) {
       systemRole: "Network infrastructure for AV over IP",
       applicationRole: "NetworkHD infrastructure",
       transportClass: ["Ethernet", includesAny(text, ["10g"]) ? "10G" : "1G"],
-      signalDomains: ["Network", "Power"],
+      signalDomains: ["Network", ...(includesAnyPositive(text, POE_POWER_TERMS) ? ["Power"] : [])],
       subClassifications: ["network-switch", "avoip-infrastructure"],
       confidence: 0.94,
     });
@@ -1173,10 +1177,13 @@ function familyForTechnologyType(type) {
 
 function featureEvidence(rule, lines, fallbackText) {
   const allLines = lines.map(clean).filter(Boolean);
-  const term = rule.terms.find((candidate) => matchesTerm(fallbackText, candidate));
+  const matcher = rule === POE_FEATURE_RULE
+    ? (value, candidate) => matchesPositiveTerm(value, candidate, { relatedTerms: rule.terms })
+    : matchesTerm;
+  const term = rule.terms.find((candidate) => matcher(fallbackText, candidate));
   if (!term) return null;
 
-  const evidence = allLines.find((line) => matchesTerm(line, term)) || "";
+  const evidence = allLines.find((line) => matcher(line, term)) || "";
   return {
     id: rule.id,
     label: rule.label,
@@ -1438,7 +1445,8 @@ function inferVideoProfile(text, lines, product) {
 
 function inferNetworkProfile(text, lines) {
   return {
-    present: includesAny(text, ["network", "ethernet", "lan", "rj45", "ip", "poe", "sfp", "dante", "ndi"]),
+    present: includesAny(text, ["network", "ethernet", "lan", "rj45", "ip", "sfp", "dante", "ndi"])
+      || includesAnyPositive(text, POE_POWER_TERMS),
     interfaces: unique(lines.filter((line) => includesAny(line, ["rj45", "lan", "ethernet", "sfp", "network"]))),
     protocols: unique([
       includesAny(text, ["networkhd"]) ? "NetworkHD" : "",
@@ -1454,9 +1462,9 @@ function inferNetworkProfile(text, lines) {
         .flatMap(line => extractMatches(line, /\b(?:1|2\.5|5|10)\s*(?:Gbps|G)\b/gi, 4)),
     ]),
     powerOverNetwork: unique([
-      includesAny(text, ["poe"]) ? "PoE" : "",
-      includesAny(text, ["poh"]) ? "PoH" : "",
-      includesAny(text, ["poc"]) ? "PoC" : "",
+      matchesPositiveTerm(text, "poe", { relatedTerms: POE_POWER_TERMS }) ? "PoE" : "",
+      matchesPositiveTerm(text, "poh", { relatedTerms: POE_POWER_TERMS }) ? "PoH" : "",
+      matchesPositiveTerm(text, "poc", { relatedTerms: POE_POWER_TERMS }) ? "PoC" : "",
     ]),
   };
 }
@@ -2102,7 +2110,10 @@ function buildTechnicalProfile(product, classification, pageFacts) {
     power: {
       poe: features.some((feature) => feature.id === "poe"),
       powerDelivery: features.some((feature) => feature.id === "usb-pd"),
-      evidence: unique(lines.filter((line) => includesAny(line, ["power", "poe", "poh", "poc", "consumption", "dc", "watts"]))),
+      evidence: unique(lines.filter((line) =>
+        includesAny(line, ["power", "consumption", "dc", "watts"])
+        || includesAnyPositive(line, POE_POWER_TERMS)
+      )),
     },
     mechanical: {
       installation: unique(features.filter((feature) => feature.group === "Mechanical").map((feature) => feature.label)),

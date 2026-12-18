@@ -55,12 +55,41 @@ summary read cannot hide verified connectors loaded for a later role check.
 
 | Guide and PDF page | Captured workflow | System implications |
 |---|---|---|
-| Corporate Solutions, 11 | NetworkHD 500 with separate and combined partition modes | Keep video encoders and receivers in the same series. Survey USB host and audio ownership for both modes. |
+| SW-220-TX-W product application | Two inputs, one screen, wired sharing and casting, presentation only, no fixed room USB devices shared with visitors | Use the compact presentation core when the captured format and laptop interfaces fit. Wireless UC/BYOM or fixed room USB sharing needs a different core. |
+| MX-0402-MST-V2 product application | Single-screen laptop-first meeting room with HDMI/USB-C, MST or switched room USB devices | Use the presentation switcher as the core rather than a matrix plus extenders. Confirm MST is video routing, not USB switching, and switch to SW-640L-TX-W when wireless presentation or wireless UC/BYOM is required. |
+| Corporate Solutions, 7–8 | Local meeting room with two independently routed displays | Qualify the MX-0402-MST v2 for wired sharing and USB switching, or the SW-640L-TX-W when casting is required. Remove the separate input stage only when the integrated core accepts the captured interfaces. For wireless UC/BYOM, SW-640L-TX-W is the host core and APO-DG2 is a dongle accessory, not a standalone receiver. |
+| SW-640L-TX-W product application | Single- or dual-display meeting room with wireless presentation or wireless UC/BYOM | Use SW-640L-TX-W as the compatible wireless host core; add APO-DG2 dongles only for the confirmed button workflow and verify which fixed room USB devices the visiting laptop uses. |
+| Unified Communications, 7 and 9–10, and MX-0403-H3-MST quickstart wiring diagram | Three independent outputs with one measured HDBaseT 3.0 run | Check the run length, cable category and timing. Qualify the MX-0403-H3-MST and RX3-100 together. Keep USB extension outside this video-only rule. |
+| Corporate Solutions, 11 | NetworkHD 500 with separate and combined partition modes (2-way or 3-way divisible room) | Keep video encoders and receivers in the same series. Capture one mode per separate partition and the combined mode, including partition state, video/USB/audio isolation and host ownership. Require a partition-state interlock and control preset for every mode (NetworkHD Touch App, Synergy Flow SYN-CTL-FL10 + SYN-TP10-B or named third-party control). The same rule covers Education Solutions page 12 and Hospitality & Retail Solutions page 13, with market-specific input examples. |
 | Corporate Solutions, 13 | In-room training matrix, presenter inputs, room PC and USB PTZ | Check whether the matrix can take the laptop directly and carry the camera to the room PC. Verify the separate audio path. |
+| Education Solutions, 9 | Medium/small classroom with two displays, wired and wireless sharing and optional dongle workflow | Qualify SW-640L-TX-W as the core: 2 HDMI + 2 USB-C inputs, up to four-source multiview, dual display outputs, USB 3.0 host switching for the room camera/speakerphone and optional APO-DG2 dongles only for a confirmed button workflow. APO-DG2 is not a standalone receiver. |
 | Education Solutions, 10 | Local dual-display teaching, a Teams Room output into the system and one fixed USB camera | Compare the brochure’s matrix with the current v2 and the USB bar. Keep dedicated microphone and room audio requirements separate. |
+| Education Solutions, 12 | NetworkHD 500 divisible classroom with separate and combined modes | Use NHD-510-TX for laptop/USB-C inputs and NHD-500-TX-V2 for room PC or document-camera inputs where required. NHD-500-RX v2 drives displays and CAM-210-PTZ cameras use NHD-USB-TRX. Apply the same per-mode isolation, interlock and control presets as the corporate divisible room. |
 | Education Solutions, 15 | NetworkHD 500 lecture theatre | Carry lectern and room PC video to the required outputs and verify the separate USB path to the call or capture host. |
 | Hospitality & Retail Solutions, 7 | Distributed sports viewing with a composed display | Use the multiview role when one composition and its destination are known. Grouped encoders and mixed standard/multiview receivers require source locations and output assignments. |
+| Hospitality & Retail Solutions, 13 | NetworkHD 500 divisible hotel conferencing room | Use NHD-510-TX, NHD-500-TX-V2 and NHD-500-IW-TX-V2 for laptop, room PC and wall-plate sources, with NHD-500-RX-V2 displays and NHD-CTL-PRO-V2 plus the NetworkHD Touch App for separate and combined modes. Keep Dante/audio zones on their own scheduled path. |
 | Hospitality & Retail Solutions, 21 | Local LCD signage canvas | Verify panel count, layout and player output before sizing the processor. |
+
+Brochure names differ from the governed active SKUs: the brochures print
+MX-0402-MST for the current MX-0402-MST-V2, SYN-TOUCH10 for the current
+SYN-TOUCH10-V3, and NHD-500-TX v2 / NHD-500-RX v2 / NHD-500-IW-TX v2 /
+NHD-CTL-PRO v2 for the hyphenated V2 SKUs used in proposals. The brochures also
+list APO-DG2 / APO-DG2-PRO; Wingman quotes active APO-DG2 only because
+APO-DG2-PRO is marked do-not-spec in the governed catalogue. SYN-TOUCH10-V3 is
+active but currently blocked from proposal/recommendation BOMs by its governed
+approval gate; the optional template row carries the same warning.
 
 The application checks and product combination behavior are covered by
 `marketApplicationReference.test.ts`.
+
+The single-screen dedicated-conferencing template uses its video bar for the
+room computer’s peripherals. Its alternatives point to the local presentation
+cores when the outputs or guest workflow change. The short meeting-room flow
+captures shared versus independent pictures in the same answer Expert edits.
+The review gives the rep a place to refine the input count and laptop connections.
+
+The library audits measure quantities, transport and complete signal paths.
+They also report whether each authored template covers human factors, control,
+environment, assurance and compliance. A passing transport audit still leaves
+those design reviews open. Education’s touch return, hospitality’s audio zones
+and the UC guide’s camera-to-host path each depend on separate site answers.

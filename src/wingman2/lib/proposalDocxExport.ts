@@ -9,6 +9,7 @@ import {
 import type { StoredProjectProposal, StoredProductSelection, StoredVideowallSummary } from "../data/projectStore";
 import { downloadBlob } from "./downloadBlob";
 import { powerBudgetSummary } from "./powerBudget";
+import { productEvidenceStatus } from "./productEvidenceFreshness";
 import type { SalesBomRow } from "./salesReadiness";
 import { getProposalDocumentTypeConfig, type ProposalWizardDraft } from "./proposalWizard";
 import { extractUnresolvedDiscoveryItems } from "./unresolvedDiscoveryItems";
@@ -181,7 +182,12 @@ function equipmentTable(rows: SalesBomRow[]) {
   const widths = [1350, 3000, 1700, 2200, 650, 1060];
   const header = tableRow({ tableHeader: true, children: ["SKU", "Description", "Role", "Evidence / notes", "Qty", "Status"].map((value, index) => cell(value, widths[index], { bold: true, fill: PALE })) });
   const body = rows.map((row) => {
-    const values = [row.sku || "TBC", row.description || "Selected equipment", row.role || "System component", [row.evidence, row.notes].filter(Boolean).join(" — ") || "See technical validation", String(row.qty), row.type || "Required"];
+    const evidenceStatus = productEvidenceStatus(row.sku);
+    const evidenceText = [
+      [row.evidence, row.notes].filter(Boolean).join(" — ") || "See technical validation",
+      `Evidence status: ${evidenceStatus.label}${evidenceStatus.sourceUrl ? ` (${evidenceStatus.sourceUrl})` : ""}`,
+    ].join(" · ");
+    const values = [row.sku || "TBC", row.description || "Selected equipment", row.role || "System component", evidenceText, String(row.qty), row.type || "Required"];
     return tableRow({ children: values.map((value, index) => cell(value, widths[index], { align: index === 4 ? AlignmentType.RIGHT : undefined })) });
   });
   if (!rows.length) body.push(tableRow({ children: [new TableCell({ columnSpan: 6, width: { size: TABLE_WIDTH, type: WidthType.DXA }, margins: { top: 100, bottom: 100, left: 120, right: 120 }, children: [paragraph("No equipment schedule rows are selected yet.", { colour: MUTED })] })] }));

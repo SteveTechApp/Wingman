@@ -18341,7 +18341,7 @@
         "WyreStorm Essentials 8K60 HDMI Switcher - WyreStorm"
       ],
       "fit": "SW-0X01-8K gives the room one place to plug in, picks up the chosen laptop or room source and puts it on the screen, and passes the room camera and microphone back to the laptop where the model supports it.",
-      "openingLine": "\"SW-0X01-8K is the presentation and BYOD/BYOM switcher.\" Then place it in the range: Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.",
+      "openingLine": "\"SW-0X01-8K is the presentation and BYOD/BYOM switcher.\" Then place it in the range: Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640L-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.",
       "questions": [
         "How do people want to share - plug in a cable, or connect wirelessly?",
         "Do guests bring their own laptops, or is there a room PC?",
@@ -18360,7 +18360,7 @@
       "copyRefreshSource": "narrative",
       "copyRefreshProfile": "presentation",
       "copyRefreshRule": "Product helper text must explain role, workflow, dependencies and quote checks in practical sales-engineer language.",
-      "followUp": "\"SW-0X01-8K is the presentation and BYOD/BYOM switcher.\" Then place it in the range: Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.",
+      "followUp": "\"SW-0X01-8K is the presentation and BYOD/BYOM switcher.\" Then place it in the range: Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640L-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.",
       "objectionHandling": [],
       "technologyProfile": "presentation",
       "features": []

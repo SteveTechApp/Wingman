@@ -153,6 +153,7 @@ describe("Product Finder with the shipped catalogue summary", () => {
   it("qualifies camera, audio and control hardware by their actual function", () => {
     expect(find("camera", { "camera-interface": "camera-ndi", "camera-operation": "camera-ptz" })[0]?.sku).toBe("CAM-210-NDI-PTZ");
     expect(find("sound", { "audio-function": "audio-amplify", "audio-transport": "audio-dante" })[0]?.sku).toMatch(/^AMP-.*-DNT$/);
+    expect(find("sound", { "audio-function": "audio-amplify" })[0]?.sku).toBe("AMP-2120");
     expect(find("sound", { "audio-function": "audio-process" })[0]?.sku).toBe("DSP-88-DNT");
     expect(find("control", { "control-targets": "control-room", "control-interface": "control-serial" })[0]?.sku).toMatch(/^(?:SYN-|TS-)/);
   });
@@ -160,6 +161,62 @@ describe("Product Finder with the shipped catalogue summary", () => {
   it("includes standalone control hardware while retaining expansion-module policy", () => {
     expect(decisions.find(({ sku }) => sku === "SYN-CTL-FL10")?.eligible).toBe(true);
     expect(decisions.find(({ sku }) => sku === "SYN-CTL-HUB-IO-10")?.eligible).toBe(false);
+  });
+
+  it("uses the combination registry to choose the lead with a visible reason", () => {
+    const amp = decisions.find(({ sku }) => sku === "AMP-2120")!;
+    expect(amp).toBeTruthy();
+    const preferred: typeof amp = {
+      ...amp,
+      profile: { ...amp.profile, productRole: "primary" },
+    };
+    const alternative: typeof amp = {
+      ...amp,
+      sku: "AMP-260-DNT",
+      canonicalSku: "AMP-260-DNT",
+      product: { ...amp.product, sku: "AMP-260-DNT" },
+      profile: { ...amp.profile, productRole: "primary" },
+    };
+    const generic = rankProductFinderPool([alternative, preferred], "sound", [], {
+      "audio-function": "audio-amplify",
+    });
+
+    expect(generic.map(({ sku }) => sku)).toEqual(["AMP-2120", "AMP-260-DNT"]);
+    expect(generic[0].finderScore).toBe(generic[1].finderScore + 8);
+    expect(generic[0].finderReasons).toContain(
+      "Matches documented combination: Room audio amplification with AMP-2120 or AMP-260-DNT.",
+    );
+
+    const dante = rankProductFinderPool([preferred, alternative], "sound", [], {
+      "audio-function": "audio-amplify",
+      "audio-transport": "audio-dante",
+    });
+    expect(dante.map(({ sku }) => sku)).toEqual(["AMP-260-DNT", "AMP-2120"]);
+    expect(dante[0].finderScore).toBe(dante[1].finderScore + 8);
+  });
+
+  it("does not let negative or unconfirmed structured answers raise a Dante alternative", () => {
+    const amp = decisions.find(({ sku }) => sku === "AMP-2120")!;
+    const preferred: typeof amp = { ...amp, profile: { ...amp.profile, productRole: "primary" } };
+    const alternative: typeof amp = {
+      ...amp,
+      sku: "AMP-260-DNT",
+      canonicalSku: "AMP-260-DNT",
+      product: { ...amp.product, sku: "AMP-260-DNT" },
+      profile: { ...amp.profile, productRole: "primary" },
+    };
+    const unknown = rankProductFinderPool([preferred, alternative], "sound", [], {
+      "audio-function": "audio-amplify",
+      "audio-transport": "audio-transport-unknown",
+    });
+    expect(unknown.map(({ sku }) => sku)).toEqual(["AMP-2120", "AMP-260-DNT"]);
+    expect(unknown[0].solutionInfluence?.matchedHints).toEqual([]);
+
+    const negated = rankProductFinderPool([preferred, alternative], "sound", [], {
+      "audio-function": "audio-amplify",
+    }, {}, { "extension-cable": ["no-dante"] });
+    expect(negated.map(({ sku }) => sku)).toEqual(["AMP-2120", "AMP-260-DNT"]);
+    expect(negated[0].solutionInfluence?.matchedHints).toEqual([]);
   });
 });
 

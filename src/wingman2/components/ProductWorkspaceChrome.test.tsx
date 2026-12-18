@@ -44,6 +44,30 @@ describe("ProductWorkspaceChrome", () => {
     expect(screen.getByRole("link", { name: "Expert view" }).className).toContain("is-active");
   });
 
+  it("keeps the reference flag when switching between focused and expert views", () => {
+    const expert = render(
+      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=MXV-0808-H2A-V2&reference=1"]}>
+        <ProductWorkspaceNav />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("link", { name: "Simplified view" }).getAttribute("href"))
+      .toBe("/wingman/product-call-cards/MXV-0808-H2A-V2?reference=1");
+    expect(screen.getByRole("link", { name: "Expert view" }).getAttribute("href"))
+      .toBe("/wingman/product-pitch?sku=MXV-0808-H2A-V2&reference=1");
+    expert.unmount();
+
+    render(
+      <MemoryRouter initialEntries={["/wingman/product-call-cards/MXV-0808-H2A-V2?reference=1"]}>
+        <ProductWorkspaceNav />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: "Expert view" }).getAttribute("href"))
+      .toBe("/wingman/product-pitch?sku=MXV-0808-H2A-V2&reference=1");
+    expect(screen.getByRole("link", { name: "Simplified view" }).getAttribute("href"))
+      .toBe("/wingman/product-call-cards/MXV-0808-H2A-V2?reference=1");
+  });
+
   it("uses a consistent accessible heading and search control", () => {
     const onChange = vi.fn();
 

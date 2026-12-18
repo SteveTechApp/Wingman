@@ -155,6 +155,14 @@ export function isDocumentedExtenderKit(sku: string): boolean {
   return Object.hasOwn(operatingModes, sku.toUpperCase());
 }
 
+export function documentedExtenderReach(sku: string): { minMetres: number; maxMetres: number } | undefined {
+  const rows = operatingModes[sku.trim().toUpperCase()];
+  if (!rows?.length) return undefined;
+  const metres = rows.map((row) => row.metres).filter((value) => Number.isFinite(value) && value > 0);
+  if (!metres.length) return undefined;
+  return { minMetres: Math.min(...metres), maxMetres: Math.max(...metres) };
+}
+
 function options(labels: Record<string, string>) {
   return Object.entries(labels).map(([value, label]) => ({ value, label }));
 }

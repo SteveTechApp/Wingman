@@ -148,7 +148,9 @@
 }
 .wingman-workspace main.wm-templates-page.wm-page .wm-template-library-card__facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Narrow four-column cards are too small for three label columns. Auto-fit
+     drops to two so Architecture, Core design and Endpoints keep their width. */
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
   gap: 10px;
   margin: 0;
   padding: 8px 0;

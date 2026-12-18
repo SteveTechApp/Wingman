@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "purpose": "Blind customer requirement to recommendation acceptance scenarios.",
   "scenarios": [
     {
@@ -22,15 +22,196 @@
       "expected": {
         "architecture": "avoip",
         "bom": [
-          { "sku": "NHD-120-IW-TX", "quantity": 3 },
-          { "sku": "NHD-120-RX", "quantity": 6 },
-          { "sku": "NHD-CTL-PRO-V2", "quantity": 1 },
-          { "sku": "AMP-2120", "quantity": 1 }
+          {
+            "sku": "NHD-500-TX-V2",
+            "quantity": 3
+          },
+          {
+            "sku": "NHD-500-RX-V2",
+            "quantity": 6
+          },
+          {
+            "sku": "NHD-CTL-PRO-V2",
+            "quantity": 1
+          },
+          {
+            "sku": "AMP-2120",
+            "quantity": 1
+          }
         ],
-        "requiredDependencies": ["avoip-encoder", "avoip-decoder", "avoip-control", "room-audio"],
-        "forbidden": ["EX-"],
+        "requiredDependencies": [
+          "avoip-encoder",
+          "avoip-decoder",
+          "avoip-control",
+          "room-audio"
+        ],
+        "forbidden": [
+          "EX-"
+        ],
         "missingInformation": [],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "avoip-encoder": {
+            "sku": "NHD-500-TX-V2",
+            "baseScore": 99,
+            "registryBoost": 8,
+            "totalScore": 107,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60",
+              "higher education teaching room requiring AV over IP distribution; any source to any display"
+            ]
+          },
+          "avoip-decoder": {
+            "sku": "NHD-500-RX-V2",
+            "baseScore": 99,
+            "registryBoost": 8,
+            "totalScore": 107,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60",
+              "higher education teaching room requiring AV over IP distribution; any source to any display"
+            ]
+          },
+          "avoip-control": {
+            "sku": "NHD-CTL-PRO-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-100-distribution",
+            "hint": "NetworkHD 100 AV-over-IP distribution",
+            "matchedTerms": [
+              "av over ip"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "higher education teaching room requiring AV over IP distribution; any source to any display",
+              "higher education teaching room requiring AV over IP distribution"
+            ]
+          },
+          "room-audio": {
+            "sku": "AMP-2120",
+            "baseScore": 110,
+            "registryBoost": 16,
+            "totalScore": 126,
+            "combinationId": "room-dante-amplification",
+            "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+            "matchedTerms": [
+              "room audio",
+              "speakers"
+            ],
+            "answersMatchCombination": false,
+            "answers": [
+              "higher education teaching room requiring AV over IP distribution; any source to any display",
+              "3 sources"
+            ]
+          }
+        },
+        "companions": {
+          "avoip-encoder": [
+            {
+              "sku": "NHD-500-DNT-TX",
+              "baseScore": 99,
+              "registryBoost": 4,
+              "totalScore": 103,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip"
+              ]
+            },
+            {
+              "sku": "NHD-500-E-TX",
+              "baseScore": 99,
+              "registryBoost": 4,
+              "totalScore": 103,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip"
+              ]
+            },
+            {
+              "sku": "NHD-500-IW-TX-V2",
+              "baseScore": 99,
+              "registryBoost": 4,
+              "totalScore": 103,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip"
+              ]
+            }
+          ],
+          "avoip-decoder": [
+            {
+              "sku": "NHD-500-E-RX",
+              "baseScore": 99,
+              "registryBoost": 4,
+              "totalScore": 103,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip"
+              ]
+            },
+            {
+              "sku": "NHD-500-RX",
+              "baseScore": 99,
+              "registryBoost": 4,
+              "totalScore": 103,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip"
+              ]
+            }
+          ],
+          "avoip-control": [],
+          "room-audio": [
+            {
+              "sku": "AMP-260-DNT",
+              "baseScore": 110,
+              "registryBoost": 8,
+              "totalScore": 118,
+              "combinationId": "room-dante-amplification",
+              "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+              "matchedTerms": [
+                "room audio",
+                "speakers"
+              ]
+            },
+            {
+              "sku": "AMP-2120-DNT",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "USB host ownership, peripheral location and transport bandwidth",
+          "Network switch model/capacity, IGMP/multicast support and AV VLAN approach",
+          "Confirm managed switch configuration, multicast/IGMP, AV VLANs",
+          "Validation check: USB requirement not proven by selected product"
+        ]
       }
     },
     {
@@ -41,7 +222,9 @@
         "sourceCount": 4,
         "displayCount": 4,
         "displayBehaviour": "independent routing",
-        "distancesByScope": { "localPatchMetres": 3 },
+        "distancesByScope": {
+          "localPatchMetres": 3
+        },
         "resolution": "4K60",
         "audioNeed": "display audio",
         "controlNeed": "room control"
@@ -49,12 +232,58 @@
       "expected": {
         "architecture": "matrix",
         "bom": [
-          { "sku": "MX-0404-HDMI", "quantity": 1 }
+          {
+            "sku": "MX-0404-HDMI",
+            "quantity": 1
+          }
         ],
-        "requiredDependencies": ["matrix"],
-        "forbidden": ["NHD-"],
+        "requiredDependencies": [
+          "matrix"
+        ],
+        "forbidden": [
+          "NHD-"
+        ],
         "missingInformation": [],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "matrix": {
+            "sku": "MX-0404-HDMI",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "contained hospitality room with fixed HDMI routing; independent routing",
+              "4 sources"
+            ]
+          }
+        },
+        "companions": {
+          "matrix": [
+            {
+              "sku": "MX-0404-KIT",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0404-SCL",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0804-EDC",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            }
+          ]
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Validate source count, routed display count, mirrored outputs"
+        ]
       }
     },
     {
@@ -65,18 +294,69 @@
         "sourceCount": 1,
         "displayCount": 1,
         "displayBehaviour": "same source",
-        "distancesByScope": { "endpointRouteMetres": 55 },
+        "distancesByScope": {
+          "endpointRouteMetres": 55
+        },
         "resolution": "4K60",
         "audioNeed": "display audio",
         "controlNeed": "none"
       },
       "expected": {
         "architecture": "extension",
-        "bom": [{ "sku": "EX-100-G2", "quantity": 1 }],
-        "requiredDependencies": ["extension"],
-        "forbidden": ["NHD-", "MX-"],
+        "bom": [
+          {
+            "sku": "EX-100-G2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "extension"
+        ],
+        "forbidden": [
+          "NHD-",
+          "MX-"
+        ],
         "missingInformation": [],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "extension": {
+            "sku": "EX-100-G2",
+            "baseScore": 110,
+            "registryBoost": 0,
+            "totalScore": 110,
+            "answers": [
+              "single HDMI source to one remote display; same source",
+              "1 source"
+            ]
+          }
+        },
+        "companions": {
+          "extension": [
+            {
+              "sku": "EX-100-KVM",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            },
+            {
+              "sku": "EX-100-KVM-8K",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            },
+            {
+              "sku": "EX-100-KVM-H2",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Confirmed receiver/extender requirement, cable distance",
+          "HDBaseT receiver needs"
+        ]
       }
     },
     {
@@ -94,11 +374,60 @@
       },
       "expected": {
         "architecture": "presentation",
-        "bom": [{ "sku": "MX-0402-MST-V2", "quantity": 1 }],
-        "requiredDependencies": ["presentation-core"],
-        "forbidden": ["NHD-600"],
+        "bom": [
+          {
+            "sku": "MX-0402-MST-V2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "presentation-core"
+        ],
+        "forbidden": [
+          "NHD-600"
+        ],
         "missingInformation": [],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "presentation-core": {
+            "sku": "MX-0402-MST-V2",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "small meeting room for wireless BYOM calls; one presenter; wireless casting and BYOM",
+              "2 sources"
+            ]
+          }
+        },
+        "companions": {
+          "presentation-core": [
+            {
+              "sku": "MX-0403-H3-MST",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "EXP-SW-0201-8K",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            },
+            {
+              "sku": "EXP-SW-0401-8K",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            }
+          ]
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Required wireless casting protocols, corporate Wi-Fi/network policy",
+          "Validation check: Wireless casting capability not evidenced",
+          "Validation check: USB requirement not proven by selected product"
+        ]
       }
     },
     {
@@ -115,12 +444,71 @@
       "expected": {
         "architecture": "video-wall",
         "bom": [
-          { "sku": "NHD-0401-MV", "quantity": 1 }
+          {
+            "sku": "SW-0204-VW",
+            "quantity": 1
+          }
         ],
-        "requiredDependencies": ["wall-processor"],
-        "forbidden": ["NHD-600"],
+        "requiredDependencies": [
+          "wall-processor"
+        ],
+        "forbidden": [
+          "NHD-600"
+        ],
         "missingInformation": [],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "wall-processor": {
+            "sku": "SW-0204-VW",
+            "baseScore": 122,
+            "registryBoost": 16,
+            "totalScore": 138,
+            "combinationId": "video-wall-sw-0204",
+            "hint": "Dedicated 2x2 or 1x4 video wall with SW-0204-VW",
+            "matchedTerms": [
+              "video wall",
+              "2x2 video wall"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "LCD video wall; 2x2 wall showing one source or preset layouts",
+              "LCD video wall"
+            ]
+          }
+        },
+        "companions": {
+          "wall-processor": [
+            {
+              "sku": "SW-0206-VW",
+              "baseScore": 122,
+              "registryBoost": 4,
+              "totalScore": 126,
+              "combinationId": "video-wall-sw-0206",
+              "hint": "Six-output video wall with SW-0206-VW",
+              "matchedTerms": [
+                "video wall"
+              ]
+            },
+            {
+              "sku": "NHD-0401-MV",
+              "baseScore": 122,
+              "registryBoost": 0,
+              "totalScore": 122
+            },
+            {
+              "sku": "NHD-150-RX",
+              "baseScore": 99,
+              "registryBoost": 0,
+              "totalScore": 99
+            }
+          ]
+        },
+        "openChecks": [
+          "Wall layout, source behaviour, canvas/preset needs and processor path",
+          "Video wall layout, display count, bezel/orientation",
+          "Confirmed LED/LCD processor input path",
+          "Validate wall geometry, processor path"
+        ]
       }
     },
     {
@@ -137,12 +525,63 @@
       "expected": {
         "architecture": "presentation",
         "bom": [
-          { "sku": "MX-0402-MST-V2", "quantity": 1 }
+          {
+            "sku": "MX-0402-MST-V2",
+            "quantity": 1
+          }
         ],
-        "requiredDependencies": ["presentation-core"],
-        "forbidden": ["MX-0808"],
+        "requiredDependencies": [
+          "presentation-core"
+        ],
+        "forbidden": [
+          "MX-0808"
+        ],
         "missingInformation": [],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "presentation-core": {
+            "sku": "MX-0402-MST-V2",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "operations multiview; four sources composed simultaneously on one output",
+              "4 sources"
+            ]
+          }
+        },
+        "companions": {
+          "presentation-core": [
+            {
+              "sku": "MX-0403-H3-MST",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "SW-660-TX-W",
+              "baseScore": 188,
+              "registryBoost": 8,
+              "totalScore": 196,
+              "combinationId": "sw-660-byod-wireless",
+              "hint": "Six-input presentation and conferencing with SW-660-TX-W",
+              "matchedTerms": [
+                "multiview"
+              ]
+            },
+            {
+              "sku": "EXP-SW-0401-8K",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            }
+          ]
+        },
+        "openChecks": [
+          "Wall layout, source behaviour, canvas/preset needs and processor path",
+          "Validation check: Multiview capability not evidenced",
+          "Do not move a simple local system to AV-over-IP"
+        ]
       }
     },
     {
@@ -159,29 +598,2229 @@
       },
       "expected": {
         "architecture": "extension",
-        "bom": [{ "sku": "AMP-2120", "quantity": 1 }],
-        "requiredDependencies": ["room-audio"],
-        "forbidden": ["NHD-600"],
+        "bom": [
+          {
+            "sku": "AMP-260-DNT",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "room-audio"
+        ],
+        "forbidden": [
+          "NHD-600"
+        ],
         "missingInformation": [],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "room-audio": {
+            "sku": "AMP-260-DNT",
+            "baseScore": 110,
+            "registryBoost": 24,
+            "totalScore": 134,
+            "combinationId": "room-dante-amplification",
+            "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+            "matchedHints": [
+              "dante"
+            ],
+            "matchedTerms": [
+              "room audio",
+              "dante",
+              "speakers"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "lecture room network audio; single programme feed",
+              "lecture room network audio"
+            ]
+          }
+        },
+        "companions": {
+          "room-audio": [
+            {
+              "sku": "AMP-2120",
+              "baseScore": 110,
+              "registryBoost": 16,
+              "totalScore": 126,
+              "combinationId": "room-dante-amplification",
+              "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+              "matchedTerms": [
+                "room audio",
+                "dante",
+                "speakers"
+              ]
+            },
+            {
+              "sku": "AMP-2120-DNT",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Confirm the installed video route length and transport between the two equipment positions.",
+          "Dante/AES67 network ownership",
+          "NHD-CTL-PRO control layer for NetworkHD projects"
+        ]
       }
     },
     {
       "id": "blind-underspecified",
       "name": "Insufficient initial enquiry",
-      "input": { "application": "customer wants AV for a new room" },
+      "input": {
+        "application": "customer wants AV for a new room"
+      },
       "expected": {
         "architecture": "undetermined",
         "bom": [],
         "requiredDependencies": [],
-        "forbidden": ["*"],
+        "forbidden": [
+          "*"
+        ],
         "missingInformation": [
           "How many sources need to reach the screens?",
           "How many displays does the room have?",
           "Source count and source connector types",
           "Display/output count and display behaviour"
         ],
-        "quoteSafety": "do-not-quote-yet"
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {},
+        "companions": {},
+        "openChecks": [
+          "How many sources need to reach the screens?",
+          "How many displays does the room have?",
+          "Resolution, HDR, HDCP and EDID requirement",
+          "Confirm the application, source/display count, signal distance, USB, audio, control"
+        ]
+      }
+    },
+    {
+      "id": "blind-avoip-nhd500-smb",
+      "name": "Distributed campus NetworkHD 500",
+      "input": {
+        "application": "distributed campus 4K60 AV over IP over 1GbE, visually lossless",
+        "sourceCount": 4,
+        "displayCount": 6,
+        "displayBehaviour": "any source to any display",
+        "resolution": "4K60",
+        "networkNeed": "managed 1GbE AV network approved for multicast and AV VLANs",
+        "networkPath": "dedicated-av-lan"
+      },
+      "expected": {
+        "architecture": "avoip",
+        "bom": [
+          {
+            "sku": "NHD-500-TX-V2",
+            "quantity": 4
+          },
+          {
+            "sku": "NHD-500-RX-V2",
+            "quantity": 6
+          },
+          {
+            "sku": "NHD-CTL-PRO-V2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "avoip-encoder",
+          "avoip-decoder",
+          "avoip-control"
+        ],
+        "forbidden": [
+          "EX-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "avoip-encoder": {
+            "sku": "NHD-500-TX-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "distributed campus 4K60 AV over IP over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          },
+          "avoip-decoder": {
+            "sku": "NHD-500-RX-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "distributed campus 4K60 AV over IP over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          },
+          "avoip-control": {
+            "sku": "NHD-CTL-PRO-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "distributed campus 4K60 AV over IP over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          }
+        },
+        "companions": {
+          "avoip-encoder": [
+            {
+              "sku": "NHD-500-DNT-TX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            },
+            {
+              "sku": "NHD-500-E-TX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            },
+            {
+              "sku": "NHD-500-IW-TX-V2",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            }
+          ],
+          "avoip-decoder": [
+            {
+              "sku": "NHD-500-E-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            },
+            {
+              "sku": "NHD-500-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            }
+          ],
+          "avoip-control": []
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Validate the combined encoder and decoder count, controller and NetworkHD family before quote",
+          "Confirm managed switch configuration, multicast/IGMP, AV VLANs"
+        ]
+      }
+    },
+    {
+      "id": "blind-avoip-nhd500-usbc",
+      "name": "NetworkHD 500 with USB-C encoder",
+      "input": {
+        "application": "4K60 AV over IP with USB-C laptop source over 1GbE, visually lossless",
+        "sourceCount": 2,
+        "displayCount": 4,
+        "displayBehaviour": "any source to any display",
+        "resolution": "4K60",
+        "networkNeed": "managed 1GbE AV network approved for multicast and AV VLANs",
+        "usbNeed": "USB-C laptop source needs network encoder"
+      },
+      "expected": {
+        "architecture": "avoip",
+        "bom": [
+          {
+            "sku": "NHD-510-TX",
+            "quantity": 2
+          },
+          {
+            "sku": "NHD-500-RX-V2",
+            "quantity": 4
+          },
+          {
+            "sku": "NHD-CTL-PRO-V2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "avoip-encoder",
+          "avoip-decoder",
+          "avoip-control"
+        ],
+        "forbidden": [
+          "EX-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "USB host ownership, peripheral location, USB version, bandwidth and direction of travel"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "avoip-encoder": {
+            "sku": "NHD-510-TX",
+            "baseScore": 99,
+            "registryBoost": 24,
+            "totalScore": 123,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedHints": [
+              "usb-c"
+            ],
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless",
+              "usb over ip"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 AV over IP with USB-C laptop source over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          },
+          "avoip-decoder": {
+            "sku": "NHD-500-RX-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless",
+              "usb over ip"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 AV over IP with USB-C laptop source over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          },
+          "avoip-control": {
+            "sku": "NHD-CTL-PRO-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless",
+              "usb over ip"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 AV over IP with USB-C laptop source over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          }
+        },
+        "companions": {
+          "avoip-encoder": [
+            {
+              "sku": "NHD-500-TX-V2",
+              "baseScore": 99,
+              "registryBoost": 16,
+              "totalScore": 115,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless",
+                "usb over ip"
+              ]
+            },
+            {
+              "sku": "NHD-500-DNT-TX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless",
+                "usb over ip"
+              ]
+            },
+            {
+              "sku": "NHD-500-E-TX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless",
+                "usb over ip"
+              ]
+            }
+          ],
+          "avoip-decoder": [
+            {
+              "sku": "NHD-500-E-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless",
+                "usb over ip"
+              ]
+            },
+            {
+              "sku": "NHD-500-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless",
+                "usb over ip"
+              ]
+            }
+          ],
+          "avoip-control": []
+        },
+        "openChecks": [
+          "USB host ownership, peripheral location, USB version, bandwidth and direction of travel",
+          "Confirmed USB host/peripheral transport path before quoting conferencing or BYOD workflows",
+          "Validation check: USB requirement not proven by selected product",
+          "combined encoder and decoder count, controller and NetworkHD family"
+        ]
+      }
+    },
+    {
+      "id": "blind-avoip-nhd500-dante",
+      "name": "NetworkHD 500 with Dante encoder and room audio",
+      "input": {
+        "application": "4K60 AV over IP with Dante audio encoder over 1GbE, visually lossless",
+        "sourceCount": 2,
+        "displayCount": 4,
+        "displayBehaviour": "any source to any display",
+        "resolution": "4K60",
+        "networkNeed": "managed 1GbE AV network approved for multicast and AV VLANs",
+        "audioNeed": "Dante audio to network"
+      },
+      "expected": {
+        "architecture": "avoip",
+        "bom": [
+          {
+            "sku": "NHD-500-DNT-TX",
+            "quantity": 2
+          },
+          {
+            "sku": "NHD-500-RX-V2",
+            "quantity": 4
+          },
+          {
+            "sku": "NHD-CTL-PRO-V2",
+            "quantity": 1
+          },
+          {
+            "sku": "AMP-260-DNT",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "avoip-encoder",
+          "avoip-decoder",
+          "avoip-control",
+          "room-audio"
+        ],
+        "forbidden": [
+          "EX-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "avoip-encoder": {
+            "sku": "NHD-500-DNT-TX",
+            "baseScore": 99,
+            "registryBoost": 24,
+            "totalScore": 123,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedHints": [
+              "dante",
+              "dante audio"
+            ],
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 AV over IP with Dante audio encoder over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          },
+          "avoip-decoder": {
+            "sku": "NHD-500-RX-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 AV over IP with Dante audio encoder over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          },
+          "avoip-control": {
+            "sku": "NHD-CTL-PRO-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-500-distribution",
+            "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+            "matchedTerms": [
+              "4k60",
+              "4k60 av over ip",
+              "1gbe av over ip",
+              "visually lossless"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 AV over IP with Dante audio encoder over 1GbE, visually lossless; any source to any display",
+              "4K60"
+            ]
+          },
+          "room-audio": {
+            "sku": "AMP-260-DNT",
+            "baseScore": 110,
+            "registryBoost": 24,
+            "totalScore": 134,
+            "combinationId": "room-dante-amplification",
+            "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+            "matchedHints": [
+              "dante"
+            ],
+            "matchedTerms": [
+              "room audio",
+              "dante",
+              "speakers"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 AV over IP with Dante audio encoder over 1GbE, visually lossless; any source to any display",
+              "4K60 AV over IP with Dante audio encoder over 1GbE, visually lossless"
+            ]
+          }
+        },
+        "companions": {
+          "avoip-encoder": [
+            {
+              "sku": "NHD-500-TX-V2",
+              "baseScore": 99,
+              "registryBoost": 16,
+              "totalScore": 115,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            },
+            {
+              "sku": "NHD-500-E-TX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            },
+            {
+              "sku": "NHD-500-IW-TX-V2",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            }
+          ],
+          "avoip-decoder": [
+            {
+              "sku": "NHD-500-E-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            },
+            {
+              "sku": "NHD-500-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-500-distribution",
+              "hint": "NetworkHD 500 4K60 AV-over-IP over 1GbE",
+              "matchedTerms": [
+                "4k60",
+                "4k60 av over ip",
+                "1gbe av over ip",
+                "visually lossless"
+              ]
+            }
+          ],
+          "avoip-control": [],
+          "room-audio": [
+            {
+              "sku": "AMP-2120",
+              "baseScore": 110,
+              "registryBoost": 16,
+              "totalScore": 126,
+              "combinationId": "room-dante-amplification",
+              "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+              "matchedTerms": [
+                "room audio",
+                "dante",
+                "speakers"
+              ]
+            },
+            {
+              "sku": "AMP-2120-DNT",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Dante/AES67 network ownership",
+          "managed switch configuration, multicast/IGMP"
+        ]
+      }
+    },
+    {
+      "id": "blind-avoip-nhd600-4k60",
+      "name": "NetworkHD 600 4K60 distribution",
+      "input": {
+        "application": "10GbE SDVoE zero latency 4K60 AV over IP distribution",
+        "sourceCount": 2,
+        "displayCount": 2,
+        "displayBehaviour": "any source to any display",
+        "resolution": "4K60",
+        "networkNeed": "managed 10GbE SDVoE AV network"
+      },
+      "expected": {
+        "architecture": "avoip",
+        "bom": [
+          {
+            "sku": "NHD-610-TX-V2",
+            "quantity": 2
+          },
+          {
+            "sku": "NHD-610-RX",
+            "quantity": 2
+          },
+          {
+            "sku": "NHD-CTL-PRO-V2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "avoip-encoder",
+          "avoip-decoder",
+          "avoip-control"
+        ],
+        "forbidden": [
+          "EX-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "avoip-encoder": {
+            "sku": "NHD-610-TX-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-600-sdvoe",
+            "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+            "matchedTerms": [
+              "sdvoe",
+              "10gbe",
+              "zero latency"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "10GbE SDVoE zero latency 4K60 AV over IP distribution; any source to any display",
+              "10GbE SDVoE zero latency 4K60 AV over IP distribution"
+            ]
+          },
+          "avoip-decoder": {
+            "sku": "NHD-610-RX",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-600-sdvoe",
+            "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+            "matchedTerms": [
+              "sdvoe",
+              "10gbe",
+              "zero latency"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "10GbE SDVoE zero latency 4K60 AV over IP distribution; any source to any display",
+              "10GbE SDVoE zero latency 4K60 AV over IP distribution"
+            ]
+          },
+          "avoip-control": {
+            "sku": "NHD-CTL-PRO-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-600-sdvoe",
+            "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+            "matchedTerms": [
+              "sdvoe",
+              "10gbe",
+              "zero latency"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "10GbE SDVoE zero latency 4K60 AV over IP distribution; any source to any display",
+              "10GbE SDVoE zero latency 4K60 AV over IP distribution"
+            ]
+          }
+        },
+        "companions": {
+          "avoip-encoder": [
+            {
+              "sku": "NHD-600-E-TX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-600-sdvoe",
+              "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+              "matchedTerms": [
+                "sdvoe",
+                "10gbe",
+                "zero latency"
+              ]
+            }
+          ],
+          "avoip-decoder": [
+            {
+              "sku": "NHD-600-E-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-600-sdvoe",
+              "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+              "matchedTerms": [
+                "sdvoe",
+                "10gbe",
+                "zero latency"
+              ]
+            }
+          ],
+          "avoip-control": []
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Validate NetworkHD 600, 10GbE switching, cabling and Genlock",
+          "managed switch configuration, multicast/IGMP"
+        ]
+      }
+    },
+    {
+      "id": "blind-avoip-nhd600-444",
+      "name": "NetworkHD 600 4K60 4:4:4 distribution",
+      "input": {
+        "application": "10GbE SDVoE zero latency uncompressed 4K60 4:4:4 AV over IP distribution",
+        "sourceCount": 2,
+        "displayCount": 2,
+        "displayBehaviour": "any source to any display",
+        "resolution": "4K60 4:4:4",
+        "networkNeed": "managed 10GbE SDVoE AV network"
+      },
+      "expected": {
+        "architecture": "avoip",
+        "bom": [
+          {
+            "sku": "NHD-600-E-TX",
+            "quantity": 2
+          },
+          {
+            "sku": "NHD-610-RX",
+            "quantity": 2
+          },
+          {
+            "sku": "NHD-CTL-PRO-V2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "avoip-encoder",
+          "avoip-decoder",
+          "avoip-control"
+        ],
+        "forbidden": [
+          "EX-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "avoip-encoder": {
+            "sku": "NHD-600-E-TX",
+            "baseScore": 99,
+            "registryBoost": 8,
+            "totalScore": 107,
+            "combinationId": "nhd-600-sdvoe",
+            "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+            "matchedTerms": [
+              "sdvoe",
+              "10gbe",
+              "uncompressed av over ip",
+              "zero latency"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "10GbE SDVoE zero latency uncompressed 4K60 4:4:4 AV over IP distribution; any source to any d…",
+              "10GbE SDVoE zero latency uncompressed 4K60 4:4:4 AV over IP distribution"
+            ]
+          },
+          "avoip-decoder": {
+            "sku": "NHD-610-RX",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-600-sdvoe",
+            "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+            "matchedTerms": [
+              "sdvoe",
+              "10gbe",
+              "uncompressed av over ip",
+              "zero latency"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "10GbE SDVoE zero latency uncompressed 4K60 4:4:4 AV over IP distribution; any source to any d…",
+              "10GbE SDVoE zero latency uncompressed 4K60 4:4:4 AV over IP distribution"
+            ]
+          },
+          "avoip-control": {
+            "sku": "NHD-CTL-PRO-V2",
+            "baseScore": 99,
+            "registryBoost": 16,
+            "totalScore": 115,
+            "combinationId": "nhd-600-sdvoe",
+            "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+            "matchedTerms": [
+              "sdvoe",
+              "10gbe",
+              "uncompressed av over ip",
+              "zero latency"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "10GbE SDVoE zero latency uncompressed 4K60 4:4:4 AV over IP distribution; any source to any d…",
+              "10GbE SDVoE zero latency uncompressed 4K60 4:4:4 AV over IP distribution"
+            ]
+          }
+        },
+        "companions": {
+          "avoip-encoder": [],
+          "avoip-decoder": [
+            {
+              "sku": "NHD-600-E-RX",
+              "baseScore": 99,
+              "registryBoost": 8,
+              "totalScore": 107,
+              "combinationId": "nhd-600-sdvoe",
+              "hint": "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+              "matchedTerms": [
+                "sdvoe",
+                "10gbe",
+                "uncompressed av over ip",
+                "zero latency"
+              ]
+            }
+          ],
+          "avoip-control": []
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Validate NetworkHD 600, 10GbE switching, cabling and Genlock",
+          "managed switch configuration, multicast/IGMP"
+        ]
+      }
+    },
+    {
+      "id": "blind-video-wall-six-output",
+      "name": "Six-output LCD video wall",
+      "input": {
+        "application": "LCD video wall with six displays and preset layouts",
+        "sourceCount": 2,
+        "displayCount": 6,
+        "displayBehaviour": "six-output 2x3 wall showing one source or preset layouts",
+        "resolution": "4K",
+        "controlNeed": "preset recall"
+      },
+      "expected": {
+        "architecture": "video-wall",
+        "bom": [
+          {
+            "sku": "SW-0206-VW",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "wall-processor"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "Wall layout, source behaviour, canvas/preset needs and processor path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "wall-processor": {
+            "sku": "SW-0206-VW",
+            "baseScore": 122,
+            "registryBoost": 16,
+            "totalScore": 138,
+            "combinationId": "video-wall-sw-0206",
+            "hint": "Six-output video wall with SW-0206-VW",
+            "matchedTerms": [
+              "video wall",
+              "6 output video wall"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "LCD video wall with six displays and preset layouts; six-output 2x3 wall showing one source o…",
+              "LCD video wall with six displays and preset layouts"
+            ]
+          }
+        },
+        "companions": {
+          "wall-processor": [
+            {
+              "sku": "SW-0204-VW",
+              "baseScore": 122,
+              "registryBoost": 8,
+              "totalScore": 130,
+              "combinationId": "video-wall-sw-0204",
+              "hint": "Dedicated 2x2 or 1x4 video wall with SW-0204-VW",
+              "matchedTerms": [
+                "video wall"
+              ]
+            },
+            {
+              "sku": "NHD-0401-MV",
+              "baseScore": 122,
+              "registryBoost": 0,
+              "totalScore": 122
+            },
+            {
+              "sku": "NHD-150-RX",
+              "baseScore": 99,
+              "registryBoost": 0,
+              "totalScore": 99
+            }
+          ]
+        },
+        "openChecks": [
+          "Wall layout, source behaviour, canvas/preset needs and processor path",
+          "Video wall layout, display count, bezel/orientation",
+          "Validate wall geometry, processor path",
+          "Do not default a video wall to AV-over-IP"
+        ]
+      }
+    },
+    {
+      "id": "blind-led-wall-processor",
+      "name": "LED wall with separate processor",
+      "input": {
+        "application": "Direct-view LED video wall",
+        "sourceCount": 2,
+        "displayCount": 1,
+        "displayBehaviour": "LED wall showing one full-screen source",
+        "resolution": "4K",
+        "wallType": "led",
+        "primaryDisplayArrangement": "direct-view LED wall"
+      },
+      "expected": {
+        "architecture": "video-wall",
+        "bom": [
+          {
+            "sku": "EXP-MX-0402-H2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "presentation-core",
+          "wall-processor"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Wall layout, source behaviour, canvas/preset needs and processor path",
+          "Video wall layout, display count, bezel/orientation"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "presentation-core": {
+            "sku": "EXP-MX-0402-H2",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "Direct-view LED video wall; LED wall showing one full-screen source",
+              "2 sources"
+            ]
+          }
+        },
+        "companions": {
+          "presentation-core": [
+            {
+              "sku": "MX-0404-HDMI",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0404-KIT",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0404-SCL",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            }
+          ]
+        },
+        "openChecks": [
+          "Wall layout, source behaviour, canvas/preset needs and processor path",
+          "Confirmed LED/LCD processor input path, canvas behaviour, source layout presets",
+          "Validate wall geometry, processor path"
+        ]
+      }
+    },
+    {
+      "id": "blind-led-wall-multiview",
+      "name": "LED wall with built-in multiview",
+      "input": {
+        "application": "Direct-view LED video wall with multiview",
+        "sourceCount": 3,
+        "displayCount": 1,
+        "displayBehaviour": "LED wall showing multiview windows from several sources",
+        "resolution": "4K",
+        "wallType": "led",
+        "primaryDisplayArrangement": "direct-view LED wall"
+      },
+      "expected": {
+        "architecture": "video-wall",
+        "bom": [
+          {
+            "sku": "NHD-0401-MV",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "multiview",
+          "wall-processor"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Wall layout, source behaviour, canvas/preset needs and processor path",
+          "Video wall layout, display count, bezel/orientation"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "multiview": {
+            "sku": "NHD-0401-MV",
+            "baseScore": 122,
+            "registryBoost": 16,
+            "totalScore": 138,
+            "combinationId": "nhd-0401-mv-multiview",
+            "hint": "Four HDMI sources on one display: NHD-0401-MV multiview",
+            "matchedTerms": [
+              "multiview",
+              "combine sources"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "Direct-view LED video wall with multiview; LED wall showing multiview windows from several so…",
+              "LED wall showing multiview windows from several sources"
+            ]
+          }
+        },
+        "companions": {
+          "multiview": [
+            {
+              "sku": "SW-0204-VW",
+              "baseScore": 122,
+              "registryBoost": 0,
+              "totalScore": 122
+            },
+            {
+              "sku": "SW-0206-VW",
+              "baseScore": 122,
+              "registryBoost": 0,
+              "totalScore": 122
+            },
+            {
+              "sku": "NHD-150-RX",
+              "baseScore": 99,
+              "registryBoost": 0,
+              "totalScore": 99
+            }
+          ]
+        },
+        "openChecks": [
+          "Wall layout, source behaviour, canvas/preset needs and processor path",
+          "Validation check: Multiview capability not evidenced",
+          "Confirmed LED/LCD processor input path"
+        ]
+      }
+    },
+    {
+      "id": "blind-mirrored-distribution",
+      "name": "Mirrored one-to-two distribution",
+      "input": {
+        "application": "One source shown on two displays in mirror",
+        "sourceCount": 1,
+        "displayCount": 2,
+        "displayBehaviour": "same source mirrored to both displays",
+        "resolution": "4K60",
+        "audioNeed": "display audio",
+        "controlNeed": "none"
+      },
+      "expected": {
+        "architecture": "distribution",
+        "bom": [
+          {
+            "sku": "EXP-SP-0102-H2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "splitter"
+        ],
+        "forbidden": [
+          "NHD-",
+          "MX-",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "Routed output count, source count, receiver requirement and cable-distance path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "splitter": {
+            "sku": "EXP-SP-0102-H2",
+            "baseScore": 110,
+            "registryBoost": 16,
+            "totalScore": 126,
+            "combinationId": "presentation-hdmi-splitter-addon",
+            "hint": "Send one presentation output to two displays with EXP-SP-0102-H2",
+            "matchedTerms": [
+              "two displays"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "One source shown on two displays in mirror; same source mirrored to both displays",
+              "One source shown on two displays in mirror"
+            ]
+          }
+        },
+        "companions": {
+          "splitter": [
+            {
+              "sku": "EXP-SP-0102-8K",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            },
+            {
+              "sku": "EXP-SP-0104-H2",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            },
+            {
+              "sku": "SP-0104-H2",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Validate source count, routed display count, mirrored outputs",
+          "Do not move a simple local system to AV-over-IP"
+        ]
+      }
+    },
+    {
+      "id": "blind-matrix-8x8",
+      "name": "Contained 8x8 matrix routing",
+      "input": {
+        "application": "contained hospitality venue with fixed matrix routing",
+        "sourceCount": 8,
+        "displayCount": 8,
+        "displayBehaviour": "independent routing",
+        "resolution": "4K60",
+        "audioNeed": "display audio",
+        "controlNeed": "room control"
+      },
+      "expected": {
+        "architecture": "matrix",
+        "bom": [
+          {
+            "sku": "MX-0808-H2A-MK2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "matrix"
+        ],
+        "forbidden": [
+          "NHD-",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "Routed output count, source count, receiver requirement and cable-distance path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "matrix": {
+            "sku": "MX-0808-H2A-MK2",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "contained hospitality venue with fixed matrix routing; independent routing",
+              "8 sources"
+            ]
+          }
+        },
+        "companions": {
+          "matrix": [
+            {
+              "sku": "MX-0808-KIT-V2",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0808-SCL-V2",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0812-SCL",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            }
+          ]
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Validate source count, routed display count, mirrored outputs"
+        ]
+      }
+    },
+    {
+      "id": "blind-matrix-with-extension",
+      "name": "Contained matrix with remote displays",
+      "input": {
+        "application": "contained corporate room with fixed routing to remote displays",
+        "sourceCount": 4,
+        "displayCount": 4,
+        "displayBehaviour": "independent routing",
+        "resolution": "4K60",
+        "distancesByScope": {
+          "endpointRouteMetres": 60
+        },
+        "audioNeed": "display audio",
+        "controlNeed": "room control"
+      },
+      "expected": {
+        "architecture": "matrix",
+        "bom": [
+          {
+            "sku": "MX-0404-HDMI",
+            "quantity": 1
+          },
+          {
+            "sku": "EX-100-G2",
+            "quantity": 4
+          }
+        ],
+        "requiredDependencies": [
+          "matrix",
+          "extension"
+        ],
+        "forbidden": [
+          "NHD-"
+        ],
+        "missingInformation": [
+          "Routed output count, source count, receiver requirement and cable-distance path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "matrix": {
+            "sku": "MX-0404-HDMI",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "contained corporate room with fixed routing to remote displays; independent routing",
+              "4 sources"
+            ]
+          },
+          "extension": {
+            "sku": "EX-100-G2",
+            "baseScore": 110,
+            "registryBoost": 0,
+            "totalScore": 110,
+            "answers": [
+              "contained corporate room with fixed routing to remote displays; independent routing",
+              "4 sources"
+            ]
+          }
+        },
+        "companions": {
+          "matrix": [
+            {
+              "sku": "MX-0404-KIT",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0404-SCL",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "MX-0804-EDC",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            }
+          ],
+          "extension": [
+            {
+              "sku": "EX-100-KVM",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            },
+            {
+              "sku": "EX-100-KVM-8K",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            },
+            {
+              "sku": "EX-100-KVM-H2",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Confirmed receiver/extender requirement, cable distance",
+          "HDBaseT receiver needs"
+        ]
+      }
+    },
+    {
+      "id": "blind-wireless-640-byom",
+      "name": "Wireless BYOM with SW-640",
+      "input": {
+        "application": "meeting room with wireless presentation and BYOM calls",
+        "sourceCount": 2,
+        "displayCount": 1,
+        "displayBehaviour": "one presenter",
+        "resolution": "4K",
+        "usbNeed": "user laptop owns USB camera and microphone",
+        "laptopConnectionMethods": [
+          "byod-hdmi-input",
+          "byod-wireless-receiver"
+        ],
+        "wirelessNeed": "wireless casting and BYOM",
+        "audioNeed": "conference audio"
+      },
+      "expected": {
+        "architecture": "presentation",
+        "bom": [
+          {
+            "sku": "SW-640L-TX-W",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "presentation-core"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "Required wireless casting protocols, corporate Wi-Fi/network policy",
+          "USB host ownership, peripheral location, USB version, bandwidth and direction of travel"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "presentation-core": {
+            "sku": "SW-640L-TX-W",
+            "baseScore": 188,
+            "registryBoost": 16,
+            "totalScore": 204,
+            "combinationId": "sw-640l-byod-wireless",
+            "hint": "Wired and wireless BYOD presentation with SW-640L-TX-W",
+            "matchedTerms": [
+              "byod presentation",
+              "wireless presentation",
+              "wireless byod",
+              "usb-c presentation"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "meeting room with wireless presentation and BYOM calls; one presenter; wireless casting and BYOM",
+              "meeting room with wireless presentation and BYOM calls"
+            ]
+          }
+        },
+        "companions": {
+          "presentation-core": [
+            {
+              "sku": "SW-620-TX-W",
+              "baseScore": 188,
+              "registryBoost": 8,
+              "totalScore": 196,
+              "combinationId": "sw-620-byod-wireless",
+              "hint": "Wireless presentation and wired USB-C conferencing with SW-620-TX-W",
+              "matchedTerms": [
+                "wireless presentation",
+                "byod"
+              ]
+            },
+            {
+              "sku": "SW-220-TX-W",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            },
+            {
+              "sku": "APO-210-UC",
+              "baseScore": 146,
+              "registryBoost": 0,
+              "totalScore": 146
+            }
+          ]
+        },
+        "openChecks": [
+          "Wireless UC/BYOM: confirm a compatible wireless host core",
+          "Required wireless casting protocols, corporate Wi-Fi/network policy",
+          "Dependency check: Confirmed USB host/peripheral transport path",
+          "Validation check: USB requirement not proven by selected product"
+        ]
+      }
+    },
+    {
+      "id": "blind-wireless-casting-dongle",
+      "name": "Wireless casting dongle workflow",
+      "input": {
+        "application": "presentation room with wireless casting and press to share dongle",
+        "sourceCount": 2,
+        "displayCount": 1,
+        "displayBehaviour": "one presenter",
+        "resolution": "4K",
+        "wirelessNeed": "wireless casting with press to share dongle",
+        "laptopConnectionMethods": [
+          "byod-hdmi-input",
+          "byod-usbc-input",
+          "byod-wireless-receiver"
+        ]
+      },
+      "expected": {
+        "architecture": "presentation",
+        "bom": [
+          {
+            "sku": "SW-640L-TX-W",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "presentation-core"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Required wireless casting protocols, corporate Wi-Fi/network policy"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "presentation-core": {
+            "sku": "SW-640L-TX-W",
+            "baseScore": 188,
+            "registryBoost": 16,
+            "totalScore": 204,
+            "combinationId": "apo-dg2-wireless-dongle",
+            "hint": "APO-DG2 wireless casting dongle kit",
+            "matchedTerms": [
+              "wireless dongle",
+              "casting dongle",
+              "press to share",
+              "dongle"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "presentation room with wireless casting and press to share dongle; one presenter; wireless ca…",
+              "presentation room with wireless casting and press to share dongle"
+            ]
+          }
+        },
+        "companions": {
+          "presentation-core": [
+            {
+              "sku": "SW-620-TX-W",
+              "baseScore": 188,
+              "registryBoost": 4,
+              "totalScore": 192,
+              "combinationId": "sw-620-byod-wireless",
+              "hint": "Wireless presentation and wired USB-C conferencing with SW-620-TX-W",
+              "matchedTerms": [
+                "wireless presentation",
+                "byod"
+              ]
+            },
+            {
+              "sku": "SW-220-TX-W",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            },
+            {
+              "sku": "APO-210-UC",
+              "baseScore": 146,
+              "registryBoost": 0,
+              "totalScore": 146
+            }
+          ]
+        },
+        "openChecks": [
+          "Confirm whether wireless sharing is presentation-only or wireless UC/BYOM",
+          "Required wireless casting protocols, corporate Wi-Fi/network policy",
+          "Validation check: Wireless casting capability not evidenced"
+        ]
+      }
+    },
+    {
+      "id": "blind-microphone-only",
+      "name": "Ceiling microphone coverage",
+      "input": {
+        "application": "teaching room with ceiling microphones",
+        "sourceCount": 2,
+        "displayCount": 1,
+        "displayBehaviour": "one presenter",
+        "resolution": "1080p",
+        "microphoneNeed": "ceiling microphones for room pickup",
+        "microphoneCount": "2",
+        "usbNeed": "no USB transport required",
+        "audioNeed": "display audio",
+        "controlNeed": "none"
+      },
+      "expected": {
+        "architecture": "presentation",
+        "bom": [
+          {
+            "sku": "MX-0402-MST-V2",
+            "quantity": 1
+          },
+          {
+            "sku": "APO-SKY-MIC",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "presentation-core",
+          "microphone"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-",
+          "APO-VX20-UC-V2",
+          "CAM-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "Teaching-room audio path, control ownership and display behaviour"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "presentation-core": {
+            "sku": "MX-0402-MST-V2",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "teaching room with ceiling microphones; one presenter",
+              "2 sources"
+            ]
+          },
+          "microphone": {
+            "sku": "APO-SKY-MIC",
+            "baseScore": 146,
+            "registryBoost": 16,
+            "totalScore": 162,
+            "combinationId": "apollo-vx20-mics",
+            "hint": "Apollo microphone coverage: APO-VX20-UC-V2 with APO-SKY-MIC / APO-COM-MIC",
+            "matchedTerms": [
+              "ceiling mic",
+              "ceiling microphone"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "teaching room with ceiling microphones; one presenter",
+              "teaching room with ceiling microphones"
+            ]
+          }
+        },
+        "companions": {
+          "presentation-core": [
+            {
+              "sku": "MX-0403-H3-MST",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "EXP-SW-0201-8K",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            },
+            {
+              "sku": "EXP-SW-0401-8K",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            }
+          ],
+          "microphone": [
+            {
+              "sku": "APO-210-UC",
+              "baseScore": 146,
+              "registryBoost": 0,
+              "totalScore": 146
+            },
+            {
+              "sku": "APO-VX20-UC-V2",
+              "baseScore": 146,
+              "registryBoost": 0,
+              "totalScore": 146
+            },
+            {
+              "sku": "HALO-80",
+              "baseScore": 146,
+              "registryBoost": 0,
+              "totalScore": 146
+            }
+          ]
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "Teaching-room audio path, control ownership and display behaviour",
+          "Validate lectern sources, laptop inputs, USB devices, capture path"
+        ]
+      }
+    },
+    {
+      "id": "blind-room-audio-generic",
+      "name": "Amplified room audio",
+      "input": {
+        "application": "lecture room with amplified room audio",
+        "sourceCount": 1,
+        "displayCount": 1,
+        "displayBehaviour": "single programme feed",
+        "resolution": "1080p",
+        "audioNeed": "room speakers with amplifier and passive loudspeakers"
+      },
+      "expected": {
+        "architecture": "extension",
+        "bom": [
+          {
+            "sku": "AMP-2120",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "room-audio"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "Teaching-room USB capture path, audio path, control ownership and confidence-display behaviour"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "room-audio": {
+            "sku": "AMP-2120",
+            "baseScore": 110,
+            "registryBoost": 16,
+            "totalScore": 126,
+            "combinationId": "room-dante-amplification",
+            "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+            "matchedTerms": [
+              "amplifier",
+              "room audio",
+              "speakers"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "lecture room with amplified room audio; single programme feed",
+              "lecture room with amplified room audio"
+            ]
+          }
+        },
+        "companions": {
+          "room-audio": [
+            {
+              "sku": "AMP-260-DNT",
+              "baseScore": 110,
+              "registryBoost": 8,
+              "totalScore": 118,
+              "combinationId": "room-dante-amplification",
+              "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
+              "matchedTerms": [
+                "amplifier",
+                "room audio",
+                "speakers"
+              ]
+            },
+            {
+              "sku": "AMP-2120-DNT",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Confirm the installed video route length and transport between the two equipment positions.",
+          "Teaching-room USB capture path, audio path, control ownership and confidence-display behaviour",
+          "Confirmed USB, camera/capture, microphone/audio, control and confidence-display paths"
+        ]
+      }
+    },
+    {
+      "id": "blind-extension-kvm-80m",
+      "name": "80 m HDMI and USB 2.0 KVM extension",
+      "input": {
+        "application": "single HDMI and USB 2.0 KVM source to one remote display",
+        "sourceCount": 1,
+        "displayCount": 1,
+        "displayBehaviour": "same source",
+        "resolution": "4K60 4:4:4",
+        "distancesByScope": {
+          "endpointRouteMetres": 80
+        },
+        "usbNeed": "USB 2.0 KVM extender for camera and touch devices",
+        "audioNeed": "display audio",
+        "controlNeed": "none"
+      },
+      "expected": {
+        "architecture": "extension",
+        "bom": [
+          {
+            "sku": "EX-100-KVM-H2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "extension"
+        ],
+        "forbidden": [
+          "NHD-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "USB host ownership, peripheral location and transport bandwidth",
+          "USB host ownership, peripheral location, USB version, bandwidth and direction of travel"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "extension": {
+            "sku": "EX-100-KVM-H2",
+            "baseScore": 110,
+            "registryBoost": 24,
+            "totalScore": 134,
+            "combinationId": "usb-kvm-extension",
+            "hint": "Extend HDMI and USB KVM over HDBaseT: EX-100-KVM",
+            "matchedHints": [
+              "4k60"
+            ],
+            "matchedTerms": [
+              "usb extender",
+              "usb extension",
+              "kvm extender",
+              "kvm extension"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "4K60 4:4:4",
+              "USB 2.0 KVM extender for camera and touch devices"
+            ]
+          }
+        },
+        "companions": {
+          "extension": []
+        },
+        "openChecks": [
+          "USB host ownership, peripheral location and transport bandwidth",
+          "Confirmed USB host/peripheral transport path before quoting conferencing or BYOD workflows",
+          "Validation check: USB requirement not proven by selected product"
+        ]
+      }
+    },
+    {
+      "id": "blind-extension-fiber-120m",
+      "name": "120 m fibre HDMI extension",
+      "input": {
+        "application": "single HDMI source to one distant display over fibre",
+        "sourceCount": 1,
+        "displayCount": 1,
+        "displayBehaviour": "same source",
+        "resolution": "4K60 4:4:4",
+        "distancesByScope": {
+          "endpointRouteMetres": 120
+        },
+        "audioNeed": "display audio",
+        "controlNeed": "none"
+      },
+      "expected": {
+        "architecture": "extension",
+        "bom": [
+          {
+            "sku": "EXF-10KM-5K",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "extension"
+        ],
+        "forbidden": [
+          "NHD-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "Routed output count, source count, receiver requirement and cable-distance path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "extension": {
+            "sku": "EXF-10KM-5K",
+            "baseScore": 110,
+            "registryBoost": 0,
+            "totalScore": 110,
+            "answers": [
+              "single HDMI source to one distant display over fibre; same source",
+              "1 source"
+            ]
+          }
+        },
+        "companions": {
+          "extension": [
+            {
+              "sku": "EXF-300-H2",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Confirmed receiver/extender requirement, cable distance",
+          "Do not move a simple local system to AV-over-IP"
+        ]
+      }
+    },
+    {
+      "id": "blind-extension-short-35m",
+      "name": "35 m short-run HDMI extension",
+      "input": {
+        "application": "single HDMI source to one remote display using an HDMI extender on a 35 m short run",
+        "sourceCount": 1,
+        "displayCount": 1,
+        "displayBehaviour": "same source",
+        "resolution": "4K60",
+        "distancesByScope": {
+          "endpointRouteMetres": 35
+        },
+        "audioNeed": "display audio",
+        "controlNeed": "none"
+      },
+      "expected": {
+        "architecture": "extension",
+        "bom": [
+          {
+            "sku": "EX-35-H2",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "extension"
+        ],
+        "forbidden": [
+          "NHD-",
+          "MX-"
+        ],
+        "missingInformation": [
+          "Routed output count, source count, receiver requirement and cable-distance path"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "extension": {
+            "sku": "EX-35-H2",
+            "baseScore": 110,
+            "registryBoost": 24,
+            "totalScore": 134,
+            "combinationId": "long-run-hdmi-extender",
+            "hint": "Long-run HDMI extension with EX extender sets",
+            "matchedHints": [
+              "35 m",
+              "short run"
+            ],
+            "matchedTerms": [
+              "extender",
+              "hdmi extender"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "single HDMI source to one remote display using an HDMI extender on a 35 m short run; same source",
+              "single HDMI source to one remote display using an HDMI extender on a 35 m short run"
+            ]
+          }
+        },
+        "companions": {
+          "extension": [
+            {
+              "sku": "EX3-100-EARC",
+              "baseScore": 110,
+              "registryBoost": 16,
+              "totalScore": 126,
+              "combinationId": "long-run-hdmi-extender",
+              "hint": "Long-run HDMI extension with EX extender sets",
+              "matchedTerms": [
+                "extender",
+                "hdmi extender"
+              ]
+            },
+            {
+              "sku": "EX-70-H2",
+              "baseScore": 110,
+              "registryBoost": 8,
+              "totalScore": 118,
+              "combinationId": "long-run-hdmi-extender",
+              "hint": "Long-run HDMI extension with EX extender sets",
+              "matchedTerms": [
+                "extender",
+                "hdmi extender"
+              ]
+            },
+            {
+              "sku": "EXF-300-H2",
+              "baseScore": 110,
+              "registryBoost": 8,
+              "totalScore": 118,
+              "combinationId": "long-run-hdmi-extender",
+              "hint": "Long-run HDMI extension with EX extender sets",
+              "matchedTerms": [
+                "extender",
+                "hdmi extender"
+              ]
+            }
+          ]
+        },
+        "openChecks": [
+          "Routed output count, source count, receiver requirement and cable-distance path",
+          "Confirmed receiver/extender requirement, cable distance",
+          "Do not move a simple local system to AV-over-IP"
+        ]
+      }
+    },
+    {
+      "id": "blind-control-touch",
+      "name": "Touch-panel room control",
+      "input": {
+        "application": "contained presentation room with touch panel control",
+        "sourceCount": 2,
+        "displayCount": 1,
+        "displayBehaviour": "one presenter",
+        "resolution": "4K60",
+        "controlNeed": "touch panel control"
+      },
+      "expected": {
+        "architecture": "presentation",
+        "bom": [
+          {
+            "sku": "MX-0402-MST-V2",
+            "quantity": 1
+          },
+          {
+            "sku": "SYN-TP10-B",
+            "quantity": 1
+          }
+        ],
+        "requiredDependencies": [
+          "presentation-core",
+          "control"
+        ],
+        "forbidden": [
+          "NHD-600",
+          "EX-"
+        ],
+        "missingInformation": [
+          "Installed cable distance and infrastructure path",
+          "USB host ownership, peripheral location and transport bandwidth",
+          "USB host ownership, peripheral location, USB version, bandwidth and direction of travel"
+        ],
+        "quoteSafety": "do-not-quote-yet",
+        "leads": {
+          "presentation-core": {
+            "sku": "MX-0402-MST-V2",
+            "baseScore": 200,
+            "registryBoost": 0,
+            "totalScore": 200,
+            "answers": [
+              "contained presentation room with touch panel control; one presenter",
+              "2 sources"
+            ]
+          },
+          "control": {
+            "sku": "SYN-TP10-B",
+            "baseScore": 110,
+            "registryBoost": 16,
+            "totalScore": 126,
+            "combinationId": "synergy-flow-control",
+            "hint": "Synergy Control Flow room control: SYN-CTL-FL10 with SYN-TP10-B",
+            "matchedTerms": [
+              "room control",
+              "touch panel"
+            ],
+            "answersMatchCombination": true,
+            "answers": [
+              "contained presentation room with touch panel control; one presenter",
+              "contained presentation room with touch panel control"
+            ]
+          }
+        },
+        "companions": {
+          "presentation-core": [
+            {
+              "sku": "MX-0403-H3-MST",
+              "baseScore": 200,
+              "registryBoost": 0,
+              "totalScore": 200
+            },
+            {
+              "sku": "EXP-SW-0201-8K",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            },
+            {
+              "sku": "EXP-SW-0401-8K",
+              "baseScore": 188,
+              "registryBoost": 0,
+              "totalScore": 188
+            }
+          ],
+          "control": [
+            {
+              "sku": "SYN-CTL-FL10",
+              "baseScore": 110,
+              "registryBoost": 16,
+              "totalScore": 126,
+              "combinationId": "synergy-flow-control",
+              "hint": "Synergy Control Flow room control: SYN-CTL-FL10 with SYN-TP10-B",
+              "matchedTerms": [
+                "room control",
+                "touch panel"
+              ]
+            },
+            {
+              "sku": "SYN-KEY10",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            },
+            {
+              "sku": "SYN-KEY12-UK-EU",
+              "baseScore": 110,
+              "registryBoost": 0,
+              "totalScore": 110
+            }
+          ]
+        },
+        "openChecks": [
+          "Installed cable distance and infrastructure path",
+          "USB host ownership, peripheral location and transport bandwidth",
+          "Validation check: USB requirement not proven by selected product"
+        ]
       }
     }
   ]

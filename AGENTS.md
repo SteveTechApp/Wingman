@@ -41,12 +41,14 @@ states is one they trust by mistake.
   purpose-first paths for small meetings and sports bars. Their short answers
   use the same Discovery record and the recommendation handoff builds the
   proposal draft. Home reopens the saved draft by project ID and takes an
-  unfinished room in either path to its room review. Other rooms start with a
-  template match or an explicit blank interview. Search by purpose or
-  browse by market and confirm the reference design before it shapes the
-  questions. The preview puts both actions above the template’s outcomes,
-  customer decisions and example connections. The full design carries the
-  equipment schedule. A named room shows common choices first and
+  unfinished room in either path to its room review. Other rooms open
+  **Browse other rooms**, a room-questions-first picker that also opens
+  templates to search by purpose or browse by market and confirm the
+  reference design. **Use this template** opens the equipment schedule in
+  the template workspace; **Answer room questions** starts the guided
+  capture from the reference design. The preview puts both actions above
+  the template’s outcomes, customer decisions and example connections. A
+  named room shows common choices first and
   promotes applicable follow-ups. Other compatible and previously recorded
   choices stay editable. Browsing another market leaves the saved context
   intact until a room is chosen. Canonical prerequisites govern visibility. The
@@ -272,12 +274,30 @@ states is one they trust by mistake.
   Size switching for both input sets and verify separate conferencing paths.
   [Narrative](docs/DISCOVERY.md#space-expectations)
 - A reference design is checked against the space it stands for, and only the
-  facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
-  discovery environment a display count and a network family, and adds the
-  display roles and source families where the room type's own wording settles
-  them. The rest of the room is already in the design, so it is not restated.
+  facts that can be compared are declared once, in `ROOM_FACTS`: a space key
+  (`market/environment`) gives its starting design a display count, a network
+  family, the display roles and the source families, and a design id gives a
+  second design for the same space its own — and, only where the space's own
+  label or cue settles it, which of the four capabilities the room owes:
+  signage, recording, uc and microphones. One map holds both, so a room is
+  described in one place and a second design cannot be checked against the
+  first design's facts. The count and the network catch a design at the wrong scale; the
+  roles and the families catch one at the right scale for a different room. The
+  capability is one way, because the cue is the rep's question rather than a
+  specification: a space that names one owes it, and a design may carry one the
+  cue never named. The rest of the room is already in the design, so it is not
+  restated.
+  A design no space reaches is named in `DESIGNS_WITHOUT_SPACE` rather than given
+  a fact, because a fact is written for the room and it answers no room yet;
+  the spec fails on an unlisted design and on a listed one that gains a space.
   `spaceExpectationFit` compares every declared fact with the design, and the
-  design must meet all of them. There are no exceptions: a mismatch fails the
+  design must meet all of them. The purpose hint a rep reads is checked the same
+  way: `hintNetworkConflict` fails a hint that names a reach across a building
+  on a local design, and a hint that names one small room on a distributed one.
+  It cannot judge a hint that names neither, so a single room on a distributed
+  design can pass on its wording alone; the single-room spaces where that
+  happens are named in the spec, which fails on a new one and on a listed hint
+  that gains a direction. A hint that names both directions still fails. There are no exceptions: a mismatch fails the
   spec, and the design is fixed rather than only explained.
   [Narrative](docs/DISCOVERY.md#space-expectations)
 - Simplified Discovery reuses the primary and repeater screen answers when

@@ -290,6 +290,199 @@ describe("wingman-app-store: auth", () => {
   });
 });
 
+describe("wingman-app-store: project write safety", () => {
+  beforeEach(() => {
+    files.clear();
+    vi.resetModules();
+  });
+
+  async function signedIn(store, overrides = {}) {
+    const res = await signUp(store, overrides);
+    return { res, token: extractSessionToken(res) };
+  }
+
+  async function putProject(store, token, projectId, body) {
+    const res = makeRes();
+    await store.handleWingmanProjectPut(
+      makeReq(body, { headers: { authorization: `Bearer ${token}` } }),
+      res,
+      new URL(`http://localhost/api/wingman/projects/${projectId}`),
+      projectId,
+      { sendJson, parseJsonBody },
+    );
+    return res;
+  }
+
+  it("rejects a malformed sync body without deleting saved projects", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const { token } = await signedIn(store);
+    const syncUrl = new URL("http://localhost/api/wingman/projects/sync");
+    const headers = { authorization: `Bearer ${token}` };
+
+    const created = makeRes();
+    await store.handleWingmanProjectsSyncPost(
+      makeReq({
+        activeProjectId: "p1",
+        projects: [{ id: "p1", name: "Room A", updatedAt: "2026-01-01T00:00:00.000Z" }],
+      }, { headers }),
+      created,
+      syncUrl,
+      { sendJson, parseJsonBody },
+    );
+    expect(created.statusCode).toBe(200);
+
+    for (const body of [{}, { projects: null }, { projects: "bad" }, { projects: [null] }, { projects: [{}] }]) {
+      const rejected = makeRes();
+      await store.handleWingmanProjectsSyncPost(
+        makeReq(body, { headers }),
+        rejected,
+        syncUrl,
+        { sendJson, parseJsonBody },
+      );
+      expect(rejected.statusCode).toBe(400);
+    }
+
+    const read = makeRes();
+    await store.handleWingmanProjectsGet(
+      makeReq(undefined, { headers }),
+      read,
+      new URL("http://localhost/api/wingman/projects"),
+      { sendJson },
+    );
+    expect(read.statusCode).toBe(200);
+    expect(read.body.projects).toEqual([expect.objectContaining({ id: "p1", name: "Room A" })]);
+  });
+
+  it("does not let a sales editor self-approve, while admin approval still works", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const owner = await signedIn(store);
+
+    const invited = makeRes();
+    await store.handleWingmanWorkspaceInvitationsPost(
+      makeReq({ email: "sam@example.com", role: "sales" }, { headers: { authorization: `Bearer ${owner.token}` } }),
+      invited,
+      new URL("http://localhost/api/wingman/workspace/invitations"),
+      { sendJson, parseJsonBody },
+    );
+    expect(invited.statusCode).toBe(200);
+    const inviteToken = new URL(invited.body.invitation.acceptUrl, "http://localhost").searchParams.get("token");
+
+    const accepted = makeRes();
+    await store.handleWingmanInvitationAcceptPost(
+      makeReq({ token: inviteToken, name: "Sam Sales", password: "correct horse battery staple" }),
+      accepted,
+      new URL("http://localhost/api/wingman/invitations/accept"),
+      { sendJson, parseJsonBody },
+    );
+    expect(accepted.statusCode).toBe(200);
+    expect(accepted.body.session.workspaceRole).toBe("sales");
+    const salesToken = extractSessionToken(accepted);
+
+    const createdAt = "2026-12-15T12:00:00.000Z";
+    const proposal = {
+      title: "Boardroom AV",
+      summary: "Summary",
+      sections: [],
+      products: [],
+      assumptions: [],
+      updatedAt: createdAt,
+      designRevision: { schemaVersion: 1, contentHash: "hash-1" },
+      approvalStatus: "pending",
+      submittedBy: "Sam Sales",
+      submittedAt: createdAt,
+      submittedRevisionHash: "hash-1",
+    };
+    const document = (id, overrides = {}) => ({
+      id,
+      name: "Boardroom",
+      owner: "Wingman user",
+      stage: "Proposal Builder",
+      status: "recommended",
+      updated: "Just now",
+      resumeTo: "/wingman/proposal",
+      createdAt,
+      updatedAt: createdAt,
+      proposal,
+      ...overrides,
+    });
+
+    const created = await putProject(store, salesToken, "p-approval", {
+      ...document("p-approval"),
+      baseRevision: 0,
+    });
+    expect(created.statusCode).toBe(200);
+    expect(created.body.project.proposal.approvalStatus).toBe("pending");
+
+    const later = "2026-12-15T12:05:00.000Z";
+    const selfApprove = await putProject(store, salesToken, "p-approval", {
+      ...document("p-approval", {
+        updatedAt: later,
+        proposal: {
+          ...proposal,
+          updatedAt: later,
+          approvalStatus: "approved",
+          approvedBy: "Sam Sales",
+          approvedAt: later,
+          approvedRevisionHash: "hash-1",
+        },
+      }),
+      baseRevision: created.body.project.syncRevision,
+    });
+    expect(selfApprove.statusCode).toBe(200);
+    expect(selfApprove.body.project.proposal.approvalStatus).toBe("pending");
+    expect(selfApprove.body.project.proposal.approvedBy).toBe("");
+
+    const forgedNew = await putProject(store, salesToken, "p-forged", {
+      ...document("p-forged", {
+        proposal: {
+          ...proposal,
+          approvalStatus: "approved",
+          approvedBy: "Sam Sales",
+          approvedAt: later,
+          approvedRevisionHash: "hash-1",
+          submittedRevisionHash: undefined,
+        },
+      }),
+      baseRevision: 0,
+    });
+    expect(forgedNew.statusCode).toBe(200);
+    expect(forgedNew.body.project.proposal.approvalStatus).toBe("draft");
+    expect(forgedNew.body.project.proposal.approvedBy).toBe("");
+
+    const decided = makeRes();
+    await store.handleWingmanProposalDecisionPost(
+      makeReq(
+        { expectedRevisionHash: "hash-1", decision: "approve", comment: "" },
+        { headers: { authorization: `Bearer ${owner.token}` } },
+      ),
+      decided,
+      new URL("http://localhost/api/wingman/projects/p-approval/proposal-decision"),
+      "p-approval",
+      { sendJson, parseJsonBody },
+    );
+    expect(decided.statusCode).toBe(200);
+    expect(decided.body.project.proposal.approvalStatus).toBe("approved");
+    expect(decided.body.project.proposal.approvedBy).toBe("Ada");
+  });
+
+  it("fails closed when the file store is corrupt and does not overwrite it", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    await signUp(store);
+    const dbKey = [...files.keys()].find((key) => String(key).endsWith("wingman-app-db.json"));
+    expect(dbKey).toBeTruthy();
+    files.set(dbKey, "{broken");
+
+    const health = makeRes();
+    await store.handleWingmanHealthGet(undefined, health, { sendJson });
+    expect(health.statusCode).toBe(503);
+    expect(String(health.body.error)).toMatch(/corrupt/i);
+    expect(files.get(dbKey)).toBe("{broken");
+
+    await expect(signUp(store, { email: "second@example.com" })).rejects.toThrow(/corrupt/i);
+    expect(files.get(dbKey)).toBe("{broken");
+  });
+});
+
 describe("wingman-app-store: atomic snapshot commit", () => {
   const ORIGINAL_ENV = { ...process.env };
 

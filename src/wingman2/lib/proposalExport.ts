@@ -5,6 +5,7 @@ import { roomBriefHtml } from "./proposalRoomBrief";
 import type { StoredProjectProposal, StoredProductSelection, StoredVideowallSummary } from "../data/projectStore";
 import { downloadBlob } from "./downloadBlob";
 import { powerBudgetSummary, type PowerBudgetSummary } from "./powerBudget";
+import { productEvidenceStatus } from "./productEvidenceFreshness";
 import {
   buildCableSchedule,
   buildSchematicNodes,
@@ -866,7 +867,11 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     </tbody>
     <tfoot><tr><th colspan="4" scope="row">Equipment schedule totals</th><td>${bomRows.reduce((sum, row) => sum + row.qty, 0)}</td><td colspan="2">${bomRows.length} line items</td></tr></tfoot>
   </table>
-  <p style="margin-top:8px;font-size:12px;color:#475569;"><strong>Evidence basis:</strong> ${bomRows.length ? escapeHtml(bomRows.map((row) => `${row.sku}: ${row.evidence}`).join(" | ")) : "No product evidence captured yet."}</p>
+  <p style="margin-top:8px;font-size:12px;color:#475569;"><strong>Evidence basis:</strong> ${bomRows.length ? escapeHtml(bomRows.map((row) => {
+        const evidenceStatus = productEvidenceStatus(row.sku);
+        const source = evidenceStatus.sourceUrl ? `; source: ${evidenceStatus.sourceUrl}` : "";
+        return `${row.sku}: ${row.evidence} (${evidenceStatus.label}${source})`;
+      }).join(" | ")) : "No product evidence captured yet."}</p>
   ${installation ? `<h3>Installation and Services</h3>
   <p>${escapeHtml(installation.text)}</p>
   <table>

@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "updatedAt": "2026-11-12",
+  "version": 13,
+  "updatedAt": "2026-12-18",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -9633,8 +9633,7 @@
       "network": [
         "NetworkHD",
         "10GbE",
-        "10G",
-        "PoE"
+        "10G"
       ],
       "control": [],
       "power": [],

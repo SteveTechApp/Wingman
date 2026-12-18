@@ -73,6 +73,7 @@ import {
 } from "../lib/liveCompetitorResearch";
 import { CompareShowdown } from "../components/compare/CompareShowdown";
 import { setActiveProjectId } from "../features/projects";
+import { findSavedCompetitorSpec } from "../lib/savedCompetitorSpecs";
 import { WYRESTORM_PRODUCTS } from "./compare/compareCuratedCatalog";
 import {
   CompareSummaryPanel,
@@ -379,12 +380,9 @@ function ComparePageNew() {
       // score must never override that: doing so is exactly how a wrong-technology
       // candidate (e.g. an AVoIP encoder recommended for a splitter/extender brief)
       // could reach the customer as a "verify-only" candidate instead of being
-      // rejected. Always respect the classifier's outcome; only carry the legacy
-      // score through as the displayed confidence.
-      const decision = {
-        ...classified,
-        confidence: candidate.score,
-      };
+      // rejected. Always respect the classifier's outcome and its evidence-based
+      // confidence; the legacy keyword score must not overwrite it.
+      const decision = classified;
 
       return {
         sku: candidate.product.sku,
@@ -544,6 +542,10 @@ function ComparePageNew() {
         liveResearchAssessment,
       ),
     [liveResearchAssessment, localCompetitorSummary],
+  );
+  const competitorSavedSpec = useMemo(
+    () => findSavedCompetitorSpec(effectiveBrand, competitorInput.trim()),
+    [effectiveBrand, competitorInput, catalogVersion],
   );
 
   const researchedCompetitor = liveResearchAssessment?.competitor;
@@ -858,7 +860,7 @@ function ComparePageNew() {
                 />
               ) : null}
               {requestLiveLookup && liveResearchStatus === "loading" ? null : (
-                <MinimumCompareCards competitor={competitorSummary} competitorProfile={profile} candidate={activeCandidate} kitRequired={kitRequired} />
+                <MinimumCompareCards competitor={competitorSummary} competitorProfile={profile} candidate={activeCandidate} kitRequired={kitRequired} competitorCheckedOn={competitorSavedSpec?.updatedAt} />
               )}
             </div>
             {requestLiveLookup && liveResearchStatus === "done" && liveResearchAssessment?.sourceMode === "live" ? (
@@ -905,6 +907,12 @@ function ComparePageNew() {
                   liveResearchAssessment?.sourceMode === "live"
                 }
                 confidenceSource={liveResearchResult?.confidence_source}
+                source={{
+                  url: profile.resolvedSpec?.sourceUrl ?? profile.resolvedSpec?.datasheetUrl ?? sourceUrl,
+                  label: profile.resolvedSpec?.sourceLabel ?? (profile.resolvedSpec ? `${profile.resolvedSpec.specTier} competitor profile` : "No structured competitor profile"),
+                  tier: profile.resolvedSpec?.specTier,
+                  checkedOn: competitorSavedSpec?.updatedAt,
+                }}
               />
               {activeCandidate ? <>
                 <BestCandidateCard candidate={activeCandidate} competitor={competitorSummary} competitorProfile={profile} onCopySummary={() => { void copySummary(); }} />

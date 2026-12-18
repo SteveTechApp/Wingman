@@ -14,6 +14,11 @@ import {
   applyRoutedIoEvidence,
   loadRoutedIoEvidence,
 } from "./lib/routed-io-evidence.mjs";
+import {
+  GOVERNANCE_PROFILES_SOURCE,
+  governanceManifestDriftErrors,
+  governanceProfileMetadata,
+} from "./lib/governance-profile-digest.mjs";
 
 const root = process.cwd();
 const checkOnly = process.argv.includes("--check");
@@ -693,6 +698,9 @@ async function buildManifest(products, competitors, competitorFiles) {
       competitorApproved: competitors.filter((record) => record.approvalStatus === "approved").length,
       competitorManufacturers: new Set(competitors.map((record) => record.manufacturer)).size,
     },
+    // The governed profiles are not catalogue rows, but revision locks need a
+    // small digest of them without shipping the full 778 KB file on boot.
+    governance: governanceProfileMetadata(await readJson(GOVERNANCE_PROFILES_SOURCE)),
   };
 }
 
@@ -894,6 +902,8 @@ async function main() {
     if (stale.length) {
       fail(`Source files changed since the manifest was generated — ${stale.join(", ")}. Run: npm run data:sources:build`);
     }
+    const governanceDrift = governanceManifestDriftErrors(committed?.governance, await readJson(GOVERNANCE_PROFILES_SOURCE));
+    if (governanceDrift.length) fail(governanceDrift.join(" "));
   }
   const maintenance = await buildMaintenanceOutputs(products, competitors, manifest);
 

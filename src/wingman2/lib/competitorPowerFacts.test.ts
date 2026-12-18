@@ -99,8 +99,12 @@ describe("competitor power facts", () => {
       ],
     });
 
-    expect(result.outcome).toBe("VERIFY");
+    // Necessary coverage and power evidence are complete; the remaining
+    // secondary port/control gaps keep this a PARTIAL alternative, not GOOD.
+    expect(result.outcome).toBe("PARTIAL MATCH");
+    expect(result.outcome).not.toBe("GOOD MATCH");
     expect(result.gaps.join(" ")).toMatch(/USB device ports|Ethernet \/ API control/i);
+    expect(result.raiseVerdict.length).toBeGreaterThan(0);
     const power = result.requirements.find((item) => item.key === "power");
     expect(power?.status).toBe("meets");
     expect(power?.competitorValue).toContain("12V DC 2A external adapter");

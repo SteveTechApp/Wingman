@@ -12,6 +12,39 @@ type QuestionGuidance = {
 };
 const choices = (typical: string, ...options: string[]): QuestionGuidance => ({ typical, options });
 
+// A second design for a space answers a different room, so it can change what the
+// walk asks. Only the questions the design settles are overridden here; the rest
+// keep the space's own guidance. The key is the design id a rep picked.
+export const designWorkflows: Record<string, Record<string, QuestionGuidance>> = {
+  "corporate-boardroom-laptop-first-matrix": {
+    "source-device-workflows": choices("Confirm which visitor laptops present into the room. This design has no room computer, so the laptop is the only source; add fixed room devices separately only when confirmed.", "user-laptops"),
+    "primary-display": choices("Confirm the two front displays and whether they show the same laptop picture or use USB-C MST for two extended desktops.", "dual-large-flat-panels", "single-large-flat-panel"),
+    "byod-connection-points": choices("Confirm the visitor laptop connections at the table (HDMI and USB-C) and whether MST, charging or wireless sharing is required.", "byod-hdmi-input", "byod-usbc-input", "byod-usbc-mst", "byod-usbc-power", "byod-wireless-receiver"),
+    "uc-purpose": choices("Confirm calls run on the presenter's laptop with no separate room UC system or room computer.", "no-uc"),
+    usb: choices("Confirm whether fixed room USB devices (camera, microphone or touch) are provided for visiting laptops. With none, the laptop uses its own camera and microphone; MX-0402-MST-V2 switches confirmed room USB devices separately from video.", "no-usb", "byod-byom", "switchable-host-usb"),
+    "wireless-presentation-operation": choices("If wireless sharing is needed, confirm whether it is presentation-only or wireless UC/BYOM using room camera and microphone; wireless changes the core from MX-0402-MST-V2 to SW-640L-TX-W.", "no-wireless-presentation", "guest-no-network", "button-dongle-workflow"),
+    control: choices("Confirm how presenters select HDMI/USB-C and whether a simple keypad, touch panel or Synergy Flow preset control is needed.", "simple-auto", "wall-keypad", "touch-panel", "presets-schedules"),
+  },
+  // The same rule for the other designs whose only source is a visiting laptop:
+  // the bar carries the call, so a dedicated room computer is not in the schedule.
+  "corporate-huddle-apollo": {
+    "source-device-workflows": choices("Confirm the visiting laptop is the only source. This design has no room computer, so the laptop runs the call through the bar.", "user-laptops"),
+    usb: choices("Confirm the laptop runs the call and uses the bar's camera, microphones and speakers over one USB connection.", "byod-byom"),
+    "uc-purpose": choices("Confirm that calls and content both come from the visiting laptop through the bar, with no separate room system.", "video-conferencing"),
+  },
+  "healthcare-telemedicine-consult-room-apollo": {
+    "source-device-workflows": choices("Confirm which approved clinical laptop runs the consultation. This design has no room computer, so the laptop is the only source.", "user-laptops"),
+    usb: choices("Confirm the clinical laptop runs the consultation and uses the bar's camera, microphones and speakers over one USB connection.", "byod-byom"),
+  },
+  "residential-home-office-byod": {
+    "source-device-workflows": choices("Confirm the work laptop is the only source. This design has no room computer, so the laptop is also the call host.", "user-laptops"),
+    usb: choices("Confirm the work laptop runs the call and uses the bar's camera, microphones and speakers over one USB connection.", "byod-byom"),
+  },
+  "corporate-townhall-audience-screen-networkhd100": {
+    usb: choices("Confirm that nobody needs to touch the audience screen. This design has no room computer and no touch path, so the screen only shows what the matrix sends.", "no-usb"),
+  },
+};
+
 // Each workflow promotes governed questions into the short interview. The
 // canonical visibility rules still decide when their prerequisites are met.
 const workflows = {
@@ -21,7 +54,7 @@ const workflows = {
     "uc-purpose": choices("Confirm whether people share content locally, join calls from a laptop, or use a dedicated room system.", "video-conferencing"),
     "primary-display": choices("Check what people at the table will watch. A second screen is useful only if it needs to show something different or improves visibility.", "single-large-flat-panel", "dual-large-flat-panels"),
     usb: choices("Check who needs to use the room camera or microphone and which computer will run the call.", "byod-byom", "room-pc-uc", "switchable-host-usb"),
-    control: choices("Think about how someone walks in, starts sharing and adjusts the volume.", "simple-auto", "touch-panel", "front-panel-remote"),
+    control: choices("Think about how someone walks in, starts sharing, picks between laptop connections and adjusts the volume.", "simple-auto", "wall-keypad", "touch-panel", "front-panel-remote"),
     "uc-camera": { typical: "Check who needs to be seen at the far end, including anyone at a whiteboard." },
     "uc-microphones": { typical: "Check far-end speech pickup across the table and any seats away from it." },
     "control-operation": { typical: "A guest should be able to start a session, share and adjust volume. Check who owns call controls." },
@@ -31,11 +64,16 @@ const workflows = {
     control: choices("Check whether someone can share their laptop and adjust the sound without room training.", "simple-auto", "front-panel-remote"),
   },
   divisible: {
+    "source-device-workflows": choices("Confirm sources installed in each partition and whether any feed is shared across partitions when combined.", "user-laptops", "room-pc-uc-source", "operational-workstations"),
+    "byod-connection-points": choices("Check how presenters connect in each partition and in the combined room, and whether shared room USB devices follow the selected laptop.", "byod-hdmi-input", "byod-usbc-input", "byod-wireless-receiver"),
+    usb: choices("Confirm which fixed USB peripherals belong to each partition and which host owns them in separated and combined modes.", "switchable-host-usb", "byod-byom", "room-pc-uc", "usb3-high-bandwidth-path"),
+    "wireless-presentation-operation": choices("Confirm whether wireless sharing is presentation-only or wireless UC/BYOM, and how it behaves in each partition and combined mode.", "guest-no-network", "button-dongle-workflow", "managed-staff-casting"),
     "display-behaviour": choices("Check which screens follow the presenter in combined mode and which need separate sources when divided.", "independent-routing-per-display", "same-content-all-displays"),
     "audio-zones": choices("Check separate microphone and loudspeaker zones, and what joins when the partition opens.", "combinable-audio-zones"),
+    control: choices("Confirm how operators choose between separate and combined modes and whether partition state is sensed or selected manually.", "touch-panel", "wall-keypad", "presets-schedules", "independent-display-routing"),
     "control-operation": { typical: "Confirm independent and combined presets, and how the room knows the partition state." },
-    "locations-connections": { typical: "Check video, audio and conferencing host ownership in each operating mode.", note: "Which sources, displays and call hosts must work in each mode? Which signals must stay isolated?" },
-    commissioning: { typical: "Test the required and prohibited routes with the rooms separate and combined." },
+    "locations-connections": { typical: "Check video, audio and conferencing host ownership in each operating mode, and map every partition's sources, displays and USB path.", note: "Which sources, displays, USB hosts and call hosts must work in each mode? Which signals must stay isolated when partitions are closed? What interlock prevents an invalid route?" },
+    commissioning: { typical: "Test the required and prohibited routes with the rooms separate and combined, including each partition individually for a 3-way room." },
   },
   teaching: {
     "source-device-workflows": choices("Check the lectern computer, instructor laptop and any document camera or specialist teaching source.", "room-pc-uc-source", "user-laptops", "teaching-visualisers"),
@@ -166,16 +204,17 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "corporate/meeting": ["corporate-teams-room-medium-apollo", "meeting"],
   "corporate/divisible": ["corporate-boardroom-networkhd500", "meeting", "divisible"],
   "corporate/training": ["corporate-training-suite-matrix-uc", "meeting", "teaching"],
-  "corporate/town-hall": ["corporate-townhall-audience-overflow-networkhd100", "distribution", "teaching", "capture", "hall"],
+  "corporate/town-hall": ["corporate-townhall-audience-screen-networkhd100", "distribution", "teaching", "capture", "hall"],
   "corporate/reception": ["corporate-reception-welcome-matrix", "signage"],
   "corporate/operations": ["control-room-security-operations-networkhd600", "operations"],
   "corporate/campus": ["corporate-campus-distribution-networkhd500", "distribution"],
   "education/classroom": ["education-classroom-hdbaset", "teaching"],
   "education/lecture": ["education-university-lecture-theatre-networkhd500", "teaching", "capture"],
   "education/school-hall": ["education-school-hall-hdbaset-projector", "teaching", "capture", "hall"],
-  "education/simulation": ["education-stem-science-lab-networkhd100", "teaching", "precision", "capture"],
+  "education/simulation": ["education-simulation-suite-networkhd100", "teaching", "precision", "capture"],
   "education/esports": ["education-esports-media-lab-networkhd500", "operations", "capture", "production"],
   "education/campus": ["education-campus-distribution-networkhd500", "distribution"],
+  "education/library": ["education-library-learning-commons-networkhd100", "distribution", "signage"],
   "government/chamber": ["government-council-chamber-hybrid-streaming", "meeting", "capture"],
   "government/courtroom": ["government-courtroom-hearing-room-matrix", "precision", "capture", "hearing"],
   "government/briefing": ["government-emergency-briefing-room-networkhd500", "teaching", "meeting"],
@@ -186,7 +225,7 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "emergency/station": ["emergency-station-briefing-hdbaset", "teaching"],
   "energy/control": ["energy-operations-dashboard-matrix", "operations"],
   "energy/remote": ["energy-remote-site-monitoring-networkhd500", "distribution", "operations"],
-  "energy/engineering": ["energy-shift-briefing-hdbaset", "meeting", "precision"],
+  "energy/engineering": ["engineering-collaboration-hdbaset", "meeting", "precision"],
   "energy/training": ["energy-training-review-matrix", "teaching", "capture"],
   "manufacturing/production": ["manufacturing-production-status-matrix", "signage"],
   "manufacturing/operations": ["manufacturing-control-room-operator-matrix", "operations"],
@@ -211,7 +250,7 @@ const references: Record<string, readonly [templateId: string, ...workflowNames:
   "transport/passenger": ["transport-passenger-information-matrix", "signage"],
   "transport/training": ["corporate-training-suite-matrix-uc", "teaching", "capture"],
   "venues/arena": ["hospitality-stadium-concourse-vip-nhd500", "distribution", "venue"],
-  "venues/auditorium": ["venue-worship-overflow-networkhd500", "venue", "capture"],
+  "venues/auditorium": ["venue-auditorium-presentation-overflow-networkhd500", "venue", "capture"],
   "venues/worship": ["worship-small-sanctuary-hdbaset", "capture", "hall"],
   "venues/event": ["hospitality-ballroom-hybrid", "venue", "capture"],
   "broadcast/studio": ["broadcast-interview-production-studio", "precision", "capture", "production"],
@@ -273,11 +312,29 @@ export type DiscoveryRoomGuide = {
   questions: Readonly<Partial<Record<string, QuestionGuidance>>>;
 };
 
-export function getDiscoveryRoomGuide(marketId: string, environmentId: string): DiscoveryRoomGuide | undefined {
+/**
+ * A space starts from one reference design. Where a second design answers the
+ * same room without that room's starting assumption — a boardroom whose only
+ * source is a visiting laptop — it is listed here and the rep can preview it.
+ */
+const referenceAlternatives: Readonly<Record<string, readonly string[]>> = {
+  "corporate/meeting": ["corporate-boardroom-laptop-first-matrix"],
+};
+
+export function getDiscoveryRoomGuideAlternatives(marketId: string, environmentId: string): DiscoveryRoomGuide[] {
+  return (referenceAlternatives[`${marketId}/${environmentId}`] ?? [])
+    .map((templateId) => getDiscoveryRoomGuide(marketId, environmentId, templateId))
+    .filter((guide): guide is DiscoveryRoomGuide => Boolean(guide));
+}
+
+export function getDiscoveryRoomGuide(marketId: string, environmentId: string, chosenTemplateId?: string): DiscoveryRoomGuide | undefined {
   const environment = getDiscoveryEnvironment(marketId, environmentId);
   const reference = references[`${marketId}/${environmentId}`];
   if (!environment || !reference) return;
-  const [templateId, ...workflowNames] = reference;
+  const [primaryTemplateId, ...workflowNames] = reference;
+  const templateId = chosenTemplateId ?? primaryTemplateId;
+  const allowed = templateId === primaryTemplateId || (referenceAlternatives[`${marketId}/${environmentId}`] ?? []).includes(templateId);
+  if (!allowed) return;
   const template = roomTemplates.find(item => item.id === templateId);
   if (!template) return;
   return {
@@ -285,6 +342,6 @@ export function getDiscoveryRoomGuide(marketId: string, environmentId: string): 
     cue: environment.cue,
     template,
     equipmentChecks: workflowNames.flatMap(name => equipmentChecks[name] ?? []),
-    questions: Object.assign({}, ...workflowNames.map(name => workflows[name]), roomConnections[`${marketId}/${environmentId}`]),
+    questions: Object.assign({}, ...workflowNames.map(name => workflows[name]), roomConnections[`${marketId}/${environmentId}`], designWorkflows[templateId]),
   };
 }

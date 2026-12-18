@@ -60,23 +60,30 @@ describe("template workflow wiring", () => {
     expect(screen.getByTestId("address").textContent).toBe(`?stage=assumptions`);
   });
 
-  it("shows one set of save and CSV actions and puts drawing formats in Drawings", () => {
+  it("shows one set of save and CSV actions and lets the rep inspect a device in Drawings", async () => {
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     renderTemplateRoutes(`/wingman/templates/${roomTemplates[0].id}`);
     expect(screen.getByRole("link", { name: "All templates" })).toHaveAttribute("href", "/wingman/templates");
     fireEvent.click(screen.getByRole("tab", { name: "Drawings" }));
     const views = within(screen.getByRole("group", { name: "Drawing view" }));
-    expect(views.getAllByRole("button").map(button => button.textContent)).toEqual(["System schematic", "Equipment block diagram", "Reference diagram"]);
+    expect(views.getAllByRole("button").map(button => button.textContent)).toEqual(["System schematic", "3D room model"]);
     expect(views.getByRole("button", { name: "System schematic", pressed: true })).toBeVisible();
     expect(screen.getByRole("button", { name: "Export equipment concept (Visio)" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Save & open Proposal Visuals" })).toBeVisible();
-    fireEvent.click(views.getByRole("button", { name: "Equipment block diagram" }));
-    expect(views.getByRole("button", { name: "Equipment block diagram", pressed: true })).toBeVisible();
+    fireEvent.click(views.getByRole("button", { name: "3D room model" }));
+    const inspector = await screen.findByRole("combobox", { name: "Inspect equipment" });
+    const device = within(inspector).getAllByRole("option")[1] as HTMLOptionElement;
+    fireEvent.change(inspector, { target: { value: device.value } });
+    expect(within(screen.getByRole("region", { name: "Selected component" })).getByRole("heading")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Floor plan" }));
+    expect(screen.getByLabelText("Scaled floor plan")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Export equipment concept (Visio)" })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "Proposal" }));
     for (const name of ["Save as project", "Save as template", "Export equipment CSV"]) {
       expect(screen.getByRole("button", { name, exact: true })).toBeVisible();
     }
     expect(screen.getByRole("button", { name: "Export proposal", exact: true })).toBeVisible();
+    canvas.mockRestore();
   });
 
   it("drops the stage from the address once the rep leaves the Proposal tab", () => {

@@ -1,74 +1,54 @@
 import { test, expect } from "@playwright/test";
 
+const BATTLE_CARDS_PATH = "/wingman/battle-cards";
+
 test.describe("Battle Cards search workflow", () => {
-  test("battle cards page loads and shows brand categories", async ({
-    page,
-  }) => {
-    await page.goto("/wingman/battleCards");
+  test.beforeEach(async ({ page }) => {
+    await page.goto(BATTLE_CARDS_PATH);
     await page.waitForLoadState("networkidle");
+  });
 
-    // Should show the page heading
-    const heading = page.locator("h1, h2").first();
-    await expect(heading).toBeVisible();
+  test("battle cards page loads and shows brand categories", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: "Battle cards", exact: true })).toBeVisible();
 
-    // Should show at least one brand section
-    const brandSections = page.locator(
-      '[class*="brand"], [class*="Brand"], [data-brand]'
-    );
-    const count = await brandSections.count();
-    expect(count).toBeGreaterThanOrEqual(1);
+    const brandSections = page.locator(".wm-bc-brand-group");
+    await expect(brandSections.first()).toBeVisible();
+    expect(await brandSections.count()).toBeGreaterThanOrEqual(1);
   });
 
   test("search input filters battle cards by brand name", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
-    await page.waitForLoadState("networkidle");
+    const brandSections = page.locator(".wm-bc-brand-group");
+    await expect(brandSections.first()).toBeVisible();
+    const initialCount = await brandSections.count();
+    expect(initialCount).toBeGreaterThan(1);
 
-    // Find search input
-    const searchInput = page.locator(
-      'input[type="text"], input[placeholder*="earch"], input[placeholder*="ilter"]'
-    );
+    const searchInput = page.getByLabel("Search competitors");
+    await expect(searchInput).toBeVisible();
+    await searchInput.fill("Crestron");
+    await expect.poll(() => brandSections.count()).toBeLessThan(initialCount);
 
-    if ((await searchInput.count()) > 0) {
-      // Type a brand name
-      await searchInput.first().fill("Crestron");
-      await page.waitForTimeout(500);
-
-      // Results should be filtered
-      const pageContent = await page.content();
-      // The search should have narrowed results
-      expect(pageContent).toBeTruthy();
-    }
+    const crestronHeader = page.locator(".wm-bc-brand-header", { hasText: "Crestron" });
+    await expect(crestronHeader.first()).toBeVisible();
+    await expect(crestronHeader.first()).toContainText("Crestron");
   });
 
   test("battle cards expand to show competitor details", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
-    await page.waitForLoadState("networkidle");
+    const brandHeader = page.locator(".wm-bc-brand-header").first();
+    await expect(brandHeader).toBeVisible();
+    await brandHeader.click();
 
-    // Find expandable cards or accordion triggers
-    const expandButtons = page.locator(
-      'button:has-text("Expand"), button:has-text("Show"), button:has-text("Details"), [class*="expand"], [class*="accordion"]'
-    );
+    const cardHeader = page.locator(".wm-bc-card-header").first();
+    await expect(cardHeader).toBeVisible();
+    await cardHeader.click();
 
-    if ((await expandButtons.count()) > 0) {
-      await expandButtons.first().click();
-      await page.waitForTimeout(300);
-
-      // After expansion, more content should be visible
-      const expandedContent = page.locator(
-        '[class*="expanded"], [class*="open"], [aria-expanded="true"]'
-      );
-      const expandedCount = await expandedContent.count();
-      expect(expandedCount).toBeGreaterThanOrEqual(0);
-    }
+    const cardBody = page.locator(".wm-bc-card-body").first();
+    await expect(cardBody).toBeVisible();
+    await expect(cardBody).toContainText(/WyreStorm equivalent/i);
   });
 
   test("battle cards page has proper navigation links", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
-    await page.waitForLoadState("networkidle");
-
-    // Should have navigation back to dashboard
-    const navLinks = page.locator("a[href*='dashboard'], a[href*='home']");
-    const linkCount = await navLinks.count();
-    expect(linkCount).toBeGreaterThanOrEqual(0);
+    const homeLink = page.getByRole("link", { name: "Wingman home" }).first();
+    await expect(homeLink).toBeVisible();
+    await expect(homeLink).toHaveAttribute("href", "/wingman");
   });
 });

@@ -5,10 +5,10 @@ import { isExpertSurveyQuestion } from "./expertDiscoverySurvey";
 import { getDiscoveryRoomGuide, type DiscoveryRoomGuide } from "./discoveryRoomGuide";
 import type { DiscoveryQuestion } from "./discoveryTypes";
 
-export function useDiscoveryRoomGuide(isGuided: boolean, marketId: string, environmentId: string) {
+export function useDiscoveryRoomGuide(isGuided: boolean, marketId: string, environmentId: string, chosenDesignId?: string) {
   return useMemo(
-    () => isGuided ? getDiscoveryRoomGuide(marketId, environmentId) : undefined,
-    [isGuided, marketId, environmentId],
+    () => isGuided ? getDiscoveryRoomGuide(marketId, environmentId, chosenDesignId || undefined) : undefined,
+    [chosenDesignId, isGuided, marketId, environmentId],
   );
 }
 

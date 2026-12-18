@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { readCsv } from "./product-update-utils.mjs";
 import { successorAcceptabilityProblem } from "./check-lifecycle-successor-refs.mjs";
+import { readStorySourceText } from "./lib/story-source-files.mjs";
 
 /**
  * WyreStorm product lifecycle reconciliation.
@@ -31,7 +32,6 @@ import { successorAcceptabilityProblem } from "./check-lifecycle-successor-refs.
 
 const repoRoot = process.cwd();
 const indexPath = path.join(repoRoot, "public", "product-intelligence-summary.json");
-const storiesPath = path.join(repoRoot, "src", "wingman2", "data", "productStories.ts");
 const reportPath = path.join(repoRoot, "docs", "wyrestorm-lifecycle-reconciliation.md");
 
 const normKey = (value) => String(value ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
@@ -61,7 +61,7 @@ const indexedSkus = indexProducts.map((p) => String(p?.sku ?? "")).filter(Boolea
 const indexedKeys = new Set(indexedSkus.map(normKey));
 
 // --- Governed stories -----------------------------------------------------
-const storiesText = readFileSync(storiesPath, "utf8");
+const storiesText = readStorySourceText(repoRoot);
 const storySkus = [...storiesText.matchAll(/\n\s*sku:\s*"([^"]+)",\s*\n\s*plainEnglishName:/g)].map((m) => m[1]);
 const storyWorksWith = [...storiesText.matchAll(/\{\s*sku:\s*"([^"]+)",\s*reason:/g)].map((m) => m[1]);
 

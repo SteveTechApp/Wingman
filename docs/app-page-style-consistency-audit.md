@@ -48,6 +48,7 @@ Generated: deterministic static analysis report
 - CatalogBrowserPage.fetchError.test.tsx
 - CatalogBrowserPage.governedCoverage.test.tsx
 - CatalogBrowserPage.paging.test.tsx
+- CatalogBrowserPage.referenceView.test.tsx
 - ComparePageNew.advanced.tsx
 - ComparePageNew.atlonaHdda4.test.tsx
 - ComparePageNew.bridge.test.tsx
@@ -84,7 +85,9 @@ Generated: deterministic static analysis report
 - QuoteSafetyDashboardPage.test.tsx
 - RecommendationsPage.governedEvidence.test.tsx
 - RecommendationsPage.resolution.test.tsx
+- RecommendationsPage.retiredProduct.test.tsx
 - RecommendationsPage.roomDecision.test.tsx
+- RecommendationsPage.solutionChecks.test.tsx
 - RecommendationsPage.strandedRail.test.tsx
 - SalesHelperPage.paging.test.tsx
 - TemplateBuilderPage.tsx

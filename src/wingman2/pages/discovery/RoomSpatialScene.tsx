@@ -3,7 +3,7 @@ import type { ProjectDeviceSignalRole } from "../../lib/projectTopology";
 import { roomDeviceRoles } from "./roomDeviceRoles";
 import { pointInRoom, type RoomDimensions, type RoomPoint, type RoomWaypoint } from "../../lib/projectRoomGeometry";
 
-export type RoomSceneEquipment = { key: string; label: string; category: string; role: ProjectDeviceSignalRole; point: RoomPoint };
+export type RoomSceneEquipment = { key: string; label: string; category: string; role: ProjectDeviceSignalRole; point: RoomPoint; fixture?: "screen" | "table-input" | "camera" | "ceiling" | "cabinet" | "rack" };
 export type RoomSceneRoute = { id: string; points: RoomPoint[] };
 export type RoomSceneView = "plan" | "iso";
 type Point2 = { x: number; y: number };
@@ -60,8 +60,9 @@ type SceneProps = {
   selectedRoute?: string;
   action?: { kind: "equipment" | "waypoint"; z: number };
   onSelect: (key: string) => void;
-  onMove: (key: string, point: RoomPoint) => void;
-  onPlace: (point: RoomPoint) => void;
+  onMove?: (key: string, point: RoomPoint) => void;
+  onPlace?: (point: RoomPoint) => void;
+  referenceLayout?: { partition: boolean; dimensionsLabel: string };
 };
 
 function polyline(ctx: CanvasRenderingContext2D, points: Point2[], color: string, width = 1, fill?: string) {
@@ -158,6 +159,34 @@ function drawRoom(ctx: CanvasRenderingContext2D, props: SceneProps, equipment: R
     ctx.setLineDash([]);
   }
 
+  if (props.referenceLayout?.partition) {
+    const x = dimensions.width / 2;
+    ctx.setLineDash([5, 5]);
+    polygon([{ x, y: 0, z: 0 }, { x, y: dimensions.depth, z: 0 }], CABLE, 2);
+    ctx.setLineDash([]);
+    for (const [index, offset] of [-0.25, 0.25].entries()) {
+      const center = x + dimensions.width * offset;
+      const left = center - dimensions.width * 0.15;
+      const right = center + dimensions.width * 0.15;
+      const near = dimensions.depth * 0.65;
+      const far = dimensions.depth * 0.32;
+      const top = Math.min(0.72, dimensions.height * 0.85);
+      solid(left, far, right, near, top - 0.09, top, "#a98461", "#715740");
+      for (const y of [far + (near - far) * 0.23, near - (near - far) * 0.23]) {
+        for (const side of [left, right]) {
+          const chair = dimensions.width * 0.044;
+          const edge = side === left ? side - chair : side;
+          solid(edge, y - 0.22, edge + chair, y + 0.22, 0.36, 0.46, "#587081", "#374f5e");
+        }
+      }
+      solid(left, dimensions.depth * 0.76, right, dimensions.depth * 0.86, 0, top, "#a98461", "#715740");
+      roomLabel(index === 0 ? "Half A" : "Half B", { x: center, y: dimensions.depth * 0.58, z: top });
+    }
+    if (equipment.some(device => device.fixture === "rack")) {
+      solid(dimensions.width * 0.87, dimensions.depth * 0.84, dimensions.width * 0.96, dimensions.depth * 0.94, 0, 1.22, "#536c7c", "#2b4353");
+      roomLabel("Shared AV rack", { x: dimensions.width * 0.915, y: dimensions.depth * 0.89, z: 1.42 });
+    }
+  }
   for (const route of routes.filter((item) => item.id !== selectedRoute)) polygon(route.points, "#477f98", 2);
   const active = routes.find((route) => route.id === selectedRoute);
   if (active) {
@@ -182,7 +211,10 @@ function drawRoom(ctx: CanvasRenderingContext2D, props: SceneProps, equipment: R
     const position = at(device.point);
     const selected = device.key === selectedEquipment;
     const { color } = roomDeviceRoles[device.role];
-    if (view === "iso" && device.point.z > 0) {
+    if (props.referenceLayout?.partition && device.fixture) {
+      referenceDevice(device, selected);
+      if (!selected) continue;
+    } else if (view === "iso" && device.point.z > 0) {
       ctx.setLineDash([3, 5]);
       polygon([{ ...device.point, z: 0 }, device.point], color);
       ctx.setLineDash([]);
@@ -192,7 +224,8 @@ function drawRoom(ctx: CanvasRenderingContext2D, props: SceneProps, equipment: R
       ctx.lineWidth = 2;
       ctx.strokeRect(position.x - 18, position.y - 15, 36, 29);
     }
-    marker(ctx, position, device.category, color);
+    if (!props.referenceLayout?.partition || !device.fixture) marker(ctx, position, device.category, color);
+    if (props.referenceLayout && (!selected || device.fixture === "rack")) continue;
     const label = device.label.length > 23 ? device.label.slice(0, 22) + "…" : device.label;
     ctx.textAlign = "center";
     ctx.font = `${selected ? "bold " : ""}13px system-ui`;
@@ -205,11 +238,68 @@ function drawRoom(ctx: CanvasRenderingContext2D, props: SceneProps, equipment: R
   ctx.textAlign = "left";
   ctx.font = "13px system-ui";
   ctx.fillStyle = "#a5bfca";
-  ctx.fillText(view === "plan" ? `Floor plan · ${step} m grid` : "3D room · Dashed lines mark mounting heights", 22, 29);
-  ctx.fillText(`${dimensions.width} m wide × ${dimensions.depth} m deep × ${dimensions.height} m high`, 22, HEIGHT - 20);
+  ctx.fillText(view === "plan" ? `Floor plan · ${step} m grid` :
+    props.referenceLayout?.partition ? "Divisible room · Dashed line marks the partition" : "3D room · Dashed lines mark mounting heights", 22, 29);
+  ctx.fillText(props.referenceLayout?.dimensionsLabel ?? `${dimensions.width} m wide × ${dimensions.depth} m deep × ${dimensions.height} m high`, 22, HEIGHT - 20);
 
   function polygon(points: RoomPoint[], color: string, width?: number, fill?: string) {
     polyline(ctx, points.map(at), color, width, fill);
+  }
+
+  function solid(x1: number, y1: number, x2: number, y2: number, base: number, top: number, topColor: string, sideColor: string) {
+    const corners = [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }];
+    const upper = corners.map(point => ({ ...point, z: top }));
+    if (view === "iso") {
+      const sides = corners.map((point, index) => {
+        const next = (index + 1) % 4;
+        return { polygon: [{ ...point, z: base }, { ...corners[next], z: base }, upper[next], upper[index]],
+          depth: raw(upper[index]).y + raw(upper[next]).y };
+      }).sort((a, b) => a.depth - b.depth);
+      for (const side of sides.slice(2)) polygon(side.polygon, "#263a45", 1, sideColor);
+    }
+    polygon(upper, "#263a45", 1, topColor);
+  }
+
+  function roomLabel(text: string, point: RoomPoint) {
+    const position = at(point);
+    ctx.textAlign = "center";
+    ctx.font = "bold 12px system-ui";
+    ctx.strokeStyle = "#0a1724";
+    ctx.lineWidth = 4;
+    ctx.strokeText(text, position.x, position.y);
+    ctx.fillStyle = "#ecf5fa";
+    ctx.fillText(text, position.x, position.y);
+  }
+
+  function referenceDevice(device: RoomSceneEquipment, selected: boolean) {
+    const { x, y, z } = device.point;
+    if (device.fixture === "screen") {
+      const width = Math.min(1.66, dimensions.width * 0.19);
+      const height = Math.min(0.94, dimensions.height * 0.35);
+      const left = x - width / 2;
+      const right = x + width / 2;
+      if (view === "plan") {
+        solid(left, y, right, y + 0.13, 0, z, selected ? SELECTED : "#72a4be", "#1e333f");
+      } else {
+        const backing = Math.max(0, y - 0.035);
+        const top = Math.min(dimensions.height, z + height / 2 + 0.17);
+        polygon([{ x: left - 0.14, y: backing, z: 0 }, { x: right + 0.14, y: backing, z: 0 },
+          { x: right + 0.14, y: backing, z: top }, { x: left - 0.14, y: backing, z: top }], "#486575", 1, "#244453");
+        polygon([{ x: left, y, z: z - height / 2 }, { x: right, y, z: z - height / 2 },
+          { x: right, y, z: z + height / 2 }, { x: left, y, z: z + height / 2 }],
+        selected ? SELECTED : "#8bbbd0", 2, "#112c41");
+      }
+      return;
+    }
+    if (device.fixture === "rack" || device.fixture === "cabinet") return;
+    const position = at(device.point);
+    ctx.beginPath();
+    ctx.arc(position.x, position.y, device.fixture === "table-input" ? 5 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = selected ? SELECTED : "#a9bdc8";
+    ctx.fill();
+    ctx.strokeStyle = "#0a1724";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 }
 
@@ -243,7 +333,7 @@ export function RoomSpatialScene(props: SceneProps) {
     const point = canvasPoint(event);
     if (action) {
       const projected = projection.from(point, action.z);
-      if (pointInRoom(projected, dimensions)) onPlace(roomPoint(point, action.z));
+      if (pointInRoom(projected, dimensions)) onPlace?.(roomPoint(point, action.z));
       return;
     }
     const hit = [...visible].reverse().find((entry) => {
@@ -252,6 +342,7 @@ export function RoomSpatialScene(props: SceneProps) {
     });
     if (!hit) return;
     onSelect(hit.key);
+    if (!onMove) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     gesture.current = { pointerId: event.pointerId, key: hit.key, point: hit.point, start: point };
   }
@@ -271,13 +362,13 @@ export function RoomSpatialScene(props: SceneProps) {
     const next = movedPoint(event);
     gesture.current = undefined;
     setDragged(undefined);
-    if (next) onMove(next.key, next.point);
+    if (next) onMove?.(next.key, next.point);
   }
 
   return <canvas ref={canvas} width={WIDTH} height={HEIGHT} className="wm-room-plan-canvas" data-testid="room-plan-canvas"
-    data-placing={Boolean(action)} aria-label={view === "plan" ? "Scaled floor plan" : "Isometric 3D room"}
+    data-placing={Boolean(action)} data-readonly={!onMove} aria-label={view === "plan" ? "Scaled floor plan" : "Isometric 3D room"}
     onPointerDown={start} onPointerMove={(event) => setDragged(movedPoint(event))} onPointerUp={finish}
     onPointerCancel={() => { gesture.current = undefined; setDragged(undefined); }}>
-    Edit device and waypoint coordinates with the controls below.
+    {onMove ? "Edit device and waypoint coordinates with the controls below." : "Inspect equipment using the component selector."}
   </canvas>;
 }

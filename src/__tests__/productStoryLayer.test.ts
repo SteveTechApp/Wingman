@@ -16,7 +16,7 @@ const prioritySkus = [
   "SW-0206-VW",
   "SW-0204-VW",
   "SW-620L-TX-W",
-  "SW-640-TX-W",
+  "SW-640L-TX-W",
 ];
 
 function baseProduct(sku: string): ProductSpec {

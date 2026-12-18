@@ -24,22 +24,25 @@ export const sourceInputConnectors: { value: ProjectTransport; label: string }[]
 ];
 
 export const roomAvEndpointGroups = [
-  { label: "Devices and local inputs", options: [
+  { id: "fixed", label: "Fixed room devices", options: [
     { value: "room-pc-uc-source", label: "Room PC" },
     { value: "operational-workstations", label: "Networked PC" },
-    { value: "user-laptops", label: "Local laptop connection (BYOD)" },
     { value: "signage-media-players", label: "Media player / signage player" },
     { value: "broadcast-tv-feeds", label: "TV / satellite decoder" },
     { value: "teaching-visualisers", label: "Visualiser" },
     { value: "wireless-casting-source", label: "Wireless presentation receiver" },
     { value: "other-source", label: "Other device" },
   ] },
-  { label: "Feeds coming into the room AV system", options: [
+  { id: "byod", label: "Devices visitors bring (BYOD / BYOM)", options: [
+    { value: "user-laptops", label: "Local laptop connection (BYOD)" },
+    { value: "mobile-tablet-sources", label: "Phones or tablets people bring" },
+  ] },
+  { id: "incoming", label: "Feeds coming into the room AV system", options: [
     { value: "teams-mtr-out", label: "Teams Room output → room AV" },
     { value: "streaming-feed-in", label: "Streaming feed into the room" },
     { value: "avoip-feed-in", label: "AV over IP feed into the room" },
   ] },
-  { label: "Feeds going out of the room AV system", options: [
+  { id: "outgoing", label: "Feeds going out of the room AV system", options: [
     { value: "teams-mtr-in", label: "Room AV → Teams Room input" },
     { value: "streaming-feed-out", label: "Streaming feed from the room" },
     { value: "avoip-feed-out", label: "AV over IP feed from the room" },
@@ -47,7 +50,12 @@ export const roomAvEndpointGroups = [
 ];
 
 export const roomAvEndpointOptions = roomAvEndpointGroups.flatMap(group => group.options);
-export const roomAvOutputTypes = new Set(roomAvEndpointGroups[2].options.map(option => option.value));
+export const roomAvOutputTypes = new Set(roomAvEndpointGroups.find(group => group.id === "outgoing")?.options.map(option => option.value) ?? []);
+export const byodSourceDeviceTypes = new Set<string>(["user-laptops", "mobile-tablet-sources"]);
+export const incomingSourceDeviceTypes = new Set<string>([
+  ...(roomAvEndpointGroups.find(group => group.id === "incoming")?.options.map(option => option.value) ?? []),
+  "network-remote-feeds",
+]);
 export const DISCOVERY_SOURCE_INPUT_MAX = 256;
 
 export type DiscoverySourceInput = {

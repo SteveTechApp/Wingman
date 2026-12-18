@@ -8,7 +8,7 @@ import type {
   StoredProjectSyncStatus,
 } from "../model/projectTypes";
 import { decodeProjectStore, decodeStoredProject } from "./projectCodecs";
-import { projectRepository, type ProjectRepository } from "./projectRepository";
+import { PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE, projectRepository, type ProjectRepository } from "./projectRepository";
 import { trackJourneyEvent } from "../../../lib/featureAnalytics";
 
 const PROJECT_SYNC_ENDPOINT = "/api/wingman/projects/sync";
@@ -62,11 +62,14 @@ export function createProjectSyncService({
     return PROJECT_SYNC_SIGN_IN_MESSAGE;
   };
 
-  const localStatus = (previous?: StoredProjectSyncStatus | null, reason: LocalProjectStorageMode["reason"] = "missing-auth"): StoredProjectSyncStatus => ({
-    state: "local",
-    message: localMessage(reason),
-    updatedAt: previous?.updatedAt ?? now(),
-  });
+  const localStatus = (previous?: StoredProjectSyncStatus | null, reason: LocalProjectStorageMode["reason"] = "missing-auth"): StoredProjectSyncStatus => {
+    if (previous?.state === "error" && previous.message === PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE) return previous;
+    return {
+      state: "local",
+      message: localMessage(reason),
+      updatedAt: previous?.updatedAt ?? now(),
+    };
+  };
 
   const storageMode = (): ProjectStorageMode => {
     if (typeof window === "undefined") return { kind: "local", reason: "server" };

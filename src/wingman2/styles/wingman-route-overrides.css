@@ -1170,37 +1170,9 @@ html[data-wingman-route] .wm-vs-node-emphasis-compact {
 .wm-template-tabs button[aria-selected="true"] { border-bottom-color: #4af5e6; color: var(--wm-palette-paper); }
 .wm-template-tabs button i { position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #f2a441; }
 .wm-template-workspace main[role="tabpanel"] { padding-top: 14px; outline: none; }
-.wm-template-lanes, .wm-template-stage-detail, .wm-template-cable-schedule, .wm-proposal-handoff > * { border: 1px solid var(--tr-border); border-radius: 14px; background: var(--tr-panel); }
-.wm-template-lanes-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.wm-template-lanes-heading p { color: var(--tr-muted); font-size: .7rem; }
-.wm-template-lanes-heading h2 { margin: 2px 0 0; color: var(--wm-palette-paper); font-size: 1.05rem; }
+.wm-proposal-handoff > * { border: 1px solid var(--tr-border); border-radius: 14px; background: var(--tr-panel); }
 
-.wm-template-connectivity { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; }.wm-template-lanes { padding: 16px; }.wm-template-lanes-heading p { margin: 3px 0 0; }
-.wm-template-status-legend { display: flex; flex-wrap: wrap; gap: 8px; }.wm-template-status-legend span { display: flex; align-items: center; gap: 5px; color: var(--tr-muted); font-size: .62rem; }.wm-template-status-legend span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }.wm-template-status-legend .is-confirmed::before { background: #45d6a1; }.wm-template-status-legend .is-assumed::before { background: #52d4dc; }.wm-template-status-legend .is-validate::before { background: #f3a33c; }.wm-template-status-legend .is-others::before { background: #93a4b2; }
-.wm-template-status-legend .wm-tone-core { color: #4af5e6; }
-.wm-template-status-legend .wm-tone-network { color: #60a5fa; }
-.wm-template-status-legend .wm-tone-display { color: #34d399; }
-.wm-template-status-legend .wm-tone-usb { color: #c084fc; }
-.wm-template-status-legend .wm-tone-audio { color: #fbbf24; }
-.wm-template-status-legend .wm-tone-other { color: #6b7280; }
-.wm-template-stage-detail { padding: 16px; }.wm-template-stage-detail h3 { margin: 10px 0 3px; font-size: 1.05rem; }.wm-template-stage-detail p { margin: 0; color: var(--tr-muted); font-size: .75rem; line-height: 1.5; }.wm-template-stage-detail dl { display: grid; gap: 8px; margin: 16px 0 0; }.wm-template-stage-detail dl div { border-top: 1px solid var(--tr-border); padding-top: 8px; }.wm-template-stage-detail dt { color: #4af5e6; font-size: .62rem; }.wm-template-stage-detail dd { margin: 3px 0 0; color: var(--tr-muted); font-size: .7rem; line-height: 1.4; }
-.wm-template-cable-schedule { grid-column: 1 / -1; overflow: hidden; }.wm-template-cable-schedule summary { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; cursor: pointer; list-style: none; }.wm-template-cable-schedule summary::-webkit-details-marker { display: none; }.wm-template-cable-schedule summary > span { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 800; }.wm-template-cable-schedule summary svg { width: 15px; transition: transform .15s; }.wm-template-cable-schedule[open] summary svg { transform: rotate(180deg); }.wm-template-cable-schedule summary small { color: #ffc168; font-size: .68rem; }
-.wm-template-cable-help { display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--tr-border); padding: 8px 15px; color: var(--tr-muted); background: rgba(2,13,24,.3); font-size: .68rem; }.wm-template-cable-help svg { width: 14px; height: 14px; }
-.wm-template-workspace .wm-template-cable-table-wrap { overflow-x: auto; border-top: 1px solid var(--tr-border); }.wm-template-workspace .wm-template-cable-table { width: 100%; border-collapse: collapse; color: var(--wm-palette-ice); font-size: .7rem; }.wm-template-workspace .wm-template-cable-table th { padding: 8px 12px; color: var(--tr-muted); background: rgba(2,13,24,.45); }.wm-template-workspace .wm-template-cable-table td { border-top: 1px solid var(--tr-border); padding: 8px 12px; }.wm-template-workspace .wm-template-cable-table .wm-icon-button { width: 28px; height: 28px; }
-/* SVG block schematic diagram */
-.wm-schematic-svg { display: block; width: 100%; min-width: 600px; height: auto; }
-.wm-schematic-svg text.wm-schematic-stage-num { fill: rgba(74,245,230,.5); font-size: 9px; font-weight: 800; letter-spacing: .5px; }
-.wm-schematic-svg text.wm-schematic-lane-label { fill: rgba(237,246,255,.35); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
-.wm-schematic-svg text.wm-schematic-block-sku { fill: var(--wm-palette-ice); font-size: 9px; font-weight: 800; }
-.wm-schematic-svg text.wm-schematic-block-desc { fill: rgba(237,246,255,.55); font-size: 7.5px; }
-.wm-schematic-svg text.wm-schematic-block-qty { fill: #061e2e; font-size: 7px; font-weight: 800; }
-.wm-schematic-block { cursor: pointer; outline: none; }
-.wm-schematic-block:hover rect:nth-child(2) { filter: brightness(1.2); }
-.wm-schematic-block:focus-visible rect:nth-child(2) { stroke: #4af5e6; stroke-width: 2; }
-.wm-schematic-block.is-selected rect:nth-child(2) { filter: brightness(1.15); }
-
-/* Block schematic view switcher + Excalidraw reference diagram */
-.wm-excalidraw-wrap { grid-column: 1 / -1; padding: 14px; border-radius: 8px; background: var(--tr-panel); }.wm-excalidraw-svg { display: block; width: 100%; height: auto; min-width: 760px; }.wm-excalidraw-note { margin: 10px 2px 0; color: var(--tr-muted); font-size: .68rem; line-height: 1.5; }.wm-excalidraw-empty { display: grid; min-height: 200px; place-items: center; color: var(--tr-muted); font-size: .78rem; }
+.wm-template-connectivity { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; }
 /* Step-by-step guidance banner */
 .wm-equipment-row { min-height: 68px; display: grid; grid-template-columns: 26px minmax(180px, 1.35fr) minmax(140px, 1fr) 105px 90px 34px; align-items: center; gap: 12px; border-top: 1px solid rgba(126,157,182,.14); padding: 8px 13px; }.wm-equipment-row.is-excluded { opacity: .58; }.wm-equipment-row > input { width: 15px; height: 15px; accent-color: #4af5e6; }
 
@@ -1241,96 +1213,13 @@ html[data-wingman-route] .wm-vs-node-emphasis-compact {
 @media (max-width: 1100px) {
   .wm-template-header-row { align-items: flex-start; flex-direction: column; }
   .wm-template-header-actions { flex-wrap: wrap; }
-  .wm-template-connectivity, .wm-proposal-handoff { grid-template-columns: 1fr; }
-  .wm-template-cable-schedule { grid-column: auto; }}
+  .wm-template-connectivity, .wm-proposal-handoff { grid-template-columns: 1fr; }}
 
 @media (max-width: 760px) {
   .wm-template-tabs { overflow-x: auto; }
   .wm-template-tabs button { min-width: 96px; padding-inline: 10px; }
   .wm-equipment-row { grid-template-columns: 24px minmax(0, 1fr) 95px 34px; }.wm-equipment-row > .wm-status { display: none; }
   .wm-template-header-actions .wm-button { flex: 1 1 150px; }}
-
-.wm-template-cable-table span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  padding: 5px 9px;
-  font-size: 0.7rem;
-  font-weight: 850;
-  white-space: nowrap;
-}
-
-.wm-cable-video {
-  color: #7c2d12;
-  background: #ffedd5;
-}
-
-.wm-cable-network {
-  color: #1e3a8a;
-  background: #dbeafe;
-}
-
-.wm-cable-usb {
-  color: #581c87;
-  background: #f3e8ff;
-}
-
-.wm-cable-audio {
-  color: #14532d;
-  background: #dcfce7;
-}
-
-.wm-cable-control {
-  color: #164e63;
-  background: #cffafe;
-}
-
-.wm-cable-other {
-  color: #334155;
-  background: var(--wm-consistency-text);
-}
-
-.wm-template-cable-table-wrap {
-  overflow-x: auto;
-  padding: 0 20px 20px;
-}
-
-.wm-template-cable-table {
-  width: 100%;
-  min-width: 980px;
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.26);
-  border-radius: 18px;
-  background: var(--wm-consistency-text);
-}
-
-.wm-template-cable-table th {
-  padding: 10px 12px;
-  color: var(--wm-palette-ink);
-  background: #f1f5f9;
-  font-size: 0.72rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: left;
-}
-
-.wm-template-cable-table td {
-  border-top: 1px solid rgba(148, 163, 184, 0.22);
-  padding: 10px 12px;
-  color: #475569;
-  font-size: 0.78rem;
-  line-height: 1.38;
-  vertical-align: top;
-}
-
-.wm-template-cable-table td:first-child {
-  color: var(--wm-palette-ink);
-  font-weight: 800;
-}
 
 
 
@@ -6083,7 +5972,7 @@ body,
 #root {
   zoom: 1;
   transform: none;
-  scale: 1;
+  scale: none;
 }
 
 html {
@@ -6097,7 +5986,7 @@ html {
 #root > .wingman-shell, .wingman-shell, .wingman-shell.wingman-authority-shell, .wingman-authority-shell, .wingman-workspace, .wingman-app-main, .wingman-page-host {
   zoom: 1;
   transform: none;
-  scale: 1;
+  scale: none;
   transform-origin: top left;
 }
 
@@ -6116,7 +6005,7 @@ html {
   min-width: var(--wm-sidebar-width, 210px);
   max-width: var(--wm-sidebar-width, 210px);
   transform: none;
-  scale: 1;
+  scale: none;
   zoom: 1;
 }
 
@@ -6125,7 +6014,7 @@ main.wingman-app-main {
   min-width: 0;
   width: 100%;
   transform: none;
-  scale: 1;
+  scale: none;
   zoom: 1;
 }
 
@@ -10613,6 +10502,23 @@ a.wm-proof__provenance--verified:hover {
   color: #ffe8bd;
   background: rgba(94, 63, 12, 0.55);
   border-color: rgba(245, 165, 36, 0.55);
+}
+.compare-native-governance-evidence,
+.compare-native-governance-story {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: normal;
+  grid-column: 1 / -1;
 }
 .compare-product-info-card__facts .compare-native-governance-badge {
   margin-top: 0;

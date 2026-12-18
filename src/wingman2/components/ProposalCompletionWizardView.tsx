@@ -23,6 +23,7 @@ import { NeedsSiteSurveyFlag } from "./NeedsSiteSurveyFlag";
 import { DiscoveryConversationReview } from "./DiscoveryConversationReview";
 import { VerifyBeforeQuoteNote } from "./VerifyBeforeQuoteNote";
 import { CrmSharePanel } from "./CrmSharePanel";
+import { CopyFollowUpDraftButton } from "./CopyFollowUpDraftButton";
 import { SiteSurveyChecklist } from "./SiteSurveyChecklist";
 import { ProposalWallGate } from "./ProposalWallGate";
 import {
@@ -739,11 +740,23 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                   <FileText aria-hidden="true" />
                   Export discovery brief
                 </button>
+
+                <CopyFollowUpDraftButton
+                  project={{ ...project, proposal }}
+                  testId="proposal-copy-follow-up-draft"
+                />
               </div>
 
               {exportMessage ? (
                 <p className="wm-proposal-export-message">
                   {exportMessage}
+                </p>
+              ) : null}
+
+              {project.proposal?.stale ? (
+                <p className="wm-proposal-approval-note wm-proposal-approval-note--pending" role="status" data-proposal-stale="true">
+                  Readiness was stale because the brief or governed product data changed. Review and save this proposal to recompute it before issue.
+                  {project.proposal.staleReasons?.length ? ` ${project.proposal.staleReasons.join(" ")}` : ""}
                 </p>
               ) : null}
 
@@ -807,7 +820,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 <p className="wm-proposal-crm-intro">
                   Send this proposal to your CRM to create or update the opportunity record.
                 </p>
-                <CrmSharePanel project={project} />
+                <CrmSharePanel project={{ ...project, proposal }} />
               </div>
 
               <SiteSurveyChecklist project={project} />

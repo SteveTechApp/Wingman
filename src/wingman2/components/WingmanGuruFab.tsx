@@ -9,11 +9,12 @@ import {
 } from "react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { WingmanGuruLauncher } from "./WingmanGuruLauncher";
 
 type WingmanGuruFabProps = {
   open: boolean;
   visible?: boolean;
-  onClick: () => void;
+  onClick: (trigger?: HTMLButtonElement | null) => void;
   hasContextualTransfer?: boolean;
 };
 
@@ -34,7 +35,6 @@ type ActiveDrag = {
 const storageKey = "wingmanGuruPosition";
 const viewportInset = 12;
 const desktopClearance = 24;
-const compactClearance = 16;
 const dragThreshold = 3;
 const clickDelayMs = 230;
 
@@ -95,14 +95,8 @@ function defaultPosition(
   const rect = button?.getBoundingClientRect();
   const width = rect?.width || 78;
   const height = rect?.height || 78;
-  const narrowViewport =
-    typeof window.matchMedia === "function"
-      ? window.matchMedia("(max-width: 980px)").matches
-      : window.innerWidth <= 980;
-
   const clearance =
-    (narrowViewport ? compactClearance : desktopClearance) +
-    (includeSafeArea ? readSafeAreaBottom() : 0);
+    desktopClearance + (includeSafeArea ? readSafeAreaBottom() : 0);
 
   return {
     left: clamp(
@@ -351,7 +345,7 @@ export function WingmanGuruFab({
 
     clickTimerRef.current = window.setTimeout(() => {
       clickTimerRef.current = null;
-      onClick();
+      onClick(buttonRef.current);
     }, clickDelayMs);
   }
 
@@ -373,48 +367,25 @@ export function WingmanGuruFab({
 
   if (dismissed) return null;
   return createPortal(<>
-    <button
+    <WingmanGuruLauncher
       ref={buttonRef}
       id="wingman-guru-launcher"
-      type="button"
+      variant="floating"
       className="wingman-guru-fab"
+      open={open}
+      hasContextualTransfer={hasContextualTransfer}
       data-wingman-guru-launcher="true"
       data-wingman-guru-floating-active="true"
       data-wingman-guru-fab="true"
       data-open={open ? "true" : "false"}
       data-dragging={dragging ? "true" : "false"}
       data-context-transfer={hasContextualTransfer ? "true" : "false"}
-      aria-label={
-        hasContextualTransfer
-          ? "Open Guru technical assistant. Context is available."
-          : "Open Guru technical assistant"
-      }
-      aria-pressed={open ? "true" : "false"}
       style={style}
       title="Hold and drag Guru to move. Double-click to reset."
       onPointerDown={handlePointerDown}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
-    >
-      <span
-        className="wingman-guru-fab-motion"
-        aria-hidden="true"
-        style={{ willChange: "left, top, transform" }}
-      >
-        <span className="wingman-guru-fab-sweep" />
-        <span className="wingman-guru-fab-glow" />
-        <img
-          src="/wingman-guru-icon.png"
-          alt=""
-          className="wingman-guru-fab-image"
-          width={64}
-          height={64}
-          decoding="async"
-          loading="eager"
-          draggable={false}
-        />
-      </span>
-    </button>
+    />
     <button ref={dismissRef} type="button" className="wingman-guru-dismiss" aria-label="Dismiss Guru icon" title="Hide Guru for this session" onClick={() => {
       if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
       activeDragRef.current = null;

@@ -45,46 +45,42 @@ test.describe("Proposal export validation", () => {
     expect(bodyText.length).toBeGreaterThan(20);
   });
 
-  test("verify before quote appears on compare page", async ({ page }) => {
+  test("compare page accepts brand and SKU input", async ({ page }) => {
     await navigate(page, "/compare");
 
-    // Enter brand and SKU to trigger results
-    const brandInput = page.locator("input, [role='combobox']").first();
-    if ((await brandInput.count()) > 0) {
-      await brandInput.fill("Crestron").catch(() => {});
-    }
+    const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
+    await expect(brandInput).toBeVisible();
+    await brandInput.fill("Crestron");
+    await expect(brandInput).toHaveValue("Crestron");
 
-    const skuInputs = page.locator("input[type='text']");
-    if ((await skuInputs.count()) >= 2) {
-      await skuInputs.nth(1).fill("DM-MD8X8").catch(() => {});
-    }
+    const skuInput = page.getByRole("combobox", { name: "Competitor SKU", exact: true });
+    await expect(skuInput).toBeVisible();
+    await skuInput.fill("DM-MD8X8-UNKNOWN");
+    await expect(skuInput).toHaveValue("DM-MD8X8-UNKNOWN");
 
-    // Find and click compare
-    const compareBtn = page.locator("button").filter({ hasText: /Compare|Submit/i }).first();
-    if ((await compareBtn.count()) > 0) {
-      const disabled = await compareBtn.isDisabled().catch(() => true);
-      if (!disabled) {
-        await compareBtn.click().catch(() => {});
-        await page.waitForTimeout(2000);
-      }
-    }
+    const compareButton = page.getByTestId("compare-submit");
+    await expect(compareButton).toBeEnabled();
+    await compareButton.click();
+    await expect(page.getByTestId("compare-result")).toBeVisible({ timeout: 15_000 });
 
     const bodyText = await page.locator("body").innerText().catch(() => "");
-    const hasVerify = /verify before quot|Verify before/i.test(bodyText);
-    // Non-fatal: disclaimer may appear only after results render
     expect(bodyText.length).toBeGreaterThan(20);
   });
 
-  test("sidebar navigation in discovery page works", async ({ page }) => {
+  test("navigation menu opens and exposes route links", async ({ page }) => {
     await page.goto(`${BASE}`);
-    await page.waitForTimeout(2000);
+    await page.waitForLoadState("networkidle");
     await page.evaluate(() => { try { localStorage.clear(); } catch (_) {} });
     await page.reload();
-    await page.waitForTimeout(2000);
+    await page.waitForLoadState("networkidle");
 
-    // Find sidebar links
-    const sidebarLinks = page.locator("aside a, nav a, [class*='sidebar'] a, [class*='nav'] a");
-    const count = await sidebarLinks.count();
-    expect(count).toBeGreaterThanOrEqual(1);
+    const navToggle = page.getByRole("button", { name: "Open Wingman navigation" });
+    if (await navToggle.isVisible().catch(() => false)) {
+      await navToggle.click();
+    }
+
+    const navigation = page.getByRole("navigation", { name: "Wingman navigation" });
+    await expect(navigation).toBeVisible();
+    await expect(navigation.locator("a.wingman-nav-link").first()).toBeVisible();
   });
 });

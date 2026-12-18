@@ -147,9 +147,18 @@ html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options .
   margin: 0;
 }
 
+html[data-wingman-route="discovery"] .wm-discovery-market-entry__template-browser {
+  padding-top: 14px;
+  border-top: 1px solid rgba(93, 230, 237, .18);
+}
+
 @media (min-width: 761px) {
   html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options[data-template-first] {
     grid-template-columns: minmax(240px, 420px) max-content;
+  }
+
+  html[data-wingman-route="discovery"] .wm-discovery-market-entry__start-options[data-room-questions-first] {
+    grid-template-columns: max-content max-content;
   }
 }
 
@@ -178,8 +187,7 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview {
   color: var(--wm-ref-text);
 }
 
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__back,
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__design-link {
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -205,8 +213,7 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview :is(button, 
   outline-offset: 4px;
 }
 
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__back:hover,
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__design-link:hover {
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__back:hover {
   text-decoration: underline;
 }
 
@@ -246,6 +253,32 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview__design-name
   line-height: 1.45;
 }
 
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs legend {
+  margin-bottom: 6px;
+  color: var(--wm-ref-copy);
+  font-size: 0.85rem;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__designs input {
+  margin-top: 2px;
+}
+
 html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions {
   display: flex;
   flex-wrap: wrap;
@@ -254,11 +287,12 @@ html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions {
   margin: 22px 0 10px;
 }
 
-html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions button {
+html[data-wingman-route="discovery"] .wm-discovery-template-preview__actions :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
+  text-decoration: none;
 }
 
 html[data-wingman-route="discovery"] .wm-discovery-template-preview__next-step {
