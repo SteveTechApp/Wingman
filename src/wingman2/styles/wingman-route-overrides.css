@@ -10503,6 +10503,23 @@ a.wm-proof__provenance--verified:hover {
   background: rgba(94, 63, 12, 0.55);
   border-color: rgba(245, 165, 36, 0.55);
 }
+.compare-native-governance-evidence,
+.compare-native-governance-story {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: normal;
+  grid-column: 1 / -1;
+}
 .compare-product-info-card__facts .compare-native-governance-badge {
   margin-top: 0;
   white-space: normal;

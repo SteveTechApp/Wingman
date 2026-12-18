@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.9.0",
   "type": "module",
-  "engines": { "node": ">=22.6.0" },
+  "engines": {
+    "node": ">=22.6.0"
+  },
   "packageManager": "npm@11.12.1",
   "scripts": {
     "postinstall": "node tools/setup-git-hooks.mjs",
@@ -20,14 +22,14 @@
     "build": "vite build && npm run check:tailwind-build",
     "build:prepare-data": "npm run data:canonical-products && npm run data:product-intelligence-index",
     "check:av-decisions": "node tools/check-av-decision-evidence.mjs",
-"check:app-page-style": "node tools/check-app-page-style-consistency.mjs",
-"check:compare-atlona-extender": "node tools/check-compare-atlona-extender-gate.mjs",
-"check:compare-battle-card-alignment": "node tools/check-compare-battle-card-alignment.mjs",
-"check:compare-decision-workflow": "node tools/check-compare-decision-workflow.mjs",
-"check:focused-product-classifications": "node tools/check-focused-product-classifications.mjs",
-"check:mx0402-mst-resolution": "node tools/check-mx0402-mst-resolution.mjs",
-"check:trusted-tester-pack": "node tools/check-trusted-tester-pack.mjs",
-"check:visual-studio-react-flow": "node tools/check-visual-studio-react-flow-foundation.mjs",
+    "check:app-page-style": "node tools/check-app-page-style-consistency.mjs",
+    "check:compare-atlona-extender": "node tools/check-compare-atlona-extender-gate.mjs",
+    "check:compare-battle-card-alignment": "node tools/check-compare-battle-card-alignment.mjs",
+    "check:compare-decision-workflow": "node tools/check-compare-decision-workflow.mjs",
+    "check:focused-product-classifications": "node tools/check-focused-product-classifications.mjs",
+    "check:mx0402-mst-resolution": "node tools/check-mx0402-mst-resolution.mjs",
+    "check:trusted-tester-pack": "node tools/check-trusted-tester-pack.mjs",
+    "check:visual-studio-react-flow": "node tools/check-visual-studio-react-flow-foundation.mjs",
     "check:browser": "node tools/browser-smoke-check.mjs",
     "readings:freeze": "node tools/freeze-browser-readings.mjs",
     "check:call-cards": "node tools/check-product-positioning-cards.mjs",
@@ -327,7 +329,7 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^5.6.3",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.3.5",
+    "vite": "^8.4.4",
     "vitest": "^4.1.12"
   },
   "overrides": {
