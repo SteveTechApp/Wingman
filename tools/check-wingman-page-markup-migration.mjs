@@ -60,7 +60,10 @@ const pageContracts = {
     },
   },
   "src/wingman2/pages/DashboardPage.tsx": {
-    sources: ["src/wingman2/pages/DashboardPage.tsx"],
+    sources: [
+      "src/wingman2/pages/DashboardPage.tsx",
+      "src/wingman2/components/ProjectNextBestAction.tsx",
+    ],
     tokens: {
       page: ["wm-reference-dashboard"],
       card: [
