@@ -7,7 +7,6 @@
  * has drifted. It is deterministic and side-effect free so it can run on load,
  * after a product correction and in tests.
  */
-import governedProfilesFile from "../../../data/governance/wyrestorm-technical-profiles.json";
 import { PRODUCT_DATA_MANIFEST, productDataManifestHash } from "./productDataRevision";
 import { sha256Hex } from "./sha256";
 import type { StoredProject } from "../data/projectStore";
@@ -41,31 +40,17 @@ function stable(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
-function governedProfilesPayload() {
-  const source = governedProfilesFile as unknown as {
-    version?: unknown;
-    profiles?: unknown;
-  };
-  const profiles = Array.isArray(source.profiles) ? source.profiles : [];
-  const sorted = [...profiles].sort((a, b) => {
-    const left = String((a as Record<string, unknown>)?.sku ?? "");
-    const right = String((b as Record<string, unknown>)?.sku ?? "");
-    return left.localeCompare(right);
-  });
-  return { version: source.version ?? null, profiles: sorted };
-}
-
 let cachedProductDataVersion: string | null = null;
 
 /**
  * The governed product-data version: the tracked product-data manifest plus the
- * governed technical profiles, which the manifest does not cover. Any port,
+ * governed technical profiles digest recorded in that manifest. Any port,
  * power, lifecycle or profile change moves this value.
  */
 export function governedProductDataVersion(): string {
   if (cachedProductDataVersion) return cachedProductDataVersion;
   const manifestPart = productDataManifestHash().slice(0, 12);
-  const profilePart = sha256Hex(stable(governedProfilesPayload())).slice(0, 12);
+  const profilePart = (PRODUCT_DATA_MANIFEST.governance?.contentDigest ?? "").slice(0, 12);
   cachedProductDataVersion = `pd1-${manifestPart}-${profilePart}`;
   return cachedProductDataVersion;
 }
@@ -275,8 +260,6 @@ export function governedProductDataVersionParts() {
   return {
     manifestHashShort: productDataManifestHash().slice(0, 12),
     schemaVersion: PRODUCT_DATA_MANIFEST.schemaVersion,
-    profileCount: Array.isArray((governedProfilesFile as unknown as { profiles?: unknown[] }).profiles)
-      ? (governedProfilesFile as unknown as { profiles: unknown[] }).profiles.length
-      : 0,
+    profileCount: PRODUCT_DATA_MANIFEST.governance?.profileCount ?? 0,
   };
 }

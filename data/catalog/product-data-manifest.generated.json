@@ -74,5 +74,10 @@
     "competitor": 353,
     "competitorApproved": 298,
     "competitorManufacturers": 28
+  },
+  "governance": {
+    "version": 13,
+    "profileCount": 220,
+    "contentDigest": "29b7e789f9e4230869fb07b2ed40cbaa7219eb8c1135cfab1ff10142a0fc6837"
   }
 }

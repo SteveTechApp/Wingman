@@ -438,7 +438,9 @@ function buildRecommendationConnectionPlans(
   const kinds = new Set(design.slots.map((slot) => slot.kind));
   const plans: RecommendationConnectionPlan[] = [];
   const usbService = recommendationUsbService(brief);
-  const avoipServices = ["video", "av-over-ip", ...(usbService ? [usbService] : [])];
+  // USB 3.x peripherals need a separate qualified path, not a USB 3 service on
+  // the NetworkHD video stream; USB 2 and KVM still validate on the endpoints.
+  const avoipServices = ["video", "av-over-ip", ...(usbService && usbService !== "usb-3" ? [usbService] : [])];
   const switchingKind: SystemSlotKind | undefined = kinds.has("matrix")
     ? "matrix"
     : kinds.has("presentation-core")

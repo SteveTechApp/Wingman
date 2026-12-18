@@ -27,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadRoutedIoEvidence } from "./lib/routed-io-evidence.mjs";
+import { GOVERNANCE_PROFILES_SOURCE, governanceManifestDriftErrors } from "./lib/governance-profile-digest.mjs";
 import { loadFullProductRecords } from "./lib/wingman-product-index-records.mjs";
 import {
   materialiseTechnologyProfiles,
@@ -160,6 +161,16 @@ export function checkGeneratedManifestDrift(rootDir = REPO_ROOT) {
     }
     if (manifest) {
       errors.push(...dataManifestDriftErrors(manifest, (file) => readText(rootDir, file), expectedDataManifestSources(rootDir)));
+      const governanceText = readText(rootDir, GOVERNANCE_PROFILES_SOURCE);
+      if (governanceText === null) {
+        errors.push(`${GOVERNANCE_PROFILES_SOURCE} is missing from the tree`);
+      } else {
+        try {
+          errors.push(...governanceManifestDriftErrors(manifest.governance, JSON.parse(governanceText)));
+        } catch (error) {
+          errors.push(`${GOVERNANCE_PROFILES_SOURCE} is not valid JSON: ${error.message}`);
+        }
+      }
     }
   }
 
