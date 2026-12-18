@@ -73,6 +73,8 @@ export type ScoredCandidate = {
   blockers: string[];
   dependencies: string[];
   outcomeLabel: string;
+  /** Evidence or fixes that would raise this verdict (empty for GOOD MATCH). */
+  raiseVerdict?: string[];
   requirements?: RigorousMatch["decision"]["requirements"];
   necessaryCoverage?: RigorousMatch["decision"]["necessaryCoverage"];
   evidenceCompleteness?: number;

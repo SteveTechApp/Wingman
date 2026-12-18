@@ -22,9 +22,94 @@
       "reason": "Generic active optical HDMI cable family retained for catalogue, compatibility and BOM use; not a lead product story."
     },
     {
+      "sku": "EXP-HDMI-DVI",
+      "classification": "cable",
+      "reason": "Passive DVI/HDMI adapter retained for catalogue, compatibility and BOM use; not a lead product story."
+    },
+    {
+      "sku": "EXP-HDMI-USBC",
+      "classification": "cable",
+      "reason": "Passive USB-C to HDMI adapter retained for catalogue, compatibility and BOM use; not a lead product story."
+    },
+    {
+      "sku": "EXP-HDMI-VGA",
+      "classification": "cable",
+      "reason": "VGA to HDMI adapter retained for catalogue, compatibility and BOM use; not a lead product story."
+    },
+    {
+      "sku": "IDB-CBL-SPINE",
+      "classification": "cable",
+      "reason": "In-desk connectivity cable spine part retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "IDB-HDMI-C",
+      "classification": "accessory",
+      "reason": "In-desk pass-through socket module retained for configuring IDB units; not a lead product story."
+    },
+    {
+      "sku": "IDB-K2-C",
+      "classification": "accessory",
+      "reason": "In-desk plate adaptor for smaller socket modules retained for configuring IDB units; not a lead product story."
+    },
+    {
+      "sku": "IDB-PWR-SCH",
+      "classification": "power-supply",
+      "reason": "IDB mains power module retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "IDB-PWR-UK",
+      "classification": "power-supply",
+      "reason": "IDB mains power module retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "IDB-RJ45-C",
+      "classification": "accessory",
+      "reason": "In-desk RJ45 pass-through socket module retained for configuring IDB units; not a lead product story."
+    },
+    {
       "sku": "NHD-124-RACK-1U",
       "classification": "rack",
       "reason": "Rack accessory dependency retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "NHD-140-RACK-1U",
+      "classification": "rack",
+      "reason": "Rack accessory dependency retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "NHD-RACK4-BLK",
+      "classification": "rack",
+      "reason": "Rack mounting accessory retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "PSU-20V-6A-BOX",
+      "classification": "power-supply",
+      "reason": "Replacement power supply dependency retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "PSU-20V-6A-WP",
+      "classification": "power-supply",
+      "reason": "Replacement power supply dependency retained for catalogue and BOM use; not a lead product story."
+    },
+    {
+      "sku": "SR-10G-MM-SFPP",
+      "classification": "dependency",
+      "reason": "10G multimode SFP+ transceiver dependency retained for network links and BOM use; not a lead product story."
+    },
+    {
+      "sku": "SR-1G-MM-SFP",
+      "classification": "dependency",
+      "reason": "1G multimode SFP transceiver dependency retained for network links and BOM use; not a lead product story."
+    },
+    {
+      "sku": "TX-SCL-HDBT",
+      "classification": "dependency",
+      "reason": "MX-1616-SCL HDBaseT output card dependency retained for matrix configuration and BOM use; not a standalone lead product story."
+    },
+    {
+      "sku": "TX-SCL-HDMI",
+      "classification": "dependency",
+      "reason": "MX-1616-SCL HDMI output card dependency retained for matrix configuration and BOM use; not a standalone lead product story."
     }
   ]
 }

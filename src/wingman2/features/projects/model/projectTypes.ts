@@ -2,6 +2,7 @@ import type { MultiSkuCompetitorAnalysis } from "../../../lib/documentIngest/mul
 import type { ProjectTopology } from "../../../lib/projectTopology";
 import type { VisualDesign } from "../../../lib/visualDesign";
 import type { RoomDecision } from "../../../lib/roomBrief";
+import type { ResultRevisionLock, RevisionDriftKind } from "../../../lib/resultRevisionLock";
 import type { StatusVariant } from "../../../types";
 
 export type ProjectStage =
@@ -257,6 +258,14 @@ export type StoredProjectProposal = {
   validationNotes?: string[];
   visualBlocks?: StoredProposalVisualBlock[];
   readinessScore?: number;
+  /** Inputs the readiness score and proposal were built from. */
+  readinessRevision?: ResultRevisionLock;
+  /** Inputs the current approval was granted against. */
+  approvalRevision?: ResultRevisionLock;
+  /** True when the brief or governed product data moved after this result was saved. */
+  stale?: boolean;
+  staleKinds?: RevisionDriftKind[];
+  staleReasons?: string[];
   verification?: StoredProposalVerification;
   applicationProposal?: StoredApplicationProposal;
   surveyAcceptanceCriteria?: string[];
@@ -337,6 +346,8 @@ export type StoredDesignProposalRevision = {
   schemaVersion: 1;
   revisionId: string;
   contentHash: string;
+  /** Brief and governed product-data inputs this revision was compiled from. */
+  sourceRevision?: ResultRevisionLock;
   projectId: string;
   projectName: string;
   compiledAt: string;
@@ -586,6 +597,11 @@ export type StoredRecommendationEvidence = {
   quoteSafetyMessage: string;
   confidence: "high" | "medium" | "low";
   nextBestQuestion?: string;
+  /** Brief and governed product-data inputs this evidence was built from. */
+  inputRevision?: ResultRevisionLock;
+  stale?: boolean;
+  staleKinds?: RevisionDriftKind[];
+  staleReasons?: string[];
 };
 
 export type LocalProjectStorageMode = {

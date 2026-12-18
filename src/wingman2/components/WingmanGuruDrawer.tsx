@@ -13,6 +13,7 @@ import {
   getProductAssurance,
   productCanAppearInRecommendation,
 } from "../lib/productAssurance";
+import { answerCombinationQuestion, combinationGuidanceLines } from "../lib/guruSolutionGuidance";
 
 export type GuruActivityContext = {
   route: string;
@@ -623,32 +624,29 @@ function detectDistanceMetres(question: string) {
 function hdbasetReceiverByDistance(distance: number | null) {
   if (distance === null) {
     return {
-      sku: "RX-35 or RX-70 family",
+      sku: "RX-500 or RX-700",
       reason: "distance has not been confirmed yet",
-      caution: "Select the receiver by required transmission distance and confirmed resolution.",
+      caution: "Select the receiver by confirmed distance, resolution and transmitter pairing: RX-500 covers 35 m at 4K / 70 m at 1080p, and RX-700 covers up to 100 m.",
     };
   }
-
   if (distance <= 35) {
     return {
-      sku: "RX-35 family",
-      reason: `the stated distance is ${distance}m, so the shorter-distance HDBaseT receiver path should be considered first`,
-      caution: "Confirm the exact RX-35 SKU against resolution, scaling, audio, and control needs.",
+      sku: "RX-500",
+      reason: `the stated distance is ${distance}m, so RX-500 (35 m at 4K, 70 m at 1080p) fits the run`,
+      caution: "Confirm the transmitter pairing, 4K60 4:2:0 support, USB needs and cable grade before customer issue.",
     };
   }
-
-  if (distance <= 70) {
+  if (distance <= 100) {
     return {
-      sku: "RX-70 family",
-      reason: `the stated distance is ${distance}m, so the longer-distance HDBaseT receiver path is the safer choice`,
-      caution: "Confirm the exact RX-70 SKU against resolution, scaling, audio, and control needs.",
+      sku: "RX-700",
+      reason: `the stated distance is ${distance}m, so the 100 m-capable RX-700 is the receiver path`,
+      caution: "Confirm the transmitter pairing, DSC/4K60 4:2:0 support, USB needs and cable grade before customer issue.",
     };
   }
-
   return {
-    sku: "RX-70 family or a longer-distance HDBaseT path",
-    reason: `the stated distance is ${distance}m, which may exceed some receiver/cable combinations`,
-    caution: "Confirm cable grade, resolution, and whether a 100m-capable HDBaseT receiver/path is required.",
+    sku: "RX-700 (100 m maximum)",
+    reason: `the stated distance is ${distance}m, which exceeds the 100 m reach of active WyreStorm HDBaseT receivers`,
+    caution: "Confirm the cable route and whether a fiber extender or a different topology is required for this distance.",
   };
 }
 
@@ -959,6 +957,7 @@ function answerProductQuestion(question: string, products: ProductEntry[]) {
   const lines = usefulLines(product);
   const voiceLines = salesVoiceLines(product, question);
   const assurance = getProductAssurance(product.sku);
+  const guidanceLines = combinationGuidanceLines(product.sku, products, question);
 
   return [
     `${product.sku} - ${product.title}`,
@@ -973,6 +972,7 @@ function answerProductQuestion(question: string, products: ProductEntry[]) {
     "",
     lines.length ? "Useful product notes:" : "I found the product but the local index does not expose detailed notes for it yet.",
     ...lines.map((line) => `- ${line}`),
+    ...(guidanceLines.length ? ["", "How it combines in a system:", ...guidanceLines] : []),
     "",
     "Next qualification:",
     "- What is the room/application?",
@@ -1030,8 +1030,9 @@ function answerHdmiUsbExtenderIntent(question: string) {
       `- If the requirement later becomes video-only, select the HDBaseT receiver family by distance: ${distanceChoice.sku}.`,
       "",
       "Likely WyreStorm paths to check first:",
-      "- SW-130-TX-UK / SW-130-TX-US with RX-500 for shorter USB-required runs or RX-700 for the longer SW-130 receive path.",
-      "- SW-120-TX3 family with RX3-100 where a higher-performance HDBaseT 3.0 style transmitter/receiver path is more appropriate.",
+      "- SW-130-TX-UK with RX-700 for runs up to 100 m, or RX-500 for shorter runs within 35 m at 4K / 70 m at 1080p.",
+      "- SW-120-TX3 or SW-120-TX3-UK with RX3-100 for an HDBaseT 3.0 path with HDMI + USB-C switching and USB extension (up to 100 m on Cat6A).",
+      "- TX-35-IW-KVM or TX-35-IWC-KVM with RX-35-POH for an in-wall HDMI/USB-C plus USB control link up to 35 m.",
       "",
       "Only consider a separate USB extender path when:",
       "- The HDMI transport product does not support the required USB behaviour.",
@@ -1056,8 +1057,9 @@ function answerHdmiUsbExtenderIntent(question: string) {
     "- If USB transport is important for camera, speakerphone, touch, keyboard, mouse, or BYOD, the product must explicitly support USB transport.",
     "",
     "Likely WyreStorm paths to check first:",
-    "- SW-130-TX-UK / SW-130-TX-US with RX-500 for shorter USB-required runs or RX-700 for the longer SW-130 receive path.",
-    "- SW-120-TX3 family with RX3-100 for a higher-performance HDBaseT 3.0 style transmitter/receiver path.",
+    "- SW-130-TX-UK with RX-700 for runs up to 100 m, or RX-500 for shorter runs within 35 m at 4K / 70 m at 1080p.",
+    "- SW-120-TX3 or SW-120-TX3-UK with RX3-100 for an HDBaseT 3.0 path with HDMI + USB-C switching and USB extension (up to 100 m on Cat6A).",
+    "- TX-35-IW-KVM or TX-35-IWC-KVM with RX-35-POH for an in-wall HDMI/USB-C plus USB control link up to 35 m.",
     "",
     "Only consider a separate USB extender path when:",
     "- The selected HDMI extender does not carry the required USB.",
@@ -1461,18 +1463,23 @@ async function answerQuestion(
     return answerCompareProductManagerQuestion(question, products, compareContext || question);
   }
 
-  const glossaryAnswer = answerGlossary(question);
-
-  if (glossaryAnswer) {
-    return glossaryAnswer;
-  }
-
   if (skus.length) {
     const skuAnswer = answerProductQuestion(question, products);
 
     if (skuAnswer) {
       return skuAnswer;
     }
+  }
+
+  // A named product or combination question must beat an acronym glossary
+  // match inside its SKU (for example "TX" in SW-640L-TX-W).
+  const combinationAnswer = answerCombinationQuestion(question, products);
+  if (combinationAnswer) return combinationAnswer;
+
+  const glossaryAnswer = answerGlossary(question);
+
+  if (glossaryAnswer) {
+    return glossaryAnswer;
   }
 
   const applicationAnswer = answerApplication(question);
@@ -1483,11 +1490,7 @@ async function answerQuestion(
 
 
   const hdmiUsbExtenderAnswer = answerHdmiUsbExtenderIntent(question);
-
-  if (hdmiUsbExtenderAnswer) {
-    return hdmiUsbExtenderAnswer;
-  }
-
+  if (hdmiUsbExtenderAnswer) return hdmiUsbExtenderAnswer;
   const productSearchAnswer = answerFromSearch(question, products);
 
   if (productSearchAnswer) {
@@ -1499,7 +1502,8 @@ async function answerQuestion(
 
 
 function compactLiveAnswer(content: string, question: string) {
-  if (/\b(detail|detailed|engineering|technical|full explanation|expand)\b/i.test(question)) {
+  if (/\b(detail|detailed|engineering|technical|full explanation|expand)\b/i.test(question)
+    || /Documented WyreStorm combination guidance|How it combines in a system:/.test(content)) {
     return content;
   }
 
@@ -1601,6 +1605,59 @@ export function WingmanGuruDrawer({
   useEffect(() => {
     if (drawerRef.current) drawerRef.current.inert = !open;
   }, [open, portalReady]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const drawer = drawerRef.current;
+      if (!drawer) return;
+
+      const focusable = Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter(
+        (element) =>
+          !element.hidden &&
+          element.getAttribute("aria-hidden") !== "true" &&
+          element.getClientRects().length > 0,
+      );
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey) {
+        if (active === first || !drawer.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !drawer.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, [onClose, open]);
 
   useEffect(() => {
     if (!open) {
@@ -1745,6 +1802,9 @@ export function WingmanGuruDrawer({
         className="wingman-guru-drawer"
         data-wingman-guru-drawer="true"
         data-open={open ? "true" : "false"}
+        role="dialog"
+        aria-modal={open ? "true" : undefined}
+        aria-label="Guru technical assistant"
         aria-hidden={!open}
       >
                 <header className="wingman-guru-drawer-header">

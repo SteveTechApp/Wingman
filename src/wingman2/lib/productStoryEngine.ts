@@ -811,7 +811,7 @@ function familyRelationship(product: ProductSpec, role: ProductRole): string {
   }
 
   if (/^SW-?6/.test(sku) || (role === "presentation" && /^SW/.test(sku))) {
-    return "Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.";
+    return "Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640L-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.";
   }
 
   if (role === "presentation") {

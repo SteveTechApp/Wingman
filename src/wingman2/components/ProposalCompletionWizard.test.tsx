@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import {
   readProjectStore,
@@ -927,6 +927,71 @@ function exactFiguresBrief(): StoredDiscoveryBrief {
     const infraLink = screen.getByRole("link", { name: /Edit Infrastructure in Discovery/ });
     expect(infraLink.textContent).toContain("47 m video");
     expect(infraLink.textContent).toContain("7 m USB");
+  });
+
+  it("copies a follow-up draft from the proposal export actions", async () => {
+    seedActiveProject();
+    const current = readProjectStore().projects.find(
+      (project) => project.id === "acme-hq-boardroom",
+    )!;
+    upsertStoredProject({
+      ...current,
+      discoveryBrief: {
+        capturedPercent: 88,
+        roomModel: { application: "Meeting room / boardroom", contactName: "Jane" },
+        roomDecision: {
+          archetype: "meeting-single",
+          roomType: "Meeting room, single screen",
+          summary: "A larger meeting room with one shared display and a joined call.",
+          requirements: [
+            {
+              key: "display",
+              label: "One display",
+              quantity: "one large screen",
+              because: "one shared screen serves the whole room.",
+              askedBy: "What is the approximate room or system scale?",
+            },
+          ],
+          verifyOnSite: ["Viewing distance and screen size from the furthest seat."],
+          assumptions: [],
+          changesIf: [],
+          market: "",
+          questionsAsked: 2,
+          unresolved: [],
+          displayCount: 1,
+        },
+        missingInformation: [
+          "Confirm the exact number of repeater screens before finalising equipment quantities.",
+        ],
+      },
+      productSelections: [
+        { sku: "SW-620-TX-W", title: "Presentation switcher", quantity: 1 },
+      ],
+    });
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    renderWizard();
+    fireEvent.click(screen.getByRole("button", { name: /Review and export/ }));
+
+    const button = screen.getByTestId("proposal-copy-follow-up-draft");
+    expect(button.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(button);
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const draft = writeText.mock.calls[0][0] as string;
+    expect(draft).toContain("Meeting room, single screen");
+    expect(draft).toContain("SW-620-TX-W");
+    expect(draft).toContain(
+      "- Can you confirm viewing distance and screen size from the furthest seat?",
+    );
+    expect(draft).toContain(
+      "- Can you confirm the exact number of repeater screens before finalising equipment quantities?",
+    );
+    expect(draft).toContain("Next step");
   });
 
   it("blocks export with a chain-specific message when a TX has no matching RX in the BOM", () => {

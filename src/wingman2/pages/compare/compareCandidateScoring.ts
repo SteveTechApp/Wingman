@@ -46,10 +46,16 @@ export function applyCompareEquivalenceGuards(candidate: ScoredCandidate, profil
     || /^MX|^SW/.test(candidate.product.sku);
 
   if (isHdbasetExtenderProfile && changesArchitecture) {
+    const architectureGap = "The competitor product is a point-to-point HDBaseT extender kit. This WyreStorm product changes the system architecture because it adds presentation switching rather than simply replacing the extender path.";
     return {
       ...candidate,
       score: Math.min(candidate.score, 54),
       verdict: "ARCHITECTURE ALTERNATIVE",
+      raiseVerdict: uniqueSkuOptions([
+        ...(candidate.raiseVerdict ?? []),
+        "Agree the architecture change from a point-to-point extender to a switching-led room design.",
+        "Resolve or explain this difference: " + architectureGap,
+      ]).slice(0, 4),
       matched: uniqueSkuOptions([
         ...candidate.matched,
         "ARCHITECTURE ALTERNATIVE: this WyreStorm option changes the room design rather than replacing the point-to-point HDBaseT extender path.",
@@ -461,11 +467,25 @@ export function scoreProduct(profile: CompetitorProfile, product: WyreStormProdu
   const boundedScore = competitorClassUnknown ? Math.min(38, Math.max(0, score)) : Math.max(0, Math.min(100, score));
   const verdict: Verdict = boundedScore >= 72 ? "GOOD MATCH" : boundedScore >= 42 ? "PARTIAL MATCH" : "NO MATCH";
   const requiredDependencies = candidateRequiredDependencies(product, profile);
+  const raiseVerdict = verdict === "GOOD MATCH"
+    ? []
+    : uniqueSkuOptions([
+        ...blockers.slice(0, 2).map((item) => `Resolve this blocking difference: ${item}`),
+        ...gaps.slice(0, 2).map((item) => `Resolve or explain this difference: ${item}`),
+        ...checks.slice(0, 2).map((item) => `Confirm: ${item}`),
+        ...unknowns.slice(0, 2).map((item) => `Confirm: ${item}`),
+      ]).slice(0, 4);
+  const effectiveRaiseVerdict = raiseVerdict.length
+    ? raiseVerdict
+    : verdict === "GOOD MATCH"
+      ? []
+      : ["Resolve the remaining differences before treating this as a like-for-like match."];
 
   const candidate = applyCompareEquivalenceGuards({
     product,
     score: boundedScore,
     verdict,
+    raiseVerdict: effectiveRaiseVerdict,
     matched: uniqueSkuOptions(matched),
     checks: uniqueSkuOptions(checks),
     gaps: uniqueSkuOptions(gaps),

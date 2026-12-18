@@ -14,6 +14,6 @@ export async function compileRecommendedDesignProject(project: StoredProject, br
     const family = String(product.family ?? product.category ?? "");
     return [{ sku: candidate.sku, title, family: family || undefined, category: slot.label, quantity: slot.quantity, status: "recommended" as const, source: "Design Project recommendation", evidence: candidate.reasons ?? [] }];
   });
-  const enrichedBrief: StoredDiscoveryBrief = { ...brief, inference: { ...(brief.inference ?? {}), architecture: boundary.design.architecture }, recommendationEvidence: buildDiscoveryRecommendationEvidence(brief) };
+  const enrichedBrief: StoredDiscoveryBrief = { ...brief, inference: { ...(brief.inference ?? {}), architecture: boundary.design.architecture }, recommendationEvidence: buildDiscoveryRecommendationEvidence(brief, project) };
   return compileDesignProject({ ...project, discoveryBrief: enrichedBrief, recommendationEvidence: enrichedBrief.recommendationEvidence, productSelections: selections }, compiledAt);
 }

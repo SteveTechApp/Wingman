@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { readStorySourceText } from "./lib/story-source-files.mjs";
 
 const decisionsPath = "data/wyrestorm-lifecycle-manual-decisions.json";
-const productStoriesPath = "src/wingman2/data/productStories.ts";
 const backlogPath = "docs/product-story-coverage-backlog.md";
 
 const decisions = JSON.parse(readFileSync(decisionsPath, "utf8").replace(/^\uFEFF/, ""));
@@ -18,7 +18,7 @@ if (keep.includes("SW-0X01-8K") || doNotUse.includes("SW-0X01-8K")) {
   throw new Error("SW-0X01-8K is a shared page reference, not a catalogue SKU; use EXP-SW-0201-8K and EXP-SW-0401-8K.");
 }
 
-const productStories = readFileSync(productStoriesPath, "utf8").toUpperCase();
+const productStories = readStorySourceText().toUpperCase();
 // Match whole SKU-shaped tokens rather than raw substrings - a naive
 // `.includes()` check flags false positives whenever a do-not-use SKU is a
 // dash-separated prefix of a different, legitimately storied SKU (e.g.

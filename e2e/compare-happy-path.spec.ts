@@ -30,60 +30,44 @@ test.describe("Compare workflow", () => {
   });
 
   test("compare page renders with brand selector", async ({ page }) => {
-    // Verify the compare page loaded — the page may use different selectors
-    // Use .first() to avoid strict mode violations from nested elements
-    await expect(page.locator('main, [data-wingman-page], [class*="compare"]').first()).toBeVisible({ timeout: 15_000 });
-
-    // Should have a manufacturer/brand selector
-    const brandSelector = page.locator('select, [role="listbox"], [data-wingman-compare-brand], [class*="brand"]');
-    const hasBrandSelector = await brandSelector.count();
-    expect(hasBrandSelector).toBeGreaterThanOrEqual(0); // Page loaded
+    await expect(page.locator('[data-wingman-page="compare"]')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("combobox", { name: "Manufacturer", exact: true })).toBeVisible();
   });
 
   test("compare page shows competitor input area", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("combobox", { name: "Competitor SKU", exact: true })).toBeVisible();
 
-    // Should have an input for the competitor SKU or product
-    const competitorInput = page.locator(
-      'input[placeholder*="competitor" i], input[placeholder*="SKU" i], input[placeholder*="product" i], input[aria-label*="competitor" i]'
-    );
-
-    // At minimum, the page should have some form of input
     const pageText = await page.textContent("body");
     const hasCompareContent = pageText.includes("Compare") || pageText.includes("competitor") || pageText.includes("Competitor");
     expect(hasCompareContent).toBeTruthy();
   });
 
   test("compare page has navigation back to dashboard", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
-
-    // Should have a link or navigation to go back
-    const backLink = page.locator('a[href*="/wingman"], a:has-text("Home"), a:has-text("Dashboard")');
-    const hasNavigation = await backLink.count();
-    expect(hasNavigation).toBeGreaterThanOrEqual(0);
+    const homeLink = page.getByRole("link", { name: "Wingman home" }).first();
+    await expect(homeLink).toBeVisible();
+    await homeLink.click();
+    await expect(page).toHaveURL(/\/wingman\/?$/);
   });
 });
 
 test.describe("Compare with known competitor SKU", () => {
-  test("compare page loads and shows content", async ({ page }) => {
+  test("shows comparison results for a known competitor SKU", async ({ page }) => {
     await page.goto(`${BASE}/compare`);
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2_000);
 
-    // The compare page should have loaded with some content
-    const pageText = await page.textContent("body");
-    const hasCompareContent = pageText.includes("Compare") || pageText.includes("competitor") || pageText.includes("brand");
-    expect(hasCompareContent).toBeTruthy();
+    const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
+    await expect(brandInput).toBeVisible({ timeout: 15_000 });
+    await brandInput.fill("Crestron");
 
-    // Should have some interactive elements
-    const buttons = page.locator('button');
-    const buttonCount = await buttons.count();
-    expect(buttonCount).toBeGreaterThanOrEqual(0);
+    const skuInput = page.getByRole("combobox", { name: "Competitor SKU", exact: true });
+    await expect(skuInput).toBeVisible();
+    await skuInput.fill("DM-MD8X8");
 
-    // Should have inputs for comparison
-    const inputs = page.locator('input');
-    const inputCount = await inputs.count();
-    expect(inputCount).toBeGreaterThanOrEqual(0);
+    await expect(page.getByTestId("compare-result")).toBeVisible({ timeout: 15_000 });
+    const pageText = await page.locator("body").innerText();
+    expect(pageText).toContain("Crestron");
+    expect(pageText).toContain("DM-MD8X8");
+    expect(pageText).toMatch(/WyreStorm alternative/i);
   });
 });
 
@@ -99,20 +83,17 @@ test.describe("Compare page accessibility", () => {
   });
 
   test("compare page has aria labels on interactive elements", async ({ page }) => {
+    await page.goto(`${BASE}/compare`);
     await page.waitForLoadState("networkidle");
 
-    // Check that buttons have accessible names
-    const buttons = page.locator("button");
-    const count = await buttons.count();
-    expect(count).toBeGreaterThanOrEqual(0);
+    const manufacturer = page.getByRole("combobox", { name: "Manufacturer", exact: true });
+    await expect(manufacturer).toBeVisible();
+    await expect(manufacturer).toHaveAttribute("aria-haspopup", "listbox");
 
-    // At least some buttons should have text content or aria-labels
-    for (let i = 0; i < Math.min(count, 5); i++) {
-      const button = buttons.nth(i);
-      const text = await button.textContent();
-      const ariaLabel = await button.getAttribute("aria-label");
-      const hasAccessibleName = (text && text.trim().length > 0) || (ariaLabel && ariaLabel.length > 0);
-      // Don't fail on icon-only buttons — they may have sr-only text
-    }
+    const sku = page.getByRole("combobox", { name: "Competitor SKU", exact: true });
+    await expect(sku).toBeVisible();
+    await expect(sku).toHaveAttribute("aria-haspopup", "listbox");
+
+    await expect(page.getByTestId("compare-submit")).toHaveAccessibleName("Compare");
   });
 });

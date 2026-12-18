@@ -5,6 +5,9 @@ import { routeCatalogByKey } from "../app/routeCatalog";
 import { ProductWorkspaceHeader, ProductWorkspaceNav } from "../components/ProductWorkspaceChrome";
 import { ProductCatalogFilters } from "../components/ProductCatalogFilters";
 import { ProductWhyFlashCard } from "../components/ProductWhyFlashCard";
+import { GovernedDataBadge } from "../components/GovernedDataBadge";
+import { productEvidenceStatus } from "../lib/productEvidenceFreshness";
+import { resolveProductTechnicalData } from "../lib/governedProductTechnicalData";
 import {
   clearProductIntelligenceIndexCache,
   loadProductIntelligenceSummary,
@@ -105,7 +108,7 @@ function createBrowseCatalogFilterState(): CatalogFilterState {
   return {
     ...createDefaultCatalogFilterState(),
     includeAccessories: true,
-    excludeEolSoon: false,
+    excludeEolSoon: true,
   };
 }
 
@@ -185,6 +188,19 @@ export function CatalogBrowserPage() {
     () => applyAllowedSkuFilter(catalog, state, allowedSkus),
     [catalog, state, allowedSkus],
   );
+
+  // Resolve the governed tier once per catalogue record rather than on every
+  // card render, so typing a search does not re-run technical-data resolution.
+  const technicalTierBySku = useMemo(() => {
+    const tiers = new Map<string, string>();
+    for (const product of catalog) {
+      const key = normaliseSkuKey(product.sku);
+      const raw = rawBySku.get(key);
+      if (!raw) continue;
+      tiers.set(key, resolveProductTechnicalData(raw).sourceTier);
+    }
+    return tiers;
+  }, [catalog, rawBySku]);
 
   const patch = (next: Partial<CatalogFilterState>) => setState((current) => ({ ...current, ...next }));
 
@@ -340,7 +356,7 @@ export function CatalogBrowserPage() {
               data-catalog-group={visualGroup}
             >
               <Link
-                to={`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(product.sku)}`}
+                to={`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(product.sku)}${product.lifecycle.excludeFromNewRecommendations ? "&reference=1" : ""}`}
                 className="wm-catalog-product-link"
               >
                 <span className="wm-catalog-product-meta">
@@ -349,6 +365,10 @@ export function CatalogBrowserPage() {
                 <strong className="wm-catalog-product-sku">{product.sku}</strong>
                 <span className="wm-ui-copy wm-catalog-product-name">{product.name}</span>
               </Link>
+              <GovernedDataBadge
+                tier={technicalTierBySku.get(normaliseSkuKey(product.sku))}
+                evidence={productEvidenceStatus(product.sku)}
+              />
               <ProductWhyFlashCard context={{ sku: product.sku, name: product.name, family: product.family, summary: product.summary }} />
               {isAdmin ? (
                 <button

@@ -2,7 +2,7 @@ import { DiscoveryUsbOptions } from "./DiscoveryUsbOptions";
 import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines } from "../../lib/discoveryDisplayRoles";
 import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
-import { DISCOVERY_SOURCE_INPUT_MAX, readDiscoverySourceInputs, roomAvEndpointGroups, roomAvOutputTypes, sourceInputLocationAndConnection } from "../../lib/discoverySourceInputs";
+import { DISCOVERY_SOURCE_INPUT_MAX, incomingSourceDeviceTypes, readDiscoverySourceInputs, roomAvOutputTypes, sourceInputLocationAndConnection } from "../../lib/discoverySourceInputs";
 import { discoverySourceQuantity, listedDiscoverySourceCount, listedDiscoverySourceTypes, sourceQuantityKey } from "../../lib/discoverySourceCount";
 import { discoveryCoverageDescription, discoveryScaleIsInferred, getDiscoveryEnvironment } from "./discoveryMarketContext";
 import { isSportsVenue, usesDistributedDisplayQuestions } from "./discoveryEnvironmentQuestions";
@@ -25,7 +25,7 @@ import { applyDiscoverySourceRows, DiscoveryInputQuestion } from "./DiscoveryInp
 
 const surveySections = [
   { id: "purpose", title: "Room purpose", questions: ["opportunity", "scale"] },
-  { id: "inputs", title: "What connects", questions: ["source-device-workflows", "sources", "byod-connection-points"] },
+  { id: "inputs", title: "What connects", questions: ["source-device-workflows", "sources", "byod-connection-points", "wireless-presentation-operation"] },
   { id: "screens", title: "What people see", questions: [DISPLAY_ROLES_QUESTION, "primary-display", "repeater-displays", "displays", "video-wall-technology", "video-wall-purpose", "display-behaviour", "signal-standard"] },
   { id: "sound", title: "Sound, calls & streaming", questions: ["audio", "uc-purpose", "uc-platform", "stream-feed", "stream-audience", "usb"] },
   { id: "control", title: "Room controls", questions: ["control"] },
@@ -42,7 +42,7 @@ const roomFollowUps: Record<string, readonly string[]> = {
 
 const screenLayoutQuestions = ["primary-display", "repeater-displays"];
 const venueSources = ["broadcast-tv-feeds", "signage-media-players"];
-const incomingSourceTypes = new Set([...roomAvEndpointGroups[1].options.map(({ value }) => value), "network-remote-feeds"]);
+const incomingSourceTypes = incomingSourceDeviceTypes;
 
 const plainQuestions: Record<string, string> = {
   opportunity: "What will people use this room for?",
@@ -100,6 +100,7 @@ const everydayControlOptions: Record<string, Pick<DiscoveryOption, "label" | "he
   "front-panel-remote": { label: "Use a remote or equipment buttons" },
   "wall-keypad": { label: "Use buttons on the wall" },
   "touch-panel": { label: "Use a room touchscreen" },
+  "staff-mobile-control": { label: "Use a phone or tablet app", help: "Confirm which devices people can use, how they sign in and which network they need." },
   "unknown-control": { label: "Not sure yet" },
 };
 
@@ -233,7 +234,8 @@ export function DiscoveryEssentialCapture(props: Props) {
   const typical = typicalOptions.flatMap(value => displayedOptions.filter(option => option.value === value));
   if (typical.length && question?.id !== "usb") {
     primaryOptions = [...typical, ...displayedOptions.filter(({ value }) => !typicalOptions.includes(value) &&
-      (question?.exclusiveValues?.includes(value) || value.startsWith("unknown-")))];
+      (question?.exclusiveValues?.includes(value) || value.startsWith("unknown-") ||
+        (controlQuestion && value === "staff-mobile-control")))];
   }
   const otherOptions = question?.id !== "usb" && (typical.length || sourceQuestion || controlQuestion)
     ? displayedOptions.filter(option => !primaryOptions.some(row => row.value === option.value)) : [];

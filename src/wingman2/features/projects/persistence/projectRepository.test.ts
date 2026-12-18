@@ -1,14 +1,47 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PROJECT_STORE_EVENT, PROJECT_STORE_KEY, projectRepository } from "./projectRepository";
+import { PROJECT_STORE_CORRUPT_KEY, PROJECT_STORE_EVENT, PROJECT_STORE_KEY, projectRepository } from "./projectRepository";
+import { writeProjectStore } from "./projectRuntime";
 import * as cacheModule from "./projectCache";
 import type { StoredProject } from "../model/projectTypes";
 
 describe("projectRepository", () => {
   beforeEach(() => window.localStorage.clear());
 
-  it("recovers from corrupt JSON with the default snapshot", () => {
+  it("quarantines corrupt JSON and keeps the recovery copy across later saves", () => {
     window.localStorage.setItem(PROJECT_STORE_KEY, "{broken");
     expect(projectRepository.read().projects.map((project) => project.id)).toContain("northbridge-meeting-room-refresh");
+    expect(window.localStorage.getItem(PROJECT_STORE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(PROJECT_STORE_CORRUPT_KEY)).toBe("{broken");
+
+    projectRepository.write({ projects: [], proposalDrafts: [], activeProjectId: null });
+    expect(window.localStorage.getItem(PROJECT_STORE_CORRUPT_KEY)).toBe("{broken");
+  });
+
+  it("quarantines valid JSON with a broken store structure", () => {
+    window.localStorage.setItem(PROJECT_STORE_KEY, JSON.stringify({ projects: "bad" }));
+
+    expect(projectRepository.read().projects.map((project) => project.id)).toContain("northbridge-meeting-room-refresh");
+    expect(window.localStorage.getItem(PROJECT_STORE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(PROJECT_STORE_CORRUPT_KEY)).toBe(JSON.stringify({ projects: "bad" }));
+  });
+
+  it("blocks saves when corrupt data cannot be backed up", () => {
+    window.localStorage.setItem(PROJECT_STORE_KEY, "{broken");
+    const originalSetItem = Storage.prototype.setItem;
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (String(key).startsWith(PROJECT_STORE_CORRUPT_KEY)) throw new DOMException("Quota exceeded", "QuotaExceededError");
+      return originalSetItem.call(this, key, value);
+    });
+    try {
+      const snapshot = projectRepository.read();
+      expect(snapshot.syncStatus?.state).toBe("error");
+      expect(projectRepository.write({ ...snapshot, activeProjectId: null })).toBeUndefined();
+      expect(writeProjectStore({ ...snapshot, activeProjectId: null })).toBe(false);
+      expect(window.localStorage.getItem(PROJECT_STORE_KEY)).toBe("{broken");
+    } finally {
+      spy.mockRestore();
+      projectRepository.reset();
+    }
   });
 
   it("normalizes writes and preserves the storage key", () => {

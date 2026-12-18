@@ -487,6 +487,46 @@ describe("projects list survey re-confirm", () => {
   });
 });
 
+describe("projects list next best action", () => {
+  it("shows one next action on each open card and none on a closed card", () => {
+    const fresh = new Date().toISOString();
+    const stale = new Date(Date.now() - 30 * 86_400_000).toISOString();
+    renderProjects([
+      baseProject({
+        id: "project-resume",
+        name: "Resume Room",
+        updatedAt: fresh,
+        discoveryBrief: {
+          capturedPercent: 42,
+          nextBestQuestion: "Confirm the USB host requirement",
+          discoveryConversation: [
+            { stepId: "opportunity", question: "Room type?", answer: "Boardroom", note: "" },
+            { stepId: "scale", question: "Room size?", answer: "Large", note: "" },
+          ],
+        },
+      }),
+      baseProject({ id: "project-stale", name: "Stale Room", updatedAt: stale }),
+      baseProject({ id: "project-closed", name: "Closed Room", dealOutcome: "won", updatedAt: fresh }),
+    ]);
+
+    const resumeCard = screen.getByText("Resume Room").closest("article")!;
+    const resumeAction = within(resumeCard).getByTestId("project-next-best-action");
+    expect(resumeAction.getAttribute("data-next-action-kind")).toBe("discovery-resume");
+    expect(resumeAction.textContent).toContain("Resume interview");
+    expect(resumeAction.textContent).toContain("Confirm the USB host requirement");
+    expect(within(resumeCard).getByRole("link", { name: /Next action for Resume Room: Resume interview/ }).getAttribute("href"))
+      .toBe("/wingman/discovery?resume=project&interview=1&projectId=project-resume");
+
+    const staleCard = screen.getByText("Stale Room").closest("article")!;
+    const staleAction = within(staleCard).getByTestId("project-next-best-action");
+    expect(staleAction.getAttribute("data-next-action-kind")).toBe("stale");
+    expect(staleAction.textContent).toContain("Revisit stale project");
+
+    const closedCard = screen.getByText("Closed Room").closest("article")!;
+    expect(within(closedCard).queryByTestId("project-next-best-action")).toBeNull();
+  });
+});
+
 describe("projects list paging reset", () => {
   function pagedProjects() {
     return Array.from({ length: 9 }, (_, index) =>

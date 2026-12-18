@@ -60,11 +60,15 @@ function isExpertProductView(pathname: string, search: string): boolean {
 export function ProductWorkspaceNav() {
   const location = useLocation();
   const sku = selectedProductSku(location.pathname, location.search);
+  const isReference = new URLSearchParams(location.search).get("reference") === "1";
+  const withReference = (path: string) => isReference
+    ? `${path}${path.includes("?") ? "&" : "?"}reference=1`
+    : path;
   const focusedPath = sku
-    ? `${routeCatalogByKey.productCallCards.path}/${encodeURIComponent(sku)}`
+    ? withReference(`${routeCatalogByKey.productCallCards.path}/${encodeURIComponent(sku)}`)
     : `${routeCatalogByKey.products.path}?view=focused`;
   const expertPath = sku
-    ? `${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(sku)}`
+    ? withReference(`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(sku)}`)
     : `${routeCatalogByKey.products.path}?view=expert`;
   const productWorkspaceRoutes = [
     { path: routeCatalogByKey.productFinder.path, label: "Product Finder", active: location.pathname === routeCatalogByKey.productFinder.path },

@@ -8,8 +8,9 @@ export function readProjectStore(): ProjectStoreSnapshot { return projectReposit
 export function writeProjectStore(snapshot: ProjectStoreSnapshot, options: { syncBackend?: boolean } = {}) {
   const previousStore = readProjectStore();
   const store = projectSyncService.normalizeForStorage(snapshot);
-  if (!projectRepository.write(store)) return;
+  if (!projectRepository.write(store)) return false;
   if (options.syncBackend !== false) projectSyncService.schedule(store, previousStore);
+  return true;
 }
 
 export function getCurrentWorkflowProject(snapshot: ProjectStoreSnapshot = readProjectStore()) {

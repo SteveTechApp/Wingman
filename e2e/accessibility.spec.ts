@@ -248,7 +248,7 @@ test.describe("Accessibility - Compare", () => {
 
 test.describe("Accessibility - Battle Cards", () => {
   test("battle cards page has no WCAG violations", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
+    await page.goto("/wingman/battle-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -259,7 +259,7 @@ test.describe("Accessibility - Battle Cards", () => {
   });
 
   test("battle cards images have alt text", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
+    await page.goto("/wingman/battle-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -271,7 +271,7 @@ test.describe("Accessibility - Battle Cards", () => {
   });
 
   test("battle cards have proper heading hierarchy", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
+    await page.goto("/wingman/battle-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -283,7 +283,7 @@ test.describe("Accessibility - Battle Cards", () => {
   });
 
   test("battle cards have sufficient color contrast", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
+    await page.goto("/wingman/battle-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -294,7 +294,7 @@ test.describe("Accessibility - Battle Cards", () => {
   });
 
   test("battle cards links are accessible", async ({ page }) => {
-    await page.goto("/wingman/battleCards");
+    await page.goto("/wingman/battle-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -310,7 +310,7 @@ test.describe("Accessibility - Battle Cards", () => {
 
 test.describe("Accessibility - Product Call Cards", () => {
   test("product call cards page has no WCAG violations", async ({ page }) => {
-    await page.goto("/wingman/productCallCards");
+    await page.goto("/wingman/product-call-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -321,7 +321,7 @@ test.describe("Accessibility - Product Call Cards", () => {
   });
 
   test("product call cards search input is accessible", async ({ page }) => {
-    await page.goto("/wingman/productCallCards");
+    await page.goto("/wingman/product-call-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -333,7 +333,7 @@ test.describe("Accessibility - Product Call Cards", () => {
   });
 
   test("product call cards have proper heading hierarchy", async ({ page }) => {
-    await page.goto("/wingman/productCallCards");
+    await page.goto("/wingman/product-call-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -345,7 +345,7 @@ test.describe("Accessibility - Product Call Cards", () => {
   });
 
   test("product call cards have sufficient color contrast", async ({ page }) => {
-    await page.goto("/wingman/productCallCards");
+    await page.goto("/wingman/product-call-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -356,7 +356,7 @@ test.describe("Accessibility - Product Call Cards", () => {
   });
 
   test("product call cards have valid ARIA attributes", async ({ page }) => {
-    await page.goto("/wingman/productCallCards");
+    await page.goto("/wingman/product-call-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -414,8 +414,8 @@ test.describe("Accessibility - Navigation", () => {
       "/wingman/dashboard",
       "/wingman/discovery",
       "/wingman/compare",
-      "/wingman/battleCards",
-      "/wingman/productCallCards",
+      "/wingman/battle-cards",
+      "/wingman/product-call-cards",
       "/wingman/recommendations",
     ];
 
@@ -629,7 +629,7 @@ test.describe("Accessibility - Responsive", () => {
 
   test("battle cards is accessible at tablet viewport", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto("/wingman/battleCards");
+    await page.goto("/wingman/battle-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -641,7 +641,7 @@ test.describe("Accessibility - Responsive", () => {
 
   test("product call cards is accessible at tablet viewport", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto("/wingman/productCallCards");
+    await page.goto("/wingman/product-call-cards");
     await waitForPageReady(page);
 
     const results = await new AxeBuilder({ page })
@@ -660,8 +660,8 @@ test.describe("Accessibility - Color & Contrast", () => {
       "/wingman/dashboard",
       "/wingman/discovery",
       "/wingman/compare",
-      "/wingman/battleCards",
-      "/wingman/productCallCards",
+      "/wingman/battle-cards",
+      "/wingman/product-call-cards",
       "/wingman/recommendations",
     ];
 
@@ -704,8 +704,8 @@ test.describe("Accessibility - ARIA & Semantic HTML", () => {
       "/wingman/dashboard",
       "/wingman/discovery",
       "/wingman/compare",
-      "/wingman/battleCards",
-      "/wingman/productCallCards",
+      "/wingman/battle-cards",
+      "/wingman/product-call-cards",
     ];
 
     for (const url of pages) {
@@ -723,8 +723,8 @@ test.describe("Accessibility - ARIA & Semantic HTML", () => {
   test("all pages have proper list structure", async ({ page }) => {
     const pages = [
       "/wingman/dashboard",
-      "/wingman/battleCards",
-      "/wingman/productCallCards",
+      "/wingman/battle-cards",
+      "/wingman/product-call-cards",
     ];
 
     for (const url of pages) {
@@ -743,7 +743,7 @@ test.describe("Accessibility - ARIA & Semantic HTML", () => {
   test("all pages have proper table structure", async ({ page }) => {
     const pages = [
       "/wingman/dashboard",
-      "/wingman/productCallCards",
+      "/wingman/product-call-cards",
     ];
 
     for (const url of pages) {
@@ -766,8 +766,8 @@ test.describe("Accessibility - Media & Images", () => {
   test("all pages have proper image alt text", async ({ page }) => {
     const pages = [
       "/wingman/dashboard",
-      "/wingman/battleCards",
-      "/wingman/productCallCards",
+      "/wingman/battle-cards",
+      "/wingman/product-call-cards",
     ];
 
     for (const url of pages) {

@@ -1,5 +1,6 @@
 import { readProjectStore } from "../data/projectStore";
 import { buildDesignAssuranceLedger, type DesignAssuranceItem } from "./productAssurance";
+import { PROJECT_STALE_DAYS, projectDaysSinceUpdate } from "./projectFreshness";
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -37,12 +38,6 @@ export type DashboardSummary = {
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
-function daysBetween(isoDate: string): number {
-  const then = new Date(isoDate).getTime();
-  const now = Date.now();
-  return Math.max(0, Math.floor((now - then) / (1000 * 60 * 60 * 24)));
-}
-
 function classifyTier(
   blockerCount: number,
   warningCount: number,
@@ -72,7 +67,7 @@ export function buildQuoteSafetyDashboard(): {
     const products = project.productSelections ?? [];
     const hasDiscovery = !!(project.discoveryBrief?.capturedPercent && project.discoveryBrief.capturedPercent > 0);
     const hasProposal = !!project.proposal;
-    const daysSince = daysBetween(project.updatedAt || project.createdAt);
+    const daysSince = projectDaysSinceUpdate(project);
 
     // Compute assurance ledger for this project's products
     let blockers: DesignAssuranceItem[] = [];
@@ -133,7 +128,7 @@ export function buildQuoteSafetyDashboard(): {
     readyCount: records.filter((r) => r.safetyTier === "ready").length,
     needsReviewCount: records.filter((r) => r.safetyTier === "needs-review").length,
     notReadyCount: records.filter((r) => r.safetyTier === "not-ready").length,
-    staleCount: records.filter((r) => r.daysSinceUpdate > 14).length,
+    staleCount: records.filter((r) => r.daysSinceUpdate > PROJECT_STALE_DAYS).length,
     totalBlockers: records.reduce((sum, r) => sum + r.blockerCount, 0),
     totalWarnings: records.reduce((sum, r) => sum + r.warningCount, 0),
   };

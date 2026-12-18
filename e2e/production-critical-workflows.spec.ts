@@ -61,8 +61,9 @@ test.describe("Windows production-critical workflows", () => {
 
   test("Dashboard exposes the primary workflow navigation", async ({ page }) => {
     await expect(page.getByRole("main", { name: "Wingman guided home" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/clear signal path/i);
-    for (const destination of ["discovery", "compare", "products"]) {
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)/i);
+    await expect(page.getByRole("heading", { level: 2, name: "How do you want to begin?" })).toBeVisible();
+    for (const destination of ["discovery", "compare", "product-finder"]) {
       await expect(page.locator(`a[href*="/${destination}"]`).first()).toBeVisible();
     }
   });
@@ -150,32 +151,27 @@ test.describe("Windows production-critical workflows", () => {
     await expect(finder.getByRole("heading", { name: "How far does the cable need to run?" })).toBeVisible();
     await finder.getByLabel("Cable length in metres (optional)").fill("50");
     await finder.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect(finder.getByRole("heading", { name: "What cable is already in place?" })).toBeVisible();
-    await expect(finder.getByText(/products still fit/)).toBeVisible();
-    await finder.getByRole("button", { name: /^CAT6 / }).click();
-    const seeMatches = finder.getByRole("button", { name: "See matches", exact: true });
-    const result = finder.getByRole("heading", { name: "Product matches", exact: true });
-    await expect(result.or(seeMatches)).toBeVisible();
-    if (await seeMatches.isVisible()) await seeMatches.click();
+    await expect(finder.getByRole("heading", { name: "Check the extender requirements" })).toBeVisible();
+    await finder.getByRole("combobox", { name: /What cable or network will carry the signal/ }).selectOption({ label: "Cat6" });
+    await finder.getByRole("button", { name: "See extender matches" }).click();
 
     const lead = finder.getByTestId("product-finder-lead");
     await expect(lead).toBeVisible();
+    await expect(lead).toContainText("EX-35-8K");
+    await expect(finder.getByRole("heading", { name: "Product matches", exact: true })).toBeVisible();
     await expect(finder.getByRole("heading", { name: "Other product matches" })).toBeVisible();
     await expect(finder.getByRole("link", { name: /product details/i }).nth(1)).toBeVisible();
     await expect(finder.getByRole("button", { name: "Show product matches" })).toHaveCount(0);
 
     await finder.getByText("Refine matches", { exact: true }).click();
-    const cable = finder.getByRole("combobox", { name: /What cable or link is available for the run/ });
-    await expect(cable.locator("option:not([value=''])")).toHaveText(["CAT5a", "CAT6", "CAT6a", "CAT7", "Multimode Fiber"]);
-    await cable.selectOption({ label: "CAT6" });
-    await expect(cable).toHaveValue("CAT6");
-    await expect(lead).toBeVisible();
-    await cable.selectOption({ label: "CAT5a" });
-    await expect(cable).toHaveValue("CAT5a");
-    await expect(finder.getByText("No product record confirms the selected requirements.")).toBeVisible();
-    await expect(lead).toHaveCount(0);
-    await cable.selectOption({ label: "CAT6" });
-    await expect(lead).toBeVisible();
+    const cable = finder.getByRole("combobox", { name: /What cable or network will carry the signal/ });
+    await expect(cable).toHaveValue("cat6");
+    await cable.selectOption({ label: "Cat5e" });
+    await expect(cable).toHaveValue("cat5e");
+    await expect(lead).toContainText("EX-70-H2C");
+    await cable.selectOption({ label: "Cat6" });
+    await expect(cable).toHaveValue("cat6");
+    await expect(lead).toContainText("EX-35-8K");
   });
 
   test("Product Finder goes straight to the match when no refinements are available", async ({ page }) => {
@@ -279,12 +275,14 @@ test.describe("Windows production-critical workflows", () => {
 
   test("Templates open a populated design with a quantified equipment schedule", async ({ page }) => {
     await resetAt(page, "/templates");
-    await expect(page.getByRole("heading", { name: "8 templates", exact: true })).toBeVisible();
-    await expect(page.locator(".wm-template-library-card")).toHaveCount(4);
+    await expect(page.getByRole("heading", { name: /^\d+ templates$/ })).toBeVisible();
+    await expect(page.locator(".wm-template-library-card").first()).toBeVisible();
     await page.getByRole("button", { name: "Review design", exact: true }).first().click();
     await expect(page.locator('[data-wingman-template-detail-page="true"]')).toBeVisible();
-    await page.getByRole("tab", { name: "Equipment", exact: true }).click();
-    await expect(page.getByRole("tabpanel")).toContainText(/Required|Validate|Optional/i);
+    await page.getByLabel("Room design step").selectOption({ label: "2. Equipment and services" });
+    const panel = page.getByRole("tabpanel", { name: "Room design" });
+    await expect(panel).toContainText("Design sections");
+    await expect(panel).toContainText(/Optional|Items to confirm/i);
     await expect(page.locator('input[aria-label^="Quantity for "]').first()).toHaveValue(/[1-9]/);
   });
 

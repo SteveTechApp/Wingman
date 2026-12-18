@@ -876,6 +876,8 @@ Zones carry the same selected event programme unless an independent source is ex
 
 Template ID: `education-stem-science-lab-networkhd100` · Market: Education
 
+> Renamed on 2026-12-09 to `education-simulation-suite-networkhd100`, when the design became a four-station simulation suite with a supervised simulation bay and a glazed seminar room for observation. The rest of this section records the design as it stood on the review date.
+
 **Concept.** A 14m × 10m teaching lab with eight bench viewing positions and a protected teacher demonstration zone. Assume solid laboratory partitions, cleanable protected mounts and segregated cable routes clear of wet or chemical work areas. Designed for 24–32 learners. The tutor chooses a computer lesson or close-up demonstration for each bench display, keeping important detail visible without crowding around the experiment.
 
 **Sources.** 1 × Teaching PC HDMI (teacher rack); 1 × Demonstration/document camera HDMI (teacher bench).
@@ -1210,7 +1212,7 @@ Zones carry the same selected event programme unless an independent source is ex
 
 Template ID: `corporate-reception-townhall-networkhd100` · Market: Corporate
 
-> Renamed on 2026-12-09 to `corporate-townhall-audience-overflow-networkhd100`, when the design became an audience screen and a lobby overflow repeat. Reception now has its own design, `corporate-reception-welcome-matrix`. The rest of this section records the design as it stood on the review date.
+> Renamed on 2026-12-09 to `corporate-townhall-audience-overflow-networkhd100`, when the design became an audience screen and a lobby overflow repeat. Reception now has its own design, `corporate-reception-welcome-matrix`. The rest of this section records the design as it stood on the review date. The same day the design was narrowed again to the room it stands for, `corporate-townhall-audience-screen-networkhd100`: one audience screen for a 20m × 15m hall, with a lobby repeat left as a separately captured destination.
 
 **Concept.** A 20m × 15m all-hands area adjoining a reception, with all six display routes within 35m of one rack. Assume masonry perimeter walls, a serviceable ceiling and secure rack space; verify structural suspension points, daylight control, ventilation and room acoustics. Designed for 60–100 staff plus reception visitors. Staff show corporate information during normal hours and route the approved event programme to selected screens for an all-hands meeting.
 

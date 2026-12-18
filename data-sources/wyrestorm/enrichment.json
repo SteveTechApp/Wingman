@@ -832,7 +832,6 @@
       "Ethernet / LAN",
       "IP / web control",
       "IR control",
-      "PoE / PoH / PoC",
       "RS-232 control"
     ],
     "featureTags": [
@@ -846,7 +845,6 @@
       "Ethernet / LAN",
       "IP / web control",
       "IR control",
-      "PoE / PoH / PoC",
       "RS-232 control"
     ],
     "tags": [
@@ -865,7 +863,6 @@
       "Ethernet / LAN",
       "IP / web control",
       "IR control",
-      "PoE / PoH / PoC",
       "Control room",
       "Audio reinforcement",
       "Room audio, distributed audio and speech reinforcement",
@@ -892,7 +889,6 @@
       "Ethernet / LAN",
       "IP / web control",
       "IR control",
-      "PoE / PoH / PoC",
       "Dante/AES67",
       "RS-232 control"
     ],
@@ -917,7 +913,6 @@
       "Ethernet / LAN",
       "IP / web control",
       "IR control",
-      "PoE / PoH / PoC",
       "Control room",
       "Audio reinforcement",
       "Room audio, distributed audio and speech reinforcement",
@@ -109262,7 +109257,7 @@
     "name": "Netgear Pre-configured 10GbE 16-port Switch for use with NetworkHD 600 Series - WyreStorm",
     "title": "Netgear Pre-configured 10GbE 16-port Switch for use with NetworkHD 600 Series - WyreStorm",
     "url": "https://www.wyrestorm.com/product/m4300-xsm4316pa-16x/",
-    "description": "As part of WyreStorm partnership with Netgear, WyreStorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400, 500 and 600 series. The M4300-XSM4316PA-16X comes with 16x10G PoE+ 600W ports. This switch is engineered for 10G AV over IP. Pre-configured for out of the box functionality!",
+    "description": "As part of WyreStorm partnership with Netgear, WyreStorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400, 500 and 600 series. The M4300-XSM4316PA-16X comes with 16x 10G PoE+ ports with a 199W PoE budget and no dedicated SFP+ uplinks. This switch is engineered for 10G AV over IP. Pre-configured for out of the box functionality!",
     "family": "NetworkHD AVoIP",
     "role": "Primary hardware",
     "productRole": "primary-hardware",
@@ -109845,8 +109840,7 @@
       "Network switch",
       "Pre-configured network switch",
       "10G switch",
-      "SFP / fibre",
-      "PoE / PoH / PoC"
+      "SFP / fibre"
     ],
     "featureTags": [
       "AVoIP",
@@ -109855,8 +109849,7 @@
       "network-switch",
       "avoip-infrastructure",
       "NetworkHD AV over IP",
-      "SFP / fibre",
-      "PoE / PoH / PoC"
+      "SFP / fibre"
     ],
     "tags": [
       "AVoIP",
@@ -109869,7 +109862,6 @@
       "network-switch",
       "avoip-infrastructure",
       "SFP / fibre",
-      "PoE / PoH / PoC",
       "AV over IP distribution",
       "NetworkHD infrastructure"
     ],
@@ -109879,7 +109871,6 @@
       "AVoIP Infrastructure",
       "NetworkHD AV over IP",
       "SFP / fibre",
-      "PoE / PoH / PoC",
       "Ethernet",
       "10G"
     ],
@@ -109900,7 +109891,6 @@
       "network-switch",
       "avoip-infrastructure",
       "SFP / fibre",
-      "PoE / PoH / PoC",
       "AV over IP distribution",
       "NetworkHD infrastructure",
       "wingman-sales-language-v1",
@@ -109984,8 +109974,7 @@
         "10G"
       ],
       "signalDomains": [
-        "Network",
-        "Power"
+        "Network"
       ],
       "subClassifications": [
         "network-switch",
@@ -110022,8 +110011,7 @@
         "capturedTechnicalLineCount": 0
       },
       "signalDomains": [
-        "Network",
-        "Power"
+        "Network"
       ],
       "transports": [
         "Ethernet",
@@ -110069,9 +110057,7 @@
           "10GbE",
           "10G"
         ],
-        "powerOverNetwork": [
-          "PoE"
-        ]
+        "powerOverNetwork": []
       },
       "control": {
         "present": false,
@@ -110080,7 +110066,7 @@
       },
       "processing": [],
       "power": {
-        "poe": true,
+        "poe": false,
         "powerDelivery": false,
         "evidence": []
       },
@@ -110091,9 +110077,6 @@
       "featureGroups": {
         "Network": [
           "NetworkHD AV over IP"
-        ],
-        "Power": [
-          "PoE / PoH / PoC"
         ]
       },
       "features": [
@@ -110102,13 +110085,6 @@
           "label": "NetworkHD AV over IP",
           "group": "Network",
           "evidence": "networkhd",
-          "confidence": 0.72
-        },
-        {
-          "id": "poe",
-          "label": "PoE / PoH / PoC",
-          "group": "Power",
-          "evidence": "poe",
           "confidence": 0.72
         }
       ],
@@ -209928,7 +209904,8 @@
       "Receiver",
       "Signal extension endpoint",
       "HDR",
-      "SFP / fibre"
+      "SFP / fibre",
+      "PoE / PoH / PoC"
     ],
     "featureTags": [
       "Matrix",
@@ -209938,7 +209915,8 @@
       "extender",
       "receiver",
       "HDR",
-      "SFP / fibre"
+      "SFP / fibre",
+      "PoE / PoH / PoC"
     ],
     "tags": [
       "Matrix",
@@ -209953,7 +209931,8 @@
       "HDR",
       "SFP / fibre",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "PoE / PoH / PoC"
     ],
     "capabilities": [
       "Matrix",
@@ -209961,7 +209940,8 @@
       "HDBaseT",
       "Extender / HDBaseT",
       "HDR",
-      "SFP / fibre"
+      "SFP / fibre",
+      "PoE / PoH / PoC"
     ],
     "searchTerms": [
       "RXV-70-4K-ARC",
@@ -210028,7 +210008,8 @@
       "Be explicit when the product is technically possible but unlikely to be the most natural choice.",
       "Do not let a feature match override the real application, architecture or operational requirement.",
       "Use it when the video path needs reliable point-to-point extension.",
-      "Check the practical signal path around HDBaseT before finalising the design."
+      "Check the practical signal path around HDBaseT before finalising the design.",
+      "PoE / PoH / PoC"
     ],
     "source": {
       "type": "official-product-page",
@@ -210101,7 +210082,8 @@
       "signalDomains": [
         "Video",
         "Control",
-        "Network"
+        "Network",
+        "Power"
       ],
       "transports": [
         "HDBaseT"
@@ -210146,11 +210128,13 @@
         "powerDelivery": false
       },
       "network": {
-        "present": false,
+        "present": true,
         "interfaces": [],
         "protocols": [],
         "linkSpeeds": [],
-        "powerOverNetwork": []
+        "powerOverNetwork": [
+          "PoH"
+        ]
       },
       "control": {
         "present": false,
@@ -210159,9 +210143,12 @@
       },
       "processing": [],
       "power": {
-        "poe": false,
+        "poe": true,
         "powerDelivery": false,
-        "evidence": []
+        "evidence": [
+          "Powered remotely via PoH from H2XC matrix",
+          "PoH: 48V 15.4W"
+        ]
       },
       "mechanical": {
         "installation": [],
@@ -210174,6 +210161,9 @@
         ],
         "Network": [
           "SFP / fibre"
+        ],
+        "Power": [
+          "PoE / PoH / PoC"
         ]
       },
       "features": [
@@ -210197,6 +210187,13 @@
           "group": "Network",
           "evidence": "optical",
           "confidence": 0.72
+        },
+        {
+          "id": "poe",
+          "label": "PoE / PoH / PoC",
+          "group": "Power",
+          "evidence": "PoH",
+          "confidence": 0.94
         }
       ],
       "applications": [

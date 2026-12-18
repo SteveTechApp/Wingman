@@ -142,6 +142,8 @@ describe("complete deployment concepts", () => {
     const boardroom = roomTemplates.find((template) => template.id === "corporate-boardroom-networkhd500")!;
     expect(boardroom.bom.find((row) => row.sku === "CAM-210-PTZ")).toMatchObject({ type: "Optional", status: "optional", owner: "wyrestorm" });
     expect(boardroom.bom.find((row) => row.sku === "SW-640L-TX-W")).toMatchObject({ type: "Optional", owner: "wyrestorm" });
+    expect(boardroom.bom.find((row) => row.sku === "APO-DG2")).toMatchObject({ type: "Optional", owner: "wyrestorm" });
+    expect(boardroom.bom.find((row) => row.sku === "SYN-CTL-HUB")).toMatchObject({ type: "Optional", owner: "wyrestorm" });
     const networkHd = roomTemplates.find((template) => template.id === "hospitality-sports-bar-networkhd")!;
     expect(networkHd.bom.find((row) => row.sku === "BY-OTHERS-ROOM-CONTROL")?.notes)
       .toContain("free NetworkHD Touch App");
@@ -159,6 +161,37 @@ describe("complete deployment concepts", () => {
     expect(apollo.bom.find((row) => row.sku === "APO-DG2")).toMatchObject({ type: "Optional", owner: "wyrestorm" });
     expect(apollo.bom.find((row) => row.sku === "APO-SKY-MIC")).toMatchObject({ type: "Optional", owner: "wyrestorm" });
     expect(apollo.bom.some((row) => row.sku === "BY-OTHERS-USB-PATH")).toBe(false);
+  });
+  it("uses a presentation switcher core for the laptop-first boardroom", () => {
+    const boardroom = roomTemplates.find((template) => template.id === "corporate-boardroom-laptop-first-matrix")!;
+    expect(boardroom.bom.filter((row) => row.type === "Required" && !row.sku.startsWith("BY-OTHERS")).map((row) => row.sku))
+      .toEqual(["MX-0402-MST-V2"]);
+    for (const sku of ["MX-0404-HDMI", "EX-70-H2", "SW-220-TX-W", "SW-640L-TX-W"]) {
+      expect(boardroom.bom.some((row) => row.sku === sku), sku).toBe(false);
+    }
+    expect(boardroom.architecture).toContain("MX-0402-MST-V2");
+    expect(boardroom.concept?.architectureFamily).toBe("Presentation");
+    expect(boardroom.architecture).toContain("two HDMI and two USB-C inputs");
+    expect(boardroom.architecture).toContain("USB-C MST is display routing, not USB device switching");
+    expect(boardroom.architecture).not.toContain("MX-0404-HDMI");
+    const usbPath = boardroom.bom.find((row) => row.sku === "BY-OTHERS-USB-PATH");
+    expect(usbPath?.notes).toMatch(/switches USB host data independently from video/i);
+    expect(usbPath?.notes).toMatch(/USB-C MST is display routing, not USB device switching/i);
+    expect(boardroom.bom.find((row) => row.sku === "SYN-TOUCH10-V3")?.notes).toContain("SYN-CTL-HUB");
+    expect(boardroom.bom.find((row) => row.sku === "SYN-CTL-FL10")?.notes).toContain("SYN-TP10-B");
+    const ppanel = boardroom.bom.find((row) => row.sku === "SYN-TP10-B");
+    expect(ppanel).toMatchObject({ type: "Optional", owner: "wyrestorm" });
+    expect(ppanel?.notes).toContain("SYN-CTL-FL10");
+    for (const sku of ["SYN-KEY10", "SYN-TOUCH10-V3", "SYN-CTL-FL10", "SYN-CTL-HUB"]) {
+      expect(boardroom.bom.find((row) => row.sku === sku), sku).toMatchObject({ type: "Optional", owner: "wyrestorm" });
+    }
+    expect(boardroom.bom.some((row) => row.sku === "APO-DG2")).toBe(false);
+    const controlNote = boardroom.bom.find((row) => row.sku === "BY-OTHERS-ROOM-CONTROL")?.notes ?? "";
+    expect(controlNote).toMatch(/SYN-KEY10/);
+    expect(controlNote).toMatch(/SYN-TOUCH10-V3/);
+    expect(controlNote).toMatch(/SYN-CTL-FL10/);
+    expect(controlNote).toMatch(/SYN-TP10-B/);
+    expect(controlNote).toMatch(/third-party control system/);
   });
   it("adds the NetworkHD 500 USB pair and microphone hub only to a matching UC room", () => {
     const design = createDeploymentTemplate({

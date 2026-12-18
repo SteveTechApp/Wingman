@@ -34,6 +34,7 @@ import {
 } from "./compareDecisionCopy";
 import { compareReportedStatus, compareReportedStatusMeta } from "./compareReportedStatus";
 import { CompareReportedStatusRail } from "./compareSearchCards";
+import { productEvidenceStatus } from "../../lib/productEvidenceFreshness";
 
 export type PrimaryBattleCardSide = "competitor" | "wyrestorm";
 
@@ -63,6 +64,8 @@ export function PrimaryBattleCard({
   productClass,
   rows,
   matchTone,
+  evidenceNote,
+  evidenceTitle,
 }: {
   side: PrimaryBattleCardSide;
   eyebrow: string;
@@ -71,6 +74,8 @@ export function PrimaryBattleCard({
   productClass: string;
   rows: CompareCoreFact[];
   matchTone?: ReturnType<typeof compareVerdictTier>["tone"];
+  evidenceNote?: string;
+  evidenceTitle?: string;
 }) {
   const valueFor = (row: CompareCoreFact): string => row[side] || "Needs verification";
   const visibleGroups = PRIMARY_BATTLE_GROUPS.map((group) => ({
@@ -91,6 +96,7 @@ export function PrimaryBattleCard({
         <strong>{heading}</strong>
         <small>{detail}</small>
         <p>{primaryBattleCardFamily(productClass)} · {productClass}</p>
+        {evidenceNote ? <small data-evidence-note="true" title={evidenceTitle}>{evidenceNote}</small> : null}
       </header>
       <div className="compare-primary-battle-card__sections">
         {visibleGroups.map((group) => (
@@ -127,11 +133,12 @@ const cardColorReference = [
 ] as const;
 
 // WINGMAN_MINIMUM_COMPARE_CARDS_V2
-export function MinimumCompareCards({ competitor, competitorProfile, candidate, kitRequired }: {
+export function MinimumCompareCards({ competitor, competitorProfile, candidate, kitRequired, competitorCheckedOn }: {
   competitor: CompetitorSummary;
   competitorProfile: CompetitorProfile;
   candidate: ScoredCandidate | null;
   kitRequired: boolean;
+  competitorCheckedOn?: string;
 }) {
   const status = compareReportedStatus(candidate, competitor);
   const statusMeta = compareReportedStatusMeta(status);
@@ -193,6 +200,11 @@ export function MinimumCompareCards({ competitor, competitorProfile, candidate, 
     4,
   );
   const differencesHeading = closestOnly ? "Why this is not a direct match" : "What to check before quoting";
+  const competitorSpec = competitorProfile.resolvedSpec;
+  const competitorEvidenceNote = competitorSpec
+    ? `Evidence: ${competitorSpec.sourceLabel ?? `${competitorSpec.specTier} competitor profile`} · ${competitorCheckedOn ? `checked ${competitorCheckedOn.slice(0, 10)}` : "check date not recorded"}${competitorSpec.sourceUrl || competitorSpec.datasheetUrl ? ` · Source: ${competitorSpec.sourceUrl || competitorSpec.datasheetUrl}` : ""}`
+    : "Evidence: no structured competitor profile";
+  const candidateEvidence = candidate ? productEvidenceStatus(candidate.product.sku) : null;
   return (
     <section className="compare-compact-result wm-ui-section wm-ui-card" aria-label="Compare product cards">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -212,16 +224,22 @@ export function MinimumCompareCards({ competitor, competitorProfile, candidate, 
       </div>
       <header className="compare-compact-result__headline"><div><h2 className="wm-ui-title">{visibleHeading}</h2><p className="wm-ui-copy">{visibleGuidance}</p></div></header>
       <div className="compare-compact-result__products">
-        <PrimaryBattleCard side="competitor" eyebrow="Competitor product" heading={competitor.heading} detail={competitor.detail} productClass={controlMigration ? "Control system" : competitor.recognisedClass} rows={rows} />
+        <PrimaryBattleCard side="competitor" eyebrow="Competitor product" heading={competitor.heading} detail={competitor.detail} productClass={controlMigration ? "Control system" : competitor.recognisedClass} rows={rows} evidenceNote={competitorEvidenceNote} />
         <span className="compare-compact-result__arrow" aria-hidden="true">→</span>
         {candidate && wyrestorm
-          ? <PrimaryBattleCard side="wyrestorm" eyebrow={kitRequired ? "WyreStorm replacement kit" : "WyreStorm alternative"} heading={candidate.product.sku} detail={candidate.product.name} productClass={controlMigration ? "Control system" : wyrestorm.productType} rows={rows} matchTone={matchTone} />
+          ? <PrimaryBattleCard side="wyrestorm" eyebrow={kitRequired ? "WyreStorm replacement kit" : "WyreStorm alternative"} heading={candidate.product.sku} detail={candidate.product.name} productClass={controlMigration ? "Control system" : wyrestorm.productType} rows={rows} matchTone={matchTone} evidenceNote={candidateEvidence ? `Evidence: ${candidateEvidence.label}` : undefined} evidenceTitle={candidateEvidence?.detail} />
           : <article className="compare-compact-result__product compare-compact-result__product--wyrestorm wm-ui-card" aria-label="No WyreStorm product match" data-match-tone={matchTone}><span>WyreStorm alternative</span><strong>No suitable match</strong><small>Confirm the competitor specification or add evidence before positioning an alternative.</small></article>}
       </div>
       {status !== "match" && importantDifferences.length ? (
         <section className="compare-compact-result__warnings wm-ui-card" aria-label={differencesHeading}>
           <strong>{differencesHeading}</strong>
           <ul>{importantDifferences.map((difference) => <li key={difference}>{difference}</li>)}</ul>
+        </section>
+      ) : null}
+      {candidate?.raiseVerdict?.length ? (
+        <section className="compare-compact-result__warnings wm-ui-card" aria-label="What would raise the verdict">
+          <strong>What would raise the verdict</strong>
+          <ul>{candidate.raiseVerdict.map((item) => <li key={item}>{item}</li>)}</ul>
         </section>
       ) : null}
     </section>

@@ -762,7 +762,7 @@ function createCallCardCatalogFilterState(): CatalogFilterState {
   return {
     ...createDefaultCatalogFilterState(),
     includeAccessories: true,
-    excludeEolSoon: false,
+    excludeEolSoon: true,
   };
 }
 

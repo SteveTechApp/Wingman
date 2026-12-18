@@ -289,6 +289,32 @@ async function readJsonFile(filePath, fallback) {
   }
 }
 
+/**
+ * Read a store file without confusing "absent" with "unreadable". A corrupt
+ * database must stop the read and every later write; treating it as empty is
+ * how the next signup or save replaces all existing workspaces and projects.
+ */
+async function readJsonFileIfPresent(filePath) {
+  let text;
+  try {
+    text = await fs.readFile(filePath, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw new Error(`Storage file ${path.basename(filePath)} could not be read.`, { cause: error });
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`Storage file ${path.basename(filePath)} is corrupt and could not be parsed. Refusing to overwrite it.`, { cause: error });
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`Storage file ${path.basename(filePath)} is corrupt and does not contain a database object. Refusing to overwrite it.`);
+  }
+  return parsed;
+}
+
 async function writeJsonFile(filePath, payload) {
   // Crash-atomic write: serialize to a temp file in the same directory, then
   // rename over the target. A plain writeFile truncates the target first, so a
@@ -1118,10 +1144,11 @@ async function readDb() {
   }
   lastStorageModeUsed = "file";
   lastStorageWarning = "";
-  const db =
-    (await readJsonFile(WINGMAN_APP_DB_FILE, null)) ??
-    (await readJsonFile(LEGACY_WINGMAN_APP_DB_FILE, emptyDb()));
-  return normalizeDb(db);
+  const primary = await readJsonFileIfPresent(WINGMAN_APP_DB_FILE);
+  if (primary) return normalizeDb(primary);
+  const legacy = await readJsonFileIfPresent(LEGACY_WINGMAN_APP_DB_FILE);
+  if (legacy) return normalizeDb(legacy);
+  return normalizeDb(emptyDb());
 }
 
 async function writeDb(db) {
@@ -1956,6 +1983,90 @@ function stripProjectProtocolFields(project) {
   return project;
 }
 
+/**
+ * A review decision (approved / rejected) belongs to the admin-only decision
+ * endpoint. General project saves may submit a revision whose hash matches the
+ * canonical design, or recall a pending submission, but they may never promote
+ * their own proposal or rewrite a reviewer's decision. A design change still
+ * invalidates an approval because its canonical hash no longer matches.
+ */
+function governClientProposalApproval(proposal, storedProposal) {
+  if (!proposal || typeof proposal !== "object" || Array.isArray(proposal)) return proposal;
+  const next = { ...proposal };
+  const canonicalHash = tidy(next.designRevision?.contentHash);
+  const storedStatus = tidy(storedProposal?.approvalStatus);
+  const storedApprovedValid = storedStatus === "approved"
+    && Boolean(canonicalHash)
+    && tidy(storedProposal?.approvedRevisionHash) === canonicalHash;
+  const storedPendingValid = storedStatus === "pending"
+    && Boolean(canonicalHash)
+    && tidy(storedProposal?.submittedRevisionHash) === canonicalHash;
+  const storedRejectedForRevision = storedStatus === "rejected"
+    && tidy(storedProposal?.designRevision?.contentHash) === canonicalHash;
+
+  // Cleared fields use empty strings, matching the client proposal codec, so a
+  // solo save round-trips to the same canonical lane value.
+  const storedDecision = (status) => ({
+    ...next,
+    approvalStatus: status,
+    approvedBy: storedProposal?.approvedBy ?? "",
+    approvedAt: storedProposal?.approvedAt ?? "",
+    approvedRevisionHash: status === "approved" ? storedProposal?.approvedRevisionHash ?? "" : "",
+    approvalComments: storedProposal?.approvalComments ?? "",
+    submittedBy: storedProposal?.submittedBy,
+    submittedAt: storedProposal?.submittedAt,
+    submittedRevisionHash: storedProposal?.submittedRevisionHash,
+  });
+
+  if (storedApprovedValid) return storedDecision("approved");
+
+  const isSubmission = next.approvalStatus === "pending"
+    && Boolean(canonicalHash)
+    && tidy(next.submittedRevisionHash) === canonicalHash;
+  if (isSubmission) {
+    return {
+      ...next,
+      approvalStatus: "pending",
+      approvedBy: "",
+      approvedAt: "",
+      approvedRevisionHash: "",
+      approvalComments: "",
+      submittedBy: tidy(next.submittedBy) || tidy(storedProposal?.submittedBy) || undefined,
+      submittedAt: tidy(next.submittedAt) || nowIso(),
+      submittedRevisionHash: canonicalHash,
+    };
+  }
+
+  if (next.approvalStatus === "draft") {
+    return {
+      ...next,
+      approvalStatus: "draft",
+      approvedBy: "",
+      approvedAt: "",
+      approvedRevisionHash: "",
+      approvalComments: "",
+      submittedBy: undefined,
+      submittedAt: undefined,
+      submittedRevisionHash: undefined,
+    };
+  }
+
+  if (storedPendingValid) return storedDecision("pending");
+  if (storedRejectedForRevision) return storedDecision("rejected");
+
+  return {
+    ...next,
+    approvalStatus: "draft",
+    approvedBy: "",
+    approvedAt: "",
+    approvedRevisionHash: "",
+    approvalComments: "",
+    submittedBy: undefined,
+    submittedAt: undefined,
+    submittedRevisionHash: undefined,
+  };
+}
+
 function mergeWorkspaceProjects(existingProjects, incomingProjects, workspaceId, userId) {
   const existingMap = new Map(
     asArray(existingProjects).map((project) => {
@@ -1973,6 +2084,7 @@ function mergeWorkspaceProjects(existingProjects, incomingProjects, workspaceId,
     const existing = existingMap.get(incoming.id);
     if (!existing) {
       // New project: seed the revision counter and merge metadata.
+      if (incoming.proposal) incoming.proposal = governClientProposalApproval(incoming.proposal, null);
       incoming.syncRevision = Math.max(1, incomingBase + 1);
       const meta = mergeMetaFor(incomingBase, userId);
       for (const subDocumentKey of Object.keys(SUB_DOCUMENT_TIMESTAMP_KEYS)) {
@@ -2014,6 +2126,7 @@ function mergeWorkspaceProjects(existingProjects, incomingProjects, workspaceId,
       combined[subDocumentKey] = picked.value;
       existingMeta.subDocs[subDocumentKey] = picked.meta;
     }
+    if (combined.proposal) combined.proposal = governClientProposalApproval(combined.proposal, existing.proposal);
     combined.attachments = mergeById(existing.attachments, incoming.attachments, (item) => item);
     combined.comments = mergeById(existing.comments, incoming.comments, (item) => item);
     combined.shares = mergeById(existing.shares, incoming.shares, (item) => item);
@@ -2661,6 +2774,15 @@ export async function handleWingmanProjectsSyncPost(req, res, url, { sendJson, p
           sendJson(res, 400, { ok: false, error: "Invalid JSON body." });
           return;
         }
+      }
+
+      if (!body || typeof body !== "object" || Array.isArray(body) || !Array.isArray(body.projects)) {
+        sendJson(res, 400, { ok: false, error: "The sync body must be a JSON object with a projects array." });
+        return;
+      }
+      if (body.projects.some((project) => !project || typeof project !== "object" || Array.isArray(project) || !tidy(project.id))) {
+        sendJson(res, 400, { ok: false, error: "Every project in the sync body must be an object with an id." });
+        return;
       }
 
       const state = ensureWorkspaceState(db, auth.workspace.id);

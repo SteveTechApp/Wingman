@@ -262,6 +262,50 @@ describe("project persistence codecs", () => {
     expect(decoded?.proposalVersions).toBe(proposalVersions);
   });
 
+  it("preserves applicationProposal and verification across a reload", () => {
+    const applicationProposal = {
+      vertical: "Corporate",
+      application: "Boardroom",
+      executiveSummary: "Boardroom summary",
+      customerNeed: "Hybrid meetings",
+      solutionOverview: "Matrix and displays",
+      benefits: [{ title: "Simple meetings", detail: "One table connection" }],
+      userJourney: ["Join from the table", "Share content"],
+      technicalFacts: ["Sources route to both displays"],
+      architectureDiagram: "Laptop → Matrix → Displays",
+      acceptanceCriteria: ["Every source reaches both displays"],
+      verifiedDesignParameters: ["Source count: 4"],
+      marketStory: "Reliable collaboration",
+      roomVisualUrl: "https://example.test/room.jpg",
+      productSpecifications: [{
+        sku: "SW-130-TX-UK", name: "Presentation switcher", role: "Presentation", quantity: 1,
+        summary: "Switches room sources", keyFeatures: ["HDMI inputs"], validation: ["Confirm firmware"],
+      }],
+      thirdPartyScope: [{
+        category: "Display", description: "Customer display", responsibility: "Customer",
+        status: "by-others", quantity: 2, notes: "Customer supplies mounting",
+      }],
+    };
+    const verification = {
+      status: "NOT VERIFIED",
+      verifiedAt: "2026-12-15T10:00:00.000Z",
+      verifiedBy: "Reviewer",
+      sourceTemplateId: "tpl-boardroom",
+      summary: "Two items need site checks",
+      issues: ["Confirm cable route"],
+    };
+    const decoded = decodeStoredProject({
+      ...BASE_PROJECT,
+      proposal: {
+        title: "Boardroom AV", summary: "Summary", updatedAt: BASE_PROJECT.updatedAt,
+        applicationProposal, verification,
+      },
+    });
+
+    expect(decoded?.proposal?.applicationProposal).toEqual(applicationProposal);
+    expect(decoded?.proposal?.verification).toEqual(verification);
+  });
+
   it("preserves a versioned design-project graph", () => {
     const decision = { schemaVersion: 1, revisionId: "revision-8", contentHash: "decision-8" };
     const designProject = { schemaVersion: 1, projectId: BASE_PROJECT.id, projectName: BASE_PROJECT.name, compiledAt: BASE_PROJECT.updatedAt, contentHash: "dpg1-12345678", stages: [], decision, publication: { canIssue: false, blockers: ["Confirm source"], warnings: [] } };

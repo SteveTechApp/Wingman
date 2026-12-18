@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import userGuide from "../../../docs/USER_GUIDE.md?raw";
+import { HELP_SECTIONS_LABEL, helpSectionNavLabel } from "../app/appLabels";
 import { PageBandPanel, PageBandRail } from "../components/PageBands";
 import { bandKeyAt, bandNeighbours } from "../lib/pageBands";
 import { parseGuide, type GuideBlock, type GuideInline } from "../lib/guideMarkdown";
@@ -122,7 +123,7 @@ export function HelpPage() {
       <div className="wm-help-lead"><Blocks blocks={guide.lead} /></div>
 
       <PageBandRail
-        label="Guide sections"
+        label={HELP_SECTIONS_LABEL}
         bands={guide.sections}
         active={active}
         onSelect={openSection}
@@ -140,15 +141,15 @@ export function HelpPage() {
         </PageBandPanel>
       ))}
 
-      <nav className="wm-help-nav" aria-label="Guide sections">
+      <nav className="wm-help-nav" aria-label={HELP_SECTIONS_LABEL}>
         {previous ? (
           <button type="button" className="wm-help-nav-button" onClick={() => openSection(previous.key)}>
-            {`Previous: ${previous.label}`}
+            {helpSectionNavLabel("previous", previous.label)}
           </button>
         ) : <span />}
         {next ? (
           <button type="button" className="wm-help-nav-button" onClick={() => openSection(next.key)}>
-            {`Next: ${next.label}`}
+            {helpSectionNavLabel("next", next.label)}
           </button>
         ) : null}
       </nav>

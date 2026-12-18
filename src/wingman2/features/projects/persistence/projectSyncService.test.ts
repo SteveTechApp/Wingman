@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProjectStoreSnapshot, StoredProject } from "../model/projectTypes";
 import { createDefaultProjectStore } from "../model/projectDefaults";
-import type { ProjectRepository } from "./projectRepository";
+import { PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE, type ProjectRepository } from "./projectRepository";
 import { createProjectSyncService } from "./projectSyncService";
 
 const NOW = "2026-09-11T12:00:00.000Z";
@@ -205,6 +205,15 @@ describe("projectSyncService", () => {
     second.resolve(Response.json({ project: project({ name: "Second edit", syncRevision: 4 }) }));
     await vi.waitFor(() => expect(repository.current.projects[0].syncRevision).toBe(4));
     expect(repository.current.projects[0].name).toBe("Second edit");
+  });
+
+  it("keeps a blocked corrupt-store error visible in local mode", () => {
+    const blocked = { state: "error" as const, message: PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE, updatedAt: NOW };
+    const repository = memoryRepository({ ...snapshot(), syncStatus: blocked });
+    const service = createProjectSyncService({ repository, backendEnabled: false, fetchImpl: vi.fn() as unknown as typeof fetch, now: () => NOW });
+
+    expect(service.status(repository.read())).toEqual(blocked);
+    expect(service.normalizeForStorage(repository.read()).syncStatus).toEqual(blocked);
   });
 
   it("recovers from a rejected session after re-authentication", async () => {

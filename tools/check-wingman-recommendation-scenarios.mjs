@@ -12,31 +12,123 @@ const QUOTE_SAFETY_RULES_PATH = path.join(ROOT, "data", "wingman-quote-safety-ru
 const failures = [];
 const warnings = [];
 const forbiddenBlindInputKeys = new Set(["sku", "product", "candidate", "leadproduct", "preferredfamily"]);
+const forbiddenBlindInputTextPatterns = [
+  /\bnetworkhd\b/i,
+  /\bwyrestorm\b/i,
+  /\b(?:nhd|ex|exf|ex3|mx|sw|amp|apo|syn|exp|cam)-[a-z0-9]/i,
+];
 
 function checkBlindInput(value, scenarioId, inputPath = "input") {
+  if (typeof value === "string") {
+    for (const pattern of forbiddenBlindInputTextPatterns) {
+      if (pattern.test(value)) fail(`${scenarioId}: seeded product family or SKU in input text at ${inputPath}: ${value}`);
+    }
+    return;
+  }
   if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    value.forEach((child, index) => checkBlindInput(child, scenarioId, `${inputPath}[${index}]`));
+    return;
+  }
   for (const [key, child] of Object.entries(value)) {
     if (forbiddenBlindInputKeys.has(key.toLowerCase())) fail(`${scenarioId}: forbidden seeded recommendation key at ${inputPath}.${key}`);
     checkBlindInput(child, scenarioId, `${inputPath}.${key}`);
   }
 }
 
-function checkBlindScenarios(blindScenarios, products) {
-  const requiredIds = ["blind-higher-education-avoip", "blind-fixed-hdmi-matrix", "blind-hdbaset-point-to-point", "blind-wireless-byom", "blind-lcd-video-wall", "blind-multiview", "blind-audio-dante", "blind-underspecified"];
+function checkBlindRankingEntry(id, kind, field, entry, products) {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    fail(`${id}: ${field} must be an object for slot ${kind}`);
+    return null;
+  }
+  if (typeof entry.sku !== "string" || !entry.sku.trim()) {
+    fail(`${id}: ${field}.sku must be a non-empty string for slot ${kind}`);
+    return null;
+  }
+  if (!findProductBySku(products, entry.sku)) fail(`${id}: ${field}.sku is absent from the normal catalogue: ${entry.sku}`);
+  for (const scoreField of ["baseScore", "registryBoost", "totalScore"]) {
+    if (!Number.isInteger(entry[scoreField]) || entry[scoreField] < 0) fail(`${id}: ${field}.${scoreField} must be a non-negative integer for ${entry.sku}`);
+  }
+  if (Number.isInteger(entry.baseScore) && Number.isInteger(entry.registryBoost) && Number.isInteger(entry.totalScore)
+    && entry.totalScore !== entry.baseScore + entry.registryBoost) {
+    fail(`${id}: ${field}.totalScore must equal baseScore + registryBoost for ${entry.sku}`);
+  }
+  if ("hint" in entry && (typeof entry.hint !== "string" || !entry.hint.trim())) fail(`${id}: ${field}.hint must be a non-empty string for ${entry.sku}`);
+  if ("combinationId" in entry && (typeof entry.combinationId !== "string" || !entry.combinationId.trim())) fail(`${id}: ${field}.combinationId must be a non-empty string for ${entry.sku}`);
+  if (Number.isInteger(entry.registryBoost) && entry.registryBoost > 0 && (!entry.hint || !entry.combinationId)) fail(`${id}: ${field} needs a hint and combinationId when registryBoost is positive for ${entry.sku}`);
+  if ((entry.hint || entry.combinationId) && Number.isInteger(entry.registryBoost) && entry.registryBoost === 0) fail(`${id}: ${field} has a hint or combinationId without registryBoost for ${entry.sku}`);
+  if (Boolean(entry.hint) !== Boolean(entry.combinationId)) fail(`${id}: ${field} must pair hint and combinationId for ${entry.sku}`);
+  for (const arrayField of ["matchedHints", "matchedTerms", "answers"]) {
+    if (!(arrayField in entry)) continue;
+    if (!Array.isArray(entry[arrayField]) || entry[arrayField].length === 0 || entry[arrayField].some((term) => typeof term !== "string" || !term.trim())) fail(`${id}: ${field}.${arrayField} must be a non-empty array of non-empty strings for ${entry.sku}`);
+  }
+  if ("matchedHints" in entry && !entry.hint) fail(`${id}: ${field}.matchedHints is present without hint for ${entry.sku}`);
+  if ("matchedTerms" in entry && !entry.hint) fail(`${id}: ${field}.matchedTerms is present without hint for ${entry.sku}`);
+  if (field.startsWith("expected.leads.") && !Array.isArray(entry.answers)) fail(`${id}: ${field}.answers must be present for lead ${entry.sku}`);
+  if ("answersMatchCombination" in entry && typeof entry.answersMatchCombination !== "boolean") fail(`${id}: ${field}.answersMatchCombination must be boolean for ${entry.sku}`);
+  if ("answersMatchCombination" in entry && !entry.hint) fail(`${id}: ${field}.answersMatchCombination is present without hint for ${entry.sku}`);
+  return entry;
+}
+
+function checkBlindRanking(id, expected, products) {
+  const leads = expected.leads;
+  const companions = expected.companions;
+  if (!leads || typeof leads !== "object" || Array.isArray(leads)) { fail(`${id}: expected.leads must be an object`); return; }
+  if (!companions || typeof companions !== "object" || Array.isArray(companions)) { fail(`${id}: expected.companions must be an object`); return; }
+  const leadKinds = Object.keys(leads).sort();
+  const companionKinds = Object.keys(companions).sort();
+  if (JSON.stringify(leadKinds) !== JSON.stringify(companionKinds)) fail(`${id}: expected.companions keys must match expected.leads keys`);
+  const bomSkus = new Set((expected.bom ?? []).map((row) => String(row?.sku ?? "").trim().toUpperCase()));
+  for (const kind of leadKinds) {
+    const field = `expected.leads.${kind}`;
+    const lead = checkBlindRankingEntry(id, kind, field, leads[kind], products);
+    if (!lead) continue;
+    if (!bomSkus.has(lead.sku.trim().toUpperCase())) fail(`${id}: lead ${lead.sku} for slot ${kind} is absent from expected.bom`);
+    if (!Array.isArray(companions[kind])) { fail(`${id}: expected.companions.${kind} must be an array`); continue; }
+    const seen = new Set([lead.sku.trim().toUpperCase()]);
+    let previousScore = Number.isInteger(lead.totalScore) ? lead.totalScore : Number.MAX_SAFE_INTEGER;
+    companions[kind].forEach((entry, index) => {
+      const companion = checkBlindRankingEntry(id, kind, `expected.companions.${kind}[${index}]`, entry, products);
+      if (!companion) return;
+      const normalized = companion.sku.trim().toUpperCase();
+      if (seen.has(normalized)) fail(`${id}: duplicate ranking SKU ${companion.sku} for slot ${kind}`);
+      seen.add(normalized);
+      if (Number.isInteger(companion.totalScore)) {
+        if (companion.totalScore > previousScore) fail(`${id}: companion ${companion.sku} outranks an earlier entry for slot ${kind} (${companion.totalScore} > ${previousScore})`);
+        previousScore = companion.totalScore;
+      }
+    });
+  }
+}
+
+function checkBlindScenarios(blindScenarios, products, blindScenarioData) {
+  const requiredIds = [
+    "blind-higher-education-avoip", "blind-fixed-hdmi-matrix", "blind-hdbaset-point-to-point", "blind-wireless-byom", "blind-lcd-video-wall", "blind-multiview", "blind-audio-dante", "blind-underspecified",
+    "blind-avoip-nhd500-smb", "blind-avoip-nhd500-usbc", "blind-avoip-nhd500-dante", "blind-avoip-nhd600-4k60", "blind-avoip-nhd600-444",
+    "blind-video-wall-six-output", "blind-led-wall-processor", "blind-led-wall-multiview", "blind-mirrored-distribution", "blind-matrix-8x8", "blind-matrix-with-extension",
+    "blind-wireless-640-byom", "blind-wireless-casting-dongle", "blind-microphone-only", "blind-room-audio-generic", "blind-extension-kvm-80m", "blind-extension-fiber-120m", "blind-extension-short-35m", "blind-control-touch",
+  ];
   const ids = new Set(blindScenarios.map((scenario) => scenario?.id));
   for (const id of requiredIds) if (!ids.has(id)) fail(`Missing required blind scenario: ${id}`);
-  if (blindScenarios.length < 8) fail(`Expected at least eight blind scenarios; found ${blindScenarios.length}`);
+  if (blindScenarioData?.version !== 3) fail(`Expected blind scenario version 3; found ${blindScenarioData?.version ?? "missing"}`);
+  if (blindScenarios.length < 24) fail(`Expected at least 24 blind scenarios; found ${blindScenarios.length}`);
+  const scenarioIds = blindScenarios.map((scenario) => scenario?.id);
+  const duplicates = scenarioIds.filter((id, index, all) => all.indexOf(id) !== index);
+  for (const id of new Set(duplicates)) fail(`Duplicate blind scenario id: ${id}`);
   for (const scenario of blindScenarios) {
     const id = scenario?.id ?? "unknown-blind-scenario";
     if (!scenario?.input || typeof scenario.input !== "object" || Array.isArray(scenario.input)) fail(`${id}: missing customer input object`);
     checkBlindInput(scenario?.input, id);
     const expected = scenario?.expected;
     if (!expected || typeof expected !== "object") { fail(`${id}: missing expected result`); continue; }
-    for (const field of ["bom", "requiredDependencies", "forbidden", "missingInformation"]) if (!Array.isArray(expected[field])) fail(`${id}: expected.${field} must be an array`);
+    for (const field of ["bom", "requiredDependencies", "forbidden", "missingInformation", "openChecks"]) if (!Array.isArray(expected[field])) fail(`${id}: expected.${field} must be an array`);
+    if (Array.isArray(expected.openChecks) && expected.openChecks.length === 0) fail(`${id}: expected.openChecks must not be empty`);
+    for (const check of expected.openChecks ?? []) if (typeof check !== "string" || !check.trim()) fail(`${id}: expected.openChecks entries must be non-empty strings`);
     for (const row of expected.bom ?? []) {
       if (!row?.sku || !Number.isInteger(row.quantity) || row.quantity < 1) fail(`${id}: invalid exact BOM row ${JSON.stringify(row)}`);
       else if (!findProductBySku(products, row.sku)) fail(`${id}: expected BOM SKU is absent from the normal catalogue: ${row.sku}`);
     }
+    checkBlindRanking(id, expected, products);
   }
 }
 
@@ -424,7 +516,7 @@ console.log(`[wingman-recommendation-scenarios] Product records: ${products.leng
 
 checkCoreScenarioCoverage(scenarios);
 checkQuoteSafetyRuleCoverage(scenarios, quoteSafetyRules);
-checkBlindScenarios(blindScenarios, products);
+checkBlindScenarios(blindScenarios, products, blindScenarioData);
 
 for (const scenario of scenarios) {
   checkScenarioShape(scenario);

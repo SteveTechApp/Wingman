@@ -1,4 +1,5 @@
 import { buildCompetitorDecisionEvidence } from "./competitorProductIntelligence";
+import { COMPARE_VERDICT_THRESHOLDS, buildRaiseVerdict, structuredEvidenceBaseConfidence } from "./compareVerdictGuidance";
 import { resolutionRank } from "./compareResolution";
 import { deriveSystemRequirements } from "./systemDependencies";
 import type { ProductTechnologyProfile } from "../types/technologyProfile";
@@ -133,6 +134,12 @@ export type CompareDecisionResult = {
   verify: string[];
   summary: string;
   nextAction: string;
+  /**
+   * Concrete evidence steps that would raise the verdict. Empty for a
+   * GOOD MATCH; names the blocking differences for NO MATCH, and the missing
+   * requirements or tier upgrades for VERIFY/PARTIAL MATCH.
+   */
+  raiseVerdict: string[];
   /**
    * What else the WyreStorm candidate needs to operate as a system (empty when
    * it works standalone). Surfaced so a single component is never presented as a
@@ -569,8 +576,23 @@ function compareDistributionOutputs(
   addUnique(matches, "Output fan-out matches (1:" + wyrestormCount + ").");
 }
 
-function scoreConfidence(input: CompareDecisionInput, blockers: string[], gaps: string[], verify: string[]): number {
-  const base = Number.isFinite(Number(input.score)) ? Number(input.score) : 72;
+export { COMPARE_VERDICT_THRESHOLDS } from "./compareVerdictGuidance";
+
+function scoreConfidence(
+  input: CompareDecisionInput,
+  blockers: string[],
+  gaps: string[],
+  verify: string[],
+  necessaryCoverage: CompareDecisionResult["necessaryCoverage"],
+  tiers: { competitorTrusted: boolean; competitorFamilyRuleComplete: boolean },
+): number {
+  const legacyBase = Number.isFinite(Number(input.score)) ? Number(input.score) : 72;
+  const base = structuredEvidenceBaseConfidence(
+    input,
+    necessaryCoverage,
+    tiers.competitorTrusted,
+    tiers.competitorFamilyRuleComplete,
+  ) ?? legacyBase;
   const blockerPenalty = blockers.length * 28;
   const gapPenalty = gaps.length * 11;
   const verifyPenalty = verify.length * 4;
@@ -954,44 +976,6 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     addUnique(matches, "Competitor profile: verified structured specs.");
   }
 
-  const competitorPenalty = competitorTrusted ? 0 : competitorIntelligence.confidencePenalty;
-  // Confidence and the GOOD MATCH gate are scored on substantive findings only;
-  // administrative `info` notes are surfaced but never penalise or block.
-  const confidence = Math.max(5, scoreConfidence(input, blockers, gaps, verify) - competitorPenalty);
-  const trustedCompetitor = competitorTrusted;
-  const usableWyrestorm = hasUsableWyrestormProfile(wyrestorm);
-  const competitorEvidenceSufficient = trustedCompetitor || competitorFamilyRuleComplete;
-
-  if (!trustedCompetitor) {
-    addUnique(verify, competitorEvidenceSufficient
-      ? "Competitor profile is family-rule based (not datasheet-verified); a directional PARTIAL alternative is allowed but a verified equivalent is still blocked."
-      : "Competitor technical profile is not verified; automatic equivalence is blocked.");
-  }
-
-  if (!usableWyrestorm) {
-    addUnique(verify, "WyreStorm technical profile is incomplete or review-only; automatic equivalence is blocked.");
-  }
-
-  let outcome: CompareDecisionOutcome = "VERIFY";
-
-  if (blockers.length > 0) {
-    outcome = "NO MATCH";
-  } else if (trustedCompetitor && usableWyrestorm && confidence >= 78 && gaps.length === 0 && verify.length <= 3) {
-    outcome = "GOOD MATCH";
-  } else if (confidence >= 55 && gaps.length <= 4 && competitorEvidenceSufficient && usableWyrestorm) {
-    // GOOD MATCH stays exclusive to verified profiles; family-rule evidence can
-    // only ever reach a directional PARTIAL MATCH. The family-rule tier carries
-    // an inherent evidence penalty (missing-facts verify notes plus the
-    // family-rule confidence penalty), so its PARTIAL threshold sits slightly
-    // lower than the verified-tier one - the comparison itself (domain, role,
-    // transport, gaps) still has to be clean for PARTIAL to be allowed.
-    outcome = "PARTIAL MATCH";
-  }
-
-  if ((!trustedCompetitor || !usableWyrestorm || verify.length >= 5) && outcome !== "NO MATCH" && outcome !== "PARTIAL MATCH") {
-    outcome = "VERIFY";
-  }
-
   // What else the WyreStorm candidate needs to operate as a system. Prefer the
   // requirements already resolved onto the profile; otherwise derive from its
   // domain/role. Kept out of blockers/gaps/verify so it never changes the
@@ -1012,31 +996,6 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const classificationComplete = domainKnown && roleKnown && !isUnknown(competitor.transport) && !isUnknown(wyrestorm.transport);
   const candidateIsStandalone = wyrestorm.standalone ?? systemRequirements.length === 0;
   const competitorIsStandalone = competitor.standalone;
-
-  if (!classificationComplete && outcome !== "NO MATCH") {
-    outcome = "VERIFY";
-    addUnique(verify, "Direct equivalence is blocked until product class, endpoint role and transport are all confirmed.");
-  }
-
-  if (systemRequirements.length > 0) {
-    addUnique(
-      verify,
-      "Complete-solution requirement: include " + systemRequirements.join("; ") + ".",
-    );
-    if (outcome === "GOOD MATCH" && competitorIsStandalone !== false) {
-      outcome = "PARTIAL MATCH";
-      addUnique(gaps, "WyreStorm is a component-led architecture rather than a confirmed one-box equivalent.");
-    }
-  }
-
-  if (!wyrestormPower) {
-    addUnique(verify, "WyreStorm power method is not verified (local PSU, voltage, PoE/PoH/PoC and direction must be confirmed).");
-    if (outcome !== "NO MATCH") outcome = "VERIFY";
-  }
-  if (!competitorPower) {
-    addUnique(verify, "Competitor power method is not verified; confirm local PSU and PoE/PoH/PoC requirements.");
-    if (outcome !== "NO MATCH") outcome = "VERIFY";
-  }
 
   const requirements: CompareRequirementAssessment[] = [
     requirement(
@@ -1108,6 +1067,84 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const evidenceCompleteness = necessary.length
     ? Math.round((necessaryCoverage.confirmed / necessary.length) * 100)
     : 0;
+
+  const competitorPenalty = competitorTrusted ? 0 : competitorIntelligence.confidencePenalty;
+  const trustedCompetitor = competitorTrusted;
+  const usableWyrestorm = hasUsableWyrestormProfile(wyrestorm);
+  const competitorEvidenceSufficient = trustedCompetitor || competitorFamilyRuleComplete;
+  // Confidence and the GOOD MATCH gate are scored on substantive findings only;
+  // administrative `info` notes are surfaced but never penalise or block.
+  const confidence = Math.max(5, scoreConfidence(input, blockers, gaps, verify, necessaryCoverage, {
+    competitorTrusted,
+    competitorFamilyRuleComplete,
+  }) - competitorPenalty);
+
+  if (!trustedCompetitor) {
+    addUnique(verify, competitorEvidenceSufficient
+      ? "Competitor profile is family-rule based (not datasheet-verified); a directional PARTIAL alternative is allowed but a verified equivalent is still blocked."
+      : "Competitor technical profile is not verified; automatic equivalence is blocked.");
+  }
+
+  if (!usableWyrestorm) {
+    addUnique(verify, "WyreStorm technical profile is incomplete or review-only; automatic equivalence is blocked.");
+  }
+
+  let outcome: CompareDecisionOutcome = "VERIFY";
+
+  if (blockers.length > 0) {
+    outcome = "NO MATCH";
+  } else if (
+    trustedCompetitor
+    && usableWyrestorm
+    && confidence >= COMPARE_VERDICT_THRESHOLDS.goodMatch
+    && gaps.length === 0
+    && verify.length <= COMPARE_VERDICT_THRESHOLDS.goodMatchMaxVerifyItems
+  ) {
+    outcome = "GOOD MATCH";
+  } else if (
+    confidence >= COMPARE_VERDICT_THRESHOLDS.partialMatch
+    && gaps.length <= COMPARE_VERDICT_THRESHOLDS.partialMatchMaxGaps
+    && competitorEvidenceSufficient
+    && usableWyrestorm
+  ) {
+    // GOOD MATCH stays exclusive to verified profiles; family-rule evidence can
+    // only ever reach a directional PARTIAL MATCH. The family-rule tier carries
+    // an inherent evidence penalty (missing-facts verify notes plus the
+    // family-rule confidence penalty), so its PARTIAL threshold sits slightly
+    // lower than the verified-tier one - the comparison itself (domain, role,
+    // transport, gaps) still has to be clean for PARTIAL to be allowed.
+    outcome = "PARTIAL MATCH";
+  }
+
+  if ((!trustedCompetitor || !usableWyrestorm || verify.length >= 5) && outcome !== "NO MATCH" && outcome !== "PARTIAL MATCH") {
+    outcome = "VERIFY";
+  }
+
+  if (!classificationComplete && outcome !== "NO MATCH") {
+    outcome = "VERIFY";
+    addUnique(verify, "Direct equivalence is blocked until product class, endpoint role and transport are all confirmed.");
+  }
+
+  if (systemRequirements.length > 0) {
+    addUnique(
+      verify,
+      "Complete-solution requirement: include " + systemRequirements.join("; ") + ".",
+    );
+    if ((outcome === "GOOD MATCH" || outcome === "PARTIAL MATCH") && competitorIsStandalone !== false) {
+      if (outcome === "GOOD MATCH") outcome = "PARTIAL MATCH";
+      addUnique(gaps, "WyreStorm is a component-led architecture rather than a confirmed one-box equivalent.");
+    }
+  }
+
+  if (!wyrestormPower) {
+    addUnique(verify, "WyreStorm power method is not verified (local PSU, voltage, PoE/PoH/PoC and direction must be confirmed).");
+    if (outcome !== "NO MATCH") outcome = "VERIFY";
+  }
+  if (!competitorPower) {
+    addUnique(verify, "Competitor power method is not verified; confirm local PSU and PoE/PoH/PoC requirements.");
+    if (outcome !== "NO MATCH") outcome = "VERIFY";
+  }
+
   const solutionType: CompareDecisionResult["solutionType"] = outcome === "NO MATCH"
     ? "no-match"
     : systemRequirements.length > 0 && competitorIsStandalone !== false && classificationComplete && Boolean(competitorPower && wyrestormPower)
@@ -1115,6 +1152,17 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
       : !classificationComplete || necessaryCoverage.unknown > 0
         ? "insufficient-evidence"
         : outcome === "GOOD MATCH" ? "direct-equivalent" : "qualified-alternative";
+  const raiseVerdict = buildRaiseVerdict({
+    outcome,
+    blockers,
+    gaps,
+    verify,
+    requirements,
+    confidence,
+    competitorTrusted: trustedCompetitor,
+    competitorFamilyRuleComplete,
+    usableWyrestorm,
+  });
 
   return {
     outcome,
@@ -1125,6 +1173,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     verify: verify.concat(info),
     summary: summaryFor(outcome, input),
     nextAction: nextActionFor(outcome),
+    raiseVerdict,
     systemRequirements,
     requirements,
     necessaryCoverage,

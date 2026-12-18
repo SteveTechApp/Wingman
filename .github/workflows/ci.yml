@@ -352,6 +352,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run Guru narrow-layout browser regression
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/guru-narrow-layout.spec.ts --project=chromium --output=test-results/guru-narrow-layout
+
+      - name: Upload Guru narrow-layout failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guru-narrow-layout-e2e-failure
+          path: test-results/guru-narrow-layout/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload end-to-end smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

@@ -9,6 +9,11 @@
     },
     "src/wingman2/lib/proposalExportValidation.test.ts": {
       "CAB-HAOC-6": "The row is the blocked product in the lifecycle blocker test: an export must refuse a discontinued SKU."
+    },
+    "src/wingman2/pages/RecommendationsPage.retiredProduct.test.tsx": {
+      "MXV-0808-H2A-V2": "The retired product is the project selection that the page must flag without offering a new quote.",
+      "SYN-TOUCH10": "The retired touch panel is the saved selection that must stay visible as retired and be blocked from replacement.",
+      "CAM-200-PTZ": "The retired camera is a saved project selection used to prove that Recommendations refuses a retired SKU."
     }
   }
 }

@@ -129,8 +129,30 @@ const exactProfiles = new Map(
   ]),
 );
 
-export function findGovernedPorts(sku: string, category: "video" | "usb"): readonly Readonly<TechnicalPort>[] {
-  return exactProfiles.get(normaliseSku(sku))?.ports.filter((port) => port.category === category) ?? [];
+export type GovernedProductPort = TechnicalPort;
+export type GovernedProductProfile = GovernedProfileRecord;
+
+const looseProfiles = new Map(
+  Array.from(exactProfiles.values()).map((profile) => [
+    normaliseSku(profile.sku).replace(/[^A-Z0-9]+/g, ""),
+    profile,
+  ]),
+);
+
+function profileForSku(sku: string): GovernedProfileRecord | undefined {
+  const exact = exactProfiles.get(normaliseSku(sku));
+  if (exact) return exact;
+  return looseProfiles.get(normaliseSku(sku).replace(/[^A-Z0-9]+/g, ""));
+}
+
+export function findGovernedPorts(sku: string, category?: string): readonly Readonly<TechnicalPort>[] {
+  const ports = profileForSku(sku)?.ports ?? [];
+  if (!category) return ports;
+  return ports.filter((port) => port.category === category);
+}
+
+export function getGovernedTechnicalProfile(sku: string): GovernedProfileRecord | undefined {
+  return profileForSku(sku);
 }
 
 function asRecord(value: unknown): UnknownRecord {

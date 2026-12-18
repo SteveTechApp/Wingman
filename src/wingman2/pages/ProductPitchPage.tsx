@@ -20,6 +20,7 @@ import {
 } from "../lib/productPitchGuidance";
 import { CompareBackToListButton } from "../components/compare/CompareBackToListButton";
 import { GovernedDataBadge } from "../components/GovernedDataBadge";
+import { productEvidenceStatus } from "../lib/productEvidenceFreshness";
 import { GovernedReviewerTrail } from "../components/GovernedReviewerTrail";
 import { ProductFilterPanel, ProductSearchField, ProductWorkspaceHeader, ProductWorkspaceNav } from "../components/ProductWorkspaceChrome";
 import { ReportProblemButton } from "../components/ReportProblemButton";
@@ -408,7 +409,7 @@ function SelectionPage({
       <span className="wm-product-pitch-result-status" data-label="Status">
         {decisionBySku.get(normaliseSkuKey(product.sku))?.lifecycleLabel ?? "Needs verification"}
       </span>
-      <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} />
+      <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} evidence={productEvidenceStatus(product.sku)} />
       {product.technicalData?.reviewerTrail ? (
         <GovernedReviewerTrail trail={product.technicalData.reviewerTrail} />
       ) : null}
@@ -842,7 +843,7 @@ function ProductWorkspace({
             <div>
               <p className={`${PRODUCT_PITCH_KICKER_CLASS} text-cyan-300`}>Expert product workspace</p>
               <h1 className={`${PRODUCT_PITCH_HERO_TITLE_CLASS} text-cyan-200`}>{product.sku}</h1>
-              <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} />
+              <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} evidence={productEvidenceStatus(product.sku)} />
               {product.technicalData?.reviewerTrail ? (
                 <GovernedReviewerTrail trail={product.technicalData.reviewerTrail} />
               ) : null}
@@ -993,8 +994,22 @@ function ProductPitchSafetyPanel() {
 export function ProductPitchPage() {
   useProductPitchDensityClass();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const selectedSku = searchParams.get("sku") || "";
+  const successor = searchParams.get("reference") === "1"
+    ? undefined
+    : resolveProductLifecycle(selectedSku).supersededBy;
+  const replacementSku = successor && resolveProductLifecycle(successor).recommendable
+    ? successor
+    : undefined;
+
+  useEffect(() => {
+    if (!replacementSku) return;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("sku", replacementSku);
+    setSearchParams(nextParams, { replace: true });
+  }, [replacementSku, searchParams, setSearchParams]);
+
   // A family / "range" entry point (e.g. from Product Families) arrives with
   // ?q=<family> rather than a specific ?sku=. Carry it into the picker so the
   // page opens pre-filtered to that range instead of a blank search, and so a
@@ -1049,8 +1064,8 @@ export function ProductPitchPage() {
   const selectedProduct = useMemo(() => {
     if (!selectedSku) return null;
 
-    return products.find((product) => product.sku.toLowerCase() === selectedSku.toLowerCase()) || null;
-  }, [products, selectedSku]);
+    return products.find((product) => product.sku.toLowerCase() === (replacementSku ?? selectedSku).toLowerCase()) || null;
+  }, [products, replacementSku, selectedSku]);
 
   // Arriving with a fresh ?q=<range> (no specific sku) should pre-fill the
   // picker search. Kept in an effect so navigating between range links while

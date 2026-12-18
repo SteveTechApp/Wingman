@@ -6,6 +6,7 @@ import { buildRegionalSkuAssurance } from "./regionalSkuGovernance";
 import { buildPowerBudgetAssurance } from "./powerBudget";
 import { buildFeedbackInformedGuidance } from "./feedbackInformedGuidance";
 import { buildNetworkInfrastructureAssurance } from "./networkInfrastructureAssurance";
+import { buildConnectionAssuranceItems } from "./recommendedConnectionValidation";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -286,6 +287,11 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
     topology: context.topology,
     requirementText: context.requirementText,
   }));
+
+  // Per-connection governed port validation: connector type, direction,
+  // transport, reach, power and USB path for every topology route with a
+  // governed product endpoint.
+  items.push(...buildConnectionAssuranceItems(context.topology));
 
   // Regional SKU gating: family/range base SKUs must become real regional
   // variants, and the variant must match the rep's market.

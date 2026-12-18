@@ -35,6 +35,7 @@ export type ProductStory = {
 };
 
 import { resolveWyrestormSkuAlias } from "../lib/skuAliasResolver";
+import { ROSTER_2026_PRODUCT_STORIES } from "./productStoriesRoster2026";
 
 function normaliseStorySku(value: string): string {
   return resolveWyrestormSkuAlias(value).trim().toUpperCase().replace(/\s+/g, "");
@@ -3685,47 +3686,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramOutput: "Routing, presets and user control"
   },
   {
-    sku: "SW-640-TX-W",
-    plainEnglishName: "Larger wireless presentation switcher",
-    family: "Presentation switchers",
-    category: "Wireless presentation switcher",
-    productType: "Wireless presentation switcher",
-    oneLinePosition: "Larger wireless presentation transmitter for meeting rooms and teaching spaces needing more source capacity.",
-    whatItIs: "A WyreStorm presentation switching transmitter for spaces where users need a practical mix of wired presentation and wireless casting from laptops or mobile devices.",
-    whatItDoes: "Combines room source switching and wireless presentation into a single presentation-led workflow, helping users connect content without treating the room as a fixed Teams appliance.",
-    customerProblem: "The customer needs a flexible presentation room where multiple users can connect wired or wirelessly without overcomplicating the system.",
-    salesTalkTrack: "Position SW-640-TX-W when the room needs a more capable presentation front end than a simple huddle-room switcher. It suits wired sources, wireless casting and a cleaner user workflow in one room design.",
-    idealApplications: ["Larger meeting rooms", "Teaching spaces", "Training rooms", "Presentation-led rooms needing wired and wireless source support"],
-    worksWith: [
-    {
-          sku: "APO-DG2",
-          reason: "Use where the wireless presentation workflow requires the WyreStorm dongle option.",
-        },
-    {
-          sku: "SYN-TOUCH10",
-          reason: "Use as a simple touch control option where users need clear room operation.",
-        }
-  ],
-    familyContext: "This is a presentation switcher conversation, not a whole-building routing platform.",
-    whenToUse: ["The room has local presentation sources.", "Wireless presentation is part of the requirement.", "The system should stay simpler than matrix or AVoIP."],
-    whenNotToUse: ["Do not use it for many-room source routing.", "Do not use it where a large matrix or AVoIP system is required.", "Do not ignore USB/BYOM requirements."],
-    discoveryQuestions: [
-    "How many wired presentation sources are required at the desk, lectern or room input position?",
-    "Does the room require wireless casting using Miracast, AirPlay or the WyreStorm dongle workflow?",
-    "Are one or two display outputs required, and should the room need simple user control?",
-  ],
-    quoteChecks: [
-    "Confirm the exact source count before selecting SW-640-TX-W over a smaller presentation switcher.",
-    "Include APO-DG2 where the wireless presentation workflow needs the WyreStorm dongle option.",
-    "Confirm any required desk or lectern input hardware before issuing the proposal.",
-  ],
-    customerSafeWording: "Use SW-620L-TX-W where the room needs a compact wired/wireless presentation core without the complexity of matrix or AVoIP.",
-    internalRepGuidance: "Ask whether the room needs simple touch control; SYN-TOUCH10-V2 is a natural attachment question.",
-    keyFeatures: ["Presentation-led room core", "Wired and wireless sharing conversation", "Meeting and teaching room fit", "Pairs with SYN-TOUCH10-V2"],
-    diagramSource: "Laptop and room sources",
-    diagramOutput: "Room display / presentation output"
-  },
-  {
     sku: "APO-210-UC",
     plainEnglishName: "Apollo table-top video-speakerphone and room switcher",
     family: "Apollo / UC",
@@ -3738,9 +3698,9 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Lead on 'one box on the table does the sharing and the call audio'. Confirm the room is small-to-mid (the four-mic array has to reach everyone) and that HDMI 1.4 / 4K30 is enough - if the customer expects 4K60, this is the wrong device. Check whether the display run needs the HDBaseT output.",
     idealApplications: ["Small and mid-size meeting rooms", "Huddle rooms", "BYOD and BYOM rooms", "Rooms with no existing speakerphone or dock"],
     worksWith: [
-      { sku: "APO-DG2", reason: "Adds a press-to-share wireless dongle where users prefer a button to casting from the OS." },
-      { sku: "CAM-210-NDI-PTZ", reason: "Add a separate camera where the room needs a proper pan/tilt/zoom view rather than laptop webcam only." },
-      { sku: "APO-VX20-UC", reason: "Step up to this instead when the room is large enough to need a dedicated PTZ camera and extension microphones." }
+      { sku: "CAM-210-PTZ", reason: "Adds a separate camera where the room needs a proper pan/tilt/zoom view rather than laptop webcam only." },
+      { sku: "CAM-210-NDI-PTZ", reason: "Choose the NDI PTZ camera where the room also needs a networked NDI video feed." },
+      { sku: "APO-VX20-UC-V2", reason: "Step up to the current Apollo video bar when the room needs built-in camera, microphones and speakers." }
     ],
     familyContext: "This sits in the Apollo UC range as the table-top switcher with built-in room audio. Position it below APO-VX20-UC, which is the larger-room device that pairs with a dedicated PTZ camera.",
     whenToUse: ["The room needs one tidy connection point for visitor laptops.", "The customer wants call audio handled without buying a separate speakerphone.", "The screen is far enough away to want the HDBaseT output instead of a long HDMI lead.", "Wireless casting (AirPlay, Miracast or the dongle) is part of how people will share."],
@@ -4065,7 +4025,8 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramSource: "Synergy Flow controller (PoE network)",
     diagramOutput: "Room touch panel for source and scene control",
     provenance: "catalogue-grounded"
-  }
+  },
+  ...ROSTER_2026_PRODUCT_STORIES
 ];
 
 function literalStorySkuKey(value: string): string {
