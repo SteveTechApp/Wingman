@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T16:23:27.570Z",
+  "updatedAt": "2026-12-19T21:16:27.894Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -637,12 +637,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2422a",
+          "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2422a-decoder",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.amx.com/en/products/nmx-dec-n2422a-decoder."
         }
       ],
       "engineSnapshot": {
@@ -659,7 +659,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "amx-NMX-ENC-N2312-NHD-500-DNT-TX",
@@ -1057,12 +1057,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://atlona.com/pdf/data_sheet/AT-AVA-EX70C-KIT_Spec.pdf",
+          "sourceUrl": "https://ts.atlona.com/product/at-ava-ex70c-kit/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-ava-ex70c-kit/."
         }
       ],
       "engineSnapshot": {
@@ -1079,7 +1079,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "atlona-AT-HDDA-2-EXP-SP-0102-H2",
@@ -1119,12 +1119,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://atlona.com/pdf/manuals/AT-HDDA-2_V2.pdf",
+          "sourceUrl": "https://ts.atlona.com/product/at-hdda-2/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SP-0102-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SP-0102-H2. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-hdda-2/."
         }
       ],
       "engineSnapshot": {
@@ -1141,7 +1141,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "atlona-AT-HDDA-4-SP-0104-H2",
@@ -1181,12 +1181,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://atlona.com/pdf/manuals/AT-HDDA-4_V2.pdf",
+          "sourceUrl": "https://ts.atlona.com/product/at-hdda-4/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-hdda-4/."
         }
       ],
       "engineSnapshot": {
@@ -1203,7 +1203,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "atlona-AT-HDDA-8-SP-0108-SCL",
@@ -1483,12 +1483,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://atlona.com/pdf/manuals/AT-JUNO-451_G.pdf",
+          "sourceUrl": "https://ts.atlona.com/product/at-juno-451/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-0401-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-0401-H2. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-juno-451/."
         }
       ],
       "engineSnapshot": {
@@ -1505,7 +1505,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.934Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "atlona-AT-OCS-900N-review-required",
@@ -1954,12 +1954,12 @@
       "quoteBlockers": [],
       "evidence": [
         {
-          "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/",
+          "sourceUrl": "https://ts.atlona.com/product/at-ome-tx11-wp/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> TX-35-IW."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> TX-35-IW. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-ome-tx11-wp/."
         }
       ],
       "engineSnapshot": {
@@ -1976,7 +1976,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "atlona-AT-OMNI-111-NHD-500-TX",
@@ -2264,12 +2264,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://atlona.com/pdf/AT-OMNI-311_G.pdf",
+          "sourceUrl": "https://ts.atlona.com/product/at-omni-311/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-DNT-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-DNT-TX. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-omni-311/."
         }
       ],
       "engineSnapshot": {
@@ -2286,7 +2286,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "atlona-AT-OMNI-324-CAM-0402-NDI-BRG",
@@ -2326,12 +2326,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://atlona.com/pdf/data_sheet/AT-OMNI-324_Spec.pdf",
+          "sourceUrl": "https://ts.atlona.com/product/at-omni-324/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> CAM-0402-NDI-BRG."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> CAM-0402-NDI-BRG. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-omni-324/."
         }
       ],
       "engineSnapshot": {
@@ -2347,7 +2347,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "atlona-AT-UHD-EX-100CE-KIT-EX-40-KVM-5K",
@@ -2389,10 +2389,10 @@
         {
           "sourceUrl": "https://support.atlona.com/hc/en-us/articles/236080327-KB01068-Why-am-I-unable-to-pass-certain-4K-signals-over-my-AT-UHD-EX-extenders-but-1080p-works",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -2409,7 +2409,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "atlona-AT-UHD-PRO3-88M-MXV-0808-H2A-70-V3",
@@ -3601,10 +3601,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-20",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -3621,7 +3621,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CLICKSHARE-CX-30-SW-640L-TX-W",
@@ -3663,10 +3663,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-30",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -3683,7 +3683,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CS-100-SW-220-TX-W",
@@ -3724,10 +3724,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/5660-clickshare-eol-cscseranges",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -3744,7 +3744,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CS-100 Huddle-SW-220-TX-W",
@@ -3785,10 +3785,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/5660-clickshare-eol-cscseranges",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -3805,7 +3805,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CX-20-SW-220-TX-W",
@@ -3847,10 +3847,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/7974-clickshare-base-c-5-c-10-cx-20-and-cx-30-2nd-generation",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -3867,7 +3867,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CX-20 Gen2-SW-220-TX-W",
@@ -3909,10 +3909,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-20",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -3929,7 +3929,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CX-30-SW-220-TX-W",
@@ -3971,10 +3971,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/7974-clickshare-base-c-5-c-10-cx-20-and-cx-30-2nd-generation",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -3991,7 +3991,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CX-30 Gen2-SW-220-TX-W",
@@ -4033,10 +4033,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-30",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -4053,7 +4053,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CX-50-SW-220-TX-W",
@@ -4093,12 +4093,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.barco.com/es/support/knowledge-base/15155-clickshare-cx50gen1-eol",
+          "sourceUrl": "https://www.barco.com/en/support/knowledge-base/15155-clickshare-cx50gen1-eol",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.barco.com/en/support/knowledge-base/15155-clickshare-cx50gen1-eol. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -4115,7 +4115,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "barco-CX-50 Gen2-SW-220-TX-W",
@@ -4157,10 +4157,10 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-50-gen2",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex source review (official Barco product page); engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex source review (official Barco product page); engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -4177,7 +4177,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "binary-B-260-444-HDR-SP14-SP-0104-H2",
@@ -5304,10 +5304,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/8x8-hdbaset-matrix-c88cs",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5324,7 +5324,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-HEX150CS-KIT-EX-40-KVM-5K",
@@ -5366,10 +5366,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/150m-hdbaset-extender-hex150cs-kit",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5386,7 +5386,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-HEX18G-KIT-EX-40-KVM-5K",
@@ -5428,10 +5428,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-20 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-20 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5448,7 +5448,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-HMX44-18G-KIT-MX-0404-KIT",
@@ -5487,10 +5487,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/4x4-hdbaset-matrix-hmx44-18g-kit",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0404-KIT."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0404-KIT. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5507,7 +5507,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-HMX88-18G-KIT-MXV-0808-H2A-70-V3",
@@ -5549,10 +5549,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/hmxl88arc-2",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5569,7 +5569,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP200UHD-RX-NHD-500-RX-V2",
@@ -5608,10 +5608,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip200uhd-rx",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5628,7 +5628,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP200UHD-TX-NHD-500-DNT-TX",
@@ -5670,10 +5670,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip200uhd-tx",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-DNT-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-DNT-TX. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5690,7 +5690,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP250UHD-RX-NHD-500-RX-V2",
@@ -5729,10 +5729,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip250uhd-rx",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5749,7 +5749,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP250UHD-TX-NHD-600-TRXF",
@@ -5791,10 +5791,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip250uhd-tx",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5811,7 +5811,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP300UHD-RX-NHD-500-RX-V2",
@@ -5848,12 +5848,12 @@
       "quoteBlockers": [],
       "evidence": [
         {
-          "sourceUrl": "https://www.blustream-us.com/ip300uhd-rx",
+          "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-rx",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-10-30 by Codebuff evidence pass; engine snapshot supports closest-technical-match -> NHD-500-RX-V2."
+          "note": "Evidence-backed review: catalog source checked 2026-10-30 by Codebuff evidence pass; engine snapshot supports closest-technical-match -> NHD-500-RX-V2. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-rx. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5870,7 +5870,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP300UHD-TX-NHD-500-TX",
@@ -5907,12 +5907,12 @@
       "quoteBlockers": [],
       "evidence": [
         {
-          "sourceUrl": "https://www.blustream-us.com/ip300uhd-tx",
+          "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-tx-",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-10-30 by Codebuff evidence pass; engine snapshot supports closest-technical-match -> NHD-500-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-10-30 by Codebuff evidence pass; engine snapshot supports closest-technical-match -> NHD-500-TX. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-tx-. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5929,7 +5929,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP350UHD-RX-NHD-500-RX-V2",
@@ -5968,10 +5968,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip350uhd-rx",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -5988,7 +5988,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP350UHD-TX-NHD-500-TX",
@@ -6030,10 +6030,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip350uhd-tx",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6050,7 +6050,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-IP510UHD-TZ-NHD-600-TRX",
@@ -6092,10 +6092,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/sdvoe-4k-video-over-ip-hardware-ip510uhd-tz",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-600-TRX."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-600-TRX. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6112,7 +6112,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-MX44VW-MX-0804-EDC",
@@ -6154,10 +6154,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/hdmi-matrix-mx44vw",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6174,7 +6174,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-PLA88CS-MXV-0808-H2A-70-V3",
@@ -6213,10 +6213,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/8x8-hdbaset-matrix-pla88cs",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6233,7 +6233,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-SP14CS-SP-0104-H2",
@@ -6275,10 +6275,10 @@
         {
           "sourceUrl": "https://www.blustream.co.uk/hdmi-splitters",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6295,7 +6295,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-SP18CS-SP-0108-SCL",
@@ -6337,10 +6337,10 @@
         {
           "sourceUrl": "https://www.blustream.co.uk/hdmi-splitters",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0108-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0108-SCL. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6355,7 +6355,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-SW41AB-V2-EXP-SW-0401-8K",
@@ -6395,12 +6395,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.blustream-us.com/sw41ab-v2",
+          "sourceUrl": "https://www.blustream-us.com/hdmi-switcher-sw41ab-v2",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SW-0401-8K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SW-0401-8K. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.blustream-us.com/hdmi-switcher-sw41ab-v2. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6417,7 +6417,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-UEX3C-KIT-EX-100-IW-USBC",
@@ -6459,10 +6459,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/usb-extenders-uex3c-kit",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-100-IW-USBC."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-100-IW-USBC. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6479,7 +6479,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-WMF-USBC-D-APO-DG2",
@@ -6518,10 +6518,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/wireless-byod-wmf-usbc-d",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> APO-DG2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> APO-DG2. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6537,7 +6537,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "blustream-WMF72-SW-640L-TX-W",
@@ -6579,10 +6579,10 @@
         {
           "sourceUrl": "https://www.blustream-us.com/introducing-the-new-wmf72-from-blustream-2",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
         }
       ],
       "engineSnapshot": {
@@ -6599,7 +6599,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
       "id": "crestron-AM-3200-WF-I-SW-640L-TX-W",
@@ -9237,10 +9237,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dahd4kplusseries",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SP-0102-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SP-0102-H2. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9257,7 +9257,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DA2 HD 8K L-EXP-SP-0102-8K",
@@ -9299,10 +9299,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dahd8klseries",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SP-0102-8K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EXP-SP-0102-8K. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9319,7 +9319,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DA4 HD 4K PLUS-SP-0104-H2",
@@ -9361,10 +9361,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dahd4kplusseries",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9381,7 +9381,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DA4 HD 8K L-SP-0104-H2",
@@ -9423,10 +9423,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dahd8klseries",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0104-H2. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9443,7 +9443,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DA6 HD 4K PLUS-SP-0108-SCL",
@@ -9485,10 +9485,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dahd4kplusseries",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0108-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0108-SCL. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9503,7 +9503,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DA6 HD 8K L-SP-0108-SCL",
@@ -9545,10 +9545,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dahd8klseries",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0108-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SP-0108-SCL. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9563,7 +9563,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DTP CROSSPOINT 84-MX-0804-EDC",
@@ -9605,10 +9605,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dtpcp84ipcp",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9625,7 +9625,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DTP CROSSPOINT 84 4K-MXV-0808-H2A-70-V3",
@@ -9667,10 +9667,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dtpcp4k84",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9687,7 +9687,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DTP T USW 233-SW-640L-TX-W",
@@ -9726,10 +9726,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dtptusw233",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports architecture-alternative -> SW-640L-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports architecture-alternative -> SW-640L-TX-W. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9745,7 +9745,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DTP2 R 211-EX-100-KVM-H2",
@@ -9964,10 +9964,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dtp3t202",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> TX-35-IW-KVM."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> TX-35-IW-KVM. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -9984,7 +9984,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-DTP3-T-203-EX-40-KVM-5K",
@@ -10023,10 +10023,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/dtp3t203",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10043,7 +10043,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-FOX3 SR 201-EX-100-KVM-H2",
@@ -10322,10 +10322,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/in1804",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-0401-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-0401-H2. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10342,7 +10342,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-IN1806-review-required",
@@ -10497,10 +10497,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/mgp641xi",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-0206-VW."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-0206-VW. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10516,7 +10516,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-NAV 10E 501-NHD-600-TRXF",
@@ -10555,10 +10555,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/nav10e501",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10575,7 +10575,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-NAV 10SD 501-NHD-600-TRXF",
@@ -10614,10 +10614,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/nav10sd501",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10634,7 +10634,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-NAV D 121-NHD-500-RX",
@@ -10730,12 +10730,12 @@
       "quoteBlockers": [],
       "evidence": [
         {
-          "sourceUrl": "https://videos.extron.com/product/nave101?subtype=706",
+          "sourceUrl": "https://www.extron.com/product/nave101",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-TX. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.extron.com/product/nave101. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10752,7 +10752,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-NAV E 121-NHD-500-TX",
@@ -10791,10 +10791,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/nave121",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10811,7 +10811,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-NAV E 501-NHD-500-TX",
@@ -10850,10 +10850,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/nave501",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10870,7 +10870,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-NAV SD 121-NHD-500-RX-V2",
@@ -10909,10 +10909,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/navsd121",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10929,7 +10929,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.766Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-NAV SD 501-NHD-500-RX-V2",
@@ -10968,10 +10968,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/navsd501",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-RX-V2. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -10988,7 +10988,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-SHARELINK-PRO-1100-SW-640L-TX-W",
@@ -11030,10 +11030,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/sharelinkpro1100",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -11050,7 +11050,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "extron-XTP II CROSSPOINT 1600-MX-1616-SCL",
@@ -11092,10 +11092,10 @@
         {
           "sourceUrl": "https://www.extron.com/product/xtpiicp1600",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-1616-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-1616-SCL. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
         }
       ],
       "engineSnapshot": {
@@ -11110,7 +11110,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
       "id": "hdanywhere-MHUB44100A-MX-0804-EDC",
@@ -11139,7 +11139,7 @@
       },
       "wyrestormSku": "MX-0804-EDC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11155,7 +11155,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11172,7 +11172,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-MHUB66100A-MX-0808-SCL",
@@ -11201,7 +11201,7 @@
       },
       "wyrestormSku": "MX-0808-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11217,7 +11217,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11234,7 +11234,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-MHUBPRO24440-MX-0804-EDC",
@@ -11263,7 +11263,7 @@
       },
       "wyrestormSku": "MX-0804-EDC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11279,7 +11279,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11296,7 +11296,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-MHUBPRO288100-MX-0812-SCL",
@@ -11325,7 +11325,7 @@
       },
       "wyrestormSku": "MX-0812-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11341,7 +11341,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11358,7 +11358,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-MHUBS161616100A-MX-1616-SCL",
@@ -11387,7 +11387,7 @@
       },
       "wyrestormSku": "MX-1616-SCL",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11403,7 +11403,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> MX-1616-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> MX-1616-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11418,7 +11418,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-MHUBS888100A-MX-0812-SCL",
@@ -11447,7 +11447,7 @@
       },
       "wyrestormSku": "MX-0812-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11463,7 +11463,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11480,7 +11480,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-MHUBU41140-MX-0804-EDC",
@@ -11509,7 +11509,7 @@
       },
       "wyrestormSku": "MX-0804-EDC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11525,7 +11525,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11542,7 +11542,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTND2K150-EX-40-KVM-5K",
@@ -11582,12 +11582,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://support.hda.systems/products/xtnd2k150/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k150/."
         }
       ],
       "engineSnapshot": {
@@ -11604,7 +11604,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTND2K30-TX-35-IW",
@@ -11644,12 +11644,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://support.hdanywhere.com/downloads/XTND_2K_%2830m%29.pdf",
+          "sourceUrl": "https://support.hda.systems/products/xtnd2k30/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> TX-35-IW."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> TX-35-IW. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k30/."
         }
       ],
       "engineSnapshot": {
@@ -11666,7 +11666,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.000Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTND4K100EARCUSB-EX-40-KVM-5K",
@@ -11695,7 +11695,7 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11711,7 +11711,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11728,7 +11728,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTND4K100TPC2-EX-40-KVM-5K",
@@ -11757,7 +11757,7 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11773,7 +11773,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11790,7 +11790,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTND4K14140TPC-review-required",
@@ -11877,7 +11877,7 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11893,7 +11893,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11910,7 +11910,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTND4K40TPC-EX-40-KVM-5K",
@@ -11939,7 +11939,7 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11955,7 +11955,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -11972,7 +11972,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTNDA100EARC-EX-40-KVM-5K",
@@ -12001,7 +12001,7 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -12017,7 +12017,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -12034,7 +12034,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-XTNDA300-EX-40-KVM-5K",
@@ -12063,7 +12063,7 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -12079,7 +12079,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
         }
       ],
       "engineSnapshot": {
@@ -12096,7 +12096,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "hdanywhere-ZP1-review-required",
@@ -13116,12 +13116,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www1.kramerav.com/Product/VIA%20GO%C2%B2",
+          "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-via-go%C3%A2%C2%B2_user_manual-rev_7.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> SW-220-TX-W. Competitor evidence liveness check 2026-12-19: source URL updated to https://cdn.kramerav.com/web/downloads/manuals/kramer-via-go%C3%A2%C2%B2_user_manual-rev_7.pdf."
         }
       ],
       "engineSnapshot": {
@@ -13138,7 +13138,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.476Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "kramer-VM-4H2-SP-0104-H2",
@@ -13527,12 +13527,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-vs-42-h2-um-2.pdf#page=26",
+          "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-42h2_um_rev_3.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Competitor evidence liveness check 2026-12-19: source URL updated to https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-42h2_um_rev_3.pdf."
         }
       ],
       "engineSnapshot": {
@@ -13549,7 +13549,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.477Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "kramer-VS-44DT-MXV-0404-H2A-KIT",
@@ -13648,12 +13648,12 @@
       "quoteBlockers": [],
       "evidence": [
         {
-          "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-vs-44h2a-qs-2.pdf#page=4",
+          "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-44h2a_um_rev_6.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Competitor evidence liveness check 2026-12-19: source URL updated to https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-44h2a_um_rev_6.pdf."
         }
       ],
       "engineSnapshot": {
@@ -13670,7 +13670,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.477Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "kramer-VS-66H2-MX-0808-H2A-MK2",
@@ -13710,12 +13710,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www1.kramerav.com/Product/VS-66H2",
+          "sourceUrl": "https://www.kramerav.com/us/product/vs-66h2",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-H2A-MK2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-H2A-MK2. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.kramerav.com/us/product/vs-66h2."
         }
       ],
       "engineSnapshot": {
@@ -13732,7 +13732,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.477Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "kramer-VS-88H2A-MX-0812-SCL",
@@ -14308,12 +14308,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/Taurus_UCX_series_Users_Manual.pdf",
+          "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UCX_series_UserManual.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> MX-0403-H3-MST."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> MX-0403-H3-MST. Competitor evidence liveness check 2026-12-19: source URL updated to https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UCX_series_UserManual.pdf."
         }
       ],
       "engineSnapshot": {
@@ -14329,7 +14329,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "lightware-UBEX-PRO20-HDMI-F100-NHD-610-RX",
@@ -14487,12 +14487,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UBEX_Extender/UM.html",
+          "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-610-RX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-610-RX. Competitor evidence liveness check 2026-12-19: source URL updated to https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf."
         }
       ],
       "engineSnapshot": {
@@ -14509,7 +14509,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "lightware-UCX-1x1-C40-EXP-SW-0201-8K",
@@ -15336,12 +15336,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://documentation.mersive.com/en/solstice/deploy-solstice/solstice-setup/gen3-solstice-pod-specs.html",
+          "sourceUrl": "https://documentation.mersive.com/content/pdf/gen3_pod_specs.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> SW-640L-TX-W. Competitor evidence liveness check 2026-12-19: source URL updated to https://documentation.mersive.com/content/pdf/gen3_pod_specs.pdf."
         }
       ],
       "engineSnapshot": {
@@ -15358,7 +15358,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "poly-Poly Studio X32-review-required",
@@ -17383,12 +17383,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-encoder-single-lan-with-hdmi-loopout/",
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2025/07/ZyPerUHD60-user-manual.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-TX. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.zeevee.com/wp-content/uploads/2025/07/ZyPerUHD60-user-manual.pdf."
         }
       ],
       "engineSnapshot": {
@@ -17405,7 +17405,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "zeevee-ZUHD60-2D-NHD-500-RX",
@@ -17445,12 +17445,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-decoder-dual-1g-lan/",
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-RX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-500-RX. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf."
         }
       ],
       "engineSnapshot": {
@@ -17467,7 +17467,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "zeevee-ZUHD60-2EMP-NHD-600-TRXF",
@@ -17507,12 +17507,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-encoder-3x1-switching-input-dual-lan-integrated-management/",
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2EMP-Data-Sheet.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRXF. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2EMP-Data-Sheet.pdf."
         }
       ],
       "engineSnapshot": {
@@ -17529,7 +17529,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "zeevee-ZY-4K-DEC-NHD-600-TRX",
@@ -17569,12 +17569,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.zeevee.com/product/zyper4k-hdmi-2-0-copper-decoder/",
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/09/ZeeVee-Z4KDECC3-Data-Sheet.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRX. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.zeevee.com/wp-content/uploads/2024/09/ZeeVee-Z4KDECC3-Data-Sheet.pdf."
         }
       ],
       "engineSnapshot": {
@@ -17591,7 +17591,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "zeevee-ZY-4K-ENC-NHD-600-TRX",
@@ -17631,12 +17631,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://www.zeevee.com/product/zyper4k-copper-encoder-usb/",
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/11/ZyPer4K-Data-Sheet.pdf",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRX."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> NHD-600-TRX. Competitor evidence liveness check 2026-12-19: source URL updated to https://www.zeevee.com/wp-content/uploads/2024/11/ZyPer4K-Data-Sheet.pdf."
         }
       ],
       "engineSnapshot": {
@@ -17653,7 +17653,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:03:08.667Z"
     },
     {
       "id": "zeevee-ZyPer4K Decoder-NHD-600-TRX",
