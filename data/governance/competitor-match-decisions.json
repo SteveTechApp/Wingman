@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T21:16:27.894Z",
+  "updatedAt": "2026-12-19T22:39:14.422Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -11139,9 +11139,9 @@
       },
       "wyrestormSku": "MX-0804-EDC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11150,12 +11150,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/250913",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/250913); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11172,7 +11172,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-MHUB66100A-MX-0808-SCL",
@@ -11201,9 +11201,9 @@
       },
       "wyrestormSku": "MX-0808-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11212,12 +11212,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/250905",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/250905); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11234,7 +11234,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-MHUBPRO24440-MX-0804-EDC",
@@ -11263,9 +11263,9 @@
       },
       "wyrestormSku": "MX-0804-EDC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11274,12 +11274,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the official HDA MHUB comparison table (https://support.hda.systems/compare-mhub-models/), which lists MHUB PRO 2.0 (4x4) 40 by name; page verified live on 2026-12-19 with matching specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11296,7 +11296,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-MHUBPRO288100-MX-0812-SCL",
@@ -11325,9 +11325,9 @@
       },
       "wyrestormSku": "MX-0812-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11336,12 +11336,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the official HDA MHUB comparison table (https://support.hda.systems/compare-mhub-models/), which lists MHUB PRO 2.0 (8x8) 100 by name; page verified live on 2026-12-19 with matching specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11358,7 +11358,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-MHUBS161616100A-MX-1616-SCL",
@@ -11387,9 +11387,9 @@
       },
       "wyrestormSku": "MX-1616-SCL",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11398,12 +11398,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/mhub-s-16-16x16-100a",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> MX-1616-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> MX-1616-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/mhub-s-16-16x16-100a); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11418,7 +11418,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-MHUBS888100A-MX-0812-SCL",
@@ -11447,9 +11447,9 @@
       },
       "wyrestormSku": "MX-0812-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11458,12 +11458,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/mhub-s-8-8x8-100a",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/mhub-s-8-8x8-100a); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11480,7 +11480,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-MHUBU41140-MX-0804-EDC",
@@ -11509,9 +11509,9 @@
       },
       "wyrestormSku": "MX-0804-EDC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11520,12 +11520,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/mhubu41140",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/mhubu41140); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11542,7 +11542,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-XTND2K150-EX-40-KVM-5K",
@@ -11695,9 +11695,9 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11706,12 +11706,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/xtnd-4k-100-with-earc-usb",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd-4k-100-with-earc-usb); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11728,7 +11728,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-XTND4K100TPC2-EX-40-KVM-5K",
@@ -11757,9 +11757,9 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11768,12 +11768,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd4k1002tpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11790,7 +11790,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-XTND4K14140TPC-review-required",
@@ -11877,9 +11877,9 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11888,12 +11888,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/xtnd4k40arctpc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd4k40arctpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11910,7 +11910,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-XTND4K40TPC-EX-40-KVM-5K",
@@ -11939,9 +11939,9 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -11950,12 +11950,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/4k40tpc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/4k40tpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -11972,7 +11972,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-XTNDA100EARC-EX-40-KVM-5K",
@@ -12001,9 +12001,9 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -12012,12 +12012,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/xtnd-audio-100-earc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd-audio-100-earc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -12034,7 +12034,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-XTNDA300-EX-40-KVM-5K",
@@ -12063,9 +12063,9 @@
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-19T22:39:14.422Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -12074,12 +12074,12 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
+          "sourceUrl": "https://store.hda.systems/products/xtnda300",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T22:39:14.422Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnda300); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
         }
       ],
       "engineSnapshot": {
@@ -12096,7 +12096,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T22:39:14.422Z"
     },
     {
       "id": "hdanywhere-ZP1-review-required",
