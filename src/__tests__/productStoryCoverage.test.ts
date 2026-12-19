@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { PRODUCT_STORIES } from "../wingman2/data/productStories";
+import { PRODUCT_STORIES, type ProductStory } from "../wingman2/data/productStories";
 import canonicalStore from "../../data/wingman-canonical-product-store.json";
 
 // Coverage ratchet. Governed product stories are the "high confidence" sales copy
@@ -31,13 +31,165 @@ const policyPath = path.join(repoRoot, "data", "product-story-coverage-policy.js
 // lost or never gained a governed story.
 const EXPECTED_ACTIVE_BACKLOG: string[] = [];
 
-const GOVERNED_NETWORK_SWITCH_SKUS = [
-  "M4250-GSM4212PX-10P",
-  "M4250-GSM4230PX-26P",
-  "M4250-GSM4248PX-40P",
-  "M4300-XSM4316PA-16X",
-  "M4300-XSM4324CS-24X",
+type StoryField =
+  | "oneLinePosition"
+  | "whatItIs"
+  | "whatItDoes"
+  | "whenToUse"
+  | "whenNotToUse"
+  | "quoteChecks"
+  | "customerSafeWording"
+  | "internalRepGuidance"
+  | "keyFeatures";
+
+type SwitchStoryFactExpectation = {
+  sku: string;
+  fieldFacts: Partial<Record<StoryField, readonly string[]>>;
+  forbiddenCopyClaims?: readonly RegExp[];
+};
+
+const WRONG_600W_BUDGET_CLAIMS = [
+  /\b600\s*W\s+(?:maximum\s+|total\s+)?(?:PoE\+?\s+)?(?:power|budget)\b/i,
+  /\b(?:PoE\+?\s+)?(?:power|budget)\s+(?:of|is)\s+600\s*W\b/i,
+  /\b(?:rated\s+(?:for|at)|up\s+to|supports?|provides?|maximum|max)\s+(?:a\s+)?600\s*W\b/i,
+  /\bPoE(?:\+)?\s+(?:power|budget)\b[^.;]{0,25}\b600\s*W\b/i,
+] as const;
+
+const SWITCH_STORY_FACT_EXPECTATIONS: readonly SwitchStoryFactExpectation[] = [
+  {
+    sku: "M4250-GSM4212PX-10P",
+    fieldFacts: {
+      oneLinePosition: ["8 PoE+ ports, 2 SFP+ uplinks"],
+      whatItIs: [
+        "10-port 1GbE copper layout",
+        "8x 1G PoE+ ports",
+        "2x 1G non-PoE ports",
+        "rated for 240W total PoE power",
+        "2x SFP+ (1G/10G) uplinks",
+      ],
+      quoteChecks: ["240W PoE budget", "Confirm SFP+ uplink cabling and optics where used."],
+      whenNotToUse: [
+        "Do not assume the copper access ports provide 10G",
+        "Do not exceed the 240W PoE budget",
+      ],
+      keyFeatures: ["8x 1G PoE+ ports with 240W budget"],
+    },
+  },
+  {
+    sku: "M4250-GSM4230PX-26P",
+    fieldFacts: {
+      oneLinePosition: ["24 PoE+ ports, a 480W PoE budget, 4 SFP+ uplinks"],
+      whatItIs: [
+        "26-port 1GbE copper layout",
+        "24x 1G PoE+ ports",
+        "2x 1G non-PoE ports",
+        "rated for 480W total PoE power",
+        "4x SFP+ (1G/10G) uplinks",
+      ],
+      quoteChecks: ["480W PoE budget", "Confirm SFP+ uplink cabling and optics where used."],
+      whenNotToUse: [
+        "Do not assume the copper access ports provide 10G",
+        "Do not exceed the 480W PoE budget",
+      ],
+      keyFeatures: ["24x 1G PoE+ ports with 480W budget"],
+    },
+  },
+  {
+    sku: "M4250-GSM4248PX-40P",
+    fieldFacts: {
+      oneLinePosition: ["40 PoE+ ports, a 960W PoE budget, 8 SFP+ ports"],
+      whatItIs: [
+        "48-port layout",
+        "40x 1G PoE+ ports",
+        "rated for 960W total PoE power",
+        "8x SFP+ (1G/10G) ports",
+      ],
+      quoteChecks: ["960W PoE budget", "Confirm SFP+ cabling and optics where used."],
+      whenNotToUse: [
+        "Do not assume the copper access ports provide 10G",
+        "Do not exceed the 960W PoE budget",
+      ],
+      keyFeatures: ["40x 1G PoE+ ports with 960W budget", "8x SFP+ (1G/10G) ports"],
+    },
+  },
+  {
+    sku: "M4300-XSM4316PA-16X",
+    fieldFacts: {
+      oneLinePosition: ["16x 10GBASE-T PoE+ ports, a 199W PoE budget and no dedicated SFP+ uplinks"],
+      whatItIs: [
+        "16x 100M/1G/2.5G/5G/10GBASE-T PoE+ ports",
+        "199W total PoE+ budget from the included 299W power supply",
+        "one 1G out-of-band management port",
+        "no dedicated SFP+ uplink ports",
+      ],
+      whenToUse: ["Uplinks or stacking can use the 16 copper 10G ports, because the switch has no dedicated SFP+ ports."],
+      whenNotToUse: [
+        "Do not specify it as 600W",
+        "600W PSU variant is XSM4316PB with a 500W budget",
+        "Do not plan dedicated SFP+ or fibre uplinks on this model",
+      ],
+      quoteChecks: ["199W PoE budget", "because the switch has no dedicated SFP+ ports."],
+      keyFeatures: [
+        "16x 10GBASE-T PoE+ ports (up to 10G)",
+        "199W PoE+ budget with included 299W PSU",
+        "No dedicated SFP+ uplinks; 1G out-of-band management port",
+      ],
+      internalRepGuidance: ["199W PoE budget with the included 299W PSU", "no dedicated SFP+ uplinks"],
+    },
+  },
+  {
+    sku: "M4300-XSM4324CS-24X",
+    fieldFacts: {
+      oneLinePosition: ["24x 10GBASE-T non-PoE copper ports and 4x SFP+ ports shared with four of the copper ports"],
+      whatItIs: [
+        "24x 100M/1G/10G copper ports (non-PoE)",
+        "4x 1G/10G SFP+ ports shared with four of the copper ports",
+      ],
+      whatItDoes: ["It offers 24 ports in total, not 28"],
+      whenNotToUse: [
+        "Do not count the 4 shared SFP+ ports as extra ports beyond the 24 - each SFP+ port shares with a 10GBASE-T copper port",
+      ],
+      quoteChecks: ["does not provide PoE", "4x SFP+ ports shared with four copper ports"],
+      customerSafeWording: ["24x 10GBASE-T non-PoE copper ports and 4x SFP+ ports shared with four of those copper ports"],
+      internalRepGuidance: ["shared with four copper ports (24 ports total, not 28)"],
+      keyFeatures: ["24x 10GBASE-T non-PoE copper ports", "4x SFP+ ports shared with four copper ports"],
+    },
+    forbiddenCopyClaims: [
+      /\bPoE\+?\s+budget\b/i,
+      /\bPoE\+?[-\s]capable\b/i,
+      /\b28\s+ports?\b/i,
+      /\bdedicated\s+SFP\+/i,
+      /\b(?:[5-9]|[1-9]\d+)\s*SFP\+/i,
+    ],
+  },
 ];
+
+const GOVERNED_NETWORK_SWITCH_SKUS = SWITCH_STORY_FACT_EXPECTATIONS.map((expectation) => expectation.sku);
+
+function storyFieldText(story: ProductStory, field: StoryField): string {
+  const value = story[field];
+  return Array.isArray(value) ? value.join(" ") : value;
+}
+
+function storyCopy(story: ProductStory): string {
+  return [
+    story.plainEnglishName,
+    story.oneLinePosition,
+    story.whatItIs,
+    story.whatItDoes,
+    story.customerProblem,
+    story.salesTalkTrack,
+    ...story.idealApplications,
+    story.familyContext,
+    ...story.whenToUse,
+    ...story.whenNotToUse,
+    ...story.discoveryQuestions,
+    ...story.quoteChecks,
+    story.customerSafeWording,
+    story.internalRepGuidance,
+    ...story.keyFeatures,
+  ].join(" ");
+}
 
 const EXPECTED_DEPENDENCY_CLASSIFICATIONS = new Map([
   ["CAB-HAOC-FRL-XX", "cable"],
@@ -148,6 +300,31 @@ describe("product story backlog hygiene", () => {
       expect(storied.has(sku), `${sku} should have a governed story`).toBe(true);
       expect(excluded.has(sku), `${sku} should not be excluded from story coverage`).toBe(false);
       expect(catalogue.has(sku), `${sku} should stay in the canonical catalogue`).toBe(true);
+    }
+  });
+
+  it("pins port, PoE budget and uplink facts for the five network switch stories", () => {
+    const switchStories = PRODUCT_STORIES.filter((story) => story.family === "Network Switch");
+    expect(switchStories.map((story) => story.sku).sort()).toEqual(
+      SWITCH_STORY_FACT_EXPECTATIONS.map((expectation) => expectation.sku).sort(),
+    );
+
+    for (const expectation of SWITCH_STORY_FACT_EXPECTATIONS) {
+      const story = switchStories.find((entry) => entry.sku === expectation.sku);
+      if (!story) throw new Error(`Missing network switch story: ${expectation.sku}`);
+      for (const field of Object.keys(expectation.fieldFacts) as StoryField[]) {
+        const fieldText = storyFieldText(story, field);
+        for (const fact of expectation.fieldFacts[field] ?? []) {
+          expect(fieldText, `${expectation.sku}.${field}: ${fact}`).toContain(fact);
+        }
+      }
+      const copy = storyCopy(story);
+      for (const pattern of WRONG_600W_BUDGET_CLAIMS) {
+        expect(copy, `${expectation.sku}: wrong 600W budget claim ${pattern}`).not.toMatch(pattern);
+      }
+      for (const pattern of expectation.forbiddenCopyClaims ?? []) {
+        expect(copy, `${expectation.sku}: forbidden copy claim ${pattern}`).not.toMatch(pattern);
+      }
     }
   });
 

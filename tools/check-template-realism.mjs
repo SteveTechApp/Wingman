@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildCoverageScorecard, floorViolations, loadChecklistScorer, measuredFloors } from "./lib/template-coverage-scorecard.mjs";
+import { buildCoverageScorecard, floorViolations, loadChecklistScorer } from "./lib/template-coverage-scorecard.mjs";
 
 export const CANONICAL_TEMPLATE_MARKETS = new Set([
   "Corporate", "Education", "Government", "Emergency Services", "Energy / Oil & Gas",

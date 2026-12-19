@@ -171,7 +171,7 @@ function serviceLabel(service: string): string {
 
 export function buildSiteSurveyChecklist(
   project: StoredProject,
-  productSelections?: StoredProductSelection[],
+  _productSelections?: StoredProductSelection[],
 ): SurveyChecklist {
   const topology = normaliseProjectTopology(project.discoveryBrief?.topology);
   const brief = project.discoveryBrief;

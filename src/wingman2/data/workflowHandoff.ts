@@ -11,7 +11,7 @@ import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvide
 import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "../lib/discoveryNetworkScope";
 import { affirmativePeripheralAnswers, discoveryUsbTransportExcluded } from "../lib/discoveryPeripheralScope";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
-import { resolveDiscoveryExactCounts, type DiscoveryCount, type DiscoveryExactCountsResult } from "../lib/discoveryExactCounts";
+import { resolveDiscoveryExactCounts, type DiscoveryCount } from "../lib/discoveryExactCounts";
 import { affirmativeRequirementText } from "../lib/solutionKeywordMatching";
 import { baseDiscoveryQuestions, getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
 import type { DiscoveryAnswers, DiscoveryNotes } from "../pages/discovery/discoveryTypes";

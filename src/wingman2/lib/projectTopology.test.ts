@@ -451,3 +451,41 @@ it("drafts separate encoder and decoder network channels when AV-over-IP is requ
     fromDeviceId: decoder!.id, toDeviceId: "device-display-1", transport: "hdmi",
   }));
 });
+
+it("flags an explicit topology fromPort input or toPort output as the wrong direction", () => {
+  const base = createBlankProjectTopology();
+  const directionGap = "Select a declared output on each source device and a declared input on each receiving device.";
+  const topologyWithPorts = (ports: { fromPort?: string; toPort?: string }): ProjectTopology => ({
+    ...base,
+    locations: [{ id: "room", name: "Room", type: "custom" }],
+    devices: [
+      {
+        id: "source", name: "Laptop", category: "source", signalRole: "source",
+        locationId: "room", quantity: 1, thirdParty: true, status: "confirmed", ownership: "third-party",
+        ports: [
+          { id: "source-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+          { id: "source-in", direction: "input", name: "USB-C IN", connector: "USB-C", services: ["video"], status: "confirmed" },
+        ],
+      },
+      {
+        id: "display", name: "Display", category: "display", signalRole: "destination",
+        locationId: "room", quantity: 1, thirdParty: false, status: "confirmed", ownership: "wyrestorm",
+        ports: [
+          { id: "display-in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" },
+          { id: "display-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+        ],
+      },
+    ],
+    connections: [{
+      id: "laptop-display", fromDeviceId: "source", fromPort: "source-out",
+      toDeviceId: "display", toPort: "display-in",
+      services: ["video"], transport: "hdmi", lengthMode: "confirmed", lengthMetres: 3, status: "confirmed",
+      ...ports,
+    }],
+    signalRequirements: [{ id: "laptop-video", fromDeviceId: "source", fromUnit: 1, toDeviceId: "display", toUnit: 1, services: ["video"] }],
+  });
+
+  expect(projectTopologyMissingInformation(topologyWithPorts({}))).not.toContain(directionGap);
+  expect(projectTopologyMissingInformation(topologyWithPorts({ fromPort: "source-in" }))).toContain(directionGap);
+  expect(projectTopologyMissingInformation(topologyWithPorts({ toPort: "display-out" }))).toContain(directionGap);
+});

@@ -1,6 +1,6 @@
 import { findUsbProductRule } from "../data/usbTierRules";
 
-import type { WingmanProductClass, WingmanTransportClass, WingmanFinderNeedLike, WingmanProductLike, WingmanSpecEvidenceSource, WingmanSpecEvidence, WingmanProductProfile, SignalRank } from "./productClassificationTypes";
+import type { WingmanProductClass, WingmanTransportClass, WingmanFinderNeedLike, WingmanProductLike, WingmanProductProfile, SignalRank } from "./productClassificationTypes";
 export type { WingmanProductClass, WingmanTransportClass, WingmanFinderNeedLike, WingmanProductLike, WingmanSpecEvidenceSource, WingmanSpecEvidence, WingmanProductProfile, SignalRank } from "./productClassificationTypes";
 
 const SIGNAL_RANK_LABEL: Record<SignalRank, string> = {

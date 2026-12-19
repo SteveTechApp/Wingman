@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars -- Retained reference model; helper functions are intentionally not wired into runtime code. */
 export type MatrixOutputRole =
   | "routed_matrix_output"
   | "hdbaset_zone_output"

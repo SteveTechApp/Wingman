@@ -212,12 +212,12 @@ describe("recommendations lead explanation", () => {
     fireEvent.click(await screen.findByRole("tab", { name: /Build/ }));
 
     const encoder = await screen.findByTestId("recommendation-why-lead-avoip-encoder", {}, { timeout: 8000 });
-    expect(encoder.textContent).toContain(
-      "The documented combination NetworkHD 500 4K60 AV-over-IP over 1GbE matched these requirement terms: networkhd 500.",
-    );
-    expect(encoder.textContent).not.toContain("Room answers (");
+    expect(encoder.textContent).toContain("Room answers (Route sources across a NetworkHD system.; 2 sources)");
+    expect(encoder.textContent).toContain("match this product’s evidence best.");
+    expect(encoder.textContent).toContain("Product evidence: 1 in / 1 out.");
+    expect(encoder.textContent).not.toContain("documented combination");
+    expect(encoder.textContent).not.toContain("matched these requirement terms");
     expect(encoder.textContent).not.toContain("set the requirement");
-    expect(encoder.textContent).not.toContain("match this product’s evidence best.");
   });
 
   it("hides the lead callout when a different product fills the role", async () => {

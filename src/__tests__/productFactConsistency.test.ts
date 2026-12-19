@@ -4,6 +4,21 @@ import { describe, expect, it } from "vitest";
 
 import { PRODUCT_STORIES } from "../wingman2/data/productStories";
 import { matchesPositiveTerm } from "../../tools/lib/product-fact-terms.mjs";
+import {
+  extractNetworkPortClaims,
+  extractNetworkSpeedClaims,
+  extractNonPoePortCounts,
+  extractPoeBudgetClaims,
+  extractPoePortCounts,
+  extractPoeStandards,
+  extractPsuWatts,
+  extractSfpPlusPortCounts,
+  governedFactsFromProfile,
+  hasZeroSfpPlusClaim,
+  isSwitchProfile,
+  poeClaimState,
+  speedSwitchLabelClaim,
+} from "../../tools/lib/governed-product-facts.mjs";
 import { resolutionFamily } from "../../tools/review-governed-profile-drift.mjs";
 
 /**
@@ -180,6 +195,50 @@ function isRangeFamilySummary(entry: JsonRecord | undefined): boolean {
   return list(entry?.tags).some((tag) => tag.toLowerCase() === "range-family-page");
 }
 
+function isFalseNegationValue(value: string): boolean {
+  if (!value || poeClaimState(value) !== "negative") return false;
+  if (/\bnon[-\s]?PoE\s+ports?\b/i.test(value)) return false;
+  if (/^\s*(?:non[-\s]?poe|no\s+poe|without\s+poe|not\s+poe|poe[-\s]?free|poe\s*(?:support)?\s*[:=]\s*no)\b/i.test(value)) return true;
+  if (/\b(?:does\s+not\s+(?:support|provide|deliver)|has\s+no|without)\s+poe\b/i.test(value)) return true;
+  if (/\b(?:switch|product|unit|device|model|sku)\b[^.;]{0,40}\b(?:does\s+not\s+(?:support|provide|deliver)|has\s+no|is\s+not)\b[^.;]{0,30}\bpoe\b/i.test(value)) return true;
+  if (/\bpoe(?:\s+support)?\s*(?:is\s+)?(?:no|not\s+supported|unavailable|absent)\b/i.test(value)) return true;
+  return false;
+}
+
+function classificationValues(entry: JsonRecord): string[] {
+  const classification = record(entry.productClassification);
+  return [
+    ...list(entry.classificationPath),
+    ...list(entry.subClassifications),
+    ...list(entry.productSubType),
+    ...list(classification.classificationPath),
+    ...list(classification.subClassifications),
+    ...list(classification.productSubType),
+  ];
+}
+
+function surfaceFalseNegationSignals(entry: JsonRecord): string[] {
+  const tagValues = [
+    ...list(entry.features),
+    ...list(entry.featureTags),
+    ...list(entry.tags),
+    ...list(entry.capabilities),
+    ...list(entry.searchTerms),
+    ...classificationValues(entry),
+  ];
+  const technical = record(entry.technicalProfile);
+  const technicalTags = [
+    ...(Array.isArray(technical.features)
+      ? technical.features.map((feature: JsonRecord) => text(typeof feature === "string" ? feature : feature?.label ?? feature?.name))
+      : []),
+    ...Object.values(record(technical.featureGroups)).flatMap((value) => list(value)),
+    ...list(record(technical.power).evidence),
+    ...list(record(technical.network).powerOverNetwork),
+  ];
+  const descriptions = [entry.name, entry.title, entry.description, entry.summary].map(text);
+  return uniqueTexts([...tagValues, ...technicalTags, ...descriptions].filter((value) => isFalseNegationValue(value)));
+}
+
 type Violation = {
   sku: string;
   surface: string;
@@ -239,6 +298,17 @@ function poeViolationsFor(
           expected: "a positive PoE/PoH/PoC claim",
           actual: "no positive PoE signal",
         });
+      }
+      if (expected === "positive") {
+        const negated = surfaceFalseNegationSignals(surface.entry);
+        if (negated.length > 0) {
+          violations.push({
+            sku,
+            surface: surface.name,
+            expected: "no false negation tag or claim on a PoE product",
+            actual: negated.slice(0, 4).join("; "),
+          });
+        }
       }
       if (expected === "negative" && signals.positive) {
         violations.push({
@@ -677,91 +747,328 @@ function storyFactViolations(): Violation[] {
     }
   }
 
-  const switches: Array<{
-    sku: string;
-    budget?: string;
-    nonPoe?: boolean;
-    portEvidence: RegExp;
-  }> = [
-    { sku: "M4250-GSM4212PX-10P", budget: "240W", portEvidence: /8x\s*1G\s*PoE\+/i },
-    { sku: "M4250-GSM4230PX-26P", budget: "480W", portEvidence: /24x\s*1G\s*PoE\+/i },
-    { sku: "M4250-GSM4248PX-40P", budget: "960W", portEvidence: /40x\s*1G\s*PoE\+/i },
-    { sku: "M4300-XSM4316PA-16X", budget: "199W", portEvidence: /16x\s*10G(?:BASE-T)?\s*PoE\+/i },
-    { sku: "M4300-XSM4324CS-24X", nonPoe: true, portEvidence: /24x\s*10G(?:BASE-T)?\s*(?:non[- ]?PoE|copper)/i },
-  ];
+  return violations;
+}
 
-  for (const entry of switches) {
-    const sku = entry.sku;
-    const profile = governedProfiles.find((item) => upper(item.sku) === sku);
-    const canonicalEntry = canonicalBySku.get(sku);
-    const summaryEntry = summaryBySku.get(sku);
-    const enrichmentEntry = enrichmentBySku.get(sku);
-    const story = storyBySku.get(sku);
-    if (!profile) violations.push({ sku, surface: "governed profile", expected: "profile present", actual: "missing" });
-    if (!canonicalEntry) violations.push({ sku, surface: "canonical store", expected: "record present", actual: "missing" });
-    if (!summaryEntry) violations.push({ sku, surface: "public summary", expected: "record present", actual: "missing" });
-    if (!enrichmentEntry) violations.push({ sku, surface: "source enrichment", expected: "record present", actual: "missing" });
-    if (!story) {
-      violations.push({ sku, surface: "product story", expected: "governed story present", actual: "missing" });
-      continue;
-    }
-    const storyText = storyAuthoritativeText(story);
-    const canonicalText = `${text(canonicalEntry?.description)} ${text(summaryEntry?.description)}`;
+type GovernedSurfaceBundle = {
+  canonical?: JsonRecord;
+  enrichment?: JsonRecord;
+  summary?: JsonRecord;
+  detail?: JsonRecord;
+  story?: JsonRecord;
+};
 
-    if (entry.budget) {
-      const budgetPattern = new RegExp(`\\b${entry.budget.replace(/W$/, "")}\\s*W\\b`, "i");
-      if (!budgetPattern.test(storyText)) {
-        violations.push({ sku, surface: "product story", expected: `PoE budget ${entry.budget}`, actual: "budget not found in customer-facing story fields" });
-      }
-      if (!budgetPattern.test(canonicalText)) {
-        violations.push({ sku, surface: "catalogue description", expected: `PoE budget ${entry.budget}`, actual: "budget not found in canonical/summary description" });
-      }
-      // The 600W XSM4316PA claim is the specific stale manufacturer-copy
-      // error; the warning field is allowed to explain it, customer-facing
-      // fields are not.
-      if (/\b600\s*W\b/i.test(storyText) || /\b600\s*W\b/i.test(canonicalText)) {
-        violations.push({ sku, surface: "product story/catalogue", expected: "no 600W budget claim", actual: "600W found" });
-      }
+function portSignature(port: JsonRecord): string {
+  return [
+    port?.count === undefined ? 1 : Number(port.count),
+    text(port?.connector).toLowerCase(),
+    text(port?.direction).toLowerCase(),
+    text(port?.category).toLowerCase(),
+    text(port?.detail).toLowerCase(),
+  ].join("|");
+}
+
+function tagSpeedClaim(value: string): string | null {
+  const exact = /^(1|10)\s*G(?:bE)?$/i.exec(text(value));
+  if (exact) return `${exact[1]}GbE`;
+  const direct = speedSwitchLabelClaim(value);
+  if (direct) return direct;
+  const extracted = extractNetworkSpeedClaims(value);
+  if (extracted.includes("1GbE") && extracted.includes("10GbE")) return null;
+  return extracted[0] ?? null;
+}
+
+function surfaceTags(entry: JsonRecord): string[] {
+  const technical = record(entry.technicalProfile);
+  return uniqueTexts([
+    ...list(entry.features),
+    ...list(entry.featureTags),
+    ...list(entry.tags),
+    ...list(entry.capabilities),
+    ...list(entry.searchTerms),
+    ...list(entry.keyFeatures),
+    ...classificationValues(entry),
+    ...(Array.isArray(technical.features)
+      ? technical.features.map((feature: JsonRecord) => text(typeof feature === "string" ? feature : feature?.label ?? feature?.name))
+      : []),
+    ...Object.values(record(technical.featureGroups)).flatMap((value) => list(value)),
+  ]);
+}
+
+function specsMismatches(specsValue: unknown, facts: ReturnType<typeof governedFactsFromProfile>): string[] {
+  const specs = record(specsValue);
+  const issues: string[] = [];
+  const checks: Array<[string, unknown]> = [];
+  if (facts.poe !== null) checks.push(["poe", facts.poe]);
+  for (const key of ["poeBudgetWatts", "poePortCount", "nonPoePortCount", "sfpPlusPortCount", "networkPorts", "psuWatts"] as const) {
+    if (facts[key] !== null) checks.push([key, facts[key]]);
+  }
+  if (facts.networkSpeed) checks.push(["networkSpeed", facts.networkSpeed]);
+  for (const [key, expected] of checks) {
+    if (specs[key] !== expected) {
+      issues.push(`specs.${key}=${JSON.stringify(specs[key])} (expected ${JSON.stringify(expected)})`);
     }
-    if (entry.nonPoe) {
-      if (!/non[-\s]?PoE/i.test(storyText)) {
-        violations.push({ sku, surface: "product story", expected: "story states non-PoE", actual: "non-PoE wording missing" });
-      }
-      if (claimsPoe(storyText)) {
-        violations.push({ sku, surface: "product story", expected: "no positive PoE claim", actual: "positive PoE wording found" });
-      }
-      if (!/non[-\s]?PoE/i.test(canonicalText) || claimsPoe(canonicalText)) {
-        violations.push({ sku, surface: "catalogue description", expected: "non-PoE and no positive PoE claim", actual: canonicalText.slice(0, 180) });
-      }
-      for (const [surfaceName, surfaceEntry] of [
-        ["canonical store", canonicalEntry],
-        ["source enrichment", enrichmentEntry],
-        ["public summary", summaryEntry],
+  }
+  if (facts.poeStandard.length > 0) {
+    const actualStandards = list(specs.poeStandard).map((value) => value.toLowerCase());
+    if (!actualStandards.length || actualStandards.some((value) => !facts.poeStandard.includes(value))) {
+      issues.push(`specs.poeStandard=${JSON.stringify(specs.poeStandard)} (expected ${JSON.stringify(facts.poeStandard)})`);
+    }
+  }
+  return issues;
+}
+
+function governedProfileFactViolations(
+  profiles: JsonRecord[],
+  bundles: Map<string, GovernedSurfaceBundle>,
+): Violation[] {
+  const violations: Violation[] = [];
+  for (const profile of profiles) {
+    const sku = upper(profile.sku);
+    if (!sku) continue;
+    const facts = governedFactsFromProfile(profile);
+    if (!isSwitchProfile(profile, facts)) continue;
+    const bundle = bundles.get(sku) ?? {};
+
+    if (Array.isArray(profile.ports) && profile.ports.length > 0) {
+      const expectedPorts = profile.ports.map((port: JsonRecord) => portSignature(port));
+      for (const [surfaceName, entry] of [
+        ["canonical store", bundle.canonical],
+        ["source enrichment", bundle.enrichment],
+        ["public detail", bundle.detail],
       ] as const) {
-        if (!surfaceEntry) continue;
-        const topLevelPositive = list(surfaceEntry.features).concat(list(surfaceEntry.tags), list(surfaceEntry.capabilities)).filter(claimsPoe);
-        if (topLevelPositive.length > 0) {
-          violations.push({ sku, surface: surfaceName, expected: "no PoE feature/tag on a non-PoE switch", actual: topLevelPositive.slice(0, 3).join(", ") });
+        if (!entry) continue;
+        const actualPorts = Array.isArray(record(entry.technicalProfile).io?.ports)
+          ? (record(entry.technicalProfile).io.ports as JsonRecord[])
+          : [];
+        const actualSignatures = actualPorts.map((port) => portSignature(port));
+        if (JSON.stringify(actualSignatures) !== JSON.stringify(expectedPorts)) {
+          violations.push({
+            sku,
+            surface: `${surfaceName} technicalProfile.io.ports`,
+            expected: `ports from governed profile (${profile.ports.length} row(s))`,
+            actual: `${actualPorts.length} row(s)`,
+          });
         }
       }
-      if (record(record(canonicalEntry?.technicalProfile).power).poe !== false) {
-        violations.push({ sku, surface: "canonical store technicalProfile.power", expected: "poe=false", actual: String(record(record(canonicalEntry?.technicalProfile).power).poe) });
-      }
-      if (record(record(enrichmentEntry?.technicalProfile).power).poe !== false) {
-        violations.push({ sku, surface: "source enrichment technicalProfile.power", expected: "poe=false", actual: String(record(record(enrichmentEntry?.technicalProfile).power).poe) });
-      }
-      if (profile?.specs && [profile.specs.poe, profile.specs.poh, profile.specs.poc].some((value) => value === true)) {
-        violations.push({ sku, surface: "governed profile", expected: "no PoE boolean true", actual: "PoE boolean true" });
-      }
     }
-    if (!entry.portEvidence.test(storyText)) {
-      violations.push({ sku, surface: "product story", expected: `port wording ${entry.portEvidence}`, actual: "expected port/budget wording not found" });
-    }
-    if (!entry.portEvidence.test(canonicalText)) {
-      violations.push({ sku, surface: "catalogue description", expected: `port wording ${entry.portEvidence}`, actual: "expected port/budget wording not found" });
+
+    const surfaceDefs: Array<{
+      name: string;
+      kind: "catalogue" | "detail" | "story";
+      entry?: JsonRecord;
+      checkText: boolean;
+      checkTags: boolean;
+      checkSpecs: boolean;
+      requireFacts: boolean;
+      requireSpeedText: boolean;
+      requireSpeedTag: boolean;
+    }> = [
+      { name: "canonical store", kind: "catalogue", entry: bundle.canonical, checkText: true, checkTags: true, checkSpecs: true, requireFacts: true, requireSpeedText: true, requireSpeedTag: true },
+      { name: "source enrichment", kind: "catalogue", entry: bundle.enrichment, checkText: true, checkTags: true, checkSpecs: true, requireFacts: true, requireSpeedText: true, requireSpeedTag: true },
+      { name: "public summary", kind: "catalogue", entry: isRangeFamilySummary(bundle.summary) ? undefined : bundle.summary, checkText: true, checkTags: true, checkSpecs: false, requireFacts: true, requireSpeedText: true, requireSpeedTag: true },
+      { name: "public detail", kind: "detail", entry: bundle.detail, checkText: false, checkTags: true, checkSpecs: true, requireFacts: false, requireSpeedText: false, requireSpeedTag: false },
+      { name: "product story", kind: "story", entry: bundle.story, checkText: true, checkTags: true, checkSpecs: false, requireFacts: true, requireSpeedText: true, requireSpeedTag: false },
+    ];
+
+    for (const surface of surfaceDefs) {
+      const entry = surface.entry;
+      if (!entry) continue;
+      const isStory = surface.kind === "story";
+      const fieldText = isStory ? storyAuthoritativeText(entry) : "";
+      const surfaceText = isStory
+        ? fieldText
+        : [entry.name, entry.title, entry.description, entry.summary].map(text).filter(Boolean).join(" \n ");
+      const tags = surfaceTags(entry);
+
+      if (surface.checkText) {
+        const budgetClaims = extractPoeBudgetClaims(surfaceText);
+        if (facts.poeBudgetWatts !== null) {
+          if (facts.poeBudgetWatts > 0) {
+            if (budgetClaims.some((value) => value !== facts.poeBudgetWatts)) {
+              violations.push({ sku, surface: surface.name, expected: `${facts.poeBudgetWatts}W PoE budget from governed profile`, actual: `budget claim(s) ${budgetClaims.join("W, ")}W` });
+            } else if (surface.requireFacts && budgetClaims.length === 0) {
+              violations.push({ sku, surface: surface.name, expected: `${facts.poeBudgetWatts}W PoE budget from governed profile`, actual: "budget claim missing" });
+            }
+          } else if (budgetClaims.length > 0) {
+            violations.push({ sku, surface: surface.name, expected: "no PoE budget claim (governed poeBudgetWatts=0)", actual: `budget claim(s) ${budgetClaims.join("W, ")}W` });
+          }
+        } else if (budgetClaims.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: "governed profile poeBudgetWatts to support the PoE budget claim", actual: `budget claim(s) ${budgetClaims.join("W, ")}W` });
+        }
+
+        const poePortClaims = extractPoePortCounts(surfaceText);
+        if (facts.poePortCount !== null) {
+          if (facts.poePortCount > 0) {
+            if (poePortClaims.some((value) => value !== facts.poePortCount)) {
+              violations.push({ sku, surface: surface.name, expected: `${facts.poePortCount} PoE+ port(s) from governed profile`, actual: `PoE+ port claim(s) ${poePortClaims.join(", ")}` });
+            } else if (surface.requireFacts && !poePortClaims.includes(facts.poePortCount)) {
+              violations.push({ sku, surface: surface.name, expected: `${facts.poePortCount} PoE+ port(s) from governed profile`, actual: "PoE+ port count claim missing" });
+            }
+          } else if (poePortClaims.length > 0) {
+            violations.push({ sku, surface: surface.name, expected: "no positive PoE+ port count claim on a non-PoE profile", actual: `PoE+ port claim(s) ${poePortClaims.join(", ")}` });
+          }
+        } else if (poePortClaims.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: "governed profile poePortCount to support the PoE+ port claim", actual: `PoE+ port claim(s) ${poePortClaims.join(", ")}` });
+        }
+
+        const nonPoeClaims = extractNonPoePortCounts(surfaceText);
+        if (facts.nonPoePortCount !== null) {
+          if (nonPoeClaims.some((value) => value !== facts.nonPoePortCount)) {
+            violations.push({ sku, surface: surface.name, expected: `${facts.nonPoePortCount} non-PoE port(s) from governed profile`, actual: `non-PoE port claim(s) ${nonPoeClaims.join(", ")}` });
+          }
+        } else if (nonPoeClaims.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: "governed profile nonPoePortCount to support the non-PoE port claim", actual: `non-PoE port claim(s) ${nonPoeClaims.join(", ")}` });
+        }
+
+        const sfpClaims = extractSfpPlusPortCounts(surfaceText);
+        const zeroSfpClaim = hasZeroSfpPlusClaim(surfaceText);
+        if (facts.sfpPlusPortCount !== null) {
+          if (facts.sfpPlusPortCount > 0) {
+            if (sfpClaims.some((value) => value !== facts.sfpPlusPortCount)) {
+              violations.push({ sku, surface: surface.name, expected: `${facts.sfpPlusPortCount} SFP+ port(s) from governed profile`, actual: `SFP+ port claim(s) ${sfpClaims.join(", ")}` });
+            } else if (surface.requireFacts && !sfpClaims.includes(facts.sfpPlusPortCount)) {
+              violations.push({ sku, surface: surface.name, expected: `${facts.sfpPlusPortCount} SFP+ port(s) from governed profile`, actual: "SFP+ port count claim missing" });
+            }
+            if (zeroSfpClaim) {
+              violations.push({ sku, surface: surface.name, expected: `a positive SFP+ count (${facts.sfpPlusPortCount}) consistent with governed profile`, actual: "false zero-SFP+ denial" });
+            }
+          } else if (sfpClaims.length > 0 || (!zeroSfpClaim && /\bSFP\s*\+/i.test(surfaceText))) {
+            violations.push({ sku, surface: surface.name, expected: "no SFP+ port claim on a profile with 0 SFP+ ports", actual: `SFP+ text found (claims: ${sfpClaims.join(", ") || "none"})` });
+          }
+        } else if (sfpClaims.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: "governed profile sfpPlusPortCount to support the SFP+ claim", actual: `SFP+ port claim(s) ${sfpClaims.join(", ")}` });
+        }
+
+        const networkPortClaims = extractNetworkPortClaims(surfaceText);
+        if (facts.networkPorts !== null) {
+          if (networkPortClaims.some((value) => value !== facts.networkPorts)) {
+            violations.push({ sku, surface: surface.name, expected: `${facts.networkPorts}-port layout from governed profile`, actual: `port count claim(s) ${networkPortClaims.join(", ")}` });
+          } else if (surface.requireFacts && !networkPortClaims.includes(facts.networkPorts)) {
+            violations.push({ sku, surface: surface.name, expected: `${facts.networkPorts}-port layout from governed profile`, actual: "network port count claim missing" });
+          }
+        } else if (networkPortClaims.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: "governed profile networkPorts to support the port count claim", actual: `port count claim(s) ${networkPortClaims.join(", ")}` });
+        }
+
+        const psuClaims = extractPsuWatts(surfaceText);
+        if (facts.psuWatts !== null) {
+          if (psuClaims.some((value) => value !== facts.psuWatts)) {
+            violations.push({ sku, surface: surface.name, expected: `${facts.psuWatts}W PSU from governed profile`, actual: `PSU claim(s) ${psuClaims.join("W, ")}W` });
+          }
+        } else if (psuClaims.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: "governed profile psuWatts to support the PSU claim", actual: `PSU claim(s) ${psuClaims.join("W, ")}W` });
+        }
+
+        const standards = extractPoeStandards(surfaceText);
+        if (standards.length > 0) {
+          if (!facts.poeStandard.length) {
+            violations.push({ sku, surface: surface.name, expected: "governed profile poeStandard to support the PoE standard claim", actual: standards.join(", ") });
+          } else if (standards.some((value) => !facts.poeStandard.includes(value))) {
+            violations.push({ sku, surface: surface.name, expected: `PoE standard from governed profile (${facts.poeStandard.join(", ")})`, actual: standards.join(", ") });
+          }
+        }
+
+        if (facts.networkSpeed) {
+          const speedClaims = extractNetworkSpeedClaims(surfaceText);
+          if (speedClaims.some((value) => value !== facts.networkSpeed)) {
+            violations.push({ sku, surface: surface.name, expected: `network speed claim ${facts.networkSpeed} from governed profile`, actual: `speed claim(s) ${speedClaims.join(", ")}` });
+          } else if (surface.requireSpeedText && !speedClaims.includes(facts.networkSpeed)) {
+            violations.push({ sku, surface: surface.name, expected: `network speed claim ${facts.networkSpeed} from governed profile`, actual: "network speed claim missing" });
+          }
+        }
+      }
+
+      if (surface.checkTags && facts.networkSpeed) {
+        const speedTagClaims = uniqueTexts(tags.map((value) => tagSpeedClaim(value)).filter((value): value is string => Boolean(value)));
+        const wrongSpeedTags = speedTagClaims.filter((value) => value !== facts.networkSpeed);
+        if (wrongSpeedTags.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: `feature/speed tags match governed networkSpeed ${facts.networkSpeed}`, actual: `tags claim ${wrongSpeedTags.join(", ")}` });
+        } else if (surface.requireSpeedTag && !speedTagClaims.includes(facts.networkSpeed)) {
+          violations.push({ sku, surface: surface.name, expected: `a ${facts.networkSpeed} switch feature label`, actual: "no matching speed feature label" });
+        }
+      }
+
+      if (surface.checkTags && facts.sfpPlusPortCount !== null) {
+        const sfpTags = tags.filter((value) => /\b(?:SFP\s*\+?|fibre|fiber)\b/i.test(value));
+        const isNegatedSfp = (value: string) =>
+          /\b(?:no|without|not)\b[^.;]{0,40}\bSFP\s*\+?/i.test(value) ||
+          /\bSFP\s*\+[^.;]{0,30}\b(?:not present|none|unavailable|absent)\b/i.test(value);
+        if (facts.sfpPlusPortCount === 0) {
+          const staleSfpTags = sfpTags.filter((value) => !isNegatedSfp(value));
+          if (staleSfpTags.length > 0) {
+            violations.push({ sku, surface: surface.name, expected: "no SFP/fibre feature tag on a profile with 0 SFP+ ports", actual: staleSfpTags.slice(0, 4).join("; ") });
+          }
+        } else {
+          const zeroDenials = sfpTags.filter((value) => /\b(?:no|without)\b[^.;]{0,40}\bSFP\s*\+?/i.test(value));
+          if (zeroDenials.length > 0) {
+            violations.push({ sku, surface: surface.name, expected: `no false zero-SFP+ feature tag (profile has ${facts.sfpPlusPortCount} SFP+ ports)`, actual: zeroDenials.slice(0, 4).join("; ") });
+          }
+        }
+      }
+
+      if (surface.checkText && facts.networkSpeed && entry.technicalEvidence && typeof entry.technicalEvidence === "object") {
+        const ethernetSpeeds = list(record(entry.technicalEvidence).ethernetSpeeds);
+        const allowedSpeeds = uniqueTexts([facts.networkSpeed, facts.uplinkSpeed].filter((value): value is string => Boolean(value)));
+        const wrongSpeeds = ethernetSpeeds.filter((value) => !allowedSpeeds.includes(value));
+        if (wrongSpeeds.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: `technicalEvidence.ethernetSpeeds from governed profile (${allowedSpeeds.join(", ")})`, actual: ethernetSpeeds.join(", ") });
+        } else if (!ethernetSpeeds.includes(facts.networkSpeed)) {
+          violations.push({ sku, surface: surface.name, expected: `technicalEvidence.ethernetSpeeds to include ${facts.networkSpeed}`, actual: ethernetSpeeds.join(", ") || "empty" });
+        }
+      }
+
+      if (facts.poeState === "positive") {
+        const negatedTags = tags.filter((value) => isFalseNegationValue(value));
+        if (negatedTags.length > 0) {
+          violations.push({ sku, surface: surface.name, expected: "no false negation PoE tag on a PoE product", actual: negatedTags.slice(0, 4).join("; ") });
+        }
+        if (isStory) {
+          for (const field of STORY_AUTHORITATIVE_FIELDS) {
+            const fieldValue = storyFieldText(entry, field);
+            if (isFalseNegationValue(fieldValue)) {
+              violations.push({
+                sku,
+                surface: `product story.${field}`,
+                expected: "no false negation PoE claim on a PoE product",
+                actual: fieldValue.slice(0, 180),
+              });
+            }
+          }
+        }
+      }
+
+      if (surface.checkSpecs) {
+        if (entry.technicalProfile) {
+          for (const issue of specsMismatches(record(entry.technicalProfile).specs, facts)) {
+            violations.push({ sku, surface: `${surface.name} technicalProfile.specs`, expected: "specs match governed profile", actual: issue });
+          }
+        }
+        if (surface.kind !== "detail" && entry.specs && typeof entry.specs === "object") {
+          for (const issue of specsMismatches(entry.specs, facts)) {
+            violations.push({ sku, surface: `${surface.name} specs`, expected: "top-level specs match governed profile", actual: issue });
+          }
+        }
+      }
     }
   }
   return violations;
+}
+
+function governedSurfaceBundles(): Map<string, GovernedSurfaceBundle> {
+  const bundles = new Map<string, GovernedSurfaceBundle>();
+  for (const profile of governedProfiles) {
+    const sku = upper(profile.sku);
+    if (sku) bundles.set(sku, {});
+  }
+  for (const [sku, bundle] of bundles) {
+    bundle.canonical = canonicalBySku.get(sku);
+    bundle.enrichment = enrichmentBySku.get(sku);
+    bundle.summary = summaryBySku.get(sku);
+    bundle.detail = detailBySku.get(sku);
+    bundle.story = storyBySku.get(sku);
+  }
+  return bundles;
 }
 
 describe("product fact consistency", () => {
@@ -780,9 +1087,250 @@ describe("product fact consistency", () => {
     expect(violations, `Surface sync conflicts:\n${formatViolations(violations)}`).toEqual([]);
   });
 
-  it("keeps stories and the M4250/M4300 switch facts free of stale or unsupported claims", () => {
+  it("keeps product stories free of stale or unsupported claims", () => {
     const violations = storyFactViolations();
     expect(violations, `Story fact conflicts:\n${formatViolations(violations)}`).toEqual([]);
+  });
+
+  it("keeps numeric and feature claims aligned with governed profiles across all surfaces", () => {
+    const violations = governedProfileFactViolations(governedProfiles, governedSurfaceBundles());
+    expect(violations, `Governed profile fact conflicts:\n${formatViolations(violations)}`).toEqual([]);
+  });
+
+  it("catches governed switch budget, PoE support, port count and false negation mismatches in fixtures", () => {
+    const baseSpecs = {
+      poe: true,
+      poePortCount: 16,
+      nonPoePortCount: 0,
+      sfpPlusPortCount: 0,
+      poeBudgetWatts: 199,
+      networkPorts: 16,
+      networkSpeed: "10GbE",
+      poeStandard: "802.3at",
+      psuWatts: 299,
+    };
+    const baseProfile = {
+      sku: "FIXTURE-M4300-16X",
+      status: "review-required",
+      productClass: "NETWORKHD_AV_OVER_IP",
+      role: "Network infrastructure for AV over IP",
+      productType: "Pre-configured network switch",
+      transport: ["Ethernet", "10GbE"],
+      ports: [],
+      network: ["NetworkHD", "10GbE", "PoE"],
+      power: ["PoE+ 199 W total budget from included 299 W PSU"],
+      specs: baseSpecs,
+      features: {},
+      checks: [],
+      warnings: [],
+      evidence: [],
+    };
+    const baseCanonical = {
+      sku: "FIXTURE-M4300-16X",
+      name: "10GbE 16-port PoE+ switch",
+      description: "10GbE 16-port switch with 16x 10GBASE-T PoE+ ports, a 199W PoE budget and no dedicated SFP+ uplinks.",
+      features: ["10G switch", "PoE / PoH / PoC"],
+      technicalProfile: {
+        specs: { ...baseSpecs },
+        power: { poe: true },
+        network: { powerOverNetwork: ["PoE"] },
+        features: [{ id: "poe", label: "PoE / PoH / PoC" }],
+        io: { ports: [] },
+      },
+    };
+    const baseStory = {
+      sku: "FIXTURE-M4300-16X",
+      plainEnglishName: "10GbE 16-port PoE+ switch",
+      oneLinePosition: "Fixture 10GbE switch with 16x PoE+ ports and a 199W budget.",
+      whatItIs: "A 16-port 10GbE switch with 16x 10GBASE-T PoE+ ports, a 199W PoE budget, an included 299W PSU and 802.3at support.",
+      keyFeatures: ["10G switch", "16x 10GBASE-T PoE+ ports", "199W PoE budget"],
+    };
+
+    expect(
+      formatViolations(
+        governedProfileFactViolations([baseProfile], new Map([["FIXTURE-M4300-16X", { canonical: baseCanonical, story: baseStory }]])),
+      ),
+    ).toBe("");
+
+    const budgetBundles = new Map([
+      [
+        "FIXTURE-M4300-16X",
+        {
+          canonical: { ...baseCanonical, description: baseCanonical.description.replace("199W", "600W") },
+          story: { ...baseStory, whatItIs: baseStory.whatItIs.replace("199W", "600W") },
+        },
+      ],
+    ]);
+    const budgetMessages = formatViolations(governedProfileFactViolations([baseProfile], budgetBundles));
+    expect(budgetMessages).toContain("FIXTURE-M4300-16X [canonical store]");
+    expect(budgetMessages).toContain("199W PoE budget from governed profile");
+    expect(budgetMessages).toContain("600W");
+    expect(budgetMessages).toContain("FIXTURE-M4300-16X [product story]");
+
+    const falseNegationBundles = new Map([
+      [
+        "FIXTURE-M4300-16X",
+        {
+          canonical: { ...baseCanonical, features: ["10G switch", "Non-PoE", "PoE / PoH / PoC"] },
+          story: { ...baseStory, whatItIs: "A 16-port 10GbE switch that does not support PoE." },
+        },
+      ],
+    ]);
+    const negationMessages = formatViolations(governedProfileFactViolations([baseProfile], falseNegationBundles));
+    expect(negationMessages).toContain("false negation");
+    expect(negationMessages).toContain("Non-PoE");
+
+    const wrongTagMessages = formatViolations(
+      governedProfileFactViolations(
+        [baseProfile],
+        new Map([[ "FIXTURE-M4300-16X", { canonical: { ...baseCanonical, features: ["1GbE switch", "PoE / PoH / PoC"] }, story: baseStory }]]),
+      ),
+    );
+    expect(wrongTagMessages).toContain("feature/speed tags match governed networkSpeed 10GbE");
+    expect(wrongTagMessages).toContain("tags claim 1GbE");
+
+    const topSpecMessages = formatViolations(
+      governedProfileFactViolations(
+        [baseProfile],
+        new Map([
+          [
+            "FIXTURE-M4300-16X",
+            { canonical: { ...baseCanonical, specs: { ...baseSpecs, poeBudgetWatts: 600 } }, story: baseStory },
+          ],
+        ]),
+      ),
+    );
+    expect(topSpecMessages).toContain("top-level specs match governed profile");
+    expect(topSpecMessages).toContain("specs.poeBudgetWatts=600");
+
+    const staleSfpMessages = formatViolations(
+      governedProfileFactViolations(
+        [baseProfile],
+        new Map([
+          [
+            "FIXTURE-M4300-16X",
+            { canonical: { ...baseCanonical, features: ["10G switch", "SFP / fibre", "PoE / PoH / PoC"] }, story: baseStory },
+          ],
+        ]),
+      ),
+    );
+    expect(staleSfpMessages).toContain("no SFP/fibre feature tag on a profile with 0 SFP+ ports");
+
+    const classificationNegationMessages = formatViolations(
+      governedProfileFactViolations(
+        [baseProfile],
+        new Map([
+          [
+            "FIXTURE-M4300-16X",
+            {
+              canonical: {
+                ...baseCanonical,
+                productClassification: {
+                  productSubType: "Non-PoE",
+                  classificationPath: ["Network switch", "Non-PoE"],
+                  transportClass: ["Ethernet", "10GbE"],
+                  signalDomains: ["Network", "Power"],
+                },
+              },
+              story: baseStory,
+            },
+          ],
+        ]),
+      ),
+    );
+    expect(classificationNegationMessages).toContain("false negation");
+
+    const wrongSummaryMessages = formatViolations(
+      governedProfileFactViolations(
+        [baseProfile],
+        new Map([
+          [
+            "FIXTURE-M4300-16X",
+            {
+              canonical: baseCanonical,
+              story: baseStory,
+              summary: {
+                sku: "FIXTURE-M4300-16X",
+                name: "10GbE 16-port switch",
+                description: baseCanonical.description,
+                features: ["10G switch", "PoE / PoH / PoC"],
+                technicalEvidence: { ethernetSpeeds: ["1GbE"] },
+              },
+            },
+          ],
+        ]),
+      ),
+    );
+    expect(wrongSummaryMessages).toContain("technicalEvidence.ethernetSpeeds");
+
+    const wrongPortProfile = {
+      ...baseProfile,
+      sku: "FIXTURE-M4300-PORTS",
+      specs: { ...baseSpecs, poePortCount: 8, nonPoePortCount: 8, networkPorts: 16 },
+    };
+    const wrongPortMessages = formatViolations(
+      governedProfileFactViolations(
+        [wrongPortProfile],
+        new Map([
+          [
+            "FIXTURE-M4300-PORTS",
+            {
+              canonical: {
+                ...baseCanonical,
+                sku: "FIXTURE-M4300-PORTS",
+                description: baseCanonical.description.replace("16x 10GBASE-T PoE+", "12x 10GBASE-T PoE+").replace("no dedicated SFP+ uplinks", "8x 10GBASE-T non-PoE ports"),
+                technicalProfile: { ...baseCanonical.technicalProfile, specs: { ...wrongPortProfile.specs } },
+              },
+              story: { ...baseStory, sku: "FIXTURE-M4300-PORTS" },
+            },
+          ],
+        ]),
+      ),
+    );
+    expect(wrongPortMessages).toContain("8 PoE+ port(s) from governed profile");
+    expect(wrongPortMessages).toContain("12");
+
+    const noPoeSpecs = {
+      poe: false,
+      poePortCount: 0,
+      nonPoePortCount: 24,
+      sfpPlusPortCount: 4,
+      poeBudgetWatts: 0,
+      networkPorts: 24,
+      networkSpeed: "10GbE",
+    };
+    const noPoeProfile = {
+      ...baseProfile,
+      sku: "FIXTURE-NON-POE",
+      specs: noPoeSpecs,
+      network: ["NetworkHD", "10GbE"],
+      power: ["No PoE"],
+    };
+    const noPoeCanonical = {
+      sku: "FIXTURE-NON-POE",
+      name: "10GbE 24-port non-PoE switch",
+      description: "10GbE 24-port switch with 24x PoE+ ports and 4x SFP+ ports.",
+      features: ["10G switch", "PoE / PoH / PoC"],
+      technicalProfile: {
+        specs: { ...noPoeSpecs },
+        power: { poe: true },
+        network: { powerOverNetwork: ["PoE"] },
+        features: [{ id: "poe", label: "PoE / PoH / PoC" }],
+        io: { ports: [] },
+      },
+    };
+    const noPoeMessages = formatViolations([
+      ...poeViolationsFor(
+        [noPoeProfile],
+        new Map([["FIXTURE-NON-POE", noPoeCanonical]]),
+        new Map(),
+        new Map(),
+      ),
+      ...governedProfileFactViolations([noPoeProfile], new Map([["FIXTURE-NON-POE", { canonical: noPoeCanonical }]])),
+    ]);
+    expect(noPoeMessages).toContain("FIXTURE-NON-POE [canonical store]");
+    expect(noPoeMessages).toContain("no positive PoE/PoH/PoC claim");
+    expect(noPoeMessages).toContain("no positive PoE+ port count claim on a non-PoE profile");
   });
 
   it("catches a PoE contradiction and an unflagged profile ambiguity in fixtures", () => {

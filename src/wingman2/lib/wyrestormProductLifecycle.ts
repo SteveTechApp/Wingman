@@ -139,12 +139,10 @@ const SUPERSESSION_PROBLEMS = collectWyreStormSupersessionProblems();
 if (SUPERSESSION_PROBLEMS.length > 0) {
   // Loud but non-fatal: the supersession pin suite fails CI on the same
   // problems, and the fail-closed map above already stops serving bad remaps.
-  // eslint-disable-next-line no-console
   console.error(
     `[wingman:supersession] WYRESTORM_SUPERSESSIONS violates the active-successor rule (${SUPERSESSION_PROBLEMS.length}):`,
   );
   for (const problem of SUPERSESSION_PROBLEMS) {
-    // eslint-disable-next-line no-console
     console.error(`  - ${problem}`);
   }
 }

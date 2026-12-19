@@ -8,7 +8,6 @@ import {
   wallGuidedExampleKeys,
   wallStartPresetFacts,
   wallStartPresetGroups,
-  wallStartPresetShortlist,
   wallStartPresetShortlistCoverage,
   wallStartPresetShortlistKeys,
   wallStartPresets,

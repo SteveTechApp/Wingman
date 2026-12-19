@@ -288,6 +288,15 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
   useEffect(() => {
     if (isEditing) editor.current?.showModal?.();
   }, [isEditing]);
+  useEffect(() => {
+    const dialog = editor.current;
+    if (!editingProfile || !dialog) return;
+    const closeOnBackdrop = (event: MouseEvent) => {
+      if (event.target === dialog) setEditingProfile(null);
+    };
+    dialog.addEventListener("click", closeOnBackdrop);
+    return () => dialog.removeEventListener("click", closeOnBackdrop);
+  }, [editingProfile]);
 
   const groupView = useMemo(() => {
     const view = confirmationGroupView(grouping);
@@ -661,8 +670,7 @@ export function GovernedProfileBrowser({ reviewer = "ADMIN", workspaceId = "loca
       {editingProfile ? (
         <dialog ref={editor} className="wm-governed-editor-workspace" aria-labelledby="governed-editor-title"
           open={typeof HTMLDialogElement.prototype.showModal === "undefined"}
-          onCancel={(event) => { event.preventDefault(); setEditingProfile(null); }}
-          onClick={(event) => { if (event.target === event.currentTarget) setEditingProfile(null); }}>
+          onCancel={(event) => { event.preventDefault(); setEditingProfile(null); }}>
           <header>
             <div className="wm-governed-editor-workspace-title">
               <h2 id="governed-editor-title">{editingProfile.sku}</h2>

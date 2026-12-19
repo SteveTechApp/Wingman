@@ -76,8 +76,8 @@ describe("competitor power facts", () => {
     const wyrestorm = buildWyrestormCompareProfile(sw620 as never);
 
     const result = classifyCompetitorCompareDecision({
-      // scoreToBaseConfidence() upper band: 55 + 80*0.4 = 87; a strong match
-      // scores at the top of that band.
+      // legacyHeuristicBaseConfidence() upper band: 55 + 80*0.4 = 87; a strong
+      // match scores at the top of that band.
       score: 88,
       competitor: {
         sku: competitor.sku,

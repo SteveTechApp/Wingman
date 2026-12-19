@@ -142,6 +142,16 @@ describe("runSpecShowdown", () => {
     expect(result.coverage).toBe("missing");
   });
 
+  it("keeps an exact 1GbE transport match ahead of a 10GbE candidate", async () => {
+    const result = await runSpecShowdown("ZeeVee", "ZUHD60-2D");
+    expect(result.coverage).toBe("found");
+    if (result.coverage !== "found") return;
+
+    const top = result.matches[0];
+    expect(top.sheet.transport).toBe("avoip-1g");
+    expect(top.verdicts.find((verdict) => verdict.field === "transport")?.verdict).toBe("match");
+  });
+
   it("produces governed NetworkHD candidates for DM-NVX-350 with citations and no invented values", async () => {
     const result = await runSpecShowdown("Crestron", "DM-NVX-350");
     expect(result.coverage).toBe("found");

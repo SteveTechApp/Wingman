@@ -230,7 +230,11 @@ function CompetitorLossTable({ data }: { data: CompetitorLossFrequency[] }) {
 
 export default function AnalyticsDashboardPage() {
   const [refreshKey, setRefreshKey] = useState(0);
-  const data = useMemo(() => buildAnalyticsDashboard(), [refreshKey]);
+  const data = useMemo(() => {
+    // refreshKey invalidates the analytics read after clear-data.
+    void refreshKey;
+    return buildAnalyticsDashboard();
+  }, [refreshKey]);
 
   function handleClearData() {
     if (window.confirm("Clear all analytics data? This cannot be undone.")) {

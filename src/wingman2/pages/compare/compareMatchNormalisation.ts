@@ -12,6 +12,7 @@ import { type ScoredCandidate, type Verdict } from "../../features/compare";
 import { type ResolvedCompetitorProfile } from "../../lib/competitorSpecRegistry";
 import { buildWyrestormCompareProfile } from "../../lib/wyrestormCompareProfile";
 import { classifyCompetitorCompareDecision } from "../../lib/competitorCompareDecision";
+import { legacyCompareScore } from "../../lib/compareVerdictGuidance";
 import type { RigorousMatch } from "../../lib/rigorousCompare";
 import type { CompetitorProfile } from "./compareTypes";
 import { applyCompareEquivalenceGuards } from "./compareCandidateScoring";
@@ -146,7 +147,7 @@ export function normalizeRankedRigorousMatches(
             title: match.name || match.sku,
             sourceTier: "missing" as const,
           });
-    const score = Number(match.heuristicScore ?? match.confidence ?? match.score ?? 72);
+    const score = legacyCompareScore(match.heuristicScore ?? match.confidence ?? match.score);
     const evidence = uniqueText([
       ...(match.compareEligibility?.reasons ?? []),
       ...(match.eligibility?.reasons ?? []),
@@ -157,12 +158,12 @@ export function normalizeRankedRigorousMatches(
       sku: match.sku,
       name: match.name || product?.name || match.sku,
       family: match.family || product?.family || "WyreStorm",
-      heuristicScore: Number.isFinite(score) ? score : 72,
+      heuristicScore: score,
       wyrestorm,
       decision: classifyCompetitorCompareDecision({
         competitor,
         wyrestorm,
-        score: Number.isFinite(score) ? score : 72,
+        score,
         evidence,
       }),
     };

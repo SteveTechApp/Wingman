@@ -107524,7 +107524,7 @@
     "name": "Netgear Pre-configured 1GbE 10-port Switch with 1G/10G Uplinks for use with NetworkHD 100, 400 & 500 Series - WyreStorm",
     "title": "Netgear Pre-configured 1GbE 10-port Switch with 1G/10G Uplinks for use with NetworkHD 100, 400 & 500 Series - WyreStorm",
     "url": "https://www.wyrestorm.com/product/m4250-gsm4212px-10p/",
-    "description": "As part of WyreStorm's partnership with Netgear, WyreStorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400, 500 and 600 series. The M4250-GSM4212PX-10p comes with 8x 1G PoE+ 240W, 2x 1G and 2xSFP+ ports. This switch is engineered for 1G AV over IP with rear-facing ports ensuring a clean integration in AV racks. Pre-configured for out of the box functionality!",
+    "description": "As part of WyreStorm's partnership with Netgear, WyreStorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400 and 500 series. The M4250-GSM4212PX-10p comes with 8x 1G PoE+ 240W, 2x 1G and 2xSFP+ ports. This switch is engineered for 1G AV over IP with rear-facing ports ensuring a clean integration in AV racks. Pre-configured for out of the box functionality!",
     "family": "NetworkHD AVoIP",
     "role": "Primary hardware",
     "productRole": "primary-hardware",
@@ -107536,7 +107536,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "SFP / fibre",
       "PoE / PoH / PoC"
     ],
@@ -107548,7 +107548,8 @@
       "avoip-infrastructure",
       "NetworkHD AV over IP",
       "SFP / fibre",
-      "PoE / PoH / PoC"
+      "PoE / PoH / PoC",
+      "1GbE switch"
     ],
     "tags": [
       "AVoIP",
@@ -107557,7 +107558,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "network-switch",
       "avoip-infrastructure",
       "SFP / fibre",
@@ -107573,7 +107574,7 @@
       "SFP / fibre",
       "PoE / PoH / PoC",
       "Ethernet",
-      "10G"
+      "1GbE"
     ],
     "searchTerms": [
       "M4250-GSM4212PX-10P",
@@ -107587,7 +107588,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "Network infrastructure for AV over IP",
       "network-switch",
       "avoip-infrastructure",
@@ -107619,7 +107620,7 @@
       "M4250-GSM4212PX-10P: deployment and commissioning view",
       "Use this view when the installer needs to confirm endpoint count, switch requirements, VLAN or dedicated AV network design, controller placement and commissioning responsibility.",
       "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-      "Check the practical signal path around Ethernet, 10G, NetworkHD AV over IP before finalising the design.",
+      "Check the practical signal path around Ethernet, 1GbE, 10G uplink, NetworkHD AV over IP before finalising the design.",
       "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
       "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute.",
       "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
@@ -107668,12 +107669,13 @@
       "category": "AVoIP infrastructure",
       "subCategory": "Network switch",
       "productType": "Pre-configured network switch",
-      "productSubType": "10G switch",
+      "productSubType": "1GbE switch",
       "systemRole": "Network infrastructure for AV over IP",
       "applicationRole": "NetworkHD infrastructure",
       "transportClass": [
         "Ethernet",
-        "10G"
+        "1GbE",
+        "10G uplink"
       ],
       "signalDomains": [
         "Network",
@@ -107688,7 +107690,7 @@
         "AVoIP infrastructure",
         "Network switch",
         "Pre-configured network switch",
-        "10G switch"
+        "1GbE switch"
       ],
       "confidence": 0.94,
       "productRole": "primary-hardware",
@@ -107699,7 +107701,7 @@
       "AVoIP infrastructure",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch"
+      "1GbE switch"
     ],
     "subClassifications": [
       "network-switch",
@@ -107719,11 +107721,63 @@
       ],
       "transports": [
         "Ethernet",
-        "10G",
-        "NetworkHD AV over IP"
+        "1GbE",
+        "NetworkHD AV over IP",
+        "10G uplink"
       ],
       "io": {
-        "ports": []
+        "ports": [
+          {
+            "count": 8,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "8x 1G PoE+ ports rated for 240 W total PoE budget",
+            "evidence": "8x 1G PoE+ ports rated for 240 W total PoE budget"
+          },
+          {
+            "count": 2,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "2x 1G non-PoE ports",
+            "evidence": "2x 1G non-PoE ports"
+          },
+          {
+            "count": 2,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "2x 1G/10G SFP+ uplink ports",
+            "evidence": "2x 1G/10G SFP+ uplink ports"
+          }
+        ],
+        "network": [
+          {
+            "count": 8,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "8x 1G PoE+ ports rated for 240 W total PoE budget",
+            "evidence": "8x 1G PoE+ ports rated for 240 W total PoE budget"
+          },
+          {
+            "count": 2,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "2x 1G non-PoE ports",
+            "evidence": "2x 1G non-PoE ports"
+          },
+          {
+            "count": 2,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "2x 1G/10G SFP+ uplink ports",
+            "evidence": "2x 1G/10G SFP+ uplink ports"
+          }
+        ]
       },
       "video": {
         "present": false,
@@ -107758,8 +107812,8 @@
           "NetworkHD"
         ],
         "linkSpeeds": [
-          "1G",
-          "10G"
+          "1GbE",
+          "10GbE"
         ],
         "powerOverNetwork": [
           "PoE"
@@ -107934,6 +107988,16 @@
       "evidence": {
         "technicalLines": [],
         "featureLines": []
+      },
+      "specs": {
+        "poe": true,
+        "poePortCount": 8,
+        "nonPoePortCount": 2,
+        "sfpPlusPortCount": 2,
+        "poeBudgetWatts": 240,
+        "networkPorts": 10,
+        "networkSpeed": "1GbE",
+        "poeStandard": "802.3at"
       }
     },
     "activeSku": "Yes",
@@ -108082,14 +108146,24 @@
     "specs": {
       "networkSpeed": "1GbE",
       "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed"
+      "avoipChipStatus": "not-publicly-confirmed",
+      "poe": true,
+      "poePortCount": 8,
+      "nonPoePortCount": 2,
+      "sfpPlusPortCount": 2,
+      "poeBudgetWatts": 240,
+      "networkPorts": 10,
+      "poeStandard": "802.3at"
     },
     "sourceCatalog": {
       "networkRequirement": "1GbE managed AV network",
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed"
     },
-    "connectors": []
+    "connectors": [
+      "RJ45",
+      "SFP+"
+    ]
   },
   {
     "id": "M4250-GSM4230PX-26P",
@@ -108099,7 +108173,7 @@
     "name": "Netgear Pre-configured 1GbE 26-port Switch with 1G/10G Uplinks for use with NetworkHD 100, 400 & 500 Series - WyreStorm",
     "title": "Netgear Pre-configured 1GbE 26-port Switch with 1G/10G Uplinks for use with NetworkHD 100, 400 & 500 Series - WyreStorm",
     "url": "https://www.wyrestorm.com/product/m4250-gsm4230px-26p/",
-    "description": "As part of WyreStorm partnership with Netgear, WyreStorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400, 500 and 600 series. The M4250-GSM4230PX-26P comes with 24x 1G PoE+ 480W, 2x 1G and 4x SFP+ ports. This switch is engineered for 1G AV over IP with rear-facing ports ensuring a clean integration in AV racks. Pre-configured for out of the box functionality!",
+    "description": "As part of WyreStorm partnership with Netgear, WyreStorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400 and 500 series. The M4250-GSM4230PX-26P comes with 24x 1G PoE+ 480W, 2x 1G and 4x SFP+ ports. This switch is engineered for 1G AV over IP with rear-facing ports ensuring a clean integration in AV racks. Pre-configured for out of the box functionality!",
     "family": "NetworkHD AVoIP",
     "role": "Primary hardware",
     "productRole": "primary-hardware",
@@ -108111,7 +108185,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "SFP / fibre",
       "PoE / PoH / PoC"
     ],
@@ -108123,7 +108197,8 @@
       "avoip-infrastructure",
       "NetworkHD AV over IP",
       "SFP / fibre",
-      "PoE / PoH / PoC"
+      "PoE / PoH / PoC",
+      "1GbE switch"
     ],
     "tags": [
       "AVoIP",
@@ -108132,7 +108207,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "network-switch",
       "avoip-infrastructure",
       "SFP / fibre",
@@ -108148,7 +108223,7 @@
       "SFP / fibre",
       "PoE / PoH / PoC",
       "Ethernet",
-      "10G"
+      "1GbE"
     ],
     "searchTerms": [
       "M4250-GSM4230PX-26P",
@@ -108162,7 +108237,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "Network infrastructure for AV over IP",
       "network-switch",
       "avoip-infrastructure",
@@ -108194,7 +108269,7 @@
       "M4250-GSM4230PX-26P: deployment and commissioning view",
       "Use this view when the installer needs to confirm endpoint count, switch requirements, VLAN or dedicated AV network design, controller placement and commissioning responsibility.",
       "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-      "Check the practical signal path around Ethernet, 10G, NetworkHD AV over IP before finalising the design.",
+      "Check the practical signal path around Ethernet, 1GbE, 10G uplink, NetworkHD AV over IP before finalising the design.",
       "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
       "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute.",
       "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
@@ -108243,12 +108318,13 @@
       "category": "AVoIP infrastructure",
       "subCategory": "Network switch",
       "productType": "Pre-configured network switch",
-      "productSubType": "10G switch",
+      "productSubType": "1GbE switch",
       "systemRole": "Network infrastructure for AV over IP",
       "applicationRole": "NetworkHD infrastructure",
       "transportClass": [
         "Ethernet",
-        "10G"
+        "1GbE",
+        "10G uplink"
       ],
       "signalDomains": [
         "Network",
@@ -108263,7 +108339,7 @@
         "AVoIP infrastructure",
         "Network switch",
         "Pre-configured network switch",
-        "10G switch"
+        "1GbE switch"
       ],
       "confidence": 0.94,
       "productRole": "primary-hardware",
@@ -108274,7 +108350,7 @@
       "AVoIP infrastructure",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch"
+      "1GbE switch"
     ],
     "subClassifications": [
       "network-switch",
@@ -108294,11 +108370,63 @@
       ],
       "transports": [
         "Ethernet",
-        "10G",
-        "NetworkHD AV over IP"
+        "1GbE",
+        "NetworkHD AV over IP",
+        "10G uplink"
       ],
       "io": {
-        "ports": []
+        "ports": [
+          {
+            "count": 24,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "24x 1G PoE+ ports rated for 480 W total PoE budget",
+            "evidence": "24x 1G PoE+ ports rated for 480 W total PoE budget"
+          },
+          {
+            "count": 2,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "2x 1G non-PoE ports",
+            "evidence": "2x 1G non-PoE ports"
+          },
+          {
+            "count": 4,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "4x 1G/10G SFP+ uplink ports",
+            "evidence": "4x 1G/10G SFP+ uplink ports"
+          }
+        ],
+        "network": [
+          {
+            "count": 24,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "24x 1G PoE+ ports rated for 480 W total PoE budget",
+            "evidence": "24x 1G PoE+ ports rated for 480 W total PoE budget"
+          },
+          {
+            "count": 2,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "2x 1G non-PoE ports",
+            "evidence": "2x 1G non-PoE ports"
+          },
+          {
+            "count": 4,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "4x 1G/10G SFP+ uplink ports",
+            "evidence": "4x 1G/10G SFP+ uplink ports"
+          }
+        ]
       },
       "video": {
         "present": false,
@@ -108333,8 +108461,8 @@
           "NetworkHD"
         ],
         "linkSpeeds": [
-          "1G",
-          "10G"
+          "1GbE",
+          "10GbE"
         ],
         "powerOverNetwork": [
           "PoE"
@@ -108517,6 +108645,16 @@
       "evidence": {
         "technicalLines": [],
         "featureLines": []
+      },
+      "specs": {
+        "poe": true,
+        "poePortCount": 24,
+        "nonPoePortCount": 2,
+        "sfpPlusPortCount": 4,
+        "poeBudgetWatts": 480,
+        "networkPorts": 26,
+        "networkSpeed": "1GbE",
+        "poeStandard": "802.3at"
       }
     },
     "activeSku": "Yes",
@@ -108665,14 +108803,24 @@
     "specs": {
       "networkSpeed": "1GbE",
       "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed"
+      "avoipChipStatus": "not-publicly-confirmed",
+      "poe": true,
+      "poePortCount": 24,
+      "nonPoePortCount": 2,
+      "sfpPlusPortCount": 4,
+      "poeBudgetWatts": 480,
+      "networkPorts": 26,
+      "poeStandard": "802.3at"
     },
     "sourceCatalog": {
       "networkRequirement": "1GbE managed AV network",
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed"
     },
-    "connectors": []
+    "connectors": [
+      "RJ45",
+      "SFP+"
+    ]
   },
   {
     "id": "M4250-GSM4248PX-40P",
@@ -108682,7 +108830,7 @@
     "name": "Netgear Pre-configured 1GbE 48-port Switch with 1G/10G Uplinks for use with NetworkHD 100, 400 & 500 Series - WyreStorm",
     "title": "Netgear Pre-configured 1GbE 48-port Switch with 1G/10G Uplinks for use with NetworkHD 100, 400 & 500 Series - WyreStorm",
     "url": "https://www.wyrestorm.com/product/m4250-gsm4248px-40p/",
-    "description": "As part of Wyrestorm partnership with Netgear, Wyrestorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400, 500 and 600 series. The M4250-GSM4248PX-40p comes with 40x1G PoE+ 960W, 8xSFP+ ports. This switch is engineered for 1G AV over IP with rear-facing ports ensuring a clean integration in AV racks. Pre-configured for out of the box functionality!",
+    "description": "As part of Wyrestorm partnership with Netgear, Wyrestorm now offers a number of pre-configured Netgear switches for use with NetworkHD 100, 400 and 500 series. The M4250-GSM4248PX-40p comes with 40x1G PoE+ 960W, 8xSFP+ ports. This switch is engineered for 1G AV over IP with rear-facing ports ensuring a clean integration in AV racks. Pre-configured for out of the box functionality!",
     "family": "NetworkHD AVoIP",
     "role": "Primary hardware",
     "productRole": "primary-hardware",
@@ -108694,7 +108842,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "SFP / fibre",
       "PoE / PoH / PoC"
     ],
@@ -108706,7 +108854,8 @@
       "avoip-infrastructure",
       "NetworkHD AV over IP",
       "SFP / fibre",
-      "PoE / PoH / PoC"
+      "PoE / PoH / PoC",
+      "1GbE switch"
     ],
     "tags": [
       "AVoIP",
@@ -108715,7 +108864,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "network-switch",
       "avoip-infrastructure",
       "SFP / fibre",
@@ -108731,7 +108880,7 @@
       "SFP / fibre",
       "PoE / PoH / PoC",
       "Ethernet",
-      "10G"
+      "1GbE"
     ],
     "searchTerms": [
       "M4250-GSM4248PX-40P",
@@ -108745,7 +108894,7 @@
       "NetworkHD AV over IP",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch",
+      "1GbE switch",
       "Network infrastructure for AV over IP",
       "network-switch",
       "avoip-infrastructure",
@@ -108777,7 +108926,7 @@
       "M4250-GSM4248PX-40P: deployment and commissioning view",
       "Use this view when the installer needs to confirm endpoint count, switch requirements, VLAN or dedicated AV network design, controller placement and commissioning responsibility.",
       "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-      "Check the practical signal path around Ethernet, 10G, NetworkHD AV over IP before finalising the design.",
+      "Check the practical signal path around Ethernet, 1GbE, 10G uplink, NetworkHD AV over IP before finalising the design.",
       "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
       "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute.",
       "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
@@ -108826,12 +108975,13 @@
       "category": "AVoIP infrastructure",
       "subCategory": "Network switch",
       "productType": "Pre-configured network switch",
-      "productSubType": "10G switch",
+      "productSubType": "1GbE switch",
       "systemRole": "Network infrastructure for AV over IP",
       "applicationRole": "NetworkHD infrastructure",
       "transportClass": [
         "Ethernet",
-        "10G"
+        "1GbE",
+        "10G uplink"
       ],
       "signalDomains": [
         "Network",
@@ -108846,7 +108996,7 @@
         "AVoIP infrastructure",
         "Network switch",
         "Pre-configured network switch",
-        "10G switch"
+        "1GbE switch"
       ],
       "confidence": 0.94,
       "productRole": "primary-hardware",
@@ -108857,7 +109007,7 @@
       "AVoIP infrastructure",
       "Network switch",
       "Pre-configured network switch",
-      "10G switch"
+      "1GbE switch"
     ],
     "subClassifications": [
       "network-switch",
@@ -108877,11 +109027,47 @@
       ],
       "transports": [
         "Ethernet",
-        "10G",
-        "NetworkHD AV over IP"
+        "1GbE",
+        "NetworkHD AV over IP",
+        "10G uplink"
       ],
       "io": {
-        "ports": []
+        "ports": [
+          {
+            "count": 40,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "40x 1G PoE+ ports rated for 960 W total PoE budget",
+            "evidence": "40x 1G PoE+ ports rated for 960 W total PoE budget"
+          },
+          {
+            "count": 8,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "8x 1G/10G SFP+ ports",
+            "evidence": "8x 1G/10G SFP+ ports"
+          }
+        ],
+        "network": [
+          {
+            "count": 40,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "40x 1G PoE+ ports rated for 960 W total PoE budget",
+            "evidence": "40x 1G PoE+ ports rated for 960 W total PoE budget"
+          },
+          {
+            "count": 8,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "8x 1G/10G SFP+ ports",
+            "evidence": "8x 1G/10G SFP+ ports"
+          }
+        ]
       },
       "video": {
         "present": false,
@@ -108916,8 +109102,8 @@
           "NetworkHD"
         ],
         "linkSpeeds": [
-          "1G",
-          "10G"
+          "1GbE",
+          "10GbE"
         ],
         "powerOverNetwork": [
           "PoE"
@@ -109092,6 +109278,16 @@
       "evidence": {
         "technicalLines": [],
         "featureLines": []
+      },
+      "specs": {
+        "poe": true,
+        "poePortCount": 40,
+        "nonPoePortCount": 0,
+        "sfpPlusPortCount": 8,
+        "poeBudgetWatts": 960,
+        "networkPorts": 48,
+        "networkSpeed": "1GbE",
+        "poeStandard": "802.3at"
       }
     },
     "activeSku": "Yes",
@@ -109240,14 +109436,24 @@
     "specs": {
       "networkSpeed": "1GbE",
       "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed"
+      "avoipChipStatus": "not-publicly-confirmed",
+      "poe": true,
+      "poePortCount": 40,
+      "nonPoePortCount": 0,
+      "sfpPlusPortCount": 8,
+      "poeBudgetWatts": 960,
+      "networkPorts": 48,
+      "poeStandard": "802.3at"
     },
     "sourceCatalog": {
       "networkRequirement": "1GbE managed AV network",
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed"
     },
-    "connectors": []
+    "connectors": [
+      "RJ45",
+      "SFP+"
+    ]
   },
   {
     "id": "M4300-XSM4316PA-16X",
@@ -109279,7 +109485,8 @@
       "network-switch",
       "avoip-infrastructure",
       "NetworkHD AV over IP",
-      "PoE / PoH / PoC"
+      "PoE / PoH / PoC",
+      "10G switch"
     ],
     "tags": [
       "AVoIP",
@@ -109451,7 +109658,42 @@
         "NetworkHD AV over IP"
       ],
       "io": {
-        "ports": []
+        "ports": [
+          {
+            "count": 16,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "16x 100M/1G/2.5G/5G/10GBASE-T PoE+ ports (802.3at, up to 30 W per port), 199 W total PoE budget",
+            "evidence": "16x 100M/1G/2.5G/5G/10GBASE-T PoE+ ports (802.3at, up to 30 W per port), 199 W total PoE budget"
+          },
+          {
+            "count": 1,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "1x 1G out-of-band management port",
+            "evidence": "1x 1G out-of-band management port"
+          }
+        ],
+        "network": [
+          {
+            "count": 16,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "16x 100M/1G/2.5G/5G/10GBASE-T PoE+ ports (802.3at, up to 30 W per port), 199 W total PoE budget",
+            "evidence": "16x 100M/1G/2.5G/5G/10GBASE-T PoE+ ports (802.3at, up to 30 W per port), 199 W total PoE budget"
+          },
+          {
+            "count": 1,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "1x 1G out-of-band management port",
+            "evidence": "1x 1G out-of-band management port"
+          }
+        ]
       },
       "video": {
         "present": false,
@@ -109662,6 +109904,17 @@
       "evidence": {
         "technicalLines": [],
         "featureLines": []
+      },
+      "specs": {
+        "poe": true,
+        "poePortCount": 16,
+        "nonPoePortCount": 0,
+        "sfpPlusPortCount": 0,
+        "poeBudgetWatts": 199,
+        "networkPorts": 16,
+        "networkSpeed": "10GbE",
+        "poeStandard": "802.3at",
+        "psuWatts": 299
       }
     },
     "activeSku": "Yes",
@@ -109810,14 +110063,24 @@
     "specs": {
       "networkSpeed": "10GbE",
       "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed"
+      "avoipChipStatus": "not-publicly-confirmed",
+      "poe": true,
+      "poePortCount": 16,
+      "nonPoePortCount": 0,
+      "sfpPlusPortCount": 0,
+      "poeBudgetWatts": 199,
+      "networkPorts": 16,
+      "poeStandard": "802.3at",
+      "psuWatts": 299
     },
     "sourceCatalog": {
       "networkRequirement": "10GbE managed AV network",
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed"
     },
-    "connectors": []
+    "connectors": [
+      "RJ45"
+    ]
   },
   {
     "id": "M4300-XSM4324CS-24X",
@@ -109849,7 +110112,8 @@
       "network-switch",
       "avoip-infrastructure",
       "NetworkHD AV over IP",
-      "SFP / fibre"
+      "SFP / fibre",
+      "10G switch"
     ],
     "tags": [
       "AVoIP",
@@ -110019,7 +110283,42 @@
         "NetworkHD AV over IP"
       ],
       "io": {
-        "ports": []
+        "ports": [
+          {
+            "count": 24,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports",
+            "evidence": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports"
+          },
+          {
+            "count": 4,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "4x 1G/10G SFP+ ports shared with four copper ports",
+            "evidence": "4x 1G/10G SFP+ ports shared with four copper ports"
+          }
+        ],
+        "network": [
+          {
+            "count": 24,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports",
+            "evidence": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports"
+          },
+          {
+            "count": 4,
+            "connector": "SFP+",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "4x 1G/10G SFP+ ports shared with four copper ports",
+            "evidence": "4x 1G/10G SFP+ ports shared with four copper ports"
+          }
+        ]
       },
       "video": {
         "present": false,
@@ -110218,6 +110517,15 @@
       "evidence": {
         "technicalLines": [],
         "featureLines": []
+      },
+      "specs": {
+        "poe": false,
+        "poePortCount": 0,
+        "nonPoePortCount": 24,
+        "sfpPlusPortCount": 4,
+        "poeBudgetWatts": 0,
+        "networkPorts": 24,
+        "networkSpeed": "10GbE"
       }
     },
     "activeSku": "Yes",
@@ -110366,14 +110674,23 @@
     "specs": {
       "networkSpeed": "10GbE",
       "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed"
+      "avoipChipStatus": "not-publicly-confirmed",
+      "poe": false,
+      "poePortCount": 0,
+      "nonPoePortCount": 24,
+      "sfpPlusPortCount": 4,
+      "poeBudgetWatts": 0,
+      "networkPorts": 24
     },
     "sourceCatalog": {
       "networkRequirement": "10GbE managed AV network",
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed"
     },
-    "connectors": []
+    "connectors": [
+      "RJ45",
+      "SFP+"
+    ]
   },
   {
     "id": "MV-0401-PRO",
@@ -126310,7 +126627,8 @@
       "dependencies": [
         "Multi-transport: HDMI, HDBaseT 3.0, and NetworkHD 500 spill-over all in one chassis",
         "Dante requires an audio network and Dante Controller configuration",
-        "The NetworkHD 500 in/out path integrates with a NetworkHD 500 AVoIP system - confirm the wider system design"
+        "The NetworkHD 500 in/out path integrates with a NetworkHD 500 AVoIP system - confirm the wider system design",
+        "Audio handling: confirm the 18x10 audio matrix DSP plan (ducking, gain, EQ, AEC, AGC, mixing), Dante network configuration and 4-channel amplified speaker outputs"
       ],
       "compatibleFamilies": [
         "HDBaseT 3.0",
@@ -193968,7 +194286,8 @@
       "control": "RS-232 (6-pin Phoenix); SSH | TLS | HTTPS; Open NetworkHD API",
       "dependencies": [
         "Mandatory for NetworkHD system deployment - encoders and decoders are configured and controlled through it",
-        "Stated compatible with all current NetworkHD series (the page carries an asterisk against this claim; confirm the specific series in the design)"
+        "Stated compatible with all current NetworkHD series (the page carries an asterisk against this claim; confirm the specific series in the design)",
+        "Managed switches: managed 1GbE multicast network switch design for NetworkHD"
       ],
       "compatibleFamilies": [
         "NetworkHD 100",
@@ -217158,7 +217477,8 @@
       "networkRequirement": "",
       "dependencies": [
         "Local HDMI in/out - add extension where tiles exceed HDMI range",
-        "Layouts limited to 1x4 and 2x2 (plus bezel correction and flip)"
+        "Layouts limited to 1x4 and 2x2 (plus bezel correction and flip)",
+        "Source inputs: 2x HDMI inputs (confirm source count and input format)"
       ],
       "compatibleFamilies": [],
       "quoteWarnings": "Only 1x4 and 2x2 layouts (fewer than the SW-0206-VW preset set). Confirm the wall geometry matches. Outputs are local HDMI; extend per output for distant tiles. Only 2 inputs (alternative). HDCP 2.3."
@@ -218289,7 +218609,8 @@
       "networkRequirement": "1x LAN, Web UI, video-wall control",
       "dependencies": [
         "Local HDMI in and out - displays connect over HDMI; add extension where tiles are beyond HDMI range",
-        "Quick preset layouts: 1x4, 2x2, 3x2, 2x3, 4x1, plus rotated 1x4[90] and 1x3[60]; bezel, rotation and custom layout adjustments support other geometries"
+        "Quick preset layouts: 1x4, 2x2, 3x2, 2x3, 4x1, plus rotated 1x4[90] and 1x3[60]; bezel, rotation and custom layout adjustments support other geometries",
+        "Source inputs: 2x HDMI inputs (confirm source count and input format)"
       ],
       "compatibleFamilies": [
         "Video wall / signage"

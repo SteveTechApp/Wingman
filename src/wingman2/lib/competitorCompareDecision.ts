@@ -1,5 +1,5 @@
 import { buildCompetitorDecisionEvidence } from "./competitorProductIntelligence";
-import { COMPARE_VERDICT_THRESHOLDS, buildRaiseVerdict, structuredEvidenceBaseConfidence } from "./compareVerdictGuidance";
+import { COMPARE_VERDICT_THRESHOLDS, buildRaiseVerdict, calibratedBaseConfidence } from "./compareVerdictGuidance";
 import { resolutionRank } from "./compareResolution";
 import { deriveSystemRequirements } from "./systemDependencies";
 import type { ProductTechnologyProfile } from "../types/technologyProfile";
@@ -586,13 +586,12 @@ function scoreConfidence(
   necessaryCoverage: CompareDecisionResult["necessaryCoverage"],
   tiers: { competitorTrusted: boolean; competitorFamilyRuleComplete: boolean },
 ): number {
-  const legacyBase = Number.isFinite(Number(input.score)) ? Number(input.score) : 72;
-  const base = structuredEvidenceBaseConfidence(
+  const base = calibratedBaseConfidence(
     input,
     necessaryCoverage,
     tiers.competitorTrusted,
     tiers.competitorFamilyRuleComplete,
-  ) ?? legacyBase;
+  );
   const blockerPenalty = blockers.length * 28;
   const gapPenalty = gaps.length * 11;
   const verifyPenalty = verify.length * 4;

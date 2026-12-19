@@ -125,11 +125,14 @@ function parsePositiveInteger(value: unknown): number | null {
 
 function parseLooseCount(value: unknown): { count: number; min?: number; max?: number | null; label: string } | null {
   if (typeof value === "number") {
-    return Number.isInteger(value) && value > 0 ? { count: value, label: String(value) } : null;
+    const count = parsePositiveInteger(value);
+    return count === null ? null : { count, label: String(count) };
   }
   const raw = text(value);
   if (!raw) return null;
   if (/\b(?:no|not|without|unknown|none|tbd|n\/a)\b/i.test(raw)) return null;
+  if (/^\s*-\s*\d/.test(raw)) return null;
+  if (/^one\b/i.test(raw)) return { count: 1, min: 1, max: 1, label: raw };
   const plus = raw.match(/(\d+)\s*\+/);
   if (plus) {
     const count = Number.parseInt(plus[1], 10);
@@ -147,6 +150,11 @@ function parseLooseCount(value: unknown): { count: number; min?: number; max?: n
     if (count > 0) return { count, min: count, max: count, label: raw };
   }
   return null;
+}
+
+/** Shared parser for loose count text ("3", "6-10 displays", "9+", "one"). */
+export function parseDiscoveryCount(value: unknown): number | null {
+  return parseLooseCount(value)?.count ?? null;
 }
 
 function missingCount(definition: CountDefinition, label = "Unknown"): DiscoveryCount {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { wallSurveyReviewAuditNote } from "../../../lib/wallSurveyReview";
 import { wallTransportPlan, wallTransportRequirements } from "../../../lib/videowallTransport";
+import { currentResultRevision, governedProductDataVersion } from "../../../lib/resultRevisionLock";
 import type { ProjectStoreSnapshot, StoredProject } from "../model/projectTypes";
 import { createProjectLifecycleCommands, type ProjectCommandContext } from "./projectLifecycle";
 import { createDiscoveryCommands } from "./discoveryCommands";
@@ -394,6 +395,88 @@ describe("project domain commands", () => {
     expect(commands.snapshot().projects[0].productOmissions).toEqual([{ sku: "RX-70-4K", at: NOW }]);
     commands.recommendations.saveRecommendationEvidenceToProject({ customerRequirement: "Route video", productDirection: "Matrix", systemShape: "One source to one display", whyThisFits: [], evidenceUsed: [], quoteChecks: [], missingInformation: [], requiredDependencies: [], optionalUpgrades: [], alternatives: [], customerSafeWording: [], internalGuidance: [], quoteSafetyStatus: "quote-ready", quoteSafetyMessage: "Ready", confidence: "high", updatedAt: NOW, source: "Test" });
     expect(commands.snapshot().projects[0].recommendationEvidence?.productDirection).toBe("Matrix");
+  });
+
+  it("locks saved recommendation evidence and marks it stale when brief or product inputs change", () => {
+    const commands = harness([project({ productSelections: [{ sku: "MX-0402-MST-V2", title: "Matrix", quantity: 1 }] })]);
+    const evidence = {
+      customerRequirement: "Route video",
+      productDirection: "Matrix",
+      systemShape: "One source to one display",
+      whyThisFits: ["One matrix fits the room"],
+      evidenceUsed: [],
+      quoteChecks: [],
+      missingInformation: [],
+      requiredDependencies: [],
+      optionalUpgrades: [],
+      alternatives: [],
+      customerSafeWording: [],
+      internalGuidance: [],
+      quoteSafetyStatus: "validate-before-quote" as const,
+      quoteSafetyMessage: "Validate before quote",
+      confidence: "medium" as const,
+      updatedAt: NOW,
+      source: "Test",
+    };
+    const saved = commands.recommendations.saveRecommendationEvidenceToProject(evidence);
+    expect(saved?.recommendationEvidence?.inputRevision).toEqual(
+      currentResultRevision(undefined, { requirements: undefined, productSelections: saved?.productSelections }),
+    );
+    expect(saved?.recommendationEvidence?.stale).not.toBe(true);
+
+    commands.discovery.saveDiscoveryBriefToProject({ savedAt: NOW, roomModel: { sources: "2" } }, "project-1");
+    const afterBrief = commands.snapshot().projects[0];
+    expect(afterBrief.recommendationEvidence?.stale).toBe(true);
+    expect(afterBrief.recommendationEvidence?.staleKinds).toEqual(["brief"]);
+    expect(afterBrief.recommendationEvidence?.whyThisFits).toEqual(["One matrix fits the room"]);
+
+    const staleLock = { briefRevision: "br1-old", productDataVersion: governedProductDataVersion() };
+    const staleSaved = commands.recommendations.saveRecommendationEvidenceToProject({
+      ...evidence,
+      inputRevision: staleLock,
+      stale: false,
+    });
+    expect(staleSaved?.recommendationEvidence?.stale).toBe(true);
+    expect(staleSaved?.recommendationEvidence?.staleKinds).toEqual(["brief"]);
+
+    const legacyStale = commands.recommendations.saveRecommendationEvidenceToProject({
+      ...evidence,
+      stale: true,
+      staleKinds: ["brief"],
+      staleReasons: ["Saved before input revisions were recorded."],
+    });
+    expect(legacyStale?.recommendationEvidence?.stale).toBe(true);
+    expect(legacyStale?.recommendationEvidence?.inputRevision).toBeUndefined();
+    expect(legacyStale?.recommendationEvidence?.staleKinds).toEqual(["brief"]);
+    expect(legacyStale?.recommendationEvidence?.staleReasons).toEqual(["Saved before input revisions were recorded."]);
+  });
+
+  it("marks saved recommendation evidence stale when project inputs change", () => {
+    const commands = harness([project({ productSelections: [{ sku: "MX-0402-MST-V2", title: "Matrix", quantity: 1 }] })]);
+    commands.recommendations.saveRecommendationEvidenceToProject({
+      customerRequirement: "Route video",
+      productDirection: "Matrix",
+      systemShape: "One source to one display",
+      whyThisFits: [],
+      evidenceUsed: [],
+      quoteChecks: [],
+      missingInformation: [],
+      requiredDependencies: [],
+      optionalUpgrades: [],
+      alternatives: [],
+      customerSafeWording: [],
+      internalGuidance: [],
+      quoteSafetyStatus: "validate-before-quote",
+      quoteSafetyMessage: "Validate before quote",
+      confidence: "medium",
+      updatedAt: NOW,
+      source: "Test",
+    });
+    commands.proposals.saveProjectRequirementsToProject("project-1", [
+      { id: "r-1", label: "Sources", value: "Four sources", category: "source", source: "Customer", status: "confirmed", whyItMatters: "Input count", updatedAt: NOW },
+    ]);
+    expect(commands.snapshot().projects[0].recommendationEvidence?.stale).toBe(true);
+    expect(commands.snapshot().projects[0].recommendationEvidence?.staleKinds).toEqual(["project-inputs"]);
   });
 
   it("lets a role hold one product, so switching candidate replaces the role's row", () => {

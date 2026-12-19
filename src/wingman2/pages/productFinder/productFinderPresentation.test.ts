@@ -113,6 +113,32 @@ describe("presentation and BYOD qualification", () => {
     expect(recommendPresentationSystem(eligibleSkus, mirrored)).toBeUndefined();
   });
 
+  it("uses affirmative option labels, not helper details or optional wording, for influence", () => {
+    const base = {
+      "presentation-connection": "presentation-both",
+      "presentation-meeting": "meeting-wireless",
+      "presentation-sharing": "presentation-mirror",
+    };
+    const noWirelessMethod = recommendPresentationSystem(eligibleSkus, base);
+    expect(noWirelessMethod?.sku).toBe("SW-620-TX-W");
+    expect(noWirelessMethod?.weightedRegistryBoost).toBe(0);
+
+    const optionalCharging = recommendPresentationSystem(eligibleSkus, { ...base, "presentation-charging": "no-charging" });
+    expect(optionalCharging?.sku).toBe("SW-620-TX-W");
+    expect(optionalCharging?.weightedRegistryBoost).toBe(0);
+
+    const dongle = recommendPresentationSystem(eligibleSkus, {
+      "presentation-connection": "presentation-mixed",
+      "presentation-meeting": "meeting-wireless",
+      "presentation-sharing": "presentation-mirror",
+      "presentation-wired-sources": "6",
+      "presentation-usbc-sources": "2",
+      "presentation-wireless-method": "dongle",
+    });
+    expect(dongle?.sku).toBe("SW-640L-TX-W");
+    expect(dongle?.weightedRegistryBoost).toBe(12);
+  });
+
   it("uses registry influence before choosing the presentation system lead", () => {
     // SW-510-TX has less port excess, but the documented SW-220-TX-W
     // combination matches these sharing requirements and takes the lead.

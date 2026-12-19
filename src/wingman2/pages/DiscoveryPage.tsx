@@ -4,7 +4,6 @@ import { derivedDiscoveryDisplayFeeds } from "../lib/discoveryDisplayCount";
 import { listedDiscoverySourceCount } from "../lib/discoverySourceCount";
 import { groupRecommendationChecks } from "../lib/recommendationResolution";
 import { DiscoveryCompactClient } from "./discovery/DiscoveryCompactClient";
-import { DiscoveryEscalationConfirmation } from "./discovery/DiscoveryEscalationConfirmation";
 import { roomTopologyHasDraft } from "../lib/roomTopologyDraft";
 import { clearTemplateBuilderDraft, readTemplateBuilderDraft, writeTemplateBuilderDraft } from "./discovery/discoveryTemplateDraft";
 import { discoveryEntryDraft } from "./discovery/discoveryEntryDraft";
@@ -95,6 +94,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const interviewRequested = searchParams.get("interview") === "1";
   const [entryHandoff] = useState(() => templateHandoff ?? readDiscoveryHandoff());
   const isTemplateAuthoring = Boolean(entryHandoff && entryHandoff.mode !== "standard");
+  const isTemplateAuthoringOnMount = useRef(isTemplateAuthoring);
   const [builderActive, setBuilderActive] = useState(() => roomBuilder && isTemplateAuthoring && !searchParams.has("edit") && !interviewRequested);
   const editQuestionId = searchParams.get("edit")?.trim() ?? "";
   const resolveFollowUp = !isTemplateAuthoring && isDiscoveryResolveFollowUp(searchParams);
@@ -597,7 +597,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   }, [discoveryDraft, entryHandoff, isTemplateAuthoring]);
 
   useEffect(() => {
-    if (isTemplateAuthoring) return;
+    if (isTemplateAuthoringOnMount.current) return;
     const storedCallNotes = window.sessionStorage.getItem(callNotesStorageKey);
 
     if (!storedCallNotes) {

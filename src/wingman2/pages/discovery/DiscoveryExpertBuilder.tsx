@@ -19,7 +19,7 @@ import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./disc
 import { getOptionLabel, getQuestionView, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryHasAnswer, wmDiscoveryNormaliseAnswerList } from "./discoveryAnswerUtils";
 import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
 import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
-import { applyExactQuantity, reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
+import { applyExactQuantity, updateOperationalAnswer } from "./operationalDiscovery";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { answerReviewFallbackProps } from "./useAnswerReviewFocus";
 import { DiscoveryCaptureSuggestion } from "./DiscoveryCaptureSuggestion";

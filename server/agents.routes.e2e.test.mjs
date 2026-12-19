@@ -42,7 +42,6 @@ const CANONICAL_STORE = path.join(projectRoot, "data", "wingman-canonical-produc
 
 function ensureCanonicalStore() {
   if (fs.existsSync(CANONICAL_STORE)) return;
-  // eslint-disable-next-line no-console
   console.log("[agents-e2e] Canonical product store missing - generating it (one-time).");
   // `shell: true` so the npm shim resolves on every platform (npm.cmd on
   // Windows) - the same convention the repo's other npm-spawning tools use.

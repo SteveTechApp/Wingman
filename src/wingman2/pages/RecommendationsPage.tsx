@@ -1,7 +1,7 @@
 import { PurposeFirstRecommendation } from "./recommendations/PurposeFirstRecommendation";
 import { useWorkflowPage } from "../components/WorkflowPages";
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, Boxes, Check, CheckCircle2, Link2, PackageCheck, PencilLine, Plus, RefreshCw, Route, ShieldCheck, XCircle } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, PackageCheck, Plus, RefreshCw, Route, ShieldCheck, XCircle } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   RecommendationBrandLandscape,
@@ -65,13 +65,11 @@ import {
   type StrandedQuickStartDefault,
 } from "./discovery/discoveryAnswerUtils";
 import { getVisibleDiscoveryQuestions } from "./discovery/discoveryQuestions";
-import {
-  recommendationCandidateAllowed,
-} from "../lib/recommendationSafety";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
 import { readQuickStartSeedRecord } from "./discovery/useQuickStartConflictSignals";
 import { findQuickStartApplicationDrift } from "./discovery/discoveryQuickStart";
 import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvidence";
+import { briefRevision } from "../lib/resultRevisionLock";
 import { groupRecommendationChecks, groupVerificationTopics } from "../lib/recommendationResolution";
 import { listedDiscoverySourceCount } from "../lib/discoverySourceCount";
 import { derivedDiscoveryDisplayFeeds } from "../lib/discoveryDisplayCount";
@@ -92,9 +90,7 @@ import {
   type RetiredSelectionChoice,
 } from "./recommendations/RecommendationRetiredSelections";
 import {
-  list,
   productDescription,
-  productField,
   productTitle,
   quoteStatusLabel,
   selectionFromDecision,
@@ -138,7 +134,7 @@ export function RecommendationsPage() {
   const { isGuided } = useUiMode();
   const [params] = useSearchParams();
   const roomProjectId = params.get("roomFlow") === "purpose" ? params.get("projectId") : null;
-  const readActiveProjectDiscoverySnapshot = () => {
+  const readActiveProjectDiscoverySnapshot = useCallback(() => {
     const latest = readLatestDiscoverySnapshot();
     // Recommendations may be used directly from a Discovery session before
     // a rep creates or selects a saved project. Keep that local handoff; once
@@ -147,7 +143,7 @@ export function RecommendationsPage() {
     if (!activeProject) return latest;
     if (latest && resolveDiscoverySnapshotProject(latest)?.id === activeProject.id) return latest;
     return discoverySnapshotFromProject(activeProject);
-  };
+  }, [activeProject]);
   const { profile } = useWingmanProfile();
   const [brief, setBrief] = useState<StoredDiscoveryBrief | null>(null);
   const [need, setNeed] = useState<Partial<FinderNeedDraft>>({});
@@ -157,6 +153,7 @@ export function RecommendationsPage() {
   const [message, setMessage] = useState("");
   const { current: stage, go: setStage } = useWorkflowPage(recommendationStages);
   const [showAlternatives, setShowAlternatives] = useState(false);
+  const activeBriefRevision = activeProject?.id ? briefRevision(activeProject.discoveryBrief) : "";
 
   useEffect(() => {
     let cancelled = false;
@@ -201,7 +198,7 @@ export function RecommendationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [roomProjectId]);
+  }, [roomProjectId, activeProject?.id, activeBriefRevision]);
 
   const matches = useMemo(
     () =>
@@ -271,7 +268,7 @@ export function RecommendationsPage() {
     }
     return map;
   }, [decisions, slotPool]);
-  const chosenFor = (slot: SystemSlot, candidates: RecommendationDecision[] = []) => {
+  const chosenFor = useCallback((slot: SystemSlot, candidates: RecommendationDecision[] = []) => {
     const roled = chosenByRole.get(slot.kind.trim().toLowerCase());
     if (roled) return roled;
     const candidateSkus = new Set(candidates.map((decision) => normaliseSkuKey(decision.sku)));
@@ -282,11 +279,11 @@ export function RecommendationsPage() {
       const decision = decisionPool.get(normaliseSkuKey(selection.sku));
       return Boolean(decision && productMatchesSlot(readClassificationFacts(decision.product as Record<string, unknown>), slot));
     });
-  };
+  }, [chosenByRole, unroledSelections, decisionPool]);
 
   const unfilledSlots = useMemo(
     () => systemSlots.filter((entry) => entry.slot.supply === "wyrestorm" && !entry.ucCovered && !entry.candidates.length && !chosenFor(entry.slot, entry.candidates)),
-    [systemSlots, chosenByRole, unroledSelections, decisionPool],
+    [systemSlots, chosenFor],
   );
 
   function saveSlotSelection(
@@ -547,7 +544,7 @@ export function RecommendationsPage() {
   const discoveryAnswers = useMemo(() => {
     const snapshot = readActiveProjectDiscoverySnapshot();
     return (snapshot?.state.answers as DiscoveryAnswers | undefined) ?? brief?.discoveryAnswers ?? {};
-  }, [activeProject?.id, brief]);
+  }, [brief, readActiveProjectDiscoverySnapshot]);
   const visibleDiscoveryQuestions = useMemo(() => {
     const application = text(discoveryAnswers.opportunity, text(brief?.roomModel?.application, "not-sure"));
     return getVisibleDiscoveryQuestions(application, discoveryAnswers);
@@ -590,12 +587,14 @@ export function RecommendationsPage() {
   // same notice the discovery page uses. Detection mirrors DiscoveryPage:
   // full visible question set, origin-aware through the persisted records.
   const strandedAnswers = useMemo((): StrandedQuickStartDefault[] => {
+    // brief keeps the snapshot read fresh when the saved brief loads.
+    void brief;
     const draft = readActiveProjectDiscoverySnapshot();
     if (!draft) return [];
     const draftAnswers = (draft.state.answers as DiscoveryAnswers | undefined) ?? {};
     const appliedDefaults = (draft.state.appliedDefaults as Partial<DiscoveryAnswers> | undefined) ?? {};
     return findStrandedQuickStartDefaults(getVisibleDiscoveryQuestions("not-sure", draftAnswers), draftAnswers, appliedDefaults);
-  }, [activeProject?.id, brief]);
+  }, [brief, readActiveProjectDiscoverySnapshot]);
   const [strandedCleared, setStrandedCleared] = useState(false);
   const navigate = useNavigate();
   const visibleStrandedAnswers = strandedCleared ? [] : strandedAnswers;
@@ -603,6 +602,8 @@ export function RecommendationsPage() {
   // removed value that was also a drift item stops flagging.
   const applicationDrift = useMemo((): DiscoveryApplicationDrift | null => {
     if (strandedCleared) return null;
+    // brief keeps the snapshot read fresh when the saved brief loads.
+    void brief;
     const draft = readActiveProjectDiscoverySnapshot();
     if (!draft) return null;
     const seed = readQuickStartSeedRecord(draft.state.quickStartSeed);
@@ -611,7 +612,7 @@ export function RecommendationsPage() {
     const application = text(draftAnswers.opportunity, "not-sure");
     const items = findQuickStartApplicationDrift(seed, draftAnswers, application);
     return items.length ? { previousApplication: seed.application, application, items } : null;
-  }, [activeProject?.id, brief, strandedCleared]);
+  }, [brief, strandedCleared, readActiveProjectDiscoverySnapshot]);
   // Product selection is refused while the brief still carries a stranded
   // default OR an untouched quick-start answer still following a previous
   // application's profile (the discovery integrity gate marked it

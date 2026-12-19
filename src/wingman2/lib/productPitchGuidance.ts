@@ -60,7 +60,7 @@ function roleJob(role: ProductRole): string {
   return jobs[role];
 }
 
-function confirmationForRole(role: ProductRole, scenario: string): string {
+function confirmationForRole(role: ProductRole, _scenario: string): string {
   const checks: Record<ProductRole, string> = {
     avoip: "the source count, display count and managed network are available",
     matrix: "the number of sources and independently controlled displays is correct",
@@ -351,7 +351,7 @@ function specificSafetyGuidance(sku: string): Partial<ProductPitchSalesGuidance>
 export function buildProductPitchSalesGuidance(
   product: ProductSpec,
   narrative: ProductNarrative,
-  context: ProductSalesContext = {},
+  _context: ProductSalesContext = {},
 ): ProductPitchSalesGuidance {
   const sku = product.sku.trim().toUpperCase();
   const card = getBestProductPositioningCardForSku(sku);

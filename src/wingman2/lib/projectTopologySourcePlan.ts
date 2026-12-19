@@ -28,10 +28,6 @@ function list(value: unknown): string[] {
   return output ? [output] : [];
 }
 
-function hasAnswer(answers: Record<string, unknown>, key: string, expected: string): boolean {
-  return list(answers[key]).includes(expected);
-}
-
 function sourceCountFrom(value: unknown): number {
   const source = list(value).join(" ");
   if (source.includes("nine-plus")) return 9;

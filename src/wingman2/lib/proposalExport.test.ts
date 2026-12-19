@@ -441,21 +441,23 @@ describe("power strategy section", () => {
     expect(html).toContain("approximately");
   });
 
-  it("shows PoE audit when products use PoE/PoH", () => {
+  it("prints governed power data without a product-wide PoE/PoH requirement claim", () => {
     const products: StoredProductSelection[] = [
       { sku: "NHD-120-TX", title: "NHD-120-TX encoder", quantity: 1 },
     ];
     const proposal: StoredProjectProposal = {
-      title: "PoE proposal",
-      summary: "Test PoE audit.",
+      title: "Power proposal",
+      summary: "Test governed power data.",
       sections: [],
       products,
       assumptions: [],
       updatedAt: "2026-08-23T00:00:00.000Z",
     };
     const html = buildProposalHtml(proposal, [], products);
-    expect(html).toContain("PoE/PoH");
-    expect(html).toContain("injector or switch PoE budget");
+    expect(html).toContain("IEEE 802.3af PoE");
+    expect(html).not.toContain("require PoE/PoH");
+    expect(html).not.toContain("requires PoE/PoH");
+    expect(html).not.toContain("injector or switch PoE budget");
   });
 
   it("omits the power section when no products are selected", () => {

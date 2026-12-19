@@ -9,11 +9,13 @@
  */
 import type { SystemSlotKind } from "./discoverySystemDesign";
 import { networkHdFamily } from "./productChainValidation";
-import { keywordMatches } from "./solutionKeywordMatching";
+import { affirmativeRequirementText, keywordMatches } from "./solutionKeywordMatching";
 import { solutionProductName } from "./wyrestormSolutionProductNames";
 import {
-  alternativeHintScore,
+  alternativeHintWinner,
   findCombinationSlot,
+  hasNegatedDanteRequirement,
+  isDanteAudioTerm,
   missingSlotMessage,
 } from "./wyrestormSolutionHints";
 import {
@@ -80,7 +82,7 @@ function slotMatches(slot: SolutionProductSlot, sku: string): boolean {
 }
 
 function combinationTextScore(combo: SolutionCombination, text: string): number {
-  const lower = lowerText(text);
+  const lower = lowerText(affirmativeRequirementText([text]));
   if (!lower.trim()) return 0;
   const compactText = lower.replace(/[^a-z0-9]/g, "");
   let score = 0;
@@ -97,6 +99,41 @@ function combinationTextScore(combo: SolutionCombination, text: string): number 
     }
   }
   return score;
+}
+
+type AlternativeHintEvidence = {
+  score: number;
+  matchedHints: string[];
+};
+
+function alternativeHintEvidence(
+  combo: SolutionCombination,
+  lower: string,
+  compactText: string,
+  negatedDante: boolean,
+): AlternativeHintEvidence {
+  let score = 0;
+  const matchedHints: string[] = [];
+  for (const slot of combo.products) {
+    const winner = alternativeHintWinner(slot, lower, compactText, { negatedDante });
+    if (!winner || winner.matchedHints.length === 0) continue;
+    score += winner.score;
+    for (const hint of winner.matchedHints) {
+      if (!matchedHints.includes(hint)) matchedHints.push(hint);
+    }
+  }
+  return { score, matchedHints };
+}
+
+function hintTokens(value: string): string[] {
+  return value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+function alternativeHintCoversText(lower: string, evidence: AlternativeHintEvidence): boolean {
+  const textTokens = hintTokens(lower);
+  if (textTokens.length === 0) return false;
+  const matchedTokens = new Set(evidence.matchedHints.flatMap((hint) => hintTokens(hint)));
+  return textTokens.every((token) => matchedTokens.has(token));
 }
 
 function rankedSolutionCombinations(text: string, limit: number, minScore: number): SolutionCombination[] {
@@ -235,7 +272,7 @@ export type SolutionRankingPolicy = {
   matchedAlternativeBonus: number;
   /** Points per raw influence point on each ranking surface. */
   registryBoostWeights: Record<SolutionRankingSurface, number>;
-  /** Default number of matched combinations used for ranking influence. */
+  /** Default number of keyword-matched combinations used for ranking influence. */
   defaultInfluenceLimit: number;
   /** Maximum matched combinations for Recommendations slot text. */
   recommendationSlotInfluenceLimit: number;
@@ -297,22 +334,86 @@ export function weightedSolutionRankingBoost(
  * Matched combinations get the policy's rank weights, split between the
  * preferred SKU, alternatives and optional roles. An alternative whose
  * documented requirement terms match outranks the generic preferred SKU.
+ * An answer that contains only an alternative hint establishes its documented
+ * combination; hint wording inside a longer answer does not. Structured callers
+ * can pass `hintTexts` so each answer label is checked separately.
  */
 export function solutionRankingInfluence(
   text: string,
   limit = SOLUTION_RANKING_POLICY.defaultInfluenceLimit,
+  options: { hintText?: string; hintTexts?: readonly string[] } = {},
 ): Map<string, SolutionRankingInfluence> {
   const influence = new Map<string, SolutionRankingInfluence>();
+  if (limit <= 0 || !text.trim()) return influence;
+  const rawLower = lowerText(text);
+  const rawHintText = options.hintText !== undefined
+    ? options.hintText
+    : options.hintTexts !== undefined ? options.hintTexts.join(", ") : undefined;
+  const rawHintLower = rawHintText === undefined ? rawLower : lowerText(rawHintText);
+  const negatedDante = hasNegatedDanteRequirement(rawLower) || hasNegatedDanteRequirement(rawHintLower);
+  const lower = lowerText(affirmativeRequirementText([text]));
+  if (!lower.trim()) return influence;
+  const compactText = lower.replace(/[^a-z0-9]/g, "");
+  const affirmativeHint = options.hintText === undefined
+    ? lower
+    : lowerText(affirmativeRequirementText([options.hintText]));
+  const affirmativeHintLabels = options.hintTexts === undefined
+    ? [affirmativeHint]
+    : options.hintTexts.map((label) => lowerText(affirmativeRequirementText([label]))).filter(Boolean);
+  // Pass raw hint wording to the shared resolver: keywordMatches ignores
+  // negated hits itself, and negatedDante handles the conflict override.
+  const hintLower = rawHintLower;
+  const hintCompactText = hintLower.replace(/[^a-z0-9]/g, "");
   // Weak single-token matches ("over" for "AV over IP") do not establish a
   // documented combination; require at least two points of keyword evidence.
-  const combos = rankedSolutionCombinations(text, limit, 2);
-  const lower = lowerText(text);
-  const compactText = lower.replace(/[^a-z0-9]/g, "");
+  const keywordCombos = rankedSolutionCombinations(lower, limit, 2);
+  // An answer that is only alternative-hint wording is documented evidence
+  // for its combination. Append every hint-matched combination so shared
+  // hints (for example "in-wall") cannot push a documented combination past
+  // the keyword limit. Incidental hint words in longer answers are ignored.
+  const hintEntries = hintLower.trim()
+    ? WYRESTORM_SOLUTION_COMBINATIONS
+      .map((combination, index) => ({
+        combination,
+        index,
+        evidence: alternativeHintEvidence(combination, hintLower, hintCompactText, negatedDante),
+      }))
+      .filter((entry) => entry.evidence.score > 0)
+      .sort((left, right) => right.evidence.score - left.evidence.score || left.index - right.index)
+    : [];
+  const hintEvidenceById = new Map(hintEntries.map((entry) => [entry.combination.id, entry.evidence]));
+  const hintCombos = hintEntries.map((entry) => entry.combination);
+  const onlyAlternativeHint = affirmativeHintLabels.some((hint) =>
+    hintEntries.some((entry) => alternativeHintCoversText(hint, entry.evidence)),
+  );
+  const combos = [...keywordCombos];
+  if (onlyAlternativeHint) {
+    for (const combination of hintCombos) {
+      if (!combos.includes(combination)) combos.push(combination);
+    }
+  }
   combos.forEach((combo, index) => {
-    const base = SOLUTION_RANKING_POLICY.combinationRankWeights[index] ?? 1;
-    const matchedTerms = combo.keywords.filter((keyword) =>
+    // Keyword-ranked combinations keep their rank weights. Hint-only
+    // combinations share one weight so a shared hint cannot make another
+    // combination's preferred SKU outrank this combination's matched winner.
+    const base = index < keywordCombos.length
+      ? SOLUTION_RANKING_POLICY.combinationRankWeights[index] ?? 1
+      : 2;
+    const rawMatchedTerms = combo.keywords.filter((keyword) =>
       keywordMatches(keyword.toLowerCase(), lower, compactText) !== "none",
     );
+    // Do not report Dante/AES67 as positive evidence during a conflict.
+    const matchedTerms = negatedDante
+      ? rawMatchedTerms.filter((term) => !isDanteAudioTerm(term))
+      : rawMatchedTerms;
+    // A generic picture-format term alone (for example "4K60") must not
+    // claim a specific documented combination. Short but meaningful terms
+    // such as "BYOD", "MST" and "Dante" stay valid.
+    const hasConcreteMatch = rawMatchedTerms.some((term) =>
+      !/^(?:4k|4k30|4k60|8k|1080p|720p|hdr|sdr)$/i.test(term.trim()),
+    );
+    const hasHintMatch = (hintEvidenceById.get(combo.id)?.score ?? 0) > 0;
+    if (!hasConcreteMatch && !hasHintMatch) return;
     for (const slot of combo.products) {
       const add = (sku: string, boost: number, matchedHints: string[] = []) => {
         if (boost <= 0) return;
@@ -327,33 +428,23 @@ export function solutionRankingInfluence(
             matchedTerms,
             matchedHints,
           });
+          return;
+        }
+        if (boost === existing.boost && matchedHints.length > 0 && existing.matchedHints.length === 0) {
+          // Keep the stronger keyword attribution and add the equal-boost hint evidence.
+          existing.matchedHints = matchedHints;
         }
       };
       const preferred = slot.requirement === "required" ? base : Math.ceil(base / 2);
       const alternative = slot.requirement === "required" ? Math.ceil(base / 2) : Math.floor(base / 4);
       add(slot.sku, preferred);
-      const alternativeScores = new Map<string, number>();
-      const alternativeHints = new Map<string, string[]>();
-      let bestAlternativeScore = 0;
+      const hintWinner = alternativeHintWinner(slot, hintLower, hintCompactText, { negatedDante });
       for (const sku of slot.alternatives ?? []) {
-        const score = alternativeHintScore(slot, sku, lower, compactText);
-        alternativeScores.set(sku, score);
-        const seenHints = new Set<string>();
-        alternativeHints.set(sku, (slot.alternativeKeywords?.[sku] ?? []).filter((term) => {
-          if (keywordMatches(term.toLowerCase(), lower, compactText) === "none") return false;
-          const key = term.toLowerCase().replace(/[^a-z0-9]/g, "");
-          if (!key || seenHints.has(key)) return false;
-          seenHints.add(key);
-          return true;
-        }));
-        if (score > bestAlternativeScore) bestAlternativeScore = score;
-      }
-      for (const sku of slot.alternatives ?? []) {
-        const alternativeFits = bestAlternativeScore > 0 && alternativeScores.get(sku) === bestAlternativeScore;
+        const alternativeFits = hintWinner?.alternative === sku;
         add(
           sku,
           alternativeFits ? preferred + SOLUTION_RANKING_POLICY.matchedAlternativeBonus : alternative,
-          alternativeFits ? alternativeHints.get(sku) ?? [] : [],
+          alternativeFits ? hintWinner.matchedHints : [],
         );
       }
     }
@@ -376,26 +467,10 @@ function slotSkuForRequirement(
   if (options.requirementText) {
     const lower = lowerText(options.requirementText);
     const compactText = lower.replace(/[^a-z0-9]/g, "");
-    // A negated Dante requirement must not land on a Dante-capable preferred
-    // SKU. The registry marks the non-Dante baseline alternative as PoE-only.
-    const negatedDante = /\b(?:no|not|non|without|never)\b[^.;\n]{0,40}\bdante\b/i.test(lower)
-      || /\bdante\b[^.;\n]{0,20}\b(?:no|none|not supported|unsupported)\b/i.test(lower);
-    if (negatedDante) {
-      const nonDante = (slot.alternatives ?? []).find((sku) =>
-        (slot.alternativeKeywords?.[sku] ?? []).some((term) => /poe[\s-]?only/i.test(term)),
-      );
-      if (nonDante) return nonDante;
-    }
-    let bestAlternative = slot.sku;
-    let bestScore = 0;
-    for (const alternative of slot.alternatives ?? []) {
-      const score = alternativeHintScore(slot, alternative, lower, compactText);
-      if (score > bestScore) {
-        bestScore = score;
-        bestAlternative = alternative;
-      }
-    }
-    if (bestScore > 0) return bestAlternative;
+    const hintWinner = alternativeHintWinner(slot, lower, compactText, {
+      negatedDante: hasNegatedDanteRequirement(lower),
+    });
+    if (hintWinner) return hintWinner.alternative;
   }
   return slot.sku;
 }

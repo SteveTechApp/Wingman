@@ -2,12 +2,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { matchesPositiveTerm, matchesTerm } from "./lib/product-fact-terms.mjs";
+import { projectGovernedFacts } from "./lib/governed-product-facts.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 
 const wyrestormSourcePath = path.join(projectRoot, "data-sources", "wyrestorm", "enrichment.json");
+const governanceProfilesPath = path.join(projectRoot, "data", "governance", "wyrestorm-technical-profiles.json");
 const reportPath = path.join(projectRoot, "reports", "wingman-product-technical-profile-summary.json");
 // reports/ is gitignored, so the detailed summary is a local artefact only.
 // The freshness guard needs something that survives a fresh clone and shows
@@ -373,7 +375,7 @@ function extractPageFacts(html, url, status, sku = "") {
             return true;
           }
           if (/^(TX|RX)\*?:?$/i.test(line)) {
-            activeVariant = line.replace(/[\*:]/g, "").toUpperCase();
+            activeVariant = line.replace(/[*:]/g, "").toUpperCase();
             return false;
           }
           return !activeVariant || activeVariant === variant;
@@ -2131,7 +2133,7 @@ function buildTechnicalProfile(product, classification, pageFacts) {
   };
 }
 
-function enrichProduct(product, pageFacts) {
+export function enrichProduct(product, pageFacts) {
   const text = buildTextBlob(product, pageFacts);
   const productClassification = baseClassification(product, text);
   const technicalProfile = buildTechnicalProfile(product, productClassification, pageFacts);
@@ -2285,7 +2287,16 @@ async function main() {
     return fetchOfficialPage(product);
   });
 
-  const enrichedSourceProducts = sourceProducts.map((product, index) => enrichProduct(product, sourcePageFacts[index]));
+  const governancePayload = JSON.parse(await fs.readFile(governanceProfilesPath, "utf8"));
+  const governedProfilesBySku = new Map(
+    (governancePayload.profiles ?? []).map((profile) => [normaliseSkuKey(profile.sku), profile]),
+  );
+  const enrichedSourceProducts = sourceProducts.map((product, index) =>
+    projectGovernedFacts(
+      enrichProduct(product, sourcePageFacts[index]),
+      governedProfilesBySku.get(normaliseSkuKey(product.sku)),
+    ),
+  );
   const enrichedBySkuKey = new Map(enrichedSourceProducts.map((product) => [normaliseSkuKey(product.sku), product]));
 
   const enrichedFinderRecords = await mapLimit(finderRecords, 5, async (record) => {
@@ -2337,8 +2348,10 @@ async function main() {
   console.log(JSON.stringify(summary.categorySummary, null, 2));
 }
 
-main().catch((error) => {
-  console.error("[wyrestorm-enrich] Failed.");
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((error) => {
+    console.error("[wyrestorm-enrich] Failed.");
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

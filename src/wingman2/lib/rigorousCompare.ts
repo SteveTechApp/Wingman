@@ -14,6 +14,7 @@ import {
   type CompareDecisionProfile,
   type CompareDecisionResult,
 } from "./competitorCompareDecision";
+import { legacyHeuristicBaseConfidence } from "./compareVerdictGuidance";
 import {
   analyzeCompetitor,
   compareCompetitor,
@@ -63,13 +64,6 @@ const SOURCE_RANK: Record<string, number> = {
   "text-inferred": 1,
   missing: 0,
 };
-
-/** Map the heuristic candidate score (~0-80) to a starting confidence (50-88)
- * for the classifier, which then applies blocker/gap/evidence penalties. */
-function scoreToBaseConfidence(score: number): number {
-  const clamped = Math.max(0, Math.min(80, Number(score) || 0));
-  return Math.round(55 + clamped * 0.4);
-}
 
 function dedupe(values: string[], limit = 6): string[] {
   return Array.from(new Set(values.filter(Boolean))).slice(0, limit);
@@ -258,7 +252,7 @@ export function rigorousCompare(
     const decision = classifyCompetitorCompareDecision({
       competitor,
       wyrestorm,
-      score: scoreToBaseConfidence(match.score),
+      score: legacyHeuristicBaseConfidence(match.score),
       warnings: match.cautions,
     });
 

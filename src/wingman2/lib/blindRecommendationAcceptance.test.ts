@@ -232,9 +232,12 @@ describe("blind Recommendations acceptance", () => {
       const explanation = entry.leadExplanation;
       const explanationMessage = `${scenario.id} [${kind}] lead explanation expected sku=${expectedLead.sku} hint=${JSON.stringify(expectedLead.hint)} answers=${JSON.stringify(expectedLead.answers ?? [])} next=${JSON.stringify(expectedCompanions[0]?.sku)}; actual ${JSON.stringify(explanation)}`;
       expect(explanation?.sku, explanationMessage).toBe(expectedLead.sku);
-      expect(explanation?.raisedByCombination ?? false, `${explanationMessage} [raisedByCombination]`).toBe(Boolean(expectedLead.hint));
-      expect(explanation?.combinationTitle, `${explanationMessage} [hint]`).toBe(expectedLead.hint);
-      expect(explanation?.answersMatchCombination ?? false, `${explanationMessage} [answersMatchCombination]`).toBe(expectedLead.answersMatchCombination ?? false);
+      const combinationClaimed = Boolean(expectedLead.hint) && expectedLead.answersMatchCombination !== false;
+      expect(explanation?.raisedByCombination ?? false, `${explanationMessage} [raisedByCombination]`).toBe(combinationClaimed);
+      expect(explanation?.combinationTitle, `${explanationMessage} [hint]`).toBe(combinationClaimed ? expectedLead.hint : undefined);
+      expect(explanation?.answersMatchCombination ?? false, `${explanationMessage} [answersMatchCombination]`).toBe(
+        Boolean(expectedLead.answersMatchCombination) && combinationClaimed,
+      );
       expect(explanation?.answers ?? [], `${explanationMessage} [answers]`).toEqual(expectedLead.answers ?? []);
       expect(explanation?.next?.sku, `${explanationMessage} [next]`).toBe(expectedCompanions[0]?.sku);
     }

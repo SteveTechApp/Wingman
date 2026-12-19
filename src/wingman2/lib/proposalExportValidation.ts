@@ -1,10 +1,11 @@
 /**
- * ProposalExportValidation — Gates proposal export on reach, power budget,
- * and chain completeness checks.
+ * ProposalExportValidation — Gates proposal export on connection reach, power,
+ * USB and port checks plus chain completeness.
  *
- * Returns a list of blockers that must be resolved before allowing DOCX/PDF
- * generation. Non-blocking warnings are also returned for informational
- * purposes.
+ * Connection checks come from the shared connection validator so each route is
+ * checked against its own devices, ports and length. Returns a list of blockers
+ * that must be resolved before allowing DOCX/PDF generation. Non-blocking
+ * warnings are also returned for informational purposes.
  */
 import type {
   DiscoveryConversationItem,

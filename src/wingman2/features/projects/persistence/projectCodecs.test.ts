@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { currentResultRevision } from "../../../lib/resultRevisionLock";
 import { decodeProjectStore, decodeStoredProject } from "./projectCodecs";
 
 const BASE_PROJECT = {
@@ -310,6 +311,58 @@ describe("project persistence codecs", () => {
     const decision = { schemaVersion: 1, revisionId: "revision-8", contentHash: "decision-8" };
     const designProject = { schemaVersion: 1, projectId: BASE_PROJECT.id, projectName: BASE_PROJECT.name, compiledAt: BASE_PROJECT.updatedAt, contentHash: "dpg1-12345678", stages: [], decision, publication: { canIssue: false, blockers: ["Confirm source"], warnings: [] } };
     expect(decodeStoredProject({ ...BASE_PROJECT, designProject })?.designProject).toEqual(designProject);
+  });
+
+  it("keeps project-inputs drift and normalizes design revision source locks on reload", () => {
+    const brief = { savedAt: BASE_PROJECT.updatedAt, roomModel: { sources: "2" } };
+    const saved = currentResultRevision(brief, { requirements: [], productSelections: [] });
+    const decoded = decodeStoredProject({
+      ...BASE_PROJECT,
+      discoveryBrief: brief,
+      productSelections: [{ sku: "SW-0401-H2", title: "Switch", quantity: 1 }],
+      recommendationEvidence: {
+        updatedAt: BASE_PROJECT.updatedAt,
+        source: "Test",
+        customerRequirement: "Route video",
+        productDirection: "Matrix",
+        systemShape: "One source to one display",
+        whyThisFits: ["Matches the room"],
+        evidenceUsed: [],
+        quoteChecks: [],
+        missingInformation: [],
+        requiredDependencies: [],
+        optionalUpgrades: [],
+        alternatives: [],
+        customerSafeWording: [],
+        internalGuidance: [],
+        quoteSafetyStatus: "validate-before-quote",
+        quoteSafetyMessage: "Validate",
+        confidence: "medium",
+        inputRevision: saved,
+        stale: true,
+        staleKinds: ["project-inputs"],
+        staleReasons: ["Project requirements or product selections changed since this result was saved."],
+      },
+      proposal: {
+        title: "Proposal",
+        summary: "Summary",
+        updatedAt: BASE_PROJECT.updatedAt,
+        designRevision: {
+          schemaVersion: 1,
+          revisionId: "revision-9",
+          contentHash: "hash-9",
+          sourceRevision: saved,
+          extensionOwnedByCompiler: { retained: true },
+        },
+      },
+    });
+
+    expect(decoded?.recommendationEvidence?.staleKinds).toEqual(["project-inputs"]);
+    expect(decoded?.recommendationEvidence?.staleReasons).toEqual([
+      "Project requirements or product selections changed since this result was saved.",
+    ]);
+    expect(decoded?.proposal?.designRevision?.sourceRevision).toEqual(saved);
+    expect((decoded?.proposal?.designRevision as { extensionOwnedByCompiler?: unknown } | undefined)?.extensionOwnedByCompiler).toEqual({ retained: true });
   });
 
   it("normalizes valid sync conflicts and removes malformed or empty conflicts", () => {

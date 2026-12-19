@@ -740,6 +740,23 @@ function normalizeProduct(item, index, sourceFile) {
     : Object.fromEntries(
         Object.entries(routedIo).filter(([, value]) => value !== undefined && value !== null && value !== ""),
       );
+  const sourceCatalog = rangeFamilyPage ? rangeFamilySourceCatalog(item?.sourceCatalog) : item?.sourceCatalog;
+  const dependencyEvidence = rangeFamilyPage
+    ? []
+    : unique([
+        ...(Array.isArray(sourceCatalog?.dependencies)
+          ? sourceCatalog.dependencies
+          : asArray(sourceCatalog?.dependencies)),
+      ]);
+  const comparisonEvidence = rangeFamilyPage
+    ? []
+    : unique([
+        routedIoFields.routedInputCount !== undefined ? "routed-inputs" : "",
+        routedIoFields.routedOutputCount !== undefined ? "routed-outputs" : "",
+        routedIoFields.physicalOutputCount !== undefined ? "physical-outputs" : "",
+        asString(item?.quoteSafety) ? "quote-safety" : "",
+        dependencyEvidence.length ? "dependency-evidence" : "",
+      ]);
 
   const tags = rangeFamilyPage
     ? unique([...classificationPath, ...subClassifications, "review-required", "range-family-page"])
@@ -846,11 +863,13 @@ function normalizeProduct(item, index, sourceFile) {
     hardwareType: asString(item?.hardwareType),
     productClassification,
     technicalEvidence: buildProductCapabilityEvidence({ technicalProfile, productClassification }),
+    ...(dependencyEvidence.length ? { dependencyEvidence } : {}),
+    ...(comparisonEvidence.length ? { comparisonEvidence } : {}),
     classificationPath,
     subClassifications,
     ...routedIoFields,
     technicalProfile,
-    sourceCatalog: rangeFamilyPage ? rangeFamilySourceCatalog(item?.sourceCatalog) : item?.sourceCatalog,
+    sourceCatalog,
     salesLanguage,
     source: path.relative(projectRoot, sourceFile).replace(/\\/g, "/"),
   };

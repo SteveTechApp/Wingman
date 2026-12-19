@@ -301,20 +301,24 @@ function presentationRequirementText(answers: Record<string, string>): string {
   const selected = [connection, meeting, layout, wiredSources, usbCSources, wirelessMethod, displayLink, wiredVideo, charging]
     .flatMap((question) => question.options
       .filter((choice) => choice.id === answers[question.id])
-      .flatMap((choice) => [choice.label, choice.detail]));
+      .map((choice) => choice.label));
   const count = Number(answers[wiredSources.id]);
   const wiredInputs = Number.isFinite(count) && count > 0
     ? `${count} ${countWords[count] ?? ""} wired inputs` : "";
   return affirmativeRequirementText([...selected, wiredInputs]);
 }
 
-export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, answers: Record<string, string>) {
+export function rankPresentationSystems(
+  eligibleSkus: ReadonlySet<string>,
+  answers: Record<string, string>,
+  options: { requirementText?: string } = {},
+) {
   const screen = answers[layout.id];
   const input = answers[connection.id];
   const meetingMode = answers[meeting.id];
   const count = Number(answers[wiredSources.id]);
   const usbCount = input === "presentation-hdmi" ? 0 : Number(answers[usbCSources.id] ?? NaN);
-  const solutionInfluence = solutionRankingInfluence(presentationRequirementText(answers));
+  const solutionInfluence = solutionRankingInfluence(options.requirementText ?? presentationRequirementText(answers));
   const canShareHdmiInput = (screen === "presentation-one-at-time" || screen === "presentation-mst" || screen === "presentation-mirror")
     && (meetingMode === "share-only" || meetingMode === "meeting-usbc" || meetingMode === "meeting-wireless")
     && (input === "presentation-hdmi" || input === "presentation-both" || input === "presentation-mixed")
@@ -364,4 +368,8 @@ export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, a
     || left.sharedHdmiInputs - right.sharedHdmiInputs
     || (left.excess * 2 - left.weightedRegistryBoost) - (right.excess * 2 - right.weightedRegistryBoost)
     || left.sku.localeCompare(right.sku))[0];
+}
+
+export function recommendPresentationSystem(eligibleSkus: ReadonlySet<string>, answers: Record<string, string>) {
+  return rankPresentationSystems(eligibleSkus, answers);
 }

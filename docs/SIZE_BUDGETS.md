@@ -122,6 +122,21 @@ have no exception path at all — see
 
 ## Recorded reductions
 
+### 2026-12-19 — Eager project store split (initial:js lower)
+
+`AppShell` no longer imports the project store statically. It loads the small
+slice it needs through a dynamic import, subscribes to store updates, and starts
+backend hydration after mount. The project command modules and the heavy
+codecs/topology normalisers therefore leave `wm-app-core` and load with the
+shared on-demand `wm-store` chunk. A dedicated chunk group keeps those
+normalisers out of the tracked Compare, room-catalogue and project-workflow
+chunks.
+
+**`initial:js` lowered 461,994 → 298,353 bytes (−35.4%)**, measured as 291.36 KB
+across the entry script, runtime, React, UI and app-core files. The measured
+`chunk:competitor-registry` is also below its recorded ceiling, so its limit is
+lowered from 85,554 to 53,667 bytes.
+
 ### 2026-10-19 — Dead-ancestor rules drained (total:css lower)
 
 The detector now judges a selector structurally instead of counting its class

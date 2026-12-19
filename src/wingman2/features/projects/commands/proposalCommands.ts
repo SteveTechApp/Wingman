@@ -1,5 +1,5 @@
 import { routeCatalogByKey } from "../../../app/routeCatalog";
-import type { ProposalVisualAsset, StoredProjectProposal, StoredProposalVisualBlock, StoredRequirementRecord } from "../model/projectTypes";
+import type { ProposalVisualAsset, StoredProjectProposal, StoredRequirementRecord } from "../model/projectTypes";
 import { mergeProposalVisualBlocks, proposalVisualBlockFromAsset } from "../model/projectVisualBlocks";
 import { normalizeRequirementRecords } from "../persistence/projectCodecs";
 import { currentResultRevision, evaluateSavedRevision, markProjectResultStaleness, normalizeResultRevisionLock } from "../../../lib/resultRevisionLock";

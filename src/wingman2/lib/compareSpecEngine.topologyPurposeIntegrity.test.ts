@@ -1,5 +1,3 @@
-import { fullProductIndexRecords } from "./testHelpers/fullProductIndexRecords";
-const index = { products: fullProductIndexRecords };
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./productIntelligenceIndexCache", async () => {

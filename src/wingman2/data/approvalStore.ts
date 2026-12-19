@@ -7,6 +7,7 @@ import {
   type StoredProjectProposal,
 } from "./projectStore";
 import { withSubmittedDesignRevision } from "../lib/projectWorkflow";
+import { markProjectResultStaleness, savedRevisionIsCurrent } from "../lib/resultRevisionLock";
 import { postWingmanJson } from "../api/wingmanApi";
 
 /* ------------------------------------------------------------------ */
@@ -33,6 +34,12 @@ type ProposalDecisionResponse = {
 /**
  * Submit a proposal for approval. Sets status to "pending".
  */
+function proposalInputLockCurrent(project: ReturnType<typeof useProjectStore>["projects"][number]): boolean {
+  if (!project.proposal) return false;
+  const saved = project.proposal.designRevision?.sourceRevision ?? project.proposal.readinessRevision;
+  return savedRevisionIsCurrent(saved, project.discoveryBrief, project);
+}
+
 export function useSubmitForApproval() {
   const { projects } = useProjectStore();
 
@@ -41,8 +48,9 @@ export function useSubmitForApproval() {
       const project = projects.find((p) => p.id === projectId);
       if (!project?.proposal) return false;
 
-      upsertStoredProject(withSubmittedDesignRevision(project, submittedBy));
-      return true;
+      const next = withSubmittedDesignRevision(project, submittedBy);
+      upsertStoredProject(next);
+      return next.proposal?.approvalStatus === "pending" && !next.proposal.stale;
     },
     [projects],
   );
@@ -59,6 +67,10 @@ export function useApproveProposal() {
       const project = projects.find((p) => p.id === projectId);
       const expectedRevisionHash = project?.proposal?.designRevision?.contentHash;
       if (!project?.proposal || !expectedRevisionHash) return false;
+      if (!proposalInputLockCurrent(project) || project.proposal.stale) {
+        upsertStoredProject(markProjectResultStaleness(project));
+        return false;
+      }
       const response = await postWingmanJson<ProposalDecisionResponse>(`/api/wingman/projects/${encodeURIComponent(projectId)}/proposal-decision`, {
         expectedRevisionHash,
         decision: "approve",
@@ -84,6 +96,10 @@ export function useRejectProposal() {
       const project = projects.find((p) => p.id === projectId);
       const expectedRevisionHash = project?.proposal?.designRevision?.contentHash;
       if (!project?.proposal || !expectedRevisionHash) return false;
+      if (!proposalInputLockCurrent(project) || project.proposal.stale) {
+        upsertStoredProject(markProjectResultStaleness(project));
+        return false;
+      }
       const response = await postWingmanJson<ProposalDecisionResponse>(`/api/wingman/projects/${encodeURIComponent(projectId)}/proposal-decision`, {
         expectedRevisionHash,
         decision: "reject",
@@ -115,6 +131,8 @@ export function useRecallProposal() {
         approvedBy: undefined,
         approvedAt: undefined,
         approvalComments: undefined,
+        submittedRevisionHash: undefined,
+        approvalRevision: undefined,
       };
 
       upsertStoredProject({

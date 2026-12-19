@@ -219,9 +219,17 @@ states is one they trust by mistake.
   matches. Counts are confirmed together. Optional connection priorities and
   governed product requirements refine the visible matches in place. An
   installed cable choice requires product evidence for that exact grade or
-  fibre mode. Answers influence ranking where the governed product record
-  provides matching evidence;
-  explicit processor types and port counts constrain eligibility, so video-wall
+  fibre mode.   Answers influence ranking where the governed product record
+  provides matching evidence. Alternative hints in a documented role resolve
+  to one winner: the highest hint score wins, a score tie goes to the first
+  declared alternative, and only that winner receives the hint boost and
+  matched-hint evidence. A negated Dante requirement overrides competing hints
+  and picks the declared non-Dante baseline alternative, or keeps the preferred
+  product when the role declares no such alternative, with no matched-hint
+  evidence. Selection and ranking use the same resolver. An answer that
+  contains only an alternative hint can establish its documented combination
+  in ranking; incidental hint wording in a longer answer does not.
+  Explicit processor types and port counts constrain eligibility, so video-wall
   support alone cannot prove a direct-view LED processor or enough outputs.
   Match by the product's job before ranking its features. Splitters use
   mirrored output counts and matrices use independently routed counts. The
@@ -1292,6 +1300,11 @@ states is one they trust by mistake.
   hold the export, and each offers its own one-tap fix where the rep meets it —
   the template page applies the fix rather than describing it, and the project
   record offers the same fix because that is where a rep is reading.
+- Proposal export and design assurance check reach, power, USB and port
+  compatibility per route through the shared connection validator, against the
+  route's real device units, selected ports and recorded length. A BOM product
+  on an unrelated line or requirement wording never creates a product-wide
+  reach, remote-power or USB blocker. [Narrative](docs/PROPOSAL_OUTPUT.md)
 - A governed dependency prompt holds the export too. Answering one records the
   decision on the stored project and leaves the prompt in the document's
   dependency list, where the question belongs, while the BOM drops it. Only

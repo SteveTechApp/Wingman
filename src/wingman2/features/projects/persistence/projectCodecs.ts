@@ -4,7 +4,6 @@ import { decodeVisualDesign } from "../../../lib/visualDesign";
 import { normaliseProjectTopology } from "../../../lib/projectTopology";
 import { TEMPLATE_MARKETS } from "../../../lib/templateMarkets";
 import { ARCHETYPE_DISPLAY_COUNTS } from "../../../lib/roomBriefDisplayCounts";
-import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "../../../lib/strandedBriefQuoteSafety";
 import { markProjectResultStaleness, normalizeResultRevisionLock } from "../../../lib/resultRevisionLock";
 import type { StatusVariant } from "../../../types";
 import type {
@@ -170,7 +169,9 @@ function normalizeProductFamilyScores(value: unknown): StoredProductFamilyScore[
 }
 
 function normalizeStaleKinds(value: unknown): RevisionDriftKind[] | undefined {
-  const kinds = stringArray(value).filter((kind): kind is RevisionDriftKind => kind === "brief" || kind === "product-data");
+  const kinds = stringArray(value).filter(
+    (kind): kind is RevisionDriftKind => kind === "brief" || kind === "product-data" || kind === "project-inputs",
+  );
   return kinds.length ? kinds : undefined;
 }
 
@@ -187,6 +188,9 @@ export function normalizeRecommendationEvidence(value: unknown): StoredRecommend
   const productDirection = stringValue(record.productDirection);
   const systemShape = stringValue(record.systemShape);
   if (!customerRequirement && !productDirection && !systemShape) return undefined;
+  const staleKinds = normalizeStaleKinds(record.staleKinds);
+  const staleReasons = normalizeStaleReasonList(record.staleReasons);
+  const stale = record.stale === true || Boolean(staleKinds?.length || staleReasons?.length);
 
   return {
     updatedAt: stringValue(record.updatedAt, nowIso()),
@@ -209,9 +213,9 @@ export function normalizeRecommendationEvidence(value: unknown): StoredRecommend
     confidence: normalizeEvidenceConfidence(record.confidence),
     nextBestQuestion: stringValue(record.nextBestQuestion, undefined),
     inputRevision: normalizeResultRevisionLock(record.inputRevision),
-    ...(record.stale === true ? { stale: true } : {}),
-    staleKinds: normalizeStaleKinds(record.staleKinds),
-    staleReasons: normalizeStaleReasonList(record.staleReasons),
+    ...(stale ? { stale: true } : {}),
+    staleKinds,
+    staleReasons,
   };
 }
 
@@ -536,6 +540,9 @@ function normalizeProjectProposal(value: unknown): StoredProjectProposal | undef
         behaviour: stringArray(displayPlan.behaviour),
       }
     : undefined;
+  const staleKinds = normalizeStaleKinds(record.staleKinds);
+  const staleReasons = normalizeStaleReasonList(record.staleReasons);
+  const stale = record.stale === true || Boolean(staleKinds?.length || staleReasons?.length);
 
   return {
     title: stringValue(record.title, "Untitled Proposal"),
@@ -567,9 +574,9 @@ function normalizeProjectProposal(value: unknown): StoredProjectProposal | undef
     readinessScore: Number.isFinite(Number(record.readinessScore)) ? Number(record.readinessScore) : undefined,
     readinessRevision: normalizeResultRevisionLock(record.readinessRevision),
     approvalRevision: normalizeResultRevisionLock(record.approvalRevision),
-    ...(record.stale === true ? { stale: true } : {}),
-    staleKinds: normalizeStaleKinds(record.staleKinds),
-    staleReasons: normalizeStaleReasonList(record.staleReasons),
+    ...(stale ? { stale: true } : {}),
+    staleKinds,
+    staleReasons,
     companyName: stringValue(record.companyName, undefined),
     preparedBy: stringValue(record.preparedBy, undefined),
     proposalFooter: stringValue(record.proposalFooter, undefined),
@@ -598,7 +605,14 @@ function normalizeDesignProposalRevision(value: unknown): StoredDesignProposalRe
   if (!record || Number(record.schemaVersion) !== 1) return undefined;
   // Design revisions are generated atomically by compileDesignProposal. Preserve
   // the versioned payload here; the compiler owns its schema and defaults.
-  return record as unknown as StoredDesignProposalRevision;
+  if (!Object.prototype.hasOwnProperty.call(record, "sourceRevision")) {
+    return record as unknown as StoredDesignProposalRevision;
+  }
+  const sourceRevision = normalizeResultRevisionLock(record.sourceRevision);
+  const normalized = { ...record } as Record<string, unknown>;
+  if (sourceRevision) normalized.sourceRevision = sourceRevision;
+  else delete normalized.sourceRevision;
+  return normalized as unknown as StoredDesignProposalRevision;
 }
 
 function normalizeDesignProject(value: unknown): StoredDesignProject | undefined {

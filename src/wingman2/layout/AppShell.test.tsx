@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
-import { writeProjectStore, type StoredProject } from "../features/projects";
+import { readProjectStore, writeProjectStore, type StoredProject } from "../features/projects";
 import { AppShell } from "./AppShell";
 
 // A recent review, relative to the run, so the seed cannot age into "stale"
@@ -123,5 +123,48 @@ describe("AppShell survey attention", () => {
     act(() => store([surveyed("cleared", "rejected"), surveyed("current", "accepted")]));
     await settleSurveyCount();
     expect(container.querySelector(".wingman-nav-attention")?.textContent).toBe("1");
+  });
+
+  it("clears the active project and transient drafts before resetting for a new project", async () => {
+    const active = project("active");
+    const originalScrollTo = window.HTMLElement.prototype.scrollTo;
+    Object.defineProperty(window.HTMLElement.prototype, "scrollTo", {
+      configurable: true,
+      writable: true,
+      value: () => {},
+    });
+    writeProjectStore({ projects: [active], proposalDrafts: [], activeProjectId: active.id }, { syncBackend: false });
+    window.localStorage.setItem("wingman-proposal-draft", "draft");
+    window.sessionStorage.setItem("wingman-room-draft", "draft");
+    const events: string[] = [];
+    const onCleared = () => events.push("cleared");
+    const onReset = () => events.push("reset");
+    window.addEventListener("wingman:project-context-cleared", onCleared);
+    window.addEventListener("wingman:page-reset-requested", onReset);
+    try {
+      await renderShell();
+
+      await act(async () => {
+        window.dispatchEvent(new CustomEvent("wingman:new-project"));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(readProjectStore().activeProjectId).toBeNull();
+      expect(readProjectStore().projects.map((item) => item.id)).toEqual([active.id]);
+      expect(window.localStorage.getItem("wingman-proposal-draft")).toBeNull();
+      expect(window.sessionStorage.getItem("wingman-room-draft")).toBeNull();
+      expect(events).toEqual(["cleared", "reset"]);
+    } finally {
+      window.removeEventListener("wingman:project-context-cleared", onCleared);
+      window.removeEventListener("wingman:page-reset-requested", onReset);
+      Object.defineProperty(window.HTMLElement.prototype, "scrollTo", {
+        configurable: true,
+        writable: true,
+        value: originalScrollTo,
+      });
+    }
   });
 });

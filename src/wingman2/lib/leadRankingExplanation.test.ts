@@ -142,13 +142,15 @@ describe("lead ranking explanation", () => {
     expect(roleMismatch.next?.tradeOff).toBe("The next alternative is a different product role (AV-over-IP encoder); the lead is the AV-over-IP decoder.");
   });
 
-  it("names only the matched answers and excludes negative answers", () => {
+  it("names only the matched answers and excludes negative or out-of-scope answers", () => {
     const dongle = solutionRankingInfluence("A WyreStorm USB-C dongle", 1).get("SW-640L-TX-W");
     const explanation = explainLeadRanking({
       lead: { sku: "SW-640L-TX-W", warningReasons: [], combination: dongle },
       answerLabels: [
         "No Dante",
         "Room has no wireless",
+        "Dante by others",
+        "Video wall out of scope",
         "A WyreStorm USB-C dongle",
         "HDMI, USB-C and wireless sharing",
       ],
@@ -156,35 +158,86 @@ describe("lead ranking explanation", () => {
 
     expect(explanation.answers).not.toContain("No Dante");
     expect(explanation.answers).not.toContain("Room has no wireless");
+    expect(explanation.answers).not.toContain("Dante by others");
+    expect(explanation.answers).not.toContain("Video wall out of scope");
     expect(explanation.matchedAnswers).toEqual(["A WyreStorm USB-C dongle"]);
     expect(explanation.matchedTerms).toEqual(expect.arrayContaining(["dongle"]));
     expect(explanation.answersMatchCombination).toBe(true);
   });
 
-  it("does not claim a documented combination matched a named answer when none did", () => {
+  it("suppresses a combination claim and shows product evidence when no captured answer matches", () => {
     const combination = solutionRankingInfluence("NetworkHD 500 1GbE AV over IP", 1).get("NHD-500-TX-V2");
     const explanation = explainLeadRanking({
-      lead: { sku: "NHD-500-TX-V2", warningReasons: [], combination },
+      lead: {
+        sku: "NHD-500-TX-V2",
+        warningReasons: [],
+        evidence: "1 in / 1 out. Supports audio de-embed.",
+        combination,
+      },
       answerLabels: ["Route sources across a room", "2 displays"],
     });
 
-    expect(explanation.raisedByCombination).toBe(true);
+    expect(explanation.raisedByCombination).toBe(false);
     expect(explanation.answersMatchCombination).toBe(false);
     expect(explanation.matchedAnswers).toEqual([]);
-    expect(explanation.matchedTerms).toEqual(expect.arrayContaining(["networkhd 500"]));
-    expect(explanation.evidence).toBeUndefined();
+    expect(explanation.matchedTerms).toEqual([]);
+    expect(explanation.combinationTitle).toBeUndefined();
+    expect(explanation.evidence).toBe("1 in / 1 out.");
+    expect(explanation.answers).toEqual(["Route sources across a room", "2 displays"]);
   });
 
-  it("ignores suffix-negated answer labels for combination matching", () => {
+  it("suppresses a combination claim when the only matching labels are negative or out of scope", () => {
     const combination = solutionRankingInfluence("NetworkHD 500 1GbE AV over IP", 1).get("NHD-500-TX-V2");
     const explanation = explainLeadRanking({
-      lead: { sku: "NHD-500-TX-V2", warningReasons: [], combination },
-      answerLabels: ["NetworkHD 500: No", "PoE: No", "Dante: none"],
+      lead: {
+        sku: "NHD-500-TX-V2",
+        warningReasons: [],
+        evidence: "1 in / 1 out.",
+        combination,
+      },
+      answerLabels: [
+        "NetworkHD 500: No",
+        "NetworkHD 500 is out of scope",
+        "Dante by others",
+        "PoE: No",
+        "Dante: none",
+      ],
     });
 
     expect(explanation.answers).toEqual([]);
     expect(explanation.matchedAnswers).toEqual([]);
+    expect(explanation.matchedTerms).toEqual([]);
+    expect(explanation.raisedByCombination).toBe(false);
     expect(explanation.answersMatchCombination).toBe(false);
+    expect(explanation.combinationTitle).toBeUndefined();
+    expect(explanation.evidence).toBe("1 in / 1 out.");
+  });
+
+  it("names only the combination terms that match the shown answers", () => {
+    const combination = solutionRankingInfluence("NetworkHD 500 1GbE AV over IP", 1).get("NHD-500-TX-V2");
+    const explanation = explainLeadRanking({
+      lead: {
+        sku: "NHD-500-TX-V2",
+        warningReasons: [],
+        evidence: "1 in / 1 out.",
+        combination: {
+          ...combination!,
+          matchedTerms: ["networkhd 500", "dante"],
+        },
+      },
+      answerLabels: [
+        "NetworkHD 500 is out of scope",
+        "Dante by others",
+        "NetworkHD 500 1GbE AV over IP",
+      ],
+    });
+
+    expect(explanation.raisedByCombination).toBe(true);
+    expect(explanation.answersMatchCombination).toBe(true);
+    expect(explanation.answers).toEqual(["NetworkHD 500 1GbE AV over IP"]);
+    expect(explanation.matchedAnswers).toEqual(["NetworkHD 500 1GbE AV over IP"]);
+    expect(explanation.matchedTerms).toEqual(["networkhd 500"]);
+    expect(explanation.evidence).toBe("1 in / 1 out.");
   });
 
   it("handles cautions and alternatives without a shared combination", () => {

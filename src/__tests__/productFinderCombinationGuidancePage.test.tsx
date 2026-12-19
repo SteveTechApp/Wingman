@@ -86,6 +86,31 @@ describe("Product Finder combination guidance page flow", () => {
     expect(within(guidance).getByText(/SW-640L-TX-W has 2 HDMI \+ 2 USB-C inputs/)).toBeTruthy();
   });
 
+  it("shows the hinted amplifier lead and the explanation for that ranked lead", async () => {
+    render(
+      <MemoryRouter>
+        <ProductFinderPage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Audio/ }));
+    await answerQuestion("audio-function", "Power passive loudspeakers");
+    await answerQuestion("audio-transport", "Dante / AES67 network audio");
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "See matches" }) ?? screen.queryByTestId("product-finder-lead")).toBeTruthy();
+    }, { timeout: 8000 });
+    const seeMatches = screen.queryByRole("button", { name: "See matches" });
+    if (seeMatches) fireEvent.click(seeMatches);
+
+    const lead = await screen.findByTestId("product-finder-lead", {}, { timeout: 8000 });
+    expect(within(lead).getByText("AMP-260-DNT")).toBeTruthy();
+    const why = await screen.findByTestId("product-finder-why-lead");
+    expect(why.textContent).toContain("Why this lead");
+    expect(why.textContent).toContain("Room audio amplification with AMP-2120 or AMP-260-DNT");
+    expect(why.textContent).toContain("Dante / AES67 network audio");
+  });
+
   it("uses the honest fallback wording when no named answer matches the combination terms", async () => {
     render(
       <MemoryRouter>
@@ -104,11 +129,11 @@ describe("Product Finder combination guidance page flow", () => {
 
     const why = await screen.findByTestId("product-finder-why-lead", {}, { timeout: 8000 });
     expect(why.textContent).toContain("Why this lead");
-    expect(why.textContent).toContain(
-      "The documented combination Send one presentation output to two displays with EXP-SP-0102-H2 matched these requirement terms: two displays, duplicate display.",
-    );
+    expect(why.textContent).toContain("Your answers (2 displays) match this product’s evidence best.");
+    expect(why.textContent).toContain("Product evidence: Downscaling on at least one output.");
     expect(why.textContent).not.toContain("Your answers (2 displays) set the requirement");
     expect(why.textContent).not.toContain("match the documented combination");
-    expect(why.textContent).not.toContain("match this product’s evidence best.");
+    expect(why.textContent).not.toContain("matched these requirement terms");
+    expect(why.textContent).not.toContain("two displays");
   });
 });

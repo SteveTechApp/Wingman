@@ -1546,7 +1546,10 @@ export function WingmanGuruDrawer({
   }, []);
   const [history, setHistory] = useState(() => loadGuruHistory(openingMessage));
   const [showHistory, setShowHistory] = useState(false);
-  const messages = history.conversations.find((conversation) => conversation.id === history.activeId)?.messages ?? [openingMessage];
+  const messages = useMemo(
+    () => history.conversations.find((conversation) => conversation.id === history.activeId)?.messages ?? [openingMessage],
+    [history],
+  );
   const [draft, setDraft] = useState("");
   const [products, setProducts] = useState<ProductEntry[]>([]);
   const [indexStatus, setIndexStatus] = useState("Loading product intelligence...");
