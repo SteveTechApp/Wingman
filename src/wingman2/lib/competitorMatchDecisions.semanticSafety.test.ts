@@ -1,6 +1,4 @@
 import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
-import { fullProductIndexRecords } from "./testHelpers/fullProductIndexRecords";
-const index = { products: fullProductIndexRecords };
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./productIntelligenceIndexCache", async () => {

@@ -14,8 +14,6 @@
 
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { fullProductIndexRecords } from "./testHelpers/fullProductIndexRecords";
-const index = { products: fullProductIndexRecords };
 import {
   buildLedgerFromEngine,
   COMPETITOR_DECISION_REVIEW_PATH,
@@ -86,6 +84,7 @@ describe("competitor match decision ledger snapshot", () => {
     const errors = structuralErrors(ledger);
     expect(errors).toEqual([]);
     writeLedgerFile(ledger);
+    fs.writeFileSync(COMPETITOR_DECISION_REVIEW_PATH, "[]\n", "utf8");
     console.log(
       `[snapshot] wrote ${ledger.decisions.length} decisions (${ledger.decisions.filter((d) => d.decisionType === "confirmed-equivalent").length} confirmed-equivalent, ` +
         `${ledger.decisions.filter((d) => d.decisionType === "closest-technical-match").length} closest-technical-match, ` +

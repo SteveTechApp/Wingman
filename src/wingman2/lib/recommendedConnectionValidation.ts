@@ -5,10 +5,10 @@ export type {
   ConnectionValidationResult,
   ConnectionValidationStatus,
   RecommendedConnectionInput,
-} from "./recommendedConnectionValidationCore";
+} from "./recommendedConnectionValidationTypes";
+export { validateRecommendedConnection } from "./recommendedConnectionValidationLink";
 export {
   buildConnectionAssuranceItems,
-  validateRecommendedConnection,
   validateTopologyConnections,
   type ConnectionAssuranceItem,
   type TopologyConnectionValidation,

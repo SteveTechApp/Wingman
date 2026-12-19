@@ -1,15 +1,15 @@
 import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
 import { buildDiscoveryDisplayDestinations, type DiscoveryDisplayDestination } from "./projectTopologyDisplayPlan";
 import { derivedDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
-import { avCopperCategory, avVideoTiming, type AvCopperCategory, type AvVideoTiming } from "./avCableLimits";
+import { avCopperCategory, avVideoTiming } from "./avCableLimits";
 import { HDMI_WITH_USB_HOST, USB_C_MST, withLaptopUsbHost } from "./discoveryLaptopConnections";
 import { readDiscoverySourceInputs, roomAvOutputTypes, sourceInputConnectors, uniqueSourceInputId } from "./discoverySourceInputs";
 import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
 import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, TEAMS_BRIDGE_SETUP } from "./discoveryCameraBridges";
 import { discoveryCameraDestinations } from "./discoveryCameraRouting";
 import { buildDiscoverySourcePlan } from "./projectTopologySourcePlan";
-import { normaliseProjectRoomPlan, reconcileRoomPlanLengths, type ProjectRoomPlan } from "./projectRoomGeometry";
-import { isRackLocation, rackUnitNumber, readRackMount, type RackMount } from "./rackMounting";
+import { normaliseProjectRoomPlan, reconcileRoomPlanLengths } from "./projectRoomGeometry";
+import { isRackLocation, rackUnitNumber, readRackMount } from "./rackMounting";
 
 export const PROJECT_TOPOLOGY_SCHEMA_VERSION = 1;
 
@@ -27,7 +27,6 @@ import type {
   ProjectConnectionService,
   ProjectTransport,
   ProjectLocation,
-  ProjectDevicePort,
   ProjectDevice,
   ProjectConnection,
   ProjectSignalRequirement,

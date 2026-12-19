@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,7 +43,7 @@ function buildFixture({ pendingSkus }) {
   const pending = new Set(pendingSkus.map((sku) => sku.toUpperCase()));
   const profiles = realProfiles.profiles.map((profile) => {
     if (pending.has(String(profile.sku).toUpperCase())) {
-      const { verifiedBy, verifiedAt, confirmedFields, ...rest } = profile;
+      const { verifiedBy: _verifiedBy, verifiedAt: _verifiedAt, confirmedFields: _confirmedFields, ...rest } = profile;
       rest.status = "verified-with-warning";
       return rest;
     }

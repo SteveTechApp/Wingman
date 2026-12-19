@@ -270,7 +270,6 @@ function prioritiseRuntimeSkus(
     const decision = classifyCompetitorCompareDecision({
       competitor: competitor as any,
       wyrestorm,
-      score: 72,
       evidence: [rationale],
     });
     const entry: WirelessRuntimeRecord = {

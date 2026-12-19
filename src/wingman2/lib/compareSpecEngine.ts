@@ -1638,6 +1638,14 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     }
     if (b.rating !== a.rating) return b.rating - a.rating;
     if (a.gapFields !== b.gapFields) return a.gapFields - b.gapFields;
+    // An exact transport match outranks a wider transport that merely exceeds
+    // it; otherwise a 10GbE candidate with one more comparable field can lead
+    // a 1GbE competitor ahead of the matching 1GbE candidate.
+    const transportRank = (match: ShowdownMatch): number => {
+      const verdict = match.verdicts.find((entry) => entry.field === "transport")?.verdict;
+      return verdict === "match" ? 0 : verdict === "exceeds" ? 1 : 2;
+    };
+    if (transportRank(a) !== transportRank(b)) return transportRank(a) - transportRank(b);
     if (a.comparableFields !== b.comparableFields) return b.comparableFields - a.comparableFields;
     const linePreference = essentialsLineTiebreak(a.sheet.sku) - essentialsLineTiebreak(b.sheet.sku);
     return linePreference;

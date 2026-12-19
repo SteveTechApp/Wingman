@@ -12,7 +12,6 @@ import {
   alternative,
   avoipNetworkMismatch,
   blocked,
-  candidateProductTransportText,
   deriveExtenderStructuralFitFacts,
   direct,
   invalidLeadReasonForIntent,

@@ -273,7 +273,7 @@ export function buildWholeProjectVisualDiagram(project: StoredProject | null | u
   const flaggedNodeIds = findFlaggedNodeIds(schematic);
 
   const openEquipment = schematic.nodes.filter((node) => !connectedNodeIds.has(node.id) &&
-    (node.metadata?.unresolvedScope || node.kind === "accessory" || /^BY-OTHERS(?:[:\-]|$)/i.test(node.sku ?? "")));
+    (node.metadata?.unresolvedScope || node.kind === "accessory" || /^BY-OTHERS(?:[:-]|$)/i.test(node.sku ?? "")));
   const openEquipmentIds = new Set(openEquipment.map((node) => node.id));
   const diagram = { ...schematic, nodes: schematic.nodes.filter((node) => !openEquipmentIds.has(node.id)) };
   const nodes = buildNodes(diagram, connectedNodeIds, flaggedNodeIds);

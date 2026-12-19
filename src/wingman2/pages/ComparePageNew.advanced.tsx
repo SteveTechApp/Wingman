@@ -51,14 +51,12 @@ import { matrixSkuSizeKey } from "./compare/compareProfileSignals";
 import { scoreProduct } from "./compare/compareCandidateScoring";
 import { buildAvoipCandidates, buildMatrixCandidates } from "./compare/compareCandidateBuilders";
 import {
-  COMPETITOR_SKU_CATALOG,
   brandForCompetitorSku,
   compareReset,
   compareRunStarted,
   compareSkuSuggestions,
   competitorSkusAfterRun,
   liveResearchToScoredCandidate,
-  lookupCompareIntelligence,
   mergeLiveResearchCompetitorSummary,
   needsLiveLookup,
   skuOptionsForBrand,
@@ -616,14 +614,6 @@ function ComparePageNew() {
     runKnownProfileCompare(profile);
     runCompare();
   }, [profile, competitorInput]);
-
-  const handleRetryWithSourceUrl = useCallback((sourceUrlValue?: string): string => {
-    const lookupTarget = sourceUrlValue ?? competitorInput;
-    lookupCompareIntelligence(lookupTarget);
-    const retryInput = buildCompetitorProfile(effectiveBrand, lookupTarget, mustMatchFeatures);
-    runKnownProfileCompare(retryInput);
-    return sourceUrlValue ?? "";
-  }, [competitorInput, effectiveBrand, mustMatchFeatures]);
 
   const focusCaptureHeading = useCallback((heading: HTMLHeadingElement | null): void => {
     if (!heading || !focusCaptureOnReset.current) return;

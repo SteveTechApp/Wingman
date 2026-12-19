@@ -309,10 +309,13 @@ export function DiscoveryGuidedInterview({
   // (profile capture language unless the rep overrides it mid-call), falling
   // back to the governed English text.
   const spokenText = useMemo(
-    () => translateInterviewQuestion(currentView, activeInterviewLang),
-    // tablesVersion: re-derive the stem once the active language's tables load
-    // so the read-aloud text flips from the English fallback to the capture
-    // language (English is always loaded, so the memo is stable there).
+    () => {
+      // tablesVersion: re-derive the stem once the active language's tables load
+      // so the read-aloud text flips from the English fallback to the capture
+      // language (English is always loaded, so the memo is stable there).
+      void tablesVersion;
+      return translateInterviewQuestion(currentView, activeInterviewLang);
+    },
     [currentView, activeInterviewLang, tablesVersion],
   );
   // True while a non-English capture language's tables are still being fetched

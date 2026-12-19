@@ -188,6 +188,7 @@ const SUFFIX_NEGATIONS = new Set([
   "false",
   "disabled",
   "off",
+  "free",
 ]);
 
 function relatedTokenSet(term, relatedTerms) {
@@ -244,4 +245,42 @@ export function matchesPositiveTerm(text, term, options = {}) {
     return true;
   }
   return false;
+}
+
+/**
+ * Classify one term claim as "positive", "negative" or "none".
+ *
+ * A text with both a positive and a negated mention is positive: the surface
+ * does claim the capability somewhere, even if it also disclaims part of it
+ * (for example "PoE+ ports and non-PoE access ports").
+ */
+export function classifyTermClaim(text, term, options = {}) {
+  const source = escapedTermSource(term);
+  if (!source) return "none";
+  const pattern = new RegExp(source, "g");
+  const haystack = lower(text);
+  const relatedTokens = relatedTokenSet(term, options.relatedTerms);
+  let match;
+  let sawMention = false;
+  while ((match = pattern.exec(haystack))) {
+    sawMention = true;
+    if (negatedBefore(haystack, match.index, relatedTokens)) continue;
+    if (negatedAfter(haystack, pattern.lastIndex, relatedTokens)) continue;
+    return "positive";
+  }
+  return sawMention ? "negative" : "none";
+}
+
+/** Classify a family of related terms as one claim state. */
+export function classifyTermClaims(text, terms, options = {}) {
+  let state = "none";
+  for (const term of terms ?? []) {
+    const next = classifyTermClaim(text, term, {
+      ...options,
+      relatedTerms: options.relatedTerms ?? terms,
+    });
+    if (next === "positive") return "positive";
+    if (next === "negative") state = "negative";
+  }
+  return state;
 }

@@ -339,16 +339,12 @@ function buildPowerStrategyHtml(products: StoredProductSelection[]): string {
 
   const knownTotals = summaries.filter((s) => s.totalWatts !== null) as (PowerBudgetSummary & { totalWatts: number })[];
   const totalWatts = knownTotals.reduce((sum, s) => sum + s.totalWatts, 0);
-  const poeProducts = summaries.filter((s) => s.powerLines.some((line) => /poe|poh|power over ethernet|power over hdbt|802\.3/i.test(line)));
 
   let summaryHtml = `<p style="margin-top:10px;font-size:13px;">`;
   if (knownTotals.length > 0) {
     summaryHtml += `<strong>Stated maximum consumption:</strong> approximately ${Math.round(totalWatts)}W across ${knownTotals.length} product${knownTotals.length > 1 ? "s" : ""} with proven figures.`;
   } else {
     summaryHtml += `None of the selected products has a published power figure yet. Confirm power supply requirements before quoting.`;
-  }
-  if (poeProducts.length) {
-    summaryHtml += ` ${poeProducts.length} product${poeProducts.length > 1 ? "s" : ""} (${poeProducts.map((s) => s.sku).join(", ")}) ${poeProducts.length > 1 ? "require" : "requires"} PoE/PoH — confirm the injector or switch PoE budget covers the total.`;
   }
   summaryHtml += `</p>`;
 

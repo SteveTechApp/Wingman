@@ -91,7 +91,7 @@ export function evaluateAudit(report, denylist = PRODUCTION_DENYLIST) {
   return findings;
 }
 
-async function runAuditForScope(scope, offline = false) {
+async function runAuditForScope(scope, _offline = false) {
   return new Promise((resolveAudit) => {
     // Same static-literal execSync rationale as tools/check-dependency-audit.mjs:
     // on Windows npm is a .cmd shim that recent Node refuses to spawn directly,

@@ -25,8 +25,6 @@ const questionOptions = new Map(
   baseDiscoveryQuestions.map((question) => [question.id, new Set(question.options.map((option) => option.value))]),
 );
 
-const questionById = new Map(baseDiscoveryQuestions.map((question) => [question.id, question]));
-
 function collectDefaultProblems(defaults: Partial<DiscoveryAnswers>, source: string): string[] {
   const problems: string[] = [];
   for (const [key, value] of Object.entries(defaults)) {

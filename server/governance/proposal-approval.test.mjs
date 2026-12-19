@@ -21,6 +21,18 @@ describe("decideProposalApproval", () => {
     expect(result.auditEvent.userId).toBe("user-1");
   });
 
+  it("rejects a proposal marked stale before it was reviewed", () => {
+    const staleProject = { ...project, proposal: { ...project.proposal, stale: true } };
+    try {
+      decideProposalApproval({ projectId: "p1", expectedRevisionHash: "hash-1", decision: "approve" }, actor, staleProject);
+      throw new Error("expected a stale_revision error");
+    } catch (error) {
+      expect(error).toBeInstanceOf(ProposalApprovalError);
+      expect(error.statusCode).toBe(409);
+      expect(error.code).toBe("stale_revision");
+    }
+  });
+
   it("rejects a stale canonical hash with 409", () => {
     expect(() => decideProposalApproval({ projectId: "p1", expectedRevisionHash: "old", decision: "approve" }, actor, project)).toThrowError(ProposalApprovalError);
     try { decideProposalApproval({ projectId: "p1", expectedRevisionHash: "old", decision: "approve" }, actor, project); } catch (error) { expect(error.statusCode).toBe(409); }
@@ -41,5 +53,20 @@ describe("decideProposalApproval", () => {
     const approved = decideProposalApproval({ projectId: "p1", expectedRevisionHash: "hash-1", decision: "approve" }, actor, project).project;
     expect(canPublishProposal(approved)).toBe(true);
     expect(canPublishProposal({ ...approved, proposal: { ...approved.proposal, designRevision: { contentHash: "hash-2" } } })).toBe(false);
+  });
+
+  it("copies the saved input revision onto an approval and blocks stale publication", () => {
+    const sourceRevision = { briefRevision: "br1-current", productDataVersion: "pd1-current" };
+    const lockedProject = {
+      ...project,
+      proposal: {
+        ...project.proposal,
+        designRevision: { contentHash: "hash-1", sourceRevision },
+      },
+    };
+    const approved = decideProposalApproval({ projectId: "p1", expectedRevisionHash: "hash-1", decision: "approve" }, actor, lockedProject).project;
+    expect(approved.proposal.approvalRevision).toEqual(sourceRevision);
+    expect(canPublishProposal(approved)).toBe(true);
+    expect(canPublishProposal({ ...approved, proposal: { ...approved.proposal, stale: true } })).toBe(false);
   });
 });

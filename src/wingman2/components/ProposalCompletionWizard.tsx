@@ -1,32 +1,8 @@
 import { ProposalCompletionWizardView } from "./ProposalCompletionWizardView";
-import { ProposalCoverPreview } from "./ProposalCoverPreview";
-import {
-  CheckCircle,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Download,
-  FileText,
-  Printer,
-  RotateCcw,
-  Send,
-  Table2,
-  ThumbsDown,
-  ThumbsUp,
-  XCircle,
-} from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
-import { NeedsSiteSurveyFlag } from "./NeedsSiteSurveyFlag";
-import { DiscoveryConversationReview } from "./DiscoveryConversationReview";
-import { VerifyBeforeQuoteNote } from "./VerifyBeforeQuoteNote";
-import { CrmSharePanel } from "./CrmSharePanel";
-import { SiteSurveyChecklist } from "./SiteSurveyChecklist";
-import { ProposalWallGate } from "./ProposalWallGate";
 import {
-  recordWallInstallDetail,
   saveProjectProposalToProject,
   mergeProposalVisualBlocks,
   saveRecommendationFeedback,
@@ -45,7 +21,6 @@ import { getInstallChecked } from "../lib/siteSurveyStorage";
 import { useWingmanProfile, type WingmanProfile } from "../data/wingmanProfile";
 import { asText, readDiscovery, savedProposalBomRows, standardAssumptions } from "../lib/proposalCompletionModel";
 import { runProposalExport, type ProposalExportContext } from "../lib/proposalWizardExports";
-import { updateSavedWallRequirements } from "../lib/savedWallUpdates";
 import { wallRequirementsFromSummary } from "../lib/videowallOptions";
 import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../lib/wallSurvey";
 import { currentResultRevision } from "../lib/resultRevisionLock";
@@ -64,7 +39,6 @@ import {
   getProposalDocumentTypeConfig,
   linesFromText,
   loadProposalWizardDraft,
-  PROPOSAL_DOCUMENT_TYPES,
   saveProposalWizardDraft,
   type ProposalWizardDraft,
 } from "../lib/proposalWizard";
@@ -80,9 +54,7 @@ import {
   extractUnresolvedDiscoveryItems,
   unresolvedToRisks,
 } from "../lib/unresolvedDiscoveryItems";
-import { ApprovalStatusBadge } from "../pages/ApprovalQueuePage";
 import { compileDesignProposal } from "../lib/designProposal";
-import { DesignProposalReview } from "./DesignProposalReview";
 
 const steps = [
   "Customer and project",
@@ -113,13 +85,12 @@ const SITE_CONDITION_LABELS: Record<string, string> = {
   "site-access-constraints": "Other site and installation restrictions",
 };
 
-function deskBoxRequirements(project: StoredProject): string[] {
-  const requirements = project.discoveryBrief?.roomModel?.deskBoxRequirements;
+function deskBoxRequirements(brief: StoredProject["discoveryBrief"]): string[] {
+  const requirements = brief?.roomModel?.deskBoxRequirements;
   return Array.isArray(requirements) ? requirements.map(item => asText(item)).filter(Boolean) : [];
 }
 
-function discoveryProposalFacts(project: StoredProject): string[] {
-  const brief = project.discoveryBrief;
+function discoveryProposalFacts(brief: StoredProject["discoveryBrief"]): string[] {
   const room = brief?.roomModel ?? {};
   const siteConditions = room.siteConditions && typeof room.siteConditions === "object"
     ? room.siteConditions as Record<string, unknown>
@@ -143,7 +114,7 @@ function discoveryProposalFacts(project: StoredProject): string[] {
       return detail ? [`${label}: ${detail}`] : [];
     }),
     ...(Array.isArray(room.cableSchedule) ? room.cableSchedule.map(item => `Cable route: ${asText(item)}`) : []),
-    ...deskBoxRequirements(project),
+    ...deskBoxRequirements(brief),
     room.connectionSummary ? `Captured signal paths: ${asText(room.connectionSummary)}` : "",
     ...(Array.isArray(room.equipmentSchedule) ? room.equipmentSchedule.map((item) => `Discovery equipment: ${asText(item)}`) : []),
     ...Object.entries(SITE_CONDITION_LABELS).flatMap(([key, label]) => siteConditions[key] ? [`${label}: ${asText(siteConditions[key])}`] : []),
@@ -441,7 +412,7 @@ function ProposalCompletionWizardContent({
       assumptions: linesFromText(draft.assumptions),
       audioDesign: project.discoveryBrief?.roomModel?.audioDesign,
     });
-    const technicalFacts = Array.from(new Set([...base.technicalFacts, ...discoveryProposalFacts(project)]));
+    const technicalFacts = Array.from(new Set([...base.technicalFacts, ...discoveryProposalFacts(project.discoveryBrief)]));
     return { ...base, technicalFacts };
   }, [bomRows, discovery.architecture, discovery.projectTitle, discovery.summary, draft.architectureNarrative, draft.assumptions, draft.executiveSummary, project.discoveryBrief, project.proposal?.applicationProposal, selectedProducts]);
 
@@ -658,7 +629,7 @@ function ProposalCompletionWizardContent({
       })),
       evidence: Array.from(
         new Set([
-          ...deskBoxRequirements(project),
+          ...deskBoxRequirements(project.discoveryBrief),
           ...salesReadiness.evidence,
           ...(
             project.recommendationEvidence?.evidenceUsed ??
@@ -684,7 +655,10 @@ function ProposalCompletionWizardContent({
         salesReadiness.validationNotes,
       visualBlocks,
       readinessScore: finalReadinessScore,
-      readinessRevision: currentResultRevision(project.discoveryBrief, project),
+      readinessRevision: currentResultRevision(project.discoveryBrief, {
+        requirements: project.requirements,
+        productSelections: project.productSelections,
+      }),
       approvalRevision: project.proposal?.approvalRevision,
       stale: false,
       staleKinds: undefined,
@@ -748,6 +722,7 @@ function ProposalCompletionWizardContent({
       profile.proposalFooter,
       project.discoveryBrief,
       project.requirements,
+      project.productSelections,
       project.id,
       project.owner,
       project.ownerId,
@@ -759,13 +734,14 @@ function ProposalCompletionWizardContent({
       applicationProposal,
       surveyAcceptanceCriteria,
       project.proposal?.verification,
-      project.proposal?.visualBlocks,
+      visualBlocks,
       project.proposal?.approvalStatus,
       project.proposal?.submittedBy,
       project.proposal?.submittedAt,
       project.proposal?.approvedBy,
       project.proposal?.approvedAt,
       project.proposal?.approvalComments,
+      project.proposal?.approvalRevision,
       project.proposal?.submittedRevisionHash,
       project.proposal?.approvedRevisionHash,
       project.recommendationEvidence?.evidenceUsed,
@@ -874,6 +850,8 @@ function ProposalCompletionWizardContent({
   ]);
 
   const topologySurvey = useMemo(() => {
+    // surveyTick invalidates the on-site checklist read from localStorage below.
+    void surveyTick;
     const base = projectTopologySurveyState(project.discoveryBrief?.topology);
     const reasons = [...base.reasons];
 
@@ -910,7 +888,7 @@ function ProposalCompletionWizardContent({
         .join(" - ") || "Not confirmed",
       question: "sources",
     },
-    ...deskBoxRequirements(project).map((value, index, requirements) => ({
+    ...deskBoxRequirements(project.discoveryBrief).map((value, index, requirements) => ({
       label: requirements.length === 1 ? "Table BYOD connection" : `Table BYOD connection ${index + 1}`,
       value,
       question: "source-device-workflows",

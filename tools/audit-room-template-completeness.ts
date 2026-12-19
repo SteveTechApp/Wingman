@@ -1,7 +1,6 @@
 import { roomTemplates } from "../src/wingman2/lib/roomTemplates";
 
 const thirdParty = (template: (typeof roomTemplates)[number]) => template.bom.filter((row) => row.sku.startsWith("BY-OTHERS-"));
-const has = (template: (typeof roomTemplates)[number], pattern: RegExp) => template.bom.some((row) => pattern.test(`${row.role} ${row.description}`));
 const markets = new Map<string, number>();
 for (const template of roomTemplates) markets.set(template.vertical, (markets.get(template.vertical) ?? 0) + 1);
 

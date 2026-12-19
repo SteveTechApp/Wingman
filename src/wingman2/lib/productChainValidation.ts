@@ -82,13 +82,6 @@ function transportText(profile: UnknownRecord | undefined): string {
     .toLowerCase();
 }
 
-function usbText(profile: UnknownRecord | undefined): string {
-  return ((Array.isArray(profile?.usb) ? profile.usb : []) as unknown[])
-    .map(text)
-    .join(" ")
-    .toLowerCase();
-}
-
 export function networkHdFamily(sku: string): string | null {
   // Expects the raw (hyphenated) SKU form, e.g. NHD-500-TX.
   const match = sku.toUpperCase().match(/^NHD-([12456]\d{2})(?:-|$)/);
@@ -96,28 +89,12 @@ export function networkHdFamily(sku: string): string | null {
   return `${match[1][0]}00`;
 }
 
-function connectionHasUsb3(topology: ReturnType<typeof normaliseProjectTopology>): boolean {
-  return topology.connections.some((connection) => connection.services.includes("usb-3"));
-}
-
-function selectedUsbGenerations(products: StoredProductSelection[]): { sku: string; usb3: boolean }[] {
-  return products.map((product) => {
-    const profile = profileOf(product.sku);
-    const usb = usbText(profile);
-    return {
-      sku: text(product.sku).toUpperCase(),
-      // usbText() is lowercased, so match lowercase forms only.
-      usb3: /\busb\s*3\.|\busb 3\b|usb 3\.x|5gbps|10gbps/.test(usb),
-    };
-  });
-}
-
 /**
  * Validates that the products selected for a BOM work together as a signal
  * chain. This is the "what does product A do to product B" layer: a governed
  * profile alone can be perfect, but the BOM can still be broken by mixing
- * NetworkHD generations, pairing a TX with no RX, or sending USB 3.x through
- * a USB 2.0-only path.
+ * NetworkHD generations or pairing a TX with no RX. Reach, power, USB and
+ * port compatibility are checked per route by recommendedConnectionValidation.
  *
  * Results are structured as assurance items (blockers / warnings) so they can
  * be folded into the same release ledger as lifecycle and governed-profile
@@ -312,30 +289,6 @@ export function buildProductChainAssurance(input: ProductChainValidationInput): 
     }
   }
 
-  // USB 3.x bandwidth cannot survive a USB 2.0-only extender. When the
-  // topology requires a USB 3.x service, every governed product on the USB
-  // path must prove USB 3.x.
-  const topology = normaliseProjectTopology(input.topology);
-  const topologyNeedsUsb3 = connectionHasUsb3(topology);
-  const usbGenerations = selectedUsbGenerations(input.products);
-  const usb3Capable = usbGenerations.some((item) => item.usb3);
-  const usb2OnlyExtender = input.products.some((product) => {
-    const profile = profileOf(product.sku);
-    const usb = usbText(profile);
-    const extensionRole = /extender|extension|kvm|usb routing/.test(`${text(profile?.role)} ${text(profile?.productType)} ${transportText(profile)}`);
-    // usbText() is lowercased, so match lowercase forms only.
-    return extensionRole && /\busb\s*2\.0\b|usb2\.0/.test(usb) && !/\busb\s*3\./.test(usb);
-  });
-
-  if ((topologyNeedsUsb3 || usb3Capable) && usb2OnlyExtender) {
-    items.push({
-      id: "chain-usb3-through-usb2-extender",
-      severity: "blocker",
-      domain: "usb",
-      message: "The design requires USB 3.x bandwidth, but a USB 2.0-only extender/extension product is in the BOM. USB 3.x will fall back to USB 2.0 speeds - select a USB 3.x-rated extension path or confirm the fallback is acceptable.",
-    });
-  }
-
   // Signal capability: 4K60 4:4:4 cannot be claimed over an HDBaseT 2.0 /
   // Class B (10.2Gbps) path. The governed transport strings distinguish the
   // classes, so this check is evidence-based rather than a keyword guess.
@@ -356,40 +309,6 @@ export function buildProductChainAssurance(input: ProductChainValidationInput): 
         domain: "signal",
         message: "The requirement asks for 4K60 4:4:4, but the selected HDBaseT path only proves Class B / 10.2Gbps (HDBaseT 2.0). 4K60 4:4:4 needs an 18Gbps-capable path - confirm the resolution/chroma actually required or upgrade the transport.",
       });
-    }
-  }
-
-  const hdbtRuns = topology.connections.filter(({ transport, lengthMetres }) =>
-    (transport === "hdbaset-2" || transport === "hdbaset-3") &&
-    typeof lengthMetres === "number" && Number.isFinite(lengthMetres),
-  );
-  if (hdbtRuns.length) {
-    const skuByDevice = new Map(topology.devices.map(({ id, sku }) => [id, normaliseSku(sku ?? "")]));
-    const hdbtProfiles = input.products
-      .map((product) => ({ sku: rawSku(product), transport: transportText(profileOf(product.sku)) }))
-      .filter((item) => /hdbaset/.test(item.transport));
-    for (const item of hdbtProfiles) {
-      const reachMatch = item.transport.match(/(\d{2,3})m/);
-      if (!reachMatch) continue;
-      const reach = Number(reachMatch[1]);
-      const sku = normaliseSku(item.sku);
-      const longest = Math.max(0, ...hdbtRuns.map((run) => {
-        const from = skuByDevice.get(run.fromDeviceId);
-        const to = skuByDevice.get(run.toDeviceId);
-        // A legacy survey can omit both SKUs. Only infer a match when the BOM
-        // names a single HDBaseT product and there is no other endpoint evidence.
-        const matches = from === sku || to === sku || (!from && !to && hdbtProfiles.length === 1);
-        return matches ? (run.lengthMetres ?? 0) : 0;
-      }));
-      if (longest > reach) {
-        items.push({
-          id: `chain-distance-exceeds-${item.sku}`,
-          severity: "blocker",
-          domain: "signal",
-          sku: item.sku,
-          message: `${item.sku} has a governed HDBaseT reach of ${reach}m, but its recorded HDBaseT run is ${longest}m. Confirm cable grade and distance or select a longer-reach product.`,
-        });
-      }
     }
   }
 

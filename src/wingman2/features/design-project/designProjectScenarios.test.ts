@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { StoredDiscoveryBrief, StoredProject } from "../projects";
 import { clearProductIntelligenceIndexCache } from "../../lib/productIntelligenceIndexCache";

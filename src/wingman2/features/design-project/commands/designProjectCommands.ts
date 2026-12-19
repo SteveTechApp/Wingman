@@ -21,8 +21,6 @@ export function createDesignProjectCommands(context: ProjectCommandContext, life
         proposal: previousProposal ? {
           ...previousProposal,
           designRevision: toStoredDesignProposalRevision(graph),
-          ...(previousProposal.readinessRevision ? { readinessRevision: graph.decision.sourceRevision ?? previousProposal.readinessRevision } : {}),
-          ...(previousProposal.readinessRevision ? { stale: false, staleKinds: undefined, staleReasons: undefined } : {}),
           ...(previousProposal.approvalStatus === "approved" && !approvalStillMatches ? {
             approvalStatus: "draft" as const,
             approvedBy: undefined,
@@ -36,9 +34,6 @@ export function createDesignProjectCommands(context: ProjectCommandContext, life
             submittedAt: undefined,
             submittedRevisionHash: undefined,
             approvalRevision: undefined,
-            stale: false,
-            staleKinds: undefined,
-            staleReasons: undefined,
             approvalComments: "Submission recalled because the design (or its brief / product data) changed.",
           } : {}),
         } : previousProposal,

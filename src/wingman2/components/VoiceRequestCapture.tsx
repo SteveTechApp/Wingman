@@ -236,6 +236,7 @@ export function VoiceRequestCapture({ onTranscript, onBusyChange, disabled = fal
           onChange={e => { chooseFile(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
       <small>Up to 25 MB · Language detected automatically</small>
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- User-uploaded voice notes have no caption track until transcription. */}
       {file && <><strong>{file.name}</strong>{audioUrl && <audio controls src={audioUrl} preload="metadata" aria-label="Voice note playback" />}<button type="button" className="wm-ui-button wm-ui-button-primary" disabled={busy || active || disabled} onClick={() => void transcribe()}>Transcribe voice note</button></>}
       {busy && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => request.current?.abort()}>Cancel transcription</button>}
     </div>

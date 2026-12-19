@@ -55,6 +55,16 @@ Each function owns its follow-up path because the facts that decide fit differ:
 Answers remain optional when the rep does not know. A selected answer can improve
 ranking only when the governed product record contains matching evidence; a
 missing match remains an explicit check rather than a claimed specification.
+When a documented role lists alternatives, competing alternative hints choose
+one winner for both selection and ranking. A full phrase scores higher than a
+token-only match. If positive scores tie, the first declared alternative wins.
+Only that winner receives the hint boost and the matched-hint evidence. A
+requirement that excludes Dante overrides competing hints and picks the role's
+declared non-Dante baseline alternative, or keeps the preferred product when
+the role declares none, with no positive matched-hint claim.
+If no hint matches, the preferred product stays selected. An answer that
+contains only an alternative hint can establish its documented combination in
+ranking; incidental hint wording in a longer answer does not.
 Explicit processor requirements and output counts are eligibility checks: a
 general video-wall feature does not establish an LED processor, and a matrix's
 output count must meet the selected display range before it can be recommended.

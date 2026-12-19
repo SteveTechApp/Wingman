@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-18T20:03:34.232Z",
+  "updatedAt": "2026-12-19T16:53:00.000Z",
   "tolerancePct": 5,
   "rule": "Current measured sizes become the maximum allowed. Future changes must not grow a tracked artefact beyond its limit (plus tolerancePct). Lower limits as the refactor lands; raising one is a reviewed exception (see docs/SIZE_BUDGETS.md).",
   "limits": {
     "chunk:project-core": 148,
     "chunk:compare-engine": 157975,
-    "chunk:competitor-registry": 85554,
+    "chunk:competitor-registry": 53667,
     "chunk:project-workflow": 273942,
-    "initial:js": 461994,
+    "initial:js": 298353,
     "total:js": 7772227,
     "total:css": 828132,
     "source:style-stack-css": 431

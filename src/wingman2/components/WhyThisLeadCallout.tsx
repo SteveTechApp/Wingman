@@ -1,4 +1,5 @@
 import type { LeadRankingExplanation } from "../lib/leadRankingExplanation";
+import { affirmativeRequirementLabels } from "../lib/solutionKeywordMatching";
 
 export function WhyThisLeadCallout({
   explanation,
@@ -11,9 +12,16 @@ export function WhyThisLeadCallout({
 }) {
   const compact = variant === "recommendation";
   const answersLabel = compact ? "Room answers" : "Your answers";
-  const matchedAnswers = explanation.matchedAnswers ?? (explanation.answersMatchCombination ? explanation.answers : []);
-  const shownAnswers = explanation.raisedByCombination ? matchedAnswers : explanation.answers;
-  const matchedTerms = explanation.matchedTerms ?? [];
+  const answers = affirmativeRequirementLabels(explanation.answers ?? []);
+  const matchedAnswers = affirmativeRequirementLabels(explanation.matchedAnswers ?? [])
+    .filter((answer) => answers.some((entry) => entry.toLowerCase() === answer.toLowerCase()));
+  const claimCombination = Boolean(
+    explanation.raisedByCombination
+    && explanation.answersMatchCombination
+    && explanation.combinationTitle
+    && matchedAnswers.length,
+  );
+  const shownAnswers = claimCombination ? matchedAnswers : answers;
   const answersPrefix = shownAnswers.length
     ? `${answersLabel} (${shownAnswers.join("; ")}) `
     : "";
@@ -28,19 +36,17 @@ export function WhyThisLeadCallout({
     >
       <strong className={compact ? "text-sm" : undefined}>Why this lead</strong>
       <p className="wm-ui-copy m-0">
-        {explanation.raisedByCombination && explanation.combinationTitle ? (
-          explanation.answersMatchCombination && shownAnswers.length ? (
-            <>{answersPrefix}match the documented combination <strong className="font-bold">{explanation.combinationTitle}</strong>.</>
-          ) : matchedTerms.length ? (
-            <>The documented combination <strong className="font-bold">{explanation.combinationTitle}</strong> matched these requirement terms: {matchedTerms.join(", ")}.</>
-          ) : (
-            <>The documented combination <strong className="font-bold">{explanation.combinationTitle}</strong> raised this product.</>
-          )
+        {claimCombination && explanation.combinationTitle ? (
+          <>{answersPrefix}match the documented combination <strong className="font-bold">{explanation.combinationTitle}</strong>.</>
+        ) : shownAnswers.length ? (
+          <>{answersPrefix}match this product’s evidence best.</>
+        ) : explanation.evidence ? (
+          <>This product has the closest matching product evidence.</>
         ) : (
-          <>{answersPrefix}{shownAnswers.length ? "match" : "The answers provided match"} this product’s evidence best.</>
+          <>This product is the closest eligible match.</>
         )}
       </p>
-      {!explanation.raisedByCombination && explanation.evidence ? (
+      {explanation.evidence ? (
         <p className="wm-ui-copy m-0">
           <strong className="font-bold">Product evidence:</strong> {explanation.evidence}
         </p>

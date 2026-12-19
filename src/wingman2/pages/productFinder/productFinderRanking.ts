@@ -6,7 +6,6 @@ import { getFinderWorkflowQuestions, isFinderStrictWorkflowOption, isSplitterWor
 import { supportsFinderFeature } from "./productFinderFeatures";
 import { matrixTransportFit, readMatrixCount } from "./productFinderMatrix";
 import { readSplitterCapabilities, selectedSplitterRequirements, type SplitterAnswers } from "./productFinderSplitter";
-import { affirmativeRequirementText } from "../../lib/solutionKeywordMatching";
 import { solutionRankingInfluence, weightedSolutionRankingBoost, type SolutionRankingInfluence } from "../../lib/wyrestormSolutionKnowledge";
 
 export type FinderNeed = "present" | "extend" | "duplicate" | "matrix" | "network" | "camera" | "wall" | "sound" | "usb" | "control" | "not-sure";
@@ -63,6 +62,13 @@ export const finderConnectionLabels: Record<FinderConnection, string> = {
   dante: "Dante / AES67",
   poe: "PoE (Ethernet power)",
   control: "RS-232 / control",
+};
+
+// Keep the declared hint wording for ranking; display reasons still use the
+// full UI labels above.
+const finderConnectionHintLabels: Record<FinderConnection, string> = {
+  ...finderConnectionLabels,
+  fibre: "fibre",
 };
 
 export type RankedFinderProduct = ProductSelectorDecision & {
@@ -266,14 +272,25 @@ export function rankProductFinderPool(
   const cableReach = exactRun === undefined
     ? selectedWorkflowOptions.find((option) => option.cableReach)?.cableReach
     : { metres: exactRun };
-  const rankingText = affirmativeRequirementText([
-    need,
-    ...selectedWorkflowOptions.flatMap((option) => [option.label, option.detail]),
-    ...connections.map((connection) => finderConnectionLabels[connection]),
+  const hintLabels = [
+    ...selectedWorkflowOptions.map((option) => option.cableReach && !option.cableReach.exclusive
+      ? option.label.replace(/^Up to\s+/i, "").trim()
+      : option.label),
+    ...connections.map((connection) => finderConnectionHintLabels[connection]),
     ...splitterRequirements.map((requirement) => requirement.label),
-    ...Object.values(featureAnswers),
-  ]);
-  const solutionInfluence = solutionRankingInfluence(rankingText);
+    ...Object.values(featureAnswers).flatMap((value) => Array.isArray(value) ? value : [value])
+      .map((value) => String(value ?? "").trim()),
+  ].filter(Boolean);
+  // Keep negative answer wording for conflict detection, but let the shared
+  // ranking resolver filter it out of keyword and hint evidence. Upper-bound
+  // distance labels use only their range hint; lower bounds keep their words
+  // so "More than 100 m" cannot claim a 100 m hint.
+  const rawHintText = hintLabels.join(", ");
+  const rawRankingText = [need, rawHintText].filter(Boolean).join(", ");
+  const solutionInfluence = solutionRankingInfluence(rawRankingText, undefined, {
+    hintText: rawHintText,
+    hintTexts: hintLabels,
+  });
   return products
     .filter((decision) => decision.eligible && !["accessory", "software"].includes(decision.profile.productRole))
     .flatMap((decision) => {
@@ -352,7 +369,9 @@ export function rankProductFinderPool(
         + weightedSolutionRankingBoost(solutionInfluence, decision.sku, "productFinder");
       const finderReasons = Array.from(new Set([
         ...(needMatch ? [`Matches the requested function: ${needMatch}.`] : []),
-        ...(influence ? [`Matches documented combination: ${influence.combinationTitle}.`] : []),
+        ...(influence && (influence.matchedTerms.length || influence.matchedHints.length)
+          ? [`Matches documented combination: ${influence.combinationTitle}.`]
+          : []),
         ...(extension ? [extension.description] : []),
         ...(presentation ? [presentation.description] : []),
         ...workflowMatches.slice(0, 2).map((option) => `Product information supports: ${option.label}.`),

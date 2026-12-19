@@ -15,7 +15,6 @@ import {
   SUPPORT_ONLY_LEAD_BLOCKER,
   type CompareEligibilityResult,
   type CompareIntentKind,
-  type LooseMatch,
   type LooseRecord,
 } from "./compareEligibilityTypes";
 

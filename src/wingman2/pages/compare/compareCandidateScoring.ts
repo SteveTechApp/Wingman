@@ -1,4 +1,5 @@
 import type { ScoredCandidate, Verdict, WyreStormProduct } from "../../features/compare";
+import { buildRaiseVerdict } from "../../lib/compareVerdictGuidance";
 import { uniqueSkuOptions } from "./textTokens";
 import { compareSkuKey } from "./compareProductTaxonomy";
 import {
@@ -36,6 +37,18 @@ import type { CompetitorProfile } from "./compareTypes";
  * returned without it, and `rigorousMatchToCandidate` applies it to an engine
  * match for the same reason.
  */
+
+const LEGACY_GOOD_MATCH_SCORE = 72;
+const LEGACY_PARTIAL_MATCH_SCORE = 42;
+
+/** Legacy keyword-score verdict, used only to shape pre-classification candidates. */
+export function legacyVerdictForScore(score: number): Verdict {
+  return score >= LEGACY_GOOD_MATCH_SCORE
+    ? "GOOD MATCH"
+    : score >= LEGACY_PARTIAL_MATCH_SCORE
+      ? "PARTIAL MATCH"
+      : "NO MATCH";
+}
 
 export function applyCompareEquivalenceGuards(candidate: ScoredCandidate, profile?: CompetitorProfile): ScoredCandidate {
   if (!profile) return candidate;
@@ -465,27 +478,25 @@ export function scoreProduct(profile: CompetitorProfile, product: WyreStormProdu
   }
 
   const boundedScore = competitorClassUnknown ? Math.min(38, Math.max(0, score)) : Math.max(0, Math.min(100, score));
-  const verdict: Verdict = boundedScore >= 72 ? "GOOD MATCH" : boundedScore >= 42 ? "PARTIAL MATCH" : "NO MATCH";
+  const verdict: Verdict = legacyVerdictForScore(boundedScore);
   const requiredDependencies = candidateRequiredDependencies(product, profile);
-  const raiseVerdict = verdict === "GOOD MATCH"
-    ? []
-    : uniqueSkuOptions([
-        ...blockers.slice(0, 2).map((item) => `Resolve this blocking difference: ${item}`),
-        ...gaps.slice(0, 2).map((item) => `Resolve or explain this difference: ${item}`),
-        ...checks.slice(0, 2).map((item) => `Confirm: ${item}`),
-        ...unknowns.slice(0, 2).map((item) => `Confirm: ${item}`),
-      ]).slice(0, 4);
-  const effectiveRaiseVerdict = raiseVerdict.length
-    ? raiseVerdict
-    : verdict === "GOOD MATCH"
-      ? []
-      : ["Resolve the remaining differences before treating this as a like-for-like match."];
+  const raiseVerdict = buildRaiseVerdict({
+    outcome: verdict === "GOOD MATCH" ? "GOOD MATCH" : blockers.length > 0 ? "NO MATCH" : "VERIFY",
+    blockers,
+    gaps,
+    verify: [...checks, ...unknowns],
+    requirements: [],
+    confidence: boundedScore,
+    competitorTrusted: true,
+    competitorFamilyRuleComplete: false,
+    usableWyrestorm: true,
+  });
 
   const candidate = applyCompareEquivalenceGuards({
     product,
     score: boundedScore,
     verdict,
-    raiseVerdict: effectiveRaiseVerdict,
+    raiseVerdict,
     matched: uniqueSkuOptions(matched),
     checks: uniqueSkuOptions(checks),
     gaps: uniqueSkuOptions(gaps),

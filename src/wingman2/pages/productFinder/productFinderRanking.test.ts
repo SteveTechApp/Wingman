@@ -195,6 +195,77 @@ describe("Product Finder with the shipped catalogue summary", () => {
     expect(dante[0].finderScore).toBe(dante[1].finderScore + 8);
   });
 
+  it.each([
+    {
+      label: "sound feature answer AES67",
+      need: "sound" as FinderNeed,
+      connections: [] as FinderConnection[],
+      workflowAnswers: {} as Record<string, string>,
+      featureAnswers: { "audio-output": ["AES67"] } as Record<string, string[]>,
+      answerText: "AES67",
+      lead: "AMP-260-DNT",
+      combinationId: "room-dante-amplification",
+      title: "Room audio amplification with AMP-2120 or AMP-260-DNT",
+      hints: ["aes67"],
+    },
+    {
+      label: "network feature answer Fibre SFP / SFP+",
+      need: "network" as FinderNeed,
+      connections: [] as FinderConnection[],
+      workflowAnswers: {} as Record<string, string>,
+      featureAnswers: { "network-media": ["Fibre SFP / SFP+"] } as Record<string, string[]>,
+      answerText: "Fibre SFP / SFP+",
+      lead: "NHD-600-TRXF",
+      combinationId: "nhd-600-sdvoe",
+      title: "NetworkHD 600 10GbE SDVoE, multiview and video wall",
+      hints: ["fibre", "sfp"],
+    },
+    {
+      label: "extend workflow answers HDMI video only and Up to 70 m",
+      need: "extend" as FinderNeed,
+      connections: [] as FinderConnection[],
+      workflowAnswers: { "extend-signal": "extend-video", "extend-distance": "extend-70" },
+      featureAnswers: {} as Record<string, string[]>,
+      answerText: "HDMI video only, Up to 70 m",
+      lead: "EX-70-H2",
+      combinationId: "long-run-hdmi-extender",
+      title: "Long-run HDMI extension with EX extender sets",
+      hints: ["70 m"],
+    },
+    {
+      label: "extend connection priority Fibre / optical",
+      need: "extend" as FinderNeed,
+      connections: ["fibre"] as FinderConnection[],
+      workflowAnswers: {} as Record<string, string>,
+      featureAnswers: {} as Record<string, string[]>,
+      answerText: "Fibre / optical",
+      lead: "EXF-300-H2",
+      combinationId: "long-run-hdmi-extender",
+      title: "Long-run HDMI extension with EX extender sets",
+      hints: ["fibre"],
+    },
+  ])("ranks real Product Finder answer text with only an alternative hint: $label", (row) => {
+    const ranked = rankProductFinderPool(
+      decisions,
+      row.need,
+      row.connections,
+      row.workflowAnswers,
+      {},
+      row.featureAnswers,
+    );
+    const lead = ranked[0]!;
+    expect(lead.sku, row.label).toBe(row.lead);
+    expect(lead.solutionInfluence, row.label).toMatchObject({
+      combinationId: row.combinationId,
+      combinationTitle: row.title,
+      matchedTerms: [],
+      matchedHints: row.hints,
+    });
+    expect(row.answerText, row.label).not.toContain(row.title);
+    expect(lead.finderScore, row.label).toBeGreaterThan(ranked[1]?.finderScore ?? -Infinity);
+    expect(lead.finderReasons, row.label).toContain(`Matches documented combination: ${row.title}.`);
+  });
+
   it("does not let negative or unconfirmed structured answers raise a Dante alternative", () => {
     const amp = decisions.find(({ sku }) => sku === "AMP-2120")!;
     const preferred: typeof amp = { ...amp, profile: { ...amp.profile, productRole: "primary" } };
@@ -217,6 +288,27 @@ describe("Product Finder with the shipped catalogue summary", () => {
     }, {}, { "extension-cable": ["no-dante"] });
     expect(negated.map(({ sku }) => sku)).toEqual(["AMP-2120", "AMP-260-DNT"]);
     expect(negated[0].solutionInfluence?.matchedHints).toEqual([]);
+
+    const outOfScope = rankProductFinderPool([preferred, alternative], "sound", [], {
+      "audio-function": "audio-amplify",
+    }, {}, { "extension-cable": ["Dante by others", "AES67 out of scope"] });
+    expect(outOfScope.map(({ sku }) => sku)).toEqual(["AMP-2120", "AMP-260-DNT"]);
+    expect(outOfScope[0].solutionInfluence?.matchedHints).toEqual([]);
+    expect(outOfScope[0].solutionInfluence?.matchedTerms.some((term) => /dante|aes67/i.test(term))).toBe(false);
+    expect(outOfScope[0].finderReasons.join(" ")).not.toMatch(/Dante|AES67/i);
+
+    const conflictAnswers = {
+      "audio-function": "audio-amplify",
+      "audio-transport": "audio-dante",
+    };
+    const conflicting = rankProductFinderPool([preferred, alternative], "sound", [], conflictAnswers, {}, { "extension-cable": ["no-dante"] });
+    const reversedConflict = rankProductFinderPool([alternative, preferred], "sound", [], conflictAnswers, {}, { "extension-cable": ["no-dante"] });
+    expect(conflicting.map(({ sku }) => sku)).toEqual(["AMP-2120", "AMP-260-DNT"]);
+    expect(reversedConflict.map(({ sku }) => sku)).toEqual(["AMP-2120", "AMP-260-DNT"]);
+    expect(conflicting[0].solutionInfluence?.boost ?? 0).toBeGreaterThan(conflicting[1].solutionInfluence?.boost ?? 0);
+    expect(conflicting[0].solutionInfluence?.matchedHints).toEqual([]);
+    expect(conflicting[0].solutionInfluence?.matchedTerms.some((term) => /dante|aes67/i.test(term))).toBe(false);
+    expect(conflicting[1].solutionInfluence?.matchedTerms.some((term) => /dante|aes67/i.test(term))).toBe(false);
   });
 });
 

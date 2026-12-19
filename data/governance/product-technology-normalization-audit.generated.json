@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T06:45:36.271Z",
+  "generatedAt": "2026-12-19T15:00:36.294Z",
   "sources": {
     "competitor": "data/catalog/competitor-products.generated.json",
     "wyrestorm": "public/product-intelligence-summary.json + product-intelligence-details"
   },
   "totals": {
-    "records": 701,
-    "competitorRecords": 354,
+    "records": 700,
+    "competitorRecords": 353,
     "wyrestormRecords": 347,
     "normalizedByGovernedRule": 73,
     "canonicalTransportKnown": 103,
@@ -81,7 +81,7 @@
     },
     {
       "manufacturer": "Blustream",
-      "products": 25,
+      "products": 24,
       "normalized": 0,
       "canonicalTransportKnown": 0,
       "networkClassKnown": 0,

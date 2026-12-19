@@ -153,6 +153,28 @@ export function evaluateSavedRevision(
   return { stale: kinds.length > 0, kinds, reasons, saved: normalized, current };
 }
 
+/** True when a saved lock is absent (legacy) or still matches the project inputs. */
+export function savedRevisionIsCurrent(
+  saved: ResultRevisionLock | null | undefined,
+  brief: StoredProject["discoveryBrief"] | null | undefined,
+  project?: Pick<StoredProject, "requirements" | "productSelections"> | null,
+): boolean {
+  if (!normalizeResultRevisionLock(saved)) return true;
+  return !evaluateSavedRevision(saved, currentResultRevision(brief, project)).stale;
+}
+
+/** True when saved recommendation evidence carries a stale flag or its lock drifted. */
+export function recommendationEvidenceIsStale(
+  evidence: Pick<NonNullable<StoredProject["recommendationEvidence"]>, "inputRevision" | "stale"> | null | undefined,
+  brief: StoredProject["discoveryBrief"] | null | undefined,
+  project?: Pick<StoredProject, "requirements" | "productSelections"> | null,
+): boolean {
+  if (!evidence) return false;
+  if (evidence.stale) return true;
+  if (!normalizeResultRevisionLock(evidence.inputRevision)) return false;
+  return !savedRevisionIsCurrent(evidence.inputRevision, brief, project);
+}
+
 function unique<T>(values: T[]): T[] {
   return Array.from(new Set(values));
 }
@@ -167,9 +189,9 @@ export function markProjectResultStaleness(project: StoredProject): StoredProjec
   const current = currentResultRevision(project.discoveryBrief, project);
   let nextProject = project;
 
-  if (project.recommendationEvidence?.inputRevision) {
-    const evaluation = evaluateSavedRevision(project.recommendationEvidence.inputRevision, current);
-    const evidence = project.recommendationEvidence;
+  const evidence = project.recommendationEvidence;
+  if (evidence && normalizeResultRevisionLock(evidence.inputRevision)) {
+    const evaluation = evaluateSavedRevision(evidence.inputRevision, current);
     nextProject = {
       ...nextProject,
       recommendationEvidence: {
@@ -184,7 +206,7 @@ export function markProjectResultStaleness(project: StoredProject): StoredProjec
   // Discovery saves evidence on the brief itself; expire it too so the brief
   // panel and any downstream reader cannot present an old recommendation as current.
   const briefEvidence = project.discoveryBrief?.recommendationEvidence;
-  if (project.discoveryBrief && briefEvidence?.inputRevision) {
+  if (project.discoveryBrief && briefEvidence && normalizeResultRevisionLock(briefEvidence.inputRevision)) {
     const evaluation = evaluateSavedRevision(briefEvidence.inputRevision, current);
     nextProject = {
       ...nextProject,
@@ -205,19 +227,30 @@ export function markProjectResultStaleness(project: StoredProject): StoredProjec
     const readinessEvaluation = proposal.readinessRevision
       ? evaluateSavedRevision(proposal.readinessRevision, current)
       : null;
+    const designRevisionEvaluation = proposal.designRevision?.sourceRevision
+      ? evaluateSavedRevision(proposal.designRevision.sourceRevision, current)
+      : null;
     const approvalSaved = proposal.approvalRevision ?? proposal.designRevision?.sourceRevision ?? proposal.readinessRevision;
     const approvalEvaluation = approvalSaved ? evaluateSavedRevision(approvalSaved, current) : null;
-    const approvalExpired = Boolean(approvalEvaluation?.stale
-      && (proposal.approvalStatus === "approved" || proposal.approvalStatus === "pending"));
-    const stale = Boolean(readinessEvaluation?.stale) || approvalExpired;
-    const kinds = unique<RevisionDriftKind>([
-      ...(readinessEvaluation?.stale ? readinessEvaluation.kinds : []),
-      ...(approvalExpired && approvalEvaluation ? approvalEvaluation.kinds : []),
-    ]);
+    const approvalLocks = [
+      proposal.approvalRevision ? evaluateSavedRevision(proposal.approvalRevision, current) : null,
+      designRevisionEvaluation,
+      readinessEvaluation,
+    ].filter((evaluation): evaluation is RevisionEvaluation => Boolean(evaluation));
+    const approvalPending = proposal.approvalStatus === "approved" || proposal.approvalStatus === "pending";
+    const approvalExpired = approvalPending && approvalLocks.some((evaluation) => evaluation.stale);
+    const staleEvaluations = [
+      readinessEvaluation,
+      designRevisionEvaluation,
+      approvalExpired ? approvalEvaluation : null,
+    ].filter((evaluation): evaluation is RevisionEvaluation => Boolean(evaluation?.stale));
+    const stale = staleEvaluations.length > 0;
+    const kinds = unique<RevisionDriftKind>(staleEvaluations.flatMap((evaluation) => evaluation.kinds));
     const reasons = unique([
-      ...(readinessEvaluation?.stale ? readinessEvaluation.reasons : []),
+      ...staleEvaluations.flatMap((evaluation) => evaluation.reasons),
       ...(approvalExpired ? ["Approval expired because the Discovery brief or governed product data changed. Refresh the design and submit it again."] : []),
     ]);
+    const legacyStale = Boolean(proposal.stale && !proposal.readinessRevision && !proposal.designRevision?.sourceRevision);
 
     if (approvalExpired) {
       nextProject = {
@@ -238,15 +271,23 @@ export function markProjectResultStaleness(project: StoredProject): StoredProjec
           staleReasons: reasons,
         },
       };
-    } else if (readinessEvaluation) {
-      const nextProposalStale = readinessEvaluation.stale || Boolean(proposal.stale && !proposal.readinessRevision);
+    } else if (readinessEvaluation || designRevisionEvaluation || legacyStale) {
+      const nextProposalStale = stale || legacyStale;
+      const nextKinds = unique<RevisionDriftKind>([
+        ...kinds,
+        ...(nextProposalStale && !stale ? (proposal.staleKinds ?? []) : []),
+      ]);
+      const nextReasons = unique([
+        ...reasons,
+        ...(nextProposalStale && !stale ? (proposal.staleReasons ?? []) : []),
+      ]);
       nextProject = {
         ...nextProject,
         proposal: {
           ...proposal,
           stale: nextProposalStale,
-          staleKinds: nextProposalStale ? kinds : undefined,
-          staleReasons: nextProposalStale ? reasons : undefined,
+          staleKinds: nextProposalStale ? (nextKinds.length ? nextKinds : kinds) : undefined,
+          staleReasons: nextProposalStale ? (nextReasons.length ? nextReasons : reasons) : undefined,
         },
       };
     }

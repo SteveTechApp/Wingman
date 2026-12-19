@@ -1,5 +1,4 @@
-import { PagedItems } from "../components/PagedItems";
-import { ArrowRight, FileSearch, FileText } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { lazy, Suspense, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -35,19 +34,6 @@ export type HubAction = {
   linkLabel?: string;
   art?: HubCardArtKind;
   routeKey: WingmanRouteKey;
-};
-
-type HubPageProps = {
-  eyebrow: string;
-  title: string;
-  intent: string;
-  primaryActions: HubAction[];
-  secondaryActions?: HubAction[];
-  heroIcon: LucideIcon;
-  accent: PolishAccent;
-  tip: string;
-  workflowId?: CanonicalWorkflowId;
-  entryRoute?: WingmanRouteKey;
 };
 
 type RouteActionOptions = {
@@ -123,61 +109,6 @@ export function HubCard({ item, workflowId }: { item: HubAction; workflowId?: Ca
         {item.art ? <HubCardArt kind={item.art} /> : <Icon />}
       </span>
     </Link>
-  );
-}
-
-function HubPage({
-  eyebrow: _eyebrow,
-  title,
-  intent,
-  primaryActions,
-  secondaryActions = [],
-  heroIcon: HeroIcon,
-  accent,
-  tip,
-  workflowId,
-  entryRoute,
-}: HubPageProps) {
-  const actions = [...primaryActions, ...secondaryActions];
-
-  useEffect(() => {
-    installWorkflowAbandonmentTracking();
-    if (workflowId && entryRoute) {
-      workflowTelemetry.start(workflowId, { entryRoute });
-    }
-  }, [entryRoute, workflowId]);
-
-  return (
-    <main
-      data-wingman-page="true"
-      data-wingman-page-key={title}
-      className="wm-sh-page wm-polish-shell"
-    >
-      <section
-        className={`wm-sh-page-hero wm-polish-hero wm-polish-${accent}`}
-        aria-labelledby="wingman-navhub-title"
-      >
-        <span className="wm-polish-hero-icon" aria-hidden="true">
-          <HeroIcon />
-        </span>
-
-        <div className="wm-polish-hero-copy">
-          
-          <h1 id="wingman-navhub-title">{title}</h1>
-          <p>{intent}</p>
-        </div>
-      </section>
-
-      <section className="wm-sh-page-section" aria-label={`${title} actions`}>
-        <PagedItems items={actions} pageSize={4} resetKey={title}>{(pageItems) => (<div className="wm-sh-card-grid wm-polish-grid">
-          {pageItems.map((item) => (
-            <HubCard key={item.title} item={item} workflowId={workflowId} />
-          ))}
-        </div>)}</PagedItems>
-
-        <details><summary>Help choosing a tool</summary><p>{tip}</p></details>
-      </section>
-    </main>
   );
 }
 

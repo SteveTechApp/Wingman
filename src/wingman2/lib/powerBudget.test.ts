@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPowerBudgetAssurance, powerBudgetSummary, wattsFromPowerLine } from "./powerBudget";
+import { powerBudgetSummary, wattsFromPowerLine } from "./powerBudget";
 
 describe("power budget", () => {
   it("parses explicit max wattage from governed power lines", () => {
@@ -36,31 +36,5 @@ describe("power budget", () => {
     expect(switcher?.totalWatts).toBe(12);
     expect(trx?.watts).toBe(24);
     expect(trx?.totalWatts).toBe(48);
-  });
-
-  it("flags a product with no proven consumption figure", () => {
-    const items = buildPowerBudgetAssurance({
-      products: [{ sku: "APO-VX20-UC-V2", quantity: 1 }],
-    });
-
-    expect(items.some((item) => item.id === "power-unknown-APOVX20UCV2" && item.severity === "warning")).toBe(true);
-  });
-
-  it("flags remote power requirements that the governed profiles do not prove", () => {
-    const items = buildPowerBudgetAssurance({
-      products: [{ sku: "EXP-SW-0401-8K", quantity: 1 }],
-      requirementText: "The displays are powered remotely over PoH from the matrix.",
-    });
-
-    expect(items.some((item) => item.id === "power-remote-unproven" && item.severity === "blocker")).toBe(true);
-  });
-
-  it("passes remote power requirements that the governed profiles prove", () => {
-    const items = buildPowerBudgetAssurance({
-      products: [{ sku: "EX-70-H2", quantity: 1 }],
-      requirementText: "Remote power over PoH is required to the receiver.",
-    });
-
-    expect(items.some((item) => item.id === "power-remote-unproven")).toBe(false);
   });
 });

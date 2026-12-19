@@ -2,6 +2,14 @@ import { useEffect, useMemo } from "react";
 import { updateStoredProject } from "../../features/projects";
 import type { StoredProject } from "../../features/projects/model/projectTypes";
 import { buildRecommendationEvidence } from "../../lib/recommendationEvidence";
+import { recommendationEvidenceIsStale } from "../../lib/resultRevisionLock";
+
+function savedEvidenceIsStale(
+  evidence: StoredProject["recommendationEvidence"] | null,
+  project: StoredProject,
+): boolean {
+  return recommendationEvidenceIsStale(evidence, project.discoveryBrief, project);
+}
 
 /** Keeps project recommendation evidence current and replaces stale saved copies. */
 export function useProjectRecommendationEvidence(project: StoredProject | null) {
@@ -10,7 +18,9 @@ export function useProjectRecommendationEvidence(project: StoredProject | null) 
     : null;
   const recommendationEvidence = useMemo(() => {
     if (!project) return null;
-    if (savedRecommendationEvidence && !savedRecommendationEvidence.stale) return savedRecommendationEvidence;
+    if (savedRecommendationEvidence && !savedEvidenceIsStale(savedRecommendationEvidence, project)) {
+      return savedRecommendationEvidence;
+    }
     return buildRecommendationEvidence({
       source: savedRecommendationEvidence?.source ?? "Project Detail",
       project,
@@ -25,13 +35,14 @@ export function useProjectRecommendationEvidence(project: StoredProject | null) 
   // explaining an old answer or an old SKU record.
   useEffect(() => {
     if (!project || !recommendationEvidence) return;
-    const briefStale = Boolean(project.discoveryBrief?.recommendationEvidence?.stale);
-    const projectStale = Boolean(project.recommendationEvidence?.stale);
+    const briefEvidence = project.discoveryBrief?.recommendationEvidence ?? null;
+    const briefStale = savedEvidenceIsStale(briefEvidence, project);
+    const projectStale = savedEvidenceIsStale(project.recommendationEvidence ?? null, project);
     if (!briefStale && !projectStale) return;
     updateStoredProject(project.id, (current) => ({
       ...current,
       recommendationEvidence,
-      discoveryBrief: current.discoveryBrief && current.discoveryBrief.recommendationEvidence?.stale
+      discoveryBrief: current.discoveryBrief && briefStale
         ? {
             ...current.discoveryBrief,
             recommendationEvidence,

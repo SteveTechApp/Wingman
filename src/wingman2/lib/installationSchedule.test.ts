@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   buildInstallationSchedule,
-  installationLineId,
 } from "./installationSchedule";
 import { defaultWallRequirements, type WallRequirements } from "./videowallOptions";
 
