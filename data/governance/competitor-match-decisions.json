@@ -1766,7 +1766,7 @@
         "control": "TCP/IP / RS-232 / USB / Web UI",
         "dependencies": [],
         "notes": [
-          "Official Atlona Omega matrix-switcher page. | data/product-intelligence-db.json#3 merged into deployed competitor catalog. | data/product-intelligence-db.json#4 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Atlona Omega is a presentation and collaboration switching family built around HDMI, USB-C, HDBaseT, and USB room workflows. | Compare Omega switchers against presentation switchers and collaboration appliances, not plain HDMI matrices or wall processors. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OME-MS52W product page: 5-input Omega presentation switcher, USB-C/DisplayPort/wireless, dual HDMI + HDBaseT out. | Verified Atlona’s current Omega product guide: 5x2 HDMI/USB-C/DisplayPort/wireless matrix, one local HDMI output and one HDBaseT output, native wireless casting, USB host switching and HDBaseT extension. https://ts.atlona.com/omega-4k-hdbaset-collaboration/"
+          "Official Atlona Omega matrix-switcher page. | data/product-intelligence-db.json#3 merged into deployed competitor catalog. | data/product-intelligence-db.json#4 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Atlona Omega is a presentation and collaboration switching family built around HDMI, USB-C, HDBaseT, and USB room workflows. | Compare Omega switchers against presentation switchers and collaboration appliances, not plain HDMI matrices or wall processors. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OME-MS52W product page: 5-input Omega presentation switcher, USB-C/DisplayPort/wireless, dual HDMI + HDBaseT out. | Verified Atlona’s current official AT-OME-MS52W product page: 5x2 HDMI/USB-C/DisplayPort/wireless matrix, one local HDMI output and one HDBaseT output, native wireless casting, USB host switching and HDBaseT extension. https://ts.atlona.com/product/ome-ms52w/"
         ]
       },
       "wyrestormSku": null,
@@ -1780,12 +1780,12 @@
       "quoteBlockers": [],
       "evidence": [
         {
-          "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/",
+          "sourceUrl": "https://ts.atlona.com/product/ome-ms52w/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
+          "checkedAt": "2026-12-19T21:49:17.000Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required. Pending evidence URL replaced 2026-12-19 with the live official Atlona AT-OME-MS52W product page (https://ts.atlona.com/product/ome-ms52w/); decision remains pending review."
         }
       ],
       "engineSnapshot": {
@@ -1798,7 +1798,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-19T21:49:17.000Z"
     },
     {
       "id": "atlona-AT-OME-PS62-review-required",

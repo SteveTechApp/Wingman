@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T23:01:39.272Z",
+  "generatedAt": "2026-12-19T23:17:11.833Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -647,13 +647,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/",
+            "sourceUrl": "https://ts.atlona.com/product/ome-ms52w/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/",
+      "sourceUrl": "https://ts.atlona.com/product/ome-ms52w/",
       "routedInputs": 5,
       "routedOutputs": 2,
       "routedInputCount": 5,
