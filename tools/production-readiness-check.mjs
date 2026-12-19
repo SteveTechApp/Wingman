@@ -98,7 +98,13 @@ if (!guruDrawerSource.includes("VITE_WINGMAN_ENABLE_GURU_EXTERNAL_LOOKUP")) {
   errors.push("Guru external lookup privacy flag is missing.");
 }
 
+// The workflow state and save commands live in the extracted Project Workspace
+// module; data/projectStore.ts is the compatibility facade pages still import.
 const projectStoreSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "features", "projects", "useProjects.ts"),
+  "utf8",
+);
+const projectStoreFacadeSource = readFileSync(
   path.join(projectRoot, "src", "wingman2", "data", "projectStore.ts"),
   "utf8",
 );
@@ -121,6 +127,12 @@ for (const marker of [
     errors.push(`Project workflow store marker is missing: ${marker}.`);
   }
 }
+if (
+  !projectStoreFacadeSource.includes('export * from "../features/projects"') ||
+  !projectStoreFacadeSource.includes('from "../features/projects/useProjects"')
+) {
+  errors.push("Project store compatibility facade no longer re-exports the Project Workspace module.");
+}
 for (const marker of ["StoredRequirementRecord", "StoredRecommendationFeedback"]) {
   if (!projectModelSource.includes(marker)) {
     errors.push(`Project workflow model marker is missing: ${marker}.`);
@@ -132,7 +144,13 @@ const documentExtractSource = readFileSync(
   "utf8",
 );
 
-if (!documentExtractSource.includes("mammoth/mammoth.browser") || !documentExtractSource.includes("pdfjs-dist/legacy/build/pdf.mjs")) {
+if (
+  !documentExtractSource.includes("pdfjs-dist/build/pdf.mjs") ||
+  !documentExtractSource.includes("pdfjs-dist/build/pdf.worker.mjs?url") ||
+  !documentExtractSource.includes("jszip") ||
+  !documentExtractSource.includes("word/document.xml") ||
+  !documentExtractSource.includes("extractDocumentText")
+) {
   errors.push("Browser-side PDF/DOCX document extraction wiring is missing.");
 }
 
@@ -186,14 +204,24 @@ for (const marker of [
   }
 }
 
-// ProposalPage.tsx is a thin route wrapper; the real proposal UI (including
-// recommendation feedback capture) lives in ProposalCompletionWizard.tsx.
+// ProposalPage.tsx is a thin route wrapper; ProposalCompletionWizard.tsx owns
+// the feedback handler and passes it to ProposalCompletionWizardView.tsx, where
+// the Recommendation feedback controls render.
 const proposalWizardSource = readFileSync(
   path.join(projectRoot, "src", "wingman2", "components", "ProposalCompletionWizard.tsx"),
   "utf8",
 );
+const proposalWizardViewSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "components", "ProposalCompletionWizardView.tsx"),
+  "utf8",
+);
 
-if (!proposalWizardSource.includes("saveRecommendationFeedback") || !proposalWizardSource.includes("Recommendation feedback")) {
+if (
+  !proposalWizardSource.includes("saveRecommendationFeedback") ||
+  !proposalWizardSource.includes("submitRecommendationFeedback") ||
+  !proposalWizardViewSource.includes("submitRecommendationFeedback") ||
+  !proposalWizardViewSource.includes("Recommendation feedback")
+) {
   errors.push("Recommendation feedback capture is missing from Proposal.");
 }
 
@@ -205,27 +233,81 @@ const templateReviewPageSource = readFileSync(
   path.join(projectRoot, "src", "wingman2", "pages", "TemplateReviewPage.tsx"),
   "utf8",
 );
-const templateWorkflowSource = `${templatesPageSource}\n${templateReviewPageSource}`;
+const templateProposalSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "pages", "template", "useTemplateProposal.ts"),
+  "utf8",
+);
+const templateScopeScheduleSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "components", "ProjectScopeSchedule.tsx"),
+  "utf8",
+);
+const templateScopeSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "lib", "projectScope.ts"),
+  "utf8",
+);
+const templateHandoffSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "pages", "template", "useTemplateHandoff.ts"),
+  "utf8",
+);
+const templateBuilderPageSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "pages", "TemplateBuilderPage.tsx"),
+  "utf8",
+);
+const templateRoutesSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "app", "routes.tsx"),
+  "utf8",
+);
+const templateBuilderRoutePaths = new Set(
+  templateRoutesSource
+    .split(/\r?\n/)
+    .filter((line) => line.includes("path:") && line.includes("TemplateBuilderRoute"))
+    .map((line) => line.match(/path:\s*"([^"]+)"/)?.[1])
+    .filter(Boolean),
+);
 const roomTemplatesSource = readFileSync(
   path.join(projectRoot, "src", "wingman2", "lib", "roomTemplates.ts"),
   "utf8",
 );
 
-for (const marker of [
-  "roomTemplates",
-  "wm-equipment-row",
-  "saveTemplateProject",
-  "exportTemplateBom",
-  "Other AV design scope",
-]) {
-  if (!templateWorkflowSource.includes(marker)) {
-    errors.push(`Standalone room template marker is missing: ${marker}.`);
+const templateWorkflowMarkers = [
+  ["TemplatesPage.tsx", templatesPageSource, "roomTemplates"],
+  ["TemplatesPage.tsx", templatesPageSource, "Third-party scope"],
+  ["TemplateReviewPage.tsx", templateReviewPageSource, "ProjectScopeSchedule"],
+  ["TemplateReviewPage.tsx", templateReviewPageSource, "proposal.saveProject"],
+  ["TemplateReviewPage.tsx", templateReviewPageSource, "proposal.saveTemplate"],
+  ["TemplateReviewPage.tsx", templateReviewPageSource, "proposal.exportSchedule"],
+  ["ProjectScopeSchedule.tsx", templateScopeScheduleSource, "wm-design-schedule__row"],
+  ["ProjectScopeSchedule.tsx", templateScopeScheduleSource, "onToggle"],
+  ["ProjectScopeSchedule.tsx", templateScopeScheduleSource, "onQuantity"],
+  ["useTemplateProposal.ts", templateProposalSource, "function saveProject"],
+  ["useTemplateProposal.ts", templateProposalSource, "saveRoomTemplateCopy"],
+  ["useTemplateProposal.ts", templateProposalSource, "function exportSchedule"],
+  ["useTemplateProposal.ts", templateProposalSource, "exportBomCsv"],
+  ["projectScope.ts", templateScopeSource, "PROJECT_SCOPE_SECTIONS"],
+  ["projectScope.ts", templateScopeSource, "Additional project scope"],
+];
+for (const [file, source, marker] of templateWorkflowMarkers) {
+  if (!source.includes(marker)) {
+    errors.push(`Standalone room template marker is missing: ${marker} (${file}).`);
   }
 }
 
-// Templates intentionally reuse the Discovery workflow for "Use template" and
-// "New Custom Template" instead of a separate custom-template questionnaire.
-if (!templatesPageSource.includes("routeCatalogByKey.discovery.path")) {
+// Templates reuse the Discovery workflow for "Use template" and "New Custom
+// Template" instead of a separate custom-template questionnaire.
+// TemplateBuilderPage wraps DiscoveryPage with the template handoff, the route
+// table sends new/edit templates to that builder, and the review page handoff
+// routes "Use template" into Discovery.
+if (
+  !templatesPageSource.includes("createCustomTemplateEditHandoff") ||
+  !templatesPageSource.includes("routeCatalogByKey.templates.path}/new") ||
+  !templateBuilderPageSource.includes("DiscoveryPage") ||
+  !templateBuilderPageSource.includes("templateHandoff") ||
+  !templateHandoffSource.includes("routeCatalogByKey.discovery.path") ||
+  !templateHandoffSource.includes("writeDiscoveryHandoff(") ||
+  !templateHandoffSource.includes("templateRoomBuilderHandoff(") ||
+  !templateBuilderRoutePaths.has("templates/new") ||
+  !templateBuilderRoutePaths.has("templates/:templateId/edit")
+) {
   errors.push("Templates page no longer routes through Discovery for the template-to-Discovery handoff.");
 }
 
@@ -256,10 +338,15 @@ if (!projectRequirementsSource.includes("buildRequirementRecordsFromProject") ||
   errors.push("Project requirement record builder is missing.");
 }
 
-// The per-step guidance data lives in the extracted discoveryQuestions module;
-// the page consumes getQuestionStrategy from it.
+// The per-step guidance data lives in the extracted discoveryQuestions module.
+// DiscoveryPage compiles its brief through discoveryBriefBuilder, which applies
+// getQuestionStrategy to the selected application.
 const discoveryQuestionsSource = readFileSync(
   path.join(projectRoot, "src", "wingman2", "pages", "discovery", "discoveryQuestions.ts"),
+  "utf8",
+);
+const discoveryBriefBuilderSource = readFileSync(
+  path.join(projectRoot, "src", "wingman2", "pages", "discovery", "discoveryBriefBuilder.ts"),
   "utf8",
 );
 const discoveryPageSource = readFileSync(
@@ -268,11 +355,17 @@ const discoveryPageSource = readFileSync(
 );
 
 if (
+  !discoveryQuestionsSource.includes("applicationSpecificDiscoveryQuestionGuidance") ||
   !discoveryQuestionsSource.includes("baseQuestionStrategyByStep") ||
-  !discoveryQuestionsSource.includes("getQuestionStrategy") ||
-  !discoveryPageSource.includes("getQuestionStrategy")
+  !discoveryQuestionsSource.includes("getQuestionStrategy")
 ) {
   errors.push("Application-specific discovery question guidance is missing.");
+}
+if (
+  !discoveryBriefBuilderSource.includes("getQuestionStrategy(") ||
+  !discoveryPageSource.includes("compileDiscoveryBrief(")
+) {
+  errors.push("Discovery no longer applies application-specific question guidance through the brief builder.");
 }
 
 const packageJson = JSON.parse(readFileSync(path.join(projectRoot, "package.json"), "utf8"));

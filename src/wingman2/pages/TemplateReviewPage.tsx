@@ -25,7 +25,7 @@ import { applyHdbtReceiver } from "../lib/hdbtDisplayReceiver";
 import { templateDependencyPrompts } from "../lib/dependencyScope";
 import { templateRowWrites } from "./template/templateRowWrites";
 import { TEMPLATE_PRE_ISSUE_STAGE_PARAM } from "../lib/templatePreIssuePass";
-import { TEMPLATE_DESIGN_STEP_PARAM, templateDesignStepFromSearch, templateDesignStepSearch, type TemplateDesignStep } from "../lib/templateDesignStep";
+import { templateDesignStepFromSearch, templateDesignStepSearch, type TemplateDesignStep } from "../lib/templateDesignStep";
 import type { ProductSearchResult } from "../lib/productSearch";
 import { classifyProduct, checkRoleCompatibility } from "../lib/roleCompatibility";
 import { getTemplateApplicationProfile } from "../lib/templateApplicationProfiles";

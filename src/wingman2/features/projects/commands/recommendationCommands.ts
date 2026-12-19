@@ -1,6 +1,7 @@
 import { routeCatalogByKey } from "../../../app/routeCatalog";
 import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "../../../lib/strandedBriefQuoteSafety";
 import type { StatusVariant } from "../../../types";
+import { currentResultRevision, evaluateSavedRevision, normalizeResultRevisionLock } from "../../../lib/resultRevisionLock";
 import type { StoredProductOmission, StoredProductSelection, StoredRecommendationEvidence, StoredRecommendationFeedback } from "../model/projectTypes";
 import { normalizeProductSelections, normalizeRecommendationEvidence } from "../persistence/projectCodecs";
 import type { ProjectCommandContext, ProjectLifecycleCommands } from "./projectLifecycle";
@@ -138,7 +139,30 @@ export function createRecommendationCommands(context: ProjectCommandContext, lif
         : existing?.productOmissions;
       const status: StatusVariant = evidence.quoteSafetyStatus === "quote-ready" ? "recommended" : evidence.quoteSafetyStatus === "do-not-quote-yet" ? "caution" : "alternative";
       const strandedByBrief = existing?.discoveryBrief?.quoteSafetyStatus === "do-not-quote-yet";
-      const normalizedEvidence = normalizeRecommendationEvidence({ ...evidence, updatedAt: timestamp, source: evidence.source || "Product Pitch" }) ?? evidence;
+      const currentRevision = currentResultRevision(existing?.discoveryBrief, {
+        requirements: existing?.requirements,
+        productSelections: productSelections ? normalizeProductSelections(productSelections) : productSelections,
+      });
+      const savedLock = normalizeResultRevisionLock(evidence.inputRevision);
+      const evaluation = savedLock ? evaluateSavedRevision(savedLock, currentRevision) : null;
+      // A legacy stale result has no lock to compare. Keep it stale instead of
+      // certifying old evidence with a fresh lock the result was never computed for.
+      const explicitLegacyStale = evidence.stale === true && !savedLock;
+      const stale = explicitLegacyStale || Boolean(evaluation?.stale);
+      const lockedEvidence = {
+        ...evidence,
+        updatedAt: timestamp,
+        source: evidence.source || "Product Pitch",
+        inputRevision: savedLock ?? (explicitLegacyStale ? undefined : currentRevision),
+        stale,
+        staleKinds: explicitLegacyStale
+          ? evidence.staleKinds
+          : evaluation?.stale ? evaluation.kinds : undefined,
+        staleReasons: explicitLegacyStale
+          ? evidence.staleReasons
+          : evaluation?.stale ? evaluation.reasons : undefined,
+      };
+      const normalizedEvidence = normalizeRecommendationEvidence(lockedEvidence) ?? lockedEvidence;
       const evidenceForProject = strandedByBrief && normalizedEvidence.quoteSafetyStatus !== "do-not-quote-yet" ? { ...normalizedEvidence, quoteSafetyStatus: "do-not-quote-yet" as const, quoteSafetyMessage: STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } : normalizedEvidence;
       const workflow = { source: "Product Pitch", lastStep: "Recommendation evidence saved", nextRoute: routeCatalogByKey.proposal.path, updatedAt: timestamp };
       return upsertStoredProject(existing ? { ...existing, stage: "Recommendations", status: strandedByBrief ? "caution" : status, updated: "Just now", resumeTo: routeCatalogByKey.productPitch.path, updatedAt: timestamp, productSelections, productOmissions, recommendationEvidence: evidenceForProject, workflow } : createWorkflowProject({ name: normalizedSelection ? `${normalizedSelection.sku} Product Pitch` : evidence.productDirection || "Product Pitch Direction", stage: "Recommendations", status: strandedByBrief ? "caution" : status, resumeTo: routeCatalogByKey.productPitch.path, productSelections: normalizedSelection ? [normalizedSelection] : undefined, recommendationEvidence: evidenceForProject, workflow }));

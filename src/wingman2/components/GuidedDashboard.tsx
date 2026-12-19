@@ -12,7 +12,6 @@ import { templatesSavedFromProject } from "../lib/templateLineage";
 import { useCustomRoomTemplates } from "../lib/customRoomTemplates";
 import { discoveryResumeInfo, discoveryResumeUrl, purposeFirstDiscoveryUrl } from "../lib/discoveryResume";
 import { purposeFirstRoom } from "../lib/discoveryPurposeFirst";
-import { projectNextBestAction } from "../lib/projectNextBestAction";
 import { ProjectNextBestAction } from "./ProjectNextBestAction";
 import { projectIsOpen } from "../features/projects";
 import { WALL_ENTRY_INTRO, WALL_ENTRY_NAME } from "../lib/wallEntry";

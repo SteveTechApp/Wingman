@@ -10,17 +10,17 @@ import {
 } from "./recommendationSafetyGate";
 import type { StoredDiscoveryBrief } from "../data/projectStore";
 import { discoveryBriefToFinderNeed, type FinderNeedDraft } from "../data/workflowHandoff";
-import { buildSystemDesign, parseCount, productMatchesSlot, ucAllInOneCoverage, type SystemSlot, type SystemSlotKind } from "./discoverySystemDesign";
+import { buildSystemDesign, productMatchesSlot, ucAllInOneCoverage, type SystemSlot, type SystemSlotKind } from "./discoverySystemDesign";
 import { resolveDiscoveryExactCounts, discoveryCountForSizing } from "./discoveryExactCounts";
 import { discoveryNetworkDistributionExcluded, isNetworkDistributionProduct } from "./discoveryNetworkScope";
 import { marketApplicationReference, type MarketApplicationReference } from "./marketApplicationReference";
-import { NETWORKHD_AVOIP_FAMILIES, type NetworkHdAvoipSeries } from "./networkHdAvoipEquivalence";
+import type { NetworkHdAvoipSeries } from "./networkHdAvoipEquivalence";
 import { networkHdFamily } from "./productChainValidation";
 import { micFeedGateReason, micFeedNeed, processingGateReason, resolutionGateReason } from "./productClassification";
 import { loadWingmanProductSelectorDecisions, type ProductSelectorDecision, type ProductSelectorRequest } from "./productSelectorEngine";
 import { readClassificationFacts } from "./productStoryEngine";
 import { explainLeadRanking, type LeadRankingExplanation } from "./leadRankingExplanation";
-import { affirmativeRequirementLabels, affirmativeRequirementText } from "./solutionKeywordMatching";
+import { affirmativeRequirementLabels, affirmativeRequirementText, keywordMatches } from "./solutionKeywordMatching";
 import {
   SOLUTION_RANKING_POLICY,
   registryRoleFitsSlot,
@@ -192,23 +192,19 @@ function recommendationStructuredRoomValues(brief: StoredDiscoveryBrief | null):
   return RECOMMENDATION_STRUCTURED_FIELDS.map((field) => room[field]).filter((value) => value !== undefined && value !== null);
 }
 
-function recommendationBaseRankingText(
-  brief: StoredDiscoveryBrief | null,
-  design: ReturnType<typeof buildSystemDesign>,
-): string {
+function recommendationBaseRankingText(brief: StoredDiscoveryBrief | null): string {
+  // Ranking hints come only from affirmative captured answers. Derived slot
+  // purpose and architecture prose must not raise a documented combination.
   return affirmativeRequirementText([
     ...recommendationRoomAnswers(brief),
     ...recommendationStructuredRoomValues(brief),
     ...recommendationStructuredAnswerValues(brief),
-    design.architecture,
-    design.architectureReason,
   ]);
 }
 
 function recommendationSlotRankingText(slot: SystemSlot): string {
-  // The generic role label ("Matrix switcher", "Presentation switcher") is
-  // shared by unrelated products. Match the slot purpose and the captured
-  // requirement so a documented combination only influences a real fit.
+  // Role purpose narrows a combination to the slot's own job. Any term kept
+  // for hints must still be supported by the captured answers.
   return [slot.purpose, ...slot.derivedFrom].join(" ");
 }
 
@@ -586,12 +582,8 @@ export function resolveRecommendationSystemSlots(
     answers: brief?.discoveryAnswers as Record<string, unknown> | undefined,
     roomModel: brief?.roomModel,
   });
-  const requiredInputs = exactCounts.counts.sources.source === "conflict"
-    ? null
-    : discoveryCountForSizing(exactCounts.counts.sources) ?? parseCount(brief?.roomModel?.sourceCount);
-  const requiredOutputs = exactCounts.counts.displays.source === "conflict"
-    ? null
-    : discoveryCountForSizing(exactCounts.counts.displays) ?? parseCount(brief?.roomModel?.displayCount);
+  const requiredInputs = discoveryCountForSizing(exactCounts.counts.sources);
+  const requiredOutputs = discoveryCountForSizing(exactCounts.counts.displays);
   const room = brief?.roomModel;
   const cameraTypes = Array.isArray(room?.cameraTypes) ? room.cameraTypes : [];
   const requiredCameraTypes = new Set(cameraTypes.flatMap(value => {
@@ -620,8 +612,11 @@ export function resolveRecommendationSystemSlots(
     MICROPHONE_SLOTS.has(slot.kind)
     && moreFeedsThanOneBar
     && Boolean(ucAllInOneCoverage(classification(decision)));
+  const capturedRankingText = recommendationBaseRankingText(brief);
+  const capturedLower = capturedRankingText.toLowerCase();
+  const capturedCompact = capturedLower.replace(/[^a-z0-9]/g, "");
   const baseInfluence = solutionRankingInfluence(
-    recommendationBaseRankingText(brief, design),
+    capturedRankingText,
     SOLUTION_RANKING_POLICY.defaultInfluenceLimit,
   );
   const roomAnswers = recommendationRoomAnswers(brief);
@@ -645,8 +640,16 @@ export function resolveRecommendationSystemSlots(
       SOLUTION_RANKING_POLICY.recommendationSlotInfluenceLimit,
     )) {
       if (!registryRoleFitsSlot(entry.role, slot.kind)) continue;
+      const matchedTerms = entry.matchedTerms.filter((term) =>
+        keywordMatches(term.toLowerCase(), capturedLower, capturedCompact) !== "none",
+      );
+      const matchedHints = entry.matchedHints.filter((term) =>
+        keywordMatches(term.toLowerCase(), capturedLower, capturedCompact) !== "none",
+      );
+      if (!matchedTerms.length && !matchedHints.length) continue;
+      const supported = { ...entry, matchedTerms, matchedHints };
       const existing = influence.get(sku);
-      if (!existing || entry.boost > existing.boost) influence.set(sku, entry);
+      if (!existing || supported.boost > existing.boost) influence.set(sku, supported);
     }
     const ranked = slot.supply === "external" ? [] : safetyCheckedSlotPool
       .filter((decision) => decision.eligible)

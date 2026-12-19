@@ -1173,8 +1173,7 @@ html[data-wingman-route] .wm-vs-node-emphasis-compact {
 .wm-proposal-handoff > * { border: 1px solid var(--tr-border); border-radius: 14px; background: var(--tr-panel); }
 
 .wm-template-connectivity { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; }
-/* Step-by-step guidance banner */
-.wm-equipment-row { min-height: 68px; display: grid; grid-template-columns: 26px minmax(180px, 1.35fr) minmax(140px, 1fr) 105px 90px 34px; align-items: center; gap: 12px; border-top: 1px solid rgba(126,157,182,.14); padding: 8px 13px; }.wm-equipment-row.is-excluded { opacity: .58; }.wm-equipment-row > input { width: 15px; height: 15px; accent-color: #4af5e6; }
+/* Step-by-step guidance banner */.wm-equipment-row.is-excluded { opacity: .58; }
 
 .wm-equipment-drawer-backdrop { position: fixed; z-index: 70; inset: 0; display: flex; justify-content: flex-end; background: rgba(0,8,15,.58); }.wm-equipment-drawer { position: relative; width: min(420px, 92vw); height: 100%; overflow-y: auto; border-left: 1px solid var(--tr-border); padding: 28px 24px; color: var(--wm-palette-ice); background: #071828; box-shadow: -20px 0 60px rgba(0,0,0,.35); }.wm-drawer-close { position: absolute; top: 18px; right: 18px; }.wm-equipment-drawer h2 { margin: 14px 0 4px; font-size: 1.4rem; }.wm-equipment-drawer > p { margin: 0; color: var(--tr-muted); font-size: .82rem; }.wm-equipment-drawer dl { display: grid; gap: 14px; margin: 24px 0; }.wm-equipment-drawer dl div { border-top: 1px solid var(--tr-border); padding-top: 10px; }.wm-equipment-drawer dt { color: #4af5e6; font-size: .68rem; }.wm-equipment-drawer dd { margin: 4px 0 0; color: var(--tr-muted); font-size: .78rem; line-height: 1.55; }.wm-equipment-drawer label { display: grid; gap: 6px; margin-bottom: 18px; color: var(--tr-muted); font-size: .72rem; }.wm-equipment-drawer label input { border: 1px solid var(--tr-border); border-radius: 8px; padding: 9px; color: var(--wm-palette-paper); background: #0d2133; }
 
@@ -1218,7 +1217,6 @@ html[data-wingman-route] .wm-vs-node-emphasis-compact {
 @media (max-width: 760px) {
   .wm-template-tabs { overflow-x: auto; }
   .wm-template-tabs button { min-width: 96px; padding-inline: 10px; }
-  .wm-equipment-row { grid-template-columns: 24px minmax(0, 1fr) 95px 34px; }.wm-equipment-row > .wm-status { display: none; }
   .wm-template-header-actions .wm-button { flex: 1 1 150px; }}
 
 

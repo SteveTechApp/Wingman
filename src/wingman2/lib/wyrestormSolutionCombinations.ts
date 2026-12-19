@@ -159,7 +159,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     keywords: ["sw-120-tx3", "sw-120-tx3-uk", "rx3-100", "rx-700", "hdbaset 3.0", "synergy transmitter", "usb-c charging", "long run", "in-wall transmitter"],
     products: [
       { sku: "SW-120-TX3", alternatives: ["SW-120-TX3-UK"], alternativeKeywords: { "SW-120-TX3-UK": ["in-wall", "in wall", "uk", "uk variant"] }, role: "HDBaseT 3.0 switching transmitter", requirement: "required", reason: "Switches HDMI and USB-C sources and sends them with USB and control over HDBaseT 3.0; SW-120-TX3-UK is the in-wall UK variant." },
-      { sku: "RX3-100", alternatives: ["RX-700", "MX-1007-HYB"], alternativeKeywords: { "RX-700": ["dsc", "hdbaset dsc"], "MX-1007-HYB": ["matrix input", "hybrid matrix"] }, role: "HDBaseT 3.0 receiver / matrix input", requirement: "required", reason: "RX3-100 receives the HDBaseT 3.0 link at the display; the chart also lists RX-700 as the HDBaseT DSC receiver option, and local product guidance names MX-1007-HYB as a hybrid matrix input." },
+      { sku: "RX3-100", alternatives: ["RX-700", "MX-1007-HYB"], alternativeKeywords: { "RX-700": ["dsc", "hdbaset dsc"], "MX-1007-HYB": ["matrix input", "hybrid matrix"] }, role: "Display-end HDBaseT receiver / matrix input", requirement: "required", reason: "RX3-100 receives the HDBaseT 3.0 link at the display; the chart also lists RX-700 as the HDBaseT DSC receiver option, and local product guidance names MX-1007-HYB as a hybrid matrix input." },
     ],
     checks: [
       "SW-120-TX3 and SW-120-TX3-UK have HDMI + USB-C inputs. USB-C charging up to 60 W requires a compatible power supply sold separately.",
@@ -172,16 +172,16 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     title: "Synergy in-wall switching to a distant display: SW-130-TX-UK with RX-700, RX-500 or chart receivers",
     capability: "wired-presentation-hdbaset",
     summary:
-      "SW-130-TX-UK accepts two HDMI and one USB-C input at the wall and sends video, USB 2.0, audio and CEC over HDBaseT. RX-500 covers shorter runs; RX-700 covers up to 100 m. The compatibility chart also lists SW-515-RX, RX-70-4K and RX3-100.",
+      "SW-130-TX-UK accepts two HDMI and one USB-C input at the wall and sends video, USB, audio and CEC over HDBaseT. RX-500 covers shorter runs; RX-700 covers up to 100 m. The compatibility chart also lists SW-515-RX, RX-70-4K and RX3-100.",
     keywords: ["sw-130-tx-uk", "sw-130", "rx-700", "rx-500", "sw-515-rx", "rx-70-4k", "rx3-100", "hdbaset receiver", "in-wall switcher", "classroom", "long run", "usb over hdbaset"],
     products: [
       { sku: "SW-130-TX-UK", role: "In-wall HDBaseT switching transmitter", requirement: "required", reason: "Selects between two HDMI and one USB-C source at a 2-gang wall plate and sends them down one HDBaseT link." },
       { sku: "RX-700", alternatives: ["RX-500", "SW-515-RX", "RX-70-4K", "RX3-100"], alternativeKeywords: { "RX-500": ["short run", "shorter run", "35 m", "35m"], "SW-515-RX": ["switching receiver", "3-input", "3 input", "relays"], "RX-70-4K": ["70 m", "70m", "70 m 4k"], "RX3-100": ["hdbaset 3.0", "hdbaset 3", "4k60 4:4:4", "4:4:4"] }, role: "Display-end HDBaseT receiver", requirement: "required", reason: "RX-700 completes runs up to 100 m; RX-500 is the shorter-run option where its 35 m 4K / 70 m 1080p limits fit. SW-515-RX is the chart-listed 3-input switching receiver with relays, RX-70-4K covers 70 m 4K, and RX3-100 is the HDBaseT 3.0 4K60 4:4:4 option; confirm the chosen receiver." },
     ],
     checks: [
-      "SW-130-TX-UK has 2 HDMI + USB-C inputs, CEC and USB 2.0 routing and uses a 2-gang UK back-box.",
+      "SW-130-TX-UK has 2 HDMI + USB-C inputs, CEC and USB routing and uses a 2-gang UK back-box.",
       "RX-700 is documented with SW-130-TX for runs up to 100 m. RX-500 covers 35 m at 4K or 70 m at 1080p. The chart also lists SW-515-RX, RX-70-4K and RX3-100; confirm USB pass-through, power direction and 4K distance for the chosen receiver.",
-      "Confirm 4:2:0 is acceptable for the content, the cable grade and USB 2.0 bandwidth.",
+      "Confirm 4:2:0 is acceptable for the content, the cable grade and USB bandwidth.",
     ],
   },
   {
@@ -693,7 +693,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
       "EXP-SP-0102-H2 is a 1:2 scaling HDMI splitter with 18 Gbps bandwidth, 4K60 4:4:4, HDR/Dolby Vision support and a built-in scaler for mixed 4K and 1080p displays.",
     keywords: ["exp-sp-0102-h2", "exp-sp-0102", "1:2 splitter", "hdmi splitter", "scaling splitter", "two displays", "mirror output", "duplicate display"],
     products: [
-      { sku: "EXP-SP-0102-H2", role: "Scaling HDMI splitter", requirement: "required", reason: "Sends one HDMI output to two displays and scales 4K content for a 1080p display." },
+      { sku: "EXP-SP-0102-H2", role: "Scaling HDMI splitter", requirement: "required", reason: "Sends one HDMI source to two displays and scales 4K content for a 1080p display." },
     ],
     checks: [
       "EXP-SP-0102-H2 sends one HDMI source to two displays with 4K60 4:4:4 and HDR/Dolby Vision support.",
@@ -714,7 +714,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
         "EX-100-USB3": ["usb 3.0", "usb3", "usb 3.2", "3.2 gen 1"],
         "EX-100-IW-USBC": ["in-wall", "in wall"],
         "EX-60-USB2": ["usb 2.0", "60 m", "60m", "4-port hub"],
-      }, role: "USB / KVM extender set", requirement: "required", reason: "Extends HDMI and USB 2.0 for KVM or room peripherals; choose a higher-bandwidth USB or USB-only model when peripherals require USB 3.2 Gen 1." },
+      }, role: "USB extender set", requirement: "required", reason: "Extends HDMI and USB 2.0 for KVM or room peripherals; choose a higher-bandwidth USB or USB-only model when peripherals require USB 3.2 Gen 1." },
     ],
     checks: [
       "EX-100-KVM extends 4K HDMI, USB 2.0, audio and control up to 100 m over Cat6. EX-100-KVM-H2 adds 4K60, loop-out, audio de-embed, RS-232/IR passthrough and PoH up to 100 m.",
@@ -728,7 +728,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     capability: "room-audio-amplification",
     summary:
       "AMP-2120 is a 2 or 4 channel 240 W amplifier with built-in DSP, analog and digital I/O, LAN/RS-232 control and trigger input. AMP-260-DNT adds local line-level and Dante inputs in a 2 or 4 channel network amplifier with DSP.",
-    keywords: ["amplifier", "room audio", "dante", "dante amplifier", "amp-2120", "amp-260-dnt", "speaker amplification", "speakers", "2 channel amplifier", "4 channel amplifier", "dsp amplifier", "paging"],
+    keywords: ["amplifier", "room audio", "dante", "dante amplifier", "amp-2120", "amp-260-dnt", "speaker amplification", "speakers", "loudspeakers", "loudspeaker", "2 channel amplifier", "4 channel amplifier", "dsp amplifier", "paging"],
     products: [
       { sku: "AMP-2120", alternatives: ["AMP-260-DNT"], alternativeKeywords: { "AMP-260-DNT": ["dante", "dante amplifier", "network amplifier", "aes67"] }, role: "Room audio amplifier", requirement: "required", reason: "Amplifies room speakers with built-in DSP; choose AMP-260-DNT where the audio path is Dante networked." },
     ],

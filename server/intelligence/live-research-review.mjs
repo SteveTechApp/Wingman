@@ -1,5 +1,4 @@
 import fs from "node:fs/promises";
-import path from "node:path";
 import { writeJsonFileAtomic } from "../atomic-json-file.mjs";
 import { COMPETITOR_LIVE_RESEARCH_REVIEW_FILE } from "../catalog/files.mjs";
 import { upsertProductIntelligenceRecord } from "../product-intelligence-store.mjs";

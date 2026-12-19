@@ -19,9 +19,14 @@ import {
  * person who dropped the job would read.
  */
 const SCRIPTS = {
-  "verify:data": "node tools/data-revision-status.mjs",
-  "verify:contract": "npm run check:init-order-wiring",
+  "verify:data": "node tools/data-revision-status.mjs && npm run data:sources:check && npm run check:generated-manifests && npm run check:server-docker-helpers && npm run check:product-facts",
+  "verify:contract": "npm run check:init-order-wiring && npm run check:readiness",
   "verify:visual": "npm run check:dead-css",
+  "check:readiness": "node tools/production-readiness-check.mjs",
+  "data:sources:check": "node tools/build-product-data-sources.mjs --check",
+  "check:generated-manifests": "node tools/check-generated-manifests.mjs",
+  "check:server-docker-helpers": "node tools/check-server-docker-helpers.mjs",
+  "check:product-facts": "node tools/apply-governed-product-facts.mjs --check && vitest run src/__tests__/productFactConsistency.test.ts tools/lib/product-fact-terms.test.mjs tools/lib/governed-product-facts.test.mjs",
   "verify:fast": "npm run typecheck && npm run lint && npm run test",
 };
 
@@ -102,6 +107,33 @@ describe("CI Verify stage wiring", () => {
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("package.json has no `verify:security` script");
   });
+
+  it("fails when the normal contract stage stops running the readiness gate", () => {
+    const scripts = { ...SCRIPTS, "verify:contract": "npm run check:init-order-wiring" };
+    const problems = problemsFor({ scripts });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("verify:contract");
+    expect(problems[0]).toContain("check:readiness");
+    expect(problems[0]).toContain("strict");
+  });
+
+  it.each(["data:sources:check", "check:generated-manifests", "check:server-docker-helpers", "check:product-facts"])(
+    "fails when the normal data stage stops running %s",
+    (gate) => {
+      const scripts = {
+        ...SCRIPTS,
+        "verify:data": SCRIPTS["verify:data"]
+          .split(" && ")
+          .filter((command) => command !== `npm run ${gate}`)
+          .join(" && "),
+      };
+      const problems = problemsFor({ scripts });
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain("verify:data");
+      expect(problems[0]).toContain(gate);
+      expect(problems[0]).toContain("strict");
+    },
+  );
 
   it("reads a block-sequence matrix, so a reformatted list is not an unwiring", () => {
     const ci = WORKFLOW.replace(

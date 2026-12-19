@@ -3017,19 +3017,6 @@ async function measureWallStartStep(page) {
     const outside = (box, within) => box.left < within.left - 1 || box.right > within.right + 1;
     const name = (node) =>
       `${node.tagName.toLowerCase()}${node.classList.length ? `.${[...node.classList].slice(0, 2).join(".")}` : ""}`;
-    const rect = (node) => {
-      if (!node) return null;
-      const box = node.getBoundingClientRect();
-      return {
-        left: Math.round(box.left),
-        right: Math.round(box.right),
-        top: Math.round(box.top),
-        bottom: Math.round(box.bottom),
-        width: Math.round(box.width),
-        height: Math.round(box.height),
-      };
-    };
-
     let clip = null;
     for (let node = card.parentElement; node; node = node.parentElement) {
       const nodeStyle = getComputedStyle(node);

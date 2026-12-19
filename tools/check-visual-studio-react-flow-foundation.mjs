@@ -15,7 +15,7 @@ function read(relativePath) {
 }
 
 const main = read("src/main.tsx");
-const guard = read("tools/guard-wingman-css-imports.mjs");
+const _guard = read("tools/guard-wingman-css-imports.mjs");
 const canvas = read("src/wingman2/components/VisualStudioCanvas.tsx");
 const factory = read("src/wingman2/lib/visualStudioDiagramFactory.ts");
 const css = read("src/wingman2/styles/wingman-workflow-theme.css");

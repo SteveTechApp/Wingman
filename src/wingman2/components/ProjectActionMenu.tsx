@@ -21,14 +21,25 @@ export function ProjectActionMenu({ name, projectId, templates = [], onEdit, onC
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
-    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) { setOpen(false); setConfirm(false); } };
+    const node = root.current;
+    const outside = (event: PointerEvent) => { if (!node?.contains(event.target as Node)) { setOpen(false); setConfirm(false); } };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); setConfirm(false); trigger.current?.focus(); }
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (!node?.contains(event.relatedTarget as Node | null)) { setOpen(false); setConfirm(false); }
+    };
     document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
+    node?.addEventListener("keydown", onKeyDown);
+    node?.addEventListener("focusout", onFocusOut);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      node?.removeEventListener("keydown", onKeyDown);
+      node?.removeEventListener("focusout", onFocusOut);
+    };
   }, [open]);
   function run(action: () => void) { setOpen(false); setConfirm(false); action(); trigger.current?.focus(); }
-  return <div ref={root} className="wm-project-action-menu" onKeyDown={(event) => {
-    if (event.key === "Escape") { setOpen(false); setConfirm(false); trigger.current?.focus(); }
-  }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setConfirm(false); } }}>
+  return <div ref={root} className="wm-project-action-menu">
     <button ref={trigger} type="button" aria-label={`Project actions for ${name}`} aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => { setOpen(!open); setConfirm(false); }}><MoreVertical aria-hidden="true" /></button>
     {open && <div className="wm-project-action-menu__panel" id={menuId}>
       <button type="button" onClick={() => run(onEdit)}><Pencil aria-hidden="true" />Edit project</button>

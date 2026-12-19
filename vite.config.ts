@@ -272,6 +272,16 @@ export default defineConfig({
               priority: 80,
             },
             {
+              // The project store is loaded on demand by the shell and lazy
+              // routes. Its command modules and normalisers previously sat in
+              // the eager app-core chunk; keep them together in one on-demand
+              // chunk instead of spilling topology/ingest helpers into the
+              // tracked Compare, room-catalogue and project-workflow chunks.
+              name: "wm-store",
+              test: /src[\\/]wingman2[\\/](?:features[\\/]projects[\\/](?:index\.ts|useProjects\.ts|(?:commands|model|persistence)[\\/].*\.tsx?)|lib[\\/](?:projectTopology(?:DisplayPlan|SourcePlan|Planning)?|projectRoomGeometry|templateMarkets|roomBriefDisplayCounts|visualDesign|resultRevisionLock|productDataRevision|sha256|strandedBriefQuoteSafety|wallLinkDetail|avCableLimits|rackMounting|discovery(?:DisplayRoles|DisplayCount|LaptopConnections|SourceInputs|DeskBox|SourceCount|CameraBridges|CameraRouting|NetworkScope))\.tsx?|lib[\\/]documentIngest[\\/](?:multiSkuCompetitorIngest|skuTriage)\.tsx?)$/,
+              priority: 96,
+            },
+            {
               name: "wm-project-core",
               test: /src[\\/]wingman2[\\/](?:data[\\/]projectStore|features[\\/]projects[\\/](?:commands|model)[\\/].*)\.tsx?$/,
               priority: 40,

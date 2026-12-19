@@ -163,6 +163,7 @@ export function withRefreshedDesignRevision(project: StoredProject, compiledAt =
   if (!project.proposal) return project;
   const designRevision = compileDesignProposal(project, compiledAt);
   const approvalStillMatches = project.proposal.approvedRevisionHash === designRevision.contentHash;
+  const submissionStillMatches = project.proposal.submittedRevisionHash === designRevision.contentHash;
   return {
     ...project,
     proposal: {
@@ -170,7 +171,9 @@ export function withRefreshedDesignRevision(project: StoredProject, compiledAt =
       designRevision,
       ...(project.proposal.approvalStatus === "approved" && !approvalStillMatches
         ? { approvalStatus: "draft" as const, approvedBy: undefined, approvedAt: undefined, approvedRevisionHash: undefined, approvalRevision: undefined, approvalComments: "Approval cleared because the design changed." }
-        : {}),
+        : project.proposal.approvalStatus === "pending" && !submissionStillMatches
+          ? { approvalStatus: "draft" as const, submittedBy: undefined, submittedAt: undefined, submittedRevisionHash: undefined, approvalRevision: undefined, approvalComments: "Submission recalled because the design changed." }
+          : {}),
     },
     updatedAt: compiledAt,
   };

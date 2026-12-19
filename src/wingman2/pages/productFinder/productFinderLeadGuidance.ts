@@ -1,4 +1,5 @@
 import { explainLeadRanking } from "../../lib/leadRankingExplanation";
+import { affirmativeRequirementText } from "../../lib/solutionKeywordMatching";
 import { guidanceForSku, guidanceForSystem } from "../../lib/wyrestormSolutionKnowledge";
 import { readMatrixCount } from "./productFinderMatrix";
 import type { recommendPresentationSystem } from "./productFinderPresentation";
@@ -40,15 +41,26 @@ export function buildFinderLeadGuidance({
     if (question.id === "presentation-usbc-sources") return [`${optionLabel} USB-C sources`];
     return [optionLabel];
   });
-  const guidanceText = [needLabel, ...workflowSummary, ...splitterRequirements, ...groupRequirements, ...connectionLabels].join(" ");
+  const guidanceText = affirmativeRequirementText([
+    needLabel,
+    ...workflowSummary,
+    ...splitterRequirements,
+    ...groupRequirements,
+    ...connectionLabels,
+  ]);
   const leadGuidance = lead ? guidanceForSku(lead.sku, { requirementText: guidanceText }) : undefined;
   const systemGuidance = system
     ? guidanceForSystem([system.sku, ...system.companions.map((companion) => companion.sku)], { requirementText: guidanceText })
     : undefined;
   const leadEvidence = (candidate: RankedFinderProduct | undefined) => {
     if (!candidate) return undefined;
-    return candidate.presentationEvidence ?? candidate.extensionMode
+    const specific = candidate.presentationEvidence ?? candidate.extensionMode
       ?? (candidate.splitterCapabilities.length ? candidate.splitterCapabilities.join(". ") : undefined);
+    if (specific) return specific;
+    const spec = candidate.profile.specEvidence;
+    const usb = spec.usb ? (/^usb\b/i.test(spec.usb) ? spec.usb : `USB ${spec.usb}`) : null;
+    const parts = [spec.io, usb, spec.reach].filter(Boolean);
+    return parts.length ? parts.join(". ") : undefined;
   };
   const leadExplanation = lead
     ? explainLeadRanking({

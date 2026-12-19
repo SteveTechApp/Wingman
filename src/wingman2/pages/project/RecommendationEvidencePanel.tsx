@@ -16,6 +16,12 @@ export function RecommendationEvidencePanel({ evidence, productFamilyScores, sel
     { key: "evidence" as const, label: `Evidence (${evidence.evidenceUsed.length})` },
   ];
   return <div>
+    {evidence.stale ? (
+      <div role="status" data-recommendation-evidence-stale="true" className="mb-4 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100 wm-ui-copy">
+        <strong>Recommendation is stale.</strong> Recompute it from the current brief and governed product data before issue.
+        {evidence.staleReasons?.length ? <span> {evidence.staleReasons.join(" ")}</span> : null}
+      </div>
+    ) : null}
     <div className="mb-4 flex flex-wrap items-center gap-3"><span className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-black ${evidence.quoteSafetyStatus === "quote-ready" ? "bg-emerald-900/60 text-emerald-300" : evidence.quoteSafetyStatus === "validate-before-quote" ? "bg-amber-900/60 text-amber-300" : "bg-rose-900/60 text-rose-300"}`}>{evidence.quoteSafetyStatus === "quote-ready" ? "Quote-ready" : evidence.quoteSafetyStatus === "validate-before-quote" ? "Validate before quote" : "Do not quote yet"}</span>{evidence.productDirection ? <span className="text-sm text-[#8fb8d0] wm-ui-copy">{evidence.productDirection}</span> : null}</div>
     <div className="mb-4 flex gap-1 rounded-xl border border-white/[0.06] bg-white/[0.02] p-1">{tabs.map((tab) => <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)} className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${activeTab === tab.key ? "bg-[#0d2133] text-[#edf6ff]" : "text-[#8fb8d0] hover:text-[#cfe6f7]"}`}>{tab.label}</button>)}</div>
     <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">

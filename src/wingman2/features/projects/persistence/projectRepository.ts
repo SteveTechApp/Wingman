@@ -2,11 +2,12 @@ import { createDefaultProjectStore } from "../model/projectDefaults";
 import type { ProjectStoreSnapshot } from "../model/projectTypes";
 import { decodeProjectStore } from "./projectCodecs";
 import { createIndexedDbProjectCacheAdapter, createProjectCache, type ProjectCache, type ProjectCacheScope } from "./projectCache";
+import { PROJECT_STORE_EVENT } from "../../../lib/projectStoreEvents";
 
+export { PROJECT_STORE_EVENT };
 export const PROJECT_STORE_KEY = "wingman-project-store-v1";
 export const PROJECT_STORE_CORRUPT_KEY = `${PROJECT_STORE_KEY}.corrupt-backup`;
 export const PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE = "Saved project data is corrupt and could not be backed up. New saves are blocked to protect the stored copy.";
-export const PROJECT_STORE_EVENT = "wingman:project-store-updated";
 
 export interface ProjectRepository {
   read(): ProjectStoreSnapshot;

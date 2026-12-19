@@ -174,6 +174,84 @@ describe("result revision locks", () => {
     expect(markedSelections.recommendationEvidence?.staleKinds).toEqual(["project-inputs"]);
   });
 
+  it("marks recommendation evidence stale when the governed product-data version changes", () => {
+    const brief = { savedAt: "2026-12-01T10:00:00.000Z", roomModel: { sources: "2" } };
+    const saved = currentResultRevision(brief);
+    const evidence = {
+      inputRevision: { ...saved, productDataVersion: "pd1-old" },
+      stale: false,
+      source: "Test",
+      customerRequirement: "",
+      productDirection: "Matrix",
+      systemShape: "",
+      whyThisFits: ["Why the matrix fits"],
+      evidenceUsed: [],
+      quoteChecks: [],
+      missingInformation: [],
+      requiredDependencies: [],
+      optionalUpgrades: [],
+      alternatives: [],
+      customerSafeWording: [],
+      internalGuidance: [],
+      quoteSafetyStatus: "validate-before-quote",
+      quoteSafetyMessage: "",
+      confidence: "medium",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+    } as StoredProject["recommendationEvidence"];
+    const marked = markProjectResultStaleness(project({ discoveryBrief: brief, recommendationEvidence: evidence }));
+    expect(marked.recommendationEvidence?.stale).toBe(true);
+    expect(marked.recommendationEvidence?.staleKinds).toEqual(["product-data"]);
+    expect(marked.recommendationEvidence?.staleReasons?.[0]).toContain("Governed product data changed");
+    expect(marked.recommendationEvidence?.whyThisFits).toEqual(["Why the matrix fits"]);
+  });
+
+  it("expires a pending submission when the brief or product data changed", () => {
+    const brief = { savedAt: "2026-12-01T10:00:00.000Z", roomModel: { sources: "2" } };
+    const pending = project({
+      discoveryBrief: brief,
+      proposal: {
+        title: "Proposal",
+        approvalStatus: "pending",
+        submittedBy: "Rep",
+        submittedAt: "2026-12-01T11:00:00.000Z",
+        submittedRevisionHash: "hash-1",
+        designRevision: {
+          schemaVersion: 1,
+          revisionId: "hash-1",
+          contentHash: "hash-1",
+          sourceRevision: { briefRevision: "br1-old", productDataVersion: governedProductDataVersion() },
+        },
+        readinessRevision: { briefRevision: "br1-old", productDataVersion: governedProductDataVersion() },
+      } as StoredProject["proposal"],
+    });
+    const marked = markProjectResultStaleness(pending);
+    expect(marked.proposal?.approvalStatus).toBe("draft");
+    expect(marked.proposal?.submittedRevisionHash).toBeUndefined();
+    expect(marked.proposal?.stale).toBe(true);
+    expect(marked.proposal?.staleKinds).toEqual(["brief"]);
+  });
+
+  it("marks a draft design revision stale even before a readiness score is locked", () => {
+    const brief = { savedAt: "2026-12-01T10:00:00.000Z", roomModel: { sources: "2" } };
+    const draft = project({
+      discoveryBrief: brief,
+      proposal: {
+        title: "Proposal",
+        approvalStatus: "draft",
+        designRevision: {
+          schemaVersion: 1,
+          revisionId: "hash-1",
+          contentHash: "hash-1",
+          sourceRevision: { briefRevision: "br1-old", productDataVersion: governedProductDataVersion() },
+        },
+      } as StoredProject["proposal"],
+    });
+    const marked = markProjectResultStaleness(draft);
+    expect(marked.proposal?.stale).toBe(true);
+    expect(marked.proposal?.staleKinds).toEqual(["brief"]);
+    expect(marked.proposal?.staleReasons?.[0]).toContain("Discovery brief changed");
+  });
+
   it("marks brief-level recommendation evidence stale on load", () => {
     const brief = { savedAt: "2026-12-01T10:00:00.000Z", roomModel: { sources: "2" } };
     const base = project();

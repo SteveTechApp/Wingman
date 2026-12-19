@@ -38,7 +38,11 @@
  *     it. A matrix entry is read for each stage it lists, so the job's
  *     `npm run verify:${{ matrix.stage }}` step is what satisfies the third
  *     check, and a matrix with three entries and one run step fails for the two
- *     stages that never run.
+ *     stages that never run;
+ *   - the normal verify stages still run their required gates — `check:readiness`
+ *     in contract, and the generated-manifest, source-validation and Docker
+ *     helper checks in data — so they stay in the PR lane instead of surviving
+ *     only in their strict twins.
  *
  * Usage: node tools/check-ci-verify-stage.mjs
  */
@@ -51,6 +55,13 @@ import { jobRegion, jobRunCommands, scriptsReached } from "./check-init-order-wi
 export const CI_WORKFLOW = ".github/workflows/ci.yml";
 export const CI_VERIFY_JOB = "verify";
 export const CI_VERIFY_STAGES = ["data", "contract", "visual"];
+export const CI_REQUIRED_NORMAL_GATES = [
+  { stage: "contract", script: "check:readiness" },
+  { stage: "data", script: "data:sources:check" },
+  { stage: "data", script: "check:generated-manifests" },
+  { stage: "data", script: "check:server-docker-helpers" },
+  { stage: "data", script: "check:product-facts" },
+];
 export const GUARD_SCRIPT = "check:ci-verify-stage";
 
 /** The YAML keys a stage list is never read from, because they are not one. */
@@ -243,6 +254,19 @@ export function collectCiVerifyStageProblems({ scripts, ci }) {
       problems.push(
         `${CI_WORKFLOW}: the \`${CI_VERIFY_JOB}\` job lists \`${stage}\` in its matrix but no step runs \`${script}\` — ` +
           `neither by name nor through a script whose chain reaches it. A matrix entry with no step measures nothing.`,
+      );
+    }
+  }
+
+  for (const { stage, script } of CI_REQUIRED_NORMAL_GATES) {
+    const stageScript = `verify:${stage}`;
+    if (!scripts?.[stageScript]) continue;
+    if (!scripts?.[script] || !scriptsReached(`npm run ${stageScript}`, scripts).has(script)) {
+      problems.push(
+        `${CI_WORKFLOW}: package.json's \`${stageScript}\` no longer runs \`${script}\`. The normal PR stage must keep ` +
+          `this gate: if it remains only in \`${stageScript}:strict\`, a pull request can pass while the question goes ` +
+          `unasked. Add \`npm run ${script}\` to \`${stageScript}\`.`,
+
       );
     }
   }

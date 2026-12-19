@@ -75,8 +75,10 @@
     "src/wingman2/lib/testHelpers/fullProductIndexRecords.ts",
     "src/wingman2/lib/testHelpers/governedProfilesHarness.ts",
     "src/wingman2/lib/testHelpers/resultsPager.ts",
+    "src/wingman2/lib/wyrestormSolutionRegistryEvidence.ts",
     "src/wingman2/logic/matrixOutputModel.ts",
-    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts"
+    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts",
+    "src/wingman2/pages/discovery/DiscoveryEscalationConfirmation.tsx"
   ],
   "retainedSourceReasons": {
     "src/wingman2/components/AVSignalFlowDiagram.tsx": "Optional lightweight signal-flow visual; retained reusable presentation with check-optional-visual-support guard. Not currently routed.",
@@ -91,7 +93,9 @@
     "src/wingman2/lib/testHelpers/fullProductIndexRecords.ts": "Full product fixtures for catalogue and recommendation tests.",
     "src/wingman2/lib/testHelpers/governedProfilesHarness.ts": "Governed-profile coverage-loss regression fixture injection.",
     "src/wingman2/lib/testHelpers/resultsPager.ts": "Shared paging assertions for the paged-list specs, so every PagedItems caller states the same window, page turn and one-page rule.",
+    "src/wingman2/lib/wyrestormSolutionRegistryEvidence.ts": "Solution registry evidence audit consumed by wyrestormSolutionRegistryEvidence.test.ts and check:technical-data-tests; test/CLI support, not live routing.",
     "src/wingman2/logic/matrixOutputModel.ts": "Reference matrix-output model inspected by check-matrix-output-model; retain separate routed/mirrored/loop output semantics for future consolidation, not live comparison evidence.",
-    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts": "Default-answer and saved-project consistency auditors used by discoveryDefaultsValidation and discoverySavedDataConsistency tests."
+    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts": "Default-answer and saved-project consistency auditors used by discoveryDefaultsValidation and discoverySavedDataConsistency tests.",
+    "src/wingman2/pages/discovery/DiscoveryEscalationConfirmation.tsx": "Unreferenced retained confirmation dialog for leaving Essential Discovery; kept intact for a future escalation flow."
   }
 }

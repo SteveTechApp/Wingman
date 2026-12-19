@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { fullProductIndexRecords } from "../lib/testHelpers/fullProductIndexRecords";
 const index = { products: fullProductIndexRecords };
-import { loadProductIntelligenceIndex, loadProductIntelligenceSummary } from "../lib/productIntelligenceIndexCache";
+import { loadProductIntelligenceSummary } from "../lib/productIntelligenceIndexCache";
 import { governedProfilesWithoutSkus } from "../lib/testHelpers/governedProfilesHarness";
 import { normaliseSkuKey } from "../lib/skuAliasResolver";
 import { ProductPitchPage } from "./ProductPitchPage";

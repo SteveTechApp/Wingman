@@ -226,6 +226,25 @@ describe("governed recommended connection validation", () => {
     expect(checkFor(hdmiUsb, "usb").message).toContain("does not carry USB");
   });
 
+  it("keeps reach unconfirmed when a route length is marked unknown", () => {
+    const topology = topologyWithConnection("TX-35-IW", "RX-35-POH", "hdbaset-2", ["video"], 50);
+    topology.connections[0].lengthMode = "unknown";
+    const result = validateTopologyConnections(topology)[0].result;
+
+    expect(checkFor(result, "reach").status).toBe("warning");
+    expect(checkFor(result, "reach").code).toBe("reach-unconfirmed");
+  });
+
+  it("blocks USB 3.x on a route whose endpoint only proves USB 2.0", () => {
+    const result = validateTopologyConnections(
+      topologyWithConnection("EX-100-USB3", "EX-60-USB2", "hdbaset-2", ["video", "usb-3"], 2),
+    )[0].result;
+
+    expect(result.allowed).toBe(false);
+    expect(checkFor(result, "usb").status).toBe("blocker");
+    expect(checkFor(result, "usb").message).toContain("USB 3.x");
+  });
+
   it("blocks link power when the governed power direction is reversed", () => {
     const result = validateRecommendedConnection({
       fromSku: "TX-35-IW",
@@ -515,6 +534,116 @@ describe("governed ports in quote and export checks", () => {
       topology,
     });
     expect(exportCheck.blockers.some((item) => item.id.startsWith("connection-conn-1-reach-") && item.domain === "reach")).toBe(true);
+  });
+
+  it("honors explicit fromPort and toPort choices on a single extender kit topology connection", () => {
+    const topology = topologyWithConnection("EX-100-KVM", "THIRD-PARTY-DISPLAY", "hdbaset-2", ["video", "usb-2"], 50);
+    topology.devices[0].ports = [
+      { id: "kit-hdmi-in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" },
+      { id: "kit-hdmi-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+      { id: "kit-usbc-out", direction: "output", name: "USB-C OUT", connector: "USB-C", services: ["video"], status: "confirmed" },
+    ];
+    topology.devices[1].ports = [
+      { id: "display-in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" },
+      { id: "display-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+    ];
+    topology.connections[0].fromPort = "kit-hdmi-out";
+    topology.connections[0].toPort = "display-in";
+    const valid = validateTopologyConnections(topology)[0].result;
+    expect(valid.allowed).toBe(true);
+    expect(checkFor(valid, "connector").status).toBe("pass");
+    expect(checkFor(valid, "direction").status).toBe("pass");
+    expect(checkFor(valid, "connector").evidence.some((line) => line.includes("HDMI OUT"))).toBe(true);
+
+    topology.connections[0].fromPort = "kit-hdmi-in";
+    const wrongFrom = validateTopologyConnections(topology)[0].result;
+    expect(wrongFrom.allowed).toBe(false);
+    expect(checkFor(wrongFrom, "direction").status).toBe("blocker");
+    expect(checkFor(wrongFrom, "direction").code).toBe("direction-source-input");
+
+    topology.connections[0].fromPort = "kit-hdmi-out";
+    topology.connections[0].toPort = "display-out";
+    const wrongTo = validateTopologyConnections(topology)[0].result;
+    expect(wrongTo.allowed).toBe(false);
+    expect(checkFor(wrongTo, "direction").status).toBe("blocker");
+    expect(checkFor(wrongTo, "direction").code).toBe("direction-destination-output");
+
+    topology.connections[0].fromPort = "kit-usbc-out";
+    topology.connections[0].toPort = "display-in";
+    const wrongConnector = validateTopologyConnections(topology)[0].result;
+    expect(wrongConnector.allowed).toBe(false);
+    expect(checkFor(wrongConnector, "connector").status).toBe("blocker");
+    expect(checkFor(wrongConnector, "connector").message).toContain("USB-C");
+    expect(checkFor(wrongConnector, "connector").message).toContain("HDMI");
+
+    topology.connections[0].fromPort = "missing-port";
+    const missingPort = validateTopologyConnections(topology)[0].result;
+    expect(missingPort.allowed).toBe(false);
+    expect(checkFor(missingPort, "connector").status).toBe("blocker");
+    expect(checkFor(missingPort, "connector").message).toContain("missing-port");
+  });
+
+  it("honors explicit port choices when the kit is the receiving topology endpoint", () => {
+    const topology = topologyWithConnection("THIRD-PARTY-LAPTOP", "EX-100-KVM", "hdbaset-2", ["video", "usb-2"], 50);
+    topology.devices[0].ports = [
+      { id: "laptop-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+    ];
+    topology.devices[1].ports = [
+      { id: "kit-in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" },
+      { id: "kit-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+    ];
+    topology.connections[0].fromPort = "laptop-out";
+    topology.connections[0].toPort = "kit-in";
+    const valid = validateTopologyConnections(topology)[0].result;
+    expect(valid.allowed).toBe(true);
+    expect(checkFor(valid, "connector").status).toBe("pass");
+    expect(checkFor(valid, "direction").status).toBe("pass");
+
+    topology.connections[0].toPort = "kit-out";
+    const wrongTo = validateTopologyConnections(topology)[0].result;
+    expect(wrongTo.allowed).toBe(false);
+    expect(checkFor(wrongTo, "direction").status).toBe("blocker");
+    expect(checkFor(wrongTo, "direction").code).toBe("direction-destination-output");
+  });
+
+  it("rejects a weak USB family match for an explicit kit port connector", () => {
+    const result = validateRecommendedConnection({
+      mode: "kit",
+      fromSku: "EX-100-USB3",
+      fromPort: { id: "usb-c", name: "USB-C OUT", connector: "USB-C", direction: "output" },
+      services: ["usb-2"],
+      transport: "usb-extender",
+      lengthMetres: 5,
+    });
+    expect(result.allowed).toBe(false);
+    expect(checkFor(result, "connector").status).toBe("blocker");
+    expect(checkFor(result, "connector").message).toContain("USB-C");
+  });
+
+  it("blocks wrong explicit topology port choices instead of selecting a matching governed port", () => {
+    const wrongFrom = topologyWithConnection("MX-0402-MST-V2", "NHD-500-TX-V2", "hdmi", ["video"], 5);
+    wrongFrom.devices[0].ports = [
+      { id: "hdmi-out", direction: "output", name: "HDMI OUT 1", connector: "HDMI", services: ["video"], status: "confirmed" },
+      { id: "usbc-out", direction: "output", name: "USB-C OUT", connector: "USB-C", services: ["video"], status: "confirmed" },
+    ];
+    wrongFrom.connections[0].fromPort = "usbc-out";
+    const fromResult = validateTopologyConnections(wrongFrom)[0].result;
+    expect(fromResult.allowed).toBe(false);
+    expect(checkFor(fromResult, "connector").status).toBe("blocker");
+    expect(checkFor(fromResult, "connector").message).toContain("USB-C");
+    expect(checkFor(fromResult, "connector").message).toContain("HDMI");
+
+    const wrongTo = topologyWithConnection("MX-0402-MST-V2", "NHD-500-TX-V2", "hdmi", ["video"], 5);
+    wrongTo.devices[1].ports = [
+      { id: "hdmi-in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" },
+      { id: "usbc-in", direction: "input", name: "USB-C IN", connector: "USB-C", services: ["video"], status: "confirmed" },
+    ];
+    wrongTo.connections[0].toPort = "usbc-in";
+    const toResult = validateTopologyConnections(wrongTo)[0].result;
+    expect(toResult.allowed).toBe(false);
+    expect(checkFor(toResult, "connector").status).toBe("blocker");
+    expect(checkFor(toResult, "connector").message).toContain("HDMI");
+    expect(checkFor(toResult, "connector").message).toContain("USB-C");
   });
 
   it("does not create connection blockers for a valid governed topology connection", () => {

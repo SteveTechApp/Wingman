@@ -35,8 +35,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { semverCompare } from "./check-build-deps.mjs";
 
 const DEFAULT_PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PACKAGE_PATH = path.join(DEFAULT_PROJECT_ROOT, "package.json");
-const LOCK_PATH = path.join(DEFAULT_PROJECT_ROOT, "package-lock.json");
 
 // Manifests whose overrides the guard surveys. "root" is the workspace root;
 // additional package manifests (the API server) join when present. Each scope

@@ -6,6 +6,7 @@
  * infrastructure (switches, cables, speakers) is never emitted as a fake SKU.
  */
 import type { StoredProductSelection, StoredDiscoveryBrief } from "../data/projectStore";
+import { parseDiscoveryCount } from "./discoveryExactCounts";
 import {
   auditSolutionCombination,
   parseDistanceMetres,
@@ -85,20 +86,14 @@ function getRoomType(brief: StoredDiscoveryBrief | null): string {
   return fieldText(brief, ["application", "roomType", "spaceType", "outcome"]);
 }
 
-function parseCountValue(value: unknown): number {
-  if (typeof value === "number" && Number.isFinite(value)) return Math.max(0, Math.round(value));
-  const match = String(value ?? "").match(/\d+/);
-  return match ? Number(match[0]) : 0;
-}
-
 function getDisplayCount(brief: StoredDiscoveryBrief | null): number {
   const room = roomRecord(brief);
-  return parseCountValue(room.displayCount ?? room.displays);
+  return parseDiscoveryCount(room.displayCount) ?? parseDiscoveryCount(room.displays) ?? 0;
 }
 
 function getSourceCount(brief: StoredDiscoveryBrief | null): number {
   const room = roomRecord(brief);
-  return parseCountValue(room.sourceCount ?? room.sources);
+  return parseDiscoveryCount(room.sourceCount) ?? parseDiscoveryCount(room.sources) ?? 0;
 }
 
 function hasUcRequirement(brief: StoredDiscoveryBrief | null): boolean {

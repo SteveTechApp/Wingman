@@ -37,6 +37,14 @@ jobs:
       - name: Generate canonical product data
         run: npm run data:canonical-products
 
+      # Cross-surface fact gate: the governed technical profile is the source
+      # of truth for numeric and feature claims in source enrichment, the
+      # canonical store, the public summary/detail index and product stories.
+      # It also fails on false negation tags (for example "Non-PoE" on a PoE
+      # product).
+      - name: Check product facts across governed profiles and surfaces
+        run: npm run check:product-facts
+
       # Check-only mirror of `govern --apply --strict`. `--strict` without
       # `--apply` runs the strict coverage gate in dry-run: it fails when any
       # active-lead profile still needs human-curated data instead of writing

@@ -17,6 +17,23 @@ function clean(value: unknown): string {
   return String(value ?? "").trim();
 }
 
+const LEGACY_NEUTRAL_SCORE = 72;
+
+/** Read a legacy Compare score; an absent or invalid score is neutral (72). */
+export function legacyCompareScore(value: unknown): number {
+  if (value === null || value === undefined || (typeof value === "string" && !value.trim())) {
+    return LEGACY_NEUTRAL_SCORE;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : LEGACY_NEUTRAL_SCORE;
+}
+
+/** Map the legacy heuristic score (~0-80) to the calibrated classifier's scale. */
+export function legacyHeuristicBaseConfidence(score: number): number {
+  const clamped = Math.max(0, Math.min(80, Number(score) || 0));
+  return Math.round(55 + clamped * 0.4);
+}
+
 /**
  * Base confidence for a comparison with structured evidence on both sides.
  *
@@ -26,16 +43,18 @@ function clean(value: unknown): string {
  * verdict threshold or lift an unevidenced one above it. When a necessary
  * requirement fails, confidence is capped below the PARTIAL gate.
  */
-export function structuredEvidenceBaseConfidence(
+export function calibratedBaseConfidence(
   input: CompareDecisionInput,
   necessaryCoverage: CompareDecisionResult["necessaryCoverage"],
   competitorTrusted: boolean,
   competitorFamilyRuleComplete: boolean,
-): number | null {
+): number {
   const competitorStructured = competitorTrusted || competitorFamilyRuleComplete;
   const wyrestormStructured = input.wyrestorm.sourceTier === "verified-profile"
     || input.wyrestorm.sourceTier === "official-structured";
-  if (!competitorStructured || !wyrestormStructured || necessaryCoverage.total <= 0) return null;
+  if (!competitorStructured || !wyrestormStructured || necessaryCoverage.total <= 0) {
+    return legacyCompareScore(input.score);
+  }
 
   const coverage = necessaryCoverage.confirmed / necessaryCoverage.total;
   // Full necessary coverage lands at the top of the scale; partial coverage
@@ -43,8 +62,7 @@ export function structuredEvidenceBaseConfidence(
   // by a strong legacy keyword score.
   const evidenceBase = 45 + Math.round(coverage * 56);
   if (necessaryCoverage.failed > 0) return Math.min(evidenceBase, 40);
-  const legacyScore = Number.isFinite(Number(input.score)) ? Number(input.score) : 72;
-  const legacyAdjustment = Math.max(-6, Math.min(4, Math.round((legacyScore - 72) * 0.15)));
+  const legacyAdjustment = Math.max(-6, Math.min(4, Math.round((legacyCompareScore(input.score) - LEGACY_NEUTRAL_SCORE) * 0.15)));
   return Math.max(5, Math.min(98, evidenceBase + legacyAdjustment));
 }
 

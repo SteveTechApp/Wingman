@@ -25,7 +25,7 @@ Generated: deterministic static analysis report
 | GlossaryPage.tsx | /wingman/glossary | Covered by AppShell | 1 | 4 | 0 | 0 |
 | HelpPage.tsx | /wingman/help | Covered by AppShell | 2 | 0 | 0 | 0 |
 | IngestPage.tsx | /wingman/ingest | Covered by AppShell | 1 | 0 | 0 | 0 |
-| NavigationHubPages.tsx | /wingman/call-coach, /wingman/products, /wingman/documents, /wingman/responses, /wingman/learn, /wingman/call-cards, /wingman/support | Covered by AppShell | 1 | 2 | 1 | 0 |
+| NavigationHubPages.tsx | /wingman/call-coach, /wingman/products, /wingman/documents, /wingman/responses, /wingman/learn, /wingman/call-cards, /wingman/support | Covered by AppShell | 0 | 0 | 1 | 0 |
 | ProductCallCardsPage.tsx | /wingman/product-call-cards | Covered by AppShell | 1 | 2 | 21 | 0 |
 | ProductFamilyPage.tsx | /wingman/product-families | Covered by AppShell | 0 | 2 | 3 | 0 |
 | ProductFinderPage.tsx | /wingman/product-finder | Covered by AppShell | 0 | 3 | 1 | 0 |
@@ -107,6 +107,8 @@ Generated: deterministic static analysis report
 - src/wingman2/pages/DiscoveryPage.tsx has no explicit <h1>; confirm that its routed hub/header still supplies a meaningful page title.
 - src/wingman2/pages/HelpPage.tsx has no internal shared page-root class; it is currently governed only by AppShell.
 - src/wingman2/pages/IngestPage.tsx has no internal shared page-root class; it is currently governed only by AppShell.
+- src/wingman2/pages/NavigationHubPages.tsx has no explicit <h1>; confirm that its routed hub/header still supplies a meaningful page title.
+- src/wingman2/pages/NavigationHubPages.tsx has no internal shared page-root class; it is currently governed only by AppShell.
 - src/wingman2/pages/ProductFamilyPage.tsx has no explicit <h1>; confirm that its routed hub/header still supplies a meaningful page title.
 - src/wingman2/pages/ProductFinderPage.tsx has no explicit <h1>; confirm that its routed hub/header still supplies a meaningful page title.
 - src/wingman2/pages/ProductPitchPage.tsx contains 3 light-theme utility class occurrence(s); the final governed layer overrides these surfaces, but the markup should be normalised when next edited.

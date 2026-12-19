@@ -1,8 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fullProductIndexRecords } from "../lib/testHelpers/fullProductIndexRecords";
-const index = { products: fullProductIndexRecords };
 import { DISCOVERY_BRIEF_KEY } from "../data/workflowHandoff";
 import { RecommendationsPage } from "./RecommendationsPage";
 

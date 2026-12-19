@@ -32,7 +32,7 @@ export type LeadRankingExplanation = {
   /** True when at least one named answer matched the combination terms. */
   answersMatchCombination: boolean;
   combinationTitle?: string;
-  /** Lead product evidence line when no documented combination raised it. */
+  /** Lead product evidence line shown with the explanation when available. */
   evidence?: string;
   next?: {
     sku: string;
@@ -314,22 +314,26 @@ export function explainLeadRanking(input: {
     ...(lead.combination?.matchedTerms ?? []),
     ...(lead.combination?.matchedHints ?? []),
   ];
-  const raisedByCombination = Boolean(lead.combination && lead.combination.boost > 0);
   const selected = selectLeadAnswers(input.answerLabels, terms);
+  // A documented combination is a claim about captured answers. Suppress it
+  // when no affirmative captured answer supports it, and fall back to product
+  // evidence instead of showing unmatched requirement terms.
+  const answersMatchCombination = Boolean(lead.combination && lead.combination.boost > 0 && selected.matchedAnswers.length > 0);
+  const raisedByCombination = answersMatchCombination;
   const matchedTerms = raisedByCombination
     ? Array.from(new Map(terms
       .map((term) => cleanText(term))
-      .filter(Boolean)
+      .filter((term) => term && selected.matchedAnswers.some((answer) => leadLabelMatchesTerms(answer, [term])))
       .map((term) => [term.toLowerCase(), term])).values()).slice(0, 4)
     : [];
-  const evidence = raisedByCombination ? undefined : leadEvidenceLine(lead.evidence);
+  const evidence = leadEvidenceLine(lead.evidence);
   return {
     sku: lead.sku,
     answers: selected.answers,
-    matchedAnswers: selected.matchedAnswers,
+    matchedAnswers: raisedByCombination ? selected.matchedAnswers : [],
     matchedTerms,
     raisedByCombination,
-    answersMatchCombination: raisedByCombination && selected.matchedAnswers.length > 0,
+    answersMatchCombination,
     ...(raisedByCombination && lead.combination ? { combinationTitle: lead.combination.combinationTitle } : {}),
     ...(evidence ? { evidence } : {}),
     ...(input.next ? { next: { sku: input.next.sku, tradeOff: leadTradeOff(lead, input.next) } } : {}),

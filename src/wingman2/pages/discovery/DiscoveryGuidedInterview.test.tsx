@@ -968,7 +968,7 @@ describe("DiscoveryGuidedInterview stranded defaults in the review trail", () =>
 
   // Fully-captured interviews open in review mode; two "Next question" clicks
   // walk past the last question into the completion summary (the review trail).
-  function walkToSummary(questions: DiscoveryQuestion[]) {
+  function walkToSummary(_questions: DiscoveryQuestion[]) {
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     expect(screen.getByText("Interview complete")).toBeTruthy();
@@ -1091,7 +1091,7 @@ describe("voice interview review and resume entry", () => {
 });
 
 describe("remove-drift action in the review trail", () => {
-  function walkToSummary(questions: DiscoveryQuestion[]) {
+  function walkToSummary(_questions: DiscoveryQuestion[]) {
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     expect(screen.getByText("Interview complete")).toBeTruthy();

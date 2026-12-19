@@ -1,4 +1,4 @@
-import { useId, useState, type DragEvent } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import {
   ArrowDownToLine, ArrowUpFromLine, AudioLines, Cable, Camera, Check, Laptop, Monitor, Network, Plus,
   Projector, RadioReceiver, Server, SquarePlay, Usb,
@@ -56,11 +56,20 @@ export function RoomCableBoard({ topology, onChange, surveyDimensions }: {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const headingId = useId();
   const arrowId = useId();
+  const viewportRef = useRef<HTMLDivElement>(null);
   const graph = layoutCableBoard(topology.devices, topology.connections);
   const blocks = new Map(graph.blocks.map((block) => [block.device.id, block]));
   const selected = topology.connections.find((route) => route.id === selectedId);
   const activeSource = pendingFrom ? blocks.get(pendingFrom)?.device : undefined;
   const { width, height } = cableBoardGeometry;
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setPendingFrom(null); };
+    viewport.addEventListener("keydown", onKeyDown);
+    return () => viewport.removeEventListener("keydown", onKeyDown);
+  }, [activeView]);
 
   function connect(fromId: string, toId: string) {
     const from = blocks.get(fromId)?.device;
@@ -105,8 +114,7 @@ export function RoomCableBoard({ topology, onChange, surveyDimensions }: {
         onDragStart={(event) => { event.dataTransfer.setData(deviceMime, deviceType); event.dataTransfer.effectAllowed = "copy"; }}
         onClick={() => onChange(dropCableDevice(topology, deviceType))}><Plus size={15} aria-hidden="true" /> Add or drag device</button>
     </div>
-    <div className="wm-cable-viewport" tabIndex={0} role="region" aria-label="Cable diagram"
-      onKeyDown={(event) => { if (event.key === "Escape") setPendingFrom(null); }}
+    <div ref={viewportRef} className="wm-cable-viewport" tabIndex={0} role="region" aria-label="Cable diagram"
       onDragOver={(event) => { if (event.dataTransfer.types.includes(deviceMime)) event.preventDefault(); }}
       onDrop={acceptDevice}>
       {graph.blocks.length ? <div className="wm-cable-surface" style={{ width: graph.width, height: graph.height }}>

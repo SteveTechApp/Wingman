@@ -16,7 +16,7 @@ import {
   ThumbsUp,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { NeedsSiteSurveyFlag } from "./NeedsSiteSurveyFlag";
@@ -28,65 +28,18 @@ import { SiteSurveyChecklist } from "./SiteSurveyChecklist";
 import { ProposalWallGate } from "./ProposalWallGate";
 import {
   recordWallInstallDetail,
-  saveProjectProposalToProject,
-  saveRecommendationFeedback,
-  useProjectStore,
-  type StoredProject,
-  type StoredProjectProposal,
-  type StoredRecommendationFeedback,
 } from "../features/projects";
-import {
-  normaliseProjectTopology,
-} from "../lib/projectTopology";
-import { projectTopologySurveyState } from "../lib/projectTopologyPlanning";
-import { buildSiteSurveyChecklist } from "../lib/siteSurveyChecklist";
-import { getInstallChecked } from "../lib/siteSurveyStorage";
-import { useWingmanProfile, type WingmanProfile } from "../data/wingmanProfile";
-import {
-  exportBomCsv,
-  exportProposalHtml,
-  exportProposalPdf,
-} from "../lib/proposalExport";
-import { exportProposalDocx } from "../lib/proposalDocxExport";
-import { REP_COPY, customerCopyText } from "../lib/proposalCopy";
+import { REP_COPY } from "../lib/proposalCopy";
 import { updateSavedWallRequirements } from "../lib/savedWallUpdates";
-import { wallRequirementsFromSummary } from "../lib/videowallOptions";
-import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../lib/wallSurvey";
-import { buildInstallationSchedule, type InstallationSchedule } from "../lib/installationSchedule";
 import { ProposalEquipmentSchedule } from "./ProposalEquipmentSchedule";
 import { ProposalInstallationScope } from "./ProposalInstallationScope";
-import { wallTransportPlan, wallTransportRequirements } from "../lib/videowallTransport";
-import { exportProposalDiscoveryBriefDocx } from "../lib/discoveryBriefDocxExport";
+import type { ExportValidationResult } from "../lib/proposalExportValidation";
 import {
-  validateProposalExport,
-  type ExportValidationResult,
-} from "../lib/proposalExportValidation";
-import {
-  computeProposalReadiness,
-  createProposalWizardDefaults,
-  getProposalDocumentTypeConfig,
-  linesFromText,
-  loadProposalWizardDraft,
   PROPOSAL_DOCUMENT_TYPES,
-  saveProposalWizardDraft,
   type ProposalWizardDraft,
 } from "../lib/proposalWizard";
-import { rankProductsByFamilyScores } from "../lib/productFamilyShortlistRanking";
-import {
-  buildSalesReadinessPackage,
-  type SalesBomRow,
-  type SalesReadinessPackage,
-} from "../lib/salesReadiness";
-import { compileProjectApplicationProposal } from "../lib/proposalCompiler";
-import { useSubmitForApproval, useRecallProposal } from "../data/approvalStore";
-import { proposalReadiness } from "../lib/proposalReadiness";
-import {
-  extractUnresolvedDiscoveryItems,
-  unresolvedToAssumptions,
-  unresolvedToRisks,
-} from "../lib/unresolvedDiscoveryItems";
+import type { SalesReadinessPackage } from "../lib/salesReadiness";
 import { ApprovalStatusBadge } from "../pages/ApprovalQueuePage";
-import { compileDesignProposal } from "../lib/designProposal";
 import { DesignProposalReview } from "./DesignProposalReview";
 import { DisplayRunSpanFix } from "./DisplayRunSpanFix";
 import { DependencyScopeFixes } from "./DependencyScopeFixes";
@@ -125,8 +78,6 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
     requirementRows,
     salesReadiness,
     setActiveStep,
-    setDraft,
-    setExportMessage,
     setShowValidationDetails,
     showValidationDetails,
     steps,

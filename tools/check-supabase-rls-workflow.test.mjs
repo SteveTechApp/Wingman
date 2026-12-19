@@ -77,7 +77,7 @@ function cleanReusableWorkflow() {
   ].join("\n");
 }
 
-function cleanCaller(name = "ci.yml") {
+function cleanCaller(_name = "ci.yml") {
   return [
     "jobs:",
     "  supabase-rls:",
@@ -88,7 +88,7 @@ function cleanCaller(name = "ci.yml") {
   ].join("\n");
 }
 
-function cleanNightlyCaller(name = "supabase-rls-nightly.yml") {
+function cleanNightlyCaller(_name = "supabase-rls-nightly.yml") {
   return [
     "on:",
     "  schedule:",

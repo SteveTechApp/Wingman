@@ -104,15 +104,8 @@
           "room-audio": {
             "sku": "AMP-2120",
             "baseScore": 110,
-            "registryBoost": 16,
-            "totalScore": 126,
-            "combinationId": "room-dante-amplification",
-            "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
-            "matchedTerms": [
-              "room audio",
-              "speakers"
-            ],
-            "answersMatchCombination": false,
+            "registryBoost": 0,
+            "totalScore": 110,
             "answers": [
               "higher education teaching room requiring AV over IP distribution; any source to any display",
               "3 sources"
@@ -187,19 +180,13 @@
           "avoip-control": [],
           "room-audio": [
             {
-              "sku": "AMP-260-DNT",
+              "sku": "AMP-2120-DNT",
               "baseScore": 110,
-              "registryBoost": 8,
-              "totalScore": 118,
-              "combinationId": "room-dante-amplification",
-              "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
-              "matchedTerms": [
-                "room audio",
-                "speakers"
-              ]
+              "registryBoost": 0,
+              "totalScore": 110
             },
             {
-              "sku": "AMP-2120-DNT",
+              "sku": "AMP-260-DNT",
               "baseScore": 110,
               "registryBoost": 0,
               "totalScore": 110
@@ -1195,9 +1182,7 @@
               "dante"
             ],
             "matchedTerms": [
-              "room audio",
-              "dante",
-              "speakers"
+              "dante"
             ],
             "answersMatchCombination": true,
             "answers": [
@@ -1291,9 +1276,7 @@
               "combinationId": "room-dante-amplification",
               "hint": "Room audio amplification with AMP-2120 or AMP-260-DNT",
               "matchedTerms": [
-                "room audio",
-                "dante",
-                "speakers"
+                "dante"
               ]
             },
             {
@@ -1774,8 +1757,7 @@
             "combinationId": "nhd-0401-mv-multiview",
             "hint": "Four HDMI sources on one display: NHD-0401-MV multiview",
             "matchedTerms": [
-              "multiview",
-              "combine sources"
+              "multiview"
             ],
             "answersMatchCombination": true,
             "answers": [
@@ -2150,16 +2132,22 @@
               ]
             },
             {
+              "sku": "SW-660-TX-W",
+              "baseScore": 188,
+              "registryBoost": 4,
+              "totalScore": 192,
+              "combinationId": "sw-660-byod-wireless",
+              "hint": "Six-input presentation and conferencing with SW-660-TX-W",
+              "matchedTerms": [
+                "wireless presentation",
+                "byod"
+              ]
+            },
+            {
               "sku": "SW-220-TX-W",
               "baseScore": 188,
               "registryBoost": 0,
               "totalScore": 188
-            },
-            {
-              "sku": "APO-210-UC",
-              "baseScore": 146,
-              "registryBoost": 0,
-              "totalScore": 146
             }
           ]
         },
@@ -2250,10 +2238,10 @@
               "totalScore": 188
             },
             {
-              "sku": "APO-210-UC",
-              "baseScore": 146,
+              "sku": "SW-660-TX-W",
+              "baseScore": 188,
               "registryBoost": 0,
-              "totalScore": 146
+              "totalScore": 188
             }
           ]
         },
@@ -2325,7 +2313,6 @@
             "combinationId": "apollo-vx20-mics",
             "hint": "Apollo microphone coverage: APO-VX20-UC-V2 with APO-SKY-MIC / APO-COM-MIC",
             "matchedTerms": [
-              "ceiling mic",
               "ceiling microphone"
             ],
             "answersMatchCombination": true,
@@ -2426,7 +2413,9 @@
             "matchedTerms": [
               "amplifier",
               "room audio",
-              "speakers"
+              "speakers",
+              "loudspeakers",
+              "loudspeaker"
             ],
             "answersMatchCombination": true,
             "answers": [
@@ -2447,7 +2436,9 @@
               "matchedTerms": [
                 "amplifier",
                 "room audio",
-                "speakers"
+                "speakers",
+                "loudspeakers",
+                "loudspeaker"
               ]
             },
             {
@@ -2514,9 +2505,7 @@
             ],
             "matchedTerms": [
               "usb extender",
-              "usb extension",
-              "kvm extender",
-              "kvm extension"
+              "kvm extender"
             ],
             "answersMatchCombination": true,
             "answers": [

@@ -24,7 +24,12 @@ import { AVOIP_DISPLAY_THRESHOLD } from "./avoipSizing";
 
 import type { StoredDiscoveryBrief } from "../data/projectStore";
 import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "./discoveryNetworkScope";
-import { resolveDiscoveryExactCounts, type DiscoveryCount, type DiscoveryExactCounts } from "./discoveryExactCounts";
+import {
+  discoveryCountForSizing,
+  parseDiscoveryCount,
+  resolveDiscoveryExactCounts,
+  type DiscoveryExactCounts,
+} from "./discoveryExactCounts";
 import { normaliseProjectTopology, type ProjectTransport } from "./projectTopology";
 import type { ProductClassificationFacts } from "./productRoleResolution";
 
@@ -102,36 +107,8 @@ function listText(value: unknown): string {
   return lower(value);
 }
 
-/**
- * Counts in a brief arrive as free text ("4", "4 displays", "6-10"). Parse the
- * first integer and treat an unparseable value as unknown rather than 1, so a
- * missing answer becomes an open question instead of a silently undersized
- * system.
- */
-export function parseCount(value: unknown): number | null {
-  const raw = text(value);
-  if (!raw) return null;
-  const match = raw.match(/\d+/);
-  if (!match) return null;
-  const parsed = Number.parseInt(match[0], 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-}
-
-/**
- * Microphone feeds (or pickup zones) the room has to serve, from the band
- * Discovery captured. A band is a ceiling, so the design sizes for its floor:
- * a 5–8 answer is five feeds until a survey says otherwise.
- */
-export function microphoneFeedCount(value: unknown): number | null {
-  const raw = text(value).toLowerCase();
-  if (!raw || /not yet confirmed|unknown/.test(raw)) return null;
-  if (/^one\b/.test(raw)) return 1;
-  const plus = raw.match(/(\d+)\s*\+/);
-  if (plus) return Number.parseInt(plus[1], 10) || null;
-  const band = raw.match(/(\d+)\s*(?:[-–—]|to)\s*\d+/);
-  if (band) return Number.parseInt(band[1], 10) || null;
-  return parseCount(raw);
-}
+/** Legacy name for the shared Discovery count parser. */
+export const parseCount = parseDiscoveryCount;
 
 export function discoveryUsesMirroredDisplays(room: Record<string, unknown>): boolean {
   const behaviour = `${listText(room.displayBehaviourSelection)} ${listText(room.displayBehaviour)}`;
@@ -166,14 +143,6 @@ function networkNarrativeIsLocal(room: Record<string, unknown>): boolean {
   return allLocal || noNetworkAndLocal;
 }
 
-function countForSizing(entry: DiscoveryCount | undefined, fallbackRaw: unknown): number | null {
-  if (entry) {
-    if (entry.source === "conflict") return null;
-    if (entry.count !== null) return entry.count;
-  }
-  return parseCount(fallbackRaw);
-}
-
 function decideArchitecture(room: Record<string, unknown>, wallIsMainSystem?: boolean, counts?: DiscoveryExactCounts): { architecture: SystemArchitecture; reason: string } {
   const blob = [
     lower(room.application),
@@ -184,8 +153,8 @@ function decideArchitecture(room: Record<string, unknown>, wallIsMainSystem?: bo
   ].join(" ");
   const networkBlob = lower(room.network);
 
-  const displays = countForSizing(counts?.displays, room.displayCount);
-  const sources = countForSizing(counts?.sources, room.sourceCount);
+  const displays = discoveryCountForSizing(counts?.displays);
+  const sources = discoveryCountForSizing(counts?.sources);
 
   if (wallIsMainSystem ?? /video[ -]?wall|led wall/.test(blob)) {
     return { architecture: "video-wall", reason: "The brief describes a video wall or LED wall." };
@@ -273,8 +242,8 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
     openQuestions.push("Qualify a separate USB 3.x path from each high-bandwidth peripheral to its host. Confirm device format, data rate, transfer type, power and installed distance before specifying transport.");
   }
 
-  const sources = countForSizing(exactCounts.sources, room.sourceCount);
-  const displays = countForSizing(exactCounts.displays, room.displayCount);
+  const sources = discoveryCountForSizing(exactCounts.sources);
+  const displays = discoveryCountForSizing(exactCounts.displays);
   const primaryDisplayArrangement = lower(room.primaryDisplayArrangement);
   const inferredWallType = /\bled\b|direct[- ]view/.test(primaryDisplayArrangement)
     ? "led"
@@ -598,7 +567,7 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
       kind: "camera",
       label: "Room camera",
       purpose: isUc ? "Shows the people in the room to the far end of the call." : "Captures the room for the selected video workflow.",
-      quantity: parseCount(room.cameraCount) ?? 1,
+      quantity: parseDiscoveryCount(room.cameraCount) ?? 1,
       derivedFrom: [
         text(room.cameraNeeds) ? `Camera requirement: ${text(room.cameraNeeds)}` : "Room is used for calls",
         ...(Array.isArray(room.cameraRouting) ? room.cameraRouting.map(text).filter(Boolean) : []),
@@ -612,11 +581,7 @@ export function buildSystemDesign(brief: StoredDiscoveryBrief | null): SystemDes
   if (Array.isArray(room.cameraTypes) && room.cameraTypes.some(value => value !== "no-camera-source")) {
     openQuestions.push("Verify camera formats, positions and bridge capacity for every intended destination.");
   }
-  const microphoneFeeds = exactCounts.microphones.source === "conflict"
-    ? null
-    : exactCounts.microphones.count !== null
-      ? exactCounts.microphones.count
-      : microphoneFeedCount(room.microphoneCount);
+  const microphoneFeeds = discoveryCountForSizing(exactCounts.microphones);
   if (!audioByOthers && (isUc || text(room.microphoneNeeds)) && !/no microphones/.test(lower(room.microphoneNeeds))) {
     slots.push({
       kind: "microphone",

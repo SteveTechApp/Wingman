@@ -1,6 +1,6 @@
 {
-  "version": 13,
-  "updatedAt": "2026-12-18",
+  "version": 14,
+  "updatedAt": "2026-12-19",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -5729,7 +5729,7 @@
       "role": "HDBaseT extender set (transmitter + receiver)",
       "productType": "18Gbps 4K HDR HDBaseT extender set with 2-way PoH",
       "transport": [
-        "HDBaseT Class A over single Cat5e/6"
+        "HDBaseT Class A over single Cat5e/6; up to 70 m at 4K / 100 m at 1080p"
       ],
       "inputCount": 1,
       "outputCount": 1,
@@ -9442,22 +9442,57 @@
       "productType": "Pre-configured network switch",
       "transport": [
         "Ethernet",
-        "10G",
+        "1GbE",
+        "10G uplink",
         "NetworkHD AV over IP",
         "Network infrastructure"
       ],
-      "ports": [],
+      "ports": [
+        {
+          "count": 8,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "8x 1G PoE+ ports rated for 240 W total PoE budget"
+        },
+        {
+          "count": 2,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "2x 1G non-PoE ports"
+        },
+        {
+          "count": 2,
+          "connector": "SFP+",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "2x 1G/10G SFP+ uplink ports"
+        }
+      ],
       "video": [],
       "audio": [],
       "usb": [],
       "network": [
         "NetworkHD",
-        "1G",
-        "10G",
+        "1GbE",
+        "10G uplink",
         "PoE"
       ],
       "control": [],
-      "power": [],
+      "power": [
+        "PoE+ 240 W total budget"
+      ],
+      "specs": {
+        "poe": true,
+        "poePortCount": 8,
+        "nonPoePortCount": 2,
+        "sfpPlusPortCount": 2,
+        "poeBudgetWatts": 240,
+        "networkPorts": 10,
+        "networkSpeed": "1GbE",
+        "poeStandard": "802.3at"
+      },
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -9487,22 +9522,57 @@
       "productType": "Pre-configured network switch",
       "transport": [
         "Ethernet",
-        "10G",
+        "1GbE",
+        "10G uplink",
         "NetworkHD AV over IP",
         "Network infrastructure"
       ],
-      "ports": [],
+      "ports": [
+        {
+          "count": 24,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "24x 1G PoE+ ports rated for 480 W total PoE budget"
+        },
+        {
+          "count": 2,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "2x 1G non-PoE ports"
+        },
+        {
+          "count": 4,
+          "connector": "SFP+",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "4x 1G/10G SFP+ uplink ports"
+        }
+      ],
       "video": [],
       "audio": [],
       "usb": [],
       "network": [
         "NetworkHD",
-        "1G",
-        "10G",
+        "1GbE",
+        "10G uplink",
         "PoE"
       ],
       "control": [],
-      "power": [],
+      "power": [
+        "PoE+ 480 W total budget"
+      ],
+      "specs": {
+        "poe": true,
+        "poePortCount": 24,
+        "nonPoePortCount": 2,
+        "sfpPlusPortCount": 4,
+        "poeBudgetWatts": 480,
+        "networkPorts": 26,
+        "networkSpeed": "1GbE",
+        "poeStandard": "802.3at"
+      },
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -9532,22 +9602,50 @@
       "productType": "Pre-configured network switch",
       "transport": [
         "Ethernet",
-        "10G",
+        "1GbE",
+        "10G uplink",
         "NetworkHD AV over IP",
         "Network infrastructure"
       ],
-      "ports": [],
+      "ports": [
+        {
+          "count": 40,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "40x 1G PoE+ ports rated for 960 W total PoE budget"
+        },
+        {
+          "count": 8,
+          "connector": "SFP+",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "8x 1G/10G SFP+ ports"
+        }
+      ],
       "video": [],
       "audio": [],
       "usb": [],
       "network": [
         "NetworkHD",
-        "1G",
-        "10G",
+        "1GbE",
+        "10G uplink",
         "PoE"
       ],
       "control": [],
-      "power": [],
+      "power": [
+        "PoE+ 960 W total budget"
+      ],
+      "specs": {
+        "poe": true,
+        "poePortCount": 40,
+        "nonPoePortCount": 0,
+        "sfpPlusPortCount": 8,
+        "poeBudgetWatts": 960,
+        "networkPorts": 48,
+        "networkSpeed": "1GbE",
+        "poeStandard": "802.3at"
+      },
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -9577,22 +9675,49 @@
       "productType": "Pre-configured network switch",
       "transport": [
         "Ethernet",
-        "10G",
+        "10GbE",
         "NetworkHD AV over IP",
         "Network infrastructure"
       ],
-      "ports": [],
+      "ports": [
+        {
+          "count": 16,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "16x 100M/1G/2.5G/5G/10GBASE-T PoE+ ports (802.3at, up to 30 W per port), 199 W total PoE budget"
+        },
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "1x 1G out-of-band management port"
+        }
+      ],
       "video": [],
       "audio": [],
       "usb": [],
       "network": [
         "NetworkHD",
         "10GbE",
-        "10G",
         "PoE"
       ],
       "control": [],
-      "power": [],
+      "power": [
+        "PoE+ 199 W total budget from included 299 W PSU"
+      ],
+      "specs": {
+        "poe": true,
+        "poePortCount": 16,
+        "nonPoePortCount": 0,
+        "sfpPlusPortCount": 0,
+        "poeBudgetWatts": 199,
+        "networkPorts": 16,
+        "networkSpeed": "10GbE",
+        "poeStandard": "802.3at",
+        "psuWatts": 299
+      },
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -9622,21 +9747,44 @@
       "productType": "Pre-configured network switch",
       "transport": [
         "Ethernet",
-        "10G",
+        "10GbE",
         "NetworkHD AV over IP",
         "Network infrastructure"
       ],
-      "ports": [],
+      "ports": [
+        {
+          "count": 24,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports"
+        },
+        {
+          "count": 4,
+          "connector": "SFP+",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "4x 1G/10G SFP+ ports shared with four copper ports"
+        }
+      ],
       "video": [],
       "audio": [],
       "usb": [],
       "network": [
         "NetworkHD",
-        "10GbE",
-        "10G"
+        "10GbE"
       ],
       "control": [],
       "power": [],
+      "specs": {
+        "poe": false,
+        "poePortCount": 0,
+        "nonPoePortCount": 24,
+        "sfpPlusPortCount": 4,
+        "poeBudgetWatts": 0,
+        "networkPorts": 24,
+        "networkSpeed": "10GbE"
+      },
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -10925,7 +11073,7 @@
       "role": "HDBaseT matrix kit with receivers",
       "productType": "8x8 4K UHD HDBaseT matrix kit (matrix + 8 receivers)",
       "transport": [
-        "HDBaseT Class B, 9.2Gbps",
+        "HDBaseT Class B, 9.2Gbps; up to 35 m at 4K",
         "Local HDMI (mirrored outputs)"
       ],
       "inputCount": 8,
@@ -11669,7 +11817,8 @@
       "dependencies": [
         "Multi-transport: HDMI, HDBaseT 3.0, and NetworkHD 500 spill-over all in one chassis",
         "Dante requires an audio network and Dante Controller configuration",
-        "The NetworkHD 500 in/out path integrates with a NetworkHD 500 AVoIP system - confirm the wider system design"
+        "The NetworkHD 500 in/out path integrates with a NetworkHD 500 AVoIP system - confirm the wider system design",
+        "Audio handling: confirm the 18x10 audio matrix DSP plan (ducking, gain, EQ, AEC, AGC, mixing), Dante network configuration and 4-channel amplified speaker outputs"
       ],
       "compatibleFamilies": [
         "HDBaseT 3.0",
@@ -14646,8 +14795,9 @@
         "1 x IR RX"
       ],
       "power": [
-        "12V DC local PSU alternative",
-        "Confirm PoE support from current product documentation"
+        "12V DC 1A | 802.3at PoE+ compliant",
+        "802.3af PoE compliant",
+        "12V DC local PSU alternative"
       ],
       "physical": [
         "The HDMI loop output is local and is not an independently routed NetworkHD destination"
@@ -16026,7 +16176,7 @@
       "role": "AVoIP encoder",
       "productType": "NetworkHD 610 Series 4K60 10GbE SDVoE encoder with Dante audio and USB HID",
       "transport": [
-        "10GbE SDVoE AV network",
+        "NetworkHD 600 10GbE SDVoE AV network",
         "Dante / AES67 audio"
       ],
       "maxResolution": "4096x2160p @60Hz 8bit 4:4:4 or RGB; 5120x2160p @30Hz 4:4:4",
@@ -16214,7 +16364,8 @@
       "maxResolution": "",
       "dependencies": [
         "Mandatory for NetworkHD system deployment - encoders and decoders are configured and controlled through it",
-        "Stated compatible with all current NetworkHD series (the page carries an asterisk against this claim; confirm the specific series in the design)"
+        "Stated compatible with all current NetworkHD series (the page carries an asterisk against this claim; confirm the specific series in the design)",
+        "Managed switches: managed 1GbE multicast network switch design for NetworkHD"
       ],
       "compatibleFamilies": [
         "NetworkHD 100",
@@ -17019,7 +17170,7 @@
       "checks": [
         "4K60 on this receiver is 4:2:0, not 4:4:4. Where 4:4:4 is required, RX-700 is the option in this family - confirm before quoting.",
         "PoH runs backwards here: the receiver powers the transmitter. Confirm the installer knows which end takes the PSU.",
-        "Rated for 35m. Confirm the cable run before choosing this over RX-700."
+        "Rated for 35 m at 4K or 70 m at 1080p. Confirm the cable run before choosing this over RX-700."
       ],
       "warnings": [
         "Templates offering 'RX-500 (short run) or RX-700 (long run)' present these as a distance choice only. They also differ on chroma: RX-500 is 4:2:0 at 4K60 and RX-700 is 4:4:4. That is a picture-quality difference, not just a distance one."
@@ -18545,7 +18696,8 @@
       ],
       "dependencies": [
         "Local HDMI in/out - add extension where tiles exceed HDMI range",
-        "Layouts limited to 1x4 and 2x2 (plus bezel correction and flip)"
+        "Layouts limited to 1x4 and 2x2 (plus bezel correction and flip)",
+        "Source inputs: 2x HDMI inputs (confirm source count and input format)"
       ],
       "checks": [
         "Only 1x4 and 2x2 layouts (fewer than the SW-0206-VW preset set). Confirm the wall geometry matches.",
@@ -18674,7 +18826,8 @@
       "maxResolution": "4096x2160p @60Hz 4:4:4 8bit",
       "dependencies": [
         "Local HDMI in and out - displays connect over HDMI; add extension where tiles are beyond HDMI range",
-        "Quick preset layouts: 1x4, 2x2, 3x2, 2x3, 4x1, plus rotated 1x4[90] and 1x3[60]; bezel, rotation and custom layout adjustments support other geometries"
+        "Quick preset layouts: 1x4, 2x2, 3x2, 2x3, 4x1, plus rotated 1x4[90] and 1x3[60]; bezel, rotation and custom layout adjustments support other geometries",
+        "Source inputs: 2x HDMI inputs (confirm source count and input format)"
       ],
       "compatibleFamilies": [
         "Video wall / signage"
@@ -18850,15 +19003,30 @@
         "1GbE AV network"
       ],
       "maxResolution": "4K60Hz",
-      "routedInputs": 2,
-      "inputCount": 2,
+      "routedInputs": 4,
+      "inputCount": 4,
+      "outputCount": 2,
       "ports": [
+        {
+          "count": 2,
+          "connector": "HDMI",
+          "direction": "input",
+          "category": "video",
+          "detail": "2x HDMI In: 19-pin Type A (HDMI 1.4, HDCP 1.4)"
+        },
         {
           "count": 2,
           "connector": "USB-C",
           "direction": "input",
           "category": "video",
           "detail": "2x USB-C inputs"
+        },
+        {
+          "count": 2,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "2x HDMI Out: 19-pin Type A"
         },
         {
           "count": 1,
@@ -19647,11 +19815,53 @@
       "maxResolution": "4K60 4:2:0 (3840x2160p @60Hz 4:2:0)",
       "ports": [
         {
-          "count": 4,
+          "count": 1,
           "connector": "HDMI",
           "direction": "input",
           "category": "video",
-          "detail": "4x HDMI in (4K60 4:2:0)"
+          "detail": "1x HDMI In: 19-pin type A"
+        },
+        {
+          "count": 1,
+          "connector": "USB-C",
+          "direction": "input",
+          "category": "video",
+          "detail": "1x USB-C IN: DP Alt Mode"
+        },
+        {
+          "count": 1,
+          "connector": "DisplayPort",
+          "direction": "input",
+          "category": "video",
+          "detail": "1x Display Port In: DisplayPort 1.3"
+        },
+        {
+          "count": 1,
+          "connector": "VGA",
+          "direction": "input",
+          "category": "video",
+          "detail": "1x VGA In: 15-pin VGA"
+        },
+        {
+          "count": 1,
+          "connector": "Analog audio",
+          "direction": "input",
+          "category": "audio",
+          "detail": "1x Line In: 3.5mm TRS Stereo"
+        },
+        {
+          "count": 1,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "1x HDMI Out: 19-pin type A"
+        },
+        {
+          "count": 1,
+          "connector": "HDBaseT",
+          "direction": "output",
+          "category": "video",
+          "detail": "1x HDBT Out: 8-pin RJ-45 Female"
         },
         {
           "count": 1,
@@ -19661,32 +19871,11 @@
           "detail": "1x RS-232 (Control): 3-pin Phoenix | 1x RS-232 (Passthrough): 3-pin Phoenix"
         },
         {
-          "count": 2,
-          "connector": "HDBaseT",
-          "direction": "output",
-          "category": "video",
-          "detail": "2x 8-pin RJ-45 female | Bidirectional over HDBaseT TM"
-        },
-        {
           "count": 1,
           "connector": "IR",
           "direction": "output",
           "category": "control",
           "detail": "1x IR Receiver"
-        },
-        {
-          "count": 1,
-          "connector": "Analog audio",
-          "direction": "output",
-          "category": "audio",
-          "detail": "1x 3-pin Screw Down Phoenix Connector"
-        },
-        {
-          "count": 1,
-          "connector": "Analog audio",
-          "direction": "output",
-          "category": "audio",
-          "detail": "1x 4-pin Screw Down Phoenix Connector"
         }
       ],
       "video": [
@@ -20050,7 +20239,8 @@
         "EDID"
       ],
       "power": [
-        "20V 10A DC power adapter"
+        "20V 10A DC power adapter",
+        "USB-C port supports 100 W Power Delivery for host charging"
       ],
       "physical": [],
       "dependencies": [],
@@ -20318,15 +20508,30 @@
         "Wi-Fi"
       ],
       "maxResolution": "4K60Hz",
-      "routedInputs": 2,
-      "inputCount": 2,
+      "routedInputs": 6,
+      "inputCount": 6,
+      "outputCount": 2,
       "ports": [
+        {
+          "count": 4,
+          "connector": "HDMI",
+          "direction": "input",
+          "category": "video",
+          "detail": "4x HDMI In: 19-pin Type A"
+        },
         {
           "count": 2,
           "connector": "USB-C",
           "direction": "input",
           "category": "video",
           "detail": "2x USB-C inputs"
+        },
+        {
+          "count": 2,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "2x HDMI Out: 19-pin Type A"
         }
       ],
       "video": [
@@ -20377,7 +20582,10 @@
       "createdAt": "2026-08-29T07:14:40.282Z",
       "dependencies": [],
       "compatibleFamilies": [],
-      "power": [],
+      "power": [
+        "Dual USB-C 60 W charging",
+        "20V DC power adapter"
+      ],
       "physical": [],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-09-30T11:10:45.11Z",

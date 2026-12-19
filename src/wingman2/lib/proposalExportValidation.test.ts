@@ -411,11 +411,11 @@ describe("validateProposalExport checks that carry their own domain", () => {
       [
         {
           id: "tx", sku: "TX-35-IW", name: "In-wall transmitter", category: "transmitter", quantity: 2,
-          ports: [{ id: "out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" }],
+          ports: [{ id: "out", direction: "output", name: "HDBaseT OUT", connector: "HDBaseT", services: ["video"], status: "confirmed" }],
         },
         {
           id: "rx", sku: "RX-35-POH", name: "Display receiver", category: "receiver",
-          ports: [{ id: "in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" }],
+          ports: [{ id: "in", direction: "input", name: "HDBaseT IN", connector: "HDBaseT", services: ["video"], status: "confirmed" }],
         },
       ],
       [{
@@ -443,7 +443,7 @@ describe("validateProposalExport checks that carry their own domain", () => {
     expect(warning?.domain).toBe("reach");
     expect(warning?.severity).toBe("warning");
     expect(warning?.message).toContain("In-wall transmitter unit 2");
-    expect(warning?.message).toContain("HDMI OUT");
+    expect(warning?.message).toContain("HDBaseT OUT");
     expect(warning?.message).toContain("HDBaseT 2.0");
     expect(warning?.message).toContain("50 m confirmed");
     expect(result.warnings.some((entry) => entry.id.startsWith("reach-"))).toBe(false);
@@ -481,6 +481,37 @@ describe("validateProposalExport checks that carry their own domain", () => {
     expect(blocker?.message).toContain("Encoder");
     expect(blocker?.message).toContain("IP AV-VLAN");
     expect(blocker?.message).toContain("100 m confirmed");
+  });
+
+  it("reports a USB service failure on the route that requests it", () => {
+    const topology = topologyFor(
+      [
+        {
+          id: "from", sku: "MX-0402-MST-V2", name: "Switcher", category: "switcher",
+          ports: [{ id: "out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" }],
+        },
+        {
+          id: "to", sku: "NHD-500-TX-V2", name: "Encoder", category: "encoder",
+          ports: [{ id: "in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" }],
+        },
+      ],
+      [{
+        id: "usb-route", fromDeviceId: "from", fromPort: "out", toDeviceId: "to", toPort: "in",
+        transport: "hdmi", services: ["video", "usb-2"], lengthMode: "confirmed", lengthMetres: 5,
+      }],
+    );
+    const result = validateProposalExport({
+      products: [{ sku: "MX-0402-MST-V2", quantity: 1 }, { sku: "NHD-500-TX-V2", quantity: 1 }],
+      bomRows: [],
+      topology,
+    });
+    const blocker = result.blockers.find((entry) => entry.id.startsWith("connection-usb-route-usb-"));
+
+    expect(result.allowed).toBe(false);
+    expect(blocker?.severity).toBe("blocker");
+    expect(blocker?.message).toContain("Switcher");
+    expect(blocker?.message).toContain("5 m confirmed");
+    expect(blocker?.message).toContain("does not carry USB");
   });
 
   it("blocks a selected product its lifecycle record no longer allows quoting", () => {

@@ -209,7 +209,7 @@ export function MinimumCompareCards({ competitor, competitorProfile, candidate, 
     <section className="compare-compact-result wm-ui-section wm-ui-card" aria-label="Compare product cards">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CompareReportedStatusRail status={status} />
-        <ul role="list" aria-label="WyreStorm card color reference" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+        <ul aria-label="WyreStorm card color reference" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
           {cardColorReference.map(({ status: referenceStatus, label }) => (
             <li key={referenceStatus} className="flex items-center gap-2">
               <span

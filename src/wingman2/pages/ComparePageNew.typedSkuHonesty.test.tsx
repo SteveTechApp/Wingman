@@ -1,8 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fullProductIndexRecords } from "../lib/testHelpers/fullProductIndexRecords";
-const index = { products: fullProductIndexRecords };
 
 const { runCompetitorMatchMock } = vi.hoisted(() => ({
   runCompetitorMatchMock: vi.fn(),

@@ -17,10 +17,11 @@ ratchet-style gates share the exception discipline recorded in
 
 | Gate (npm script) | Verify lane / hook | Forbids | Exception path |
 |---|---|---|---|
-| `data:sources:check` | `verify:build` | editing a WyreStorm/competitor source without rebuilding the tracked `product-data-manifest.generated.json` (stale sha256, source/schema drift) | none — run `npm run data:sources:build` and commit the regenerated manifest |
+| `data:sources:check` | `verify:data` | editing a WyreStorm/competitor source without rebuilding the tracked `product-data-manifest.generated.json` (stale sha256, source/schema drift) | none — run `npm run data:sources:build` and commit the regenerated manifest |
 | `check:data-sources` (successor, arch, closest-refs group) | `verify:data` | a `successor`/`closest_wyrestorm_*` reference that resolves to a discontinued or unknown product/architecture | none — edit the reference so it names a current active product |
 | `check:governance-data` | `verify:data` | governed profile SKUs unknown to lifecycle; role-override visibility/recommendability contradicting lifecycle status; suppressing an active SKU | none — fix the governance JSON against `data-sources/wyrestorm/lifecycle.csv` |
 | `check:generated-manifests` | `verify:data` | committed generated manifests drifting from their committed sources (hash-only commits, unrebuilt materialised blob) | none — run the listed generator and commit the regenerated file |
+| `check:server-docker-helpers` | `verify:data` | `Dockerfile.server` failing to copy a local helper imported by `tools/build-product-data-sources.mjs` before its Docker build step | none — copy the helper into `/app/tools/` before the build `RUN` line |
 | `check:data-maintenance` | `verify:data` | the committed product data disagreeing with its own story: a canonical store under 250 records or holding duplicate SKU keys, a public index not aligned with that store or not generated from it, canonical products missing their maintenance-gate metadata, compare-ready coverage below the recorded floor, a maintenance queue missing either of its lists, a report that does not cover phases 1-6, or a data manifest the canonical source compiler did not write | a reviewed raise of `minimumCompareReady` in `tools/wingman-data-maintenance-baseline.json` when compare-readiness genuinely improved; everything else is fixed in the data files |
 | `check:build-deps` / `check:build-deps:server` | `verify:build` | an OSV-open advisory in the build-time transitive closure (root and `server/` locks) | reviewed, **time-limited** exception in `tools/build-dep-exceptions.json` |
 | `check:prod-unpatched` | CI Dependency Audit job | a PRODUCTION dependency (root and `server/` runtime scope) running an advisory with no available fix, or a denylisted package at any severity — the class that let moderate sprintf-js through to main | none — remove the dependency or the dependency path that reaches it; the denylist lives in `PRODUCTION_DENYLIST` inside `tools/check-prod-unpatched.mjs` |
@@ -98,7 +99,7 @@ gate fails any entry the fixture no longer needs, so the list only shrinks.
 Two gates keep the tracked generated manifests honest, because a manifest that
 records only hashes (or no hashes at all) can be committed stale:
 
-- **`data:sources:check`** (in `verify:build`) re-reads the current sources and
+- **`data:sources:check`** (in `verify:data`) re-reads the current sources and
   fails when `data/catalog/product-data-manifest.generated.json` carries a
   stale sha256 or a missing/extra source. A source edit without a rebuild is
   the classic failure — fix by running `npm run data:sources:build`.
@@ -113,6 +114,11 @@ The regeneration logic is deterministic by contract
 (`tools/lib/product-technology-profiles.mjs`); if either gate goes red, the
 committed manifest and the committed sources disagree — never "fix" a red run
 by hand-editing hashes.
+
+`check:server-docker-helpers` runs beside those gates in `verify:data`. It
+follows the local imports of `tools/build-product-data-sources.mjs` — including
+helpers imported by helpers — and fails when `Dockerfile.server` does not copy
+one of them before the catalogue build step.
 
 ## Dependency gates
 

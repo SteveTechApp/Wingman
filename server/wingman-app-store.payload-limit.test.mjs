@@ -34,7 +34,7 @@ function makeSnapshotClient() {
   const rpc = vi.fn(async () => ({ data: { committed: true }, error: null }));
   const client = {
     __rpc: rpc,
-    from: (table) => ({
+    from: (_table) => ({
       select: () => {
         const api = {
           range: () => api,

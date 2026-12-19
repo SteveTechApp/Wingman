@@ -29,6 +29,9 @@ export function decideProposalApproval(input, actor, project, now = new Date().t
   if (!project || tidy(project.id) !== projectId || !project.proposal) {
     throw new ProposalApprovalError(404, "not_found", "Project proposal not found.");
   }
+  if (project.proposal.stale === true) {
+    throw new ProposalApprovalError(409, "stale_revision", "This proposal is marked stale. Refresh the design and submit it again before review.");
+  }
   if (decision === "reject" && !comment) {
     throw new ProposalApprovalError(422, "comment_required", "A comment is required when requesting changes.");
   }
@@ -51,6 +54,7 @@ export function decideProposalApproval(input, actor, project, now = new Date().t
     throw new ProposalApprovalError(409, "not_pending", "This proposal is no longer awaiting a decision.");
   }
 
+  const sourceRevision = project.proposal.designRevision?.sourceRevision ?? project.proposal.readinessRevision;
   const proposal = {
     ...project.proposal,
     approvalStatus: targetStatus,
@@ -58,6 +62,9 @@ export function decideProposalApproval(input, actor, project, now = new Date().t
     approvedAt: now,
     approvalComments: comment || undefined,
     approvedRevisionHash: decision === "approve" ? canonicalRevisionHash : undefined,
+    approvalRevision: decision === "approve" && sourceRevision && typeof sourceRevision === "object"
+      ? { ...sourceRevision }
+      : undefined,
   };
   const auditEvent = {
     id: `proposal-decision-${projectId}-${canonicalRevisionHash}-${decision}`,
@@ -84,6 +91,7 @@ export function canPublishProposal(project) {
   const proposal = project?.proposal;
   const canonicalRevisionHash = tidy(proposal?.designRevision?.contentHash);
   return Boolean(canonicalRevisionHash)
+    && proposal?.stale !== true
     && proposal?.approvalStatus === "approved"
     && tidy(proposal?.approvedRevisionHash) === canonicalRevisionHash;
 }
