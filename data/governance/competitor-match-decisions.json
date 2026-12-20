@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T23:12:09.071Z",
+  "updatedAt": "2026-12-20T06:32:40.474Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -1102,7 +1102,7 @@
         "control": "EDID management",
         "dependencies": [],
         "notes": [
-          "Added during competitor SKU-coverage expansion (distribution amplifier category). Verified via Atlona official product page. | Atlona AT-HDDA-2 V2 manual confirms a 1x2 splitter, EDID learn/management, 4Kx2K pass-through and HDMI audio/3D pass-through; it does not specify refresh/chroma or HDCP version. Atlona’s official compatibility bulletin explicitly states HDDA-2 is not HDCP 2.2 compliant. Removed unsupported 4K60 4:2:0 and HDCP 2.2 claims; check EDID/HDCP needs before specifying. https://atlona.com/pdf/manuals/AT-HDDA-2_V2.pdf https://support.atlona.com/hc/en-us/articles/115001042027-KB01544-HDBaseT-Extenders-and-LG-Display-Challenges",
+          "Added during competitor SKU-coverage expansion (distribution amplifier category). Verified via Atlona official product page. | Atlona AT-HDDA-2 V2 documentation (linked from the official product page) confirms a 1x2 splitter, EDID learn/management, 4Kx2K pass-through and HDMI audio/3D pass-through; it does not specify refresh/chroma or HDCP version. Atlona’s official compatibility bulletin explicitly states HDDA-2 is not HDCP 2.2 compliant. Removed unsupported 4K60 4:2:0 and HDCP 2.2 claims; check EDID/HDCP needs before specifying. https://ts.atlona.com/product/at-hdda-2/ https://support.atlona.com/hc/en-us/articles/115001042027-KB01544-HDBaseT-Extenders-and-LG-Display-Challenges",
           "Do not assume 4K60 4:2:0 or HDCP 2.2: official manual does not specify these. Confirm EDID and display compatibility; for AT-HDDA-2, Atlona explicitly states it is not HDCP 2.2 compliant."
         ]
       },
@@ -1141,7 +1141,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T06:32:40.474Z"
     },
     {
       "id": "atlona-AT-HDDA-4-SP-0104-H2",
@@ -1164,7 +1164,7 @@
         "control": "EDID management",
         "dependencies": [],
         "notes": [
-          "Added during competitor SKU-coverage expansion (distribution amplifier category). Verified via Atlona official product page. | Atlona AT-HDDA-4 V2 manual confirms a 1x4 splitter, EDID learn/management, 4Kx2K pass-through and HDMI audio/3D pass-through; it does not specify refresh/chroma or HDCP version. Removed unsupported 4K60 4:2:0 and HDCP 2.2 claims; verify required rate and HDCP version before specifying. https://atlona.com/pdf/manuals/AT-HDDA-4_V2.pdf https://atlona.com/pdf/FAQ-AT-HDDA-4.pdf",
+          "Added during competitor SKU-coverage expansion (distribution amplifier category). Verified via Atlona official product page. | Atlona AT-HDDA-4 V2 documentation (linked from the official product page) confirms a 1x4 splitter, EDID learn/management, 4Kx2K pass-through and HDMI audio/3D pass-through; it does not specify refresh/chroma or HDCP version. Removed unsupported 4K60 4:2:0 and HDCP 2.2 claims; verify required rate and HDCP version before specifying. https://ts.atlona.com/product/at-hdda-4/ https://atlona.com/pdf/FAQ-AT-HDDA-4.pdf",
           "Do not assume 4K60 4:2:0 or HDCP 2.2: official manual does not specify these. Confirm exact resolution, HDCP, EDID, and display compatibility before specifying."
         ]
       },
@@ -1203,7 +1203,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T06:32:40.474Z"
     },
     {
       "id": "atlona-AT-HDDA-8-SP-0108-SCL",
@@ -1466,7 +1466,7 @@
         "control": "Ethernet / RS-232 / IR",
         "dependencies": [],
         "notes": [
-          "Added during competitor SKU-coverage expansion (presentation switcher category). Verified via Atlona official product page and spec sheet. | Verified Atlona AT-JUNO-451 installation guide: 4x1 HDMI switcher, 4K/UHD 60Hz 4:4:4, up to 18Gbps, HDCP 2.2, EDID and auto-switching, HDMI ARC/TOSLINK, Ethernet/RS-232/IR control. Guide notes the product no longer ships with an IR remote; HDMI-only model distinguished from HDBT variant. https://atlona.com/pdf/manuals/AT-JUNO-451_G.pdf",
+          "Added during competitor SKU-coverage expansion (presentation switcher category). Verified via Atlona official product page and spec sheet. | Verified on the official Atlona AT-JUNO-451 product page and installation guide: 4x1 HDMI switcher, 4K/UHD 60Hz 4:4:4, up to 18Gbps, HDCP 2.2, EDID and auto-switching, HDMI ARC/TOSLINK, Ethernet/RS-232/IR control. Guide notes the product no longer ships with an IR remote; HDMI-only model distinguished from HDBT variant. https://ts.atlona.com/product/at-juno-451/",
           "Single HDMI output plus optical audio output. Atlona notes the unit no longer ships with an IR remote; do not confuse this HDMI-only model with discontinued AT-JUNO-451-HDBT."
         ]
       },
@@ -1505,7 +1505,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.934Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T06:32:40.474Z"
     },
     {
       "id": "atlona-AT-OCS-900N-review-required",
@@ -2247,7 +2247,7 @@
         "control": "TCP/IP / Web UI",
         "dependencies": [],
         "notes": [
-          "Official Atlona OmniStream product page. | data/product-intelligence-db.json#61 merged into deployed competitor catalog. | data/product-intelligence-db.json#11 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | OmniStream adapter and bridge models remain part of Atlona's AVoIP platform and should be treated as networked endpoints. | Keep OmniStream adapters in the AVoIP lane and compare them by endpoint role rather than generic switching I/O. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OMNI-311 product page: OmniStream USB-to-IP adapter for remote peripheral/KVM extension. | Verified Atlona AT-OMNI-311 official install guide and 2025 OmniStream brochure: host-side USB adapter connects a PC over Gigabit Ethernet; USB 2.0 up to 480 Mbps; pairs with up to seven 324 endpoints. https://atlona.com/pdf/AT-OMNI-311_G.pdf https://atlona.com/pdf/brochures/2025/KP-BROCHURE-AVCB07--SA-ENG-01-JAN-2025-A4-WEB.pdf",
+          "Official Atlona OmniStream product page. | data/product-intelligence-db.json#61 merged into deployed competitor catalog. | data/product-intelligence-db.json#11 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | OmniStream adapter and bridge models remain part of Atlona's AVoIP platform and should be treated as networked endpoints. | Keep OmniStream adapters in the AVoIP lane and compare them by endpoint role rather than generic switching I/O. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OMNI-311 product page: OmniStream USB-to-IP adapter for remote peripheral/KVM extension. | Verified Atlona AT-OMNI-311 official install guide and 2025 OmniStream brochure: host-side USB adapter connects a PC over Gigabit Ethernet; USB 2.0 up to 480 Mbps; pairs with up to seven 324 endpoints. https://ts.atlona.com/product/at-omni-311/ https://atlona.com/pdf/brochures/2025/KP-BROCHURE-AVCB07--SA-ENG-01-JAN-2025-A4-WEB.pdf",
           "USB 2.0 transport up to 480 Mbps over Gigabit Ethernet; pair with AT-OMNI-324 (up to seven devices per 311). Network switch configuration and bandwidth must be validated for conferencing peripherals."
         ]
       },
@@ -2286,7 +2286,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T06:32:40.474Z"
     },
     {
       "id": "atlona-AT-OMNI-324-CAM-0402-NDI-BRG",
@@ -2309,7 +2309,7 @@
         "control": "TCP/IP / Web UI",
         "dependencies": [],
         "notes": [
-          "Official Atlona OmniStream product page. | data/product-intelligence-db.json#62 merged into deployed competitor catalog. | data/product-intelligence-db.json#12 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | OmniStream adapter and bridge models remain part of Atlona's AVoIP platform and should be treated as networked endpoints. | Keep OmniStream adapters in the AVoIP lane and compare them by endpoint role rather than generic switching I/O. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OMNI-324 product page: OmniStream IP-to-USB adapter, host-side peripheral return. | Verified Atlona AT-OMNI-324 official datasheet: four-port USB 2.0 peripheral hub; data up to 480 Mbps; connects over Gigabit Ethernet to AT-OMNI-311; up to seven 324 units per 311. https://atlona.com/pdf/data_sheet/AT-OMNI-324_Spec.pdf",
+          "Official Atlona OmniStream product page. | data/product-intelligence-db.json#62 merged into deployed competitor catalog. | data/product-intelligence-db.json#12 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | OmniStream adapter and bridge models remain part of Atlona's AVoIP platform and should be treated as networked endpoints. | Keep OmniStream adapters in the AVoIP lane and compare them by endpoint role rather than generic switching I/O. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OMNI-324 product page: OmniStream IP-to-USB adapter, host-side peripheral return. | Verified Atlona AT-OMNI-324 official datasheet: four-port USB 2.0 peripheral hub; data up to 480 Mbps; connects over Gigabit Ethernet to AT-OMNI-311; up to seven 324 units per 311. https://ts.atlona.com/product/at-omni-324/",
           "USB 2.0 data up to 480 Mbps; requires an AT-OMNI-311 host-side adapter and compatible Gigabit Ethernet network. Up to seven 324 adapters can pair with one 311."
         ]
       },
@@ -2347,7 +2347,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T06:32:40.474Z"
     },
     {
       "id": "atlona-AT-UHD-EX-100CE-KIT-EX-40-KVM-5K",
@@ -14470,7 +14470,7 @@
         "control": "Field-exchangeable SFP+ optical modules",
         "dependencies": [],
         "notes": [
-          "Added during competitor SKU-coverage expansion (AVoIP category). Verified via Lightware official product page. | Verified current Lightware UBEX Extender manual: R100 receiver has two SFP+ fiber links and two HDMI 2.0 outputs, each up to 4K60 4:4:4. The manual notes multiple R100 optical module variants and bandwidth tradeoffs for 2x4K60, so exact reach/multiview cannot be safely asserted without module suffix. Corrected row input count from one to two and removed unqualified 80km/multiview claims. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UBEX_Extender/UM.html",
+          "Added during competitor SKU-coverage expansion (AVoIP category). Verified via Lightware official product page. | Verified current Lightware UBEX Extender manual: R100 receiver has two SFP+ fiber links and two HDMI 2.0 outputs, each up to 4K60 4:4:4. The manual notes multiple R100 optical module variants and bandwidth tradeoffs for 2x4K60, so exact reach/multiview cannot be safely asserted without module suffix. Corrected row input count from one to two and removed unqualified 80km/multiview claims. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf",
           "R100 is a receiver family with multiple fiber module configurations; specify the exact R100 variant and optical module to establish reach. Two optical links can carry two independent 4K60 4:4:4 streams; capacity depends on stream format and link bandwidth."
         ]
       },
@@ -14509,7 +14509,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T06:32:40.474Z"
     },
     {
       "id": "lightware-UCX-1x1-C40-EXP-SW-0201-8K",
