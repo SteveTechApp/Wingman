@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T22:39:14.422Z",
+  "updatedAt": "2026-12-19T23:12:09.071Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -1940,7 +1940,7 @@
         "control": "RS-232 / TCP/IP / Web UI",
         "dependencies": [],
         "notes": [
-          "Official Atlona education and business brochure plus product page. | data/product-intelligence-db.json#59 merged into deployed competitor catalog. | data/product-intelligence-db.json#7 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Atlona Omega TX products are source-side presentation extenders for HDMI or USB-C signals into Omega room systems. | Treat Omega TX products as room-edge extenders or transmitters, not as standalone matrix switchers. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OME-TX11-WP product page: HDBaseT wallplate transmitter, 100m extension, BYOD podium use. | Verified Atlona’s current Omega product guide: AT-OME-TX11-WP has HDMI, HDBaseT and USB-C inputs; HDBaseT plus HDMI outputs; USB 3.0 host switching; and HDMI output scaling/audio embed-de-embed. Earlier row omitted two inputs and the local HDMI output. https://ts.atlona.com/omega-4k-hdbaset-collaboration/"
+          "Official Atlona education and business brochure plus product page. | data/product-intelligence-db.json#59 merged into deployed competitor catalog. | data/product-intelligence-db.json#7 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Atlona Omega TX products are source-side presentation extenders for HDMI or USB-C signals into Omega room systems. | Treat Omega TX products as room-edge extenders or transmitters, not as standalone matrix switchers. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OME-TX11-WP product page: HDBaseT wallplate transmitter, 100m extension, BYOD podium use. | Verified Atlona’s current Omega product guide: AT-OME-TX11-WP has HDMI, HDBaseT and USB-C inputs; HDBaseT plus HDMI outputs; USB 3.0 host switching; and HDMI output scaling/audio embed-de-embed. Earlier row omitted two inputs and the local HDMI output. https://ts.atlona.com/product/at-ome-tx11-wp/"
         ]
       },
       "wyrestormSku": "TX-35-IW",
@@ -1976,7 +1976,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-19T23:12:09.071Z"
     },
     {
       "id": "atlona-AT-OMNI-111-NHD-500-TX",
