@@ -1076,10 +1076,10 @@
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
     "summary": "AMX SVSI NMX-DEC-N2622S multi-codec AVoIP decoder supporting 4K60 4:4:4 MWC or low-bandwidth 1080p H.26x, Dante AV-A audio interoperability, and full-bandwidth USB 2.0 routing.",
-    "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2622s",
-    "evidenceSource": "https://www.amx.com/en-US/products/nmx-dec-n2622s",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2622s",
+    "evidenceSource": "https://www.amx.com/en/products/nmx-dec-n2622s",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "decoder",
     "transport": "AVoIP",
@@ -1139,7 +1139,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP)",
     "closestWyrestormSkuOrFamily": "NHD-500-RX",
-    "notes": "Verified via official AMX NMX-DEC-N2622S product/data sheet page: multi-codec (MWC 4K60 4:4:4 or H.26x 1080p), Dante AV-A, USB2.0 Virtual Network Hub. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via official AMX NMX-DEC-N2622S product/data sheet page: multi-codec (MWC 4K60 4:4:4 or H.26x 1080p), Dante AV-A, USB2.0 Virtual Network Hub. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official AMX product page moved from /en-US/ to /en/ and checked live; multi-codec 4K60 4:4:4 MWC / 1080p H.26x and Dante AV-A confirmed.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
   },
@@ -1156,10 +1156,10 @@
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
     "summary": "AMX SVSI NMX-DEC-N2625D-WP decoder wallplate delivering 4K60 4:4:4 MWC video with Dante AV-A audio interoperability and Virtual Network USB Hub support, in US/EU faceplate variants.",
-    "sourceUrl": "https://www.amx.com/en/site_elements/data-sheet-nmx-dec-n2625d-wp",
-    "evidenceSource": "https://www.amx.com/en/site_elements/data-sheet-nmx-dec-n2625d-wp",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2625d-wp",
+    "evidenceSource": "https://www.amx.com/en/products/nmx-dec-n2625d-wp",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "decoder",
     "transport": "AVoIP",
@@ -1210,7 +1210,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 500 in-wall decoder",
     "closestWyrestormSkuOrFamily": "NHD-500-IW-TX-V2 (in-wall series, decoder-side positioning)",
-    "notes": "Verified via official AMX NMX-DEC-N2625D-WP data sheet: wallplate decoder, 4K60 4:4:4 MWC, Dante AV-A, Virtual Network USB Hub, NA/EU variants. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via official AMX NMX-DEC-N2625D-WP data sheet: wallplate decoder, 4K60 4:4:4 MWC, Dante AV-A, Virtual Network USB Hub, NA/EU variants. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official AMX wallplate decoder product page checked live; 4K60 4:4:4 MWC and Dante AV-A confirmed.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
   },
@@ -1425,10 +1425,10 @@
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
     "summary": "AMX SVSI NMX-ENC-N2612S multi-codec dual-stream AVoIP encoder supporting 4K60 4:4:4 MWC or 1080p H.26x, Dante AV-A audio, and third-party streaming platform compatibility.",
-    "sourceUrl": "https://www.amx.com/en-US/products/nmx-enc-n2612s",
-    "evidenceSource": "https://www.amx.com/en-US/products/nmx-enc-n2612s",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2612s",
+    "evidenceSource": "https://www.amx.com/en/products/nmx-enc-n2612s",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "encoder",
     "transport": "AVoIP",
@@ -1480,7 +1480,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP)",
     "closestWyrestormSkuOrFamily": "NHD-500-TX",
-    "notes": "Verified via official AMX NMX-ENC-N2612S data sheet: dual-stream multi-codec encoder, Dante AV-A, USB2.0 Virtual Network Hub, third-party streaming compatibility. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via official AMX NMX-ENC-N2612S data sheet: dual-stream multi-codec encoder, Dante AV-A, USB2.0 Virtual Network Hub, third-party streaming compatibility. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official AMX product page moved from /en-US/ to /en/ and checked live; dual-stream multi-codec encoder and Dante AV-A confirmed.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
   },
@@ -1497,10 +1497,10 @@
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
     "summary": "AMX SVSI NMX-ENC-N2615D-WP encoder wallplate with HDMI 2.0 and USB-C inputs, sub-2ms latency 4K60 4:4:4 MWC encoding, HDR10/HDR10+ support, and PoE+ power.",
-    "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2615d-wp",
-    "evidenceSource": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2615d-wp",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2615d-wp",
+    "evidenceSource": "https://www.amx.com/en/products/nmx-enc-n2615d-wp",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "encoder",
     "transport": "AVoIP",
@@ -1564,7 +1564,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 500 in-wall encoder",
     "closestWyrestormSkuOrFamily": "NHD-500-IW-TX-V2",
-    "notes": "Verified via official AMX NMX-ENC-N2615D-WP data sheet: HDMI2.0+USB-C inputs, <2ms latency, HDR10/HDR10+, PoE+, NA/EU variants. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via official AMX NMX-ENC-N2615D-WP data sheet: HDMI2.0+USB-C inputs, <2ms latency, HDR10/HDR10+, PoE+, NA/EU variants. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official AMX wallplate encoder product page checked live; HDMI 2.0 plus USB-C inputs and <2ms latency confirmed.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
   },
@@ -1583,8 +1583,8 @@
     "summary": "AMX NMX-ENC-N3312D is a dual-stream AVoIP encoder delivering a primary 4K60 4:4:4 H.264/H.265 or Dante AV-H stream plus a secondary low-bandwidth 1080p H.26x stream, with 2 HDMI inputs, USB 3.0 recording, PoE+ powering, and 110ms end-to-end latency.",
     "sourceUrl": "https://www.amx.com/en-US/site_elements/amx-data-sheet-nmx-enc-n3312d",
     "evidenceSource": "https://www.amx.com/en-US/site_elements/amx-data-sheet-nmx-enc-n3312d",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "Encoder",
     "transport": "",
@@ -1674,7 +1674,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP)",
     "closestWyrestormSkuOrFamily": "NHD-500-TX",
-    "notes": "| 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "| 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official AMX data sheet URL checked live; dual-stream 4K60 H.26x / Dante AV-H encoder with 2 HDMI inputs confirmed.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
   },
@@ -4890,11 +4890,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
-    "summary": "AVPro Edge AC-EX70-444 family 18Gbps HDBaseT extender delivering 4K60 4:4:4 HDR up to 70m (230ft), with EDID management, downscaling, and bidirectional IR/RS-232.",
+    "summary": "AVPro Edge AC-EX70-444 family 18Gbps HDBaseT extender delivering 4K60 4:4:4 HDR with EDID management, downscaling, and bidirectional IR/RS-232; official kit is AC-EX70-444-KIT.",
     "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit",
     "evidenceSource": "https://www.avproglobal.com/products/ac-ex70-444-kit",
-    "lastReviewed": "2026-07-05",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "extender",
     "transport": "HDBaseT",
@@ -4957,10 +4957,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "Could not confirm the exact 'R3' hardware-revision suffix; data reflects the AC-EX70-444-KIT/receiver family specs — verify exact revision/SKU before quoting.",
+    "knownLimitations": "AC-EX70-444-R3 is not a listed AVPro Edge model; official kit is AC-EX70-444-KIT (AC-EX70-444-T + AC-EX70-444-R) and standalone receiver is AC-EX70-444-RNE. Family page also conflicts on distance: title says 70m while benefits cite 100m at 4K60 4:4:4 and 150m at 1080p. Verify the exact SKU before quoting.",
     "closestWyrestormArchitecture": "70m HDBaseT extender",
     "closestWyrestormSkuOrFamily": "EX-70-H2",
-    "notes": "Matched to AVPro Edge AC-EX70-444 family (kit/receiver variants documented by AVPro): 18Gbps ICT, 70m/230ft at 4K60 4:4:4. 'R3' specific revision not independently confirmed — confidence set to medium.",
+    "notes": "Matched to AVPro Edge AC-EX70-444 family (kit/receiver variants documented by AVPro): 18Gbps ICT, 70m/230ft at 4K60 4:4:4. 'R3' specific revision not independently confirmed — confidence set to medium. | 2026-12-19 evidence review: official AC-EX70-444-KIT product page checked live; AC-EX70-444-R3 not found among official variants; distance claims conflict between title and benefits list.",
     "sourceFile": "data-sources/competitors/avpro-edge.csv",
     "comparisonOnly": true
   },
@@ -7604,8 +7604,8 @@
     "summary": "Binary B-900-MOIP-4K-RX is a Media over IP receiver that pairs with B-900-MOIP-4K-TX transmitters and a B-900-MOIP-4K-CTRL controller to deliver visually-lossless 4K HDR video over a Gigabit PoE network, with integrated 4K/1080p scaling, video wall support, and RS-232/IR/CEC control.",
     "sourceUrl": "https://www.snapav.com/shop/en/snapav/binary-900-series-4k-ultra-hd-media-over-ip-receiver-b-900-moip-4k-rx-a",
     "evidenceSource": "https://www.snapav.com/shop/en/snapav/binary-900-series-4k-ultra-hd-media-over-ip-receiver-b-900-moip-4k-rx-a",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "Receiver",
     "transport": "",
@@ -7686,7 +7686,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP decoder)",
     "closestWyrestormSkuOrFamily": "NHD-120-RX",
-    "notes": "Verified via official SnapAV/Snap One B-900-MOIP-4K-RX product page. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via official SnapAV/Snap One B-900-MOIP-4K-RX product page. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official Snap One product page checked live; 4K30 4:4:4 8-bit and HDR30 4:2:2 10-bit over 1GbE PoE confirmed.",
     "sourceFile": "data-sources/competitors/binary.csv",
     "comparisonOnly": true
   },
@@ -7705,8 +7705,8 @@
     "summary": "Binary B-900-MOIP-4K-TX is a Media over IP transmitter that pairs with B-900-MOIP-4K-RX receivers and a B-900-MOIP-4K-CTRL controller to deliver visually-lossless 4K HDR video over a Gigabit PoE network, with HDMI loop-out, audio injection/breakout, and RS-232/IR/CEC control.",
     "sourceUrl": "https://www.snapav.com/shop/en/snapav/binary-900-series-4k-ultra-hd-media-over-ip-transmitter-b-900-moip-4k-tx-a",
     "evidenceSource": "https://www.snapav.com/shop/en/snapav/binary-900-series-4k-ultra-hd-media-over-ip-transmitter-b-900-moip-4k-tx-a",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "Transmitter",
     "transport": "",
@@ -7792,7 +7792,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder)",
     "closestWyrestormSkuOrFamily": "NHD-120-TX",
-    "notes": "Verified via official SnapAV/Snap One B-900-MOIP-4K-TX product page. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via official SnapAV/Snap One B-900-MOIP-4K-TX product page. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official Snap One product page checked live; HDMI loop-out and audio injection/breakout confirmed.",
     "sourceFile": "data-sources/competitors/binary.csv",
     "comparisonOnly": true
   },
@@ -8156,11 +8156,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
-    "summary": "BirdDog Flex 4K compact IN/OUT NDI encoder/decoder family with simultaneous HDMI/SDI loop, VISCA PTZ passthrough, Dante-capable audio, and PoE single-cable operation.",
+    "summary": "BirdDog Flex 4K compact IN/OUT NDI encoder/decoder family with HDMI 2.0 input or output by variant, VISCA PTZ passthrough, Halo tally, and PoE single-cable operation.",
     "sourceUrl": "https://birddog.tv/flex-overview/flex-techspecs/",
     "evidenceSource": "https://birddog.tv/flex-overview/flex-techspecs/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "encoder/decoder",
     "transport": "NDI",
@@ -8176,10 +8176,6 @@
     "outputs": [
       {
         "type": "HDMI",
-        "count": 1
-      },
-      {
-        "type": "SDI (loop)",
         "count": 1
       },
       {
@@ -8199,13 +8195,14 @@
     ],
     "features": [
       "World's smallest 4K NDI encoder/decoder family",
-      "Simultaneous HDMI + SDI loop outputs",
+      "HDMI 2.0 input on FLEX 4K IN and HDMI 2.0 output on FLEX 4K OUT",
       "Integrated Halo Tally",
       "VISCA PTZ control passthrough",
-      "Dante audio in/out via 3.5mm jack",
+      "Optional Dante audio add-on via 3.5mm jack (availability unverified)",
       "PoE (802.3at)"
     ],
     "video": {
+      "hdmi": "2.0",
       "maxResolution": "UHD 2160p30 / 1080p60"
     },
     "matrixInputs": 1,
@@ -8230,10 +8227,10 @@
       "avoipChipStatus": "not-publicly-confirmed"
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "End-of-life notice: all FLEX IN/OUT/Backpack models are listed as end of life. Specs show HDMI-only video I/O; the SDI loop claim was removed. Dante is an optional add-on via 3.5mm jack and availability is unverified.",
     "closestWyrestormArchitecture": "Compact NDI encoder/decoder",
     "closestWyrestormSkuOrFamily": "NHD-128-NDI-TRX",
-    "notes": "Verified via BirdDog official Flex 4K Family tech specs page (covers Flex 4K IN/OUT variants). | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via BirdDog official Flex 4K Family tech specs page (covers Flex 4K IN/OUT variants). | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official FLEX tech specs and EOL notice checked; specs confirm HDMI-only video I/O and optional Dante add-on.",
     "sourceFile": "data-sources/competitors/birddog.csv",
     "comparisonOnly": true
   },
@@ -9134,10 +9131,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-product-page",
     "summary": "Low-bandwidth HDMI streaming transceiver selectable as encoder or decoder.",
-    "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X?item=VS-2101X",
-    "evidenceSource": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X?item=VS-2101X",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X",
+    "evidenceSource": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "transceiver",
     "transport": "AVoIP",
@@ -9196,7 +9193,7 @@
     "knownLimitations": "Streaming architecture and latency differ from visually lossless matrix-distribution systems.",
     "closestWyrestormArchitecture": "Streaming encoder or decoder",
     "closestWyrestormSkuOrFamily": "NHD-150-RX",
-    "notes": "Confirm target resolution, latency and third-party decoder interoperability. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Confirm target resolution, latency and third-party decoder interoperability. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: clean official product page checked live; selectable H.264/H.265 encoder or decoder mode and third-party decoder compatibility confirmed.",
     "sourceFile": "data-sources/competitors/black-box.csv",
     "comparisonOnly": true
   },
@@ -10563,8 +10560,8 @@
     "summary": "Blustream MFP112 is an 11-input presentation switcher with HDMI and HDBaseT outputs that mirror or route independently by mode.",
     "sourceUrl": "https://www.blustream-us.com/multi-format-presentation-switcher-mfp112",
     "evidenceSource": "https://www.blustream-us.com/multi-format-presentation-switcher-mfp112",
-    "lastReviewed": "2026-08-13",
-    "reviewer": "Codex official-source expansion",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "presentation switcher",
     "transport": "HDBaseT",
@@ -10632,10 +10629,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "HDMI output cannot access all analog inputs in matrix mode; scaled path is 1080p.",
+    "knownLimitations": "Discontinued / end of life per official Blustream product page. HDMI output 1 supports only HDBaseT and HDMI inputs 1-4 (4K pass-through); scaled path is 1080p. HDBaseT output supports 100m at 1080p and 70m at 4K.",
     "closestWyrestormArchitecture": "Multi-format presentation matrix with HDBaseT",
     "closestWyrestormSkuOrFamily": "SW-510-TX plus receiver/control architecture",
-    "notes": "Official Blustream product page.",
+    "notes": "Official Blustream product page checked 2026-12-19; page marks MFP112 as discontinued / end of life.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
   },
@@ -17372,10 +17369,10 @@
     "aliases": [
       "navd501"
     ],
-    "knownLimitations": "",
+    "knownLimitations": "Exact model NAV D 501 was not found in the official Extron NAV lineup on 2026-12-19; Extron lists NAV SD 501 and NAV D 121 instead. Preserve stale pending confirmation of the intended SKU.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP decoder)",
     "closestWyrestormSkuOrFamily": "NHD-500-RX",
-    "notes": "",
+    "notes": "2026-12-19 evidence review: https://www.extron.com/product/navd501 returns 404; https://www.extron.com/product/navsd501 is the closest official model. No source change; date and pin kept.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
   },
@@ -17936,8 +17933,8 @@
     "summary": "AV over IP system manager that configures, controls, and monitors NAV encoders and decoders from an embedded web interface.",
     "sourceUrl": "https://www.extron.com/product/navigator",
     "evidenceSource": "https://www.extron.com/product/navigator",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "controller",
     "transport": "AVoIP",
@@ -17979,7 +17976,7 @@
     "knownLimitations": "",
     "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
     "closestWyrestormSkuOrFamily": "Central AVoIP domain-management software suite; WyreStorm's NHD-CTL-PRO-V2 controls a single NetworkHD system, not a multi-domain estate",
-    "notes": "Official Extron NAVigator page. | data/product-intelligence-db.json#31 merged into deployed competitor catalog. | data/product-intelligence-db.json#40 merged into deployed competitor catalog. | data/product-intelligence-db.json#64 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Extron NAVigator is the management and control platform for Extron NAV AVoIP deployments. | Treat NAVigator as the control plane for NAV systems, not as an AV endpoint. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#62 merged into deployed competitor catalog. | Verified via official Extron NAVigator product page: browser-based AVoIP system manager for configuring/controlling/monitoring NAV encoders and decoders. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Official Extron NAVigator page. | data/product-intelligence-db.json#31 merged into deployed competitor catalog. | data/product-intelligence-db.json#40 merged into deployed competitor catalog. | data/product-intelligence-db.json#64 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Extron NAVigator is the management and control platform for Extron NAV AVoIP deployments. | Treat NAVigator as the control plane for NAV systems, not as an AV endpoint. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#62 merged into deployed competitor catalog. | Verified via official Extron NAVigator product page: browser-based AVoIP system manager for configuring/controlling/monitoring NAV encoders and decoders. | 2026-12-19 evidence review: official product page checked live; active NAV system manager listed with part 60-1534-01. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
   },
@@ -20256,8 +20253,8 @@
     "summary": "UL-709P2P directly links a source to an Ultra decoder and injects PoE without a network switch.",
     "sourceUrl": "https://www.justaddpower.com/products/ul-709p2p/",
     "evidenceSource": "https://www.justaddpower.com/products/ul-709p2p/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source expansion",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "encoder",
     "transport": "AVoIP",
@@ -20313,10 +20310,10 @@
       "avoipChipStatus": "not-publicly-confirmed"
     },
     "aliases": [],
-    "knownLimitations": "Decoder and 10-16V 20W supply are mandatory; power supply is not included.",
+    "knownLimitations": "Decoder and 10-16V 20W supply are mandatory; power supply is not included. Total supply must cover the connected decoder.",
     "closestWyrestormArchitecture": "Point-to-point IP extender architecture",
     "closestWyrestormSkuOrFamily": "NHD point-to-point pair",
-    "notes": "Official product page. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Official product page. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official product page checked live; point-to-point no-switch operation and 23ms latency confirmed.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
   },
@@ -20579,10 +20576,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-manufacturer",
     "summary": "Kramer EXT3-TR is a role-configurable HDBaseT 3 extender carrying 4K60 4:4:4 USB RS-232 and IR.",
-    "sourceUrl": "https://oauth.kramerav.com/product/ext3-tr",
-    "evidenceSource": "https://oauth.kramerav.com/product/ext3-tr",
-    "lastReviewed": "2026-08-13",
-    "reviewer": "Codex official-source expansion",
+    "sourceUrl": "https://www1.kramerav.com/product/EXT3-TR",
+    "evidenceSource": "https://www1.kramerav.com/product/EXT3-TR",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "transceiver",
     "transport": "HDBaseT",
@@ -20643,7 +20640,7 @@
     "knownLimitations": "A complete link requires two compatible endpoints; TX loop is mirrored.",
     "closestWyrestormArchitecture": "HDBaseT 3 HDMI/USB extender pair",
     "closestWyrestormSkuOrFamily": "EX-100-G2 plus USB verification",
-    "notes": "Official Kramer product page.",
+    "notes": "Official Kramer EXT3-TR product page checked 2026-12-19; active HDBaseT 3 transceiver with 4K60 4:4:4 video and USB/RS-232/IR confirmed.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -20738,11 +20735,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "curated-fingerprint",
-    "summary": "Kramer KDS-DEC7 (KDS-7 family decoder) is a high-performance AVoIP decoder for 4K60 4:2:0 over 1G networks with HDR10 support, USB/IR/RS-232/CEC-over-IP, and video walls up to 16x16.",
+    "summary": "Kramer KDS-DEC7 is the official model; KDS-7-DEC7 is not an official Kramer SKU. The decoder uses JPEG2K-based proprietary compression and the current English spec lists 4K30 4:4:4 maximum with 33ms latency, up to 999 channels, 16x16 video walls, 802.1x/TLS security, and USB/IR/RS-232/CEC over IP.",
     "sourceUrl": "https://www1.kramerav.com/product/KDS-DEC7",
     "evidenceSource": "https://www1.kramerav.com/product/KDS-DEC7",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "Decoder",
     "transport": "",
@@ -20771,16 +20768,16 @@
       "Embedded Audio"
     ],
     "features": [
-      "High-performance, highly-scalable AVoIP decoder",
-      "HDR10 support",
+      "JPEG2K-based proprietary compression",
+      "33ms end-to-end latency",
       "Unicast/multicast",
       "Video wall up to 16x16",
       "PoE",
-      "1G network"
+      "1G network",
+      "802.1x and HTTPS/TLS security"
     ],
     "video": {
-      "maxResolution": "4K60 4:2:0 (HDR10 up to 4K30 4:2:2 12-bit)",
-      "hdr": true
+      "maxResolution": "4K30 4:4:4"
     },
     "matrixInputs": 1,
     "routedInputs": 1,
@@ -20791,8 +20788,7 @@
     "quoteSafety": "comparison-only-verify",
     "specs": {
       "video": {
-        "maxResolution": "4K60 4:2:0",
-        "hdr": true
+        "maxResolution": "4K30 4:4:4"
       },
       "videoWall": {
         "maxGrid": "16x16"
@@ -20801,15 +20797,16 @@
         "weightKg": 0.7
       },
       "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed"
+      "avoipChipStatus": "not-publicly-confirmed",
+      "avoipCodec": "JPEG2K-based proprietary"
     },
     "aliases": [
       "kds7dec7"
     ],
-    "knownLimitations": "",
+    "knownLimitations": "KDS-7-DEC7 is not an official Kramer SKU; it duplicates KDS-DEC7. Current English spec lists JPEG2K-based proprietary compression and 4K30 4:4:4 maximum; product title and localized listings claim 4K60 4:2:0 and HDR10.",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP decoder)",
     "closestWyrestormSkuOrFamily": "NHD-120-RX",
-    "notes": "| 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "| 2026-08-15 batch review: evidence-complete row promoted to approved. | 2026-12-19 evidence review: official KDS DEC7 and EN7 pages checked; current English specs list JPEG2K-based proprietary compression and 4K30 4:4:4 max with no HDR10; KDS-7-DEC7 is not an official SKU. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -20825,11 +20822,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "curated-fingerprint",
-    "summary": "Kramer KDS-EN7 (KDS-7 family encoder) is a high-performance H.265 AVoIP encoder for 4K60 4:2:0 input with 33ms latency, up to 999-channel scalability, 16x16 video walls, and 802.1x/TLS security.",
+    "summary": "Kramer KDS-EN7 is the official model; KDS-7-EN7 is not an official Kramer SKU. The encoder uses JPEG2K-based proprietary compression and the current English spec lists 4K30 4:4:4 maximum with 33ms latency, up to 999 channels, 16x16 video walls, and 802.1x/TLS security.",
     "sourceUrl": "https://www1.kramerav.com/product/kds-en7",
     "evidenceSource": "https://www1.kramerav.com/product/kds-en7",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "Encoder",
     "transport": "",
@@ -20873,17 +20870,17 @@
       "Embedded Audio"
     ],
     "features": [
-      "H.265 (HEVC) compression",
+      "JPEG2K-based proprietary compression",
       "33ms end-to-end latency",
       "Up to 999 channels / 16x16 video walls",
       "1-second switching",
       "802.1x, HTTPS/TLS security"
     ],
     "video": {
-      "maxInputResolution": "4K60 4:2:0",
+      "maxInputResolution": "4K30 4:4:4",
       "maxOutputResolution": "4K30 4:4:4",
       "latencyMs": 33,
-      "maxResolution": "In: 4K60 4:2:0 / Out: 4K30 4:4:4"
+      "maxResolution": "4K30 4:4:4"
     },
     "matrixInputs": 1,
     "routedInputs": 1,
@@ -20894,7 +20891,7 @@
     "quoteSafety": "comparison-only-verify",
     "specs": {
       "video": {
-        "maxInputResolution": "4K60 4:2:0",
+        "maxInputResolution": "4K30 4:4:4",
         "maxOutputResolution": "4K30 4:4:4",
         "latencyMs": 33
       },
@@ -20908,15 +20905,15 @@
       },
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed",
-      "avoipCodec": "H.265"
+      "avoipCodec": "JPEG2K-based proprietary"
     },
     "aliases": [
       "kds7en7"
     ],
-    "knownLimitations": "",
+    "knownLimitations": "KDS-7-EN7 is not an official Kramer SKU; it duplicates KDS-EN7. Current English spec lists JPEG2K-based proprietary compression and 4K30 4:4:4 maximum; product title and localized listings claim 4K60 4:2:0 and HDR10.",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder)",
     "closestWyrestormSkuOrFamily": "NHD-120-TX",
-    "notes": "| 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "| 2026-08-15 batch review: evidence-complete row promoted to approved. | 2026-12-19 evidence review: official KDS DEC7 and EN7 pages checked; current English specs list JPEG2K-based proprietary compression and 4K30 4:4:4 max with no HDR10; KDS-7-EN7 is not an official SKU. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -20933,10 +20930,10 @@
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
     "summary": "Kramer KDS-DEC6 proprietary-codec AVoIP decoder for 4K60 4:2:0 with HDCP 2.2, USB/IR/RS-232-over-IP, and video wall support up to 256 screens; superseded by KDS-DEC7.",
-    "sourceUrl": "https://www1.kramerav.com/us/Product/KDS-DEC6",
-    "evidenceSource": "https://www1.kramerav.com/us/Product/KDS-DEC6",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://www1.kramerav.com/product/kds-dec6",
+    "evidenceSource": "https://www1.kramerav.com/product/kds-dec6",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "decoder",
     "transport": "AVoIP",
@@ -21005,10 +21002,10 @@
       "avoipCodec": "JPEG2000"
     },
     "aliases": [],
-    "knownLimitations": "Discontinued/superseded by KDS-DEC7 per Kramer product pages.",
+    "knownLimitations": "Supply is limited; Kramer states this item will be discontinued when global inventory is depleted. Replaced by KDS-DEC7.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP decoder, USB/IR)",
     "closestWyrestormSkuOrFamily": "NHD-500-RX",
-    "notes": "Verified via Kramer official KDS-DEC6 page: 4K60 4:2:0, HDCP2.2, USB/IR/RS232-over-IP, video wall to 256 screens. Kramer lists this as replaced by KDS-DEC7. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via Kramer official KDS-DEC6 page: 4K60 4:2:0, HDCP2.2, USB/IR/RS232-over-IP, video wall to 256 screens. Kramer lists this as replaced by KDS-DEC7. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official product page at /product/kds-dec6 checked live; supply-limited status and replacement by KDS-DEC7 confirmed.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -21024,11 +21021,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "structured-catalog",
-    "summary": "Kramer KDS-DEC7 high-performance AVoIP decoder for 4K60 4:2:0 over 1G networks with HDR10 support, USB/IR/RS-232/CEC-over-IP, and video walls up to 16x16.",
+    "summary": "Kramer KDS-DEC7 uses JPEG2K-based proprietary compression and the current English spec lists 4K30 4:4:4 maximum with 33ms latency, up to 999 channels, 16x16 video walls, 802.1x/TLS security, and USB/IR/RS-232/CEC over IP. Product title and localized listings conflict with 4K60 4:2:0 and HDR10 claims.",
     "sourceUrl": "https://www1.kramerav.com/product/KDS-DEC7",
     "evidenceSource": "https://www1.kramerav.com/product/KDS-DEC7",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "decoder",
     "transport": "AVoIP",
@@ -21057,16 +21054,16 @@
       "Embedded Audio"
     ],
     "features": [
-      "High-performance, highly-scalable AVoIP decoder",
-      "HDR10 support",
+      "JPEG2K-based proprietary compression",
+      "33ms end-to-end latency",
       "Unicast/multicast",
       "Video wall up to 16x16",
       "PoE",
-      "1G network"
+      "1G network",
+      "802.1x and HTTPS/TLS security"
     ],
     "video": {
-      "maxResolution": "4K60 4:2:0 (HDR10 up to 4K30 4:2:2 12-bit)",
-      "hdr": true
+      "maxResolution": "4K30 4:4:4"
     },
     "matrixOutputs": 1,
     "routedOutputs": 1,
@@ -21074,8 +21071,7 @@
     "quoteSafety": "comparison-only-verify",
     "specs": {
       "video": {
-        "maxResolution": "4K60 4:2:0",
-        "hdr": true
+        "maxResolution": "4K30 4:4:4"
       },
       "videoWall": {
         "maxGrid": "16x16"
@@ -21084,13 +21080,14 @@
         "weightKg": 0.7
       },
       "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed"
+      "avoipChipStatus": "not-publicly-confirmed",
+      "avoipCodec": "JPEG2K-based proprietary"
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "Current English spec lists JPEG2K-based proprietary compression and 4K30 4:4:4 maximum with no HDR10; product title and localized listings conflict with 4K60 4:2:0 and HDR10 claims.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP decoder)",
     "closestWyrestormSkuOrFamily": "NHD-500-RX",
-    "notes": "Official Kramer KDS-DEC7 page. | src/competitor/competitors.json#6 merged into deployed competitor catalog. | data/product-intelligence-db.json#33 merged into deployed competitor catalog. | data/product-intelligence-db.json#42 merged into deployed competitor catalog. | data/product-intelligence-db.json#67 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Kramer KDS products are AV-over-IP endpoints for distributed routing, with some edge models adding local switching. | Compare KDS EN, DEC, and SW endpoints against AVoIP products by endpoint role, not against plain matrices. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#65 merged into deployed competitor catalog. | Verified via Kramer official/distributor KDS-DEC7 data: 4K60 4:2:0 with HDR10, 16x16 video wall, USB/IR/RS232/CEC over IP, PoE, current-generation replacement for KDS-DEC6. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Official Kramer KDS-DEC7 page. | src/competitor/competitors.json#6 merged into deployed competitor catalog. | data/product-intelligence-db.json#33 merged into deployed competitor catalog. | data/product-intelligence-db.json#42 merged into deployed competitor catalog. | data/product-intelligence-db.json#67 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Kramer KDS products are AV-over-IP endpoints for distributed routing, with some edge models adding local switching. | Compare KDS EN, DEC, and SW endpoints against AVoIP products by endpoint role, not against plain matrices. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#65 merged into deployed competitor catalog. | Official Kramer KDS-DEC7 page checked 2026-12-19: current English spec lists JPEG2K-based proprietary compression and 4K30 4:4:4 maximum with no HDR10; page title and localized listings conflict with 4K60 4:2:0 and HDR10 claims. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -21107,10 +21104,10 @@
     "approvalStatus": "review",
     "sourceTier": "sku-seed",
     "summary": "Kramer KDS-EN6 JPEG2000-based AVoIP encoder for 4K60 4:2:0 with HDCP 2.2, unicast/multicast streaming, and PoE power.",
-    "sourceUrl": "https://k.kramerav.com/downloads/pdf/product/1/KDS-EN6.pdf",
-    "evidenceSource": "https://k.kramerav.com/downloads/pdf/product/1/KDS-EN6.pdf",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://www1.kramerav.com/product/kds-en6",
+    "evidenceSource": "https://www1.kramerav.com/product/kds-en6",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "encoder",
     "transport": "AVoIP",
@@ -21185,10 +21182,10 @@
       "avoipCodec": "JPEG2000"
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "Supply is limited; Kramer states this item will be discontinued when global inventory is depleted. Replaced by KDS-EN7. Spec sheet is available at the former PDF URL.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP encoder, USB/IR)",
     "closestWyrestormSkuOrFamily": "NHD-500-TX",
-    "notes": "Verified via official Kramer KDS-EN6 spec sheet PDF: JPEG2000 compression, 4K60 4:2:0, HDCP2.2, bitrate 350-850Mbps, PoE. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Verified via official Kramer KDS-EN6 spec sheet PDF: JPEG2000 compression, 4K60 4:2:0, HDCP2.2, bitrate 350-850Mbps, PoE. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official product page at /product/kds-en6 checked live; unicast/multicast RTSP streaming is supported; page states supply is limited and product is replaced by KDS-EN7.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -21204,11 +21201,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "structured-catalog",
-    "summary": "Kramer KDS-EN7 high-performance H.265 AVoIP encoder for 4K60 4:2:0 input with 33ms latency, up to 999-channel scalability, 16x16 video walls, and 802.1x/TLS security.",
+    "summary": "Kramer KDS-EN7 uses JPEG2K-based proprietary compression and the current English spec lists 4K30 4:4:4 maximum with 33ms latency, up to 999 channels, 16x16 video walls, and 802.1x/TLS security. Product title and localized listings conflict with 4K60 4:2:0 and HDR10 claims.",
     "sourceUrl": "https://www1.kramerav.com/product/kds-en7",
     "evidenceSource": "https://www1.kramerav.com/product/kds-en7",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "encoder",
     "transport": "AVoIP",
@@ -21252,17 +21249,17 @@
       "Embedded Audio"
     ],
     "features": [
-      "H.265 (HEVC) compression",
+      "JPEG2K-based proprietary compression",
       "33ms end-to-end latency",
       "Up to 999 channels / 16x16 video walls",
       "1-second switching",
       "802.1x, HTTPS/TLS security"
     ],
     "video": {
-      "maxInputResolution": "4K60 4:2:0",
+      "maxInputResolution": "4K30 4:4:4",
       "maxOutputResolution": "4K30 4:4:4",
       "latencyMs": 33,
-      "maxResolution": "In: 4K60 4:2:0 / Out: 4K30 4:4:4"
+      "maxResolution": "4K30 4:4:4"
     },
     "matrixInputs": 1,
     "routedInputs": 1,
@@ -21270,7 +21267,7 @@
     "quoteSafety": "comparison-only-verify",
     "specs": {
       "video": {
-        "maxInputResolution": "4K60 4:2:0",
+        "maxInputResolution": "4K30 4:4:4",
         "maxOutputResolution": "4K30 4:4:4",
         "latencyMs": 33
       },
@@ -21284,13 +21281,13 @@
       },
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed",
-      "avoipCodec": "H.265"
+      "avoipCodec": "JPEG2K-based proprietary"
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "Current English spec lists JPEG2K-based proprietary compression and 4K30 4:4:4 maximum with no HDR10; product title and localized listings conflict with 4K60 4:2:0 and HDR10 claims.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP encoder)",
     "closestWyrestormSkuOrFamily": "NHD-500-TX",
-    "notes": "Official Kramer KDS-EN7 page. | src/competitor/competitors.json#5 merged into deployed competitor catalog. | data/product-intelligence-db.json#34 merged into deployed competitor catalog. | data/product-intelligence-db.json#43 merged into deployed competitor catalog. | data/product-intelligence-db.json#68 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Kramer KDS products are AV-over-IP endpoints for distributed routing, with some edge models adding local switching. | Compare KDS EN, DEC, and SW endpoints against AVoIP products by endpoint role, not against plain matrices. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#66 merged into deployed competitor catalog. | Verified via Kramer official/distributor KDS-EN7 data: H.265, 4K60 4:2:0 in, 33ms latency, 16x16 video wall, 802.1x/TLS. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Official Kramer KDS-EN7 page. | src/competitor/competitors.json#5 merged into deployed competitor catalog. | data/product-intelligence-db.json#34 merged into deployed competitor catalog. | data/product-intelligence-db.json#43 merged into deployed competitor catalog. | data/product-intelligence-db.json#68 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Kramer KDS products are AV-over-IP endpoints for distributed routing, with some edge models adding local switching. | Compare KDS EN, DEC, and SW endpoints against AVoIP products by endpoint role, not against plain matrices. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#66 merged into deployed competitor catalog. | Official Kramer KDS-EN7 page checked 2026-12-19: current English spec lists JPEG2K-based proprietary compression and 4K30 4:4:4 maximum with no HDR10; product title and localized listings conflict with 4K60 4:2:0 and HDR10 claims. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -21388,8 +21385,8 @@
     "summary": "Kramer KIT-500 is a 5x2 USB-C/HDMI presentation matrix kit with scaling USB extension DSP and PoC.",
     "sourceUrl": "https://www1.kramerav.com/product/kit-500",
     "evidenceSource": "https://www1.kramerav.com/product/kit-500",
-    "lastReviewed": "2026-08-13",
-    "reviewer": "Codex official-source expansion",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "presentation switcher",
     "transport": "HDBaseT",
@@ -21460,7 +21457,7 @@
     "knownLimitations": "Input access differs across the two units; HDBaseT path is 4K60 4:2:0.",
     "closestWyrestormArchitecture": "Dual-display presentation switching and extension",
     "closestWyrestormSkuOrFamily": "SW-510-TX plus receiver architecture",
-    "notes": "Official Kramer product page.",
+    "notes": "Official Kramer KIT-500 product page checked 2026-12-19; active 5x2 kit with 2 USB-C and 3 HDMI inputs and 60W USB-C charging confirmed.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
   },
@@ -22833,10 +22830,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-structured",
     "summary": "3x1 docking and collaboration switcher with USB-C and dual HDMI source connectivity plus USB peripheral sharing.",
-    "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/DCX_series/UM.html",
-    "evidenceSource": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/DCX_series/UM.html",
-    "lastReviewed": "2026-08-13",
-    "reviewer": "Codex official-source expansion",
+    "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/dcx-3x1-hc20",
+    "evidenceSource": "https://www.lightware.com/en/products/Matrix-Switchers/dcx-3x1-hc20",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "presentation switcher",
     "transport": "Local",
@@ -22902,10 +22899,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "Keep I/O and charging detail under review until matched to current model datasheet.",
+    "knownLimitations": "Discontinued per official Lightware EOL notice; successor is DCX-3x1-HC21. USB-C input provides 100W PD and 5Gbps data.",
     "closestWyrestormArchitecture": "USB-C collaboration switcher",
     "closestWyrestormSkuOrFamily": "Apollo / SW family",
-    "notes": "Official Lightware current user manual and supported-model documentation; keep under review pending per-SKU commercial lifecycle confirmation.",
+    "notes": "Official Lightware DCX-3x1-HC20 product page and EOL replacement declaration checked 2026-12-19; successor is DCX-3x1-HC21.",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
   },
@@ -24257,10 +24254,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-structured",
     "summary": "2x1 switcher routing one USB-C or one HDMI source to one HDMI display while sharing USB peripherals.",
-    "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
-    "evidenceSource": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
-    "lastReviewed": "2026-08-13",
-    "reviewer": "Codex official-source expansion",
+    "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-2x1-hc40",
+    "evidenceSource": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-2x1-hc40",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "presentation switcher",
     "transport": "Local",
@@ -24326,10 +24323,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "Native USB-C sources required; HDMI-to-USB-C and DP-to-USB-C adapters are not supported.",
+    "knownLimitations": "Native USB-C sources required; HDMI-to-USB-C and DP-to-USB-C adapters are not supported. Discontinued per official Lightware EOL notice; successor is UCX-2x1-HC60.",
     "closestWyrestormArchitecture": "USB-C collaboration switcher",
     "closestWyrestormSkuOrFamily": "Apollo / SW family",
-    "notes": "Official Lightware current user manual and supported-model documentation; keep under review pending per-SKU commercial lifecycle confirmation.",
+    "notes": "Official Lightware UCX-2x1-HC40 product page and EOL replacement declaration checked 2026-12-19; successor is UCX-2x1-HC60.",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
   },
@@ -24605,10 +24602,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-structured",
     "summary": "4x3 collaboration matrix with two USB-C and two HDMI video inputs, three HDMI outputs and USB host/peripheral routing.",
-    "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
-    "evidenceSource": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
-    "lastReviewed": "2026-08-13",
-    "reviewer": "Codex official-source expansion",
+    "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-4x3-hc40",
+    "evidenceSource": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-4x3-hc40",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "presentation switcher",
     "transport": "Local",
@@ -24674,10 +24671,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "USB-C input allocation and charging budget must be checked against firmware and system design.",
+    "knownLimitations": "Discontinued per official Lightware EOL notice; successor is UCX-4x3-HC60. USB-C PD supports 100W per port and 120W total. USB-C input allocation and charging budget must be checked against firmware and system design.",
     "closestWyrestormArchitecture": "USB-C collaboration switcher",
     "closestWyrestormSkuOrFamily": "Apollo / SW family",
-    "notes": "Official Lightware current user manual and supported-model documentation; keep under review pending per-SKU commercial lifecycle confirmation.",
+    "notes": "Official Lightware UCX-4x3-HC40 product page and EOL replacement declaration checked 2026-12-19; successor is UCX-4x3-HC60.",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
   },
@@ -24693,11 +24690,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "official-structured",
-    "summary": "4x3 USB-C/HDMI collaboration matrix adding two-channel Dante or AES67 audio de-embedding.",
-    "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
-    "evidenceSource": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
-    "lastReviewed": "2026-08-13",
-    "reviewer": "Codex official-source expansion",
+    "summary": "4x3 USB-C/HDMI collaboration matrix with bidirectional two-channel Dante or AES67 audio.",
+    "sourceUrl": "https://www.lightware.com/en/products/matrix-switchers/ucx-4x3-hc40-bd",
+    "evidenceSource": "https://www.lightware.com/en/products/matrix-switchers/ucx-4x3-hc40-bd",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "presentation switcher",
     "transport": "Local",
@@ -24721,7 +24718,7 @@
       },
       {
         "type": "Dante/AES67",
-        "count": 1
+        "count": 2
       }
     ],
     "control": [
@@ -24733,7 +24730,7 @@
     "audio": [
       "Embedded audio",
       "Analog audio",
-      "Dante/AES67 de-embedding"
+      "Bidirectional Dante/AES67"
     ],
     "features": [
       "USB host switching",
@@ -24768,10 +24765,10 @@
       }
     },
     "aliases": [],
-    "knownLimitations": "Networked audio requires a suitable Dante/AES67 network; confirm charging allocation.",
+    "knownLimitations": "Discontinued per official Lightware EOL notice; successor is UCX-4x3-HC60-BD. Dante/AES67 is bidirectional 2-in/2-out with DSP and USB Dante bridge. Networked audio requires a suitable Dante/AES67 network; confirm charging allocation.",
     "closestWyrestormArchitecture": "USB-C collaboration switcher",
     "closestWyrestormSkuOrFamily": "Apollo / SW family",
-    "notes": "Official Lightware current user manual and supported-model documentation; keep under review pending per-SKU commercial lifecycle confirmation.",
+    "notes": "Official Lightware UCX-4x3-HC40-BD product page and EOL replacement declaration checked 2026-12-19; successor is UCX-4x3-HC60-BD.",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
   },
@@ -24914,10 +24911,10 @@
     "aliases": [
       "vinx110hdmienc"
     ],
-    "knownLimitations": "Exact model VINX-110-HDMI-ENC was not found in the current official Lightware VINX manual; Lightware documents VINX-120-HDMI-ENC and VINX-110-HDMI-DEC instead. Preserve stale until the intended SKU is confirmed.",
+    "knownLimitations": "Exact model VINX-110-HDMI-ENC was not found in official Lightware VINX documentation on 2026-12-19; official VINX listings include VINX-120-HDMI-ENC (91810002) and VINX-110-HDMI-DEC (91810003) but not VINX-110-HDMI-ENC. Preserve stale until the intended SKU is confirmed.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP encoder)",
     "closestWyrestormSkuOrFamily": "NHD-500-TX",
-    "notes": "",
+    "notes": "2026-12-19 evidence review: official Lightware VINX documentation does not list VINX-110-HDMI-ENC; other VINX models include VINX-120-HDMI-ENC (91810002) and VINX-110-HDMI-DEC (91810003). No official source for VINX-110-HDMI-ENC found; date and pin kept.",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
   },
@@ -25927,10 +25924,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-product-page",
     "summary": "Open-standard HDMI ST 2110/IPMX transmitter receiver and IP gateway.",
-    "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dsh",
-    "evidenceSource": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dsh",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dsh/",
+    "evidenceSource": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dsh/",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "transceiver",
     "transport": "AVoIP",
@@ -25988,7 +25985,7 @@
     "knownLimitations": "Broadcast/open-standard ecosystem differs from proprietary NetworkHD; optional codec licenses apply.",
     "closestWyrestormArchitecture": "10G AVoIP transceiver",
     "closestWyrestormSkuOrFamily": "NHD-600-TRX",
-    "notes": "Architecture alternative requiring network-standard review. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Architecture alternative requiring network-standard review. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official ConvertIP DSH product page checked live; ST 2110/IPMX HDMI transceiver with dual SFP28 10/25GbE and optional JPEG-XS confirmed.",
     "sourceFile": "data-sources/competitors/matrox-video.csv",
     "comparisonOnly": true
   },
@@ -26005,10 +26002,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-product-page",
     "summary": "SDI ST 2110/IPMX transmitter receiver with scaling and low latency.",
-    "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dss-tech-specs",
-    "evidenceSource": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dss-tech-specs",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dss/",
+    "evidenceSource": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dss/",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "transceiver",
     "transport": "AVoIP",
@@ -26067,7 +26064,7 @@
     "knownLimitations": "SDI/broadcast product; no direct HDMI NetworkHD equivalent.",
     "closestWyrestormArchitecture": "Broadcast IP gateway",
     "closestWyrestormSkuOrFamily": "Architecture alternative only",
-    "notes": "Keep in no-direct-equivalent lane unless SDI gateway is requested. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Keep in no-direct-equivalent lane unless SDI gateway is requested. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official ConvertIP DSS product page checked live; 12G-SDI ST 2110/IPMX transceiver with scaling and dual SFP28 10/25GbE confirmed.",
     "sourceFile": "data-sources/competitors/matrox-video.csv",
     "comparisonOnly": true
   },
@@ -26564,10 +26561,10 @@
     "approvalStatus": "review",
     "sourceTier": "official-product-page",
     "summary": "Single-channel HDMI wallplate encoder for Q-SYS network video.",
-    "sourceUrl": "https://www.qsys.com/resources/news/detail/q-sys-expands-nv-series-with-nv-1-h-we-wallplate-encoder/",
-    "evidenceSource": "https://www.qsys.com/resources/news/detail/q-sys-expands-nv-series-with-nv-1-h-we-wallplate-encoder/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-1-h-we",
+    "evidenceSource": "https://www.qsys.com/products/q-sys/video/nv-series/nv-1-h-we",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "encoder",
     "transport": "AVoIP",
@@ -26616,10 +26613,10 @@
       "avoipChipStatus": "not-publicly-confirmed"
     },
     "aliases": [],
-    "knownLimitations": "Encoder only with no AV bridging or USB HID routing.",
+    "knownLimitations": "Encoder-only wallplate; no AV bridging or USB HID routing. Shift supports up to 4K60 4:4:4 while Mediacast is limited to 1080p30.",
     "closestWyrestormArchitecture": "Network video wallplate encoder",
     "closestWyrestormSkuOrFamily": "NHD-500-TX / NHD-120-TX",
-    "notes": "Physical form and Q-SYS dependency are key differentiators. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Physical form and Q-SYS dependency are key differentiators. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official NV-1-H-WE product page checked live; single-channel HDMI wallplate encoder with Shift up to 4K60 4:4:4 and Mediacast up to 1080p30 confirmed.",
     "sourceFile": "data-sources/competitors/q-sys.csv",
     "comparisonOnly": true
   },
@@ -26635,11 +26632,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "official-product-page",
-    "summary": "Compact software-defined Q-SYS encoder decoder with HDMI and USB-C connectivity.",
-    "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
-    "evidenceSource": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "summary": "Compact software-defined Q-SYS encoder decoder with HDMI and USB-C inputs and one HDMI output; supports AV bridging and USB HID routing.",
+    "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-21-hu",
+    "evidenceSource": "https://www.qsys.com/products/q-sys/video/nv-series/nv-21-hu",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "transceiver",
     "transport": "AVoIP",
@@ -26694,10 +26691,10 @@
       "avoipChipStatus": "not-publicly-confirmed"
     },
     "aliases": [],
-    "knownLimitations": "Requires Q-SYS ecosystem and high-power PoE or auxiliary supply.",
+    "knownLimitations": "Requires Q-SYS ecosystem and high-power PoE or auxiliary supply. Not Core Mode capable. AV bridging and USB HID routing are supported.",
     "closestWyrestormArchitecture": "Network video/presentation endpoint",
     "closestWyrestormSkuOrFamily": "NHD-500-TX / presentation switching alternative",
-    "notes": "Compare both AVoIP role and USB-C room workflow; not a standalone switcher. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Compare both AVoIP role and USB-C room workflow; not a standalone switcher. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official NV-21-HU product page checked live; AV bridging and USB HID routing confirmed and Core Mode is not supported.",
     "sourceFile": "data-sources/competitors/q-sys.csv",
     "comparisonOnly": true
   },
@@ -26713,11 +26710,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "official-product-page",
-    "summary": "Software-definable Q-SYS network video endpoint with three HDMI inputs and two outputs.",
-    "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
-    "evidenceSource": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "summary": "Software-definable Q-SYS network video endpoint with three HDMI inputs and two outputs; Core Capable for Core Mode operation.",
+    "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-32-h-core-capable/",
+    "evidenceSource": "https://www.qsys.com/products/q-sys/video/nv-series/nv-32-h-core-capable/",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "transceiver",
     "transport": "AVoIP",
@@ -26771,10 +26768,10 @@
       "avoipChipStatus": "not-publicly-confirmed"
     },
     "aliases": [],
-    "knownLimitations": "Requires Q-SYS ecosystem; Mediacast is limited to 1080p30 while Q-SYS Shift supports 4K60.",
+    "knownLimitations": "Core Capable: can run Q-SYS Core Mode or operate as an endpoint. Requires Q-SYS ecosystem; Mediacast is limited to 1080p30 while Q-SYS Shift supports 4K60.",
     "closestWyrestormArchitecture": "Network video transceiver",
     "closestWyrestormSkuOrFamily": "NHD-600-TRX / NHD-500-TX",
-    "notes": "Architecture alternative; proprietary codecs and Core role require explicit review. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Architecture alternative; proprietary codecs and Core role require explicit review. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official NV-32-H product page checked live; Core Capable Core Mode operation and three HDMI inputs/two outputs confirmed.",
     "sourceFile": "data-sources/competitors/q-sys.csv",
     "comparisonOnly": true
   },
@@ -28961,7 +28958,7 @@
   {
     "sku": "DARWIN 4K",
     "model": "DARWIN 4K",
-    "name": "Turtle AV Darwin 4K H.265 AVoIP",
+    "name": "Turtle AV Darwin 4K H.265/H.264 AVoIP",
     "brand": "Turtle AV",
     "manufacturer": "Turtle AV",
     "family": "Darwin",
@@ -28970,11 +28967,11 @@
     "status": "review",
     "approvalStatus": "review",
     "sourceTier": "official-product-page",
-    "summary": "4K30 H.265 AVoIP endpoint with encoder/decoder roles and multiview receive capability.",
-    "sourceUrl": "https://turtleav.com/portfolio-category/products/",
-    "evidenceSource": "https://turtleav.com/portfolio-category/products/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Codex official-source pass",
+    "summary": "4K30 H.265/H.264 AVoIP endpoint with encoder/decoder roles and multiview receive capability.",
+    "sourceUrl": "https://turtleav.com/portfolio/darwin-4k-overview/",
+    "evidenceSource": "https://turtleav.com/portfolio/darwin-4k-overview/",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "transceiver",
     "transport": "AVoIP",
@@ -29002,12 +28999,13 @@
       "stereo analog"
     ],
     "features": [
-      "H.265",
+      "H.265/H.264",
       "unicast",
       "multicast",
-      "four-source multiview receive"
+      "multiview receive up to 36 sources"
     ],
     "video": {
+      "hdmi": "1.4",
       "maxResolution": "4K30"
     },
     "matrixInputs": 1,
@@ -29022,16 +29020,16 @@
     "matrixSizeEvidence": "Official Turtle AV product catalogue",
     "quoteSafety": "comparison-only-verify",
     "specs": {
-      "codec": "H.265",
+      "codec": "H.265/H.264",
       "avoipChip": null,
       "avoipChipStatus": "not-publicly-confirmed",
-      "avoipCodec": "H.265"
+      "avoipCodec": "H.265/H.264"
     },
     "aliases": [],
-    "knownLimitations": "Network speed and exact endpoint SKU variants require confirmation.",
+    "knownLimitations": "Official overview and spec details conflict: overview bullet says receive 4 sources while page states up to 36 sources multiview. Family includes DARWIN 4K TX encoder and RX decoder; 4K30 H.265/H.264 over 1G with HDMI 1.4 and HDCP 1.4. Confirm exact endpoint SKU variant.",
     "closestWyrestormArchitecture": "NetworkHD low-bandwidth AVoIP",
     "closestWyrestormSkuOrFamily": "NHD-120-TX / NHD-120-RX",
-    "notes": "Do not compare to 4K60 low-latency endpoints without checking codec and latency. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval.",
+    "notes": "Do not compare to 4K60 low-latency endpoints without checking codec and latency. | 2026-08-15 batch review: evidence-complete row promoted to approved. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-12-19 evidence review: official DARWIN 4K overview page checked live; family covers TX encoder and RX decoder; overview multiview count conflicts with product page.",
     "sourceFile": "data-sources/competitors/turtle-av.csv",
     "comparisonOnly": true
   },
@@ -29247,10 +29245,10 @@
     "approvalStatus": "review",
     "sourceTier": "structured-catalog",
     "summary": "AV over IP management platform for ZyPer systems with browser-based setup, drag-and-drop routing, monitoring, and system management for encoders and decoders.",
-    "sourceUrl": "https://www.zeevee.com/z4kmp48-data-sheet/",
-    "evidenceSource": "https://www.zeevee.com/z4kmp48-data-sheet/",
-    "lastReviewed": "2026-08-15",
-    "reviewer": "Claude research pass",
+    "sourceUrl": "https://www.zeevee.com/product/zyper4k-management-platform-mp-48-licenses",
+    "evidenceSource": "https://www.zeevee.com/product/zyper4k-management-platform-mp-48-licenses",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "controller",
     "transport": "AVoIP",
@@ -29287,10 +29285,10 @@
       "avoipChipStatus": "not-publicly-confirmed"
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "Datasheet introduction boilerplate says 24 licenses while the model section and product page state 48 licenses; verify license count before quoting.",
     "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
     "closestWyrestormSkuOrFamily": "AVoIP fleet-management appliance; NHD-CTL-PRO-V2 controls a single NetworkHD system, not a multi-appliance fleet manager",
-    "notes": "Official ZeeVee ZyPer Management Platform product page. | data/product-intelligence-db.json#43 merged into deployed competitor catalog. | data/product-intelligence-db.json#53 merged into deployed competitor catalog. | data/product-intelligence-db.json#78 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | ZeeVee ZyPer management platforms are the control plane for ZyPer AVoIP ecosystems. | Treat ZyPer management platforms as AVoIP control systems, not as media endpoints. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#76 merged into deployed competitor catalog. | Verified via official ZeeVee Z4KMP48 data sheet: browser-based ZyPer management platform for routing, monitoring, and configuration of ZyPer encoders/decoders. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
+    "notes": "Official ZeeVee ZyPer Management Platform product page. | data/product-intelligence-db.json#43 merged into deployed competitor catalog. | data/product-intelligence-db.json#53 merged into deployed competitor catalog. | data/product-intelligence-db.json#78 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | ZeeVee ZyPer management platforms are the control plane for ZyPer AVoIP ecosystems. | Treat ZyPer management platforms as AVoIP control systems, not as media endpoints. | Official competitor family guidance applied during canonical sync. | data/product-intelligence-db.json#76 merged into deployed competitor catalog. | Verified via official ZeeVee Z4KMP48 data sheet: browser-based ZyPer management platform for routing, monitoring, and configuration of ZyPer encoders/decoders. | AVoIP network speed requires 1GbE/10GbE verification before approval. | 2026-08-15 batch review: evidence-complete row promoted to approved. | 2026-12-19 evidence review: official product page and datasheet checked live; 48-license platform for ZyPer4K encoders and decoders confirmed; datasheet intro boilerplate lists 24 licenses.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true
   },

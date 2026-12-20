@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T23:17:11.833Z",
+  "generatedAt": "2026-12-20T10:19:47.988Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -256,13 +256,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2622s",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2622s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2622s"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2622s"
     },
     {
       "vendorType": "competitor",
@@ -273,13 +273,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en/site_elements/data-sheet-nmx-dec-n2625d-wp",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2625d-wp",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en/site_elements/data-sheet-nmx-dec-n2625d-wp"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2625d-wp"
     },
     {
       "vendorType": "competitor",
@@ -324,13 +324,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en-US/products/nmx-enc-n2612s",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2612s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en-US/products/nmx-enc-n2612s"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2612s"
     },
     {
       "vendorType": "competitor",
@@ -341,13 +341,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2615d-wp",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2615d-wp",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2615d-wp"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2615d-wp"
     },
     {
       "vendorType": "competitor",
@@ -1875,13 +1875,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X?item=VS-2101X",
+            "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X?item=VS-2101X"
+      "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X"
     },
     {
       "vendorType": "competitor",
@@ -4590,13 +4590,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://oauth.kramerav.com/product/ext3-tr",
+            "sourceUrl": "https://www1.kramerav.com/product/EXT3-TR",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://oauth.kramerav.com/product/ext3-tr"
+      "sourceUrl": "https://www1.kramerav.com/product/EXT3-TR"
     },
     {
       "vendorType": "competitor",
@@ -4658,13 +4658,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www1.kramerav.com/us/Product/KDS-DEC6",
+            "sourceUrl": "https://www1.kramerav.com/product/kds-dec6",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www1.kramerav.com/us/Product/KDS-DEC6"
+      "sourceUrl": "https://www1.kramerav.com/product/kds-dec6"
     },
     {
       "vendorType": "competitor",
@@ -4692,13 +4692,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://k.kramerav.com/downloads/pdf/product/1/KDS-EN6.pdf",
+            "sourceUrl": "https://www1.kramerav.com/product/kds-en6",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://k.kramerav.com/downloads/pdf/product/1/KDS-EN6.pdf"
+      "sourceUrl": "https://www1.kramerav.com/product/kds-en6"
     },
     {
       "vendorType": "competitor",
@@ -5041,13 +5041,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/DCX_series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/dcx-3x1-hc20",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/DCX_series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/dcx-3x1-hc20"
     },
     {
       "vendorType": "competitor",
@@ -5349,13 +5349,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-2x1-hc40",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-2x1-hc40"
     },
     {
       "vendorType": "competitor",
@@ -5427,13 +5427,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-4x3-hc40",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-4x3-hc40"
     },
     {
       "vendorType": "competitor",
@@ -5444,13 +5444,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/matrix-switchers/ucx-4x3-hc40-bd",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/matrix-switchers/ucx-4x3-hc40-bd"
     },
     {
       "vendorType": "competitor",
@@ -5703,13 +5703,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dsh",
+            "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dsh/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dsh"
+      "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dsh/"
     },
     {
       "vendorType": "competitor",
@@ -5720,13 +5720,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dss-tech-specs",
+            "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dss/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dss-tech-specs"
+      "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dss/"
     },
     {
       "vendorType": "competitor",
@@ -5839,13 +5839,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.qsys.com/resources/news/detail/q-sys-expands-nv-series-with-nv-1-h-we-wallplate-encoder/",
+            "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-1-h-we",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.qsys.com/resources/news/detail/q-sys-expands-nv-series-with-nv-1-h-we-wallplate-encoder/"
+      "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-1-h-we"
     },
     {
       "vendorType": "competitor",
@@ -5856,13 +5856,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
+            "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-21-hu",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/"
+      "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-21-hu"
     },
     {
       "vendorType": "competitor",
@@ -5873,13 +5873,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
+            "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-32-h-core-capable/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/"
+      "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-32-h-core-capable/"
     },
     {
       "vendorType": "competitor",
@@ -6366,13 +6366,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://turtleav.com/portfolio-category/products/",
+            "sourceUrl": "https://turtleav.com/portfolio/darwin-4k-overview/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://turtleav.com/portfolio-category/products/"
+      "sourceUrl": "https://turtleav.com/portfolio/darwin-4k-overview/"
     },
     {
       "vendorType": "competitor",
@@ -6417,13 +6417,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/z4kmp48-data-sheet/",
+            "sourceUrl": "https://www.zeevee.com/product/zyper4k-management-platform-mp-48-licenses",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/z4kmp48-data-sheet/"
+      "sourceUrl": "https://www.zeevee.com/product/zyper4k-management-platform-mp-48-licenses"
     },
     {
       "vendorType": "competitor",
