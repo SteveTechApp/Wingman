@@ -209,13 +209,16 @@ describe("WyreStorm solution knowledge", () => {
     expect(auditSolutionCombination([selection("SW-510-TX"), selection("RX-500")], { requirementText: "50m run" }))
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-510-distance-check", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
 
-    expect(auditSolutionCombination([selection("SW-120-TX3"), selection("RX-700")])).toEqual([]);
+    expect(auditSolutionCombination([selection("SW-120-TX3"), selection("RX-700")]))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-120-receiver-missing", suggestion: expect.objectContaining({ sku: "RX3-100" }) })]));
     expect(auditSolutionCombination([selection("SW-120-TX3-UK"), selection("RX3-100")])).toEqual([]);
     expect(auditSolutionCombination([selection("SW-120-TX3"), selection("MX-1007-HYB")])).toEqual([]);
 
-    for (const receiver of ["RX-700", "RX-500", "SW-515-RX", "RX-70-4K", "RX3-100"]) {
+    for (const receiver of ["RX-700", "RX-500", "SW-515-RX", "RX-70-4K"]) {
       expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection(receiver)]), receiver).toEqual([]);
     }
+    expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection("RX3-100")]))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-130-receiver-missing", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
     expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection("RX-500")], { requirementText: "60m run" }))
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-130-rx500-distance", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
     expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection("RX-70-4K")], { requirementText: "90m run" }))

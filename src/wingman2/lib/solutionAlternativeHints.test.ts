@@ -233,37 +233,30 @@ describe("solution alternative keyword hints", () => {
     }
   });
 
-  it("breaks a hint tie by declared alternative order for selection and ranking", () => {
+  it("uses documented SW-130 receiver alternatives without RX3-100", () => {
     const { combination, slot, rolePattern } = combinationSlot("synergy-sw130-hdbaset", "Display-end HDBaseT receiver");
     const combinationId = combination.id;
     const role = rolePattern;
     const preferred = slot.sku;
     const alternatives = slot.alternatives ?? [];
-    expect(alternatives).toEqual(["RX-500", "SW-515-RX", "RX-70-4K", "RX3-100"]);
-    for (const hintText of ["short run 4:4:4", "4:4:4 short run"]) {
-      const requirementText = `SW-130-TX-UK in-wall switcher ${hintText}`;
-      const scores = alternativeHintScoresForCombination(combinationId, role, { requirementText });
-      expect(scores["RX-500"], requirementText).toBe(2);
-      expect(scores["RX3-100"], requirementText).toBe(2);
+    expect(alternatives).toEqual(["RX-500", "SW-515-RX", "RX-70-4K"]);
+    expect(alternatives).not.toContain("RX3-100");
+    const requirementText = "SW-130-TX-UK in-wall switcher short run";
+    const scores = alternativeHintScoresForCombination(combinationId, role, { requirementText });
+    expect(scores["RX-500"], requirementText).toBe(2);
+    expect(scores["RX3-100"], requirementText).toBeUndefined();
 
-      const selected = registeredSkuForCombination(combinationId, role, { requirementText });
-      expect(selected, `${requirementText}: first declared alternative wins the tie`).toBe("RX-500");
+    const selected = registeredSkuForCombination(combinationId, role, { requirementText });
+    expect(selected).toBe("RX-500");
 
-      const influence = solutionRankingInfluence(requirementText, SOLUTION_RANKING_POLICY.defaultInfluenceLimit);
-      const ranked = [preferred, ...alternatives]
-        .map((sku) => ({ sku, boost: influence.get(sku)?.boost ?? 0 }))
-        .sort((left, right) => right.boost - left.boost || alternatives.indexOf(left.sku) - alternatives.indexOf(right.sku));
-      expect(ranked[0]?.sku, `${requirementText}: ranking chooses the same winner`).toBe(selected);
-      expect(influence.get("RX-500")?.boost, requirementText).toBe(6);
-      for (const sku of alternatives) {
-        if (sku === selected) {
-          expect(influence.get(sku)?.matchedHints, requirementText).toEqual(["short run"]);
-        } else {
-          expect(influence.get(sku)?.matchedHints, requirementText).toEqual([]);
-          expect(influence.get(sku)?.boost, requirementText).toBe(2);
-        }
-      }
-    }
+    const influence = solutionRankingInfluence(requirementText, SOLUTION_RANKING_POLICY.defaultInfluenceLimit);
+    const ranked = [preferred, ...alternatives]
+      .map((sku) => ({ sku, boost: influence.get(sku)?.boost ?? 0 }))
+      .sort((left, right) => right.boost - left.boost || alternatives.indexOf(left.sku) - alternatives.indexOf(right.sku));
+    expect(ranked[0]?.sku).toBe(selected);
+    expect(influence.get("RX-500")?.boost).toBe(6);
+    expect(influence.get("RX-500")?.matchedHints).toEqual(["short run"]);
+    expect(influence.get("RX3-100")).toBeUndefined();
   });
 
   it("breaks tied hints by declared slot order instead of SKU or wording order", () => {

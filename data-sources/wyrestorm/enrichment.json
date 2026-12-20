@@ -199231,10 +199231,10 @@
       "Switcher transmitter pairing",
       "Boardroom",
       "Huddle room",
-      "Compatibility chart page 4",
-      "Compatible with TX-35-IW",
       "IR control",
-      "RS-232 control"
+      "RS-232 control",
+      "Compatibility chart page 4",
+      "Compatible with TX-35-IW"
     ],
     "capabilities": [
       "Matrix",
@@ -200086,8 +200086,6 @@
       "Switcher transmitter pairing",
       "Boardroom",
       "Huddle room",
-      "Compatibility chart page 4",
-      "Compatible with TX-35-IW-KVM",
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
@@ -200096,7 +200094,9 @@
       "extender",
       "usb-kvm",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Compatibility chart page 4",
+      "Compatible with TX-35-IW-KVM"
     ],
     "routingClass": "Transport",
     "source": "2026 WyreStorm SKU spreadsheet | 2026 WyreStorm Product Guide PDF | Education Solutions Brochure pages 11 | Product Guide 2026 pages 14, 16 | Switcher Receiver Compatibility Chart pages 4 | WyreStorm Unified Communications Brochure pages 6",
@@ -201168,6 +201168,8 @@
       "Huddle room",
       "Compatibility chart page 2",
       "Compatible with MX-1616-SCL",
+      "Compatibility chart page 4",
+      "Compatible with TX-70-4K",
       "Compatibility chart page 5",
       "Compatible with SW-130-TX-US",
       "Compatible with SW-130-TX-UK"
@@ -202089,13 +202091,24 @@
       },
       {
         "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 4,
+        "sourceSku": "TX-70-4K",
+        "compatibleSkus": [
+          "RX-70-4K",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for TX-70-4K; confirm PoH, IR and RS-232 pass-through direction and 70m 4K A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
         "sourcePage": 5,
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -202106,9 +202119,9 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -204169,14 +204182,6 @@
       "SKU lookup",
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
-      "Compatibility chart page 5",
-      "Compatible with SW-130-TX-US",
-      "Compatible with SW-130-TX-UK",
-      "Compatible with SW-120-TX3",
-      "Compatible with SW-120-TX3-US",
-      "Compatible with SW-120-TX3-UK",
-      "Compatibility chart page 6",
-      "Compatible with SW-510-TX",
       "Extension",
       "USB / KVM extender",
       "Receiver",
@@ -204186,7 +204191,12 @@
       "Extender / HDBaseT",
       "Audio breakout",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Compatibility chart page 5",
+      "Compatible with SW-130-TX-US",
+      "Compatible with SW-130-TX-UK",
+      "Compatibility chart page 6",
+      "Compatible with SW-510-TX"
     ],
     "capabilities": [
       "HDBaseT",
@@ -205183,9 +205193,9 @@
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -205196,44 +205206,11 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-120-TX3",
-        "compatibleSkus": [
-          "RX-700",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-120-TX3-US",
-        "compatibleSkus": [
-          "RX-700",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-120-TX3-UK",
-        "compatibleSkus": [
-          "RX-700",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       },
       {
@@ -205242,9 +205219,10 @@
         "sourceSku": "SW-510-TX",
         "compatibleSkus": [
           "SW-515-RX",
-          "RX-700"
+          "RX-700",
+          "TX-H2X-HDBT"
         ],
-        "note": "Recommended receiver path for presentation switcher use with USB, Ethernet, RS-232 and IR pass-through notes.",
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
         "role": "compatible-device"
       }
     ],
@@ -205447,8 +205425,6 @@
       "Compatible with MX-1007-HYB",
       "Compatible with TX-SCL-HDBT",
       "Compatibility chart page 5",
-      "Compatible with SW-130-TX-US",
-      "Compatible with SW-130-TX-UK",
       "Compatible with SW-120-TX3",
       "Compatible with SW-120-TX3-US",
       "Compatible with SW-120-TX3-UK",
@@ -206584,38 +206560,11 @@
       {
         "sourceDocumentId": "switcher-receiver-compatibility-2026",
         "sourcePage": 5,
-        "sourceSku": "SW-130-TX-US",
-        "compatibleSkus": [
-          "RX-700",
-          "SW-515-RX",
-          "RX-70-4K",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-130-TX-UK",
-        "compatibleSkus": [
-          "RX-700",
-          "SW-515-RX",
-          "RX-70-4K",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
         "sourceSku": "SW-120-TX3",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       },
       {
@@ -206623,10 +206572,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-US",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       },
       {
@@ -206634,10 +206582,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-UK",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       }
     ],
@@ -219554,7 +219501,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, RX3-100"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Video Wall",
@@ -220658,10 +220605,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "source"
       }
     ],
@@ -220849,7 +220795,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, RX3-100"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Video Wall",
@@ -221931,10 +221877,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-UK",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "source"
       }
     ],
@@ -222090,7 +222035,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, RX3-100"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Video Wall",
@@ -223173,10 +223118,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-US",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "source"
       }
     ],
@@ -224420,7 +224364,7 @@
       "Boardroom",
       "Huddle room",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, SW-515-RX, RX-70-4K, RX3-100",
+      "Compatible receivers: RX-700, RX-70-4K, TX-H2X-HDBT, SW-515-RX",
       "Compatibility chart page 6",
       "Compatible with SW-515-RX"
     ],
@@ -225435,9 +225379,9 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "source"
@@ -225622,7 +225566,7 @@
       "Boardroom",
       "Huddle room",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, SW-515-RX, RX-70-4K, RX3-100",
+      "Compatible receivers: RX-700, RX-70-4K, TX-H2X-HDBT, SW-515-RX",
       "Compatibility chart page 6",
       "Compatible with SW-515-RX"
     ],
@@ -226662,9 +226606,9 @@
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "source"
@@ -227819,7 +227763,7 @@
       "Boardroom",
       "Huddle room",
       "Compatibility chart page 6",
-      "Compatible receivers: SW-515-RX, RX-700",
+      "Compatible receivers: SW-515-RX, RX-700, TX-H2X-HDBT",
       "Compatible with SW-515-RX"
     ],
     "routingClass": "Transport",
@@ -228712,9 +228656,10 @@
         "sourceSku": "SW-510-TX",
         "compatibleSkus": [
           "SW-515-RX",
-          "RX-700"
+          "RX-700",
+          "TX-H2X-HDBT"
         ],
-        "note": "Recommended receiver path for presentation switcher use with USB, Ethernet, RS-232 and IR pass-through notes.",
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
         "role": "source"
       },
       {
@@ -229861,9 +229806,9 @@
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -229874,9 +229819,9 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -229887,9 +229832,10 @@
         "sourceSku": "SW-510-TX",
         "compatibleSkus": [
           "SW-515-RX",
-          "RX-700"
+          "RX-700",
+          "TX-H2X-HDBT"
         ],
-        "note": "Recommended receiver path for presentation switcher use with USB, Ethernet, RS-232 and IR pass-through notes.",
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
         "role": "compatible-device"
       },
       {
@@ -246392,7 +246338,19 @@
       "PoE / PoH / PoC",
       "Control room",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Switcher Receiver Compatibility Chart",
+      "compatibility-reference",
+      "HDBaseT receiver",
+      "compatible receiver",
+      "receiver compatibility",
+      "transmitter receiver pairing",
+      "Compatibility",
+      "USB workflow",
+      "HDBaseT receiver selection",
+      "Switcher transmitter pairing",
+      "Compatibility chart page 4",
+      "Compatible receivers: RX-70-4K, TX-H2X-HDBT"
     ],
     "capabilities": [
       "HDBaseT",
@@ -246547,7 +246505,18 @@
         "officialProductUrl": "https://www.wyrestorm.com/product/tx-70-4k/",
         "officialPageStatus": 200,
         "livePageUsed": true,
-        "capturedTechnicalLineCount": 60
+        "capturedTechnicalLineCount": 60,
+        "sourcePdfs": [
+          {
+            "documentId": "switcher-receiver-compatibility-2026",
+            "title": "Switcher Receiver Compatibility Chart",
+            "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+            "sourceType": "compatibility-reference",
+            "pageReferences": [
+              4
+            ]
+          }
+        ]
       },
       "signalDomains": [
         "Video",
@@ -247185,6 +247154,46 @@
       "HDBaseT",
       "IR",
       "Analog audio"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 4,
+        "sourceSku": "TX-70-4K",
+        "compatibleSkus": [
+          "RX-70-4K",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for TX-70-4K; confirm PoH, IR and RS-232 pass-through direction and 70m 4K A/V.",
+        "role": "source"
+      }
+    ],
+    "applications": [
+      "HDBaseT receiver selection",
+      "Receiver compatibility",
+      "Switcher transmitter pairing",
+      "Compatibility",
+      "USB workflow"
+    ],
+    "brochureEvidence": [
+      {
+        "documentId": "switcher-receiver-compatibility-2026",
+        "title": "Switcher Receiver Compatibility Chart",
+        "sourceType": "compatibility-reference",
+        "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+        "pageReferences": [
+          4
+        ],
+        "marketApplications": [
+          "HDBaseT receiver selection",
+          "Receiver compatibility",
+          "Switcher transmitter pairing"
+        ],
+        "contexts": [
+          "Compatibility",
+          "USB workflow"
+        ]
+      }
     ]
   },
   {
@@ -248012,7 +248021,24 @@
       "HDCP support",
       "PoE / PoH / PoC",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Switcher Receiver Compatibility Chart",
+      "compatibility-reference",
+      "HDBaseT receiver",
+      "compatible receiver",
+      "receiver compatibility",
+      "transmitter receiver pairing",
+      "Compatibility",
+      "USB workflow",
+      "HDBaseT receiver selection",
+      "Switcher transmitter pairing",
+      "Compatibility chart page 4",
+      "Compatible with TX-70-4K",
+      "Compatibility chart page 5",
+      "Compatible with SW-130-TX-US",
+      "Compatible with SW-130-TX-UK",
+      "Compatibility chart page 6",
+      "Compatible with SW-510-TX"
     ],
     "capabilities": [
       "Matrix",
@@ -248171,7 +248197,20 @@
         "officialProductUrl": "https://www.wyrestorm.com/product/tx-h2x-hdbt/",
         "officialPageStatus": 200,
         "livePageUsed": true,
-        "capturedTechnicalLineCount": 51
+        "capturedTechnicalLineCount": 51,
+        "sourcePdfs": [
+          {
+            "documentId": "switcher-receiver-compatibility-2026",
+            "title": "Switcher Receiver Compatibility Chart",
+            "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+            "sourceType": "compatibility-reference",
+            "pageReferences": [
+              4,
+              5,
+              6
+            ]
+          }
+        ]
       },
       "signalDomains": [
         "Video",
@@ -248797,6 +248836,86 @@
       "HDMI",
       "Analog audio",
       "IR"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 4,
+        "sourceSku": "TX-70-4K",
+        "compatibleSkus": [
+          "RX-70-4K",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for TX-70-4K; confirm PoH, IR and RS-232 pass-through direction and 70m 4K A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 5,
+        "sourceSku": "SW-130-TX-US",
+        "compatibleSkus": [
+          "RX-700",
+          "RX-70-4K",
+          "TX-H2X-HDBT",
+          "SW-515-RX"
+        ],
+        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 5,
+        "sourceSku": "SW-130-TX-UK",
+        "compatibleSkus": [
+          "RX-700",
+          "RX-70-4K",
+          "TX-H2X-HDBT",
+          "SW-515-RX"
+        ],
+        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 6,
+        "sourceSku": "SW-510-TX",
+        "compatibleSkus": [
+          "SW-515-RX",
+          "RX-700",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
+        "role": "compatible-device"
+      }
+    ],
+    "applications": [
+      "HDBaseT receiver selection",
+      "Receiver compatibility",
+      "Switcher transmitter pairing",
+      "Compatibility",
+      "USB workflow"
+    ],
+    "brochureEvidence": [
+      {
+        "documentId": "switcher-receiver-compatibility-2026",
+        "title": "Switcher Receiver Compatibility Chart",
+        "sourceType": "compatibility-reference",
+        "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+        "pageReferences": [
+          4,
+          5,
+          6
+        ],
+        "marketApplications": [
+          "HDBaseT receiver selection",
+          "Receiver compatibility",
+          "Switcher transmitter pairing"
+        ],
+        "contexts": [
+          "Compatibility",
+          "USB workflow"
+        ]
+      }
     ]
   },
   {

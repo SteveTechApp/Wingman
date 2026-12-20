@@ -63,7 +63,7 @@ export function sw130ReceiverChoice(distanceMetres: number | null): Sw130Receive
   if (distanceMetres !== null && distanceMetres <= 35) {
     return {
       sku: shortRun,
-      reason: `The stated ${distanceMetres} m run fits ${shortRun} (35 m at 4K, 70 m at 1080p). ${preferred} is the 100 m option; the chart also lists SW-515-RX, RX-70-4K and RX3-100.`,
+      reason: `The stated ${distanceMetres} m run fits ${shortRun} (35 m at 4K, 70 m at 1080p). ${preferred} is the 100 m option; the chart also lists SW-515-RX and RX-70-4K.`,
     };
   }
   return {
@@ -71,8 +71,8 @@ export function sw130ReceiverChoice(distanceMetres: number | null): Sw130Receive
     reason: distanceMetres !== null
       ? `The stated ${distanceMetres} m run needs the 100 m-capable ${preferred}; ${shortRun} is limited to 35 m at 4K (70 m at 1080p).`
       : preferred === shortRun
-        ? `${shortRun} is the shorter-run receiver preference for SW-130-TX-UK, where its 35 m 4K / 70 m 1080p limits fit; RX-700 covers up to 100 m and the chart also lists SW-515-RX, RX-70-4K and RX3-100.`
-        : `${preferred} is the 100 m receiver documented with SW-130-TX-UK. ${shortRun} is the shorter-run option where its 35 m 4K / 70 m 1080p limits fit; the chart also lists SW-515-RX, RX-70-4K and RX3-100.`,
+        ? `${shortRun} is the shorter-run receiver preference for SW-130-TX-UK, where its 35 m 4K / 70 m 1080p limits fit; RX-700 covers up to 100 m and the chart also lists SW-515-RX and RX-70-4K.`
+        : `${preferred} is the 100 m receiver documented with SW-130-TX-UK. ${shortRun} is the shorter-run option where its 35 m 4K / 70 m 1080p limits fit; the chart also lists SW-515-RX and RX-70-4K.`,
   };
 }
 
@@ -778,9 +778,9 @@ export function auditSolutionCombination(
         id: "sw-120-receiver-missing",
         severity: "blocker",
         category: "signal-path",
-        message: `${pairedWith} sends HDBaseT 3.0 and has no documented receiver in the BOM. Add ${receiverSku} (the chart also lists RX-700, or terminate at a compatible matrix input such as MX-1007-HYB).`,
+        message: `${pairedWith} sends HDBaseT 3.0 and has no documented receiver in the BOM. Add ${receiverSku} (or terminate at a compatible matrix input such as MX-1007-HYB).`,
         skus: sw120Selected,
-        suggestion: suggestion(receiverSku, `${pairedWith} sends HDBaseT 3.0. Add ${receiverSku} at the display for 4K60 4:4:4 and USB up to 100 m on Cat6A; RX-700 is chart-listed and MX-1007-HYB is named in product guidance. Confirm the chosen endpoint.`, pairedWith),
+        suggestion: suggestion(receiverSku, `${pairedWith} sends HDBaseT 3.0. Add ${receiverSku} at the display for 4K60 4:4:4 and USB up to 100 m on Cat6A; product guidance names MX-1007-HYB as a matrix input. Confirm the chosen endpoint.`, pairedWith),
       });
     }
   }
@@ -789,7 +789,7 @@ export function auditSolutionCombination(
     const receiverOptions = skusForCombinationRole("synergy-sw130-hdbaset", "receiver");
     const preferredReceiverSku = registeredSkuForCombination("synergy-sw130-hdbaset", "receiver");
     const hasReceiver = receiverOptions.some((sku) => has(sku));
-    const has100mReceiver = has("RX-700") || has("SW-515-RX") || has("RX3-100");
+    const has100mReceiver = has("RX-700") || has("SW-515-RX");
     const has70mReceiver = has("RX-70-4K");
     if (!hasReceiver) {
       const choice = sw130ReceiverChoice(distance);
