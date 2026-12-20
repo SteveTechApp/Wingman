@@ -19425,12 +19425,12 @@
     "subcategory": "HDMI over CAT splitter",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
+    "sourceTier": "official-product-page",
     "summary": "One-input four-way CAT distribution kit with local HDMI mirror output.",
-    "sourceUrl": "https://library.hdanywhere.com/",
-    "evidenceSource": "https://library.hdanywhere.com/",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "sourceUrl": "https://store.hda.systems/products/xtnd4k141tpc",
+    "evidenceSource": "https://store.hda.systems/products/xtnd4k141tpc",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "splitter",
     "transport": "HDMI over CAT",
@@ -19456,14 +19456,30 @@
     "control": [
       "IR"
     ],
-    "audio": [],
+    "audio": [
+      "Dolby Atmos pass-through",
+      "DTS:X pass-through",
+      "coax audio extraction",
+      "stereo audio extraction"
+    ],
     "features": [
-      "40m",
+      "40m 4K",
+      "60m 1080p",
+      "18Gbps",
+      "4K60 4:4:4",
+      "HDR",
       "TPC",
-      "daisy chain support"
+      "local HDMI mirror",
+      "IR passback",
+      "PoC",
+      "EDID management",
+      "coax and stereo audio extraction"
     ],
     "video": {
-      "maxResolution": "4K60"
+      "maxResolution": "4K60",
+      "chroma": "4:4:4",
+      "hdr": true,
+      "bandwidthGbps": 18
     },
     "matrixInputs": 0,
     "routedInputs": 0,
@@ -19474,14 +19490,45 @@
     "physicalOutputs": 5,
     "mirroredOutputs": 5,
     "ioEvidenceStatus": "derived",
-    "matrixSizeEvidence": "Official HDA library product summary",
+    "matrixSizeEvidence": "Official HDA store and product pages document one HDMI input to four Cat6 outputs plus one local HDMI mirror; remote outputs share one source.",
     "quoteSafety": "comparison-only-verify",
-    "specs": {},
+    "specs": {
+      "video": {
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
+        "bandwidthGbps": 18
+      },
+      "distance": {
+        "4k_m": 40,
+        "1080p_m": 60,
+        "cable": "Cat6"
+      },
+      "audio": {
+        "passThrough": [
+          "Dolby Atmos",
+          "DTS:X"
+        ],
+        "extraction": [
+          "coaxial",
+          "stereo 3.5mm"
+        ],
+        "downmix": false,
+        "note": "Audio extraction carries source audio only, no downmix."
+      },
+      "control": "IR passback from remote displays to source; no separate control port listed",
+      "power": {
+        "psu_dc": "12V 2.5A",
+        "max_draw_w": 14,
+        "standby_w": 0.5
+      },
+      "warranty_years": 2
+    },
     "aliases": [],
-    "knownLimitations": "Mirrored distribution only; not independently routed.",
+    "knownLimitations": "Mirrored distribution only; not independently routed. Audio extraction is source audio only with no downmix.",
     "closestWyrestormArchitecture": "HDMI distribution",
     "closestWyrestormSkuOrFamily": "EXP-SP-0104-H2",
-    "notes": "Manufacturer identifies the 1x4+1 splitter arrangement and a local mirror; the remote paths share one source.",
+    "notes": "Official HDA store page (https://store.hda.systems/products/xtnd4k141tpc) and live HDA product page (https://hda.systems/pages/products/250892.html) checked 2026-12-20 confirm SKU 2.50.892, XTND 4K (40) TPC Splitter (1x4+1): one HDMI input to four Cat6 outputs plus one local HDMI mirror, 4K60 4:4:4 and 18Gbps, 4K up to 40m and 1080p up to 60m, Dolby Atmos/DTS:X pass-through, coax and stereo audio extraction (source audio only, no downmix), IR passback, EDID management, PoC, DC 12V/2.5A power (14W max) and a 2-year guarantee.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },
@@ -19803,12 +19850,12 @@
     "subcategory": "Single-zone AV control processor",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
+    "sourceTier": "official-product-page",
     "summary": "Compact standalone or MHUB-expansion processor providing uControl through LAN or Wi-Fi for one control zone.",
-    "sourceUrl": "https://library.hdanywhere.com/",
-    "evidenceSource": "https://library.hdanywhere.com/",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "sourceUrl": "https://store.hda.systems/products/ucontrol-zone-processor-mini",
+    "evidenceSource": "https://store.hda.systems/products/ucontrol-zone-processor-mini",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "controller",
     "transport": "IP",
@@ -19843,17 +19890,21 @@
     "physicalOutputs": 0,
     "mirroredOutputs": 0,
     "ioEvidenceStatus": "not-applicable",
-    "matrixSizeEvidence": "Official HDA library documents one IR and one RS-232 port",
+    "matrixSizeEvidence": "Official HDA store page, uControl processor page and Rev 2 manual document ZP1 as a single-zone controller with x1 IR TX, x1 RS-232, Ethernet/Wi-Fi and no HDMI CEC; store description copies ZP5 ports.",
     "quoteSafety": "comparison-only-verify",
     "specs": {
       "ir_ports": 1,
-      "rs232_ports": 1
+      "rs232_ports": 1,
+      "power": {
+        "psu_dc": "5V 1A",
+        "max_draw_w": 0.8
+      }
     },
     "aliases": [],
-    "knownLimitations": "No video routing; requires a network and configured control packs or integrations for target devices.",
+    "knownLimitations": "No video routing; requires a network and configured control packs or integrations for target devices. HDA store description repeats ZP5 features (HDMI CEC, five IR outputs); the Rev 2 manual confirms ZP1 has x1 IR TX, x1 RS-232 and no HDMI CEC.",
     "closestWyrestormArchitecture": "Control processor",
     "closestWyrestormSkuOrFamily": "NetworkHD controller / third-party control",
-    "notes": "Manufacturer lists one IR port, one RS-232 port and Wi-Fi/LAN for standalone or MHUB expansion use.",
+    "notes": "Official HDA store page (https://store.hda.systems/products/ucontrol-zone-processor-mini), official uControl processor page (https://ucontrol.world/processors.html) and user manual Rev 2 (10/11/25) linked from the store page (https://drive.google.com/file/d/1lLnoxyywPipSpObpBTTX9M9xQP0Kjnq1/view) checked 2026-12-20: store lists uControl Zone Processor Mini, SKU 2.50.823, with Wi-Fi, uControl service, HDA API, uOS, standalone or MHUB-expansion use and a 2-year guarantee, but its description copies the ZP5 feature list (one HDMI CEC, five IR outputs). The uControl processor page lists ZP1 as an IP-based single-zone controller with IR and RS-232 and lists HDMI-CEC only for ZP5. The Rev 2 manual confirms ZP1 has x1 IR TX and x1 RS-232 control ports, no HDMI CEC (CEC display control is ZP5 only), and network connectivity over Ethernet or Wi-Fi; power supply is 5V 1A with 0.8W maximum consumption.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },
@@ -19865,15 +19916,15 @@
     "manufacturer": "HDANYWHERE",
     "family": "uControl",
     "category": "Control Processor",
-    "subcategory": "Multi-zone AV control processor",
+    "subcategory": "Single-zone AV control processor",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
+    "sourceTier": "official-product-page",
     "summary": "Standalone or MHUB-expansion processor providing uControl with five IR ports, RS-232 and CEC device control.",
-    "sourceUrl": "https://library.hdanywhere.com/",
-    "evidenceSource": "https://library.hdanywhere.com/",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "sourceUrl": "https://store.hda.systems/products/2-50-824",
+    "evidenceSource": "https://store.hda.systems/products/2-50-824",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "controller",
     "transport": "IP",
@@ -19894,8 +19945,12 @@
     "features": [
       "standalone operation",
       "MHUB expansion",
-      "uControl service",
-      "third-party device control"
+      "uControl service and IR database",
+      "Alexa voice control",
+      "Wi-Fi",
+      "HDA API",
+      "uOS",
+      "IR cables and mounting kit included"
     ],
     "video": {
       "maxResolution": "control-only"
@@ -19909,18 +19964,22 @@
     "physicalOutputs": 0,
     "mirroredOutputs": 0,
     "ioEvidenceStatus": "not-applicable",
-    "matrixSizeEvidence": "Official HDA library documents five IR, one RS-232 and one CEC control connection",
+    "matrixSizeEvidence": "Official HDA store, product, uControl and Rev 2 manual pages document five IR outputs, one RS-232 port, one HDMI CEC output, Ethernet/Wi-Fi and single-zone control.",
     "quoteSafety": "comparison-only-verify",
     "specs": {
       "ir_ports": 5,
       "rs232_ports": 1,
-      "cec_ports": 1
+      "cec_ports": 1,
+      "power": {
+        "psu_dc": "5V 1A",
+        "max_draw_w": 1.15
+      }
     },
     "aliases": [],
-    "knownLimitations": "No video routing; requires a network and configured control packs or integrations for target devices.",
+    "knownLimitations": "No video routing; requires a network and configured control packs or integrations for target devices. HDA product page lists 2W power consumption while the Rev 2 manual lists 1.15W maximum; confirm power budget before quoting.",
     "closestWyrestormArchitecture": "Control processor",
     "closestWyrestormSkuOrFamily": "NetworkHD controller / third-party control",
-    "notes": "Manufacturer lists five IR ports, RS-232, CEC and Wi-Fi/LAN for standalone or MHUB expansion use.",
+    "notes": "Official HDA store page (https://store.hda.systems/products/2-50-824), live HDA product page (https://hda.systems/pages/products/250824.html), official uControl processor page (https://ucontrol.world/processors.html) and user manual Rev 2 (10/11/25) linked from the store page (https://drive.google.com/file/d/1lLnoxyywPipSpObpBTTX9M9xQP0Kjnq1/view) checked 2026-12-20 confirm SKU 2.50.824 uControl Zone Processor ZP5: one HDMI CEC output, one two-way RS-232 port, five IR outputs, Ethernet/Wi-Fi and IP/API control, uControl service and IR database, Alexa, HDA API, uOS, a 2-year guarantee and included IR cables and mounting kit. Power supply is 5V 1A; the Rev 2 manual lists 1.15W maximum consumption while the HDA product page lists 2W; confirm the power budget before quoting.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },

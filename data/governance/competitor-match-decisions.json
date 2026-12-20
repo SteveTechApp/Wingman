@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T09:43:01.366Z",
+  "updatedAt": "2026-12-20T15:59:26.010Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -12060,26 +12060,26 @@
         "transportClass": "hdmi",
         "codec": null,
         "maxResolution": "4K60",
-        "chroma": null,
-        "hdr": null,
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": null,
         "routedOutputCount": null,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": null,
+        "audio": "Dolby Atmos pass-through / DTS:X pass-through / coax audio extraction / stereo audio extraction",
         "control": "IR",
         "dependencies": [],
         "notes": [
-          "Manufacturer identifies the 1x4+1 splitter arrangement and a local mirror; the remote paths share one source.",
-          "Mirrored distribution only; not independently routed."
+          "Official HDA store page (https://store.hda.systems/products/xtnd4k141tpc) and live HDA product page (https://hda.systems/pages/products/250892.html) checked 2026-12-20 confirm SKU 2.50.892, XTND 4K (40) TPC Splitter (1x4+1): one HDMI input to four Cat6 outputs plus one local HDMI mirror, 4K60 4:4:4 and 18Gbps, 4K up to 40m and 1080p up to 60m, Dolby Atmos/DTS:X pass-through, coax and stereo audio extraction (source audio only, no downmix), IR passback, EDID management, PoC, DC 12V/2.5A power (14W max) and a 2-year guarantee.",
+          "Mirrored distribution only; not independently routed. Audio extraction is source audio only with no downmix."
         ]
       },
       "wyrestormSku": null,
       "decisionType": "review-required",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T12:48:41.201Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -12088,12 +12088,20 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T12:48:41.201Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "sourceUrl": "https://store.hda.systems/products/xtnd4k141tpc",
+          "note": "Official HDA store page checked 2026-12-20: lists SKU 2.50.892 XTND 4K (40) TPC Splitter (1x4+1), one HDMI source to four displays over Cat6 plus one local HDMI output, IR passback from remote displays to source, display receivers powered by the splitter, 40m/131ft 4K and a 2-year warranty."
+        },
+        {
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T12:48:41.201Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "sourceUrl": "https://hda.systems/pages/products/250892.html",
+          "note": "Live HDA product page checked 2026-12-20: confirms HDMI 2.0 18Gbps, 4K60 4:4:4 up to 40m and 1080p up to 60m, Dolby Atmos/DTS:X, coax and stereo audio extraction (source audio only, no downmix), backwards IR, EDID management, PoC, DC 12V/2.5A power (14W max) and a 2-year guarantee."
         }
       ],
       "engineSnapshot": {
@@ -12106,7 +12114,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T12:48:41.201Z"
     },
     {
       "id": "hdanywhere-XTND4K40ARCTPC-EX-40-KVM-5K",
@@ -12384,29 +12392,46 @@
         "control": "IR x1 / RS-232 x1 / Wi-Fi / LAN / IP control",
         "dependencies": [],
         "notes": [
-          "Manufacturer lists one IR port, one RS-232 port and Wi-Fi/LAN for standalone or MHUB expansion use.",
-          "No video routing; requires a network and configured control packs or integrations for target devices."
+          "Official HDA store page (https://store.hda.systems/products/ucontrol-zone-processor-mini), official uControl processor page (https://ucontrol.world/processors.html) and user manual Rev 2 (10/11/25) linked from the store page (https://drive.google.com/file/d/1lLnoxyywPipSpObpBTTX9M9xQP0Kjnq1/view) checked 2026-12-20: store lists uControl Zone Processor Mini, SKU 2.50.823, with Wi-Fi, uControl service, HDA API, uOS, standalone or MHUB-expansion use and a 2-year guarantee, but its description copies the ZP5 feature list (one HDMI CEC, five IR outputs). The uControl processor page lists ZP1 as an IP-based single-zone controller with IR and RS-232 and lists HDMI-CEC only for ZP5. The Rev 2 manual confirms ZP1 has x1 IR TX and x1 RS-232 control ports, no HDMI CEC (CEC display control is ZP5 only), and network connectivity over Ethernet or Wi-Fi; power supply is 5V 1A with 0.8W maximum consumption.",
+          "No video routing; requires a network and configured control packs or integrations for target devices. HDA store description repeats ZP5 features (HDMI CEC, five IR outputs); the Rev 2 manual confirms ZP1 has x1 IR TX, x1 RS-232 and no HDMI CEC."
         ]
       },
       "wyrestormSku": null,
       "decisionType": "review-required",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T15:59:26.010Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "No video routing; requires a network and configured control packs or integrations for target devices."
+        "No video routing; requires a network and configured control packs or integrations for target devices.",
+        "HDA store description repeats ZP5 ports (HDMI CEC, five IR outputs); use the Rev 2 ZP1 manual (x1 IR TX, x1 RS-232, no CEC) before quoting."
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T15:59:26.010Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "sourceUrl": "https://store.hda.systems/products/ucontrol-zone-processor-mini",
+          "note": "Official HDA store page checked 2026-12-20: lists uControl Zone Processor Mini, SKU 2.50.823, with Wi-Fi, uControl service, HDA API, uOS, standalone or MHUB-expansion use and a 2-year guarantee. Its description repeats the ZP5 feature list (one HDMI CEC, five IR outputs); port count is not reliable on this page. It links to the uControl Zone Processor 1 and 5 user manual."
+        },
+        {
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T15:59:26.010Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "sourceUrl": "https://ucontrol.world/processors.html",
+          "note": "Official uControl processor page checked 2026-12-20: lists ZP1 as an IP-based single-zone controller with IR, RS-232, 5V PSU and single uControl Remote support; lists HDMI-CEC only for ZP5."
+        },
+        {
+          "sourceType": "manual",
+          "checkedAt": "2026-12-20T15:59:26.010Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "sourceUrl": "https://drive.google.com/file/d/1lLnoxyywPipSpObpBTTX9M9xQP0Kjnq1/view",
+          "note": "Official user manual Rev 2 (10/11/25) linked from the HDA store page, checked 2026-12-20: ZP1 has x1 IR TX and x1 RS-232 control ports and no HDMI CEC (CEC display control is ZP5 only), with network connectivity over Ethernet or Wi-Fi and a 5V 1A power supply at 0.8W maximum consumption; box includes one IR transmitter cable, RS-232 cable, Wi-Fi aerial, 5V 1A PSU and mounting bracket."
         }
       ],
       "engineSnapshot": {
@@ -12419,7 +12444,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T15:59:26.010Z"
     },
     {
       "id": "hdanywhere-ZP5-review-required",
@@ -12442,15 +12467,15 @@
         "control": "IR x5 / RS-232 x1 / CEC x1 / Wi-Fi / LAN / IP control",
         "dependencies": [],
         "notes": [
-          "Manufacturer lists five IR ports, RS-232, CEC and Wi-Fi/LAN for standalone or MHUB expansion use.",
-          "No video routing; requires a network and configured control packs or integrations for target devices."
+          "Official HDA store page (https://store.hda.systems/products/2-50-824), live HDA product page (https://hda.systems/pages/products/250824.html), official uControl processor page (https://ucontrol.world/processors.html) and user manual Rev 2 (10/11/25) linked from the store page (https://drive.google.com/file/d/1lLnoxyywPipSpObpBTTX9M9xQP0Kjnq1/view) checked 2026-12-20 confirm SKU 2.50.824 uControl Zone Processor ZP5: one HDMI CEC output, one two-way RS-232 port, five IR outputs, Ethernet/Wi-Fi and IP/API control, uControl service and IR database, Alexa, HDA API, uOS, a 2-year guarantee and included IR cables and mounting kit. Power supply is 5V 1A; the Rev 2 manual lists 1.15W maximum consumption while the HDA product page lists 2W; confirm the power budget before quoting.",
+          "No video routing; requires a network and configured control packs or integrations for target devices. HDA product page lists 2W power consumption while the Rev 2 manual lists 1.15W maximum; confirm power budget before quoting."
         ]
       },
       "wyrestormSku": null,
       "decisionType": "review-required",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T12:55:27.053Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -12459,12 +12484,36 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://library.hdanywhere.com/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T12:55:27.053Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "sourceUrl": "https://store.hda.systems/products/2-50-824",
+          "note": "Official HDA store page checked 2026-12-20: lists SKU 2.50.824 uControl Zone Processor ZP5 with one HDMI CEC output, one two-way RS-232 port, five IR outputs, Wi-Fi, uControl service and IR database, Alexa, HDA API, uOS, IR cables and mounting kit included and a 2-year warranty. It links to the uControl Zone Processor 1 and 5 user manual."
+        },
+        {
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T12:55:27.053Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "sourceUrl": "https://hda.systems/pages/products/250824.html",
+          "note": "Live HDA product page checked 2026-12-20: confirms 1 HDMI CEC, 1 RS-232 and 5 IR control outputs, IP (API)/uControl communications, DC 5V/1A power supply, 2W consumption, a 2-year guarantee and included IR cables and mounting kit."
+        },
+        {
+          "sourceType": "manual",
+          "checkedAt": "2026-12-20T12:55:27.053Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "sourceUrl": "https://drive.google.com/file/d/1lLnoxyywPipSpObpBTTX9M9xQP0Kjnq1/view",
+          "note": "Official user manual Rev 2 (10/11/25) linked from the HDA store page, checked 2026-12-20: ZP5 has x1 HDMI-CEC, x5 IR TX and x1 RS-232 control port, Ethernet or Wi-Fi LAN connection, 5V 1A power supply and 1.15W maximum consumption; box includes five IR transmitter cables, RS-232 cable, Wi-Fi aerial, 5V 1A PSU and mounting bracket. The manual's 1.15W maximum conflicts with the 2W on the HDA product page."
+        },
+        {
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T12:55:27.053Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "sourceUrl": "https://ucontrol.world/processors.html",
+          "note": "Official uControl processor page checked 2026-12-20: lists ZP5 as a 1-zone IP-based controller with x5 IR, HDMI-CEC, RS-232 and 5V PSU."
         }
       ],
       "engineSnapshot": {
@@ -12477,7 +12526,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T12:55:27.053Z"
     },
     {
       "id": "just-add-power-MC-QX-review-required",

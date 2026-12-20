@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T09:59:40.509Z",
+  "generatedAt": "2026-12-20T15:59:26.010Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -4250,13 +4250,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/xtnd4k141tpc",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/xtnd4k141tpc"
     },
     {
       "vendorType": "competitor",
@@ -4335,13 +4335,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/ucontrol-zone-processor-mini",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/ucontrol-zone-processor-mini"
     },
     {
       "vendorType": "competitor",
@@ -4352,13 +4352,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/2-50-824",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/2-50-824"
     },
     {
       "vendorType": "competitor",
