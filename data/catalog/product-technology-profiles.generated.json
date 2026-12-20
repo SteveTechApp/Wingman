@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T10:24:27.757Z",
+  "generatedAt": "2026-12-20T09:59:40.509Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -4063,13 +4063,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://store.hda.systems/products/250913",
+            "sourceUrl": "https://hda.systems/pages/products/250913.html",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://store.hda.systems/products/250913"
+      "sourceUrl": "https://hda.systems/pages/products/250913.html"
     },
     {
       "vendorType": "competitor",
@@ -4080,13 +4080,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://store.hda.systems/products/250905",
+            "sourceUrl": "https://hda.systems/pages/products/250905.html",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://store.hda.systems/products/250905"
+      "sourceUrl": "https://hda.systems/pages/products/250905.html"
     },
     {
       "vendorType": "competitor",
@@ -4131,13 +4131,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://store.hda.systems/products/mhub-s-16-16x16-100a",
+            "sourceUrl": "https://hda.systems/mhub-s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://store.hda.systems/products/mhub-s-16-16x16-100a"
+      "sourceUrl": "https://hda.systems/mhub-s"
     },
     {
       "vendorType": "competitor",
@@ -4148,13 +4148,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://store.hda.systems/products/mhub-s-8-8x8-100a",
+            "sourceUrl": "https://hda.systems/mhub-s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://store.hda.systems/products/mhub-s-8-8x8-100a"
+      "sourceUrl": "https://hda.systems/mhub-s"
     },
     {
       "vendorType": "competitor",

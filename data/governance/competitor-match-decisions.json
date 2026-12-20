@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T08:30:28.543Z",
+  "updatedAt": "2026-12-20T09:43:01.366Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -11113,252 +11113,420 @@
       "updatedAt": "2026-12-19T21:13:59.229Z"
     },
     {
-      "id": "hdanywhere-MHUB44100A-MX-0804-EDC",
+      "id": "hdanywhere-MHUB44100A-MXV-0404-H2A-KIT-V2",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUB44100A",
       "fingerprint": {
         "productClass": "Matrix Switcher",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
-        "maxResolution": "4K",
-        "chroma": null,
-        "hdr": null,
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 4,
         "routedOutputCount": 4,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": null,
-        "control": null,
+        "audio": "audio extraction / optical audio output / 3.5mm stereo pre-out / line-level volume control",
+        "control": "CEC / RS-232 / IR / IP/web (uOS Core) / uControl (Zone Processor required)",
         "dependencies": [],
         "notes": [
-          "Manufacturer lists a four-source, four-display system with 100m 4K reach.",
-          "Proprietary transport; verify receiver inclusion and control dependencies."
+          "Official HDA HDBaseT page (https://hda.systems/pages/products/250913.html), store page, datasheet (250913), user manual and comparison table checked 2026-12-20. Official page and datasheet confirm 4 HDMI inputs, outputs x4 HDBaseT + x1 HDMI (Mirror) + x4 optical + x4 3.5mm stereo, 18Gbps 4K60 4:4:4 HDR (HDR10/10+/Dolby Vision/HLG), 100m 4K / 150m 1080p, 4 audio extraction outputs (source/zone follow), line-level volume -12 to +12 dBu, downscaling, bi-directional IR, expanded IR/RS232 API pass-through, CEC display control and 5-year warranty with cloud registration (2 standard). Manual in-box list confirms 4 display receivers and PoH/PoC; manual rear-panel description says HDMI Mirror (OUT) A mirrors HDBaseT output A and is not switchable; audio ports do not downmix. Datasheet footnote limits Dolby Vision to Low Latency mode at 60Hz over TPC and 4K60 4:4:4 to 8-bit. Comparison table lists 4 displays, 1 output mirror, 4 audio extraction follow output/match source, no downmix, CEC in/out, volume control and 2Yrs*. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0404-h2a-kit/ (SKU MXV-0404-H2A-KIT-V2), https://www.wyrestorm.com/product/mx-0404-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0404-H2A-KIT-V2 although the engine snapshot ties it with MX-0404-KIT at 78 and keeps MX-0404-KIT first.",
+          "Four HDBaseT zone outputs plus one non-switchable HDMI mirror that follows HDBaseT output A; not five independent zones. Full uControl app, remote and smart-device IP control require a separate Zone Processor (uOS Core standard). Audio extraction gives 4 optical + 4 stereo outputs in source-follow or zone-follow mode with no downmix; optical supports PCM 2.0, Dolby Digital and DTS 5.1, stereo is LPCM 2ch. MHUB44100A has cooling fans that can be audible in quiet spaces. Warranty wording differs: HDA page and datasheet say 5 years with cloud registration (2 years standard), while the manual also says 2 years +1 with cloud registration. Reviewed WyreStorm target MXV-0404-H2A-KIT-V2 is closer than MX-0404-KIT (4 HDBaseT + 1 HDMI mirror and 4 receivers including 2 scaling vs 3 HDBaseT + 1 switched HDMI and 3 receivers; 4K60 4:4:4 8-bit and 4K60 10-bit 4:2:0 HDR vs 4K60 4:2:0 only; 4 stereo RCA + 4 S/PDIF audio vs 4 S/PDIF only), but it reaches only 35m at 4K / 70m at 1080p against 100m 4K / 150m 1080p, supports Dolby Vision only up to 30Hz against Low Latency 60Hz over TPC, does not list HDR10+, has no line-level volume or CEC volume control, and scales only on its two RXV-35-SCL receivers while HDA provides downscaling on all outputs. HDA 4x4 100A also has no built-in downmix, so downmix is not a target gap."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MXV-0404-H2A-KIT-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T09:43:01.366Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Proprietary transport; verify receiver inclusion and control dependencies."
+        "Reviewed target MXV-0404-H2A-KIT-V2 replaces engine tie lead MX-0404-KIT (engine snapshot: closest-technical-match -> MX-0404-KIT at rating 78, 9 comparable fields, 2 gaps). MXV-0404-H2A-KIT-V2 is the active v2 kit; MXV-0404-H2A-KIT is also active, but the v2 page confirms two of the four included receivers are upgraded to RXV-35-SCL scaling models, so confirm the exact SKU version.",
+        "MXV-0404-H2A-KIT-V2 reaches only 35m at 4K / 70m at 1080p against MHUB 4x4 100A 100m 4K / 150m 1080p, has one mirrored HDMI output (follows a HDBaseT zone; not an independent fifth zone), supports Dolby Vision up to 30Hz against HDA Low Latency 60Hz over TPC and does not list HDR10+, has no line-level volume or CEC volume control, and scales only on its two RXV-35-SCL receivers against HDA downscaling on all outputs. It does match four HDBaseT outputs, four receivers, 4K60 4:4:4 8-bit / 4K60 10-bit 4:2:0 HDR, four stereo RCA + four S/PDIF source/zone audio outputs, PoH, CEC power triggering, IR, RS-232 and WebUI/LAN; both HDA 4x4 100A and this kit lack built-in downmix, so that is not a gap. Do not claim 100m reach or HDA uControl without a Zone Processor.",
+        "MHUB full uControl app and IP control require a separate HDA Zone Processor; MHUB44100A has cooling fans and warranty wording differs between HDA page/datasheet (5 years with cloud registration, 2 standard) and manual (2 years +1 with cloud registration). Confirm before quoting."
       ],
       "evidence": [
         {
-          "sourceUrl": "https://store.hda.systems/products/250913",
+          "sourceUrl": "https://hda.systems/pages/products/250913.html",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/250913); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Official HDA HDBaseT page (250913), datasheet, manual and comparison table rechecked 2026-12-20: 4 HDMI inputs, 4 HDBaseT outputs + 1 HDMI mirror (follows HDBaseT output A, not switchable), 4 optical + 4 3.5mm stereo outputs (source/zone follow, no downmix), 18Gbps 4K60 4:4:4 8-bit / 10-12-bit 4:2:2 or 4:2:0 HDR (Dolby Vision Low Latency 60Hz over TPC), 100m 4K / 150m 1080p over Cat6, four included receivers, line-level pre-out volume, downscaling, CEC/IR/RS-232/IP, cooling fans; warranty wording conflicts (5 years cloud / 2 standard vs manual 2+1). Fingerprint corrected and engine snapshot synced to live result: closest-technical-match -> MX-0404-KIT (rating 78, 9 comparable fields, 2 gaps; MX-0404-KIT leads only by engine tie order). Reviewed target is MXV-0404-H2A-KIT-V2 (pending review)."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official comparison table checked 2026-12-20 for MHUB 4x4 100A: 4 displays, 1 output mirror, 4 audio extraction outputs (follow output/match source), no downmix, CEC in/out with volume control, 2-year warranty (HDA page/datasheet state 5 years with cloud registration, 2 standard)."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0404-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: page SKU MXV-0404-H2A-KIT v2. 4 HDBaseT zone outputs + 1 mirrored HDMI output (5 connected screens; mirror is not an independent zone), four included receivers (2x RXV-35-4K + 2x RXV-35-SCL scaling), 4x RCA stereo + 4x RCA S/PDIF audio outputs (source or zone follow), 4K60 4:4:4 8-bit / 4K60 10-bit 4:2:0 HDR (Dolby Vision up to 30Hz), 18Gbps VLC lossless over Class B 9.2Gbps, 35m 4K / 70m 1080p, 1-way PoH, CEC power triggering, IR, RS-232, LAN/WebUI. It scales only on its two RXV-35-SCL receivers (HDA downscales on all outputs), does not list HDR10+, and its Dolby Vision is limited to 30Hz against HDA Low Latency 60Hz over TPC. HDA 4x4 100A also has no built-in downmix, so downmix is not a gap. This active kit is closer than MX-0404-KIT on outputs, receivers, video and audio; the 35m 4K reach remains the main gap."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0404-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20 for MX-0404-KIT (engine tie lead): 3 HDBaseT zone outputs + 1 switched HDMI output (not a mirror), 3 included MX-KIT-RX receivers, 4 S/PDIF coaxial audio outputs, 4K60 8-bit 4:2:0 only (4K30 4:4:4, HDR up to 30Hz), 9.2Gbps Class B, 35m 4K / 70m 1080p. It loses to MXV-0404-H2A-KIT-V2 on HDBaseT zone count, receiver count, chroma/HDR at 4K60 and analog stereo audio."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
+        "wyrestormSku": "MX-0404-KIT",
         "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-SCL",
-          "MX-0808-SCL-V2"
+          "MX-0404-KIT",
+          "MX-0808-KIT-V2",
+          "MX-1616-SCL"
         ],
-        "rating": 100,
+        "rating": 78,
         "comparableFields": 9,
-        "gapFields": 0,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
-      "id": "hdanywhere-MHUB66100A-MX-0808-SCL",
+      "id": "hdanywhere-MHUB66100A-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUB66100A",
       "fingerprint": {
         "productClass": "Matrix Switcher",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
-        "maxResolution": "4K",
-        "chroma": null,
-        "hdr": null,
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 6,
         "routedOutputCount": 6,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": null,
-        "control": null,
+        "audio": "audio extraction / optical audio output / 3.5mm stereo pre-out / line-level volume control",
+        "control": "CEC / RS-232 / IR / IP/web (uOS Core) / uControl (Zone Processor required)",
         "dependencies": [],
         "notes": [
-          "Manufacturer lists a six-source, six-display system with 100m 4K reach.",
-          "WyreStorm may require an 8x8 chassis or alternate architecture."
+          "Official HDA HDBaseT page (https://hda.systems/pages/products/250905.html), store page, datasheet (250905), user manual and comparison table checked 2026-12-20. Official page and datasheet confirm 6 HDMI inputs, outputs x6 HDBaseT + x2 HDMI (Mirror) + x6 optical + x6 3.5mm stereo, 18Gbps 4K60 4:4:4 HDR (HDR10/10+/Dolby Vision/HLG), 100m 4K / 150m 1080p, 6 audio extraction outputs (source/zone follow), line-level volume -12 to +12 dBu, downscaling, bi-directional IR, expanded IR/RS232 API pass-through, CEC display control and 5-year warranty with cloud registration (2 standard). Manual in-box list confirms 6 display receivers and PoH/PoC; manual rear-panel description says HDMI Mirror (OUT) A/B mirror HDBaseT outputs A/B and are not switchable; audio ports do not downmix. Datasheet footnote limits Dolby Vision to Low Latency mode at 60Hz over TPC and 4K60 4:4:4 to 8-bit. The official comparison table has no 6x6 row. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0808-h2a-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0808-H2A-70-V3, chosen over the active kit for 70m 4K reach; use the kit only if included receivers matter more. HDA 6x6 100A also has no built-in downmix.",
+          "Six HDBaseT zone outputs plus two non-switchable HDMI mirrors that follow HDBaseT outputs A and B; not eight independent zones. Full uControl app, remote and smart-device IP control require a separate Zone Processor (uOS Core standard). Audio extraction gives 6 optical + 6 stereo outputs in source-follow or zone-follow mode with no downmix; optical supports PCM 2.0, Dolby Digital and DTS 5.1, stereo is LPCM 2ch. Warranty wording differs: HDA page and datasheet say 5 years with cloud registration (2 years standard), while the manual also says 2 years +1 with cloud registration. No active WyreStorm 6x6 HDBaseT matrix exists. The reviewed active 8x8 lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but it oversizes the matrix and has no included receivers, so quote six RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT kit includes eight receivers (six standard plus two scaling) and matches 4K60 4:4:4 with 10-bit 4:2:0 HDR and eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options have only four HDMI mirrors and optical audio outputs only, with no line-level volume, no uControl/Zone Processor equivalent, no listed HDR10+ and Dolby Vision limited to 30Hz against HDA Low Latency 60Hz over TPC and HDR10/10+. The standalone MXV-0808-H2A-70-V3 has no output scaler and the kit scales only on two of its eight receivers, against HDA downscaling on all outputs. HDA 6x6 100A also has no built-in downmix, so downmix is not a gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs."
         ]
       },
-      "wyrestormSku": "MX-0808-SCL",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T09:43:01.366Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "WyreStorm may require an 8x8 chassis or alternate architecture."
+        "Reviewed target MXV-0808-H2A-70-V3 (active 8x8 HDBaseT matrix; engine snapshot lead at rating 78, 9 comparable fields, 2 gaps) replaces MX-0808-KIT-V2, which is limited to 4K60 4:2:0, four balanced analog audio outputs and 35m at 4K. The standalone MXV-0808-H2A-70-V3 is chosen over the active MXV-0808-H2A-KIT for its 70m 4K / 100m 1080p reach; the kit is the alternative only when included receivers and two scaling receivers matter more than reach. No active WyreStorm 6x6 HDBaseT matrix exists; 8x8 oversizes the 6x6 HDA matrix.",
+        "MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p against HDA 100m 4K / 150m 1080p, has no included receivers (quote six RXV-70-4K-G2 separately), four HDMI mirrors against HDA two, eight optical S/PDIF outputs only, and no line-level volume, CEC volume, output scaler or uControl/Zone Processor equivalent. It supports Dolby Vision up to 30Hz and does not list HDR10+, against HDA Low Latency 60Hz over TPC and HDR10/10+; its page confirms 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2, while the engine profile labels resolution only 4K60. HDA 6x6 100A and both MXV 8x8 options lack built-in downmix, so downmix is not a gap. The active MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), matches 4K60 4:4:4 / 10-bit 4:2:0 HDR with eight optical outputs, but reaches only 35m 4K / 70m 1080p and also has no output scaler (only two scaling receivers).",
+        "MHUB full uControl app and IP control require a separate HDA Zone Processor; receiver inclusion (6 receivers) is confirmed by the HDA datasheet/manual, and warranty wording differs between HDA page/datasheet (5 years cloud, 2 standard) and manual (2 years +1 with cloud). Confirm before quoting."
       ],
       "evidence": [
         {
-          "sourceUrl": "https://store.hda.systems/products/250905",
+          "sourceUrl": "https://hda.systems/pages/products/250905.html",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/250905); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Official HDA HDBaseT page (250905), datasheet and manual rechecked 2026-12-20: 6 HDMI inputs, 6 HDBaseT outputs + 2 HDMI mirrors (follow HDBaseT outputs A/B, not switchable), 6 optical + 6 3.5mm stereo outputs (source/zone follow, no downmix), 18Gbps 4K60 4:4:4 8-bit / 10-12-bit 4:2:2 or 4:2:0 HDR (Dolby Vision Low Latency 60Hz over TPC), 100m 4K / 150m 1080p over Cat6, six included receivers, line-level pre-out volume, downscaling, CEC/IR/RS-232/IP; warranty wording conflicts (5 years cloud / 2 standard vs manual 2+1). Fingerprint corrected and engine snapshot refreshed: closest-technical-match -> MXV-0808-H2A-70-V3 (rating 78, 9 comparable fields, 2 gaps), replacing MX-0808-KIT-V2."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 Class A HDBaseT matrix, 8 HDBaseT + 4 HDMI mirror outputs, 70m 4K / 100m 1080p, 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2 (Dolby Vision up to 30Hz), 8 optical S/PDIF outputs, 1-way PoH, CEC/IR/RS-232/LAN, no included receivers (use RXV-70-4K-G2). No 6x6 model exists; it oversizes 6x6 and lacks analog stereo outputs, line-level volume, downscaling and uControl equivalent; it supports Dolby Vision up to 30Hz and does not list HDR10+. HDA 6x6 100A also has no built-in downmix, so that is not a gap."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 kit MXV-0808-H2A-KIT includes 8 HDBaseT + 4 HDMI mirror outputs, eight receivers (6x RXV-35-4K + 2x RXV-35-SCL), 8 optical S/PDIF outputs, 4K60 4:4:4 8-bit / 4K60 10-bit 4:2:0 HDR, 1-way PoH, CEC/IR/RS-232/LAN, but only 35m 4K / 70m 1080p. It also oversizes 6x6 and lacks analog stereo outputs, line-level volume and uControl equivalent; only two of its eight receivers scale. Chosen standalone 70-V3 over this kit for 70m reach vs 35m; HDA 6x6 100A also has no built-in downmix."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0808-kit-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20 for previous target MX-0808-KIT-V2: 8 HDBaseT + 4 HDMI mirror outputs, 8 included MX-KIT-RX receivers, 4 balanced analog audio outputs following the last four HDBaseT outputs, 4K60 8-bit 4:2:0 only (4K30 4:4:4, HDR up to 30Hz), HDMI 1.4 on matrix/HDBaseT, 9.2Gbps, 35m 4K / 70m 1080p. Both active MXV 8x8 options beat it on 4K60 chroma/HDR and optical S/PDIF audio."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0808-SCL",
+        "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
-          "MX-0808-SCL",
-          "MX-0808-SCL-V2",
-          "MX-0812-SCL"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT",
+          "MX-0808-KIT-V2"
         ],
-        "rating": 100,
+        "rating": 78,
         "comparableFields": 9,
-        "gapFields": 0,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
-      "id": "hdanywhere-MHUBPRO24440-MX-0804-EDC",
+      "id": "hdanywhere-MHUBPRO24440-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUBPRO24440",
       "fingerprint": {
         "productClass": "Matrix Switcher",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
-        "maxResolution": "4K",
-        "chroma": null,
-        "hdr": null,
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 4,
         "routedOutputCount": 4,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": "ARC / audio extraction / 5.1 downmix / 4x4 audio matrix",
-        "control": "CEC / IR / RS-232 / IP/app",
+        "audio": "ARC / audio extraction / audio downmix / 4x4 audio matrix",
+        "control": "CEC / RS-232 / IR",
         "dependencies": [],
         "notes": [
-          "Four routed display paths; verify the 40m operating mode and keep local copies out of the routed count.",
-          "Eight physical video connectors do not constitute eight independently routed video zones; four HDMI mirrors follow outputs."
+          "Official HDA comparison table checked: MHUB PRO 2.0 (4x4) 40, 4 displays, 40m 4K / 70m 1080p, downscale, 4-output audio extraction (follow output, match source, display ARC, aux input), downmix, 4 HDMI mirrors, 4x4 audio matrix, ARC, CEC, RS232 and 3-year warranty extendable +1 year with HDA Cloud registration. Official HDA Product Guide Rev 2 confirms product code MHUBPRO24440, HDBaseT 2.0 + TPC, four included PoH display receivers, 18Gbps 4K60 4:4:4 HDR, bi-directional IR/RS232 and 68W max draw; HDA power page lists 24V 5A PSU and 68W/232 BTU. Comparison table names the model but not the SKU. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0404-h2a-kit/ and https://www.wyrestorm.com/product/mx-0404-kit/; reviewed target remains MXV-0808-H2A-70-V3. WyreStorm page tags mention ARC/eARC, but its specification table does not list ARC; treat ARC as unconfirmed.",
+          "Four HDBaseT outputs and their four HDMI mirrors are not eight independent zones; each HDMI mirror follows its paired HDBaseT output. Comparison table omits the SKU; the manual and HDA API documentation map it to MHUBPRO24440. The table labels the audio matrix 4x4 while the 4x4 datasheet lists an internal 12x4 matrix; the table appears to count the four aux audio inputs by zone outputs, while the datasheet count also includes HDMI and ARC inputs. Confirm the required audio matrix I/O before specifying. No exact equivalent: engine lead and reviewed target MXV-0808-H2A-70-V3 is an oversized 8x8 matrix without included receivers (quote four RXV-70-4K-G2 separately), reaches 70m 4K / 100m 1080p, has four HDMI mirrors and eight optical audio outputs, and does not match HDA downmix (EXP-CON-DAC-D only downmixes Dolby Digital 5.1), the 12x4 audio matrix, aux audio inputs, line-level volume or HDA downscaling; it supports Dolby Vision only up to 30Hz, does not list HDR10+, and ARC is not confirmed (not stated in its specification table, though page tags mention ARC/eARC). Active 4x4 H2A kit MXV-0404-H2A-KIT-V2 includes four receivers, PoH and 4K60 4:4:4 HDR, but reaches only 35m at 4K against 40m and has one mirrored HDMI output against four; MX-0404-KIT has 3 HDBaseT + 1 HDMI outputs, 3 receivers, 35m 4K and 4K60 4:2:0 only."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T09:43:01.366Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Eight physical video connectors do not constitute eight independently routed video zones; four HDMI mirrors follow outputs."
+        "Held: No exact 4x4 equivalent with 40m 4K and four independent HDMI mirrors. Engine lead and reviewed target MXV-0808-H2A-70-V3 is an 8x8 HDBaseT matrix that covers 40m (70m 4K / 100m 1080p) and has four HDMI mirrors and eight optical S/PDIF outputs, but oversizes the matrix and has no included receivers (quote four RXV-70-4K-G2 separately).",
+        "Active 4x4 H2A kit MXV-0404-H2A-KIT-V2 includes four receivers, PoH and 4K60 4:4:4 HDR, but reaches only 35m at 4K against 40m and has one mirrored HDMI output against four; MX-0404-KIT has 3 HDBaseT + 1 switched HDMI outputs, 3 receivers, 35m 4K and 4K60 4:2:0 only.",
+        "MXV-0808-H2A-70-V3 does not match HDA downmix (EXP-CON-DAC-D only downmixes Dolby Digital 5.1, not a full replacement), the 12x4 audio matrix, aux audio inputs, line-level volume or HDA downscaling; its ARC support is not confirmed (not stated in its specification table; page tags mention ARC/eARC). Its page confirms 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2, 8 optical outputs and 4 HDMI mirrors, supports Dolby Vision up to 30Hz and does not list HDR10+. Engine snapshot shows one resolution gap (profile canonicalised to 4K60) and unverified chroma/HDR/audio; confirm in writing. Four HDBaseT outputs plus four HDMI mirrors are not eight independent zones because each HDMI mirror follows its paired HDBaseT output; the 4x4 vs 12x4 audio matrix count also needs confirmation."
       ],
       "evidence": [
         {
           "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the official HDA MHUB comparison table (https://support.hda.systems/compare-mhub-models/), which lists MHUB PRO 2.0 (4x4) 40 by name; page verified live on 2026-12-19 with matching specs; decision restored to approved."
+          "note": "Official comparison table checked 2026-12-20: confirms MHUB PRO 2.0 (4x4) 40, 4 displays, 40m 4K / 70m 1080p, downscale, 4-output audio extraction (follow output, match source, display ARC, aux input), downmix, 4 HDMI mirrors, 4x4 audio matrix, ARC, CEC, RS232 and 3Yrs* warranty extension. Table omits the SKU; manual and HDA API documentation map it to MHUBPRO24440. Engine snapshot closest-technical-match -> MXV-0808-H2A-70-V3. Held pending-review: lead is an oversized 8x8 without included receivers; active 4x4 H2A kits miss 40m 4K and mirror count."
+        },
+        {
+          "sourceUrl": "https://adeogroup.it/sites/default/files/prodotti_allegati_pubblici/hdanywhere_mhub_pro-2-8x8-100_manual.pdf",
+          "sourceType": "manual",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "HDA Product Guide Rev 2 (13/08/20), distributor-hosted copy. Confirms product code MHUBPRO24440, 4 included display receivers on 24V PoH, 4 HDBaseT + 4 HDMI mirror outputs, HDBaseT 2.0 + TPC, 18Gbps 4K60 4:4:4 HDR, bi-directional IR/RS232, 68W maximum draw and Cat6 or better cable (Cat5e not recommended)."
+        },
+        {
+          "sourceUrl": "https://manuals.easygates.co.uk/PDF/misc/MHUB-PRO-2-44-40-DATASHEET.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "HDANYWHERE MHUB PRO 2.0 (4x4) datasheet, distributor-hosted copy (title MHUB-PRO-2-4440-DATASHEET-26012021). Confirms product code MHUBPRO24440, 4K60 4:4:4 HDR, 40m 4K over Cat6, 4 HDBaseT + 4 mirrored HDMI, internal 12x4 audio matrix and an older 30W maximum rating. The comparison table's 4x4 audio matrix appears to count the four aux audio inputs by zone outputs; this datasheet's 12x4 also includes HDMI and ARC inputs."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/2026/06/mhub-systems-power-usage-and-btu-outputs/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official HDA support power table lists MHUBPRO24440: 24V 5A PSU rating (DC), 68W power draw, 232 BTU. This agrees with the Product Guide's 68W maximum; the older 4x4 datasheet lists 30W maximum, so verify the current PSU before quotation."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/wp-content/uploads/2023/10/HDA-API-Documentation.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official HDA API documentation maps HDANYWHERE MHUB PRO 2.0 (4x4) 40 to MHUBPRO24440 and identifies it as a hybrid matrix with HDA API 2.1."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 Class A HDBaseT matrix, 8 HDBaseT + 4 HDMI mirror outputs, 70m 4K / 100m 1080p, 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2 (Dolby Vision up to 30Hz), 8 optical S/PDIF outputs, 1-way PoH, CEC/IR/RS-232/LAN, no included receivers (use RXV-70-4K-G2). It passes 40m with four mirrors but lacks downscaling, downmix (EXP-CON-DAC-D only downmixes Dolby Digital 5.1), audio-matrix/aux inputs, line-level volume and receiver inclusion; ARC is not confirmed (not stated in the specification table; page tags mention ARC/eARC), and HDR10+ is not listed. This standalone matrix is chosen over the 4x4 kit because the kit reaches only 35m 4K against HDA 40m; 8x8 oversizes 4x4."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0404-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active v2 4x4 kit MXV-0404-H2A-KIT-V2 includes four receivers (2x RXV-35-4K + 2x RXV-35-SCL), 4 HDBaseT + 1 mirrored HDMI output, 4 stereo RCA + 4 S/PDIF outputs, 4K60 4:4:4 8-bit and 4K60 10-bit 4:2:0 HDR, 1-way PoH, but reaches only 35m 4K (short of HDA 40m) and has one HDMI mirror against HDA four; only two of four receivers scale, and it lacks line-level volume and an audio matrix. It fails the 40m 4K gate."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
+        "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-SCL",
-          "MX-0808-SCL-V2"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT",
+          "MX-0404-KIT"
         ],
-        "rating": 100,
-        "comparableFields": 8,
-        "gapFields": 0,
+        "rating": 90,
+        "comparableFields": 10,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
-      "id": "hdanywhere-MHUBPRO288100-MX-0812-SCL",
+      "id": "hdanywhere-MHUBPRO288100-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUBPRO288100",
       "fingerprint": {
         "productClass": "Matrix Switcher",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
-        "maxResolution": "4K",
-        "chroma": null,
-        "hdr": null,
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 8,
         "routedOutputCount": 8,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": "ARC / audio extraction / 5.1 downmix / 4x8 audio matrix",
-        "control": "CEC / IR / RS-232 / IP/app",
+        "audio": "ARC / audio extraction / audio downmix / 4x8 audio matrix",
+        "control": "CEC / RS-232 / IR",
         "dependencies": [],
         "notes": [
-          "Eight routed display paths; verify the 100m operating mode and keep local copies out of the routed count.",
-          "Sixteen physical video connectors do not constitute sixteen independently routed zones; the HDMI connectors mirror the eight routed outputs."
+          "Official HDA comparison table checked: MHUB PRO 2.0 (8x8) 100, 8 displays, 100m 4K / 100m 1080p, downscale, 8-output audio extraction (follow output, match source, display ARC, aux input), downmix, 8 HDMI mirrors, 4x8 audio matrix, ARC, CEC, RS232 and 3-year warranty extendable +1 year with HDA Cloud registration. Official HDA Product Guide Rev 2 confirms product code MHUBPRO288100, HDBaseT 2.0 + TPC, eight included PoH display receivers, 18Gbps 4K60 4:4:4 HDR, bi-directional IR/RS232, 10/100 Ethernet at display receivers and 130W max draw; HDA power page lists 24V 6.3A PSU and 130W/444 BTU. Comparison table prints § on 100m 4K with no legend; manual and datasheet confirm 100m 4K over Cat6 and advise Cat6 or better (Cat5e not recommended). Table prints RS2322; manual confirms RS232. Comparison table names the model but not the SKU. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0808-h2a-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0808-H2A-70-V3 (engine snapshot tie retains MX-0808-KIT-V2), chosen over the active kit for 70m 4K reach. MX-1616-SCL with TX-SCL-HDBT cards is the only active 100m 4K path, at 4K60 4:2:0 with sixteen balanced audio outputs only. WyreStorm page tags mention ARC/eARC, but its specification table does not list ARC; treat ARC as unconfirmed.",
+          "Eight HDBaseT outputs and their eight HDMI mirrors are not sixteen independent zones; each HDMI mirror follows its paired HDBaseT output. Comparison table omits the SKU and prints § on 100m 4K without a legend; the manual and 8x8 datasheet confirm 100m 4K over Cat6 and advise Cat6 or better (Cat5e not recommended; HDA distance notes give 70m 4K on Cat5e). The table labels the audio matrix 4x8 while the 8x8 datasheet lists an internal 20x8 matrix; the table appears to count the four aux audio inputs by zone outputs, while the datasheet count also includes HDMI and ARC inputs. Confirm the required audio matrix I/O before specifying. The engine snapshot ties MX-0808-KIT-V2, MX-1616-SCL, MXV-0808-H2A-70-V3 and MXV-0808-H2A-KIT at 70 and keeps MX-0808-KIT-V2 first; that older kit is limited to 4K60 4:2:0, 35m at 4K / 70m at 1080p and four balanced analog audio outputs. The reviewed target MXV-0808-H2A-70-V3 fits better on reach and video: 70m at 4K / 100m at 1080p, 4K60 4:4:4 8-bit, HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but it has no included receivers (quote eight RXV-70-4K-G2 separately), no output scaler, and does not match the 8 HDMI mirrors, downmix (EXP-CON-DAC-D only downmixes Dolby Digital 5.1), 4x8 audio matrix, aux audio inputs or line-level volume; it supports Dolby Vision only up to 30Hz, does not list HDR10+, and ARC is not confirmed (not stated in its specification table, though page tags mention ARC/eARC). Active kit MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), 4K60 4:4:4 and 10-bit 4:2:0 HDR with eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p and also has no scaler. No active WyreStorm fixed 8x8 matrix or kit meets 100m 4K; the only 100m 4K path is modular MX-1616-SCL with TX-SCL-HDBT cards at 4K60 4:2:0 and sixteen balanced audio outputs only."
         ]
       },
-      "wyrestormSku": "MX-0812-SCL",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T09:43:01.366Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Sixteen physical video connectors do not constitute sixteen independently routed zones; the HDMI connectors mirror the eight routed outputs."
+        "Reviewed target MXV-0808-H2A-70-V3 replaces engine tie lead MX-0808-KIT-V2 (engine snapshot: closest-technical-match -> MX-0808-KIT-V2 at rating 70, 10 comparable fields, 3 gaps; the engine ties MX-0808-KIT-V2, MX-1616-SCL, MXV-0808-H2A-70-V3 and MXV-0808-H2A-KIT). MX-0808-KIT-V2 is limited to 4K60 4:2:0, 35m 4K / 70m 1080p and four balanced analog audio outputs; MXV-0808-H2A-70-V3 fits better on reach and video. The standalone MXV-0808-H2A-70-V3 is chosen over the active MXV-0808-H2A-KIT for 70m 4K reach; use the kit only if included receivers and two scaling receivers matter more. No active WyreStorm fixed 8x8 matrix or kit meets 100m 4K; the only 100m 4K path is modular MX-1616-SCL with TX-SCL-HDBT cards (4K60 4:2:0, sixteen balanced audio outputs only).",
+        "MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p, has 4K60 4:4:4 8-bit, HDR 12-bit 4:2:2, eight optical S/PDIF outputs and four HDMI mirrors, but has no included receivers (quote eight RXV-70-4K-G2 separately), no output scaler, and does not match HDA's eight HDMI mirrors, downmix (EXP-CON-DAC-D only downmixes Dolby Digital 5.1), 4x8 audio matrix, aux audio inputs or line-level volume; it supports Dolby Vision up to 30Hz, does not list HDR10+, and ARC is not confirmed (not stated in its specification table; page tags mention ARC/eARC). The active MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), 4K60 4:4:4 / 10-bit 4:2:0 HDR and eight optical outputs, but reaches only 35m 4K / 70m 1080p, also has four HDMI mirrors, no output scaler and no confirmed ARC.",
+        "MHUB PRO 2.0 (8x8) facts need verification: comparison table prints § on 100m 4K without a legend; manual/datasheet confirm 100m 4K over Cat6 and advise Cat6 or better (70m 4K on Cat5e); table audio matrix 4x8 vs internal 20x8 in datasheet; eight HDBaseT + eight HDMI mirrors are not sixteen independent zones; engine snapshot labels MXV-0808-H2A-70-V3 resolution 4K60 only and leaves chroma/HDR/audio unverified, while its page confirms 4K60 4:4:4 HDR; confirm before quoting. HDA PRO 2.0 has downscaling and built-in downmix; the MXV lacks both, although EXP-CON-DAC-D only downmixes Dolby Digital 5.1."
       ],
       "evidence": [
         {
           "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the official HDA MHUB comparison table (https://support.hda.systems/compare-mhub-models/), which lists MHUB PRO 2.0 (8x8) 100 by name; page verified live on 2026-12-19 with matching specs; decision restored to approved."
+          "note": "Official comparison table checked 2026-12-20: confirms MHUB PRO 2.0 (8x8) 100, 8 displays, 100m 4K / 100m 1080p, downscale, 8-output audio extraction (follow output, match source, display ARC, aux input), downmix, 8 HDMI mirrors, 4x8 audio matrix, ARC, CEC, RS232 and 3Yrs* warranty extension. Table omits the SKU and prints § on 100m 4K without a legend; the manual and 8x8 datasheet specify Cat6 or better, and HDA distance notes give general supporting guidance. Engine snapshot closest-technical-match -> MX-0808-KIT-V2. Held pending-review: lead does not reach 100m 4K, is limited to 4K60 4:2:0 with four mirrors, and no active WyreStorm matrix meets the HDA reach and mirror count."
+        },
+        {
+          "sourceUrl": "https://adeogroup.it/sites/default/files/prodotti_allegati_pubblici/hdanywhere_mhub_pro-2-8x8-100_manual.pdf",
+          "sourceType": "manual",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "HDA Product Guide Rev 2 (13/08/20), distributor-hosted copy. Confirms product code MHUBPRO288100, 8 included display receivers on 24V PoH, 8 HDBaseT + 8 HDMI mirror outputs, HDBaseT 2.0 + TPC, 18Gbps 4K60 4:4:4 HDR, bi-directional IR/RS232, 10/100 Ethernet at display receivers, 130W maximum draw and Cat6 or better cable (Cat5e not recommended)."
+        },
+        {
+          "sourceUrl": "https://manuals.easygates.co.uk/PDF/misc/MHUB-PRO-2-88-100-DATASHEET.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "HDANYWHERE MHUB PRO 2.0 (8x8) 100 datasheet, distributor-hosted copy (MHUB-PRO-2-88-100-DATASHEET). Confirms 100m 4K over a single Cat6 cable, 8 HDBaseT + 8 mirrored HDMI outputs, internal 20x8 audio matrix, 10/100 Ethernet at RX, 3/4-year guarantee by Cloud registration and an older 30W maximum rating. The comparison table's 4x8 audio matrix appears to count the four aux audio inputs by zone outputs; this datasheet's 20x8 also includes HDMI and ARC inputs."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/2026/06/mhub-systems-power-usage-and-btu-outputs/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official HDA support power table lists MHUBPRO288100: 24V 6.3A PSU rating (DC), 130W power draw, 444 BTU. This agrees with the Product Guide's 130W maximum; the older 8x8 datasheet lists 30W maximum, so verify the current PSU before quotation."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/wp-content/uploads/2023/10/HDA-API-Documentation.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official HDA API documentation maps HDANYWHERE MHUB PRO 2.0 (8x8) 100 to MHUBPRO288100 and identifies it as a hybrid matrix with HDA API 2.1."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/2026/06/hdbaset-product-distance-capability-notes",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T08:59:32.666Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Supporting guidance only: official HDA HDBaseT distance notes describe HDBaseT-Pro generally, not MHUB PRO 2.0 specifically. They give 100m at 4K and 1080p on Cat6/Cat7 and 70m at 4K on Cat5e. The MHUB PRO 2.0 manual and 8x8 datasheet are the primary support for 100m 4K over Cat6 and the Cat6-or-better requirement; together they resolve the comparison table's missing § footnote as a Cat6-or-better condition."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 Class A HDBaseT matrix, 8 HDBaseT + 4 HDMI mirror outputs, 70m 4K / 100m 1080p, 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2 (Dolby Vision up to 30Hz), 8 optical S/PDIF outputs, 1-way PoH, CEC/IR/RS-232/LAN, no included receivers (use RXV-70-4K-G2). Reviewed target replaces MX-0808-KIT-V2: it improves 4K60 chroma/HDR, optical audio outputs and 4K reach (70m vs 35m), but has four mirrors against HDA eight, no included receivers, no output scaler, no built-in downmix (EXP-CON-DAC-D only downmixes Dolby Digital 5.1), no audio matrix/aux inputs and no line-level volume; HDR10+ is not listed, and ARC is not confirmed (not stated in the specification table; page tags mention ARC/eARC). 70m is still short of HDA 100m 4K; MX-1616-SCL with TX-SCL-HDBT cards is the only active 100m 4K path (4K60 4:2:0)."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 kit MXV-0808-H2A-KIT includes eight receivers (6x RXV-35-4K + 2x RXV-35-SCL), 8 HDBaseT + 4 HDMI mirror outputs, 8 optical S/PDIF outputs, 4K60 4:4:4 8-bit / 4K60 10-bit 4:2:0 HDR, 1-way PoH, CEC/IR/RS-232/LAN, but only 35m 4K / 70m 1080p. It beats MX-0808-KIT-V2 on video, optical audio and scaling receivers, but keeps the 35m reach, four HDMI mirrors, no output scaler and missing downmix/audio-matrix gaps; ARC is not confirmed. Chosen standalone MXV-0808-H2A-70-V3 over this kit for 70m reach vs 35m."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0808-kit-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20 for engine tie lead MX-0808-KIT-V2: 8 HDBaseT + 4 HDMI mirror outputs, 8 included MX-KIT-RX receivers, 4 balanced analog audio outputs following the last four HDBaseT outputs, 4K60 8-bit 4:2:0 only (4K30 4:4:4, HDR up to 30Hz), HDMI 1.4 on matrix/HDBaseT, 9.2Gbps, 35m 4K / 70m 1080p. It lacks MXV-0808-H2A-70-V3's 4K60 4:4:4, HDR, 8 optical outputs and 70m 4K reach."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0812-SCL",
+        "wyrestormSku": "MX-0808-KIT-V2",
         "topSkus": [
-          "MX-0812-SCL",
-          "MX-0808-H2A-MK2",
-          "MX-0808-SCL"
+          "MX-0808-KIT-V2",
+          "MX-1616-SCL",
+          "MXV-0808-H2A-70-V3"
         ],
-        "rating": 100,
-        "comparableFields": 8,
-        "gapFields": 0,
+        "rating": 70,
+        "comparableFields": 10,
+        "gapFields": 3,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
       "id": "hdanywhere-MHUBS161616100A-MX-1616-SCL",
@@ -11367,182 +11535,268 @@
       "fingerprint": {
         "productClass": "Matrix Switcher",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
-        "maxResolution": "4K",
-        "chroma": null,
-        "hdr": null,
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 16,
         "routedOutputCount": 16,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": "audio extraction / Atmos downmix",
-        "control": "CEC / IP/app",
+        "audio": "audio extraction / optical audio output / 3.5mm stereo pre-out / line-level volume control",
+        "control": "CEC / RS-232 / IR / IP/web (uOS Core) / uControl (Zone Processor required)",
         "dependencies": [],
         "notes": [
-          "Separate sixteen base display paths from expanded stacking capacity.",
-          "The 160+ display figure requires stacked MHUB architecture and must not be represented as 160 physical outputs on one chassis."
+          "Official HDA MHUB S page (https://hda.systems/mhub-s), store page (mhub-s-16-16x16-100a), MHUB S datasheet (MHUBS161616100A) and MHUB S user manual checked 2026-12-20. Official page and datasheet confirm 16 HDMI inputs, 16 HDMI input mirrors (stacking), 16 HDBaseT outputs, 4 HDMI output mirrors (spec table; options card lists 2), 16 optical + 16 3.5mm stereo outputs, 18Gbps 4K60 4:4:4 HDR, 100m 4K / 150m 1080p, downscaling, line-level pre-out volume -12 to +12 dBu, bi-directional IR, expanded IR/RS232 API pass-through, CEC, uOS Core with Zone/Connect Processor for full uControl, 16 included display receivers and 5-year warranty with cloud registration (2 standard). Datasheet states up to 160 displays when stacked x10; manual confirms input mirrors for stacking, output mirrors follow HDBaseT A-D, base 100A audio ports do not downmix, and special audio ports on 100ADM output PCM 2ch stereo. Official page states Dolby Atmos downmix is available only on the 100ADM model. Comparison table lists 100+ stacked, 16 audio extractions follow output/match source, 4-channel Atmos downmix, 16 input/4 output mirrors, CEC in/out and volume control. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mx-1616-scl/ and https://www.wyrestorm.com/product/tx-scl-hdbt/; reviewed target remains MX-1616-SCL. With sixteen TX-SCL-HDBT cards, audio outputs are balanced per card only, not the 16 optical + 16 stereo pre-outs with line-level volume of MHUB S16.",
+          "Sixteen HDBaseT zone outputs and four non-switchable HDMI output mirrors that follow HDBaseT outputs A-D are not twenty independent zones; the sixteen HDMI input mirrors are stacking ports, not display outputs. Datasheet states stacking to 160 displays with up to 10 units, while the comparison table lists 100+ stacked; IR cascade is limited to 4 MHUB S units. The hda.systems/mhub-s options card lists 2 HDMI mirrors for this model, but the page specification table, datasheet, manual and comparison table list 4 output mirrors (A-D); confirm before specification. Base MHUBS161616100A audio extraction supports source-follow or zone-follow with no downmix on 16 outputs; Dolby Atmos downmix is reserved for the MHUBS161616100ADM variant per hda.systems/mhub-s and the manual, while the comparison table lists 4-channel Atmos downmix for the 16x16 100A; confirm the exact model revision. Full uControl app, remote and smart-device IP control require a separate Zone Processor or Connect Processor (uOS Core standard). No active WyreStorm HDBaseT matrix kit exists at 16x16; fixed HDBaseT matrix kits and MXV matrices top out at 8x8. MX-1616-SCL is an empty modular 16x16 chassis that needs sixteen TX-SCL-HDBT cards; each card supplies one HDMI input, one HDBaseT output with 15W PoH and one balanced audio output, but the HDBaseT card path is 4K60 4:2:0 at 100m and needs sixteen separate receivers. Its audio outputs are sixteen balanced outputs from the cards, not the 16 optical + 16 stereo outputs with line-level volume of MHUB S16. With all sixteen slots on HDBaseT cards there are no stacking input mirrors, no HDMI output mirrors and no included receivers; mixing TX-SCL-HDMI cards would reduce the HDBaseT zone count."
         ]
       },
       "wyrestormSku": "MX-1616-SCL",
-      "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "decisionType": "closest-technical-match",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T09:43:01.366Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "The 160+ display figure requires stacked MHUB architecture and must not be represented as 160 physical outputs on one chassis."
+        "Held: No active WyreStorm HDBaseT matrix kit exists at 16x16; fixed kits and MXV matrices top out at 8x8. Engine snapshot lead MX-1616-SCL is an empty modular 16x16 chassis requiring sixteen TX-SCL-HDBT cards (each card gives one HDMI input, one HDBaseT output with 15W PoH and one balanced audio output); the HDBaseT card path is 4K60 4:2:0 at 100m and needs sixteen separate receivers, so no active path matches 4K60 4:4:4 HDR, 100m 4K / 150m 1080p, stacking input mirrors, HDMI output mirrors or included receivers.",
+        "With all sixteen slots on TX-SCL-HDBT cards there are no stacking input mirrors, no HDMI output mirrors and no included receivers; mixing TX-SCL-HDMI cards would reduce the HDBaseT zone count. Audio outputs are sixteen balanced outputs from the cards, not the 16 optical + 16 stereo outputs with line-level volume of MHUB S16. Official MX-1616-SCL page supports 4K60 4:4:4 on its HDMI matrix path, but the HDBaseT card path is limited to 4K60 4:2:0 and the TX-SCL-HDBT product page could not be retrieved (HTTP 202/403); confirm card reach, HDR and audio before quoting.",
+        "MHUB S16 facts have source conflicts: the hda.systems/mhub-s options card lists 2 HDMI output mirrors while the page spec table, datasheet, manual and comparison table list 4; base 100A has no downmix while the comparison table lists 4-channel Atmos downmix reserved for 100ADM per hda.systems/mhub-s and the manual; stacking is 160 displays x10 in the datasheet vs 100+ in the comparison table; full uControl needs a Zone Processor/Connect Processor; confirm exact model revision and deliverables."
       ],
       "evidence": [
         {
-          "sourceUrl": "https://store.hda.systems/products/mhub-s-16-16x16-100a",
+          "sourceUrl": "https://hda.systems/mhub-s",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> MX-1616-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/mhub-s-16-16x16-100a); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Official HDA MHUB S page, 16x16 datasheet and manual rechecked 2026-12-20: 16 HDMI inputs + 16 HDMI input mirrors for stacking, 16 HDBaseT outputs + 4 HDMI output mirrors (spec table; options card lists 2 and conflicts), 16 optical + 16 3.5mm stereo outputs (source/zone follow, no downmix on base 100A), 18Gbps 4K60 4:4:4 HDR, 100m 4K / 150m 1080p over Cat6, sixteen included receivers, line-level pre-out volume, downscaling, CEC/IR/RS-232/IP; stacking to 160 displays x10 per datasheet vs 100+ in comparison table; IR cascade max 4 units. Fingerprint corrected and engine snapshot synced to live result: closest-technical-match -> MX-1616-SCL (rating 67, 9 comparable fields, 3 gaps), the only candidate passing the 16x16 capacity gate."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official comparison table checked 2026-12-20 for MHUB S 16+16x16 100A: 100+ stacked, 16 audio extraction follow output/match source, 4-channel Atmos downmix (conflicts with hda.systems/mhub-s/manual which reserve downmix for the 100ADM variant), 16 input / 4 output video mirrors, CEC in/out and volume control, 2-year warranty."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-1616-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm MX-1616-SCL page checked 2026-12-20: empty 16x16 HDMI/HDBaseT modular chassis, 16 card slots, no cards or receivers included. Each TX-SCL-HDBT card supplies 1x HDMI input, 1x HDBaseT output (15W PoH) and 1x 5-pin balanced audio output; HDBaseT link is HDMI 1.4/HDCP 2.2, the card path is 4K60 4:2:0 at 100m (TX-SCL-HDBT profile), and sixteen TX-SCL-HDBT cards are needed for 16 HDBaseT zones plus sixteen separate receivers. Chassis page lists 4K60 4:4:4 only on the HDMI matrix path; with all HDBaseT cards there are no HDMI output mirrors or stacking input mirrors. Audio is sixteen balanced card outputs only, not HDA's 16 optical + 16 stereo outputs with line-level volume. Engine snapshot shows 3 gaps (4K60 profile vs 4K60 4:4:4, 1 HDMI input vs 16, 1 HDMI output vs 4) and 5 unverified fields for the generic chassis profile."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/tx-scl-hdbt/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official TX-SCL-HDBT page could not be retrieved 2026-12-20 (HTTP 202/403; official MX-1616-SCL page confirms the card inputs/outputs and 15W PoH). Existing governed profile describes a 4K60Hz 4:2:0 HDBaseT scaling output card for MX-1616-SCL with 100m 4K reach, HDR and audio de-embed. Confirm current card specs before quoting."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
+        "decisionType": "closest-technical-match",
         "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
           "MX-1616-SCL"
         ],
-        "rating": 63,
-        "comparableFields": 8,
+        "rating": 67,
+        "comparableFields": 9,
         "gapFields": 3,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
-      "id": "hdanywhere-MHUBS888100A-MX-0812-SCL",
+      "id": "hdanywhere-MHUBS888100A-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUBS888100A",
       "fingerprint": {
         "productClass": "Matrix Switcher",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
-        "maxResolution": "4K",
-        "chroma": null,
-        "hdr": null,
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 8,
         "routedOutputCount": 8,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": "Volume control",
-        "control": null,
+        "audio": "audio extraction / optical audio output / 3.5mm stereo pre-out / line-level volume control",
+        "control": "CEC / RS-232 / IR / IP/web (uOS Core) / uControl (Zone Processor required)",
         "dependencies": [],
         "notes": [
-          "Separate base chassis counts from expanded stacking capacity.",
-          "Expansion topology is architectural and is not a one-box equivalence."
+          "Official HDA MHUB S page (https://hda.systems/mhub-s), store page (mhub-s-8-8x8-100a), MHUB S datasheet (MHUBS888100A) and MHUB S user manual checked 2026-12-20. Official page and datasheet confirm 8 HDMI inputs, 8 HDMI input mirrors (stacking), 8 HDBaseT outputs, 2 HDMI output mirrors, 8 optical + 8 3.5mm stereo outputs, 18Gbps 4K60 4:4:4 HDR, 100m 4K / 150m 1080p, downscaling, line-level pre-out volume -12 to +12 dBu, bi-directional IR, expanded IR/RS232 API pass-through, CEC, uOS Core with Zone/Connect Processor for full uControl, 8 included display receivers and 5-year warranty with cloud registration (2 standard). Datasheet states up to 80 displays when stacked x10 and audio match source or follow output; manual confirms input mirrors for stacking, output mirrors follow HDBaseT A/B and audio ports do not downmix. Comparison table lists 72+ stacked, 8 audio extraction follow output, no downmix, 8 input/2 output mirrors and 2Yrs*. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0808-h2a-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0808-H2A-70-V3, chosen over the active kit for 70m 4K reach; use the kit only if included receivers matter more. HDA base 100A also has no built-in downmix.",
+          "Eight HDBaseT zone outputs and two non-switchable HDMI output mirrors that follow HDBaseT outputs A and B are not ten independent zones; the eight HDMI input mirrors are stacking ports, not display outputs. Stacking reaches 80 displays with up to 10 MHUB S units per datasheet, while the comparison table lists 72+ stacked; IR cascade is limited to 4 MHUB S units. Audio extraction is source-follow or zone-follow with no downmix on all 8 outputs for the 100A model; Dolby Atmos downmix is only on the 16x16 100ADM variant. Full uControl app, remote and smart-device IP control require a separate Zone Processor or Connect Processor (uOS Core standard). No active WyreStorm 8x8 HDBaseT matrix reaches 100m at 4K / 150m at 1080p or provides stacking and HDMI input mirrors. The reviewed active lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit, HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but has no included receivers, so quote eight RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), 4K60 4:4:4 and 10-bit 4:2:0 HDR with eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options omit stacking/input mirrors, analog stereo audio, line-level volume, uControl/Zone Processor equivalent, downscaling (the standalone 70-V3 has no scaler; the kit scales only on two receivers) and listed HDR10+; the standalone target supports Dolby Vision only up to 30Hz. HDA base 100A also has no built-in downmix, so downmix is not a target gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K / 100m 1080p reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs."
         ]
       },
-      "wyrestormSku": "MX-0812-SCL",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T09:43:01.366Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Expansion topology is architectural and is not a one-box equivalence."
+        "Reviewed target MXV-0808-H2A-70-V3 (active 8x8 HDBaseT matrix; engine snapshot lead at rating 78, 9 comparable fields, 2 gaps) replaces MX-0808-KIT-V2, which is limited to 4K60 4:2:0, four balanced analog audio outputs and 35m at 4K. The standalone MXV-0808-H2A-70-V3 is chosen over the active MXV-0808-H2A-KIT for its 70m 4K / 100m 1080p reach; the kit is the alternative only when included receivers and two scaling receivers matter more than reach. No active WyreStorm 8x8 reaches 100m 4K / 150m 1080p or provides MHUB S stacking (8 HDMI input mirrors), so 8x8 oversizes the matrix and omits stacking.",
+        "MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p, has no included receivers (quote eight RXV-70-4K-G2 separately), four HDMI mirrors against HDA two, eight optical S/PDIF outputs only, and no stacking input mirrors, analog stereo audio, line-level volume, output scaler or uControl/Zone Processor equivalent. It supports Dolby Vision up to 30Hz and does not list HDR10+; its page confirms 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2, while the engine profile labels resolution only 4K60. HDA base 100A and both MXV 8x8 options lack built-in downmix, so downmix is not a gap. The active MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), 4K60 4:4:4 / 10-bit 4:2:0 HDR and eight optical outputs, but reaches only 35m 4K / 70m 1080p, also omits stacking and has no output scaler (only two scaling receivers).",
+        "MHUB S stacking reaches 80 displays x10 per datasheet while the comparison table lists 72+ stacked and 8 input / 2 output mirrors; IR cascade max 4 units; full uControl needs a Zone Processor/Connect Processor; receiver inclusion (8) is confirmed by the HDA datasheet/manual; warranty wording differs (HDA page/datasheet 5 years cloud, 2 standard; manual 2+1 with cloud). Confirm before quoting."
       ],
       "evidence": [
         {
-          "sourceUrl": "https://store.hda.systems/products/mhub-s-8-8x8-100a",
+          "sourceUrl": "https://hda.systems/mhub-s",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0812-SCL. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/mhub-s-8-8x8-100a); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Official HDA MHUB S page, 8x8 datasheet and manual rechecked 2026-12-20: 8 HDMI inputs + 8 HDMI input mirrors for stacking, 8 HDBaseT outputs + 2 HDMI output mirrors (follow HDBaseT A/B), 8 optical + 8 3.5mm stereo outputs (source/zone follow, no downmix on 100A), 18Gbps 4K60 4:4:4 HDR, 100m 4K / 150m 1080p over Cat6, eight included receivers, line-level pre-out volume, downscaling, CEC/IR/RS-232/IP; stacking to 80 displays x10 per datasheet vs 72+ in comparison table; IR cascade max 4 units. Fingerprint corrected and engine snapshot refreshed: closest-technical-match -> MXV-0808-H2A-70-V3 (rating 78, 9 comparable fields, 2 gaps), replacing MX-0808-KIT-V2."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official comparison table checked 2026-12-20 for MHUB S 8+8x8 100A: 72+ stacked, 8 audio extraction follow output, no downmix, 8 input / 2 output video mirrors, 2-year warranty; page/datasheet state stacking to 80 displays and 5 years with cloud registration (2 standard)."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 Class A HDBaseT matrix, 8 HDBaseT + 4 HDMI mirror outputs, 70m 4K / 100m 1080p, 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2 (Dolby Vision up to 30Hz), 8 optical S/PDIF outputs, 1-way PoH, CEC/IR/RS-232/LAN, no included receivers (use RXV-70-4K-G2). No 8x8 stacking/input mirrors, no 100m 4K, no analog stereo/line-level volume, no downscaling and no uControl equivalent; Dolby Vision is limited to 30Hz and HDR10+ is not listed. HDA base 100A also has no built-in downmix, so that is not a gap."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 kit MXV-0808-H2A-KIT includes 8 HDBaseT + 4 HDMI mirror outputs, eight receivers (6x RXV-35-4K + 2x RXV-35-SCL), 8 optical S/PDIF outputs, 4K60 4:4:4 8-bit / 4K60 10-bit 4:2:0 HDR, 1-way PoH, CEC/IR/RS-232/LAN, but only 35m 4K / 70m 1080p. It also omits stacking/input mirrors, analog stereo, line-level volume and uControl equivalent; only two of its eight receivers scale. Chosen standalone 70-V3 over this kit for 70m reach vs 35m; HDA base 100A also has no built-in downmix."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0808-kit-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20 for previous target MX-0808-KIT-V2: 8 HDBaseT + 4 HDMI mirror outputs, 8 included MX-KIT-RX receivers, 4 balanced analog audio outputs following the last four HDBaseT outputs, 4K60 8-bit 4:2:0 only (4K30 4:4:4, HDR up to 30Hz), HDMI 1.4 on matrix/HDBaseT, 9.2Gbps, 35m 4K / 70m 1080p. Both active MXV 8x8 options beat it on 4K60 chroma/HDR and optical S/PDIF audio."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0812-SCL",
+        "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
-          "MX-0812-SCL",
-          "MX-0808-H2A-MK2",
-          "MX-0808-SCL"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT",
+          "MX-0808-KIT-V2"
         ],
-        "rating": 100,
-        "comparableFields": 8,
-        "gapFields": 0,
+        "rating": 78,
+        "comparableFields": 9,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
-      "id": "hdanywhere-MHUBU41140-MX-0804-EDC",
+      "id": "hdanywhere-MHUBU41140-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUBU41140",
       "fingerprint": {
         "productClass": "Matrix Switcher",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
-        "maxResolution": "4K",
-        "chroma": null,
-        "hdr": null,
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 4,
         "routedOutputCount": 2,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": "ARC",
-        "control": null,
+        "audio": "ARC / audio extraction",
+        "control": "CEC / RS-232 / IR / IP/web (uOS Core) / uControl (Zone Processor required)",
         "dependencies": [],
         "notes": [
-          "Four source inputs with one 40m remote display path and a local display connection.",
-          "The two display paths are not equivalent to a 4x4 matrix."
+          "Official HDA store page (mhubu41140), MHUB U (4x1+1) 40 datasheet (MHUB411U40), user manual (MHUBU41140) and MHUB comparison table checked 2026-12-20. Manual page 7 lists outputs as x1 HDBaseT, x1 HDMI and x1 HDMI (Mirror); page 10 states the HDMI (B) mirrors HDBaseT output B and is not switchable independently. Store page confirms four sources, one local HDMI display output, one HDBaseT output at 40m and two displays that can show different sources or mirror. Datasheet and manual confirm 18Gbps 4K60 4:4:4 HDR, 70m 1080p, PoH receiver included in box, 2 audio extraction zones via digital/stereo with no downmix, ARC (HDMI only), downscaling, CEC/EDID, bi-directional IR, RS232 and IP/web; full uControl needs a Zone Processor. Comparison table lists 2 displays, 1 output mirror, 2 audio extraction follow output, no downmix, ARC/CEC, 40m 4K / 70m 1080p and 2-year warranty. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/ and https://www.wyrestorm.com/product/mxv-0404-h2a-kit/; reviewed target remains MXV-0808-H2A-70-V3. WyreStorm page tags mention ARC/eARC, but its specification table does not list ARC; treat ARC as unconfirmed.",
+          "Not a 4x4/8x8 matrix: two switched display zones (local HDMI + HDBaseT) plus one HDMI mirror port that follows HDBaseT output B and is not independently switchable. Maximum two displays per comparison table despite three video output connectors. HDA specifies 4K60 4:4:4 at 8-bit and 10/12-bit only at 4:2:2/4:2:0; Dolby Vision is Low Latency only at 60Hz over TPC. Full uControl app, remote and smart-device IP control require a separate Zone Processor (uOS Core standard). Audio extraction is 2 outputs (zones A/B), follow output only, no downmix; ARC is HDMI only. Warranty wording conflicts across HDA sources (store 2 years; datasheet 2/3-year guarantee with cloud; matrix guide 5 years with cloud registration, 2 standard). No active 4x1+1 WyreStorm matrix exists. Reviewed target MXV-0808-H2A-70-V3 is an oversized 8x8 matrix that covers 40m with 70m at 4K / 100m at 1080p, four HDMI mirrors and eight optical audio outputs, but it has no included receiver (quote one RXV-70-4K-G2 separately), does not confirm ARC (not listed in its specification table, though page tags mention ARC/eARC), and does not provide stereo audio extraction, downscaling or a uControl/Zone Processor equivalent, and its 4K60 4:4:4 HDR support is not captured by the engine profile. The active 4x4 MXV-0404-H2A-KIT-V2 kit includes four receivers and a mirrored HDMI output but reaches only 35m at 4K, short of the 40m HDA rating."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T09:43:01.366Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "The two display paths are not equivalent to a 4x4 matrix."
+        "Held: No active WyreStorm 4x1+1 matrix exists. Engine lead and reviewed target MXV-0808-H2A-70-V3 is an 8x8 HDBaseT matrix that oversizes the 4-source / 2-display requirement and needs one RXV-70-4K-G2 receiver (not included) for the remote HDBaseT zone.",
+        "MHUB U 4x1+1 40 has two switched display zones (local HDMI + HDBaseT) plus one non-switchable HDMI mirror of HDBaseT output B; it is not a 4x4/8x8 matrix. Its 40m 4K / 70m 1080p, ARC (HDMI only), 2 audio extraction outputs, downscaling, CEC/EDID, PoH receiver and 2/3/5-year warranty conflicts come from the official HDA store page, manual, datasheet and comparison table; confirm warranty terms.",
+        "MXV-0808-H2A-70-V3 has four HDMI mirrors that follow HDBaseT outputs 1-4, eight optical S/PDIF outputs only, no stated ARC in its specification table (page tags mention ARC/eARC), no stereo pre-outs, no downscaling and no uControl/Zone Processor equivalent. Active kit MXV-0404-H2A-KIT-V2 includes four receivers but reaches only 35m at 4K, short of the 40m HDA rating. Engine snapshot shows one gap (4K60 profile canonicalised to 4K60) and unverified chroma/HDR/audio/control; WyreStorm page confirms 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2 at 70m, so confirm in writing."
       ],
       "evidence": [
         {
           "sourceUrl": "https://store.hda.systems/products/mhubu41140",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/mhubu41140); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Official HDA store page rechecked 2026-12-20: four HDMI sources, one local HDMI output and one HDBaseT output at 40m, two displays, PoH receiver included. Manual page 7 lists x1 HDBaseT, x1 HDMI and x1 HDMI (Mirror); page 10 says the HDMI mirror follows HDBaseT output B and is not independently switchable. Catalog and fingerprint corrected to two routed outputs, three physical outputs and one mirror output; engine snapshot refreshed: closest-technical-match -> MXV-0808-H2A-70-V3 (rating 89, 9 comparable fields, 1 gap). Held pending-review: no active 4x1+1 WyreStorm matrix; MXV-0808-H2A-70-V3 is an oversized 8x8 without receiver; active 4x4 kit MXV-0404-H2A-KIT-V2 only reaches 35m at 4K."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official comparison table checked 2026-12-20 for MHUB U 4x1+1 40: 40m 4K / 70m 1080p, 2 displays, 1 output mirror, 2 audio extraction follow output, no downmix, ARC/CEC, 2-year warranty."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active 8x8 Class A HDBaseT matrix, 8 HDBaseT + 4 HDMI mirror outputs, 70m 4K / 100m 1080p, 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2 (Dolby Vision up to 30Hz), 8 optical S/PDIF outputs, 1-way PoH, CEC/IR/RS-232/LAN, no included receivers. Use with RXV-70-4K-G2 for 70m 4K. It passes the 40m distance gate but is oversized and lacks stereo pre-outs, downscaling and receiver inclusion; ARC is not listed in its specification table (page tags mention ARC/eARC), so verify it before quoting."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0404-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T09:43:01.366Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official WyreStorm page checked 2026-12-20: active v2 4x4 kit MXV-0404-H2A-KIT-V2 has 4 HDBaseT + 1 mirrored HDMI output, four included receivers (two RXV-35-SCL scaling), 4 stereo RCA + 4 S/PDIF outputs, 4K60 4:4:4 8-bit and 4K60 10-bit 4:2:0 HDR, but only 35m at 4K, short of the HDA 40m rating."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
+        "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-SCL",
-          "MX-0808-SCL-V2"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0404-H2A-KIT",
+          "MXV-0404-H2A-KIT-V2"
         ],
-        "rating": 100,
+        "rating": 89,
         "comparableFields": 9,
-        "gapFields": 0,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
       "id": "hdanywhere-XTND2K150-EX-40-KVM-5K",

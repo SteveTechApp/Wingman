@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T10:24:25.020Z",
+  "generatedAt": "2026-12-20T09:59:37.248Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -52,7 +52,7 @@
     "data-sources/competitors/cyp.csv": "0b741d21110abf0e87515aedbdd13ade3312a65800233d48053ff0448bb21cde",
     "data-sources/competitors/datapath.csv": "3475f398c036d5a5bf16442022db4ce602b181638d26b148275e05de5fdb2dcf",
     "data-sources/competitors/extron.csv": "799e7f725b667760cd9feca9a1a8687833148a9c8cdd3780b33630bf2f9e902b",
-    "data-sources/competitors/hdanywhere.csv": "249c7c5fe8e9ee2cb397022088a708b7e8518b8c178b0a0c791e6fe7dcd568a7",
+    "data-sources/competitors/hdanywhere.csv": "1fd4cc15dd83659ca28575555f3978381a35bbaf5e4deb00d2f53e7cc8b9174e",
     "data-sources/competitors/just-add-power.csv": "718374c96c498126a3133a58a92ed185001974817fa57cb02d9c2605e2238bf8",
     "data-sources/competitors/kramer.csv": "543e31c67a0468367c5fa4b0409fc3ef3a70f4239acb029139267645286116e8",
     "data-sources/competitors/lightware.csv": "d794db072d28375df07026be23e70e6569079acef5e62db56c6a3b6157abdb18",
