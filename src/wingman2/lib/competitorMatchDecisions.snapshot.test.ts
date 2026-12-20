@@ -7,7 +7,8 @@
  *
  * Without the env flag it is the gate: it re-runs the engine over every
  * approved competitor row and FAILS LOUDLY on any outcome flip (decision type,
- * lead candidate, or option set) or on any approved row missing a baseline.
+ * lead candidate, or option set), on any approved row missing a baseline, or
+ * on approved fingerprint notes that no longer match the source CSV notes.
  * A flip means engine or data changed the answer a rep would see, so the
  * baseline must be re-snapshot deliberately.
  */
@@ -19,6 +20,7 @@ import {
   COMPETITOR_DECISION_REVIEW_PATH,
   diffLedgerAgainstEngine,
   formatFlips,
+  formatStaleFingerprintNotes,
   pendingOutcomeReviews,
   readLedgerFile,
   refreshLedgerOutcomes,
@@ -100,7 +102,7 @@ describe("competitor match decision ledger snapshot", () => {
     }
     const ledger = readLedgerFile();
     const approvedBefore = ledger.decisions.filter((d) => d.reviewStatus === "approved").length;
-    const { ledger: refreshed, changed, approvedDemoted } = await refreshLedgerOutcomes(ledger);
+    const { ledger: refreshed, changed, approvedDemoted, notesUpdated } = await refreshLedgerOutcomes(ledger);
     const approvalDemotionAccepted = process.env.SNAPSHOT_ALLOW_APPROVAL_DEMOTION === "true";
     if (approvedDemoted.length > 0 && !approvalDemotionAccepted) {
       throw new Error(
@@ -115,7 +117,7 @@ describe("competitor match decision ledger snapshot", () => {
     writeLedgerFile(refreshed);
     const approvedAfter = refreshed.decisions.filter((d) => d.reviewStatus === "approved").length;
     expect(approvedAfter).toBe(approvedBefore - approvedDemoted.length);
-    console.log(`[refresh] updated ${changed.length} rows in place (${approvedAfter} approvals preserved, ${approvedDemoted.length} returned to pending review)`);
+    console.log(`[refresh] updated ${changed.length} outcomes in place, synced ${notesUpdated.length} approved fingerprint notes (${approvedAfter} approvals preserved, ${approvedDemoted.length} returned to pending review)`);
   });
 
   it("fails loudly when the engine outcome flips or coverage is lost", async () => {
@@ -123,7 +125,7 @@ describe("competitor match decision ledger snapshot", () => {
       return;
     }
     const ledger = readLedgerFile();
-    const { flips, approvedCount, coveredCount } = await diffLedgerAgainstEngine(ledger);
+    const { flips, staleFingerprintNotes, approvedCount, coveredCount } = await diffLedgerAgainstEngine(ledger);
     const reviewRows = pendingOutcomeReviews(flips);
 
     if (process.env.SNAPSHOT_COMPETITOR_DECISIONS === "review-register") {
@@ -139,6 +141,14 @@ describe("competitor match decision ledger snapshot", () => {
 
     // The gate's honest failure: every approved row must have a baseline.
     expect(coveredCount, `ledger must cover all ${approvedCount} approved competitor rows`).toBe(approvedCount);
+
+    expect(
+      staleFingerprintNotes,
+      [
+        "Approved ledger fingerprint notes are stale against the source CSV notes. Run `npm run refresh:competitor-decisions` to sync them:",
+        formatStaleFingerprintNotes(staleFingerprintNotes),
+      ].join("\n"),
+    ).toEqual([]);
 
     // And the engine must still make the exact decisions the baseline records.
     expect(

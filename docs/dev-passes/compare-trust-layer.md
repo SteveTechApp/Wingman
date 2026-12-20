@@ -84,9 +84,12 @@ rows are promoted - so the baseline exists purely to make engine drift loud.
   baseline against the engine). Only re-run after deliberately reviewing an
   engine or data change that legitimately alters a comparison outcome.
 - Guard: `npm run check:competitor-decisions` re-runs the engine and fails
-  loudly on any outcome flip (decision type, lead candidate, or option set)
-  or on any approved row missing a baseline. Wired into `govern:wyrestorm`
-  and the CI governed-data gate.
+  loudly on any outcome flip (decision type, lead candidate, or option set),
+  on any approved row missing a baseline, or on approved fingerprint notes that
+  no longer match the source CSV notes. Wired into `govern:wyrestorm` and the
+  CI governed-data gate. Sync stale notes with
+  `npm run refresh:competitor-decisions`, which reads the notes from the
+  competitor CSV sources directly.
 - Structure: `npm run check:compare-trust-layer` requires a populated ledger,
   unique decisions, and that only human decisions carry the approval
   contract.

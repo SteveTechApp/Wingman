@@ -8,8 +8,9 @@
  * change that alters comparison outcomes wholesale.
  *
  * `--preserve`: in-place refresh via SNAPSHOT_COMPETITOR_DECISIONS=refresh -
- * only rows whose outcome changed are updated, and approved rows keep their
- * approval unless their outcome moved (which fails loudly, requiring re-review).
+ * rows whose outcome changed are updated, approved fingerprint notes are synced
+ * from the source catalogue, and approved rows keep their approval unless their
+ * outcome moved (which fails loudly, requiring re-review).
  *
  * `--review-register`: record changed leads and decision types without updating
  * the baseline, so the changed results can be reviewed before release.

@@ -31,6 +31,7 @@ export const COMPETITOR_DECISION_REVIEW_PATH = path.resolve(
   HERE,
   "../../../data/governance/competitor-match-review.json",
 );
+const COMPETITOR_SOURCE_DIR = path.resolve(HERE, "../../../data-sources/competitors");
 
 type CompetitorRow = Record<string, unknown>;
 
@@ -57,6 +58,73 @@ function text(value: unknown): string {
 function cleanList(values: unknown): string[] {
   if (!Array.isArray(values)) return [];
   return Array.from(new Set(values.map(text).filter(Boolean)));
+}
+
+function parseCsvRows(source: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let value = "";
+  let quoted = false;
+  const input = source.replace(/^\uFEFF/, "");
+  for (let index = 0; index < input.length; index += 1) {
+    const character = input[index];
+    if (character === '"' && quoted && input[index + 1] === '"') {
+      value += '"';
+      index += 1;
+    } else if (character === '"') {
+      quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(value);
+      value = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && input[index + 1] === "\n") index += 1;
+      row.push(value);
+      if (row.some((cell) => text(cell))) rows.push(row);
+      row = [];
+      value = "";
+    } else {
+      value += character;
+    }
+  }
+  row.push(value);
+  if (row.some((cell) => text(cell))) rows.push(row);
+  return rows;
+}
+
+function normaliseCsvHeader(header: string): string {
+  return text(header).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+/** Fingerprint notes read directly from the competitor CSV sources. */
+export function readCompetitorSourceNotes(directory = COMPETITOR_SOURCE_DIR): Map<string, string[]> {
+  const notesByKey = new Map<string, string[]>();
+  let files: string[];
+  try {
+    files = fs.readdirSync(directory).filter((name) => name.endsWith(".csv")).sort();
+  } catch {
+    return notesByKey;
+  }
+  for (const file of files) {
+    const parsed = parseCsvRows(fs.readFileSync(path.join(directory, file), "utf8"));
+    if (parsed.length === 0) continue;
+    const headers = parsed[0].map(normaliseCsvHeader);
+    const manufacturerIndex = headers.indexOf("manufacturer");
+    const modelIndex = headers.indexOf("model");
+    const notesIndex = headers.indexOf("notes");
+    const limitationsIndex = headers.indexOf("known_limitations");
+    if (manufacturerIndex < 0 || modelIndex < 0) continue;
+    for (const cells of parsed.slice(1)) {
+      const manufacturer = text(cells[manufacturerIndex]);
+      const model = text(cells[modelIndex]);
+      if (!manufacturer || !model) continue;
+      const notes = cleanList([
+        notesIndex >= 0 ? cells[notesIndex] : "",
+        limitationsIndex >= 0 ? cells[limitationsIndex] : "",
+      ]).slice(0, 6);
+      notesByKey.set(identityKey(manufacturer, model), notes);
+    }
+  }
+  return notesByKey;
 }
 
 function endpointRoleFor(row: CompetitorRow): CompareEndpointRole {
@@ -237,40 +305,94 @@ function identityKey(manufacturer: string, sku: string): string {
   return `${text(manufacturer).toLowerCase()}::${text(sku).toUpperCase()}`;
 }
 
+interface SnapshotRowOptions {
+  rows?: CompetitorRow[];
+  computeOutcome?: (brand: string, sku: string) => Promise<EngineOutcome>;
+  sourceNotesDirectory?: string;
+}
+
+export interface StaleFingerprintNote {
+  manufacturer: string;
+  sku: string;
+  committed: string[];
+  current: string[];
+}
+
+function rowManufacturer(row: CompetitorRow): string {
+  return text(row.brand) || text(row.manufacturer) || "Unknown";
+}
+
+function rowSourceNotes(row: CompetitorRow, sourceNotesByKey: Map<string, string[]>): string[] {
+  return (
+    sourceNotesByKey.get(identityKey(rowManufacturer(row), text(row.sku))) ?? fingerprintFor(row).notes
+  );
+}
+
+function sameFingerprintNotes(notes: unknown, source: string[]): boolean {
+  const current = cleanList(notes);
+  return current.length === source.length && current.every((note, index) => note === source[index]);
+}
+
 /**
- * Re-run the engine over every catalogue row and update ONLY the rows whose
- * outcome changed, preserving every other field byte-for-byte - human
- * approvals included. The committed baseline is the source of truth for what a
- * rep sees; this is the deliberate "engine or data moved" path that the drift
- * gate forces, but without the destructive full rewrite of the plain snapshot
- * writer (which wipes approvals).
+ * Copy the source CSV notes onto an approved decision. Fingerprint notes
+ * carry the evidence text and URLs a rep reads, so an approved row must not
+ * keep an older note after the source CSV row moves on.
+ */
+function syncApprovedFingerprintNotes(
+  decision: SnapshotDecision,
+  row: CompetitorRow,
+  sourceNotesByKey: Map<string, string[]>,
+): boolean {
+  if (decision.reviewStatus !== "approved" || !decision.fingerprint) return false;
+  const notes = rowSourceNotes(row, sourceNotesByKey);
+  if (sameFingerprintNotes(decision.fingerprint.notes, notes)) return false;
+  decision.fingerprint = { ...decision.fingerprint, notes };
+  return true;
+}
+
+/**
+ * Re-run the engine over every catalogue row and update the rows whose outcome
+ * changed, preserving every other field byte-for-byte - human approvals
+ * included. Approved fingerprint notes are also synced from the source CSVs on
+ * every refresh, even when the outcome is unchanged, so stale evidence URLs
+ * cannot stay in the runtime ledger. The committed baseline is the source of
+ * truth for what a rep sees; this is the deliberate "engine or data moved" path
+ * that the drift gate forces, but without the destructive full rewrite of the
+ * plain snapshot writer (which wipes approvals).
  *
  * If an APPROVED row's outcome changes, the approval is demoted to
  * pending-review: the reviewer approved the old answer, so the new answer must
  * be re-reviewed before it can promote again. The caller fails loudly if that
  * happens so a human sees the move.
  */
-export async function refreshLedgerOutcomes(ledger: CompetitorMatchDecisionLedger): Promise<{
+export async function refreshLedgerOutcomes(
+  ledger: CompetitorMatchDecisionLedger,
+  options: SnapshotRowOptions = {},
+): Promise<{
   ledger: CompetitorMatchDecisionLedger;
   changed: Array<{ manufacturer: string; sku: string; from: string; to: string }>;
   approvedDemoted: Array<{ manufacturer: string; sku: string; from: string; to: string }>;
+  notesUpdated: Array<{ manufacturer: string; sku: string }>;
 }> {
-  const rows = approvedCompetitorRows();
+  const rows = options.rows ?? approvedCompetitorRows();
+  const computeOutcome = options.computeOutcome ?? computeEngineOutcome;
+  const sourceNotesByKey = readCompetitorSourceNotes(options.sourceNotesDirectory);
   const decisions = [...(ledger.decisions as SnapshotDecision[])];
   const byKey = new Map(decisions.map((decision) => [identityKey(decision.competitorManufacturer, decision.competitorSku), decision]));
   const changed: Array<{ manufacturer: string; sku: string; from: string; to: string }> = [];
   const approvedDemoted: Array<{ manufacturer: string; sku: string; from: string; to: string }> = [];
+  const notesUpdated: Array<{ manufacturer: string; sku: string }> = [];
   const now = new Date().toISOString();
 
   const concurrency = 12;
   for (let index = 0; index < rows.length; index += concurrency) {
     const batch = rows.slice(index, index + concurrency);
     const outcomes = await Promise.all(
-      batch.map((row) => computeEngineOutcome(text(row.brand), text(row.sku))),
+      batch.map((row) => computeOutcome(text(row.brand), text(row.sku))),
     );
     outcomes.forEach((outcome, offset) => {
       const row = batch[offset];
-      const manufacturer = text(row.brand) || text(row.manufacturer) || "Unknown";
+      const manufacturer = rowManufacturer(row);
       const sku = text(row.sku);
       const decision = byKey.get(identityKey(manufacturer, sku));
       if (!decision) {
@@ -278,12 +400,18 @@ export async function refreshLedgerOutcomes(ledger: CompetitorMatchDecisionLedge
         return;
       }
 
+      const notesSynced = syncApprovedFingerprintNotes(decision, row, sourceNotesByKey);
+      if (notesSynced) notesUpdated.push({ manufacturer, sku });
+
       const committed = decision.engineSnapshot;
       const same =
         committed.decisionType === outcome.decisionType &&
         (committed.wyrestormSku ?? null) === (outcome.wyrestormSku ?? null) &&
         committed.topSkus.join("|") === outcome.topSkus.join("|");
-      if (same) return;
+      if (same) {
+        if (notesSynced) decision.updatedAt = now;
+        return;
+      }
 
       const from = `${committed.decisionType}${committed.wyrestormSku ? ` -> ${committed.wyrestormSku}` : ""}`;
       const to = `${outcome.decisionType}${outcome.wyrestormSku ? ` -> ${outcome.wyrestormSku}` : ""}`;
@@ -311,7 +439,7 @@ export async function refreshLedgerOutcomes(ledger: CompetitorMatchDecisionLedge
     });
   }
 
-  return { ledger: { ...ledger, updatedAt: now, decisions }, changed, approvedDemoted };
+  return { ledger: { ...ledger, updatedAt: now, decisions }, changed, approvedDemoted, notesUpdated };
 }
 
 export function readLedgerFile(): CompetitorMatchDecisionLedger {
@@ -330,13 +458,22 @@ export interface OutcomeFlip {
   current: string;
 }
 
-/** Compare every approved row's committed baseline against the live engine. */
-export async function diffLedgerAgainstEngine(ledger: CompetitorMatchDecisionLedger): Promise<{
+/**
+ * Compare every approved row's committed baseline against the live engine and
+ * check that approved ledger fingerprint notes still match the source CSV notes.
+ */
+export async function diffLedgerAgainstEngine(
+  ledger: CompetitorMatchDecisionLedger,
+  options: SnapshotRowOptions = {},
+): Promise<{
   flips: OutcomeFlip[];
+  staleFingerprintNotes: StaleFingerprintNote[];
   approvedCount: number;
   coveredCount: number;
 }> {
-  const rows = approvedCompetitorRows();
+  const rows = options.rows ?? approvedCompetitorRows();
+  const computeOutcome = options.computeOutcome ?? computeEngineOutcome;
+  const sourceNotesByKey = readCompetitorSourceNotes(options.sourceNotesDirectory);
   const byKey = new Map(
     (ledger.decisions as SnapshotDecision[]).map((decision) => [
       `${text(decision.competitorManufacturer).toLowerCase()}::${text(decision.competitorSku).toUpperCase()}`,
@@ -345,21 +482,30 @@ export async function diffLedgerAgainstEngine(ledger: CompetitorMatchDecisionLed
   );
 
   const flips: OutcomeFlip[] = [];
+  const staleFingerprintNotes: StaleFingerprintNote[] = [];
   const concurrency = 12;
   for (let index = 0; index < rows.length; index += concurrency) {
     const batch = rows.slice(index, index + concurrency);
     const outcomes = await Promise.all(
-      batch.map((row) => computeEngineOutcome(text(row.brand), text(row.sku))),
+      batch.map((row) => computeOutcome(text(row.brand), text(row.sku))),
     );
     outcomes.forEach((outcome, offset) => {
       const row = batch[offset];
-      const manufacturer = text(row.brand) || text(row.manufacturer) || "Unknown";
+      const manufacturer = rowManufacturer(row);
       const sku = text(row.sku);
       const committed = byKey.get(`${manufacturer.toLowerCase()}::${sku.toUpperCase()}`);
 
       if (!committed) {
         flips.push({ manufacturer, sku, field: "missing", committed: "(no ledger entry)", current: outcome.decisionType });
         return;
+      }
+
+      if (committed.reviewStatus === "approved") {
+        const currentNotes = rowSourceNotes(row, sourceNotesByKey);
+        const committedNotes = cleanList(committed.fingerprint?.notes);
+        if (!sameFingerprintNotes(committedNotes, currentNotes)) {
+          staleFingerprintNotes.push({ manufacturer, sku, committed: committedNotes, current: currentNotes });
+        }
       }
 
       const committedOutcome = committed.engineSnapshot;
@@ -377,7 +523,18 @@ export async function diffLedgerAgainstEngine(ledger: CompetitorMatchDecisionLed
     });
   }
 
-  return { flips, approvedCount: rows.length, coveredCount: byKey.size };
+  return { flips, staleFingerprintNotes, approvedCount: rows.length, coveredCount: byKey.size };
+}
+
+export function formatStaleFingerprintNotes(stale: StaleFingerprintNote[]): string {
+  return stale
+    .map(
+      (entry) =>
+        `- ${entry.manufacturer} ${entry.sku}: ledger fingerprint notes differ from the source CSV notes` +
+        `\n  ledger: ${entry.committed.join(" | ")}` +
+        `\n  source CSV: ${entry.current.join(" | ")}`,
+    )
+    .join("\n");
 }
 
 export function formatFlips(flips: OutcomeFlip[]): string {
