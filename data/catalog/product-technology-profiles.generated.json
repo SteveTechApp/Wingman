@@ -4063,13 +4063,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://hda.systems/pages/products/250913.html",
+            "sourceUrl": "https://store.hda.systems/products/250913",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://hda.systems/pages/products/250913.html"
+      "sourceUrl": "https://store.hda.systems/products/250913"
     },
     {
       "vendorType": "competitor",
@@ -4080,13 +4080,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://hda.systems/pages/products/250905.html",
+            "sourceUrl": "https://store.hda.systems/products/250905",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://hda.systems/pages/products/250905.html"
+      "sourceUrl": "https://store.hda.systems/products/250905"
     },
     {
       "vendorType": "competitor",
