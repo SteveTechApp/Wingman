@@ -125216,9 +125216,9 @@
       "SKU lookup",
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
+      "BYOM / UC",
       "Compatibility chart page 2",
-      "Compatible receivers: RX3-100",
-      "BYOM / UC"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Matrix",
@@ -126600,7 +126600,7 @@
         "compatibleSkus": [
           "RX3-100"
         ],
-        "note": "Recommended receiver for hybrid matrix / TX-SCL-HDBT path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
+        "note": "Recommended receiver for hybrid matrix path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
         "role": "source"
       }
     ],
@@ -140551,7 +140551,9 @@
       "EDID management",
       "HDCP support",
       "PoE / PoH / PoC",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K, RXV-35-SCL"
     ],
     "capabilities": [
       "Matrix",
@@ -141394,6 +141396,19 @@
       "IR",
       "RS-232",
       "RJ45 / Ethernet"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2L",
+        "compatibleSkus": [
+          "RXV-35-4K",
+          "RXV-35-SCL"
+        ],
+        "note": "Receiver options for 1U HDBaseT matrix use; confirm scaler and audio de-embed requirement.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -201168,6 +201183,7 @@
       "Huddle room",
       "Compatibility chart page 2",
       "Compatible with MX-1616-SCL",
+      "Compatible with TX-SCL-HDBT",
       "Compatibility chart page 4",
       "Compatible with TX-70-4K",
       "Compatibility chart page 5",
@@ -202087,6 +202103,16 @@
           "RX-70-4K"
         ],
         "note": "Recommended receiver for custom HDBaseT matrix use with 70m 4K A/V plus PoH, IR and RS-232 notes.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 2,
+        "sourceSku": "TX-SCL-HDBT",
+        "compatibleSkus": [
+          "RX-70-4K"
+        ],
+        "note": "Recommended receiver for TX-SCL-HDBT card path with 70m 4K A/V plus PoH, 1-way IR (TX > RX) and routed RS-232 passthrough notes.",
         "role": "compatible-device"
       },
       {
@@ -205421,13 +205447,6 @@
       "Switcher transmitter pairing",
       "Boardroom",
       "Huddle room",
-      "Compatibility chart page 2",
-      "Compatible with MX-1007-HYB",
-      "Compatible with TX-SCL-HDBT",
-      "Compatibility chart page 5",
-      "Compatible with SW-120-TX3",
-      "Compatible with SW-120-TX3-US",
-      "Compatible with SW-120-TX3-UK",
       "Extension",
       "USB / KVM extender",
       "Receiver",
@@ -205437,7 +205456,13 @@
       "Extender / HDBaseT",
       "transmitter",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Compatibility chart page 2",
+      "Compatible with MX-1007-HYB",
+      "Compatibility chart page 5",
+      "Compatible with SW-120-TX3",
+      "Compatible with SW-120-TX3-US",
+      "Compatible with SW-120-TX3-UK"
     ],
     "capabilities": [
       "HDBaseT",
@@ -206544,17 +206569,7 @@
         "compatibleSkus": [
           "RX3-100"
         ],
-        "note": "Recommended receiver for hybrid matrix / TX-SCL-HDBT path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 2,
-        "sourceSku": "TX-SCL-HDBT",
-        "compatibleSkus": [
-          "RX3-100"
-        ],
-        "note": "Recommended receiver path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
+        "note": "Recommended receiver for hybrid matrix path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
         "role": "compatible-device"
       },
       {
@@ -251508,8 +251523,8 @@
     "sku": "TX-SCL-HDBT",
     "name": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL",
     "title": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL",
-    "description": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL | HDR | PoH | Audio De-Embed (4K: 100m/328ft)",
-    "summary": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL | HDR | PoH | Audio De-Embed (4K: 100m/328ft)",
+    "description": "4K60 HDR HDBaseT Scaling Output Card for MX-1616-SCL | 4K60 4:2:2 HDR10/HDR10+ | 4K60 4:2:0 Dolby Vision | PoH | 5-Pin Balanced Audio De-Embed",
+    "summary": "4K60 HDR HDBaseT Scaling Output Card for MX-1616-SCL | 4K60 4:2:2 HDR10/HDR10+ | 4K60 4:2:0 Dolby Vision | PoH | 5-Pin Balanced Audio De-Embed",
     "category": "Matrix / routing",
     "family": "Extender / HDBaseT",
     "technologies": [
@@ -251590,7 +251605,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 2",
-      "Compatible receivers: RX3-100"
+      "Compatible receivers: RX-70-4K"
     ],
     "routingClass": "Fixed Switching",
     "source": "2026 WyreStorm SKU spreadsheet | Switcher Receiver Compatibility Chart pages 2",
@@ -251664,16 +251679,31 @@
       "video": {
         "present": true,
         "maxResolutions": [
-          "4K60Hz 4:2:0",
-          "4K"
+          "1080p60 16bit",
+          "3840x2160p60 10bit 4:2:2 HDR10/HDR10+",
+          "3840x2160p60 12bit 4:2:0 Dolby Vision",
+          "3840x2160p50 10bit 4:2:2 HLG",
+          "4096x2160p60 8bit 4:4:4",
+          "5120x2160@30"
         ],
         "standards": [
-          "HDR"
+          "HDMI",
+          "HDMI 2.0",
+          "HDCP 2.2",
+          "CEC",
+          "EDID",
+          "HDR",
+          "HDR10",
+          "HDR10+",
+          "Dolby Vision",
+          "HLG",
+          "BT.2020"
         ],
-        "bandwidth": [],
-        "distance": [
-          "100m/328ft"
+        "bandwidth": [
+          "18Gbps",
+          "10.2Gbps"
         ],
+        "distance": [],
         "processing": [
           "Scaling"
         ],
@@ -251681,12 +251711,19 @@
       },
       "audio": {
         "present": true,
-        "formats": [],
+        "formats": [
+          "PCM",
+          "LPCM",
+          "Dolby Atmos",
+          "DTS-X"
+        ],
         "networkAudio": [],
         "amplifierPower": [],
         "microphone": [],
         "speaker": [],
-        "processing": []
+        "processing": [
+          "Audio de-embed"
+        ]
       },
       "usb": {
         "present": false,
@@ -252039,9 +252076,9 @@
         "sourcePage": 2,
         "sourceSku": "TX-SCL-HDBT",
         "compatibleSkus": [
-          "RX3-100"
+          "RX-70-4K"
         ],
-        "note": "Recommended receiver path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
+        "note": "Recommended receiver for TX-SCL-HDBT card path with 70m 4K A/V plus PoH, 1-way IR (TX > RX) and routed RS-232 passthrough notes.",
         "role": "source"
       }
     ],
@@ -252133,14 +252170,14 @@
     "sourceCatalog": {
       "inputs": [],
       "outputs": [],
-      "resolutionBandwidth": "4K60Hz 4:2:0 HDR10",
+      "resolutionBandwidth": "4K60 10bit 4:2:2 HDR10/HDR10+; 4K60 12bit 4:2:0 Dolby Vision; 4096x2160p60 8bit 4:4:4; 1080p60 16bit",
       "usb": "",
-      "audio": "Audio De-embed",
+      "audio": "5-pin balanced audio de-embed; 2ch PCM / multichannel LPCM up to DTS-X and Dolby Atmos",
       "control": "",
       "networkRequirement": "",
       "dependencies": [],
       "compatibleFamilies": [],
-      "quoteWarnings": ""
+      "quoteWarnings": "Official card documentation checked 2026-12-20 does not state 100m 4K reach: the card SpecSheet prints 7m/5m values beside its max-resolution rows and lists HDBaseT 10.2Gbps / HDMI 1.4, while WyreStorm's Switcher Receiver Compatibility Chart pairs TX-SCL-HDBT with RX-70-4K at 70m 4K A/V. Confirm reach and 4K60 HDR chroma path before quoting; do not claim 100m 4K for TX-SCL-HDBT."
     }
   },
   {

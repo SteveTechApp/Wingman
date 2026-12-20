@@ -150,10 +150,13 @@ const NON_PRODUCT_SKU_KEYS = new Set([
   "CEC",
 ]);
 
+const CHART_COMPATIBILITY_DOCUMENT_ID = "switcher-receiver-compatibility-2026";
+const CHART_COMPATIBILITY_TAG_PATTERN = /^(?:Compatibility chart page \d+|Compatible with .+|Compatible receivers: .+|Receiver compatibility)$/;
+
 const COMPATIBILITY_RULES = [
   compatibility("MX-1616-SCL", ["RX-70-4K"], 2, "Recommended receiver for custom HDBaseT matrix use with 70m 4K A/V plus PoH, IR and RS-232 notes."),
-  compatibility("MX-1007-HYB", ["RX3-100"], 2, "Recommended receiver for hybrid matrix / TX-SCL-HDBT path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes."),
-  compatibility("TX-SCL-HDBT", ["RX3-100"], 2, "Recommended receiver path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes."),
+  compatibility("MX-1007-HYB", ["RX3-100"], 2, "Recommended receiver for hybrid matrix path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes."),
+  compatibility("TX-SCL-HDBT", ["RX-70-4K"], 2, "Recommended receiver for TX-SCL-HDBT card path with 70m 4K A/V plus PoH, 1-way IR (TX > RX) and routed RS-232 passthrough notes."),
   compatibility("MXV-0808-H2L", ["RXV-35-4K", "RXV-35-SCL"], 3, "Receiver options for 1U HDBaseT matrix use; confirm scaler and audio de-embed requirement."),
   compatibility("MXV-0808-H2A", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
   compatibility("MXV-0808-H2A-70-V3", ["RXV-70-4K-G2"], 3, "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V."),
@@ -171,7 +174,7 @@ const COMPATIBILITY_RULES = [
 
 function compatibility(sourceSku, compatibleSkus, sourcePage, note) {
   return {
-    sourceDocumentId: "switcher-receiver-compatibility-2026",
+    sourceDocumentId: CHART_COMPATIBILITY_DOCUMENT_ID,
     sourcePage,
     sourceSku,
     compatibleSkus,
@@ -361,6 +364,22 @@ function sourceLabelForDocument(documentMention) {
   return `${documentMention.title}${pages}`;
 }
 
+function mergeSource(existingSource, documentMentions) {
+  if (existingSource !== null && existingSource !== undefined && typeof existingSource !== "string") {
+    return existingSource;
+  }
+
+  const existingLabels = typeof existingSource === "string"
+    ? existingSource.split(" | ").map(clean).filter(Boolean)
+    : [];
+  const labels = unique([
+    ...existingLabels,
+    ...documentMentions.map(sourceLabelForDocument),
+  ]);
+
+  return labels.length ? labels.join(" | ") : asString(existingSource);
+}
+
 function mergeSalesLanguage(record, marketApplications, wordingCues, compatibilityNotes) {
   const existing = record.salesLanguage && typeof record.salesLanguage === "object"
     ? record.salesLanguage
@@ -409,6 +428,10 @@ function mergeSourceQuality(record, documentMentions) {
   };
 }
 
+function isChartCompatibilityTag(tag) {
+  return typeof tag === "string" && CHART_COMPATIBILITY_TAG_PATTERN.test(tag);
+}
+
 function compatibilityForSku(sku) {
   const key = normaliseSkuKey(sku);
   return COMPATIBILITY_RULES.flatMap((rule) => {
@@ -433,6 +456,19 @@ function compatibilityForSku(sku) {
   });
 }
 
+function chartCompatibilityTags(compatibilityReferences) {
+  return unique(compatibilityReferences.flatMap((reference) => [
+    `Compatibility chart page ${reference.sourcePage}`,
+    reference.role === "source"
+      ? `Compatible receivers: ${reference.compatibleSkus.join(", ")}`
+      : `Compatible with ${reference.sourceSku}`,
+  ]));
+}
+
+function compatibilityReferenceKey(reference) {
+  return `${reference?.sourceDocumentId || ""}:${reference?.sourceSku || ""}:${(reference?.compatibleSkus || []).join(",")}:${reference?.role || ""}`;
+}
+
 function enrichRecords(productDbRaw, mentions) {
   const mentionBySku = new Map(mentions.map((mention) => [normaliseSkuKey(mention.sku), mention]));
   const records = Array.isArray(productDbRaw.records) ? productDbRaw.records : [];
@@ -441,8 +477,13 @@ function enrichRecords(productDbRaw, mentions) {
   const enrichedRecords = records.map((record) => {
     const mention = mentionBySku.get(normaliseSkuKey(record.sku));
     const compatibilityReferences = compatibilityForSku(record.sku);
+    const existingTags = Array.isArray(record.tags) ? record.tags : [];
+    const existingReferences = Array.isArray(record.compatibilityReferences) ? record.compatibilityReferences : [];
+    const nonChartReferences = existingReferences.filter((reference) => reference?.sourceDocumentId !== CHART_COMPATIBILITY_DOCUMENT_ID);
+    const hasExistingChartData =
+      existingTags.some(isChartCompatibilityTag) || nonChartReferences.length !== existingReferences.length;
 
-    if (!mention && compatibilityReferences.length === 0) return record;
+    if (!mention && compatibilityReferences.length === 0 && !hasExistingChartData) return record;
 
     const documentMentions = mention?.documents || [];
     const marketApplications = unique(documentMentions.flatMap((document) => [
@@ -460,15 +501,26 @@ function enrichRecords(productDbRaw, mentions) {
       ...documentMentions.flatMap((document) => document.compatibilityNotes),
       ...compatibilityReferences.map((reference) => reference.note),
     ]);
-    const compatibilityTags = compatibilityReferences.flatMap((reference) => [
-      "Receiver compatibility",
-      `Compatibility chart page ${reference.sourcePage}`,
-      reference.role === "source"
-        ? `Compatible receivers: ${reference.compatibleSkus.join(", ")}`
-        : `Compatible with ${reference.sourceSku}`,
+    const compatibilityTags = chartCompatibilityTags(compatibilityReferences);
+    const tagsWithoutChart = existingTags.filter((tag) => !isChartCompatibilityTag(tag));
+    const nextTags = (extraTags) => unique([
+      ...tagsWithoutChart,
+      ...extraTags,
     ]);
+    const nextCompatibilityReferences = uniqueObjects([
+      ...nonChartReferences,
+      ...compatibilityReferences,
+    ], compatibilityReferenceKey);
 
     changedCount += 1;
+
+    if (!mention) {
+      return {
+        ...record,
+        tags: nextTags(compatibilityTags),
+        compatibilityReferences: nextCompatibilityReferences,
+      };
+    }
 
     return {
       ...record,
@@ -476,16 +528,12 @@ function enrichRecords(productDbRaw, mentions) {
         ...(Array.isArray(record.applications) ? record.applications : []),
         ...marketApplications,
       ]),
-      tags: unique([
-        ...(Array.isArray(record.tags) ? record.tags : []),
+      tags: nextTags([
         ...searchTags,
         ...marketApplications,
         ...compatibilityTags,
       ]),
-      source: unique([
-        record.source || "",
-        ...documentMentions.map(sourceLabelForDocument),
-      ]).join(" | "),
+      source: mergeSource(record.source, documentMentions),
       salesLanguage: mergeSalesLanguage(record, marketApplications, wordingCues, compatibilityNotes),
       technicalProfile: mergeSourceQuality(record, documentMentions),
       brochureEvidence: uniqueObjects([
@@ -500,10 +548,7 @@ function enrichRecords(productDbRaw, mentions) {
           contexts: document.contexts,
         })),
       ], (evidence) => `${evidence.documentId}:${(evidence.pageReferences || []).join(",")}`),
-      compatibilityReferences: uniqueObjects([
-        ...(Array.isArray(record.compatibilityReferences) ? record.compatibilityReferences : []),
-        ...compatibilityReferences,
-      ], (reference) => `${reference.sourceDocumentId}:${reference.sourceSku}:${reference.compatibleSkus.join(",")}:${reference.role || ""}`),
+      compatibilityReferences: nextCompatibilityReferences,
     };
   });
 
@@ -582,8 +627,17 @@ async function main() {
   console.log("[source-pdf-import] Run npm run data:sources:build to publish the updated source package.");
 }
 
-main().catch((error) => {
-  console.error("[source-pdf-import] Failed.");
-  console.error(error);
-  process.exitCode = 1;
-});
+export {
+  chartCompatibilityTags,
+  enrichRecords,
+  isChartCompatibilityTag,
+  mergeSource,
+};
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((error) => {
+    console.error("[source-pdf-import] Failed.");
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

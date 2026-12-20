@@ -11704,7 +11704,9 @@
         "primary-hardware",
         "primary-device",
         "Matrix switching",
-        "8x8 4K60 'Lite' HDBaseT Matrix - WyreStorm"
+        "8x8 4K60 'Lite' HDBaseT Matrix - WyreStorm",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K, RXV-35-SCL"
       ],
       "fit": "MXV-0808-H2L connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0808-H2L is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -17624,6 +17626,7 @@
         "Huddle room",
         "Compatibility chart page 2",
         "Compatible with MX-1616-SCL",
+        "Compatible with TX-SCL-HDBT",
         "Compatibility chart page 4",
         "Compatible with TX-70-4K",
         "Compatibility chart page 5",
@@ -21425,7 +21428,7 @@
         "HDBaseT receiver selection",
         "Switcher transmitter pairing",
         "Compatibility chart page 2",
-        "Compatible receivers: RX3-100",
+        "Compatible receivers: RX-70-4K",
         "endpoint-hardware",
         "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL",
         "Audio / Control"
