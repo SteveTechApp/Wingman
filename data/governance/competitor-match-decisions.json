@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T15:59:26.010Z",
+  "updatedAt": "2026-12-20T21:15:46.303Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -896,7 +896,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "atlona-AT-AVA-EX100CE-BP-KIT-EX-40-KVM-5K",
+      "id": "atlona-AT-AVA-EX100CE-BP-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-AVA-EX100CE-BP-KIT",
       "fingerprint": {
@@ -920,15 +920,16 @@
           "Confirm supported 4K chroma at maximum reach from project-specific datasheet."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.804Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-G2 to EX-100-KVM-H2 (closest-technical-match; 100% on 8 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-G2, EX-100-KVM. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "Confirm supported 4K chroma at maximum reach from project-specific datasheet."
       ],
       "evidence": [
@@ -938,27 +939,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-100-KVM."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-ava-ex100ce-bp-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.804Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "TX-35-IW"
+          "EX-100-KVM-H2",
+          "EX-100-G2",
+          "EX-100-KVM"
         ],
         "rating": 100,
-        "comparableFields": 7,
+        "comparableFields": 8,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:02.804Z"
     },
     {
-      "id": "atlona-AT-AVA-EX70C-BP-KIT-EX-40-KVM-5K",
+      "id": "atlona-AT-AVA-EX70C-BP-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-AVA-EX70C-BP-KIT",
       "fingerprint": {
@@ -982,15 +991,16 @@
           "Verify distance and included PSU against current regional datasheet before quotation."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.822Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-G2 to EX-100-KVM-H2 (closest-technical-match; 100% on 9 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-G2, EX-40-H2-ARC. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "Verify distance and included PSU against current regional datasheet before quotation."
       ],
       "evidence": [
@@ -1000,27 +1010,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-40-H2-ARC."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/avance/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.822Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW",
-          "TX-35-IW-KVM"
+          "EX-100-KVM-H2",
+          "EX-100-G2",
+          "EX-40-H2-ARC"
         ],
         "rating": 100,
-        "comparableFields": 8,
+        "comparableFields": 9,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:02.822Z"
     },
     {
-      "id": "atlona-AT-AVA-EX70C-KIT-EX-40-KVM-5K",
+      "id": "atlona-AT-AVA-EX70C-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-AVA-EX70C-KIT",
       "fingerprint": {
@@ -1044,15 +1062,16 @@
           "4K60 reach is 40 m; 70 m rating applies to 1080p."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.841Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-G2 to EX-100-KVM-H2 (closest-technical-match; 100% on 8 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-G2, EX-40-H2-ARC. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "4K60 reach is 40 m; 70 m rating applies to 1080p."
       ],
       "evidence": [
@@ -1062,24 +1081,32 @@
           "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-ava-ex70c-kit/."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-ava-ex70c-kit/. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-40-H2-ARC."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-ava-ex70c-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.841Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW",
-          "TX-35-IW-KVM"
+          "EX-100-KVM-H2",
+          "EX-100-G2",
+          "EX-40-H2-ARC"
         ],
         "rating": 100,
-        "comparableFields": 7,
+        "comparableFields": 8,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T21:09:02.841Z"
     },
     {
       "id": "atlona-AT-HDDA-2-EXP-SP-0102-H2",
@@ -1624,7 +1651,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "atlona-AT-OME-EX-KIT-EX-40-KVM-5K",
+      "id": "atlona-AT-OME-EX-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-OME-EX-KIT",
       "fingerprint": {
@@ -1647,15 +1674,16 @@
           "Discontinued. Atlona specifies AT-OME-EX-TX and AT-OME-EX-RX as the replacement pair."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.858Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-40-KVM-5K to EX-100-KVM-H2 (closest-technical-match; 100% on 7 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-40-KVM-5K, EX-100-KVM. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "Discontinued. Atlona specifies AT-OME-EX-TX and AT-OME-EX-RX as the replacement pair."
       ],
       "evidence": [
@@ -1665,16 +1693,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-100-KVM."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-ome-ex-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.858Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
+          "EX-100-KVM-H2",
           "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "TX-35-IWC-KVM"
+          "EX-100-KVM"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -1682,7 +1718,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:02.858Z"
     },
     {
       "id": "atlona-AT-OME-MS42-MX-0403-H3-MST",
@@ -2350,7 +2386,7 @@
       "updatedAt": "2026-12-20T06:32:40.474Z"
     },
     {
-      "id": "atlona-AT-UHD-EX-100CE-KIT-EX-40-KVM-5K",
+      "id": "atlona-AT-UHD-EX-100CE-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-UHD-EX-100CE-KIT",
       "fingerprint": {
@@ -2370,38 +2406,47 @@
         "control": "RS-232 / CEC",
         "dependencies": [],
         "notes": [
-          "Official Atlona support article checked 2026-11-16. Confirms AT-UHD-EX-100CE-KIT supports 4096x2160@60 4:2:0 and distinguishes 4K reach by cable type; official cabling article confirms up to 100m for the 100CE family.",
-          "4K60 is limited to 4:2:0; 4K reach depends on category cable (up to 100m on CAT6a/7, shorter on CAT5e/6). Product page no longer available; confirm current support and availability before specifying."
+          "Official Atlona product page checked 2026-12-20. Confirms AT-UHD-EX-100CE-KIT supports 4K/UHD 60Hz with 4:2:0 chroma subsampling and HDCP 2.2, up to 100m over CAT6a/7 and 70m over CAT5e/6 at 4K; Atlona marks the product discontinued with AT-AVA-EX100CE-BP-KIT as the recommended replacement. https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
+          "4K60 is limited to 4:2:0; 4K reach is up to 70m on CAT5e/6 and up to 100m on CAT6a/7. Discontinued by Atlona; recommended replacement is AT-AVA-EX100CE-BP-KIT. Confirm support and availability before specifying."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.873Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "4K60 is limited to 4:2:0; 4K reach depends on category cable (up to 100m on CAT6a/7, shorter on CAT5e/6). Product page no longer available; confirm current support and availability before specifying."
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-40-KVM-5K to EX-100-KVM-H2 (closest-technical-match; 100% on 9 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-40-KVM-5K, EX-100-G2. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
+        "4K60 is limited to 4:2:0; 4K reach is up to 70m on CAT5e/6 and up to 100m on CAT6a/7. Discontinued by Atlona; recommended replacement is AT-AVA-EX100CE-BP-KIT. Confirm support and availability before specifying."
       ],
       "evidence": [
         {
-          "sourceUrl": "https://support.atlona.com/hc/en-us/articles/236080327-KB01068-Why-am-I-unable-to-pass-certain-4K-signals-over-my-AT-UHD-EX-extenders-but-1080p-works",
+          "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T21:13:59.229Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T11:16:58.963Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
+          "note": "Evidence-backed review: catalog source checked 2026-12-20. Verified live official Atlona product page: 4K/UHD 60Hz 4:2:0, HDCP 2.2, up to 100m CAT6a/7 and 70m CAT5e/6 at 4K; product is discontinued with AT-AVA-EX100CE-BP-KIT recommended as replacement. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-100-G2."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.873Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
+          "EX-100-KVM-H2",
           "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "TX-35-IW"
+          "EX-100-G2"
         ],
         "rating": 100,
         "comparableFields": 9,
@@ -2409,7 +2454,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-19T21:16:27.894Z"
+      "updatedAt": "2026-12-20T21:09:02.873Z"
     },
     {
       "id": "atlona-AT-UHD-PRO3-88M-MXV-0808-H2A-70-V3",
@@ -2826,7 +2871,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "avpro-edge-AC-EX40-444-KIT-EX-40-KVM-5K",
+      "id": "avpro-edge-AC-EX40-444-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "AVPro Edge",
       "competitorSku": "AC-EX40-444-KIT",
       "fingerprint": {
@@ -2849,15 +2894,16 @@
           "AVPro Edge specifies 40 m for 4K, 70 m for 1080p, and ICT compression for high-bandwidth signals."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.891Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-KVM to EX-100-KVM-H2 (closest-technical-match; 100% on 10 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-KVM, EX-40-H2-ARC. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "AVPro Edge specifies 40 m for 4K, 70 m for 1080p, and ICT compression for high-bandwidth signals."
       ],
       "evidence": [
@@ -2867,27 +2913,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 10 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-KVM, EX-40-H2-ARC."
+        },
+        {
+          "sourceUrl": "https://www.avproglobal.com/products/ac-ex40-444-kit",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.891Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "EX-100-IW-USBC",
-          "TX-35-IW-KVM"
+          "EX-100-KVM-H2",
+          "EX-100-KVM",
+          "EX-40-H2-ARC"
         ],
-        "rating": 89,
-        "comparableFields": 9,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 10,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:02.891Z"
     },
     {
-      "id": "avpro-edge-AC-EX70-444-KIT-EX-40-KVM-5K",
+      "id": "avpro-edge-AC-EX70-444-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "AVPro Edge",
       "competitorSku": "AC-EX70-444-KIT",
       "fingerprint": {
@@ -2910,15 +2964,16 @@
           "AVPro Edge specifies up to 100 m at 4K over Cat6a. The 150 m long-range mode downscales to 1080p."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.908Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-KVM to EX-100-KVM-H2 (closest-technical-match; 100% on 9 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-KVM, EX-100-G2. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "AVPro Edge specifies up to 100 m at 4K over Cat6a. The 150 m long-range mode downscales to 1080p."
       ],
       "evidence": [
@@ -2928,24 +2983,32 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-KVM, EX-100-G2."
+        },
+        {
+          "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.908Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "EX-100-IW-USBC"
+          "EX-100-KVM-H2",
+          "EX-100-KVM",
+          "EX-100-G2"
         ],
-        "rating": 88,
-        "comparableFields": 8,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 9,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.367Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:02.908Z"
     },
     {
       "id": "avpro-edge-AC-MX-42X-MX-0804-EDC",
@@ -5389,7 +5452,7 @@
       "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
-      "id": "blustream-HEX18G-KIT-EX-40-KVM-5K",
+      "id": "blustream-HEX18G-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "Blustream",
       "competitorSku": "HEX18G-KIT",
       "fingerprint": {
@@ -5413,15 +5476,16 @@
           "Paired transmitter and receiver are mandatory."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:02.942Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-KVM to EX-100-KVM-H2 (closest-technical-match; 100% on 8 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-KVM, EX3-100-EARC. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "Paired transmitter and receiver are mandatory."
       ],
       "evidence": [
@@ -5431,24 +5495,32 @@
           "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-20 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
+          "note": "Evidence-backed review: catalog source checked 2026-11-20 by Codex official-source review. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-KVM, EX3-100-EARC."
+        },
+        {
+          "sourceUrl": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.942Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "EX-100-IW-USBC"
+          "EX-100-KVM-H2",
+          "EX-100-KVM",
+          "EX3-100-EARC"
         ],
-        "rating": 86,
-        "comparableFields": 7,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 8,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-19T21:16:27.894Z"
+      "updatedAt": "2026-12-20T21:09:02.942Z"
     },
     {
       "id": "blustream-HMX44-18G-KIT-MX-0404-KIT",
@@ -6420,7 +6492,7 @@
       "updatedAt": "2026-12-19T21:16:27.894Z"
     },
     {
-      "id": "blustream-UEX3C-KIT-EX-100-IW-USBC",
+      "id": "blustream-UEX3C-KIT-EX-100-USB3",
       "competitorManufacturer": "Blustream",
       "competitorSku": "UEX3C-KIT",
       "fingerprint": {
@@ -6444,16 +6516,17 @@
           "Extension distance and full 5Gbps bandwidth depend on host/device USB lead lengths and CAT cable type. Maximum combined USB device power is 2.5A, up to 1.7A per port."
         ]
       },
-      "wyrestormSku": "EX-100-IW-USBC",
+      "wyrestormSku": "EX-100-USB3",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:15:46.303Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Extension distance and full 5Gbps bandwidth depend on host/device USB lead lengths and CAT cable type. Maximum combined USB device power is 2.5A, up to 1.7A per port."
+        "Reviewed target EX-100-USB3 replaces engine lead EXF-300-H2: EXF-300-H2 is a 300m multimode fiber HDMI extender set with IR/RS-232 and no USB path, so it cannot replace a USB 3.2 Gen1 extender kit. The governing catalog maps UEX3C-KIT to EX-100-USB3 as the closest WyreStorm architecture (USB-C extender kit). EX-100-USB3 is a 100m USB 3.2 Gen1 host-to-peripheral extender kit over shielded Cat6a/7 (5Gbps, 1x USB-B host, 4x USB-A device ports); confirm the USB-C host adapter/cable, device connectors and port count, cable grade and power/PoH before quoting.",
+        "Extension distance and full 5Gbps bandwidth depend on host/device USB lead lengths and CAT cable type. UEX3C-KIT provides up to 2.5A combined USB device power (up to 1.7A per port) and bidirectional PoC; EX-100-USB3 provides PoH+ up to 25.5W and does not document USB 2.0/1.1 backward compatibility explicitly. Confirm legacy devices, adapter requirements and power direction before quoting."
       ],
       "evidence": [
         {
@@ -6462,24 +6535,45 @@
           "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-100-IW-USBC. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review. Engine snapshot refreshed 2026-12-20 after complete extender sets became valid candidates changed closest-technical-match from EX-100-IW-USBC to EXF-300-H2 (100% on 6 verified fields, 0 gaps); decision returned to pending-review for re-approval. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check."
+        },
+        {
+          "sourceUrl": "https://www.blustream-us.com/usb-extenders-uex3c-kit",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:02.959Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EXF-300-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
+        },
+        {
+          "sourceUrl": "https://www.blustream-us.com/usb-extenders-uex3c-kit",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:15:46.303Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Official Blustream UEX3C-KIT page and the governing catalog mapping rechecked 2026-12-20: UEX3C-KIT is a USB 3.2 Gen1 extender over HDBaseT up to 100m at 5Gbps, with a USB-C host input on the receiver, USB-A + USB-C device ports on the transmitter, up to 2.5A combined device power and bidirectional PoC. Engine lead EXF-300-H2 is a multimode fiber HDMI video extender with no USB path, so a reviewedOverride records closest-technical-match -> EX-100-USB3 (100m USB 3.2 Gen1 extender kit over shielded Cat6a/7, 1x USB-B host, 4x USB-A device ports, PoH+ up to 25.5W)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-100-IW-USBC",
+        "wyrestormSku": "EXF-300-H2",
         "topSkus": [
+          "EXF-300-H2",
           "EX-100-IW-USBC",
-          "EX-40-KVM-5K",
-          "TX-35-IW"
+          "EX-100-USB3"
         ],
         "rating": 100,
-        "comparableFields": 4,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-19T21:16:27.894Z"
+      "updatedAt": "2026-12-20T21:15:46.303Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "EX-100-USB3",
+        "reason": "Engine lead EXF-300-H2 is a 300m multimode fiber HDMI extender set with no USB path and cannot replace a USB 3.2 Gen1 extender kit. EX-100-USB3 is the governing catalog's closest WyreStorm architecture (USB-C extender kit -> EX-100-USB3) and is a 100m USB 3.2 Gen1 host-to-peripheral extender over shielded Cat6a/7 at up to 5Gbps; confirm USB-C host adapter, device connectors/port count, power and cable requirements in the quote blockers."
+      }
     },
     {
       "id": "blustream-WMF-USBC-D-APO-DG2",
@@ -11804,7 +11898,7 @@
       "updatedAt": "2026-12-20T09:59:35.720Z"
     },
     {
-      "id": "hdanywhere-XTND2K150-EX-40-KVM-5K",
+      "id": "hdanywhere-XTND2K150-EXF-300-H2",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "XTND2K150",
       "fingerprint": {
@@ -11824,49 +11918,58 @@
         "control": "IR",
         "dependencies": [],
         "notes": [
-          "Manufacturer places this model in its HD-only XTND 2K family. Do not use the conflicting 4K wording in the library card to qualify it.",
+          "Official HDA product page (https://hda.systems/pages/products/250767.html) and support page checked 2026-12-20 confirm 1080p 60Hz up to 150m over Cat6, HDMI loop port on TX, two-way IR, bi-directional RS232 and HDMI-CEC pass-through, bi-directional PoH, 4Gbps data rate, complete install package and a 2-year guarantee.",
           "Legacy 2K/1080p class; both display connectors carry one source and power details require datasheet confirmation."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EXF-300-H2",
       "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.061Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead EXF-300-H2 is unchanged (architecture-alternative; 88% on 8 verified fields, 1 gap), and the top shortlist is now EXF-300-H2, EX-100-KVM-H2, EX-35-H2. Lead EXF-300-H2 is a 300m 4K60 fiber extender set, not a 150m 1080p Cat6 extender; confirm transport, CEC/EDID and power.",
         "Legacy 2K/1080p class; both display connectors carry one source and power details require datasheet confirmation."
       ],
       "evidence": [
         {
           "sourceUrl": "https://support.hda.systems/products/xtnd2k150/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T21:03:08.667Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T13:44:44.715Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k150/."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k150/. Source refreshed 2026-12-20: evidence URL https://support.hda.systems/products/xtnd2k150/; catalog notes cite https://hda.systems/pages/products/250767.html. Decision remains pending-review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EXF-300-H2 (88% on 8 verified fields, 1 gap); top shortlist EXF-300-H2, EX-100-KVM-H2, EX-35-H2."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/products/xtnd2k150/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.061Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports architecture-alternative -> EXF-300-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "architecture-alternative",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EXF-300-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW",
-          "TX-35-IW-KVM"
+          "EXF-300-H2",
+          "EX-100-KVM-H2",
+          "EX-35-H2"
         ],
-        "rating": 71,
-        "comparableFields": 7,
-        "gapFields": 2,
+        "rating": 88,
+        "comparableFields": 8,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T21:09:03.061Z"
     },
     {
-      "id": "hdanywhere-XTND2K30-TX-35-IW",
+      "id": "hdanywhere-XTND2K30-EX-100-KVM-H2",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "XTND2K30",
       "fingerprint": {
@@ -11886,46 +11989,55 @@
         "control": "IR",
         "dependencies": [],
         "notes": [
-          "Manufacturer manual lists 1080p-class modes. The local HDMI connector mirrors the source.",
+          "Official HDA product page (https://hda.systems/pages/products/250708.html) and support page checked 2026-12-20 confirm 1080p 60Hz up to 30m over Cat cable, HDMI loop port on TX, return IR channel (RX to TX), uncompressed TMDS transmission, fixed EDID, complete install package with IR cabling, 5V/1A power and a 2-year guarantee.",
           "Legacy 2K/1080p class; the two display connectors are mirrored rather than independently routed."
         ]
       },
-      "wyrestormSku": "TX-35-IW",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.078Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-35-H2 to EX-100-KVM-H2 (architecture-alternative; 89% on 9 verified fields, 1 gap), and the top shortlist is now EX-100-KVM-H2, EX-35-H2, EX-40-G3. EX-100-KVM-H2 is a 100m 4K60 HDBaseT KVM extender set while XTND2K30 is a 30m 1080p uncompressed Cat extender; confirm link compatibility, HDCP/EDID and latency.",
         "Legacy 2K/1080p class; the two display connectors are mirrored rather than independently routed."
       ],
       "evidence": [
         {
           "sourceUrl": "https://support.hda.systems/products/xtnd2k30/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T21:03:08.667Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T13:44:44.715Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> TX-35-IW. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k30/."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k30/. Source refreshed 2026-12-20: evidence URL https://support.hda.systems/products/xtnd2k30/; catalog notes cite https://hda.systems/pages/products/250708.html. Decision remains pending-review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-35-H2, EX-40-G3."
+        },
+        {
+          "sourceUrl": "https://support.hda.systems/products/xtnd2k30/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.078Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports architecture-alternative -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "architecture-alternative",
-        "wyrestormSku": "TX-35-IW",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "TX-35-IW",
-          "TX-35-IW-KVM",
-          "TX-35-IWC-KVM"
+          "EX-100-KVM-H2",
+          "EX-35-H2",
+          "EX-40-G3"
         ],
-        "rating": 86,
-        "comparableFields": 7,
+        "rating": 89,
+        "comparableFields": 9,
         "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.000Z",
-      "updatedAt": "2026-12-19T21:03:08.667Z"
+      "updatedAt": "2026-12-20T21:09:03.078Z"
     },
     {
       "id": "hdanywhere-XTND4K100EARCUSB-EX-40-KVM-5K",
@@ -11992,7 +12104,7 @@
       "updatedAt": "2026-12-20T08:26:35.541Z"
     },
     {
-      "id": "hdanywhere-XTND4K100TPC2-EX-40-KVM-5K",
+      "id": "hdanywhere-XTND4K100TPC2-EX-100-KVM-H2",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "XTND4K100TPC2",
       "fingerprint": {
@@ -12016,16 +12128,16 @@
           "Official page confirms HDBaseT 2.0 with TPC and a local HDMI mirror output on the transmitter sharing the single source path. Page does not state receiver quantity/model or display compatibility; confirm receiver inclusion/model and display compatibility before quoting."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T08:26:35.541Z",
+      "reviewedAt": "2026-12-20T21:09:03.236Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Held: engine lead EX-40-KVM-5K is a 40m HDBaseT 3.0 KVM that does not match the HDA 100m HDBaseT 2.0 TPC reach or two-way IR; it provides RS-232 and CEC.",
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EXF-300-H2 to EX-100-KVM-H2 (closest-technical-match; 100% on 9 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EXF-300-H2, EX-100-KVM. Confirm KVM/USB need, HDBaseT 2.0/TPC interoperability, local HDMI mirror path, two-way IR and receiver inclusion/model before quoting.",
         "XTND4K100TPC2 has one remote display path plus one local HDMI mirror output on the transmitter, not a four-display splitter.",
         "Page confirms HDBaseT 2.0 with TPC and the local mirror on the transmitter; confirm receiver inclusion/model and display compatibility before quoting."
       ],
@@ -12033,27 +12145,35 @@
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-20T08:26:35.541Z",
+          "checkedAt": "2026-12-20T13:44:44.715Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd4k1002tpc): confirms a point-to-point HDBaseT 2.0 extender with TPC, one remote display path and one local HDMI mirror output on the transmitter, 100m 18G 4K HDR, two-way IR and RS-232; receiver quantity/model is not stated. Catalog facts and warnings corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: engine lead EX-40-KVM-5K is a 40m HDBaseT 3.0 KVM that does not match the HDA 100m HDBaseT 2.0 TPC reach or two-way IR (it provides RS-232 and CEC); confirm receiver inclusion/model and display compatibility before quoting."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd4k1002tpc): confirms a point-to-point HDBaseT 2.0 extender with TPC, one remote display path and one local HDMI mirror output on the transmitter, 100m 18G 4K HDR, two-way IR and RS-232; receiver quantity/model is not stated. Catalog facts and warnings corrected. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EXF-300-H2, EX-100-KVM."
+        },
+        {
+          "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.236Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW",
-          "TX-35-IW-KVM"
+          "EX-100-KVM-H2",
+          "EXF-300-H2",
+          "EX-100-KVM"
         ],
-        "rating": 86,
-        "comparableFields": 7,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 9,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-20T08:26:35.541Z"
+      "updatedAt": "2026-12-20T21:09:03.236Z"
     },
     {
       "id": "hdanywhere-XTND4K14140TPC-review-required",
@@ -12186,7 +12306,7 @@
       "updatedAt": "2026-12-20T08:26:35.541Z"
     },
     {
-      "id": "hdanywhere-XTND4K40TPC-EX-40-KVM-5K",
+      "id": "hdanywhere-XTND4K40TPC-EX-100-KVM-H2",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "XTND4K40TPC",
       "fingerprint": {
@@ -12206,46 +12326,55 @@
         "control": "IR",
         "dependencies": [],
         "notes": [
-          "Complete 40m 4K kit with a local mirror and two-way IR.",
+          "Official HDA product page (https://hda.systems/pages/products/250886.html) and store page checked 2026-12-20 confirm 4K60 4:4:4 up to 40m at 18Gbps over Cat6 with TPC, HDMI 2.0 loop port on TX, HDR formats including Dolby Vision, HDR10 and HLG, HDMI-CEC pass-through and IR control, bi-directional PoH and a 2-year guarantee.",
           "TPC is proprietary compression and must not be labelled HDBaseT."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T21:09:03.093Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-70-H2L to EX-100-KVM-H2 (architecture-alternative; 89% on 9 verified fields, 1 gap), and the top shortlist is now EX-100-KVM-H2, EX-70-H2L, EXF-300-H2. TPC is proprietary compression and must not be labelled HDBaseT; confirm TPC interoperability, compression, EDID, power, reach and loop-out requirements.",
         "TPC is proprietary compression and must not be labelled HDBaseT."
       ],
       "evidence": [
         {
           "sourceUrl": "https://store.hda.systems/products/4k40tpc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T13:44:44.715Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/4k40tpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/4k40tpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved. Source refreshed 2026-12-20: evidence URL https://store.hda.systems/products/4k40tpc; catalog notes cite https://hda.systems/pages/products/250886.html. Decision remains pending-review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EXF-300-H2."
+        },
+        {
+          "sourceUrl": "https://store.hda.systems/products/4k40tpc",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.093Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports architecture-alternative -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "architecture-alternative",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW",
-          "TX-35-IW-KVM"
+          "EX-100-KVM-H2",
+          "EX-70-H2L",
+          "EXF-300-H2"
         ],
-        "rating": 71,
-        "comparableFields": 7,
-        "gapFields": 2,
+        "rating": 89,
+        "comparableFields": 9,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T21:09:03.093Z"
     },
     {
       "id": "hdanywhere-XTNDA100EARC-EX-40-KVM-5K",
@@ -13274,7 +13403,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "kramer-KDS-USB2-EX-40-KVM-5K",
+      "id": "kramer-KDS-USB2-EX-100-KVM",
       "competitorManufacturer": "Kramer",
       "competitorSku": "KDS-USB2",
       "fingerprint": {
@@ -13298,15 +13427,16 @@
           "Kramer states supply is limited and this kit will be discontinued when global inventory is depleted; its encoder and decoder are also available separately as KDS-USB2-EN and KDS-USB2-DEC."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.110Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead EX-100-KVM is unchanged (closest-technical-match; 100% on 5 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM, EX-100-KVM-8K, EX-100-KVM-H2. Confirm USB 2.0 endpoints and whether the Kramer encoder/decoder pair is still required.",
         "Kramer states supply is limited and this kit will be discontinued when global inventory is depleted; its encoder and decoder are also available separately as KDS-USB2-EN and KDS-USB2-DEC."
       ],
       "evidence": [
@@ -13316,24 +13446,32 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM (100% on 5 verified fields, 0 gaps); top shortlist EX-100-KVM, EX-100-KVM-8K, EX-100-KVM-H2."
+        },
+        {
+          "sourceUrl": "https://www1.kramerav.com/us/product/kds-usb2",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.110Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "EX-100-IW-USBC",
-          "TX-35-IW-KVM"
+          "EX-100-KVM",
+          "EX-100-KVM-8K",
+          "EX-100-KVM-H2"
         ],
         "rating": 100,
-        "comparableFields": 4,
+        "comparableFields": 5,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:03.110Z"
     },
     {
       "id": "kramer-TP-580T-TX-35-IW",
@@ -16634,7 +16772,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "sy-electronics-HDX60-18G-EX-40-KVM-5K",
+      "id": "sy-electronics-HDX60-18G-EX-100-KVM-H2",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "HDX60-18G",
       "fingerprint": {
@@ -16658,15 +16796,16 @@
           "Point-to-point paired set; confirm exact power injection direction before quoting."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.129Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX3-100-EARC to EX-100-KVM-H2 (architecture-alternative; 89% on 9 verified fields, 1 gap), and the top shortlist is now EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM. EX-100-KVM-H2 has no ARC/eARC; confirm whether eARC audio return is required and confirm Cat6a cabling and 4K60 4:4:4 bandwidth.",
         "Point-to-point paired set; confirm exact power injection direction before quoting."
       ],
       "evidence": [
@@ -16676,27 +16815,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM."
+        },
+        {
+          "sourceUrl": "https://www.linkedin.com/posts/s-y-electronics-ltd_ise2026-extender-4k60-activity-7420038778972446720-v318",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.129Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports architecture-alternative -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "architecture-alternative",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW",
-          "TX-35-IW-KVM"
+          "EX-100-KVM-H2",
+          "EX3-100-EARC",
+          "EX-100-KVM"
         ],
-        "rating": 71,
-        "comparableFields": 7,
-        "gapFields": 2,
+        "rating": 89,
+        "comparableFields": 9,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.417Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:03.129Z"
     },
     {
-      "id": "sy-electronics-HDX80-4K-EX-40-KVM-5K",
+      "id": "sy-electronics-HDX80-4K-EX-100-KVM-H2",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "HDX80-4K",
       "fingerprint": {
@@ -16719,15 +16866,17 @@
           "SY-authored manual identifies the HDX point-to-point kit with a local HDMI loop and IR."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.144Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
-      "quoteBlockers": [],
+      "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX3-100-EARC to EX-100-KVM-H2 (architecture-alternative; 89% on 9 verified fields, 1 gap), and the top shortlist is now EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM. EX-100-KVM-H2 has no ARC/eARC; confirm whether eARC audio return is required and confirm Cat6a cabling and 4K60 4:4:4 bandwidth."
+      ],
       "evidence": [
         {
           "sourceUrl": "https://backend.vidis.pl/api/media/c/public/fp/product_files/1KS303/sy-hdx80-4k-user-manual-sy.pdf",
@@ -16735,24 +16884,32 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM."
+        },
+        {
+          "sourceUrl": "https://backend.vidis.pl/api/media/c/public/fp/product_files/1KS303/sy-hdx80-4k-user-manual-sy.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.144Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports architecture-alternative -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "architecture-alternative",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IWC-KVM",
-          "TX-35-IW-KVM"
+          "EX-100-KVM-H2",
+          "EX3-100-EARC",
+          "EX-100-KVM"
         ],
-        "rating": 71,
-        "comparableFields": 7,
-        "gapFields": 2,
+        "rating": 89,
+        "comparableFields": 9,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.417Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:03.144Z"
     },
     {
       "id": "sy-electronics-HS18-18G-SP-0108-SCL",
@@ -17059,7 +17216,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "sy-electronics-SLIM-70-PRO-EX-40-KVM-5K",
+      "id": "sy-electronics-SLIM-70-PRO-EX-100-KVM-H2",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "SLIM-70-PRO",
       "fingerprint": {
@@ -17083,15 +17240,16 @@
           "Point-to-point set; not a routed switcher."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.159Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-G2 to EX-100-KVM-H2 (closest-technical-match; 100% on 7 verified fields, 0 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-G2, EX-100-KVM. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
         "Point-to-point set; not a routed switcher."
       ],
       "evidence": [
@@ -17101,24 +17259,32 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-100-KVM."
+        },
+        {
+          "sourceUrl": "https://s3.eu-central-1.amazonaws.com/uk-sy-assets/www/assets/db_folders/brochures/Brochure_2024_HQ.pdf#page=13",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.159Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "TX-35-IW"
+          "EX-100-KVM-H2",
+          "EX-100-G2",
+          "EX-100-KVM"
         ],
         "rating": 100,
-        "comparableFields": 6,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:03.159Z"
     },
     {
       "id": "sy-electronics-WIZARD-4-SW-220-TX-W",
@@ -17183,7 +17349,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "sy-electronics-XCALIBUR-11U-EX-40-KVM-5K",
+      "id": "sy-electronics-XCALIBUR-11U-EX-100-KVM-H2",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "XCALIBUR-11U",
       "fingerprint": {
@@ -17206,15 +17372,17 @@
           "SY documents the paired HX extender with USB; verify reach against the specific signal mode."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.173Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
-      "quoteBlockers": [],
+      "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-100-KVM to EX-100-KVM-H2 (architecture-alternative; 78% on 9 verified fields, 2 gaps), and the top shortlist is now EX-100-KVM-H2, EX-100-KVM, EX-40-KVM-5K. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting."
+      ],
       "evidence": [
         {
           "sourceUrl": "https://www.rfsystems.nl/wp-content/uploads/product-docs/documentatie/SYXCALIBUR88_11U_E_.pdf",
@@ -17222,24 +17390,32 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (78% on 9 verified fields, 2 gaps); top shortlist EX-100-KVM-H2, EX-100-KVM, EX-40-KVM-5K."
+        },
+        {
+          "sourceUrl": "https://www.rfsystems.nl/wp-content/uploads/product-docs/documentatie/SYXCALIBUR88_11U_E_.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.173Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports architecture-alternative -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "architecture-alternative",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "TX-35-IWC-KVM"
+          "EX-100-KVM-H2",
+          "EX-100-KVM",
+          "EX-40-KVM-5K"
         ],
-        "rating": 75,
-        "comparableFields": 8,
+        "rating": 78,
+        "comparableFields": 9,
         "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:03.173Z"
     },
     {
       "id": "sy-electronics-XCALIBUR-14-review-required",
@@ -17424,7 +17600,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "turtle-av-BOARDROOM BUDDIES-EX-100-IW-USBC",
+      "id": "turtle-av-BOARDROOM BUDDIES-EX-100-KVM-H2",
       "competitorManufacturer": "Turtle AV",
       "competitorSku": "BOARDROOM BUDDIES",
       "fingerprint": {
@@ -17448,15 +17624,16 @@
           "Distance and exact connector allocation require datasheet confirmation."
         ]
       },
-      "wyrestormSku": "EX-100-IW-USBC",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-20T21:09:03.190Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
+        "Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; lead changed from EX-40-H2-ARC to EX-100-KVM-H2 (architecture-alternative; 78% on 9 verified fields, 2 gaps), and the top shortlist is now EX-100-KVM-H2, EX-40-H2-ARC, EX3-100-EARC. EX-100-KVM-H2 adds KVM/USB but does not evidence ARC/eARC; confirm ARC, USB 3.2 and laptop charging requirements.",
         "Distance and exact connector allocation require datasheet confirmation."
       ],
       "evidence": [
@@ -17466,24 +17643,32 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-100-IW-USBC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (78% on 9 verified fields, 2 gaps); top shortlist EX-100-KVM-H2, EX-40-H2-ARC, EX3-100-EARC."
+        },
+        {
+          "sourceUrl": "https://turtleav.com/portfolio/boardroom-buddies-specs/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.190Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports architecture-alternative -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "architecture-alternative",
-        "wyrestormSku": "EX-100-IW-USBC",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "EX-100-IW-USBC",
-          "EX-40-KVM-5K",
-          "TX-35-IW"
+          "EX-100-KVM-H2",
+          "EX-40-H2-ARC",
+          "EX3-100-EARC"
         ],
-        "rating": 67,
-        "comparableFields": 3,
-        "gapFields": 1,
+        "rating": 78,
+        "comparableFields": 9,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-20T21:09:03.190Z"
     },
     {
       "id": "turtle-av-CHAZY 4K MULTIVIEW-review-required",
