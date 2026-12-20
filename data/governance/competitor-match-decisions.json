@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T06:32:40.474Z",
+  "updatedAt": "2026-12-20T08:30:28.543Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -11675,60 +11675,62 @@
       "fingerprint": {
         "productClass": "Extender",
         "endpointRole": "extender-kit",
-        "transportClass": "hybrid",
+        "transportClass": "hdbaset",
         "codec": null,
         "maxResolution": "4K60",
-        "chroma": null,
-        "hdr": null,
+        "chroma": "4:4:4",
+        "hdr": true,
         "inputCount": 1,
         "routedOutputCount": 1,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": "USB present",
         "audio": "eARC",
-        "control": null,
+        "control": "IR / Serial / USB",
         "dependencies": [],
         "notes": [
-          "Manufacturer lists an 18Gbps HDMI extension kit with USB and eARC for long-distance point-to-point links.",
-          "Exact USB class and supported formats require datasheet confirmation."
+          "Official HDA product page confirms HDBaseT 3.0 over Cat6a at 100m, 18Gbps 4K HDR 4:4:4 60, eARC, USB 2.0, 1Gb Ethernet and IR/serial/USB control; PoH, power details and specific eARC formats are not stated.",
+          "PoH and power details are not stated on the product page. Confirm power arrangement, specific USB peripherals and eARC audio formats required before quoting."
         ]
       },
       "wyrestormSku": "EX-40-KVM-5K",
-      "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "decisionType": "closest-technical-match",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T08:26:35.541Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Exact USB class and supported formats require datasheet confirmation."
+        "Held: no single active WyreStorm SKU covers 100m HDBaseT 3.0 over Cat6a with eARC, USB 2.0 and 1Gb Ethernet.",
+        "Engine lead EX-40-KVM-5K is a 40m 5K30 HDBaseT 3.0 KVM with USB 2.0 but does not list eARC or 1Gb Ethernet; EX3-100-EARC covers 100m HDBaseT 3.0, eARC and 1Gb Ethernet pass-through but has no USB 2.0; verify whether separate products or an alternate architecture are required.",
+        "PoH and power details are not stated on the HDA product page; confirm power arrangement, specific USB peripherals and eARC audio formats before quoting."
       ],
       "evidence": [
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd-4k-100-with-earc-usb",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T08:26:35.541Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd-4k-100-with-earc-usb); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd-4k-100-with-earc-usb): the page and meta description confirm HDBaseT 3.0 over Cat6a at 100m, 18Gbps 4K HDR 4:4:4 60, eARC, USB 2.0, 1Gb Ethernet and IR/serial/USB control; PoH, power details and specific eARC formats are not stated. Catalog technology, facts and warning corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: no single active WyreStorm SKU covers 100m HDBaseT 3.0 over Cat6a with eARC, USB 2.0 and 1Gb Ethernet; EX-40-KVM-5K offers USB 2.0 but is 40m with no eARC or 1Gb Ethernet; EX3-100-EARC offers 100m eARC and 1Gb Ethernet pass-through but no USB 2.0; confirm power arrangement, required USB peripherals and eARC formats before quoting."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
+        "decisionType": "closest-technical-match",
         "wyrestormSku": "EX-40-KVM-5K",
         "topSkus": [
           "EX-40-KVM-5K",
           "TX-35-IW-KVM",
-          "TX-35-IWC-KVM"
+          "EX-100-IW-USBC"
         ],
-        "rating": 86,
-        "comparableFields": 7,
+        "rating": 88,
+        "comparableFields": 8,
         "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T08:26:35.541Z"
     },
     {
       "id": "hdanywhere-XTND4K100TPC2-EX-40-KVM-5K",
@@ -11737,60 +11739,62 @@
       "fingerprint": {
         "productClass": "Extender",
         "endpointRole": "extender-kit",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset",
         "codec": null,
         "maxResolution": "4K60",
         "chroma": null,
-        "hdr": null,
-        "inputCount": null,
-        "routedOutputCount": null,
+        "hdr": true,
+        "inputCount": 1,
+        "routedOutputCount": 1,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
         "audio": null,
-        "control": "IR",
+        "control": "IR / RS-232",
         "dependencies": [],
         "notes": [
-          "Manufacturer lists the 100m TPC kit and mirror output. The library display total does not establish connector or receiver quantities.",
-          "All advertised displays share one input; the public library summary does not expose the exact TX/RX connector split, so included receiver quantity needs datasheet confirmation."
+          "Official HDA product page describes a point-to-point HDBaseT 2.0 extender with TPC, one remote display path and one local HDMI mirror output on the transmitter, 100m 18G 4K HDR, two-way IR and RS-232; receiver quantity/model is not stated.",
+          "Official page confirms HDBaseT 2.0 with TPC and a local HDMI mirror output on the transmitter sharing the single source path. Page does not state receiver quantity/model or display compatibility; confirm receiver inclusion/model and display compatibility before quoting."
         ]
       },
       "wyrestormSku": "EX-40-KVM-5K",
-      "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "decisionType": "closest-technical-match",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T08:26:35.541Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "All advertised displays share one input; the public library summary does not expose the exact TX/RX connector split, so included receiver quantity needs datasheet confirmation."
+        "Held: engine lead EX-40-KVM-5K is a 40m HDBaseT 3.0 KVM that does not match the HDA 100m HDBaseT 2.0 TPC reach or two-way IR; it provides RS-232 and CEC.",
+        "XTND4K100TPC2 has one remote display path plus one local HDMI mirror output on the transmitter, not a four-display splitter.",
+        "Page confirms HDBaseT 2.0 with TPC and the local mirror on the transmitter; confirm receiver inclusion/model and display compatibility before quoting."
       ],
       "evidence": [
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T08:26:35.541Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd4k1002tpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd4k1002tpc): confirms a point-to-point HDBaseT 2.0 extender with TPC, one remote display path and one local HDMI mirror output on the transmitter, 100m 18G 4K HDR, two-way IR and RS-232; receiver quantity/model is not stated. Catalog facts and warnings corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: engine lead EX-40-KVM-5K is a 40m HDBaseT 3.0 KVM that does not match the HDA 100m HDBaseT 2.0 TPC reach or two-way IR (it provides RS-232 and CEC); confirm receiver inclusion/model and display compatibility before quoting."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
+        "decisionType": "closest-technical-match",
         "wyrestormSku": "EX-40-KVM-5K",
         "topSkus": [
           "EX-40-KVM-5K",
           "TX-35-IW",
           "TX-35-IW-KVM"
         ],
-        "rating": 71,
+        "rating": 86,
         "comparableFields": 7,
-        "gapFields": 2,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T08:26:35.541Z"
     },
     {
       "id": "hdanywhere-XTND4K14140TPC-review-required",
@@ -11856,61 +11860,63 @@
       "competitorSku": "XTND4K40ARCTPC",
       "fingerprint": {
         "productClass": "Extender",
-        "endpointRole": "transmitter",
-        "transportClass": "hdmi",
+        "endpointRole": "extender-kit",
+        "transportClass": "hdbaset",
         "codec": null,
         "maxResolution": "4K60",
         "chroma": null,
-        "hdr": null,
+        "hdr": true,
         "inputCount": 1,
         "routedOutputCount": 1,
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
         "audio": "ARC",
-        "control": "IR",
+        "control": "CEC",
         "dependencies": [],
         "notes": [
-          "Complete 40m 4K kit with mirror output and ARC for soundbar installations.",
-          "TPC is proprietary compression rather than HDBaseT; local and remote HDMI connectors carry one mirrored source path."
+          "Official HDA product page confirms a 40m HDBaseT extender with 18G 4K HDR video, ARC, CEC and bi-directional control over Cat6; TPC is in the product name and tags, and no local mirror output is described.",
+          "Uses HDBaseT with TPC compression; no local HDMI mirror output is described on the product page. The page confirms ARC, CEC and bi-directional control; confirm ARC and control compatibility with the specific AV receiver before quoting."
         ]
       },
       "wyrestormSku": "EX-40-KVM-5K",
-      "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "decisionType": "closest-technical-match",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T08:26:35.541Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "TPC is proprietary compression rather than HDBaseT; local and remote HDMI connectors carry one mirrored source path."
+        "Held: engine lead EX-40-KVM-5K is a 40m HDBaseT 3.0 KVM without documented ARC and is not a safe match for an ARC extender; the direct WyreStorm candidate EX-40-H2-ARC is a 40m 4K60 HDR HDBaseT extender with ARC, CEC, RS-232, 2-way IR and audio breakout; review manually.",
+        "Official page describes HDBaseT with TPC over Cat6, not proprietary HDMI-over-CAT; no local HDMI mirror output is described.",
+        "Confirm ARC and control compatibility with the specific AV receiver before quoting."
       ],
       "evidence": [
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd4k40arctpc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T08:26:35.541Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports architecture-alternative -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd4k40arctpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd4k40arctpc): confirms a 40m HDBaseT extender with 18G 4K HDR video, ARC, CEC and bi-directional control over Cat6; TPC is in the product name and tags, and no local mirror output is described. Catalog facts and warnings corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: engine lead EX-40-KVM-5K is a 40m HDBaseT 3.0 KVM without documented ARC; EX-40-H2-ARC is a 40m 4K60 HDR HDBaseT extender with ARC, CEC, RS-232, 2-way IR and audio breakout and is the direct WyreStorm candidate for manual review; confirm ARC and control compatibility with the specific AV receiver before quoting."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
+        "decisionType": "closest-technical-match",
         "wyrestormSku": "EX-40-KVM-5K",
         "topSkus": [
           "EX-40-KVM-5K",
-          "TX-35-IW",
-          "TX-35-IW-KVM"
+          "TX-35-IW-KVM",
+          "TX-35-IW"
         ],
-        "rating": 67,
-        "comparableFields": 6,
-        "gapFields": 2,
+        "rating": 100,
+        "comparableFields": 8,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T08:26:35.541Z"
     },
     {
       "id": "hdanywhere-XTND4K40TPC-EX-40-KVM-5K",
@@ -11991,33 +11997,35 @@
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": "eARC / multichannel audio",
-        "control": null,
+        "audio": "eARC / Dolby Atmos / full surround audio",
+        "control": "CEC",
         "dependencies": [],
         "notes": [
-          "Manufacturer lists CAT-based multichannel eARC transport for long links.",
-          "Audio-only eARC link; not an HDMI video extender and endpoint power details require datasheet confirmation."
+          "Official HDA product page confirms eARC audio from the TV to a remote AV receiver over a single Cat6 cable up to 100m, full surround formats including Dolby Atmos with no format restrictions, CEC volume/power control and 5V 1A power; box contents are not stated.",
+          "Audio-only eARC link from TV to AV receiver; not an HDMI video extender. Page states full surround formats with no format restrictions; confirm the connected TV and AV receiver support the required eARC format. Uses Cat6 up to 100m; confirm cable run and 5V 1A power provision."
         ]
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T08:26:35.541Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Audio-only eARC link; not an HDMI video extender and endpoint power details require datasheet confirmation."
+        "Held: engine lead EX-40-KVM-5K is a 40m HDMI/USB KVM extender, not a dedicated 100m eARC audio extender; the direct WyreStorm candidate is EXA-100-EARC (audio-only eARC/ARC/S/PDIF over Cat, 100m, review-required).",
+        "Audio-only eARC link from TV to AV receiver; official page states full surround formats with no format restrictions including Dolby Atmos, but the EXA-100-EARC technical profile lists Dolby Digital, Dolby Digital Plus, DTS, DTS HD and PCM without Dolby Atmos; confirm format support against its WyreStorm page before quoting.",
+        "Confirm TV and AV receiver eARC compatibility, Cat6 cable run up to 100m and 5V 1A power provision before quoting."
       ],
       "evidence": [
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd-audio-100-earc",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T08:26:35.541Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnd-audio-100-earc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd-audio-100-earc): confirms eARC audio from the TV to a remote AV receiver over a single Cat6 cable up to 100m, full surround formats including Dolby Atmos with no format restrictions, CEC volume/power control and 5V 1A power; direction is TV to AV receiver. Catalog facts and warnings corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: engine lead EX-40-KVM-5K is a 40m HDMI/USB KVM extender, not a dedicated 100m eARC audio extender; EXA-100-EARC is the audio-only eARC/ARC/S/PDIF candidate but its profile is review-required and lists no Dolby Atmos; confirm TV/AVR eARC compatibility, format support, Cat6 run up to 100m and 5V 1A power before quoting."
         }
       ],
       "engineSnapshot": {
@@ -12026,7 +12034,7 @@
         "topSkus": [
           "EX-40-KVM-5K",
           "TX-35-IW-KVM",
-          "EX-100-IW-USBC"
+          "TX-35-IW"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -12034,7 +12042,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T08:26:35.541Z"
     },
     {
       "id": "hdanywhere-XTNDA300-EX-40-KVM-5K",
@@ -12053,33 +12061,36 @@
         "mirroredOutputCount": null,
         "loopOutputCount": null,
         "usb": null,
-        "audio": "digital audio / analogue audio",
+        "audio": "stereo audio / optical digital / RCA analogue",
         "control": null,
         "dependencies": [],
         "notes": [
-          "Manufacturer lists a 300m digital and analogue audio extension kit.",
-          "Audio-only product; exact simultaneous connector behaviour and supported formats require datasheet confirmation."
+          "Official HDA product page confirms stereo audio over Cat6 via optical digital or RCA analogue connections, up to 300m in analogue mode and a shorter higher-fidelity digital mode. Page title and short description state 300m/948ft while the spec table states 300m/984ft and also lists stray 'Cable Type 4K' and 'Length 100m' fields; PoC and TX/RX package are not stated.",
+          "300m applies to analogue mode; higher-fidelity optical digital mode runs shorter. Official page title and short description give 300m/948ft and the spec table gives 300m/984ft, and lists stray 'Cable Type 4K' and 'Length 100m' fields; confirm cable type and per-mode distance limits with HDA. Product page does not confirm PoC, TX/RX quantity or included accessories; verify before quoting."
         ]
       },
       "wyrestormSku": "EX-40-KVM-5K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T22:39:14.422Z",
+      "reviewedAt": "2026-12-20T08:26:35.541Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Audio-only product; exact simultaneous connector behaviour and supported formats require datasheet confirmation."
+        "Held: no direct WyreStorm 300m stereo audio extender; engine lead EX-40-KVM-5K is a 40m HDMI/USB KVM extender, not an audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and is not an equivalent.",
+        "300m applies to analogue mode over Cat6 via RCA; higher-fidelity optical digital mode runs a shorter distance.",
+        "Official page title and short description give 300m/948ft and the spec table gives 300m/984ft, and the same table lists stray 'Cable Type 4K' and 'Length 100m' values; confirm cable type and per-mode distance limits with HDA.",
+        "HDA product page does not confirm PoC, TX/RX quantity or included accessories."
       ],
       "evidence": [
         {
           "sourceUrl": "https://store.hda.systems/products/xtnda300",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T22:39:14.422Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-20T08:30:28.543Z",
+          "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> EX-40-KVM-5K. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/xtnda300); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnda300): confirms stereo audio over Cat6 via optical digital or RCA analogue connections, up to 300m in analogue mode and a shorter higher-fidelity digital mode; page title and short description state 300m/948ft while the spec table states 300m/984ft and also lists stray 'Cable Type 4K' and 'Length 100m' fields; PoC and TX/RX package are not stated. Catalog facts and warnings corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: no direct WyreStorm 300m stereo audio extender and engine lead EX-40-KVM-5K is a 40m HDMI/USB KVM extender, not an audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and not an equivalent; 300m applies to analogue mode; page distance and table fields conflict; PoC, TX/RX quantity and accessories are not confirmed."
         }
       ],
       "engineSnapshot": {
@@ -12096,7 +12107,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-19T22:39:14.422Z"
+      "updatedAt": "2026-12-20T08:30:28.543Z"
     },
     {
       "id": "hdanywhere-ZP1-review-required",

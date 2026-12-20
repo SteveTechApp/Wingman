@@ -18707,12 +18707,12 @@
     "subcategory": "Long-range HDMI extender",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
+    "sourceTier": "official-product-page",
     "summary": "Long-range 1080p HDMI extension kit with a receiver output and local mirrored display path.",
     "sourceUrl": "https://support.hda.systems/products/xtnd2k150/",
     "evidenceSource": "https://support.hda.systems/products/xtnd2k150/",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "kit",
     "transport": "HDMI over CAT",
@@ -18782,12 +18782,12 @@
     "subcategory": "HDMI extender",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
+    "sourceTier": "official-product-page",
     "summary": "Entry-level 1080p HDMI extension kit with one receiver and a local mirrored display connection.",
     "sourceUrl": "https://support.hda.systems/products/xtnd2k30/",
     "evidenceSource": "https://support.hda.systems/products/xtnd2k30/",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "kit",
     "transport": "HDMI over CAT",
@@ -18851,24 +18851,24 @@
   {
     "sku": "XTND4K100EARCUSB",
     "model": "XTND4K100EARCUSB",
-    "name": "HDANYWHERE XTND 4K 100 eARC and USB",
+    "name": "HDANYWHERE XTND 4K (100) with eARC & USB",
     "brand": "HDANYWHERE",
     "manufacturer": "HDANYWHERE",
     "family": "XTND",
     "category": "Extender",
-    "subcategory": "HDMI eARC USB extender",
+    "subcategory": "HDBaseT 3.0 HDMI USB Ethernet eARC extender",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
-    "summary": "Long-distance 18Gbps HDMI extender kit with eARC and USB.",
+    "sourceTier": "official-product-page",
+    "summary": "HDBaseT 3.0 extender over Cat6a carrying uncompressed 18Gbps 4K60 4:4:4 HDR video, eARC, USB 2.0 and 1Gb Ethernet up to 100m.",
     "sourceUrl": "https://store.hda.systems/products/xtnd-4k-100-with-earc-usb",
     "evidenceSource": "https://store.hda.systems/products/xtnd-4k-100-with-earc-usb",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "kit",
-    "transport": "HDMI over CAT",
-    "technology": "USB_EXTENSION",
+    "transport": "HDBaseT 3.0 over Cat6a",
+    "technology": "EXTENDER",
     "topology": "point-to-point",
     "directionality": "bidirectional",
     "inputs": [
@@ -18879,6 +18879,10 @@
       {
         "type": "USB",
         "count": 1
+      },
+      {
+        "type": "Ethernet",
+        "count": 1
       }
     ],
     "outputs": [
@@ -18889,19 +18893,38 @@
       {
         "type": "USB",
         "count": 1
+      },
+      {
+        "type": "Ethernet",
+        "count": 1
       }
     ],
-    "control": [],
+    "control": [
+      "IR",
+      "Serial",
+      "USB"
+    ],
     "audio": [
       "eARC"
     ],
     "features": [
       "100m",
       "18Gbps",
-      "PoH"
+      "HDR",
+      "4:4:4 60",
+      "HDBaseT 3.0",
+      "Cat6a",
+      "eARC",
+      "USB 2.0",
+      "1GbE Ethernet"
     ],
     "video": {
-      "maxResolution": "4K60"
+      "hdbaset": "HDBaseT 3.0",
+      "usbStandard": "USB 2.0",
+      "maxResolution": "4K60",
+      "chroma": "4:4:4",
+      "hdr": true,
+      "bandwidthGbps": 18
     },
     "matrixInputs": 1,
     "routedInputs": 1,
@@ -18912,39 +18935,53 @@
     "physicalOutputs": 1,
     "mirroredOutputs": 0,
     "ioEvidenceStatus": "derived",
-    "matrixSizeEvidence": "Official HDA library product summary",
+    "matrixSizeEvidence": "Official HDA product page documents one HDMI path with USB 2.0, 1GbE and eARC over Cat6a",
     "quoteSafety": "comparison-only-verify",
-    "specs": {},
+    "specs": {
+      "video": {
+        "maxResolution": "4K60 4:4:4",
+        "chroma": "4:4:4",
+        "hdr": true,
+        "bandwidthGbps": 18
+      },
+      "distance": {
+        "meters": 100
+      },
+      "usb": {
+        "standard": "USB 2.0"
+      },
+      "networkSpeed": "1GbE"
+    },
     "aliases": [],
-    "knownLimitations": "Exact USB class and supported formats require datasheet confirmation.",
-    "closestWyrestormArchitecture": "HDMI USB extension",
-    "closestWyrestormSkuOrFamily": "EX3-100-EARC / EX-100-KVM",
-    "notes": "Manufacturer lists an 18Gbps HDMI extension kit with USB and eARC for long-distance point-to-point links.",
+    "knownLimitations": "PoH and power details are not stated on the product page. Confirm power arrangement, specific USB peripherals and eARC audio formats required before quoting.",
+    "closestWyrestormArchitecture": "HDBaseT 3.0 HDMI USB eARC extension",
+    "closestWyrestormSkuOrFamily": "EX-40-KVM-5K / EX3-100-EARC / EX-100-KVM",
+    "notes": "Official HDA product page confirms HDBaseT 3.0 over Cat6a at 100m, 18Gbps 4K HDR 4:4:4 60, eARC, USB 2.0, 1Gb Ethernet and IR/serial/USB control; PoH, power details and specific eARC formats are not stated.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },
   {
     "sku": "XTND4K100TPC2",
     "model": "XTND4K100TPC2",
-    "name": "HDANYWHERE XTND 4K 100 TPC",
+    "name": "HDANYWHERE XTND 4K (100) TPC",
     "brand": "HDANYWHERE",
     "manufacturer": "HDANYWHERE",
     "family": "XTND",
     "category": "Extender",
-    "subcategory": "HDMI extender distribution kit",
+    "subcategory": "HDBaseT 2.0 HDMI extender",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
-    "summary": "Long-range XTND package advertised for four displays over a single source path.",
+    "sourceTier": "official-product-page",
+    "summary": "Point-to-point HDBaseT 2.0 HDMI extender with TPC compression, one remote display path and one local HDMI mirror output, 18G 4K HDR up to 100m, two-way IR and RS-232.",
     "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
     "evidenceSource": "https://store.hda.systems/products/xtnd4k1002tpc",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "kit",
-    "transport": "HDMI over CAT",
+    "transport": "HDBaseT 2.0 over Cat6",
     "technology": "EXTENDER",
-    "topology": "splitter/one-to-many",
+    "topology": "point-to-point",
     "directionality": "unidirectional",
     "inputs": [
       {
@@ -18954,44 +18991,55 @@
     ],
     "outputs": [
       {
-        "type": "HDMI displays",
-        "count": 4
+        "type": "HDMI remote",
+        "count": 1
+      },
+      {
+        "type": "HDMI mirror",
+        "count": 1
       }
     ],
     "control": [
-      "IR"
+      "IR",
+      "RS-232"
     ],
     "audio": [],
     "features": [
       "100m 4K",
+      "18Gbps",
+      "HDR",
       "TPC",
+      "HDBaseT 2.0",
       "two-way IR",
-      "complete package",
-      "local mirror"
+      "RS-232",
+      "local HDMI mirror"
     ],
     "video": {
+      "hdbaset": "HDBaseT 2.0",
       "maxResolution": "4K60"
     },
-    "matrixInputs": 0,
-    "routedInputs": 0,
-    "routedInputCount": 0,
-    "matrixOutputs": 0,
-    "routedOutputs": 0,
-    "routedOutputCount": 0,
-    "physicalOutputs": 1,
+    "matrixInputs": 1,
+    "routedInputs": 1,
+    "routedInputCount": 1,
+    "matrixOutputs": 1,
+    "routedOutputs": 1,
+    "routedOutputCount": 1,
+    "physicalOutputs": 2,
     "mirroredOutputs": 1,
-    "ioEvidenceStatus": "derived",
-    "matrixSizeEvidence": "Official HDA library advertises four displays and a mirror output; connector topology requires datasheet verification",
+    "ioEvidenceStatus": "documented",
+    "matrixSizeEvidence": "Official HDA product page documents one remote display path plus one local HDMI mirror output on the transmitter",
     "quoteSafety": "comparison-only-verify",
     "specs": {
-      "advertised_displays": 4,
+      "advertised_displays": 2,
+      "routed_remote_outputs": 1,
+      "local_hdmi_mirrors": 1,
       "independent_routes": 1
     },
     "aliases": [],
-    "knownLimitations": "All advertised displays share one input; the public library summary does not expose the exact TX/RX connector split, so included receiver quantity needs datasheet confirmation.",
-    "closestWyrestormArchitecture": "Long-range mirrored HDMI distribution",
-    "closestWyrestormSkuOrFamily": "EXP-SP-0104-H2 / EX-100-G2",
-    "notes": "Manufacturer lists the 100m TPC kit and mirror output. The library display total does not establish connector or receiver quantities.",
+    "knownLimitations": "Official page confirms HDBaseT 2.0 with TPC and a local HDMI mirror output on the transmitter sharing the single source path. Page does not state receiver quantity/model or display compatibility; confirm receiver inclusion/model and display compatibility before quoting.",
+    "closestWyrestormArchitecture": "Long-range HDBaseT HDMI extension",
+    "closestWyrestormSkuOrFamily": "EX-40-KVM-5K / EX-100-G2",
+    "notes": "Official HDA product page describes a point-to-point HDBaseT 2.0 extender with TPC, one remote display path and one local HDMI mirror output on the transmitter, 100m 18G 4K HDR, two-way IR and RS-232; receiver quantity/model is not stated.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },
@@ -19069,23 +19117,23 @@
   {
     "sku": "XTND4K40ARCTPC",
     "model": "XTND4K40ARCTPC",
-    "name": "HDANYWHERE XTND 4K 40 ARC + TPC",
+    "name": "HDANYWHERE XTND 4K (40) ARC + TPC",
     "brand": "HDANYWHERE",
     "manufacturer": "HDANYWHERE",
     "family": "XTND",
     "category": "Extender",
-    "subcategory": "HDMI ARC extender",
+    "subcategory": "HDBaseT ARC extender kit",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
-    "summary": "Complete 40m transmitter/receiver kit with a local HDMI mirror and ARC return for soundbar-oriented installations.",
+    "sourceTier": "official-product-page",
+    "summary": "40m HDBaseT extender kit with TPC compression, 4K HDR video to the TV, ARC audio return and CEC control over one Cat6 cable.",
     "sourceUrl": "https://store.hda.systems/products/xtnd4k40arctpc",
     "evidenceSource": "https://store.hda.systems/products/xtnd4k40arctpc",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "kit",
-    "transport": "HDMI over CAT",
+    "transport": "HDBaseT over Cat6",
     "technology": "EXTENDER",
     "topology": "point-to-point",
     "directionality": "bidirectional",
@@ -19097,30 +19145,30 @@
     ],
     "outputs": [
       {
-        "type": "HDMI remote",
-        "count": 1
-      },
-      {
-        "type": "HDMI mirror",
+        "type": "HDMI",
         "count": 1
       }
     ],
     "control": [
-      "IR"
+      "CEC"
     ],
     "audio": [
       "ARC"
     ],
     "features": [
       "40m 4K",
-      "70m 1080p",
+      "18Gbps",
+      "HDR",
+      "HDBaseT",
       "TPC",
-      "complete TX/RX package",
-      "24V 1A PSU",
-      "20W system draw"
+      "ARC",
+      "CEC",
+      "bi-directional control"
     ],
     "video": {
-      "maxResolution": "4K60"
+      "maxResolution": "4K60",
+      "hdr": true,
+      "bandwidthGbps": 18
     },
     "matrixInputs": 1,
     "routedInputs": 1,
@@ -19128,21 +19176,24 @@
     "matrixOutputs": 1,
     "routedOutputs": 1,
     "routedOutputCount": 1,
-    "physicalOutputs": 2,
-    "mirroredOutputs": 1,
+    "physicalOutputs": 1,
+    "mirroredOutputs": 0,
     "ioEvidenceStatus": "documented",
-    "matrixSizeEvidence": "Official HDA library documents one remote display plus mirror output",
+    "matrixSizeEvidence": "Official HDA product page documents one remote HDMI path at 40m with ARC/CEC; no mirror output",
     "quoteSafety": "comparison-only-verify",
     "specs": {
-      "included_transmitters": 1,
-      "included_receivers": 1,
-      "routed_paths": 1
+      "routed_paths": 1,
+      "video": {
+        "maxResolution": "4K60",
+        "hdr": true,
+        "bandwidthGbps": 18
+      }
     },
     "aliases": [],
-    "knownLimitations": "TPC is proprietary compression rather than HDBaseT; local and remote HDMI connectors carry one mirrored source path.",
+    "knownLimitations": "Uses HDBaseT with TPC compression; no local HDMI mirror output is described on the product page. The page confirms ARC, CEC and bi-directional control; confirm ARC and control compatibility with the specific AV receiver before quoting.",
     "closestWyrestormArchitecture": "Point-to-point HDMI ARC extension",
     "closestWyrestormSkuOrFamily": "EX-40-H2-ARC",
-    "notes": "Complete 40m 4K kit with mirror output and ARC for soundbar installations.",
+    "notes": "Official HDA product page confirms a 40m HDBaseT extender with 18G 4K HDR video, ARC, CEC and bi-directional control over Cat6; TPC is in the product name and tags, and no local mirror output is described.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },
@@ -19157,12 +19208,12 @@
     "subcategory": "HDMI extender",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
+    "sourceTier": "official-product-page",
     "summary": "40m 4K HDMI extender kit with local mirror output and two-way IR.",
     "sourceUrl": "https://store.hda.systems/products/4k40tpc",
     "evidenceSource": "https://store.hda.systems/products/4k40tpc",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-19",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "kit",
     "transport": "HDMI over CAT",
@@ -19220,7 +19271,7 @@
   {
     "sku": "XTNDA100EARC",
     "model": "XTNDA100EARC",
-    "name": "HDANYWHERE XTND Audio 100 eARC",
+    "name": "HDANYWHERE XTND Audio (100) eARC",
     "brand": "HDANYWHERE",
     "manufacturer": "HDANYWHERE",
     "family": "XTND Audio",
@@ -19228,18 +19279,18 @@
     "subcategory": "eARC audio extender",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
-    "summary": "Dedicated eARC transport kit carrying multichannel television audio over CAT cable up to 100m.",
+    "sourceTier": "official-product-page",
+    "summary": "Dedicated eARC audio extender kit carrying TV audio from stereo up to full surround and Dolby Atmos with CEC over Cat6 up to 100m; 5V 1A power.",
     "sourceUrl": "https://store.hda.systems/products/xtnd-audio-100-earc",
     "evidenceSource": "https://store.hda.systems/products/xtnd-audio-100-earc",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "kit",
-    "transport": "Audio over CAT",
+    "transport": "Audio over Cat6",
     "technology": "AUDIO_EXTENSION",
     "topology": "point-to-point",
-    "directionality": "bidirectional",
+    "directionality": "unidirectional",
     "inputs": [
       {
         "type": "HDMI eARC",
@@ -19252,15 +19303,22 @@
         "count": 1
       }
     ],
-    "control": [],
+    "control": [
+      "CEC"
+    ],
     "audio": [
       "eARC",
-      "multichannel audio"
+      "Dolby Atmos",
+      "full surround audio"
     ],
     "features": [
       "100m",
-      "CAT5",
-      "complete TX/RX package"
+      "Cat6",
+      "eARC",
+      "CEC",
+      "full surround audio",
+      "Dolby Atmos",
+      "5V 1A"
     ],
     "video": {
       "maxResolution": "audio-only"
@@ -19274,40 +19332,39 @@
     "physicalOutputs": 1,
     "mirroredOutputs": 0,
     "ioEvidenceStatus": "documented",
-    "matrixSizeEvidence": "Official HDA library documents a complete 100m eARC link",
+    "matrixSizeEvidence": "Official HDA product page documents a 100m eARC link from TV transmitter to AV receiver over Cat6",
     "quoteSafety": "comparison-only-verify",
     "specs": {
-      "included_transmitters": 1,
-      "included_receivers": 1
+      "power": "5V 1A"
     },
     "aliases": [],
-    "knownLimitations": "Audio-only eARC link; not an HDMI video extender and endpoint power details require datasheet confirmation.",
+    "knownLimitations": "Audio-only eARC link from TV to AV receiver; not an HDMI video extender. Page states full surround formats with no format restrictions; confirm the connected TV and AV receiver support the required eARC format. Uses Cat6 up to 100m; confirm cable run and 5V 1A power provision.",
     "closestWyrestormArchitecture": "eARC audio extension",
-    "closestWyrestormSkuOrFamily": "Audio return extension requires a project-specific design",
-    "notes": "Manufacturer lists CAT-based multichannel eARC transport for long links.",
+    "closestWyrestormSkuOrFamily": "EXA-100-EARC",
+    "notes": "Official HDA product page confirms eARC audio from the TV to a remote AV receiver over a single Cat6 cable up to 100m, full surround formats including Dolby Atmos with no format restrictions, CEC volume/power control and 5V 1A power; box contents are not stated.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },
   {
     "sku": "XTNDA300",
     "model": "XTNDA300",
-    "name": "HDANYWHERE XTND Audio 300",
+    "name": "HDANYWHERE XTND Audio (300)",
     "brand": "HDANYWHERE",
     "manufacturer": "HDANYWHERE",
     "family": "XTND Audio",
     "category": "Audio Extender",
-    "subcategory": "Digital and analogue audio extender",
+    "subcategory": "Stereo audio extender",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "official-product-library",
-    "summary": "Point-to-point digital and analogue audio extension kit for links up to 300m.",
+    "sourceTier": "official-product-page",
+    "summary": "Point-to-point stereo audio extender over Cat6 using optical digital or RCA analogue connections; analogue mode runs up to 300m while higher-fidelity digital mode runs slightly shorter.",
     "sourceUrl": "https://store.hda.systems/products/xtnda300",
     "evidenceSource": "https://store.hda.systems/products/xtnda300",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "lastReviewed": "2026-12-20",
+    "reviewer": "Wingman evidence review",
     "confidence": "medium",
     "role": "kit",
-    "transport": "Audio over CAT",
+    "transport": "Audio over Cat6",
     "technology": "AUDIO_EXTENSION",
     "topology": "point-to-point",
     "directionality": "unidirectional",
@@ -19325,13 +19382,17 @@
     ],
     "control": [],
     "audio": [
-      "digital audio",
-      "analogue audio"
+      "stereo audio",
+      "optical digital",
+      "RCA analogue"
     ],
     "features": [
-      "300m",
-      "PoC",
-      "complete TX/RX package"
+      "300m analogue mode",
+      "shorter digital high-quality mode",
+      "stereo audio",
+      "Cat6",
+      "optical digital",
+      "RCA analogue"
     ],
     "video": {
       "maxResolution": "audio-only"
@@ -19344,18 +19405,19 @@
     "routedOutputCount": 1,
     "physicalOutputs": 1,
     "mirroredOutputs": 0,
-    "ioEvidenceStatus": "documented",
-    "matrixSizeEvidence": "Official HDA library documents 300m complete package",
+    "ioEvidenceStatus": "derived",
+    "matrixSizeEvidence": "Official HDA product page documents stereo audio over Cat6 and 300m analogue distance; spec table also lists stray 100m and 4K fields and TX/RX quantity is not stated",
     "quoteSafety": "comparison-only-verify",
     "specs": {
-      "included_transmitters": 1,
-      "included_receivers": 1
+      "distance_analogue_m": 300,
+      "distance_digital_mode": "shorter than analogue mode",
+      "note": "PoC and TX/RX package quantity not stated"
     },
     "aliases": [],
-    "knownLimitations": "Audio-only product; exact simultaneous connector behaviour and supported formats require datasheet confirmation.",
+    "knownLimitations": "300m applies to analogue mode; higher-fidelity optical digital mode runs shorter. Official page title and short description give 300m/948ft and the spec table gives 300m/984ft, and lists stray 'Cable Type 4K' and 'Length 100m' fields; confirm cable type and per-mode distance limits with HDA. Product page does not confirm PoC, TX/RX quantity or included accessories; verify before quoting.",
     "closestWyrestormArchitecture": "Audio extension",
-    "closestWyrestormSkuOrFamily": "Audio return extension requires a project-specific design",
-    "notes": "Manufacturer lists a 300m digital and analogue audio extension kit.",
+    "closestWyrestormSkuOrFamily": "No direct 300m analogue/digital stereo audio equivalent listed; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender.",
+    "notes": "Official HDA product page confirms stereo audio over Cat6 via optical digital or RCA analogue connections, up to 300m in analogue mode and a shorter higher-fidelity digital mode. Page title and short description state 300m/948ft while the spec table states 300m/984ft and also lists stray 'Cable Type 4K' and 'Length 100m' fields; PoC and TX/RX package are not stated.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
   },
