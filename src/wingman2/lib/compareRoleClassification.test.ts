@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { classifyCompareTransport } from "./compareRoleClassification";
+import {
+  classesCompatible,
+  classifyCompareTransport,
+  compareDomainsCompatible,
+  normaliseRoleLabel,
+  roleLabelsCompatible,
+  rolesCompatible,
+} from "./compareRoleClassification";
 
 describe("classifyCompareTransport", () => {
   it("classifies catalogue rows through proprietary, DTP and transport rules", () => {
@@ -123,5 +130,32 @@ describe("classifyCompareTransport", () => {
     for (const [profile, expected] of profileCases) {
       expect(classifyCompareTransport(profile, "profile")).toBe(expected);
     }
+  });
+});
+
+describe("shared class and role compatibility", () => {
+  it("uses the main compare class rules for profile domains", () => {
+    expect(compareDomainsCompatible("PRESENTATION", "WIRELESS_PRESENTATION")).toBe(true);
+    expect(compareDomainsCompatible("UC_SOUNDBAR", "PRESENTATION")).toBe(true);
+    expect(compareDomainsCompatible("AUDIO_EXTENSION", "HDBASET")).toBe(true);
+    expect(compareDomainsCompatible("audio_extension", "USB_EXTENSION")).toBe(true);
+    expect(compareDomainsCompatible("HDBASET", "EXTENDER")).toBe(true);
+    expect(compareDomainsCompatible("VIDEO_WALL", "AVOIP")).toBe(true);
+    expect(compareDomainsCompatible("AVOIP", "VIDEO_WALL")).toBe(false);
+    expect(classesCompatible("VIDEO_WALL", "AVOIP")).toBe(true);
+    expect(classesCompatible("AVOIP", "VIDEO_WALL")).toBe(false);
+    expect(compareDomainsCompatible("CONTROL", "AVOIP")).toBe(false);
+    expect(compareDomainsCompatible("UNKNOWN", "UNKNOWN")).toBe(false);
+  });
+
+  it("shares role aliases and keeps the spec-engine role guards", () => {
+    expect(normaliseRoleLabel("Transmitter")).toBe("encoder");
+    expect(roleLabelsCompatible("wireless presentation", "Room presentation and source switching core")).toBe(true);
+    expect(roleLabelsCompatible("transmitter", "Encoder")).toBe(true);
+    expect(roleLabelsCompatible("transmitter", "receiver")).toBe(false);
+    expect(rolesCompatible("switcher", "matrix")).toEqual({ ok: true, note: "Matrix architecture covers switcher role" });
+    expect(rolesCompatible("transmitter", "transceiver")).toEqual({ ok: true });
+    expect(rolesCompatible("extender-kit", "transmitter")).toEqual({ ok: false, note: "Kit vs single endpoint" });
+    expect(rolesCompatible("unknown", "transmitter")).toEqual({ ok: false, note: "Role unverified" });
   });
 });

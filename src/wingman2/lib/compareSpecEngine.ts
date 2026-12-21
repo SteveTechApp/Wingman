@@ -43,7 +43,7 @@ import {
   uniq,
 } from "./compareSpecShared";
 import {
-  CLASS_COMPATIBILITY,
+  classesCompatible,
   classFromText,
   roleFromText,
   rolesCompatible,
@@ -917,9 +917,7 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
 function detectBlockers(competitor: SpecSheet, ws: SpecSheet): string[] {
   const blockers: string[] = [];
 
-  const compatible = CLASS_COMPATIBILITY[competitor.specClass] ?? [];
-  const classOk =
-    competitor.specClass !== "UNKNOWN" && compatible.includes(ws.specClass);
+  const classOk = classesCompatible(competitor.specClass, ws.specClass);
   if (!classOk) {
     blockers.push(`Technology class mismatch: ${competitor.specClass} vs ${ws.specClass}`);
   }
@@ -1039,7 +1037,7 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     const blockers = detectBlockers(competitor, ws);
     if (blockers.length > 0) {
       // Only surface rejects that were at least in the right technology class.
-      if ((CLASS_COMPATIBILITY[competitor.specClass] ?? []).includes(ws.specClass)) {
+      if (classesCompatible(competitor.specClass, ws.specClass)) {
         rejected.push({ sku: ws.sku, name: ws.name, blockers });
       }
       continue;

@@ -97,8 +97,8 @@ const FREE_TEXT_CLASSIFICATION: Record<string, { domain: string; role: string; t
   CONTROL: { domain: "CONTROL", role: "controller", transport: "Control" },
 };
 
-// Precise endpoint roles detected from free text that the classifier's
-// ROLE_EQUIVALENTS table already understands; anything else falls back to the
+// Precise endpoint roles detected from free text that the shared compare role
+// classification table already understands; anything else falls back to the
 // technology-class default role.
 const FREE_TEXT_ENDPOINT_ROLES = new Set(["encoder", "decoder", "transceiver", "transmitter", "receiver", "matrix", "processor", "controller"]);
 

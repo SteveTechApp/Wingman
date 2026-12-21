@@ -1,10 +1,11 @@
 /**
  * Shared role, catalogue-category and transport classification for Compare.
  *
- * The spec engine, governed decision snapshot and decision copy helpers all
- * classify the same competitor evidence. Keeping the spec class, role,
- * declared catalogue-category, endpoint-role and transport-class rules here
- * gives those callers one source instead of drifting copies.
+ * The spec engine, competitor decision classifier, governed decision snapshot
+ * and decision copy helpers all classify the same competitor evidence. Keeping
+ * the spec class, role, declared catalogue-category, endpoint-role and
+ * transport-class rules here gives those callers one source instead of drifting
+ * copies.
  */
 
 import type { CompareEndpointRole, CompareTransportClass } from "./competitorMatchDecisionLedger";
@@ -230,6 +231,125 @@ export const CLASS_COMPATIBILITY: Record<SpecClass, SpecClass[]> = {
   UNKNOWN: [],
 };
 
+export function classesCompatible(competitor: SpecClass, ws: SpecClass): boolean {
+  if (competitor === "UNKNOWN" || ws === "UNKNOWN") return false;
+  return (CLASS_COMPATIBILITY[competitor] ?? []).includes(ws);
+}
+
+// Domain labels used by competitor and WyreStorm compare profiles resolve to
+// the same spec classes the main compare engine uses. Keeping the compatibility
+// check here means both engines apply one class/role rule set.
+const DOMAIN_SPEC_CLASS: Record<string, SpecClass> = {
+  avoip: "AVOIP",
+  hdbaset: "HDBASET",
+  matrix: "MATRIX",
+  distribution: "DISTRIBUTION",
+  presentation: "PRESENTATION",
+  uc: "PRESENTATION",
+  uc_soundbar: "PRESENTATION",
+  video_wall: "VIDEO_WALL",
+  multiview: "MULTIVIEW",
+  wireless_presentation: "WIRELESS_PRESENTATION",
+  wireless_casting: "WIRELESS_PRESENTATION",
+  extender: "EXTENDER",
+  "kvm extender": "EXTENDER",
+  audio_extension: "EXTENDER",
+  usb_extension: "USB_EXTENSION",
+  audio: "AUDIO",
+  control: "CONTROL",
+  camera: "CAMERA",
+  ndi_camera: "CAMERA",
+  ptz_camera: "CAMERA",
+};
+
+const AUDIO_EXTENSION_PEER_DOMAINS = new Set(["extender", "hdbaset", "kvm extender", "usb_extension"]);
+
+export function compareDomainsCompatible(competitorDomain: unknown, wyrestormDomain: unknown): boolean {
+  const a = lower(competitorDomain);
+  const b = lower(wyrestormDomain);
+  if (!a || !b || a === "unknown" || b === "unknown") return false;
+  if (a === b) return true;
+  if (
+    (a === "audio_extension" && AUDIO_EXTENSION_PEER_DOMAINS.has(b)) ||
+    (b === "audio_extension" && AUDIO_EXTENSION_PEER_DOMAINS.has(a))
+  ) return true;
+  const left = DOMAIN_SPEC_CLASS[a];
+  const right = DOMAIN_SPEC_CLASS[b];
+  if (!left || !right) return false;
+  return classesCompatible(left, right);
+}
+
+// Role labels used by competitor and WyreStorm compare profiles. Aliases are
+// grouped so both compare engines treat the same jobs as compatible.
+const ROLE_EQUIVALENTS: Record<string, string[]> = {
+  encoder: ["transmitter", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
+  decoder: ["receiver", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
+  transmitter: ["encoder", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
+  receiver: ["decoder", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
+  "extender kit": ["extender", "tx/rx extender kit", "tx/rx extender", "tx rx extender kit", "tx/rx kit", "point-to-point extension", "point to point extension", "hdbt extender", "hdbaset extender", "kvm extender", "usb extender", "av extender", "audio extender"],
+  transceiver: ["encoder", "decoder", "transmitter", "receiver", "encoder/decoder", "trx"],
+  matrix: ["matrix switcher"],
+  "distribution amplifier": ["splitter", "hdmi splitter", "distribution amp"],
+  controller: ["control processor", "control module"],
+  // Wireless presentation products (Barco ClickShare, Extron ShareLink, Kramer
+  // VIA, Blustream WMF...) resolve with a "wireless presentation" role while
+  // WyreStorm's governed role for the SW-* family is "Room presentation and
+  // source switching core". All of them describe the same room-presentation
+  // job, so treat them as one role rather than blocking every wireless
+  // comparison with a false role mismatch.
+  "presentation switcher": [
+    "presentation scaler",
+    "room switcher",
+    "collaboration switcher",
+    "wireless presentation",
+    "wireless collaboration",
+    "wireless casting",
+    // The Apollo casting dongle (APO-DG2) is the wireless-presentation
+    // endpoint itself - a competitor described as a wireless casting dongle
+    // (e.g. ClickShare Button, ScreenBeam) must not be blocked as a role
+    // mismatch against the presentation-switcher lane.
+    "wireless casting dongle",
+    "wireless presentation dongle",
+    "casting dongle",
+    "room presentation and source switching core",
+  ],
+  "video bar": [
+    "room appliance",
+    "conferencing bar",
+    "conference bar",
+    "usb conferencing",
+    "conference bar / usb conferencing",
+    "uc soundbar",
+    "uc room product",
+    "uc room endpoint",
+  ],
+  "video wall processor": ["wall processor", "videowall processor"],
+  "multiview processor": ["windowing processor", "multi-view processor"],
+};
+
+export function normaliseRoleLabel(value: unknown): string {
+  const role = lower(value);
+
+  for (const [canonical, equivalents] of Object.entries(ROLE_EQUIVALENTS)) {
+    if (role === canonical || equivalents.includes(role)) return canonical;
+  }
+
+  return role;
+}
+
+export function roleLabelsCompatible(a: unknown, b: unknown): boolean {
+  const left = normaliseRoleLabel(a);
+  const right = normaliseRoleLabel(b);
+
+  if (!left || !right) return false;
+  if (left === right) return true;
+
+  const leftEquivalents = ROLE_EQUIVALENTS[left] ?? [];
+  const rightEquivalents = ROLE_EQUIVALENTS[right] ?? [];
+
+  return leftEquivalents.includes(right) || rightEquivalents.includes(left);
+}
+
 const SEGREGATED_CAMERA_ROLES = new Set<SpecRole>(["webcam", "camera-bridge", "video-bar"]);
 
 export function rolesCompatible(
@@ -238,10 +358,6 @@ export function rolesCompatible(
 ): { ok: boolean; note?: string } {
   if (competitor === "unknown" || ws === "unknown") return { ok: false, note: "Role unverified" };
   if (competitor === ws) return { ok: true };
-  if (competitor === "transceiver" && (ws === "transmitter" || ws === "receiver")) {
-    return { ok: true, note: "Competitor transceiver maps to a WyreStorm TX + RX pair — quote both directions." };
-  }
-  if ((competitor === "transmitter" || competitor === "receiver") && ws === "transceiver") return { ok: true };
   if (competitor === "extender-kit" && ws === "transmitter") {
     return { ok: false, note: "Kit vs single endpoint" };
   }
@@ -251,7 +367,11 @@ export function rolesCompatible(
   }
   if (competitor === "ptz-camera" || ws === "ptz-camera") return { ok: false };
   if (SEGREGATED_CAMERA_ROLES.has(competitor) || SEGREGATED_CAMERA_ROLES.has(ws)) return { ok: false };
-  return { ok: false };
+  if (!roleLabelsCompatible(competitor, ws)) return { ok: false };
+  if (competitor === "transceiver" && (ws === "transmitter" || ws === "receiver")) {
+    return { ok: true, note: "Competitor transceiver maps to a WyreStorm TX + RX pair — quote both directions." };
+  }
+  return { ok: true };
 }
 
 /* ----------------------------------------------------- endpoint role rules */

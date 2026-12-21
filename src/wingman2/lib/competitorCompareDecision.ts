@@ -3,144 +3,37 @@ import { COMPARE_VERDICT_THRESHOLDS, buildRaiseVerdict, calibratedBaseConfidence
 import { resolutionRank } from "./compareResolution";
 import { hdbasetSimilarityNoteForPair } from "./compareTransportSimilarity";
 import { deriveSystemRequirements } from "./systemDependencies";
-import type { ProductTechnologyProfile } from "../types/technologyProfile";
-import type { CompareSpecFacts } from "./compareSpecFacts";
 import {
   audioOnlyRelationshipNotes,
   competitorProfileIsAudioOnly,
   wyrestormProfileIsAudioOnly,
 } from "./compareAudioOnly";
-export type CompareDecisionOutcome = "GOOD MATCH" | "PARTIAL MATCH" | "NO MATCH" | "VERIFY";
+import {
+  compareDomainsCompatible,
+  normaliseRoleLabel,
+  roleLabelsCompatible,
+} from "./compareRoleClassification";
+import type {
+  CompareDecisionInput,
+  CompareDecisionOutcome,
+  CompareDecisionProfile,
+  CompareDecisionResult,
+  CompareRequirementAssessment,
+  CompareRequirementStatus,
+  CompareRequirementTier,
+  CompareSpecFacts,
+} from "./competitorCompareDecisionTypes";
 
-export type CompareRequirementTier = "necessary" | "conditional" | "beneficial";
-export type CompareRequirementStatus = "meets" | "exceeds" | "fails" | "unknown" | "not-applicable";
-
-export type CompareRequirementAssessment = {
-  key: string;
-  label: string;
-  tier: CompareRequirementTier;
-  status: CompareRequirementStatus;
-  competitorValue: string;
-  wyrestormValue: string;
-  evidence: string;
-};
-
-export type { CompareSpecFacts } from "./compareSpecFacts";
-
-export type CompareDecisionProfile = {
-  sku?: string;
-  title?: string;
-  domain?: string;
-  role?: string;
-  transport?: string;
-  technology?: ProductTechnologyProfile;
-  inputCount?: number;
-  outputCount?: number;
-  maxResolution?: string;
-  audioOnly?: boolean;
-  chroma?: string;
-  latency?: string;
-  features?: Record<string, boolean | undefined>;
-  specs?: CompareSpecFacts;
-  sourceUrl?: string;
-  sourceTier?: "verified-profile" | "official-structured" | "text-inferred" | "missing";
-  sourceLabel?: string;
-  profileEvidence?: string[];
-  profileWarnings?: string[];
-  specTier?: string;
-  readiness?: string;
-  /**
-   * Whether this product operates on its own. `false` means it is one component
-   * of a larger system - see `systemRequirements` for what else is needed. Used
-   * to stop a single SKU being positioned as a one-box replacement for a
-   * competitor's complete system.
-   */
-  standalone?: boolean;
-  systemRequirements?: string[];
-};
-
-export type CompareDecisionInput = {
-  competitor: CompareDecisionProfile;
-  wyrestorm: CompareDecisionProfile;
-  score?: number;
-  evidence?: string[];
-  warnings?: string[];
-};
-
-export type CompareDecisionResult = {
-  outcome: CompareDecisionOutcome;
-  confidence: number;
-  blockers: string[];
-  gaps: string[];
-  matches: string[];
-  verify: string[];
-  summary: string;
-  nextAction: string;
-  /**
-   * Concrete evidence steps that would raise the verdict. Empty for a
-   * GOOD MATCH; names the blocking differences for NO MATCH, and the missing
-   * requirements or tier upgrades for VERIFY/PARTIAL MATCH.
-   */
-  raiseVerdict: string[];
-  /**
-   * What else the WyreStorm candidate needs to operate as a system (empty when
-   * it works standalone). Surfaced so a single component is never presented as a
-   * one-box replacement for a competitor's complete system.
-   */
-  systemRequirements: string[];
-  /** Structured proof used by the UI to separate essentials from advantages. */
-  requirements: CompareRequirementAssessment[];
-  necessaryCoverage: { confirmed: number; total: number; unknown: number; failed: number };
-  evidenceCompleteness: number;
-  solutionType: "direct-equivalent" | "qualified-alternative" | "architecture-alternative" | "insufficient-evidence" | "no-match";
-};
-
-const ROLE_EQUIVALENTS: Record<string, string[]> = {
-  encoder: ["transmitter", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
-  decoder: ["receiver", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
-  transmitter: ["encoder", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
-  receiver: ["decoder", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
-  "extender kit": ["extender", "tx/rx extender kit", "tx/rx extender", "tx rx extender kit", "tx/rx kit", "point-to-point extension", "point to point extension", "hdbt extender", "hdbaset extender", "kvm extender", "usb extender", "av extender", "audio extender"],
-  transceiver: ["encoder", "decoder", "transmitter", "receiver", "encoder/decoder", "trx"],
-  matrix: ["matrix switcher"],
-  "distribution amplifier": ["splitter", "hdmi splitter", "distribution amp"],
-  controller: ["control processor", "control module"],
-  // Wireless presentation products (Barco ClickShare, Extron ShareLink, Kramer
-  // VIA, Blustream WMF...) resolve with a "wireless presentation" role while
-  // WyreStorm's governed role for the SW-* family is "Room presentation and
-  // source switching core". All of them describe the same room-presentation
-  // job, so treat them as one role rather than blocking every wireless
-  // comparison with a false role mismatch.
-  "presentation switcher": [
-    "presentation scaler",
-    "room switcher",
-    "collaboration switcher",
-    "wireless presentation",
-    "wireless collaboration",
-    "wireless casting",
-    // The Apollo casting dongle (APO-DG2) is the wireless-presentation
-    // endpoint itself - a competitor described as a wireless casting dongle
-    // (e.g. ClickShare Button, ScreenBeam) must not be blocked as a role
-    // mismatch against the presentation-switcher lane.
-    "wireless casting dongle",
-    "wireless presentation dongle",
-    "casting dongle",
-    "room presentation and source switching core",
-  ],
-  "video bar": [
-    "room appliance",
-    "conferencing bar",
-    "conference bar",
-    "usb conferencing",
-    "conference bar / usb conferencing",
-    "uc soundbar",
-    "uc room product",
-    "uc room endpoint",
-  ],
-  "video wall processor": ["wall processor", "videowall processor"],
-  "multiview processor": ["windowing processor", "multi-view processor"],
-};
-
+export type {
+  CompareDecisionInput,
+  CompareDecisionOutcome,
+  CompareDecisionProfile,
+  CompareDecisionResult,
+  CompareRequirementAssessment,
+  CompareRequirementStatus,
+  CompareRequirementTier,
+  CompareSpecFacts,
+} from "./competitorCompareDecisionTypes";
 const HARD_FEATURES = [
   "usbRouting",
   "usbC",
@@ -214,55 +107,6 @@ function requirement(
   evidence: string,
 ): CompareRequirementAssessment {
   return { key, label, tier, status, competitorValue, wyrestormValue, evidence };
-}
-
-// Competitor intelligence buckets every meeting-room switcher/scaler under one
-// coarse "PRESENTATION" domain, while WyreStorm's own product classifier
-// (wyrestormCompareProfile.ts's detectDomain) splits that same category into
-// "PRESENTATION" and "WIRELESS_PRESENTATION" depending on whether the
-// candidate also supports wireless casting. A wireless-capable presentation
-// switcher is still a presentation switcher, so treat these two domains as
-// compatible rather than blocking every wireless-capable candidate with a
-// false "technology class mismatch" against a competitor description that
-// was never that granular in the first place.
-const COMPATIBLE_DOMAIN_GROUPS: ReadonlyArray<ReadonlySet<string>> = [
-  new Set(["presentation", "wireless_presentation"]),
-];
-
-function domainsCompatible(competitorDomain: unknown, wyrestormDomain: unknown): boolean {
-  const a = lower(competitorDomain);
-  const b = lower(wyrestormDomain);
-
-  if (a === b) {
-    return true;
-  }
-
-  const extenderDomains = new Set(["extender", "hdbaset", "kvm extender", "usb_extension"]); if ((a === "audio_extension" && extenderDomains.has(b)) || (b === "audio_extension" && extenderDomains.has(a))) return true;
-
-  return COMPATIBLE_DOMAIN_GROUPS.some((group) => group.has(a) && group.has(b));
-}
-
-function normaliseRole(value: unknown): string {
-  const role = lower(value);
-
-  for (const [canonical, equivalents] of Object.entries(ROLE_EQUIVALENTS)) {
-    if (role === canonical || equivalents.includes(role)) return canonical;
-  }
-
-  return role;
-}
-
-function rolesMatch(a: unknown, b: unknown): boolean {
-  const left = normaliseRole(a);
-  const right = normaliseRole(b);
-
-  if (!left || !right) return false;
-  if (left === right) return true;
-
-  const leftEquivalents = ROLE_EQUIVALENTS[left] ?? [];
-  const rightEquivalents = ROLE_EQUIVALENTS[right] ?? [];
-
-  return leftEquivalents.includes(right) || rightEquivalents.includes(left);
 }
 
 function transportTokens(value: unknown): string[] {
@@ -640,10 +484,10 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   );
   const similarProprietaryEndpoint =
     Boolean(similarTransport) &&
-    ["transmitter", "receiver", "encoder", "decoder", "transceiver"].includes(normaliseRole(competitor.role));
+    ["transmitter", "receiver", "encoder", "decoder", "transceiver"].includes(normaliseRoleLabel(competitor.role));
 
   const domainKnown = !isUnknown(competitor.domain) && !isUnknown(wyrestorm.domain);
-  const domainMatches = domainKnown && domainsCompatible(competitor.domain, wyrestorm.domain);
+  const domainMatches = domainKnown && compareDomainsCompatible(competitor.domain, wyrestorm.domain);
 
   if (!domainKnown) {
     addUnique(verify, "Technology class needs verification.");
@@ -654,7 +498,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   }
 
   const roleKnown = !isUnknown(competitor.role) && !isUnknown(wyrestorm.role);
-  const roleMatchesFlag = roleKnown && rolesMatch(competitor.role, wyrestorm.role);
+  const roleMatchesFlag = roleKnown && roleLabelsCompatible(competitor.role, wyrestorm.role);
 
   if (!roleKnown) {
     addUnique(verify, "Product role needs verification.");
@@ -762,7 +606,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   // false gaps. Counts are compared for matrices/switchers, where they matter.
   const endpointRoles = new Set(["encoder", "decoder", "transceiver", "transmitter", "receiver"]);
   const endpointComparison =
-    endpointRoles.has(normaliseRole(competitor.role)) || endpointRoles.has(normaliseRole(wyrestorm.role));
+    endpointRoles.has(normaliseRoleLabel(competitor.role)) || endpointRoles.has(normaliseRoleLabel(wyrestorm.role));
 
   // A distribution amplifier / splitter is defined by its output fan-out, so an
   // over-sized unit (more outputs than required) is a right-sizing gap, not a
