@@ -64,17 +64,23 @@ function testPattern(pattern: string | undefined, value: string): boolean {
   return new RegExp(pattern, "i").test(value);
 }
 
+function skuVariants(input: TechnologyNormalisationInput): string[] {
+  const raw = String(input.sku || input.model || "").trim();
+  if (!raw) return [""];
+  const spaced = raw.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  return spaced && spaced !== raw ? [raw, spaced] : [raw];
+}
+
 function matchesRule(
   rule: RegistryRule,
   input: TechnologyNormalisationInput,
   blob: string,
 ): boolean {
   const manufacturer = String(input.manufacturer || "").trim();
-  const sku = String(input.sku || input.model || "").trim();
 
   return (
     testPattern(rule.manufacturerPattern, manufacturer) &&
-    testPattern(rule.skuPattern, sku) &&
+    skuVariants(input).some((sku) => testPattern(rule.skuPattern, sku)) &&
     testPattern(rule.textPattern, blob)
   );
 }

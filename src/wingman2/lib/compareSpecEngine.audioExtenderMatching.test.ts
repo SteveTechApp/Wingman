@@ -149,6 +149,47 @@ describe("spec-engine ARC and audio extender matching", () => {
     expect(result.matches.every((match) => match.sheet.audioOnly !== true)).toBe(true);
   });
 
+  it("keeps proprietary Extron DTP out of HDBaseT matches", async () => {
+    const competitor = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP2 R 211")!);
+    expect(competitor.transport).toBe("dtp");
+    expect(competitor.transportLabel).toBe("Extron DTP (proprietary)");
+
+    const compatible = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP3 T 202")!);
+    expect(compatible.transport).toBe("hdbaset");
+
+    const hyphenatedCompatible = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP3-T-203")!);
+    expect(hyphenatedCompatible.transport).toBe("hdbaset");
+
+    const proprietaryTransmitter = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP2 T 211")!);
+    expect(proprietaryTransmitter.transport).toBe("dtp");
+
+    const result = await runSpecShowdown("Extron", "DTP2 R 211");
+    expectFound(result);
+    expect(result.matches.every((match) => match.sheet.sku !== "EX-100-KVM-H2")).toBe(true);
+    expect(result.matches.every((match) => match.decision === "architecture-alternative")).toBe(true);
+    expect(result.matches[0].verdicts.find((verdict) => verdict.field === "transport")).toMatchObject({
+      competitorValue: "Extron DTP (proprietary)",
+      verdict: "gap",
+    });
+  });
+
+  it("parses decimal bandwidth values from WyreStorm profiles", async () => {
+    const entries = await loadWyrestormIndex();
+    const ex3 = normalizeWyrestorm(entries.find((entry) => entry.sku === "EX3-100-EARC")!);
+    expect(ex3.bandwidthGbps).toBe(10.2);
+
+    const extron = findCompetitorCatalogEntry("Extron", "DA2 HD 8K L");
+    expect(extron).toBeTruthy();
+    expect(normalizeCompetitor(extron!).bandwidthGbps).toBe(40.1);
+
+    const result = await runSpecShowdown("HDANYWHERE", "XTND4K100EARCUSB");
+    expectFound(result);
+    expect(result.matches[0].sheet.sku).toBe("EX3-100-EARC");
+    expect(result.matches[0].verdicts.find((verdict) => verdict.field === "bandwidth")).toMatchObject({
+      wyrestormValue: "10.2 Gbps",
+    });
+  });
+
   it("marks an audio-only candidate as a video gap when the competitor resolution is unknown", async () => {
     const entries = await loadWyrestormIndex();
     const exa = normalizeWyrestorm(entries.find((entry) => entry.sku === "EXA-100-EARC")!);
@@ -160,6 +201,66 @@ describe("spec-engine ARC and audio extender matching", () => {
 
     expect(buildFieldVerdicts(competitor, exa).find((verdict) => verdict.field === "resolution"))
       .toMatchObject({ verdict: "gap", note: "Audio-only extender does not carry video." });
+  });
+
+  it("normalizes complete extender sets as extender-kit instead of receiver-only endpoints", async () => {
+    const entries = await loadWyrestormIndex();
+    const sheetFor = (sku: string) => normalizeWyrestorm(entries.find((entry) => entry.sku === sku)!);
+    expect(sheetFor("EX-40-H2-ARC").role).toBe("extender-kit");
+    expect(sheetFor("EX-100-G2").role).toBe("extender-kit");
+    expect(sheetFor("EX-35-H2").role).toBe("extender-kit");
+    expect(sheetFor("EX3-100-EARC").role).toBe("extender-kit");
+    expect(sheetFor("EXA-100-EARC").role).toBe("extender-kit");
+    expect(sheetFor("EX-100-KVM-H2").role).toBe("extender-kit");
+    expect(sheetFor("EX-100-KVM-8K").role).toBe("extender-kit");
+    expect(sheetFor("RX-700").role).toBe("receiver");
+    expect(sheetFor("TX-35-IW").role).toBe("transmitter");
+    expect(sheetFor("CAB-IR-LINK").role).not.toBe("extender-kit");
+
+    const receiverWithPairedPartnerMention = normalizeWyrestorm({
+      sku: "RX-TEST",
+      name: "HDBaseT Receiver with Extension Loop",
+      summary: "HDBaseT receiver; pairs with a transmitter over one Cat6 cable.",
+      productRole: "endpoint-hardware",
+      classificationPath: ["Extension", "HDBaseT extender", "Receiver", "Signal extension endpoint"],
+      hardwareType: "Extender / HDBaseT",
+    });
+    expect(receiverWithPairedPartnerMention.role).toBe("receiver");
+  });
+
+  it("does not reject complete extender sets as receiver-only in non-ARC comparisons", async () => {
+    const result = await runSpecShowdown("HDANYWHERE", "XTND4K40TPC");
+    expectFound(result);
+    expect(result.matches.every((match) => match.sheet.role === "extender-kit")).toBe(true);
+    const roleRejects = result.rejected.filter(
+      (entry) =>
+        ["EX-40-H2-ARC", "EX-100-G2"].includes(entry.sku) &&
+        entry.blockers.some((blocker) => blocker.startsWith("Role mismatch")),
+    );
+    expect(roleRejects).toEqual([]);
+  });
+
+  it.each([
+    ["XTND2K150", "EX-100-KVM-H2", "architecture-alternative"],
+    ["XTND2K30", "EX-100-KVM-H2", "architecture-alternative"],
+    ["XTND4K100TPC2", "EX-100-KVM-H2", "closest-technical-match"],
+    ["XTND4K40TPC", "EX-100-KVM-H2", "architecture-alternative"],
+    ["XTNDA300", "EXA-100-EARC", "closest-technical-match"],
+  ])("rechecks the HDANYWHERE extender match for %s after the role fix", async (sku, expectedSku, expectedDecision) => {
+    const result = await runSpecShowdown("HDANYWHERE", sku);
+    expectFound(result);
+    expect(result.competitor.role).toBe("extender-kit");
+    expect(result.matches[0].decision).toBe(expectedDecision);
+    expect(result.matches[0].sheet.role).toBe("extender-kit");
+    expect(result.matches[0].sheet.sku).toBe(expectedSku);
+  });
+
+  it("offers EX-100-G2 as a valid kit candidate for the 100m HDBaseT extender kits", async () => {
+    const result = await runSpecShowdown("Atlona", "AT-AVA-EX100CE-BP-KIT");
+    expectFound(result);
+    const skus = result.matches.map((match) => match.sheet.sku);
+    expect(skus).toContain("EX-100-G2");
+    expect(result.matches.find((match) => match.sheet.sku === "EX-100-G2")?.sheet.role).toBe("extender-kit");
   });
 
   it("moves an approved ARC extender to the direct eARC candidate for re-review", async () => {

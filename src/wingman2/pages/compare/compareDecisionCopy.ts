@@ -11,6 +11,7 @@ import {
   type CompareTransportClass,
   type CompetitorMatchDecision,
 } from "../../lib/competitorMatchDecisionLedger";
+import { normaliseProductTechnology } from "../../lib/technologyNormalizer";
 import type { CompetitorProfile } from "./compareTypes";
 
 export function governedEndpointRole(profile: CompetitorProfile): CompareEndpointRole {
@@ -30,6 +31,40 @@ export function governedEndpointRole(profile: CompetitorProfile): CompareEndpoin
 }
 
 export function governedTransportClass(profile: CompetitorProfile): CompareTransportClass {
+  const normalized = profile.resolvedSpec?.technology ?? normaliseProductTechnology({
+    manufacturer: profile.brand,
+    sku: profile.sku,
+    productClass: profile.productClass,
+    transport: profile.transport,
+    technology: profile.transport,
+    summary: [profile.rawText, profile.resolvedSpec?.transport].filter(Boolean).join(" "),
+    features: profile.requestedTags,
+    specs: profile.resolvedSpec?.specs,
+    sourceUrl: profile.resolvedSpec?.sourceUrl,
+  });
+  if (normalized.vendorTechnology === "Extron DTP") {
+    if (
+      normalized.canonicalTransport === "HDBaseT" &&
+      normalized.standardRelationship !== "proprietary"
+    ) {
+      return "hdbaset";
+    }
+    const declaredDtp = [
+      profile.brand,
+      profile.sku,
+      profile.productClass,
+      profile.transport,
+      profile.rawText,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    if (
+      normalized.standardRelationship === "proprietary" &&
+      /\bdtp[23]?\b/i.test(declaredDtp)
+    ) {
+      return "dtp";
+    }
+  }
   const transport = [
     profile.transport,
     profile.resolvedSpec?.transport,
@@ -39,8 +74,13 @@ export function governedTransportClass(profile: CompetitorProfile): CompareTrans
     .join(" ")
     .toLowerCase();
 
-  if (/\b10\s*g(?:be|bps)?\b|sdvoe/.test(transport)) return "avoip-10g";
-  if (/\b1\s*g(?:be|bps)?\b|avoip|jpeg[\s-]?xs|h\.?26[45]/.test(transport)) return "avoip-1g";
+  if (
+    normalized.networkClass === "10GbE" ||
+    /\b10\s*g(?:b(?:e|ps)?)?\b|\bsdvoe\b/.test(transport)
+  ) {
+    return "avoip-10g";
+  }
+  if (/\b1\s*g(?:be|bps)?\b|\bavoip\b|jpeg[\s-]?xs|h\.?26[45]/.test(transport)) return "avoip-1g";
   if (/hdbaset|hdbt|tps/.test(transport)) return "hdbaset";
   if (/usb/.test(transport) && /hdmi|video|hdbaset|wireless/.test(transport)) return "hybrid";
   if (/usb/.test(transport)) return "usb";

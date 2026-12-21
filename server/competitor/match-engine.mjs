@@ -7,6 +7,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { normaliseProductTechnology } from "./technology-normalizer.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..", "..");
@@ -197,12 +198,38 @@ function detectTechClass(input, brand) {
 
 function detectRole(input) {
   const text = input.toLowerCase();
+  const compact = text.replace(/[^a-z0-9]+/g, "");
+  if (/\bdtp\d?\s*t\b/i.test(text) || /dtp\d?t\d/.test(compact)) return "transmitter";
+  if (/\bdtp\d?\s*r\b/i.test(text) || /dtp\d?r\d/.test(compact)) return "receiver";
   for (const [patterns, role] of ROLE_PATTERNS) {
     if (patterns.some((p) => p.test(text))) {
       return role;
     }
   }
   return "unknown";
+}
+
+function spacedDtpInput(input) {
+  return String(input ?? "").replace(/\b(DTP[23]?)[-_ ]?([TR])[-_ ]?(\d{2,3})\b/gi, "$1 $2 $3");
+}
+
+function isProprietaryDtp(input, brand) {
+  const spaced = spacedDtpInput(String(input ?? "").replace(/^extron[\s-]+/i, ""));
+  const model =
+    spaced.match(
+      /\bDTP(?:2|3)?\s+(?:CROSSPOINT\s+\d+(?:\s+4K)?|T\s+\d+(?:\s+(?:EU\/MK|D|FB))?)/i,
+    )?.[0] ?? spaced;
+  const technology = normaliseProductTechnology({
+    manufacturer: brand,
+    sku: model,
+    model,
+    summary: spaced,
+  });
+  return (
+    technology.vendorTechnology === "Extron DTP" &&
+    technology.canonicalTransport !== "HDBaseT" &&
+    technology.standardRelationship === "proprietary"
+  );
 }
 
 function extractCapabilities(input) {
@@ -218,7 +245,8 @@ function extractCapabilities(input) {
 function analyzeCompetitor(input, providedBrand) {
   const trimmed = input.trim();
   const brand = providedBrand || detectBrand(trimmed);
-  const technologyClass = detectTechClass(trimmed, brand);
+  const proprietaryDtp = isProprietaryDtp(trimmed, brand);
+  const technologyClass = proprietaryDtp ? "EXTENDER" : detectTechClass(trimmed, brand);
   const role = detectRole(trimmed);
   const capabilities = extractCapabilities(trimmed);
 
@@ -235,17 +263,27 @@ function analyzeCompetitor(input, providedBrand) {
     sku: trimmed.split(/\s+/)[0] || trimmed,
     technologyClass,
     role,
+    ...(proprietaryDtp ? { proprietaryTransport: "dtp" } : {}),
     confidence,
     capabilities,
     evidence: [
       brand !== "Unknown" ? `Detected brand: ${brand}` : null,
       technologyClass !== "UNKNOWN" ? `Technology class: ${technologyClass.replace(/_/g, " ")}` : null,
       role !== "unknown" ? `Product role: ${role}` : null,
+      proprietaryDtp ? "Proprietary transport: Extron DTP (not HDBaseT)" : null,
     ].filter(Boolean),
   };
 }
 
 function getProductTechClass(product) {
+  const taxonomy = [
+    product.productClassification?.primaryCategory,
+    product.productClassification?.category,
+    product.productClassification?.subCategory,
+  ].filter(Boolean).join(" ").toLowerCase();
+  if (/\b(?:accessory|mount(?:ing)?|bracket|cable)\b/.test(taxonomy)) return "UNKNOWN";
+  if (/\buc\b|conferenc|speakerphone|unified comms/.test(taxonomy)) return "USB_CONFERENCE";
+
   const searchText = [
     product.sku,
     product.name,
@@ -274,6 +312,17 @@ function getProductTechClass(product) {
 }
 
 function getProductRole(product) {
+  const kitIdentity = [
+    product.sku,
+    product.name,
+    product.role,
+    product.productClassification?.subCategory,
+    product.productClassification?.category,
+  ].filter(Boolean).join(" ").toLowerCase();
+  if (/\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/.test(kitIdentity)) {
+    return "extender-kit";
+  }
+
   const searchText = [
     product.sku,
     product.name,
@@ -311,12 +360,18 @@ function scoreProduct(competitor, product) {
   const cautions = [];
 
   // Technology class match
-  const compatibleClasses = TECH_CLASS_COMPATIBILITY[competitor.technologyClass] || [];
+  const compatibleClasses = competitor.proprietaryTransport === "dtp"
+    ? ["EXTENDER"]
+    : TECH_CLASS_COMPATIBILITY[competitor.technologyClass] || [];
   if (compatibleClasses.includes(productTechClass)) {
     score += 40;
     matchReasons.push(`Same technology class: ${productTechClass.replace(/_/g, " ")}`);
   } else if (productTechClass !== "UNKNOWN" && competitor.technologyClass !== "UNKNOWN") {
     cautions.push(`Different technology: ${competitor.technologyClass} vs ${productTechClass}`);
+  }
+
+  if (competitor.proprietaryTransport === "dtp") {
+    cautions.push("Proprietary transport: Extron DTP is not HDBaseT and requires a matched Extron DTP endpoint.");
   }
 
   // Role match
@@ -362,6 +417,9 @@ function scoreProduct(competitor, product) {
   else if (score >= 45) matchQuality = "good";
   else if (score >= 25) matchQuality = "partial";
   else matchQuality = "weak";
+  if (competitor.proprietaryTransport === "dtp" && (matchQuality === "excellent" || matchQuality === "good")) {
+    matchQuality = "partial";
+  }
 
   return {
     sku: product.sku,
@@ -423,6 +481,15 @@ export async function compareCompetitor(input, providedBrand, maxResults = 5) {
 
   // Score all products
   const scoredProducts = products
+    .filter((product) => {
+      if (competitor.proprietaryTransport !== "dtp") return true;
+      if (getProductTechClass(product) !== "EXTENDER") return false;
+      const role = getProductRole(product);
+      if (role === "extender-kit" || role === "kit") return false;
+      if (competitor.role === "receiver") return role === "receiver" || role === "decoder";
+      if (competitor.role === "transmitter") return role === "transmitter" || role === "encoder";
+      return role !== "unknown";
+    })
     .map((product) => scoreProduct(competitor, product))
     .filter((result) => result.score > 0)
     .sort((a, b) => b.score - a.score)

@@ -191,4 +191,21 @@ describe("Compare false-no-match recovery matrix", () => {
       String(dg2?.decision?.systemRequirements ?? ""),
     ).toMatch(/compatible WyreStorm room core/i);
   });
+
+  it("keeps proprietary Extron DTP out of direct HDBaseT runtime matches", () => {
+    const result = runCompareRuntimePipeline(
+      "Extron DTP2 R 211",
+      products,
+      "Extron",
+      12,
+    );
+    const matches = result.matches as AnyRecord[];
+
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches.every((match) => match.decision?.solutionType === "architecture-alternative")).toBe(true);
+    expect(leadSkus(result)).not.toContain("EX-100-KVM-H2");
+    expect(matches.every((match) => sku(match).startsWith("RX-"))).toBe(true);
+    expect(result.competitor.domain).toBe("EXTENDER");
+    expect(String(matches[0]?.decision?.gaps ?? "")).toMatch(/Extron DTP twisted-pair AV/);
+  });
 });

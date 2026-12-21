@@ -24,7 +24,7 @@ export function resolutionRank(label: unknown): number {
   // 4K60 4:4:4 (full chroma at 60Hz)
   if (/4k\s*60[^;\n]*(4:4:4|444)|(4:4:4|444)[^;\n]*4k\s*60|(?:3840|4096)\s*[x×]\s*2160[^;\n]{0,40}(?:@?\s*)?60[^;\n]{0,20}(4:4:4|444)|2160p?\s*@?\s*60[^;\n]{0,20}(4:4:4|444)/.test(t)) return 5;
   // 5K is a distinct spatial tier; keep it below 4K120 and above 4K60.
-  if (/\b5k\b|5120\s*[x×]\s*(?:2880|1440)/.test(t)) return 5.5;
+  if (/\b5k(?:30(?:\s*hz)?)?\b|5120\s*[x×]\s*(?:2880|1440)/.test(t)) return 5.5;
   // 4K60 (any chroma / notation, including "4096x2160p @60Hz")
   if (/4k\s*60|2160p?\s*@?\s*60|(?:3840|4096)\s*[x×]\s*2160[^;\n]{0,32}(?:@?\s*)?60/.test(t)) return 4;
   // 4K30 / generic 4K / UHD

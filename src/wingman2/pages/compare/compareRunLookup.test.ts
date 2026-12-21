@@ -290,11 +290,13 @@ describe("compare live research result", () => {
 
 
 it("keeps Extron DTP transmitters separate from documented HDBaseT models", () => {
-  const dtp = buildCompetitorProfile("Extron", "DTP3 T 301", "");
-  expect(dtp.productClass).toBe("Extron DTP extender");
-  expect(dtp.transport).toBe("Extron DTP twisted-pair AV");
-  expect(dtp.requestedTags).not.toContain("hdbaset");
-  expect(requiresHdbasetKit(dtp)).toBe(false);
+  for (const sku of ["DTP3 T 301", "DTP2 R 211"]) {
+    const dtp = buildCompetitorProfile("Extron", sku, "");
+    expect(dtp.productClass).toBe("Extron DTP extender");
+    expect(dtp.transport).toBe("Extron DTP twisted-pair AV");
+    expect(dtp.requestedTags).not.toContain("hdbaset");
+    expect(requiresHdbasetKit(dtp)).toBe(false);
+  }
 
   const compatible = buildCompetitorProfile("Extron", "DTP3 T 202", "");
   expect(compatible.transport).toBe("HDBaseT");

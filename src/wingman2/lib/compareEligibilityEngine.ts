@@ -15,6 +15,7 @@ import {
   deriveExtenderStructuralFitFacts,
   direct,
   invalidLeadReasonForIntent,
+  isProprietaryDtpComparison,
   matrixFitPenalty,
   networkHdEndpointRoleFromSku,
   productHasNetworkHdEndpointRole,
@@ -325,6 +326,30 @@ export function evaluateProductEligibility(args: {
       requiredExtenderFit,
       candidateExtenderFit,
     );
+
+    if (isProprietaryDtpComparison(args.competitorText)) {
+      const candidateIsKit = /\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/i.test(combined);
+      if (candidateIsKit) {
+        return related(
+          args.intent,
+          ["Complete extender kit cannot satisfy a single proprietary Extron DTP endpoint comparison."],
+          80,
+        );
+      }
+      if (
+        /^EX|^RX|^TX/.test(key) ||
+        /\b(extender|extension|hdbaset|hdbt|transmitter|receiver|usb\s*(2\.0|3\.0|extension|extender))\b/i.test(combined)
+      ) {
+        return alternative(
+          args.intent,
+          [
+            "Proprietary Extron DTP does not interoperate with HDBaseT; this candidate is an architecture alternative only.",
+            ...structuralFit.reasons,
+          ],
+          Math.max(65, structuralFit.fitPenalty),
+        );
+      }
+    }
 
     // Generation is a design constraint, not a vague feature match. An
     // HDBaseT 3.0 competitor must not be led by a generic extender whose

@@ -21,6 +21,7 @@ import {
   skuLookupKeys,
 } from "./compareEligibilityText";
 import type { NetworkHdAvoipRecommendation } from "./networkHdAvoipEquivalence";
+import { isProprietaryDtpComparison } from "./compareEligibilityFit";
 import type { CompareIntentKind, LooseMatch, LooseRecord } from "./compareEligibilityTypes";
 
 function makeEligibilityCandidateFromProduct(product: LooseRecord, reason: string, confidence = 72, displaySku?: string): LooseMatch {
@@ -213,7 +214,7 @@ export function ensureEligibilityCandidatePool(
     addCandidateBySku(nextMatches, products, "APO-VX20-UC-V2", "Eligibility correction: UC room hardware candidate inserted for conferencing workflow comparison.", 78);
   }
 
-  if (intent === "extender") {
+  if (intent === "extender" && !isProprietaryDtpComparison(competitorText)) {
     addCandidateBySku(nextMatches, products, "EX-70-H2", "Eligibility correction: HDBaseT extender candidate inserted for point-to-point transport comparison.", 84);
     addCandidateBySku(nextMatches, products, "EX-35-H2", "Eligibility correction: compact HDBaseT extender candidate inserted for shorter point-to-point transport comparison.", 82);
     addCandidateBySku(nextMatches, products, "EX-100-USB3", "Eligibility correction: USB 3 extension candidate inserted for USB/KVM workflow comparison.", 84);

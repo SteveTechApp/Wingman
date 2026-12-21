@@ -11,6 +11,7 @@ import {
 import { buildWyrestormCompareProfile } from "./wyrestormCompareProfile";
 import { isBannedNetworkHdSku } from "./networkHdAvoipEquivalence";
 import { getWyreStormCompareLeadBlockReason } from "./wyrestormSkuBusinessStatus";
+import { isProprietaryDtpComparison } from "./compareEligibilityFit";
 
 type AnyRecord = Record<string, any>;
 
@@ -150,6 +151,15 @@ export function recoverFalseNoMatchCandidates<T extends AnyRecord>(
 
     if (isBannedNetworkHdSku(rawSku)) continue;
     if (getWyreStormCompareLeadBlockReason(rawSku)) continue;
+    if (isProprietaryDtpComparison(competitorText)) {
+      if (!/^(?:EX|RX|TX)-/i.test(rawSku)) continue;
+      const wantsReceiver = /(?:^|[^a-z0-9])dtp[23]?r(?:\d|\b)|\bdtp[23]?\s*r\b/i.test(competitorText) ||
+        (/\breceiver\b/i.test(competitorText) && !/\btransmitter\b/i.test(competitorText));
+      const wantsTransmitter = /(?:^|[^a-z0-9])dtp[23]?t(?:\d|\b)|\bdtp[23]?\s*t\b/i.test(competitorText) ||
+        (/\btransmitter\b/i.test(competitorText) && !/\breceiver\b/i.test(competitorText));
+      if (wantsReceiver && !/^RX-/i.test(rawSku)) continue;
+      if (wantsTransmitter && !/^TX-/i.test(rawSku)) continue;
+    }
 
     const eligibility = evaluateProductEligibility({
       intent,

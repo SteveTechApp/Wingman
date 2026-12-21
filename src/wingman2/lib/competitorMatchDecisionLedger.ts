@@ -26,6 +26,7 @@ export type CompareEndpointRole =
 export type CompareTransportClass =
   | "hdmi"
   | "hdbaset"
+  | "dtp"
   | "avoip-1g"
   | "avoip-10g"
   | "usb"
@@ -168,6 +169,18 @@ export function emptyCompetitorMatchDecisionLedger(): CompetitorMatchDecisionLed
 
 export function compareDecisionTargetSku(value: unknown): string | null {
   return normaliseSku(value) || null;
+}
+
+export function decisionTargetId(
+  manufacturer: string,
+  sku: string,
+  target: { decisionType: CompareDecisionType; wyrestormSku: string | null },
+): string {
+  return [
+    clean(manufacturer).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    clean(sku),
+    target.wyrestormSku ?? target.decisionType,
+  ].join("--").replace(/-{2,}/g, "-");
 }
 
 export interface ReviewedOverrideSubject {

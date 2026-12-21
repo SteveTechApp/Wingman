@@ -1034,17 +1034,37 @@ function baseClassification(product, text) {
 
   if (/^(EX-|EX3-|EXA-|EXF-|RX-|RX3-|RXF-|RXV-|TX-|SWX-)/.test(sku) || includesAny(identityText, ["extender", "hdbaset receiver", "hdbaset transmitter"])) {
     const isUsb = includesAny(text, ["usb", "kvm"]);
+    // Complete kits ship both endpoints. Datasheet prose also names the
+    // receiver and transmitter, so identity must decide the sub-category;
+    // checking full page text labels every kit as a Receiver.
+    const isExtenderName = /\b(?:extender|extension)\b/.test(identityOnlyText);
+    const isSingleEndpointName = /\b(?:receiver|transmitter|decoder|encoder|dongle)\b/.test(identityOnlyText);
+    const isKit =
+      /^(EX-|EX3-|EXA-|EXF-|SWX-)/.test(sku) ||
+      /\b(?:kit|set|pair)\b/.test(identityOnlyText) ||
+      (isExtenderName && !isSingleEndpointName && includesAny(identityText, ["receiver"]) && includesAny(identityText, ["transmitter"]));
     return make({
       primaryCategory: "Extension",
       category: isUsb ? "USB / KVM extender" : "HDBaseT extender",
-      subCategory: includesAny(text, ["receiver"]) ? "Receiver" : includesAny(text, ["transmitter"]) ? "Transmitter" : includesAny(text, ["kit"]) ? "Extender kit" : "Endpoint",
+      subCategory: isKit
+        ? "Extender kit"
+        : includesAny(identityOnlyText, ["receiver"])
+          ? "Receiver"
+          : includesAny(identityOnlyText, ["transmitter"])
+            ? "Transmitter"
+            : "Endpoint",
       productType: "Signal extension endpoint",
       productSubType: includesAny(text, ["hdbaset 3", "hdbaset3"]) ? "HDBaseT 3.0" : "",
       systemRole: "Point-to-point extension",
       applicationRole: "Long-distance video, USB, control and network transport",
       transportClass: ["HDBaseT", isUsb && "USB", includesAny(text, ["fiber", "fibre"]) && "Fiber"].filter(Boolean),
       signalDomains: ["Video", isUsb && "USB", "Control", "Network"].filter(Boolean),
-      subClassifications: ["extender", isUsb && "usb-kvm", includesAny(text, ["receiver"]) && "receiver", includesAny(text, ["transmitter"]) && "transmitter"].filter(Boolean),
+      subClassifications: [
+        "extender",
+        isUsb && "usb-kvm",
+        !isKit && includesAny(identityOnlyText, ["receiver"]) && "receiver",
+        !isKit && includesAny(identityOnlyText, ["transmitter"]) && "transmitter",
+      ].filter(Boolean),
       confidence: 0.92,
     });
   }

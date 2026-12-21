@@ -410,7 +410,10 @@ export function parseFeatures(text: string): Record<string, boolean> {
   if (/wireless|clickshare|airmedia/.test(value)) features.wireless = true;
   if (/dongle|clickshare button|apo-dg2|apo-dg1/.test(value)) features.castingDongle = true;
   if (/\b10g\b|sdvoe/.test(value)) features.tenGig = true;
-  if (/hdbaset|hdbt/.test(value)) features.hdbtOutput = true;
+  const positiveTransportText = value
+    .replace(/\b(?:not|non|no|without)\s+hdbase?t\b/g, " ")
+    .replace(/\brather\s+than\s+hdbase?t\b/g, " ");
+  if (/hdbaset|hdbt/.test(positiveTransportText)) features.hdbtOutput = true;
   if (/rs-?232|ir\b|cec|relay|contact closure|control/.test(value)) features.control = true;
   if (/\bpoe\b|\bpoh\b|\bpoc\b|power over ethernet/.test(value)) features.poe = true;
   if (/\bpoc\b/.test(value)) features.poc = true;
@@ -1038,7 +1041,7 @@ export function resolveCompetitorSpecProfile(
     ...parsedFeatures,
     ...(fingerprint?.features ?? {}),
   };
-  const hasFeatures = Object.keys(features).length > 0;
+  let hasFeatures = Object.keys(features).length > 0;
 
   function competitorSpecFamilyGuardKey(value: unknown): string {
     return String(value ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
@@ -1117,10 +1120,16 @@ export function resolveCompetitorSpecProfile(
     sourceUrl: fingerprint?.datasheetUrl || catalogFingerprint?.datasheetUrl || sourceProduct?.sourceUrl || sourceUrl,
   });
 
+  const proprietaryDtp = technology.vendorTechnology === "Extron DTP" && technology.canonicalTransport !== "HDBaseT";
+  if (proprietaryDtp) {
+    delete features.hdbtOutput;
+    hasFeatures = Object.keys(features).length > 0;
+  }
+
   return {
     sku: sourceProduct?.sku || displaySku,
     title: sourceProduct?.title || canonicalInput,
-    domain,
+    domain: proprietaryDtp ? "EXTENDER" : domain,
     role,
     transport: technology.canonicalTransport || sourceTransport || canonicalTransport(domain),
     technology,

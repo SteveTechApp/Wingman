@@ -151,7 +151,7 @@ export function buildCompetitorProfile(brand: string, sku: string, description: 
     productClass: ucProduct
       ? productClassFromTags(requestedTags)
       : resolvedSpec?.technology?.vendorTechnology === "Extron DTP" && resolvedSpec.transport !== "HDBaseT"
-        ? productClassFromResolvedDomain(resolvedSpec.domain === "HDBASET" ? undefined : resolvedSpec.domain) || "Extron DTP extender"
+        ? "Extron DTP extender"
         : productClassFromResolvedDomain(resolvedSpec?.domain) || productClassFromTags(requestedTags),
     role: resolvedSpec?.domain === "HDBASET" && resolvedSpec?.features?.receiverKit
       ? "TX/RX extender kit"

@@ -41100,7 +41100,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Analog audio",
       "CEC control",
@@ -41117,8 +41117,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -41132,10 +41130,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -41196,11 +41193,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -41280,7 +41276,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -41294,14 +41290,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -41311,13 +41305,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -41952,7 +41944,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "HDR",
@@ -41976,8 +41968,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -41997,11 +41987,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -42080,12 +42069,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -42171,7 +42159,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -42188,14 +42176,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -42205,14 +42191,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -42939,7 +42923,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -42960,8 +42944,6 @@
       "NetworkHD",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDR",
@@ -42982,10 +42964,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDR",
@@ -43031,11 +43012,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDR",
@@ -43122,7 +43102,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -43136,14 +43116,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -43153,13 +43131,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -43863,7 +43839,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "USB-C video input",
@@ -43885,8 +43861,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "USB-C video input",
       "USB 3.x",
@@ -43903,11 +43877,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "USB-C video input",
       "USB 3.x",
@@ -43986,12 +43959,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "USB-C video input",
       "USB 3.x",
@@ -44073,7 +44045,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -44090,14 +44062,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -44107,14 +44077,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -44784,7 +44752,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -44829,7 +44797,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -44912,7 +44880,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -45004,7 +44972,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -45026,7 +44994,7 @@
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -45036,7 +45004,7 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -45917,7 +45885,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -45936,8 +45904,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -45955,11 +45921,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -46013,12 +45978,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -46101,7 +46065,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -46118,14 +46082,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -46135,14 +46097,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -46786,7 +46746,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -46804,7 +46764,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
       "HDBaseT",
       "HDMI",
       "KVM / USB extension",
@@ -46819,7 +46778,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -46884,7 +46843,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -46969,7 +46928,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -46986,13 +46945,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -47002,13 +46960,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -47661,7 +47618,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "USB 3.x",
@@ -47689,7 +47646,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -47758,7 +47715,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -47837,7 +47794,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -47859,7 +47816,7 @@
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -47869,7 +47826,7 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -48465,7 +48422,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -48481,7 +48438,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -48489,8 +48445,7 @@
       "IR control",
       "RS-232 control",
       "HDCP support",
-      "PoE / PoH / PoC",
-      "transmitter"
+      "PoE / PoH / PoC"
     ],
     "tags": [
       "HDBaseT",
@@ -48498,7 +48453,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "HDMI 2.1 / 8K",
@@ -48523,8 +48478,7 @@
       "Control room",
       "USB workflow",
       "Product selection",
-      "SKU lookup",
-      "transmitter"
+      "SKU lookup"
     ],
     "capabilities": [
       "HDBaseT",
@@ -48550,7 +48504,7 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -48609,7 +48563,6 @@
       "Use for architectural judgement, product-family selection and proposal-safe trade-off language.",
       "Be explicit when the product is technically possible but unlikely to be the most natural choice.",
       "Do not let a feature match override the real application, architecture or operational requirement.",
-      "transmitter",
       "Check the practical signal path around HDBaseT, HDMI, HDMI 2.1 / 8K before finalising the design."
     ],
     "source": {
@@ -48635,7 +48588,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -48649,14 +48602,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -48666,13 +48617,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -49286,7 +49235,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT"
     ],
@@ -49301,7 +49250,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "Point-to-point extension",
@@ -49320,7 +49269,7 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -49401,7 +49350,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -49420,7 +49369,7 @@
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -49430,7 +49379,7 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -49820,7 +49769,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "HDR",
@@ -49840,8 +49789,6 @@
       "HDBaseT",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -49858,10 +49805,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -49928,11 +49874,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -50015,7 +49960,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -50029,14 +49974,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -50046,13 +49989,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -50829,7 +50770,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDR",
       "Analog audio",
@@ -50850,8 +50791,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDR",
       "Analog audio",
       "Audio breakout",
@@ -50869,10 +50808,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDR",
       "Analog audio",
       "Audio breakout",
@@ -50941,11 +50879,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDR",
       "Analog audio",
       "Audio breakout",
@@ -51029,7 +50966,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -51043,14 +50980,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -51060,13 +50995,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -51843,7 +51776,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -51858,8 +51791,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "IR control",
@@ -51871,11 +51802,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "IR control",
@@ -51932,12 +51862,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "IR control",
@@ -52016,7 +51945,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -52033,14 +51962,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -52050,14 +51977,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -52662,7 +52587,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -52683,8 +52608,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "HDR",
       "Analog audio",
@@ -52702,10 +52625,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "HDR",
       "Analog audio",
@@ -52791,11 +52713,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "HDR",
       "Analog audio",
@@ -52879,7 +52800,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -52893,14 +52814,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -52910,13 +52829,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -53675,7 +53592,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDBaseT 3.0",
@@ -53701,8 +53618,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDBaseT 3.0",
       "HDR",
@@ -53722,11 +53637,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDBaseT 3.0",
       "HDR",
@@ -53805,12 +53719,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDBaseT 3.0",
       "HDR",
@@ -53895,7 +53808,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -53912,14 +53825,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -53929,14 +53840,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -54763,7 +54672,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "KVM / USB extension",
@@ -54780,8 +54689,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "KVM / USB extension",
       "USB 2.0",
@@ -54795,11 +54702,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "KVM / USB extension",
       "USB 2.0",
@@ -54856,12 +54762,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "KVM / USB extension",
       "USB 2.0",
@@ -54941,7 +54846,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -54958,14 +54863,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -54975,14 +54878,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -55598,7 +55499,7 @@
       "Dual-display workstation support",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "KVM / USB extension",
@@ -55639,7 +55540,7 @@
       "Operator workstation",
       "Dual-display workstation",
       "Extension",
-      "KVM extender",
+      "Extender kit",
       "Dual HDMI KVM extender",
       "extender",
       "kvm",
@@ -55656,10 +55557,8 @@
       "Product selection",
       "SKU lookup",
       "USB / KVM extender",
-      "Receiver",
       "Signal extension endpoint",
       "usb-kvm",
-      "transmitter",
       "KVM / USB extension",
       "USB routing / switching",
       "Ethernet / LAN",
@@ -55679,7 +55578,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -55696,14 +55595,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -55713,14 +55610,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -56308,8 +56203,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDMI",
       "KVM / USB extension",
       "USB 2.0",
@@ -56324,12 +56217,11 @@
       "60m Dual HDMI KVM Extender",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI",
       "KVM / USB extension",
       "USB 2.0",
@@ -56426,7 +56318,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Analog audio",
       "CEC control",
@@ -56443,8 +56335,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -56459,10 +56349,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -56523,11 +56412,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -56607,7 +56495,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -56621,14 +56509,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -56638,13 +56524,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -57366,7 +57250,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "HDR",
@@ -57385,8 +57269,6 @@
       "HDBaseT",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDMI",
       "HDR",
       "Ethernet / LAN",
@@ -57402,10 +57284,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Ethernet / LAN",
@@ -57472,11 +57353,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Ethernet / LAN",
@@ -57559,7 +57439,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -57573,14 +57453,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -57590,13 +57468,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -58404,7 +58280,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI 2.1 / 8K",
@@ -58419,8 +58295,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "Audio breakout",
@@ -58434,11 +58308,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "Audio breakout",
@@ -58485,12 +58358,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "Audio breakout",
@@ -58573,7 +58445,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -58590,14 +58462,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -58607,14 +58477,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -59229,7 +59097,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDR",
       "Ethernet / LAN",
@@ -59254,7 +59122,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "HDR",
@@ -59286,7 +59154,7 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -59367,7 +59235,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -59386,7 +59254,7 @@
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -59396,7 +59264,7 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -59841,7 +59709,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "KVM / USB extension",
       "IR control",
@@ -59861,8 +59729,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "KVM / USB extension",
       "IR control",
       "EDID management",
@@ -59878,11 +59744,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "KVM / USB extension",
       "IR control",
       "EDID management",
@@ -59943,12 +59808,11 @@
       "Accessory / request-only",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "KVM / USB extension",
       "IR control",
       "EDID management",
@@ -60032,7 +59896,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "KVM extender",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -60049,14 +59913,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -60066,14 +59928,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -60778,7 +60638,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "HDMI",
@@ -60801,8 +60661,6 @@
       "HDBaseT",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0",
       "HDMI",
       "HDR",
@@ -60821,11 +60679,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -60897,12 +60754,11 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -60986,7 +60842,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -61000,14 +60856,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -61018,14 +60872,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -61851,7 +61703,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -61868,8 +61720,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDMI 2.1 / 8K",
@@ -61883,11 +61733,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDMI 2.1 / 8K",
@@ -61950,12 +61799,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDMI 2.1 / 8K",
@@ -62038,7 +61886,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -62055,14 +61903,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -62072,14 +61918,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -62706,7 +62550,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI 2.1 / 8K",
@@ -62721,8 +62565,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -62737,10 +62579,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -62788,11 +62629,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -62875,7 +62715,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -62890,14 +62730,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -62907,13 +62745,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -63543,21 +63379,20 @@
     "title": "WyreStorm EXF-300-H2 4K HDMI Fiber Extender | Long-Range AV over Fiber",
     "url": "https://www.wyrestorm.com/product/exf-300-h2/",
     "description": "Buy the WyreStorm EXF-300-H2 4K HDMI fiber extender to transmit pristine 4K HDR video over long distances with ultra-low latency, reliable fiber performance, and professional-grade signal quality for commercial and AV installations.",
-    "family": "Extender / HDBaseT",
+    "family": "Extender / Fiber",
     "role": "Endpoint hardware",
     "productRole": "endpoint-hardware",
     "catalogVisibility": "default",
     "features": [
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
@@ -63568,14 +63403,11 @@
     ],
     "featureTags": [
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "extender",
-      "receiver",
-      "transmitter",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
@@ -63584,24 +63416,22 @@
     ],
     "tags": [
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
       "EDID management",
       "HDCP support",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport",
+      "Long-distance video, audio and control transport",
       "Control",
       "4K60",
       "Fibre",
@@ -63625,28 +63455,23 @@
       "SKU reference",
       "product family reference",
       "product reference",
-      "AV over IP",
-      "Compatibility",
       "Control room",
       "Retail",
       "Sports bar",
-      "USB workflow",
       "Product selection",
       "SKU lookup"
     ],
     "capabilities": [
       "HDMI",
-      "Extender / HDBaseT",
-      "HDBaseT",
+      "Extender / Fiber",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
       "EDID management",
-      "HDCP support",
-      "Fiber"
+      "HDCP support"
     ],
     "searchTerms": [
       "EXF-300-H2",
@@ -63654,35 +63479,33 @@
       "Product",
       "Primary hardware",
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "Endpoint hardware",
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
       "EDID management",
       "HDCP support",
-      "Long-distance video, USB, control and network transport",
+      "Long-distance video, audio and control transport",
       "wingman-sales-language-v1",
       "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-      "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+      "Use this when the source, display or control point is too far away for a simple local cable.",
       "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
       "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-      "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+      "Start with distance and what has to travel: video, audio and control.",
       "It solves a distance problem.",
-      "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
+      "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control.",
       "It is usually simpler than AV-over-IP when the path is one source to one display.",
-      "How far is the source from the display or USB device?",
+      "How far is the source from the display?",
       "What signals need to travel over the same path?",
       "Is this a single fixed route or does it need to switch between many destinations?",
       "Best for defined point-to-point paths.",
@@ -63695,17 +63518,17 @@
       "SI / installer",
       "Installer or system integrator",
       "EXF-300-H2: deployment and commissioning view",
-      "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
+      "Use this view when the installer needs to prove the point-to-point route, fiber type, cable distance, signal direction and power method.",
       "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-      "Check the practical signal path around HDBaseT, Fiber, HDMI, USB 3.x before finalising the design.",
+      "Check the practical signal path around OM3 multimode fiber and HDMI before finalising the design.",
       "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-      "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute.",
+      "Check fiber type, power method, control path and cable distance before treating the product as a like-for-like substitute.",
       "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
       "What cable type, distance and route are available between each endpoint?",
-      "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
+      "Which products, transmitters, receivers or controllers must be present for this to work?",
       "Good installer language should make dependencies visible before a quote is issued.",
-      "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
-      "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
+      "Call out install risk early when the product depends on fiber type, endpoint pairing or control integration.",
+      "Do not imply it is plug-and-play where fiber type, cable distance, endpoint compatibility or control programming still needs validation.",
       "Consultant / technical",
       "Consultant or technical designer",
       "EXF-300-H2: architecture fit and trade-off view",
@@ -63714,7 +63537,7 @@
       "Validate the application first, then decide whether this product family is the cleanest architecture.",
       "Compare against simpler or more scalable alternatives where the requirement is fixed, expandable, distance-led or conferencing-led.",
       "Use the specification as evidence after the room workflow and signal architecture are clear.",
-      "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
+      "Is this requirement driven by user experience, source/display routing, distance, collaboration, processing or control?",
       "What would make this product the wrong choice even if it technically works?",
       "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
       "Use for architectural judgement, product-family selection and proposal-safe trade-off language.",
@@ -63737,36 +63560,32 @@
       "wingmanClassificationConfidence": "medium",
       "wingmanClassificationReason": "General fallback classification"
     },
-    "technologyType": "Extender / HDBaseT",
-    "hardwareType": "Extender / HDBaseT",
+    "technologyType": "Extender / Fiber",
+    "hardwareType": "Extender / Fiber",
     "roleCorrectionSource": "product-manager-profile:wyrestorm-product-manager-v1",
     "productClassification": {
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
-      "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "category": "Fiber extender",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
-      "applicationRole": "Long-distance video, USB, control and network transport",
+      "applicationRole": "Long-distance video, audio and control transport",
       "transportClass": [
-        "HDBaseT",
         "Fiber"
       ],
       "signalDomains": [
         "Video",
-        "Control",
-        "Network"
+        "Control"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
-        "HDBaseT extender",
-        "Receiver",
+        "Fiber extender",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -63775,14 +63594,12 @@
     },
     "classificationPath": [
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -63795,16 +63612,12 @@
       "signalDomains": [
         "Video",
         "Control",
-        "Network",
         "Audio",
-        "USB",
         "Processing"
       ],
       "transports": [
-        "HDBaseT",
         "Fiber",
-        "HDMI",
-        "USB 3.x"
+        "HDMI"
       ],
       "io": {
         "ports": [
@@ -63902,15 +63715,11 @@
         "processing": []
       },
       "usb": {
-        "present": true,
-        "versions": [
-          "USB 3.x"
-        ],
+        "present": false,
+        "versions": [],
         "connectors": [],
         "roles": [],
-        "bandwidth": [
-          "10Gbps"
-        ],
+        "bandwidth": [],
         "powerDelivery": false
       },
       "network": {
@@ -63964,15 +63773,12 @@
       },
       "featureGroups": {
         "Video": [
-          "HDBaseT",
+          "Fiber",
           "HDMI",
           "HDR"
         ],
         "Audio": [
           "Analog audio"
-        ],
-        "USB": [
-          "USB 3.x"
         ],
         "Network": [
           "SFP / fibre"
@@ -63988,11 +63794,11 @@
       },
       "features": [
         {
-          "id": "hdbaset",
-          "label": "HDBaseT",
+          "id": "fiber",
+          "label": "Fiber",
           "group": "Video",
-          "evidence": "hdbaset",
-          "confidence": 0.72
+          "evidence": "1x OM3: SFP+ Fiber LC Connection",
+          "confidence": 0.94
         },
         {
           "id": "hdmi",
@@ -64013,13 +63819,6 @@
           "label": "Analog audio",
           "group": "Audio",
           "evidence": "1x RS-232: 3-pin Phoenix | Bidirectional over OM3",
-          "confidence": 0.94
-        },
-        {
-          "id": "usb-30",
-          "label": "USB 3.x",
-          "group": "USB",
-          "evidence": "10Gbps",
           "confidence": 0.94
         },
         {
@@ -64060,11 +63859,11 @@
       ],
       "applications": [
         "Point-to-point extension",
-        "Long-distance video, USB, control and network transport"
+        "Long-distance video, audio and control transport"
       ],
       "selectionGuidance": {
         "recommendedWhen": [
-          "Long-distance video, USB, control and network transport"
+          "Long-distance video, audio and control transport"
         ],
         "cautionWhen": [],
         "betterAlternativesWhen": []
@@ -64072,17 +63871,17 @@
       "salesLanguage": {
         "voiceVersion": "wingman-sales-language-v1",
         "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-        "plainEnglishSummary": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+        "plainEnglishSummary": "Use this when the source, display or control point is too far away for a simple local cable.",
         "customerValue": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
         "realWorldApplication": "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-        "salespersonCue": "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+        "salespersonCue": "Start with distance and what has to travel: video, audio and control.",
         "talkTrack": [
           "It solves a distance problem.",
-          "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
+          "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control.",
           "It is usually simpler than AV-over-IP when the path is one source to one display."
         ],
         "discoveryPrompts": [
-          "How far is the source from the display or USB device?",
+          "How far is the source from the display?",
           "What signals need to travel over the same path?",
           "Is this a single fixed route or does it need to switch between many destinations?"
         ],
@@ -64094,25 +63893,25 @@
         ],
         "marketApplications": [
           "Point-to-point extension",
-          "Long-distance video, USB, control and network transport"
+          "Long-distance video, audio and control transport"
         ],
         "voices": {
           "endUser": {
             "label": "End user",
             "audience": "Customer stakeholder",
             "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-            "pitch": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+            "pitch": "Use this when the source, display or control point is too far away for a simple local cable.",
             "value": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
             "talkTrack": [
-              "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+              "Start with distance and what has to travel: video, audio and control.",
               "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
               "It solves a distance problem.",
-              "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals."
+              "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control."
             ],
             "discoveryPrompts": [
               "What do users need to do when they walk into the room?",
               "What would make the room feel easier or more reliable for everyday use?",
-              "How far is the source from the display or USB device?",
+              "How far is the source from the display?",
               "What signals need to travel over the same path?"
             ],
             "positioningNotes": [
@@ -64127,27 +63926,27 @@
             "label": "SI / installer",
             "audience": "Installer or system integrator",
             "headline": "EXF-300-H2: deployment and commissioning view",
-            "pitch": "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
+            "pitch": "Use this view when the installer needs to prove the point-to-point route, fiber type, cable distance, signal direction and power method.",
             "value": "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
             "talkTrack": [
-              "Check the practical signal path around HDBaseT, Fiber, HDMI, USB 3.x before finalising the design.",
+              "Check the practical signal path around OM3 multimode fiber and HDMI before finalising the design.",
               "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-              "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute."
+              "Check fiber type, power method, control path and cable distance before treating the product as a like-for-like substitute."
             ],
             "discoveryPrompts": [
               "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
               "What cable type, distance and route are available between each endpoint?",
-              "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
-              "How far is the source from the display or USB device?",
+              "Which products, transmitters, receivers or controllers must be present for this to work?",
+              "How far is the source from the display?",
               "What signals need to travel over the same path?"
             ],
             "positioningNotes": [
               "Good installer language should make dependencies visible before a quote is issued.",
-              "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
+              "Call out install risk early when the product depends on fiber type, endpoint pairing or control integration.",
               "Best for defined point-to-point paths."
             ],
             "avoidPositioningAs": [
-              "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
+              "Do not imply it is plug-and-play where fiber type, cable distance, endpoint compatibility or control programming still needs validation.",
               "Do not use an extender as a routing system when many sources and many displays need flexible switching."
             ]
           },
@@ -64163,10 +63962,10 @@
               "Use the specification as evidence after the room workflow and signal architecture are clear."
             ],
             "discoveryPrompts": [
-              "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
+              "Is this requirement driven by user experience, source/display routing, distance, collaboration, processing or control?",
               "What would make this product the wrong choice even if it technically works?",
               "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
-              "How far is the source from the display or USB device?",
+              "How far is the source from the display?",
               "What signals need to travel over the same path?"
             ],
             "positioningNotes": [
@@ -64236,17 +64035,17 @@
     "salesLanguage": {
       "voiceVersion": "wingman-sales-language-v1",
       "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-      "plainEnglishSummary": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+      "plainEnglishSummary": "Use this when the source, display or control point is too far away for a simple local cable.",
       "customerValue": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
       "realWorldApplication": "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-      "salespersonCue": "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+      "salespersonCue": "Start with distance and what has to travel: video, audio and control.",
       "talkTrack": [
         "It solves a distance problem.",
-        "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
+        "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control.",
         "It is usually simpler than AV-over-IP when the path is one source to one display."
       ],
       "discoveryPrompts": [
-        "How far is the source from the display or USB device?",
+        "How far is the source from the display?",
         "What signals need to travel over the same path?",
         "Is this a single fixed route or does it need to switch between many destinations?"
       ],
@@ -64258,25 +64057,25 @@
       ],
       "marketApplications": [
         "Point-to-point extension",
-        "Long-distance video, USB, control and network transport"
+        "Long-distance video, audio and control transport"
       ],
       "voices": {
         "endUser": {
           "label": "End user",
           "audience": "Customer stakeholder",
           "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-          "pitch": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+          "pitch": "Use this when the source, display or control point is too far away for a simple local cable.",
           "value": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
           "talkTrack": [
-            "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+            "Start with distance and what has to travel: video, audio and control.",
             "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
             "It solves a distance problem.",
-            "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals."
+            "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control."
           ],
           "discoveryPrompts": [
             "What do users need to do when they walk into the room?",
             "What would make the room feel easier or more reliable for everyday use?",
-            "How far is the source from the display or USB device?",
+            "How far is the source from the display?",
             "What signals need to travel over the same path?"
           ],
           "positioningNotes": [
@@ -64291,27 +64090,27 @@
           "label": "SI / installer",
           "audience": "Installer or system integrator",
           "headline": "EXF-300-H2: deployment and commissioning view",
-          "pitch": "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
+          "pitch": "Use this view when the installer needs to prove the point-to-point route, fiber type, cable distance, signal direction and power method.",
           "value": "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
           "talkTrack": [
-            "Check the practical signal path around HDBaseT, Fiber, HDMI, USB 3.x before finalising the design.",
+            "Check the practical signal path around OM3 multimode fiber and HDMI before finalising the design.",
             "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-            "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute."
+            "Check fiber type, power method, control path and cable distance before treating the product as a like-for-like substitute."
           ],
           "discoveryPrompts": [
             "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
             "What cable type, distance and route are available between each endpoint?",
-            "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
-            "How far is the source from the display or USB device?",
+            "Which products, transmitters, receivers or controllers must be present for this to work?",
+            "How far is the source from the display?",
             "What signals need to travel over the same path?"
           ],
           "positioningNotes": [
             "Good installer language should make dependencies visible before a quote is issued.",
-            "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
+            "Call out install risk early when the product depends on fiber type, endpoint pairing or control integration.",
             "Best for defined point-to-point paths."
           ],
           "avoidPositioningAs": [
-            "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
+            "Do not imply it is plug-and-play where fiber type, cable distance, endpoint compatibility or control programming still needs validation.",
             "Do not use an extender as a routing system when many sources and many displays need flexible switching."
           ]
         },
@@ -64327,10 +64126,10 @@
             "Use the specification as evidence after the room workflow and signal architecture are clear."
           ],
           "discoveryPrompts": [
-            "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
+            "Is this requirement driven by user experience, source/display routing, distance, collaboration, processing or control?",
             "What would make this product the wrong choice even if it technically works?",
             "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
-            "How far is the source from the display or USB device?",
+            "How far is the source from the display?",
             "What signals need to travel over the same path?"
           ],
           "positioningNotes": [
@@ -64357,12 +64156,10 @@
     "technologies": [
       "Control",
       "4K60",
-      "HDBaseT extender",
-      "Extender / HDBaseT",
-      "HDBaseT",
+      "Fiber extender",
+      "Extender / Fiber",
       "Fiber",
       "HDMI",
-      "USB 3.x",
       "Video",
       "Network"
     ],
@@ -64376,16 +64173,13 @@
       "Meeting room",
       "Training room",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport",
+      "Long-distance video, audio and control transport",
       "Product reference",
       "Product selection",
       "SKU lookup",
-      "AV over IP",
-      "Compatibility",
       "Control room",
       "Retail",
-      "Sports bar",
-      "USB workflow"
+      "Sports bar"
     ],
     "brochureEvidence": [
       {
@@ -64405,12 +64199,9 @@
           "SKU lookup"
         ],
         "contexts": [
-          "AV over IP",
-          "Compatibility",
           "Control room",
           "Retail",
-          "Sports bar",
-          "USB workflow"
+          "Sports bar"
         ]
       }
     ],
@@ -64428,7 +64219,7 @@
       "usb": "",
       "audio": "Dolby Vision; PCM; Dolby TrueHD and DTS-HD Master Audio Video Resolutions; Dolby Vision up to 30Hz",
       "control": "RS-232; IR; EDID",
-      "networkRequirement": "1x OM3: SFP+ Fiber LC Connection; PoH",
+      "networkRequirement": "1x OM3: SFP+ Fiber LC Connection",
       "dependencies": [],
       "compatibleFamilies": [],
       "quoteWarnings": "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation. Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
@@ -233681,7 +233472,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
@@ -233690,8 +233481,6 @@
       "Accessory",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0"
     ],
     "tags": [
@@ -233700,11 +233489,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "Point-to-point extension",
       "Long-distance video, USB, control and network transport",
       "2026 WyreStorm Product Guide PDF",
@@ -233734,12 +233522,11 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "Long-distance video, USB, control and network transport",
       "wingman-sales-language-v1",
       "SWX-100-HDBT3: gets the signal from one place to another without moving the equipment",
@@ -233812,7 +233599,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -233826,14 +233613,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -233844,14 +233629,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -234270,7 +234053,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "In-wall installation"
@@ -234280,8 +234063,6 @@
       "Accessory",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0",
       "In-wall installation"
     ],
@@ -234291,11 +234072,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Point-to-point extension",
       "Long-distance video, USB, control and network transport"
@@ -234315,12 +234095,11 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Long-distance video, USB, control and network transport",
       "wingman-sales-language-v1",
@@ -234394,7 +234173,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -234408,14 +234187,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -234426,14 +234203,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -234827,7 +234602,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "In-wall installation"
@@ -234837,8 +234612,6 @@
       "Accessory",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0",
       "In-wall installation"
     ],
@@ -234848,11 +234621,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Point-to-point extension",
       "Long-distance video, USB, control and network transport"
@@ -234872,12 +234644,11 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Long-distance video, USB, control and network transport",
       "wingman-sales-language-v1",
@@ -234951,7 +234722,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -234965,14 +234736,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -234983,14 +234752,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -235423,7 +235190,7 @@
       "One-way PoH+",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "HDBaseT",
@@ -235488,7 +235255,7 @@
       "Product selection",
       "SKU lookup",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "usb-kvm",
       "HDBaseT",
@@ -235512,7 +235279,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -235534,7 +235301,7 @@
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -235545,7 +235312,7 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
@@ -236045,7 +235812,7 @@
       "100m 4K60 HDBaseT 3.0 In-Wall KVM Extender with USB-C and HDMI",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
@@ -256266,7 +256033,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -256283,7 +256050,6 @@
       "USB transport",
       "Remote power",
       "PoE / PoH / PoC",
-      "Receiver",
       "HDR",
       "EDID management"
     ],
@@ -256306,8 +256072,6 @@
       "RS-232 control",
       "HDCP support",
       "PoE / PoH / PoC",
-      "receiver",
-      "transmitter",
       "HDR",
       "EDID management"
     ],
@@ -256318,7 +256082,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -256370,8 +256134,6 @@
       "Product selection",
       "SKU lookup",
       "PoE / PoH / PoC",
-      "Receiver",
-      "transmitter",
       "HDR",
       "EDID management"
     ],
@@ -256407,7 +256169,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -256477,8 +256239,6 @@
       "Check the practical signal path around HDBaseT, USB, HDMI, KVM / USB extension before finalising the design.",
       "EX-40-KVM-H2",
       "WyreStorm EX-40-KVM-H2 4K60 KVM Extender over UTP",
-      "Receiver",
-      "transmitter",
       "HDR",
       "EDID management",
       "EX-40-KVM-H2: gets the signal from one place to another without moving the equipment",
@@ -256508,7 +256268,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -256525,14 +256285,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -256542,14 +256300,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -257292,7 +257048,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -257309,7 +257065,6 @@
       "USB transport",
       "Remote power",
       "PoE / PoH / PoC",
-      "Receiver",
       "CEC control",
       "EDID management"
     ],
@@ -257332,8 +257087,6 @@
       "RS-232 control",
       "HDCP support",
       "PoE / PoH / PoC",
-      "receiver",
-      "transmitter",
       "CEC control",
       "EDID management"
     ],
@@ -257344,7 +257097,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -257396,8 +257149,6 @@
       "Product selection",
       "SKU lookup",
       "PoE / PoH / PoC",
-      "Receiver",
-      "transmitter",
       "CEC control",
       "EDID management"
     ],
@@ -257433,7 +257184,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -257503,8 +257254,6 @@
       "Check the practical signal path around HDBaseT, USB, HDMI, KVM / USB extension before finalising the design.",
       "EX-100-KVM-H2",
       "WyreStorm EX-100-KVM-H2 4K60 HDBaseT KVM Extender with Loop-Out",
-      "Receiver",
-      "transmitter",
       "CEC control",
       "EDID management",
       "EX-100-KVM-H2: gets the signal from one place to another without moving the equipment",
@@ -257534,7 +257283,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -257551,14 +257300,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -257568,14 +257315,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -263491,7 +263236,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "Analog audio",
@@ -263508,11 +263253,10 @@
       "Extension",
       "Extender / HDBaseT",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "Analog audio",
@@ -263540,7 +263284,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -263557,14 +263301,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -263574,14 +263316,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -264207,8 +263947,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "Analog audio",
@@ -264238,12 +263976,11 @@
       "HDMI2.0 4K60Hz Video HDMI Extender Set",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "Analog audio",

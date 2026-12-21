@@ -149,7 +149,7 @@ function enhanceCompetitorProfile(profile) {
     next.category = "Presentation Switcher";
   }
 
-  if (blob.includes("hdbaset") && !profile?.technologyProfile?.canonicalTransport) {
+  if (blob.includes("hdbaset") && !profile?.technologyProfile?.canonicalTransport && !/\bdtp[23]?\b/.test(blob)) {
     next.transport = "HDBaseT";
   }
 
@@ -174,6 +174,7 @@ function enhanceCompetitorProfile(profile) {
 }
 function detectTransport(blob) {
   const b = normalise(blob);
+  if (/\bdtp[23]?\b/.test(b)) return "Extron DTP";
   if (b.includes("hdbaset")) return "HDBaseT";
   if (b.includes("sdvoe")) return "AVoIP";
   if (b.includes("jpeg2000") || b.includes("j2k")) return "AVoIP";
@@ -249,7 +250,7 @@ function detectComparisonUseCase(blobInput, domain) {
 function detectHdbtGeneration(blobInput) {
   const blob = normalise(blobInput);
   if (/3\.0|hdbaset 3|hdbt 3|tx3|rx3|dtp3/.test(blob)) return "HDBT_3_0";
-  if (/hdbaset|dtp/.test(blob)) return "HDBT_2_0";
+  if (/hdbaset|hdbt|dtp2/.test(blob)) return "HDBT_2_0";
   return "UNKNOWN";
 }
 
@@ -963,6 +964,7 @@ function buildCandidateFromCatalog(row) {
     comparisonDomain,
     role,
   });
+  const structuredDeviceClass = deviceClassFromStructuredCategory(structuredFields);
 
   return {
     sku,
@@ -970,7 +972,7 @@ function buildCandidateFromCatalog(row) {
     comparisonDomain: base.comparisonDomain,
     comparisonUseCase: base.comparisonUseCase,
     hdbtGeneration: base.hdbtGeneration,
-    deviceClass: detectDeviceClass(blob, sku),
+    deviceClass: structuredDeviceClass || detectDeviceClass(blob, sku),
     transport: base.transport,
     technologyProfile: base.technologyProfile,
     subtype: base.subtype,
@@ -1934,6 +1936,8 @@ const STRUCTURED_ROLE_RULES = [
   { role: "Presentation Switcher", pattern: /\bpresentation switcher\b/i },
   { role: "Switcher", pattern: /\bswitcher\b/i },
   { role: "Controller", pattern: /\bcontroller\b|\bmanagement platform\b|\bdirector\b/i },
+  // Complete TX/RX kits must be identified before single-endpoint roles.
+  { role: "Extender kit", pattern: /\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/i },
   // Encoder/Decoder checked before the generic Extender catch-all: an
   // HDBaseT "receiver" is more precisely a Decoder than a bare "Extender",
   // matching detectRole()'s original decoder-before-extender ordering.
@@ -1951,6 +1955,24 @@ function roleFromStructuredCategory(fields) {
 
   const rule = STRUCTURED_ROLE_RULES.find((entry) => entry.pattern.test(text));
   return rule?.role;
+}
+
+function deviceClassFromStructuredCategory(fields) {
+  const text = Object.values(fields || {})
+    .flatMap((value) => (Array.isArray(value) ? value : [value]))
+    .filter((value) => typeof value === "string" && value.trim())
+    .join(" ");
+  if (!text) return undefined;
+
+  if (/\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/i.test(text)) return "extender-kit";
+  if (/\bwallplate\b/i.test(text) && /\b(?:transmitter|encoder)\b/i.test(text)) return "wallplate-transmitter";
+  if (/\bwallplate\b/i.test(text) && /\b(?:receiver|decoder)\b/i.test(text)) return "wallplate-receiver";
+  if (/\bpresentation switcher\b/i.test(text)) return "presentation-switcher";
+  if (/\bmatrix\b/i.test(text)) return "matrix";
+  if (/\b(?:encoder|transmitter)\b/i.test(text)) return "transmitter";
+  if (/\b(?:decoder|receiver)\b/i.test(text)) return "receiver";
+  if (/\bextender\b|\bextension\b/i.test(text)) return "extender";
+  return undefined;
 }
 
 function buildCompetitorProfileFromIntelligenceRecord(record) {

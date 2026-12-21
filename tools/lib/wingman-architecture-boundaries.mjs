@@ -14,7 +14,6 @@ export const MIGRATION_ALLOWLIST_KEYS = new Set([
   "max-file-lines:src/wingman2/data/productPositioningCards.ts",
   "max-file-lines:src/wingman2/data/productStories.ts",
   "max-file-lines:src/wingman2/data/projectStore.ts",
-  "max-file-lines:src/wingman2/lib/compareSpecEngine.ts",
   "max-file-lines:src/wingman2/lib/productStoryEngine.ts",
   "max-file-lines:src/wingman2/lib/productTopology.ts",
   "max-file-lines:src/wingman2/lib/projectTopology.ts",

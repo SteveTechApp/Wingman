@@ -8,7 +8,7 @@
     "subcategory": "Presentation Switcher",
     "status": "draft",
     "summary": "Collaboration switcher with USB-C and HDMI inputs, local HDMI plus HDBaseT outputs, USB routing, and BYOD-friendly room integration.",
-    "sourceUrl": "https://atlona.com/product/at-ome-cs31-sa/",
+    "sourceUrl": "https://ts.atlona.com/product/at-ome-cs31-sa/",
     "inputs": [
       {
         "type": "HDMI",
@@ -85,7 +85,7 @@
     "subcategory": "Presentation Switcher",
     "status": "draft",
     "summary": "Four-input presentation switcher with wireless presentation, USB-C connectivity, dual HDMI outputs, and integrated USB hub support for small meeting spaces.",
-    "sourceUrl": "https://atlona.com/product/at-ome-ms42/",
+    "sourceUrl": "https://ts.atlona.com/product/ome-ms42/",
     "inputs": [
       {
         "type": "HDMI",
@@ -158,7 +158,7 @@
     "subcategory": "Presentation Switcher",
     "status": "draft",
     "summary": "Five-input presentation switcher with two HDMI outputs, HDBaseT output, USB-C, DisplayPort, wireless presentation, and USB host integration.",
-    "sourceUrl": "https://atlona.com/product/at-ome-ms52w/",
+    "sourceUrl": "https://ts.atlona.com/product/ome-ms52w/",
     "inputs": [
       {
         "type": "DisplayPort",
@@ -257,7 +257,7 @@
     "subcategory": "Presentation Switcher",
     "status": "draft",
     "summary": "6x2 matrix presentation switcher with USB hub, HDBaseT output, second output for display distribution, and lecture-hall collaboration routing.",
-    "sourceUrl": "https://atlona.com/product/at-ome-ps62/",
+    "sourceUrl": "https://ts.atlona.com/product/at-ome-ps62/",
     "inputs": [
       {
         "type": "AV Input",
@@ -325,7 +325,7 @@
     "subcategory": "Presentation Switcher",
     "status": "draft",
     "summary": "3-input matrix switcher with HDMI and USB-C sources and dual HDMI outputs for classroom and meeting-room collaboration.",
-    "sourceUrl": "https://atlona.com/product/at-ome-sw32/",
+    "sourceUrl": "https://ts.atlona.com/product/at-ome-sw32/",
     "inputs": [
       {
         "type": "HDMI",
@@ -448,7 +448,7 @@
     "category": "AVoIP",
     "status": "draft",
     "summary": "Single-channel networked AV encoder for managed Gigabit distribution with 4K60 4:4:4 VCx compression, multiview, and video-wall workflows.",
-    "sourceUrl": "https://atlona.com/product/at-omni-111/",
+    "sourceUrl": "https://ts.atlona.com/product/at-omni-111/",
     "inputs": [
       {
         "type": "HDMI",
@@ -508,7 +508,7 @@
     "category": "AVoIP",
     "status": "draft",
     "summary": "Dual-channel AV over IP encoder for two HDMI sources up to 4K60 4:4:4 and HDR with embedded audio and RS-232 or IR pass-through over Gigabit Ethernet.",
-    "sourceUrl": "https://atlona.com/product/at-omni-112/",
+    "sourceUrl": "https://ts.atlona.com/product/at-omni-112/",
     "inputs": [
       {
         "type": "HDMI",
@@ -568,7 +568,7 @@
     "category": "AVoIP",
     "status": "draft",
     "summary": "AV over IP decoder for HDMI output up to 4K60 4:4:4 and HDR with ultra-fast switching, video wall processing, multiview support, and PoE operation.",
-    "sourceUrl": "https://atlona.com/product/at-omni-121/",
+    "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
     "inputs": [
       {
         "type": "LAN",
@@ -626,7 +626,7 @@
     "category": "AVoIP",
     "status": "draft",
     "summary": "USB-to-IP adapter for extending USB devices across OmniStream networks for conferencing peripherals and remote collaboration.",
-    "sourceUrl": "https://atlona.com/product/at-omni-311/",
+    "sourceUrl": "https://ts.atlona.com/product/at-omni-311/",
     "inputs": [
       {
         "type": "USB",
@@ -673,7 +673,7 @@
     "category": "AVoIP",
     "status": "draft",
     "summary": "IP-to-USB adapter for bringing remote OmniStream devices back to the host side for conferencing and collaboration workflows.",
-    "sourceUrl": "https://atlona.com/product/at-omni-324/",
+    "sourceUrl": "https://ts.atlona.com/product/at-omni-324/",
     "inputs": [
       {
         "type": "LAN",
@@ -720,7 +720,7 @@
     "category": "AVoIP",
     "status": "draft",
     "summary": "AV over IP Decoder legacy competitor reference record.",
-    "sourceUrl": "https://atlona.com/?s=OMNISTREAM%20AT-OMNI-121",
+    "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
     "inputs": [
       {
         "type": "LAN",
@@ -768,7 +768,7 @@
     "category": "Extender",
     "status": "draft",
     "summary": "HDBaseT extender kit for HDMI with HDCP 2.2 support, receiver-powered operation, and point-to-point extension over category cable.",
-    "sourceUrl": "https://atlona.com/product/at-uhd-ex-100ce-kit/",
+    "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
     "inputs": [
       {
         "type": "HDMI",
@@ -825,7 +825,7 @@
     "category": "Control",
     "status": "draft",
     "summary": "Network-enabled occupancy sensor for Velocity room automation and occupancy-aware control.",
-    "sourceUrl": "https://atlona.com/product/at-ocs-900n/",
+    "sourceUrl": "https://ts.atlona.com/product/at-ocs-900n/",
     "inputs": [
       {
         "type": "LAN",
@@ -860,7 +860,7 @@
     "category": "Control",
     "status": "draft",
     "summary": "Velocity hardware gateway for AV control, scheduling, device management, and remote cloud administration.",
-    "sourceUrl": "https://atlona.com/product/vgw-hw/",
+    "sourceUrl": "https://ts.atlona.com/product/vgw-hw/",
     "inputs": [
       {
         "type": "LAN",
@@ -897,7 +897,7 @@
     "category": "Control",
     "status": "draft",
     "summary": "8-button Velocity keypad controller for quick room recall, source selection, and automation triggers.",
-    "sourceUrl": "https://atlona.com/product/at-vkp-8e/",
+    "sourceUrl": "https://ts.atlona.com/product/at-vkp-8e/",
     "inputs": [
       {
         "type": "LAN",
@@ -933,7 +933,7 @@
     "category": "Control",
     "status": "draft",
     "summary": "7-inch Velocity touch panel for AV control, room scheduling, and user-friendly source selection.",
-    "sourceUrl": "https://atlona.com/product/at-vtp-700vl-bl/",
+    "sourceUrl": "https://ts.atlona.com/product/at-vtp-700vl-bl/",
     "inputs": [
       {
         "type": "LAN",
@@ -970,7 +970,7 @@
     "category": "Control",
     "status": "draft",
     "summary": "10-inch all-in-one Velocity touch panel with embedded gateway for room control and scheduling.",
-    "sourceUrl": "https://atlona.com/product/vtpg-1000vl/",
+    "sourceUrl": "https://ts.atlona.com/product/vtpg-1000vl/",
     "inputs": [
       {
         "type": "LAN",

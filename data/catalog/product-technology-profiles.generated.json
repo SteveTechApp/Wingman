@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T15:59:26.010Z",
+  "generatedAt": "2026-12-20T20:58:49.107Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -889,13 +889,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://support.atlona.com/hc/en-us/articles/236080327-KB01068-Why-am-I-unable-to-pass-certain-4K-signals-over-my-AT-UHD-EX-extenders-but-1080p-works",
+            "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://support.atlona.com/hc/en-us/articles/236080327-KB01068-Why-am-I-unable-to-pass-certain-4K-signals-over-my-AT-UHD-EX-extenders-but-1080p-works"
+      "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/"
     },
     {
       "vendorType": "competitor",
@@ -3342,10 +3342,10 @@
           }
         ],
         "vendorTechnology": "Extron DTP",
-        "canonicalTransport": "HDBaseT",
+        "canonicalTransport": "Extron DTP twisted-pair AV",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "compatible",
-        "interoperability": "third-party-compatible",
+        "standardRelationship": "proprietary",
+        "interoperability": "requires-matched-endpoint",
         "medium": "shielded CAT twisted pair"
       },
       "sourceUrl": "https://www.extron.com/product/dtptusw233"
@@ -3493,7 +3493,8 @@
       "sku": "DTP3-T-203",
       "profile": {
         "matchedRuleIds": [
-          "extron-dtp-family"
+          "extron-dtp-family",
+          "extron-dtp-hdbaset-compatible-models"
         ],
         "notes": [],
         "evidence": [
@@ -3502,13 +3503,19 @@
             "sourceType": "manufacturer",
             "statement": "DTP is retained as the vendor technology. Only products explicitly identified by Extron as HDBaseT compatible are promoted to HDBaseT compatibility.",
             "confidence": "verified"
+          },
+          {
+            "sourceUrl": "https://www.extron.com/article/hdbaset",
+            "sourceType": "manufacturer",
+            "statement": "Extron lists these models as providing selectable or compatible HDBaseT operation.",
+            "confidence": "verified"
           }
         ],
         "vendorTechnology": "Extron DTP",
-        "canonicalTransport": "Extron DTP twisted-pair AV",
+        "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "proprietary",
-        "interoperability": "requires-matched-endpoint",
+        "standardRelationship": "selectable-mode",
+        "interoperability": "third-party-compatible",
         "medium": "shielded CAT twisted pair"
       },
       "sourceUrl": "https://www.extron.com/product/dtp3t203"
@@ -3565,10 +3572,10 @@
           }
         ],
         "vendorTechnology": "Extron DTP",
-        "canonicalTransport": "HDBaseT",
+        "canonicalTransport": "Extron DTP twisted-pair AV",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "compatible",
-        "interoperability": "third-party-compatible",
+        "standardRelationship": "proprietary",
+        "interoperability": "requires-matched-endpoint",
         "medium": "shielded CAT twisted pair"
       },
       "sourceUrl": "https://media.extron.com/public/download/files/brochure/in1608xi.pdf"
@@ -3792,36 +3799,6 @@
         "latencyClass": "ultra-low"
       },
       "sourceUrl": "https://media.extron.com/public/download/files/brochure/navd121_revA.pdf"
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Extron",
-      "sku": "NAV D 501",
-      "profile": {
-        "matchedRuleIds": [
-          "extron-nav-1g"
-        ],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://www.extron.com/NAV-Pro-AV-Over-IP/prodsubtype-874",
-            "sourceType": "manufacturer",
-            "statement": "NAV includes explicit 1G endpoint models and uses Extron PURE3.",
-            "confidence": "verified"
-          }
-        ],
-        "vendorTechnology": "Extron NAV",
-        "canonicalTransport": "AV-over-IP",
-        "transportFamily": "ethernet-ip",
-        "standardRelationship": "proprietary",
-        "interoperability": "vendor-ecosystem",
-        "networkClass": "1GbE",
-        "codecName": "PURE3",
-        "codecStandard": "Extron proprietary",
-        "compressionClass": "visually-lossless",
-        "latencyClass": "ultra-low"
-      },
-      "sourceUrl": ""
     },
     {
       "vendorType": "competitor",
@@ -5482,17 +5459,6 @@
     {
       "vendorType": "competitor",
       "manufacturer": "Lightware",
-      "sku": "VINX-110-HDMI-ENC",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": []
-      },
-      "sourceUrl": ""
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Lightware",
       "sku": "VINX-120-HDMI-ENC",
       "profile": {
         "matchedRuleIds": [],
@@ -6366,13 +6332,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://turtleav.com/portfolio/darwin-4k-overview/",
+            "sourceUrl": "https://turtleav.com/portfolio/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://turtleav.com/portfolio/darwin-4k-overview/"
+      "sourceUrl": "https://turtleav.com/portfolio/"
     },
     {
       "vendorType": "competitor",
@@ -6417,13 +6383,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/product/zyper4k-management-platform-mp-48-licenses",
+            "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/07/Z4KMP48-Data-Sheet.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/product/zyper4k-management-platform-mp-48-licenses"
+      "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/07/Z4KMP48-Data-Sheet.pdf"
     },
     {
       "vendorType": "competitor",

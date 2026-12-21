@@ -10,7 +10,10 @@
  * `--preserve`: in-place refresh via SNAPSHOT_COMPETITOR_DECISIONS=refresh -
  * rows whose outcome changed are updated, approved fingerprint notes are synced
  * from the source catalogue, and approved rows keep their approval unless their
- * outcome moved (which fails loudly, requiring re-review).
+ * decision type, target or option set moved, or their rating dropped or
+ * gapFields increased (which fails loudly, requiring re-review). Other metric
+ * changes refresh the engineSnapshot in place without demoting approval. A
+ * structured `reviewedOverride` keeps the reviewed target when the engine moves.
  *
  * `--review-register`: record changed leads and decision types without updating
  * the baseline, so the changed results can be reviewed before release.

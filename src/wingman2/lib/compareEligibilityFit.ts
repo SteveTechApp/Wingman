@@ -199,6 +199,14 @@ export function productHasNetworkHdEndpointRole(sku: string, text: string): bool
     /\b(tx|rx|trx|encoder|decoder|transceiver|transmitter|receiver)\b/i.test(value);
 }
 
+/** Proprietary Extron DTP (not documented HDBaseT-compatible) must not be compared as HDBaseT. */
+export function isProprietaryDtpComparison(competitorText: string): boolean {
+  const text = String(competitorText ?? "");
+  if (!/\bdtp[23]?\b|\bdtp[23][tr]\d/i.test(text)) return false;
+  if (/extron\s+dtp\s+twisted-pair/i.test(text)) return true;
+  return /\bproprietary\b/i.test(text) && !/selectable-mode|hdbaset-compatible/i.test(text);
+}
+
 /** Extract transport text from the product record's structured data. */
 export function candidateProductTransportText(product: unknown): string {
   if (!product || typeof product !== "object" || Array.isArray(product)) return "";

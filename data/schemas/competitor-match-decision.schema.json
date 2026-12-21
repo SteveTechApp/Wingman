@@ -44,6 +44,7 @@
           "enum": [
             "hdmi",
             "hdbaset",
+            "dtp",
             "avoip-1g",
             "avoip-10g",
             "usb",
