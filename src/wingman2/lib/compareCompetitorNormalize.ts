@@ -108,14 +108,11 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
   const video = (entry.video ?? (specs.video as Record<string, unknown>) ?? {}) as Record<string, unknown>;
   const specVideo = (specs.video ?? {}) as Record<string, unknown>;
 
-  // The curated category is a governed product-purpose field. Capability
+  // The curated category is the governed product-purpose field. Capability
   // prose can mention NDI, HDBaseT, a matrix, a paired receiver, or a control
-  // processor without changing what the product itself is. Only fall back to
-  // broad text inference when the catalogue category is not governed.
-  const { specClass, controlCategoryScope } = classifyCatalogCategory(
-    category,
-    [technology, subcategory, summary].join(" "),
-  );
+  // processor without changing what the product itself is. Unknown category
+  // labels fail closed to UNKNOWN instead of being inferred from summary text.
+  const { specClass, controlCategoryScope } = classifyCatalogCategory(category);
   // Product identity must come from structured identity fields. Descriptive
   // prose routinely mentions the *other* endpoint ("pairs with a receiver")
   // and previously let that incidental word turn a TX-only product into a

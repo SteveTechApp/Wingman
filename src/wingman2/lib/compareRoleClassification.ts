@@ -142,22 +142,49 @@ type DeclaredCategory = {
   controlCategoryScope?: ControlCategoryScope;
 };
 
+// Every category literal declared by the competitor catalogue and its source
+// CSVs is listed here. The category alone decides the spec class; summary or
+// technology prose must not reclassify a product with an unknown label.
 const DECLARED_CATEGORIES: Record<string, DeclaredCategory> = {
   avoip: { specClass: "AVOIP" },
+  "av-over-ip endpoint": { specClass: "AVOIP" },
+  "encoder/decoder": { specClass: "AVOIP" },
   hdbaset: { specClass: "HDBASET" },
   matrix: { specClass: "MATRIX" },
+  "matrix switcher": { specClass: "MATRIX" },
+  "matrix input card": { specClass: "MATRIX" },
+  "matrix output card": { specClass: "MATRIX" },
+  "modular matrix chassis": { specClass: "MATRIX" },
+  // The single declared "Processor" row is the SY APOLLO-42 seamless matrix.
+  processor: { specClass: "MATRIX" },
   distribution: { specClass: "DISTRIBUTION" },
+  "distribution amplifier": { specClass: "DISTRIBUTION" },
   switcher: { specClass: "PRESENTATION" },
+  presentation: { specClass: "PRESENTATION" },
+  "presentation switcher": { specClass: "PRESENTATION" },
   uc: { specClass: "PRESENTATION" },
   "video wall": { specClass: "VIDEO_WALL" },
   "video wall processor": { specClass: "VIDEO_WALL" },
   multiview: { specClass: "MULTIVIEW" },
+  "multiview processor": { specClass: "MULTIVIEW" },
   "control processor": { specClass: "CONTROL", controlCategoryScope: "control-processor" },
   "avoip controller": { specClass: "CONTROL", controlCategoryScope: "avoip-controller" },
   extender: { specClass: "EXTENDER" },
+  "extender kit": { specClass: "EXTENDER" },
+  "fiber extender": { specClass: "EXTENDER" },
+  "audio extender": { specClass: "EXTENDER" },
   "wireless presentation": { specClass: "WIRELESS_PRESENTATION" },
+  wireless_presentation: { specClass: "WIRELESS_PRESENTATION" },
+  // Declared Accessories rows are wireless casting buttons and dongles.
+  accessories: { specClass: "WIRELESS_PRESENTATION" },
+  // Retained legacy category key; it predates the current source feed union.
   audio: { specClass: "AUDIO" },
   control: { specClass: "CONTROL", controlCategoryScope: "generic" },
+  // Software and cloud rows have no hardware transport lane. Keep them in the
+  // unscoped control lane so they fail closed instead of matching AV hardware.
+  software: { specClass: "CONTROL", controlCategoryScope: "generic" },
+  "software platform": { specClass: "CONTROL", controlCategoryScope: "generic" },
+  "software / cloud management": { specClass: "CONTROL", controlCategoryScope: "generic" },
   camera: { specClass: "CAMERA" },
 };
 
@@ -167,15 +194,12 @@ export function classFromDeclaredCategory(category: string): SpecClass {
 
 export function classifyCatalogCategory(
   category: string,
-  fallbackText: string,
 ): { specClass: SpecClass; controlCategoryScope?: ControlCategoryScope } {
-  const declaredCategory = lower(category);
-  const declared = DECLARED_CATEGORIES[declaredCategory];
-  const specClass = declared?.specClass ?? classFromText(fallbackText);
-  if (specClass !== "CONTROL" || !declaredCategory) return { specClass };
-  const controlCategoryScope =
-    declared?.controlCategoryScope ?? "generic";
-  return { specClass, controlCategoryScope };
+  const declared = DECLARED_CATEGORIES[lower(category)];
+  if (!declared) return { specClass: "UNKNOWN" };
+  return declared.controlCategoryScope
+    ? { specClass: declared.specClass, controlCategoryScope: declared.controlCategoryScope }
+    : { specClass: declared.specClass };
 }
 
 /* ------------------------------------------------------ spec compatibility */
