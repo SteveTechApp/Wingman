@@ -781,6 +781,7 @@ export async function refreshLedgerOutcomes(
   approvedDemoted: Array<{ manufacturer: string; sku: string; from: string; to: string }>;
   notesUpdated: Array<{ manufacturer: string; sku: string }>;
   snapshotUpdated: Array<{ manufacturer: string; sku: string; fields: EngineOutcomeField[] }>;
+  modified: boolean;
 }> {
   const rows = options.rows ?? approvedCompetitorRows();
   const computeOutcome = options.computeOutcome ?? computeEngineOutcome;
@@ -792,6 +793,7 @@ export async function refreshLedgerOutcomes(
   const notesUpdated: Array<{ manufacturer: string; sku: string }> = [];
   const snapshotUpdated: Array<{ manufacturer: string; sku: string; fields: EngineOutcomeField[] }> = [];
   const now = new Date().toISOString();
+  let modified = false;
 
   const overrideFailures = decisions.flatMap((decision) => [
     ...reviewedOverrideIssues(decision).map(
@@ -904,11 +906,14 @@ export async function refreshLedgerOutcomes(
         touched = true;
       }
 
-      if (touched) decision.updatedAt = now;
+      if (touched) {
+        decision.updatedAt = now;
+        modified = true;
+      }
     });
   }
 
-  return { ledger: { ...ledger, updatedAt: now, decisions }, changed, approvedDemoted, notesUpdated, snapshotUpdated };
+  return { ledger: { ...ledger, updatedAt: modified ? now : ledger.updatedAt, decisions }, changed, approvedDemoted, notesUpdated, snapshotUpdated, modified };
 }
 
 export function readLedgerFile(): CompetitorMatchDecisionLedger {

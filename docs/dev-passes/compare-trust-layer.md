@@ -96,9 +96,16 @@ rows are promoted - so the baseline exists purely to make engine drift loud.
   the CI governed-data gate. Sync stale notes and fingerprint classification
   fields with `npm run refresh:competitor-decisions`, which reads the notes from
   the competitor CSV sources directly; align an architecture recommendation in
-  the source CSV and run `npm run data:canonical-products`. Refresh returns an
-  approved row to pending-review when its rating drops or its gap count
-  increases, so the weaker match must be reviewed again.
+  the source CSV and run `npm run data:canonical-products`. Refresh leaves the
+  ledger and its timestamp unchanged when the engine outcome and source fields
+  already match. When an approved row's decision type, target, option set,
+  rating or gap count moves, refresh stops and lists the rows that need review;
+  review them, then run
+  `npm run refresh:competitor-decisions -- --accept-demotions` to update the
+  snapshots and return those rows to pending-review. After verification passes,
+  refresh clears the resolved pending review register. Use
+  `node tools/snapshot-competitor-match-decisions.mjs --review-register` to
+  record changed leads and decision types without updating the baseline.
 - Structure: `npm run check:compare-trust-layer` requires a populated ledger,
   unique decisions, and that only human decisions carry the approval
   contract.

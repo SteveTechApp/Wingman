@@ -116,12 +116,12 @@ describe("competitor match decision ledger snapshot", () => {
     }
     const ledger = readLedgerFile();
     const approvedBefore = ledger.decisions.filter((d) => d.reviewStatus === "approved").length;
-    const { ledger: refreshed, changed, approvedDemoted, notesUpdated, snapshotUpdated } = await refreshLedgerOutcomes(ledger);
+    const { ledger: refreshed, changed, approvedDemoted, notesUpdated, snapshotUpdated, modified } = await refreshLedgerOutcomes(ledger);
     const approvalDemotionAccepted = process.env.SNAPSHOT_ALLOW_APPROVAL_DEMOTION === "true";
     if (approvedDemoted.length > 0 && !approvalDemotionAccepted) {
       throw new Error(
         [
-          "Refresh moved an approved decision's outcome - the approval must be re-reviewed before it can promote:",
+          "Refresh moved an approved decision's outcome - the approval must be re-reviewed before it can promote. Review each row, then rerun `npm run refresh:competitor-decisions -- --accept-demotions`:",
           ...approvedDemoted.map((entry) => `- ${entry.manufacturer} ${entry.sku}: ${entry.from} -> ${entry.to}`),
         ].join("\n"),
       );
@@ -130,10 +130,13 @@ describe("competitor match decision ledger snapshot", () => {
     expect(errors).toEqual([]);
     const reviewIssues = decisionReviewRecordIssues(refreshed);
     expect(reviewIssues, formatReviewRecordIssues(reviewIssues)).toEqual([]);
-    writeLedgerFile(refreshed);
+    if (modified) writeLedgerFile(refreshed);
     const approvedAfter = refreshed.decisions.filter((d) => d.reviewStatus === "approved").length;
     expect(approvedAfter).toBe(approvedBefore - approvedDemoted.length);
-    console.log(`[refresh] updated ${changed.length} outcomes in place, refreshed ${snapshotUpdated.length} engine snapshots, synced ${notesUpdated.length} approved fingerprint notes (${approvedAfter} approvals preserved, ${approvedDemoted.length} returned to pending review)`);
+    const summary = modified
+      ? `updated ${changed.length} outcomes in place, refreshed ${snapshotUpdated.length} engine snapshots, synced ${notesUpdated.length} approved fingerprint notes`
+      : "no ledger changes needed";
+    console.log(`[refresh] ${summary} (${approvedAfter} approvals preserved, ${approvedDemoted.length} returned to pending review)`);
   });
 
   it("fails loudly when the engine outcome flips or coverage is lost", async () => {
@@ -162,10 +165,12 @@ describe("competitor match decision ledger snapshot", () => {
       return;
     }
 
-    expect(
-      JSON.parse(fs.readFileSync(COMPETITOR_DECISION_REVIEW_PATH, "utf8")),
-      "Refresh the pending review register with node tools/snapshot-competitor-match-decisions.mjs --review-register",
-    ).toEqual(reviewRows);
+    if (process.env.SNAPSHOT_REFRESH_VERIFY !== "true") {
+      expect(
+        JSON.parse(fs.readFileSync(COMPETITOR_DECISION_REVIEW_PATH, "utf8")),
+        "Refresh the pending review register with node tools/snapshot-competitor-match-decisions.mjs --review-register",
+      ).toEqual(reviewRows);
+    }
 
     // The gate's honest failure: every approved row must have a baseline.
     expect(coveredCount, `ledger must cover all ${approvedCount} approved competitor rows`).toBe(approvedCount);

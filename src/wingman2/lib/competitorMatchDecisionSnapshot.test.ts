@@ -192,9 +192,10 @@ describe("competitor match decision snapshot refresh", () => {
     expect(result.approvedDemoted).toEqual([]);
     expect(result.notesUpdated).toEqual([{ manufacturer: "Atlona", sku: "AT-OME-TX11-WP" }]);
     expect(result.ledger.updatedAt).toBe(NOW);
+    expect(result.modified).toBe(true);
   });
 
-  it("leaves the row timestamp alone when approved notes already match", async () => {
+  it("leaves the row and ledger timestamps alone when nothing changed", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(NOW));
     const row = sourceRow();
@@ -209,6 +210,8 @@ describe("competitor match decision snapshot refresh", () => {
     expect(result.notesUpdated).toEqual([]);
     expect(result.changed).toEqual([]);
     expect(result.ledger.decisions[0].updatedAt).toBe(OLD);
+    expect(result.ledger.updatedAt).toBe(OLD);
+    expect(result.modified).toBe(false);
   });
 
   it("syncs notes and still demotes an approved outcome flip", async () => {
