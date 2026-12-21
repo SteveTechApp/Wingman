@@ -139,7 +139,10 @@ describe("shared class and role compatibility", () => {
     expect(compareDomainsCompatible("PRESENTATION", "WIRELESS_PRESENTATION")).toBe(true);
     expect(compareDomainsCompatible("UC_SOUNDBAR", "PRESENTATION")).toBe(true);
     expect(compareDomainsCompatible("AUDIO_EXTENSION", "HDBASET")).toBe(true);
+    expect(compareDomainsCompatible("audio_extension", "extender")).toBe(true);
+    expect(compareDomainsCompatible("audio_extension", "kvm extender")).toBe(true);
     expect(compareDomainsCompatible("audio_extension", "USB_EXTENSION")).toBe(true);
+    expect(compareDomainsCompatible("usb_extension", "audio_extension")).toBe(true);
     expect(compareDomainsCompatible("HDBASET", "EXTENDER")).toBe(true);
     expect(compareDomainsCompatible("VIDEO_WALL", "AVOIP")).toBe(true);
     expect(compareDomainsCompatible("AVOIP", "VIDEO_WALL")).toBe(false);
@@ -151,6 +154,8 @@ describe("shared class and role compatibility", () => {
 
   it("shares role aliases and keeps the spec-engine role guards", () => {
     expect(normaliseRoleLabel("Transmitter")).toBe("encoder");
+    expect(normaliseRoleLabel("Receiver")).toBe("decoder");
+    expect(normaliseRoleLabel("encoder/decoder")).toBe("transceiver");
     expect(roleLabelsCompatible("wireless presentation", "Room presentation and source switching core")).toBe(true);
     expect(roleLabelsCompatible("transmitter", "Encoder")).toBe(true);
     expect(roleLabelsCompatible("transmitter", "receiver")).toBe(false);

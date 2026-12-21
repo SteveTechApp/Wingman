@@ -104,6 +104,10 @@ export function classFromText(t: string): SpecClass {
   return "UNKNOWN";
 }
 
+function isWirelessHubText(value: string): boolean {
+  return /\bhub\b/.test(value) && /wireless|conferencing|presentation/.test(value) && !/peripheral/.test(value);
+}
+
 export function roleFromText(t: string): SpecRole {
   const s = t.toLowerCase();
   if (/transceiver/.test(s)) return "transceiver";
@@ -116,7 +120,7 @@ export function roleFromText(t: string): SpecRole {
   // mirroring the base catalogue rows that label the same products
   // "receiver / hub". Without this, the CLICKSHARE-* prefixed SKUs reps type
   // classify as role "unknown" and can never produce a verified decision.
-  if (/\bhub\b/.test(s) && /wireless|conferencing|presentation/.test(s) && !/peripheral/.test(s)) return "receiver";
+  if (isWirelessHubText(s)) return "receiver";
   if (/encoder|transmitter|\btx\b/.test(s)) return "transmitter";
   if (/decoder|receiver|\brx\b/.test(s)) return "receiver";
   if (/switcher|switch\b/.test(s)) return "switcher";
@@ -192,18 +196,11 @@ const DECLARED_CATEGORIES: Record<string, DeclaredCategory> = {
   camera: { specClass: "CAMERA" },
 };
 
-export function classFromDeclaredCategory(category: string): SpecClass {
-  return DECLARED_CATEGORIES[lower(category)]?.specClass ?? "UNKNOWN";
-}
-
 export function classifyCatalogCategory(
   category: string,
 ): { specClass: SpecClass; controlCategoryScope?: ControlCategoryScope } {
   const declared = DECLARED_CATEGORIES[lower(category)];
-  if (!declared) return { specClass: "UNKNOWN" };
-  return declared.controlCategoryScope
-    ? { specClass: declared.specClass, controlCategoryScope: declared.controlCategoryScope }
-    : { specClass: declared.specClass };
+  return declared ? { ...declared } : { specClass: "UNKNOWN" };
 }
 
 /* ------------------------------------------------------ spec compatibility */
@@ -262,7 +259,9 @@ const DOMAIN_SPEC_CLASS: Record<string, SpecClass> = {
   ptz_camera: "CAMERA",
 };
 
-const AUDIO_EXTENSION_PEER_DOMAINS = new Set(["extender", "hdbaset", "kvm extender", "usb_extension"]);
+// Audio extension shares the legacy USB-extension peer lane; the other
+// historical peers already resolve to compatible EXTENDER/HDBASET classes.
+const AUDIO_EXTENSION_USB_PEER = "usb_extension";
 
 export function compareDomainsCompatible(competitorDomain: unknown, wyrestormDomain: unknown): boolean {
   const a = lower(competitorDomain);
@@ -270,8 +269,8 @@ export function compareDomainsCompatible(competitorDomain: unknown, wyrestormDom
   if (!a || !b || a === "unknown" || b === "unknown") return false;
   if (a === b) return true;
   if (
-    (a === "audio_extension" && AUDIO_EXTENSION_PEER_DOMAINS.has(b)) ||
-    (b === "audio_extension" && AUDIO_EXTENSION_PEER_DOMAINS.has(a))
+    (a === "audio_extension" && b === AUDIO_EXTENSION_USB_PEER) ||
+    (b === "audio_extension" && a === AUDIO_EXTENSION_USB_PEER)
   ) return true;
   const left = DOMAIN_SPEC_CLASS[a];
   const right = DOMAIN_SPEC_CLASS[b];
@@ -280,14 +279,13 @@ export function compareDomainsCompatible(competitorDomain: unknown, wyrestormDom
 }
 
 // Role labels used by competitor and WyreStorm compare profiles. Aliases are
-// grouped so both compare engines treat the same jobs as compatible.
+// grouped so both compare engines treat the same jobs as compatible. The
+// encoder and decoder entries are canonical for both TX/RX and codec labels.
 const ROLE_EQUIVALENTS: Record<string, string[]> = {
   encoder: ["transmitter", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
   decoder: ["receiver", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
-  transmitter: ["encoder", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
-  receiver: ["decoder", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
   "extender kit": ["extender", "tx/rx extender kit", "tx/rx extender", "tx rx extender kit", "tx/rx kit", "point-to-point extension", "point to point extension", "hdbt extender", "hdbaset extender", "kvm extender", "usb extender", "av extender", "audio extender"],
-  transceiver: ["encoder", "decoder", "transmitter", "receiver", "encoder/decoder", "trx"],
+  transceiver: ["encoder", "decoder", "encoder/decoder", "trx"],
   matrix: ["matrix switcher"],
   "distribution amplifier": ["splitter", "hdmi splitter", "distribution amp"],
   controller: ["control processor", "control module"],
@@ -327,14 +325,17 @@ const ROLE_EQUIVALENTS: Record<string, string[]> = {
   "multiview processor": ["windowing processor", "multi-view processor"],
 };
 
+const ROLE_ALIASES = new Map<string, string>();
+for (const [canonical, equivalents] of Object.entries(ROLE_EQUIVALENTS)) {
+  if (!ROLE_ALIASES.has(canonical)) ROLE_ALIASES.set(canonical, canonical);
+  for (const equivalent of equivalents) {
+    if (!ROLE_ALIASES.has(equivalent)) ROLE_ALIASES.set(equivalent, canonical);
+  }
+}
+
 export function normaliseRoleLabel(value: unknown): string {
   const role = lower(value);
-
-  for (const [canonical, equivalents] of Object.entries(ROLE_EQUIVALENTS)) {
-    if (role === canonical || equivalents.includes(role)) return canonical;
-  }
-
-  return role;
+  return ROLE_ALIASES.get(role) ?? role;
 }
 
 export function roleLabelsCompatible(a: unknown, b: unknown): boolean {
@@ -385,8 +386,6 @@ export type EndpointRoleEvidence = {
   summary?: unknown;
 };
 
-type EndpointRoleScope = "catalogue" | "profile";
-
 type EndpointRoleContext = {
   blob: string;
   identity: string;
@@ -412,11 +411,7 @@ const ENDPOINT_ROLE_RULES = {
       /transceiver|encoder\/decoder/.test(blob) || /\btrx\b/.test(blob) || /trx/.test(identity),
   },
   matrix: { role: "matrix", matches: ({ blob }) => /matrix/.test(blob) },
-  hub: {
-    role: "receiver",
-    matches: ({ blob }) =>
-      /\bhub\b/.test(blob) && /wireless|conferencing|presentation/.test(blob) && !/peripheral/.test(blob),
-  },
+  hub: { role: "receiver", matches: ({ blob }) => isWirelessHubText(blob) },
   switcher: { role: "switcher", matches: ({ blob }) => /switcher|presentation/.test(blob) },
   transmitter: { role: "transmitter", matches: ({ blob }) => /encoder|transmitter|\btx\b/.test(blob) },
   receiver: { role: "receiver", matches: ({ blob }) => /decoder|receiver|\brx\b/.test(blob) },
@@ -443,7 +438,7 @@ const ENDPOINT_ROLE_RULES = {
 
 type EndpointRoleRuleKey = keyof typeof ENDPOINT_ROLE_RULES;
 
-const ENDPOINT_ROLE_ORDER: Record<EndpointRoleScope, EndpointRoleRuleKey[]> = {
+const ENDPOINT_ROLE_ORDER: Record<TransportClassScope, EndpointRoleRuleKey[]> = {
   catalogue: [
     "transceiver",
     "matrix",
@@ -478,7 +473,7 @@ const ENDPOINT_ROLE_ORDER: Record<EndpointRoleScope, EndpointRoleRuleKey[]> = {
  */
 export function classifyEndpointRole(
   evidence: EndpointRoleEvidence,
-  scope: EndpointRoleScope,
+  scope: TransportClassScope,
 ): CompareEndpointRole {
   const category = lower(evidence.category);
   const identity =
@@ -524,7 +519,7 @@ const ENDPOINT_ROLE_FOR_SPEC_ROLE: Record<SpecRole, CompareEndpointRole> = {
 };
 
 export function endpointRoleFromSpecRole(role: SpecRole): CompareEndpointRole {
-  return ENDPOINT_ROLE_FOR_SPEC_ROLE[role] ?? "unknown";
+  return ENDPOINT_ROLE_FOR_SPEC_ROLE[role];
 }
 
 /* --------------------------------------------------- transport class rules */
@@ -554,16 +549,17 @@ export type TransportClassEvidence = {
   } | null;
 };
 
-export type TransportClassScope = "catalogue" | "profile";
+// Catalogue rows and typed competitor profiles use the same two evidence
+// scopes across role and transport classification.
+export type ClassificationScope = "catalogue" | "profile";
+export type TransportClassScope = ClassificationScope;
 
 function transportTechnologyProfile(
   evidence: TransportClassEvidence,
   scope: TransportClassScope,
 ): ProductTechnologyProfile {
-  if (scope === "profile" && evidence.resolvedSpec?.technology) {
-    return evidence.resolvedSpec.technology;
-  }
   if (scope === "profile") {
+    if (evidence.resolvedSpec?.technology) return evidence.resolvedSpec.technology;
     return normaliseProductTechnology({
       manufacturer: text(evidence.brand),
       sku: text(evidence.sku),
@@ -663,12 +659,11 @@ export function classifyCompareTransport(
   evidence: TransportClassEvidence,
   scope: TransportClassScope,
 ): CompareTransportClass {
-  const input = evidence;
-  const technologyProfile = transportTechnologyProfile(input, scope);
-  const similarTransport = proprietaryTransportFor(input, scope);
+  const technologyProfile = transportTechnologyProfile(evidence, scope);
+  const similarTransport = proprietaryTransportFor(evidence, scope);
   if (similarTransport) return similarTransport.transportValue;
 
-  const texts = transportRuleTexts(input, scope);
+  const texts = transportRuleTexts(evidence, scope);
   if (technologyProfile.vendorTechnology === "Extron DTP") {
     if (
       technologyProfile.canonicalTransport === "HDBaseT" &&
