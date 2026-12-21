@@ -14,9 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import { runSpecShowdown } from "./compareSpecEngine";
-import { normaliseProductTechnology } from "./technologyNormalizer";
-import { detectProprietaryHdbasetLikeTransport } from "./compareTransportSimilarity";
-import { classifyEndpointRole } from "./compareRoleClassification";
+import { classifyCompareTransport, classifyEndpointRole } from "./compareRoleClassification";
 import {
   cleanList,
   readCompetitorSourceFields,
@@ -192,62 +190,7 @@ export function formatReviewRecordIssues(issues: ReviewRecordIssue[]): string {
 }
 
 function transportClassFor(row: CompetitorRow): CompareTransportClass {
-  const blob = [row.technology, row.transport, row.category, row.summary]
-    .map(text)
-    .join(" ")
-    .toLowerCase();
-  const technologyProfile = normaliseProductTechnology({
-    manufacturer: text(row.brand) || text(row.manufacturer),
-    sku: text(row.sku),
-    model: text(row.model) || text(row.name),
-    family: text(row.family),
-    productClass: text(row.category),
-    transport: text(row.transport),
-    technology: text(row.technology),
-    summary: text(row.summary),
-    features: row.features,
-    specs: row.specs,
-  });
-  const similarTransport = detectProprietaryHdbasetLikeTransport(row);
-  if (similarTransport) return similarTransport.transportValue;
-  if (technologyProfile.vendorTechnology === "Extron DTP") {
-    if (
-      technologyProfile.canonicalTransport === "HDBaseT" &&
-      technologyProfile.standardRelationship !== "proprietary"
-    ) {
-      return "hdbaset";
-    }
-    const declaredDtp = [
-      row.transport,
-      row.category,
-      row.technology,
-      row.sku,
-      row.model,
-      row.name,
-    ]
-      .map(text)
-      .join(" ");
-    if (
-      technologyProfile.standardRelationship === "proprietary" &&
-      /\bdtp[23]?\b/i.test(declaredDtp)
-    ) {
-      return "dtp";
-    }
-  }
-  const transportBlob = text(row.transport).toLowerCase();
-  if (
-    /\b10\s*g(?:b(?:e|ps)?)?\b/.test(transportBlob) ||
-    /\b10\s*g(?:be|bps)?\b|\bsdvoe\b/.test(blob) ||
-    technologyProfile.networkClass === "10GbE"
-  ) {
-    return "avoip-10g";
-  }
-  if (/\b1\s*g(?:be|bps)?\b|\bavoip\b|networkhd|jpeg[\s-]?xs|h\.?26[45]|\bndi\b/.test(blob)) return "avoip-1g";
-  if (/hdbaset|hdbt|tps/.test(blob)) return "hdbaset";
-  if (/usb/.test(blob) && /hdmi|video|hdbaset|wireless/.test(blob)) return "hybrid";
-  if (/usb/.test(blob)) return "usb";
-  if (/hdmi/.test(blob)) return "hdmi";
-  return "unknown";
+  return classifyCompareTransport(row, "catalogue");
 }
 
 function codecFor(row: CompetitorRow): string | null {

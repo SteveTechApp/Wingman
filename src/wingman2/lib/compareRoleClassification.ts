@@ -1,13 +1,16 @@
 /**
- * Shared role and catalogue-category classification for Compare.
+ * Shared role, catalogue-category and transport classification for Compare.
  *
  * The spec engine, governed decision snapshot and decision copy helpers all
  * classify the same competitor evidence. Keeping the spec class, role,
- * declared catalogue-category and endpoint-role rules here gives those callers
- * one source instead of drifting copies.
+ * declared catalogue-category, endpoint-role and transport-class rules here
+ * gives those callers one source instead of drifting copies.
  */
 
-import type { CompareEndpointRole } from "./competitorMatchDecisionLedger";
+import type { CompareEndpointRole, CompareTransportClass } from "./competitorMatchDecisionLedger";
+import type { ProductTechnologyProfile } from "../types/technologyProfile";
+import { normaliseProductTechnology } from "./technologyNormalizer";
+import { detectProprietaryHdbasetLikeTransport } from "./compareTransportSimilarity";
 
 /* ------------------------------------------------------------------ types */
 
@@ -374,5 +377,178 @@ export function classifyEndpointRole(
     const rule = ENDPOINT_ROLE_RULES[key];
     if (rule.matches(context)) return rule.role;
   }
+  return "unknown";
+}
+
+/* --------------------------------------------------- transport class rules */
+
+export type TransportClassEvidence = {
+  [key: string]: unknown;
+  brand?: unknown;
+  manufacturer?: unknown;
+  sku?: unknown;
+  model?: unknown;
+  name?: unknown;
+  family?: unknown;
+  productClass?: unknown;
+  category?: unknown;
+  transport?: unknown;
+  technology?: unknown;
+  summary?: unknown;
+  rawText?: unknown;
+  features?: unknown;
+  requestedTags?: unknown;
+  specs?: unknown;
+  resolvedSpec?: {
+    transport?: unknown;
+    technology?: ProductTechnologyProfile;
+    specs?: { networkSpeed?: unknown };
+    sourceUrl?: unknown;
+  } | null;
+};
+
+export type TransportClassScope = "catalogue" | "profile";
+
+function transportTechnologyProfile(
+  evidence: TransportClassEvidence,
+  scope: TransportClassScope,
+): ProductTechnologyProfile {
+  if (scope === "profile" && evidence.resolvedSpec?.technology) {
+    return evidence.resolvedSpec.technology;
+  }
+  if (scope === "profile") {
+    return normaliseProductTechnology({
+      manufacturer: text(evidence.brand),
+      sku: text(evidence.sku),
+      productClass: text(evidence.productClass),
+      transport: text(evidence.transport),
+      technology: text(evidence.transport),
+      summary: [text(evidence.rawText), text(evidence.resolvedSpec?.transport)].filter(Boolean).join(" "),
+      features: evidence.requestedTags,
+      specs: evidence.resolvedSpec?.specs,
+      sourceUrl: text(evidence.resolvedSpec?.sourceUrl) || undefined,
+    });
+  }
+  return normaliseProductTechnology({
+    manufacturer: text(evidence.brand) || text(evidence.manufacturer),
+    sku: text(evidence.sku),
+    model: text(evidence.model) || text(evidence.name),
+    family: text(evidence.family),
+    productClass: text(evidence.category),
+    transport: text(evidence.transport),
+    technology: text(evidence.technology),
+    summary: text(evidence.summary),
+    features: evidence.features,
+    specs: evidence.specs,
+  });
+}
+
+function transportRuleTexts(
+  evidence: TransportClassEvidence,
+  scope: TransportClassScope,
+): { blob: string; transportBlob: string; declaredDtp: string } {
+  if (scope === "profile") {
+    const transport = [
+      evidence.transport,
+      evidence.resolvedSpec?.transport,
+      evidence.resolvedSpec?.specs?.networkSpeed,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return {
+      blob: transport,
+      transportBlob: transport,
+      declaredDtp: [
+        evidence.brand,
+        evidence.sku,
+        evidence.productClass,
+        evidence.transport,
+        evidence.rawText,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
+  }
+  return {
+    blob: [evidence.technology, evidence.transport, evidence.category, evidence.summary]
+      .map(text)
+      .join(" ")
+      .toLowerCase(),
+    transportBlob: text(evidence.transport).toLowerCase(),
+    declaredDtp: [
+      evidence.transport,
+      evidence.category,
+      evidence.technology,
+      evidence.sku,
+      evidence.model,
+      evidence.name,
+    ]
+      .map(text)
+      .join(" "),
+  };
+}
+
+function proprietaryTransportFor(
+  evidence: TransportClassEvidence,
+  scope: TransportClassScope,
+) {
+  if (scope === "catalogue") return detectProprietaryHdbasetLikeTransport(evidence);
+  return detectProprietaryHdbasetLikeTransport({
+    brand: evidence.brand,
+    manufacturer: evidence.brand,
+    sku: evidence.sku,
+    model: evidence.sku,
+    productClass: evidence.productClass,
+    transport: evidence.transport,
+    summary: evidence.rawText,
+  });
+}
+
+/**
+ * Classify a product into the governed transport-class vocabulary. Catalogue
+ * rows pass their structured source row; competitor profiles pass their typed
+ * profile and resolved spec. The scope only changes where the evidence text
+ * comes from: both use the same proprietary-transport check, rule order and
+ * transport patterns so snapshot fingerprints and decision copies agree.
+ */
+export function classifyCompareTransport(
+  evidence: TransportClassEvidence,
+  scope: TransportClassScope,
+): CompareTransportClass {
+  const input = evidence;
+  const technologyProfile = transportTechnologyProfile(input, scope);
+  const similarTransport = proprietaryTransportFor(input, scope);
+  if (similarTransport) return similarTransport.transportValue;
+
+  const texts = transportRuleTexts(input, scope);
+  if (technologyProfile.vendorTechnology === "Extron DTP") {
+    if (
+      technologyProfile.canonicalTransport === "HDBaseT" &&
+      technologyProfile.standardRelationship !== "proprietary"
+    ) {
+      return "hdbaset";
+    }
+    if (
+      technologyProfile.standardRelationship === "proprietary" &&
+      /\bdtp[23]?\b/i.test(texts.declaredDtp)
+    ) {
+      return "dtp";
+    }
+  }
+  if (
+    /\b10\s*g(?:b(?:e|ps)?)?\b/.test(texts.transportBlob) ||
+    /\b10\s*g(?:be|bps)?\b|\bsdvoe\b/.test(texts.blob) ||
+    technologyProfile.networkClass === "10GbE"
+  ) {
+    return "avoip-10g";
+  }
+  if (/\b1\s*g(?:be|bps)?\b|\bavoip\b|networkhd|jpeg[\s-]?xs|h\.?26[45]|\bndi\b/.test(texts.blob)) {
+    return "avoip-1g";
+  }
+  if (/hdbaset|hdbt|tps/.test(texts.blob)) return "hdbaset";
+  if (/usb/.test(texts.blob) && /hdmi|video|hdbaset|wireless/.test(texts.blob)) return "hybrid";
+  if (/usb/.test(texts.blob)) return "usb";
+  if (/hdmi/.test(texts.blob)) return "hdmi";
   return "unknown";
 }
