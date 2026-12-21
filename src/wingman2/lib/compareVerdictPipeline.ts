@@ -27,6 +27,7 @@ import {
 import type { RigorousMatch } from "./rigorousCompare";
 import { assessMatrixVariantFit } from "./matrixVariantFit";
 import { findGovernedPorts } from "./governedProductTechnicalData";
+import { audioOnlySortRank, isAudioOnlyCompetitorRecord, isAudioOnlyProductRecord } from "./compareAudioOnly";
 
 export type Verdict =
   | "GOOD MATCH"
@@ -43,8 +44,10 @@ export type WyreStormProduct = {
   role: string;
   transport: string;
   tags: string[];
+  features?: string[];
   caveat: string;
   compareSuitability?: "general" | "specialist";
+  audioOnly?: boolean;
 };
 
 // The subset of the page's CompetitorProfile the pipeline reads. Structural, so
@@ -169,6 +172,8 @@ export function domainFromProductClass(productClass: string): string | undefined
       return "MATRIX";
     case "HDBaseT extender":
       return "HDBASET";
+    case "Audio extender":
+      return "AUDIO_EXTENSION";
     case "Presentation switcher":
       return "PRESENTATION";
     case "Wireless casting":
@@ -252,12 +257,19 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
     profile.sku,
     profile.rawText,
   ].filter(Boolean).join(" ");
+  const competitorAudioOnly =
+    isAudioOnlyCompetitorRecord(profile) ||
+    isAudioOnlyCompetitorRecord({ ...(profile.resolvedSpec ?? {}), rawText: competitorText });
 
   // 1. Engine snapshot -> selectable candidates (heuristic fallback included).
   const engineCandidates = engineMatches
     .map((match) => params.toCandidate(match, profile))
     .filter((candidate) => isSelectable(candidate.product))
-    .map((candidate) => kitRequired ? withHdbasetKitRequirement(candidate) : candidate);
+    .map((candidate) => kitRequired ? withHdbasetKitRequirement(candidate) : candidate)
+    .sort((a, b) =>
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(a.product)) -
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(b.product)),
+    );
 
   // Historical review decisions are deliberately not merged here. Every run
   // ranks the current engine candidates from current product/spec data.
@@ -323,6 +335,10 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
     blocked: 3,
   };
   const compareCandidates = (a: ScoredCandidate, b: ScoredCandidate): number => {
+    const audioDelta =
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(a.product)) -
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(b.product));
+    if (audioDelta !== 0) return audioDelta;
     const aEligibility = eligibilityFor(a);
     const bEligibility = eligibilityFor(b);
     const eligibilityDelta =
@@ -386,6 +402,7 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
     }).eligibility !== "blocked";
   });
   const sameComparisonJob = (product: WyreStormProduct): boolean => {
+    if (competitorAudioOnly && isAudioOnlyProductRecord(product)) return true;
     if (kitRequired) return isCompleteHdbasetKit(product);
     if (product.productClass === profile.productClass) return true;
 
@@ -446,7 +463,14 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
       return true;
     })
     .map((candidate) => ({ candidate, capacity: capacityFit(candidate), penalty: nearMatchPenalty(candidate) }))
-    .sort((a, b) => a.capacity - b.capacity || a.penalty - b.penalty || semanticRank(b.candidate) - semanticRank(a.candidate) || essentialsLineTiebreak(a.candidate.product.sku) - essentialsLineTiebreak(b.candidate.product.sku))
+    .sort((a, b) =>
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(a.candidate.product)) -
+        audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(b.candidate.product)) ||
+      a.capacity - b.capacity ||
+      a.penalty - b.penalty ||
+      semanticRank(b.candidate) - semanticRank(a.candidate) ||
+      essentialsLineTiebreak(a.candidate.product.sku) - essentialsLineTiebreak(b.candidate.product.sku),
+    )
     .slice(0, 8);
   return {
     viable,

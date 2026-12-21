@@ -11,6 +11,7 @@ vi.mock("./productIntelligenceIndexCache", async () => {
 });
 
 import {
+  isCameraInterfaceDifference,
   runSpecShowdown,
   type ShowdownMatch,
   type SpecSheet,
@@ -104,7 +105,13 @@ describe("competitor decision semantic safety", () => {
         }
       }
 
-      if (transportGap(lead) && lead.decision !== "architecture-alternative") {
+      // Camera HDMI/SDI output interfaces differ within the same product
+      // class. They stay a closest technical match with an interface gap;
+      // every other transport gap must be an architecture alternative.
+      const cameraInterfaceGap =
+        isCameraInterfaceDifference(competitor, offered) &&
+        lead.decision === "closest-technical-match";
+      if (transportGap(lead) && lead.decision !== "architecture-alternative" && !cameraInterfaceGap) {
         failures.push(
           `${brand} ${sku}: ${offered.sku} has a transport/architecture gap but decision is ${lead.decision}`,
         );

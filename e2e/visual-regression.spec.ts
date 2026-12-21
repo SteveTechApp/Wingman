@@ -96,9 +96,9 @@ test.describe("Visual regression - Dashboard", () => {
 test.describe("Visual regression - Discovery", () => {
   test("discovery template chooser matches baseline", async ({ page }) => {
     await page.goto("/wingman/discovery");
-    await expect(page.getByRole("heading", { name: "What should people be able to do in this room?" })).toBeVisible();
-    await page.getByRole("button", { name: "Browse other rooms" }).click();
-    await expect(page.getByRole("heading", { name: "Not sure where to start?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "How do you want to start?" })).toBeVisible();
+    await page.getByRole("button", { name: "Start from a template" }).click();
+    await expect(page.getByRole("heading", { name: "Start with a room template" })).toBeVisible();
     await waitForPageReady(page);
     await dismissConnectionNotice(page);
     await page.evaluate(async () => { await document.fonts.ready; });
@@ -117,7 +117,7 @@ test.describe("Visual regression - Discovery", () => {
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto("/wingman/discovery");
     // The room-questions walk is the current progressive disclosure surface.
-    await page.getByTestId("discovery-start-blank-design").click();
+    await page.getByRole("button", { name: "Start with the guided wizard" }).click();
     const progressiveDisclosure = page.getByTestId("discovery-essential-capture");
     await expect(progressiveDisclosure).toBeVisible();
     await waitForPageReady(page);

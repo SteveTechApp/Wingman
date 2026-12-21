@@ -84,6 +84,7 @@ describe("recommendations resolve stage", () => {
 
     expect((await screen.findByTestId("recommendation-resolution-summary")).textContent).toContain("3 room questions to review");
     expect(screen.getByRole("link", { name: "Answer in Discovery: Sources" }).getAttribute("href")).toContain("?edit=sources&from=resolve");
+    expect(screen.queryByRole("link", { name: /Room features/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Answer in Discovery: AV network path" }).getAttribute("href")).toContain("?edit=network-path");
     expect(screen.getByRole("link", { name: "Answer in Discovery: Audio route" }).getAttribute("href")).toContain("?edit=audio-route");
     const verification = screen.getByText("Site and technical follow-up", { exact: true });

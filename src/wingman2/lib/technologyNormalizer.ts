@@ -192,6 +192,21 @@ export function technologyProfilesAreDirectlyComparable(
 ): boolean {
   if (!left.canonicalTransport || !right.canonicalTransport) return false;
 
+  const standardHdbaset = (profile: ProductTechnologyProfile) =>
+    profile.canonicalTransport === "HDBaseT" && profile.standardRelationship !== "proprietary";
+  const proprietaryTwistedPair = (profile: ProductTechnologyProfile) =>
+    profile.transportFamily === "twisted-pair" &&
+    profile.canonicalTransport !== "HDBaseT" &&
+    (profile.standardRelationship === "proprietary" || profile.standardRelationship === "unknown");
+  if (
+    (standardHdbaset(left) && proprietaryTwistedPair(right)) ||
+    (standardHdbaset(right) && proprietaryTwistedPair(left))
+  ) {
+    // Comparable as similar twisted-pair extension technologies, never as
+    // plug-compatible HDBaseT. Callers surface the proprietary distinction.
+    return true;
+  }
+
   if (left.canonicalTransport !== right.canonicalTransport) return false;
 
   if (left.canonicalTransport === "HDBaseT") {

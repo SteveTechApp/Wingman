@@ -29,6 +29,8 @@ import { buildWyrestormCompareProfile } from "./wyrestormCompareProfile";
 import { buildAvProductSemanticProfile, semanticCompareBackfill } from "./avProductSemanticProfiler";
 import { mergeSemanticRecallWithHeuristicMatches, recallSemanticCandidates } from "./semanticProductRecall";
 import { isBannedNetworkHdSku } from "./networkHdAvoipEquivalence";
+import { audioOnlySortRank, isAudioOnlyCompetitorRecord, isAudioOnlyProductRecord } from "./compareAudioOnly";
+import { isAudioOnlyExtender } from "./compareSpecShared";
 
 export type RigorousMatch = {
   sku: string;
@@ -199,6 +201,18 @@ export function rigorousCompare(
     inputCount: resolvedCompetitor.inputCount ?? semanticBackfill.inputCount,
     outputCount: resolvedCompetitor.outputCount ?? semanticBackfill.outputCount,
   };
+  const competitorAudioOnly =
+    isAudioOnlyCompetitorRecord(competitor) ||
+    isAudioOnlyExtender([input, providedBrand]);
+  if (competitorAudioOnly) {
+    competitor.audioOnly = true;
+    if (!competitor.domain || competitor.domain === "UNKNOWN") competitor.domain = "AUDIO_EXTENSION";
+    if (!competitor.role || competitor.role.toLowerCase() === "unknown") competitor.role = "extender kit";
+    competitor.maxResolution = "audio-only";
+    if (!competitor.transport || competitor.transport.toLowerCase() === "unknown") {
+      competitor.transport = "Audio over cable";
+    }
+  }
   const unresolvedCompetitor =
     competitor.specTier === "sku-only" &&
     (!competitor.domain || competitor.domain === "UNKNOWN") &&
@@ -242,6 +256,20 @@ export function rigorousCompare(
     semanticRecall,
     Math.max(32, maxCandidates * 5),
   );
+  if (competitorAudioOnly) {
+    for (const product of products) {
+      if (!isAudioOnlyProductRecord(product)) continue;
+      const skuKey = String(product.sku ?? "").toUpperCase();
+      if (!skuKey || candidateSeeds.some((match: any) => String(match.sku ?? "").toUpperCase() === skuKey)) continue;
+      candidateSeeds.push({
+        sku: product.sku,
+        name: product.name,
+        family: product.family,
+        score: 80,
+        cautions: [],
+      } as any);
+    }
+  }
 
   const evaluated: RigorousMatch[] = candidateSeeds.map((match: any) => {
     const product = bySku.get(match.sku);
@@ -268,6 +296,8 @@ export function rigorousCompare(
 
   evaluated.sort(
     (a, b) =>
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(a.wyrestorm)) -
+        audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(b.wyrestorm)) ||
       OUTCOME_RANK[b.decision.outcome] - OUTCOME_RANK[a.decision.outcome] ||
       (SOURCE_RANK[b.wyrestorm.sourceTier ?? "missing"] ?? 0) - (SOURCE_RANK[a.wyrestorm.sourceTier ?? "missing"] ?? 0) ||
       b.decision.confidence - a.decision.confidence ||

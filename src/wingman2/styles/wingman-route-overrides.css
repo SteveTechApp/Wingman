@@ -9782,6 +9782,10 @@ body .wm-pcc-product-mode .wm-pcc-preview .wm-pcc-section-tab-active strong {
   background: rgba(245, 165, 36, 0.06);
 }
 
+.wm-proof__row--similar td {
+  background: rgba(56, 189, 248, 0.06);
+}
+
 .wm-proof__verdict {
   display: inline-block;
   padding: 2px 8px;
@@ -9805,6 +9809,11 @@ body .wm-pcc-product-mode .wm-pcc-preview .wm-pcc-section-tab-active strong {
 .wm-proof__verdict--gap {
   background: rgba(245, 165, 36, 0.16);
   color: var(--wm-ref-amber, #f5a524);
+}
+
+.wm-proof__verdict--similar {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--wm-ref-cyan, #38bdf8);
 }
 
 .wm-proof__verdict--unverified {

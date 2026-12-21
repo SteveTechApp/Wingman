@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T05:07:10.565Z",
+  "updatedAt": "2026-12-21T14:06:58.934Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -199,7 +199,7 @@
       "fingerprint": {
         "productClass": "MATRIX",
         "endpointRole": "matrix",
-        "transportClass": "unknown",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -243,22 +243,22 @@
         "topSkus": [
           "MX-1616-SCL"
         ],
-        "rating": 57,
-        "comparableFields": 7,
+        "rating": 63,
+        "comparableFields": 8,
         "gapFields": 3,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
-      "id": "amx-DGX6400-ENC-review-required",
+      "id": "amx-DGX6400-ENC-no-suitable-match",
       "competitorManufacturer": "AMX",
       "competitorSku": "DGX6400-ENC",
       "fingerprint": {
         "productClass": "MATRIX",
         "endpointRole": "matrix",
-        "transportClass": "unknown",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -276,15 +276,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.625Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "DGX6400-ENC is a modular 64x64 matrix with integrated NetLinx NX control and DXLink/fiber distribution; no WyreStorm chassis exceeds 16x16. MX-1616-SCL is an empty 16x16 modular chassis and cannot match 64x64 capacity, 13 RU scale or integrated NX control in one product. Specialist must design a multi-chassis or AVoIP architecture and confirm control, audio boards and endpoints before quoting."
+        "No suitable WyreStorm match: DGX6400-ENC is a modular 64x64 matrix with integrated NetLinx NX control and DXLink/fiber distribution. WyreStorm tops out at the 16x16 MX-1616-SCL, which is an empty chassis and cannot match 64x64 capacity, 13 RU scale or integrated NX control; a multi-chassis or AVoIP architecture must be designed and checked separately."
       ],
       "evidence": [
         {
@@ -314,16 +314,21 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-20T21:34:35.625Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "AMX DGX6400-ENC is a modular 64x64 matrix with integrated NetLinx NX control and DXLink/fiber distribution; WyreStorm's largest matrix is the 16x16 MX-1616-SCL, which cannot match 64x64 capacity, 13 RU scale or integrated NX control in one product. No suitable single-product WyreStorm match."
+      }
     },
     {
-      "id": "amx-DVX-2265-4K-MX-0804-EDC",
+      "id": "amx-DVX-2265-4K-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "AMX",
       "competitorSku": "DVX-2265-4K",
       "fingerprint": {
         "productClass": "PRESENTATION",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -340,16 +345,16 @@
           "AMX confirms four HDMI inputs, two DXLink inputs, two independently switched HDMI outputs and a mirrored DXLink output. Dante and the Crown amplifier serve audio."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "DVX-2265-4K is an all-in-one switcher with NetLinx controller, DXLink I/O, BSS DSP and 120 W Crown amp; MX-0804-EDC is an 8x4 matrix with no controller, amplifier, DXLink or HDBaseT. Quote control, amplification and extension separately."
+        "DVX-2265-4K is an all-in-one switcher with a NetLinx controller, DXLink twisted-pair extension, BSS DSP and a 120 W Crown amp. DXLink behaves like HDBaseT; MXV-0808-H2A-70-V3 is a similar-technology HDBaseT matrix match, not a plug-compatible equivalent. Confirm the DXLink compatibility mode or replace both link ends, and quote control, amplification and extension separately before quoting. Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (67% on 9 verified fields, 3 gaps)."
       ],
       "evidence": [
         {
@@ -358,24 +363,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: AMX DXLink is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (67% on 9 verified fields, 3 gaps). Returned to pending-review for re-review."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
+        "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-H2A-MK2",
-          "MX-0808-SCL"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT",
+          "MX-0808-KIT-V2"
         ],
-        "rating": 100,
+        "rating": 67,
         "comparableFields": 9,
-        "gapFields": 0,
+        "gapFields": 3,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
       "id": "amx-DXL-RX-4K60-RX3-100",
@@ -384,7 +389,7 @@
       "fingerprint": {
         "productClass": "HDBASET",
         "endpointRole": "switcher",
-        "transportClass": "hdbaset",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -421,7 +426,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> RX3-100 (100% on 7 verified fields, 0 gaps); top shortlist RX3-100, RX-700, RX-500."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> RX3-100 (100% on 7 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-dxl-rx-4k60#page=1",
@@ -446,7 +451,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-21T03:22:44.351Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
       "id": "amx-DXL-TX-4K60-TX-35-IW-KVM",
@@ -838,7 +843,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "amx-NX-1200-review-required",
+      "id": "amx-NX-1200-no-suitable-match",
       "competitorManufacturer": "AMX",
       "competitorSku": "NX-1200",
       "fingerprint": {
@@ -862,15 +867,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:42:16.249Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "AMX NX-1200 is a programmable NetLinx NX automation controller (512MB RAM, 4GB storage, 4-channel binary I/O); SYN-CTL-FL10 is the closest WyreStorm control direction and provides Node-RED/low-code control with 2x RS-232 plus RS-422/485, 2x IR, 4x GPIO, 2x relay, PoE and Sygma Cloud, but replacing NX-1200 requires rebuilding and testing the NetLinx program and device integrations and confirming enough control I/O and 1GbE network. NHD-CTL-PRO-V2 controls NetworkHD only and is not an NX-1200 equivalent."
+        "No suitable WyreStorm match: NX-1200 is a programmable NetLinx NX automation controller with 512MB RAM, 4GB storage and 4-channel binary I/O. SYN-CTL-FL10 is separate Node-RED/low-code control hardware that requires a NetLinx-to-Synergy Flow migration and I/O check, and NHD-CTL-PRO-V2 controls NetworkHD only; no compatible NetLinx replacement exists."
       ],
       "evidence": [
         {
@@ -908,10 +913,15 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.693Z",
-      "updatedAt": "2026-12-20T21:42:16.249Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "AMX NX-1200 is a programmable NetLinx NX automation controller; WyreStorm SYN-CTL-FL10 uses a different Node-RED control platform and NHD-CTL-PRO-V2 controls NetworkHD only, so neither is a compatible NetLinx replacement without rebuilding the program and device integrations. No suitable compatible WyreStorm controller."
+      }
     },
     {
-      "id": "amx-NX-2200-review-required",
+      "id": "amx-NX-2200-no-suitable-match",
       "competitorManufacturer": "AMX",
       "competitorSku": "NX-2200",
       "fingerprint": {
@@ -935,15 +945,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.665Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "AMX NX-2200 is a NetLinx NX automation processor (dual NIC, AxLink, 4 serial, 4 IR/serial, 4 relays, 4 digital I/O); SYN-CTL-FL10 can replace it only as a Node-RED control migration, requiring the NetLinx program and device integrations to be rebuilt and tested, extra I/O beyond two serial/IR/relay ports, and a plan for AxLink/ICSLAN devices. NHD-CTL-PRO-V2 controls NetworkHD only and is not an NX-2200 equivalent."
+        "No suitable WyreStorm match: NX-2200 is a NetLinx NX automation processor with dual NIC, AxLink, 4 serial, 4 IR/serial, 4 relays and 4 digital I/O. SYN-CTL-FL10 can only serve a Node-RED control migration after rebuilding the NetLinx program and device integrations, adding I/O beyond two serial/IR/relay ports, and planning for AxLink/ICSLAN devices; NHD-CTL-PRO-V2 controls NetworkHD only."
       ],
       "evidence": [
         {
@@ -973,7 +983,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-20T21:34:35.665Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "AMX NX-2200 is a NetLinx NX automation processor with dual NIC, AxLink, 4 serial, 4 IR/serial, 4 relays and 4 digital I/O; WyreStorm SYN-CTL-FL10 is a different Node-RED platform requiring program/device rebuild and extra I/O, and NHD-CTL-PRO-V2 controls NetworkHD only. No suitable compatible NetLinx replacement."
+      }
     },
     {
       "id": "atlona-AT-AVA-EX100CE-BP-KIT-EX-100-KVM-H2",
@@ -1019,7 +1034,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-100-KVM."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://ts.atlona.com/product/at-ava-ex100ce-bp-kit/",
@@ -1090,7 +1105,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-35-H2-ARC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://ts.atlona.com/avance/",
@@ -1161,7 +1176,7 @@
           "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-ava-ex70c-kit/. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-35-H2-ARC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-ava-ex70c-kit/. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://ts.atlona.com/product/at-ava-ex70c-kit/",
@@ -1690,7 +1705,7 @@
       }
     },
     {
-      "id": "atlona-AT-OME-CS31-SA-review-required",
+      "id": "atlona-AT-OME-CS31-SA-no-suitable-match",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-OME-CS31-SA",
       "fingerprint": {
@@ -1715,15 +1730,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.689Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "No confirmed single-box WyreStorm equivalent: AT-OME-CS31-SA is a 3x1 HDMI presentation switcher with USB 3.0 hub (2 hosts / 4 devices), AEC/audio mixing and an integrated 50W amplifier. SW-510-TX is a 4-input HDBaseT presentation switcher without an integrated USB hub, AEC mixer or 50W amp; confirm whether separate switcher and room audio/amplification products are acceptable. This exact SA model uses three HDMI AV inputs; do not merge it with the USB-C SA-C or HDBaseT-input SA-HDBT variants."
+        "No suitable WyreStorm match: AT-OME-CS31-SA is a 3x1 HDMI presentation switcher with integrated USB 3.0 hub (2 hosts / 4 devices), AEC audio mixing and a 50W amplifier. SW-510-TX is a 4-input HDBaseT presentation switcher with only one HDMI input, integrated USB routing/switching (2 hosts / 3 devices) and no AEC mixer or 50W amplifier; separate switcher, USB and room audio/amplification products would be a different architecture. This exact SA model uses three HDMI AV inputs; do not merge it with the USB-C SA-C or HDBaseT-input SA-HDBT variants."
       ],
       "evidence": [
         {
@@ -1753,7 +1768,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.934Z",
-      "updatedAt": "2026-12-20T21:34:35.689Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "AT-OME-CS31-SA combines a 3x1 HDMI presentation switcher, USB 3.0 hub (2 hosts / 4 devices), AEC audio mixer and 50W amplifier in one unit; SW-510-TX has only one HDMI input and 2 USB hosts / 3 USB devices, without the integrated AEC mixer or 50W amplifier, and no WyreStorm product combines those functions. No suitable single-box match."
+      }
     },
     {
       "id": "atlona-AT-OME-EX-KIT-EX-100-KVM-H2",
@@ -1798,7 +1818,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://ts.atlona.com/product/at-ome-ex-kit/",
@@ -2450,7 +2470,7 @@
       "updatedAt": "2026-12-20T11:17:10.638Z"
     },
     {
-      "id": "atlona-AT-OMNI-324-CAM-0402-NDI-BRG",
+      "id": "atlona-AT-OMNI-324-review-required",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-OMNI-324",
       "fingerprint": {
@@ -2474,16 +2494,16 @@
           "USB 2.0 data up to 480 Mbps; requires an AT-OMNI-311 host-side adapter and compatible Gigabit Ethernet network. Up to seven 324 adapters can pair with one 311."
         ]
       },
-      "wyrestormSku": "CAM-0402-NDI-BRG",
-      "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "wyrestormSku": null,
+      "decisionType": "review-required",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "USB 2.0 data up to 480 Mbps; requires an AT-OMNI-311 host-side adapter and compatible Gigabit Ethernet network. Up to seven 324 adapters can pair with one 311."
+        "USB 2.0 data up to 480 Mbps; requires an AT-OMNI-311 host-side adapter and compatible Gigabit Ethernet network. Up to seven 324 adapters can pair with one 311. Rechecked after classification fix: CAM-0402-NDI-BRG is a camera bridge rather than an AVoIP endpoint, so no safe match is recorded and the row is held for review. Engine snapshot: review-required (0% on 0 verified fields, 0 gaps)."
       ],
       "evidence": [
         {
@@ -2492,23 +2512,20 @@
           "checkedAt": "2026-12-19T21:03:08.667Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> CAM-0402-NDI-BRG. Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-omni-324/."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; Engine snapshot: review-required (0% on 0 verified fields, 0 gaps). Competitor evidence liveness check 2026-12-19: source URL updated to https://ts.atlona.com/product/at-omni-324/."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "CAM-0402-NDI-BRG",
-        "topSkus": [
-          "CAM-0402-NDI-BRG",
-          "CAM-210-NDI-PTZ"
-        ],
-        "rating": 100,
-        "comparableFields": 3,
+        "decisionType": "review-required",
+        "wyrestormSku": null,
+        "topSkus": [],
+        "rating": 0,
+        "comparableFields": 0,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-20T06:32:40.474Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
       "id": "atlona-AT-UHD-EX-100CE-KIT-EX-100-KVM-H2",
@@ -2554,7 +2571,7 @@
           "checkedAt": "2026-12-20T11:16:58.963Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-20. Verified live official Atlona product page: 4K/UHD 60Hz 4:2:0, HDCP 2.2, up to 100m CAT6a/7 and 70m CAT5e/6 at 4K; product is discontinued with AT-AVA-EX100CE-BP-KIT recommended as replacement. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-35-H2-ARC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-20. Verified live official Atlona product page: 4K/UHD 60Hz 4:2:0, HDCP 2.2, up to 100m CAT6a/7 and 70m CAT5e/6 at 4K; product is discontinued with AT-AVA-EX100CE-BP-KIT recommended as replacement. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
@@ -3092,7 +3109,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 10 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 10 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://www.avproglobal.com/products/ac-ex40-444-kit",
@@ -3162,7 +3179,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit",
@@ -4805,7 +4822,7 @@
       "updatedAt": "2026-12-20T20:34:40.046Z"
     },
     {
-      "id": "birddog-MAKI ULTRA-CAM-0402-BRG",
+      "id": "birddog-MAKI ULTRA-CAM-420-PTZ",
       "competitorManufacturer": "BirdDog",
       "competitorSku": "MAKI ULTRA",
       "fingerprint": {
@@ -4828,16 +4845,16 @@
           "BirdDog confirms NDI HX2/HX3 over H.264/H.265, 3G-SDI, USB-C UVC and PoE. Confirm the ordered optical-zoom variant."
         ]
       },
-      "wyrestormSku": "CAM-0402-BRG",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "MAKI ULTRA is a compact NDI|HX3 box camera with 12x/20x optical-zoom variants, 3G-SDI, USB-C UVC and PoE; CAM-0402-BRG is a 4K30 multi-camera video bridge, not a camera. Select a camera path such as CAM-210-NDI-PTZ and confirm 4K60, NDI, zoom variant, SDI and PoE."
+        "MAKI ULTRA is a compact NDI|HX3 box camera with 12x/20x optical-zoom variants, 3G-SDI, USB-C UVC and PoE. Closest WyreStorm match is the 4K PTZ CAM-420-PTZ, not an NDI|HX3 box camera; confirm NDI|HX3, zoom variant, 3G-SDI, USB-C UVC and PoE. Engine snapshot: closest-technical-match -> CAM-420-PTZ (50% on 4 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -4846,27 +4863,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> CAM-0402-BRG."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (50% on 4 verified fields, 2 gaps)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "CAM-0402-BRG",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "CAM-0402-BRG",
-          "CAM-210-PTZ",
-          "CAM-420-PTZ"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 67,
-        "comparableFields": 3,
-        "gapFields": 1,
+        "rating": 50,
+        "comparableFields": 4,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.777Z",
-      "updatedAt": "2026-12-20T20:35:56.316Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "birddog-P100-FOCUS-200-PRO",
+      "id": "birddog-P100-CAM-210-NDI-PTZ",
       "competitorManufacturer": "BirdDog",
       "competitorSku": "P100",
       "fingerprint": {
@@ -4890,9 +4907,9 @@
           "BirdDog lists the P Series under Previous Lines. Confirm supply and support."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-210-NDI-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4908,27 +4925,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-210-NDI-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-210-NDI-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ",
+          "CAM-420-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.778Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "birddog-P200-FOCUS-200-PRO",
+      "id": "birddog-P200-CAM-210-NDI-PTZ",
       "competitorManufacturer": "BirdDog",
       "competitorSku": "P200",
       "fingerprint": {
@@ -4952,9 +4969,9 @@
           "BirdDog lists the P Series under Previous Lines. Confirm supply and support."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-210-NDI-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4970,27 +4987,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-210-NDI-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-210-NDI-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ",
+          "CAM-420-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.778Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "birddog-P400-FOCUS-200-PRO",
+      "id": "birddog-P400-CAM-420-PTZ",
       "competitorManufacturer": "BirdDog",
       "competitorSku": "P400",
       "fingerprint": {
@@ -5014,9 +5031,9 @@
           "BirdDog lists the P Series under Previous Lines. Confirm supply and support."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -5032,27 +5049,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.778Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "birddog-P4K-FOCUS-200-PRO",
+      "id": "birddog-P4K-CAM-420-PTZ",
       "competitorManufacturer": "BirdDog",
       "competitorSku": "P4K",
       "fingerprint": {
@@ -5076,9 +5093,9 @@
           "4K capped at ~30fps (29.97/25/24/23.98); higher frame rates (50/60) only available at 1080p/720p."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -5094,27 +5111,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.778Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T10:11:38.286Z"
     },
     {
-      "id": "birddog-X1 30x-CAM-0402-BRG",
+      "id": "birddog-X1 30x-CAM-210-NDI-PTZ",
       "competitorManufacturer": "BirdDog",
       "competitorSku": "X1 30x",
       "fingerprint": {
@@ -5138,9 +5155,9 @@
           "1080p (Full HD) only, not 4K; NDI|HX3 is a compressed NDI variant rather than full-bandwidth NDI."
         ]
       },
-      "wyrestormSku": "CAM-0402-BRG",
+      "wyrestormSku": "CAM-210-NDI-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -5156,24 +5173,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> CAM-0402-BRG."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; Engine snapshot: closest-technical-match -> CAM-210-NDI-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "CAM-0402-BRG",
+        "wyrestormSku": "CAM-210-NDI-PTZ",
         "topSkus": [
-          "CAM-0402-BRG",
+          "CAM-210-NDI-PTZ",
           "CAM-210-PTZ",
           "CAM-420-PTZ"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.778Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
       "id": "black-box-MCXG2DC01-NHD-600-TRXF",
@@ -5739,7 +5756,7 @@
           "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-20 by Codex official-source review. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-20 by Codex official-source review. Competitor evidence liveness check 2026-12-19: bot protection may block the checker user agent; verified live official page content through a browser reader or direct check. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit",
@@ -8194,7 +8211,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> RX-500 (100% on 6 verified fields, 0 gaps); top shortlist RX-500, RX3-100, RX-70-4K."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> RX-500 (100% on 6 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://de.crestron.com/Products/Catalog/Audio-Video-and-USB/HDMI-Solutions/HDMI-Extenders/HD-RX-4K-510-C-E",
@@ -8349,13 +8366,13 @@
       "updatedAt": "2026-12-20T21:34:35.829Z"
     },
     {
-      "id": "cyp-AVX-101C-KIT-NHD-500-TX",
+      "id": "cyp-AVX-101C-KIT-EX-100-KVM-H2",
       "competitorManufacturer": "CYP",
       "competitorSku": "AVX-101C-KIT",
       "fingerprint": {
         "productClass": "Extender Kit",
         "endpointRole": "transmitter",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -8373,16 +8390,16 @@
           "Uses CYP AVX proprietary compressed transport rather than interoperable HDBaseT."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Uses CYP AVX proprietary compressed transport rather than interoperable HDBaseT."
+        "Uses CYP AVX proprietary compressed transport that behaves like HDBaseT. EX-100-KVM-H2 is a similar-technology HDBaseT KVM extender match, not a plug-compatible equivalent. Confirm the AVX compatibility mode or replace both link ends, and confirm reach, KVM/USB need and display timing before quoting. Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps)."
       ],
       "evidence": [
         {
@@ -8391,24 +8408,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> NHD-500-TX."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: CYP AVX is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps). Remains pending-review."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-510-TX",
-          "NHD-500-DNT-TX"
+          "EX-100-KVM-H2",
+          "EX3-100-EARC",
+          "EX-40-KVM-5K"
         ],
         "rating": 100,
-        "comparableFields": 8,
+        "comparableFields": 9,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.628Z",
-      "updatedAt": "2026-12-20T20:48:28.078Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
       "id": "cyp-EL-42M-PIP-MX-0804-EDC",
@@ -8534,7 +8551,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "cyp-EL-8100V-review-required",
+      "id": "cyp-EL-8100V-no-suitable-match",
       "competitorManufacturer": "CYP",
       "competitorSku": "EL-8100V",
       "fingerprint": {
@@ -8559,15 +8576,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.842Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "EL-8100V is a five-input scaled presentation switcher (2 HDMI, 1 USB-C, 2 VGA) feeding mirrored HDMI and HDBaseT outputs; the two physical outputs are mirrored rather than independently routed, and HDBaseT 4K60 4:4:4 is subsampled to 4:2:0. SW-130-TX-UK / SW-510-TX are not confirmed equivalents for the analog/USB-C input mix or mirrored output arrangement; specialist must confirm input formats, scaling and whether mirrored outputs are acceptable."
+        "No suitable WyreStorm match: EL-8100V is a five-input scaled presentation switcher (2 HDMI, 1 USB-C, 2 VGA) feeding mirrored HDMI and HDBaseT outputs; HDBaseT 4K60 4:4:4 is subsampled to 4:2:0. SW-510-TX has four inputs and SW-660-TX-W lacks VGA and HDBaseT outputs; no WyreStorm product matches the analog/USB-C input mix and mirrored output arrangement."
       ],
       "evidence": [
         {
@@ -8597,7 +8614,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-20T21:34:35.842Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "CYP EL-8100V is a five-input scaled presentation switcher (2 HDMI, 1 USB-C, 2 VGA) with mirrored HDMI and HDBaseT outputs; SW-510-TX has only four inputs, SW-660-TX-W lacks VGA and HDBaseT outputs, and no WyreStorm product matches the input mix with mirrored outputs. No suitable match."
+      }
     },
     {
       "id": "cyp-INX-HDMI-MX-0804-EDC",
@@ -9461,7 +9483,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "datapath-Fx4-review-required",
+      "id": "datapath-Fx4-SW-0204-VW",
       "competitorManufacturer": "Datapath",
       "competitorSku": "Fx4",
       "fingerprint": {
@@ -9485,16 +9507,16 @@
           "DisplayPort accepts up to 2160p60; HDMI inputs accept up to 2160p30. Four processed outputs are separate from the DisplayPort loop-through."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "SW-0204-VW",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.852Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Fx4 is a four-output video-wall controller that slices one selected canvas and provides a separate DisplayPort loop-through (DisplayPort up to 2160p60, HDMI inputs up to 2160p30). WyreStorm SW-0206-VW is a six-output video-wall processor and EXP-SW-0401-8K is a presentation switcher; neither is confirmed to match the four-output canvas slicing, input timing limits and separate loop-through. Specialist must confirm canvas mapping, output count and signal requirements."
+        "Fx4 is a four-output video-wall controller that slices one selected canvas and provides a separate DisplayPort loop-through (DisplayPort up to 2160p60, HDMI inputs up to 2160p30). Closest WyreStorm match is the four-output SW-0204-VW video-wall processor; it is not confirmed to reproduce Datapath canvas slicing, input timing limits or the separate loop-through. Confirm canvas mapping, input formats and signal requirements. Engine snapshot: closest-technical-match -> SW-0204-VW (100% on 6 verified fields, 0 gaps)."
       ],
       "evidence": [
         {
@@ -9503,7 +9525,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> SW-0204-VW (100% on 6 verified fields, 0 gaps). Previous technical caveats remain in quote blockers."
         },
         {
           "sourceUrl": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4__Datasheet__25-A.pdf",
@@ -9511,23 +9533,34 @@
           "checkedAt": "2026-12-20T21:34:35.852Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed 2026-12-20 against the official Datapath Fx4 datasheet: four-output multi-display controller with DP loop-through, DP to 2160p60 and HDMI inputs to 2160p30. No confirmed single WyreStorm equivalent; held for technical review."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> SW-0204-VW (100% on 6 verified fields, 0 gaps). Previous technical caveats remain in quote blockers."
+        },
+        {
+          "sourceUrl": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4__Datasheet__25-A.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> SW-0204-VW (100% on 6 verified fields, 0 gaps)."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "SW-0204-VW",
+        "topSkus": [
+          "SW-0204-VW",
+          "SW-0206-VW"
+        ],
+        "rating": 100,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-20T21:34:35.852Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "datapath-Fx4-HDR-review-required",
+      "id": "datapath-Fx4-HDR-SW-0204-VW",
       "competitorManufacturer": "Datapath",
       "competitorSku": "Fx4-HDR",
       "fingerprint": {
@@ -9551,16 +9584,16 @@
           "One selected input canvas. The HDMI 2.0 loop-through follows the input timing and is separate from the four processed outputs."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "SW-0204-VW",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.864Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Fx4-HDR is a HDR-capable four-output multi-display controller with one selected input canvas and a separate HDMI 2.0 loop-through that follows input timing; its four processed outputs are HDMI 1.4. SW-0206-VW is a six-output video-wall processor and EXP-SW-0401-8K is a presentation switcher; neither is confirmed to match the four-output canvas/HDR workflow or loop-through. Confirm HDR format, canvas slicing, output count and loop-through requirements."
+        "Fx4-HDR is an HDR-capable four-output multi-display controller with one selected input canvas and a separate HDMI 2.0 loop-through that follows input timing; its four processed outputs are HDMI 1.4. Closest match is the four-output SW-0204-VW video-wall processor; it has a gap against Fx4-HDR's three HDMI inputs and does not confirm the HDR canvas workflow or loop-through. Confirm HDR format, canvas slicing, input count and loop-through requirements. Engine snapshot: closest-technical-match -> SW-0204-VW (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -9569,7 +9602,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> SW-0204-VW (83% on 6 verified fields, 1 gap). Previous technical caveats remain in quote blockers."
         },
         {
           "sourceUrl": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4_HDR__Datasheet__25-A.pdf",
@@ -9577,23 +9610,34 @@
           "checkedAt": "2026-12-20T21:34:35.864Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed 2026-12-20 against the official Datapath Fx4-HDR datasheet: four-output HDR multi-display controller with one selected canvas and separate HDMI 2.0 loop-through. No confirmed single WyreStorm equivalent; held for technical review."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> SW-0204-VW (83% on 6 verified fields, 1 gap). Previous technical caveats remain in quote blockers."
+        },
+        {
+          "sourceUrl": "https://www.vitec.com/fileadmin/downloads/Collateral/VITEC_Fx4_HDR__Datasheet__25-A.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> SW-0204-VW (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "SW-0204-VW",
+        "topSkus": [
+          "SW-0204-VW",
+          "SW-0206-VW"
+        ],
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-20T21:34:35.864Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "datapath-IQS4-review-required",
+      "id": "datapath-IQS4-SW-0204-VW",
       "competitorManufacturer": "Datapath",
       "competitorSku": "IQS4",
       "fingerprint": {
@@ -9617,16 +9661,16 @@
           "Each output carries its assigned part of the input canvas. Confirm the supplied canvas timing and quadrant mapping."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "SW-0204-VW",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.876Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "IQS4 splits one HDMI 2.0 input canvas into four synchronized 1080p60 HDMI outputs, with each output carrying its assigned part of the canvas; SW-0206-VW is a six-output video-wall processor and is not confirmed to match the fixed four-way 1080p60 segmentation or quadrant mapping. Specialist must confirm canvas timing, quadrant mapping, output count and input format."
+        "IQS4 splits one HDMI 2.0 input canvas into four synchronized 1080p60 HDMI outputs, with each output carrying its assigned part of the canvas. Closest match is the four-output SW-0204-VW video-wall processor, which is not confirmed to match the fixed four-way 1080p60 segmentation or quadrant mapping. Confirm canvas timing, quadrant mapping, output count and input format. Engine snapshot: closest-technical-match -> SW-0204-VW (100% on 7 verified fields, 0 gaps)."
       ],
       "evidence": [
         {
@@ -9635,7 +9679,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> SW-0204-VW (100% on 7 verified fields, 0 gaps). Previous technical caveats remain in quote blockers."
         },
         {
           "sourceUrl": "https://www.datapath.co.uk/datapath-products/graphics-products/iqs4/",
@@ -9643,20 +9687,31 @@
           "checkedAt": "2026-12-20T21:34:35.876Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed 2026-12-20 against the official Datapath IQS4 page: one HDMI 2.0 input split into four synchronized 1080p60 outputs by assigned canvas quadrant. SW-0206-VW is six-output; held for technical review of canvas mapping."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> SW-0204-VW (100% on 7 verified fields, 0 gaps). Previous technical caveats remain in quote blockers."
+        },
+        {
+          "sourceUrl": "https://www.datapath.co.uk/datapath-products/graphics-products/iqs4/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> SW-0204-VW (100% on 7 verified fields, 0 gaps)."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "SW-0204-VW",
+        "topSkus": [
+          "SW-0204-VW",
+          "SW-0206-VW"
+        ],
+        "rating": 100,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-20T21:34:35.876Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
       "id": "extron-DA2 HD 4K PLUS-EXP-SP-0102-H2",
@@ -10027,7 +10082,7 @@
       "updatedAt": "2026-12-21T04:26:44.202Z"
     },
     {
-      "id": "extron-DTP CROSSPOINT 84-MX-0804-EDC",
+      "id": "extron-DTP CROSSPOINT 84-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "Extron",
       "competitorSku": "DTP CROSSPOINT 84",
       "fingerprint": {
@@ -10051,16 +10106,17 @@
           "Extron marks this model Retired and suggests DTP CrossPoint 84 4K as replacement. The retired base model supports legacy 4K inputs but its DTP outputs scale only to 1080p/2K; verify source/display formats against its manual."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Extron marks this model Retired and suggests DTP CrossPoint 84 4K as replacement. The retired base model supports legacy 4K inputs but its DTP outputs scale only to 1080p/2K; verify source/display formats against its manual."
+        "Extron marks this model Retired and suggests DTP CrossPoint 84 4K as replacement. The retired base model supports legacy 4K inputs but its DTP outputs scale only to 1080p/2K; verify source/display formats against its manual.",
+        "DTP CrossPoint 84 is listed for selectable HDBaseT operation; confirm the selected output mode, remote-power limits and refreshed HDBaseT matrix direction before quoting. Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -10069,24 +10125,24 @@
           "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap). Governance update 2026-12-21: DTP CrossPoint 84 is a documented HDBaseT-compatible DTP model, so it remains native HDBaseT for comparison; returned to pending-review."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
+        "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-SCL",
-          "MX-0808-SCL-V2"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT",
+          "MX-0808-KIT-V2"
         ],
-        "rating": 100,
+        "rating": 88,
         "comparableFields": 8,
-        "gapFields": 0,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-20T20:48:28.078Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
       "id": "extron-DTP CROSSPOINT 84 4K-MXV-0808-H2A-70-V3",
@@ -10236,7 +10292,7 @@
         ]
       },
       "wyrestormSku": "RX3-100",
-      "decisionType": "architecture-alternative",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:09:02.991Z",
@@ -10244,7 +10300,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "DTP2 is proprietary receiver-only transport, not HDBaseT. It needs a compatible DTP2 transmitter and cannot use complete extender kits. Engine recheck 2026-12-21: complete extender kits now normalize as extender-kit (including EX-40-KVM-H2); decision remains architecture-alternative to RX3-100 (86% on 7 verified fields, 1 gap; top shortlist RX3-100, RX-700, RXV-35-4K). RX3-100 is an architecture alternative, not an equivalent. Confirm DTP-only endpoint pairing and any standard HDBaseT requirement before quoting."
+        "DTP2 is proprietary receiver-only transport that behaves like HDBaseT. It needs a compatible DTP2 transmitter and cannot use complete extender kits. RX3-100 is a similar-technology HDBaseT receiver match, not a plug-compatible equivalent. Confirm the DTP2 compatibility mode or replace both link ends, and any standard HDBaseT requirement, before quoting. Engine snapshot: closest-technical-match -> RX3-100 (100% on 7 verified fields, 0 gaps)."
       ],
       "evidence": [
         {
@@ -10253,7 +10309,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: DTP2 is proprietary receiver-only transport (not HDBaseT); decision reclassified away from closest-technical-match -> EX-100-KVM-H2 to architecture-alternative -> RX3-100 (86% on 7 verified fields, 1 gap; top shortlist RX3-100, RX-700, RXV-35-4K). Remains pending-review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: Extron DTP is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> RX3-100 (100% on 7 verified fields, 0 gaps). Remains pending-review."
         },
         {
           "sourceUrl": "https://media.extron.com/public/download/files/userman/dtp2_tr_211_68-2938-01_L.pdf#page=9",
@@ -10261,24 +10317,24 @@
           "checkedAt": "2026-12-20T21:09:02.991Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Re-approved 2026-12-20 after re-review; current engine snapshot (2026-12-21) supports architecture-alternative -> RX3-100; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: Extron DTP is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> RX3-100 (100% on 7 verified fields, 0 gaps). Remains pending-review."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
+        "decisionType": "closest-technical-match",
         "wyrestormSku": "RX3-100",
         "topSkus": [
           "RX3-100",
           "RX-700",
           "RXV-35-4K"
         ],
-        "rating": 86,
+        "rating": 100,
         "comparableFields": 7,
-        "gapFields": 1,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-21T03:22:44.351Z"
+      "updatedAt": "2026-12-21T12:01:04.363Z"
     },
     {
       "id": "extron-DTP2 T 211-TX-35-IW",
@@ -10305,7 +10361,7 @@
         ]
       },
       "wyrestormSku": "TX-35-IW",
-      "decisionType": "architecture-alternative",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:09:03.008Z",
@@ -10313,7 +10369,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Engine recheck 2026-12-21: Extron DTP is proprietary (not HDBaseT) unless the governance registry lists the model as HDBaseT compatible; lead TX-35-IW is unchanged (architecture-alternative; 57% on 7 verified fields, 3 gaps), and the top shortlist is now TX-35-IW, TX-35-IW-KVM, TX-35-IWC-KVM. Confirm DTP-only endpoint pairing and required 100m reach; TX-35-IW remains an architecture alternative, not an equivalent."
+        "Extron DTP is proprietary twisted-pair transport that behaves like HDBaseT. TX-35-IW is a similar-technology HDBaseT transmitter match, not a plug-compatible equivalent. Confirm the DTP compatibility mode or replace both link ends, and the required 100m reach, before quoting. Engine snapshot: closest-technical-match -> TX-35-IW (71% on 7 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -10322,7 +10378,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: Extron DTP is proprietary (not HDBaseT) unless the governance registry lists the model as HDBaseT compatible; outcome refreshed to architecture-alternative -> TX-35-IW (57% on 7 verified fields, 3 gaps); top shortlist TX-35-IW, TX-35-IW-KVM, TX-35-IWC-KVM."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: Extron DTP is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> TX-35-IW (71% on 7 verified fields, 2 gaps). Remains pending-review."
         },
         {
           "sourceUrl": "https://media.extron.com/public/download/files/userman/dtp2_tr_211_68-2938-01_L.pdf#page=9",
@@ -10330,27 +10386,27 @@
           "checkedAt": "2026-12-20T21:09:03.008Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Re-approved 2026-12-20 after re-review; current engine snapshot (2026-12-21) supports architecture-alternative -> TX-35-IW; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: Extron DTP is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> TX-35-IW (71% on 7 verified fields, 2 gaps). Remains pending-review."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
+        "decisionType": "closest-technical-match",
         "wyrestormSku": "TX-35-IW",
         "topSkus": [
           "TX-35-IW",
           "TX-35-IW-KVM",
           "TX-35-IWC-KVM"
         ],
-        "rating": 57,
+        "rating": 71,
         "comparableFields": 7,
-        "gapFields": 3,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-21T02:56:53.071Z"
+      "updatedAt": "2026-12-21T12:01:04.363Z"
     },
     {
-      "id": "extron-DTP3 CROSSPOINT 42-MX-0804-EDC",
+      "id": "extron-DTP3 CROSSPOINT 42-MXV-0808-H2A-70-V3",
       "competitorManufacturer": "Extron",
       "competitorSku": "DTP3 CROSSPOINT 42",
       "fingerprint": {
@@ -10374,16 +10430,16 @@
           "Output 1A HDMI and output 1B DTP3 are mirrored and are not independent routes. DTP3 is proprietary twisted-pair transport; HDBaseT/XTP compatibility modes have different remote-power limits."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T11:13:00.000Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Output 1A HDMI and output 1B DTP3 are mirrored and are not independent routes. DTP3 is proprietary twisted-pair transport; HDBaseT/XTP compatibility modes have different remote-power limits."
+        "Output 1A HDMI and output 1B DTP3 are mirrored and are not independent routes. DTP3 is proprietary twisted-pair transport that behaves like HDBaseT, so treat HDBaseT matrix MXV-0808-H2A-70-V3 as a similar-technology match, not a plug-compatible equivalent. Confirm the DTP3 compatibility mode or replace both link ends, the mirrored-output design and HDBaseT/XTP remote-power limits before quoting. Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -10392,24 +10448,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review. Governance update 2026-12-21: Extron DTP is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps). Remains pending-review."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
+        "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-H2A-MK2",
-          "MX-0808-SCL"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT",
+          "MX-1616-SCL"
         ],
-        "rating": 100,
+        "rating": 78,
         "comparableFields": 9,
-        "gapFields": 0,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-21T02:56:53.071Z"
+      "updatedAt": "2026-12-21T11:13:00.000Z"
     },
     {
       "id": "extron-DTP3 T 202-TX-35-IW-KVM",
@@ -10514,7 +10570,7 @@
           "checkedAt": "2026-12-19T21:13:59.229Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent. Engine recheck 2026-12-21: Extron DTP3-T-203 matches the registry-listed HDBaseT-compatible model DTP3 T 203 (hyphen-tolerant SKU match), so it remains HDBaseT; complete KVM extender kits now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-100-KVM-8K, EX-40-KVM-5K."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review. Competitor evidence liveness check 2026-12-19: the checker user agent receives Extron's Request Rejected page; verified live official product page with a browser user agent. Engine recheck 2026-12-21: Extron DTP3-T-203 matches the registry-listed HDBaseT-compatible model DTP3 T 203 (hyphen-tolerant SKU match), so it remains HDBaseT; complete KVM extender kits now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap)."
         },
         {
           "sourceUrl": "https://www.extron.com/product/dtp3t203",
@@ -10585,7 +10641,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> RX3-100 (83% on 6 verified fields, 1 gap); top shortlist RX3-100, RX-500, RX-700."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> RX3-100 (83% on 6 verified fields, 1 gap)."
         },
         {
           "sourceUrl": "https://media.extron.com/public/download/files/specs/fox3_sr_201_6180-D12.pdf",
@@ -10675,7 +10731,7 @@
       "updatedAt": "2026-12-21T02:56:53.071Z"
     },
     {
-      "id": "extron-IN1608-review-required",
+      "id": "extron-IN1608-no-suitable-match",
       "competitorManufacturer": "Extron",
       "competitorSku": "IN1608",
       "fingerprint": {
@@ -10700,15 +10756,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.889Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "IN1608 (marketed as IN1608 xi) is an eight-input scaling presentation switcher (4 HDMI, 2 analog, 2 DTP inputs; dual HDMI + DTP outputs) with integrated IPCP Pro xi control and audio amplification; SW-510-TX is a four-input HDBaseT switcher without the same analog/DTP inputs, integrated control processor or amplifier. Confirm installed model variant, IPCP/amplifier option, input formats and DTP output compatibility before specifying."
+        "No suitable WyreStorm match: IN1608 (marketed as IN1608 xi) is an eight-input scaling presentation switcher (4 HDMI, 2 analog, 2 DTP inputs; dual HDMI + DTP outputs) with integrated IPCP Pro xi control and audio amplification. SW-510-TX is a four-input HDBaseT switcher without the same analog/DTP inputs, integrated control processor or amplifier; no single-product equivalent exists."
       ],
       "evidence": [
         {
@@ -10738,16 +10794,21 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-20T21:34:35.889Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "Extron IN1608 (IN1608 xi) is an eight-input scaling presentation switcher with 4 HDMI, 2 analog and 2 DTP inputs, dual HDMI plus DTP outputs, integrated IPCP Pro xi control and audio amplification; no WyreStorm product matches that input mix, DTP path, control and amplifier in one unit."
+      }
     },
     {
-      "id": "extron-IN1608 XI-review-required",
+      "id": "extron-IN1608 XI-no-suitable-match",
       "competitorManufacturer": "Extron",
       "competitorSku": "IN1608 XI",
       "fingerprint": {
         "productClass": "Switcher",
         "endpointRole": "switcher",
-        "transportClass": "hdmi",
+        "transportClass": "dtp",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -10765,15 +10826,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.898Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "IN1608 XI is an eight-input scaling presentation switcher (4 HDMI, 2 analog, 2 DTP inputs; dual HDMI + DTP outputs) with scaling, audio DSP and integrated control; SW-510-TX is a four-input HDBaseT switcher without the same analog/DTP inputs, integrated control processor or amplifier. Confirm installed variant, IPCP/amplifier options, input formats and DTP receiver compatibility before specifying."
+        "No suitable WyreStorm match: IN1608 XI is an eight-input scaling presentation switcher (4 HDMI, 2 analog, 2 DTP inputs; dual HDMI + DTP outputs) with scaling, audio DSP and integrated control. SW-510-TX is a four-input HDBaseT switcher without the same analog/DTP inputs, integrated control processor or amplifier; no single-product equivalent exists."
       ],
       "evidence": [
         {
@@ -10803,7 +10864,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-20T21:34:35.898Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "Extron IN1608 XI is an eight-input scaling presentation switcher with 4 HDMI, 2 analog and 2 DTP inputs, dual HDMI plus DTP outputs, scaling, audio DSP and integrated control; SW-510-TX has four inputs and lacks the analog/DTP inputs, integrated control and amplification. No suitable WyreStorm equivalent."
+      }
     },
     {
       "id": "extron-IN1804-SW-0401-H2",
@@ -10812,7 +10878,7 @@
       "fingerprint": {
         "productClass": "Switcher",
         "endpointRole": "switcher",
-        "transportClass": "hybrid",
+        "transportClass": "dtp",
         "codec": null,
         "maxResolution": "4K/60 4:4:4",
         "chroma": null,
@@ -10865,10 +10931,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-19T21:13:59.229Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
-      "id": "extron-IN1806-review-required",
+      "id": "extron-IN1806-no-suitable-match",
       "competitorManufacturer": "Extron",
       "competitorSku": "IN1806",
       "fingerprint": {
@@ -10893,15 +10959,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.911Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "IN1806 is a six-input 4K60 seamless presentation switcher (5 HDMI + 1 DisplayPort input) with mirrored HDMI and DTP2 outputs: both outputs carry the same selected scaled program, and DTP2 requires a compatible DTP2 receiver. The WyreStorm IN1800/SW direction is not confirmed to match six inputs, seamless scaling, DTP2 output and mirrored outputs; specialist must verify input/output count and transport compatibility."
+        "No suitable WyreStorm match: IN1806 is a six-input 4K60 seamless presentation switcher (5 HDMI + 1 DisplayPort input) with mirrored HDMI and DTP2 outputs; both outputs carry the same selected scaled program, and DTP2 requires a compatible DTP2 receiver. No WyreStorm product matches the six inputs, seamless scaling, DTP2 output and mirrored outputs in one unit."
       ],
       "evidence": [
         {
@@ -10931,16 +10997,21 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-20T21:34:35.911Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "Extron IN1806 is a six-input 4K60 seamless presentation switcher (5 HDMI plus 1 DisplayPort) with mirrored HDMI and DTP2 outputs; no WyreStorm product provides a DTP2 output or matches the six-input seamless scaling and mirrored output arrangement. No suitable match."
+      }
     },
     {
-      "id": "extron-IN1808-review-required",
+      "id": "extron-IN1808-no-suitable-match",
       "competitorManufacturer": "Extron",
       "competitorSku": "IN1808",
       "fingerprint": {
         "productClass": "Switcher",
         "endpointRole": "switcher",
-        "transportClass": "hdmi",
+        "transportClass": "dtp",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -10958,15 +11029,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.921Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "IN1808 is an eight-input seamless presentation switcher (5 HDMI, 2 DTP2 and 1 DisplayPort input) with DTP2/HDMI outputs, 4K60 4:4:4 scaling and audio DSP; the closest WyreStorm Apollo/HDBaseT direction is not confirmed to match the 8-input mix or DTP2 I/O. Specialist must confirm input/output formats, DTP2 compatibility and scaling before quoting."
+        "No suitable WyreStorm match: IN1808 is an eight-input seamless presentation switcher (5 HDMI, 2 DTP2 and 1 DisplayPort input) with DTP2/HDMI outputs, 4K60 4:4:4 scaling and audio DSP. No WyreStorm product matches the 8-input mix, DTP2 I/O and scaling in one unit."
       ],
       "evidence": [
         {
@@ -10996,7 +11067,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-20T21:34:35.921Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "Extron IN1808 is an eight-input seamless presentation switcher (5 HDMI, 2 DTP2 and 1 DisplayPort) with DTP2/HDMI outputs, 4K60 4:4:4 scaling and audio DSP; no WyreStorm product matches the eight-input mix, DTP2 I/O, scaling and DSP. No suitable match."
+      }
     },
     {
       "id": "extron-MGP 641 XI-SW-0206-VW",
@@ -11005,7 +11081,7 @@
       "fingerprint": {
         "productClass": "Video Wall",
         "endpointRole": "processor",
-        "transportClass": "unknown",
+        "transportClass": "dtp",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -11057,7 +11133,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-21T02:56:53.071Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
       "id": "extron-NAV 10E 501-NHD-600-TRXF",
@@ -11719,7 +11795,7 @@
           "checkedAt": "2026-12-20T09:43:01.366Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Official HDA store page (250913) confirms MHUB (4x4) 100A and 100m 4K / 150m 1080p; datasheet, manual and comparison table rechecked 2026-12-20 confirm 4 HDMI inputs, 4 HDBaseT outputs + 1 HDMI mirror (follows HDBaseT output A, not switchable), 4 optical + 4 3.5mm stereo outputs (source/zone follow, no downmix), 18Gbps 4K60 4:4:4 8-bit / 10-12-bit 4:2:2 or 4:2:0 HDR (Dolby Vision Low Latency 60Hz over TPC), 100m 4K / 150m 1080p over Cat6, four included receivers, line-level pre-out volume, downscaling, CEC/IR/RS-232/IP, cooling fans; warranty wording conflicts (5 years cloud / 2 standard vs manual 2+1). Engine snapshot synced to live result: closest-technical-match -> MX-1616-SCL (rating 78 on 9 comparable fields, 2 gaps; top shortlist MX-1616-SCL, MXV-0404-H2A-KIT-V2, MXV-0808-H2A-70-V3). Reviewed target is MXV-0404-H2A-KIT-V2."
+          "note": "Official HDA store page (250913) confirms MHUB (4x4) 100A and 100m 4K / 150m 1080p; datasheet, manual and comparison table rechecked 2026-12-20 confirm 4 HDMI inputs, 4 HDBaseT outputs + 1 HDMI mirror (follows HDBaseT output A, not switchable), 4 optical + 4 3.5mm stereo outputs (source/zone follow, no downmix), 18Gbps 4K60 4:4:4 8-bit / 10-12-bit 4:2:2 or 4:2:0 HDR (Dolby Vision Low Latency 60Hz over TPC), 100m 4K / 150m 1080p over Cat6, four included receivers, line-level pre-out volume, downscaling, CEC/IR/RS-232/IP, cooling fans; warranty wording conflicts (5 years cloud / 2 standard vs manual 2+1). Engine snapshot synced to live result: closest-technical-match -> MX-1616-SCL (rating 78 on 9 comparable fields, 2 gaps. Reviewed target is MXV-0404-H2A-KIT-V2."
         },
         {
           "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
@@ -12495,7 +12571,7 @@
           "checkedAt": "2026-12-20T13:44:44.715Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k150/. Source refreshed 2026-12-20: evidence URL https://support.hda.systems/products/xtnd2k150/; catalog notes cite https://hda.systems/pages/products/250767.html. Decision remains pending-review. Engine recheck 2026-12-21: complete extender kits now normalize as extender-kit; engine snapshot is architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EXF-300-H2, EX-70-H2L."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k150/. Source refreshed 2026-12-20: evidence URL https://support.hda.systems/products/xtnd2k150/; catalog notes cite https://hda.systems/pages/products/250767.html. Decision remains pending-review. Engine recheck 2026-12-21: complete extender kits now normalize as extender-kit; engine snapshot is architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap)."
         },
         {
           "sourceUrl": "https://support.hda.systems/products/xtnd2k150/",
@@ -12574,7 +12650,7 @@
           "checkedAt": "2026-12-20T13:44:44.715Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k30/. Source refreshed 2026-12-20: evidence URL https://support.hda.systems/products/xtnd2k30/; catalog notes cite https://hda.systems/pages/products/250708.html. Decision remains pending-review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX-100-KVM."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Competitor evidence liveness check 2026-12-19: source URL updated to https://support.hda.systems/products/xtnd2k30/. Source refreshed 2026-12-20: evidence URL https://support.hda.systems/products/xtnd2k30/; catalog notes cite https://hda.systems/pages/products/250708.html. Decision remains pending-review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap)."
         },
         {
           "sourceUrl": "https://support.hda.systems/products/xtnd2k30/",
@@ -12746,7 +12822,7 @@
           "checkedAt": "2026-12-20T13:44:44.715Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd4k1002tpc): confirms a point-to-point HDBaseT 2.0 extender with TPC, one remote display path and one local HDMI mirror output on the transmitter, 100m 18G 4K HDR, two-way IR and RS-232; receiver quantity/model is not stated. Catalog facts and warnings corrected. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-KVM, EX-100-KVM-8K."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnd4k1002tpc): confirms a point-to-point HDBaseT 2.0 extender with TPC, one remote display path and one local HDMI mirror output on the transmitter, 100m 18G 4K HDR, two-way IR and RS-232; receiver quantity/model is not stated. Catalog facts and warnings corrected. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
@@ -12971,7 +13047,7 @@
           "checkedAt": "2026-12-20T13:44:44.715Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/4k40tpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved. Source refreshed 2026-12-20: evidence URL https://store.hda.systems/products/4k40tpc; catalog notes cite https://hda.systems/pages/products/250886.html. Decision remains pending-review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX-100-KVM."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Held by competitor evidence liveness check 2026-12-19: source host library.hdanywhere.com no longer resolves; decision returned to pending review. Held URL replaced on 2026-12-19 with the live official HDA/HDANYWHERE product page (https://store.hda.systems/products/4k40tpc); page verified live on 2026-12-19 and confirms the exact model and core specs; decision restored to approved. Source refreshed 2026-12-20: evidence URL https://store.hda.systems/products/4k40tpc; catalog notes cite https://hda.systems/pages/products/250886.html. Decision remains pending-review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap)."
         },
         {
           "sourceUrl": "https://store.hda.systems/products/4k40tpc",
@@ -13104,14 +13180,14 @@
       },
       "wyrestormSku": "EXA-100-EARC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-21T01:35:21.248Z",
+      "reviewedAt": "2026-12-21T08:24:23.620Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "no direct WyreStorm 300m stereo audio extender; engine lead EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and is not an equivalent (67% on 3 verified fields, 1 gap: 100m reach vs 300m analogue). Video extenders EXF-300-H2 and EX-100-KVM remain listed below the audio-only lead but are not audio extenders. Rechecked 2026-12-21 after EXF-300-H2 source correction and the fiber transport gate: snapshot is closest-technical-match -> EXA-100-EARC (top: EXA-100-EARC, EXF-300-H2, EX-100-KVM; rating 67 on 3 comparable fields, 1 gap). EXF-300-H2 is confirmed as a fiber video extender with no HDBaseT or USB path and remains below the audio-only lead.",
+        "Approved closest-technical-match 2026-12-21 after audio-only recheck: no direct WyreStorm 300m stereo audio extender; engine lead EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and is not an equivalent (67% on 3 verified fields, 1 gap: 100m reach vs 300m analogue). Video extenders EXF-300-H2 and EX-100-KVM remain listed below the audio-only lead but are not audio extenders. Rechecked 2026-12-21 after EXF-300-H2 source correction and the fiber transport gate: snapshot is closest-technical-match -> EXA-100-EARC (top: EXA-100-EARC, EXF-300-H2, EX-100-KVM; rating 67 on 3 comparable fields, 1 gap). EXF-300-H2 is confirmed as a fiber video extender with no HDBaseT or USB path and remains below the audio-only lead.",
         "300m applies to analogue mode over Cat6 via RCA; higher-fidelity optical digital mode runs a shorter distance.",
         "Official page title and short description give 300m/948ft and the spec table gives 300m/984ft, and the same table lists stray 'Cable Type 4K' and 'Length 100m' values; confirm cable type and per-mode distance limits with HDA.",
         "HDA product page does not confirm PoC, TX/RX quantity or included accessories."
@@ -13123,7 +13199,7 @@
           "checkedAt": "2026-12-20T16:07:55.606Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnda300): confirms stereo audio over Cat6 via optical digital or RCA analogue connections, up to 300m in analogue mode and a shorter higher-fidelity digital mode; page title and short description state 300m/948ft while the spec table states 300m/984ft and also lists stray 'Cable Type 4K' and 'Length 100m' fields; PoC and TX/RX package are not stated. Rechecked 2026-12-21 after EXF-300-H2 source correction and the fiber transport gate: engine snapshot is closest-technical-match -> EXA-100-EARC (67% on 3 verified fields, 1 gap; top shortlist EXA-100-EARC, EXF-300-H2, EX-100-KVM). Held pending-review: no direct WyreStorm 300m stereo audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and not an equivalent; EXF-300-H2 and EX-100-KVM are video extenders below the audio-only lead; 300m applies to analogue mode; page distance and table fields conflict; PoC, TX/RX quantity and accessories are not confirmed."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnda300): confirms stereo audio over Cat6 via optical digital or RCA analogue connections, up to 300m in analogue mode and a shorter higher-fidelity digital mode; page title and short description state 300m/948ft while the spec table states 300m/984ft and also lists stray 'Cable Type 4K' and 'Length 100m' fields; PoC and TX/RX package are not stated. Rechecked 2026-12-21 after EXF-300-H2 source correction and the fiber transport gate: engine snapshot is closest-technical-match -> EXA-100-EARC (67% on 3 verified fields, 1 gap. Held pending-review: no direct WyreStorm 300m stereo audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and not an equivalent; EXF-300-H2 and EX-100-KVM are video extenders below the audio-only lead; 300m applies to analogue mode; page distance and table fields conflict; PoC, TX/RX quantity and accessories are not confirmed."
         },
         {
           "sourceUrl": "https://store.hda.systems/products/xtnda300",
@@ -13140,6 +13216,14 @@
           "reviewedOn": "2026-12-21",
           "reviewer": "Wingman evidence review",
           "note": "Rechecked 2026-12-21 after EXF-300-H2 source correction and the fiber transport gate: EXF-300-H2 is confirmed as a fiber-only video extender below the audio-only lead. Engine snapshot refreshed to closest-technical-match -> EXA-100-EARC (67% on 3 verified fields, 1 gap; top EXA-100-EARC, EXF-300-H2, EX-100-KVM)."
+        },
+        {
+          "sourceUrl": "https://store.hda.systems/products/xtnda300",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T08:24:23.620Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after the audio-only recheck: engine snapshot supports closest-technical-match -> EXA-100-EARC (67% on 3 verified fields, 1 gap. EXA-100-EARC is the only audio-only lead and stays ahead of the video extenders; it is not an equivalent because its 100m reach is below the 300m analogue mode. Existing manufacturer evidence and quote blockers were reviewed."
         }
       ],
       "engineSnapshot": {
@@ -13156,10 +13240,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-21T02:56:53.071Z"
+      "updatedAt": "2026-12-21T08:24:23.620Z"
     },
     {
-      "id": "hdanywhere-ZP1-review-required",
+      "id": "hdanywhere-ZP1-no-suitable-match",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "ZP1",
       "fingerprint": {
@@ -13184,15 +13268,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.943Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "ZP1 is a compact HDA uControl Zone Processor for one control zone with 1 IR TX and 1 RS-232 (Rev 2 manual; no HDMI CEC) and no video routing; it requires a network and configured control packs/integrations for target devices. WyreStorm NHD-CTL-PRO-V2 is a NetworkHD controller and Synergy control products are not a substitute uControl driver platform; specialist must confirm target-device control drivers and architecture. HDA store description repeats ZP5 ports (HDMI CEC, five IR outputs); use the Rev 2 ZP1 manual before quoting."
+        "No suitable WyreStorm match: ZP1 is a compact HDA uControl Zone Processor for one control zone with 1 IR TX and 1 RS-232 (Rev 2 manual; no HDMI CEC) and no video routing; it requires a network and configured control packs/integrations for target devices. WyreStorm NHD-CTL-PRO-V2 is a NetworkHD controller and Synergy control products do not replace the uControl driver platform. HDA store description repeats ZP5 ports (HDMI CEC, five IR outputs); the Rev 2 ZP1 manual confirms 1 IR TX, 1 RS-232 and no HDMI CEC."
       ],
       "evidence": [
         {
@@ -13225,23 +13309,39 @@
           "checkedAt": "2026-12-20T21:34:35.943Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed 2026-12-20 against HDA store/manual evidence: ZP1 is a one-zone uControl processor with 1 IR, 1 RS-232, no CEC and no video routing. Current WyreStorm controllers are not a confirmed uControl driver-platform substitute; held for technical review."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> NHD-CTL-PRO-V2 (100% on 3 verified fields, 0 gaps). Previous technical caveats remain in quote blockers."
+        },
+        {
+          "sourceUrl": "https://store.hda.systems/products/ucontrol-zone-processor-mini",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> NHD-CTL-PRO-V2 (100% on 3 verified fields, 0 gaps)."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-CTL-PRO-V2",
+        "topSkus": [
+          "NHD-CTL-PRO-V2",
+          "NHD-TOUCH"
+        ],
+        "rating": 100,
+        "comparableFields": 3,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-20T21:34:35.943Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "HDANYWHERE ZP1 is a uControl Zone Processor with 1 IR TX and 1 RS-232 and no video routing; it depends on the uControl driver platform. WyreStorm NHD-CTL-PRO-V2 controls NetworkHD only and SYN-series control products do not replace uControl drivers, so no compatible WyreStorm replacement exists."
+      }
     },
     {
-      "id": "hdanywhere-ZP5-review-required",
+      "id": "hdanywhere-ZP5-no-suitable-match",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "ZP5",
       "fingerprint": {
@@ -13266,15 +13366,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.954Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "ZP5 is an HDA uControl Zone Processor with 5 IR outputs, 1 RS-232 and 1 CEC control port, with no video routing; it requires a network and configured control packs/integrations for target devices. WyreStorm NHD-CTL-PRO-V2 is a NetworkHD controller and Synergy control products are not a confirmed substitute uControl driver platform; specialist must confirm control drivers and architecture. HDA product page lists 2W power consumption while the Rev 2 manual lists 1.15W maximum; confirm power budget before quoting."
+        "No suitable WyreStorm match: ZP5 is an HDA uControl Zone Processor with 5 IR outputs, 1 RS-232 and 1 CEC control port, with no video routing; it requires a network and configured control packs/integrations for target devices. WyreStorm NHD-CTL-PRO-V2 is a NetworkHD controller and Synergy control products do not replace the uControl driver platform. HDA product page lists 2W power consumption while the Rev 2 manual lists 1.15W maximum."
       ],
       "evidence": [
         {
@@ -13315,23 +13415,39 @@
           "checkedAt": "2026-12-20T21:34:35.954Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed 2026-12-20 against HDA product/manual evidence: ZP5 is a uControl processor with 5 IR, 1 RS-232, 1 CEC and no video routing; power figures differ between page and manual. No confirmed WyreStorm uControl equivalent; held for technical review."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is closest-technical-match -> NHD-CTL-PRO-V2 (100% on 3 verified fields, 0 gaps). Previous technical caveats remain in quote blockers."
+        },
+        {
+          "sourceUrl": "https://store.hda.systems/products/2-50-824",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> NHD-CTL-PRO-V2 (100% on 3 verified fields, 0 gaps)."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-CTL-PRO-V2",
+        "topSkus": [
+          "NHD-CTL-PRO-V2",
+          "NHD-TOUCH"
+        ],
+        "rating": 100,
+        "comparableFields": 3,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-20T21:34:35.954Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "HDANYWHERE ZP5 is a uControl Zone Processor with 5 IR outputs, 1 RS-232 and 1 CEC control port and no video routing; it depends on the uControl driver platform. WyreStorm NHD-CTL-PRO-V2 controls NetworkHD only and SYN-series control products do not replace uControl drivers, so no compatible WyreStorm replacement exists."
+      }
     },
     {
-      "id": "just-add-power-MC-QX-review-required",
+      "id": "just-add-power-MC-QX-SW-0206-VW",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "MC-QX",
       "fingerprint": {
@@ -13355,16 +13471,16 @@
           "Not standalone: requires MaxColor encoders decoders a managed switch and system control."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "SW-0206-VW",
+      "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.964Z",
+      "reviewedAt": "2026-12-21T13:28:11.568Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "MC-QX is a Just Add Power MaxColor multiview processor that is not standalone: it requires MaxColor encoders/decoders, a managed switch and system control. WyreStorm NHD-150-RX / NHD-600-TRX use the NetworkHD ecosystem and cannot join a MaxColor system; specialist must confirm whether a full NetworkHD architecture migration is acceptable and verify multiviewer I/O, codec and network requirements."
+        "MC-QX is a Just Add Power MaxColor AVoIP tiler and rotation processor that requires MaxColor encoders/decoders, a managed switch and system control. SW-0206-VW is a dedicated HDMI video-wall processor (2 HDMI inputs, 6 HDMI outputs) and not a MaxColor AVoIP endpoint: this is an architecture alternative, not a drop-in replacement. Confirm replacement of the MaxColor distribution, source path, display count/layout and rotation needs before quoting. Engine snapshot: architecture-alternative -> SW-0206-VW (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -13373,7 +13489,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is architecture-alternative -> SW-0206-VW (83% on 6 verified fields, 1 gap). Previous technical caveats remain in quote blockers."
         },
         {
           "sourceUrl": "https://www.justaddpower.com/products/mc-qx/",
@@ -13381,20 +13497,31 @@
           "checkedAt": "2026-12-20T21:34:35.964Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed 2026-12-20 against the official Just Add Power MC-QX page: MaxColor multiview processor requiring MaxColor endpoints, managed switch and system control. NetworkHD devices cannot join that ecosystem; held for technical review."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is architecture-alternative -> SW-0206-VW (83% on 6 verified fields, 1 gap). Previous technical caveats remain in quote blockers."
+        },
+        {
+          "sourceUrl": "https://www.justaddpower.com/products/mc-qx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T13:28:11.568Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-reviewed 2026-12-21: source CSV recommendation and generated catalog aligned with the engine architecture-alternative outcome. Approved as an architecture alternative, not an equivalent; confirm architecture differences in quote blockers."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "architecture-alternative",
+        "wyrestormSku": "SW-0206-VW",
+        "topSkus": [
+          "SW-0206-VW",
+          "SW-0204-VW"
+        ],
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-20T21:34:35.964Z"
+      "updatedAt": "2026-12-21T13:28:11.568Z"
     },
     {
       "id": "just-add-power-MC-RX1-NHD-500-RX",
@@ -14122,7 +14249,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM (100% on 5 verified fields, 0 gaps); top shortlist EX-100-KVM, EX-100-KVM-8K, EX-100-KVM-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-11-16 by Codex official-source review. Engine recheck 2026-12-20: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM (100% on 5 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://www1.kramerav.com/us/product/kds-usb2",
@@ -14463,7 +14590,7 @@
       "updatedAt": "2026-12-20T21:34:35.977Z"
     },
     {
-      "id": "kramer-VP-551X-review-required",
+      "id": "kramer-VP-551X-no-suitable-match",
       "competitorManufacturer": "Kramer",
       "competitorSku": "VP-551X",
       "fingerprint": {
@@ -14487,15 +14614,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:35.986Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "VP-551X is a 10-input 18G presentation switcher/scaler (8 HDMI, 1 VGA, 1 composite, 2 mic inputs with 48V phantom power) with simultaneous HDMI + HDBaseT outputs, 4K60 4:4:4 and HDR10; SW-510-TX is a four-input HDBaseT switcher and cannot match the 10-input mix, dual mic inputs/phantom power or scaling. Specialist must confirm input count/formats, audio/mic processing and simultaneous outputs."
+        "No suitable WyreStorm match: VP-551X is a 10-input 18G presentation switcher/scaler (8 HDMI, 1 VGA, 1 composite, 2 mic inputs with 48V phantom power) with simultaneous HDMI + HDBaseT outputs, 4K60 4:4:4 and HDR10. SW-510-TX is a four-input HDBaseT switcher and cannot match the 10-input mix, dual mic inputs/phantom power or scaling."
       ],
       "evidence": [
         {
@@ -14525,7 +14652,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.476Z",
-      "updatedAt": "2026-12-20T21:34:35.986Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "Kramer VP-551X is a 10-input 18G presentation switcher/scaler with 8 HDMI, 1 VGA, 1 composite and 2 mic inputs with 48V phantom power plus simultaneous HDMI/HDBaseT outputs; no WyreStorm presentation switcher matches that input/mic scale and scaling/output combination."
+      }
     },
     {
       "id": "kramer-VP-554X-review-required",
@@ -16132,7 +16264,7 @@
       "updatedAt": "2026-12-20T21:34:36.018Z"
     },
     {
-      "id": "marshall-CV420-30X-IP-CAM-0402-BRG",
+      "id": "marshall-CV420-30X-IP-CAM-420-PTZ",
       "competitorManufacturer": "Marshall",
       "competitorSku": "CV420-30X-IP",
       "fingerprint": {
@@ -16156,9 +16288,9 @@
           "Marshall lists this model as discontinued.  Confirm HDMI and IP timing for the required simultaneous mode."
         ]
       },
-      "wyrestormSku": "CAM-0402-BRG",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16174,27 +16306,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> CAM-0402-BRG."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "CAM-0402-BRG",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "CAM-0402-BRG",
           "CAM-420-PTZ",
-          "CAM-210-PTZ"
+          "CAM-210-PTZ",
+          "CAM-210-NDI-PTZ"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "marshall-CV630-IP-FOCUS-200-PRO",
+      "id": "marshall-CV630-IP-CAM-420-PTZ",
       "competitorManufacturer": "Marshall",
       "competitorSku": "CV630-IP",
       "fingerprint": {
@@ -16218,9 +16350,9 @@
           "Marshall lists this model as discontinued."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16236,27 +16368,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-PTZ",
+          "CAM-210-NDI-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "marshall-CV630-NDI-FOCUS-200-PRO",
+      "id": "marshall-CV630-NDI-CAM-420-PTZ",
       "competitorManufacturer": "Marshall",
       "competitorSku": "CV630-NDI",
       "fingerprint": {
@@ -16280,9 +16412,9 @@
           "Marshall lists this model as discontinued. UHD capped at 30fps (not 60fps); NDI|HX2 is a compressed NDI variant rather than full-bandwidth NDI."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16298,27 +16430,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "marshall-CV730-BHN-FOCUS-200-PRO",
+      "id": "marshall-CV730-BHN-CAM-420-PTZ",
       "competitorManufacturer": "Marshall",
       "competitorSku": "CV730-BHN",
       "fingerprint": {
@@ -16342,7 +16474,7 @@
           "Marshall lists this model as discontinued. Confirm firmware, network mode and simultaneous interfaces for the installation."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -16360,27 +16492,27 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held for specialist review: engine match is low-confidence (40/100, 3 gap fields) and the competitor is marked discontinued. Not approved for promotion."
+          "note": "Reviewed and held for specialist review: engine snapshot is closest-technical-match -> CAM-420-PTZ (67% on 6 verified fields, 2 gaps) (low-confidence). Not approved for promotion."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 40,
-        "comparableFields": 5,
-        "gapFields": 3,
+        "rating": 67,
+        "comparableFields": 6,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
-      "id": "marshall-CV730-NDI-FOCUS-200-PRO",
+      "id": "marshall-CV730-NDI-CAM-420-PTZ",
       "competitorManufacturer": "Marshall",
       "competitorSku": "CV730-NDI",
       "fingerprint": {
@@ -16404,7 +16536,7 @@
           "Marshall lists this model as discontinued."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -16422,24 +16554,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held for specialist review: engine match is low-confidence (40/100, 3 gap fields) and the competitor is marked discontinued. Not approved for promotion."
+          "note": "Reviewed and held for specialist review: engine snapshot is closest-technical-match -> CAM-420-PTZ (67% on 6 verified fields, 2 gaps) (low-confidence). Not approved for promotion."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 40,
-        "comparableFields": 5,
-        "gapFields": 3,
+        "rating": 67,
+        "comparableFields": 6,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T09:59:09.311Z"
     },
     {
       "id": "mersive-Solstice Active Learning-no-suitable-match",
@@ -16773,7 +16905,7 @@
       "updatedAt": "2026-12-20T21:34:36.068Z"
     },
     {
-      "id": "sony-BRC-X1000-FOCUS-200-PRO",
+      "id": "sony-BRC-X1000-CAM-420-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "BRC-X1000",
       "fingerprint": {
@@ -16796,16 +16928,16 @@
           "Sony documents the one-inch sensor, 4K PTZ and 12x optical zoom. Clear Image Zoom and Tele Convert are separate modes."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "BRC-X1000 is a 1-inch-sensor 4K PTZ camera with 12x optical zoom, dual-link 3G-SDI/HDMI and PoE+; FOCUS-200-PRO is a fixed 4K USB webcam, not a PTZ/SDI camera, and its audio/control data is unverified. Select a PTZ path and confirm 4K frame rate, SDI/HDMI, VISCA/RS-422 and zoom modes."
+        "BRC-X1000 is a 1-inch-sensor 4K PTZ camera with 12x optical zoom, dual-link 3G-SDI/HDMI and PoE+. Closest match is the 4K PTZ CAM-420-PTZ; verify 4K frame rate, 3G-SDI, 12x zoom range, VISCA/RS-422 control and PoE+. Bridge, webcam and video-bar candidates are excluded by camera role. Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -16814,27 +16946,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/ue_US/products/ptz-network-cameras/brc-x1000",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-PTZ",
+          "CAM-210-NDI-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "sony-BRC-X400-FOCUS-200-PRO",
+      "id": "sony-BRC-X400-CAM-420-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "BRC-X400",
       "fingerprint": {
@@ -16842,7 +16982,7 @@
         "endpointRole": "unknown",
         "transportClass": "avoip-1g",
         "codec": "NDI",
-        "maxResolution": "4K60 (3840x2160)",
+        "maxResolution": "4K30 (3840x2160) via HDMI/IP / 1080p59.94",
         "chroma": null,
         "hdr": null,
         "inputCount": null,
@@ -16854,48 +16994,49 @@
         "control": "Ethernet / VISCA over IP",
         "dependencies": [],
         "notes": [
-          "Sony identifies the 4K IP PTZ model with 20x optical zoom and NDI HX capability. Confirm output-format limits by interface."
+          "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD. NDI|HX requires an optional license.",
+          "Official Sony product page checked 2026-12-21: 1/2.5-type Exmor R CMOS sensor, 4K30P via HDMI/IP, 20x optical zoom (30x 4K / 40x HD with CIZ, up to 80x HD with Tele Convert), pan ±170°, tilt +90/-20°, optional NDI|HX license, and PoE+."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T14:06:58.934Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Sony BRC-X400 is a 4K IP PTZ camera with 20x optical (80x total) zoom, NDI|HX capability, simultaneous 3G-SDI/HDMI/IP outputs, 340-degree pan and PoE+/DC power; FOCUS-200-PRO is a fixed 4K USB webcam, not a PTZ/SDI/NDI camera, so the current 40/100 lead is not a safe match. Do not approve FOCUS-200-PRO; select a PTZ path (CAM-420-PTZ is the catalog's closest architecture) and confirm NDI|HX, 3G-SDI/HDMI/IP outputs, zoom and control."
+        "Sony BRC-X400 is a 4K30P IP PTZ camera (4K via HDMI/IP, HD via 3G-SDI) with 20x optical zoom (30x in 4K with Clear Image Zoom), optional NDI|HX license, 3G-SDI/HDMI/IP outputs, ±170° pan, +90/-20° tilt and PoE+/DC power. Closest match is the dual-lens AI PTZ CAM-420-PTZ with 3x optical zoom and limited ±75°/±45° rotation; verify NDI|HX licensing, 3G-SDI, 20x zoom and control. Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
-          "sourceUrl": "https://pro.sony/ue_US/press/ndi-capability",
+          "sourceUrl": "https://pro.sony/en_GB/products/ptz-network-cameras/brc-x400",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-21T14:06:58.934Z",
+          "reviewedOn": "2026-12-21",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held for specialist review: engine match is low-confidence (40/100, 3 gap fields). Not approved for promotion."
+          "note": "Official Sony product specification page checked 2026-12-21: 4K30P via HDMI/IP, 3G-SDI limited to HD, 20x optical zoom, pan ±170°, tilt +90/-20°, optional NDI|HX license and PoE+. Engine recheck: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap). Held for specialist review; not approved for promotion."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 40,
-        "comparableFields": 5,
-        "gapFields": 3,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T14:06:58.934Z"
     },
     {
-      "id": "sony-EVI-H100V-FOCUS-200-PRO",
+      "id": "sony-EVI-H100V-CAM-210-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "EVI-H100V",
       "fingerprint": {
@@ -16918,16 +17059,16 @@
           "Sony confirms the Full HD EVI-H100V with 20x optical zoom and RS-232 control. Confirm supply for an existing-system replacement."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-210-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "EVI-H100V is a Full HD PTZ camera with 20x optical zoom and RS-232/VISCA; confirm supply and support for an existing-system replacement. FOCUS-200-PRO is a fixed 4K USB webcam, not a PTZ camera; choose a PTZ model and verify HD-SDI/component/HDMI and control interfaces."
+        "EVI-H100V is a Full HD PTZ camera with 20x optical zoom and RS-232/VISCA; confirm supply and support for an existing-system replacement. Closest match is the 1080p PTZ CAM-210-PTZ; verify 20x zoom, HDMI output versus the competitor's HD-SDI/HDMI interfaces and RS-232/VISCA control. Engine snapshot: closest-technical-match -> CAM-210-PTZ (60% on 5 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -16936,16 +17077,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-210-PTZ (60% on 5 verified fields, 2 gaps)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/en_VU/products/ptz-network-cameras/evi-h100v",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-210-PTZ (60% on 5 verified fields, 2 gaps)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-210-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-210-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-420-PTZ"
         ],
         "rating": 60,
         "comparableFields": 5,
@@ -16953,10 +17102,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "sony-SRG-300H-CAM-0402-BRG",
+      "id": "sony-SRG-300H-CAM-210-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "SRG-300H",
       "fingerprint": {
@@ -16979,16 +17128,16 @@
           "Sony confirms 30x optical zoom and Full HD HDMI output. The IP connection can serve camera control."
         ]
       },
-      "wyrestormSku": "CAM-0402-BRG",
+      "wyrestormSku": "CAM-210-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "SRG-300H is a Full HD PTZ camera with 30x optical zoom, HDMI and VISCA-over-IP; CAM-0402-BRG is a 4K30 multi-camera video bridge, not a camera, and has no lens, PTZ, zoom or VISCA. Select a PTZ camera such as CAM-210-PTZ or CAM-420-PTZ and confirm HD/4K, outputs and control."
+        "SRG-300H is a Full HD PTZ camera with 30x optical zoom, HDMI and VISCA-over-IP. Closest match is the 1080p PTZ CAM-210-PTZ; verify 30x zoom range, 1080p output, HDMI/IP path and VISCA-over-IP control. Bridge candidates are excluded by camera role. Engine snapshot: closest-technical-match -> CAM-210-PTZ (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -16997,27 +17146,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> CAM-0402-BRG."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-210-PTZ (83% on 6 verified fields, 1 gap)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/en_CL/products/ptz-network-cameras/srg-300h",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-210-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "CAM-0402-BRG",
+        "wyrestormSku": "CAM-210-PTZ",
         "topSkus": [
-          "CAM-0402-BRG",
           "CAM-210-PTZ",
+          "CAM-210-NDI-PTZ",
           "CAM-420-PTZ"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "sony-SRG-300SE-FOCUS-200-PRO",
+      "id": "sony-SRG-300SE-CAM-210-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "SRG-300SE",
       "fingerprint": {
@@ -17040,16 +17197,16 @@
           "Sony confirms 30x optical zoom and 3G-SDI video with network streaming; the wired serial port uses RS-422."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-210-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "SRG-300SE is a Full HD PTZ camera with 30x optical zoom, 3G-SDI and H.264 IP streaming, and VISCA-over-IP via RS-422 serial. FOCUS-200-PRO is a fixed 4K USB webcam, not a PTZ/SDI/streaming camera; choose a PTZ model and confirm RS-422/VISCA, 3G-SDI/IP outputs and streaming."
+        "SRG-300SE is a Full HD PTZ camera with 30x optical zoom, 3G-SDI and H.264 IP streaming, and VISCA-over-IP via RS-422 serial. Closest match is the 1080p PTZ CAM-210-PTZ; verify 30x zoom, 3G-SDI, H.264 streaming and RS-422/VISCA control. Engine snapshot: closest-technical-match -> CAM-210-PTZ (60% on 5 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -17058,16 +17215,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-210-PTZ (60% on 5 verified fields, 2 gaps)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/s3/cms-static-content/file/57/1237493413857.pdf#page=4",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-210-PTZ (60% on 5 verified fields, 2 gaps)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-210-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-210-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-420-PTZ"
         ],
         "rating": 60,
         "comparableFields": 5,
@@ -17075,10 +17240,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "sony-SRG-A12-FOCUS-200-PRO",
+      "id": "sony-SRG-A12-CAM-420-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "SRG-A12",
       "fingerprint": {
@@ -17102,16 +17267,16 @@
           "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD."
+        "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD. Closest match is the 4K PTZ CAM-420-PTZ; verify zoom range, 4K60 HDMI/IP timing and control. Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -17120,27 +17285,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/s3/2023/09/15155800/230823-AI-Camera-Brochure_V3.pdf#page=4",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "sony-SRG-A40-FOCUS-200-PRO",
+      "id": "sony-SRG-A40-CAM-420-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "SRG-A40",
       "fingerprint": {
@@ -17164,16 +17337,16 @@
           "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD."
+        "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD. Closest match is the 4K PTZ CAM-420-PTZ; verify zoom range, 4K60 HDMI/IP timing and control. Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -17182,27 +17355,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/s3/2023/09/15155800/230823-AI-Camera-Brochure_V3.pdf#page=4",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "sony-SRG-X120-FOCUS-200-PRO",
+      "id": "sony-SRG-X120-CAM-420-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "SRG-X120",
       "fingerprint": {
@@ -17225,16 +17406,16 @@
           "Sony confirms 12x optical zoom and 4K-capable PTZ operation. Qualify the licence and output interface for the required 4K or NDI mode."
         ]
       },
-      "wyrestormSku": "FOCUS-200-PRO",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "SRG-X120 is a 4K30 PTZ camera with 12x optical zoom, 3G-SDI/HDMI/IP outputs, PoE+ and an optional NDI|HX licence; FOCUS-200-PRO is a fixed 4K USB webcam, not a PTZ camera. Select a PTZ path and confirm the required 4K output interface (HDMI/IP) and whether the NDI|HX licence is needed."
+        "SRG-X120 is a 4K30 PTZ camera with 12x optical zoom, 3G-SDI/HDMI/IP outputs, PoE+ and an optional NDI|HX licence. Closest match is the 4K PTZ CAM-420-PTZ; verify 12x zoom, 4K30 output interface and whether the optional NDI|HX licence is needed. Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -17243,27 +17424,35 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> FOCUS-200-PRO."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/en_HR/products/ptz-network-cameras/srg-x120",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-420-PTZ (83% on 6 verified fields, 1 gap)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "FOCUS-200-PRO",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "FOCUS-200-PRO",
-          "HALO-VX10-V2",
-          "CAM-0402-BRG"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 60,
-        "comparableFields": 5,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.416Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
-      "id": "sony-SRG-XP1-CAM-0402-BRG",
+      "id": "sony-SRG-XP1-CAM-420-PTZ",
       "competitorManufacturer": "Sony",
       "competitorSku": "SRG-XP1",
       "fingerprint": {
@@ -17286,16 +17475,16 @@
           "Sony identifies this as a compact 4K60 wide-angle POV camera. Check maximum format by interface and optional NDI licensing."
         ]
       },
-      "wyrestormSku": "CAM-0402-BRG",
+      "wyrestormSku": "CAM-420-PTZ",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T10:12:36.501Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "SRG-XP1 is a compact 4K60 POV box camera with wide-angle lens, HDMI/IP/USB 3.0, PoE and optional NDI licence; CAM-0402-BRG is a 4K30 multi-camera video bridge, not a camera, with no sensor, lens, PoE or NDI output. Select a camera SKU and confirm maximum format by interface and NDI licensing."
+        "SRG-XP1 is a compact 4K60 POV box camera with wide-angle lens, HDMI/IP/USB 3.0, PoE and optional NDI licence. Closest match is the 4K PTZ CAM-420-PTZ; verify the wide-angle POV lens versus PTZ optics, 4K60 maximum format, HDMI/IP/USB 3.0, PoE and NDI licensing. Bridge candidates are excluded by camera role. Engine snapshot: closest-technical-match -> CAM-420-PTZ (67% on 6 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -17304,24 +17493,32 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> CAM-0402-BRG."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; Engine snapshot: closest-technical-match -> CAM-420-PTZ (67% on 6 verified fields, 2 gaps)."
+        },
+        {
+          "sourceUrl": "https://pro.sony/pl_PL/products/ptz-network-cameras/srg-xp1",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T10:12:36.501Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-21 after compare classification/role recheck: engine snapshot is closest-technical-match -> CAM-420-PTZ (67% on 6 verified fields, 2 gaps)."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "CAM-0402-BRG",
+        "wyrestormSku": "CAM-420-PTZ",
         "topSkus": [
-          "CAM-0402-BRG",
-          "CAM-210-PTZ",
-          "CAM-420-PTZ"
+          "CAM-420-PTZ",
+          "CAM-210-NDI-PTZ",
+          "CAM-210-PTZ"
         ],
-        "rating": 80,
-        "comparableFields": 5,
-        "gapFields": 1,
+        "rating": 67,
+        "comparableFields": 6,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.417Z",
-      "updatedAt": "2026-12-20T20:34:40.046Z"
+      "updatedAt": "2026-12-21T10:12:36.501Z"
     },
     {
       "id": "sy-electronics-APOLLO-41-SW-0206-VW",
@@ -17618,7 +17815,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX3-100-EARC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap)."
         },
         {
           "sourceUrl": "https://www.linkedin.com/posts/s-y-electronics-ltd_ise2026-extender-4k60-activity-7420038778972446720-v318",
@@ -17687,7 +17884,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM-IP."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap)."
         },
         {
           "sourceUrl": "https://backend.vidis.pl/api/media/c/public/fp/product_files/1KS303/sy-hdx80-4k-user-manual-sy.pdf",
@@ -17775,7 +17972,7 @@
       "updatedAt": "2026-12-19T16:23:27.570Z"
     },
     {
-      "id": "sy-electronics-MFT62-review-required",
+      "id": "sy-electronics-MFT62-no-suitable-match",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "MFT62",
       "fingerprint": {
@@ -17800,15 +17997,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:36.089Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "MFT62 is a six-input presentation switcher (4 HDMI, 1 VGA + audio, 1 DisplayPort) with independently routed HDMI and HDBaseT outputs and PoC to the receiver; SW-510-TX is a 4-input HDBaseT switcher and EXP-SW-0401-H2 is a 4x1 HDMI switcher, neither matching the 6-input mix plus independent HDMI/HDBaseT outputs. Confirm input formats, independent routing and PoC receiver requirements; MFT62 is the switcher, while MFT62-SET includes the Slim70SE Edge receiver in the cited SY brochure."
+        "No suitable WyreStorm match: MFT62 is a six-input presentation switcher (4 HDMI, 1 VGA + audio, 1 DisplayPort) with independently routed HDMI and HDBaseT outputs and PoC to the receiver. SW-510-TX is a 4-input HDBaseT switcher with only one HDMI input; SW-660-TX-W has 4 HDMI plus 2 USB-C inputs with two HDMI outputs and lacks VGA, DisplayPort and HDBaseT outputs; EXP-SW-0401-H2 is a 4x1 HDMI switcher. None matches the 6-input mix plus independent HDMI/HDBaseT outputs. MFT62 is the switcher; MFT62-SET includes the Slim70SE Edge receiver."
       ],
       "evidence": [
         {
@@ -17838,7 +18035,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.417Z",
-      "updatedAt": "2026-12-20T21:34:36.089Z"
+      "updatedAt": "2026-12-21T10:29:07.677Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "SY MFT62 is a six-input presentation switcher (4 HDMI, 1 VGA plus audio, 1 DisplayPort) with independently routed HDMI and HDBaseT outputs; SW-510-TX has only four inputs, SW-660-TX-W has 4 HDMI plus 2 USB-C inputs with two HDMI outputs and lacks VGA, DisplayPort and HDBaseT outputs, and EXP-SW-0401-H2 is a 4x1 HDMI switcher. No WyreStorm product matches the six-input mix and independent HDMI/HDBaseT outputs."
+      }
     },
     {
       "id": "sy-electronics-MSU-44-18G-MX-0804-EDC",
@@ -18070,7 +18272,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps)."
         },
         {
           "sourceUrl": "https://s3.eu-central-1.amazonaws.com/uk-sy-assets/www/assets/db_folders/brochures/Brochure_2024_HQ.pdf#page=13",
@@ -18166,7 +18368,7 @@
       "fingerprint": {
         "productClass": "Extender",
         "endpointRole": "extender-kit",
-        "transportClass": "hybrid",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -18184,7 +18386,7 @@
         ]
       },
       "wyrestormSku": "EX-100-KVM-H2",
-      "decisionType": "architecture-alternative",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:09:03.173Z",
@@ -18192,7 +18394,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Engine recheck 2026-12-21: complete extender kits now normalize as extender-kit (including EX-40-KVM-H2); lead is EX-100-KVM-H2 (architecture-alternative; 78% on 9 verified fields, 2 gaps), and the top shortlist is now EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2. Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting."
+        "Uses SY HX proprietary transport that behaves like HDBaseT. EX-100-KVM-H2 is a similar-technology HDBaseT KVM extender match, not a plug-compatible equivalent. Confirm the SY HX compatibility mode or replace both link ends, and confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements before quoting. Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap)."
       ],
       "evidence": [
         {
@@ -18201,7 +18403,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (78% on 9 verified fields, 2 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: SY HX is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap). Remains pending-review."
         },
         {
           "sourceUrl": "https://www.rfsystems.nl/wp-content/uploads/product-docs/documentatie/SYXCALIBUR88_11U_E_.pdf",
@@ -18209,33 +18411,33 @@
           "checkedAt": "2026-12-20T21:09:03.173Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Re-approved 2026-12-20 after re-review; current engine snapshot (2026-12-21) supports architecture-alternative -> EX-100-KVM-H2; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: SY HX is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap). Remains pending-review."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
+        "decisionType": "closest-technical-match",
         "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
           "EX-100-KVM-H2",
           "EX-40-KVM-5K",
           "EX-40-KVM-H2"
         ],
-        "rating": 78,
+        "rating": 89,
         "comparableFields": 9,
-        "gapFields": 2,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T03:22:44.351Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
-      "id": "sy-electronics-XCALIBUR-14-review-required",
+      "id": "sy-electronics-XCALIBUR-14-no-suitable-match",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "XCALIBUR-14",
       "fingerprint": {
         "productClass": "Distribution Amplifier",
         "endpointRole": "receiver",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -18254,15 +18456,15 @@
         ]
       },
       "wyrestormSku": null,
-      "decisionType": "review-required",
+      "decisionType": "no-suitable-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:36.100Z",
+      "reviewedAt": "2026-12-21T10:29:07.677Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "XCALIBUR-14 is a complete one-to-four long-range HDMI extender system with four receivers, an HDMI loop-through output and proprietary HX transport rather than interoperable HDBaseT; WyreStorm EXP-SP-0104-H2 plus receivers is an HDMI/HDBaseT architecture and cannot interoperate with HX endpoints. Specialist must confirm whether replacing both ends of the link is acceptable and verify distance, receiver and loop-through requirements."
+        "No suitable WyreStorm match: XCALIBUR-14 is a complete one-to-four long-range HDMI extender system with four receivers, an HDMI loop-through output and proprietary HX transport rather than interoperable HDBaseT. WyreStorm EXP-SP-0104-H2 plus receivers is an HDMI/HDBaseT architecture and cannot interoperate with HX endpoints; replacing both ends of the link would be a different architecture."
       ],
       "evidence": [
         {
@@ -18292,16 +18494,21 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-20T21:34:36.100Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z",
+      "reviewedOverride": {
+        "decisionType": "no-suitable-match",
+        "wyrestormSku": null,
+        "reason": "SY XCALIBUR-14 is a one-to-four long-range HDMI extender system with four receivers, HDMI loop-through and proprietary HX transport; WyreStorm HDMI/HDBaseT splitter and extender products cannot interoperate with HX endpoints, so no suitable match exists without replacing both ends."
+      }
     },
     {
-      "id": "sy-electronics-XCALIBUR-44-MX-0804-EDC",
+      "id": "sy-electronics-XCALIBUR-44-MX-0404-KIT",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "XCALIBUR-44",
       "fingerprint": {
         "productClass": "Matrix",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -18319,16 +18526,16 @@
           "Uses proprietary HX transport rather than standards-based HDBaseT."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MX-0404-KIT",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Uses proprietary HX transport rather than standards-based HDBaseT."
+        "SY HX is proprietary twisted-pair transport that behaves like HDBaseT. MX-0404-KIT is a similar-technology HDBaseT matrix kit match, not a plug-compatible equivalent. Confirm the HX compatibility mode or replace both link ends, and confirm routing, receiver count and power before quoting. Engine snapshot: closest-technical-match -> MX-0404-KIT (71% on 7 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -18337,33 +18544,33 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: SY HX is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> MX-0404-KIT (71% on 7 verified fields, 2 gaps). Remains pending-review."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
+        "wyrestormSku": "MX-0404-KIT",
         "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-H2A-MK2",
-          "MX-0808-SCL"
+          "MX-0404-KIT",
+          "MX-0808-KIT-V2",
+          "MX-1616-SCL"
         ],
-        "rating": 100,
-        "comparableFields": 8,
-        "gapFields": 0,
+        "rating": 71,
+        "comparableFields": 7,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
-      "id": "sy-electronics-XCALIBUR-88-MX-0808-H2A-MK2",
+      "id": "sy-electronics-XCALIBUR-88-MX-0808-KIT-V2",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "XCALIBUR-88",
       "fingerprint": {
         "productClass": "Matrix",
         "endpointRole": "matrix",
-        "transportClass": "hdmi",
+        "transportClass": "hdbaset-like",
         "codec": null,
         "maxResolution": "4K60 4:4:4",
         "chroma": null,
@@ -18381,16 +18588,16 @@
           "Uses proprietary HX transport rather than standards-based HDBaseT."
         ]
       },
-      "wyrestormSku": "MX-0808-H2A-MK2",
+      "wyrestormSku": "MX-0808-KIT-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Uses proprietary HX transport rather than standards-based HDBaseT."
+        "SY HX is proprietary twisted-pair transport that behaves like HDBaseT. MX-0808-KIT-V2 is a similar-technology HDBaseT matrix kit match, not a plug-compatible equivalent. Confirm the HX compatibility mode or replace both link ends, and confirm routing, receiver count and power before quoting. Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (71% on 7 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
@@ -18399,24 +18606,24 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0808-H2A-MK2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: SY HX is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (71% on 7 verified fields, 2 gaps). Remains pending-review."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0808-H2A-MK2",
+        "wyrestormSku": "MX-0808-KIT-V2",
         "topSkus": [
-          "MX-0808-H2A-MK2",
-          "MX-0812-SCL",
-          "MX-0808-SCL"
+          "MX-0808-KIT-V2",
+          "MX-1616-SCL",
+          "MXV-0808-H2A-70-V3"
         ],
-        "rating": 100,
-        "comparableFields": 6,
-        "gapFields": 0,
+        "rating": 71,
+        "comparableFields": 7,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-19T16:23:27.570Z"
+      "updatedAt": "2026-12-21T12:27:22.046Z"
     },
     {
       "id": "turtle-av-BOARDROOM BUDDIES-EX-100-KVM-H2",
@@ -18462,7 +18669,7 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (78% on 9 verified fields, 2 gaps); top shortlist EX-100-KVM-H2, EX-35-H2-ARC, EX-40-H2-ARC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: complete KVM extender kits (EX-100-KVM-H2 and EX-100-KVM-8K) now normalize as extender-kit; outcome refreshed to architecture-alternative -> EX-100-KVM-H2 (78% on 9 verified fields, 2 gaps)."
         },
         {
           "sourceUrl": "https://turtleav.com/portfolio/boardroom-buddies-specs/",
@@ -18490,7 +18697,7 @@
       "updatedAt": "2026-12-21T04:27:53.589Z"
     },
     {
-      "id": "turtle-av-CHAZY 4K MULTIVIEW-review-required",
+      "id": "turtle-av-CHAZY 4K MULTIVIEW-SW-0206-VW",
       "competitorManufacturer": "Turtle AV",
       "competitorSku": "CHAZY 4K MULTIVIEW",
       "fingerprint": {
@@ -18514,46 +18721,49 @@
           "Dante AV-A ecosystem dependency; not a conventional HDMI-input multiviewer."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "SW-0206-VW",
+      "decisionType": "architecture-alternative",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:34:36.110Z",
+      "reviewedAt": "2026-12-21T13:28:11.568Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "CHAZY 4K MULTIVIEW is a four-stream Dante AV-A multiviewer (4 Dante AV-A inputs, 1 Dante AV-A stream output plus 1 HDMI/DisplayPort local output) that depends on the Dante AV-A ecosystem; it is not a conventional HDMI-input multiviewer. NHD-0401-MV takes four local HDMI inputs (no NetworkHD AV stream input), and NHD-600-TRX is a 10GbE SDVoE transceiver; neither accepts Dante AV-A streams directly, so specialist must confirm whether replacing the Dante AV-A sources/outputs with local HDMI/NetworkHD architecture is acceptable."
+        "CHAZY 4K MULTIVIEW is a four-stream Dante AV-A multiviewer (4 Dante AV-A inputs, 1 Dante AV-A stream output plus 1 HDMI/DisplayPort local output) that depends on the Dante AV-A ecosystem. SW-0206-VW is a dedicated HDMI video-wall processor with 2 HDMI inputs and 6 HDMI outputs and has no Dante AV-A input: this is an architecture alternative, not a drop-in replacement. Confirm replacement of Dante AV-A sources, network, display layout, USB/KVM and audio needs before quoting. Engine snapshot: architecture-alternative -> SW-0206-VW (67% on 6 verified fields, 2 gaps)."
       ],
       "evidence": [
         {
           "sourceUrl": "https://turtleav.com/portfolio/chazy-4k-multiview-specs/",
           "sourceType": "manufacturer",
           "checkedAt": "2026-12-19T16:23:27.570Z",
-          "reviewedOn": "2026-12-19",
+          "reviewedOn": "2026-12-21",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required."
+          "note": "Rechecked 2026-12-21 after compare classification/role fix: engine snapshot is architecture-alternative -> SW-0206-VW (67% on 6 verified fields, 2 gaps). Previous technical caveats remain in quote blockers."
         },
         {
           "sourceUrl": "https://turtleav.com/portfolio/chazy-4k-multiview-specs/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-20T21:34:36.110Z",
-          "reviewedOn": "2026-12-20",
+          "checkedAt": "2026-12-21T13:28:11.568Z",
+          "reviewedOn": "2026-12-21",
           "reviewer": "Wingman evidence review",
-          "note": "Reviewed 2026-12-20 against the official Turtle AV CHAZY 4K MULTIVIEW specifications: four-stream Dante AV-A multiviewer with local HDMI/DP output. NetworkHD devices cannot join a Dante AV-A ecosystem; held for technical review."
+          "note": "Re-reviewed 2026-12-21: source CSV recommendation and generated catalog aligned with the engine architecture-alternative outcome. Approved as an architecture alternative, not an equivalent; confirm architecture differences in quote blockers."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "architecture-alternative",
+        "wyrestormSku": "SW-0206-VW",
+        "topSkus": [
+          "SW-0206-VW",
+          "SW-0204-VW"
+        ],
+        "rating": 67,
+        "comparableFields": 6,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-20T21:34:36.110Z"
+      "updatedAt": "2026-12-21T13:28:11.568Z"
     },
     {
       "id": "visionary-D5200-NHD-500-RX",

@@ -10788,7 +10788,9 @@
         "HDMI MAXED OUT",
         "DE-EMBEDDED AUDIO",
         "Matrix / HDBaseT",
-        "matrixHdbaset"
+        "matrixHdbaset",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "It routes four sources to four distant screens at full 4:4:4 colour, letting each screen show its own source over long HDBaseT runs, with all four receivers supplied.",
       "openingLine": "MXV-0404-H2A-KIT is the quality 4x4 HDBaseT matrix kit, full 4:4:4, with the four receivers included.",
@@ -10855,7 +10857,9 @@
         "primary-device",
         "Matrix switching",
         "4K60 4x4 HDBaseT Matrix with Receivers - WyreStorm",
-        "HDBaseT Matrix"
+        "HDBaseT Matrix",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "It routes up to four sources to four display zones over HDBaseT, giving a fixed-I/O alternative to AV-over-IP for smaller multi-display systems.",
       "openingLine": "MXV-0404-H2A-KIT-V2 is the compact 4x4 matrix kit when four sources need routing to four HDBaseT display zones.",
@@ -10901,7 +10905,9 @@
         "primary-hardware",
         "primary-device",
         "Matrix switching",
-        "4K60 4x8 HDBaseT Matrix - WyreStorm"
+        "4K60 4x8 HDBaseT Matrix - WyreStorm",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "MXV-0408-H2A connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0408-H2A is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -10947,7 +10953,9 @@
         "primary-hardware",
         "primary-device",
         "Matrix switching",
-        "4K60 4x8 HDBaseT Matrix with 6x Receivers - WyreStorm"
+        "4K60 4x8 HDBaseT Matrix with 6x Receivers - WyreStorm",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "MXV-0408-H2A-KIT connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0408-H2A-KIT is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -10972,38 +10980,27 @@
     },
     {
       "sku": "MXV-0606-H2A-70",
-      "name": "70m 4K60 HDBaseT Receiver for MXV - WyreStorm",
+      "name": "6x6 4K HDR HDBaseT Matrix with 4 Mirrored HDMI Outputs and Audio Breakout - WyreStorm",
       "family": "HDBaseT Matrix",
       "category": "Matrix switching",
-      "description": "MXV-0606-H2A-70 (70m 4K60 HDBaseT Receiver for MXV - WyreStorm) is an HDMI / HDBaseT matrix switcher. It connects several sources to several screens at once and lets each screen show whichever source you pick. On the spec sheet: HDR, USB 3.x, USB-C, HDBaseT, Extension.",
+      "description": "MXV-0606-H2A-70 is a 6x6 4K HDR HDBaseT matrix switcher with four mirrored HDMI outputs and audio breakout. It connects several sources to several screens at once and lets each screen show whichever source you pick. This record is blocked as do-not-spec and the official WyreStorm product page is unavailable.",
       "tags": [
         "Matrix",
         "Switching",
         "HDBaseT",
         "HDMI",
-        "Extender / HDBaseT",
-        "Extension",
-        "HDBaseT extender",
-        "Receiver",
-        "Signal extension endpoint",
-        "extender",
         "HDR",
-        "DSP audio processing",
-        "USB 3.x",
-        "USB-C power delivery",
-        "CEC control",
-        "IR control",
-        "RS-232 control",
-        "EDID management",
-        "HDCP support",
-        "PoE / PoH / PoC",
-        "Point-to-point extension",
-        "Long-distance video, USB, control and network transport",
-        "endpoint-hardware",
-        "endpoint",
+        "Audio breakout",
+        "Mirrored HDMI outputs",
+        "Matrix / Routing",
+        "HDBaseT matrix",
+        "Matrix with HDBaseT extension",
+        "Matrix routing core",
+        "Fixed I/O source-to-display routing",
         "Matrix switching",
-        "70m 4K60 HDBaseT Receiver for MXV - WyreStorm",
-        "HDBaseT Matrix"
+        "HDBaseT Matrix",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-70-4K-G2"
       ],
       "fit": "MXV-0606-H2A-70 connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0606-H2A-70 is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -11051,7 +11048,9 @@
         "primary-hardware",
         "primary-device",
         "Matrix switching",
-        "4K HDR 4:4:4 60Hz HDBaseT 6x6 Matrix Switch with 6x Toslink Zone Audio De-Embed and 4 Mirrored HDMI Outputs (4K: 35m/115ft, 1080p: 70m/230ft) - WyreStorm"
+        "4K HDR 4:4:4 60Hz HDBaseT 6x6 Matrix Switch with 6x Toslink Zone Audio De-Embed and 4 Mirrored HDMI Outputs (4K: 35m/115ft, 1080p: 70m/230ft) - WyreStorm",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "MXV-0606-H2A-V2 connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0606-H2A-V2 is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -11110,7 +11109,9 @@
         "primary-hardware",
         "primary-device",
         "Matrix switching",
-        "4K60 6x6 HDBaseT Matrix - WyreStorm"
+        "4K60 6x6 HDBaseT Matrix - WyreStorm",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "MXV-0606-H2A-V3 connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0606-H2A-V3 is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -11158,7 +11159,9 @@
         "primary-hardware",
         "primary-device",
         "Matrix switching",
-        "4K HDR 4:4:4 60Hz HDBaseT 8x8 Matrix Switch with Zone Audio De-Embed and 4 Mirrored HDMI Outputs (4K: 70m/230ft, 1080p: 100m/328ft) - WyreStorm"
+        "4K HDR 4:4:4 60Hz HDBaseT 8x8 Matrix Switch with Zone Audio De-Embed and 4 Mirrored HDMI Outputs (4K: 70m/230ft, 1080p: 100m/328ft) - WyreStorm",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-70-4K-G2"
       ],
       "fit": "MXV-0808-H2A-70-V2 connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0808-H2A-70-V2 is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -11410,7 +11413,9 @@
         "HDMI 2.0 MAXED OUT!",
         "DE-EMBEDDED AUDIO",
         "Matrix / HDBaseT",
-        "matrixHdbaset"
+        "matrixHdbaset",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "It routes eight sources to eight distant screens at full 4:4:4, with all the receivers included - two of them scaling, so screens of different sizes still get a clean picture.",
       "openingLine": "MXV-0808-H2A-KIT is the quality 8x8 HDBaseT matrix supplied complete with receivers, including two scaling receivers for mixed screens.",
@@ -11487,7 +11492,9 @@
         "4K60 8x8 HDMI Matrix",
         "Audio / Control",
         "Matrix / HDBaseT",
-        "matrixHdbaset"
+        "matrixHdbaset",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "It routes eight sources to eight screens at full 4:4:4 colour, lets each screen show its own source, and drives distant displays over long HDBaseT cable runs with its matching receivers.",
       "openingLine": "MXV-0808-H2A-MK2 is the full-quality 8x8 HDBaseT matrix for venues that need eight sources on eight distant screens at true 4:4:4.",
@@ -11540,7 +11547,9 @@
         "primary-hardware",
         "primary-device",
         "Matrix switching",
-        "4K HDR 4:4:4 60Hz HDBaseT 8x8 Matrix Switch with Assignable Audio De-Embed and 4 mirrored HDMI outputs (4K 35m/114ft, 1080p 70m/230ft) - WyreStorm"
+        "4K HDR 4:4:4 60Hz HDBaseT 8x8 Matrix Switch with Assignable Audio De-Embed and 4 mirrored HDMI outputs (4K 35m/114ft, 1080p 70m/230ft) - WyreStorm",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "MXV-0808-H2A-V2 connects every source to every screen and lets each screen show whichever source you choose, so one central box drives the whole system instead of re-plugging cables.",
       "openingLine": "\"MXV-0808-H2A-V2 is the HDMI / HDBaseT matrix switcher.\" Then place it in the range: Part of the HDMI/HDBaseT matrix family - the central-routing answer for fixed systems. Smaller matrices suit one rack feeding a known set of screens; for many rooms, heavy future expansion or any-source-anywhere routing across a site, position NetworkHD AV-over-IP instead.",
@@ -11645,7 +11654,9 @@
         "HDMI 2.0 MAXED OUT!",
         "DE-EMBEDDED AUDIO",
         "Matrix / HDBaseT",
-        "matrixHdbaset"
+        "matrixHdbaset",
+        "Compatibility chart page 3",
+        "Compatible receivers: RXV-35-4K"
       ],
       "fit": "It routes eight sources to eight screens at full 4:4:4 colour, lets each screen show its own source, and drives distant displays over long HDBaseT cable runs with its matching receivers.",
       "openingLine": "MXV-0808-H2A-MK2 is the full-quality 8x8 HDBaseT matrix for venues that need eight sources on eight distant screens at true 4:4:4.",

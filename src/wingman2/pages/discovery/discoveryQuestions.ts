@@ -23,6 +23,11 @@ import {
   operationalWorkflowQuestions,
 } from "./discoveryQuestionCatalog";
 export { baseDiscoveryQuestions, canonicalDiscoveryQuestions } from "./discoveryQuestionCatalog";
+
+/** Legacy room-feature profile hidden from capture views; saved answers stay readable. */
+export function isLegacyHiddenQuestion(questionId: string): boolean {
+  return questionId === "source-connection";
+}
 import { discoveryHasAudio } from "../../lib/discoveryAudioDesign";
 
 
@@ -63,9 +68,9 @@ export function orderFocusedDiscoveryQuestions(questions: DiscoveryQuestion[], i
   return questions
     // Source origin (installed, user-provided or network) is covered by the
     // more concrete device/feed choices in the preceding question. Keep the
-    // legacy profile available to Expert and existing room records, but avoid
-    // asking Focused users to answer the same thing twice.
-    .filter(({ id }) => id !== "source-connection" && (id !== "sources" || includeSourceCount))
+    // legacy profile available to existing room records, but avoid asking
+    // users to answer the same thing twice.
+    .filter((question) => !isLegacyHiddenQuestion(question.id) && (question.id !== "sources" || includeSourceCount))
     .map((question, sourceIndex) => ({ question, sourceIndex }))
     .sort((left, right) =>
       (focusedQuestionRank.get(left.question.id) ?? focusedQuestionOrder.length + left.sourceIndex)

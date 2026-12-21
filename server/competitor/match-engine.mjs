@@ -7,7 +7,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normaliseProductTechnology } from "./technology-normalizer.mjs";
+import { detectProprietaryHdbasetLikeTransport } from "./proprietary-transport.mjs";
+import {
+  audioOnlySortRank,
+  isAudioOnlyCompetitorProfile,
+  isAudioOnlyExtender,
+  isAudioOnlyProductProfile,
+} from "./audio-only.mjs";
+import { COMPETITOR_CATALOG_FILE } from "../catalog/files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..", "..");
@@ -33,8 +40,8 @@ const BRAND_PATTERNS = [
   [/\b(qsc|q-?sys|core\s*(?:nano|8\s*flex|110f)|nv-?\d+)\b/i, "Q-SYS"],
   [/\b(savant|sav-)\b/i, "Savant"],
   [/\b(control4|c4-)\b/i, "Control4"],
-  [/\b(cyp|pu-|clux-|au-)\b/i, "CYP"],
-  [/\b(sy electronics|sy-|sy\s+electronics)\b/i, "SY Electronics"],
+  [/\b(cyp|avx-?\d|pu-|clux-|au-)\b/i, "CYP"],
+  [/\b(sy electronics|sy-|sy\s+electronics|xcalibur)\b/i, "SY Electronics"],
   [/\b(just add power|justaddpower|maxcolor|vbs-hd|vbs-hdmi)\b/i, "Just Add Power"],
   [/\b(hdanywhere|hd anywhere|mhub|xtnd)\b/i, "HDANYWHERE"],
   [/\b(turtle\s*av|tav-)\b/i, "Turtle AV"],
@@ -213,23 +220,15 @@ function spacedDtpInput(input) {
   return String(input ?? "").replace(/\b(DTP[23]?)[-_ ]?([TR])[-_ ]?(\d{2,3})\b/gi, "$1 $2 $3");
 }
 
-function isProprietaryDtp(input, brand) {
-  const spaced = spacedDtpInput(String(input ?? "").replace(/^extron[\s-]+/i, ""));
-  const model =
-    spaced.match(
-      /\bDTP(?:2|3)?\s+(?:CROSSPOINT\s+\d+(?:\s+4K)?|T\s+\d+(?:\s+(?:EU\/MK|D|FB))?)/i,
-    )?.[0] ?? spaced;
-  const technology = normaliseProductTechnology({
-    manufacturer: brand,
-    sku: model,
-    model,
-    summary: spaced,
+function detectProprietaryTransport(input, brand) {
+  const spaced = spacedDtpInput(String(input ?? ""));
+  return detectProprietaryHdbasetLikeTransport({
+    manufacturer: brand && brand !== "Unknown" ? brand : "",
+    sku: input,
+    model: spaced,
+    summary: `${spaced} ${input}`,
+    originalInput: input,
   });
-  return (
-    technology.vendorTechnology === "Extron DTP" &&
-    technology.canonicalTransport !== "HDBaseT" &&
-    technology.standardRelationship === "proprietary"
-  );
 }
 
 function extractCapabilities(input) {
@@ -245,10 +244,16 @@ function extractCapabilities(input) {
 function analyzeCompetitor(input, providedBrand) {
   const trimmed = input.trim();
   const brand = providedBrand || detectBrand(trimmed);
-  const proprietaryDtp = isProprietaryDtp(trimmed, brand);
-  const technologyClass = proprietaryDtp ? "EXTENDER" : detectTechClass(trimmed, brand);
+  const similar = detectProprietaryTransport(trimmed, brand);
+  const proprietaryDtp = similar?.kind === "dtp";
+  let technologyClass = proprietaryDtp ? "EXTENDER" : detectTechClass(trimmed, brand);
+  if (similar && !proprietaryDtp && technologyClass === "UNKNOWN") {
+    if (/\bxcalibur-(?:11u|12u|14)\b/i.test(trimmed)) technologyClass = "EXTENDER";
+    else if (/\bxcalibur-(?:44|88)\b/i.test(trimmed)) technologyClass = "MATRIX";
+  }
   const role = detectRole(trimmed);
   const capabilities = extractCapabilities(trimmed);
+  const audioOnly = isAudioOnlyExtender([trimmed]);
 
   let confidence = "low";
   if (brand !== "Unknown" && technologyClass !== "UNKNOWN" && role !== "unknown") {
@@ -263,14 +268,21 @@ function analyzeCompetitor(input, providedBrand) {
     sku: trimmed.split(/\s+/)[0] || trimmed,
     technologyClass,
     role,
-    ...(proprietaryDtp ? { proprietaryTransport: "dtp" } : {}),
+    ...(audioOnly ? { audioOnly: true } : {}),
+    ...(similar
+      ? {
+          proprietaryTransport: similar.transportValue,
+          proprietaryTransportVendor: similar.vendorTechnology,
+          proprietaryTransportLabel: similar.label,
+        }
+      : {}),
     confidence,
     capabilities,
     evidence: [
       brand !== "Unknown" ? `Detected brand: ${brand}` : null,
       technologyClass !== "UNKNOWN" ? `Technology class: ${technologyClass.replace(/_/g, " ")}` : null,
       role !== "unknown" ? `Product role: ${role}` : null,
-      proprietaryDtp ? "Proprietary transport: Extron DTP (not HDBaseT)" : null,
+      similar ? `Proprietary transport: ${similar.vendorTechnology} (similar to HDBaseT; matched endpoints required)` : null,
     ].filter(Boolean),
   };
 }
@@ -319,7 +331,10 @@ function getProductRole(product) {
     product.productClassification?.subCategory,
     product.productClassification?.category,
   ].filter(Boolean).join(" ").toLowerCase();
-  if (/\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/.test(kitIdentity)) {
+  if (
+    /\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/.test(kitIdentity) ||
+    /\baudio(?:[- ]?only)?\s+extender\b/.test(kitIdentity)
+  ) {
     return "extender-kit";
   }
 
@@ -354,15 +369,29 @@ function scoreProduct(competitor, product) {
   const productTechClass = getProductTechClass(product);
   const productRole = getProductRole(product);
   const productCaps = extractProductCapabilities(product);
+  const audioOnly = isAudioOnlyProductProfile(product) || isAudioOnlyProductProfile({
+    name: product.name,
+    title: product.title,
+    summary: product.description,
+    text: [product.name, product.description, product.summary].filter(Boolean).join(" "),
+  });
 
   let score = 0;
   const matchReasons = [];
   const cautions = [];
 
-  // Technology class match
-  const compatibleClasses = competitor.proprietaryTransport === "dtp"
-    ? ["EXTENDER"]
-    : TECH_CLASS_COMPATIBILITY[competitor.technologyClass] || [];
+  // Technology class match: proprietary twisted-pair transports that behave
+  // like HDBaseT compare against HDBaseT candidates as similar technologies.
+  let compatibleClasses = TECH_CLASS_COMPATIBILITY[competitor.technologyClass] || [];
+  if (competitor.proprietaryTransport) {
+    if (competitor.technologyClass === "EXTENDER" || competitor.technologyClass === "HDBASET") {
+      compatibleClasses = ["EXTENDER", "HDBASET"];
+    } else if (competitor.technologyClass === "PRESENTATION") {
+      compatibleClasses = ["PRESENTATION", "MATRIX", "HDBASET"];
+    } else if (competitor.technologyClass === "MATRIX") {
+      compatibleClasses = ["MATRIX", "HDBASET"];
+    }
+  }
   if (compatibleClasses.includes(productTechClass)) {
     score += 40;
     matchReasons.push(`Same technology class: ${productTechClass.replace(/_/g, " ")}`);
@@ -370,8 +399,20 @@ function scoreProduct(competitor, product) {
     cautions.push(`Different technology: ${competitor.technologyClass} vs ${productTechClass}`);
   }
 
-  if (competitor.proprietaryTransport === "dtp") {
-    cautions.push("Proprietary transport: Extron DTP is not HDBaseT and requires a matched Extron DTP endpoint.");
+  if (competitor.proprietaryTransport) {
+    const vendor = competitor.proprietaryTransportVendor || (competitor.proprietaryTransport === "dtp" ? "Extron DTP" : "Proprietary transport");
+    const productHasHdbaseT = /hdbaset|hdbt/i.test([
+      product.name,
+      product.title,
+      product.family,
+      product.description,
+      ...(product.features || []),
+      ...(product.tags || []),
+    ].filter(Boolean).join(" "));
+    if (productHasHdbaseT) {
+      matchReasons.push(`Similar transport: ${vendor} behaves like HDBaseT (proprietary; confirm compatibility mode or replace both ends)`);
+    }
+    cautions.push(`Proprietary transport: ${vendor} is similar to HDBaseT but requires matched endpoints; confirm compatibility mode or replace both link ends.`);
   }
 
   // Role match
@@ -417,14 +458,15 @@ function scoreProduct(competitor, product) {
   else if (score >= 45) matchQuality = "good";
   else if (score >= 25) matchQuality = "partial";
   else matchQuality = "weak";
-  if (competitor.proprietaryTransport === "dtp" && (matchQuality === "excellent" || matchQuality === "good")) {
-    matchQuality = "partial";
+  if (competitor.proprietaryTransport && matchQuality === "excellent") {
+    matchQuality = "good";
   }
 
   return {
     sku: product.sku,
     name: product.name || product.title || product.sku,
     family: product.family || "Unknown",
+    audioOnly,
     score,
     matchQuality,
     matchReasons,
@@ -474,25 +516,140 @@ function isRelevantToWyrestorm(competitor) {
   };
 }
 
+let cachedCompetitorCatalog = null;
+
+async function loadCompetitorCatalog() {
+  if (cachedCompetitorCatalog) return cachedCompetitorCatalog;
+  try {
+    const payload = JSON.parse(await fs.readFile(COMPETITOR_CATALOG_FILE, "utf8"));
+    cachedCompetitorCatalog = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.products)
+        ? payload.products
+        : [];
+  } catch {
+    cachedCompetitorCatalog = [];
+  }
+  return cachedCompetitorCatalog;
+}
+
+function compactKey(value) {
+  return String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function inputMentionsSku(input, sku) {
+  const raw = String(sku ?? "").trim();
+  if (!raw) return false;
+  const escaped = raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[-_ ]+/g, "[\\s_-]*");
+  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, "i").test(input) || compactKey(input) === compactKey(raw);
+}
+
+function catalogRole(entry) {
+  const core = [entry?.category, entry?.role].map((value) => String(value ?? "")).join(" ").toLowerCase();
+  if (/\bkit\b/.test(core)) return "extender-kit";
+  if (/matrix/.test(core)) return "matrix";
+  if (/switcher|presentation/.test(core)) return "switcher";
+  if (/transceiver/.test(core)) return "transceiver";
+  if (/transmitter|\btx\b/.test(core)) return "transmitter";
+  if (/receiver|decoder|\brx\b/.test(core)) return "receiver";
+  if (/\bkit\b/.test(String(entry?.subcategory ?? "").toLowerCase())) return "extender-kit";
+  return "unknown";
+}
+
+function catalogTechClass(entry) {
+  const blob = [entry?.category, entry?.role, entry?.subcategory].map((value) => String(value ?? "")).join(" ").toLowerCase();
+  if (/matrix/.test(blob)) return "MATRIX";
+  if (/switcher|presentation/.test(blob)) return "PRESENTATION";
+  if (/extender|hdbaset|kit/.test(blob)) return "EXTENDER";
+  return "UNKNOWN";
+}
+
+async function enrichCompetitorFromCatalog(competitor, rawInput, providedBrand) {
+  if (!competitor) return competitor;
+  const input = String(rawInput ?? "");
+  const catalog = await loadCompetitorCatalog();
+  const brandKey = compactKey(
+    competitor.brand && competitor.brand !== "Unknown" ? competitor.brand : providedBrand,
+  );
+  const entry = catalog.find((item) => {
+    if (!item) return false;
+    const itemBrand = compactKey(item.brand || item.manufacturer);
+    if (brandKey && itemBrand && itemBrand !== brandKey && !itemBrand.includes(brandKey) && !brandKey.includes(itemBrand)) {
+      return false;
+    }
+    const keys = [item.sku, item.model, ...(Array.isArray(item.aliases) ? item.aliases : [])]
+      .map((value) => String(value ?? "").trim())
+      .filter(Boolean);
+    return keys.some((key) => inputMentionsSku(input, key));
+  });
+  if (!entry) return competitor;
+
+  const next = { ...competitor };
+  const detection =
+    detectProprietaryHdbasetLikeTransport(entry) ??
+    detectProprietaryTransport(input, competitor.brand || providedBrand);
+  if (detection) {
+    next.proprietaryTransport = detection.transportValue;
+    next.proprietaryTransportVendor = detection.vendorTechnology;
+    next.proprietaryTransportLabel = detection.label;
+    const evidenceLine = `Proprietary transport: ${detection.vendorTechnology} (similar to HDBaseT; matched endpoints required)`;
+    if (!(next.evidence || []).includes(evidenceLine)) {
+      next.evidence = [...(next.evidence || []), evidenceLine];
+    }
+    const entryClass = catalogTechClass(entry);
+    if (entryClass !== "UNKNOWN" && (next.technologyClass === "UNKNOWN" || detection.kind === "dtp")) {
+      next.technologyClass = entryClass;
+    }
+    const entryRole = catalogRole(entry);
+    if (entryRole !== "unknown" && (!next.role || next.role === "unknown")) {
+      next.role = entryRole;
+    }
+  }
+
+  if (!isAudioOnlyProductProfile(entry)) return next;
+
+  const audioOnly = { ...next, audioOnly: true };
+  if (!audioOnly.technologyClass || audioOnly.technologyClass === "UNKNOWN") audioOnly.technologyClass = "EXTENDER";
+  if (!audioOnly.role || audioOnly.role === "unknown") audioOnly.role = "extender-kit";
+  audioOnly.evidence = [...(Array.isArray(audioOnly.evidence) ? audioOnly.evidence : []), "Catalog: audio-only extender"];
+  return audioOnly;
+}
+
 export async function compareCompetitor(input, providedBrand, maxResults = 5) {
-  const competitor = analyzeCompetitor(input, providedBrand);
+  const competitor = await enrichCompetitorFromCatalog(analyzeCompetitor(input, providedBrand), input, providedBrand);
   const products = await loadProducts();
   const relevance = isRelevantToWyrestorm(competitor);
+  const competitorAudioOnly = competitor.audioOnly === true || isAudioOnlyCompetitorProfile(competitor);
 
   // Score all products
   const scoredProducts = products
     .filter((product) => {
-      if (competitor.proprietaryTransport !== "dtp") return true;
-      if (getProductTechClass(product) !== "EXTENDER") return false;
+      if (!competitor.proprietaryTransport) return true;
+      const productClass = getProductTechClass(product);
       const role = getProductRole(product);
-      if (role === "extender-kit" || role === "kit") return false;
-      if (competitor.role === "receiver") return role === "receiver" || role === "decoder";
-      if (competitor.role === "transmitter") return role === "transmitter" || role === "encoder";
-      return role !== "unknown";
+      if (competitor.technologyClass === "EXTENDER" || competitor.technologyClass === "HDBASET") {
+        if (productClass !== "EXTENDER" && productClass !== "HDBASET") return false;
+        const competitorIsKit = competitor.role === "extender-kit";
+        const isKit = role === "extender-kit" || role === "kit";
+        if (competitorIsKit) return isKit;
+        if (isKit) return false;
+        if (competitor.role === "receiver") return role === "receiver" || role === "decoder";
+        if (competitor.role === "transmitter") return role === "transmitter" || role === "encoder";
+        return role !== "unknown";
+      }
+      if (competitor.technologyClass === "MATRIX" || competitor.technologyClass === "PRESENTATION") {
+        if (!["MATRIX", "PRESENTATION", "HDBASET"].includes(productClass)) return false;
+        return role !== "extender-kit" && role !== "kit";
+      }
+      return true;
     })
     .map((product) => scoreProduct(competitor, product))
     .filter((result) => result.score > 0)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) =>
+      audioOnlySortRank(competitorAudioOnly, a.audioOnly === true) -
+        audioOnlySortRank(competitorAudioOnly, b.audioOnly === true) ||
+      b.score - a.score,
+    )
     .slice(0, maxResults);
 
   // Build recommendation

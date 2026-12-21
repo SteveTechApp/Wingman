@@ -231,14 +231,16 @@ describe("Discovery rendered workflow handoff", () => {
     );
     const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
     fireEvent.click(screen.getByRole("link", { name: /Build a Room/i }));
+    press("Start from a template");
+    fireEvent.click(screen.getByTestId(room === "small meeting room" ? "discovery-market-corporate" : "discovery-market-hospitality"));
+    fireEvent.click(screen.getByTestId(room === "small meeting room" ? "discovery-environment-huddle" : "discovery-environment-sports"));
+    press("Answer room questions");
     if (room === "small meeting room") {
-      press(/Hold small meetings/);
       press("Their own laptop");
       press("One shared screen");
       fireEvent.change(screen.getByRole("textbox", { name: "Equipment to keep" }), { target: { value: "Existing display" } });
       press("Continue");
     } else {
-      press(/Show sports and other content in a bar/);
       press(/Zoned TVs for matches/);
       press(/Menu boards and digital signage/);
       press("Continue");

@@ -9,6 +9,7 @@
  */
 import type { SystemSlotKind } from "./discoverySystemDesign";
 import { networkHdFamily } from "./productChainValidation";
+import { avoipSwitchRecommendationReason, planAvoipSwitches } from "./avoipSwitchSizing";
 import { affirmativeRequirementText, keywordMatches } from "./solutionKeywordMatching";
 import { solutionProductName } from "./wyrestormSolutionProductNames";
 import {
@@ -56,14 +57,14 @@ export type Sw130ReceiverChoice = {
   reason: string;
 };
 
-/** Distance-led receiver choice for the SW-130-TX-UK HDBaseT 2.0 link. */
-export function sw130ReceiverChoice(distanceMetres: number | null): Sw130ReceiverChoice {
+/** Distance-led receiver choice for the SW-130-TX-Ux HDBaseT 2.0 link. */
+export function sw130ReceiverChoice(distanceMetres: number | null, transmitterSku = "SW-130-TX-UK"): Sw130ReceiverChoice {
   const preferred = registeredSkuForCombination("synergy-sw130-hdbaset", "receiver");
   const shortRun = registeredSkuForCombination("synergy-sw130-hdbaset", "receiver", { requirementText: "short run 35 m" });
   if (distanceMetres !== null && distanceMetres <= 35) {
     return {
       sku: shortRun,
-      reason: `The stated ${distanceMetres} m run fits ${shortRun} (35 m at 4K, 70 m at 1080p). ${preferred} is the 100 m option; the chart also lists SW-515-RX and RX-70-4K.`,
+      reason: `The stated ${distanceMetres} m run fits ${shortRun} (35 m at 4K, 70 m at 1080p). ${preferred} is the 100 m option; the chart also lists SW-515-RX, RX-70-4K and the legacy TX-H2X-HDBT card.`,
     };
   }
   return {
@@ -71,14 +72,16 @@ export function sw130ReceiverChoice(distanceMetres: number | null): Sw130Receive
     reason: distanceMetres !== null
       ? `The stated ${distanceMetres} m run needs the 100 m-capable ${preferred}; ${shortRun} is limited to 35 m at 4K (70 m at 1080p).`
       : preferred === shortRun
-        ? `${shortRun} is the shorter-run receiver preference for SW-130-TX-UK, where its 35 m 4K / 70 m 1080p limits fit; RX-700 covers up to 100 m and the chart also lists SW-515-RX and RX-70-4K.`
-        : `${preferred} is the 100 m receiver documented with SW-130-TX-UK. ${shortRun} is the shorter-run option where its 35 m 4K / 70 m 1080p limits fit; the chart also lists SW-515-RX and RX-70-4K.`,
+        ? `${shortRun} is the shorter-run receiver preference for ${transmitterSku}, where its 35 m 4K / 70 m 1080p limits fit; RX-700 covers up to 100 m and the chart also lists SW-515-RX, RX-70-4K and the legacy TX-H2X-HDBT card.`
+        : `${preferred} is the 100 m receiver documented with ${transmitterSku}. ${shortRun} is the shorter-run option where its 35 m 4K / 70 m 1080p limits fit; the chart also lists SW-515-RX, RX-70-4K and the legacy TX-H2X-HDBT card.`,
   };
 }
 
 function slotMatches(slot: SolutionProductSlot, sku: string): boolean {
   const target = normalise(sku);
-  return normalise(slot.sku) === target || (slot.alternatives ?? []).some((alternative) => normalise(alternative) === target);
+  return normalise(slot.sku) === target
+    || (slot.alternatives ?? []).some((alternative) => normalise(alternative) === target)
+    || (slot.chartListedOptions ?? []).some((option) => normalise(option) === target);
 }
 
 function combinationTextScore(combo: SolutionCombination, text: string): number {
@@ -172,6 +175,34 @@ export type SolutionGuidance = {
   checks: string[];
 };
 
+const TX_70_4K_CHART_RECEIVER_OPTIONS = ["RX-70-4K", "TX-H2X-HDBT"] as const;
+
+const LEGACY_CHART_GUIDANCE: Readonly<Record<string, SolutionGuidance>> = {
+  "TX-70-4K": {
+    combinationId: "chart-tx70-hdbaset",
+    title: "70 m HDBaseT link: TX-70-4K with RX-70-4K or TX-H2X-HDBT",
+    capability: "wired-presentation-hdbaset",
+    summary: "TX-70-4K is a 70 m 4K HDBaseT transmitter. The compatibility chart lists RX-70-4K as the recommended receiver and the legacy TX-H2X-HDBT card as option 2.",
+    anchorSku: "TX-70-4K",
+    anchorRole: "HDBaseT transmitter",
+    anchorReason: "TX-70-4K sends HDMI over HDBaseT up to 70 m at 4K; the compatibility chart lists RX-70-4K and TX-H2X-HDBT as receiver options.",
+    partners: [
+      {
+        sku: "RX-70-4K",
+        alternatives: ["TX-H2X-HDBT"],
+        role: "Display-end HDBaseT receiver",
+        requirement: "required",
+        reason: "RX-70-4K is the recommended chart receiver for TX-70-4K with PoH, IR and RS-232 pass-through; TX-H2X-HDBT is the chart-listed legacy card option.",
+      },
+    ],
+    checks: [
+      "TX-70-4K is discontinued and do-not-spec; use it only for existing installs or matching legacy designs.",
+      "TX-70-4K and its chart receivers support 4K up to 70 m; confirm PoH, IR and RS-232 pass-through direction.",
+      "TX-70-4K is not in the active solution registry; confirm a current replacement transmitter before quoting new work.",
+    ],
+  },
+};
+
 /**
  * Guidance for a selected SKU: the best documented combination that contains
  * it, the other roles it needs, and the checks to confirm before quoting.
@@ -182,6 +213,8 @@ export function guidanceForSku(
 ): SolutionGuidance | undefined {
   const target = normalise(sku);
   if (!target) return undefined;
+  const legacyGuidance = LEGACY_CHART_GUIDANCE[target];
+  if (legacyGuidance) return { ...legacyGuidance, anchorSku: target };
   const text = context.requirementText ?? "";
   const candidates = WYRESTORM_SOLUTION_COMBINATIONS.flatMap((combination, index) => {
     const anchorIndex = combination.products.findIndex((slot) => slotMatches(slot, target));
@@ -335,8 +368,10 @@ export function weightedSolutionRankingBoost(
  * preferred SKU, alternatives and optional roles. An alternative whose
  * documented requirement terms match outranks the generic preferred SKU.
  * An answer that contains only an alternative hint establishes its documented
- * combination; hint wording inside a longer answer does not. Structured callers
- * can pass `hintTexts` so each answer label is checked separately.
+ * combination for the hinted alternative only; hint wording inside a longer
+ * answer does not, and the hint never boosts a different SKU in that
+ * combination. Structured callers can pass `hintTexts` so each answer label is
+ * checked separately.
  */
 export function solutionRankingInfluence(
   text: string,
@@ -387,16 +422,20 @@ export function solutionRankingInfluence(
     hintEntries.some((entry) => alternativeHintCoversText(hint, entry.evidence)),
   );
   const combos = [...keywordCombos];
+  const hintOnlyCombos = new Set<SolutionCombination>();
   if (onlyAlternativeHint) {
     for (const combination of hintCombos) {
-      if (!combos.includes(combination)) combos.push(combination);
+      if (combos.includes(combination)) continue;
+      combos.push(combination);
+      hintOnlyCombos.add(combination);
     }
   }
   combos.forEach((combo, index) => {
     // Keyword-ranked combinations keep their rank weights. Hint-only
     // combinations share one weight so a shared hint cannot make another
     // combination's preferred SKU outrank this combination's matched winner.
-    const base = index < keywordCombos.length
+    const keywordRanked = !hintOnlyCombos.has(combo);
+    const base = keywordRanked
       ? SOLUTION_RANKING_POLICY.combinationRankWeights[index] ?? 1
       : 2;
     const rawMatchedTerms = combo.keywords.filter((keyword) =>
@@ -437,13 +476,21 @@ export function solutionRankingInfluence(
       };
       const preferred = slot.requirement === "required" ? base : Math.ceil(base / 2);
       const alternative = slot.requirement === "required" ? Math.ceil(base / 2) : Math.floor(base / 4);
-      add(slot.sku, preferred);
       const hintWinner = alternativeHintWinner(slot, hintLower, hintCompactText, { negatedDante });
+      const hintBoost = preferred + SOLUTION_RANKING_POLICY.matchedAlternativeBonus;
+      if (!keywordRanked) {
+        // A hint-only answer establishes only the role alternative its hint
+        // names, not every product in the documented combination. Otherwise
+        // an ineligible winner would pass its boost to the fallback SKU.
+        if (hintWinner) add(hintWinner.alternative, hintBoost, hintWinner.matchedHints);
+        continue;
+      }
+      add(slot.sku, preferred);
       for (const sku of slot.alternatives ?? []) {
         const alternativeFits = hintWinner?.alternative === sku;
         add(
           sku,
-          alternativeFits ? preferred + SOLUTION_RANKING_POLICY.matchedAlternativeBonus : alternative,
+          alternativeFits ? hintBoost : alternative,
           alternativeFits ? hintWinner.matchedHints : [],
         );
       }
@@ -494,14 +541,14 @@ export function registeredSkuForCombination(
   return slotSkuForRequirement(slot, options);
 }
 
-/** Required role lookup: all SKUs (preferred first, then declared alternatives) for a combination role. */
+/** Required role lookup: preferred SKU, active alternatives, then legacy chart-listed options for a combination role. */
 export function skusForCombinationRole(
   combinationId: string,
   role?: string | RegExp,
 ): string[] {
   const slot = findCombinationSlot(combinationId, role);
   if (!slot) throw new Error(missingSlotMessage(combinationId, role));
-  return [slot.sku, ...(slot.alternatives ?? [])];
+  return [slot.sku, ...(slot.alternatives ?? []), ...(slot.chartListedOptions ?? [])];
 }
 
 export type CombinationAuditCategory =
@@ -524,6 +571,7 @@ export type CombinationAuditIssue = {
     name: string;
     reason: string;
     pairedWith?: string;
+    quantity?: number;
   };
 };
 
@@ -544,11 +592,14 @@ function suggestion(
   sku: string,
   reason: string,
   pairedWith?: string,
+  quantity = 1,
 ): NonNullable<CombinationAuditIssue["suggestion"]> {
+  const resolvedQuantity = Math.max(1, Math.floor(quantity));
   return {
     sku,
     name: solutionProductName(sku),
     reason,
+    ...(resolvedQuantity > 1 ? { quantity: resolvedQuantity } : {}),
     ...(pairedWith ? { pairedWith } : {}),
   };
 }
@@ -588,7 +639,12 @@ function is600Transceiver(sku: string): boolean {
  */
 export function auditSolutionCombination(
   input: ReadonlyArray<{ sku?: string; quantity?: number } | string>,
-  context: { requirementText?: string; existingNetworkHdController?: boolean } = {},
+  context: {
+    requirementText?: string;
+    existingNetworkHdController?: boolean;
+    sourceCount?: number | null;
+    displayCount?: number | null;
+  } = {},
 ): CombinationAuditIssue[] {
   const selections = normaliseSelections(input);
   const bySku = new Map(selections.map((selection) => [selection.sku, selection]));
@@ -738,6 +794,39 @@ export function auditSolutionCombination(
     }
   }
 
+  // ── AV-over-IP PoE and switch plan ───────────────────────────────────────
+  // Add up the endpoint ports and PoE draw from the governed profiles and
+  // recommend the switch (or stack with core/fibre uplinks) that covers it.
+  const switchPlan = planAvoipSwitches({
+    products: selections,
+    sourceCount: context.sourceCount,
+    displayCount: context.displayCount,
+  });
+  if (switchPlan && switchPlan.recommendations.length) {
+    const endpointSkus = networkEndpoints.map((selection) => selection.sku);
+    for (const recommendation of switchPlan.recommendations) {
+      const reason = [
+        avoipSwitchRecommendationReason(recommendation, switchPlan.family),
+        switchPlan.summary,
+        switchPlan.uplinkGuidance,
+        ...switchPlan.assumptions,
+      ].filter(Boolean).join(" ");
+      issues.push({
+        id: `network-switch-plan-${recommendation.sku.toLowerCase()}`,
+        severity: "blocker",
+        category: "network",
+        message: `AV-over-IP switch plan: ${switchPlan.summary} ${switchPlan.uplinkGuidance}`,
+        skus: endpointSkus.length ? endpointSkus : [recommendation.sku],
+        suggestion: suggestion(
+          recommendation.sku,
+          reason,
+          endpointSkus[0],
+          recommendation.quantity,
+        ),
+      });
+    }
+  }
+
   const usbTransceiver = bySku.get("NHD-USB-TRX");
   if (usbTransceiver && usbTransceiver.quantity < 2) {
     issues.push({
@@ -785,21 +874,24 @@ export function auditSolutionCombination(
     }
   }
 
-  if (has("SW-130-TX-UK")) {
+  const sw130Selected = ["SW-130-TX-UK", "SW-130-TX-US"].filter((sku) => has(sku));
+  if (sw130Selected.length > 0) {
+    const pairedWith = sw130Selected[0];
     const receiverOptions = skusForCombinationRole("synergy-sw130-hdbaset", "receiver");
     const preferredReceiverSku = registeredSkuForCombination("synergy-sw130-hdbaset", "receiver");
     const hasReceiver = receiverOptions.some((sku) => has(sku));
     const has100mReceiver = has("RX-700") || has("SW-515-RX");
-    const has70mReceiver = has("RX-70-4K");
+    const has70mReceiver = has("RX-70-4K") || has("TX-H2X-HDBT");
+    const selected70mSku = has("RX-70-4K") ? "RX-70-4K" : has("TX-H2X-HDBT") ? "TX-H2X-HDBT" : undefined;
     if (!hasReceiver) {
-      const choice = sw130ReceiverChoice(distance);
+      const choice = sw130ReceiverChoice(distance, pairedWith);
       issues.push({
         id: "sw-130-receiver-missing",
         severity: "blocker",
         category: "signal-path",
-        message: "SW-130-TX-UK is an HDBaseT switching transmitter with no receiver in the BOM.",
-        skus: ["SW-130-TX-UK"],
-        suggestion: suggestion(choice.sku, `SW-130-TX-UK needs a display-end receiver. ${choice.reason}`, "SW-130-TX-UK"),
+        message: `${pairedWith} is an HDBaseT switching transmitter with no receiver in the BOM.`,
+        skus: [pairedWith],
+        suggestion: suggestion(choice.sku, `${pairedWith} needs a display-end receiver. ${choice.reason}`, pairedWith),
       });
     } else if (has("RX-500") && !has100mReceiver && distance !== null && distance > 35 && !(has70mReceiver && distance <= 70)) {
       issues.push({
@@ -807,17 +899,17 @@ export function auditSolutionCombination(
         severity: "warning",
         category: "signal-path",
         message: `RX-500 is limited to 35 m at 4K (70 m at 1080p); the stated run is ${distance} m.`,
-        skus: ["SW-130-TX-UK", "RX-500"],
-        suggestion: suggestion(preferredReceiverSku, `RX-500 is limited to 35 m at 4K. The stated ${distance} m run needs the 100 m-capable ${preferredReceiverSku} with SW-130-TX-UK.`, "SW-130-TX-UK"),
+        skus: [pairedWith, "RX-500"],
+        suggestion: suggestion(preferredReceiverSku, `RX-500 is limited to 35 m at 4K. The stated ${distance} m run needs the 100 m-capable ${preferredReceiverSku} with ${pairedWith}.`, pairedWith),
       });
-    } else if (has70mReceiver && !has("RX-500") && !has100mReceiver && distance !== null && distance > 70) {
+    } else if (selected70mSku && !has("RX-500") && !has100mReceiver && distance !== null && distance > 70) {
       issues.push({
         id: "sw-130-rx70-distance",
         severity: "warning",
         category: "signal-path",
-        message: `RX-70-4K supports 4K up to 70 m; the stated run is ${distance} m.`,
-        skus: ["SW-130-TX-UK", "RX-70-4K"],
-        suggestion: suggestion(preferredReceiverSku, `RX-70-4K is limited to 70 m at 4K. Use the 100 m-capable ${preferredReceiverSku} for the stated ${distance} m run.`, "SW-130-TX-UK"),
+        message: `${selected70mSku} supports 4K up to 70 m; the stated run is ${distance} m.`,
+        skus: [pairedWith, selected70mSku],
+        suggestion: suggestion(preferredReceiverSku, `${selected70mSku} is limited to 70 m at 4K. Use the 100 m-capable ${preferredReceiverSku} for the stated ${distance} m run.`, pairedWith),
       });
     }
   }
@@ -826,6 +918,7 @@ export function auditSolutionCombination(
     const receiverOptions = skusForCombinationRole("synergy-sw510-hdbaset", "receiver");
     const hasReceiver = receiverOptions.some((sku) => has(sku));
     const has100mReceiver = has("RX-700") || has("SW-515-RX");
+    const has70mReceiver = has("TX-H2X-HDBT");
     if (!hasReceiver) {
       const receiverSku = registeredSkuForCombination("synergy-sw510-hdbaset", "receiver");
       issues.push({
@@ -834,9 +927,9 @@ export function auditSolutionCombination(
         category: "signal-path",
         message: `SW-510-TX is an HDBaseT switcher with no receiver in the BOM. Add ${receiverSku} at the display.`,
         skus: ["SW-510-TX"],
-        suggestion: suggestion(receiverSku, `SW-510-TX needs a display-end receiver. ${receiverSku} is the chart-listed switching receiver; RX-700 is the 100 m option and RX-500 is documented for shorter 35 m 4K runs. Confirm the receiver for the display-end switching needs.`, "SW-510-TX"),
+        suggestion: suggestion(receiverSku, `SW-510-TX needs a display-end receiver. ${receiverSku} is the chart-listed switching receiver; RX-700 is the 100 m option, TX-H2X-HDBT is the legacy 70 m chart option and RX-500 is documented for shorter 35 m 4K runs. Confirm the receiver for the display-end switching needs.`, "SW-510-TX"),
       });
-    } else if (has("RX-500") && !has100mReceiver && distance !== null && distance > 35) {
+    } else if (has("RX-500") && !has100mReceiver && distance !== null && distance > 35 && !(has70mReceiver && distance <= 70)) {
       issues.push({
         id: "sw-510-distance-check",
         severity: "warning",
@@ -844,6 +937,37 @@ export function auditSolutionCombination(
         message: `RX-500 is limited to 35 m at 4K (70 m at 1080p); the stated run is ${distance} m.`,
         skus: ["SW-510-TX", "RX-500"],
         suggestion: suggestion(registeredSkuForCombination("synergy-sw510-hdbaset", "receiver", { requirementText: "100 m long run" }), `RX-500 is limited to 35 m at 4K. The stated ${distance} m run needs a 100 m receiver such as RX-700 or SW-515-RX with SW-510-TX.`, "SW-510-TX"),
+      });
+    } else if (has70mReceiver && !has100mReceiver && distance !== null && distance > 70) {
+      issues.push({
+        id: "sw-510-distance-check",
+        severity: "warning",
+        category: "compatibility",
+        message: `TX-H2X-HDBT supports 4K up to 70 m; the stated run is ${distance} m.`,
+        skus: ["SW-510-TX", "TX-H2X-HDBT"],
+        suggestion: suggestion(registeredSkuForCombination("synergy-sw510-hdbaset", "receiver", { requirementText: "100 m long run" }), `TX-H2X-HDBT is limited to 70 m at 4K. The stated ${distance} m run needs a 100 m receiver such as RX-700 or SW-515-RX with SW-510-TX.`, "SW-510-TX"),
+      });
+    }
+  }
+
+  if (has("TX-70-4K")) {
+    const selectedReceiver = TX_70_4K_CHART_RECEIVER_OPTIONS.find((sku) => has(sku));
+    if (!selectedReceiver) {
+      issues.push({
+        id: "tx-70-receiver-missing",
+        severity: "blocker",
+        category: "signal-path",
+        message: "TX-70-4K is a 70 m HDBaseT transmitter with no documented receiver in the BOM. Add RX-70-4K at the display, or the chart-listed TX-H2X-HDBT card.",
+        skus: ["TX-70-4K"],
+        suggestion: suggestion("RX-70-4K", "TX-70-4K needs a display-end receiver. RX-70-4K is the recommended chart receiver for 70 m 4K; TX-H2X-HDBT is the chart-listed card alternative. Confirm PoH, IR and RS-232 pass-through direction.", "TX-70-4K"),
+      });
+    } else if (distance !== null && distance > 70) {
+      issues.push({
+        id: "tx-70-distance-check",
+        severity: "warning",
+        category: "signal-path",
+        message: `TX-70-4K and ${selectedReceiver} support 4K up to 70 m; the stated run is ${distance} m.`,
+        skus: ["TX-70-4K", selectedReceiver],
       });
     }
   }

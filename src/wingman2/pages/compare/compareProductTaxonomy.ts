@@ -1,5 +1,7 @@
 import type { WyreStormProduct } from "../../features/compare";
 import { includesAny, uniqueSkuOptions } from "./textTokens";
+import { isAudioOnlyProductRecord } from "../../lib/compareAudioOnly";
+import { isAudioOnlyExtender } from "../../lib/compareSpecShared";
 
 /**
  * How a product becomes something the compare page can score: the tag
@@ -255,14 +257,19 @@ export function mapRealCatalogEntryToCompareCandidate(entry: ProductIntelligence
   const name = String(entry.name ?? entry.title ?? sku);
   const productClass = productClassFromRealCatalogTaxonomy(entry) ?? productClassFromTags(tags);
 
+  const audioOnly = isAudioOnlyExtender([text]) || isAudioOnlyProductRecord(entry);
   const candidate: WyreStormProduct = {
     sku,
     name,
     family,
-    productClass,
-    role: roleFromRealCatalogTaxonomy(entry) ?? roleFromTags(tags),
+    productClass: audioOnly ? "Audio extender" : productClass,
+    role: audioOnly ? "Extender kit" : roleFromRealCatalogTaxonomy(entry) ?? roleFromTags(tags),
     transport: transportFromRealCatalogTaxonomy(entry) ?? transportFromTags(tags),
     tags,
+    features: Array.isArray(entry.features)
+      ? entry.features.filter((feature): feature is string => typeof feature === "string")
+      : undefined,
+    audioOnly: audioOnly || undefined,
     caveat: "Confirm the current specification and required accessories against the datasheet before quoting.",
   };
 

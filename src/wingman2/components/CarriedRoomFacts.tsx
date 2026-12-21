@@ -118,69 +118,6 @@ export function CarriedRoomFactsSection({
   );
 }
 
-/** The seats a band select writes, so the band it names is the one it reads back. */
-function seatCountForBand(value: string): string {
-  const band = ROOM_BRIEF_OCCUPANCIES.find((option) => option.value === value);
-  if (!band) return "";
-  return String(Number.isFinite(band.upTo) ? band.upTo : 51);
-}
-
-/**
- * The carried room as the rep can settle it while answering: the band and the
- * call direction, with the room type re-read as they change.
- *
- * The controls are not a second store. The band writes `room-occupancy` and the
- * direction writes `uc-purpose` — the survey's own answers — so the decision and
- * the review's read-only panel derive from the same facts and cannot disagree
- * with this block. The direction offers only what the survey can say: the ladder's
- * "sometimes, from a visiting laptop" is shown while it is the current answer but
- * is not offered again, because no survey option states it.
- */
-export function CarriedRoomAnswers({
-  answers,
-  decision,
-  onAnswerChange,
-}: {
-  answers: Record<string, unknown>;
-  decision?: RoomDecision | null;
-  onAnswerChange: (id: string, value: string | string[]) => void;
-}) {
-  if (!decision) return null;
-  const facts = roomBriefAnswersFromDiscovery(answers);
-  const band = facts.occupancy ?? "";
-  const call = String(answers["uc-purpose"] ?? "");
-  const callValue = ["video-conferencing", "live-stream-out", "no-uc"].find((value) =>
-    Array.isArray(answers["uc-purpose"])
-      ? answers["uc-purpose"].map(String).includes(value)
-      : call === value);
-  const carriedDirection = optionLabel("far-end", facts["far-end"]);
-
-  return (
-    <section className="wm-room-wizard-fields" aria-label="Carried from the room decision">
-      <h4>Carried from the room decision</h4>
-      <p className="wm-ui-copy">
-        Room type: <strong>{decision.roomType}</strong> — re-read as the band or the call answer changes.
-      </p>
-      <label>Band
-        <select value={band} aria-label="Band" onChange={(event) => onAnswerChange("room-occupancy", seatCountForBand(event.target.value))}>
-          {!band && <option value="" disabled>Choose the room size</option>}
-          {ROOM_BRIEF_OCCUPANCIES.map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
-          ))}
-        </select>
-      </label>
-      <label>Call direction
-        <select value={callValue ?? ""} aria-label="Call direction" onChange={(event) => onAnswerChange("uc-purpose", [event.target.value])}>
-          {!callValue && <option value="" disabled>{carriedDirection ?? "Choose the call answer"}</option>}
-          <option value="video-conferencing">Yes, the room joins calls as a room</option>
-          <option value="live-stream-out">The room needs to send a live stream out</option>
-          <option value="no-uc">No, everything stays in the room</option>
-        </select>
-      </label>
-    </section>
-  );
-}
-
 /** The panel on a surface that shows only the reading, with no decision detail above it. */
 export function CarriedRoomFacts({
   answers,

@@ -16,6 +16,8 @@ export type BundleSuggestion = {
   name: string;
   /** Why this product is needed. */
   reason: string;
+  /** Recommended quantity when more than one unit is needed. */
+  quantity?: number;
   /** Severity: blocker = system won't work without it, warning = may be needed. */
   severity: "blocker" | "warning";
   /** The SKU this suggestion is paired with. */
@@ -36,8 +38,13 @@ function bundleCategory(category: CombinationAuditCategory): BundleSuggestion["c
 export function suggestComplementaryProducts(
   products: StoredProductSelection[],
   requirementText?: string,
+  counts: { sourceCount?: number | null; displayCount?: number | null } = {},
 ): BundleSuggestion[] {
-  const issues = auditSolutionCombination(products, { requirementText });
+  const issues = auditSolutionCombination(products, {
+    requirementText,
+    sourceCount: counts.sourceCount,
+    displayCount: counts.displayCount,
+  });
   const seen = new Set<string>();
   const suggestions: BundleSuggestion[] = [];
 
@@ -51,6 +58,7 @@ export function suggestComplementaryProducts(
       sku,
       name: add?.name ?? "Compatibility check",
       reason: add?.reason ?? issue.message,
+      ...(add?.quantity && add.quantity > 1 ? { quantity: add.quantity } : {}),
       severity: issue.severity,
       ...(add?.pairedWith ? { pairedWith: add.pairedWith } : {}),
       category: bundleCategory(issue.category),

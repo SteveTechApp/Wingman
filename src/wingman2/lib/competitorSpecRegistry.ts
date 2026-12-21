@@ -24,6 +24,15 @@ import {
 import { findCompetitorSourceProduct, type CompetitorSourceProduct } from "../data/competitorSourceFeeds";
 import competitorCompareCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import { normaliseProductTechnology } from "./technologyNormalizer";
+import { isAudioOnlyExtender, isAudioOnlyResolution, isAudioOnlyTechnology } from "./compareSpecShared";
+import {
+  CATALOG_VIDEO_PORT,
+  catalogDomain,
+  catalogEntryIsAudioOnly,
+  catalogRole,
+  countCatalogPorts,
+  type CatalogEntry,
+} from "./competitorCatalogDomain";
 import type { ProductTechnologyProfile } from "../types/technologyProfile";
 
 export type CompetitorSpecTier = "verified-profile" | "family-rule" | "sku-only";
@@ -50,6 +59,7 @@ export type Fingerprint = {
   domain: CompetitorTechnologyClass;
   role: string;
   maxResolution?: string;
+  audioOnly?: boolean;
   chroma?: string;
   inputCount?: number;
   outputCount?: number;
@@ -88,6 +98,8 @@ export function canonicalTransport(domain?: string): string | undefined {
       return "Wireless";
     case "AUDIO":
       return "Audio";
+    case "AUDIO_EXTENSION":
+      return "Audio over cable";
     case "CONTROL":
       return "Control";
     case "NDI_CAMERA":
@@ -407,6 +419,7 @@ export function parseFeatures(text: string): Record<string, boolean> {
   if (/aes67/.test(value)) features.aes67 = true;
   if (/multiview|multi-view/.test(value)) features.multiview = true;
   if (/video\s*wall|videowall/.test(value)) features.videoWall = true;
+  if (/\bseamless(?:\s+switching)?\b/.test(value)) features.seamless = true;
   if (/wireless|clickshare|airmedia/.test(value)) features.wireless = true;
   if (/dongle|clickshare button|apo-dg2|apo-dg1/.test(value)) features.castingDongle = true;
   if (/\b10g\b|sdvoe/.test(value)) features.tenGig = true;
@@ -592,6 +605,7 @@ export function inferSpecFormFieldsFromText(text: string): {
 }
 
 function sourceProductDomain(product: CompetitorSourceProduct): CompetitorTechnologyClass | undefined {
+  if (isAudioOnlyTechnology(product.domain) || isAudioOnlyResolution(product.maxResolution) || isAudioOnlyExtender([product.title, product.summary, ...(product.evidence ?? [])])) return "AUDIO_EXTENSION";
   if (product.domain === "UNKNOWN") return undefined;
   return product.domain === "WIRELESS_COLLAB" ? "WIRELESS_PRESENTATION" : product.domain;
 }
@@ -633,106 +647,7 @@ function specsFromSourceProduct(product: CompetitorSourceProduct, domain?: Compe
  * fills the long tail.
  * ------------------------------------------------------------------------- */
 
-type CatalogPort = { type?: string; count?: number };
-type CatalogEntry = {
-  sku?: string;
-  brand?: string;
-  category?: string;
-  subcategory?: string;
-  technology?: string;
-  topology?: string;
-  role?: string;
-  directionality?: string;
-  transport?: string;
-  summary?: string;
-  sourceUrl?: string;
-  inputs?: CatalogPort[];
-  outputs?: CatalogPort[];
-  control?: string[];
-  audio?: string[];
-  features?: string[] | Record<string, boolean>;
-  video?: { maxResolution?: string; hdmi?: string; hdr?: boolean };
-  matrixInputs?: number;
-  matrixOutputs?: number;
-  routedInputCount?: number;
-  routedOutputCount?: number;
-  approvalStatus?: "approved" | "review" | "draft" | "needs-evidence";
-  sourceTier?: string;
-  aliases?: string[];
-  specs?: CompareSpecFacts & { video?: unknown };
-};
-
 const COMPETITOR_COMPARE_CATALOG = competitorCompareCatalogRaw as unknown as CatalogEntry[];
-
-const CATALOG_VIDEO_PORT = /(hdmi|hdbaset|displayport|\bdp\b|dtp\d?|\bdm\b|tpx|modular|analog video|av input)/i;
-
-function catalogDomain(entry: CatalogEntry): CompetitorTechnologyClass | undefined {
-  const tech = String(entry.technology ?? "").toLowerCase();
-  const category = String(entry.category ?? "").toLowerCase();
-  const subcategory = String(entry.subcategory ?? "").toLowerCase();
-  const role = String(entry.role ?? "").toLowerCase();
-  const topology = String(entry.topology ?? "").toLowerCase();
-  const summary = String(entry.summary ?? "").toLowerCase();
-  const endpointRole = /\b(?:transmitter|receiver|encoder|decoder|tx|rx|extender)\b/.test(role);
-
-  if (tech.includes("usb extension")) return "USB_EXTENSION";
-  if (tech.includes("avoip") || category === "avoip") return "AVOIP";
-  if (tech === "camera" || category === "camera") {
-    return /\bndi\b/i.test(entry.transport ?? "") ? "NDI_CAMERA" : "PTZ_CAMERA";
-  }
-  if (tech.includes("wireless") && /accessor/.test(role) && /\bdongle\b/.test(summary)) return "WIRELESS_CASTING";
-
-  // Purpose and routing topology outrank transport. Matrices, presentation
-  // switchers and distribution amplifiers commonly carry HDBaseT without
-  // becoming point-to-point extenders.
-  if (
-    category === "presentation" ||
-    (category === "switcher" && !endpointRole) ||
-    role.includes("presentation switcher") ||
-    subcategory.includes("presentation switcher")
-  ) return "PRESENTATION";
-  if (tech.includes("video wall") || category === "video wall") return "VIDEO_WALL";
-  if (
-    tech.includes("matrix") ||
-    category === "matrix" ||
-    role.includes("matrix switcher") ||
-    topology === "matrix"
-  ) return "MATRIX";
-  if (tech.includes("wireless") || category === "wireless presentation") return "WIRELESS_PRESENTATION";
-  if (tech.includes("control") || category === "control") return "CONTROL";
-  if (
-    tech.includes("distribution") ||
-    category === "distribution" ||
-    role.includes("distribution amplifier") ||
-    topology === "splitter"
-  ) return "DISTRIBUTION";
-  if (tech.includes("presentation") || tech.includes("unified communications") || (category === "switcher" && !endpointRole) || category === "uc") {
-    return "PRESENTATION";
-  }
-  if (tech.includes("hdbaset") || category === "extender" || category === "hdbaset") return "HDBASET";
-  return undefined;
-}
-
-function catalogRole(entry: CatalogEntry, domain: CompetitorTechnologyClass): string | undefined {
-  const role = String(entry.role ?? "").toLowerCase().replace(/[-_]+/g, " ").trim();
-  const direction = String(entry.directionality ?? "").toLowerCase();
-
-  if (domain === "WIRELESS_CASTING") return "casting dongle";
-  if (!role || role === "accessory") return undefined;
-  if (role === "endpoint") {
-    if (direction === "tx") return "encoder";
-    if (direction === "rx") return "decoder";
-    return "transceiver";
-  }
-  if (role === "tx") return "transmitter";
-  if (role === "rx") return "receiver";
-  if (role === "extender" || role === "extender kit") return "transmitter";
-  if (role === "matrix switcher") return "matrix";
-  if (role === "distribution amplifier") return "distribution amplifier";
-  if (role.startsWith("wireless")) return "wireless presentation";
-  if (role === "video bar") return "presentation switcher";
-  return role;
-}
 
 function catalogChroma(resolution?: string): string | undefined {
   const value = String(resolution ?? "");
@@ -740,14 +655,6 @@ function catalogChroma(resolution?: string): string | undefined {
   if (/4:2:2/.test(value)) return "4:2:2";
   if (/4:2:0/.test(value)) return "4:2:0";
   return undefined;
-}
-
-function countCatalogPorts(ports: CatalogPort[] | undefined, matcher: RegExp): number | undefined {
-  if (!Array.isArray(ports)) return undefined;
-  const total = ports
-    .filter((port) => matcher.test(String(port.type ?? "")))
-    .reduce((sum, port) => sum + (Number.isFinite(Number(port.count)) ? Number(port.count) : 0), 0);
-  return total > 0 ? total : undefined;
 }
 
 /**
@@ -828,13 +735,14 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
   const domain = catalogDomain(entry);
   if (!domain) return null; // skip accessories / unmapped categories
 
+  const audioOnly = catalogEntryIsAudioOnly(entry);
   const role = catalogRole(entry, domain);
 
   // Matrix dimensions describe independent routes. Endpoint connectors describe
   // different directions or copies of the same stream, so read the typed ports.
   let inputCount: number | undefined;
   let outputCount: number | undefined;
-  if (domain === "MATRIX" || domain === "VIDEO_WALL" || domain === "PRESENTATION") {
+  if (domain === "MATRIX" || domain === "VIDEO_WALL" || domain === "PRESENTATION" || domain === "MULTIVIEW") {
     inputCount = entry.matrixInputs ?? entry.routedInputCount ?? countCatalogPorts(entry.inputs, CATALOG_VIDEO_PORT);
     outputCount = entry.matrixOutputs ?? entry.routedOutputCount ?? countCatalogPorts(entry.outputs, CATALOG_VIDEO_PORT);
   } else if (!hasTypedEndpointIo(domain)) {
@@ -919,7 +827,8 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
     keys: Array.from(new Set([normKey(sku), ...(entry.aliases ?? []).map(normKey).filter(Boolean)])),
     domain,
     role: role ?? "",
-    maxResolution: parseResolution([entry.video?.maxResolution, entry.summary].filter(Boolean).join(" ")),
+    maxResolution: audioOnly ? "audio-only" : parseResolution([entry.video?.maxResolution, entry.summary].filter(Boolean).join(" ")),
+    audioOnly: audioOnly || undefined,
     chroma: catalogChroma(entry.video?.maxResolution),
     inputCount,
     outputCount,
@@ -1016,16 +925,20 @@ export function resolveCompetitorSpecProfile(
     .map((candidate) => findCompetitorSourceProduct(canonicalBrand || evidence.brand, candidate, sourceUrl || input))
     .find(Boolean);
 
-  // Domain: prefer fingerprint, fall back to family-rule evidence (UNKNOWN -> undefined).
-  const domain =
-    fingerprint?.domain ||
-    (sourceProduct ? sourceProductDomain(sourceProduct) : undefined) ||
-    (evidence.domain && evidence.domain !== "UNKNOWN" ? evidence.domain : undefined);
+  const catalogAudioOnly = Boolean(catalogFingerprint?.audioOnly);
+  const audioOnly = Boolean(fingerprint?.audioOnly) || catalogAudioOnly || isAudioOnlyResolution(fingerprint?.maxResolution)
+    || isAudioOnlyResolution(sourceProduct?.maxResolution) || isAudioOnlyTechnology(sourceProduct?.domain)
+    || isAudioOnlyExtender([canonicalInput, input, sourceUrlText, sourceProduct?.title, sourceProduct?.summary, ...(sourceProduct?.evidence ?? [])]);
 
-  const role =
-    fingerprint?.role ||
-    (sourceProduct?.role && sourceProduct.role !== "Unknown" ? sourceProduct.role : undefined) ||
-    (evidence.role && evidence.role !== "Unknown" ? evidence.role : undefined);
+  // Domain: prefer fingerprint, fall back to family-rule evidence (UNKNOWN -> undefined).
+  const resolvedDomain = fingerprint?.domain || (catalogAudioOnly ? "AUDIO_EXTENSION" : undefined)
+    || (sourceProduct ? sourceProductDomain(sourceProduct) : undefined)
+    || (evidence.domain && evidence.domain !== "UNKNOWN" ? evidence.domain : undefined) || (audioOnly ? "AUDIO_EXTENSION" : undefined);
+  const domain = resolvedDomain === "AUDIO_EXTENSION" && audioOnly ? "AUDIO_EXTENSION" : resolvedDomain;
+  const rawRole = fingerprint?.role || (catalogAudioOnly ? catalogFingerprint?.role : undefined)
+    || (sourceProduct?.role && sourceProduct.role !== "Unknown" ? sourceProduct.role : undefined)
+    || (evidence.role && evidence.role !== "Unknown" ? evidence.role : undefined);
+  const role = audioOnly && (!rawRole || rawRole === "Extender" || rawRole === "extender") ? "extender kit" : rawRole;
 
   const parsedIo = parseIoCounts(canonicalInput);
   const parseBasis = [
@@ -1129,13 +1042,14 @@ export function resolveCompetitorSpecProfile(
   return {
     sku: sourceProduct?.sku || displaySku,
     title: sourceProduct?.title || canonicalInput,
-    domain: proprietaryDtp ? "EXTENDER" : domain,
+    domain,
     role,
+    audioOnly: audioOnly || undefined,
     transport: technology.canonicalTransport || sourceTransport || canonicalTransport(domain),
     technology,
     inputCount: fingerprint?.inputCount ?? sourceProduct?.inputCount ?? parsedIo.inputCount,
     outputCount: fingerprint?.outputCount ?? sourceProduct?.outputCount ?? parsedIo.outputCount,
-    maxResolution: fingerprint?.maxResolution ?? sourceProduct?.maxResolution ?? parseResolution(parseBasis),
+    maxResolution: audioOnly ? "audio-only" : fingerprint?.maxResolution ?? sourceProduct?.maxResolution ?? parseResolution(parseBasis),
     chroma: fingerprint?.chroma ?? sourceProduct?.chroma,
     features: hasFeatures ? features : undefined,
     specs: {

@@ -38,6 +38,7 @@ import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
 import { getProductDisplayImage, getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
 import { getCompetitorLandscape } from "../lib/competitorLandscape";
 import { buildTechnologySalesPositioning } from "../lib/technologySalesPositioning";
+import { isAvoipNetworkSwitchSku, planAvoipSwitchesForProject } from "../lib/avoipSwitchSizing";
 
 
 function useProductPitchDensityClass() {
@@ -627,21 +628,35 @@ function OverviewTab({
   product,
   narrative,
   context,
+  project,
 }: {
   product: ProductSpec;
   narrative: ProductNarrative;
   context: ProductSalesContext;
+  project?: ReturnType<typeof getCurrentWorkflowProject>;
 }) {
   const guidance = buildProductPitchSalesGuidance(product, narrative, context);
   const { isGuided } = useUiMode();
   const technology = buildTechnologySalesPositioning(product);
+  const projectSwitchPlan = useMemo(() => {
+    if (!project || !isAvoipNetworkSwitchSku(product.sku)) return null;
+    return planAvoipSwitchesForProject({
+      products: project.productSelections ?? [],
+      brief: project.discoveryBrief ?? null,
+    });
+  }, [product.sku, project]);
   return <div className="wm-product-pitch-overview grid gap-4" data-positioning-mode={isGuided ? "focused" : "expert"}>
     <WorkCard title={isGuided ? "What it does" : "Product role"}>
       <p className="wm-ui-copy">{isGuided ? guidance.plainDescription : guidance.productRole}</p>
     </WorkCard>
     <div className="grid gap-4 md:grid-cols-2">
       <WorkCard title="Use it for"><DisplayList items={guidance.bestFitApplications} max={isGuided ? 3 : 8} /></WorkCard>
-      <WorkCard title="Check with the customer" tone="caution"><p className="wm-ui-copy">{guidance.confirmationQuestion}</p></WorkCard>
+      <WorkCard title="How Wingman checks it">
+        <p className="wm-ui-copy">{guidance.automaticCheck}</p>
+        {projectSwitchPlan ? (
+          <p className="mt-2 wm-ui-copy"><strong>Current project:</strong> {projectSwitchPlan.summary} {projectSwitchPlan.uplinkGuidance}</p>
+        ) : null}
+      </WorkCard>
     </div>
     {isGuided ? <WorkCard title="When to choose another product" tone="caution"><DisplayList items={guidance.poorFitApplications} max={2} /></WorkCard> : <>
       <div className="grid gap-4 md:grid-cols-2">
@@ -790,10 +805,12 @@ function WorkflowTab({ product, narrative }: { product: ProductSpec; narrative: 
 
 function ProductWorkspace({
   product,
-  backToSelection
+  backToSelection,
+  project,
 }: {
   product: ProductSpec;
   backToSelection: () => void;
+  project?: ReturnType<typeof getCurrentWorkflowProject>;
 }) {
   const { isGuided } = useUiMode();
   const [activeTab, setActiveTab] = useState<ProductTab>("overview");
@@ -956,7 +973,7 @@ function ProductWorkspace({
       </section>
 
       <section className={`wm-product-pitch-tab-view is-${isGuided ? "overview" : activeTab}`} role="tabpanel">
-        {(isGuided || activeTab === "overview") ? <OverviewTab product={product} narrative={narrative} context={salesContext} /> : null}
+        {(isGuided || activeTab === "overview") ? <OverviewTab product={product} narrative={narrative} context={salesContext} project={project} /> : null}
         {!isGuided && activeTab === "features" ? <FeaturesTab product={product} narrative={narrative} context={salesContext} /> : null}
         {!isGuided && activeTab === "design" ? <DesignTab product={product} narrative={narrative} /> : null}
         {!isGuided && activeTab === "competitors" ? <CompetitorsTab product={product} /> : null}
@@ -1010,6 +1027,7 @@ export function ProductPitchPage() {
   // sku that isn't in the current catalogue can recover to the range picker
   // instead of dead-ending.
   const rangeQuery = searchParams.get("q") || "";
+  const currentProject = useMemo(() => getCurrentWorkflowProject(readProjectStore()), [selectedSku]);
 
   const [products, setProducts] = useState<ProductSpec[]>(fallbackProducts);
   const [searchTerm, setSearchTerm] = useState(rangeQuery);
@@ -1127,7 +1145,7 @@ export function ProductPitchPage() {
     );
   }
 
-  return <ProductWorkspace product={selectedProduct} backToSelection={backToSelection} />;
+  return <ProductWorkspace product={selectedProduct} backToSelection={backToSelection} project={currentProject} />;
 }
 
 export default ProductPitchPage;

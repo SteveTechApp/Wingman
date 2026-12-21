@@ -105,7 +105,7 @@ describe("solution alternative keyword hints", () => {
     }
   });
 
-  it("ranks every declared alternative hint on its own as evidence of its documented combination", () => {
+  it("ranks each declared alternative hint and backs non-hinted boosts with keyword evidence", () => {
     expect(declaredAlternativeHints.length).toBeGreaterThan(0);
 
     for (const entry of declaredAlternativeHints) {
@@ -115,13 +115,15 @@ describe("solution alternative keyword hints", () => {
       const influence = solutionRankingInfluence(hint, SOLUTION_RANKING_POLICY.defaultInfluenceLimit);
       const documentedCombination = WYRESTORM_SOLUTION_COMBINATIONS.find((combination) => combination.id === combinationId);
       expect(documentedCombination, label).toBeDefined();
-      for (const product of documentedCombination?.products ?? []) {
-        expect(influence.get(product.sku)?.boost ?? 0, `${label}: documented combination must rank ${product.sku}`).toBeGreaterThan(0);
-      }
       const alternativeInfluence = influence.get(alternative);
       const alternativeBoost = alternativeInfluence?.boost ?? 0;
       const preferredBoost = influence.get(slotSku)?.boost ?? 0;
-      expect(preferredBoost, `${label}: bare hint must trigger the documented combination`).toBeGreaterThan(0);
+      expect(alternativeInfluence, `${label}: bare hint must rank its alternative`).toBeDefined();
+      expect(alternativeBoost, `${label}: bare hint must boost its alternative`).toBeGreaterThan(0);
+      const preferredInfluence = influence.get(slotSku);
+      if (preferredInfluence?.combinationId === combinationId) {
+        expect(preferredInfluence.matchedTerms, `${label}: non-hinted preferred SKU needs keyword evidence`).not.toEqual([]);
+      }
       expect(alternativeBoost, `${label}: bare hint ranking must beat the preferred SKU`).toBeGreaterThan(preferredBoost);
       if (alternativeInfluence?.combinationId === combinationId) {
         const hintKey = hint.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -132,7 +134,11 @@ describe("solution alternative keyword hints", () => {
       }
       for (const sibling of siblingAlternatives) {
         if (sibling === alternative) continue;
-        const siblingBoost = influence.get(sibling)?.boost ?? 0;
+        const siblingInfluence = influence.get(sibling);
+        const siblingBoost = siblingInfluence?.boost ?? 0;
+        if (siblingInfluence?.combinationId === combinationId) {
+          expect(siblingInfluence.matchedTerms, `${label}: non-hinted sibling ${sibling} needs keyword evidence`).not.toEqual([]);
+        }
         expect(alternativeBoost, `${label}: bare hint ranking must beat sibling ${sibling}`).toBeGreaterThan(siblingBoost);
       }
     }

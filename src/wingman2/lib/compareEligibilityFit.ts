@@ -11,6 +11,8 @@
 import { networkClassOfNetworkHdSku, type AvoipNetworkClass } from "./networkHdAvoipEquivalence";
 import { extractCandidateMatrixSize, extractMatrixSizeFromText, numberFromValue } from "./compareEligibilityMatrix";
 import { normalise, skuKey } from "./compareEligibilityText";
+import { detectProprietaryHdbasetLikeTransport } from "./compareTransportSimilarity";
+import { hasExplicitMultiviewEvidence } from "./compareSpecShared";
 import {
   SUPPORT_ONLY_LEAD_BLOCKER,
   type CompareEligibilityResult,
@@ -199,12 +201,9 @@ export function productHasNetworkHdEndpointRole(sku: string, text: string): bool
     /\b(tx|rx|trx|encoder|decoder|transceiver|transmitter|receiver)\b/i.test(value);
 }
 
-/** Proprietary Extron DTP (not documented HDBaseT-compatible) must not be compared as HDBaseT. */
+/** Proprietary Extron DTP (not documented HDBaseT-compatible) is a similar technology, not native HDBaseT. */
 export function isProprietaryDtpComparison(competitorText: string): boolean {
-  const text = String(competitorText ?? "");
-  if (!/\bdtp[23]?\b|\bdtp[23][tr]\d/i.test(text)) return false;
-  if (/extron\s+dtp\s+twisted-pair/i.test(text)) return true;
-  return /\bproprietary\b/i.test(text) && !/selectable-mode|hdbaset-compatible/i.test(text);
+  return detectProprietaryHdbasetLikeTransport(competitorText)?.kind === "dtp";
 }
 
 /** Extract transport text from the product record's structured data. */
@@ -306,6 +305,14 @@ export function matrixFitPenalty(competitorText: string, sku: string, text: stri
 
   if (!/\b(seamless|scaling|scaler)\b/i.test(requirement) && addsUnrequestedScaling) {
     penalty += 30;
+  }
+
+  // A matrix + multiviewer competitor needs real window/PIP/quad-view layout
+  // evidence, not just a plain matrix whose marketing features share the
+  // umbrella phrase "Video Wall / Multiview". Reward a matrix that shows
+  // explicit multiview layouts; keep matrices without that proof behind it.
+  if (/\b(?:multi[\s-]*view(?:er)?|quad[\s-]*view|picture[\s-]*by[\s-]*picture|pip|pbp)\b/i.test(requirement)) {
+    penalty += hasExplicitMultiviewEvidence(product, candidate) ? -20 : 20;
   }
 
   return penalty;

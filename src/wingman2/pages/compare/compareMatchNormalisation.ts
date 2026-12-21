@@ -34,6 +34,8 @@ export function productClassFromResolvedDomain(domain?: string): string | null {
       return "HDMI splitter";
     case "HDBASET":
       return "HDBaseT extender";
+    case "AUDIO_EXTENSION":
+      return "Audio extender";
     case "PRESENTATION":
       return "Presentation switcher";
     case "WIRELESS_PRESENTATION":

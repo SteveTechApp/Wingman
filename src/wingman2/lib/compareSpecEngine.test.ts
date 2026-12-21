@@ -119,6 +119,10 @@ describe("normalizeCompetitor", () => {
       "wireless presentation": ["WIRELESS_PRESENTATION"],
       camera: ["CAMERA"],
       "video wall": ["VIDEO_WALL"],
+      "video wall processor": ["VIDEO_WALL"],
+      multiview: ["MULTIVIEW"],
+      "control processor": ["CONTROL"],
+      "avoip controller": ["CONTROL"],
     };
     const failures: string[] = [];
 

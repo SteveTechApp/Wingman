@@ -149,7 +149,7 @@ describe("spec-engine ARC and audio extender matching", () => {
     expect(result.matches.every((match) => match.sheet.audioOnly !== true)).toBe(true);
   });
 
-  it("keeps proprietary Extron DTP out of HDBaseT matches", async () => {
+  it("treats proprietary Extron DTP as a similar technology to HDBaseT", async () => {
     const competitor = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP2 R 211")!);
     expect(competitor.transport).toBe("dtp");
     expect(competitor.transportLabel).toBe("Extron DTP (proprietary)");
@@ -160,17 +160,44 @@ describe("spec-engine ARC and audio extender matching", () => {
     const hyphenatedCompatible = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP3-T-203")!);
     expect(hyphenatedCompatible.transport).toBe("hdbaset");
 
+    const compatibleMatrix = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP CROSSPOINT 84")!);
+    expect(compatibleMatrix.transport).toBe("hdbaset");
+
+    const compatibleMatrix4K = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP CROSSPOINT 84 4K")!);
+    expect(compatibleMatrix4K.transport).toBe("hdbaset");
+
     const proprietaryTransmitter = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP2 T 211")!);
     expect(proprietaryTransmitter.transport).toBe("dtp");
 
+    const proprietaryMatrix = normalizeCompetitor(findCompetitorCatalogEntry("Extron", "DTP3 CROSSPOINT 42")!);
+    expect(proprietaryMatrix.transport).toBe("dtp");
+    expect(proprietaryMatrix.transportLabel).toBe("Extron DTP (proprietary)");
+
     const result = await runSpecShowdown("Extron", "DTP2 R 211");
     expectFound(result);
+    expect(result.matches[0].sheet.sku).toBe("RX3-100");
     expect(result.matches.every((match) => match.sheet.sku !== "EX-100-KVM-H2")).toBe(true);
-    expect(result.matches.every((match) => match.decision === "architecture-alternative")).toBe(true);
-    expect(result.matches[0].verdicts.find((verdict) => verdict.field === "transport")).toMatchObject({
+    expect(result.matches.every((match) => match.decision === "closest-technical-match")).toBe(true);
+    expect(result.matches.every((match) => /^RX/i.test(match.sheet.sku))).toBe(true);
+    const endpointTransport = result.matches[0].verdicts.find((verdict) => verdict.field === "transport");
+    expect(endpointTransport).toMatchObject({
       competitorValue: "Extron DTP (proprietary)",
-      verdict: "gap",
+      verdict: "similar",
     });
+    expect(endpointTransport?.note).toMatch(/Similar technology: Extron DTP/);
+    expect(result.matches[0].cautions.join(" ")).toMatch(/Similar technology: Extron DTP/);
+
+    const matrixResult = await runSpecShowdown("Extron", "DTP3 CROSSPOINT 42");
+    expectFound(matrixResult);
+    expect(matrixResult.matches[0].sheet.sku).toBe("MXV-0808-H2A-70-V3");
+    expect(matrixResult.matches[0].decision).toBe("closest-technical-match");
+    const matrixTransport = matrixResult.matches[0].verdicts.find((verdict) => verdict.field === "transport");
+    expect(matrixTransport).toMatchObject({
+      competitorValue: "Extron DTP (proprietary)",
+      verdict: "similar",
+    });
+    expect(matrixTransport?.note).toMatch(/Similar technology: Extron DTP/);
+    expect(matrixResult.matches[0].cautions.join(" ")).toMatch(/Similar technology: Extron DTP/);
   });
 
   it("parses decimal bandwidth values from WyreStorm profiles", async () => {

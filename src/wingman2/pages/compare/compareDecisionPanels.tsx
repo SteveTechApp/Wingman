@@ -181,13 +181,17 @@ export function MinimumCompareCards({ competitor, competitorProfile, candidate, 
   const transceiverRoleChange = competitorProfile.resolvedSpec?.domain === "AVOIP"
     && /transceiver/i.test(competitorProfile.role)
     && /encoder|transmitter/i.test(candidate?.product.role ?? "");
+  const architectureAlternative = candidate?.verdict === "ARCHITECTURE ALTERNATIVE" || candidate?.solutionType === "architecture-alternative";
   const visibleHeading = closestOnly ? "No direct equivalent"
     : controlMigration ? "Room control migration"
-      : statusMeta.heading;
+      : architectureAlternative ? "Architecture alternative"
+        : statusMeta.heading;
   const visibleGuidance = kitRequired
     ? HDBASET_PAIR_REPLACEMENT
     : closestOnly
     ? "The WyreStorm option shown would require changes to the system design. Check the gaps below against the room requirements."
+    : architectureAlternative
+      ? candidate?.outcomeLabel || "Credible WyreStorm architecture alternative found; do not position it as a one-box direct replacement."
     : transceiverRoleChange
       ? "The WyreStorm encoder covers the source-side role. Any position using the competitor as a receiver requires a compatible decoder."
       : sharedEncoderPath

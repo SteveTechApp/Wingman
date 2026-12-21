@@ -7,37 +7,11 @@
  * without a circular dependency between them.
  */
 
+import type { ControlCategoryScope, SpecClass, SpecRole } from "./compareRoleClassification";
+
+export type { ControlCategoryScope, SpecClass, SpecRole };
+
 /* ------------------------------------------------------------------ types */
-
-export type SpecClass =
-  | "AVOIP"
-  | "HDBASET"
-  | "MATRIX"
-  | "DISTRIBUTION"
-  | "PRESENTATION"
-  | "VIDEO_WALL"
-  | "MULTIVIEW"
-  | "EXTENDER"
-  | "USB_EXTENSION"
-  | "WIRELESS_PRESENTATION"
-  | "AUDIO"
-  | "CONTROL"
-  | "CAMERA"
-  | "UNKNOWN";
-
-export type SpecRole =
-  | "transmitter"
-  | "receiver"
-  | "transceiver"
-  | "matrix"
-  | "switcher"
-  | "processor"
-  | "extender-kit"
-  | "controller"
-  | "amplifier"
-  | "dongle"
-  | "camera"
-  | "unknown";
 
 export type SpecTransport =
   | "hdmi"
@@ -49,6 +23,7 @@ export type SpecTransport =
   | "wireless"
   | "sdi"
   | "dtp"
+  | "hdbaset-like"
   | "hybrid"
   | "unknown";
 
@@ -119,6 +94,8 @@ export type SpecSheet = {
   brand: string;
   name: string;
   family: string;
+  /** Classification of a CONTROL sheet's catalogue category, when one exists. */
+  controlCategoryScope?: ControlCategoryScope;
   summary: string;
   specClass: SpecClass;
   role: SpecRole;
@@ -197,81 +174,14 @@ export function detectAudioReturn(values: unknown[]): AudioReturnSupport {
   return anyTextMatch(values, /\barc\b/i) ? "ARC" : null;
 }
 
-const AUDIO_EXTENDER = /(?:^|\s)audio(?:[- ]?only)?\s+extenders?\b/i;
-const AUDIO_ONLY = /(?:^|\s)audio[- ]?only\b/i;
+export {
+  isAudioExtenderText,
+  isAudioOnlyExtender,
+  isAudioOnlyResolution,
+  isAudioOnlyTechnology,
+} from "../../../server/shared/audio-only-rules.mjs";
 
-export function isAudioExtenderText(value: unknown): boolean {
-  return AUDIO_EXTENDER.test(text(value));
-}
-
-/** Structured technology code used for audio-only extension products. */
-export function isAudioOnlyTechnology(value: unknown): boolean {
-  return /^audio[\s_-]*extension$/i.test(text(value));
-}
-
-/** Resolution field that explicitly says the product carries no video. */
-export function isAudioOnlyResolution(value: unknown): boolean {
-  return /^audio[\s_-]*only$/i.test(text(value));
-}
-
-export function isAudioOnlyExtender(values: unknown[]): boolean {
-  return anyTextMatch(values, AUDIO_ONLY) || values.some(isAudioExtenderText);
-}
-
-export function classFromText(t: string): SpecClass {
-  const s = t.toLowerCase();
-  if (/av.?o(ver)?.?ip|avoip|networkhd|sdvoe|nvx|zyper|mxnet|vinx|ndi/.test(s)) return "AVOIP";
-  if (/video\s*wall/.test(s)) return "VIDEO_WALL";
-  // Function outranks transport/capability keywords: an "8x8 HDBaseT matrix"
-  // or a "matrix switching / multiview" product IS a matrix - its transport
-  // (HDBaseT vs HDMI) is captured separately by transportFrom() and expressed
-  // through the transport verdict, and multiview is a capability, not the
-  // product class. Checking hdbaset/multiview first classified every real
-  // matrix out of the MATRIX class, leaving mis-sized boxes as the only
-  // candidates for matrix competitors.
-  if (/matrix/.test(s)) return "MATRIX";
-  // Splitter / distribution amplifier - after matrix, before the generic
-  // audio/switcher rules so a "1x4 HDMI splitter with audio breakout" is
-  // distribution, not audio.
-  if (/splitter|distribution\s*amp|distribution\b|duplicator/.test(s)) return "DISTRIBUTION";
-  // Product purpose outranks transport. A presentation switcher with an
-  // HDBaseT input/output remains a PRESENTATION product, not an extender.
-  if (/presentation|collab.*switch|room.*switch/.test(s)) return "PRESENTATION";
-  if (/hdbaset|hdbt/.test(s)) return "HDBASET";
-  if (/multiview|multi-view/.test(s)) return "MULTIVIEW";
-  if (/switcher|switch\b/.test(s)) return "PRESENTATION";
-  if (/usb.*ext|extender.*usb/.test(s)) return "USB_EXTENSION";
-  if (/extender|extension/.test(s)) return "EXTENDER";
-  if (/wireless|clickshare|airtame|casting|byod|solstice/.test(s)) return "WIRELESS_PRESENTATION";
-  if (/camera|ptz/.test(s)) return "CAMERA";
-  if (/audio|amplifier|amp\b|dsp|dante/.test(s)) return "AUDIO";
-  if (/control|automation/.test(s)) return "CONTROL";
-  return "UNKNOWN";
-}
-
-export function roleFromText(t: string): SpecRole {
-  const s = t.toLowerCase();
-  if (/transceiver/.test(s)) return "transceiver";
-  // A "matrix kit" (matrix bundled with receivers) is a matrix, not an
-  // extender kit - check matrix before the kit/pair patterns.
-  if (/matrix/.test(s)) return "matrix";
-  if (/kit|tx\s*\/\s*rx|tx\+rx|pair/.test(s)) return "extender-kit";
-  // A wireless conferencing / presentation hub is the room-side receiving unit
-  // of the casting system (ClickShare hub vs the laptop-side button/dongle),
-  // mirroring the base catalogue rows that label the same products
-  // "receiver / hub". Without this, the CLICKSHARE-* prefixed SKUs reps type
-  // classify as role "unknown" and can never produce a verified decision.
-  if (/\bhub\b/.test(s) && /wireless|conferencing|presentation/.test(s) && !/peripheral/.test(s)) return "receiver";
-  if (/encoder|transmitter|\btx\b/.test(s)) return "transmitter";
-  if (/decoder|receiver|\brx\b/.test(s)) return "receiver";
-  if (/switcher|switch\b/.test(s)) return "switcher";
-  if (/processor/.test(s)) return "processor";
-  if (/controller|control processor/.test(s)) return "controller";
-  if (/amplifier|amp\b/.test(s)) return "amplifier";
-  if (/dongle/.test(s)) return "dongle";
-  if (/camera|ptz/.test(s)) return "camera";
-  return "unknown";
-}
+export { classFromText, roleFromText } from "./compareRoleClassification";
 
 export function hasFiberTransportEvidence(value: string): boolean {
   return /\bfiber\b|\bfibre\b|\bom[1-4]\b|\bsfp\b|optical\s+(?:fiber|fibre|link|transport|network|sfp|output|input)/.test(value.toLowerCase());
@@ -294,7 +204,11 @@ export function transportFrom(classGuess: SpecClass, sources: string[]): {
   label: string;
 } {
   const s = sources.join(" ").toLowerCase();
-  if (classGuess === "AVOIP" || /av.?over.?ip|avoip/.test(s)) {
+  if (
+    classGuess === "AVOIP" ||
+    /av.?over.?ip|avoip/.test(s) ||
+    ((classGuess === "MULTIVIEW" || classGuess === "VIDEO_WALL") && /dante\s*av|\bav-a\b/.test(s))
+  ) {
     if (/10g|10\s*gbe|10gbe|sdvoe/.test(s)) return { transport: "avoip-10g", label: "AVoIP (10GbE)" };
     return { transport: "avoip-1g", label: "AVoIP (1GbE)" };
   }
@@ -313,8 +227,16 @@ export function transportFrom(classGuess: SpecClass, sources: string[]): {
   ) {
     return { transport: "fiber", label: "Fiber" };
   }
-  if (/wireless|wi-?fi|casting/.test(s)) return { transport: "wireless", label: "Wireless" };
+  // Wi-Fi on a control processor is a management interface, not a wireless
+  // presentation/AV transport.
+  if (classGuess !== "CONTROL" && /wireless|wi-?fi|casting/.test(s)) return { transport: "wireless", label: "Wireless" };
   if (/\busb\b/.test(s) && classGuess === "USB_EXTENSION") return { transport: "usb", label: "USB extension" };
+  // Cameras commonly expose SDI, HDMI and IP simultaneously; HDMI is the
+  // shared interface on the WyreStorm PTZ range, so prefer it when present.
+  if (classGuess === "CAMERA") {
+    if (/hdmi/.test(s)) return { transport: "hdmi", label: "HDMI" };
+    if (/sdi/.test(s)) return { transport: "sdi", label: "SDI" };
+  }
   if (/sdi/.test(s)) return { transport: "sdi", label: "SDI" };
   if (/hdmi/.test(s)) return { transport: "hdmi", label: "HDMI" };
   return { transport: "unknown", label: "Unverified" };
@@ -347,12 +269,16 @@ export type VerdictSummaryInput = { verdict: string };
 /** Count comparable, matched, exceeded, gap and unverified field verdicts once. */
 export function summariseVerdicts<T extends VerdictSummaryInput>(verdicts: T[]) {
   const comparable = verdicts.filter((verdict) => verdict.verdict !== "unverified");
-  const matched = comparable.filter((verdict) => verdict.verdict === "match" || verdict.verdict === "exceeds");
+  const similar = comparable.filter((verdict) => verdict.verdict === "similar");
+  const matched = comparable.filter(
+    (verdict) => verdict.verdict === "match" || verdict.verdict === "exceeds" || verdict.verdict === "similar",
+  );
   const exceeded = matched.filter((verdict) => verdict.verdict === "exceeds");
   const gaps = comparable.filter((verdict) => verdict.verdict === "gap");
   const unverified = verdicts.filter((verdict) => verdict.verdict === "unverified");
   return {
     comparable,
+    similar,
     matched,
     exceeded,
     gaps,
@@ -428,4 +354,59 @@ export function capabilitiesFromFeatureRecord(record: Record<string, unknown>): 
     if (typeof value === "boolean") result[capability] = value;
   }
   return result;
+}
+
+const UMBRELLA_MULTIVIEW_LABEL = /\bvideo\s*wall\s*\/\s*multi-?view\b/i;
+const EXPLICIT_MULTIVIEW_LAYOUT = /\b(?:multi[\s-]*view(?:er)?|picture[\s-]*in[\s-]*picture|pip|pbp|quad[\s-]*view|multi[\s-]*window|multiple sources on one output)\b/i;
+
+function hasStructuredMultiviewFeatureList(product: Record<string, any>): boolean {
+  return Array.isArray(product.features) ||
+    Array.isArray(product.technicalProfile?.features) ||
+    Array.isArray(product.technicalProfile?.video?.processing);
+}
+
+/**
+ * True only when the WyreStorm product has explicit multiview evidence: a
+ * standalone multiview feature, PIP/quad/multi-window layout support, or a
+ * built profile marker. Marketing umbrella labels such as "Video Wall /
+ * Multiview" and derived search tags do not count: plain video-wall matrices
+ * share them without composing several sources on one output.
+ */
+export function hasExplicitMultiviewEvidence(product: unknown, fallbackText = ""): boolean {
+  if (product && typeof product === "object" && !Array.isArray(product)) {
+    const record = product as Record<string, any>;
+    if (record.features && !Array.isArray(record.features) && typeof record.features === "object") {
+      return record.features.explicitMultiview === true;
+    }
+
+    const labels: string[] = [];
+    const collect = (value: unknown) => {
+      if (typeof value === "string") {
+        labels.push(value);
+      } else if (Array.isArray(value)) {
+        for (const item of value) collect(item);
+      } else if (value && typeof value === "object" && !Array.isArray(value)) {
+        const entry = value as Record<string, unknown>;
+        for (const field of [entry.label, entry.id, entry.evidence]) {
+          if (typeof field === "string") labels.push(field);
+        }
+      }
+    };
+    collect(record.features);
+    collect(record.technicalProfile?.features);
+    collect(record.technicalProfile?.video?.processing);
+    collect(record.technicalProfile?.governedSpecification?.features);
+
+    if (labels.length > 0) {
+      for (const raw of labels) {
+        const label = raw.trim();
+        if (!label || UMBRELLA_MULTIVIEW_LABEL.test(label)) continue;
+        if (EXPLICIT_MULTIVIEW_LAYOUT.test(label)) return true;
+      }
+      if (hasStructuredMultiviewFeatureList(record)) return false;
+    }
+  }
+
+  const cleaned = String(fallbackText ?? "").replace(/\bvideo\s*wall\s*\/\s*multi-?view\b/gi, " ");
+  return EXPLICIT_MULTIVIEW_LAYOUT.test(cleaned);
 }

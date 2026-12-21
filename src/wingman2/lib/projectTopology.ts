@@ -3,11 +3,11 @@ import { buildDiscoveryDisplayDestinations, type DiscoveryDisplayDestination } f
 import { derivedDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
 import { avCopperCategory, avVideoTiming } from "./avCableLimits";
 import { HDMI_WITH_USB_HOST, USB_C_MST, withLaptopUsbHost } from "./discoveryLaptopConnections";
-import { readDiscoverySourceInputs, roomAvOutputTypes, sourceInputConnectors, uniqueSourceInputId } from "./discoverySourceInputs";
+import { discoveryUsbDataService, readDiscoverySourceInputs, roomAvOutputTypes, sourceInputConnectors, sourceInputUsesHdmiUsbHost, uniqueSourceInputId } from "./discoverySourceInputs";
 import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
 import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, TEAMS_BRIDGE_SETUP } from "./discoveryCameraBridges";
 import { discoveryCameraDestinations } from "./discoveryCameraRouting";
-import { buildDiscoverySourcePlan } from "./projectTopologySourcePlan";
+import { buildDiscoverySourcePlan, connectSourceUsbHost, connectUsbSwitchHosts } from "./projectTopologySourcePlan";
 import { normaliseProjectRoomPlan, reconcileRoomPlanLengths } from "./projectRoomGeometry";
 import { isRackLocation, rackUnitNumber, readRackMount } from "./rackMounting";
 
@@ -915,10 +915,13 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
   sourceDevices.forEach((source) => {
     const input = physicalInputs.find(row => source.id === `device-input-${row.id}`);
     if (input) {
-      const transport = input.deskBox ? "unknown" : sourceInputConnectors.find(option => option.value === input.connector)?.value ?? "unknown";
+      const connector = input.deskBox ? undefined : sourceInputConnectors.find(option => option.value === input.connector);
       const outbound = roomAvOutputTypes.has(input.type);
+      const hdmiUsbHost = sourceInputUsesHdmiUsbHost(input, outbound);
+      const transport = input.deskBox ? (hdmiUsbHost ? "hdmi" : "unknown") : connector?.transport ?? "unknown";
       if (!outbound && (transport === "hdmi" || transport === "usb-c")) {
         addVideoSource(source, transport, source.ports?.[0]?.id);
+        if (hdmiUsbHost) connectSourceUsbHost({ source, core, usbSwitch, roomHost, userLaptop, addConnection });
         return;
       }
       const route = addConnection(outbound ? core : source, outbound ? source : core, ["video"], transport);
@@ -1047,13 +1050,12 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
   });
 
   const camera = devices.find(item => item.id === "device-camera");
-  const usbService = usbValues.includes("usb3-high-bandwidth-path") ? "usb-3" : "usb-2";
+  const usbService = discoveryUsbDataService(usbValues);
   const usbRouteNote = "Confirm the endpoint interface, bandwidth, cable reach and switching behaviour.";
   const sharedUsbHost = usbSwitch ?? host;
   if (usbSwitch && roomHost && userLaptop) {
     const sharedServices: ProjectConnectionService[] = usbService === "usb-3" ? ["usb-3", "usb-2"] : ["usb-2"];
-    addConnection(usbSwitch, roomHost, sharedServices, undefined, usbRouteNote);
-    addConnection(usbSwitch, userLaptop, sharedServices, undefined, usbRouteNote);
+    connectUsbSwitchHosts({ usbSwitch, roomHost, userLaptop, sharedServices, usbRouteNote, addConnection });
   }
   const cameraToCall = conferencingRequired && (!cameraDestinations.length || cameraDestinations.includes("camera-to-conferencing"));
   if (cameraRoutingBridge && ucCameraBridge && cameraToCall && sharedUsbHost && usbEnabled) {

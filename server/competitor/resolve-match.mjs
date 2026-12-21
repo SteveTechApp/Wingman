@@ -12,6 +12,11 @@ import {
   WYRESTORM_SKU_MASTER_FILE,
 } from "../catalog/files.mjs";
 import { readLedgerForApi } from "../governance/competitor-decision-ledger-store.mjs";
+import {
+  audioOnlySortRank,
+  isAudioOnlyCompetitorProfile,
+  isAudioOnlyProductProfile,
+} from "./audio-only.mjs";
 
 const MATCH_CACHE = new Map();
 const WYRESTORM_PAGE_CACHE = new Map();
@@ -965,6 +970,7 @@ function buildCandidateFromCatalog(row) {
     role,
   });
   const structuredDeviceClass = deviceClassFromStructuredCategory(structuredFields);
+  const audioOnly = isAudioOnlyProductProfile(row) || isAudioOnlyProductProfile({ name, blob, summary: row?.summary });
 
   return {
     sku,
@@ -983,6 +989,7 @@ function buildCandidateFromCatalog(row) {
     ioProfile: buildNormalizedIoProfile({ manufacturer: "WyreStorm", model: sku, title: name, ports: detectPortCounts(blob), rawText: blob }),
     features: detectFeatures(blob),
     formFactor: detectExactFormFactor(blob, sku),
+    audioOnly,
     blob,
   };
 }
@@ -991,6 +998,7 @@ function shortlistWyreStormCandidates(competitorProfile, rows, limit = 5) {
   const candidates = rows
     .map(buildCandidateFromCatalog)
     .filter((item) => item.sku);
+  const competitorAudioOnly = competitorProfile.audioOnly === true || isAudioOnlyCompetitorProfile(competitorProfile);
 
   const scored = candidates.map((candidate) => {
     let score = 0;
@@ -1028,7 +1036,12 @@ function shortlistWyreStormCandidates(competitorProfile, rows, limit = 5) {
   });
 
   return scored
-    .sort((a, b) => b.shortlistScore - a.shortlistScore || a.sku.localeCompare(b.sku))
+    .sort((a, b) =>
+      audioOnlySortRank(competitorAudioOnly, a.audioOnly === true) -
+        audioOnlySortRank(competitorAudioOnly, b.audioOnly === true) ||
+      b.shortlistScore - a.shortlistScore ||
+      a.sku.localeCompare(b.sku),
+    )
     .slice(0, limit);
 }
 
@@ -1129,9 +1142,11 @@ function buildRankedCandidate(competitorProfile, candidate, page, competitorLook
   const scored = scoreProfiles(competitorProfile, profile, {
     competitorLookupMode,
   });
+  const audioOnly = candidate.audioOnly === true || isAudioOnlyProductProfile(profile);
 
   return {
     sku: candidate.sku,
+    audioOnly,
     name: profile.title,
     match_score: scored.matchScore,
     match_type: scored.matchType,
@@ -2016,7 +2031,7 @@ function buildCompetitorProfileFromIntelligenceRecord(record) {
     tidy(productTruth?.identity?.role) ||
     roleFromStructuredCategory(structuredFields);
 
-  return enrichProfile(toStructuredProfile({
+  const profile = enrichProfile(toStructuredProfile({
     manufacturer: tidy(record?.brand),
     model: tidy(record?.sku),
     title: tidy(record?.name || record?.sku),
@@ -2052,6 +2067,11 @@ function buildCompetitorProfileFromIntelligenceRecord(record) {
             : undefined,
     },
   }));
+  const audioOnly =
+    isAudioOnlyCompetitorProfile(record) ||
+    isAudioOnlyCompetitorProfile(profile) ||
+    isAudioOnlyProductProfile({ name: record?.name, summary: record?.summary, blob, video: storedVideo, technologyType: record?.technologyType });
+  return audioOnly ? { ...profile, audioOnly: true } : profile;
 }
 
 export async function resolveCompetitorMatch(payload) {
@@ -2170,7 +2190,15 @@ export async function resolveCompetitorMatch(payload) {
     ));
   }
 
-  ranked.sort((a, b) => b.match_score - a.match_score || b.confidence_score - a.confidence_score || a.sku.localeCompare(b.sku));
+  const competitorAudioOnly =
+    competitorProfile.audioOnly === true || isAudioOnlyCompetitorProfile(competitorProfile);
+  ranked.sort((a, b) =>
+    audioOnlySortRank(competitorAudioOnly, a.audioOnly === true) -
+      audioOnlySortRank(competitorAudioOnly, b.audioOnly === true) ||
+    b.match_score - a.match_score ||
+    b.confidence_score - a.confidence_score ||
+    a.sku.localeCompare(b.sku),
+  );
 
   const best = ranked[0] || null;
   const alternatives = best ? ranked.filter((item) => item.sku !== best.sku) : [];
@@ -2189,6 +2217,7 @@ export async function resolveCompetitorMatch(payload) {
       comparisonUseCase: competitorProfile.comparisonUseCase,
       transport: competitorProfile.transport,
       role: competitorProfile.role,
+      audioOnly: competitorAudioOnly,
       subtype: competitorProfile.subtype,
       hdbtGeneration: competitorProfile.hdbtGeneration,
       summary: competitorProfile.summary,
@@ -2233,6 +2262,7 @@ export const compareInternals = {
   roleFromStructuredCategory,
   isApprovedCompetitorIntelligenceRecord,
   buildCandidateFromCatalog,
+  shortlistWyreStormCandidates,
   buildRankedCandidate,
   buildCompetitorProfileFromIntelligenceRecord,
 };

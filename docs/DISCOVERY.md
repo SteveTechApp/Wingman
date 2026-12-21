@@ -9,11 +9,11 @@ copper Ethernet channel including patch cords. Unknown physical media, USB
 capabilities and endpoint-specific limits remain checks for the installer.
 
 
-Fresh Simplified Discovery leads with **Start with room questions**, which
-opens a blank room Q&A. **Browse room templates** opens the room picker:
-preview a room template, open its equipment schedule, or start the room
-questions from it. Each question shows its choices and any useful explanation
-on one screen. A rep can skip an unknown answer, see
+Fresh Simplified Discovery starts with two clear choices. **Start from a
+template** opens the room picker: preview a room template, open its equipment
+schedule, or start the guided room questions from it. **Start with the guided
+wizard** opens a blank room Q&A. Each question shows its choices and any useful
+explanation on one screen. A rep can skip an unknown answer, see
 recommendations early, add room context, or open the full interview. Product
 jobs go to Product Finder. Expert opens the full room record and reads the same
 answers, including those captured in Simplified.
@@ -73,17 +73,17 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room facts and requirements remain authoritative. The market-selected
   template path remains available as an optional starting pattern.
 
-- Fresh Simplified room capture asks what people need to do. Small meetings
-  and sports bars use purpose-first short walks and keep the same Discovery
-  record. Other rooms open **Browse other rooms**, a room-questions-first
-  picker with **Start with room questions** and **Browse room templates**.
-  The template picker searches by purpose or browses by market; previewing a
-  design shows the room outcomes, decisions to confirm and an example of
-  connected sources and destinations. **Use this template** opens the
-  equipment schedule in the template workspace; **Answer room questions**
-  starts guided capture from the design. Review uses the same answers as
-  full Discovery, and the recommended setup leads to a Proposal Builder
-  draft with open checks. Home opens the saved proposal for its owning
+- Fresh Simplified room capture starts with two clear paths:
+  **Start from a template** opens the template picker, and **Start with the
+  guided wizard** opens a blank room interview. The template picker searches
+  by purpose or browses by market; previewing a design shows the room outcomes,
+  decisions to confirm and an example of connected sources and destinations.
+  **Use this template** opens the equipment schedule in the template
+  workspace; **Answer room questions** starts guided capture from the design.
+  Small-meeting and sports-bar rooms reached from a template keep their short
+  purpose-first walks and use the same Discovery record. Review uses the same
+  answers as full Discovery, and the recommended setup leads to a Proposal
+  Builder draft with open checks. Home opens the saved proposal for its owning
   project or the room review. Resumed briefs and targeted question links
   keep their entry points. Browsing or previewing a template leaves the
   current brief intact until the rep confirms the choice. The reference

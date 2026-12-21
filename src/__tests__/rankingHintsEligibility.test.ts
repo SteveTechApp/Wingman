@@ -6,7 +6,8 @@ import { fullProductIndexRecords } from "../wingman2/lib/testHelpers/fullProduct
 import { functions } from "../wingman2/pages/productFinder/ProductFinderChrome";
 import { readFinderFeatureFacts } from "../wingman2/pages/productFinder/productFinderFeatures";
 import { buildFinderLeadGuidance } from "../wingman2/pages/productFinder/productFinderLeadGuidance";
-import { rankPresentationSystems, recommendPresentationSystem } from "../wingman2/pages/productFinder/productFinderPresentation";
+import { recommendPresentationSystem } from "../wingman2/pages/productFinder/productFinderPresentation";
+import { solutionRankingInfluence, weightedSolutionRankingBoost } from "../wingman2/lib/wyrestormSolutionKnowledge";
 import { rankProductFinderPool, type FinderNeed, type RankedFinderProduct } from "../wingman2/pages/productFinder/productFinderRanking";
 import { getFinderWorkflowQuestions } from "../wingman2/pages/productFinder/productFinderWorkflows";
 
@@ -229,7 +230,7 @@ describe("ranking hints across product surfaces", () => {
     expect(gatedGuidance.checks.some((check) => check.includes("EXP-SP-0102-H2"))).toBe(true);
   });
 
-  it("Presentation applies an alternative hint boost only to an eligible system lead and explains the result", () => {
+  it("Presentation keeps documented keyword boosts and uses the presentation weight for alternative hints", () => {
     const answers = {
       "presentation-connection": "presentation-both",
       "presentation-meeting": "share-only",
@@ -246,34 +247,40 @@ describe("ranking hints across product surfaces", () => {
 
     // The extender companion is gated out, so systems that need it drop out.
     const scopedSkus = new Set([...eligibleSkus].filter((sku) => sku !== "EX3-100-EARC"));
-    const withoutHint = recommendPresentationSystem(scopedSkus, answers);
-    expect(withoutHint?.sku).toBe("SW-510-TX");
-    expect(withoutHint?.weightedRegistryBoost).toBe(3);
-
-    const boosted = rankPresentationSystems(scopedSkus, answers, { requirementText: "usb-c" });
-    expect(boosted?.sku).toBe("SW-120-TX3");
-    expect(boosted?.weightedRegistryBoost).toBe(9);
-    expect(boosted?.companions).toMatchObject([{ sku: "EXP-SW-0401-H2" }]);
-    for (const companion of boosted!.companions) {
+    const ranked = recommendPresentationSystem(scopedSkus, answers);
+    expect(ranked?.sku).toBe("SW-510-TX");
+    expect(ranked?.weightedRegistryBoost).toBe(3);
+    expect(ranked?.companions).toMatchObject([{ sku: "EXP-SW-0401-H2" }]);
+    for (const companion of ranked!.companions) {
       expect(scopedSkus.has(companion.sku), companion.sku).toBe(true);
       expect(findDecisionsEligible(companion.sku), companion.sku).toBe(true);
     }
-    const boostedGuidance = presentationGuidance(boosted!, answers)!;
-    expect(boostedGuidance.anchorSku).toBe(boosted!.sku);
-    expect(boostedGuidance.combinationId).toBe("synergy-sw120-hdbaset");
-    expect(boostedGuidance.title).toContain("SW-120-TX3");
-    expect(boostedGuidance.checks.some((check) => check.includes(boosted!.sku))).toBe(true);
-    expect(boostedGuidance.checks.some((check) => check.includes("EXP-SW-0401-H2"))).toBe(true);
+    const rankedGuidance = presentationGuidance(ranked!, answers)!;
+    expect(rankedGuidance.anchorSku).toBe(ranked!.sku);
+    expect(rankedGuidance.combinationId).toBe("synergy-sw510-hdbaset");
+    expect(rankedGuidance.title).toContain("SW-510-TX");
+    expect(rankedGuidance.checks.some((check) => check.includes(ranked!.sku))).toBe(true);
+    expect(rankedGuidance.checks.some((check) => check.includes("EXP-SW-0401-H2"))).toBe(true);
 
-    const gatedSkus = new Set([...scopedSkus].filter((sku) => sku !== "SW-120-TX3"));
-    const gated = rankPresentationSystems(gatedSkus, answers, { requirementText: "usb-c" })!;
-    expect(gated.sku).toBe("SW-510-TX");
+    const gatedSkus = new Set([...scopedSkus].filter((sku) => sku !== "SW-510-TX"));
+    const gated = recommendPresentationSystem(gatedSkus, answers)!;
+    expect(gated.sku).toBe("SW-120-TX3");
     expect(gatedSkus.has(gated.sku)).toBe(true);
     expect(findDecisionsEligible(gated.sku)).toBe(true);
-    expect(gated.weightedRegistryBoost).toBeLessThan(boosted!.weightedRegistryBoost);
+    expect(gated.weightedRegistryBoost).toBe(0);
     const gatedGuidance = presentationGuidance(gated, answers)!;
     expect(gatedGuidance.anchorSku).toBe(gated.sku);
-    expect(gatedGuidance.combinationId).toBe("synergy-sw510-hdbaset");
+    expect(gatedGuidance.combinationId).toBe("synergy-sw120-hdbaset");
+
+    const hintInfluence = solutionRankingInfluence("usb-c");
+    expect(hintInfluence.get("SW-120-TX3")).toMatchObject({
+      combinationId: "synergy-sw515-receiver",
+      matchedHints: ["usb-c"],
+      matchedTerms: [],
+      boost: 3,
+    });
+    expect(weightedSolutionRankingBoost(hintInfluence, "SW-120-TX3", "presentation")).toBe(9);
+    expect(weightedSolutionRankingBoost(hintInfluence, "SW-510-TX", "presentation")).toBe(0);
   });
 
   it("Recommendations applies hint boosts only to eligible candidates and explains the ranked lead", () => {
@@ -421,6 +428,10 @@ describe("ranking hints across product surfaces", () => {
     expect(slotPool.find(({ sku }) => sku === gatedLead?.sku)?.eligible).toBe(true);
     expect(gated?.ranking?.every(({ matchedHints }) => matchedHints.length === 0)).toBe(true);
     expect(gatedLead?.matchedTerms).toEqual([]);
+    expect(gatedLead?.registryBoost).toBe(0);
+    expect(gatedLead?.totalScore).toBe(gatedLead?.selectorScore);
+    expect(gatedLead?.combinationId).toBeUndefined();
+    expect(gatedLead?.combinationTitle).toBeUndefined();
     const gatedExplanation = gated?.leadExplanation;
     expect(gatedExplanation).toBeDefined();
     expect(gatedExplanation?.sku).toBe(gatedLead?.sku);

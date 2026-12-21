@@ -49,4 +49,22 @@ describe("network infrastructure assurance", () => {
 
     expect(items.some((item) => item.id.startsWith("network-"))).toBe(false);
   });
+
+  it("checks a switch-only project against the Discovery endpoint counts", () => {
+    const switchOnly = [{ sku: "M4300-XSM4316PA-16X", quantity: 1 }];
+    const tooSmall = buildNetworkInfrastructureAssurance({
+      products: switchOnly,
+      sourceCount: 4,
+      displayCount: 6,
+    });
+    expect(tooSmall.some((item) => item.id === "network-avoip-switch-capacity" && item.severity === "blocker")).toBe(true);
+    expect(tooSmall.find((item) => item.id === "network-avoip-switch-capacity")?.message).toContain("Add 1 × M4300-XSM4316PA-16X + 1 × M4300-XSM4324CS-24X");
+
+    const covered = buildNetworkInfrastructureAssurance({
+      products: switchOnly,
+      sourceCount: 2,
+      displayCount: 2,
+    });
+    expect(covered.some((item) => item.id === "network-avoip-switch-capacity")).toBe(false);
+  });
 });

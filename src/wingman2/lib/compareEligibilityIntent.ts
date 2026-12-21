@@ -9,6 +9,7 @@
  * routing matrix just because its datasheet says matrix switcher.
  */
 import { extractCompetitorText, normalise, skuKey } from "./compareEligibilityText";
+import { extractStructuredMatrixSize } from "./compareEligibilityMatrix";
 import type { CompareIntentKind, LooseRecord } from "./compareEligibilityTypes";
 
 export const AVOIP_ENDPOINT_INTENTS = new Set<CompareIntentKind>([
@@ -51,12 +52,25 @@ function intentFromResolvedDomain(resultOrInput: unknown): CompareIntentKind | n
         : "presentation-switcher";
     case "VIDEO_WALL":
       return "video-wall-processor";
-    case "MULTIVIEW":
-      return "multiview";
+    case "MULTIVIEW": {
+      // A seamless matrix/multiviewer with several routed outputs is a routing
+      // matrix that also has a multiview canvas feature, not a dedicated
+      // single-output canvas processor. Keep single-output canvases on the
+      // multiview lane; route multi-output matrix hybrids to matrix sizing.
+      const roleTextHasMatrix = /\bmatrix\b/i.test(roleText);
+      const structured = extractStructuredMatrixSize(resultOrInput);
+      const textSize = roleText.match(/(?:^|[^0-9])(\d{1,2})\s*x\s*(\d{1,2})(?:[^0-9]|$)/i);
+      const routedOutputs = structured?.outputs ?? (textSize ? Number(textSize[2]) : undefined);
+      return roleTextHasMatrix && routedOutputs !== undefined && routedOutputs > 1
+        ? "matrix"
+        : "multiview";
+    }
     case "USB_EXTENSION":
       return "extender";
     case "AUDIO":
       return "network-audio";
+    case "AUDIO_EXTENSION":
+      return "extender";
     case "CONTROL":
       return /\b(av\s*over\s*ip|avoip|networkhd|multicast\s+(?:av|video|system)|domain manager|endpoint manager)\b/i.test(roleText)
         ? "controller-accessory"
@@ -155,7 +169,10 @@ export function classifyCompareIntent(resultOrInput: unknown, inputText = ""): C
     return "video-wall-processor";
   }
 
-  if (/\b(multiview|multi-view|single\s*output\s*canvas|quad\s*view|picture\s*by\s*picture|pip|pbp)\b/i.test(text)) {
+  const multiviewText = /\b(multiview|multi-view|single\s*output\s*canvas|quad\s*view|picture\s*by\s*picture|pip|pbp)\b/i.test(text);
+  const routedMatrixText = /\b(matrix|mtrx|mmx)\b/i.test(text) ||
+    (/\bseamless\b/i.test(text) && /(?:^|[^0-9])(\d{1,2})\s*x\s*([2-9]|\d\d)(?:[^0-9]|$)/i.test(text));
+  if (multiviewText && !routedMatrixText) {
     return "multiview";
   }
 

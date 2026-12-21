@@ -1,0 +1,354 @@
+/**
+ * Shared role and catalogue-category classification for Compare.
+ *
+ * The spec engine, governed decision snapshot and decision copy helpers all
+ * classify the same competitor evidence. Keeping the spec class, role,
+ * declared catalogue-category and endpoint-role rules here gives those callers
+ * one source instead of drifting copies.
+ */
+
+import type { CompareEndpointRole } from "./competitorMatchDecisionLedger";
+
+/* ------------------------------------------------------------------ types */
+
+export type SpecClass =
+  | "AVOIP"
+  | "HDBASET"
+  | "MATRIX"
+  | "DISTRIBUTION"
+  | "PRESENTATION"
+  | "VIDEO_WALL"
+  | "MULTIVIEW"
+  | "EXTENDER"
+  | "USB_EXTENSION"
+  | "WIRELESS_PRESENTATION"
+  | "AUDIO"
+  | "CONTROL"
+  | "CAMERA"
+  | "UNKNOWN";
+
+export type SpecRole =
+  | "transmitter"
+  | "receiver"
+  | "transceiver"
+  | "matrix"
+  | "switcher"
+  | "processor"
+  | "extender-kit"
+  | "controller"
+  | "amplifier"
+  | "dongle"
+  | "ptz-camera"
+  | "camera"
+  | "webcam"
+  | "camera-bridge"
+  | "video-bar"
+  | "unknown";
+
+export type ControlCategoryScope = "control-processor" | "avoip-controller" | "generic";
+
+function text(value: unknown): string {
+  return String(value ?? "").trim();
+}
+
+function lower(value: unknown): string {
+  return text(value).toLowerCase();
+}
+
+/* ------------------------------------------------ spec class and role text */
+
+export function classFromText(t: string): SpecClass {
+  const s = t.toLowerCase();
+  // A NetworkHD/AVoIP system controller is CONTROL hardware, not an AVoIP
+  // encoder or decoder, even though its classification path starts with the
+  // NetworkHD product family.
+  if (
+    /\bcontroller\b/.test(s) &&
+    /\b(?:networkhd|av.?over.?ip|avoip)\b/.test(s) &&
+    !/\b(?:encoder|decoder|transceiver|matrix|switcher)\b/.test(s)
+  ) return "CONTROL";
+  // NDI workflow gateways/encoders are AVoIP, but NDI-capable PTZ cameras are
+  // camera endpoints first. Check the workflow phrases before treating bare
+  // NDI as AVoIP so CAM-210-NDI-PTZ is not pulled into the encoder class.
+  if (/av.?o(ver)?.?ip|avoip|networkhd|sdvoe|nvx|zyper|mxnet|vinx|\bndi\s+(?:workflow|encoder|decoder|bridge|gateway)\b|\bndi\s+to\s+av\b/.test(s)) return "AVOIP";
+  // Function outranks transport/capability keywords: an "8x8 HDBaseT matrix"
+  // or a "matrix switching / multiview" product IS a matrix - its transport
+  // (HDBaseT vs HDMI) is captured separately by transportFrom() and expressed
+  // through the transport verdict, and multiview is a capability, not the
+  // product class. Checking hdbaset/multiview first classified every real
+  // matrix out of the MATRIX class, leaving mis-sized boxes as the only
+  // candidates for matrix competitors.
+  if (/matrix/.test(s)) return "MATRIX";
+  if (/video[\s_-]*wall|videowall/.test(s)) return "VIDEO_WALL";
+  // Splitter / distribution amplifier - after matrix, before the generic
+  // audio/switcher rules so a "1x4 HDMI splitter with audio breakout" is
+  // distribution, not audio.
+  if (/splitter|distribution\s*amp|distribution\b|duplicator/.test(s)) return "DISTRIBUTION";
+  // Product purpose outranks transport. A presentation switcher with an
+  // HDBaseT input/output remains a PRESENTATION product, not an extender.
+  if (/presentation|collab.*switch|room.*switch/.test(s)) return "PRESENTATION";
+  if (/hdbaset|hdbt/.test(s)) return "HDBASET";
+  if (/multi[\s_-]*view/.test(s)) return "MULTIVIEW";
+  if (/switcher|switch\b/.test(s)) return "PRESENTATION";
+  if (/usb.*ext|extender.*usb/.test(s)) return "USB_EXTENSION";
+  if (/extender|extension/.test(s)) return "EXTENDER";
+  if (/wireless|clickshare|airtame|casting|byod|solstice/.test(s)) return "WIRELESS_PRESENTATION";
+  if (/camera|ptz|webcam|\bpov\b/.test(s)) return "CAMERA";
+  if (/\bndi\b/.test(s)) return "AVOIP";
+  if (/audio|amplifier|amp\b|dsp|dante/.test(s)) return "AUDIO";
+  if (/control|automation/.test(s)) return "CONTROL";
+  return "UNKNOWN";
+}
+
+export function roleFromText(t: string): SpecRole {
+  const s = t.toLowerCase();
+  if (/transceiver/.test(s)) return "transceiver";
+  // A "matrix kit" (matrix bundled with receivers) is a matrix, not an
+  // extender kit - check matrix before the kit/pair patterns.
+  if (/matrix/.test(s)) return "matrix";
+  if (/kit|tx\s*\/\s*rx|tx\+rx|pair/.test(s)) return "extender-kit";
+  // A wireless conferencing / presentation hub is the room-side receiving unit
+  // of the casting system (ClickShare hub vs the laptop-side button/dongle),
+  // mirroring the base catalogue rows that label the same products
+  // "receiver / hub". Without this, the CLICKSHARE-* prefixed SKUs reps type
+  // classify as role "unknown" and can never produce a verified decision.
+  if (/\bhub\b/.test(s) && /wireless|conferencing|presentation/.test(s) && !/peripheral/.test(s)) return "receiver";
+  if (/encoder|transmitter|\btx\b/.test(s)) return "transmitter";
+  if (/decoder|receiver|\brx\b/.test(s)) return "receiver";
+  if (/switcher|switch\b/.test(s)) return "switcher";
+  // Video wall / multiview processors outrank the generic word "controller"
+  // in a product name such as "Display Controller".
+  if (/video[\s_-]*wall(?:[\s_-]*processor)?|videowall(?:\s*processor)?/.test(s)) return "processor";
+  if (/multiviewer|multi[\s_-]*view\s*processor/.test(s)) return "processor";
+  // "Control processor" is a controller, not a generic signal processor.
+  if (/controller|control processor/.test(s)) return "controller";
+  if (/processor/.test(s)) return "processor";
+  if (/amplifier|amp\b/.test(s)) return "amplifier";
+  if (/dongle/.test(s)) return "dongle";
+  // Camera hardware needs role-level separation. A bridge/mixer, all-in-one
+  // video bar, USB webcam and PTZ camera are not interchangeable products.
+  if (/\bmulti[- ]?camera\s+(?:video\s+)?bridge\b|\bcamera\s+bridge\b|\bcamera\s+mixer\b/.test(s)) return "camera-bridge";
+  if (/\b(?:video|conference|conferencing)\s*bar\b|\ball-in-one\s+video\s+bar\b/.test(s)) return "video-bar";
+  if (/\b(?:ptz|pan[\s-]*tilt[\s-]*zoom|visca)\b/.test(s)) return "ptz-camera";
+  if (/\bwebcam\b|\busb\s+camera\b/.test(s)) return "webcam";
+  if (/\bcamera\b|\bpov\b/.test(s)) return "camera";
+  return "unknown";
+}
+
+/* ------------------------------------------ declared catalogue categories */
+
+type DeclaredCategory = {
+  specClass: SpecClass;
+  controlCategoryScope?: ControlCategoryScope;
+};
+
+const DECLARED_CATEGORIES: Record<string, DeclaredCategory> = {
+  avoip: { specClass: "AVOIP" },
+  hdbaset: { specClass: "HDBASET" },
+  matrix: { specClass: "MATRIX" },
+  distribution: { specClass: "DISTRIBUTION" },
+  switcher: { specClass: "PRESENTATION" },
+  uc: { specClass: "PRESENTATION" },
+  "video wall": { specClass: "VIDEO_WALL" },
+  "video wall processor": { specClass: "VIDEO_WALL" },
+  multiview: { specClass: "MULTIVIEW" },
+  "control processor": { specClass: "CONTROL", controlCategoryScope: "control-processor" },
+  "avoip controller": { specClass: "CONTROL", controlCategoryScope: "avoip-controller" },
+  extender: { specClass: "EXTENDER" },
+  "wireless presentation": { specClass: "WIRELESS_PRESENTATION" },
+  audio: { specClass: "AUDIO" },
+  control: { specClass: "CONTROL", controlCategoryScope: "generic" },
+  camera: { specClass: "CAMERA" },
+};
+
+export function classFromDeclaredCategory(category: string): SpecClass {
+  return DECLARED_CATEGORIES[lower(category)]?.specClass ?? "UNKNOWN";
+}
+
+export function classifyCatalogCategory(
+  category: string,
+  fallbackText: string,
+): { specClass: SpecClass; controlCategoryScope?: ControlCategoryScope } {
+  const declaredCategory = lower(category);
+  const declared = DECLARED_CATEGORIES[declaredCategory];
+  const specClass = declared?.specClass ?? classFromText(fallbackText);
+  if (specClass !== "CONTROL" || !declaredCategory) return { specClass };
+  const controlCategoryScope =
+    declared?.controlCategoryScope ?? "generic";
+  return { specClass, controlCategoryScope };
+}
+
+/* ------------------------------------------------------ spec compatibility */
+
+export const CLASS_COMPATIBILITY: Record<SpecClass, SpecClass[]> = {
+  AVOIP: ["AVOIP"],
+  HDBASET: ["HDBASET", "EXTENDER"],
+  MATRIX: ["MATRIX"],
+  DISTRIBUTION: ["DISTRIBUTION"],
+  // The WyreStorm wireless range (SW-* switchers, APO-* dongles) is classified
+  // PRESENTATION, while wireless competitors (ClickShare, VIA, Solstice...) are
+  // WIRELESS_PRESENTATION - the two must meet or the headline wireless lead
+  // class can never produce a verified spec-engine decision. The compare page
+  // already recommends SW-* for wireless competitors, so this mirrors the
+  // product reality in both directions.
+  WIRELESS_PRESENTATION: ["WIRELESS_PRESENTATION", "PRESENTATION"],
+  PRESENTATION: ["PRESENTATION", "WIRELESS_PRESENTATION"],
+  VIDEO_WALL: ["VIDEO_WALL", "AVOIP", "MULTIVIEW"],
+  MULTIVIEW: ["MULTIVIEW", "VIDEO_WALL"],
+  EXTENDER: ["EXTENDER", "HDBASET"],
+  USB_EXTENSION: ["USB_EXTENSION"],
+  AUDIO: ["AUDIO"],
+  CONTROL: ["CONTROL"],
+  CAMERA: ["CAMERA"],
+  UNKNOWN: [],
+};
+
+const SEGREGATED_CAMERA_ROLES = new Set<SpecRole>(["webcam", "camera-bridge", "video-bar"]);
+
+export function rolesCompatible(
+  competitor: SpecRole,
+  ws: SpecRole,
+): { ok: boolean; note?: string } {
+  if (competitor === "unknown" || ws === "unknown") return { ok: false, note: "Role unverified" };
+  if (competitor === ws) return { ok: true };
+  if (competitor === "transceiver" && (ws === "transmitter" || ws === "receiver")) {
+    return { ok: true, note: "Competitor transceiver maps to a WyreStorm TX + RX pair — quote both directions." };
+  }
+  if ((competitor === "transmitter" || competitor === "receiver") && ws === "transceiver") return { ok: true };
+  if (competitor === "extender-kit" && ws === "transmitter") {
+    return { ok: false, note: "Kit vs single endpoint" };
+  }
+  if (competitor === "switcher" && ws === "matrix") return { ok: true, note: "Matrix architecture covers switcher role" };
+  if (competitor === "camera" && ws === "ptz-camera") {
+    return { ok: true, note: "Fixed/POV camera compared against a PTZ camera path — confirm pan/tilt/zoom, lens and mount requirements." };
+  }
+  if (competitor === "ptz-camera" || ws === "ptz-camera") return { ok: false };
+  if (SEGREGATED_CAMERA_ROLES.has(competitor) || SEGREGATED_CAMERA_ROLES.has(ws)) return { ok: false };
+  return { ok: false };
+}
+
+/* ----------------------------------------------------- endpoint role rules */
+
+export type EndpointRoleEvidence = {
+  role?: unknown;
+  category?: unknown;
+  productClass?: unknown;
+  technology?: unknown;
+  subcategory?: unknown;
+  summary?: unknown;
+};
+
+type EndpointRoleScope = "catalogue" | "profile";
+
+type EndpointRoleContext = {
+  blob: string;
+  identity: string;
+  category: string;
+};
+
+type EndpointRoleRule = {
+  role: CompareEndpointRole;
+  matches: (context: EndpointRoleContext) => boolean;
+};
+
+const CAMERA_IDENTITY_WORDS = /\b(?:camera|ptz|webcam|pov)\b/;
+const CAMERA_CATEGORY_PREFIX = /^camera\b/;
+
+// Each rule is defined once. Catalogue rows carry descriptive prose (summary,
+// technology) that is often noisier than the identity fields of a typed
+// competitor profile, so the two scopes use different evidence and priority
+// order while sharing these predicates.
+const ENDPOINT_ROLE_RULES = {
+  transceiver: {
+    role: "transceiver",
+    matches: ({ blob, identity }) =>
+      /transceiver|encoder\/decoder/.test(blob) || /\btrx\b/.test(blob) || /trx/.test(identity),
+  },
+  matrix: { role: "matrix", matches: ({ blob }) => /matrix/.test(blob) },
+  hub: {
+    role: "receiver",
+    matches: ({ blob }) =>
+      /\bhub\b/.test(blob) && /wireless|conferencing|presentation/.test(blob) && !/peripheral/.test(blob),
+  },
+  switcher: { role: "switcher", matches: ({ blob }) => /switcher|presentation/.test(blob) },
+  transmitter: { role: "transmitter", matches: ({ blob }) => /encoder|transmitter|\btx\b/.test(blob) },
+  receiver: { role: "receiver", matches: ({ blob }) => /decoder|receiver|\brx\b/.test(blob) },
+  "extender-kit": {
+    role: "extender-kit",
+    matches: ({ blob }) => /extender|tx\/rx/.test(blob),
+  },
+  controller: {
+    role: "controller",
+    matches: ({ blob, identity }) =>
+      /controller|control system/.test(blob) || /control/.test(identity),
+  },
+  processor: { role: "processor", matches: ({ blob }) => /processor|multiview|video wall/.test(blob) },
+  camera: {
+    role: "camera",
+    matches: ({ category, identity }) =>
+      CAMERA_CATEGORY_PREFIX.test(category) || CAMERA_IDENTITY_WORDS.test(identity),
+  },
+  accessory: {
+    role: "accessory",
+    matches: ({ blob }) => /accessory|cable|mount|power supply/.test(blob),
+  },
+} satisfies Record<string, EndpointRoleRule>;
+
+type EndpointRoleRuleKey = keyof typeof ENDPOINT_ROLE_RULES;
+
+const ENDPOINT_ROLE_ORDER: Record<EndpointRoleScope, EndpointRoleRuleKey[]> = {
+  catalogue: [
+    "transceiver",
+    "matrix",
+    "hub",
+    "switcher",
+    "transmitter",
+    "receiver",
+    "extender-kit",
+    "controller",
+    "processor",
+    "camera",
+    "accessory",
+  ],
+  profile: [
+    "transceiver",
+    "transmitter",
+    "receiver",
+    "matrix",
+    "switcher",
+    "extender-kit",
+    "controller",
+    "processor",
+    "camera",
+    "accessory",
+  ],
+};
+
+/**
+ * Classify one product into the governed endpoint role vocabulary. Catalogue
+ * rows pass their structured source row; competitor profiles pass their typed
+ * role and product class.
+ */
+export function classifyEndpointRole(
+  evidence: EndpointRoleEvidence,
+  scope: EndpointRoleScope,
+): CompareEndpointRole {
+  const category = lower(evidence.category);
+  const identity =
+    scope === "catalogue"
+      ? lower(evidence.role)
+      : lower([text(evidence.role), text(evidence.productClass)].join(" "));
+  const blob =
+    scope === "catalogue"
+      ? [evidence.category, evidence.role, evidence.technology, evidence.subcategory, evidence.summary]
+          .map(lower)
+          .filter(Boolean)
+          .join(" ")
+      : identity;
+  const context: EndpointRoleContext = { blob, identity, category };
+  for (const key of ENDPOINT_ROLE_ORDER[scope]) {
+    const rule = ENDPOINT_ROLE_RULES[key];
+    if (rule.matches(context)) return rule.role;
+  }
+  return "unknown";
+}

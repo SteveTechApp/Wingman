@@ -12,6 +12,11 @@ import { buildWyrestormCompareProfile } from "./wyrestormCompareProfile";
 import { isBannedNetworkHdSku } from "./networkHdAvoipEquivalence";
 import { getWyreStormCompareLeadBlockReason } from "./wyrestormSkuBusinessStatus";
 import { isProprietaryDtpComparison } from "./compareEligibilityFit";
+import {
+  audioOnlySortRank,
+  isAudioOnlyCompetitorRecord,
+  isAudioOnlyProductRecord,
+} from "./compareAudioOnly";
 
 type AnyRecord = Record<string, any>;
 
@@ -47,6 +52,27 @@ function architectureDecision(
   eligibility: CompareEligibilityResult,
 ): CompareDecisionResult {
   const movedBlockers = unique(base.blockers);
+  const verifyStep =
+    "Confirm the alternative architecture, dependencies, endpoint count, control and infrastructure before quoting.";
+  const requirements = (base.requirements ?? []).map((item) =>
+    item.tier === "necessary" && item.status === "fails"
+      ? {
+          ...item,
+          status: "unknown" as const,
+          evidence: `${item.evidence} Confirm as an architecture alternative; not a blocked direct equivalent.`,
+        }
+      : item,
+  );
+  const necessary = requirements.filter((item) => item.tier === "necessary");
+  const necessaryCoverage = {
+    confirmed: necessary.filter((item) => item.status === "meets" || item.status === "exceeds").length,
+    total: necessary.length,
+    unknown: necessary.filter((item) => item.status === "unknown").length,
+    failed: necessary.filter((item) => item.status === "fails").length,
+  };
+  const evidenceCompleteness = necessary.length
+    ? Math.round((necessaryCoverage.confirmed / necessary.length) * 100)
+    : 0;
 
   return {
     ...base,
@@ -64,12 +90,23 @@ function architectureDecision(
     ]),
     verify: unique([
       ...base.verify,
-      "Confirm the alternative architecture, dependencies, endpoint count, control and infrastructure before quoting.",
+      verifyStep,
     ]),
+    raiseVerdict: unique([
+      ...base.raiseVerdict
+        .slice(0, 3)
+        .map((item) =>
+          item.replace(/^Resolve this blocking difference:\s*/i, "Resolve or explain this difference: "),
+        ),
+      verifyStep,
+    ], 4),
     summary:
       "Credible WyreStorm architecture alternative found; do not position it as a one-box direct replacement.",
     nextAction:
       "Present this as an architecture alternative and confirm the system dependencies before proposal use.",
+    requirements,
+    necessaryCoverage,
+    evidenceCompleteness,
     solutionType: "architecture-alternative",
   };
 }
@@ -128,6 +165,8 @@ export function recoverFalseNoMatchCandidates<T extends AnyRecord>(
   }
 
   const intent = classifyCompareIntent(competitor, inputText);
+  const competitorAudioOnly =
+    isAudioOnlyCompetitorRecord(competitor) || isAudioOnlyCompetitorRecord({ rawText: inputText });
   const competitorText = [
     inputText,
     competitor.sku,
@@ -152,13 +191,13 @@ export function recoverFalseNoMatchCandidates<T extends AnyRecord>(
     if (isBannedNetworkHdSku(rawSku)) continue;
     if (getWyreStormCompareLeadBlockReason(rawSku)) continue;
     if (isProprietaryDtpComparison(competitorText)) {
-      if (!/^(?:EX|RX|TX)-/i.test(rawSku)) continue;
+      if (!/^(?:EX|RX|TX)(?:\d+-|-)/i.test(rawSku)) continue;
       const wantsReceiver = /(?:^|[^a-z0-9])dtp[23]?r(?:\d|\b)|\bdtp[23]?\s*r\b/i.test(competitorText) ||
         (/\breceiver\b/i.test(competitorText) && !/\btransmitter\b/i.test(competitorText));
       const wantsTransmitter = /(?:^|[^a-z0-9])dtp[23]?t(?:\d|\b)|\bdtp[23]?\s*t\b/i.test(competitorText) ||
         (/\btransmitter\b/i.test(competitorText) && !/\breceiver\b/i.test(competitorText));
-      if (wantsReceiver && !/^RX-/i.test(rawSku)) continue;
-      if (wantsTransmitter && !/^TX-/i.test(rawSku)) continue;
+      if (wantsReceiver && !/^RX/i.test(rawSku)) continue;
+      if (wantsTransmitter && !/^TX/i.test(rawSku)) continue;
     }
 
     const eligibility = evaluateProductEligibility({
@@ -213,8 +252,12 @@ export function recoverFalseNoMatchCandidates<T extends AnyRecord>(
   recovered.sort((left, right) => {
     const leftEligibility = left.compareEligibility as CompareEligibilityResult;
     const rightEligibility = right.compareEligibility as CompareEligibilityResult;
+    const audioDelta =
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(left.wyrestorm)) -
+      audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(right.wyrestorm));
 
     return (
+      audioDelta ||
       eligibilityRank(leftEligibility.eligibility) -
         eligibilityRank(rightEligibility.eligibility) ||
       outcomeRank(right.decision?.outcome) -

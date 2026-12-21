@@ -29,6 +29,7 @@ import { isAtlonaOmeExKitProfile } from "./compareProfileSignals";
 import { lookupCompareIntelligence } from "./compareRunLookup";
 import { WYRESTORM_PRODUCTS } from "./compareCuratedCatalog";
 import { productClassFromResolvedDomain } from "./compareMatchNormalisation";
+import { isAudioOnlyCompetitorRecord } from "../../lib/compareAudioOnly";
 
 /*
  * Real WyreStorm catalogue integration.
@@ -143,6 +144,10 @@ export function buildCompetitorProfile(brand: string, sku: string, description: 
     ...(resolvedSpec?.specs?.hdbasetClass === "Class B" ? ["class b"] : []),
   ]);
   const knownProfile = lookupCompareIntelligence(normalizedSku);
+  const audioOnly =
+    resolvedSpec?.audioOnly === true ||
+    resolvedSpec?.domain === "AUDIO_EXTENSION" ||
+    isAudioOnlyCompetitorRecord({ ...(resolvedSpec ?? {}), rawText: description });
 
   return runKnownProfileCompare({
     brand: resolvedSpec?.brand || brand,
@@ -150,15 +155,19 @@ export function buildCompetitorProfile(brand: string, sku: string, description: 
     rawText,
     productClass: ucProduct
       ? productClassFromTags(requestedTags)
-      : resolvedSpec?.technology?.vendorTechnology === "Extron DTP" && resolvedSpec.transport !== "HDBaseT"
-        ? "Extron DTP extender"
-        : productClassFromResolvedDomain(resolvedSpec?.domain) || productClassFromTags(requestedTags),
-    role: resolvedSpec?.domain === "HDBASET" && resolvedSpec?.features?.receiverKit
-      ? "TX/RX extender kit"
-      : resolvedSpec?.domain === "HDBASET" && resolvedSpec?.features?.usbRouting
-        ? "USB extender"
-        : resolvedSpec?.role || roleFromTags(requestedTags),
-    transport: resolvedSpec?.transport || transportFromTags(requestedTags),
+      : audioOnly
+        ? "Audio extender"
+        : resolvedSpec?.technology?.vendorTechnology === "Extron DTP" && resolvedSpec.transport !== "HDBaseT"
+          ? "Extron DTP extender"
+          : productClassFromResolvedDomain(resolvedSpec?.domain) || productClassFromTags(requestedTags),
+    role: audioOnly
+      ? "Extender kit"
+      : resolvedSpec?.domain === "HDBASET" && resolvedSpec?.features?.receiverKit
+        ? "TX/RX extender kit"
+        : resolvedSpec?.domain === "HDBASET" && resolvedSpec?.features?.usbRouting
+          ? "USB extender"
+          : resolvedSpec?.role || roleFromTags(requestedTags),
+    transport: resolvedSpec?.transport || transportFromTags(requestedTags) || (audioOnly ? "Audio over Cat cable" : ""),
     requestedTags,
     videoTags: requestedTags.filter((tag) => ["4k60", "444", "hdr", "10g"].includes(tag)),
     knownProfile,

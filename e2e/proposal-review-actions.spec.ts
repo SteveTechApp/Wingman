@@ -4,14 +4,17 @@ import type { StoredProject } from "../src/wingman2/features/projects/model/proj
 
 const projectStoreKey = "wingman-project-store-v1";
 
-async function startRoom(page: Page, purpose: RegExp) {
+async function startRoom(page: Page, market: string, environment: string) {
   await page.goto("/wingman");
   await page.getByRole("link", { name: /Build a Room/i }).click();
-  const choice = page.getByRole("button", { name: purpose });
   const startNew = page.getByRole("button", { name: "Start new project", exact: true });
-  await expect(startNew.or(choice).first()).toBeVisible();
+  const startTemplate = page.getByRole("button", { name: "Start from a template" });
+  await expect(startNew.or(startTemplate).first()).toBeVisible();
   if (await startNew.isVisible()) await startNew.click();
-  await choice.click();
+  await startTemplate.click();
+  await page.getByTestId(market).click();
+  await page.getByTestId(environment).click();
+  await page.getByRole("button", { name: "Answer room questions", exact: true }).click();
 }
 
 async function saveProposal(page: Page) {
@@ -30,14 +33,14 @@ async function saveProposal(page: Page) {
 test("reopens both room drafts from Home and expands their open checks", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("wingman-ui-mode-v1", "guided"));
 
-  await startRoom(page, /Hold small meetings/);
+  await startRoom(page, "discovery-market-corporate", "discovery-environment-huddle");
   await page.getByRole("button", { name: "Their own laptop", exact: true }).click();
   await page.getByRole("button", { name: "One shared screen", exact: true }).click();
   await page.getByRole("textbox", { name: "Equipment to keep" }).fill("Existing display");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   const meetingId = await saveProposal(page);
 
-  await startRoom(page, /Show sports and other content in a bar/);
+  await startRoom(page, "discovery-market-hospitality", "discovery-environment-sports");
   await page.getByRole("button", { name: /Zoned TVs for matches/ }).click();
   await page.getByRole("button", { name: /Menu boards and digital signage/ }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();

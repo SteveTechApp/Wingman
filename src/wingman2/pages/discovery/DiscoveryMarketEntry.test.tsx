@@ -261,6 +261,8 @@ describe("Discovery entry mode resolution", () => {
   it("uses room questions first for a fresh simplified room or fresh guided interview", () => {
     expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: true, freshInterviewRoom: false, templateEntry: true }))
       .toBe("room-questions-first");
+    expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: true, freshInterviewRoom: false, templateEntry: true, startChoice: "template" }))
+      .toBe("template-first");
     expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: false, freshInterviewRoom: true, templateEntry: false }))
       .toBe("room-questions-first");
   });

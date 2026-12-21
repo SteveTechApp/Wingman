@@ -38,6 +38,30 @@ describe("compare review regressions", () => {
     expect(result.competitor.proprietaryTransport).toBeUndefined();
   });
 
+  it("treats CYP AVX, SY HX and AMX DXLink as similar technologies with HDBaseT", async () => {
+    const cyp = await compareCompetitor("CYP AVX-101C-KIT", "CYP", 5);
+    expect(cyp.competitor.proprietaryTransport).toBe("hdbaset-like");
+    expect(cyp.matches.length).toBeGreaterThan(0);
+    expect(cyp.matches.every((match) => match.matchReasons.some((reason) => /Similar transport: CYP AVX behaves like HDBaseT/.test(reason)))).toBe(true);
+    expect(cyp.matches.every((match) => /CYP AVX is similar to HDBaseT/.test(match.cautions.join(" ")))).toBe(true);
+
+    const sy = await compareCompetitor("SY XCALIBUR-11U", "SY Electronics", 5);
+    expect(sy.competitor.proprietaryTransport).toBe("hdbaset-like");
+    expect(sy.matches.length).toBeGreaterThan(0);
+    expect(sy.matches.every((match) => match.matchReasons.some((reason) => /Similar transport: SY HX behaves like HDBaseT/.test(reason)))).toBe(true);
+
+    const amx = await compareCompetitor("AMX DVX-2265-4K", "AMX", 5);
+    expect(amx.competitor.proprietaryTransport).toBe("hdbaset-like");
+    expect(amx.matches.length).toBeGreaterThan(0);
+    expect(amx.matches.every((match) => /AMX DXLink is similar to HDBaseT/.test(match.cautions.join(" ")))).toBe(true);
+  });
+
+  it("keeps documented HDBaseT-compatible Extron DTP matrices native", async () => {
+    const result = await compareCompetitor("DTP CROSSPOINT 84", "Extron", 5);
+    expect(result.competitor.proprietaryTransport).toBeUndefined();
+    expect(result.competitor.technologyClass).toBe("HDBASET");
+  });
+
   it("classifies the complete EX-100-KVM-H2 set as an extender kit, not a receiver", async () => {
     const rows = JSON.parse(
       await fs.readFile(path.join(repoRoot, "data", "wingman-canonical-product-store.json"), "utf8"),

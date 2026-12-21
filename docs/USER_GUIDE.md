@@ -101,15 +101,17 @@ from the review step in Simplified or Expert view.
 Open **Build a Room** in Simplified view or **Virtual Site Survey** in Expert
 view. Record what the room needs to do, then use the brief to select a design.
 
-In Simplified view, a new room starts with two entry paths:
+In Simplified view, a new room starts with two clear entry paths:
 
-- **What should people be able to do in this room?** offers short purpose-first
-  walks for small meeting rooms and sports bars.
-- **Browse other rooms** opens the room-questions-first picker. Choose
-  **Start with room questions** for a blank interview, or **Browse room
-  templates** to search by purpose or browse by market. A template preview
-  shows **Use this template** to open its equipment schedule and **Answer room
-  questions** to carry the reference design into the guided interview.
+- **Start from a template** opens the template picker. Search by room or
+  purpose, or browse by market to preview the closest room template. The
+  preview shows what the template covers, what to confirm with the customer,
+  and example connections. **Answer room questions** starts the room interview
+  from that design. **Use this template** opens its equipment schedule in the
+  template workspace, ready to adapt.
+- **Start with the guided wizard** opens a blank room interview. Answer short
+  questions about what the room must do; Wingman builds the design and
+  recommendations as you go.
 
 Select **See recommended setup** when the room is ready to review, then
 **Build AV proposal draft**. Site and technical checks carry forward for
@@ -117,15 +119,6 @@ confirmation before issue. From Home, select the project marked **Open
 proposal draft** to reopen it.
 
 The brief asks facts a customer can answer without AV vocabulary:
-
-- **Start with room questions** is the primary start. It opens a blank room
-  interview when the room purpose or template is still unclear.
-- **Browse room templates** opens the room picker. **Search by room or
-  purpose** or browse by market to preview the closest room template. The
-  preview shows what the template covers, what to confirm with the customer,
-  and example connections. **Answer room questions** starts the room interview
-  from that design. **Use this template** opens its equipment schedule in the
-  template workspace, ready to adapt.
 
 The room interview asks short, plain-language questions: what the room has to
 do, what devices and feeds must connect, what people see and hear, how they

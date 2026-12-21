@@ -77,7 +77,7 @@ describe("source PDF importer chart compatibility data", () => {
 
   it("replaces stale chart tags and references with current rule output", () => {
     const record = {
-      sku: "MXV-0808-H2A",
+      sku: "MXV-0808-H2A-V3",
       tags: [
         "Keep",
         "Receiver compatibility",
@@ -95,7 +95,7 @@ describe("source PDF importer chart compatibility data", () => {
         },
         {
           sourceDocumentId: "switcher-receiver-compatibility-2026",
-          sourceSku: "MXV-0808-H2A",
+          sourceSku: "MXV-0808-H2A-V3",
           compatibleSkus: ["OLD-SKU"],
           note: "Stale chart reference.",
           role: "source",
@@ -121,12 +121,42 @@ describe("source PDF importer chart compatibility data", () => {
       {
         sourceDocumentId: "switcher-receiver-compatibility-2026",
         sourcePage: 3,
-        sourceSku: "MXV-0808-H2A",
+        sourceSku: "MXV-0808-H2A-V3",
         compatibleSkus: ["RXV-35-4K"],
         note: "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
         role: "source",
       },
     ]);
+  });
+
+  it("applies the chart rules to real MXV H2A variants and the chart-listed SW/TX options", () => {
+    const skus = [
+      "MXV-0404-H2A-KIT-V2",
+      "MXV-0606-H2A-70",
+      "MXV-0808-H2A-V3",
+      "MXV-0808-H2A-70-V2",
+      "SW-130-TX-UK",
+      "SW-510-TX",
+      "TX-70-4K",
+      "RXV-35-4K",
+      "RXV-70-4K-G2",
+    ];
+    const records = skus.map((sku) => ({ sku }));
+    const enriched = enrichRecords({ records }, []).productDb.records;
+    const tagsFor = (sku) => enriched.find((record) => record.sku === sku)?.tags ?? [];
+
+    expect(tagsFor("MXV-0404-H2A-KIT-V2")).toContain("Compatible receivers: RXV-35-4K");
+    expect(tagsFor("MXV-0606-H2A-70")).toContain("Compatible receivers: RXV-70-4K-G2");
+    expect(tagsFor("MXV-0808-H2A-V3")).toContain("Compatible receivers: RXV-35-4K");
+    expect(tagsFor("MXV-0808-H2A-70-V2")).toContain("Compatible receivers: RXV-70-4K-G2");
+    expect(tagsFor("SW-130-TX-UK")).toContain("Compatible receivers: RX-700, RX-70-4K, TX-H2X-HDBT, SW-515-RX");
+    expect(tagsFor("SW-510-TX")).toContain("Compatible receivers: SW-515-RX, RX-700, TX-H2X-HDBT");
+    expect(tagsFor("TX-70-4K")).toContain("Compatible receivers: RX-70-4K, TX-H2X-HDBT");
+    expect(tagsFor("RXV-35-4K")).toContain("Compatible with MXV-0404-H2A-KIT-V2");
+    expect(tagsFor("RXV-35-4K")).toContain("Compatible with MXV-0808-H2A-V3");
+    expect(tagsFor("RXV-35-4K")).not.toContain("Compatible with MXV-0808-H2A");
+    expect(tagsFor("RXV-70-4K-G2")).toContain("Compatible with MXV-0606-H2A-70");
+    expect(tagsFor("RXV-70-4K-G2")).toContain("Compatible with MXV-0808-H2A-70-V2");
   });
 
   it("removes stale chart data when no rule matches and preserves the object source", () => {

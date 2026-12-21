@@ -12,6 +12,7 @@ const VERDICT_LABEL: Record<FieldVerdict["verdict"], string> = {
   match: "MATCH",
   exceeds: "WYRESTORM WINS",
   gap: "GAP",
+  similar: "SIMILAR TECHNOLOGY",
   unverified: "UNVERIFIED",
 };
 

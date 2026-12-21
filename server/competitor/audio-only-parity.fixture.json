@@ -1,0 +1,200 @@
+{
+  "wordingCases": [
+    {
+      "name": "mixed AV extender wording",
+      "kind": "extender",
+      "input": "4K HDMI Video and Audio Extender",
+      "expected": false
+    },
+    {
+      "name": "mixed AV extender with functional audio-only output",
+      "kind": "extender",
+      "input": "4K60 Video and Audio Extender with Audio-Only Output",
+      "expected": false
+    },
+    {
+      "name": "functional audio-only output mode",
+      "kind": "extender",
+      "input": "HDMI extender with audio-only output mode",
+      "expected": false
+    },
+    {
+      "name": "audio extender mode feature",
+      "kind": "extender",
+      "input": "HDMI extender with audio extender mode",
+      "expected": false
+    },
+    {
+      "name": "negated audio-only extender prefix",
+      "kind": "extender",
+      "input": "No audio-only extender in this package",
+      "expected": false
+    },
+    {
+      "name": "negated audio extender prefix",
+      "kind": "extender",
+      "input": "No audio extender in this package",
+      "expected": false
+    },
+    {
+      "name": "negated audio extender suffix",
+      "kind": "extender",
+      "input": "Audio extender not included",
+      "expected": false
+    },
+    {
+      "name": "optional audio extender suffix",
+      "kind": "extender",
+      "input": "Audio extender optional",
+      "expected": false
+    },
+    {
+      "name": "related separate audio extender range",
+      "kind": "extender",
+      "input": "See our separate audio extender range",
+      "expected": false
+    },
+    {
+      "name": "related third-party audio-only extender",
+      "kind": "extender",
+      "input": "Compatible with third-party audio-only extender kit",
+      "expected": false
+    },
+    {
+      "name": "positive audio-only eARC extender kit",
+      "kind": "extender",
+      "input": "Audio-only eARC extender kit",
+      "expected": true
+    },
+    {
+      "name": "positive audio extender product phrase",
+      "kind": "extender",
+      "input": "eARC audio extender over HDBaseT",
+      "expected": true
+    },
+    {
+      "name": "structured technology code",
+      "kind": "technology",
+      "input": "AUDIO_EXTENSION",
+      "expected": true
+    },
+    {
+      "name": "unrelated technology code",
+      "kind": "technology",
+      "input": "EXTENDER",
+      "expected": false
+    },
+    {
+      "name": "structured audio-only resolution",
+      "kind": "resolution",
+      "input": "audio-only",
+      "expected": true
+    },
+    {
+      "name": "video resolution",
+      "kind": "resolution",
+      "input": "4K60",
+      "expected": false
+    }
+  ],
+  "structuredCases": [
+    {
+      "name": "technology code",
+      "record": { "technologyType": "AUDIO_EXTENSION" },
+      "productAudioOnly": true,
+      "competitorAudioOnly": true
+    },
+    {
+      "name": "domain audio extension",
+      "record": { "domain": "AUDIO_EXTENSION", "title": "XTND Audio (300)", "role": "extender kit" },
+      "productAudioOnly": true,
+      "competitorAudioOnly": true
+    },
+    {
+      "name": "resolution audio-only",
+      "record": { "video": { "maxResolution": "audio-only" } },
+      "productAudioOnly": true,
+      "competitorAudioOnly": true
+    },
+    {
+      "name": "technical profile video maxResolution audio-only",
+      "record": { "technicalProfile": { "video": { "maxResolution": "audio-only" } } },
+      "productAudioOnly": true,
+      "competitorAudioOnly": true
+    },
+    {
+      "name": "explicit audioOnly flag",
+      "record": { "audioOnly": true },
+      "productAudioOnly": true,
+      "competitorAudioOnly": true
+    },
+    {
+      "name": "nested product record",
+      "record": { "product": { "technologyType": "AUDIO_EXTENSION" } },
+      "productAudioOnly": true,
+      "competitorAudioOnly": true
+    },
+    {
+      "name": "mixed structured record",
+      "record": {
+        "name": "4K HDMI Video and Audio Extender",
+        "summary": "HDMI video extender with audio-only extraction",
+        "technicalProfile": { "video": { "maxResolution": "4K60" } }
+      },
+      "productAudioOnly": false,
+      "competitorAudioOnly": false
+    },
+    {
+      "name": "related wording in structured record",
+      "record": {
+        "name": "HDMI extender",
+        "description": "See our separate audio extender range",
+        "video": { "maxResolution": "4K60" }
+      },
+      "productAudioOnly": false,
+      "competitorAudioOnly": false
+    },
+    {
+      "name": "negated wording in structured record",
+      "record": {
+        "name": "HDMI extender",
+        "summary": "Audio extender not included",
+        "video": { "maxResolution": "4K60" }
+      },
+      "productAudioOnly": false,
+      "competitorAudioOnly": false
+    }
+  ],
+  "profileCases": [
+    {
+      "name": "competitor audio extension profile",
+      "side": "competitor",
+      "record": { "domain": "AUDIO_EXTENSION", "title": "XTND Audio (300)", "role": "extender kit" },
+      "expected": true
+    },
+    {
+      "name": "competitor mixed video profile",
+      "side": "competitor",
+      "record": {
+        "title": "4K HDMI Video and Audio Extender",
+        "domain": "HDBASET",
+        "role": "extender kit",
+        "transport": "HDMI",
+        "maxResolution": "4K60"
+      },
+      "expected": false
+    },
+    {
+      "name": "WyreStorm audio-only resolution profile",
+      "side": "wyrestorm",
+      "record": { "name": "eARC Link Kit", "maxResolution": "audio-only" },
+      "expected": true
+    },
+    {
+      "name": "WyreStorm mixed video profile",
+      "side": "wyrestorm",
+      "record": { "name": "4K HDMI Extender Kit", "maxResolution": "4K60" },
+      "expected": false
+    }
+  ]
+}

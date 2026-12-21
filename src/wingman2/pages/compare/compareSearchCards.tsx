@@ -561,6 +561,11 @@ export function BestCandidateCard({
   const askCustomer = salesAskCustomer(competitor, candidate);
   const status = compareReportedStatus(candidate, competitor);
   const statusMeta = compareReportedStatusMeta(status);
+  const architectureAlternative = candidate.verdict === "ARCHITECTURE ALTERNATIVE" || candidate.solutionType === "architecture-alternative";
+  const resultHeading = architectureAlternative ? "Architecture alternative" : statusMeta.heading;
+  const resultGuidance = architectureAlternative
+    ? candidate.outcomeLabel || "Credible WyreStorm architecture alternative found; do not position it as a one-box direct replacement."
+    : statusMeta.guidance;
   const quoteChecks = compactCompareQuoteChecks(competitor, candidate, status);
   const conciseReason =
     commercializeCompareCopy(
@@ -577,8 +582,8 @@ export function BestCandidateCard({
 
       <header className="compare-compact-result__headline">
         <div>
-          <h2 className="wm-ui-title">{statusMeta.heading}</h2>
-          <p className="wm-ui-copy">{statusMeta.guidance}</p>
+          <h2 className="wm-ui-title">{resultHeading}</h2>
+          <p className="wm-ui-copy">{resultGuidance}</p>
         </div>
       </header>
 

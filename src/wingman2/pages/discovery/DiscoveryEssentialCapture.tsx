@@ -13,7 +13,6 @@ import { appendTranscriptNote, VoiceRequestCapture } from "../../components/Voic
 import { HDMI_WITH_USB_HOST, USB_C_MST } from "../../lib/discoveryLaptopConnections";
 import { RoomDimensionsFields, roomDimensionsSummary } from "./RoomDimensionsFields";
 import { DiscoverySiteConditions } from "./DiscoverySiteConditions";
-import { CarriedRoomAnswers } from "../../components/CarriedRoomFacts";
 import { RoomDecisionReading } from "../../components/RoomDecisionReading";
 import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
 import { applyExactQuantity, operationalQuestion, updateOperationalAnswer } from "./operationalDiscovery";
@@ -23,22 +22,31 @@ import { DiscoveryRoomGuidePanel } from "./DiscoveryRoomGuidePanel";
 import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
 import { applyDiscoverySourceRows, DiscoveryInputQuestion } from "./DiscoveryInputQuestion";
 
-const surveySections = [
+const surveySections: ReadonlyArray<{ id: string; title: string; questions: readonly string[] }> = [
   { id: "purpose", title: "Room purpose", questions: ["opportunity", "scale"] },
   { id: "inputs", title: "What connects", questions: ["source-device-workflows", "sources", "byod-connection-points", "wireless-presentation-operation"] },
-  { id: "screens", title: "What people see", questions: [DISPLAY_ROLES_QUESTION, "primary-display", "repeater-displays", "displays", "video-wall-technology", "video-wall-purpose", "display-behaviour", "signal-standard"] },
-  { id: "sound", title: "Sound, calls & streaming", questions: ["audio", "uc-purpose", "uc-platform", "stream-feed", "stream-audience", "usb"] },
-  { id: "control", title: "Room controls", questions: ["control"] },
-  { id: "site", title: "Room & site", questions: ["locations-connections", "site-survey", "network-path", "avoip-profile"] },
+  { id: "screens", title: "What people see", questions: [DISPLAY_ROLES_QUESTION, "primary-display", "repeater-displays", "displays", "display-behaviour", "video-wall-technology", "video-wall-purpose", "multiview-destination", "multiview-operation", "signal-standard"] },
+  { id: "calls", title: "Calls & streaming", questions: [
+    "uc-purpose", "uc-platform", "mtr-av-integration", "stream-feed", "stream-audience",
+    "uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-bridge-views", "uc-camera-routing",
+    "usb", "usb-kvm-operation", "usb-touch-operation", "usb-peripheral-operation",
+    "uc-microphones", "uc-microphone-count", "uc-microphone-connection",
+  ] },
+  { id: "sound", title: "Sound & acoustics", questions: ["audio", "audio-route", "uc-audio-processing", "audio-zones", "audio-programme", "room-acoustics"] },
+  { id: "control", title: "Room controls", questions: ["control", "control-operation", "remote-management"] },
+  { id: "site", title: "Room & site", questions: ["locations-connections", "site-survey", "network-path", "avoip-profile", "commissioning"] },
 ];
 
-const roomFollowUps: Record<string, readonly string[]> = {
-  "display-behaviour": ["multiview-destination", "multiview-operation"],
-  "stream-audience": ["uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-routing", "uc-microphones", "audio-route", "audio-zones", "audio-programme"],
-  usb: ["usb-kvm-operation"],
-  control: ["control-operation", "remote-management"],
-  "avoip-profile": ["commissioning"],
-};
+function fallbackSurveySection(question: DiscoveryQuestion): string {
+  const id = question.id;
+  if (id === "sources" || id.startsWith("source-") || id === "byod-connection-points" || id === "wireless-presentation-operation") return "inputs";
+  if (id.startsWith("uc-") || id === "usb" || id.startsWith("usb-")) return "calls";
+  if (id === "audio" || id.startsWith("audio-") || id === "room-acoustics") return "sound";
+  if (id === "control" || id.startsWith("control-") || id.startsWith("remote-")) return "control";
+  if (["locations-connections", "site-survey", "network-path", "avoip-profile", "commissioning"].includes(id) || question.section === "About the space") return "site";
+  if (/^(display|signal-standard|video-wall|multiview)/.test(id)) return "screens";
+  return "purpose";
+}
 
 const screenLayoutQuestions = ["primary-display", "repeater-displays"];
 const venueSources = ["broadcast-tv-feeds", "signage-media-players"];
@@ -46,7 +54,7 @@ const incomingSourceTypes = incomingSourceDeviceTypes;
 
 const plainQuestions: Record<string, string> = {
   opportunity: "What will people use this room for?",
-  scale: "Which areas need AV?",
+  scale: "How many rooms or areas will this AV cover?",
   "source-device-workflows": "What will send picture or sound into the room?",
   sources: "About how many sources will the room need?",
   "byod-connection-points": "How should people connect their own laptops?",
@@ -55,7 +63,7 @@ const plainQuestions: Record<string, string> = {
   displays: "How many separate video feeds do the screens need?",
   "display-behaviour": "What should the screens show?",
   "signal-standard": "How sharp does the picture need to be?",
-  "uc-purpose": "Will people make video calls, record or stream live?",
+  "uc-purpose": "Will people make video calls, record or stream from this room?",
   "stream-feed": "What should viewers see and hear on the live stream?",
   "stream-audience": "Where will people watch the live stream?",
   "locations-connections": "Where will people plug in, and where will fixed equipment go?",
@@ -117,7 +125,6 @@ type Props = {
   onReviewDrawings?: () => void;
   onContinue: () => void;
   onDetails: () => void;
-  onRoomType?: () => void;
   roomLayout?: ReactNode;
   savedMessage?: string;
   roomGuide?: DiscoveryRoomGuide;
@@ -146,27 +153,49 @@ export function DiscoveryEssentialCapture(props: Props) {
     || requiresDiscoveryVideoNetwork(props.answers)
     || ["corporate-av-vlan", "dedicated-av-lan"].includes(String(props.answers["network-path"]))
     || Boolean(props.answers["avoip-profile"]);
-  const sections = surveySections.map(section => ({
+  const namedRoom = Boolean(getDiscoveryEnvironment(String(props.answers.market ?? ""), String(props.answers.environment ?? "")));
+  const purposeRow = questionsById.get("opportunity");
+  const roomPurposeAlreadyDefined = namedRoom && Boolean(purposeRow && selectedValues(purposeRow, props.answers).some(isKnownAnswer));
+  const visibleRows = new Map<string, DiscoveryQuestion>();
+  for (const row of props.questions) {
+    const id = row.id;
+    if ((id === "opportunity" && roomPurposeAlreadyDefined)
+      || (id === "scale" && inferredScale && !editScale)
+      || (id === "sources" && listedSourceCount !== undefined)
+      || (!showScreenLayout && screenLayoutQuestions.includes(id))
+      || (id === "displays" && displayFeeds)
+      || (id === "avoip-profile" && !videoNetworkInScope)) continue;
+    if (distributedDisplays && id === "displays") {
+      visibleRows.set(id, {
+        ...row,
+        contextualCopy: true as const,
+        question: row.contextualCopy ? row.question : "How many video feeds do the screens need?",
+        prompt: row.contextualCopy ? row.prompt : "Count the feeds going to screens, projectors and video wall processors across all areas.",
+        options: row.options.map(({ value, label }) => ({ value, label })),
+      });
+    } else {
+      visibleRows.set(id, operationalQuestion(row));
+    }
+  }
+  // The section list is the logical walk order. Any visible question not named
+  // in it is still placed by topic below, so a new follow-up can never be
+  // silently dropped from the simplified survey.
+  const groupedSections = surveySections.map(section => ({
     ...section,
-    rows: section.questions.flatMap(id => [id, ...(roomFollowUps[id] ?? []).filter(followUp => props.roomGuide?.questions[followUp])]).flatMap(id => {
-      const row = questionsById.get(id);
-      if (!row || (id === "scale" && inferredScale && !editScale)
-        || (id === "sources" && listedSourceCount !== undefined)
-        || (!showScreenLayout && screenLayoutQuestions.includes(id))
-        || (id === "displays" && displayFeeds)
-        || (id === "avoip-profile" && !videoNetworkInScope)) return [];
-      if (distributedDisplays && id === "displays") {
-        return [{
-          ...row,
-          contextualCopy: true as const,
-          question: row.contextualCopy ? row.question : "How many video feeds do the screens need?",
-          prompt: row.contextualCopy ? row.prompt : "Count the feeds going to screens, projectors and video wall processors across all areas.",
-          options: row.options.map(({ value, label }) => ({ value, label })),
-        }];
-      }
-      return [operationalQuestion(row)];
+    rows: section.questions.flatMap(id => {
+      const row = visibleRows.get(id);
+      return row ? [row] : [];
     }),
-  })).filter(section => section.rows.length > 0);
+  }));
+  const placed = new Set(groupedSections.flatMap(section => section.rows.map(row => row.id)));
+  for (const row of props.questions) {
+    const visibleRow = visibleRows.get(row.id);
+    if (!visibleRow || placed.has(row.id)) continue;
+    const target = groupedSections.find(section => section.id === fallbackSurveySection(visibleRow)) ?? groupedSections[0];
+    target.rows.push(visibleRow);
+    placed.add(row.id);
+  }
+  const sections = groupedSections.filter(section => section.rows.length > 0);
   const questions = sections.flatMap(section => section.rows);
   const [questionId, setQuestionId] = useState(() => {
     const environment = getDiscoveryEnvironment(String(props.answers.market ?? ""), String(props.answers.environment ?? ""));
@@ -411,17 +440,9 @@ export function DiscoveryEssentialCapture(props: Props) {
               </h2>
               {(!guidance || question.contextualCopy) && <p className="wm-room-wizard-intro">{questionPrompt(question)}</p>}
               {guidance && <p className="wm-ui-copy" data-testid="discovery-room-question-guidance">{guidance.typical}</p>}
-              {question.id === "opportunity" && <CarriedRoomAnswers answers={props.answers} decision={roomDecision}
-                onAnswerChange={(id, value) => {
-                  props.onAnswersChange(previous => ({ ...previous, [id]: value }));
-                  props.onChanged("opportunity");
-                }} />}
               {!showSourceRows && question.id !== "usb" && question.selectionMode === "multiple" && <p className="wm-room-wizard-intro">Choose all that apply.</p>}
             </div>
           </header>
-          {question.id === "opportunity" && props.onRoomType && (
-            <button type="button" className="wm-ui-button wm-ui-button-secondary justify-self-start" onClick={props.onRoomType}>Choose a room type</button>
-          )}
           {question.id === "displays" && distributedDisplays && <DiscoveryExactQuantity
             key={exactDisplayCount} value={exactDisplayCount} label="Exact number of video feeds"
             min={minimumDisplayCount} onApply={applyDisplayCount} />}
@@ -579,7 +600,7 @@ function questionPrompt(question: DiscoveryQuestion): string {
   if (question.contextualCopy) return question.prompt;
   switch (question.id) {
     case "opportunity": return "Choose the closest match for what people need to do.";
-    case "scale": return "Choose which part of the site the AV will serve. Add actual dimensions in Room & site.";
+    case "scale": return "Choose the scope across one room or several areas. Add the exact size and people in Room & site.";
     case "source-device-workflows": return "Include fixed room equipment, devices people bring and video from elsewhere.";
     case "sources": return "Count the devices or feeds that can send a picture.";
     case "byod-connection-points": return "Choose how people will connect a laptop they bring.";

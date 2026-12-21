@@ -29,7 +29,7 @@ import { deriveDiscoveryRoomDecision } from "./discoveryBriefBuilder";
 import { RoomDimensionsFields, roomDimensionsSummary } from "./RoomDimensionsFields";
 import { appendTranscriptNote, VoiceRequestCapture } from "../../components/VoiceRequestCapture";
 import { DiscoverySurveySpaces } from "./DiscoverySurveySpaces";
-import { getFullDiscoveryOptions } from "./discoveryQuestions";
+import { getFullDiscoveryOptions, isLegacyHiddenQuestion } from "./discoveryQuestions";
 import { getExpertSurveySections, type ExpertSurveySectionId } from "./expertDiscoverySurvey";
 
 
@@ -230,7 +230,8 @@ export function DiscoveryExpertBuilder(props: Props) {
   if (props.followUp) {
     const contextFollowUp = props.initialQuestionId === "opportunity" && props.roomContext;
     const coverageFollowUp = props.initialQuestionId === "scale";
-    const question = questions.find(({ id }) => id === (coverageFollowUp ? "site-survey" : props.initialQuestionId));
+    const requestedQuestion = questions.find(({ id }) => id === (coverageFollowUp ? "site-survey" : props.initialQuestionId));
+    const question = requestedQuestion && !isLegacyHiddenQuestion(requestedQuestion.id) ? requestedQuestion : undefined;
     const available = Boolean(contextFollowUp || question);
     return <section id="discovery-follow-up" ref={followUpPanel} tabIndex={-1} className="wm-room-wizard mx-auto max-w-5xl"
       aria-label="Discovery follow-up" data-testid="discovery-follow-up">

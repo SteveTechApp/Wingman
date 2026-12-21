@@ -34,6 +34,7 @@ import { classifyCompetitorCompareDecision } from "../lib/competitorCompareDecis
 import { isWyreStormSkuCompareLeadAllowed } from "../lib/wyrestormSkuBusinessStatus";
 import type { RigorousCompareResult, RigorousMatch } from "../lib/rigorousCompare";
 import { applyCompareEligibilityRanking } from "../lib/compareEligibilityEngine";
+import { audioOnlySortRank, isAudioOnlyCompetitorRecord, isAudioOnlyProductRecord } from "../lib/compareAudioOnly";
 import {
   mergeApprovedLedgerDecisions,
   readCompetitorMatchDecisionLedger,
@@ -491,8 +492,10 @@ function ComparePageNew() {
       return rankedWithDecisions;
     }
 
+    const competitorAudioOnly = isAudioOnlyCompetitorRecord(competitorForClassification) || isAudioOnlyCompetitorRecord({ rawText: inputText });
     const guardedFallbacks = classifiedLegacyMatches
       .filter((match) => match.decision.outcome !== "NO MATCH" && match.heuristicScore >= 55)
+      .sort((a, b) => audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(a.wyrestorm)) - audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(b.wyrestorm)) || b.heuristicScore - a.heuristicScore)
       .slice(0, 5);
 
     return guardedFallbacks.length > 0

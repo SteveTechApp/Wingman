@@ -40,7 +40,7 @@ const discoveryAnswers: Record<string, string> = {
 };
 
 async function enterEssentialCapture(page: Page) {
-  const startBlank = page.getByTestId("discovery-start-blank-design");
+  const startBlank = page.getByRole("button", { name: "Start with the guided wizard" });
   if (await startBlank.isVisible({ timeout: 1_500 }).catch(() => false)) {
     await startBlank.click();
   }

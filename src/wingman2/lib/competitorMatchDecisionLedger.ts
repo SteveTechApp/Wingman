@@ -20,6 +20,7 @@ export type CompareEndpointRole =
   | "extender-kit"
   | "processor"
   | "controller"
+  | "camera"
   | "accessory"
   | "unknown";
 
@@ -27,6 +28,7 @@ export type CompareTransportClass =
   | "hdmi"
   | "hdbaset"
   | "dtp"
+  | "hdbaset-like"
   | "avoip-1g"
   | "avoip-10g"
   | "usb"

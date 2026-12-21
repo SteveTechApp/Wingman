@@ -20007,8 +20007,8 @@
     },
     "aliases": [],
     "knownLimitations": "Not standalone: requires MaxColor encoders decoders a managed switch and system control.",
-    "closestWyrestormArchitecture": "NetworkHD multiview processing",
-    "closestWyrestormSkuOrFamily": "NHD-150-RX / NHD-600-TRX architecture",
+    "closestWyrestormArchitecture": "HDMI video-wall processor architecture alternative",
+    "closestWyrestormSkuOrFamily": "SW-0206-VW / SW-0204-VW",
     "notes": "Manufacturer specifies up to four 4K60 or lower source streams tiled into a single view, or rotation and redistribution of one source.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -27252,12 +27252,12 @@
     "subcategory": "PTZ Camera",
     "status": "approved",
     "approvalStatus": "approved",
-    "sourceTier": "sku-seed",
-    "summary": "Sony 4K IP PTZ camera with NDI|HX capability, 20x optical zoom (80x total), simultaneous 3G-SDI/HDMI/IP output, and 340° pan range.",
-    "sourceUrl": "https://pro.sony/ue_US/press/ndi-capability",
-    "evidenceSource": "https://pro.sony/ue_US/press/ndi-capability",
-    "lastReviewed": "2026-12-14",
-    "reviewer": "Codex manufacturer-source review",
+    "sourceTier": "official-product-page",
+    "summary": "Sony 4K30P IP PTZ camera with 20x optical zoom (30x in 4K / 40x HD with Clear Image Zoom, up to 80x HD with Tele Convert), optional NDI|HX license, 3G-SDI/HDMI/IP outputs, and PoE+ or DC power.",
+    "sourceUrl": "https://pro.sony/en_GB/products/ptz-network-cameras/brc-x400",
+    "evidenceSource": "https://pro.sony/en_GB/products/ptz-network-cameras/brc-x400",
+    "lastReviewed": "2026-12-21",
+    "reviewer": "Wingman evidence review",
     "confidence": "high",
     "role": "camera",
     "transport": "",
@@ -27275,7 +27275,7 @@
         "count": 1
       },
       {
-        "type": "IP (Ethernet, NDI|HX)",
+        "type": "IP (Ethernet, optional NDI|HX license)",
         "count": 1
       }
     ],
@@ -27287,15 +27287,15 @@
       "Embedded Audio"
     ],
     "features": [
-      "8.3MP CMOS sensor",
-      "20x optical / 80x total zoom (30x in 4K)",
-      "NDI|HX capability",
-      "340° pan / 110° tilt",
-      "PoE+ or DC power",
+      "1/2.5-type Exmor R CMOS sensor (approx. 8.5M effective pixels)",
+      "20x optical zoom; 30x in 4K / 40x HD with Clear Image Zoom; up to 80x HD with Tele Convert",
+      "Optional NDI|HX license",
+      "Pan ±170°, tilt +90/-20°",
+      "PoE+ (IEEE802.3at) or DC 12V",
       "Genlock, tally lamp"
     ],
     "video": {
-      "maxResolution": "4K60 (3840x2160)"
+      "maxResolution": "4K30 (3840x2160) via HDMI/IP / 1080p59.94"
     },
     "matrixOutputs": 1,
     "routedOutputs": 1,
@@ -27303,22 +27303,26 @@
     "specs": {
       "camera": {
         "opticalZoom": "20x",
-        "sensorMP": 8.3,
+        "sensor": "1/2.5-type Exmor R CMOS",
+        "sensorMP": 8.5,
         "minLux": 1.6
       },
       "video": {
-        "maxResolution": "3840x2160@60fps"
+        "maxResolution": "3840x2160@29.97fps (HDMI/IP); 1080p59.94 max via 3G-SDI"
       },
       "mechanical": {
-        "pan": "340deg",
-        "tilt": "110deg"
+        "pan": "±170deg",
+        "tilt": "+90/-20deg"
+      },
+      "power": {
+        "poe": "802.3at"
       }
     },
     "aliases": [],
-    "knownLimitations": "",
+    "knownLimitations": "4K output is available over HDMI and IP only. The 3G-SDI output is limited to HD. NDI|HX requires an optional license.",
     "closestWyrestormArchitecture": "Broadcast PTZ camera with NDI",
     "closestWyrestormSkuOrFamily": "CAM-420-PTZ",
-    "notes": "Sony identifies the 4K IP PTZ model with 20x optical zoom and NDI HX capability. Confirm output-format limits by interface.",
+    "notes": "Official Sony product page checked 2026-12-21: 1/2.5-type Exmor R CMOS sensor, 4K30P via HDMI/IP, 20x optical zoom (30x 4K / 40x HD with CIZ, up to 80x HD with Tele Convert), pan ±170°, tilt +90/-20°, optional NDI|HX license, and PoE+.",
     "sourceFile": "data-sources/competitors/sony.csv",
     "comparisonOnly": true
   },
@@ -29338,8 +29342,8 @@
     },
     "aliases": [],
     "knownLimitations": "Dante AV-A ecosystem dependency; not a conventional HDMI-input multiviewer.",
-    "closestWyrestormArchitecture": "Network multiview",
-    "closestWyrestormSkuOrFamily": "NHD-0401-MV / NHD-600-TRX",
+    "closestWyrestormArchitecture": "HDMI video-wall processor architecture alternative",
+    "closestWyrestormSkuOrFamily": "SW-0206-VW / SW-0204-VW",
     "notes": "Turtle AV confirms four Dante AV-A decoder streams and one encoded IP output plus local output. The network and local outputs do not establish two independently routed multiview feeds.",
     "sourceFile": "data-sources/competitors/turtle-av.csv",
     "comparisonOnly": true

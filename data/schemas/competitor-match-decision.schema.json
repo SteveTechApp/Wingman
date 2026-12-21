@@ -36,6 +36,7 @@
             "extender-kit",
             "processor",
             "controller",
+            "camera",
             "accessory",
             "unknown"
           ]
@@ -45,6 +46,7 @@
             "hdmi",
             "hdbaset",
             "dtp",
+            "hdbaset-like",
             "avoip-1g",
             "avoip-10g",
             "usb",

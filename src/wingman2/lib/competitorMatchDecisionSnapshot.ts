@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import { runSpecShowdown } from "./compareSpecEngine";
 import { normaliseProductTechnology } from "./technologyNormalizer";
+import { detectProprietaryHdbasetLikeTransport } from "./compareTransportSimilarity";
+import { classifyEndpointRole } from "./compareRoleClassification";
 import {
   cleanList,
   readCompetitorSourceFields,
@@ -25,7 +27,6 @@ import {
   decisionTargetId,
   reviewedOverrideErrors,
   type CompareDecisionType,
-  type CompareEndpointRole,
   type CompareTransportClass,
   type CompetitorMatchDecision,
   type CompetitorMatchDecisionLedger,
@@ -190,27 +191,6 @@ export function formatReviewRecordIssues(issues: ReviewRecordIssue[]): string {
     .join("\n");
 }
 
-function endpointRoleFor(row: CompetitorRow): CompareEndpointRole {
-  const blob = [row.category, row.role, row.technology, row.subcategory, row.summary]
-    .map(text)
-    .join(" ")
-    .toLowerCase();
-  if (/transceiver|encoder\/decoder|\btrx\b/.test(blob)) return "transceiver";
-  if (/matrix/.test(blob)) return "matrix";
-  // A wireless conferencing / presentation hub is the room-side receiving unit
-  // of the casting system (ClickShare hub vs the laptop-side button/dongle),
-  // mirroring the base catalogue rows labelled "receiver / hub".
-  if (/\bhub\b/.test(blob) && /wireless|conferencing|presentation/.test(blob) && !/peripheral/.test(blob)) return "receiver";
-  if (/switcher|presentation/.test(blob)) return "switcher";
-  if (/encoder|transmitter|\btx\b/.test(blob)) return "transmitter";
-  if (/decoder|receiver|\brx\b/.test(blob)) return "receiver";
-  if (/extender/.test(blob)) return "extender-kit";
-  if (/processor|multiview|video wall/.test(blob)) return "processor";
-  if (/controller|control system/.test(blob)) return "controller";
-  if (/accessory|cable|mount|power supply/.test(blob)) return "accessory";
-  return "unknown";
-}
-
 function transportClassFor(row: CompetitorRow): CompareTransportClass {
   const blob = [row.technology, row.transport, row.category, row.summary]
     .map(text)
@@ -228,6 +208,8 @@ function transportClassFor(row: CompetitorRow): CompareTransportClass {
     features: row.features,
     specs: row.specs,
   });
+  const similarTransport = detectProprietaryHdbasetLikeTransport(row);
+  if (similarTransport) return similarTransport.transportValue;
   if (technologyProfile.vendorTechnology === "Extron DTP") {
     if (
       technologyProfile.canonicalTransport === "HDBaseT" &&
@@ -290,7 +272,7 @@ function fingerprintFor(row: CompetitorRow): CompetitorMatchDecision["fingerprin
 
   return {
     productClass: text(row.category) || "Unknown product class",
-    endpointRole: endpointRoleFor(row),
+    endpointRole: classifyEndpointRole(row, "catalogue"),
     transportClass: transportClassFor(row),
     codec: codecFor(row),
     maxResolution: text(video.maxResolution || row.video ? (row.video as Record<string, unknown>).maxResolution : "") || null,

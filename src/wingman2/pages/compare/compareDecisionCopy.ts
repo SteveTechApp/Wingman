@@ -12,22 +12,14 @@ import {
   type CompetitorMatchDecision,
 } from "../../lib/competitorMatchDecisionLedger";
 import { normaliseProductTechnology } from "../../lib/technologyNormalizer";
+import { classifyEndpointRole } from "../../lib/compareRoleClassification";
 import type { CompetitorProfile } from "./compareTypes";
 
 export function governedEndpointRole(profile: CompetitorProfile): CompareEndpointRole {
-  const role = `${profile.role} ${profile.productClass}`.toLowerCase();
-
-  if (/transceiver|encoder\/decoder|trx/.test(role)) return "transceiver";
-  if (/encoder|transmitter|\btx\b/.test(role)) return "transmitter";
-  if (/decoder|receiver|\brx\b/.test(role)) return "receiver";
-  if (/matrix/.test(role)) return "matrix";
-  if (/switcher|presentation/.test(role)) return "switcher";
-  if (/extender|tx\/rx/.test(role)) return "extender-kit";
-  if (/processor|multiview|video wall/.test(role)) return "processor";
-  if (/controller|control/.test(role)) return "controller";
-  if (/accessory|cable|mount|power supply/.test(role)) return "accessory";
-
-  return "unknown";
+  return classifyEndpointRole(
+    { role: profile.role, productClass: profile.productClass },
+    "profile",
+  );
 }
 
 export function governedTransportClass(profile: CompetitorProfile): CompareTransportClass {

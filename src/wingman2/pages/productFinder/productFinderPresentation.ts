@@ -311,14 +311,13 @@ function presentationRequirementText(answers: Record<string, string>): string {
 export function rankPresentationSystems(
   eligibleSkus: ReadonlySet<string>,
   answers: Record<string, string>,
-  options: { requirementText?: string } = {},
 ) {
   const screen = answers[layout.id];
   const input = answers[connection.id];
   const meetingMode = answers[meeting.id];
   const count = Number(answers[wiredSources.id]);
   const usbCount = input === "presentation-hdmi" ? 0 : Number(answers[usbCSources.id] ?? NaN);
-  const solutionInfluence = solutionRankingInfluence(options.requirementText ?? presentationRequirementText(answers));
+  const solutionInfluence = solutionRankingInfluence(presentationRequirementText(answers));
   const canShareHdmiInput = (screen === "presentation-one-at-time" || screen === "presentation-mst" || screen === "presentation-mirror")
     && (meetingMode === "share-only" || meetingMode === "meeting-usbc" || meetingMode === "meeting-wireless")
     && (input === "presentation-hdmi" || input === "presentation-both" || input === "presentation-mixed")

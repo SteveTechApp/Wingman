@@ -179,12 +179,12 @@ async function walkDivisibleRoom(modes: Array<{ name: string; state: "open" | "c
   if (question("display-behaviour")) choose("display-behaviour", "same-content-all-displays");
   advanceTo("signal-standard");
   choose("signal-standard", "1080p-standard-hdmi");
-  advanceTo("audio");
-  choose("audio", "display-audio");
   advanceTo("uc-purpose");
   choose("uc-purpose", "no-uc");
   advanceTo("usb");
   choose("usb", "room-pc-uc");
+  advanceTo("audio");
+  choose("audio", "display-audio");
 
   advanceTo("locations-connections");
   fireEvent.click(screen.getByText("Record devices and cable routes (optional)"));

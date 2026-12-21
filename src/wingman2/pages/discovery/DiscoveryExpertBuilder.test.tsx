@@ -33,6 +33,36 @@ describe("expert room builder", () => {
     expect(screen.getByRole("button", { name: /One large flat panel display/ })).toBeVisible();
   });
 
+  it("hides room features and offers HDMI and USB Host for source devices", () => {
+    function Survey() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({
+        "physical-source-inputs": JSON.stringify([{ id: "input-1", name: "Room PC", type: "room-pc-uc-source", position: "room-rack", connector: "unknown" }]),
+      });
+      return <DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})}
+        answers={answers} notes={{}} confirmed={{}} topology={createBlankProjectTopology()} issues={[]} onAnswersChange={setAnswers}
+        onNotesChange={vi.fn()} onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()}
+        onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />;
+    }
+    render(<Survey />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Sources & inputs/ }));
+    expect(screen.queryByRole("heading", { name: "Room features" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Connection"), { target: { value: "hdmi-usb-host" } });
+    expect(screen.getByLabelText("Connection")).toHaveValue("hdmi-usb-host");
+    expect(screen.getByText("Room PC · Room equipment rack · HDMI and USB Host")).toBeVisible();
+  });
+
+  it("does not reopen room features from a follow-up link", () => {
+    render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})} answers={{}} notes={{}} confirmed={{}}
+      topology={createBlankProjectTopology()} issues={[]} onAnswersChange={vi.fn()} onNotesChange={vi.fn()}
+      onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()}
+      onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" initialQuestionId="source-connection"
+      followUp={{ onReturn: vi.fn() }} />);
+
+    expect(screen.queryByRole("heading", { name: "Room features" })).toBeNull();
+    expect(screen.getByText("This question is no longer part of the room brief.")).toBeVisible();
+  });
+
   it("ends on the decided room reading", () => {
     render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})}
       answers={{ opportunity: "meeting-room", market: "corporate", "room-occupancy": "12", "display-behaviour": "independent-routing-per-display", "uc-purpose": ["video-conferencing"] }}

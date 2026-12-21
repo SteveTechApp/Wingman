@@ -109,6 +109,35 @@ html[data-wingman-route="discovery"] .wm-guided-entry-icon {
   height: 30px;
 }
 
+html[data-wingman-route="discovery"] .wm-room-start { gap: 16px; padding: clamp(20px, 2.4vw, 30px); }
+.wm-room-start-heading { display: grid; gap: 6px; max-width: 760px; }
+.wm-room-start-heading :is(h1, .wm-ui-copy) { margin: 0; }
+.wm-room-start-heading h1 { color: var(--wm-ref-text); }
+.wm-room-start-heading .wm-ui-copy { color: var(--wm-ref-copy); }
+.wm-room-start-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#root .wm-room-start-option {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; align-content: start;
+  padding: 18px; color: var(--wm-ref-copy); text-align: left; font: inherit;
+  background: color-mix(in srgb, var(--wm-ref-panel-strong) 82%, transparent);
+  border: 1px solid var(--wm-ref-border); border-radius: 14px; box-shadow: none; text-shadow: none;
+  cursor: pointer; transition: border-color 150ms ease, background 150ms ease;
+}
+#root .wm-room-start-option:hover {
+  background: color-mix(in srgb, var(--wm-ref-aqua) 8%, var(--wm-ref-panel-strong));
+  border-color: color-mix(in srgb, var(--wm-ref-aqua) 48%, var(--wm-ref-border));
+}
+.wm-room-start-option-icon {
+  display: grid; place-items: center; width: 38px; height: 38px; color: var(--wm-ref-aqua);
+  background: color-mix(in srgb, var(--wm-ref-aqua) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wm-ref-aqua) 34%, transparent); border-radius: 10px;
+}
+.wm-room-start-option-kicker { align-self: center; color: var(--wm-ref-aqua); font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.wm-room-start-option > :is(strong, .wm-room-start-option-copy, .wm-room-start-option-action) { grid-column: 1 / -1; }
+.wm-room-start-option strong { color: var(--wm-ref-text); font-size: 1rem; line-height: 1.3; }
+.wm-room-start-option-copy { color: var(--wm-ref-muted); font-size: .78rem; line-height: 1.45; }
+.wm-room-start-option-action { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; color: var(--wm-ref-aqua); font-size: .78rem; font-weight: 800; }
+@media (max-width: 760px) { .wm-room-start-options { grid-template-columns: minmax(0, 1fr); } }
+
 html[data-wingman-route="discovery"] .wm-discovery-market-entry {
   margin-top: 10px;
   padding: clamp(20px, 2vw, 26px);

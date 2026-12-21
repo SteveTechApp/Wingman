@@ -158,6 +158,9 @@ function poeSignalsFromTechnicalProfile(technicalProfileValue: unknown): string[
   for (const value of list(record(technicalProfile.featureGroups).Power)) {
     if (claimsPoe(value)) signals.push(`technicalProfile.featureGroups.Power: ${value}`);
   }
+  for (const value of list(record(technicalProfile.evidence).technicalLines)) {
+    if (claimsPoe(value)) signals.push(`technicalProfile.evidence.technicalLines: ${value}`);
+  }
   for (const port of Array.isArray(technicalProfile.io?.ports) ? technicalProfile.io.ports : []) {
     for (const field of ["connector", "detail", "evidence"]) {
       const value = text(record(port)?.[field]);
@@ -234,6 +237,7 @@ function surfaceFalseNegationSignals(entry: JsonRecord): string[] {
     ...Object.values(record(technical.featureGroups)).flatMap((value) => list(value)),
     ...list(record(technical.power).evidence),
     ...list(record(technical.network).powerOverNetwork),
+    ...list(record(technical.evidence).technicalLines),
   ];
   const descriptions = [entry.name, entry.title, entry.description, entry.summary].map(text);
   return uniqueTexts([...tagValues, ...technicalTags, ...descriptions].filter((value) => isFalseNegationValue(value)));
@@ -1075,6 +1079,95 @@ describe("product fact consistency", () => {
   it("keeps PoE claims aligned across governed profiles, catalogue and public surfaces", () => {
     const violations = poeViolationsFor(governedProfiles, canonicalBySku, enrichmentBySku, summaryBySku);
     expect(violations, `PoE conflicts:\n${formatViolations(violations)}`).toEqual([]);
+  });
+
+  it("reads PoE wording from technicalLines and the captured switch descriptions in enrichment.json", () => {
+    const profileFor = (sku: string, poe: boolean): JsonRecord => ({
+      sku,
+      specs: poe ? { poe: true } : { poe: false, poh: false, poc: false },
+      features: {},
+      power: [poe ? "PoE+ switch" : "24V DC"],
+      network: [],
+      ports: [],
+      checks: [],
+      warnings: [],
+    });
+    const technicalLineEntry = (sku: string, technicalLines: string[]): JsonRecord => ({
+      sku,
+      technicalProfile: { evidence: { technicalLines } },
+    });
+    const messagesFor = (profile: JsonRecord, entry: JsonRecord): string =>
+      formatViolations(poeViolationsFor(
+        [profile],
+        new Map(),
+        new Map([[upper(profile.sku), entry]]),
+        new Map(),
+      ));
+
+    const positiveProfile = profileFor("FIXTURE-TECH-LINES", true);
+    expect(messagesFor(positiveProfile, technicalLineEntry("FIXTURE-TECH-LINES", ["8x 1G PoE+ ports with a 240W budget"]))).toBe("");
+    const negativeProfile = profileFor("FIXTURE-TECH-LINES-NO-POE", false);
+    expect(messagesFor(negativeProfile, technicalLineEntry("FIXTURE-TECH-LINES-NO-POE", ["24x10G non-PoE ports"]))).toBe("");
+
+    const negativeTechnicalLineMessages = messagesFor(
+      negativeProfile,
+      technicalLineEntry("FIXTURE-TECH-LINES-NO-POE", ["Port 1 provides 802.3at PoE+ output"]),
+    );
+    expect(negativeTechnicalLineMessages).toContain("FIXTURE-TECH-LINES-NO-POE [source enrichment]");
+    expect(negativeTechnicalLineMessages).toContain("no positive PoE/PoH/PoC claim");
+    expect(negativeTechnicalLineMessages).toContain("technicalProfile.evidence.technicalLines");
+
+    const falseNegationMessages = messagesFor(
+      positiveProfile,
+      technicalLineEntry("FIXTURE-TECH-LINES", ["No PoE support on this model"]),
+    );
+    expect(falseNegationMessages).toContain("false negation");
+    expect(falseNegationMessages).toContain("No PoE support on this model");
+
+    const capturedSwitchSkus = [
+      "M4250-GSM4212PX-10P",
+      "M4250-GSM4230PX-26P",
+      "M4250-GSM4248PX-40P",
+      "M4300-XSM4316PA-16X",
+      "M4300-XSM4324CS-24X",
+    ];
+    for (const sku of capturedSwitchSkus) {
+      const profile = governedProfiles.find((item) => upper(item.sku) === sku);
+      const entry = enrichmentBySku.get(sku);
+      expect(profile && entry, `${sku} missing governed profile or enrichment record`).toBeTruthy();
+      if (!profile || !entry) continue;
+      const description = text(entry.description);
+      expect(POE_MENTION.test(description), `${sku} captured switch description should mention PoE: ${description}`).toBe(true);
+      const state = profilePoeState(profile).state;
+      const descriptionSignals = surfacePoeSignals({ ...entry, technicalProfile: undefined }, false);
+      if (state === "positive") {
+        expect(descriptionSignals.descriptions, `${sku} captured switch description should read as positive PoE`).toContain(description);
+      } else if (state === "negative") {
+        expect(descriptionSignals.positive, `${sku} captured switch description should not read as positive PoE`).toBe(false);
+      }
+    }
+
+    const positiveSwitch = enrichmentBySku.get("M4300-XSM4316PA-16X");
+    expect(positiveSwitch, "M4300-XSM4316PA-16X enrichment record").toBeDefined();
+    if (positiveSwitch) {
+      const capturedPositiveMessages = messagesFor(profileFor("M4300-XSM4316PA-16X", false), {
+        sku: "M4300-XSM4316PA-16X",
+        description: text(positiveSwitch.description),
+      });
+      expect(capturedPositiveMessages).toContain("M4300-XSM4316PA-16X [source enrichment]");
+      expect(capturedPositiveMessages).toContain("16x 10G PoE+ ports with a 199W PoE budget");
+    }
+
+    const negativeSwitch = enrichmentBySku.get("M4300-XSM4324CS-24X");
+    expect(negativeSwitch, "M4300-XSM4324CS-24X enrichment record").toBeDefined();
+    if (negativeSwitch) {
+      const capturedNegativeMessages = messagesFor(profileFor("M4300-XSM4324CS-24X", true), {
+        sku: "M4300-XSM4324CS-24X",
+        description: text(negativeSwitch.description),
+      });
+      expect(capturedNegativeMessages).toContain("M4300-XSM4324CS-24X [source enrichment]");
+      expect(capturedNegativeMessages).toContain("a positive PoE/PoH/PoC claim");
+    }
   });
 
   it("keeps ports, reach, USB, routed I/O and max-resolution facts aligned with governed profiles", () => {

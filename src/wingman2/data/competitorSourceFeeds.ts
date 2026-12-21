@@ -17,6 +17,8 @@ export type CompetitorSourceProduct = {
     | "USB_EXTENSION"
     | "CONTROL"
     | "WIRELESS_COLLAB"
+    | "AUDIO"
+    | "AUDIO_EXTENSION"
     | "UNKNOWN";
   role:
     | "Transceiver"
@@ -55,7 +57,7 @@ type GeneratedCompetitor = Record<string, any>;
 
 function generatedDomain(value: unknown): CompetitorSourceProduct["domain"] {
   const domain = String(value ?? "").trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_");
-  const allowed: CompetitorSourceProduct["domain"][] = ["AVOIP", "HDBASET", "PRESENTATION", "MATRIX", "VIDEO_WALL", "MULTIVIEW", "USB_EXTENSION", "CONTROL", "WIRELESS_COLLAB", "UNKNOWN"];
+  const allowed: CompetitorSourceProduct["domain"][] = ["AVOIP", "HDBASET", "PRESENTATION", "MATRIX", "VIDEO_WALL", "MULTIVIEW", "USB_EXTENSION", "CONTROL", "WIRELESS_COLLAB", "AUDIO", "AUDIO_EXTENSION", "UNKNOWN"];
   if (allowed.includes(domain as CompetitorSourceProduct["domain"])) return domain as CompetitorSourceProduct["domain"];
   if (domain.includes("WIRELESS")) return "WIRELESS_COLLAB";
   return "UNKNOWN";

@@ -8,7 +8,7 @@
 import { gateCompareCandidate, type CompareCompetitorClass } from "./compareCandidateGate";
 import type { ProductClassificationFacts } from "./productRoleResolution";
 import { normalizeCompetitorSku } from "./competitorProductIntelligence";
-import { normaliseProductTechnology } from "./technologyNormalizer";
+import { detectProprietaryHdbasetLikeTransport } from "./compareTransportSimilarity";
 
 export type TechnologyClass =
   | "AVOIP"
@@ -46,7 +46,9 @@ export type CompetitorProfile = {
   sku: string;
   technologyClass: TechnologyClass;
   role: ProductRole;
-  proprietaryTransport?: "dtp";
+  proprietaryTransport?: "dtp" | "hdbaset-like";
+  proprietaryTransportVendor?: string;
+  proprietaryTransportLabel?: string;
   confidence: "high" | "medium" | "low";
   capabilities: string[];
   evidence: string[];
@@ -121,6 +123,8 @@ const BRAND_PATTERNS: [RegExp, string][] = [
   [/\b(qsc|q-sys|core|nx)\b/i, "QSC"],
   [/\b(savant|sav-)\b/i, "Savant"],
   [/\b(control4|c4-)\b/i, "Control4"],
+  [/\b(cyp|avx-\d|pu-|clux-|au-)\b/i, "CYP"],
+  [/\b(sy electronics|sy-|xcalibur)\b/i, "SY Electronics"],
 ];
 
 const BRAND_COMPACT_MARKERS: [string[], string][] = [
@@ -140,6 +144,8 @@ const BRAND_COMPACT_MARKERS: [string[], string][] = [
   [["biamp", "tesira", "devio"], "Biamp"],
   [["shure", "mxa", "ulxd"], "Shure"],
   [["qsys", "qsc"], "QSC"],
+  [["cyp", "avx"], "CYP"],
+  [["syelectronics", "xcalibur"], "SY Electronics"],
 ];
 
 const TECH_COMPACT_MARKERS: [string[], TechnologyClass][] = [
@@ -411,23 +417,15 @@ function spacedDtpInput(input: string): string {
   return input.replace(/\b(DTP[23]?)[-_ ]?([TR])[-_ ]?(\d{2,3})\b/gi, "$1 $2 $3");
 }
 
-function detectProprietaryDtp(input: string, brand: string): boolean {
-  const spaced = spacedDtpInput(input.replace(/^extron[\s-]+/i, ""));
-  const model =
-    spaced.match(
-      /\bDTP(?:2|3)?\s+(?:CROSSPOINT\s+\d+(?:\s+4K)?|T\s+\d+(?:\s+(?:EU\/MK|D|FB))?)/i,
-    )?.[0] ?? spaced;
-  const technology = normaliseProductTechnology({
-    manufacturer: brand,
-    sku: model,
-    model,
-    summary: spaced,
+function detectProprietaryTransport(input: string, brand: string) {
+  const spaced = spacedDtpInput(input);
+  return detectProprietaryHdbasetLikeTransport({
+    manufacturer: brand && brand !== "Unknown" ? brand : "",
+    sku: input,
+    model: spaced,
+    summary: `${spaced} ${input}`,
+    originalInput: input,
   });
-  return (
-    technology.vendorTechnology === "Extron DTP" &&
-    technology.canonicalTransport !== "HDBaseT" &&
-    technology.standardRelationship === "proprietary"
-  );
 }
 
 export function analyzeCompetitor(input: string, providedBrand?: string): CompetitorProfile {
@@ -435,14 +433,25 @@ export function analyzeCompetitor(input: string, providedBrand?: string): Compet
   const normalised = normalizeCompetitorSku(trimmed, providedBrand);
   const canonicalInput = normalised ? [normalised.brand, normalised.sku, trimmed].join(" ") : trimmed;
   const brand = normalised?.brand || providedBrand || detectBrand(trimmed);
-  const proprietaryDtp = detectProprietaryDtp(trimmed, brand);
-  const technologyClass = proprietaryDtp ? "EXTENDER" : detectTechnologyClass(canonicalInput, brand);
+  const similarTransport = detectProprietaryTransport(trimmed, brand);
+  const proprietaryDtp = similarTransport?.kind === "dtp";
+  let technologyClass = detectTechnologyClass(canonicalInput, brand);
+  if (similarTransport) {
+    if (proprietaryDtp) {
+      technologyClass = "EXTENDER";
+    } else if (technologyClass === "UNKNOWN") {
+      if (/\bxcalibur-(?:11u|12u|14)\b/i.test(trimmed)) technologyClass = "EXTENDER";
+      else if (/\bxcalibur-(?:44|88)\b/i.test(trimmed)) technologyClass = "MATRIX";
+    }
+  }
   const role = detectRole(canonicalInput);
   const capabilities = extractCapabilities(canonicalInput);
   const evidence = buildEvidence(canonicalInput, brand, technologyClass, role);
 
-  if (proprietaryDtp) {
-    evidence.push("Proprietary transport: Extron DTP (not HDBaseT)");
+  if (similarTransport) {
+    evidence.push(
+      `Proprietary transport: ${similarTransport.vendorTechnology} (similar to HDBaseT; matched endpoints required)`,
+    );
   }
 
   if (normalised?.corrected) {
@@ -462,7 +471,13 @@ export function analyzeCompetitor(input: string, providedBrand?: string): Compet
     sku: normalised?.sku || extractDisplaySku(trimmed),
     technologyClass,
     role,
-    ...(proprietaryDtp ? { proprietaryTransport: "dtp" as const } : {}),
+    ...(similarTransport
+      ? {
+          proprietaryTransport: similarTransport.transportValue,
+          proprietaryTransportVendor: similarTransport.vendorTechnology,
+          proprietaryTransportLabel: similarTransport.label,
+        }
+      : {}),
     confidence,
     capabilities,
     evidence,
@@ -520,7 +535,7 @@ function getProductTechClass(product: WyrestormProduct): TechnologyClass {
     return "AVOIP";
   }
 
-  if (/^EX-/.test(sku) || /^RX-/.test(sku) || /^TX-/.test(sku) || category.includes("hdbaset")) {
+  if (/^(?:EX|RX|TX)\d*-/.test(sku) || category.includes("hdbaset")) {
     return "HDBASET";
   }
 
@@ -634,8 +649,8 @@ function detectTransportTag(text: string, sku: string): "local-hdmi" | "hdbaset"
   const lower = text.toLowerCase();
   const upper = sku.toUpperCase();
 
-  // HDBaseT family: EX-*, RX-*, TX-* extenders, or HDBaseT/HDBT keywords.
-  if (/hdbaset|hdbt/.test(lower) || /^EX-/.test(upper) || /^RX-/.test(upper) || /^TX-/.test(upper)) return "hdbaset";
+  // HDBaseT family: EX-*, RX-*, TX-* extenders (including EX3-/RX3-/TX3-), or HDBaseT/HDBT keywords.
+  if (/hdbaset|hdbt/.test(lower) || /^(?:EX|RX|TX)\d*-/.test(upper)) return "hdbaset";
 
   // AVoIP family: NetworkHD, NHD-*, encoder/decoder with network output.
   if (/nhd-|networkhd|avoverip|avover.?ip|avoip|sdvoe/.test(lower) || /^NHD-/.test(upper)) return "avoin";
@@ -654,8 +669,8 @@ function detectTransportTag(text: string, sku: string): "local-hdmi" | "hdbaset"
 /**
  * Detect transport from the competitor's input text.
  */
-function detectCompetitorTransport(competitor: CompetitorProfile): "local-hdmi" | "hdbaset" | "avoin" | "wireless" | "dtp" | "unknown" {
-  if (competitor.proprietaryTransport === "dtp") return "dtp";
+function detectCompetitorTransport(competitor: CompetitorProfile): "local-hdmi" | "hdbaset" | "avoin" | "wireless" | "dtp" | "hdbaset-like" | "unknown" {
+  if (competitor.proprietaryTransport) return competitor.proprietaryTransport;
   const text = [competitor.originalInput, competitor.sku].join(" ");
   return detectTransportTag(text, competitor.sku);
 }
@@ -706,7 +721,11 @@ function scoreProduct(
   const cautions: string[] = [];
 
   // Technology class match (most important)
-  const compatibleClasses = TECH_CLASS_COMPATIBILITY[competitor.technologyClass] || [];
+  const compatibleClasses =
+    competitor.proprietaryTransport &&
+    (competitor.technologyClass === "EXTENDER" || competitor.technologyClass === "HDBASET")
+      ? ["EXTENDER", "HDBASET"]
+      : TECH_CLASS_COMPATIBILITY[competitor.technologyClass] || [];
   const classMatched = compatibleClasses.includes(productTechClass);
   if (classMatched) {
     score += 40;
@@ -774,9 +793,15 @@ function scoreProduct(
     if (competitorTransport === productTransport) {
       score += 15;
       matchReasons.push(`Same transport: ${productTransport}`);
-    } else if (competitorTransport === "dtp") {
-      score -= 10;
-      cautions.push(`Proprietary transport mismatch: competitor is Extron DTP, candidate is ${productTransport}`);
+    } else if (competitorTransport === "dtp" || competitorTransport === "hdbaset-like") {
+      const vendor = competitor.proprietaryTransportVendor || (competitorTransport === "dtp" ? "Extron DTP" : "Proprietary transport");
+      if (productTransport === "hdbaset") {
+        score += 12;
+        matchReasons.push(`Similar transport: ${vendor} behaves like HDBaseT (proprietary; confirm compatibility mode or replace both ends)`);
+      } else {
+        score -= 5;
+        cautions.push(`Different transport: competitor is ${vendor} (similar to HDBaseT), candidate is ${productTransport}`);
+      }
     } else if (
       (competitorTransport === "local-hdmi" && productTransport === "hdbaset") ||
       (competitorTransport === "hdbaset" && productTransport === "local-hdmi")
@@ -806,10 +831,11 @@ function scoreProduct(
     matchQuality = "weak";
   }
 
-  if (competitor.proprietaryTransport === "dtp") {
-    cautions.push("Proprietary transport: Extron DTP is not HDBaseT and requires a matched Extron DTP endpoint.");
-    if (matchQuality === "excellent" || matchQuality === "good") {
-      matchQuality = "partial";
+  if (competitor.proprietaryTransport) {
+    const vendor = competitor.proprietaryTransportVendor || (competitor.proprietaryTransport === "dtp" ? "Extron DTP" : "Proprietary transport");
+    cautions.push(`Proprietary transport: ${vendor} is similar to HDBaseT but requires matched endpoints; confirm compatibility mode or replace both link ends.`);
+    if (matchQuality === "excellent") {
+      matchQuality = "good";
     }
   }
 
@@ -889,7 +915,7 @@ function competitorTransportEvidence(competitor: CompetitorProfile): string {
     inferred === "local-hdmi" ? "HDMI" :
     inferred === "avoin" ? "AVoIP" :
     inferred === "wireless" ? "Wireless" :
-    inferred === "dtp" ? "Extron DTP (proprietary)" :
+    inferred === "dtp" || inferred === "hdbaset-like" ? `${competitor.proprietaryTransportLabel || "Proprietary CAT (HDBaseT-like)"}` :
     "";
   return [competitor.originalInput, inferredLabel].filter(Boolean).join(" ");
 }

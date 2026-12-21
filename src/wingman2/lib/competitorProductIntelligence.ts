@@ -19,6 +19,7 @@ export type CompetitorTechnologyClass =
   | "CONTROL"
   | "WIRELESS_PRESENTATION"
   | "AUDIO"
+  | "AUDIO_EXTENSION"
   | "NDI_CAMERA"
   | "PTZ_CAMERA"
   | "WIRELESS_CASTING"
@@ -147,6 +148,7 @@ const REQUIRED_FACTS: Record<CompetitorTechnologyClass, string[]> = {
   CONTROL: ["control role", "network/control ports", "AV transport absence", "compatible ecosystem"],
   WIRELESS_PRESENTATION: ["wireless protocol", "HDMI/USB integration", "conferencing support", "network/security requirements"],
   AUDIO: ["audio transport", "I/O type", "Dante/AES67 support", "DSP/mic support"],
+  AUDIO_EXTENSION: ["audio transport", "distance class", "TX/RX role or kit status", "audio connector type", "power method", "eARC/ARC support"],
   NDI_CAMERA: ["NDI version (NDI 5 / HX2 / HX3)", "PTZ protocol (VISCA-over-IP / Pelco-D)", "sensor resolution", "frame rate", "zoom range", "PoE class"],
   PTZ_CAMERA: ["PTZ protocol (VISCA / Pelco-D / ONVIF)", "sensor resolution", "frame rate", "optical zoom", "PoE class", "IP control method"],
   WIRELESS_CASTING: ["wireless standard (Wi-Fi 5 / Wi-Fi 6)", "screen mirroring protocols (Miracast / AirPlay / Chromecast)", "max simultaneous users", "4K wireless support", "moderation workflow"],

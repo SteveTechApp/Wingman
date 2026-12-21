@@ -26,7 +26,6 @@ import { resolutionRank as rankResolution, chromaRank as rankChroma } from "./co
 import {
   capabilitiesFromEvidence,
   capabilitiesFromFeatureRecord,
-  classFromText,
   connectionsFromPorts,
   detectAudioReturn,
   emptyCapabilities,
@@ -38,12 +37,17 @@ import {
   num,
   parseDistanceM,
   rankUsb,
-  roleFromText,
   summariseVerdicts,
   text,
   transportFrom,
   uniq,
 } from "./compareSpecShared";
+import {
+  CLASS_COMPATIBILITY,
+  classFromText,
+  roleFromText,
+  rolesCompatible,
+} from "./compareRoleClassification";
 import type {
   AudioReturnSupport,
   Citation,
@@ -62,6 +66,7 @@ import {
   findCompetitorCatalogEntry,
   normalizeCompetitor,
 } from "./compareCompetitorNormalize";
+import { hdbasetSimilarityNoteForPair } from "./compareTransportSimilarity";
 import {
   applyExtenderOperatingMode,
   buildExtenderOperatingModes,
@@ -94,7 +99,7 @@ export type {
 
 /* ------------------------------------------------------------------ types */
 
-export type VerdictKind = "match" | "exceeds" | "gap" | "unverified";
+export type VerdictKind = "match" | "exceeds" | "gap" | "similar" | "unverified";
 
 /**
  * Per-side data provenance for one comparison field. Weakest to strongest:
@@ -553,47 +558,6 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
 
 /* -------------------------------------------------------------- comparison */
 
-const CLASS_COMPATIBILITY: Record<SpecClass, SpecClass[]> = {
-  AVOIP: ["AVOIP"],
-  HDBASET: ["HDBASET", "EXTENDER"],
-  MATRIX: ["MATRIX"],
-  DISTRIBUTION: ["DISTRIBUTION"],
-  // The WyreStorm wireless range (SW-* switchers, APO-* dongles) is classified
-  // PRESENTATION, while wireless competitors (ClickShare, VIA, Solstice...) are
-  // WIRELESS_PRESENTATION - the two must meet or the headline wireless lead
-  // class can never produce a verified spec-engine decision. The compare page
-  // already recommends SW-* for wireless competitors, so this mirrors the
-  // product reality in both directions.
-  WIRELESS_PRESENTATION: ["WIRELESS_PRESENTATION", "PRESENTATION"],
-  PRESENTATION: ["PRESENTATION", "WIRELESS_PRESENTATION"],
-  VIDEO_WALL: ["VIDEO_WALL", "AVOIP", "MULTIVIEW"],
-  MULTIVIEW: ["MULTIVIEW", "VIDEO_WALL"],
-  EXTENDER: ["EXTENDER", "HDBASET"],
-  USB_EXTENSION: ["USB_EXTENSION"],
-  AUDIO: ["AUDIO"],
-  CONTROL: ["CONTROL"],
-  CAMERA: ["CAMERA"],
-  UNKNOWN: [],
-};
-
-function rolesCompatible(competitor: SpecRole, ws: SpecRole): { ok: boolean; note?: string } {
-  if (competitor === "unknown" || ws === "unknown") return { ok: false, note: "Role unverified" };
-  if (competitor === ws) return { ok: true };
-  const txSide: SpecRole[] = ["transmitter"];
-  const rxSide: SpecRole[] = ["receiver"];
-  if (txSide.includes(competitor) && ws === "transmitter") return { ok: true };
-  if (rxSide.includes(competitor) && ws === "receiver") return { ok: true };
-  if (competitor === "transceiver" && (ws === "transmitter" || ws === "receiver")) {
-    return { ok: true, note: "Competitor transceiver maps to a WyreStorm TX + RX pair — quote both directions." };
-  }
-  if ((competitor === "transmitter" || competitor === "receiver") && ws === "transceiver") return { ok: true };
-  if (competitor === "extender-kit" && (ws === "extender-kit" || ws === "transmitter")) {
-    return { ok: ws === "extender-kit", note: ws === "extender-kit" ? undefined : "Kit vs single endpoint" };
-  }
-  if (competitor === "switcher" && ws === "matrix") return { ok: true, note: "Matrix architecture covers switcher role" };
-  return { ok: false };
-}
-
 function fmt(value: string | number | null | undefined, suffix = ""): string {
   if (value === null || value === undefined || value === "") return "Unverified";
   return `${value}${suffix}`;
@@ -686,6 +650,16 @@ function stampVerdictProvenance(verdict: UnstampedVerdict, competitor: SpecSheet
   };
 }
 
+/** Camera HDMI/SDI output interfaces differ within one product class; other transport gaps stay architectural. */
+export function isCameraInterfaceDifference(
+  competitor: Pick<SpecSheet, "specClass" | "transport">,
+  candidate: Pick<SpecSheet, "specClass" | "transport">,
+): boolean {
+  if (competitor.specClass !== "CAMERA" || candidate.specClass !== "CAMERA") return false;
+  const interfaces: Array<SpecSheet["transport"]> = ["hdmi", "sdi"];
+  return interfaces.includes(competitor.transport) && interfaces.includes(candidate.transport) && competitor.transport !== candidate.transport;
+}
+
 function isExtensionCompetitor(competitor: SpecSheet): boolean {
   return competitor.specClass === "EXTENDER" || competitor.specClass === "HDBASET" || Boolean(competitor.audioOnly);
 }
@@ -726,7 +700,32 @@ function buildFieldVerdictsForSheet(competitor: SpecSheet, ws: SpecSheet): Field
   ) {
     verdicts.push({ field: "transport", label: "Transport / architecture", competitorValue: competitor.transportLabel, wyrestormValue: ws.transportLabel, verdict: "exceeds", note: "10GbE uncompressed architecture" });
   } else {
-    verdicts.push({ field: "transport", label: "Transport / architecture", competitorValue: competitor.transportLabel, wyrestormValue: ws.transportLabel, verdict: "gap", note: "Different signal architecture — position as alternative, not equivalent." });
+    const similarTransport = hdbasetSimilarityNoteForPair(
+      { transport: competitor.transport, transportLabel: competitor.transportLabel },
+      { transport: ws.transport, transportLabel: ws.transportLabel },
+    );
+    if (similarTransport) {
+      verdicts.push({
+        field: "transport",
+        label: "Transport / architecture",
+        competitorValue: competitor.transportLabel,
+        wyrestormValue: ws.transportLabel,
+        verdict: "similar",
+        note: similarTransport.note,
+      });
+    } else {
+      const cameraInterfaceDifference = isCameraInterfaceDifference(competitor, ws);
+      verdicts.push({
+        field: "transport",
+        label: "Transport / architecture",
+        competitorValue: competitor.transportLabel,
+        wyrestormValue: ws.transportLabel,
+        verdict: "gap",
+        note: cameraInterfaceDifference
+          ? "Camera output interface differs — confirm the required conversion or cabling."
+          : "Different signal architecture — position as alternative, not equivalent.",
+      });
+    }
   }
 
   // Resolution
@@ -831,6 +830,23 @@ function buildFieldVerdictsForSheet(competitor: SpecSheet, ws: SpecSheet): Field
   // "beat" five different control methods.
   verdicts.push(compareCapabilityLists("audio", "Audio", competitor.audioOptions, ws.audioOptions));
   verdicts.push(compareCapabilityLists("control", "Control", competitor.controlOptions, ws.controlOptions));
+  // Controllers are sparse on media fields; confirm the matched control role
+  // as a comparable field so a valid same-class controller is not dropped for
+  // having fewer than three media verdicts.
+  if (
+    competitor.specClass === "CONTROL" &&
+    ws.specClass === "CONTROL" &&
+    competitor.role === ws.role &&
+    competitor.controlCategoryScope === "control-processor"
+  ) {
+    verdicts.push({
+      field: "role",
+      label: "Control role",
+      competitorValue: competitor.role,
+      wyrestormValue: ws.role,
+      verdict: "match",
+    });
+  }
 
   // Audio return is a distinct requirement from audio formats. Treat missing
   // or weaker return-channel evidence as a gap so a product without ARC/eARC
@@ -991,6 +1007,13 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
   }
 
   const competitor = normalizeCompetitor(entry);
+  // The broad catalogue category "Control" also covers touch panels, sensors,
+  // keypads and inline EDID controllers. Only governed controller categories
+  // (control processor / AVoIP controller) may compare against a system
+  // controller; the rest stay in the runtime eligibility lane.
+  const unscopedGenericControl =
+    competitor.specClass === "CONTROL" &&
+    competitor.controlCategoryScope === "generic";
   const [wsIndex, mediaIndex] = await Promise.all([loadWyrestormIndex(), loadWyrestormMediaIndex()]);
 
   const matches: ShowdownMatch[] = [];
@@ -1000,6 +1023,7 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     if (!wsIsSellable(wsEntry)) continue;
     let ws = normalizeWyrestorm(wsEntry);
     if (ws.specClass === "UNKNOWN") continue;
+    if (unscopedGenericControl && ws.specClass === "CONTROL") continue;
 
     let verdicts: FieldVerdict[] | undefined;
     if (ws.operatingModes?.length) {
@@ -1038,10 +1062,15 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     const fullyVerifiedEquivalent =
       summary.gapFields === 0
       && summary.unverified.length === 0
+      && transportVerdict?.verdict !== "similar"
       && ws.verificationStatus === "verified"
       && !roleNote;
+    // A camera HDMI/SDI interface difference stays a closest technical match
+    // with the interface recorded as a gap; other transport gaps remain
+    // architecture alternatives.
+    const cameraInterfaceGap = isCameraInterfaceDifference(competitor, ws);
     const decision: ShowdownDecision =
-      transportVerdict?.verdict === "gap"
+      transportVerdict?.verdict === "gap" && !cameraInterfaceGap
         ? "architecture-alternative"
         : fullyVerifiedEquivalent
           ? "confirmed-equivalent"
@@ -1052,6 +1081,7 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     );
     const cautions = [
       ...summary.gaps.map((verdict) => `${verdict.label}: ${verdict.wyrestormValue} vs competitor ${verdict.competitorValue}`),
+      ...summary.similar.map((verdict) => verdict.note || `${verdict.label}: similar technology — confirm compatibility before quoting`),
       ...(roleNote ? [roleNote] : []),
       ...(summary.unverified.length > 0 ? [`${summary.unverified.length} comparison field${summary.unverified.length === 1 ? " is" : "s are"} not verified.`] : []),
       ...(ws.verificationStatus !== "verified" ? ["WyreStorm candidate profile is not yet fully verified."] : []),
@@ -1089,6 +1119,23 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
       "closest-technical-match": 1,
       "architecture-alternative": 2,
     };
+    if (competitor.specClass === "CAMERA") {
+      const resolutionDistance = (match: ShowdownMatch): number => {
+        if (competitor.resolutionRank <= 0) return 0;
+        if (match.sheet.resolutionRank <= 0) return 10000;
+        if (match.sheet.resolutionRank < competitor.resolutionRank) {
+          return 5000 + competitor.resolutionRank - match.sheet.resolutionRank;
+        }
+        return match.sheet.resolutionRank - competitor.resolutionRank;
+      };
+      const resolutionDelta = resolutionDistance(a) - resolutionDistance(b);
+      if (resolutionDelta !== 0) return resolutionDelta;
+      const wantsNdi = /\bndi\b/i.test(`${competitor.name} ${competitor.summary}`);
+      const isNdiSheet = (sheet: SpecSheet): boolean => /\bndi\b/i.test(`${sheet.name} ${sheet.sku} ${sheet.summary}`);
+      const aNdi = isNdiSheet(a.sheet);
+      const bNdi = isNdiSheet(b.sheet);
+      if (aNdi !== bNdi) return wantsNdi ? (aNdi ? -1 : 1) : (aNdi ? 1 : -1);
+    }
     if (competitor.specClass === "DISTRIBUTION") {
       if (a.gapFields !== b.gapFields) return a.gapFields - b.gapFields;
 
@@ -1125,7 +1172,7 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     // a 1GbE competitor ahead of the matching 1GbE candidate.
     const transportRank = (match: ShowdownMatch): number => {
       const verdict = match.verdicts.find((entry) => entry.field === "transport")?.verdict;
-      return verdict === "match" ? 0 : verdict === "exceeds" ? 1 : 2;
+      return verdict === "match" ? 0 : verdict === "similar" ? 1 : verdict === "exceeds" ? 2 : 3;
     };
     if (transportRank(a) !== transportRank(b)) return transportRank(a) - transportRank(b);
     if (a.comparableFields !== b.comparableFields) return b.comparableFields - a.comparableFields;

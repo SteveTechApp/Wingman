@@ -123,6 +123,11 @@ describe("WyreStorm solution knowledge", () => {
       expect(guidanceForSku(sku)?.combinationId, sku).toBe(id);
     }
     expect(guidanceForSku("RX-70-4K")?.combinationId).toBe("synergy-sw130-hdbaset");
+    expect(guidanceForSku("TX-H2X-HDBT")?.combinationId).toBe("synergy-sw130-hdbaset");
+    const tx70Guidance = guidanceForSku("TX-70-4K");
+    expect(tx70Guidance?.combinationId).toBe("chart-tx70-hdbaset");
+    expect(tx70Guidance?.partners[0]?.sku).toBe("RX-70-4K");
+    expect(tx70Guidance?.partners[0]?.alternatives).toContain("TX-H2X-HDBT");
     expect(guidanceForSku("RX-500")?.partners.length).toBeGreaterThan(0);
     expect(findSolutionCombinations("hdbt switching receiver relays", 2)[0]?.id).toBe("synergy-sw515-receiver");
 
@@ -157,8 +162,12 @@ describe("WyreStorm solution knowledge", () => {
     expect(oneTransceiver).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: "networkhd-600-endpoint-pair-missing", suggestion: expect.objectContaining({ sku: "NHD-610-RX" }) }),
     ]));
-    expect(auditSolutionCombination([selection("NHD-600-TRX"), selection("NHD-610-RX"), selection("NHD-CTL-PRO-V2")]))
+    expect(auditSolutionCombination([selection("NHD-600-TRX"), selection("NHD-610-RX"), selection("NHD-CTL-PRO-V2"), selection("M4300-XSM4316PA-16X")]))
       .toEqual([]);
+    expect(auditSolutionCombination([selection("NHD-600-TRX"), selection("NHD-610-RX"), selection("NHD-CTL-PRO-V2")]))
+      .toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: "network-switch-plan-m4300-xsm4316pa-16x", severity: "blocker", suggestion: expect.objectContaining({ sku: "M4300-XSM4316PA-16X" }) }),
+      ]));
 
     const tenGEncoder = auditSolutionCombination([selection("NHD-610-TX-V2")]);
     expect(tenGEncoder).toEqual(expect.arrayContaining([
@@ -206,23 +215,40 @@ describe("WyreStorm solution knowledge", () => {
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-510-receiver-missing", suggestion: expect.objectContaining({ sku: "SW-515-RX" }) })]));
     expect(auditSolutionCombination([selection("SW-510-TX"), selection("SW-515-RX")])).toEqual([]);
     expect(auditSolutionCombination([selection("SW-510-TX"), selection("RX-700")])).toEqual([]);
+    expect(auditSolutionCombination([selection("SW-510-TX"), selection("TX-H2X-HDBT")])).toEqual([]);
     expect(auditSolutionCombination([selection("SW-510-TX"), selection("RX-500")], { requirementText: "50m run" }))
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-510-distance-check", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
+    expect(auditSolutionCombination([selection("SW-510-TX"), selection("TX-H2X-HDBT")], { requirementText: "90m run" }))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-510-distance-check", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
+    expect(auditSolutionCombination([selection("SW-510-TX"), selection("RX-500"), selection("TX-H2X-HDBT")], { requirementText: "60m run" }))
+      .not.toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-510-distance-check" })]));
 
     expect(auditSolutionCombination([selection("SW-120-TX3"), selection("RX-700")]))
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-120-receiver-missing", suggestion: expect.objectContaining({ sku: "RX3-100" }) })]));
     expect(auditSolutionCombination([selection("SW-120-TX3-UK"), selection("RX3-100")])).toEqual([]);
     expect(auditSolutionCombination([selection("SW-120-TX3"), selection("MX-1007-HYB")])).toEqual([]);
 
-    for (const receiver of ["RX-700", "RX-500", "SW-515-RX", "RX-70-4K"]) {
+    for (const receiver of ["RX-700", "RX-500", "SW-515-RX", "RX-70-4K", "TX-H2X-HDBT"]) {
       expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection(receiver)]), receiver).toEqual([]);
     }
+    expect(auditSolutionCombination([selection("SW-130-TX-US"), selection("TX-H2X-HDBT")])).toEqual([]);
     expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection("RX3-100")]))
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-130-receiver-missing", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
     expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection("RX-500")], { requirementText: "60m run" }))
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-130-rx500-distance", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
     expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection("RX-70-4K")], { requirementText: "90m run" }))
       .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-130-rx70-distance", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
+    expect(auditSolutionCombination([selection("SW-130-TX-UK"), selection("TX-H2X-HDBT")], { requirementText: "90m run" }))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: "sw-130-rx70-distance", suggestion: expect.objectContaining({ sku: "RX-700" }) })]));
+
+    expect(auditSolutionCombination([selection("TX-70-4K")]))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: "tx-70-receiver-missing", suggestion: expect.objectContaining({ sku: "RX-70-4K" }) })]));
+    expect(auditSolutionCombination([selection("TX-70-4K"), selection("RX-70-4K")])).toEqual([]);
+    expect(auditSolutionCombination([selection("TX-70-4K"), selection("TX-H2X-HDBT")])).toEqual([]);
+    expect(auditSolutionCombination([selection("TX-70-4K"), selection("SW-515-RX")]))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: "tx-70-receiver-missing" })]));
+    expect(auditSolutionCombination([selection("TX-70-4K"), selection("RX-70-4K")], { requirementText: "90m run" }))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: "tx-70-distance-check", severity: "warning" })]));
 
     expect(auditSolutionCombination([selection("TX-35-IW"), selection("SW-515-RX")])).toEqual([]);
     expect(auditSolutionCombination([selection("TX-35-IW-KVM")]))

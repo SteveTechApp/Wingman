@@ -1,27 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines } from "../../lib/discoveryDisplayRoles";
-import { purposeFirstRooms, type PurposeFirstRoom } from "../../lib/discoveryPurposeFirst";
+import type { PurposeFirstRoom } from "../../lib/discoveryPurposeFirst";
 import { listedDiscoverySourceCount } from "../../lib/discoverySourceCount";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { applyExactQuantity, reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
-
-export function DiscoveryPurposeEntry({ onChoose, onBrowse }: {
-  onChoose: (room: PurposeFirstRoom) => void;
-  onBrowse: () => void;
-}) {
-  return <section className="wm-room-wizard wm-brief-question" aria-labelledby="purpose-first-entry">
-    <h1 id="purpose-first-entry" className="wm-ui-title text-2xl font-bold">What should people be able to do in this room?</h1>
-    <div className="wm-room-wizard-options">
-      {purposeFirstRooms.map(room => <button key={room.environment} type="button" className="wm-room-wizard-option" onClick={() => onChoose(room)}>
-        <strong>{room.action}</strong>
-        <small className="wm-ui-copy block">{room.description}</small>
-      </button>)}
-    </div>
-    <button type="button" className="wm-ui-button wm-ui-button-secondary justify-self-start" data-testid="discovery-browse-other-rooms" onClick={onBrowse}>Browse other rooms</button>
-  </section>;
-}
 
 const callHosts = [
   ["Their own laptop", ["byom-user-laptop"]],

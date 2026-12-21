@@ -17,11 +17,14 @@ export function resolveDiscoveryEntryMode({
   freshSimplifiedRoom,
   freshInterviewRoom,
   templateEntry,
+  startChoice,
 }: {
   freshSimplifiedRoom: boolean;
   freshInterviewRoom: boolean;
   templateEntry: boolean;
+  startChoice?: "template" | "guided" | null;
 }): DiscoveryMarketEntryMode {
+  if (freshSimplifiedRoom && startChoice === "template") return "template-first";
   if (freshSimplifiedRoom || freshInterviewRoom) return "room-questions-first";
   return templateEntry ? "template-first" : "environment-first";
 }
@@ -36,9 +39,10 @@ type Props = {
   onMarketChange: (marketId: string) => void;
   onEnvironmentSelect: (environmentId: string, suggestedApplication?: string, description?: string, marketId?: string, designId?: string) => void;
   onCancel?: () => void;
+  onBack?: () => void;
 };
 
-export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironments = false, entryMode = "environment-first", marketId, environmentId, onMarketChange, onEnvironmentSelect, onCancel }: Props) {
+export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironments = false, entryMode = "environment-first", marketId, environmentId, onMarketChange, onEnvironmentSelect, onCancel, onBack }: Props) {
   const [query, setQuery] = useState("");
   const [otherDescription, setOtherDescription] = useState("");
   const [describingOther, setDescribingOther] = useState(false);
@@ -91,7 +95,8 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
     className={leadingWithQuestions ? "wm-ui-button wm-ui-button-primary" : templateFirst ? "wm-ui-button wm-ui-button-secondary" : "wm-discovery-market-entry__custom"}
     data-testid="discovery-start-blank-design"
     onClick={() => onEnvironmentSelect("custom-room", undefined, "Custom room design — no market or template assumptions.")}>
-    {leadingWithQuestions || templateFirst ? "Start with room questions" : "Start with a blank AV design"} <ArrowRight size={17} aria-hidden="true" />
+    {leadingWithQuestions ? "Start with room questions"
+      : templateFirst ? "Start with the guided wizard" : "Start with a blank AV design"} <ArrowRight size={17} aria-hidden="true" />
   </button>;
   const renderRoom = (roomMarket: DiscoveryMarket, environment: DiscoveryEnvironment, searchResult = false) => (
     <button type="button" key={`${roomMarket.id}/${environment.id}`} data-testid={`discovery-environment-${environment.id}`}
@@ -138,6 +143,9 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
 
   return (
     <section className="wm-discovery-market-entry wm-ui-card" aria-label="Opportunity context" data-testid="discovery-market-entry">
+      {onBack && !market && <button type="button" className="wm-discovery-market-entry__back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> Back to start options
+      </button>}
       <div className="wm-discovery-market-entry__heading">
         {!templateFirst && <span className="wm-discovery-market-entry__eyebrow">Room design</span>}
         <h2>{leadingWithQuestions ? "Not sure where to start?"

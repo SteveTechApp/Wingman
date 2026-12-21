@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateProductEligibility } from "./compareEligibilityEngine";
+import { classifyCompareIntent, evaluateProductEligibility } from "./compareEligibilityEngine";
 
 function matrixFit(competitorText: string, sku: string, productText: string) {
   return evaluateProductEligibility({
@@ -19,6 +19,64 @@ describe("matrix architecture fit", () => {
     expect(hdmi.eligibility).toBe("direct");
     expect(hdmi.fitPenalty).toBeLessThan(hdbtKit.fitPenalty);
     expect(hdmi.fitPenalty).toBeLessThan(scaling.fitPenalty);
+  });
+
+  it("prefers a matrix with explicit multiview layout evidence for a matrix multiviewer request", () => {
+    const requirement = "4x4 seamless HDMI matrix and multiviewer with 4 inputs and 4 outputs";
+    const multiview = evaluateProductEligibility({
+      intent: "matrix",
+      competitorText: requirement,
+      match: {
+        sku: "MX-0404-SCL",
+        name: "4x4 seamless scaling HDMI matrix",
+        features: ["Multiview", "Quad view", "PIP", "Scaling"],
+      },
+    });
+    const plain = evaluateProductEligibility({
+      intent: "matrix",
+      competitorText: requirement,
+      match: {
+        sku: "MX-0404-HDMI",
+        name: "4x4 seamless HDMI matrix",
+        features: ["Video Wall / Multiview"],
+      },
+    });
+
+    expect(multiview.eligibility).toBe("direct");
+    expect(plain.eligibility).toBe("direct");
+    expect(multiview.fitPenalty).toBeLessThan(plain.fitPenalty);
+  });
+
+  it("keeps plain and scaling matrices level when only scaling, not multiview, is required", () => {
+    const requirement = "4K 4x4 HDMI matrix with scaling outputs";
+    const scaling = evaluateProductEligibility({
+      intent: "matrix",
+      competitorText: requirement,
+      match: { sku: "MX-0404-SCL", name: "4x4 seamless scaling HDMI matrix", features: ["Scaling"] },
+    });
+    const plain = evaluateProductEligibility({
+      intent: "matrix",
+      competitorText: requirement,
+      match: { sku: "MX-0404-HDMI", name: "4x4 HDMI matrix", features: ["Scaling"] },
+    });
+
+    expect(scaling.fitPenalty).toBe(plain.fitPenalty);
+  });
+
+  it("keeps a single-output quad-view multiviewer in the multiview lane", () => {
+    expect(classifyCompareIntent({
+      domain: "MULTIVIEW",
+      role: "quad view multiview processor and matrix switcher",
+      title: "2x2 quad view multiviewer",
+      inputCount: 2,
+      outputCount: 1,
+    }, "2x2 quad view multiviewer")).toBe("multiview");
+    expect(classifyCompareIntent({
+      domain: "MULTIVIEW",
+      role: "4x4 seamless matrix multiviewer",
+      inputCount: 4,
+      outputCount: 4,
+    }, "4x4 seamless matrix multiviewer")).toBe("matrix");
   });
 
   it("prefers HDBaseT architecture when remote receiver transport is required", () => {

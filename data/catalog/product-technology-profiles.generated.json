@@ -5873,13 +5873,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://pro.sony/ue_US/press/ndi-capability",
+            "sourceUrl": "https://pro.sony/en_GB/products/ptz-network-cameras/brc-x400",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://pro.sony/ue_US/press/ndi-capability"
+      "sourceUrl": "https://pro.sony/en_GB/products/ptz-network-cameras/brc-x400"
     },
     {
       "vendorType": "competitor",

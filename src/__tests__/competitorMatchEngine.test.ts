@@ -101,6 +101,26 @@ describe("analyzeCompetitor", () => {
       expect(result.proprietaryTransport).toBeUndefined();
     });
 
+    it("detects CYP AVX, SY HX and AMX DXLink as proprietary HDBaseT-like transports", () => {
+      const cyp = analyzeCompetitor("CYP AVX-101C-KIT");
+      expect(cyp.proprietaryTransport).toBe("hdbaset-like");
+      expect(cyp.proprietaryTransportVendor).toBe("CYP AVX");
+      expect(cyp.technologyClass).toBe("EXTENDER");
+
+      const syMatrix = analyzeCompetitor("SY XCALIBUR-44");
+      expect(syMatrix.proprietaryTransport).toBe("hdbaset-like");
+      expect(syMatrix.proprietaryTransportVendor).toBe("SY HX");
+      expect(syMatrix.technologyClass).toBe("MATRIX");
+
+      const syExtender = analyzeCompetitor("SY XCALIBUR-11U");
+      expect(syExtender.proprietaryTransportVendor).toBe("SY HX");
+      expect(syExtender.technologyClass).toBe("EXTENDER");
+
+      const amx = analyzeCompetitor("AMX DVX-2265-4K");
+      expect(amx.proprietaryTransportVendor).toBe("AMX DXLink");
+      expect(amx.technologyClass).toBe("PRESENTATION");
+    });
+
     it("should detect MATRIX for matrix products", () => {
       const result = analyzeCompetitor("VS-88H2A Matrix");
       expect(result.technologyClass).toBe("MATRIX");

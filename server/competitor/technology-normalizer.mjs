@@ -181,6 +181,20 @@ export function normaliseProductTechnology(input = {}) {
 
 export function technologyProfilesAreDirectlyComparable(left = {}, right = {}) {
   if (!left.canonicalTransport || !right.canonicalTransport) return false;
+
+  const standardHdbaset = (profile) =>
+    profile.canonicalTransport === "HDBaseT" && profile.standardRelationship !== "proprietary";
+  const proprietaryTwistedPair = (profile) =>
+    profile.transportFamily === "twisted-pair" &&
+    profile.canonicalTransport !== "HDBaseT" &&
+    (profile.standardRelationship === "proprietary" || profile.standardRelationship === "unknown");
+  if (
+    (standardHdbaset(left) && proprietaryTwistedPair(right)) ||
+    (standardHdbaset(right) && proprietaryTwistedPair(left))
+  ) {
+    return true;
+  }
+
   if (left.canonicalTransport !== right.canonicalTransport) return false;
 
   if (left.canonicalTransport === "HDBaseT") {

@@ -9,7 +9,6 @@ import competitorCatalogRaw from "../../../data/catalog/competitor-products.gene
 import { resolutionRank as rankResolution, chromaRank as rankChroma } from "./compareResolution";
 import {
   capabilitiesFromEvidence,
-  classFromText,
   connectionItems,
   detectAudioReturn,
   emptyConnections,
@@ -20,13 +19,16 @@ import {
   num,
   parseDistanceM,
   rankUsb,
-  roleFromText,
   text,
   transportFrom,
   uniq,
 } from "./compareSpecShared";
-import type { Citation, SpecClass, SpecSheet } from "./compareSpecShared";
-import { normaliseProductTechnology } from "./technologyNormalizer";
+import type { Citation, SpecSheet } from "./compareSpecShared";
+import { classifyCatalogCategory, roleFromText } from "./compareRoleClassification";
+import {
+  detectProprietaryHdbasetLikeTransport,
+  isDocumentedHdbasetNativeTransport,
+} from "./compareTransportSimilarity";
 
 /* --------------------------------------------- competitor catalogue access */
 
@@ -60,36 +62,6 @@ export function findCompetitorCatalogEntry(brand: string, sku: string): Competit
 }
 
 /* --------------------------------------------------- competitor normaliser */
-
-function classFromDeclaredCategory(category: string): SpecClass {
-  switch (category.trim().toLowerCase()) {
-    case "avoip":
-      return "AVOIP";
-    case "hdbaset":
-      return "HDBASET";
-    case "matrix":
-      return "MATRIX";
-    case "distribution":
-      return "DISTRIBUTION";
-    case "switcher":
-    case "uc":
-      return "PRESENTATION";
-    case "video wall":
-      return "VIDEO_WALL";
-    case "extender":
-      return "EXTENDER";
-    case "wireless presentation":
-      return "WIRELESS_PRESENTATION";
-    case "audio":
-      return "AUDIO";
-    case "control":
-      return "CONTROL";
-    case "camera":
-      return "CAMERA";
-    default:
-      return "UNKNOWN";
-  }
-}
 
 type PortLike = { type?: unknown; count?: unknown };
 
@@ -140,22 +112,28 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
   // prose can mention NDI, HDBaseT, a matrix, a paired receiver, or a control
   // processor without changing what the product itself is. Only fall back to
   // broad text inference when the catalogue category is not governed.
-  const declaredClass = classFromDeclaredCategory(category);
-  const specClass = declaredClass !== "UNKNOWN"
-    ? declaredClass
-    : classFromText([technology, subcategory, summary].join(" "));
+  const { specClass, controlCategoryScope } = classifyCatalogCategory(
+    category,
+    [technology, subcategory, summary].join(" "),
+  );
   // Product identity must come from structured identity fields. Descriptive
   // prose routinely mentions the *other* endpoint ("pairs with a receiver")
   // and previously let that incidental word turn a TX-only product into a
   // complete extender kit. Use prose only when the catalogue has no usable
   // role/SKU/name evidence at all.
-  const identityRole = roleFromText([
+  const identityText = [
     roleText,
     text(entry.sku),
     text(entry.name),
     subcategory,
-  ].join(" "));
-  const role = identityRole !== "unknown" ? identityRole : roleFromText(summary);
+  ].join(" ");
+  const identityRole = roleFromText(identityText);
+  let role = identityRole !== "unknown" ? identityRole : roleFromText(summary);
+  // An adapter or endpoint can mention the cameras it connects in prose; that
+  // does not make the adapter itself a camera endpoint.
+  if (identityRole === "unknown" && role === "camera" && /\b(?:adapter|endpoint)\b/i.test(identityText)) {
+    role = "unknown";
+  }
   const networkSpeed = text(specs.networkSpeed);
   const rawTransport = transportFrom(specClass, [
     text(entry.transport),
@@ -164,31 +142,25 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
     networkSpeed,
     summary,
   ]);
-  // A vendor-proprietary transport must not be flattened into HDBaseT just
-  // because the source row is filed in the HDBaseT class. Extron DTP is
-  // proprietary unless the governance registry lists the model as HDBaseT
-  // compatible. Keep local HDMI/USB-C matrices on their primary transport.
-  const technologyProfile = normaliseProductTechnology({
-    manufacturer: text(entry.brand),
+  // Vendor-proprietary twisted-pair transports that behave like HDBaseT stay
+  // distinct from native HDBaseT (Extron DTP, CYP AVX, SY HX, AMX DXLink).
+  // Models explicitly listed as HDBaseT-compatible are normalised to HDBaseT.
+  const transportIdentity = {
+    brand: text(entry.brand),
     sku: text(entry.sku),
     model: text(entry.model) || text(entry.name),
-    family: text(entry.family),
-    productClass: category,
+    category,
     transport: text(entry.transport),
     technology,
     summary,
-    features: entry.features,
-    specs: entry.specs,
-    sourceUrl: text(entry.sourceUrl) || text(entry.evidenceSource),
-  });
-  const proprietaryDtp =
-    technologyProfile.vendorTechnology === "Extron DTP" &&
-    technologyProfile.canonicalTransport !== "HDBaseT" &&
-    technologyProfile.standardRelationship === "proprietary" &&
-    (rawTransport.transport === "hdbaset" || specClass === "HDBASET" || specClass === "EXTENDER");
-  const { transport, label: transportLabel } = proprietaryDtp
-    ? { transport: "dtp" as const, label: "Extron DTP (proprietary)" }
-    : rawTransport;
+  };
+  const proprietarySimilarTransport = detectProprietaryHdbasetLikeTransport(transportIdentity);
+  const documentedHdbasetNative = !proprietarySimilarTransport && isDocumentedHdbasetNativeTransport(transportIdentity);
+  const { transport, label: transportLabel } = proprietarySimilarTransport
+    ? { transport: proprietarySimilarTransport.transportValue, label: proprietarySimilarTransport.label }
+    : documentedHdbasetNative
+      ? { transport: "hdbaset" as const, label: "HDBaseT" }
+      : rawTransport;
 
   const resolutionLabel =
     text(video.maxResolution) || text(specVideo.maxResolution) || "";
@@ -198,9 +170,15 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
     bandwidthGbps(video.bandwidthGbps) ?? bandwidthGbps(specVideo.bandwidthGbps) ?? null;
 
   const hdmiIn = countPorts(entry.inputs, /hdmi/i);
-  const hdmiOut = countPorts(entry.outputs, /hdmi/i);
+  const rawHdmiOut = countPorts(entry.outputs, /hdmi/i);
   const routedIn = num(entry.routedInputCount) ?? num(entry.matrixInputs) ?? hdmiIn;
-  const routedOut = num(entry.routedOutputCount) ?? num(entry.matrixOutputs) ?? hdmiOut;
+  const routedOut = num(entry.routedOutputCount) ?? num(entry.matrixOutputs) ?? rawHdmiOut;
+  // Video-wall/multiview controllers can list a loop-through output beside
+  // their processed outputs. Compare the routed output count, not the loop.
+  const hdmiOut =
+    (specClass === "VIDEO_WALL" || specClass === "MULTIVIEW") && routedOut != null
+      ? routedOut
+      : rawHdmiOut;
   const physicalOut = num(entry.physicalOutputCount) ?? countAllPorts(entry.outputs);
   const mirroredOut = num(entry.mirroredOutputCount)
     ?? (specClass === "DISTRIBUTION" ? physicalOut : null);
@@ -270,6 +248,7 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
     brand: text(entry.brand),
     name: text(entry.name) || text(entry.sku),
     family: text(entry.family) || category,
+    controlCategoryScope,
     summary,
     specClass,
     role,

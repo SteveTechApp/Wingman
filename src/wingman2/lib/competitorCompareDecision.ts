@@ -1,8 +1,15 @@
 import { buildCompetitorDecisionEvidence } from "./competitorProductIntelligence";
 import { COMPARE_VERDICT_THRESHOLDS, buildRaiseVerdict, calibratedBaseConfidence } from "./compareVerdictGuidance";
 import { resolutionRank } from "./compareResolution";
+import { hdbasetSimilarityNoteForPair } from "./compareTransportSimilarity";
 import { deriveSystemRequirements } from "./systemDependencies";
 import type { ProductTechnologyProfile } from "../types/technologyProfile";
+import type { CompareSpecFacts } from "./compareSpecFacts";
+import {
+  audioOnlyRelationshipNotes,
+  competitorProfileIsAudioOnly,
+  wyrestormProfileIsAudioOnly,
+} from "./compareAudioOnly";
 export type CompareDecisionOutcome = "GOOD MATCH" | "PARTIAL MATCH" | "NO MATCH" | "VERIFY";
 
 export type CompareRequirementTier = "necessary" | "conditional" | "beneficial";
@@ -18,73 +25,7 @@ export type CompareRequirementAssessment = {
   evidence: string;
 };
 
-export type CompareSpecFacts = {
-  hdmiInputs?: number;
-  hdmiOutputs?: number;
-  hdmiLoopOutputs?: number;
-  hdmiVersion?: string;
-  hdcpVersion?: string;
-  displayPortInputs?: number;
-  displayPortOutputs?: number;
-  dviInputs?: number;
-  dviOutputs?: number;
-  vgaInputs?: number;
-  vgaOutputs?: number;
-  sdiInputs?: number;
-  sdiOutputs?: number;
-  compositeInputs?: number;
-  compositeOutputs?: number;
-  componentInputs?: number;
-  componentOutputs?: number;
-  usbHostPorts?: number;
-  usbDevicePorts?: number;
-  usbTotalPorts?: number;
-  usbCPorts?: number;
-  usbCInputs?: number;
-  usbStandard?: string;
-  audioInputs?: number;
-  audioOutputs?: number;
-  networkPorts?: number;
-  controlPorts?: number;
-  rs232?: boolean;
-  ir?: boolean;
-  cec?: boolean;
-  relay?: boolean;
-  gpio?: boolean;
-  ethernetControl?: boolean;
-  audioEmbed?: boolean;
-  audioDeEmbed?: boolean;
-  analogAudio?: boolean;
-  arc?: boolean;
-  earc?: boolean;
-  dante?: boolean;
-  dedicatedDantePort?: boolean;
-  aes67?: boolean;
-  wirelessCasting?: boolean;
-  castingDongleSupport?: string;
-  poe?: boolean;
-  poc?: boolean;
-  poh?: boolean;
-  powerDelivery?: boolean;
-  internalPsu?: boolean;
-  externalPsu?: boolean;
-  powerSupply?: string;
-  gpioPortCount?: number;
-  relayPortCount?: number;
-  hdbasetVersion?: string;
-  hdbasetClass?: string;
-  hdbasetDistance?: number;
-  networkSpeed?: string;
-  networkSpeedConfidence?: "confirmed" | "inferred" | "verify";
-  networkSpeedEvidence?: string;
-  avoipChip?: string | null;
-  avoipChipStatus?: "known" | "not-publicly-confirmed" | "verify";
-  avoipCodec?: string;
-  ndiVersion?: string;
-  ptzProtocol?: string;
-  wirelessStandard?: string;
-  cableCategory?: string;
-};
+export type { CompareSpecFacts } from "./compareSpecFacts";
 
 export type CompareDecisionProfile = {
   sku?: string;
@@ -96,6 +37,7 @@ export type CompareDecisionProfile = {
   inputCount?: number;
   outputCount?: number;
   maxResolution?: string;
+  audioOnly?: boolean;
   chroma?: string;
   latency?: string;
   features?: Record<string, boolean | undefined>;
@@ -154,10 +96,11 @@ export type CompareDecisionResult = {
 };
 
 const ROLE_EQUIVALENTS: Record<string, string[]> = {
-  encoder: ["transmitter", "source endpoint", "tx"],
-  decoder: ["receiver", "display endpoint", "rx"],
-  transmitter: ["encoder", "source endpoint", "tx"],
-  receiver: ["decoder", "display endpoint", "rx"],
+  encoder: ["transmitter", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
+  decoder: ["receiver", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
+  transmitter: ["encoder", "source endpoint", "tx", "hdbaset transmitter", "hdbt transmitter"],
+  receiver: ["decoder", "display endpoint", "rx", "hdbaset receiver", "hdbt receiver"],
+  "extender kit": ["extender", "tx/rx extender kit", "tx/rx extender", "tx rx extender kit", "tx/rx kit", "point-to-point extension", "point to point extension", "hdbt extender", "hdbaset extender", "kvm extender", "usb extender", "av extender", "audio extender"],
   transceiver: ["encoder", "decoder", "transmitter", "receiver", "encoder/decoder", "trx"],
   matrix: ["matrix switcher"],
   "distribution amplifier": ["splitter", "hdmi splitter", "distribution amp"],
@@ -293,6 +236,8 @@ function domainsCompatible(competitorDomain: unknown, wyrestormDomain: unknown):
   if (a === b) {
     return true;
   }
+
+  const extenderDomains = new Set(["extender", "hdbaset", "kvm extender", "usb_extension"]); if ((a === "audio_extension" && extenderDomains.has(b)) || (b === "audio_extension" && extenderDomains.has(a))) return true;
 
   return COMPATIBLE_DOMAIN_GROUPS.some((group) => group.has(a) && group.has(b));
 }
@@ -674,6 +619,8 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
 
   const competitor = input.competitor;
   const wyrestorm = input.wyrestorm;
+  const competitorAudioOnly = competitorProfileIsAudioOnly(competitor);
+  const wyrestormAudioOnly = wyrestormProfileIsAudioOnly(wyrestorm);
   const competitorTrusted = hasTrustedCompetitorProfile(competitor);
   // A family-rule profile (domain/role/transport from the governed competitor
   // intelligence, not a datasheet) is enough to allow a DIRECTIONAL PARTIAL
@@ -687,6 +634,13 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     !isUnknown(competitor.role) &&
     !isUnknown(competitor.transport);
   const competitorIntelligence = buildCompetitorDecisionEvidence(competitor);
+  const similarTransport = hdbasetSimilarityNoteForPair(
+    { transport: competitor.transport, technology: competitor.technology, title: competitor.title, sku: competitor.sku, domain: competitor.domain },
+    { transport: wyrestorm.transport, technology: wyrestorm.technology, title: wyrestorm.title, sku: wyrestorm.sku, domain: wyrestorm.domain },
+  );
+  const similarProprietaryEndpoint =
+    Boolean(similarTransport) &&
+    ["transmitter", "receiver", "encoder", "decoder", "transceiver"].includes(normaliseRole(competitor.role));
 
   const domainKnown = !isUnknown(competitor.domain) && !isUnknown(wyrestorm.domain);
   const domainMatches = domainKnown && domainsCompatible(competitor.domain, wyrestorm.domain);
@@ -710,6 +664,11 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     addUnique(matches, "Product role matches.");
   }
 
+  const audioOnlyNotes = audioOnlyRelationshipNotes(competitorAudioOnly, wyrestormAudioOnly);
+  for (const note of audioOnlyNotes.matches) addUnique(matches, note);
+  for (const note of audioOnlyNotes.gaps) addUnique(gaps, note);
+  for (const note of audioOnlyNotes.verify) addUnique(verify, note);
+  for (const note of audioOnlyNotes.blockers) addUnique(blockers, note);
   const competitorNetworkClass = compareNetworkClass(competitor);
   const wyrestormNetworkClass = compareNetworkClass(wyrestorm);
   const networkClassMismatch =
@@ -762,6 +721,12 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
 
     if (isUnknown(competitor.transport) || isUnknown(wyrestorm.transport)) {
       addUnique(verify, "Transport needs verification.");
+    } else if (similarTransport) {
+      addUnique(matches, similarTransport.note);
+      addUnique(
+        verify,
+        "Confirm the proprietary transport compatibility mode or plan to replace both link ends before quoting.",
+      );
     } else if (!transportMatches(competitor.transport, wyrestorm.transport)) {
       // Transport wording is brand-specific. If technology class and role agree,
       // a wording difference remains a review item rather than a hard rejection.
@@ -824,7 +789,9 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const competitorResolution = resolutionRank(competitor.maxResolution);
   const wyrestormResolution = resolutionRank(wyrestorm.maxResolution);
 
-  if (competitorResolution > 0 && wyrestormResolution > 0) {
+  if (competitorAudioOnly || wyrestormAudioOnly) {
+    if (competitorAudioOnly && wyrestormAudioOnly) addUnique(matches, "Both sides are audio-only; video resolution capability is not applicable.");
+  } else if (competitorResolution > 0 && wyrestormResolution > 0) {
     if (wyrestormResolution < competitorResolution) {
       addUnique(blockers, "WyreStorm candidate has lower stated resolution capability.");
     } else {
@@ -840,7 +807,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const competitorChroma = normaliseChroma(competitor.chroma);
   const wyrestormChroma = normaliseChroma(wyrestorm.chroma);
 
-  if (competitorChroma && wyrestormChroma) {
+  if (!competitorAudioOnly && !wyrestormAudioOnly && competitorChroma && wyrestormChroma) {
     const competitorChromaRank = CHROMA_RANK[competitorChroma] ?? 0;
     const wyrestormChromaRank = CHROMA_RANK[wyrestormChroma] ?? 0;
 
@@ -863,7 +830,10 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     if (!wyrestormHdbasetVersion) {
       addUnique(gaps, `Competitor requires ${competitor.specs?.hdbasetVersion}; WyreStorm candidate generation is not evidenced.`);
     } else if (competitorHdbasetVersion !== wyrestormHdbasetVersion) {
-      addUnique(blockers, `HDBaseT generation mismatch: competitor uses ${competitor.specs?.hdbasetVersion}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetVersion}.`);
+      addUnique(
+        similarTransport ? gaps : blockers,
+        `HDBaseT generation mismatch: competitor uses ${competitor.specs?.hdbasetVersion}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetVersion}.`,
+      );
     } else {
       addUnique(matches, `${competitor.specs?.hdbasetVersion} generation matches.`);
     }
@@ -875,7 +845,10 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     if (!wyrestormHdbasetClass) {
       addUnique(gaps, `Competitor requires ${competitor.specs?.hdbasetClass}; WyreStorm candidate HDBaseT class is not evidenced.`);
     } else if (competitorHdbasetClass !== wyrestormHdbasetClass) {
-      addUnique(blockers, `HDBaseT class mismatch: competitor uses ${competitor.specs?.hdbasetClass}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetClass}.`);
+      addUnique(
+        similarTransport ? gaps : blockers,
+        `HDBaseT class mismatch: competitor uses ${competitor.specs?.hdbasetClass}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetClass}.`,
+      );
     } else {
       addUnique(matches, `${competitor.specs?.hdbasetClass} matches.`);
     }
@@ -887,7 +860,13 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     if (wyrestormDistance === null) {
       addUnique(gaps, `Competitor HDBaseT reach is ${competitorDistance}m; candidate reach is not evidenced.`);
     } else if (wyrestormDistance < competitorDistance) {
-      addUnique(blockers, `HDBaseT reach is insufficient: ${wyrestormDistance}m versus the required ${competitorDistance}m.`);
+      addUnique(
+        similarTransport ? gaps : blockers,
+        `HDBaseT reach is insufficient: ${wyrestormDistance}m versus the required ${competitorDistance}m.`,
+      );
+      if (similarTransport) {
+        addUnique(verify, "Confirm the shorter reach satisfies the room distance before quoting.");
+      }
     } else {
       addUnique(matches, `HDBaseT reach meets the ${competitorDistance}m requirement.`);
     }
@@ -1021,10 +1000,10 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
       "necessary",
       isUnknown(competitor.transport) || isUnknown(wyrestorm.transport)
         ? "unknown"
-        : transportMatches(competitor.transport, wyrestorm.transport) ? "meets" : "fails",
+        : similarTransport || transportMatches(competitor.transport, wyrestorm.transport) ? "meets" : "fails",
       clean(competitor.transport) || "Not verified",
       clean(wyrestorm.transport) || "Not verified",
-      "Underlying transport must be architecture-compatible.",
+      similarTransport?.note ?? "Underlying transport must be architecture-compatible.",
     ),
     requirement(
       "resolution",
@@ -1129,7 +1108,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
       verify,
       "Complete-solution requirement: include " + systemRequirements.join("; ") + ".",
     );
-    if ((outcome === "GOOD MATCH" || outcome === "PARTIAL MATCH") && competitorIsStandalone !== false) {
+    if ((outcome === "GOOD MATCH" || outcome === "PARTIAL MATCH") && competitorIsStandalone !== false && !similarProprietaryEndpoint) {
       if (outcome === "GOOD MATCH") outcome = "PARTIAL MATCH";
       addUnique(gaps, "WyreStorm is a component-led architecture rather than a confirmed one-box equivalent.");
     }
@@ -1146,7 +1125,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
 
   const solutionType: CompareDecisionResult["solutionType"] = outcome === "NO MATCH"
     ? "no-match"
-    : systemRequirements.length > 0 && competitorIsStandalone !== false && classificationComplete && Boolean(competitorPower && wyrestormPower)
+    : systemRequirements.length > 0 && competitorIsStandalone !== false && !similarProprietaryEndpoint && classificationComplete && Boolean(competitorPower && wyrestormPower)
         ? "architecture-alternative"
       : !classificationComplete || necessaryCoverage.unknown > 0
         ? "insufficient-evidence"

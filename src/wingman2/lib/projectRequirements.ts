@@ -221,7 +221,7 @@ const REQUIREMENT_QUESTION_IDS: Record<string, string> = {
   "room-size": "scale",
   network: "network-path",
   "source-count": "sources",
-  "source-connections": "source-connection",
+  "source-connections": "source-device-workflows",
   "source-device-types": "source-device-workflows",
   "source-locations": "locations-connections",
   "source-control": "control",
