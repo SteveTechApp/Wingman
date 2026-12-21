@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T17:15:07.371Z",
+  "updatedAt": "2026-12-21T17:41:52.437Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -322,7 +322,7 @@
       }
     },
     {
-      "id": "amx-DVX-2265-4K-MXV-0808-H2A-70-V3",
+      "id": "amx-DVX-2265-4K-review-required",
       "competitorManufacturer": "AMX",
       "competitorSku": "DVX-2265-4K",
       "fingerprint": {
@@ -345,8 +345,8 @@
           "AMX confirms four HDMI inputs, two DXLink inputs, two independently switched HDMI outputs and a mirrored DXLink output. Dante and the Crown amplifier serve audio."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
-      "decisionType": "closest-technical-match",
+      "wyrestormSku": null,
+      "decisionType": "review-required",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
@@ -354,7 +354,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "DVX-2265-4K is an all-in-one switcher with a NetLinx controller, DXLink twisted-pair extension, BSS DSP and a 120 W Crown amp. DXLink behaves like HDBaseT; MXV-0808-H2A-70-V3 is a similar-technology HDBaseT matrix match, not a plug-compatible equivalent. Confirm the DXLink compatibility mode or replace both link ends, and quote control, amplification and extension separately before quoting. Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (67% on 9 verified fields, 3 gaps)."
+        "DVX-2265-4K is an all-in-one switcher with a NetLinx controller, DXLink twisted-pair extension, BSS DSP and a 120 W Crown amp. DXLink behaves like HDBaseT; the prior reviewed target MXV-0808-H2A-70-V3 was a similar-technology HDBaseT matrix match, not a plug-compatible equivalent. Current engine snapshot is review-required with no lead; re-review before quoting. Confirm the DXLink compatibility mode or replace both link ends, and quote control, amplification and extension separately before quoting."
       ],
       "evidence": [
         {
@@ -363,24 +363,20 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: AMX DXLink is treated as a similar technology to HDBaseT; engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (67% on 9 verified fields, 3 gaps). Returned to pending-review for re-review."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Governance update 2026-12-21: AMX DXLink is treated as a similar technology to HDBaseT; current engine snapshot is review-required with no lead. Returned to pending-review for re-review."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
-        "topSkus": [
-          "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-0808-KIT-V2"
-        ],
-        "rating": 67,
-        "comparableFields": 9,
-        "gapFields": 3,
+        "decisionType": "review-required",
+        "wyrestormSku": null,
+        "topSkus": [],
+        "rating": 0,
+        "comparableFields": 0,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-21T17:15:07.371Z"
+      "updatedAt": "2026-12-21T17:41:52.437Z"
     },
     {
       "id": "amx-DXL-RX-4K60-RX3-100",
@@ -4369,12 +4365,12 @@
           "SW-660-TX-W"
         ],
         "rating": 100,
-        "comparableFields": 9,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T17:15:07.371Z"
+      "updatedAt": "2026-12-21T17:41:52.437Z"
     },
     {
       "id": "barco-CX-50 Gen2-SW-220-TX-W",
@@ -7798,7 +7794,7 @@
       "updatedAt": "2026-12-21T17:15:07.371Z"
     },
     {
-      "id": "crestron-DMPS3-4K-350-C-MX-1616-SCL",
+      "id": "crestron-DMPS3-4K-350-C-review-required",
       "competitorManufacturer": "Crestron",
       "competitorSku": "DMPS3-4K-350-C",
       "fingerprint": {
@@ -7821,9 +7817,9 @@
           "Crestron confirms four independently routed display outputs, HDMI plus DM inputs and outputs, and integrated audio and control. Check the ninth source path separately from physical video inputs."
         ]
       },
-      "wyrestormSku": "MX-1616-SCL",
-      "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "wyrestormSku": null,
+      "decisionType": "review-required",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -7839,23 +7835,20 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-1616-SCL."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: current engine snapshot is review-required with no lead; approval returned to pending-review for technical re-review."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-1616-SCL",
-        "topSkus": [
-          "MX-1616-SCL",
-          "MX-1007-HYB"
-        ],
-        "rating": 75,
-        "comparableFields": 8,
-        "gapFields": 2,
+        "decisionType": "review-required",
+        "wyrestormSku": null,
+        "topSkus": [],
+        "rating": 0,
+        "comparableFields": 0,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.628Z",
-      "updatedAt": "2026-12-21T17:15:07.371Z"
+      "updatedAt": "2026-12-21T17:41:52.437Z"
     },
     {
       "id": "crestron-HD-DA2-4KZ-E-EXP-SP-0102-8K",
@@ -8428,7 +8421,7 @@
       "updatedAt": "2026-12-21T17:15:07.371Z"
     },
     {
-      "id": "cyp-EL-42M-PIP-MX-0804-EDC",
+      "id": "cyp-EL-42M-PIP-review-required",
       "competitorManufacturer": "CYP",
       "competitorSku": "EL-42M-PIP",
       "fingerprint": {
@@ -8451,9 +8444,9 @@
           "The two HDMI outputs mirror the composition in multiview mode. Independent routing applies in matrix mode."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
-      "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "wyrestormSku": null,
+      "decisionType": "review-required",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -8469,27 +8462,23 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: current engine snapshot is review-required with no lead; approval returned to pending-review for technical re-review."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
-        "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-SCL",
-          "MX-0808-SCL-V2"
-        ],
-        "rating": 100,
-        "comparableFields": 10,
+        "decisionType": "review-required",
+        "wyrestormSku": null,
+        "topSkus": [],
+        "rating": 0,
+        "comparableFields": 0,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-21T17:07:52.958Z"
+      "updatedAt": "2026-12-21T17:41:52.437Z"
     },
     {
-      "id": "cyp-EL-44M-VW-MX-0804-EDC",
+      "id": "cyp-EL-44M-VW-MX-0404-SCL",
       "competitorManufacturer": "CYP",
       "competitorSku": "EL-44M-VW",
       "fingerprint": {
@@ -8513,42 +8502,52 @@
           "Confirm supported simultaneous window layouts and per-output resolution constraints before design."
         ]
       },
-      "wyrestormSku": "MX-0804-EDC",
+      "wyrestormSku": "MX-0404-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-21T17:41:47.882Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Confirm supported simultaneous window layouts and per-output resolution constraints before design."
+        "Confirm supported simultaneous window layouts and per-output resolution constraints before design.",
+        "Reviewed target MX-0404-SCL is retained after the 2026-12-21 re-review: MX-0404-SCL matches the CYP EL-44M-VW 4x4 seamless HDMI matrix with 4K60, multiview, video wall and scaling outputs. Do not quote MX-0804-EDC as an equivalent; confirm CYP simultaneous window layouts, per-output scaling and resolution limits, HDCP/HDR support and audio needs before quoting."
       ],
       "evidence": [
         {
           "sourceUrl": "https://cypeurope.com/product/el-44m-vw-4k-seamless-matrix-and-multi-viewer/",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-19T16:23:27.570Z",
-          "reviewedOn": "2026-12-19",
+          "checkedAt": "2026-12-21T17:41:47.882Z",
+          "reviewedOn": "2026-12-21",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0804-EDC."
+          "note": "Re-reviewed 2026-12-21: source page checked 2026-12-14 by Codex manufacturer-source review. Current engine snapshot is review-required with no lead; reviewedOverride selects closest-technical-match -> MX-0404-SCL as the current Compare page direction. MX-0404-SCL matches four HDMI inputs and four HDMI outputs, 4K60, seamless switching, multiview, video wall and output scaling."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0404-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-21T17:41:47.882Z",
+          "reviewedOn": "2026-12-21",
+          "reviewer": "Wingman evidence review",
+          "note": "WyreStorm MX-0404-SCL technical profile checked 2026-12-21: 4x4 HDMI matrix with 4K60 4:4:4 HDR, seamless switching, multiview, video wall, output scaling and audio de-embed."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0804-EDC",
-        "topSkus": [
-          "MX-0804-EDC",
-          "MX-0808-SCL",
-          "MX-0808-SCL-V2"
-        ],
-        "rating": 100,
-        "comparableFields": 9,
+        "decisionType": "review-required",
+        "wyrestormSku": null,
+        "topSkus": [],
+        "rating": 0,
+        "comparableFields": 0,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-21T17:07:52.958Z"
+      "updatedAt": "2026-12-21T17:41:52.437Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "MX-0404-SCL",
+        "reason": "Current spec engine returns review-required with no lead because the normalized CYP EL-44M-VW row is classified MULTIVIEW and only considers video-wall candidates, while the Compare page classifies the same 4x4 seamless matrix multiviewer as Matrix and leads MX-0404-SCL. MX-0404-SCL matches the CYP EL-44M-VW 4x4 HDMI matrix with 4K60, seamless switching, multiview, video wall and scaling outputs. MX-0804-EDC is an 8x4 chassis with USB-C and Dante, not the closest 4x4 match."
+      }
     },
     {
       "id": "cyp-EL-8100V-no-suitable-match",
@@ -8991,7 +8990,7 @@
       "updatedAt": "2026-12-21T17:15:07.371Z"
     },
     {
-      "id": "cyp-OR-32USBC-4K22-MX-0402-MST-V2",
+      "id": "cyp-OR-32USBC-4K22-review-required",
       "competitorManufacturer": "CYP",
       "competitorSku": "OR-32USBC-4K22",
       "fingerprint": {
@@ -9014,9 +9013,9 @@
           "Two HDMI inputs and one USB-C input feed two matrixed HDMI outputs; output A supports downscaling."
         ]
       },
-      "wyrestormSku": "MX-0402-MST-V2",
-      "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "wyrestormSku": null,
+      "decisionType": "review-required",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -9032,24 +9031,20 @@
           "checkedAt": "2026-12-19T16:23:27.570Z",
           "reviewedOn": "2026-12-19",
           "reviewer": "Wingman evidence review",
-          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review; engine snapshot supports closest-technical-match -> MX-0402-MST-V2."
+          "note": "Evidence-backed review: catalog source checked 2026-12-14 by Codex manufacturer-source review. Engine recheck 2026-12-21: current engine snapshot is review-required with no lead; approval returned to pending-review for technical re-review."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0402-MST-V2",
-        "topSkus": [
-          "MX-0402-MST-V2",
-          "MX-0804-EDC",
-          "MX-0808-H2A-MK2"
-        ],
-        "rating": 100,
-        "comparableFields": 10,
+        "decisionType": "review-required",
+        "wyrestormSku": null,
+        "topSkus": [],
+        "rating": 0,
+        "comparableFields": 0,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-21T17:15:07.371Z"
+      "updatedAt": "2026-12-21T17:41:52.437Z"
     },
     {
       "id": "cyp-OR-44-4K22-MX-0804-EDC",
