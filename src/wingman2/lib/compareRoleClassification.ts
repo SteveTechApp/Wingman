@@ -500,6 +500,33 @@ export function classifyEndpointRole(
   return "unknown";
 }
 
+// The normalized competitor sheet uses the richer SpecRole vocabulary. The
+// ledger keeps the coarse endpoint-role vocabulary, so camera-family roles
+// share the camera bucket and unrepresented roles use the closest governed
+// bucket instead of reclassifying from raw catalogue prose.
+const ENDPOINT_ROLE_FOR_SPEC_ROLE: Record<SpecRole, CompareEndpointRole> = {
+  transmitter: "transmitter",
+  receiver: "receiver",
+  transceiver: "transceiver",
+  matrix: "matrix",
+  switcher: "switcher",
+  processor: "processor",
+  "extender-kit": "extender-kit",
+  controller: "controller",
+  camera: "camera",
+  "ptz-camera": "camera",
+  webcam: "camera",
+  "camera-bridge": "camera",
+  "video-bar": "camera",
+  amplifier: "processor",
+  dongle: "accessory",
+  unknown: "unknown",
+};
+
+export function endpointRoleFromSpecRole(role: SpecRole): CompareEndpointRole {
+  return ENDPOINT_ROLE_FOR_SPEC_ROLE[role] ?? "unknown";
+}
+
 /* --------------------------------------------------- transport class rules */
 
 export type TransportClassEvidence = {

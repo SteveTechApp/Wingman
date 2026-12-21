@@ -11,7 +11,9 @@ import {
   formatOverrideErrors,
   formatStaleEngineSnapshotWording,
   formatStaleArchitectureRecommendations,
+  formatStaleFingerprintEndpointRole,
   formatStaleFingerprintNotes,
+  formatStaleFingerprintProductClass,
   formatStaleFingerprintTransport,
   pendingOutcomeReviews,
   refreshLedgerOutcomes,
@@ -90,7 +92,7 @@ function approvedDecision(): SnapshotDecision {
     competitorManufacturer: "Atlona",
     competitorSku: "AT-OME-TX11-WP",
     fingerprint: {
-      productClass: "Extender",
+      productClass: "EXTENDER",
       endpointRole: "transmitter",
       transportClass: "hdbaset",
       dependencies: [],
@@ -152,7 +154,7 @@ function dtp2Decision(): SnapshotDecision {
     competitorManufacturer: "Extron",
     competitorSku: "DTP2 R 211",
     fingerprint: {
-      productClass: "Extender",
+      productClass: "EXTENDER",
       endpointRole: "receiver",
       transportClass: "dtp",
       dependencies: [],
@@ -353,6 +355,101 @@ describe("competitor match decision snapshot refresh", () => {
       },
     ]);
     expect(formatStaleFingerprintTransport(result.staleFingerprintTransport)).toContain("DTP2 R 211");
+  });
+
+  it("derives snapshot fingerprint identity from the normalized competitor sheet", () => {
+    const extender = buildSnapshotDecision(sourceRow(), sameOutcome);
+    expect(extender.fingerprint.productClass).toBe("EXTENDER");
+    expect(extender.fingerprint.endpointRole).toBe("transmitter");
+
+    const camera = buildSnapshotDecision(
+      sourceRow({
+        brand: "BirdDog",
+        manufacturer: "BirdDog",
+        sku: "P4K",
+        category: "Camera",
+        role: "ptz-camera",
+        summary: "4K NDI PTZ camera with HDMI output.",
+      }),
+      sameOutcome,
+    );
+    expect(camera.fingerprint.productClass).toBe("CAMERA");
+    expect(camera.fingerprint.endpointRole).toBe("camera");
+
+    const full = buildSnapshotDecision(
+      sourceRow({
+        specs: {
+          video: { maxResolution: "4K60 4:4:4", chroma: "4:4:4", hdr: true },
+          matrixInputs: 2,
+        },
+        routedInputCount: 4,
+        routedOutputCount: 2,
+      }),
+      sameOutcome,
+    );
+    expect(full.fingerprint).toMatchObject({
+      maxResolution: "4K60 4:4:4",
+      chroma: "4:4:4",
+      hdr: true,
+      inputCount: 4,
+      routedOutputCount: 2,
+      audio: "Embedded Audio",
+      control: "RS-232",
+    });
+  });
+
+  it("flags stale fingerprint product class and endpoint role against the normalized sheet", async () => {
+    const decision = approvedDecision();
+    decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
+    decision.fingerprint.productClass = "Extender";
+    decision.fingerprint.endpointRole = "receiver";
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [sourceRow()],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.staleFingerprintProductClass).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        committed: "Extender",
+        current: "EXTENDER",
+      },
+    ]);
+    expect(result.staleFingerprintEndpointRole).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        committed: "receiver",
+        current: "transmitter",
+      },
+    ]);
+    expect(formatStaleFingerprintProductClass(result.staleFingerprintProductClass)).toContain("EXTENDER");
+    expect(formatStaleFingerprintEndpointRole(result.staleFingerprintEndpointRole)).toContain("transmitter");
+  });
+
+  it("syncs fingerprint product class and endpoint role on refresh", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(NOW));
+    const decision = approvedDecision();
+    decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
+    decision.fingerprint.productClass = "Extender";
+    decision.fingerprint.endpointRole = "receiver";
+    const result = await refreshLedgerOutcomes(ledgerWith(decision), {
+      rows: [sourceRow()],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+    const refreshed = result.ledger.decisions[0] as SnapshotDecision;
+
+    expect(refreshed.fingerprint.productClass).toBe("EXTENDER");
+    expect(refreshed.fingerprint.endpointRole).toBe("transmitter");
+    expect(refreshed.reviewStatus).toBe("approved");
+    expect(refreshed.updatedAt).toBe(NOW);
+    expect(result.changed).toEqual([]);
+    expect(result.approvedDemoted).toEqual([]);
+    expect(result.notesUpdated).toEqual([]);
   });
 
   it("accepts a reviewed architecture-alternative row when source CSV and catalog match the target", async () => {

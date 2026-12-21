@@ -3,6 +3,7 @@ import {
   classesCompatible,
   classifyCompareTransport,
   compareDomainsCompatible,
+  endpointRoleFromSpecRole,
   normaliseRoleLabel,
   roleLabelsCompatible,
   rolesCompatible,
@@ -157,5 +158,16 @@ describe("shared class and role compatibility", () => {
     expect(rolesCompatible("transmitter", "transceiver")).toEqual({ ok: true });
     expect(rolesCompatible("extender-kit", "transmitter")).toEqual({ ok: false, note: "Kit vs single endpoint" });
     expect(rolesCompatible("unknown", "transmitter")).toEqual({ ok: false, note: "Role unverified" });
+  });
+
+  it("maps normalized sheet roles to ledger endpoint roles", () => {
+    expect(endpointRoleFromSpecRole("transmitter")).toBe("transmitter");
+    expect(endpointRoleFromSpecRole("receiver")).toBe("receiver");
+    expect(endpointRoleFromSpecRole("extender-kit")).toBe("extender-kit");
+    expect(endpointRoleFromSpecRole("ptz-camera")).toBe("camera");
+    expect(endpointRoleFromSpecRole("video-bar")).toBe("camera");
+    expect(endpointRoleFromSpecRole("amplifier")).toBe("processor");
+    expect(endpointRoleFromSpecRole("dongle")).toBe("accessory");
+    expect(endpointRoleFromSpecRole("unknown")).toBe("unknown");
   });
 });

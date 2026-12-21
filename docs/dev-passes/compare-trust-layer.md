@@ -87,15 +87,18 @@ rows are promoted - so the baseline exists purely to make engine drift loud.
   loudly on any outcome flip (decision type, lead candidate, option set, rating
   drop or extra gap), on any approved row missing a baseline, on any ledger row
   without a reviewer, review date, evidence and quote blockers, on approved
-  fingerprint notes that no longer match the source CSV notes, or on a reviewed
-  architecture-alternative row whose ledger target is not named in both the
-  source CSV `closest_wyrestorm_sku_or_family` recommendation and the generated
-  catalog. Wired into `govern:wyrestorm` and the CI governed-data gate. Sync
-  stale notes with `npm run refresh:competitor-decisions`, which reads the notes
-  from the competitor CSV sources directly; align an architecture
-  recommendation in the source CSV and run `npm run data:canonical-products`.
-  Refresh returns an approved row to pending-review when its rating drops or its
-  gap count increases, so the weaker match must be reviewed again.
+  fingerprint notes that no longer match the source CSV notes, on fingerprint
+  product classes or endpoint roles that no longer match the normalized
+  competitor sheet, on fingerprint transport classes that no longer match the
+  source rows, or on a reviewed architecture-alternative row whose ledger target
+  is not named in both the source CSV `closest_wyrestorm_sku_or_family`
+  recommendation and the generated catalog. Wired into `govern:wyrestorm` and
+  the CI governed-data gate. Sync stale notes and fingerprint classification
+  fields with `npm run refresh:competitor-decisions`, which reads the notes from
+  the competitor CSV sources directly; align an architecture recommendation in
+  the source CSV and run `npm run data:canonical-products`. Refresh returns an
+  approved row to pending-review when its rating drops or its gap count
+  increases, so the weaker match must be reviewed again.
 - Structure: `npm run check:compare-trust-layer` requires a populated ledger,
   unique decisions, and that only human decisions carry the approval
   contract.

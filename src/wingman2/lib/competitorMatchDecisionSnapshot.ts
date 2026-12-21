@@ -14,7 +14,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import { runSpecShowdown } from "./compareSpecEngine";
-import { classifyCompareTransport, classifyEndpointRole } from "./compareRoleClassification";
+import { normalizeCompetitor, type CompetitorEntry } from "./compareCompetitorNormalize";
+import { classifyCompareTransport, endpointRoleFromSpecRole } from "./compareRoleClassification";
 import {
   cleanList,
   readCompetitorSourceFields,
@@ -25,6 +26,7 @@ import {
   decisionTargetId,
   reviewedOverrideErrors,
   type CompareDecisionType,
+  type CompareEndpointRole,
   type CompareTransportClass,
   type CompetitorMatchDecision,
   type CompetitorMatchDecisionLedger,
@@ -193,6 +195,17 @@ function transportClassFor(row: CompetitorRow): CompareTransportClass {
   return classifyCompareTransport(row, "catalogue");
 }
 
+function fingerprintIdentityFor(row: CompetitorRow): {
+  productClass: string;
+  endpointRole: CompareEndpointRole;
+} {
+  const sheet = normalizeCompetitor(row as CompetitorEntry);
+  return {
+    productClass: sheet.specClass,
+    endpointRole: endpointRoleFromSpecRole(sheet.role),
+  };
+}
+
 function codecFor(row: CompetitorRow): string | null {
   const blob = [row.summary, row.features, row.technology].map(text).join(" ").toLowerCase();
   if (/sdvoe/.test(blob)) return "SDVoE";
@@ -204,30 +217,22 @@ function codecFor(row: CompetitorRow): string | null {
 }
 
 function fingerprintFor(row: CompetitorRow): CompetitorMatchDecision["fingerprint"] {
-  const summary = text(row.summary);
-  const specs = (row.specs ?? {}) as Record<string, unknown>;
-  const video = (specs.video ?? {}) as Record<string, unknown>;
-  const inputCount = Number(row.routedInputCount ?? row.matrixInputs ?? specs.matrixInputs);
-  const routedOutputCount = Number(row.routedOutputCount ?? row.matrixOutputs ?? specs.matrixOutputs);
-  const control = Array.isArray(row.control) ? (row.control as unknown[]).map(text) : [];
-  const audio = Array.isArray(row.audio) ? (row.audio as unknown[]).map(text) : [];
-  const blob = [summary, ...audio, ...(Array.isArray(row.features) ? (row.features as unknown[]).map(text) : [])].join(" ");
-
+  const sheet = normalizeCompetitor(row as CompetitorEntry);
   return {
-    productClass: text(row.category) || "Unknown product class",
-    endpointRole: classifyEndpointRole(row, "catalogue"),
+    productClass: sheet.specClass,
+    endpointRole: endpointRoleFromSpecRole(sheet.role),
     transportClass: transportClassFor(row),
     codec: codecFor(row),
-    maxResolution: text(video.maxResolution || row.video ? (row.video as Record<string, unknown>).maxResolution : "") || null,
-    chroma: text(video.chroma) || null,
-    hdr: /hdr|dolby vision/i.test(blob) ? true : null,
-    inputCount: Number.isFinite(inputCount) && inputCount > 0 ? inputCount : null,
-    routedOutputCount: Number.isFinite(routedOutputCount) && routedOutputCount > 0 ? routedOutputCount : null,
-    mirroredOutputCount: null,
+    maxResolution: sheet.maxResolutionLabel || null,
+    chroma: sheet.chroma || null,
+    hdr: sheet.hdr,
+    inputCount: sheet.routedIn ?? null,
+    routedOutputCount: sheet.routedOut ?? null,
+    mirroredOutputCount: sheet.mirroredOut ?? null,
     loopOutputCount: null,
-    usb: /usb/i.test(blob) ? "USB present" : null,
-    audio: audio.length ? audio.join(" / ") : null,
-    control: control.length ? control.join(" / ") : null,
+    usb: sheet.usbVersion ? "USB present" : null,
+    audio: sheet.audioOptions.length ? sheet.audioOptions.join(" / ") : null,
+    control: sheet.controlOptions.length ? sheet.controlOptions.join(" / ") : null,
     dependencies: [],
     notes: cleanList([row.notes, row.knownLimitations]).slice(0, 6),
   };
@@ -376,6 +381,20 @@ export interface StaleFingerprintNote {
   sku: string;
   committed: string[];
   current: string[];
+}
+
+export interface StaleFingerprintProductClass {
+  manufacturer: string;
+  sku: string;
+  committed: string | null;
+  current: string;
+}
+
+export interface StaleFingerprintEndpointRole {
+  manufacturer: string;
+  sku: string;
+  committed: CompareEndpointRole | null;
+  current: CompareEndpointRole;
 }
 
 export interface StaleFingerprintTransport {
@@ -714,11 +733,20 @@ function syncApprovedFingerprintNotes(
   return true;
 }
 
-function syncFingerprintTransport(decision: SnapshotDecision, row: CompetitorRow): boolean {
+function syncFingerprintClassification(decision: SnapshotDecision, row: CompetitorRow): boolean {
   if (!decision.fingerprint) return false;
+  const identity = fingerprintIdentityFor(row);
   const transportClass = transportClassFor(row);
-  if (decision.fingerprint.transportClass === transportClass) return false;
-  decision.fingerprint = { ...decision.fingerprint, transportClass };
+  if (
+    decision.fingerprint.productClass === identity.productClass &&
+    decision.fingerprint.endpointRole === identity.endpointRole &&
+    decision.fingerprint.transportClass === transportClass
+  ) return false;
+  decision.fingerprint = {
+    ...decision.fingerprint,
+    ...identity,
+    transportClass,
+  };
   return true;
 }
 
@@ -727,8 +755,9 @@ function syncFingerprintTransport(decision: SnapshotDecision, row: CompetitorRow
  * changed, preserving every other field byte-for-byte - human approvals
  * included. Approved fingerprint notes are also synced from the source CSVs on
  * every refresh, even when the outcome is unchanged, so stale evidence URLs
- * cannot stay in the runtime ledger. Fingerprint transport classes are also
- * re-derived from the current row on every refresh. The committed baseline is
+ * cannot stay in the runtime ledger. Fingerprint product classes and endpoint
+ * roles are re-derived from the normalized competitor sheet, and transport
+ * classes from the shared classification rules, on every refresh. The committed baseline is
  * the source of truth for what a rep sees; this is the deliberate "engine or data moved" path
  * that the drift gate forces, but without the destructive full rewrite of the
  * plain snapshot writer (which wipes approvals).
@@ -794,13 +823,13 @@ export async function refreshLedgerOutcomes(
 
       const notesSynced = syncApprovedFingerprintNotes(decision, row, sourceNotesByKey);
       if (notesSynced) notesUpdated.push({ manufacturer, sku });
-      const transportSynced = syncFingerprintTransport(decision, row);
+      const classificationSynced = syncFingerprintClassification(decision, row);
 
       const committed = decision.engineSnapshot;
       const engineChanges = engineFieldChanges(committed, outcome);
       const override = decision.reviewedOverride ?? null;
       const wasApproved = decision.reviewStatus === "approved";
-      let touched = notesSynced || transportSynced;
+      let touched = notesSynced || classificationSynced;
 
       if (override) {
         const desiredId = decisionTargetId(manufacturer, sku, override);
@@ -907,8 +936,9 @@ export interface OverrideIssue {
 /**
  * Compare every approved row's committed baseline against the live engine and
  * check that approved ledger fingerprint notes still match the source CSV notes,
- * fingerprint transport classes still match the source rows, reviewed
- * architecture-alternative targets still match both the source CSV
+ * fingerprint product classes and endpoint roles still match the normalized
+ * competitor sheet, fingerprint transport classes still match the source rows,
+ * reviewed architecture-alternative targets still match both the source CSV
  * recommendation and the generated catalog, and snapshot wording in every
  * quote blocker and evidence note still matches the committed engineSnapshot.
  * Reviewed overrides are validated separately so an unstructured target edit
@@ -920,6 +950,8 @@ export async function diffLedgerAgainstEngine(
 ): Promise<{
   flips: OutcomeFlip[];
   staleFingerprintNotes: StaleFingerprintNote[];
+  staleFingerprintProductClass: StaleFingerprintProductClass[];
+  staleFingerprintEndpointRole: StaleFingerprintEndpointRole[];
   staleFingerprintTransport: StaleFingerprintTransport[];
   staleArchitectureRecommendations: StaleArchitectureRecommendation[];
   staleEngineSnapshotWording: EngineSnapshotWordingIssue[];
@@ -941,6 +973,8 @@ export async function diffLedgerAgainstEngine(
 
   const flips: OutcomeFlip[] = [];
   const staleFingerprintNotes: StaleFingerprintNote[] = [];
+  const staleFingerprintProductClass: StaleFingerprintProductClass[] = [];
+  const staleFingerprintEndpointRole: StaleFingerprintEndpointRole[] = [];
   const staleFingerprintTransport: StaleFingerprintTransport[] = [];
   const staleArchitectureRecommendations: StaleArchitectureRecommendation[] = [];
   const staleEngineSnapshotWording = (ledger.decisions as SnapshotDecision[]).flatMap(
@@ -992,6 +1026,25 @@ export async function diffLedgerAgainstEngine(
           staleFingerprintNotes.push({ manufacturer, sku, committed: committedNotes, current: currentNotes });
         }
       }
+      const currentIdentity = fingerprintIdentityFor(row);
+      const committedProductClass = text(committed.fingerprint?.productClass) || null;
+      if (committedProductClass !== currentIdentity.productClass) {
+        staleFingerprintProductClass.push({
+          manufacturer,
+          sku,
+          committed: committedProductClass,
+          current: currentIdentity.productClass,
+        });
+      }
+      const committedEndpointRole = committed.fingerprint?.endpointRole ?? null;
+      if (committedEndpointRole !== currentIdentity.endpointRole) {
+        staleFingerprintEndpointRole.push({
+          manufacturer,
+          sku,
+          committed: committedEndpointRole,
+          current: currentIdentity.endpointRole,
+        });
+      }
       const currentTransport = transportClassFor(row);
       const committedTransport = committed.fingerprint?.transportClass ?? null;
       if (committedTransport !== currentTransport) {
@@ -1038,6 +1091,8 @@ export async function diffLedgerAgainstEngine(
   return {
     flips,
     staleFingerprintNotes,
+    staleFingerprintProductClass,
+    staleFingerprintEndpointRole,
     staleFingerprintTransport,
     staleArchitectureRecommendations,
     staleEngineSnapshotWording,
@@ -1058,6 +1113,28 @@ export function formatStaleArchitectureRecommendations(
         `\n  reviewed target: ${entry.targetSku}` +
         `\n  source CSV: ${entry.sourceCsv}` +
         `\n  generated catalog: ${entry.catalog}`,
+    )
+    .join("\n");
+}
+
+export function formatStaleFingerprintProductClass(stale: StaleFingerprintProductClass[]): string {
+  return stale
+    .map(
+      (entry) =>
+        `- ${entry.manufacturer} ${entry.sku}: ledger fingerprint product class differs from the normalized competitor sheet` +
+        `\n  ledger: ${entry.committed ?? "(missing)"}` +
+        `\n  normalized sheet: ${entry.current}`,
+    )
+    .join("\n");
+}
+
+export function formatStaleFingerprintEndpointRole(stale: StaleFingerprintEndpointRole[]): string {
+  return stale
+    .map(
+      (entry) =>
+        `- ${entry.manufacturer} ${entry.sku}: ledger fingerprint endpoint role differs from the normalized competitor sheet` +
+        `\n  ledger: ${entry.committed ?? "(missing)"}` +
+        `\n  normalized sheet: ${entry.current}`,
     )
     .join("\n");
 }

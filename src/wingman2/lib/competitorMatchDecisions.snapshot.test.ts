@@ -10,12 +10,13 @@
  * lead candidate, option set, rating drop or extra gap), on any approved row
  * missing a baseline, on any ledger row missing a reviewer, review date,
  * evidence or quote blockers, on approved fingerprint notes that no longer
- * match the source CSV notes, on reviewed architecture-alternative rows
- * whose source CSV recommendation or generated catalog no longer names the
- * ledger target, or on engine-snapshot wording in any quote blocker or evidence
- * note that no longer matches its engineSnapshot. A flip means engine or data
- * changed the answer a rep would see, so the baseline must be re-snapshot
- * deliberately.
+ * match the source CSV notes, on fingerprint product classes or endpoint roles
+ * that no longer match the normalized competitor sheet, on reviewed
+ * architecture-alternative rows whose source CSV recommendation or generated
+ * catalog no longer names the ledger target, or on engine-snapshot wording in
+ * any quote blocker or evidence note that no longer matches its engineSnapshot.
+ * A flip means engine or data changed the answer a rep would see, so the
+ * baseline must be re-snapshot deliberately.
  */
 
 import fs from "node:fs";
@@ -31,7 +32,9 @@ import {
   formatReviewRecordIssues,
   formatStaleArchitectureRecommendations,
   formatStaleEngineSnapshotWording,
+  formatStaleFingerprintEndpointRole,
   formatStaleFingerprintNotes,
+  formatStaleFingerprintProductClass,
   formatStaleFingerprintTransport,
   pendingOutcomeReviews,
   readLedgerFile,
@@ -141,6 +144,8 @@ describe("competitor match decision ledger snapshot", () => {
     const {
       flips,
       staleFingerprintNotes,
+      staleFingerprintProductClass,
+      staleFingerprintEndpointRole,
       staleFingerprintTransport,
       staleArchitectureRecommendations,
       staleEngineSnapshotWording,
@@ -192,6 +197,22 @@ describe("competitor match decision ledger snapshot", () => {
       [
         "Approved ledger fingerprint notes are stale against the source CSV notes. Run `npm run refresh:competitor-decisions` to sync them:",
         formatStaleFingerprintNotes(staleFingerprintNotes),
+      ].join("\n"),
+    ).toEqual([]);
+
+    expect(
+      staleFingerprintProductClass,
+      [
+        "Ledger fingerprint product classes are stale against the normalized competitor sheet. Run `npm run refresh:competitor-decisions` to sync them:",
+        formatStaleFingerprintProductClass(staleFingerprintProductClass),
+      ].join("\n"),
+    ).toEqual([]);
+
+    expect(
+      staleFingerprintEndpointRole,
+      [
+        "Ledger fingerprint endpoint roles are stale against the normalized competitor sheet. Run `npm run refresh:competitor-decisions` to sync them:",
+        formatStaleFingerprintEndpointRole(staleFingerprintEndpointRole),
       ].join("\n"),
     ).toEqual([]);
 
