@@ -12441,7 +12441,7 @@
       "updatedAt": "2026-12-20T08:26:35.541Z"
     },
     {
-      "id": "hdanywhere-XTNDA300-EX-40-KVM-5K",
+      "id": "hdanywhere-XTNDA300-EXA-100-EARC",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "XTNDA300",
       "fingerprint": {
@@ -12465,16 +12465,16 @@
           "300m applies to analogue mode; higher-fidelity optical digital mode runs shorter. Official page title and short description give 300m/948ft and the spec table gives 300m/984ft, and lists stray 'Cable Type 4K' and 'Length 100m' fields; confirm cable type and per-mode distance limits with HDA. Product page does not confirm PoC, TX/RX quantity or included accessories; verify before quoting."
         ]
       },
-      "wyrestormSku": "EX-40-KVM-5K",
+      "wyrestormSku": "EXA-100-EARC",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
+      "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T08:26:35.541Z",
+      "reviewedAt": "2026-12-20T21:09:03.279Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Held: no direct WyreStorm 300m stereo audio extender; engine lead EX-40-KVM-5K is a 40m HDMI/USB KVM extender, not an audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and is not an equivalent.",
+        "no direct WyreStorm 300m stereo audio extender; engine lead EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and is not an equivalent (75% on 4 verified fields, 1 gap: 100m reach vs 300m analogue). Video extenders EXF-300-H2 and EX-40-KVM-5K remain listed below the audio-only lead but are not audio extenders.",
         "300m applies to analogue mode over Cat6 via RCA; higher-fidelity optical digital mode runs a shorter distance.",
         "Official page title and short description give 300m/948ft and the spec table gives 300m/984ft, and the same table lists stray 'Cable Type 4K' and 'Length 100m' values; confirm cable type and per-mode distance limits with HDA.",
         "HDA product page does not confirm PoC, TX/RX quantity or included accessories."
@@ -12483,27 +12483,35 @@
         {
           "sourceUrl": "https://store.hda.systems/products/xtnda300",
           "sourceType": "manufacturer",
-          "checkedAt": "2026-12-20T08:30:28.543Z",
+          "checkedAt": "2026-12-20T16:07:55.606Z",
           "reviewedOn": "2026-12-20",
           "reviewer": "Wingman evidence review",
-          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnda300): confirms stereo audio over Cat6 via optical digital or RCA analogue connections, up to 300m in analogue mode and a shorter higher-fidelity digital mode; page title and short description state 300m/948ft while the spec table states 300m/984ft and also lists stray 'Cable Type 4K' and 'Length 100m' fields; PoC and TX/RX package are not stated. Catalog facts and warnings corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: no direct WyreStorm 300m stereo audio extender and engine lead EX-40-KVM-5K is a 40m HDMI/USB KVM extender, not an audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and not an equivalent; 300m applies to analogue mode; page distance and table fields conflict; PoC, TX/RX quantity and accessories are not confirmed."
+          "note": "Re-reviewed 2026-12-20 against official HDA product page (https://store.hda.systems/products/xtnda300): confirms stereo audio over Cat6 via optical digital or RCA analogue connections, up to 300m in analogue mode and a shorter higher-fidelity digital mode; page title and short description state 300m/948ft while the spec table states 300m/984ft and also lists stray 'Cable Type 4K' and 'Length 100m' fields; PoC and TX/RX package are not stated. Catalog facts and warnings corrected; engine snapshot rechecked: closest-technical-match -> EX-40-KVM-5K. Held pending-review: no direct WyreStorm 300m stereo audio extender and engine lead EX-40-KVM-5K is a 40m HDMI/USB KVM extender, not an audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and not an equivalent; 300m applies to analogue mode; page distance and table fields conflict; PoC, TX/RX quantity and accessories are not confirmed. Rechecked 2026-12-20 after the compare-engine complete-extender-set role fix: engine snapshot now closest-technical-match -> EXF-300-H2 (top: EXF-300-H2, EX-40-KVM-5K, EX-100-KVM; rating 100 on 4 comparable fields, 0 gaps). Hold updated pending-review: no direct WyreStorm 300m stereo audio extender; EXF-300-H2 is a 300m 4K60 4:4:4 fiber video extender set, not an audio extender; EX-40-KVM-5K and EX-100-KVM are video extenders; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and not an equivalent. Rechecked 2026-12-20 after the audio-extender ranking fix: audio-only candidates now outrank video-only candidates for audio-only extenders, so the engine snapshot is closest-technical-match -> EXA-100-EARC (top: EXA-100-EARC, EXF-300-H2, EX-40-KVM-5K; rating 75 on 4 comparable fields, 1 gap). Hold updated pending-review: no direct WyreStorm 300m stereo audio extender; EXA-100-EARC is a 100m eARC/ARC/S/PDIF audio-only extender and not an equivalent; EXF-300-H2 and EX-40-KVM-5K remain video extenders below the audio-only lead; 300m applies to analogue mode; page distance and table fields conflict; PoC, TX/RX quantity and accessories are not confirmed."
+        },
+        {
+          "sourceUrl": "https://store.hda.systems/products/xtnda300",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-20T21:09:03.279Z",
+          "reviewedOn": "2026-12-20",
+          "reviewer": "Wingman evidence review",
+          "note": "Re-approved 2026-12-20 after re-review: current engine snapshot supports closest-technical-match -> EXA-100-EARC; existing manufacturer evidence was reviewed and quote blockers were updated to the pre-quote checks."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-KVM-5K",
+        "wyrestormSku": "EXA-100-EARC",
         "topSkus": [
-          "EX-40-KVM-5K",
-          "TX-35-IW-KVM",
-          "TX-35-IWC-KVM"
+          "EXA-100-EARC",
+          "EXF-300-H2",
+          "EX-40-KVM-5K"
         ],
-        "rating": 100,
-        "comparableFields": 3,
-        "gapFields": 0,
+        "rating": 75,
+        "comparableFields": 4,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-20T08:30:28.543Z"
+      "updatedAt": "2026-12-20T21:15:46.204Z"
     },
     {
       "id": "hdanywhere-ZP1-review-required",

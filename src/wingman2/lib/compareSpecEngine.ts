@@ -120,6 +120,8 @@ export type SpecCapabilities = {
   kvm: CapabilityState;
 };
 
+export type AudioReturnSupport = "ARC" | "eARC" | null;
+
 export type SpecSheet = {
   sku: string;
   brand: string;
@@ -146,6 +148,8 @@ export type SpecSheet = {
   usbRank: number; // 0 unknown, 2 = USB2, 3 = USB3
   audioOptions: string[];
   controlOptions: string[];
+  audioReturn?: AudioReturnSupport;
+  audioOnly?: boolean;
   distanceM: number | null;
   poe: string;
   connections?: SpecConnections;
@@ -269,6 +273,27 @@ function text(value: unknown): string {
 function num(value: unknown): number | null {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function anyTextMatch(values: unknown[], pattern: RegExp): boolean {
+  return values.some((value) => pattern.test(text(value)));
+}
+
+/** Audio-return capability evidenced in the product name, summary or spec lists. */
+export function detectAudioReturn(values: unknown[]): AudioReturnSupport {
+  if (anyTextMatch(values, /\bearc\b/i)) return "eARC";
+  return anyTextMatch(values, /\barc\b/i) ? "ARC" : null;
+}
+
+const AUDIO_EXTENDER = /(?:^|\s)audio(?:[- ]?only)?\s+extender\b/i;
+const AUDIO_ONLY = /(?:^|\s)audio[- ]?only\b/i;
+
+export function isAudioExtenderText(value: unknown): boolean {
+  return AUDIO_EXTENDER.test(text(value));
+}
+
+export function isAudioOnlyExtender(values: unknown[]): boolean {
+  return anyTextMatch(values, AUDIO_ONLY) || values.some(isAudioExtenderText);
 }
 
 function uniq(list: string[]): string[] {
@@ -563,6 +588,13 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
     ?? (specClass === "DISTRIBUTION" ? physicalOut : null);
 
   const featureText = Array.isArray(entry.features) ? (entry.features as unknown[]).map(text).join(" ") : "";
+  const audioReturn = detectAudioReturn([
+    text(entry.name),
+    summary,
+    ...(Array.isArray(entry.audio) ? (entry.audio as unknown[]) : []),
+    ...(Array.isArray(entry.features) ? (entry.features as unknown[]) : []),
+  ]);
+  const audioOnly = isAudioOnlyExtender([category, subcategory, text(entry.name), summary]);
   const usbSource = `${featureText} ${summary}`;
   const usbVersion = /usb\s*3[.x]?\d?/i.exec(usbSource)?.[0]
     ?? /usb\s*2\.0|usb\s*2/i.exec(usbSource)?.[0]
@@ -639,6 +671,8 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
     usbRank: rankUsb(usbVersion || ""),
     audioOptions: uniq(Array.isArray(entry.audio) ? (entry.audio as unknown[]).map(text) : []),
     controlOptions: uniq(Array.isArray(entry.control) ? (entry.control as unknown[]).map(text) : []),
+    audioReturn,
+    audioOnly,
     distanceM: distance,
     poe: poeMatch ? poeMatch[0].toUpperCase() : "",
     connections,
@@ -752,11 +786,38 @@ function wsClass(entry: WsEntry): SpecClass {
   return classFromText([path, text(entry.technologyType), text(entry.category), text(entry.primarySystemFamily), text(entry.name)].join(" "));
 }
 
+// Complete extender sets are indexed under their display-side receiver in the
+// classification path, but a product sold as a set/kit contains both endpoints.
+// Name and summary outrank that generic path leaf. Non-hardware roles are
+// excluded so prose mentions of an extender set cannot promote an accessory.
+const EXTENDER_KIT_IDENTITY = /\b(?:extender|extension)\s+(?:set|kit)\b/i;
+const EXTENDER_PRODUCT_NAME = /\b(?:extender|extension)\b/i;
+const SINGLE_ENDPOINT_NAME = /\b(?:receiver|transmitter|decoder|encoder|dongle)\b/i;
+const EXTENDER_KIT_ENDPOINTS = /\bTX\b[\s\S]*\bRX\b|\bRX\b[\s\S]*\bTX\b|\btransmitter\b[\s\S]*\breceiver\b|\breceiver\b[\s\S]*\btransmitter\b/i;
+const NON_HARDWARE_PRODUCT_ROLE = /^(?:cable|accessory|power-accessory|rack-mount|system-controller)$/;
+
 function wsRole(entry: WsEntry): SpecRole {
   const path = Array.isArray(entry.classificationPath)
     ? (entry.classificationPath as unknown[]).map(text).join(" ")
     : "";
-  return roleFromText([path, text(entry.name), text(entry.hardwareType), text(entry.sku)].join(" "));
+  const name = text(entry.name);
+  const sku = text(entry.sku);
+  const productRole = text(entry.productRole).toLowerCase();
+  const identity = `${name} ${text(entry.summary)}`;
+  // A product named simply "Extender" that documents both TX and RX endpoints
+  // is a complete set. Names that already identify one endpoint stay single
+  // endpoint products even when their prose mentions the paired partner.
+  const pairedKit =
+    EXTENDER_PRODUCT_NAME.test(name) &&
+    !SINGLE_ENDPOINT_NAME.test(name) &&
+    EXTENDER_KIT_ENDPOINTS.test(identity);
+  if (
+    !NON_HARDWARE_PRODUCT_ROLE.test(productRole) &&
+    (EXTENDER_KIT_IDENTITY.test(identity) || isAudioExtenderText(identity) || pairedKit)
+  ) {
+    return "extender-kit";
+  }
+  return roleFromText([path, name, text(entry.hardwareType), sku].join(" "));
 }
 
 type WsPort = { count?: unknown; connector?: unknown; direction?: unknown; category?: unknown };
@@ -930,6 +991,17 @@ function normalizeGovernedBattleCard(entry: WsEntry): SpecSheet | null {
   const powerText = Array.isArray(profile.power)
     ? (profile.power as unknown[]).map(text).join(" ")
     : "";
+  const audioReturn = detectAudioReturn([
+    text(entry.name),
+    text(entry.summary),
+    text(profile.productType),
+    ...audioOptions,
+  ]);
+  const audioOnly = isAudioOnlyExtender([
+    text(entry.name),
+    text(entry.summary),
+    text(profile.productType),
+  ]);
 
   const routedIn = num(governedValue(features, "routedInputCount"))
     ?? num(profile.inputCount)
@@ -982,6 +1054,8 @@ function normalizeGovernedBattleCard(entry: WsEntry): SpecSheet | null {
     usbRank: 0,
     audioOptions,
     controlOptions,
+    audioReturn,
+    audioOnly,
     distanceM: null,
     poe: /\bpoe\b|\bpoh\b/i.test(powerText) && !/\bno\s+(?:poe|poh)\b/i.test(powerText)
       ? "PoE/PoH"
@@ -1109,6 +1183,13 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
     ...(Array.isArray(audio.networkAudio) ? (audio.networkAudio as unknown[]).map(text) : []),
     ...(Array.isArray(audio.formats) ? (audio.formats as unknown[]).map(text).filter((item) => item.length <= 24) : []),
   ]).slice(0, 8);
+  const summary = text(entry.summary) || text(entry.description);
+  const audioReturn = detectAudioReturn([
+    text(entry.name),
+    summary,
+    ...audioOptions,
+  ]);
+  const audioOnly = isAudioOnlyExtender([text(entry.name), summary]);
 
   const controlOptions = uniq(
     Array.isArray(control.protocols) ? (control.protocols as unknown[]).map(text) : [],
@@ -1153,7 +1234,7 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
     brand: "WyreStorm",
     name: text(entry.name) || text(entry.sku),
     family: text(entry.primarySystemFamily) || text(entry.category),
-    summary: text(entry.summary) || text(entry.description),
+    summary,
     specClass,
     role,
     transport,
@@ -1174,6 +1255,8 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
     usbRank: rankUsb(usbVersion),
     audioOptions,
     controlOptions,
+    audioReturn,
+    audioOnly,
     distanceM,
     poe,
     connections,
@@ -1319,6 +1402,33 @@ function stampVerdictProvenance(verdict: UnstampedVerdict, competitor: SpecSheet
   };
 }
 
+function isExtensionCompetitor(competitor: SpecSheet): boolean {
+  return competitor.specClass === "EXTENDER" || competitor.specClass === "HDBASET" || Boolean(competitor.audioOnly);
+}
+
+function audioOnlyVideoMismatch(competitor: SpecSheet, ws: SpecSheet): boolean {
+  return Boolean(ws.audioOnly) && !competitor.audioOnly;
+}
+
+type AudioReturnNeed = Exclude<AudioReturnSupport, null>;
+
+function audioReturnVerdict(needed: AudioReturnNeed, offered: AudioReturnSupport | undefined): VerdictKind {
+  if (needed === "eARC") return offered === "eARC" ? "match" : "gap";
+  if (offered === "eARC") return "exceeds";
+  return offered === "ARC" ? "match" : "gap";
+}
+
+function audioReturnBlocker(
+  needed: AudioReturnSupport | undefined,
+  offered: AudioReturnSupport | undefined,
+): string | null {
+  if (!needed || audioReturnVerdict(needed, offered) !== "gap") return null;
+  if (needed === "ARC") return "Required ARC audio return is not evidenced";
+  return offered === "ARC"
+    ? "Audio return mismatch: needs eARC, candidate supports ARC only"
+    : "Required eARC audio return is not evidenced";
+}
+
 export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldVerdict[] {
   const verdicts: UnstampedVerdict[] = [];
 
@@ -1336,7 +1446,16 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
   }
 
   // Resolution
-  if (competitor.resolutionRank === 0 || ws.resolutionRank === 0) {
+  if (audioOnlyVideoMismatch(competitor, ws)) {
+    verdicts.push({
+      field: "resolution",
+      label: "Max resolution",
+      competitorValue: fmt(competitor.maxResolutionLabel),
+      wyrestormValue: fmt(ws.maxResolutionLabel),
+      verdict: "gap",
+      note: "Audio-only extender does not carry video.",
+    });
+  } else if (competitor.resolutionRank === 0 || ws.resolutionRank === 0) {
     verdicts.push({ field: "resolution", label: "Max resolution", competitorValue: fmt(competitor.maxResolutionLabel), wyrestormValue: fmt(ws.maxResolutionLabel), verdict: "unverified" });
   } else {
     verdicts.push({
@@ -1423,6 +1542,22 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
   verdicts.push(compareCapabilityLists("audio", "Audio", competitor.audioOptions, ws.audioOptions));
   verdicts.push(compareCapabilityLists("control", "Control", competitor.controlOptions, ws.controlOptions));
 
+  // Audio return is a distinct requirement from audio formats. Treat missing
+  // or weaker return-channel evidence as a gap so a product without ARC/eARC
+  // cannot tie or lead an extender that explicitly requires it.
+  if (competitor.audioReturn && isExtensionCompetitor(competitor)) {
+    const needed = competitor.audioReturn;
+    const offered = ws.audioReturn;
+    verdicts.push({
+      field: "audioReturn",
+      label: "Audio return (ARC/eARC)",
+      competitorValue: needed,
+      wyrestormValue: offered ?? "None verified",
+      verdict: audioReturnVerdict(needed, offered),
+      ...(offered == null ? { note: "Candidate evidence does not confirm ARC or eARC." } : {}),
+    });
+  }
+
   // Distance / reach for extension technologies
   if (competitor.distanceM != null || ws.distanceM != null) {
     verdicts.push(compareNumbers("distance", "Max reach", competitor.distanceM, ws.distanceM, " m"));
@@ -1452,6 +1587,14 @@ function detectBlockers(competitor: SpecSheet, ws: SpecSheet): string[] {
     competitor.specClass !== "UNKNOWN" && compatible.includes(ws.specClass);
   if (!classOk) {
     blockers.push(`Technology class mismatch: ${competitor.specClass} vs ${ws.specClass}`);
+  }
+
+  if (isExtensionCompetitor(competitor)) {
+    if (audioOnlyVideoMismatch(competitor, ws)) {
+      blockers.push("Audio-only candidate cannot carry the required video signal");
+    }
+    const audioReturnIssue = audioReturnBlocker(competitor.audioReturn, ws.audioReturn);
+    if (audioReturnIssue) blockers.push(audioReturnIssue);
   }
 
   const roleCheck = rolesCompatible(competitor.role, ws.role);
@@ -1602,6 +1745,14 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
   }
 
   matches.sort((a, b) => {
+    // An audio-only extender carries no video, so a video-only candidate cannot
+    // outrank an audio-only extension even when its rating is higher. Keep the
+    // video candidates as lower alternatives, but let audio-only products lead.
+    if (competitor.audioOnly) {
+      const audioOnlyRank = (match: ShowdownMatch): number => (match.sheet.audioOnly ? 0 : 1);
+      if (audioOnlyRank(a) !== audioOnlyRank(b)) return audioOnlyRank(a) - audioOnlyRank(b);
+    }
+
     const decisionOrder: Record<ShowdownDecision, number> = {
       "confirmed-equivalent": 0,
       "closest-technical-match": 1,
