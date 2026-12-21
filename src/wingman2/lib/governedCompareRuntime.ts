@@ -1,5 +1,6 @@
 import {
   findApprovedCompetitorMatchDecision,
+  type CompareDecisionType,
   type CompetitorMatchDecision,
   type CompetitorMatchDecisionLedger,
 } from "./competitorMatchDecisionLedger";
@@ -50,10 +51,10 @@ export function applyGovernedCandidateOrder<T>(
   ];
 }
 
-export function governedDecisionLabel(
-  decision: CompetitorMatchDecision,
+export function governedDecisionTypeLabel(
+  decisionType: CompareDecisionType,
 ): string {
-  switch (decision.decisionType) {
+  switch (decisionType) {
     case "confirmed-equivalent":
       return "Confirmed equivalent";
     case "closest-technical-match":
@@ -65,4 +66,10 @@ export function governedDecisionLabel(
     case "no-suitable-match":
       return "Approved no suitable match";
   }
+}
+
+export function governedDecisionLabel(
+  decision: CompetitorMatchDecision,
+): string {
+  return governedDecisionTypeLabel(decision.decisionType);
 }

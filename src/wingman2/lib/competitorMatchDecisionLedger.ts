@@ -64,6 +64,12 @@ export interface CompareDecisionEvidence {
   note?: string | null;
 }
 
+export interface CompareDecisionTargetOverride {
+  decisionType: CompareDecisionType;
+  wyrestormSku: string | null;
+  reason: string;
+}
+
 export interface CompetitorMatchDecision {
   id: string;
   competitorManufacturer: string;
@@ -71,6 +77,8 @@ export interface CompetitorMatchDecision {
   fingerprint: CompareTechnicalFingerprint;
   wyrestormSku?: string | null;
   decisionType: CompareDecisionType;
+  /** Structured reviewed target when human review differs from engineSnapshot. */
+  reviewedOverride?: CompareDecisionTargetOverride | null;
   reviewStatus: CompareDecisionReviewStatus;
   reviewer?: string | null;
   reviewedAt?: string | null;
@@ -97,13 +105,15 @@ export interface CompareDecisionStorage {
 export const COMPETITOR_MATCH_DECISION_STORAGE_KEY =
   "wingman.compare.match-decisions.v1";
 
-const DECISION_TYPES = new Set<CompareDecisionType>([
+export const COMPARE_DECISION_TYPES: readonly CompareDecisionType[] = [
   "confirmed-equivalent",
   "closest-technical-match",
   "architecture-alternative",
   "review-required",
   "no-suitable-match",
-]);
+];
+
+const DECISION_TYPES = new Set<CompareDecisionType>(COMPARE_DECISION_TYPES);
 
 const REVIEW_STATUSES = new Set<CompareDecisionReviewStatus>([
   "draft",
@@ -156,6 +166,59 @@ export function emptyCompetitorMatchDecisionLedger(): CompetitorMatchDecisionLed
   };
 }
 
+export function compareDecisionTargetSku(value: unknown): string | null {
+  return normaliseSku(value) || null;
+}
+
+export interface ReviewedOverrideSubject {
+  decisionType?: CompareDecisionType;
+  wyrestormSku?: string | null;
+  reviewedOverride?: CompareDecisionTargetOverride | null;
+  reviewer?: string | null;
+  reviewedAt?: string | null;
+}
+
+/** One shared validator for the structured reviewed target override contract. */
+export function reviewedOverrideErrors(decision: ReviewedOverrideSubject): string[] {
+  const override = decision.reviewedOverride;
+  if (override === undefined || override === null) return [];
+  if (typeof override !== "object" || Array.isArray(override)) {
+    return ["reviewedOverride must be an object."];
+  }
+
+  const errors: string[] = [];
+  if (!DECISION_TYPES.has(override.decisionType)) {
+    errors.push(`reviewedOverride has an unsupported decision type: ${String(override.decisionType)}`);
+  }
+  if (!clean(override.reason)) {
+    errors.push("reviewedOverride.reason is required.");
+  }
+  const overrideSku = compareDecisionTargetSku(override.wyrestormSku);
+  if (override.decisionType === "no-suitable-match" && overrideSku) {
+    errors.push("A no-suitable-match reviewedOverride must not include a WyreStorm SKU.");
+  }
+  if (
+    override.decisionType !== "no-suitable-match" &&
+    override.decisionType !== "review-required" &&
+    !overrideSku
+  ) {
+    errors.push("A WyreStorm SKU is required for this reviewedOverride decision type.");
+  }
+  if (decision.decisionType !== override.decisionType) {
+    errors.push("decisionType must match reviewedOverride.decisionType.");
+  }
+  if (compareDecisionTargetSku(decision.wyrestormSku) !== overrideSku) {
+    errors.push("wyrestormSku must match reviewedOverride.wyrestormSku.");
+  }
+  if (!clean(decision.reviewer)) {
+    errors.push("reviewedOverride requires a reviewer on the decision.");
+  }
+  if (!clean(decision.reviewedAt)) {
+    errors.push("reviewedOverride requires reviewedAt on the decision.");
+  }
+  return errors;
+}
+
 export function validateCompetitorMatchDecision(
   decision: CompetitorMatchDecision,
 ): string[] {
@@ -198,6 +261,8 @@ export function validateCompetitorMatchDecision(
     errors.push("A no-suitable-match decision must not include a WyreStorm SKU.");
   }
 
+  errors.push(...reviewedOverrideErrors(decision));
+
   if (decision.decisionType === "confirmed-equivalent") {
     if (decision.reviewStatus !== "approved") {
       errors.push("Confirmed equivalents must be approved.");
@@ -216,6 +281,17 @@ export function validateCompetitorMatchDecision(
   return errors;
 }
 
+function normaliseReviewedOverride(
+  override: CompareDecisionTargetOverride | null | undefined,
+): CompareDecisionTargetOverride | null | undefined {
+  if (!override) return override;
+  return {
+    decisionType: override.decisionType,
+    wyrestormSku: normaliseSku(override.wyrestormSku) || null,
+    reason: clean(override.reason),
+  };
+}
+
 export function normaliseCompetitorMatchDecision(
   decision: CompetitorMatchDecision,
 ): CompetitorMatchDecision {
@@ -227,6 +303,7 @@ export function normaliseCompetitorMatchDecision(
     competitorManufacturer: clean(decision.competitorManufacturer),
     competitorSku: normaliseSku(decision.competitorSku),
     wyrestormSku: normaliseSku(decision.wyrestormSku) || null,
+    reviewedOverride: normaliseReviewedOverride(decision.reviewedOverride),
     reviewer: clean(decision.reviewer) || null,
     reviewedAt: clean(decision.reviewedAt) || null,
     matchedPoints: cleanList(decision.matchedPoints),

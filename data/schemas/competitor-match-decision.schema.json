@@ -74,6 +74,24 @@
       },
       "additionalProperties": false
     },
+    "reviewedOverride": {
+      "type": "object",
+      "required": ["decisionType", "wyrestormSku", "reason"],
+      "properties": {
+        "decisionType": {
+          "enum": [
+            "confirmed-equivalent",
+            "closest-technical-match",
+            "architecture-alternative",
+            "review-required",
+            "no-suitable-match"
+          ]
+        },
+        "wyrestormSku": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
     "evidence": {
       "type": "object",
       "required": ["sourceUrl", "sourceType", "checkedAt"],
@@ -117,6 +135,12 @@
             "architecture-alternative",
             "review-required",
             "no-suitable-match"
+          ]
+        },
+        "reviewedOverride": {
+          "oneOf": [
+            { "$ref": "#/$defs/reviewedOverride" },
+            { "type": "null" }
           ]
         },
         "reviewStatus": {
@@ -173,6 +197,20 @@
           "then": {
             "properties": {
               "wyrestormSku": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["reviewedOverride"],
+            "properties": {
+              "reviewedOverride": { "type": "object" }
+            }
+          },
+          "then": {
+            "properties": {
+              "reviewer": { "type": "string", "minLength": 1 },
+              "reviewedAt": { "type": "string", "format": "date-time" }
             }
           }
         }

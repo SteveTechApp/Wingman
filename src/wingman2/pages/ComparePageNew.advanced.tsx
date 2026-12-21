@@ -63,6 +63,8 @@ import {
 } from "./compare/compareRunLookup";
 import {
   fetchApprovedCompetitorDecisions,
+  getWingmanSession,
+  type WingmanWorkspaceSession,
 } from "../api/wingmanApi";
 import { useCompareLiveLookup } from "./compare/useCompareLiveLookup";
 import { buildWyrestormIoSnapshot } from "./compare/compareComparisonFacts";
@@ -131,6 +133,15 @@ import { savedComparisonCount, savedComparisonRuns } from "./compare/compareSave
 
 export { compareVerdictTier };
 
+function isCompareAdminSession(session: WingmanWorkspaceSession | null): boolean {
+  return Boolean(
+    session?.permissions?.canManageWorkspace ||
+      [session?.workspaceRole, session?.user?.role].some((role) =>
+        ["admin", "owner"].includes(String(role).toLowerCase()),
+      ),
+  );
+}
+
 function ComparePageNew() {
   const bestMatchRef = useRef<HTMLDivElement | null>(null);
   const focusCaptureOnReset = useRef(false);
@@ -160,6 +171,9 @@ function ComparePageNew() {
   const [approvedLedgerDecisions, setApprovedLedgerDecisions] = useState<
     CompetitorMatchDecision[]
   >([]);
+  const [workspaceSession, setWorkspaceSession] = useState<WingmanWorkspaceSession | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
+  const canManageDecisionOverride = sessionReady && isCompareAdminSession(workspaceSession);
   // "Product cards" leads: the head-to-head cards are the proof surface a rep
   // needs first - confirming Wingman understood the competitor product and
   // justifying the suggested WyreStorm replacement - before the overview.
@@ -221,6 +235,25 @@ function ComparePageNew() {
       cancelled = true;
     };
   }, [hasCompared]);
+
+  useEffect(() => {
+    let active = true;
+
+    getWingmanSession()
+      .then((response) => {
+        if (active) setWorkspaceSession(response.session || null);
+      })
+      .catch(() => {
+        if (active) setWorkspaceSession(null);
+      })
+      .finally(() => {
+        if (active) setSessionReady(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Refresh the governed ledger's approved decisions whenever a decision
   // changes (queue approval or the local decision desk both bump
@@ -298,6 +331,27 @@ function ComparePageNew() {
       ) ?? null
     );
   }, [competitorInput, effectiveLedger, effectiveBrand]);
+
+  // The override route amends rows in the governed ledger, so only server
+  // approved decisions can offer the operator control - a localStorage-only
+  // decision has no row for the route to find.
+  const serverApprovedDecision = useMemo(() => {
+    if (!approvedLedgerDecisions.length || !competitorInput.trim()) {
+      return null;
+    }
+
+    const manufacturer = effectiveBrand.trim().toLowerCase();
+    const sku = competitorInput.trim().toUpperCase();
+
+    return (
+      approvedLedgerDecisions.find(
+        (decision) =>
+          decision.reviewStatus === "approved" &&
+          decision.competitorManufacturer.trim().toLowerCase() === manufacturer &&
+          decision.competitorSku.trim().toUpperCase() === sku,
+      ) ?? null
+    );
+  }, [approvedLedgerDecisions, competitorInput, effectiveBrand]);
 
   const compareManufacturerOptions = useMemo(() => {
     const seededBrands = new Set(MANUFACTURER_SELECT_OPTIONS.map((brand) => brand.toLowerCase()));
@@ -919,7 +973,7 @@ function ComparePageNew() {
                   </p>
                 </section>
               ) : (
-                <GovernedDecisionPanel key={`${effectiveBrand}:${competitorInput}:${displayedDecision?.updatedAt ?? decisionRevision}`} profile={profile} candidate={activeCandidate ?? heuristicLead ?? null} existingDecision={displayedDecision} onSaved={() => setDecisionRevision((revision) => revision + 1)} />
+                <GovernedDecisionPanel key={`${effectiveBrand}:${competitorInput}:${displayedDecision?.updatedAt ?? decisionRevision}`} profile={profile} candidate={activeCandidate ?? heuristicLead ?? null} existingDecision={displayedDecision} canManageOverride={canManageDecisionOverride} isServerLedgerDecision={Boolean(serverApprovedDecision)} onSaved={() => setDecisionRevision((revision) => revision + 1)} />
               )}
               <CompareSummaryPanel summary={summary} requestLiveLookup={requestLiveLookup && liveResearchAssessment?.sourceMode !== "stored-intelligence"} sourceUrl={sourceUrl} />
               {requestLiveLookup && liveResearchStatus === "error" ? <CompetitorEvidencePanel brand={effectiveBrand} sku={competitorInput} onSaved={() => setCatalogVersion((version) => version + 1)} primaryCriteria={primarySearchCriteria} /> : null}

@@ -186,7 +186,7 @@ export async function readLedgerFromSupabase() {
  * stale relative to the mirror. The full-mirror upsert (`pushLedgerToSupabase`)
  * is reserved for the sync tool, which merges both sides before pushing.
  */
-export async function pushDecisionToSupabase(decision) {
+export async function pushDecisionToSupabase(decision, { previousId } = {}) {
   const client = getSupabaseClient();
   if (!client) return { ok: false, error: "Supabase ledger client is not available.", table: TABLE };
   const id = text(decision?.id);
@@ -197,6 +197,17 @@ export async function pushDecisionToSupabase(decision) {
       { onConflict: "id" },
     );
     if (error) return { ok: false, error: error.message, table: TABLE };
+    const staleId = text(previousId);
+    if (staleId && staleId !== id) {
+      const { error: deleteError } = await client.from(TABLE).delete().in("id", [staleId]);
+      if (deleteError) {
+        return {
+          ok: false,
+          error: `Decision ${id} was mirrored, but the previous mirror row ${staleId} could not be removed: ${deleteError.message}`,
+          table: TABLE,
+        };
+      }
+    }
     return { ok: true, table: TABLE };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Supabase ledger push failed.", table: TABLE };

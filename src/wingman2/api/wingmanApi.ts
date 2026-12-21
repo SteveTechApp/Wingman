@@ -1,4 +1,5 @@
 import type { ProductTechnologyProfile } from "../types/technologyProfile";
+import type { CompareDecisionTargetOverride } from "../lib/competitorMatchDecisionLedger";
 
 export type NormalizedIoPortGroup = {
   type?: string;
@@ -280,6 +281,11 @@ export type CompetitorDecisionApprovalResponse = {
   error?: string;
 };
 
+export type CompetitorDecisionOverrideResponse = CompetitorDecisionApprovalResponse & {
+  reviewedOverride?: CompareDecisionTargetOverride | null;
+  file?: string;
+};
+
 /** The governed ledger's approved decisions as full records (runtime promotion). */
 export function fetchApprovedCompetitorDecisions() {
   return getWingmanJson<CompetitorDecisionApprovedResponse>(
@@ -303,6 +309,25 @@ export function approveCompetitorDecision(input: {
 }) {
   return postWingmanJson<CompetitorDecisionApprovalResponse>(
     "/api/governance/competitor-decisions/approve",
+    input,
+  );
+}
+
+export type CompetitorDecisionOverrideInput = {
+  competitorManufacturer: string;
+  competitorSku: string;
+  reviewer: string;
+  evidenceUrl: string;
+  note?: string;
+} & (
+  | { reviewedOverride: CompareDecisionTargetOverride; clearReviewedOverride?: false }
+  | { clearReviewedOverride: true; reviewedOverride?: null }
+);
+
+/** Amend or clear the structured reviewed override on an approved ledger decision. */
+export function overrideCompetitorDecision(input: CompetitorDecisionOverrideInput) {
+  return postWingmanJson<CompetitorDecisionOverrideResponse>(
+    "/api/governance/competitor-decisions/override",
     input,
   );
 }

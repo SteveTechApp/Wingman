@@ -4,6 +4,7 @@ import { readAllSupabaseRows } from "./supabase-pagination.mjs";
 import {
   handleCompetitorDecisionApprovalPost,
   handleCompetitorDecisionApprovedGet,
+  handleCompetitorDecisionOverridePost,
   handleCompetitorDecisionQueueGet,
 } from "./governance/competitor-decision-approval.mjs";
 import { handleProfileConfirmationPost } from "./governance/profile-confirmation.mjs";
@@ -2534,6 +2535,12 @@ const ROUTES = [
     path: "/api/governance/competitor-decisions/approve",
     handler: (req, res, url, { sendJson, parseJsonBody }) =>
       handleCompetitorDecisionApprovalPost(req, res, url, { sendJson, parseJsonBody, requireWingmanPermission }),
+  },
+  {
+    method: "POST",
+    path: "/api/governance/competitor-decisions/override",
+    handler: (req, res, url, { sendJson, parseJsonBody }) =>
+      handleCompetitorDecisionOverridePost(req, res, url, { sendJson, parseJsonBody, requireWingmanPermission }),
   },
 
   // --- Live competitor research governance ---

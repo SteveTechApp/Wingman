@@ -12,11 +12,13 @@ import { compareVerdictTier, uniqueText, commercializeCompareCopy } from "../../
 import { HDBASET_PAIR_REPLACEMENT } from "../../lib/compareVerdictPipeline";
 import { type ScoredCandidate } from "../../features/compare";
 import {
+  COMPARE_DECISION_TYPES,
   saveCompetitorMatchDecision,
   type CompareDecisionType,
   type CompetitorMatchDecision,
 } from "../../lib/competitorMatchDecisionLedger";
-import { governedDecisionLabel } from "../../lib/governedCompareRuntime";
+import { overrideCompetitorDecision } from "../../api/wingmanApi";
+import { governedDecisionLabel, governedDecisionTypeLabel } from "../../lib/governedCompareRuntime";
 import type { CompareCoreFact, CompetitorProfile, CompetitorSummary } from "./compareTypes";
 import { buildCoreComparisonFacts, buildWyrestormSummary } from "./compareComparisonFacts";
 import {
@@ -251,19 +253,131 @@ export function GovernedDecisionPanel({
   candidate,
   existingDecision,
   onSaved,
+  canManageOverride = false,
+  isServerLedgerDecision = false,
 }: {
   profile: CompetitorProfile;
   candidate: ScoredCandidate | null;
   existingDecision: CompetitorMatchDecision | null;
   onSaved: () => void;
+  canManageOverride?: boolean;
+  isServerLedgerDecision?: boolean;
 }) {
+  const initialOverrideType: CompareDecisionType =
+    existingDecision?.reviewedOverride?.decisionType ??
+    existingDecision?.decisionType ??
+    "closest-technical-match";
   const [reviewer, setReviewer] = useState(existingDecision?.reviewer ?? "");
   const [evidenceUrl, setEvidenceUrl] = useState(
     existingDecision?.evidence[0]?.sourceUrl ??
       profile.resolvedSpec?.sourceUrl ??
       "",
   );
+  const [overrideDecisionType, setOverrideDecisionType] = useState<CompareDecisionType>(initialOverrideType);
+  const [overrideSku, setOverrideSku] = useState(
+    initialOverrideType === "no-suitable-match"
+      ? ""
+      : existingDecision?.reviewedOverride?.wyrestormSku ??
+          existingDecision?.wyrestormSku ??
+          candidate?.product.sku ??
+          "",
+  );
+  const [overrideReason, setOverrideReason] = useState(
+    existingDecision?.reviewedOverride?.reason ?? "",
+  );
+  const [savingOverride, setSavingOverride] = useState(false);
   const [message, setMessage] = useState("");
+
+  const showOverrideControls =
+    canManageOverride &&
+    isServerLedgerDecision &&
+    existingDecision?.reviewStatus === "approved";
+
+  function overrideReviewReady(): boolean {
+    if (!reviewer.trim()) {
+      setMessage("Enter the reviewer name before changing an override.");
+      return false;
+    }
+    if (!isGovernedEvidenceUrl(evidenceUrl.trim())) {
+      setMessage("Add a valid manufacturer or datasheet source URL before changing an override.");
+      return false;
+    }
+    return true;
+  }
+
+  async function submitOverride(
+    input: Parameters<typeof overrideCompetitorDecision>[0],
+    successMessage: string,
+    fallbackError: string,
+  ): Promise<void> {
+    setSavingOverride(true);
+    try {
+      const saved = await overrideCompetitorDecision(input);
+      if (!saved.ok) {
+        setMessage(saved.error || fallbackError);
+        return;
+      }
+      setMessage(successMessage);
+      onSaved();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : fallbackError);
+    } finally {
+      setSavingOverride(false);
+    }
+  }
+
+  async function saveReviewedOverride(): Promise<void> {
+    if (!existingDecision || existingDecision.reviewStatus !== "approved") return;
+    if (!overrideReviewReady()) return;
+
+    const reason = overrideReason.trim();
+    if (!reason) {
+      setMessage("Enter the reason for the reviewed override.");
+      return;
+    }
+    const decisionType = overrideDecisionType;
+    const wyrestormSku =
+      decisionType === "no-suitable-match"
+        ? null
+        : overrideSku.trim().toUpperCase() || null;
+    if (
+      decisionType !== "no-suitable-match" &&
+      decisionType !== "review-required" &&
+      !wyrestormSku
+    ) {
+      setMessage("Enter the WyreStorm SKU for this override decision type.");
+      return;
+    }
+
+    await submitOverride(
+      {
+        competitorManufacturer: profile.brand,
+        competitorSku: profile.sku,
+        reviewer: reviewer.trim(),
+        evidenceUrl: evidenceUrl.trim(),
+        reviewedOverride: { decisionType, wyrestormSku, reason },
+      },
+      `Reviewed override saved: ${governedDecisionTypeLabel(decisionType)}${wyrestormSku ? ` - ${wyrestormSku}` : ""}.`,
+      "The reviewed override could not be saved.",
+    );
+  }
+
+  async function clearReviewedOverride(): Promise<void> {
+    if (!existingDecision?.reviewedOverride) return;
+    if (!overrideReviewReady()) return;
+
+    await submitOverride(
+      {
+        competitorManufacturer: profile.brand,
+        competitorSku: profile.sku,
+        reviewer: reviewer.trim(),
+        evidenceUrl: evidenceUrl.trim(),
+        clearReviewedOverride: true,
+      },
+      "Reviewed override cleared; target returned to the engine snapshot.",
+      "The reviewed override could not be cleared.",
+    );
+  }
 
   function saveDecision(
     decisionType: CompareDecisionType,
@@ -478,6 +592,76 @@ export function GovernedDecisionPanel({
           Reject: no suitable match
         </button>
       </div>
+
+      {showOverrideControls ? (
+        <section className="wm-ui-card wm-ui-section" aria-label="Operator override" data-wingman-decision-override>
+          <h4 className="wm-ui-title">Operator override</h4>
+          <p className="wm-ui-copy">
+            Amend the reviewed target on this approved decision, or clear it back to the engine snapshot. The shared decision ledger is updated.
+          </p>
+          <div className="wm-form-grid">
+            <label className="wm-field">
+              Override decision type
+              <select
+                className="wm-input"
+                value={overrideDecisionType}
+                disabled={savingOverride}
+                onChange={(event) => {
+                  const next = event.target.value as CompareDecisionType;
+                  setOverrideDecisionType(next);
+                  if (next === "no-suitable-match") setOverrideSku("");
+                }}
+              >
+                {COMPARE_DECISION_TYPES.map((decisionType) => (
+                  <option key={decisionType} value={decisionType}>
+                    {governedDecisionTypeLabel(decisionType)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="wm-field">
+              Override WyreStorm SKU
+              <input
+                className="wm-input"
+                value={overrideSku}
+                disabled={savingOverride || overrideDecisionType === "no-suitable-match"}
+                onChange={(event) => setOverrideSku(event.target.value)}
+                placeholder={overrideDecisionType === "review-required" ? "Optional for review required" : "e.g. SW-620-TX-W"}
+              />
+            </label>
+            <label className="wm-field">
+              Override reason
+              <input
+                className="wm-input"
+                value={overrideReason}
+                disabled={savingOverride}
+                onChange={(event) => setOverrideReason(event.target.value)}
+                placeholder="Why the reviewed target differs from the engine"
+              />
+            </label>
+          </div>
+          <div className="compare-native-action-row wm-ui-action-row wm-ui-card">
+            <button
+              type="button"
+              className="compare-native-secondary-action wm-ui-button compare-decision-button compare-decision-button--neutral"
+              disabled={savingOverride}
+              onClick={() => void saveReviewedOverride()}
+            >
+              {savingOverride ? "Saving override…" : "Save override"}
+            </button>
+            {existingDecision.reviewedOverride ? (
+              <button
+                type="button"
+                className="compare-native-secondary-action wm-ui-button compare-decision-button compare-decision-button--neutral"
+                disabled={savingOverride}
+                onClick={() => void clearReviewedOverride()}
+              >
+                Clear override
+              </button>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       {message ? <p className="wm-ui-copy">{message}</p> : null}
     </section>

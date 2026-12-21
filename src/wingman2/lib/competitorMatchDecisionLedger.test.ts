@@ -146,4 +146,48 @@ describe("competitorMatchDecisionLedger", () => {
       "A no-suitable-match decision must not include a WyreStorm SKU.",
     );
   });
+
+  it("validates a structured reviewed override that matches the decision target", () => {
+    const decision = baseDecision({
+      reviewedOverride: {
+        decisionType: "confirmed-equivalent",
+        wyrestormSku: "NHD-500-TX",
+        reason: "Verified against the current datasheet.",
+      },
+    });
+
+    expect(validateCompetitorMatchDecision(decision)).toEqual([]);
+  });
+
+  it("rejects a reviewed override that is missing a reason or differs from the decision target", () => {
+    const decision = baseDecision({
+      reviewedOverride: {
+        decisionType: "closest-technical-match",
+        wyrestormSku: "NHD-600-TRX",
+        reason: "  ",
+      },
+    });
+
+    const errors = validateCompetitorMatchDecision(decision);
+    expect(errors).toContain("reviewedOverride.reason is required.");
+    expect(errors).toContain("decisionType must match reviewedOverride.decisionType.");
+    expect(errors).toContain("wyrestormSku must match reviewedOverride.wyrestormSku.");
+  });
+
+  it("requires reviewer and review date for a reviewed override", () => {
+    const decision = baseDecision({
+      reviewStatus: "pending-review",
+      reviewer: null,
+      reviewedAt: null,
+      reviewedOverride: {
+        decisionType: "confirmed-equivalent",
+        wyrestormSku: "NHD-500-TX",
+        reason: "Verified against the current datasheet.",
+      },
+    });
+
+    const errors = validateCompetitorMatchDecision(decision);
+    expect(errors).toContain("reviewedOverride requires a reviewer on the decision.");
+    expect(errors).toContain("reviewedOverride requires reviewedAt on the decision.");
+  });
 });

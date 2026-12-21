@@ -6,6 +6,7 @@ import {
   approvedCompetitorDecisions,
   pendingDecisionQueue,
   saveCompetitorDecisionApproval,
+  saveCompetitorDecisionOverride,
 } from "./competitor-decision-approval.mjs";
 import {
   __setLedgerSupabaseClientForTests,
@@ -244,6 +245,232 @@ describe("saveCompetitorDecisionApproval", () => {
       expect(result.error).toMatch(/source url/i);
     });
   });
+
+  it("records a structured reviewed override that differs from engineSnapshot", async () => {
+    await withTempLedgerFile(async (filePath) => {
+      const reviewedOverride = {
+        decisionType: "architecture-alternative",
+        wyrestormSku: "MX-0808-H2A-MK2",
+        reason: "Reviewed architecture path replaces the engine lead.",
+      };
+      const result = await saveCompetitorDecisionApproval(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          reviewer: "A. Reviewer",
+          evidenceUrl: "https://maker.example/sku-1",
+          reviewedOverride,
+        },
+        filePath,
+      );
+
+      expect(result.ok).toBe(true);
+      expect(result.decision.decisionType).toBe("architecture-alternative");
+      expect(result.decision.wyrestormSku).toBe("MX-0808-H2A-MK2");
+      expect(result.decision.reviewedOverride).toEqual(reviewedOverride);
+      expect(result.decision.id).toBe("maker-SKU-1-MX-0808-H2A-MK2");
+      expect(result.decision.engineSnapshot.wyrestormSku).toBe("MX-0808-SCL");
+
+      const ledger = await readLedger(filePath);
+      const stored = ledger.decisions.find((decision) => decision.competitorSku === "SKU-1");
+      expect(stored.reviewedOverride).toEqual(reviewedOverride);
+      expect(stored.wyrestormSku).toBe("MX-0808-H2A-MK2");
+      expect(stored.reviewStatus).toBe("approved");
+    });
+  });
+
+  it("rejects a reviewed override without a reason or with an invalid no-match SKU", async () => {
+    await withTempLedgerFile(async (filePath) => {
+      const noReason = await saveCompetitorDecisionApproval(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          reviewer: "A. Reviewer",
+          evidenceUrl: "https://maker.example/sku-1",
+          reviewedOverride: { decisionType: "closest-technical-match", wyrestormSku: "MX-0808-SCL", reason: "  " },
+        },
+        filePath,
+      );
+      expect(noReason.ok).toBe(false);
+      expect(noReason.error).toMatch(/reason/i);
+
+      const invalidNoMatch = await saveCompetitorDecisionApproval(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          reviewer: "A. Reviewer",
+          evidenceUrl: "https://maker.example/sku-1",
+          reviewedOverride: { decisionType: "no-suitable-match", wyrestormSku: "MX-0808-SCL", reason: "No fit." },
+        },
+        filePath,
+      );
+      expect(invalidNoMatch.ok).toBe(false);
+      expect(invalidNoMatch.error).toMatch(/no-suitable-match/i);
+    });
+  });
+
+  it("rejects approving a target that differs from engineSnapshot without a structured override", async () => {
+    await withTempLedgerFile(async (filePath) => {
+      const ledger = await readLedger(filePath);
+      const row = ledger.decisions.find((decision) => decision.competitorSku === "SKU-1");
+      row.wyrestormSku = "MX-0808-H2A-MK2";
+      await fs.writeFile(filePath, JSON.stringify(ledger, null, 2), "utf8");
+
+      const result = await saveCompetitorDecisionApproval(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          reviewer: "A. Reviewer",
+          evidenceUrl: "https://maker.example/sku-1",
+        },
+        filePath,
+      );
+
+      expect(result.ok).toBe(false);
+      expect(result.error).toMatch(/without a reviewedOverride/i);
+    });
+  });
+
+  it("preserves an existing structured reviewed override when approving the pending row", async () => {
+    await withTempLedgerFile(async (filePath) => {
+      const ledger = await readLedger(filePath);
+      const row = ledger.decisions.find((decision) => decision.competitorSku === "SKU-1");
+      row.id = "maker-SKU-1-MX-0808-H2A-MK2";
+      row.decisionType = "architecture-alternative";
+      row.wyrestormSku = "MX-0808-H2A-MK2";
+      row.reviewer = "Earlier reviewer";
+      row.reviewedAt = "2026-08-16T00:30:00.000Z";
+      row.reviewedOverride = {
+        decisionType: "architecture-alternative",
+        wyrestormSku: "MX-0808-H2A-MK2",
+        reason: "Existing reviewed target.",
+      };
+      await fs.writeFile(filePath, JSON.stringify(ledger, null, 2), "utf8");
+
+      const result = await saveCompetitorDecisionApproval(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          reviewer: "A. Reviewer",
+          evidenceUrl: "https://maker.example/sku-1",
+        },
+        filePath,
+      );
+
+      expect(result.ok).toBe(true);
+      expect(result.decision.decisionType).toBe("architecture-alternative");
+      expect(result.decision.wyrestormSku).toBe("MX-0808-H2A-MK2");
+      expect(result.decision.reviewedOverride).toEqual(row.reviewedOverride);
+      expect(result.decision.id).toBe("maker-SKU-1-MX-0808-H2A-MK2");
+      expect(result.decision.reviewer).toBe("A. Reviewer");
+      expect(result.decision.engineSnapshot.decisionType).toBe("closest-technical-match");
+    });
+  });
+});
+
+describe("saveCompetitorDecisionOverride", () => {
+  it("amends an approved decision with a structured reviewed override", async () => {
+    await withTempLedgerFile(async (filePath) => {
+      const reviewedOverride = {
+        decisionType: "architecture-alternative",
+        wyrestormSku: "MX-0808-H2A-MK2",
+        reason: "Reviewed architecture path replaces the engine lead.",
+      };
+      const result = await saveCompetitorDecisionOverride(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-3",
+          reviewer: "B. Reviewer",
+          evidenceUrl: "https://maker.example/sku-3-override",
+          reviewedOverride,
+        },
+        filePath,
+      );
+
+      expect(result.ok).toBe(true);
+      expect(result.decision.decisionType).toBe("architecture-alternative");
+      expect(result.decision.wyrestormSku).toBe("MX-0808-H2A-MK2");
+      expect(result.decision.reviewedOverride).toEqual(reviewedOverride);
+      expect(result.decision.id).toBe("maker-SKU-3-MX-0808-H2A-MK2");
+      expect(result.decision.reviewStatus).toBe("approved");
+      expect(result.decision.reviewer).toBe("B. Reviewer");
+      expect(result.decision.engineSnapshot.decisionType).toBe("closest-technical-match");
+      expect(result.decision.engineSnapshot.wyrestormSku).toBe("MX-0808-SCL");
+      expect(result.decision.evidence.at(-1).sourceUrl).toBe("https://maker.example/sku-3-override");
+
+      const ledger = await readLedger(filePath);
+      const stored = ledger.decisions.find((decision) => decision.competitorSku === "SKU-3");
+      expect(stored.reviewedOverride).toEqual(reviewedOverride);
+      expect(stored.wyrestormSku).toBe("MX-0808-H2A-MK2");
+      expect(ledger.updatedAt).toBe(stored.updatedAt);
+    });
+  });
+
+  it("clears an approved reviewed override back to the engineSnapshot target", async () => {
+    await withTempLedgerFile(async (filePath) => {
+      const ledger = await readLedger(filePath);
+      const row = ledger.decisions.find((decision) => decision.competitorSku === "SKU-3");
+      row.id = "maker-SKU-3-MX-0808-H2A-MK2";
+      row.decisionType = "architecture-alternative";
+      row.wyrestormSku = "MX-0808-H2A-MK2";
+      row.reviewedOverride = {
+        decisionType: "architecture-alternative",
+        wyrestormSku: "MX-0808-H2A-MK2",
+        reason: "Reviewed architecture path replaces the engine lead.",
+      };
+      await fs.writeFile(filePath, JSON.stringify(ledger, null, 2), "utf8");
+
+      const result = await saveCompetitorDecisionOverride(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-3",
+          reviewer: "B. Reviewer",
+          evidenceUrl: "https://maker.example/sku-3-clear",
+          clearReviewedOverride: true,
+        },
+        filePath,
+      );
+
+      expect(result.ok).toBe(true);
+      expect(result.decision.decisionType).toBe("closest-technical-match");
+      expect(result.decision.wyrestormSku).toBe("MX-0808-SCL");
+      expect(result.decision.reviewedOverride).toBeUndefined();
+      expect(result.decision.id).toBe("maker-SKU-3-MX-0808-SCL");
+      expect(result.decision.reviewStatus).toBe("approved");
+      expect(result.decision.reviewer).toBe("B. Reviewer");
+      expect(result.decision.evidence.at(-1).note).toMatch(/Cleared the reviewed target override/);
+      expect(result.decision.engineSnapshot.decisionType).toBe("closest-technical-match");
+    });
+  });
+
+  it("rejects override changes on pending rows or empty override requests", async () => {
+    await withTempLedgerFile(async (filePath) => {
+      const pending = await saveCompetitorDecisionOverride(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          reviewer: "B. Reviewer",
+          evidenceUrl: "https://maker.example/sku-1",
+          reviewedOverride: { decisionType: "architecture-alternative", wyrestormSku: "MX-0808-H2A-MK2", reason: "Different target." },
+        },
+        filePath,
+      );
+      expect(pending.ok).toBe(false);
+      expect(pending.error).toMatch(/Only approved decisions/i);
+
+      const empty = await saveCompetitorDecisionOverride(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-3",
+          reviewer: "B. Reviewer",
+          evidenceUrl: "https://maker.example/sku-3",
+        },
+        filePath,
+      );
+      expect(empty.ok).toBe(false);
+      expect(empty.error).toMatch(/Provide a structured reviewedOverride/i);
+    });
+  });
 });
 
 describe("approvedCompetitorDecisions", () => {
@@ -458,6 +685,41 @@ describe("Supabase write-through + cross-machine reads", () => {
       expect(mirrored).toBeDefined();
       expect(mirrored.payload.reviewStatus).toBe("approved");
       expect(mirrored.payload.reviewer).toBe("A. Reviewer");
+    });
+  });
+
+  it("removes the stale mirror row when an approval override changes the decision id", async () => {
+    const client = fakeSupabaseClient();
+    __setLedgerSupabaseClientForTests(client);
+    process.env.WINGMAN_LEDGER_SYNC_MODE = "supabase";
+    const oldId = "maker-SKU-1--closest-technical-match";
+    client.__rows().push({
+      id: oldId,
+      payload: fixtureDecision(),
+      updated_at: "2026-08-16T00:00:00.000Z",
+    });
+
+    await withTempLedgerFile(async (filePath) => {
+      const result = await saveCompetitorDecisionApproval(
+        {
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          reviewer: "A. Reviewer",
+          evidenceUrl: "https://maker.example/sku-1",
+          reviewedOverride: {
+            decisionType: "architecture-alternative",
+            wyrestormSku: "MX-0808-H2A-MK2",
+            reason: "Reviewed architecture path replaces the engine lead.",
+          },
+        },
+        filePath,
+      );
+
+      expect(result.ok).toBe(true);
+      expect(result.warnings).toEqual([]);
+      const ids = client.__rows().map((row) => row.id);
+      expect(ids).toEqual(["maker-SKU-1-MX-0808-H2A-MK2"]);
+      expect(ids).not.toContain(oldId);
     });
   });
 
