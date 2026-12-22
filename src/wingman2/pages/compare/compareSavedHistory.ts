@@ -1,4 +1,4 @@
-import { readProjectStore } from "../../data/projectStore";
+import { readProjectStore } from "../../features/projects";
 import { savedHistoryRuns } from "../../lib/compareHistory";
 
 export function savedComparisonRuns() {

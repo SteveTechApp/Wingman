@@ -1,4 +1,4 @@
-import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
+import { getCompetitorCatalog } from "./competitorCatalogRuntime";
 
 export type CompetitorIntelligenceTier =
   | "sku-only"
@@ -93,14 +93,8 @@ export type CompetitorDecisionEvidence = {
   readiness: "approved" | "usable-with-review" | "needs-evidence" | "sku-only";
 };
 
-export const COMPETITOR_SKU_SEED_CATALOG: Record<string, string[]> = (competitorCatalogRaw as Array<Record<string, any>>).reduce<Record<string, string[]>>((catalog, product) => {
-  const brand = String(product.manufacturer || product.brand || "Unknown").trim();
-  const sku = String(product.model || product.sku || "").trim();
-  if (!sku) return catalog;
-  catalog[brand] ||= [];
-  if (!catalog[brand].includes(sku)) catalog[brand].push(sku);
-  return catalog;
-}, {});
+export const COMPETITOR_SKU_SEED_CATALOG: Record<string, string[]> = {};
+let competitorSkuSeedCatalogLoaded = false;
 
 // A manufacturer can be a supported Compare input before its first governed
 // SKU profile is curated. Empty catalogues intentionally remain fail-closed:
@@ -118,8 +112,19 @@ export const SUPPORTED_COMPETITOR_MANUFACTURERS = [
   "Q-SYS",
 ] as const;
 
-for (const manufacturer of SUPPORTED_COMPETITOR_MANUFACTURERS) {
-  COMPETITOR_SKU_SEED_CATALOG[manufacturer] ||= [];
+function ensureCompetitorSkuSeedCatalog(): void {
+  if (competitorSkuSeedCatalogLoaded) return;
+  competitorSkuSeedCatalogLoaded = true;
+  for (const product of getCompetitorCatalog() as Array<Record<string, any>>) {
+    const brand = String(product.manufacturer || product.brand || "Unknown").trim();
+    const sku = String(product.model || product.sku || "").trim();
+    if (!sku) continue;
+    COMPETITOR_SKU_SEED_CATALOG[brand] ||= [];
+    if (!COMPETITOR_SKU_SEED_CATALOG[brand].includes(sku)) COMPETITOR_SKU_SEED_CATALOG[brand].push(sku);
+  }
+  for (const manufacturer of SUPPORTED_COMPETITOR_MANUFACTURERS) {
+    COMPETITOR_SKU_SEED_CATALOG[manufacturer] ||= [];
+  }
 }
 
 const COMPETITOR_MANUFACTURER_ALIASES: Record<string, string> = {
@@ -902,10 +907,12 @@ const FAMILY_RULES: CompetitorFamilyRule[] = [
 ];
 
 export function competitorSkuSeeds(): CompetitorSkuSeed[] {
+  ensureCompetitorSkuSeedCatalog();
   return Object.entries(COMPETITOR_SKU_SEED_CATALOG).flatMap(([brand, skus]) => skus.map((sku) => ({ brand, sku })));
 }
 
 export function competitorBrandCounts(): Array<{ brand: string; count: number }> {
+  ensureCompetitorSkuSeedCatalog();
   return Object.entries(COMPETITOR_SKU_SEED_CATALOG).map(([brand, skus]) => ({
     brand,
     count: skus.length,
@@ -920,6 +927,7 @@ function cleanBrand(value: unknown): string {
 function canonicalBrand(value: unknown): string {
   const requested = key(value);
   if (!requested) return "";
+  ensureCompetitorSkuSeedCatalog();
 
   return COMPETITOR_MANUFACTURER_ALIASES[requested]
     || Object.keys(COMPETITOR_SKU_SEED_CATALOG).find((brand) => key(brand) === requested)

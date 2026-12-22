@@ -11,7 +11,7 @@ import {
 } from "./productClassification";
 import { collectDealOutcomes } from "./feedbackInformedGuidance";
 import { loadProductIntelligenceSummary, loadProductIntelligenceSummaryWithDetail } from "./productIntelligenceIndexCache";
-import { extractRawProducts } from "./productStoryEngine";
+import { extractRawProducts } from "./productRecordExtraction";
 import { normaliseSkuKey, resolveWyrestormSkuAlias } from "./skuAliasResolver";
 import { resolveProductLifecycle } from "./wyrestormProductLifecycle";
 

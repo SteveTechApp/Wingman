@@ -26,9 +26,9 @@ import {
   type StoredCompareRun,
   saveProductSelectionToCurrentProject,
   saveRecommendationEvidenceToProject,
+  setActiveProjectId,
   type StoredProductSelection,
-} from "../data/projectStore";
-import { buildRecommendationEvidence } from "../lib/recommendationEvidence";
+} from "../features/projects";
 import { buildWyrestormCompareProfile } from "../lib/wyrestormCompareProfile";
 import { classifyCompetitorCompareDecision } from "../lib/competitorCompareDecision";
 import { isWyreStormSkuCompareLeadAllowed } from "../lib/wyrestormSkuBusinessStatus";
@@ -73,7 +73,6 @@ import {
   assessLiveCompetitorResearch,
 } from "../lib/liveCompetitorResearch";
 import { CompareShowdown } from "../components/compare/CompareShowdown";
-import { setActiveProjectId } from "../features/projects";
 import { findSavedCompetitorSpec } from "../lib/savedCompetitorSpecs";
 import { WYRESTORM_PRODUCTS } from "./compare/compareCuratedCatalog";
 import {
@@ -124,9 +123,9 @@ import {
 import {
   COMPARE_CANDIDATE_GATE_STATIC_MARKERS,
   COMPARE_TYPEAHEAD_STATIC_MARKERS,
-  MANUFACTURER_SELECT_OPTIONS,
   ROUTE_LOCK_MARKER,
   compareManufacturerNames,
+  manufacturerSelectOptions,
   type CompareResultTab,
   type CompareStage,
 } from "./compare/comparePageStatic";
@@ -355,9 +354,10 @@ function ComparePageNew() {
   }, [approvedLedgerDecisions, competitorInput, effectiveBrand]);
 
   const compareManufacturerOptions = useMemo(() => {
-    const seededBrands = new Set(MANUFACTURER_SELECT_OPTIONS.map((brand) => brand.toLowerCase()));
+    const seededOptions = manufacturerSelectOptions();
+    const seededBrands = new Set(seededOptions.map((brand) => brand.toLowerCase()));
     const newBrands = customManufacturerStore.filter((brand) => !seededBrands.has(brand.toLowerCase()));
-    return [...newBrands, ...MANUFACTURER_SELECT_OPTIONS].sort(compareManufacturerNames);
+    return [...newBrands, ...seededOptions].sort(compareManufacturerNames);
   }, [customManufacturerStore]);
 
   const legacyCandidates = useMemo(() => {
@@ -706,7 +706,7 @@ function ComparePageNew() {
   }, [competitorInput, competitorSummary, displayedCandidate, effectiveBrand, governedDecision, kitRequired, profile]);
 
   const handleCommit = useCallback(
-    (target: "project" | "proposal"): void => {
+    async (target: "project" | "proposal"): Promise<void> => {
       if (!displayedCandidate) return;
 
       const status =
@@ -746,6 +746,7 @@ function ComparePageNew() {
       saveCompareRunToProject(compareRun);
 
       saveProductSelectionToCurrentProject(selection);
+      const { buildRecommendationEvidence } = await import("../lib/recommendationEvidence");
       saveRecommendationEvidenceToProject(
         buildRecommendationEvidence({
           source: "Competitor Compare",
@@ -922,7 +923,7 @@ function ComparePageNew() {
             <section className="wm-ui-card wm-ui-section" aria-label="Compare result actions">
               <div className="compare-native-action-row wm-ui-action-row">
                 {activeCandidate ? <>
-                  <button type="button" className="compare-native-more wm-ui-button wm-ui-button-primary" onClick={() => handleCommit("project")}>{compareReportedStatus(activeCandidate, competitorSummary) === "match" ? "Add to project" : "Add to project for review"}</button>
+                  <button type="button" className="compare-native-more wm-ui-button wm-ui-button-primary" onClick={() => { void handleCommit("project"); }}>{compareReportedStatus(activeCandidate, competitorSummary) === "match" ? "Add to project" : "Add to project for review"}</button>
                   <button type="button" className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" data-testid="compare-save-history" onClick={saveComparisonHistory} aria-label="Save comparison to history">Save comparison</button>
                   <Link className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(activeCandidate.product.sku)}&source=compare`}>Product details</Link>
                 </> : null}

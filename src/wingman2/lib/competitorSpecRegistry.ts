@@ -22,7 +22,8 @@ import {
   type CompetitorTechnologyClass,
 } from "./competitorProductIntelligence";
 import { findCompetitorSourceProduct, type CompetitorSourceProduct } from "../data/competitorSourceFeeds";
-import competitorCompareCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
+import { getCompetitorCatalog } from "./competitorCatalogRuntime";
+import { canonicalTransport } from "./competitorCanonicalTransport";
 import { normaliseProductTechnology } from "./technologyNormalizer";
 import { isAudioOnlyExtender, isAudioOnlyResolution, isAudioOnlyTechnology } from "./compareSpecShared";
 import {
@@ -71,47 +72,7 @@ export type Fingerprint = {
   sourceTier?: string;
 };
 
-/** Canonical transport derived from the technology class. Keeping transport a
- * function of domain prevents brand-specific wording (DTP, DXLink, NAV…) from
- * producing false transport-mismatch blockers in the classifier. */
-export function canonicalTransport(domain?: string): string | undefined {
-  switch ((domain || "").toUpperCase()) {
-    case "AVOIP":
-      return "AVoIP";
-    case "HDBASET":
-      return "HDBaseT";
-    case "MATRIX":
-      return "HDMI matrix";
-    case "DISTRIBUTION":
-      return "HDMI distribution";
-    case "PRESENTATION":
-      return "HDMI";
-    case "VIDEO_WALL":
-      return "HDMI";
-    case "MULTIVIEW":
-      return "HDMI";
-    case "USB_EXTENSION":
-      return "USB";
-    case "WIRELESS_PRESENTATION":
-      return "Wireless";
-    case "WIRELESS_CASTING":
-      return "Wireless";
-    case "AUDIO":
-      return "Audio";
-    case "AUDIO_EXTENSION":
-      return "Audio over cable";
-    case "CONTROL":
-      return "Control";
-    case "NDI_CAMERA":
-      return "NDI / HDMI";
-    case "PTZ_CAMERA":
-      return "HDMI / SDI / IP";
-    case "UC_SOUNDBAR":
-      return "USB / HDMI";
-    default:
-      return undefined;
-  }
-}
+export { canonicalTransport };
 
 function normKey(value: unknown): string {
   return String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -197,12 +158,14 @@ const ROLE_DOMAIN_RULES: Array<{ role: RegExp; domains: CompetitorTechnologyClas
  * keyed onto an 8×8 profile, a 4×4 alias on a 4×2 profile).
  */
 export function validateCuratedFingerprints(
-  fingerprints: ReadonlyArray<Fingerprint> = FINGERPRINTS,
+  fingerprints?: ReadonlyArray<Fingerprint>,
 ): FingerprintIntegrityIssue[] {
+  ensureCatalogFingerprints();
+  const list = fingerprints ?? FINGERPRINTS;
   const issues: FingerprintIntegrityIssue[] = [];
   const seenKeys = new Map<string, string>();
 
-  for (const fp of fingerprints) {
+  for (const fp of list) {
     if (!fp.keys.length) {
       issues.push({ sku: fp.sku, issue: "fingerprint has no lookup keys" });
     }
@@ -262,6 +225,7 @@ export function validateCuratedFingerprints(
 }
 
 function lookupFingerprint(rawSku: string): Fingerprint | null {
+  ensureCatalogFingerprints();
   const candidate = normKey(rawSku);
   if (!candidate) return null;
 
@@ -647,7 +611,6 @@ function specsFromSourceProduct(product: CompetitorSourceProduct, domain?: Compe
  * fills the long tail.
  * ------------------------------------------------------------------------- */
 
-const COMPETITOR_COMPARE_CATALOG = competitorCompareCatalogRaw as unknown as CatalogEntry[];
 
 function catalogChroma(resolution?: string): string | undefined {
   const value = String(resolution ?? "");
@@ -840,27 +803,40 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
   };
 }
 
-const CATALOG_FINGERPRINTS: Fingerprint[] = COMPETITOR_COMPARE_CATALOG
-  .map(catalogEntryToFingerprint)
-  .filter((fp): fp is Fingerprint => Boolean(fp));
-FINGERPRINTS = CATALOG_FINGERPRINTS.filter((fingerprint) => fingerprint.approvalStatus === "approved");
-CURATED_FINGERPRINTS = FINGERPRINTS;
+let catalogFingerprints: Fingerprint[] | null = null;
+let catalogFingerprintByKey = new Map<string, Fingerprint>();
 
-const CATALOG_FINGERPRINT_BY_KEY = new Map<string, Fingerprint>();
-for (const fp of CATALOG_FINGERPRINTS) {
-  for (const key of fp.keys) {
-    if (key && !CATALOG_FINGERPRINT_BY_KEY.has(key)) CATALOG_FINGERPRINT_BY_KEY.set(key, fp);
+function ensureCatalogFingerprints(): void {
+  if (catalogFingerprints) return;
+  const entries = (getCompetitorCatalog() as unknown as CatalogEntry[])
+    .map(catalogEntryToFingerprint)
+    .filter((fp): fp is Fingerprint => Boolean(fp));
+  catalogFingerprints = entries;
+  FINGERPRINTS = entries.filter((fingerprint) => fingerprint.approvalStatus === "approved");
+  CURATED_FINGERPRINTS = FINGERPRINTS;
+  catalogFingerprintByKey = new Map();
+  for (const fp of entries) {
+    for (const key of fp.keys) {
+      if (key && !catalogFingerprintByKey.has(key)) catalogFingerprintByKey.set(key, fp);
+    }
   }
 }
 
+// Build after every module in the graph has initialized so a circular chunk
+// import cannot call classification before its declaration tables exist.
+// Production routes load the catalogue before importing this module and build
+// fingerprints on the first lookup.
+if (!import.meta.env.PROD) queueMicrotask(ensureCatalogFingerprints);
+
 function lookupCatalogFingerprint(rawSku: string): Fingerprint | null {
+  ensureCatalogFingerprints();
   const candidate = normKey(rawSku);
   if (!candidate || candidate.length < 4) return null;
 
-  const direct = CATALOG_FINGERPRINT_BY_KEY.get(candidate);
+  const direct = catalogFingerprintByKey.get(candidate);
   if (direct) return direct;
 
-  for (const fp of CATALOG_FINGERPRINTS) {
+  for (const fp of catalogFingerprints ?? []) {
     const key = fp.keys[0];
     // candidate.includes(key): the typed SKU contains a known catalogue key (safe).
     // key.includes(candidate): a long catalogue key contains the typed SKU - only

@@ -85,6 +85,19 @@ function wingmanServiceWorkerVersion(): Plugin {
   };
 }
 
+function compactCompetitorCatalogAsset(): Plugin {
+  return {
+    name: "wingman-compact-competitor-catalog-asset",
+    generateBundle(_options, bundle) {
+      for (const output of Object.values(bundle)) {
+        if (output.type !== "asset" || !/competitor-products\.generated.*\.json$/.test(output.fileName)) continue;
+        const source = typeof output.source === "string" ? output.source : Buffer.from(output.source).toString("utf8");
+        output.source = JSON.stringify(JSON.parse(source));
+      }
+    },
+  };
+}
+
 function wingmanChunkBudget(): Plugin {
   const reviewKb = Number(process.env.WM_CHUNK_REVIEW_KB ?? 500);
   const failKb = Number(process.env.WM_CHUNK_FAIL_KB ?? 850);
@@ -137,6 +150,7 @@ export default defineConfig({
     tailwindcss(),
     react(),
     wingmanServiceWorkerVersion(),
+    compactCompetitorCatalogAsset(),
     wingmanChunkBudget(),
     buildManifestPlugin(),
   ],

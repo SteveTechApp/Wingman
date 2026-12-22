@@ -21,7 +21,7 @@ import { essentialsLineTiebreak } from "./compareEligibilityFit";
  */
 
 import { loadProductIntelligenceDetailRecords } from "./productIntelligenceIndexCache";
-import { extractRawProducts } from "./productStoryEngine";
+import { extractRawProducts } from "./productRecordExtraction";
 import { resolutionRank as rankResolution, chromaRank as rankChroma } from "./compareResolution";
 import {
   capabilitiesFromEvidence,

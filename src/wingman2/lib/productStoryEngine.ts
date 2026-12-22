@@ -1,4 +1,5 @@
 import { getProductStory, productStoryRelatedText } from "../data/productStories";
+import { asRecord, extractRawProducts } from "./productRecordExtraction";
 import {
   resolveProductRole,
   type ProductClassificationFacts,
@@ -124,10 +125,7 @@ const genericWords = new Set([
   "classroom"
 ]);
 
-export function asRecord(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  return value as Record<string, unknown>;
-}
+export { asRecord, extractRawProducts };
 
 export function toText(value: unknown): string {
   if (typeof value === "string") return value.trim();
@@ -196,26 +194,6 @@ function mergedList(source: Record<string, unknown>, keys: string[], fallback: s
   const merged = keys.flatMap((key) => toList(source[key]));
   const cleaned = cleanUsefulList(merged, limit);
   return cleaned.length ? cleaned : fallback;
-}
-
-export function extractRawProducts(data: unknown): unknown[] {
-  if (Array.isArray(data)) return data;
-
-  const root = asRecord(data);
-  const likelyKeys = ["products", "items", "records", "index", "data", "productIntelligence"];
-
-  for (const key of likelyKeys) {
-    const candidate = root[key];
-
-    if (Array.isArray(candidate)) return candidate;
-
-    const nested = asRecord(candidate);
-    const values = Object.values(nested);
-
-    if (values.length) return values;
-  }
-
-  return Object.values(root);
 }
 
 export function normaliseProductRecord(entry: unknown, index: number): ProductSpec | null {

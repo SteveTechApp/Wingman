@@ -5,7 +5,7 @@
  * file-size limit. The engine re-exports these functions for existing callers.
  */
 
-import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
+import { getCompetitorCatalog } from "./competitorCatalogRuntime";
 import { resolutionRank as rankResolution, chromaRank as rankChroma } from "./compareResolution";
 import {
   capabilitiesFromEvidence,
@@ -38,17 +38,14 @@ export type CompetitorEntry = Record<string, unknown> & {
   aliases?: string[];
 };
 
-const COMPETITOR_CATALOG: CompetitorEntry[] = Array.isArray(competitorCatalogRaw)
-  ? (competitorCatalogRaw as CompetitorEntry[])
-  : [];
-
 export function findCompetitorCatalogEntry(brand: string, sku: string): CompetitorEntry | null {
   const skuKey = key(sku);
   const brandKey = key(brand);
   if (!skuKey) return null;
 
+  const catalog = getCompetitorCatalog() as CompetitorEntry[];
   let best: CompetitorEntry | null = null;
-  for (const entry of COMPETITOR_CATALOG) {
+  for (const entry of catalog) {
     const entrySku = key(entry.sku);
     const aliases = Array.isArray(entry.aliases) ? entry.aliases.map(key) : [];
     const skuHit = entrySku === skuKey || aliases.includes(skuKey);

@@ -1,5 +1,4 @@
-import type { StoredProductSelection, StoredRecommendationFeedback } from "../data/projectStore";
-import { readProjectStore } from "../data/projectStore";
+import { readProjectStore, type StoredProductSelection, type StoredRecommendationFeedback } from "../features/projects";
 
 export type FeedbackInformedGuidanceInput = {
   products: StoredProductSelection[];

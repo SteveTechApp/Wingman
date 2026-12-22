@@ -2,7 +2,7 @@
 // differentiators, objection handling, and talk tracks so reps can confidently
 // handle competitive conversations.
 
-import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
+import { getCompetitorCatalog } from "./competitorCatalogRuntime";
 import {
   classifyWingmanProduct,
   type WingmanProductClass,
@@ -77,8 +77,6 @@ type RawRow = {
   inputs?: Array<{ type?: string; count?: number }>;
   outputs?: Array<{ type?: string; count?: number }>;
 };
-
-const catalog = competitorCatalogRaw as RawRow[];
 
 // ── WyreStorm product knowledge ──────────────────────────────────────
 
@@ -342,6 +340,7 @@ export function getBattleCards(
 ): BattleCardResult {
   const profile = classifyWingmanProduct(product);
   const productClass = profile.productClass;
+  const catalog = getCompetitorCatalog() as RawRow[];
 
   const entries: BattleCardEntry[] = catalog
     .filter((row) => classMatches(row, productClass))
@@ -421,6 +420,7 @@ export async function getAllBattleCards(): Promise<BattleCardGroup[]> {
   }
 
   // Collect all unique product classes from the catalog
+  const catalog = getCompetitorCatalog() as RawRow[];
   const classCounts = new Map<WingmanProductClass, number>();
   for (const row of catalog) {
     for (const productClass of Object.keys(WYRESTORM_FAMILY_STRENGTHS) as WingmanProductClass[]) {

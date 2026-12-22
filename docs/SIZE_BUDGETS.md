@@ -122,6 +122,36 @@ have no exception path at all — see
 
 ## Recorded reductions
 
+### 2026-12-22 — Competitor catalogue asset and Compare dependency cuts (initial:js and total:js lower)
+
+The 1,032,058-byte `competitor-products.generated.json` catalogue is no longer
+compiled into JavaScript. Production builds emit it as a hashed JSON asset that
+route loaders fetch before importing the pages that read it (Dashboard,
+Call Coach, Products, Product Pitch, Compare and Product Call Cards), and a
+`generateBundle` plugin minifies the asset to 827,495 bytes. Development and
+tests keep the synchronous source import. This removes the 827,612-byte
+`competitor-products.generated` JS chunk from the bundle.
+
+Compare now imports the Project Workspace public interface instead of the
+compatibility `data/projectStore` facade, loads `recommendationEvidence` only
+when a comparison is saved, and no longer pulls the proposal/project-workflow
+shared chunk through `productSelectorEngine` (the payload extractor moved to
+`productRecordExtraction.ts`). The Compare route's static JS graph fell from
+5,456,890 bytes across 74 chunks to 2,338,491 bytes across 31 chunks.
+`VoiceAnswerCaptureOverlay` is now a 4,832-byte lazy chunk loaded only after a
+text field is focused, so startup makes no request for it.
+
+Production init order was fixed for the split modules: `canonicalTransport`
+moved to `competitorCanonicalTransport.ts` to break the engine/registry chunk
+cycle, and every catalogue consumer builds its index on first use instead of at
+module load, so loading a shared chunk never requires the catalogue.
+
+**`total:js` lowered 7,772,227 → 7,116,046 bytes** (measured 6,949.26 KB,
+−640.80 KB from the previous recorded limit; 821,417 bytes below the previous
+measured build). **`initial:js` lowered 298,353 → 296,076 bytes** (measured
+289.14 KB). No tracked limit was raised; `total:css` stays on its existing
+approved exception path.
+
 ### 2026-12-19 — Eager project store split (initial:js lower)
 
 `AppShell` no longer imports the project store statically. It loads the small

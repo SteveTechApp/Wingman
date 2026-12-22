@@ -9,7 +9,7 @@
 
 import type { CompareDecisionProfile, CompareSpecFacts } from "./competitorCompareDecision";
 import type { WyrestormProduct } from "./competitorMatchEngine";
-import { canonicalTransport } from "./competitorSpecRegistry";
+import { canonicalTransport } from "./competitorCanonicalTransport";
 import { resolveProductTechnicalData } from "./governedProductTechnicalData";
 import { deriveSystemRequirements } from "./systemDependencies";
 import { normaliseProductTechnology } from "./technologyNormalizer";
