@@ -33,9 +33,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   sequence from [AVIXA's AV project guidance](https://www.avixa.org/explore/articles/guidelines-for-managing-and-coordinating-audio-visual-system-design-and-installation-following-avixa-standards-for-successful-projects)
   and its [performance verification framework](https://www.avixa.org/resources/standards/av-systems-performance-verification).
   Expert opens Site conditions. Room context carries the market, room type,
-  description and intended use. Site conditions capture the count of spaces,
-  occupancy, layout and building coverage alongside measured dimensions,
-  retained equipment, structure, lighting, access and services. A rep can
+  description and intended use, paired in two columns above the survey. The
+  numbered survey sections each state their step, scope and answer progress.
+  Site conditions capture the count of spaces, occupancy and layout, then room
+  dimensions and seating, building and site conditions, and survey status and
+  notes in that order. Retained equipment, structure, lighting, access and
+  services stay in the building and site conditions groups. A rep can
   go straight to any section and complete its applicable fields together.
   Display selections and the AV network path open the relevant design fields.
   Open items stay visible for the site visit or responsible party.
@@ -74,15 +77,19 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   template path remains available as an optional starting pattern.
 
 - Fresh Simplified room capture starts with two clear paths:
-  **Start from a template** opens the template picker, and **Start with the
-  guided wizard** opens a blank room interview. The template picker searches
-  by purpose or browses by market; previewing a design shows the room outcomes,
-  decisions to confirm and an example of connected sources and destinations.
-  **Use this template** opens the equipment schedule in the template
-  workspace; **Answer room questions** starts guided capture from the design.
-  Small-meeting and sports-bar rooms reached from a template keep their short
-  purpose-first walks and use the same Discovery record. Review uses the same
-  answers as full Discovery, and the recommended setup leads to a Proposal
+  **Choose a room template** opens the template picker, and **Answer room
+  questions** goes straight to a blank room interview without a second start
+  screen. The short questions and the guided interview read the same plain
+  question titles, short prompts and everyday option labels from
+  `discoveryPlainLanguage.ts`; custom question text stays unchanged.
+  The template picker searches by purpose or browses by market; previewing a
+  design shows the room outcomes, decisions to confirm and an example setup of
+  connected devices and outputs. **Open equipment list** opens the equipment
+  schedule in the template workspace; **Answer room questions** starts guided
+  capture from the design. Small-meeting and sports-bar rooms reached from a
+  template keep their short purpose-first walks and use the same Discovery
+  record. Review uses the same answers as full Discovery, and the recommended
+  products action leads to a Proposal
   Builder draft with open checks. Home opens the saved proposal for its owning
   project or the room review. Resumed briefs and targeted question links
   keep their entry points. Browsing or previewing a template leaves the
@@ -109,7 +116,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   Other local sources and incoming feeds remain available, while previously
   recorded outgoing feeds have their own disclosure. The physical device
   editor and full interview support new outgoing routes.
-  **Record devices and positions** opens the shared physical source editor.
+  **List each device and where it sits** opens the shared physical source editor.
   The rep can name the actual lectern, technical desk, equipment rack or
   remote location and record its connector. When quick source choices exist,
   the editor starts from those selections and quantities and leaves positions
@@ -220,7 +227,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   them. Room measurements and site conditions are optional. The full site form
   groups fields by contacts, room conditions, construction, infrastructure and
   installation access. A collapsed section shows how many fields have notes or
-  a survey status. More room questions
+  a survey status. See all room questions
   opens the full governed interview. That interview starts with source count and device types, then
   camera/call purpose, camera types and quantity, the multi-camera bridge/NDI
   choice, displays and sharing features, audio, control, site conditions and

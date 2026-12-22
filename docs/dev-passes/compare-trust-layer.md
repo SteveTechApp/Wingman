@@ -76,8 +76,10 @@ and repeatable.
 `data/governance/competitor-match-decisions.json` also holds a machine
 **golden baseline**: the spec engine's current outcome for every approved
 competitor row (decision type, lead candidate and option set), stored as
-`pending-review` snapshots. Snapshots are inert at runtime - only `approved`
-rows are promoted - so the baseline exists purely to make engine drift loud.
+`pending-review` snapshots. Pending snapshots are inert at runtime. Approved
+rows govern live Compare: the approved target leads the result, and an approved
+`no-suitable-match` suppresses automated candidates. A structured
+`reviewedOverride` keeps the human target when the engine snapshot moves.
 
 - Regenerate: `npm run snapshot:competitor-decisions` (runs the live engine
   over all approved rows, writes the ledger, then verifies the written
@@ -90,13 +92,31 @@ rows are promoted - so the baseline exists purely to make engine drift loud.
   fingerprint notes that no longer match the source CSV notes, on fingerprint
   product classes or endpoint roles that no longer match the normalized
   competitor sheet, on fingerprint transport classes that no longer match the
-  source rows, or on a reviewed architecture-alternative row whose ledger target
-  is not named in both the source CSV `closest_wyrestorm_sku_or_family`
-  recommendation and the generated catalog. Wired into `govern:wyrestorm` and
-  the CI governed-data gate. Sync stale notes and fingerprint classification
-  fields with `npm run refresh:competitor-decisions`, which reads the notes from
-  the competitor CSV sources directly; align an architecture recommendation in
-  the source CSV and run `npm run data:canonical-products`. Refresh leaves the
+  source rows, on generated engine-snapshot evidence that no longer matches the
+  structured `engineSnapshot` fields, on any closest-technical-match row
+  (including pending-review rows) whose ledger target is not matched by both
+  the source CSV `closest_wyrestorm_sku_or_family` recommendation and the
+  generated catalog, or on any approved decision with a target whose ledger
+  target is not matched by both surfaces. The two recommendation surfaces must
+  be identical and both name the target. Battle cards read that generated
+  catalog recommendation, so they must match the target that live Compare
+  promotes or that the closest-technical-match row records. Pending
+  closest-technical-match rows remain inactive for Compare promotion while
+  their recommendation surfaces track the recorded target. Approved
+  no-suitable-match decisions have no target to align. Wired into
+  `govern:wyrestorm` and the CI governed-data gate. Sync stale notes and
+  fingerprint classification fields with `npm run refresh:competitor-decisions`,
+  which reads the notes from the competitor CSV sources directly; align the
+  recommendation in the source CSV and run `npm run data:canonical-products`.
+  Each ledger row keeps a
+  generated evidence entry (`sourceType: "review"`) whose note comes from the
+  structured `engineSnapshot` fields, including the verification flag; refresh
+  regenerates that entry, so an engine snapshot change needs no manual blocker
+  or note wording edit. When a row has no source URL, the generated entry uses
+  `urn:wingman:engine-snapshot` while the review gate still requires separate
+  source evidence. Refresh strips legacy hand-written snapshot claims from
+  blockers and notes once, keeping human caveats; those fields are not parsed
+  with regex as a gate. Refresh leaves the
   ledger and its timestamp unchanged when the engine outcome and source fields
   already match. When an approved row's decision type, target, option set,
   rating or gap count moves, refresh stops and lists the rows that need review;
@@ -162,14 +182,33 @@ as proof of behaviour.
 - Typecheck, Compare tests, full verification and production build pass.
 ## Runtime wiring completed
 
-- The live Compare page reads approved decisions before heuristic ordering.
+- The live Compare page reads approved decisions and promotes the approved target ahead of heuristic candidates.
 - Approved no-match decisions suppress recurring automatic suggestions.
-- Reviewed WyreStorm SKUs are promoted ahead of heuristic candidates.
-- Reviewer controls can save confirmed equivalents, closest technical matches,
-  architecture alternatives, review-required records and no-match decisions.
+- A structured reviewed override supplies the approved target; the engine snapshot stays the drift baseline.
+- Pending-review rows never change the live result.
+- Only an approved server ledger row can govern live Compare. Browser-local saves are pending-review notes and never become approval authority, even when the server ledger is unavailable.
+- Workspace admins review pending Compare decisions in the **Compare Decisions** tab of Data Manager. The queue reads `/api/governance/competitor-decisions/queue` and approves through `/api/governance/competitor-decisions/approve`; both require the admin workspace permission. Each queue row can approve the recorded outcome or select an explicit reviewed decision type, target SKU and reason before the first approval write.
+- Compare reviewer controls save browser-local pending-review notes only. They do not approve a decision, enter the server queue, or change live matching. Legacy browser-local approved rows are sanitized to pending notes on read; local confirmed-equivalent claims are downgraded to pending closest-match notes. A workspace admin records confirmed equivalents, closest technical matches, architecture alternatives and no-match decisions in the admin queue.
+- An engine row with `review-required` cannot be approved as-is. An admin must select a supported reviewed decision type (and reason and WyreStorm target where required) to record a reviewed override from the queue. The approval and override endpoints reject any target that stays `review-required`. Confirmed-equivalent approval requires a verified engine confirmed-equivalent outcome.
+- A ledger row that is both `approved` and `review-required` is invalid. The frontend validator, server approval and override endpoints, approved/queue reads, Compare runtime and verdict pipeline, snapshot structural checks, refresh, JSON schema and trust-layer gate all reject or ignore it. Shared server policy normalizes invalid rows to pending review during ledger merges and writes. Run `npm run refresh:competitor-decisions` to validate engine snapshots; demote invalid rows to pending review in the ledger.
 - Confirmed equivalents require a blocker-free good match, reviewer and source
-  URL.
+  URL, a verified engine confirmed-equivalent outcome, and server approval from the admin queue.
 - 1G and 10G AV-over-IP network classes are an absolute blocker.
 - The temporary orphan allowlist was removed.
 - Behavioural tests execute governance precedence, no-match suppression,
   transmitter/receiver gating and 1G/10G gating.
+- One shared competitor classification and fingerprint model
+  (`src/wingman2/lib/competitorCatalogDomain.ts`) supplies the Compare page
+  profile, the spec engine normaliser and the ledger fingerprint identity.
+  Matrix-purpose products with at least two routed outputs, such as CYP
+  EL-44M-VW and CYP EL-42M-PIP, classify as MATRIX on every surface instead of
+  splitting into Compare page Matrix and spec engine MULTIVIEW; single-output
+  multiviewers stay in the MULTIVIEW lane. For a promoted matrix multiviewer
+  with explicit video-wall processing, the spec engine applies the same
+  matrix-fit ranking as the Compare page: CYP EL-44M-VW leads MX-0404-SCL
+  directly and keeps its approval without a reviewed override.
+- A presentation-switcher competitor with a matrix endpoint role may match a
+  MATRIX candidate whose official family is Presentation / Room Core. CYP
+  OR-32USBC-4K22 therefore resolves to MX-0402-MST-V2 on both the Compare page
+  and the spec engine, as a pending-review closest technical match. Matrices
+  from other families remain a hard class mismatch.

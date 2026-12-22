@@ -6,7 +6,7 @@ import {
   type StoredProject,
   type StoredQuoteSafetyStatus,
   type StoredDiscoveryBrief,
-} from "./projectStore";
+} from "../features/projects";
 import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvidence";
 import { discoveryNetworkDistributionExcluded, discoveryNetworkDistributionRequested } from "../lib/discoveryNetworkScope";
 import { affirmativePeripheralAnswers, discoveryUsbTransportExcluded } from "../lib/discoveryPeripheralScope";

@@ -8,7 +8,7 @@ async function startRoom(page: Page, market: string, environment: string) {
   await page.goto("/wingman");
   await page.getByRole("link", { name: /Build a Room/i }).click();
   const startNew = page.getByRole("button", { name: "Start new project", exact: true });
-  const startTemplate = page.getByRole("button", { name: "Start from a template" });
+  const startTemplate = page.getByRole("button", { name: "Choose a room template" });
   await expect(startNew.or(startTemplate).first()).toBeVisible();
   if (await startNew.isVisible()) await startNew.click();
   await startTemplate.click();
@@ -18,7 +18,7 @@ async function startRoom(page: Page, market: string, environment: string) {
 }
 
 async function saveProposal(page: Page) {
-  await page.getByRole("button", { name: "See recommended setup" }).click();
+  await page.getByRole("button", { name: "See recommended products" }).click();
   await page.getByRole("button", { name: "Build AV proposal draft" }).click({ timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Review and export", exact: true })).toBeVisible();
   const projectId = new URL(page.url()).searchParams.get("projectId");
@@ -34,9 +34,9 @@ test("reopens both room drafts from Home and expands their open checks", async (
   await page.addInitScript(() => localStorage.setItem("wingman-ui-mode-v1", "guided"));
 
   await startRoom(page, "discovery-market-corporate", "discovery-environment-huddle");
-  await page.getByRole("button", { name: "Their own laptop", exact: true }).click();
+  await page.getByRole("button", { name: "A visitor's laptop", exact: true }).click();
   await page.getByRole("button", { name: "One shared screen", exact: true }).click();
-  await page.getByRole("textbox", { name: "Equipment to keep" }).fill("Existing display");
+  await page.getByRole("textbox", { name: "Equipment to keep (optional)" }).fill("Existing display");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   const meetingId = await saveProposal(page);
 
@@ -49,7 +49,7 @@ test("reopens both room drafts from Home and expands their open checks", async (
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Choose separately by area or screen" }).click();
   await page.getByRole("spinbutton", { name: "Available feeds" }).fill("4");
-  await page.getByRole("button", { name: "Review room", exact: true }).click();
+  await page.getByRole("button", { name: "Check answers", exact: true }).click();
   const sportsId = await saveProposal(page);
   expect(sportsId).not.toBe(meetingId);
 

@@ -25,7 +25,6 @@ import {
 import { UiModeToggle } from "../components/UiModeToggle";
 import { WingmanGuruLauncher } from "../components/WingmanGuruLauncher";
 import { WingmanViewportFitControl } from "../components/WingmanViewportFitControl";
-import { FeatureJourneyStrip } from "../components/FeatureJourneyStrip";
 import type { StoredProject } from "../features/projects";
 import { useWingmanLanguage } from "../data/wingmanLanguage";
 import { PROJECT_STORE_EVENT } from "../lib/projectStoreEvents";
@@ -37,6 +36,9 @@ import { getWingmanSession, type WingmanWorkspaceSession } from "../api/wingmanA
 const WingmanGuruFab = lazy(() => import("../components/WingmanGuruFab"));
 const WingmanGuruDrawer = lazy(() => import("../components/WingmanGuruDrawer"));
 const DiscoveryWorkflowLinks = lazy(() => import("./DiscoveryWorkflowLinks"));
+const FeatureJourneyStrip = lazy(() =>
+  import("../components/FeatureJourneyStrip").then((module) => ({ default: module.FeatureJourneyStrip })),
+);
 
 // The shell only reads a small slice of the project store. Keep its command
 // modules and heavy codecs out of the eager bundle by loading the public facade
@@ -666,7 +668,7 @@ export function AppShell({ children }: AppShellProps) {
             key={`${location.pathname}-${pageResetVersion}`}
           >
             {children ?? <Outlet />}
-            {activeRoute ? <FeatureJourneyStrip routeKey={activeRoute.key} context={{ projectId: guruActivityContext.project?.id, sku: activeRoute.key === "compare" ? new URLSearchParams(location.search).get("wyrestormSku") || undefined : guruActivityContext.project?.selectedSkus[0] }} /> : null}
+            {activeRoute ? <Suspense fallback={null}><FeatureJourneyStrip routeKey={activeRoute.key} context={{ projectId: guruActivityContext.project?.id, sku: activeRoute.key === "compare" ? new URLSearchParams(location.search).get("wyrestormSku") || undefined : guruActivityContext.project?.selectedSkus[0] }} /></Suspense> : null}
           </div>
         </main>
         {!isGuidedHome && (

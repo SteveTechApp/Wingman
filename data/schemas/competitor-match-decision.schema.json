@@ -193,6 +193,19 @@
         },
         {
           "if": {
+            "required": ["decisionType"],
+            "properties": {
+              "decisionType": { "const": "review-required" }
+            }
+          },
+          "then": {
+            "properties": {
+              "reviewStatus": { "not": { "const": "approved" } }
+            }
+          }
+        },
+        {
+          "if": {
             "properties": {
               "decisionType": { "const": "no-suitable-match" }
             }

@@ -61,7 +61,7 @@ export function DiscoveryTemplatePreview({ guide, market, onBack, onUse, alterna
   return (
     <section ref={preview} className="wm-discovery-template-preview" aria-labelledby="discovery-template-match" data-testid="discovery-template-match">
       <button type="button" className="wm-discovery-template-preview__back" onClick={onBack}>
-        <ArrowLeft size={16} aria-hidden="true" /> Back to room matches
+        <ArrowLeft size={16} aria-hidden="true" /> Back to room choices
       </button>
 
       <header className="wm-discovery-template-preview__hero">
@@ -91,13 +91,13 @@ export function DiscoveryTemplatePreview({ guide, market, onBack, onUse, alterna
           )}
           <div className="wm-discovery-template-preview__actions">
             <Link className="wm-ui-button wm-ui-button-primary" data-testid="discovery-use-template" to={templateUrl}>
-              Use this template <ArrowRight size={16} aria-hidden="true" />
+              Open equipment list <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <button type="button" className="wm-ui-button wm-ui-button-secondary" data-testid="discovery-answer-room-questions" onClick={() => onUse(active.template.id)}>
               Answer room questions
             </button>
           </div>
-          <p className="wm-discovery-template-preview__next-step">The equipment schedule opens ready to adapt. Answer the room questions to capture the customer’s own devices and site details.</p>
+          <p className="wm-discovery-template-preview__next-step">Open the equipment list to change it for this customer. Or answer room questions to add their own devices and site details.</p>
         </div>
         <div className="wm-discovery-template-preview__photo">
           <img src={templateImageFor(template)} alt="" />
@@ -113,7 +113,7 @@ export function DiscoveryTemplatePreview({ guide, market, onBack, onUse, alterna
         </section>
         {checks.length > 0 && (
           <section aria-labelledby="discovery-template-checks">
-            <h3 id="discovery-template-checks">Confirm with the customer</h3>
+            <h3 id="discovery-template-checks">Ask the customer to confirm</h3>
             <ul>{checks.map(check => <li key={check}>{check}</li>)}</ul>
           </section>
         )}
@@ -121,11 +121,11 @@ export function DiscoveryTemplatePreview({ guide, market, onBack, onUse, alterna
 
       {sources.length + destinations.length > 0 && (
         <section className="wm-discovery-template-preview__diagram" aria-labelledby="discovery-template-connections">
-          <h3 id="discovery-template-connections">Example connections</h3>
+          <h3 id="discovery-template-connections">Example setup</h3>
           <div className="wm-discovery-template-preview__endpoints">
-            {sources.length > 0 && <ExampleEndpoints label="Sources" items={sources} />}
+            {sources.length > 0 && <ExampleEndpoints label="Devices and feeds" items={sources} />}
             {sources.length > 0 && destinations.length > 0 && <ArrowRight size={20} aria-hidden="true" />}
-            {destinations.length > 0 && <ExampleEndpoints label="Destinations" items={destinations} />}
+            {destinations.length > 0 && <ExampleEndpoints label="Screens and outputs" items={destinations} />}
           </div>
         </section>
       )}

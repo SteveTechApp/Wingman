@@ -84,6 +84,9 @@ export function DiscoveryExpertBuilder(props: Props) {
   const sections = useMemo(() => getExpertSurveySections(questions), [questions]);
   const active = sections.find(section => section.id === cursor.sectionId) ?? sections[0];
   const activeSection = active.id;
+  const activeIndex = Math.max(0, sections.findIndex(section => section.id === activeSection));
+  const totalQuestions = sections.reduce((sum, section) => sum + section.rows.length, 0);
+  const answeredQuestions = sections.reduce((sum, section) => sum + section.rows.filter(question => expertHasAnswer(question, answers)).length, 0);
 
   useEffect(() => {
     if (isFollowUp) followUpPanel.current?.focus();
@@ -210,12 +213,6 @@ export function DiscoveryExpertBuilder(props: Props) {
             afterApply();
           }
         }} />}
-      {question.id === "site-survey" && <section aria-label="Room dimensions and site conditions">
-        <h5>Measured dimensions and seating</h5>
-        <RoomDimensionsFields idPrefix={followUp ? "resolve-site" : "expert-site"} answers={answers} onChange={updateSiteSurvey} />
-        <DiscoverySiteConditions answers={answers} onChange={updateSiteSurvey}
-          fieldIds={followUp ? ["site-wall-construction", "site-ceiling-type", "site-floor-type", "site-cable-route", "site-containment-type"] : undefined} />
-      </section>}
       {question.id === "locations-connections" && (locationFollowUp
         ? <><RoomCableBoard topology={topology} onChange={props.onTopologyChange} /><DiscoveryDeviceConnections topology={topology} onChange={props.onTopologyChange} /></>
         : <details><summary>Map equipment and cable routes</summary>
@@ -227,6 +224,86 @@ export function DiscoveryExpertBuilder(props: Props) {
     </ExpertQuestion>;
   }
 
+  function renderSiteSurveyStatus(question: DiscoveryQuestion) {
+    const view = getQuestionView(question, application);
+    const rawAnswer = answers[question.id];
+    const selected = Array.isArray(rawAnswer) ? rawAnswer : rawAnswer ? [rawAnswer] : [];
+    const hasAnswer = expertHasAnswer(question, answers);
+    const headingFocused = cursor.questionId === question.id;
+    const statusLabel = selected[0] === "site-visit-needed" ? "Needs site visit"
+      : selected[0] === "site-visit-by-others" ? "Facilities team to survey"
+      : selected[0] === "site-details-recorded" ? "Details recorded" : "Captured";
+    return <section id="expert-question-site-survey" className="wm-expert-survey-block wm-expert-survey-status" aria-labelledby="expert-field-site-survey">
+      <header className="wm-expert-survey-block-head">
+        <div>
+          <h3 id="expert-field-site-survey" ref={headingFocused ? questionHeading : undefined} tabIndex={headingFocused ? -1 : undefined}
+            {...(headingFocused ? answerReviewFallbackProps : {})}>{view.shortLabel}</h3>
+          <p>Choose how the remaining site details will be checked and confirmed.</p>
+        </div>
+        <span className={`wm-expert-status-pill ${hasAnswer ? "is-captured" : ""}`}>
+          {hasAnswer ? confirmed[question.id] ? "Confirmed" : statusLabel : question.optional ? "Optional" : "Open"}
+        </span>
+      </header>
+      <div className="wm-room-wizard-options" role="group" aria-labelledby="expert-field-site-survey">
+        {view.options.map(option => <button type="button" className="wm-room-wizard-option" key={option.value}
+          data-answer-value={option.value} aria-pressed={selected.includes(option.value)} onClick={() => selectOption(question, option.value)}>
+          <strong>{option.label}</strong>
+        </button>)}
+      </div>
+      {hasAnswer && <label className="wm-expert-confirm-answer">
+        <input type="checkbox" checked={Boolean(confirmed[question.id])} onChange={event => props.onConfirm(question.id, event.target.checked)} /> Confirmed with the customer or site team
+      </label>}
+      <details>
+        <summary>{notes[question.id]?.trim() ? "Survey notes recorded" : "Add survey notes"}</summary>
+        <label>Design notes and exact details<textarea value={notes[question.id] ?? ""} onChange={event => {
+          props.onNotesChange(previous => ({ ...previous, [question.id]: event.target.value }));
+          props.onConfirm(question.id, false);
+        }} /></label>
+        <VoiceRequestCapture compact onTranscript={text => {
+          props.onNotesChange(previous => ({ ...previous, [question.id]: appendTranscriptNote(previous[question.id] ?? "", text) }));
+          props.onConfirm(question.id, false);
+        }} />
+      </details>
+    </section>;
+  }
+
+  function renderSiteConditions() {
+    const siteQuestion = active.rows.find(question => question.id === "site-survey");
+    const otherSiteQuestions = active.rows.filter(question => question.id !== "site-survey");
+    return <div className="wm-expert-site-survey">
+      <DiscoverySurveySpaces answers={answers} notes={notes} onChange={updateSiteSurvey} onNotesChange={props.onNotesChange} />
+      <section className="wm-expert-survey-block" aria-labelledby="expert-site-dimensions-title">
+        <header className="wm-expert-survey-block-head">
+          <div>
+            <h3 id="expert-site-dimensions-title">Room dimensions and seating</h3>
+            <p>Record sizes in metres when known. Leave a value blank until someone checks it.</p>
+          </div>
+        </header>
+        <RoomDimensionsFields idPrefix="expert-site" answers={answers} onChange={updateSiteSurvey} />
+      </section>
+      <DiscoverySiteConditions answers={answers} onChange={updateSiteSurvey} />
+      {otherSiteQuestions.map(question => renderQuestion(question))}
+      {siteQuestion && renderSiteSurveyStatus(siteQuestion)}
+    </div>;
+  }
+
+  function renderSiteSurveyFollowUp(question: DiscoveryQuestion) {
+    return <div className="wm-expert-site-survey">
+      <section className="wm-expert-survey-block" aria-labelledby="expert-resolve-dimensions-title">
+        <header className="wm-expert-survey-block-head">
+          <div>
+            <h3 id="expert-resolve-dimensions-title">Room dimensions and seating</h3>
+            <p>Record sizes in metres when known. Leave a value blank until someone checks it.</p>
+          </div>
+        </header>
+        <RoomDimensionsFields idPrefix="resolve-site" answers={answers} onChange={updateSiteSurvey} />
+      </section>
+      <DiscoverySiteConditions answers={answers} onChange={updateSiteSurvey}
+        fieldIds={["site-wall-construction", "site-ceiling-type", "site-floor-type", "site-cable-route", "site-containment-type"]} />
+      {renderSiteSurveyStatus(question)}
+    </div>;
+  }
+
   if (props.followUp) {
     const contextFollowUp = props.initialQuestionId === "opportunity" && props.roomContext;
     const coverageFollowUp = props.initialQuestionId === "scale";
@@ -236,7 +313,7 @@ export function DiscoveryExpertBuilder(props: Props) {
     return <section id="discovery-follow-up" ref={followUpPanel} tabIndex={-1} className="wm-room-wizard mx-auto max-w-5xl"
       aria-label="Discovery follow-up" data-testid="discovery-follow-up">
       {coverageFollowUp && <DiscoverySurveySpaces answers={answers} notes={notes} onChange={updateSiteSurvey} onNotesChange={props.onNotesChange} />}
-      {contextFollowUp || (question ? renderQuestion(question, true) : <p className="wm-ui-copy">This question is no longer part of the room brief.</p>)}
+      {contextFollowUp || (question ? (question.id === "site-survey" ? renderSiteSurveyFollowUp(question) : renderQuestion(question, true)) : <p className="wm-ui-copy">This question is no longer part of the room brief.</p>)}
       <div className="wm-essential-section-controls">
         <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.followUp.onReturn}>
           {available ? "Save and return to summary" : "Return to summary"}
@@ -250,10 +327,14 @@ export function DiscoveryExpertBuilder(props: Props) {
 
   return <section className="wm-room-wizard wm-expert-survey" aria-label="Expert room design" data-testid="discovery-expert-builder" data-expert-section={activeSection}>
     <header className="wm-expert-survey-heading">
-      <h1>{routeCatalogByKey.discovery.label}</h1>
+      <div className="wm-expert-survey-title">
+        <p className="wm-expert-survey-kicker">Expert room design</p>
+        <h1>{routeCatalogByKey.discovery.label}</h1>
+        <p className="wm-expert-survey-lede">Complete the survey for this room. Open any section and edit answers at any time.</p>
+      </div>
       <div className="wm-expert-survey-actions">
         {props.onOpenRoomBuilder && <button type="button" className="wm-ui-button wm-ui-button-secondary"
-          data-testid="discovery-room-builder-toggle" onClick={props.onOpenRoomBuilder}>Room builder</button>}
+          data-testid="discovery-room-builder-toggle" onClick={props.onOpenRoomBuilder}>Build the room</button>}
         <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={props.onExport}>Export room brief</button>
         <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={props.onSave} disabled={props.savePending}>Save room brief</button>
       </div>
@@ -263,13 +344,22 @@ export function DiscoveryExpertBuilder(props: Props) {
     <p className="wm-discovery-save-status" role="status" aria-live="polite" aria-atomic="true">{props.savedMessage}</p>
     <div className="wm-expert-builder-layout">
       <nav data-testid="discovery-room-sections" className="wm-expert-section-nav" aria-label="Survey sections">
-        {sections.map(section => {
+        <div className="wm-expert-section-nav-head">
+          <span>Survey sections</span>
+          <strong>{answeredQuestions} of {totalQuestions} answered</strong>
+        </div>
+        {sections.map((section, index) => {
           const done = section.rows.filter(question => expertHasAnswer(question, answers)).length;
           const isActive = activeSection === section.id;
-          return <button type="button" key={section.id} className={isActive ? "is-active" : ""}
-            aria-current={isActive ? "true" : undefined} onClick={() => open(section.id)}>
+          const isComplete = section.rows.length > 0 && done === section.rows.length;
+          const answeredLabel = section.rows.length > 0 ? ` ${done} of ${section.rows.length} answered` : "";
+          return <button type="button" key={section.id}
+            className={[isActive ? "is-active" : "", isComplete ? "is-complete" : ""].filter(Boolean).join(" ")}
+            aria-current={isActive ? "true" : undefined}
+            aria-label={`${section.title}${answeredLabel}`} onClick={() => open(section.id)}>
+            <span className="wm-expert-section-step" aria-hidden="true">{index + 1}</span>
             <strong>{section.title}</strong>
-            {section.rows.length > 0 && <em aria-label={`${done} of ${section.rows.length} captured`}>{done}/{section.rows.length}</em>}
+            {section.rows.length > 0 && <em aria-hidden="true">{done}/{section.rows.length}</em>}
           </button>;
         })}
       </nav>
@@ -280,13 +370,13 @@ export function DiscoveryExpertBuilder(props: Props) {
       </label>
       <section className="wm-expert-section-content" aria-labelledby="expert-survey-section-title">
         <header>
+          <p className="wm-expert-section-kicker">Section {activeIndex + 1} of {sections.length}</p>
           <h2 id="expert-survey-section-title" ref={sectionHeading} tabIndex={-1}>{active.title}</h2>
+          <p className="wm-expert-section-description">{active.description}</p>
         </header>
         {activeSection === "outputs" && props.displayTools}
         {activeSection === "audio" && props.audioSummary}
-        {activeSection === "site" && <DiscoverySurveySpaces
-          answers={answers} notes={notes} onChange={updateSiteSurvey} onNotesChange={props.onNotesChange} />}
-        {active.rows.map(question => renderQuestion(question))}
+        {activeSection === "site" ? renderSiteConditions() : active.rows.map(question => renderQuestion(question))}
         {activeSection === "equipment" && <>
           <details className="wm-expert-equipment-library"><summary>Add from saved equipment</summary><EquipmentLibraryPanel locations={topology.locations} onSelect={(item, location, quantity) => props.onTopologyChange(addEquipmentToRoom(topology, item, location, quantity))} /></details>
           <DiscoveryRoomLocations topology={topology} onChange={props.onTopologyChange} />
@@ -336,9 +426,12 @@ function expertHasAnswer(question: DiscoveryQuestion, answers: DiscoveryAnswers)
   if (question.id === DISPLAY_ROLES_QUESTION && !derivedDiscoveryDisplayFeeds(answers)) return false;
   if (question.id === "source-device-workflows" && hasFocusedAnswer(answers, question.id)) return true;
   if (question.id === "sources" && listedDiscoverySourceCount(answers) !== undefined) return true;
+  const openValues = question.id === "site-survey"
+    ? ["not-sure"]
+    : ["not-sure", "site-visit-needed", "site-visit-by-others"];
   return wmDiscoveryNormaliseAnswerList(answers[question.id]).some(value =>
     question.options.some(option => option.value === value) && !isUnknownDiscoveryValue(value) &&
-    !["not-sure", "site-visit-needed", "site-visit-by-others"].includes(value));
+    !openValues.includes(value));
 }
 
 function ExpertQuestion({ question, application, answer, note, confirmed, hasAnswer, onSelect, onNoteChange, onConfirm, onConfirmCapture, children, hideOptions, headingRef, followUp }: {

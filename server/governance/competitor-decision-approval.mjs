@@ -31,6 +31,11 @@ import {
   readLedgerForApi,
   writeCommittedLedgerFile,
 } from "./competitor-decision-ledger-store.mjs";
+import {
+  isApprovedDecision as isApproved,
+  isInvalidApprovedReviewRequired,
+  normalizeDecisionApproval,
+} from "./competitor-decision-policy.mjs";
 
 function text(value) {
   return String(value ?? "").trim();
@@ -113,9 +118,6 @@ function isLeadClass(productClass) {
   return LEAD_PRODUCT_CLASSES.has(text(productClass).toUpperCase()) ? 0 : 1;
 }
 
-function isApproved(decision) {
-  return decision.reviewStatus === "approved";
-}
 
 function validateApproval({ competitorManufacturer, competitorSku, reviewer, evidenceUrl }) {
   if (!text(competitorManufacturer)) return { ok: false, error: "A competitor manufacturer is required." };
@@ -173,7 +175,8 @@ export async function saveCompetitorDecisionApproval(
     return { ok: false, error: `No ledger decision exists for ${competitorManufacturer} ${competitorSku}.` };
   }
 
-  const decision = ledger.decisions[decisionIndex];
+  const rawDecision = ledger.decisions[decisionIndex];
+  const decision = normalizeDecisionApproval(rawDecision);
   if (isApproved(decision)) {
     return {
       ok: false,
@@ -187,6 +190,25 @@ export async function saveCompetitorDecisionApproval(
     : parseReviewedOverride(overrideInput);
   if (!parsedOverride.ok) return { ok: false, error: parsedOverride.error };
   const reviewedOverride = parsedOverride.override;
+  const targetDecisionType = reviewedOverride?.decisionType ?? decision.decisionType;
+  if (targetDecisionType === "review-required") {
+    return {
+      ok: false,
+      error: "A review-required decision cannot be approved. Select a supported decision type with reviewedOverride.",
+    };
+  }
+  if (
+    targetDecisionType === "confirmed-equivalent" &&
+    !(
+      decision.engineSnapshot?.decisionType === "confirmed-equivalent" &&
+      decision.engineSnapshot?.verified === true
+    )
+  ) {
+    return {
+      ok: false,
+      error: "Confirmed equivalents require a verified engine confirmed-equivalent outcome.",
+    };
+  }
   if (!reviewedOverride && decision.engineSnapshot) {
     const snapshotSku = text(decision.engineSnapshot.wyrestormSku).toUpperCase() || null;
     const currentSku = text(decision.wyrestormSku).toUpperCase() || null;
@@ -328,6 +350,25 @@ export async function saveCompetitorDecisionOverride(
     target = parsedOverride.override;
   }
 
+  if (target.decisionType === "review-required") {
+    return {
+      ok: false,
+      error: "A review-required decision cannot be approved. Select a supported decision type or return the row to pending review.",
+    };
+  }
+  if (
+    target.decisionType === "confirmed-equivalent" &&
+    !(
+      decision.engineSnapshot?.decisionType === "confirmed-equivalent" &&
+      decision.engineSnapshot?.verified === true
+    )
+  ) {
+    return {
+      ok: false,
+      error: "Confirmed equivalents require a verified engine confirmed-equivalent outcome.",
+    };
+  }
+
   const now = nowIso();
   const previousId = text(decision.id);
   const nextId = decisionIdFor(decision.competitorManufacturer, decision.competitorSku, target);
@@ -392,6 +433,7 @@ export async function approvedCompetitorDecisions(filePath = COMPETITOR_DECISION
   }
 
   const decisions = ledger.decisions.filter(isApproved);
+  const invalidApproved = ledger.decisions.filter(isInvalidApprovedReviewRequired);
 
   return {
     ok: true,
@@ -400,7 +442,13 @@ export async function approvedCompetitorDecisions(filePath = COMPETITOR_DECISION
     decisions,
     file: filePath,
     mode,
-    warnings,
+    warnings: [
+      ...warnings,
+      ...invalidApproved.map(
+        (decision) =>
+          `Rejected invalid approved review-required decision: ${text(decision.competitorManufacturer)} ${text(decision.competitorSku)}.`,
+      ),
+    ],
   };
 }
 
@@ -441,6 +489,10 @@ export async function pendingDecisionQueue(filePath = COMPETITOR_DECISION_LEDGER
     inputCount: decision.fingerprint?.inputCount ?? null,
     routedOutputCount: decision.fingerprint?.routedOutputCount ?? null,
     reviewedOverride: decision.reviewedOverride ?? null,
+    canConfirmEquivalent:
+      decision.decisionType === "confirmed-equivalent" &&
+      decision.engineSnapshot?.decisionType === "confirmed-equivalent" &&
+      decision.engineSnapshot?.verified === true,
     lead: isLeadClass(decision.fingerprint?.productClass) === 0,
   }));
 
@@ -528,6 +580,12 @@ export async function handleCompetitorDecisionOverridePost(req, res, url, helper
 }
 
 export async function handleCompetitorDecisionQueueGet(req, res, url, helpers) {
+  const auth = await helpers.requireWingmanPermission(req, res, url, {
+    permission: "canManageWorkspace",
+    deniedMessage: "Competitor decision review queue is restricted to workspace admins.",
+  });
+  if (!auth) return;
+
   const limit = Number(url.searchParams?.get("limit") || 100);
   const queue = await pendingDecisionQueue(COMPETITOR_DECISION_LEDGER_FILE, limit);
   if (!queue.ok) {

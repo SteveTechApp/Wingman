@@ -17,12 +17,12 @@ import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 export type DiscoveryMode = "basic" | "expert";
 
 export const DISCOVERY_DEPTH_PRESENTATION: Record<DiscoveryMode, { label: string; description: string }> = {
-  basic: { label: "Essential", description: "Guided questions for sources, displays, cameras, audio and control" },
+  basic: { label: "Short questions", description: "The questions most rooms need first" },
   expert: { label: "Detailed", description: "All questions — capture full requirements" },
 };
 
 export const DISCOVERY_CAPTURE_PRESENTATION = {
-  label: "Voice interview",
+  label: "Answer by voice",
   description: "Wingman reads each question aloud and captures spoken answers.",
 } as const;
 

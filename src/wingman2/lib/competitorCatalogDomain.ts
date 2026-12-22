@@ -1,5 +1,16 @@
 import type { CompetitorTechnologyClass } from "./competitorProductIntelligence";
 import type { CompareSpecFacts } from "./compareSpecFacts";
+import type { CompareEndpointRole, CompareTransportClass } from "./competitorMatchDecisionLedger";
+import {
+  classifyCatalogCategory,
+  classifyCompareTransport,
+  endpointRoleFromSpecRole,
+  roleFromText,
+  type ControlCategoryScope,
+  type SpecClass,
+  type SpecRole,
+  type TransportClassEvidence,
+} from "./compareRoleClassification";
 import {
   isAudioOnlyExtender,
   isAudioOnlyResolution,
@@ -38,6 +49,14 @@ export type CatalogEntry = {
 
 export const CATALOG_VIDEO_PORT = /(hdmi|hdbaset|displayport|\bdp\b|dtp\d?|\bdm\b|tpx|modular|analog video|av input)/i;
 
+function text(value: unknown): string {
+  return String(value ?? "").trim();
+}
+
+function lower(value: unknown): string {
+  return text(value).toLowerCase();
+}
+
 export function catalogEntryIsAudioOnly(entry: CatalogEntry): boolean {
   return isAudioOnlyTechnology(entry.technology) || isAudioOnlyResolution(entry.video?.maxResolution)
     || isAudioOnlyExtender([entry.name, entry.summary, entry.category, entry.subcategory, entry.role, entry.technology, entry.transport]);
@@ -48,7 +67,7 @@ function catalogProductHasMatrixPurpose(entry: CatalogEntry): boolean {
   // when the name mentions a matrix. "Presentation Matrix" already matched the
   // tech.includes("matrix") check before this fallback.
   if (/presentation/i.test(String(entry.technology ?? ""))) return false;
-  const purposeText = [entry.name, entry.category, entry.subcategory, entry.role, entry.summary]
+  const purposeText = [entry.name, entry.category, entry.subcategory, entry.role]
     .map((value) => String(value ?? "").toLowerCase())
     .join(" ");
   const topology = String(entry.topology ?? "").toLowerCase();
@@ -56,74 +75,93 @@ function catalogProductHasMatrixPurpose(entry: CatalogEntry): boolean {
   const routedOutputs = Number.isFinite(explicitOutputs)
     ? explicitOutputs
     : countCatalogPorts(entry.outputs, CATALOG_VIDEO_PORT);
-  // Single-output multiviewers can mention matrix switching in their copy;
-  // they are not routing matrices. When output capacity is known, require at
-  // least two independently routed outputs.
-  if (routedOutputs !== undefined && routedOutputs <= 1) return false;
+  // A matrix needs proven routed output capacity: single-output multiviewers
+  // and rows without output counts stay in the MULTIVIEW lane.
+  if (routedOutputs === undefined || routedOutputs < 2) return false;
   return /\bmatrix\b/.test(purposeText) ||
     topology === "matrix" ||
     /\bmany[- ]to[- ]many\b/.test(topology);
 }
 
-export function catalogDomain(entry: CatalogEntry): CompetitorTechnologyClass | undefined {
-  const tech = String(entry.technology ?? "").toLowerCase();
-  const category = String(entry.category ?? "").toLowerCase();
-  const subcategory = String(entry.subcategory ?? "").toLowerCase();
-  const role = String(entry.role ?? "").toLowerCase();
-  const topology = String(entry.topology ?? "").toLowerCase();
-  const summary = String(entry.summary ?? "").toLowerCase();
-  const endpointRole = /\b(?:transmitter|receiver|encoder|decoder|tx|rx|extender)\b/.test(role);
+/**
+ * Shared product classification used by the Compare page, the spec engine and
+ * the decision ledger.
+ *
+ * `specClass` is the canonical lane used by the spec engine and ledger
+ * fingerprint. `domain`, `specRole` and `displayRole` are the page/engine role
+ * and domain vocabularies derived from that same decision so one catalogue row
+ * cannot be a matrix on the page and a multiview processor in the ledger.
+ */
+export type CompetitorProductClassification = {
+  specClass: SpecClass;
+  domain?: CompetitorTechnologyClass;
+  specRole: SpecRole;
+  displayRole?: string;
+  endpointRole: CompareEndpointRole;
+  controlCategoryScope?: ControlCategoryScope;
+  promotedMatrixMultiviewer: boolean;
+};
 
-  if (catalogEntryIsAudioOnly(entry)) return "AUDIO_EXTENSION";
-  if (tech.includes("usb extension")) return "USB_EXTENSION";
-  if (tech.includes("avoip") || category === "avoip") return "AVOIP";
-  if (tech === "camera" || category === "camera") {
-    return /\bndi\b/i.test(entry.transport ?? "") ? "NDI_CAMERA" : "PTZ_CAMERA";
+function competitorSpecRole(entry: CatalogEntry): SpecRole {
+  const identityText = [entry.role, entry.sku, entry.name, entry.subcategory]
+    .map(text)
+    .join(" ");
+  const identityRole = roleFromText(identityText);
+  let role: SpecRole = identityRole !== "unknown" ? identityRole : roleFromText(text(entry.summary));
+  // An adapter or endpoint can mention the cameras it connects in prose; that
+  // does not make the adapter itself a camera endpoint.
+  if (identityRole === "unknown" && role === "camera" && /\b(?:adapter|endpoint)\b/i.test(identityText)) {
+    role = "unknown";
   }
-  if (tech.includes("wireless") && /accessor/.test(role) && /\bdongle\b/.test(summary)) return "WIRELESS_CASTING";
-
-  // Purpose and routing topology outrank transport. Matrices, presentation
-  // switchers and distribution amplifiers commonly carry HDBaseT without
-  // becoming point-to-point extenders.
-  if (
-    category === "presentation" ||
-    (category === "switcher" && !endpointRole) ||
-    role.includes("presentation switcher") ||
-    subcategory.includes("presentation switcher")
-  ) return "PRESENTATION";
-  if (tech.includes("video wall") || category === "video wall") return "VIDEO_WALL";
-  if (
-    tech.includes("matrix") ||
-    category === "matrix" ||
-    role.includes("matrix switcher") ||
-    topology === "matrix" ||
-    catalogProductHasMatrixPurpose(entry)
-  ) return "MATRIX";
-  if (
-    tech.includes("multiview") ||
-    tech.includes("multi-view") ||
-    category.includes("multiview") ||
-    subcategory.includes("multiview") ||
-    role.includes("multiview")
-  ) return "MULTIVIEW";
-  if (tech.includes("wireless") || category === "wireless presentation") return "WIRELESS_PRESENTATION";
-  if (tech.includes("control") || category === "control") return "CONTROL";
-  if (
-    tech.includes("distribution") ||
-    category === "distribution" ||
-    role.includes("distribution amplifier") ||
-    topology === "splitter"
-  ) return "DISTRIBUTION";
-  if (tech.includes("presentation") || tech.includes("unified communications") || (category === "switcher" && !endpointRole) || category === "uc") {
-    return "PRESENTATION";
-  }
-  if (tech.includes("hdbaset") || category === "extender" || category === "hdbaset") return "HDBASET";
-  return undefined;
+  return role;
 }
 
-export function catalogRole(entry: CatalogEntry, domain: CompetitorTechnologyClass): string | undefined {
-  const role = String(entry.role ?? "").toLowerCase().replace(/[-_]+/g, " ").trim();
-  const direction = String(entry.directionality ?? "").toLowerCase();
+function catalogDomainFor(
+  entry: CatalogEntry,
+  specClass: SpecClass,
+  audioOnly: boolean,
+): CompetitorTechnologyClass | undefined {
+  if (specClass === "UNKNOWN") return undefined;
+  if (audioOnly) return "AUDIO_EXTENSION";
+  switch (specClass) {
+    case "AVOIP":
+      return "AVOIP";
+    case "HDBASET":
+      return "HDBASET";
+    case "MATRIX":
+      return "MATRIX";
+    case "DISTRIBUTION":
+      return "DISTRIBUTION";
+    case "PRESENTATION":
+      return "PRESENTATION";
+    case "VIDEO_WALL":
+      return "VIDEO_WALL";
+    case "MULTIVIEW":
+      return "MULTIVIEW";
+    case "EXTENDER":
+      return /usb extension/i.test(text(entry.technology)) ? "USB_EXTENSION" : "HDBASET";
+    case "USB_EXTENSION":
+      return "USB_EXTENSION";
+    case "WIRELESS_PRESENTATION":
+      return lower(entry.technology).includes("wireless") &&
+        /accessor/.test(lower(entry.role)) &&
+        /\bdongle\b/.test(lower(entry.summary))
+        ? "WIRELESS_CASTING"
+        : "WIRELESS_PRESENTATION";
+    case "AUDIO":
+      return "AUDIO";
+    case "CONTROL":
+      return "CONTROL";
+    case "CAMERA":
+      return /\bndi\b/i.test(text(entry.transport)) ? "NDI_CAMERA" : "PTZ_CAMERA";
+    default:
+      return undefined;
+  }
+}
+
+function catalogDisplayRole(entry: CatalogEntry, domain: CompetitorTechnologyClass): string | undefined {
+  const role = lower(entry.role).replace(/[-_]+/g, " ").trim();
+  const direction = lower(entry.directionality);
 
   if (domain === "WIRELESS_CASTING") return "casting dongle";
   if (domain === "AUDIO_EXTENSION") {
@@ -146,6 +184,84 @@ export function catalogRole(entry: CatalogEntry, domain: CompetitorTechnologyCla
   if (role.startsWith("wireless")) return "wireless presentation";
   if (role === "video bar") return "presentation switcher";
   return role;
+}
+
+export function classifyCompetitorProduct(entry: CatalogEntry): CompetitorProductClassification {
+  const declared = classifyCatalogCategory(text(entry.category));
+  let specClass = declared.specClass;
+  const specRole = competitorSpecRole(entry);
+
+  // A matrix-capable multiviewer is a routing matrix first: matrix purpose
+  // plus at least two routed outputs outrank the declared "Multiview
+  // Processor" category. Single-output multiviewers keep the MULTIVIEW lane.
+  if (specClass === "MULTIVIEW" && catalogProductHasMatrixPurpose(entry)) {
+    specClass = "MATRIX";
+  }
+  // Wireless conferencing hubs declared as UC are wireless presentation
+  // products, not wired presentation switchers (soundbars and video bars stay
+  // in the presentation lane). Read both structured technology and role so a
+  // hub whose role label omits "wireless" still follows the wireless lane.
+  const ucWireless = /wireless/.test(`${lower(entry.technology)} ${lower(entry.role)}`);
+  if (
+    specClass === "PRESENTATION" &&
+    lower(entry.category) === "uc" &&
+    ucWireless &&
+    !/soundbar|video[- ]?bar/.test(lower(entry.role))
+  ) {
+    specClass = "WIRELESS_PRESENTATION";
+  }
+
+  const promotedMatrixMultiviewer =
+    declared.specClass === "MULTIVIEW" &&
+    specClass === "MATRIX" &&
+    /\bvideo[\s-]+wall\b/i.test(
+      `${text(entry.name)} ${text(entry.summary)} ${text(entry.subcategory)} ${
+        Array.isArray(entry.features) ? (entry.features as unknown[]).map(text).join(" ") : ""
+      }`,
+    );
+  const domain = catalogDomainFor(entry, specClass, catalogEntryIsAudioOnly(entry));
+  const displayRole = domain ? catalogDisplayRole(entry, domain) : undefined;
+  return {
+    specClass,
+    domain,
+    specRole,
+    displayRole,
+    endpointRole: endpointRoleFromSpecRole(specRole),
+    controlCategoryScope: declared.controlCategoryScope,
+    promotedMatrixMultiviewer,
+  };
+}
+
+/**
+ * Canonical ledger/Compare fingerprint identity. Both the Compare page
+ * fingerprint row and the decision ledger fingerprint consume this function,
+ * so product class, endpoint role and transport class cannot drift between
+ * surfaces.
+ */
+export type CompetitorFingerprintIdentity = {
+  productClass: SpecClass;
+  endpointRole: CompareEndpointRole;
+  transportClass: CompareTransportClass;
+};
+
+export function competitorFingerprintIdentity(entry: CatalogEntry | Record<string, unknown>): CompetitorFingerprintIdentity {
+  const catalogEntry = entry as CatalogEntry;
+  const classification = classifyCompetitorProduct(catalogEntry);
+  return {
+    productClass: classification.specClass,
+    endpointRole: classification.endpointRole,
+    transportClass: classifyCompareTransport(catalogEntry as unknown as TransportClassEvidence, "catalogue"),
+  };
+}
+
+// Backwards-compatible catalogue projection helpers. Both delegate to the
+// shared classifier above so older callers cannot reintroduce a second rule set.
+export function catalogDomain(entry: CatalogEntry): CompetitorTechnologyClass | undefined {
+  return classifyCompetitorProduct(entry).domain;
+}
+
+export function catalogRole(entry: CatalogEntry, _domain?: CompetitorTechnologyClass): string | undefined {
+  return classifyCompetitorProduct(entry).displayRole;
 }
 
 export function countCatalogPorts(ports: CatalogPort[] | undefined, matcher: RegExp): number | undefined {

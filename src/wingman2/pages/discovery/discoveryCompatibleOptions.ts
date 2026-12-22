@@ -44,5 +44,5 @@ export function discoveryCompatibleOptions(step: DiscoveryQuestion, answers: Dis
       : step.id === "usb"
         ? "A device or connection you selected needs USB. Confirm how it should connect."
         : "";
-  return { ...step, options, ...(advice && { contextualCopy: true as const, prompt: `${step.prompt} ${advice}` }) };
+  return { ...step, options, ...(advice && { contextualCopy: true as const, compatibilityAdvice: advice, prompt: `${step.prompt} ${advice}` }) };
 }

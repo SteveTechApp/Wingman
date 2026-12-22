@@ -10,7 +10,7 @@ import {
 } from "./recommendations/RecommendationHandoffStage";
 
 import { routeCatalogByKey } from "../app/routeCatalog";
-import { refreshDesignProject } from "../data/projectStore";
+import { createDesignProjectCommands } from "../features/design-project";
 import { PageHero } from "../components/PageHero";
 import { SectionCard } from "../components/SectionCard";
 import { CarriedRoomFacts } from "../components/CarriedRoomFacts";
@@ -21,6 +21,8 @@ import {
   readProjectStore,
   setActiveProjectId,
   useProjectStore,
+  projectCommandContext,
+  projectLifecycle,
   type StoredDiscoveryBrief,
   type StoredProductSelection,
 } from "../features/projects";
@@ -97,6 +99,13 @@ import {
   selectionFromDecision,
   text,
 } from "./recommendations/recommendationProductCopy";
+
+let designProjectCommands: ReturnType<typeof createDesignProjectCommands> | null = null;
+
+function refreshDesignProject(projectId: string) {
+  designProjectCommands ??= createDesignProjectCommands(projectCommandContext, projectLifecycle);
+  return designProjectCommands.refreshDesignProject(projectId);
+}
 
 type LoadState = "loading" | "ready" | "missing" | "error";
 type RecommendationStage = "overview" | "resolve" | "build" | "validate" | "handoff";

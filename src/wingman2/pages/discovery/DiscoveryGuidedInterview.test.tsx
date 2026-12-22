@@ -13,6 +13,7 @@ import {
   loadInterviewLanguage,
 } from "./discoveryGuidedInterviewI18n";
 import { discoverySectionFor } from "./discoverySections";
+import { plainDiscoveryOption, plainQuestionTitle } from "./discoveryPlainLanguage";
 
 // The non-English stem tables are lazy-loaded (see loadInterviewLanguage);
 // tests assert the localized stems synchronously after render, so preload the
@@ -86,7 +87,7 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     answers.partition = "yes";
     renderInterview(answers);
 
-    expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
+    expect(screen.getByText("Reviewing your answers — every question is answered. Answers stay saved. Change anything before you finish.")).toBeTruthy();
     expect(screen.getByText("Does not fit")).toBeVisible();
   });
 
@@ -118,7 +119,7 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     // past the last question opens the completion summary.
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
     return screen.getByRole("region", { name: "Carried from the room decision" });
   }
 
@@ -132,7 +133,7 @@ describe("DiscoveryGuidedInterview contradiction", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toHaveTextContent("“Yes, there is a movable partition” fits none of the room types");
     expect(items[0]).toHaveTextContent("the capture's own “Single small room” says one contained room");
-    expect(items[0]).toHaveTextContent("Change “What is the approximate room or system scale?” to a larger room");
+    expect(items[0]).toHaveTextContent("Change “How much space will the AV cover?” to a larger room");
   });
 
   it("omits Does not fit when the carried partition matches the room", () => {
@@ -148,8 +149,8 @@ describe("DiscoveryGuidedInterview resume", () => {
 
     // The interview skips the answered first question and lands on question 2.
     expect(screen.getByText(`Question 2 of ${questions.length}`)).toBeTruthy();
-    expect(screen.getByText(questions[1].question)).toBeTruthy();
-    expect(screen.queryByText(questions[0].question)).toBeNull();
+    expect(screen.getByText(plainQuestionTitle(questions[1]))).toBeTruthy();
+    expect(screen.queryByText(plainQuestionTitle(questions[0]))).toBeNull();
 
     // A banner tells the rep the interview resumed rather than restarted.
     expect(
@@ -160,13 +161,13 @@ describe("DiscoveryGuidedInterview resume", () => {
   it("keeps interview navigation and voice controls outside the question", () => {
     stubSpeechSynthesis();
     const questions = renderInterview({ opportunity: "meeting-room" });
-    const question = screen.getByText(questions[1].question).closest("[data-guided-question]");
+    const question = screen.getByText(plainQuestionTitle(questions[1])).closest("[data-guided-question]");
     const navigation = screen.getByRole("navigation", { name: "Interview navigation" });
 
     expect(question).not.toContainElement(navigation);
     expect(question).not.toContainElement(screen.getByRole("navigation", { name: "Room sections" }));
-    expect(within(navigation).getByRole("button", { name: "Previous question" })).toBeVisible();
-    expect(within(navigation).getByRole("button", { name: "Skip for now" })).toBeVisible();
+    expect(within(navigation).getByRole("button", { name: "Back" })).toBeVisible();
+    expect(within(navigation).getByRole("button", { name: "Skip this question" })).toBeVisible();
     expect(within(navigation).getByRole("button", { name: "Next question" })).toBeVisible();
     expect(within(navigation).getByRole("group", { name: "Voice controls" })).toContainElement(
       within(navigation).getByRole("button", { name: "Read question" }),
@@ -193,11 +194,11 @@ describe("DiscoveryGuidedInterview resume", () => {
     );
     renderInterview(all);
 
-    expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
+    expect(screen.getByText("Reviewing your answers — every question is answered. Answers stay saved. Change anything before you finish.")).toBeTruthy();
     expect(screen.getByText(`Question 1 of ${questions.length}`)).toBeTruthy();
-    expect(screen.getByText(questions[0].question)).toBeTruthy();
+    expect(screen.getByText(plainQuestionTitle(questions[0]))).toBeTruthy();
     // The captured answer is pre-selected — changing it does not reset anything.
-    expect(screen.getByRole("button", { name: questions[0].options[0].label }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: plainDiscoveryOption(questions[0].id, questions[0].options[0]).label }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("shows what was captured for the current question while re-walking in review mode", () => {
@@ -221,17 +222,17 @@ describe("DiscoveryGuidedInterview resume", () => {
     // wording and the settled status — no hunting through the options.
     const banner = document.querySelector('[data-guided-captured="true"]');
     expect(banner).toBeTruthy();
-    expect(banner?.textContent).toContain("Currently captured");
-    expect(banner?.textContent).toContain(questions[0].options[0].label);
+    expect(banner?.textContent).toContain("Your current answer");
+    expect(banner?.textContent).toContain(plainDiscoveryOption(questions[0].id, questions[0].options[0]).label);
     expect(banner?.textContent).toContain("The exec boardroom on the top floor.");
-    expect(banner?.textContent).toContain("Confirmed with customer");
-    expect(banner?.textContent).toContain("Nothing else in the discovery is reset");
+    expect(banner?.textContent).toContain("Customer confirmed");
+    expect(banner?.textContent).toContain("No other answers change");
 
     // The banner tracks the walk: answering moves on and the next question's
     // captured answer is shown the same way — earlier answers stay saved.
-    fireEvent.click(screen.getByRole("button", { name: questions[0].options[1].label }));
+    fireEvent.click(screen.getByRole("button", { name: plainDiscoveryOption(questions[0].id, questions[0].options[1]).label }));
     const nextBanner = document.querySelector('[data-guided-captured="true"]');
-    expect(nextBanner?.textContent).toContain(questions[1].options[0].label);
+    expect(nextBanner?.textContent).toContain(plainDiscoveryOption(questions[1].id, questions[1].options[0]).label);
   });
 
   it("shows the same 3-tier interpretation confidence as the capture chip in the 'You said' panel", () => {
@@ -373,13 +374,13 @@ describe("DiscoveryGuidedInterview resume", () => {
     answer("we need a wall");
     // q2 answered → advancing past the last question lands on the summary.
     answer("single large room");
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
 
     // The one-line summary names exactly the low-confidence captured answer
     // (q1 "video-wall", answered on a partial match).
     expect(
       screen.getByText(
-        /1 low-confidence answer was captured on partial matches — re-verify before generating recommendations: Video wall \/ LED wall/,
+        /Wingman was not sure about 1 answer\. Check it before you choose products: Video wall or large LED screen/,
       ),
     ).toBeTruthy();
   });
@@ -403,10 +404,10 @@ describe("DiscoveryGuidedInterview resume", () => {
       />,
     );
 
-    expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
+    expect(screen.getByText("Reviewing your answers — every question is answered. Answers stay saved. Change anything before you finish.")).toBeTruthy();
     expect(screen.getByText(`Question 5 of ${questions.length}`)).toBeTruthy();
-    expect(screen.getByText(questions[4].question)).toBeTruthy();
-    expect(screen.queryByText(questions[0].question)).toBeNull();
+    expect(screen.getByText(plainQuestionTitle(questions[4]))).toBeTruthy();
+    expect(screen.queryByText(plainQuestionTitle(questions[0]))).toBeNull();
   });
 
   it("jumps straight to a section from the review stepper", () => {
@@ -418,10 +419,10 @@ describe("DiscoveryGuidedInterview resume", () => {
 
     expect(screen.getByText("Jump to section:")).toBeTruthy();
     const firstDisplayAndCamera = questions.findIndex((q) => discoverySectionFor(q) === "outputs");
-    fireEvent.click(screen.getByRole("button", { name: "Displays & cameras" }));
+    fireEvent.click(screen.getByRole("button", { name: "Screens and cameras" }));
     expect(screen.getByText(`Question ${firstDisplayAndCamera + 1} of ${questions.length}`)).toBeTruthy();
-    expect(screen.getByText(questions[firstDisplayAndCamera].question)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Displays & cameras" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(plainQuestionTitle(questions[firstDisplayAndCamera]))).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Screens and cameras" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("shows only the sections with open rows in the focused re-verify stepper", () => {
@@ -454,13 +455,13 @@ describe("DiscoveryGuidedInterview resume", () => {
     );
 
     // The confirmed camera/conferencing question drops its section from the stepper.
-    expect(screen.getByRole("button", { name: "Room brief" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Room & AV control" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Displays & cameras" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Room and use" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Room controls" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Screens and cameras" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Room & AV control" }));
+    fireEvent.click(screen.getByRole("button", { name: "Room controls" }));
     expect(screen.getByText("Open question 2 of 2")).toBeTruthy();
-    expect(screen.getByText("Third question")).toBeTruthy();
+    expect(screen.getByText(plainQuestionTitle(questions[2]))).toBeTruthy();
   });
 
   it("persists the review position as the walk moves", () => {
@@ -492,7 +493,7 @@ describe("DiscoveryGuidedInterview resume", () => {
     // Mounting in review mode reports the restored position.
     expect(onReviewPositionChange).toHaveBeenCalledWith(1);
 
-    fireEvent.click(screen.getByRole("button", { name: /Previous question/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(onReviewPositionChange).toHaveBeenLastCalledWith(0);
 
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
@@ -522,13 +523,13 @@ describe("DiscoveryGuidedInterview resume", () => {
       />,
     );
 
-    expect(screen.getByText("Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.")).toBeTruthy();
+    expect(screen.getByText("Reviewing your answers — every question is answered. Answers stay saved. Change anything before you finish.")).toBeTruthy();
     expect(screen.getByText("Question 1 of 2")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     expect(screen.getByText("Question 2 of 2")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Previous question/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByText("Question 1 of 2")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Option A" }).getAttribute("aria-pressed")).toBe("true");
   });
@@ -563,7 +564,7 @@ describe("DiscoveryGuidedInterview resume", () => {
     );
 
     // The confirmed question is skipped; the walk covers only the open rows.
-    expect(screen.getByText("Re-verifying 2 open questions still marked “to be confirmed” — confirm with the customer to settle each row before sign-off.")).toBeTruthy();
+    expect(screen.getByText("Checking 2 questions that still need an answer — confirm with the customer before you finish.")).toBeTruthy();
     expect(screen.getByText("Open question 1 of 2")).toBeTruthy();
     expect(screen.getByText("First question")).toBeTruthy();
     expect(screen.queryByText("Second question")).toBeNull();
@@ -602,9 +603,9 @@ describe("DiscoveryGuidedInterview resume", () => {
     // One open question — walking to the end lands on the summary.
     expect(screen.getByText("Open question 1 of 1")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Re-verify 1 open question" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check 1 open question" }));
     expect(screen.getByText("Open question 1 of 1")).toBeTruthy();
     expect(screen.getByText("First question")).toBeTruthy();
   });
@@ -621,9 +622,9 @@ describe("DiscoveryGuidedInterview resume", () => {
         openCount={1}
       />,
     );
-    expect(screen.getByText("Re-verify open questions — voice Q&A")).toBeTruthy();
-    expect(screen.getByText(/1 question is still marked “to be confirmed”/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Re-verify open questions/ }));
+    expect(screen.getByText("Check open answers by voice")).toBeTruthy();
+    expect(screen.getByText(/1 question still needs an answer/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Check open answers by voice/ }));
     expect(onStartReviewOpen).toHaveBeenCalled();
   });
 
@@ -638,7 +639,7 @@ describe("DiscoveryGuidedInterview resume", () => {
         openCount={0}
       />,
     );
-    expect(screen.queryByText("Re-verify open questions — voice Q&A")).toBeNull();
+    expect(screen.queryByText("Check open answers by voice")).toBeNull();
   });
 
   it("shows the room the brief decides while capturing, and the facts it was read from on review", () => {
@@ -674,7 +675,7 @@ describe("DiscoveryGuidedInterview resume", () => {
       />,
     );
 
-    const line = screen.getByText(/The room this brief decides:/).closest("p");
+    const line = screen.getByText(/The room from your answers:/).closest("p");
     expect(line?.textContent).toContain("Meeting room, two screens");
     expect(line?.textContent).toContain("11–20 people");
     expect(line?.textContent).toContain("Yes, the room joins calls as a room");
@@ -689,10 +690,10 @@ describe("DiscoveryGuidedInterview resume", () => {
 
     // Re-walking in review mode keeps the reading on screen, and the one-line
     // version is reserved for the capture step so the two never double up.
-    fireEvent.click(screen.getByRole("button", { name: /Review all questions/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Check all questions/ }));
     const reviewReading = screen.getByRole("region", { name: "Carried from the room decision" });
     expect(reviewReading.textContent).toContain("Meeting room, two screens");
-    expect(screen.queryByText(/The room this brief decides:/)).toBeNull();
+    expect(screen.queryByText(/The room from your answers:/)).toBeNull();
   });
 
   it("returns to question one from the summary via Review all questions", () => {
@@ -716,11 +717,11 @@ describe("DiscoveryGuidedInterview resume", () => {
 
     // Walk to the summary (single question, already answered).
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Review all questions/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Check all questions/ }));
     expect(screen.getByText("Question 1 of 1")).toBeTruthy();
-    expect(screen.queryByText("Interview complete")).toBeNull();
+    expect(screen.queryByText("Check your answers")).toBeNull();
   });
 
   it("reads and shows the question in the capture language when it is not English", () => {
@@ -728,7 +729,7 @@ describe("DiscoveryGuidedInterview resume", () => {
     const questions = renderInterview({});
 
     // The English heading stays, with the French stem shown beneath it.
-    expect(screen.getByText(questions[0].question)).toBeTruthy();
+    expect(screen.getByText(plainQuestionTitle(questions[0]))).toBeTruthy();
     expect(screen.getByText("Quel type de projet est-ce ?")).toBeTruthy();
   });
 
@@ -780,9 +781,9 @@ describe("DiscoveryGuidedInterview resume", () => {
     );
 
     // The captured row keeps the English stem and adds the French stem.
-    fireEvent.click(screen.getByRole("button", { name: /Notes captured so far/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Answers so far/ }));
     expect(
-      screen.getByText("What type of opportunity is this? — Quel type de projet est-ce ?"),
+      screen.getByText("What will people use this room for? — Quel type de projet est-ce ?"),
     ).toBeTruthy();
   });
 
@@ -837,9 +838,9 @@ describe("DiscoveryGuidedInterview resume", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
     // English stem stays, French stem shown alongside it.
-    expect(screen.getByText("What type of opportunity is this?")).toBeTruthy();
+    expect(screen.getByText("What will people use this room for?")).toBeTruthy();
     expect(screen.getByText("Quel type de projet est-ce ?")).toBeTruthy();
   });
 
@@ -861,7 +862,7 @@ describe("DiscoveryGuidedInterview resume", () => {
     );
 
     // The notes trail lists captured rows with their confirmation status.
-    fireEvent.click(screen.getByRole("button", { name: /Notes captured so far/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Answers so far/ }));
     const confirmedButton = screen.getByRole("button", { name: "Confirmed" });
     expect(confirmedButton.getAttribute("aria-pressed")).toBe("true");
 
@@ -906,11 +907,11 @@ describe("DiscoveryGuidedInterview resume", () => {
     // lands on the summary. The bulk action targets only captured rows still
     // open (q2); q1 is already confirmed and q3 was left unanswered.
     expect(screen.getByText("Question 3 of 3")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Skip for now/ }));
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Skip this question/ }));
+    expect(screen.getByText("Check your answers")).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Confirm all captured \(1\)/ }),
+      screen.getByRole("button", { name: /Confirm all answered \(1\)/ }),
     );
     const updater = onConfirmedChange.mock.calls[0][0] as (previous: Record<string, boolean>) => Record<string, boolean>;
     // The already-confirmed row stays confirmed and the captured row joins it.
@@ -930,15 +931,15 @@ describe("DiscoveryGuidedInterviewEntry", () => {
       />,
     );
 
-    expect(screen.getByText("Continue voice interview")).toBeTruthy();
-    expect(screen.getByText(/2 of 10 captured/)).toBeTruthy();
+    expect(screen.getByText("Continue answering")).toBeTruthy();
+    expect(screen.getByText(/2 of 10 answered/)).toBeTruthy();
   });
 
   it("reads as 'Start' when nothing has been captured", () => {
     render(<DiscoveryGuidedInterviewEntry onStart={vi.fn()} />);
 
-    expect(screen.getByText("Voice interview")).toBeTruthy();
-    expect(screen.queryByText(/Continue voice interview/)).toBeNull();
+    expect(screen.getByText("Answer by voice")).toBeTruthy();
+    expect(screen.queryByText(/Continue answering/)).toBeNull();
   });
 
   it("preloads the stored capture language's tables so the first question never flashes English", async () => {
@@ -971,7 +972,7 @@ describe("DiscoveryGuidedInterview stranded defaults in the review trail", () =>
   function walkToSummary(_questions: DiscoveryQuestion[]) {
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
   }
 
   it("shows the remove-stranded action inside the review trail and stays there", () => {
@@ -1004,8 +1005,8 @@ describe("DiscoveryGuidedInterview stranded defaults in the review trail", () =>
     // review — the completion summary is still the surface on screen.
     fireEvent.click(removeButton);
     expect(onRemoveStranded).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Interview complete")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Generate product recommendations/ })).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /See recommended products/ })).toBeTruthy();
   });
 
   it("opens the owning question from the review trail without exiting the interview", () => {
@@ -1032,7 +1033,7 @@ describe("DiscoveryGuidedInterview stranded defaults in the review trail", () =>
     // The jump stays inside the guided walk: summary closes, question two opens.
     fireEvent.click(screen.getByRole("button", { name: "Open Second question" }));
     expect(onOpenStrandedStep).not.toHaveBeenCalled();
-    expect(screen.queryByText("Interview complete")).toBeNull();
+    expect(screen.queryByText("Check your answers")).toBeNull();
     expect(screen.getByText("Question 2 of 2")).toBeTruthy();
     expect(screen.getByText("Second question")).toBeTruthy();
   });
@@ -1060,7 +1061,7 @@ describe("DiscoveryGuidedInterview stranded defaults in the review trail", () =>
 
     fireEvent.click(screen.getByRole("button", { name: "Open Hidden question" }));
     expect(onOpenStrandedStep).toHaveBeenCalledWith("q-missing");
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
   });
 });
 
@@ -1074,8 +1075,8 @@ describe("voice interview review and resume entry", () => {
         reviewing
       />,
     );
-    expect(screen.getByText("Review voice interview")).toBeTruthy();
-    expect(screen.getByText(/Re-walk every question/)).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
+    expect(screen.getByText(/Check every question/)).toBeTruthy();
   });
 
   it("shows a resume entry for a partially complete discovery", () => {
@@ -1086,7 +1087,7 @@ describe("voice interview review and resume entry", () => {
         total={10}
       />,
     );
-    expect(screen.getByText("Continue voice interview")).toBeTruthy();
+    expect(screen.getByText("Continue answering")).toBeTruthy();
   });
 });
 
@@ -1094,7 +1095,7 @@ describe("remove-drift action in the review trail", () => {
   function walkToSummary(_questions: DiscoveryQuestion[]) {
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
   }
 
   function driftFixture() {
@@ -1133,7 +1134,7 @@ describe("remove-drift action in the review trail", () => {
     fireEvent.click(screen.getByTestId("remove-drift-answers"));
     expect(onRemoveDrift).toHaveBeenCalledTimes(1);
     // The action never navigates away from the review trail.
-    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.getByText("Check your answers")).toBeTruthy();
   });
 
   it("hides the remove-old-profile action when the handler is not provided", () => {

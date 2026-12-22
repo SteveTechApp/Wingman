@@ -8,18 +8,25 @@ import { essentialsLineTiebreak } from "./compareEligibilityFit";
  *   1. the spec-first engine   - rigorousResult.matches (RigorousMatch[])
  *   2. the heuristic fallback  - merged into that engine snapshot as classified
  *                                legacy matches (see ComparePageNew.advanced.tsx)
- *   3. the rep's decision ledger - retained as audit/review evidence only;
- *                                  it never changes the live engine result
+ *   3. the approved decision ledger - an approved reviewed target leads the
+ *                                     result, and an approved no-suitable-match
+ *                                     suppresses automated candidates
  *
- * Inputs are the current engine snapshot plus optional historical review context.
- * The output is the verdict-ranked, eligibility-filtered candidate list the
- * page renders - `viable` plus the raw engine lead used by the honest no-match
- * render path. The render gate (check:governed-coverage-render) is the oracle
- * for behaviour parity: this module must never change what the page shows.
+ * Inputs are the current engine snapshot plus the approved governed decision
+ * for this competitor (or null). Pending-review rows stay as review evidence
+ * only. The output is the verdict-ranked, eligibility-filtered candidate list
+ * the page renders - `viable` plus the raw engine lead used by the honest
+ * no-match render path. The render gate (check:governed-coverage-render) checks
+ * behaviour parity between this pipeline and the page render.
  */
 
 import type { ResolvedCompetitorProfile } from "./competitorSpecRegistry";
 import type { CompetitorMatchDecision } from "./competitorMatchDecisionLedger";
+import {
+  applyGovernedCandidateOrder,
+  governedDecisionLabel,
+  governedDecisionSuppressesCandidates,
+} from "./governedCompareRuntime";
 import {
   classifyCompareIntent,
   evaluateProductEligibility,
@@ -193,14 +200,91 @@ export function domainFromProductClass(productClass: string): string | undefined
   }
 }
 
+function uniqueGovernedText(values: readonly string[], limit = 12): string[] {
+  return [
+    ...new Set(values.map((value) => String(value ?? "").trim()).filter(Boolean)),
+  ].slice(0, limit);
+}
+
 /**
- * The single engineSnapshot -> verdict pipeline.
+ * The approved ledger decision promoted into a ScoredCandidate: the engine's
+ * candidate for the reviewed WyreStorm SKU, or a fresh score when the engine
+ * did not surface it. The reviewed target, verdict, matched points, gaps and
+ * blockers take precedence over the automatic result.
+ */
+function buildGovernedCandidate<P extends PipelineCompetitorProfile>(
+  decision: CompetitorMatchDecision,
+  engineCandidates: readonly ScoredCandidate[],
+  products: readonly WyreStormProduct[],
+  profile: P,
+  scoreProduct: (profile: P, product: WyreStormProduct) => ScoredCandidate,
+  isSelectable: (product: WyreStormProduct) => boolean,
+): ScoredCandidate | null {
+  if (
+    decision.reviewStatus !== "approved" ||
+    decision.decisionType === "review-required" ||
+    decision.decisionType === "no-suitable-match" ||
+    !decision.wyrestormSku
+  ) {
+    return null;
+  }
+
+  const targetSku = decision.wyrestormSku.trim().toUpperCase();
+  const existing = engineCandidates.find(
+    (candidate) => candidate.product.sku.trim().toUpperCase() === targetSku,
+  );
+  const product =
+    existing?.product ??
+    products.find((candidate) => candidate.sku.trim().toUpperCase() === targetSku);
+
+  if (!product) return null;
+  if (!existing && !isSelectable(product)) return null;
+
+  const base = existing ?? scoreProduct(profile, product);
+  const verdict: Verdict =
+    decision.decisionType === "confirmed-equivalent"
+      ? "GOOD MATCH"
+      : decision.decisionType === "architecture-alternative"
+        ? "ARCHITECTURE ALTERNATIVE"
+        : "PARTIAL MATCH";
+  const scoreFloor = decision.decisionType === "confirmed-equivalent" ? 100 : 95;
+
+  const candidate: ScoredCandidate = {
+    ...base,
+    score: Math.max(base.score, scoreFloor),
+    verdict,
+    matched: uniqueGovernedText([...decision.matchedPoints, ...base.matched]),
+    gaps: uniqueGovernedText([...decision.importantDifferences, ...base.gaps]),
+    partialMatches: uniqueGovernedText([
+      ...decision.importantDifferences,
+      ...base.partialMatches,
+    ]),
+    mismatches: uniqueGovernedText([
+      ...decision.importantDifferences,
+      ...base.mismatches,
+    ]),
+    blockers: uniqueGovernedText([...decision.quoteBlockers, ...base.blockers]),
+    dependencies: uniqueGovernedText([
+      ...decision.dependencies,
+      ...base.dependencies,
+    ]),
+    outcomeLabel: governedDecisionLabel(decision),
+  };
+
+  // The approved target governs even when it is a standalone HDBaseT endpoint
+  // that the automatic kit-replacement policy would exclude.
+  return candidate;
+}
+
+/**
+ * The single engineSnapshot -> approved decision -> verdict pipeline.
  *
  * `engineMatches` is the engine snapshot (already carrying the classified
- * heuristic fallback). Historical decisions are accepted for API compatibility
- * and audit display, but candidate selection is always recomputed from current
- * data. The result applies semantic + eligibility ordering and retains the raw
- * lead for honest no-match render paths.
+ * heuristic fallback). `governedDecision` is the approved ledger decision for
+ * this competitor (or null): its reviewed target is promoted to the lead, and
+ * an approved no-suitable-match suppresses every automated candidate. Pending
+ * decisions are ignored. The result applies semantic + eligibility ordering
+ * and retains the raw lead for honest no-match render paths.
  */
 export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProfile>(params: {
   engineMatches: readonly RigorousMatch[];
@@ -213,7 +297,19 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
   routedCapacity?: (product: WyreStormProduct) => { inputCount?: number; outputCount?: number };
 }): CompareVerdictResult {
   const { engineMatches, profile } = params;
-  if (profile.resolvedSpec?.domain === "CONTROL" && /^AMX$/i.test(profile.brand) && /^NX-2200$/i.test(profile.sku)) {
+  const approvedDecision =
+    params.governedDecision?.reviewStatus === "approved" &&
+    params.governedDecision.decisionType !== "review-required"
+      ? params.governedDecision
+      : null;
+  const hasApprovedTarget =
+    approvedDecision !== null &&
+    approvedDecision.decisionType !== "no-suitable-match" &&
+    Boolean(approvedDecision.wyrestormSku);
+  if (profile.resolvedSpec?.domain === "CONTROL" && /^AMX$/i.test(profile.brand) && /^NX-2200$/i.test(profile.sku) && !hasApprovedTarget) {
+    if (governedDecisionSuppressesCandidates(approvedDecision)) {
+      return { viable: [], nearMatches: [], heuristicLead: null };
+    }
     const flow = params.products.find((product) => product.sku.toUpperCase() === "SYN-CTL-FL10" && params.isSelectable(product));
     if (flow) {
       const migration = "Rebuild and test the NetLinx program and device integrations in Node-RED.";
@@ -271,9 +367,36 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
       audioOnlySortRank(competitorAudioOnly, isAudioOnlyProductRecord(b.product)),
     );
 
-  // Historical review decisions are deliberately not merged here. Every run
-  // ranks the current engine candidates from current product/spec data.
-  const candidates = engineCandidates.map((candidate) => {
+  // 2. Approved decision -> suppression or promoted governed candidate.
+  if (governedDecisionSuppressesCandidates(approvedDecision)) {
+    return { viable: [], nearMatches: [], heuristicLead: engineCandidates[0] ?? null };
+  }
+  const governedCandidate = approvedDecision
+    ? buildGovernedCandidate(
+        approvedDecision,
+        engineCandidates,
+        params.products,
+        profile,
+        params.scoreProduct,
+        params.isSelectable,
+      )
+    : null;
+  if (hasApprovedTarget && !governedCandidate) {
+    // Fail closed: an approved target that cannot be resolved must not fall
+    // back to unapproved automated candidates.
+    return { viable: [], nearMatches: [], heuristicLead: engineCandidates[0] ?? null };
+  }
+  const candidates = (governedCandidate
+    ? [
+        governedCandidate,
+        ...engineCandidates.filter(
+          (candidate) =>
+            candidate.product.sku.trim().toUpperCase() !==
+            governedCandidate.product.sku.trim().toUpperCase(),
+        ),
+      ]
+    : engineCandidates
+  ).map((candidate) => {
     const matrixFit = assessMatrixVariantFit({
       competitorText,
       competitorFeatures: profile.resolvedSpec?.features,
@@ -374,7 +497,11 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
       })
     : semanticallyOrdered;
 
-  const ordered = semanticallyOrderedAdjusted;
+  const ordered = applyGovernedCandidateOrder(
+    semanticallyOrderedAdjusted,
+    approvedDecision,
+    (candidate) => candidate.product.sku,
+  );
 
   const runtimeEligibilityBySku = new Map<string, string>();
   const runtimeSkuKey = (value: string): string =>
@@ -386,9 +513,14 @@ export function resolveCompareVerdictCandidates<P extends PipelineCompetitorProf
     if (eligibility) runtimeEligibilityBySku.set(runtimeSkuKey(match.sku), eligibility);
   }
 
+  const governedTargetKey = approvedDecision?.wyrestormSku
+    ? runtimeSkuKey(approvedDecision.wyrestormSku)
+    : "";
   const viable = ordered.filter((candidate) => {
     if (candidate.verdict === "NO MATCH") return false;
     const candidateKey = runtimeSkuKey(candidate.product.sku);
+    // A reviewed approval outranks the automatic eligibility gate.
+    if (governedTargetKey && candidateKey === governedTargetKey) return true;
     const runtimeEligibility = runtimeEligibilityBySku.get(candidateKey);
     const reducedSemanticIdentity =
       candidate.product.productClass.trim().toLowerCase() === "product" &&

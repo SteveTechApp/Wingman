@@ -9,7 +9,8 @@
  *
  * `--preserve`: in-place refresh via SNAPSHOT_COMPETITOR_DECISIONS=refresh -
  * rows whose outcome changed are updated, approved fingerprint notes are synced
- * from the source catalogue, and approved rows keep their approval unless their
+ * from the source catalogue, generated engine-snapshot evidence is regenerated
+ * from the structured fields, and approved rows keep their approval unless their
  * decision type, target or option set moved, or their rating dropped or
  * gapFields increased (which fails loudly, requiring re-review). Other metric
  * changes refresh the engineSnapshot in place without demoting approval. A

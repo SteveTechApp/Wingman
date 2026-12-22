@@ -233,6 +233,23 @@ export function classesCompatible(competitor: SpecClass, ws: SpecClass): boolean
   return (CLASS_COMPATIBILITY[competitor] ?? []).includes(ws);
 }
 
+/**
+ * A WyreStorm matrix whose official family is Presentation / Room Core is a
+ * dual-purpose room presentation matrix (for example MX-0402-MST-V2). Its
+ * class stays MATRIX for matrix competitors, while a presentation-switcher
+ * competitor with a matrix endpoint role may compare against it. Matrices from
+ * other families remain a hard class mismatch.
+ */
+export function isPresentationRoomCoreMatrix(sheet: {
+  specClass: SpecClass;
+  role: SpecRole;
+  family?: string;
+}): boolean {
+  return sheet.specClass === "MATRIX"
+    && sheet.role === "matrix"
+    && /\bpresentation\b|\broom\s*core\b/i.test(sheet.family ?? "");
+}
+
 // Domain labels used by competitor and WyreStorm compare profiles resolve to
 // the same spec classes the main compare engine uses. Keeping the compatibility
 // check here means both engines apply one class/role rule set.

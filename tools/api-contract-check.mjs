@@ -128,6 +128,7 @@ try {
     ["GET", "/api/wingman/projects"],
     ["GET", "/api/intelligence/drafts"],
     ["GET", "/api/governance/live-research/queue"],
+    ["GET", "/api/governance/competitor-decisions/queue"],
     ["POST", "/api/governance/competitor-decisions/override", { competitorManufacturer: "Extron", competitorSku: "IN1608" }],
   ];
   for (const [method, pathname, body] of unauthChecks) {
@@ -326,6 +327,13 @@ try {
     "GET /api/governance/competitor-decisions/queue → 200 {ok:true}",
     queue.status === 200 && queue.json?.ok === true,
     `${queue.status} ${JSON.stringify(queue.json)?.slice(0, 140)}`,
+  );
+
+  const memberQueue = await request("/api/governance/competitor-decisions/queue", { cookie: memberCookie });
+  assert(
+    "GET /api/governance/competitor-decisions/queue (sales member) → 403 {ok:false}",
+    memberQueue.status === 403 && memberQueue.json?.ok === false,
+    `${memberQueue.status} ${JSON.stringify(memberQueue.json)?.slice(0, 140)}`,
   );
 } finally {
   child.kill("SIGTERM");

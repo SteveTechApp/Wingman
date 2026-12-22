@@ -14,10 +14,10 @@ describe("customer-facing terminology", () => {
 
   it("maps stable discovery values to the canonical labels", () => {
     const storedDepths: DiscoveryMode[] = ["basic", "expert"];
-    expect(storedDepths.map((mode) => DISCOVERY_DEPTH_PRESENTATION[mode].label)).toEqual(["Essential", "Detailed"]);
+    expect(storedDepths.map((mode) => DISCOVERY_DEPTH_PRESENTATION[mode].label)).toEqual(["Short questions", "Detailed"]);
   });
 
-  it("names conversational capture Voice interview", () => {
-    expect(DISCOVERY_CAPTURE_PRESENTATION.label).toBe("Voice interview");
+  it("names conversational capture Answer by voice", () => {
+    expect(DISCOVERY_CAPTURE_PRESENTATION.label).toBe("Answer by voice");
   });
 });

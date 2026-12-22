@@ -3,10 +3,13 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ENGINE_SNAPSHOT_EVIDENCE_FALLBACK_URL,
   buildSnapshotDecision,
   decisionReviewRecordIssues,
   diffLedgerAgainstEngine,
+  engineSnapshotEvidenceIssues,
   engineSnapshotWordingIssues,
+  formatEngineSnapshotEvidence,
   formatEngineSnapshotWording,
   formatOverrideErrors,
   formatStaleEngineSnapshotWording,
@@ -18,6 +21,7 @@ import {
   pendingOutcomeReviews,
   refreshLedgerOutcomes,
   reviewedOverrideIssues,
+  stripLegacyEngineSnapshotClaims,
   type EngineOutcome,
   type SnapshotDecision,
 } from "./competitorMatchDecisionSnapshot";
@@ -113,6 +117,12 @@ function approvedDecision(): SnapshotDecision {
         sourceType: "manufacturer",
         checkedAt: OLD,
       },
+      {
+        sourceUrl: "https://ts.atlona.com/product/at-ome-tx11-wp/",
+        sourceType: "review",
+        checkedAt: OLD,
+        note: formatEngineSnapshotEvidence(sameOutcome),
+      },
     ],
     engineSnapshot: { ...sameOutcome },
     createdAt: OLD,
@@ -163,6 +173,19 @@ function dtp2Decision(): SnapshotDecision {
     wyrestormSku: "RX3-100",
     decisionType: "architecture-alternative",
     engineSnapshot: { ...dtp2Outcome },
+    evidence: [
+      {
+        sourceUrl: "https://ts.atlona.com/product/at-ome-tx11-wp/",
+        sourceType: "manufacturer",
+        checkedAt: OLD,
+      },
+      {
+        sourceUrl: "https://ts.atlona.com/product/at-ome-tx11-wp/",
+        sourceType: "review",
+        checkedAt: OLD,
+        note: formatEngineSnapshotEvidence(dtp2Outcome),
+      },
+    ],
   };
 }
 
@@ -470,6 +493,67 @@ describe("competitor match decision snapshot refresh", () => {
     expect(result.staleArchitectureRecommendations).toEqual([]);
   });
 
+  it("accepts an approved closest-technical-match row when source CSV and catalog name the target", async () => {
+    const decision = approvedDecision();
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [sourceRow()],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([]);
+  });
+
+  it("flags an approved closest-technical-match target that differs from the source CSV recommendation", async () => {
+    const decision = approvedDecision();
+    decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [sourceRow()],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(SOURCE_NOTE, SOURCE_LIMITATION, {
+        recommendation: "APO-DG2",
+      }),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        targetSku: "TX-35-IW",
+        sourceCsv: "APO-DG2",
+        catalog: "TX-35-IW",
+      },
+    ]);
+  });
+
+  it("flags a reviewed override target that differs from the generated catalog", async () => {
+    const decision = approvedDecision();
+    decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
+    decision.wyrestormSku = "MX-0404-KIT";
+    decision.id = "atlona-AT-OME-TX11-WP--MX-0404-KIT";
+    decision.reviewedOverride = {
+      decisionType: "closest-technical-match",
+      wyrestormSku: "MX-0404-KIT",
+      reason: "Reviewer chose MX-0404-KIT over the engine lead TX-35-IW.",
+    };
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [{ ...sourceRow(), closestWyrestormSkuOrFamily: "MX-0404-KIT" }],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.overrideErrors).toEqual([]);
+    expect(result.staleArchitectureRecommendations).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        targetSku: "MX-0404-KIT",
+        sourceCsv: "TX-35-IW",
+        catalog: "MX-0404-KIT",
+      },
+    ]);
+  });
+
   it("flags a reviewed architecture-alternative target that differs from the source CSV recommendation", async () => {
     const decision = dtp2Decision();
     const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
@@ -492,7 +576,7 @@ describe("competitor match decision snapshot refresh", () => {
       },
     ]);
     const message = formatStaleArchitectureRecommendations(result.staleArchitectureRecommendations);
-    expect(message).toContain("reviewed target: RX3-100");
+    expect(message).toContain("ledger target: RX3-100");
     expect(message).toContain("source CSV: RX-70-4K");
     expect(message).toContain("generated catalog: RX3-100");
   });
@@ -543,6 +627,80 @@ describe("competitor match decision snapshot refresh", () => {
     ]);
   });
 
+  it("accepts a pending-review closest-technical-match row when source CSV and catalog name the target", async () => {
+    const decision = approvedDecision();
+    decision.reviewStatus = "pending-review";
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [sourceRow()],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([]);
+  });
+
+  it("flags a pending-review closest-technical-match target that differs from the source CSV recommendation", async () => {
+    const decision = approvedDecision();
+    decision.reviewStatus = "pending-review";
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [sourceRow()],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(SOURCE_NOTE, SOURCE_LIMITATION, {
+        recommendation: "APO-DG2",
+      }),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        targetSku: "TX-35-IW",
+        sourceCsv: "APO-DG2",
+        catalog: "TX-35-IW",
+      },
+    ]);
+  });
+
+  it("flags a pending-review closest-technical-match target that differs from the generated catalog", async () => {
+    const decision = approvedDecision();
+    decision.reviewStatus = "pending-review";
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [{ ...sourceRow(), closestWyrestormSkuOrFamily: "APO-DG2" }],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        targetSku: "TX-35-IW",
+        sourceCsv: "TX-35-IW",
+        catalog: "APO-DG2",
+      },
+    ]);
+  });
+
+  it("flags a closest-technical-match row when the source CSV and catalog differ even though both name the target", async () => {
+    const decision = approvedDecision();
+    decision.reviewStatus = "pending-review";
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [{ ...sourceRow(), closestWyrestormSkuOrFamily: "TX-35-IW (wallplate)" }],
+      computeOutcome: async () => sameOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        targetSku: "TX-35-IW",
+        sourceCsv: "TX-35-IW",
+        catalog: "TX-35-IW (wallplate)",
+      },
+    ]);
+  });
+
   it("ignores pending-review architecture-alternative rows in the recommendation check", async () => {
     const decision = dtp2Decision();
     decision.reviewStatus = "pending-review";
@@ -557,6 +715,44 @@ describe("competitor match decision snapshot refresh", () => {
     });
 
     expect(result.staleArchitectureRecommendations).toEqual([]);
+  });
+
+  it("flags an approved closest-technical-match row with no approved catalog row", async () => {
+    const decision = approvedDecision();
+    decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [],
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        targetSku: "TX-35-IW",
+        sourceCsv: "TX-35-IW",
+        catalog: "(missing)",
+      },
+    ]);
+  });
+
+  it("flags a pending-review closest-technical-match row with no approved catalog row", async () => {
+    const decision = approvedDecision();
+    decision.reviewStatus = "pending-review";
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [],
+      sourceNotesDirectory: sourceCsvDirectory(),
+    });
+
+    expect(result.staleArchitectureRecommendations).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        targetSku: "TX-35-IW",
+        sourceCsv: "TX-35-IW",
+        catalog: "(missing)",
+      },
+    ]);
   });
 
   it("flags an approved architecture-alternative row with no approved catalog row", async () => {
@@ -842,7 +1038,7 @@ describe("competitor match decision snapshot refresh", () => {
   });
 });
 
-describe("engine snapshot wording", () => {
+describe("generated engine snapshot evidence", () => {
   const outcome: EngineOutcome = {
     decisionType: "architecture-alternative",
     wyrestormSku: "RX3-100",
@@ -853,137 +1049,194 @@ describe("engine snapshot wording", () => {
     verified: false,
   };
 
-  function wordingDecision(): SnapshotDecision {
+  function generatedDecision(): SnapshotDecision {
     const decision = approvedDecision();
     decision.decisionType = outcome.decisionType;
     decision.wyrestormSku = outcome.wyrestormSku;
     decision.engineSnapshot = { ...outcome };
     decision.quoteBlockers = [
-      `Engine snapshot: ${formatEngineSnapshotWording(outcome)}; top shortlist RX3-100, RX-700, RXV-35-4K.`,
+      "Engine snapshot: closest-technical-match -> OLD-100 (63% on 8 verified fields, 3 gaps); hand-written caveat stays as review history.",
     ];
+    const sourceUrl = decision.evidence[0].sourceUrl;
     decision.evidence = [
+      { ...decision.evidence[0], note: "Reviewed manual caveat stays; engine snapshot supports closest-technical-match -> OLD-100." },
       {
-        sourceUrl: "https://ts.atlona.com/product/at-ome-tx11-wp/",
-        sourceType: "manufacturer",
+        sourceUrl,
+        sourceType: "review",
         checkedAt: OLD,
-        note: "Decision reclassified away from closest-technical-match -> EX-100-KVM-H2 to architecture-alternative -> RX3-100. Engine snapshot supports architecture-alternative -> RX3-100 (86% on 7 verified fields, 1 gap; top shortlist RX3-100, RX-700, RXV-35-4K). Reviewed override remains architecture-alternative -> RX3-100. Reviewed override records confirmed-equivalent -> EX-100-KVM-H2. 10/100 Ethernet at receivers.",
+        note: formatEngineSnapshotEvidence(outcome),
       },
     ];
     return decision;
   }
 
-  it("generates canonical wording from engineSnapshot", () => {
+  it("formats snapshot wording and evidence from structured outcome fields", () => {
     expect(formatEngineSnapshotWording(outcome)).toBe(
       "architecture-alternative -> RX3-100 (86% on 7 verified fields, 1 gap)",
     );
+    expect(formatEngineSnapshotEvidence(outcome)).toBe(
+      "Engine snapshot: architecture-alternative -> RX3-100 (86% on 7 verified fields, 1 gap); top shortlist RX3-100, RX-700, RXV-35-4K; verification unverified.",
+    );
+    expect(formatEngineSnapshotEvidence({ ...outcome, verified: true })).toBe(
+      "Engine snapshot: architecture-alternative -> RX3-100 (86% on 7 verified fields, 1 gap); top shortlist RX3-100, RX-700, RXV-35-4K; verification verified.",
+    );
+    expect(formatEngineSnapshotEvidence({
+      ...outcome,
+      decisionType: "review-required",
+      wyrestormSku: null,
+      topSkus: [],
+      rating: 0,
+      comparableFields: 0,
+      gapFields: 0,
+      verified: false,
+    })).toBe("Engine snapshot: review-required (0% on 0 verified fields, 0 gaps); verification unverified.");
     expect(formatEngineSnapshotWording({ ...sameOutcome, rating: 0.8 })).toBe(
       "closest-technical-match -> TX-35-IW (80% on 10 verified fields, 2 gaps)",
     );
   });
 
-  it("accepts current blocker and evidence wording, transitions and reviewed overrides", () => {
-    expect(engineSnapshotWordingIssues(wordingDecision())).toEqual([]);
+  it("adds generated evidence to fresh snapshot rows", () => {
+    const row = sourceRow({
+      sourceUrl: "https://ts.atlona.com/product/at-ome-tx11-wp/",
+      evidenceSource: "Official manufacturer product page",
+    });
+    const decision = buildSnapshotDecision(row, sameOutcome);
+
+    expect(decision.evidence).toHaveLength(2);
+    expect(decision.evidence[1]).toMatchObject({
+      sourceUrl: "https://ts.atlona.com/product/at-ome-tx11-wp/",
+      sourceType: "review",
+      note: formatEngineSnapshotEvidence(sameOutcome),
+    });
+    expect(engineSnapshotEvidenceIssues(decision)).toEqual([]);
+    expect(decisionReviewRecordIssues({ decisions: [decision] })).toEqual([]);
   });
 
-  it("ignores the superseded lead in a transition but checks the destination", () => {
-    const decision = wordingDecision();
-    decision.evidence[0].note =
-      "Decision reclassified away from closest-technical-match -> EX-100-KVM-H2 to architecture-alternative -> OLD-100.";
-    const issues = engineSnapshotWordingIssues(decision);
-    expect(issues).toHaveLength(1);
-    expect(issues[0].message).toContain('Lead wording "architecture-alternative -> OLD-100"');
-  });
+  it("generates snapshot evidence with a fallback URL when the row has no source URL", () => {
+    const decision = buildSnapshotDecision(sourceRow({ sourceUrl: "" }), sameOutcome);
 
-  it("checks snapshot arrows in a sentence that also names a reviewed target", () => {
-    const decision = wordingDecision();
-    decision.quoteBlockers = [
-      "Reviewed target EX-100-KVM-H2 now leads the engine (closest-technical-match -> EX-100-KVM-H2).",
-    ];
-    const issues = engineSnapshotWordingIssues(decision);
-    expect(issues).toHaveLength(2);
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Decision type wording");
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Lead wording");
-  });
-
-  it("flags stale lead shorthand and bare 40/100 wording but ignores network speed", () => {
-    const decision = wordingDecision();
-    decision.quoteBlockers = [
-      "Engine lead OLD-100 is not safe.",
-      "Current engine shortlist still leads with OLD-200.",
-      "For engine tie lead OLD-300: confirm ports.",
-      "Current 40/100 lead is not a safe match; 10/100 Ethernet at receivers.",
-    ];
-    const issues = engineSnapshotWordingIssues(decision);
-    expect(issues).toHaveLength(4);
-    const messages = issues.map((issue) => issue.message).join("\n");
-    expect(messages).toContain('Lead wording "lead OLD-100 is"');
-    expect(messages).toContain('Lead wording "leads with OLD-200"');
-    expect(messages).toContain('Lead wording "lead OLD-300"');
-    expect(messages).toContain('Rating wording "40/100"');
-    expect(messages).not.toContain("10/100");
-  });
-
-  it("flags stale lead, rating, field count, gap count and shortlist wording", () => {
-    const decision = wordingDecision();
-    decision.quoteBlockers = [
-      "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (63% on 8 verified fields, 3 gaps; top shortlist RX3-100, EX-40-KVM-H2, RX-700).",
-    ];
-    decision.evidence[0].note =
-      "Engine snapshot supports closest-technical-match -> EX-100-KVM-H2 (63% on 8 verified fields, 3 gaps).";
-
-    const issues = engineSnapshotWordingIssues(decision);
-    expect(issues.map((issue) => issue.surface)).toEqual([
-      "blocker",
-      "blocker",
-      "blocker",
-      "blocker",
-      "blocker",
-      "blocker",
-      "evidence",
-      "evidence",
-      "evidence",
-      "evidence",
-      "evidence",
+    expect(decision.evidence).toHaveLength(1);
+    expect(decision.evidence[0]).toMatchObject({
+      sourceUrl: ENGINE_SNAPSHOT_EVIDENCE_FALLBACK_URL,
+      sourceType: "review",
+      note: formatEngineSnapshotEvidence(sameOutcome),
+    });
+    expect(engineSnapshotEvidenceIssues(decision)).toEqual([]);
+    expect(decisionReviewRecordIssues({ decisions: [decision] }).map((issue) => issue.message)).toEqual([
+      "Decision must carry source evidence.",
     ]);
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Lead wording");
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Decision type wording");
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Rating wording");
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Field count wording");
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Gap count wording");
-    expect(issues.map((issue) => issue.message).join("\n")).toContain("Top shortlist wording");
-    const message = formatStaleEngineSnapshotWording(issues);
-    expect(message).toContain("[quoteBlockers[0]]");
-    expect(message).toContain("[evidence[0]]");
   });
 
-  it("reports stale engine snapshot wording through the drift gate", async () => {
-    const decision = approvedDecision();
+  it("strips legacy snapshot claims while keeping hand-written caveats", () => {
+    expect(stripLegacyEngineSnapshotClaims(
+      "Engine recheck 2026-12-21: complete extender kits now normalize as extender-kit; lead is RX3-100 (closest-technical-match; 100% on 7 verified fields, 0 gaps), and the top shortlist is now RX3-100, RX-700. Confirm 80m reach against RX3-100; kits cannot replace a receiver-only module.",
+    )).toBe("Confirm 80m reach against RX3-100; kits cannot replace a receiver-only module.");
+    expect(stripLegacyEngineSnapshotClaims(
+      "Reviewed manual caveat stays; engine snapshot supports closest-technical-match -> OLD-100.",
+    )).toBe("Reviewed manual caveat stays.");
+    expect(stripLegacyEngineSnapshotClaims("Reviewed and held: the engine found no safe single-product WyreStorm match. Decision remains review-required.")).toBe("");
+    expect(stripLegacyEngineSnapshotClaims("No snapshot wording here; confirm ports.")).toBe("No snapshot wording here; confirm ports.");
+  });
+
+  it("accepts generated evidence and ignores stale hand-written blockers and notes", () => {
+    expect(engineSnapshotWordingIssues(generatedDecision())).toEqual([]);
+  });
+
+  it("flags missing or stale generated evidence without parsing hand-written prose", () => {
+    const missing = generatedDecision();
+    missing.evidence = [missing.evidence[0]];
+    expect(engineSnapshotEvidenceIssues(missing)).toEqual([
+      {
+        manufacturer: "Atlona",
+        sku: "AT-OME-TX11-WP",
+        surface: "evidence",
+        index: -1,
+        message: "Missing generated engine snapshot evidence.",
+      },
+    ]);
+
+    const stale = generatedDecision();
+    stale.evidence[1] = {
+      ...stale.evidence[1],
+      note: formatEngineSnapshotEvidence({ ...outcome, wyrestormSku: "OLD-100" }),
+    };
+    const issues = engineSnapshotEvidenceIssues(stale);
+    expect(issues).toHaveLength(1);
+    expect(issues[0].message).toContain("Generated engine snapshot evidence is stale");
+    expect(formatStaleEngineSnapshotWording(issues)).toContain("[evidence[1]]");
+  });
+
+  it("regenerates evidence from structured fields and strips legacy snapshot wording on refresh", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(NOW));
+    const decision = generatedDecision();
     decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
-    decision.quoteBlockers = [
-      "Engine snapshot remains closest-technical-match -> TX-70-IW (60% on 10 verified fields, 2 gaps).",
-    ];
-    decision.evidence[0].note = "Engine snapshot supports closest-technical-match -> TX-35-IW.";
-    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+    const changedOutcome: EngineOutcome = { ...outcome, rating: 0.95, comparableFields: 9, gapFields: 0 };
+    const options = {
+      rows: [sourceRow({ closestWyrestormSkuOrFamily: "RX3-100" })],
+      computeOutcome: async () => changedOutcome,
+      sourceNotesDirectory: sourceCsvDirectory(SOURCE_NOTE, SOURCE_LIMITATION, { recommendation: "RX3-100" }),
+    };
+    const result = await refreshLedgerOutcomes(ledgerWith(decision), options);
+    const refreshed = result.ledger.decisions[0] as SnapshotDecision;
+    const generated = refreshed.evidence.find((entry) => entry.sourceType === "review");
+
+    expect(generated?.note).toBe(formatEngineSnapshotEvidence(changedOutcome));
+    expect(refreshed.quoteBlockers).toEqual(["Hand-written caveat stays as review history."]);
+    expect(refreshed.evidence[0].note).toBe("Reviewed manual caveat stays.");
+    expect(JSON.stringify(refreshed.quoteBlockers)).not.toMatch(/Engine snapshot|OLD-100/);
+    expect(refreshed.evidence[0].note).not.toMatch(/engine snapshot|OLD-100/i);
+    expect(result.snapshotEvidenceUpdated).toEqual([{ manufacturer: "Atlona", sku: "AT-OME-TX11-WP" }]);
+    expect(result.legacyWordingUpdated).toEqual([{ manufacturer: "Atlona", sku: "AT-OME-TX11-WP" }]);
+    expect(engineSnapshotEvidenceIssues(refreshed)).toEqual([]);
+
+    const diff = await diffLedgerAgainstEngine(result.ledger, options);
+    expect(diff.staleEngineSnapshotWording).toEqual([]);
+    expect(diff.staleEngineSnapshotEvidence).toEqual([]);
+  });
+
+  it("tracks verified drift in outcome change fields and generated evidence", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(NOW));
+    const decision = approvedDecision();
+    decision.engineSnapshot = { ...sameOutcome };
+    decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
+    const changedOutcome: EngineOutcome = { ...sameOutcome, verified: false };
+    const result = await refreshLedgerOutcomes(ledgerWith(decision), {
       rows: [sourceRow()],
-      computeOutcome: async () => sameOutcome,
+      computeOutcome: async () => changedOutcome,
       sourceNotesDirectory: sourceCsvDirectory(),
     });
+    const refreshed = result.ledger.decisions[0] as SnapshotDecision;
 
-    expect(result.staleEngineSnapshotWording).toEqual([
-      {
-        manufacturer: "Atlona",
-        sku: "AT-OME-TX11-WP",
-        surface: "blocker",
-        index: 0,
-        message: 'Lead wording "closest-technical-match -> TX-70-IW" does not match engineSnapshot lead "TX-35-IW".',
-      },
-      {
-        manufacturer: "Atlona",
-        sku: "AT-OME-TX11-WP",
-        surface: "blocker",
-        index: 0,
-        message: 'Rating wording "60% on 10 verified fields, 2 gaps" does not match engineSnapshot rating 80%.',
-      },
+    expect(result.snapshotUpdated).toEqual([
+      { manufacturer: "Atlona", sku: "AT-OME-TX11-WP", fields: ["verified"] },
     ]);
+    expect(result.legacyWordingUpdated).toEqual([]);
+    expect(refreshed.engineSnapshot.verified).toBe(false);
+    expect(refreshed.evidence[1].note).toBe(formatEngineSnapshotEvidence(changedOutcome));
+  });
+
+  it("reports stale generated evidence through the drift gate", async () => {
+    const decision = generatedDecision();
+    decision.fingerprint.notes = [SOURCE_NOTE, SOURCE_LIMITATION];
+    decision.evidence[1] = {
+      ...decision.evidence[1],
+      note: formatEngineSnapshotEvidence({ ...outcome, wyrestormSku: "OLD-100" }),
+    };
+    const result = await diffLedgerAgainstEngine(ledgerWith(decision), {
+      rows: [sourceRow({ closestWyrestormSkuOrFamily: "RX3-100" })],
+      computeOutcome: async () => outcome,
+      sourceNotesDirectory: sourceCsvDirectory(SOURCE_NOTE, SOURCE_LIMITATION, { recommendation: "RX3-100" }),
+    });
+
+    expect(result.staleEngineSnapshotWording).toHaveLength(1);
+    expect(result.staleEngineSnapshotWording[0]).toMatchObject({
+      manufacturer: "Atlona",
+      sku: "AT-OME-TX11-WP",
+      surface: "evidence",
+      index: 1,
+    });
+    expect(result.staleEngineSnapshotWording[0].message).toContain("Generated engine snapshot evidence is stale");
   });
 });

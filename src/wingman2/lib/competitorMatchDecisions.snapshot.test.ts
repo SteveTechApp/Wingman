@@ -11,10 +11,12 @@
  * missing a baseline, on any ledger row missing a reviewer, review date,
  * evidence or quote blockers, on approved fingerprint notes that no longer
  * match the source CSV notes, on fingerprint product classes or endpoint roles
- * that no longer match the normalized competitor sheet, on reviewed
- * architecture-alternative rows whose source CSV recommendation or generated
- * catalog no longer names the ledger target, or on engine-snapshot wording in
- * any quote blocker or evidence note that no longer matches its engineSnapshot.
+ * that no longer match the normalized competitor sheet, on any
+ * closest-technical-match row or approved ledger target whose source CSV
+ * recommendation or generated catalog no longer matches and names that target,
+ * or on generated engine-snapshot evidence that no longer matches its
+ * engineSnapshot. Hand-written blockers and notes are not regex-validated;
+ * refresh regenerates the generated evidence entry instead.
  * A flip means engine or data changed the answer a rep would see, so the
  * baseline must be re-snapshot deliberately.
  */
@@ -79,6 +81,9 @@ function structuralErrors(ledger: {
       errors.push(`${identity}: fingerprint incomplete`);
     }
     if (!decision.engineSnapshot) errors.push(`${identity}: missing engineSnapshot`);
+    if (decision.decisionType === "review-required" && decision.reviewStatus === "approved") {
+      errors.push(`${identity}: review-required decision cannot be approved`);
+    }
     for (const message of reviewedOverrideIssues(decision)) {
       errors.push(`${identity}: ${message}`);
     }
@@ -116,7 +121,7 @@ describe("competitor match decision ledger snapshot", () => {
     }
     const ledger = readLedgerFile();
     const approvedBefore = ledger.decisions.filter((d) => d.reviewStatus === "approved").length;
-    const { ledger: refreshed, changed, approvedDemoted, notesUpdated, snapshotUpdated, modified } = await refreshLedgerOutcomes(ledger);
+    const { ledger: refreshed, changed, approvedDemoted, notesUpdated, snapshotUpdated, snapshotEvidenceUpdated, legacyWordingUpdated, modified } = await refreshLedgerOutcomes(ledger);
     const approvalDemotionAccepted = process.env.SNAPSHOT_ALLOW_APPROVAL_DEMOTION === "true";
     if (approvedDemoted.length > 0 && !approvalDemotionAccepted) {
       throw new Error(
@@ -134,7 +139,7 @@ describe("competitor match decision ledger snapshot", () => {
     const approvedAfter = refreshed.decisions.filter((d) => d.reviewStatus === "approved").length;
     expect(approvedAfter).toBe(approvedBefore - approvedDemoted.length);
     const summary = modified
-      ? `updated ${changed.length} outcomes in place, refreshed ${snapshotUpdated.length} engine snapshots, synced ${notesUpdated.length} approved fingerprint notes`
+      ? `updated ${changed.length} outcomes in place, refreshed ${snapshotUpdated.length} engine snapshots, synced ${notesUpdated.length} approved fingerprint notes, cleaned ${legacyWordingUpdated.length} legacy snapshot wording rows, regenerated ${snapshotEvidenceUpdated.length} snapshot evidence entries`
       : "no ledger changes needed";
     console.log(`[refresh] ${summary} (${approvedAfter} approvals preserved, ${approvedDemoted.length} returned to pending review)`);
   });
@@ -232,7 +237,7 @@ describe("competitor match decision ledger snapshot", () => {
     expect(
       staleArchitectureRecommendations,
       [
-        "Reviewed architecture-alternative ledger rows do not match the source CSV recommendation or generated catalog. Align `closest_wyrestorm_sku_or_family` in the source CSV and run `npm run data:canonical-products`, or amend the reviewed target:",
+        "Closest-technical-match rows or approved ledger rows with a target do not match the source CSV recommendation or generated catalog. Align `closest_wyrestorm_sku_or_family` in the source CSV and run `npm run data:canonical-products`, or amend the ledger target:",
         formatStaleArchitectureRecommendations(staleArchitectureRecommendations),
       ].join("\n"),
     ).toEqual([]);
@@ -240,7 +245,7 @@ describe("competitor match decision ledger snapshot", () => {
     expect(
       staleEngineSnapshotWording,
       [
-        "Engine snapshot wording in ledger quote blockers or evidence notes does not match engineSnapshot. Generate the wording from engineSnapshot with `formatEngineSnapshotWording` and update the stale text:",
+        "Generated engine snapshot evidence is missing or stale against engineSnapshot. Run `npm run refresh:competitor-decisions` to regenerate it:",
         formatStaleEngineSnapshotWording(staleEngineSnapshotWording),
       ].join("\n"),
     ).toEqual([]);
@@ -253,5 +258,33 @@ describe("competitor match decision ledger snapshot", () => {
         formatFlips(flips),
       ].join("\n"),
     ).toEqual([]);
+  });
+
+  it("rejects ledger rows that are both approved and review-required", async () => {
+    const ledger = readLedgerFile();
+    const row = ledger.decisions.find(
+      (decision) => decision.decisionType === "review-required",
+    ) as SnapshotDecision | undefined;
+    expect(row).toBeTruthy();
+    const invalid: SnapshotDecision = {
+      ...row!,
+      reviewStatus: "approved",
+      engineSnapshot: {
+        ...row!.engineSnapshot,
+        decisionType: "review-required",
+        wyrestormSku: null,
+      },
+    };
+    const invalidLedger = { version: 1 as const, updatedAt: ledger.updatedAt, decisions: [invalid] };
+
+    expect(structuralErrors(invalidLedger).join("\n")).toContain(
+      "review-required decision cannot be approved",
+    );
+    expect(formatReviewRecordIssues(decisionReviewRecordIssues(invalidLedger))).toContain(
+      "A review-required decision cannot be approved.",
+    );
+    await expect(
+      refreshLedgerOutcomes(invalidLedger, { rows: [] }),
+    ).rejects.toThrow(/review-required decision cannot be approved/i);
   });
 });

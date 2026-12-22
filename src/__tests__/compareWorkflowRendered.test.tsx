@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readProjectStore } from "@/wingman2/data/projectStore";
@@ -148,9 +148,11 @@ describe("Compare rendered workflow - minimum card surface", () => {
     runCompare("Crestron", "DM-NVX-350");
     await screen.findByLabelText("WyreStorm product card");
     fireEvent.click(screen.getByRole("button", { name: /Add to project/i }));
-    const snapshot = readProjectStore();
-    const active = snapshot.projects.find((p) => p.id === snapshot.activeProjectId) ?? snapshot.projects[0];
-    expect(active.compareRuns?.[0]?.competitorSku).toBe("DM-NVX-350");
-    expect(active.compareRuns?.[0]?.wyrestormSku).toMatch(/^NHD-/);
+    await waitFor(() => {
+      const snapshot = readProjectStore();
+      const active = snapshot.projects.find((p) => p.id === snapshot.activeProjectId) ?? snapshot.projects[0];
+      expect(active.compareRuns?.[0]?.competitorSku).toBe("DM-NVX-350");
+      expect(active.compareRuns?.[0]?.wyrestormSku).toMatch(/^NHD-/);
+    });
   });
 });

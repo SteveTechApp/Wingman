@@ -96,10 +96,10 @@ describe("named room guide on DiscoveryPage", () => {
   it("leads a fresh guided interview entry with room questions and keeps templates available", async () => {
     renderDiscoveryPage("/wingman/discovery?interview=1", { roomBuilder: true });
 
-    expect(await screen.findByRole("heading", { name: "Not sure where to start?" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Start with room questions" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Start with room questions" }).className).toContain("wm-ui-button-primary");
     expect(screen.queryByTestId("discovery-market-hospitality")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Browse room templates" }));
+    fireEvent.click(screen.getByRole("button", { name: "Browse templates" }));
     expect(screen.getByTestId("discovery-market-hospitality")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Start with room questions" }));
     expect(await screen.findByRole("navigation", { name: "Interview navigation" })).toBeVisible();
@@ -108,12 +108,12 @@ describe("named room guide on DiscoveryPage", () => {
   it("previews a template from a fresh guided interview and starts the interview from it", async () => {
     renderDiscoveryPage("/wingman/discovery?interview=1", { roomBuilder: true });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Browse room templates" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Browse templates" }));
     fireEvent.click(screen.getByTestId("discovery-market-hospitality"));
     fireEvent.click(screen.getByTestId("discovery-environment-sports"));
 
     const preview = await screen.findByTestId("discovery-template-match");
-    expect(within(preview).getByRole("link", { name: "Use this template" })).toBeVisible();
+    expect(within(preview).getByRole("link", { name: "Open equipment list" })).toBeVisible();
     fireEvent.click(within(preview).getByRole("button", { name: "Answer room questions" }));
     expect(await screen.findByRole("navigation", { name: "Interview navigation" })).toBeVisible();
   });

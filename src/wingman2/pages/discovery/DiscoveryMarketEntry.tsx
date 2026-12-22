@@ -68,7 +68,7 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
         <span>{template.vertical === DISCOVERY_TEMPLATE_MARKET[marketId] ? "This market" : `Related: ${template.vertical}`}</span>
         <h4>{template.name}</h4>
         <p>{template.summary}</p>
-        <Link to={`${routeCatalogByKey.templates.path}/${template.id}?fromDiscoveryMarket=${encodeURIComponent(marketId)}`}>Review &amp; use template <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link to={`${routeCatalogByKey.templates.path}/${template.id}?fromDiscoveryMarket=${encodeURIComponent(marketId)}`}>Open this template <ArrowRight size={15} aria-hidden="true" /></Link>
       </article>
     ))}
   </div>;
@@ -96,7 +96,7 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
     data-testid="discovery-start-blank-design"
     onClick={() => onEnvironmentSelect("custom-room", undefined, "Custom room design — no market or template assumptions.")}>
     {leadingWithQuestions ? "Start with room questions"
-      : templateFirst ? "Start with the guided wizard" : "Start with a blank AV design"} <ArrowRight size={17} aria-hidden="true" />
+      : templateFirst ? "Answer room questions instead" : "Start an empty room"} <ArrowRight size={17} aria-hidden="true" />
   </button>;
   const renderRoom = (roomMarket: DiscoveryMarket, environment: DiscoveryEnvironment, searchResult = false) => (
     <button type="button" key={`${roomMarket.id}/${environment.id}`} data-testid={`discovery-environment-${environment.id}`}
@@ -142,21 +142,21 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
   );
 
   return (
-    <section className="wm-discovery-market-entry wm-ui-card" aria-label="Opportunity context" data-testid="discovery-market-entry">
-      {onBack && !market && <button type="button" className="wm-discovery-market-entry__back" onClick={onBack}>
+    <section className="wm-discovery-market-entry wm-ui-card" aria-label="Choose a room" data-testid="discovery-market-entry">
+      {onBack && (!market || templateFirst) && <button type="button" className="wm-discovery-market-entry__back" onClick={onBack}>
         <ArrowLeft size={16} aria-hidden="true" /> Back to start options
       </button>}
       <div className="wm-discovery-market-entry__heading">
         {!templateFirst && <span className="wm-discovery-market-entry__eyebrow">Room design</span>}
-        <h2>{leadingWithQuestions ? "Not sure where to start?"
-          : templateFirst ? (market ? `Choose a room in ${market.label}` : "Start with a room template")
+        <h2>{leadingWithQuestions ? "Start with room questions"
+          : templateFirst ? (market ? `Choose a room in ${market.label}` : "Choose a room template")
           : market ? (showTemplateStart ? `How would you like to start in ${market.label}?` : `Where in ${market.label} will AV be used?`) : "Where will the AV be used?"}</h2>
-        <p>{leadingWithQuestions ? "Answer a few short questions about the room. If you already know the room type or template, you can browse room templates instead."
+        <p>{leadingWithQuestions ? "Answer short questions about the room. If you already know the room type, you can browse templates instead."
           : templateFirst
-          ? (market ? "Choose the room that comes closest to what the customer wants to do." : "Find a starting point by room name or browse by market.")
+          ? (market ? "Pick the room closest to what the customer needs." : "Search by room name, or pick a room type to see ready-made designs.")
           : market
-          ? (showTemplateStart ? "Start with a pre-built template for a familiar setup, or describe the customer's environment for a custom design." : "Choose the closest room type to get questions and choices for that space.")
-          : "Search for a room type or browse by market. You can also start with a blank design."}</p>
+          ? (showTemplateStart ? "Start with a ready-made room, or describe a different space." : "Pick the closest room type to get questions and choices for that space.")
+          : "Search for a room type, or pick a room type below."}</p>
       </div>
 
       {!market ? (
@@ -169,11 +169,11 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
                 aria-expanded={showTemplateBrowser}
                 aria-controls={showTemplateBrowser ? "discovery-template-browser" : undefined}
                 onClick={() => setShowTemplateBrowser((current) => !current)}>
-                {showTemplateBrowser ? "Hide room templates" : "Browse room templates"}
+                {showTemplateBrowser ? "Hide templates" : "Browse templates"}
               </button>
             </> : templateFirst ? <>{marketSearch}{startBlank}</> : <>
               {startBlank}
-              <span className="wm-discovery-market-entry__or">or find a room type</span>
+              <span className="wm-discovery-market-entry__or">or pick a room type</span>
               {marketSearch}
             </>}
           </div>
@@ -191,16 +191,16 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
       ) : (
         <>
           <button type="button" className="wm-discovery-market-entry__back" onClick={() => { setDesigningCustom(false); setDescribingOther(false); setOtherDescription(""); setQuery(""); onMarketChange(""); }}>
-            <ArrowLeft size={16} aria-hidden="true" /> Change market
+            <ArrowLeft size={16} aria-hidden="true" /> Back to room types
           </button>
           {showTemplateStart && (
             <div className="wm-discovery-market-entry__paths">
-              <h3>Start from a pre-built room design</h3>
+              <h3>Start with a ready-made room</h3>
               <p>{matchingTemplates.length
-                ? "Review a market-relevant template and adapt its equipment schedule, or describe a different environment for a custom design."
-                : "There is no pre-built design for this market yet. Describe the environment and Wingman will guide the design."}</p>
+                ? "Open a room like this one, then change its equipment list for the customer. Or describe a different space."
+                : "There is no ready-made room for this market yet. Describe the space and Wingman will guide the design."}</p>
               {templateCards}
-              <button type="button" className="wm-discovery-market-entry__custom" onClick={() => setDesigningCustom(true)}>Describe this environment for a custom design <ArrowRight size={17} aria-hidden="true" /></button>
+              <button type="button" className="wm-discovery-market-entry__custom" onClick={() => setDesigningCustom(true)}>Describe a room that is not listed <ArrowRight size={17} aria-hidden="true" /></button>
             </div>
           )}
           {showEnvironments && <div className="wm-discovery-market-entry__grid">
@@ -209,7 +209,7 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
               <button type="button" className="wm-discovery-market-entry__photo"
                 onClick={() => setDescribingOther(true)}>
                 <img src={photoForDiscoveryMarket("other")} alt="" loading="lazy" />
-                <strong>Another environment / not sure</strong>
+                <strong>Another room, or not sure</strong>
                 <ArrowRight size={17} aria-hidden="true" />
                 <span>Continue with the customer's own description.</span>
               </button>
@@ -227,7 +227,7 @@ export function DiscoveryMarketEntry({ allowTemplates = true, prioritizeEnvironm
             </form>
           )}
           {prioritizeEnvironments && allowTemplates && templateCards && <details className="wm-discovery-market-entry__paths">
-            <summary>Browse pre-built room designs</summary>
+            <summary>Browse ready-made rooms</summary>
             {templateCards}
           </details>}
         </>

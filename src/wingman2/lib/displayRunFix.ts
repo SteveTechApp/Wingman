@@ -1,5 +1,6 @@
 import type { StoredProductSelection, StoredProject } from "../features/projects";
 import {
+  DISPLAY_RECEIVER_NOTE_LABEL,
   displayRunSpanPlan,
   HDBT_DISPLAY_RECEIVERS,
   HDBT_MID_SPAN_REPEATER,
@@ -8,7 +9,6 @@ import {
 } from "./hdbtDisplayReceiver";
 import { displayRunRecord } from "./displayRunRecord";
 import type { TemplateBomRow } from "./roomTemplates";
-import { DISPLAY_RECEIVER_NOTE_LABEL } from "./templateReviewDesignNotes";
 
 /** The seam the extender set sits on, so the row says where it goes. */
 function seamText(plan: DisplayRunSpanPlan): string {

@@ -103,17 +103,18 @@ view. Record what the room needs to do, then use the brief to select a design.
 
 In Simplified view, a new room starts with two clear entry paths:
 
-- **Start from a template** opens the template picker. Search by room or
-  purpose, or browse by market to preview the closest room template. The
-  preview shows what the template covers, what to confirm with the customer,
-  and example connections. **Answer room questions** starts the room interview
-  from that design. **Use this template** opens its equipment schedule in the
+- **Choose a room template** opens the template picker. Search by room or
+  purpose, or browse by room type to preview the closest room template. The
+  preview shows what the template covers, what to ask the customer to confirm,
+  and an example setup. **Answer room questions** starts the room interview
+  from that design. **Open equipment list** opens its equipment schedule in the
   template workspace, ready to adapt.
-- **Start with the guided wizard** opens a blank room interview. Answer short
-  questions about what the room must do; Wingman builds the design and
-  recommendations as you go.
+- **Answer room questions** goes straight to a blank room interview. Answer
+  short questions about what the room must do; Wingman builds the design and
+  recommendations as you go. The short questions and the guided interview use
+  the same plain question titles, short prompts and everyday option labels.
 
-Select **See recommended setup** when the room is ready to review, then
+Select **See recommended products** when the room is ready to review, then
 **Build AV proposal draft**. Site and technical checks carry forward for
 confirmation before issue. From Home, select the project marked **Open
 proposal draft** to reopen it.
@@ -125,19 +126,23 @@ do, what devices and feeds must connect, what people see and hear, how they
 operate the room, and what the installation needs. Choose an answer or **Skip
 for now**. An unknown answer, such as **Not sure yet** or **Not yet
 confirmed**, records a fact to confirm. **Why we ask** explains a question.
-**Save room brief** saves the project. **Review room brief** shows the answers
-and lets you edit any of them; **See room recommendations** starts the product
-match for this room. **More room questions** opens the full question set when
-you need more detail.
+**Save answers** saves the project. **Check your answers** shows the answers
+and lets you edit any of them; **See recommended products** starts the product
+match for this room. **See all room questions** opens the full question set
+when you need more detail.
 
-In Expert view, **Virtual Site Survey** opens the full room survey directly,
-grouped into eleven sections: room brief, site and construction, sources,
-displays and outputs, video routing, audio, conferencing and USB, control,
-locations and cabling, equipment schedule, and review and validation. Select
-**Room builder** to develop the layout with the room summary alongside. Inside
-Room builder you can switch between **Room builder** and **Detailed questions**,
-or expand **Voice capture options** to start the **Voice interview**: Wingman
-reads each question aloud and captures spoken answers, with the spoken language
+In Expert view, **Virtual Site Survey** opens the full room survey directly.
+Start with **Room context**. Then follow the ten numbered survey sections:
+Site conditions, Sources & inputs, Displays & viewing, Calls & capture, Audio,
+Signal paths & infrastructure, Control & operation, Equipment schedule,
+Verification & handover, and Review & validation. Each section header states
+its step and what it covers. **Site conditions** runs in a clear order:
+**People and spaces**, **Room dimensions and seating**, **Room and site
+conditions**, then the **Site survey** status and notes. Select
+**Build the room** to develop the layout with the room summary alongside. Inside
+Build the room you can switch between **Build the room** and **All room questions**,
+or expand **Voice capture options** to open **Answer by voice**: Wingman reads
+each question aloud and captures spoken answers, with the spoken language
 chosen up front.
 
 Each question records the answer that asked for it, so the rep can explain and

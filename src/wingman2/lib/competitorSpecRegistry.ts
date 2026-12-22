@@ -16,6 +16,7 @@
  */
 
 import type { CompareDecisionProfile, CompareSpecFacts } from "./competitorCompareDecision";
+import type { CompareTransportClass } from "./competitorMatchDecisionLedger";
 import {
   buildCompetitorDecisionEvidence,
   normalizeCompetitorSku,
@@ -28,9 +29,9 @@ import { normaliseProductTechnology } from "./technologyNormalizer";
 import { isAudioOnlyExtender, isAudioOnlyResolution, isAudioOnlyTechnology } from "./compareSpecShared";
 import {
   CATALOG_VIDEO_PORT,
-  catalogDomain,
   catalogEntryIsAudioOnly,
-  catalogRole,
+  classifyCompetitorProduct,
+  competitorFingerprintIdentity,
   countCatalogPorts,
   type CatalogEntry,
 } from "./competitorCatalogDomain";
@@ -49,6 +50,7 @@ export type ResolvedCompetitorProfile = CompareDecisionProfile & {
   source: "fingerprint" | "family-rule" | "typed-text" | "user-saved";
   datasheetUrl?: string;
   technology?: ProductTechnologyProfile;
+  transportClass?: CompareTransportClass;
 };
 
 export type Fingerprint = {
@@ -68,6 +70,7 @@ export type Fingerprint = {
   specs?: CompareSpecFacts;
   datasheetUrl?: string;
   technology?: ProductTechnologyProfile;
+  transportClass?: CompareTransportClass;
   approvalStatus?: "approved" | "review" | "draft" | "needs-evidence";
   sourceTier?: string;
 };
@@ -145,7 +148,7 @@ function ioFromKey(key: string): { inputs: number; outputs: number } | null {
 const ROLE_DOMAIN_RULES: Array<{ role: RegExp; domains: CompetitorTechnologyClass[] }> = [
   { role: /matrix/i, domains: ["MATRIX", "VIDEO_WALL", "HDBASET"] },
   { role: /encoder|decoder|transceiver/i, domains: ["AVOIP"] },
-  { role: /transmitter|receiver/i, domains: ["AVOIP", "HDBASET", "USB_EXTENSION", "WIRELESS_PRESENTATION"] },
+  { role: /transmitter|receiver/i, domains: ["AVOIP", "HDBASET", "USB_EXTENSION", "WIRELESS_PRESENTATION", "PRESENTATION"] },
   { role: /wireless/i, domains: ["WIRELESS_PRESENTATION"] },
   { role: /presentation/i, domains: ["PRESENTATION", "WIRELESS_PRESENTATION"] },
   { role: /controller/i, domains: ["CONTROL", "AVOIP"] },
@@ -695,11 +698,13 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
   const brand = String(entry.brand ?? "").trim();
   if (!sku || !brand) return null;
 
-  const domain = catalogDomain(entry);
+  const classification = classifyCompetitorProduct(entry);
+  const identity = competitorFingerprintIdentity(entry);
+  const domain = classification.domain;
   if (!domain) return null; // skip accessories / unmapped categories
 
   const audioOnly = catalogEntryIsAudioOnly(entry);
-  const role = catalogRole(entry, domain);
+  const role = classification.displayRole;
 
   // Matrix dimensions describe independent routes. Endpoint connectors describe
   // different directions or copies of the same stream, so read the typed ports.
@@ -798,6 +803,7 @@ function catalogEntryToFingerprint(entry: CatalogEntry): Fingerprint | null {
     features: Object.keys(features).length ? features : undefined,
     specs: Object.keys(specs).length ? specs : undefined,
     datasheetUrl: entry.sourceUrl,
+    transportClass: identity.transportClass,
     approvalStatus: entry.approvalStatus,
     sourceTier: entry.sourceTier,
   };
@@ -1057,6 +1063,7 @@ export function resolveCompetitorSpecProfile(
     confidencePenalty: hasVerifiedFingerprint || hasVerifiedSourceProduct ? 0 : familyLevelInput ? Math.max(evidence.confidencePenalty, 12) : evidence.confidencePenalty,
     source: userSavedProduct ? "user-saved" : hasVerifiedFingerprint ? "fingerprint" : evidence.tier === "family-rule" || familyLevelInput ? "family-rule" : "typed-text",
     datasheetUrl: fingerprint?.datasheetUrl || catalogFingerprint?.datasheetUrl || sourceProduct?.sourceUrl,
+    transportClass: fingerprint?.transportClass,
     sourceLabel: sourceProduct ? `${sourceProduct.sourceName}: ${sourceProduct.sourceCollection}` : undefined,
   };
 }

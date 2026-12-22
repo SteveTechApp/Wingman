@@ -74,7 +74,7 @@ describe("essential capture", () => {
     expect(laptop).not.toBeVisible();
     fireEvent.click(screen.getByText("Other devices and feeds"));
     fireEvent.click(laptop);
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
     fireEvent.click(screen.getByRole("button", { name: "What connects" }));
     expect(screen.getByRole("button", { name: /Laptops people bring/ })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
@@ -82,7 +82,7 @@ describe("essential capture", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Calls & streaming" }));
     expect(screen.getByRole("heading", { name: "Does the site need to capture any sound or video?" })).toBeVisible();
-    expect(screen.getByText("Video conferencing")).not.toBeVisible();
+    expect(screen.getByText("Video calls in this room")).not.toBeVisible();
     expect(screen.getByTestId("discovery-brief-question-uc-purpose").querySelector('[data-answer-value="unknown-uc"]')).toBeVisible();
   });
 
@@ -93,7 +93,7 @@ describe("essential capture", () => {
     render(<DiscoveryEssentialCapture roomGuide={guide} questions={questions} answers={answers} notes={{}}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
     expect(screen.getByRole("button", { name: /HDMI cable/ })).toBeVisible();
-    const mst = screen.getByText("USB-C MST");
+    const mst = screen.getByText("USB-C for two screens");
     expect(mst).not.toBeVisible();
     fireEvent.click(screen.getByText("Other laptop connections"));
     expect(mst).toBeVisible();
@@ -106,7 +106,7 @@ describe("essential capture", () => {
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
     const inputs = screen.getByRole("group", { name: "What will send picture or sound into the room?" });
     expect(within(inputs).queryByText("Streaming feed from the room")).toBeNull();
-    const outgoing = screen.getByRole("group", { name: "Recorded feeds going out of the room" });
+    const outgoing = screen.getByRole("group", { name: "Video leaving this room" });
     expect(within(outgoing).getByRole("button", { name: "Streaming feed from the room" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Skip for now" })).toBeVisible();
   });
@@ -132,9 +132,9 @@ describe("essential capture", () => {
     fireEvent.click(feed.querySelector('[data-answer-value="stream-presentation"]')!);
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByTestId("discovery-brief-question-stream-audience")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
     fireEvent.click(screen.getByText(/Calls & streaming \(\d+ open\)/));
-    fireEvent.click(screen.getByText(/Room & site \(\d+ open\)/));
+    fireEvent.click(screen.getByText(/Room details \(\d+ open\)/));
     expect(screen.queryByRole("button", { name: /Edit .*camera/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Edit .*video over the network/i })).toBeNull();
   });
@@ -142,7 +142,7 @@ describe("essential capture", () => {
     render(<DiscoveryEssentialCapture questions={baseDiscoveryQuestions.filter(question => question.id === "opportunity")} answers={{}} notes={{}}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
       onContinue={vi.fn()} onDetails={vi.fn()} savePending />);
-    expect(screen.getByRole("button", { name: "Save room brief" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save answers" })).toBeDisabled();
   });
 
   it("asks one question at a time and keeps unknown answers open", () => {
@@ -165,8 +165,8 @@ describe("essential capture", () => {
     fireEvent.click(screen.getByTestId("discovery-brief-question-sources").querySelector('[data-answer-value="one-source"]')!);
     expect(onChanged).toHaveBeenCalledWith("sources");
     expect(screen.queryByLabelText(/Confirmed with/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
-    fireEvent.click(screen.getByRole("button", { name: "See room recommendations" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
+    fireEvent.click(screen.getByRole("button", { name: "See recommended products" }));
     expect(onContinue).toHaveBeenCalledOnce();
   });
 
@@ -191,7 +191,7 @@ describe("essential capture", () => {
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByTestId("discovery-brief-question-displays")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    fireEvent.click(screen.getByRole("button", { name: "I can only estimate the source count" }));
+    fireEvent.click(screen.getByTestId("discovery-brief-question-source-device-workflows").querySelector('[data-answer-value="unknown-source-devices"]')!);
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByTestId("discovery-brief-question-sources")).toBeVisible();
   });
@@ -228,8 +228,8 @@ describe("essential capture", () => {
       onContinue={vi.fn()} onDetails={vi.fn()} />);
     expect(screen.getByTestId("discovery-brief-question-source-device-workflows")).toBeVisible();
     expect(screen.queryByTestId("discovery-brief-question-scale")).toBeNull();
-    expect(screen.getByText(/Starting coverage is one viewing area/)).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Change coverage" }));
+    expect(screen.getByText(/This room covers one viewing area/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
     expect(screen.getByTestId("discovery-brief-question-scale")).toBeVisible();
   });
 
@@ -251,14 +251,14 @@ describe("essential capture", () => {
       fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
     }
     expect(screen.getByTestId("discovery-brief-question-displays")).toBeVisible();
-    fireEvent.change(screen.getByRole("spinbutton", { name: "Exact number of video feeds" }), { target: { value: "6" } });
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Exact number of separate pictures" }), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply quantity" }));
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     const routing = screen.getByTestId("discovery-brief-question-display-behaviour");
-    expect(within(routing).getByRole("button", { name: /Different content by display or zone/ })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    expect(within(routing).getByRole("button", { name: /Different pictures on different screens or areas/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
     fireEvent.click(screen.getByText(/What people see \(\d+ open\)/));
-    expect(screen.getByText("6 video feeds")).toBeVisible();
+    expect(screen.getByText("6 separate pictures")).toBeVisible();
     expect(screen.queryByRole("button", { name: /Edit .*repeater/i })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "What people see" }));
     if (screen.queryByTestId("discovery-brief-question-display-roles")) {
@@ -280,7 +280,7 @@ describe("essential capture", () => {
       onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "What people see" }));
     fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
-    expect(screen.getByRole("button", { name: "Two large flat panel displays" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Two large screens" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByText("Planned video feeds: 5–6.")).toBeVisible();
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
@@ -309,9 +309,9 @@ describe("essential capture", () => {
       fireEvent.click(screen.getByTestId("discovery-simple-next"));
     }
     expect(screen.getByTestId("discovery-brief-question-video-wall-purpose")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
     fireEvent.click(screen.getByText(/What people see \(\d+ open\)/));
-    expect(screen.getByText(/Main projector · LED video wall — 2 upstream feeds · Total video feeds: 11/)).toBeVisible();
+    expect(screen.getByText(/Main projector · LED video wall — 2 upstream feeds · Total separate pictures: 11/)).toBeVisible();
   });
 
   it("shows inferred lecture-theatre capacity as an estimate and leaves dimensions open", () => {
@@ -350,13 +350,13 @@ it("walks mixed equipment, livestreaming and existing AV through the same room b
   }
 
   expect(screen.getByRole("heading", { name: "What will people use this room for?" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "See room recommendations" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "See recommended products" })).toBeNull();
   choose("opportunity", "meeting-room");
   fireEvent.click(screen.getByRole("button", { name: "What connects" }));
   choose("source-device-workflows", "room-pc-uc-source");
   choose("source-device-workflows", "user-laptops");
-  fireEvent.click(screen.getByText("Device details (optional)"));
-  fireEvent.change(screen.getByLabelText("Device names, equipment to keep and connections"), {
+  fireEvent.click(screen.getByText("Device names and notes (optional)"));
+  fireEvent.change(screen.getByLabelText("Device names, equipment to keep, and cables"), {
     target: { value: "Keep the rack PC. Visitors connect laptops at the table." },
   });
   fireEvent.click(screen.getByTestId("discovery-simple-next"));
@@ -371,7 +371,7 @@ it("walks mixed equipment, livestreaming and existing AV through the same room b
   fireEvent.click(screen.getByRole("button", { name: "Sound & acoustics" }));
   choose("audio", "display-audio");
 
-  fireEvent.click(screen.getByRole("button", { name: "Room & site" }));
+  fireEvent.click(screen.getByRole("button", { name: "Room details" }));
   choose("locations-connections", "source-position-table");
   fireEvent.click(screen.getByText("Record devices and cable routes (optional)"));
   expect(screen.getByRole("button", { name: "Add cable route" })).toBeVisible();
@@ -380,17 +380,17 @@ it("walks mixed equipment, livestreaming and existing AV through the same room b
   fireEvent.change(screen.getByLabelText("Existing AV and sound system"), { target: { value: "Keep the front display." } });
   choose("site-survey", "site-visit-needed");
 
-  fireEvent.click(screen.getByRole("button", { name: "Review" }));
-  expect(screen.getByRole("heading", { name: "Review the room brief" })).toHaveFocus();
-  fireEvent.click(screen.getByText(/Room & site \(\d+ open\)/));
-  const survey = screen.getByText("What do we already know about the site?").closest("li")!;
+  fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
+  expect(screen.getByRole("heading", { name: "Check your answers" })).toHaveFocus();
+  fireEvent.click(screen.getByText(/Room details \(\d+ open\)/));
+  const survey = screen.getByText("Who will check the room and site details?").closest("li")!;
   expect(within(survey).getByText("To confirm")).toBeVisible();
   expect(within(survey).getByText("Existing AV: Keep the front display.")).toBeVisible();
   expect(screen.getByText("Table to the front wall, approximately 15 m.")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Edit What do we already know about the site?" }));
+  fireEvent.click(screen.getByRole("button", { name: "Edit Who will check the room and site details?" }));
   expect(screen.getByLabelText("Existing AV and sound system")).toHaveValue("Keep the front display.");
-  fireEvent.click(screen.getByRole("button", { name: "Review" }));
-  fireEvent.click(screen.getByRole("button", { name: "See room recommendations" }));
+  fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
+  fireEvent.click(screen.getByRole("button", { name: "See recommended products" }));
   expect(onContinue).toHaveBeenCalledOnce();
 });
 

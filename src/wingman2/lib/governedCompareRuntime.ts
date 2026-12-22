@@ -1,5 +1,6 @@
 import {
   findApprovedCompetitorMatchDecision,
+  isApprovedCompetitorDecision,
   type CompareDecisionType,
   type CompetitorMatchDecision,
   type CompetitorMatchDecisionLedger,
@@ -20,7 +21,10 @@ export function resolveApprovedGovernedDecision(
 export function governedDecisionSuppressesCandidates(
   decision: CompetitorMatchDecision | null,
 ): boolean {
-  return decision?.decisionType === "no-suitable-match";
+  return (
+    isApprovedCompetitorDecision(decision) &&
+    decision?.decisionType === "no-suitable-match"
+  );
 }
 
 export function applyGovernedCandidateOrder<T>(
@@ -28,7 +32,7 @@ export function applyGovernedCandidateOrder<T>(
   decision: CompetitorMatchDecision | null,
   getSku: (candidate: T) => string,
 ): T[] {
-  if (!decision) return [...candidates];
+  if (!decision || !isApprovedCompetitorDecision(decision)) return [...candidates];
   if (governedDecisionSuppressesCandidates(decision)) return [];
 
   const targetSku = String(decision.wyrestormSku ?? "")
@@ -51,6 +55,23 @@ export function applyGovernedCandidateOrder<T>(
   ];
 }
 
+export function governedDecisionTypeBaseLabel(
+  decisionType: CompareDecisionType,
+): string {
+  switch (decisionType) {
+    case "confirmed-equivalent":
+      return "Confirmed equivalent";
+    case "closest-technical-match":
+      return "Closest technical match";
+    case "architecture-alternative":
+      return "Architecture alternative";
+    case "review-required":
+      return "Technical review required";
+    case "no-suitable-match":
+      return "No suitable match";
+  }
+}
+
 export function governedDecisionTypeLabel(
   decisionType: CompareDecisionType,
 ): string {
@@ -71,5 +92,19 @@ export function governedDecisionTypeLabel(
 export function governedDecisionLabel(
   decision: CompetitorMatchDecision,
 ): string {
-  return governedDecisionTypeLabel(decision.decisionType);
+  if (isApprovedCompetitorDecision(decision)) {
+    return governedDecisionTypeLabel(decision.decisionType);
+  }
+  const base = governedDecisionTypeBaseLabel(decision.decisionType);
+  if (decision.decisionType === "confirmed-equivalent") {
+    return "Equivalent pending admin confirmation";
+  }
+  if (decision.reviewStatus === "pending-review") {
+    return decision.decisionType === "review-required"
+      ? base
+      : `${base} - pending review`;
+  }
+  if (decision.reviewStatus === "draft") return `${base} - draft`;
+  if (decision.reviewStatus === "rejected") return `${base} - rejected`;
+  return `${base} - not approved`;
 }

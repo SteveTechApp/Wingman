@@ -2523,7 +2523,8 @@ const ROUTES = [
   {
     method: "GET",
     path: "/api/governance/competitor-decisions/queue",
-    handler: (req, res, url, { sendJson }) => handleCompetitorDecisionQueueGet(req, res, url, { sendJson }),
+    handler: (req, res, url, { sendJson }) =>
+      handleCompetitorDecisionQueueGet(req, res, url, { sendJson, requireWingmanPermission }),
   },
   {
     method: "GET",

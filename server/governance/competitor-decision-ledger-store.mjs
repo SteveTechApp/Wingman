@@ -52,6 +52,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { COMPETITOR_DECISION_LEDGER_FILE } from "../catalog/files.mjs";
 import { readAllSupabaseRows } from "../supabase-pagination.mjs";
+import {
+  isApprovedDecision,
+  normalizeDecisionApproval,
+  normalizeLedgerApprovals,
+} from "./competitor-decision-policy.mjs";
 
 function text(value) {
   return String(value ?? "").trim();
@@ -323,7 +328,8 @@ export function mergeLedgers(local, remote) {
   const remoteDecisions = Array.isArray(remote?.decisions) ? remote.decisions : [];
   const byKey = new Map();
 
-  const add = (decision) => {
+  const add = (rawDecision) => {
+    const decision = normalizeDecisionApproval(rawDecision);
     const key = identityKey(decision);
     if (!key) return;
     const existing = byKey.get(key);
@@ -365,8 +371,10 @@ export function mergeLedgers(local, remote) {
  * outcome never depends on which side was passed first, so two machines
  * holding differently-ordered or differently-shaped inputs still converge.
  */
-function pickWinner(a, b) {
-  const approvedRank = (decision) => (decision?.reviewStatus === "approved" ? 1 : 0);
+function pickWinner(rawA, rawB) {
+  const a = normalizeDecisionApproval(rawA);
+  const b = normalizeDecisionApproval(rawB);
+  const approvedRank = (decision) => (isApprovedDecision(decision) ? 1 : 0);
   if (approvedRank(a) !== approvedRank(b)) {
     return approvedRank(a) > approvedRank(b) ? a : b;
   }
@@ -392,7 +400,7 @@ export async function readCommittedLedgerFile(filePath = COMPETITOR_DECISION_LED
 
 /** Write the committed JSON file (the drift gate reads exactly this file). */
 export async function writeCommittedLedgerFile(ledger, filePath = COMPETITOR_DECISION_LEDGER_FILE) {
-  await writeJsonFile(filePath, ledger);
+  await writeJsonFile(filePath, normalizeLedgerApprovals(ledger));
 }
 
 /**
@@ -401,7 +409,8 @@ export async function writeCommittedLedgerFile(ledger, filePath = COMPETITOR_DEC
  * merged state, so cross-machine approvals are visible without a manual sync.
  */
 export async function readLedgerForApi(filePath = COMPETITOR_DECISION_LEDGER_FILE) {
-  const local = await readCommittedLedgerFile(filePath);
+  const rawLocal = await readCommittedLedgerFile(filePath);
+  const local = normalizeLedgerApprovals(rawLocal);
   if (!ledgerSyncEnabled()) {
     return { ledger: local, mode: "file-db", warnings: [] };
   }
@@ -466,7 +475,7 @@ export async function syncCompetitorDecisionLedger({ push = true } = {}) {
   let mode;
   if (remote.decisions.length === 0) {
     // Empty remote mirror - the committed JSON seeds Supabase.
-    merged = local;
+    merged = normalizeLedgerApprovals(local);
     mode = "seeded";
   } else {
     merged = mergeLedgers(local ?? { version: 1, decisions: [] }, remote);

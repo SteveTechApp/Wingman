@@ -39,7 +39,7 @@ import {
   type ProposalWizardDraft,
 } from "../lib/proposalWizard";
 import type { SalesReadinessPackage } from "../lib/salesReadiness";
-import { ApprovalStatusBadge } from "../pages/ApprovalQueuePage";
+import { ApprovalStatusBadge } from "./ApprovalStatusBadge";
 import { DesignProposalReview } from "./DesignProposalReview";
 import { DisplayRunSpanFix } from "./DisplayRunSpanFix";
 import { DependencyScopeFixes } from "./DependencyScopeFixes";

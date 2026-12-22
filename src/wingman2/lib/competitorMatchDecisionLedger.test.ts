@@ -102,22 +102,83 @@ describe("competitorMatchDecisionLedger", () => {
     expect(errors).toContain("Confirmed equivalents require supporting evidence.");
   });
 
-  it("stores and retrieves an approved competitor decision", () => {
+  it("stores a browser-local decision as pending review, never approved", () => {
     const storage = new MemoryStorage();
-    const ledger = saveCompetitorMatchDecision(storage, baseDecision());
+    const ledger = saveCompetitorMatchDecision(
+      storage,
+      baseDecision({
+        decisionType: "closest-technical-match",
+        reviewStatus: "approved",
+      }),
+    );
 
     expect(ledger.decisions).toHaveLength(1);
+    expect(ledger.decisions[0].reviewStatus).toBe("pending-review");
+    expect(ledger.decisions[0].reviewedAt).toBeNull();
     expect(storage.getItem(COMPETITOR_MATCH_DECISION_STORAGE_KEY)).toBeTruthy();
 
     const reloaded = readCompetitorMatchDecisionLedger(storage);
-    const approved = findApprovedCompetitorMatchDecision(
-      reloaded,
-      "blustream",
-      "ip250uhd-tx",
+    expect(reloaded.decisions[0].reviewStatus).toBe("pending-review");
+    expect(
+      findApprovedCompetitorMatchDecision(
+        reloaded,
+        "blustream",
+        "ip250uhd-tx",
+      ),
+    ).toBeNull();
+  });
+
+  it("sanitizes legacy browser-local approved rows when reading", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      COMPETITOR_MATCH_DECISION_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        updatedAt: "2026-07-11T08:00:00.000Z",
+        decisions: [baseDecision({ decisionType: "closest-technical-match" })],
+      }),
     );
 
-    expect(approved?.wyrestormSku).toBe("NHD-500-TX");
-    expect(approved?.decisionType).toBe("confirmed-equivalent");
+    const reloaded = readCompetitorMatchDecisionLedger(storage);
+
+    expect(reloaded.decisions[0].reviewStatus).toBe("pending-review");
+    expect(reloaded.decisions[0].reviewedAt).toBeNull();
+    expect(
+      findApprovedCompetitorMatchDecision(
+        reloaded,
+        "blustream",
+        "ip250uhd-tx",
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects browser-local confirmed-equivalent claims", () => {
+    const storage = new MemoryStorage();
+
+    expect(() => saveCompetitorMatchDecision(storage, baseDecision())).toThrow(
+      /server approval/i,
+    );
+  });
+
+  it("downgrades legacy browser-local confirmed-equivalent claims to pending closest matches", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      COMPETITOR_MATCH_DECISION_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        updatedAt: "2026-07-11T08:00:00.000Z",
+        decisions: [baseDecision({ reviewStatus: "approved" })],
+      }),
+    );
+
+    const reloaded = readCompetitorMatchDecisionLedger(storage);
+    const row = reloaded.decisions[0];
+
+    expect(row.reviewStatus).toBe("pending-review");
+    expect(row.reviewedAt).toBeNull();
+    expect(row.decisionType).toBe("closest-technical-match");
+    expect(row.reviewedOverride).toBeNull();
+    expect(validateCompetitorMatchDecision({ ...row, reviewedOverride: undefined })).toEqual([]);
   });
 
   it("supports an explicit no-match decision without a WyreStorm SKU", () => {
@@ -134,6 +195,19 @@ describe("competitorMatchDecisionLedger", () => {
 
     expect(ledger.decisions[0].decisionType).toBe("no-suitable-match");
     expect(ledger.decisions[0].wyrestormSku).toBeNull();
+    expect(ledger.decisions[0].reviewStatus).toBe("pending-review");
+  });
+
+  it("rejects a row that is both approved and review-required", () => {
+    const decision = baseDecision({
+      decisionType: "review-required",
+      wyrestormSku: null,
+      reviewStatus: "approved",
+    });
+
+    expect(validateCompetitorMatchDecision(decision)).toContain(
+      "A review-required decision cannot be approved.",
+    );
   });
 
   it("rejects a transmitter decision that is saved as a no-match with a WyreStorm SKU", () => {

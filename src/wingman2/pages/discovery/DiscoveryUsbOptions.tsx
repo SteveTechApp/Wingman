@@ -40,25 +40,25 @@ export function DiscoveryUsbOptions({ options, answer, onSelect, typicalUses }: 
   return (
     <div className="grid gap-3">
       {visibleHosts.length > 0 && <>
-        <strong>Who uses the room devices?</strong>
-        {renderGroup("Who uses the room devices?", visibleHosts)}
+        <strong>Which computer uses the room camera and microphone?</strong>
+        {renderGroup("Which computer uses the room camera and microphone?", visibleHosts)}
       </>}
       {visibleUses.length > 0 && <>
         <strong>How do people control a computer?</strong>
         {renderGroup("How do people control a computer?", visibleUses)}
       </>}
-      {renderGroup("USB scope", ["no-usb", "unknown-usb"])}
+      {renderGroup("Does this room use USB?", ["no-usb", "unknown-usb"])}
       {options.some(option => otherUses.includes(option.value)) && (
         <details className="wm-essential-site-details" open={otherUses.some(value => selected.includes(value))}>
-          <summary>Other USB uses</summary>
-          {renderGroup("Other USB uses", otherUses)}
+          <summary>Other USB devices</summary>
+          {renderGroup("Other USB devices", otherUses)}
         </details>
       )}
       {options.some(option => connectionValues.includes(option.value)) && (
         <details className="wm-essential-site-details" open={showConnectionDetails}>
-          <summary>USB speed and cable distance (optional)</summary>
-          <p>Select what you know. Different devices can need different USB speeds.</p>
-          {renderGroup("USB speed and cable distance", connectionValues)}
+          <summary>USB speed and cable length (optional)</summary>
+          <p>Choose what you know. Some devices need a faster USB connection.</p>
+          {renderGroup("USB speed and cable length", connectionValues)}
         </details>
       )}
     </div>

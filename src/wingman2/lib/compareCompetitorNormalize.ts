@@ -24,7 +24,7 @@ import {
   uniq,
 } from "./compareSpecShared";
 import type { Citation, SpecSheet } from "./compareSpecShared";
-import { classifyCatalogCategory, roleFromText } from "./compareRoleClassification";
+import { classifyCompetitorProduct } from "./competitorCatalogDomain";
 import {
   detectProprietaryHdbasetLikeTransport,
   isDocumentedHdbasetNativeTransport,
@@ -99,35 +99,15 @@ export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
   const category = text(entry.category);
   const technology = text(entry.technology);
   const subcategory = text(entry.subcategory);
-  const roleText = text(entry.role);
   const summary = text(entry.summary);
   const specs = (entry.specs ?? {}) as Record<string, unknown>;
   const video = (entry.video ?? (specs.video as Record<string, unknown>) ?? {}) as Record<string, unknown>;
   const specVideo = (specs.video ?? {}) as Record<string, unknown>;
 
-  // The curated category is the governed product-purpose field. Capability
-  // prose can mention NDI, HDBaseT, a matrix, a paired receiver, or a control
-  // processor without changing what the product itself is. Unknown category
-  // labels fail closed to UNKNOWN instead of being inferred from summary text.
-  const { specClass, controlCategoryScope } = classifyCatalogCategory(category);
-  // Product identity must come from structured identity fields. Descriptive
-  // prose routinely mentions the *other* endpoint ("pairs with a receiver")
-  // and previously let that incidental word turn a TX-only product into a
-  // complete extender kit. Use prose only when the catalogue has no usable
-  // role/SKU/name evidence at all.
-  const identityText = [
-    roleText,
-    text(entry.sku),
-    text(entry.name),
-    subcategory,
-  ].join(" ");
-  const identityRole = roleFromText(identityText);
-  let role = identityRole !== "unknown" ? identityRole : roleFromText(summary);
-  // An adapter or endpoint can mention the cameras it connects in prose; that
-  // does not make the adapter itself a camera endpoint.
-  if (identityRole === "unknown" && role === "camera" && /\b(?:adapter|endpoint)\b/i.test(identityText)) {
-    role = "unknown";
-  }
+  // Product purpose, class and role come from the shared classification model
+  // the Compare page fingerprint and decision ledger also consume. Unknown
+  // category labels still fail closed to UNKNOWN.
+  const { specClass, specRole: role, controlCategoryScope } = classifyCompetitorProduct(entry);
   const networkSpeed = text(specs.networkSpeed);
   const rawTransport = transportFrom(specClass, [
     text(entry.transport),

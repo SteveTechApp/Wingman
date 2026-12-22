@@ -3,6 +3,8 @@ import { ChevronDown, ListChecks } from "lucide-react";
 import { hasFocusedAnswer } from "./DiscoveryInputQuestion";
 import { getOptionLabel } from "./discoveryAnswerUtils";
 import { translateInterviewQuestion, type InterviewLangId } from "./discoveryGuidedInterviewI18n";
+import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
+import { plainDiscoveryQuestion, plainQuestionShortLabel } from "./discoveryPlainLanguage";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
 
 type Props = {
@@ -18,6 +20,7 @@ type Props = {
   confirmed: Record<string, boolean>;
   onConfirmedChange?: (value: Record<string, boolean> | ((previous: Record<string, boolean>) => Record<string, boolean>)) => void;
   toggleConfirmed: (questionId: string) => void;
+  roomGuide?: DiscoveryRoomGuide;
 };
 
 export function DiscoveryGuidedTrail({
@@ -33,6 +36,7 @@ export function DiscoveryGuidedTrail({
   confirmed,
   onConfirmedChange,
   toggleConfirmed,
+  roomGuide,
 }: Props) {
   return (
           <section className="wm-guided-panel wm-guided-trail">
@@ -44,7 +48,7 @@ export function DiscoveryGuidedTrail({
             >
               <span>
                 <ListChecks />
-                Notes captured so far ({answeredCount})
+                Answers so far ({answeredCount})
               </span>
               <ChevronDown
                 className={trailOpen ? "wm-guided-trail-chevron is-open" : "wm-guided-trail-chevron"}
@@ -58,7 +62,7 @@ export function DiscoveryGuidedTrail({
                     Boolean(notes[question.id]?.trim()),
                 ).length === 0 ? (
                   <p className="wm-guided-trail-empty">
-                    No notes yet — answer the first question to get started.
+                    No answers yet. Answer the first question to begin.
                   </p>
                 ) : (
                   <ul className="wm-guided-trail-list">
@@ -69,16 +73,17 @@ export function DiscoveryGuidedTrail({
                           Boolean(notes[question.id]?.trim()),
                       )
                       .map((question) => {
-                        const localized = translateInterviewQuestion(question, activeInterviewLang);
-                        const localizedDiffers = localized.question !== question.question;
+                        const plainQuestion = plainDiscoveryQuestion(question, roomGuide);
+                        const localized = translateInterviewQuestion(plainQuestion, activeInterviewLang);
+                        const localizedDiffers = localized.question !== plainQuestion.question;
                         return (
                           <li key={question.id} className="wm-guided-trail-row">
                             <div className="wm-guided-trail-copy">
                               <p>
-                                <strong>{question.shortLabel}</strong>
+                                <strong>{plainQuestionShortLabel(question)}</strong>
                                 <span>
                                   {hasFocusedAnswer(answers, question.id)
-                                    ? getOptionLabel(question, answers[question.id], application)
+                                    ? getOptionLabel(plainQuestion, answers[question.id], application)
                                     : "Note only"}
                                   {notes[question.id]?.trim()
                                     ? ` — ${notes[question.id].trim()}`
@@ -87,7 +92,7 @@ export function DiscoveryGuidedTrail({
                               </p>
                               {localizedDiffers && (
                                 <p lang={activeSpeechLang} className="wm-guided-stem">
-                                  {question.question} — {localized.question}
+                                  {plainQuestion.question} — {localized.question}
                                 </p>
                               )}
                             </div>

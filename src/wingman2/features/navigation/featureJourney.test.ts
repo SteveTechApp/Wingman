@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { routeCatalogByKey, type WingmanRouteKey } from "../../app/routeCatalog";
 import { featureJourneyActions, featureJourneyRouteKeys } from "./featureJourney";
+import { FEATURE_JOURNEY_ROUTE_KEYS } from "../../lib/featureJourneyRoutes";
 
 /**
  * The routes where the strip's word for a destination is not the name the page
@@ -50,6 +51,10 @@ const labelsInto = (routeKey: WingmanRouteKey) =>
     .map((action) => action.label);
 
 describe("feature journey", () => {
+  it("keeps the lightweight route list aligned with the action table", () => {
+    expect([...FEATURE_JOURNEY_ROUTE_KEYS].sort()).toEqual([...featureJourneyRouteKeys].sort());
+  });
+
   it("provides useful actions without linking a route to itself", () => {
     for (const routeKey of featureJourneyRouteKeys) {
       const actions = featureJourneyActions(routeKey);

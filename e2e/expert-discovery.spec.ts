@@ -40,7 +40,7 @@ test("Expert opens a venue survey by context and saves a mixed display schedule"
   await expect(question("video-wall-purpose")).toBeVisible();
   await expect(question("display-behaviour")).toBeVisible();
   await openSection(/Site conditions/);
-  await question("site-survey").getByRole("spinbutton", { name: "Length (m)" }).fill("12");
+  await survey.getByRole("spinbutton", { name: "Length (m)" }).fill("12");
   await survey.getByRole("button", { name: "Save room brief" }).click();
   await expect(survey.getByText(/Room brief saved to your project/)).toBeVisible();
   await page.reload();
@@ -139,7 +139,7 @@ test("Expert Discovery carries the agreed acceptance requirements into Proposal 
   await openSection(/Site conditions/);
   const siteStatus = option("site-survey", "site-visit-needed");
   await siteStatus.click();
-  await question("site-survey").getByRole("spinbutton", { name: "Length (m)" }).fill("8");
+  await survey.getByRole("spinbutton", { name: "Length (m)" }).fill("8");
   await expect(siteStatus).toHaveAttribute("aria-pressed", "true");
 
   await openSection(/Verification & handover/);

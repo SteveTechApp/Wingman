@@ -386,10 +386,13 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   });
   const fastRoom = useTemplateEntry && !entryHandoff && !editQuestionId && !editingMarketContext
     ? purposeFirstRoom(answers) : undefined;
-  const minimalEntry = Boolean(fastRoom || startEntry);
+  // A fresh rep who picked "Answer room questions" skips the market picker and
+  // lands straight on short questions. There is no second start choice to make.
+  const guidedStartEntry = newSimplifiedRoom && roomStartChoice === "guided";
+  const minimalEntry = Boolean(fastRoom || startEntry || guidedStartEntry);
   const namedQuestionOnScreen =
     Boolean(editQuestionId) && modeQuestions.some((question) => question.id === editQuestionId);
-  const showMarketContext = !expertSurvey && (editingMarketContext || newSimplifiedRoom || (
+  const showMarketContext = !expertSurvey && !guidedStartEntry && (editingMarketContext || newSimplifiedRoom || (
     ((isGuided && interviewRequested) || isTemplateAuthoring) && !environmentId && !namedQuestionOnScreen &&
     (Boolean(marketId) || !selectedApplication)
   ));
@@ -1016,7 +1019,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
             existingDiscoveryPortalTarget,
           )
         : null}
-      {!expertSurvey && !minimalEntry && <DiscoverySessionHero title={isTemplateAuthoring ? "Custom room template" : builderActive ? "Room builder" : isGuided ? SIMPLIFIED_DISCOVERY_LABEL : "Expert survey"} pace={discoveryPace} clientName={clientName} siteName={siteName} completionPercent={completionPercent} answeredCount={answeredCount} questionCount={modeQuestions.length} />}
+      {!expertSurvey && !minimalEntry && <DiscoverySessionHero title={isTemplateAuthoring ? "Custom room template" : builderActive ? "Build the room" : isGuided ? SIMPLIFIED_DISCOVERY_LABEL : "Expert survey"} pace={discoveryPace} clientName={clientName} siteName={siteName} completionPercent={completionPercent} answeredCount={answeredCount} questionCount={modeQuestions.length} />}
 
       {!isGuided && !isTemplateAuthoring && !expertSurvey && (
         <div className="wm-discovery-tool-row">
@@ -1038,7 +1041,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       )}
 
       {isGuided && !isTemplateAuthoring && !minimalEntry && clientDetails}
-      {isGuided && detailedCapture && !interviewActive && !showMarketContext && !isTemplateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { setDetailedCapture(false); setActiveIndex(0); }}>Return to essential details</button>}
+      {isGuided && detailedCapture && !interviewActive && !showMarketContext && !isTemplateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { setDetailedCapture(false); setActiveIndex(0); }}>Back to short questions</button>}
 
       {roomBuilder && !isGuided && !isTemplateAuthoring && !showMarketContext && !expertSurvey && (
         <DiscoveryCaptureModeSwitch

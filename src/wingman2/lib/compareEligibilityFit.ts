@@ -13,6 +13,7 @@ import { extractCandidateMatrixSize, extractMatrixSizeFromText, numberFromValue 
 import { normalise, skuKey } from "./compareEligibilityText";
 import { detectProprietaryHdbasetLikeTransport } from "./compareTransportSimilarity";
 import { hasExplicitMultiviewEvidence } from "./compareSpecShared";
+import { classifyCompetitorProduct, type CatalogEntry } from "./competitorCatalogDomain";
 import {
   SUPPORT_ONLY_LEAD_BLOCKER,
   type CompareEligibilityResult,
@@ -316,6 +317,47 @@ export function matrixFitPenalty(competitorText: string, sku: string, text: stri
   }
 
   return penalty;
+}
+
+type MatrixFitCandidateSheet = {
+  sku: string;
+  name: string;
+  summary: string;
+  routedIn: number | null;
+  routedOut: number | null;
+};
+
+/**
+ * A matrix-capable multiviewer promoted from the MULTIVIEW lane into MATRIX
+ * keeps its video-wall requirement during ranking. Return the same matrix-fit
+ * scorer the Compare page uses, or null when shared classification does not
+ * identify the row as that promoted product shape.
+ */
+export function promotedMatrixMultiviewerFit(
+  entry: unknown,
+): ((candidate: unknown, sheet: MatrixFitCandidateSheet) => number) | null {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
+  if (!classifyCompetitorProduct(entry as CatalogEntry).promotedMatrixMultiviewer) return null;
+  const record = entry as LooseRecord;
+  const read = (value: unknown) => String(value ?? "").trim();
+  const features = Array.isArray(record.features) ? record.features.map(read).join(" ") : "";
+  const routedIn = numberFromValue(record.routedInputCount ?? record.matrixInputs);
+  const routedOut = numberFromValue(record.routedOutputCount ?? record.matrixOutputs);
+  const competitorText = [
+    read(record.name),
+    read(record.summary),
+    read(record.category),
+    read(record.subcategory),
+    features,
+    routedIn != null && routedOut != null ? `${routedIn}x${routedOut}` : "",
+  ].filter(Boolean).join(" ");
+  return (candidate, sheet) =>
+    matrixFitPenalty(
+      competitorText,
+      read(sheet.sku),
+      `${read(sheet.name)} ${read(sheet.summary)} ${read(sheet.sku)}`,
+      { ...(candidate as LooseRecord), routedInputCount: sheet.routedIn, routedOutputCount: sheet.routedOut },
+    );
 }
 
 type ExtenderReachFormat = "4K HDR" | "4K" | "1080p";

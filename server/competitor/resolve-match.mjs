@@ -12,6 +12,7 @@ import {
   WYRESTORM_SKU_MASTER_FILE,
 } from "../catalog/files.mjs";
 import { readLedgerForApi } from "../governance/competitor-decision-ledger-store.mjs";
+import { isApprovedDecision } from "../governance/competitor-decision-policy.mjs";
 import {
   audioOnlySortRank,
   isAudioOnlyCompetitorProfile,
@@ -1166,6 +1167,72 @@ function buildRankedCandidate(competitorProfile, candidate, page, competitorLook
   };
 }
 
+function buildApprovedDecisionRankedCandidate({
+  approvedDecision,
+  competitorProfile,
+  wyrestormRows,
+  competitorLookupMode,
+}) {
+  const targetSku = tidy(approvedDecision?.wyrestormSku);
+  if (!targetSku) return null;
+  const row = (Array.isArray(wyrestormRows) ? wyrestormRows : []).find(
+    (item) => tidy(pickSku(item)).toUpperCase() === targetSku.toUpperCase(),
+  );
+  const candidate = row
+    ? buildCandidateFromCatalog(row)
+    : {
+        sku: targetSku,
+        name: targetSku,
+        blob: targetSku,
+        comparisonDomain: "UNKNOWN",
+        comparisonUseCase: "UNKNOWN",
+        hdbtGeneration: "UNKNOWN",
+        deviceClass: "UNKNOWN",
+        transport: "",
+        role: "Unknown",
+        category: "Unknown",
+        video: {},
+        ports: {},
+        features: {},
+        audioOnly: false,
+      };
+  const page = {
+    ok: false,
+    sku: candidate.sku,
+    url: buildWyreStormProductUrl(candidate.sku),
+    error: "Resolved from approved decision ledger.",
+  };
+  const ranked = buildRankedCandidate(
+    competitorProfile,
+    candidate,
+    page,
+    competitorLookupMode,
+  );
+  const decisionType = tidy(approvedDecision?.decisionType) || "closest-technical-match";
+  const confirmed = decisionType === "confirmed-equivalent";
+  const summary = `Approved decision ledger target: ${decisionType}.`;
+
+  return {
+    ...ranked,
+    match_score: Math.max(ranked.match_score ?? 0, confirmed ? 100 : 95),
+    confidence_score: Math.max(ranked.confidence_score ?? 0, confirmed ? 100 : 95),
+    confidence: "High",
+    match_type: confirmed
+      ? "DIRECT MATCH"
+      : decisionType === "architecture-alternative"
+        ? "ALTERNATIVE"
+        : "CLOSE MATCH",
+    summary,
+    readiness: {
+      ...(ranked.readiness || {}),
+      status: confirmed ? "ready" : "review",
+      summary,
+      reviewRequired: !confirmed,
+      blockers: [],
+    },
+  };
+}
+
 function coveragePercent(total, matched) {
   if (total <= 0) return 0;
   return Math.round((matched / total) * 100);
@@ -1827,6 +1894,44 @@ function buildBlobFromCompetitorIntelligence(record) {
   return parts.filter(Boolean).join(" ");
 }
 
+async function loadApprovedDecision(manufacturer, model) {
+  const brandKey = normalise(manufacturer);
+  const skuKey = normalise(model);
+  if (!brandKey || !skuKey) return null;
+  try {
+    const { ledger } = await readLedgerForApi(COMPETITOR_DECISION_LEDGER_FILE);
+    const decisions = Array.isArray(ledger?.decisions) ? ledger.decisions : [];
+    return (
+      decisions.find((decision) => {
+        if (!isApprovedDecision(decision)) return false;
+        if (normalise(decision?.competitorManufacturer) !== brandKey) return false;
+        if (normalise(decision?.competitorSku) !== skuKey) return false;
+        return true;
+      }) || null
+    );
+  } catch {
+    // Ledger read failure is non-fatal — fall through to live lookup
+    return null;
+  }
+}
+
+function buildDecisionLedgerIntelligenceRecord(approvedDecision) {
+  return {
+    brand: tidy(approvedDecision?.competitorManufacturer),
+    sku: tidy(approvedDecision?.competitorSku),
+    name: tidy(approvedDecision?.competitorSku),
+    status: "approved",
+    vendorType: "competitor",
+    source: "decision-ledger",
+    approvedBy: approvedDecision?.reviewer || "unknown",
+    approvedAt: approvedDecision?.reviewedAt || approvedDecision?.updatedAt,
+    decisionType: approvedDecision?.decisionType || "closest-technical-match",
+    wyrestormSku: tidy(approvedDecision?.wyrestormSku) || null,
+    _approvedDecision: approvedDecision || null,
+    _fromDecisionLedger: true,
+  };
+}
+
 async function loadCompetitorIntelligenceRecord(manufacturer, model) {
   const db = await readJsonFile(PRODUCT_INTELLIGENCE_DB_FILE, null);
   const operationalRecords = Array.isArray(db?.records) ? db.records : [];
@@ -1839,7 +1944,8 @@ async function loadCompetitorIntelligenceRecord(manufacturer, model) {
   const brandKey = normalise(manufacturer);
   const skuKey = normalise(model);
 
-  // Check file-based intelligence store first
+  // Check file-based intelligence store first. An approved ledger row still
+  // governs the WyreStorm target even when rich competitor facts exist.
   if (records.length > 0) {
     const exact = records.find((record) => {
       if (!isApprovedCompetitorIntelligenceRecord(record)) return false;
@@ -1847,40 +1953,18 @@ async function loadCompetitorIntelligenceRecord(manufacturer, model) {
       if (normalise(record?.sku) !== skuKey) return false;
       return true;
     });
-    if (exact) return exact;
+    if (exact) {
+      if (exact._fromDecisionLedger) return exact;
+      const approvedDecision = await loadApprovedDecision(manufacturer, model);
+      return approvedDecision ? { ...exact, _approvedDecision: approvedDecision } : exact;
+    }
   }
 
   // Fallback: check the Supabase-synced decision ledger for approved decisions
   // This enables cross-machine visibility — an approval made on machine A
   // is visible to machine B via the ledger's Supabase mirror.
-  try {
-    const { ledger } = await readLedgerForApi(COMPETITOR_DECISION_LEDGER_FILE);
-    const decisions = Array.isArray(ledger?.decisions) ? ledger.decisions : [];
-    const approvedDecision = decisions.find((decision) => {
-      if (decision.reviewStatus !== "approved") return false;
-      if (normalise(decision?.competitorManufacturer) !== brandKey) return false;
-      if (normalise(decision?.competitorSku) !== skuKey) return false;
-      return true;
-    });
-    if (approvedDecision) {
-      // Convert the decision ledger entry into a shape compatible with
-      // the intelligence record interface so downstream code works unchanged.
-      return {
-        brand: approvedDecision.recommendedWyrestormManufacturer || approvedDecision.competitorManufacturer,
-        sku: approvedDecision.recommendedWyrestormSku || "",
-        name: approvedDecision.recommendedWyrestormSku || approvedDecision.competitorSku,
-        status: "approved",
-        vendorType: "competitor",
-        source: "decision-ledger",
-        approvedBy: approvedDecision.reviewer || "unknown",
-        approvedAt: approvedDecision.reviewedAt || approvedDecision.updatedAt,
-        decisionType: approvedDecision.decisionType || "review-required",
-        _fromDecisionLedger: true,
-      };
-    }
-  } catch {
-    // Ledger read failure is non-fatal — fall through to live lookup
-  }
+  const approvedDecision = await loadApprovedDecision(manufacturer, model);
+  if (approvedDecision) return buildDecisionLedgerIntelligenceRecord(approvedDecision);
 
   return null;
 }
@@ -2121,6 +2205,7 @@ export async function resolveCompetitorMatch(payload) {
   let competitorLookupMode = "live";
   let decisionLedgerSource = null;
 
+  const approvedDecision = storedCompetitorRecord?._approvedDecision ?? null;
   if (storedCompetitorRecord) {
     competitorProfile = buildCompetitorProfileFromIntelligenceRecord(storedCompetitorRecord);
     competitorResolvedUrl = firstSourceUrl(storedCompetitorRecord);
@@ -2129,14 +2214,16 @@ export async function resolveCompetitorMatch(payload) {
       : competitorResolvedUrl
         ? [competitorResolvedUrl]
         : [];
-    // Detect whether this came from the decision ledger (Supabase-backed)
-    // vs the file-based intelligence store
-    if (storedCompetitorRecord._fromDecisionLedger) {
+    // Detect whether the approved decision ledger governs this lookup.
+    if (storedCompetitorRecord._fromDecisionLedger || approvedDecision) {
       competitorLookupMode = "decision-ledger-approved";
       decisionLedgerSource = {
-        approvedBy: storedCompetitorRecord.approvedBy,
-        approvedAt: storedCompetitorRecord.approvedAt,
-        decisionType: storedCompetitorRecord.decisionType,
+        approvedBy: approvedDecision?.reviewer || storedCompetitorRecord.approvedBy,
+        approvedAt:
+          approvedDecision?.reviewedAt ||
+          approvedDecision?.updatedAt ||
+          storedCompetitorRecord.approvedAt,
+        decisionType: approvedDecision?.decisionType || storedCompetitorRecord.decisionType,
       };
     } else {
       competitorLookupMode = "stored-intelligence";
@@ -2168,7 +2255,13 @@ export async function resolveCompetitorMatch(payload) {
   }
 
   const wyrestormRows = await getWyreStormCatalog();
-  const shortlist = shortlistWyreStormCandidates(competitorProfile, wyrestormRows, 5);
+  const approvedNoMatch = approvedDecision?.decisionType === "no-suitable-match";
+  const approvedTargetSku =
+    approvedDecision && !approvedNoMatch ? tidy(approvedDecision.wyrestormSku) : "";
+  const shortlist =
+    approvedNoMatch || approvedTargetSku
+      ? []
+      : shortlistWyreStormCandidates(competitorProfile, wyrestormRows, 5);
 
   const ranked = [];
   for (const candidate of shortlist) {
@@ -2188,6 +2281,16 @@ export async function resolveCompetitorMatch(payload) {
       page,
       competitorLookupMode,
     ));
+  }
+
+  if (approvedTargetSku) {
+    const approvedCandidate = buildApprovedDecisionRankedCandidate({
+      approvedDecision,
+      competitorProfile,
+      wyrestormRows,
+      competitorLookupMode,
+    });
+    if (approvedCandidate) ranked.push(approvedCandidate);
   }
 
   const competitorAudioOnly =
@@ -2231,7 +2334,7 @@ export async function resolveCompetitorMatch(payload) {
     },
     best_match: best,
     alternatives,
-    shortlist_count: shortlist.length,
+    shortlist_count: Math.max(shortlist.length, ranked.length),
     resolved_competitor_url: competitorResolvedUrl,
     compare_quality: best?.quality || null,
     compare_readiness: best?.readiness || null,
@@ -2261,6 +2364,8 @@ export const compareInternals = {
   domainFromStructuredCategory,
   roleFromStructuredCategory,
   isApprovedCompetitorIntelligenceRecord,
+  buildDecisionLedgerIntelligenceRecord,
+  buildApprovedDecisionRankedCandidate,
   buildCandidateFromCatalog,
   shortlistWyreStormCandidates,
   buildRankedCandidate,

@@ -13,12 +13,17 @@ import { HDBASET_PAIR_REPLACEMENT } from "../../lib/compareVerdictPipeline";
 import { type ScoredCandidate } from "../../features/compare";
 import {
   COMPARE_DECISION_TYPES,
+  isApprovedCompetitorDecision,
   saveCompetitorMatchDecision,
   type CompareDecisionType,
   type CompetitorMatchDecision,
 } from "../../lib/competitorMatchDecisionLedger";
 import { overrideCompetitorDecision } from "../../api/wingmanApi";
-import { governedDecisionLabel, governedDecisionTypeLabel } from "../../lib/governedCompareRuntime";
+import {
+  governedDecisionLabel,
+  governedDecisionTypeBaseLabel,
+  governedDecisionTypeLabel,
+} from "../../lib/governedCompareRuntime";
 import type { CompareCoreFact, CompetitorProfile, CompetitorSummary } from "./compareTypes";
 import { buildCoreComparisonFacts, buildWyrestormSummary } from "./compareComparisonFacts";
 import {
@@ -37,6 +42,25 @@ import {
 import { compareReportedStatus, compareReportedStatusMeta } from "./compareReportedStatus";
 import { CompareReportedStatusRail } from "./compareSearchCards";
 import { productEvidenceStatus } from "../../lib/productEvidenceFreshness";
+
+export function confirmedEquivalentEvidenceReady(
+  candidate: ScoredCandidate | null,
+): boolean {
+  if (!candidate) return false;
+  if (
+    candidate.verdict !== "GOOD MATCH" ||
+    candidate.blockers.length > 0 ||
+    candidate.unknowns.length > 0 ||
+    !candidate.necessaryCoverage
+  ) {
+    return false;
+  }
+  if (candidate.necessaryCoverage.failed > 0) return false;
+  if (candidate.necessaryCoverage.unknown > 0) return false;
+  if (candidate.necessaryCoverage.confirmed !== candidate.necessaryCoverage.total) return false;
+  if (candidate.solutionType !== "direct-equivalent") return false;
+  return true;
+}
 
 export type PrimaryBattleCardSide = "competitor" | "wyrestorm";
 
@@ -295,7 +319,7 @@ export function GovernedDecisionPanel({
   const showOverrideControls =
     canManageOverride &&
     isServerLedgerDecision &&
-    existingDecision?.reviewStatus === "approved";
+    isApprovedCompetitorDecision(existingDecision);
 
   function overrideReviewReady(): boolean {
     if (!reviewer.trim()) {
@@ -331,7 +355,7 @@ export function GovernedDecisionPanel({
   }
 
   async function saveReviewedOverride(): Promise<void> {
-    if (!existingDecision || existingDecision.reviewStatus !== "approved") return;
+    if (!existingDecision || !isApprovedCompetitorDecision(existingDecision)) return;
     if (!overrideReviewReady()) return;
 
     const reason = overrideReason.trim();
@@ -344,11 +368,7 @@ export function GovernedDecisionPanel({
       decisionType === "no-suitable-match"
         ? null
         : overrideSku.trim().toUpperCase() || null;
-    if (
-      decisionType !== "no-suitable-match" &&
-      decisionType !== "review-required" &&
-      !wyrestormSku
-    ) {
+    if (decisionType !== "no-suitable-match" && !wyrestormSku) {
       setMessage("Enter the WyreStorm SKU for this override decision type.");
       return;
     }
@@ -383,43 +403,19 @@ export function GovernedDecisionPanel({
     );
   }
 
-  function saveDecision(
-    decisionType: CompareDecisionType,
-    reviewStatus: "approved" | "pending-review" = "approved",
-  ): void {
+  function saveDecision(decisionType: CompareDecisionType): void {
     if (typeof window === "undefined") return;
 
+    if (decisionType === "confirmed-equivalent") {
+      setMessage(
+        confirmedEquivalentEvidenceReady(candidate)
+          ? "Confirmed equivalents require server approval from the admin review queue in Data Manager."
+          : "Confirmed equivalent is only available when every necessary requirement is evidenced, no blockers or unknowns remain, and the result is a direct equivalent.",
+      );
+      return;
+    }
+
     const reviewerName = reviewer.trim();
-    const requiresApprovedReviewer = reviewStatus === "approved";
-
-    if (requiresApprovedReviewer && !reviewerName) {
-      setMessage("Enter the reviewer name before approving this decision.");
-      return;
-    }
-
-    if (
-      decisionType === "confirmed-equivalent" &&
-      (!candidate ||
-        candidate.verdict !== "GOOD MATCH" ||
-        candidate.blockers.length > 0 ||
-        candidate.unknowns.length > 0 ||
-        !candidate.necessaryCoverage ||
-        candidate.necessaryCoverage.failed > 0 ||
-        candidate.necessaryCoverage.unknown > 0 ||
-        candidate.necessaryCoverage.confirmed !== candidate.necessaryCoverage.total ||
-        candidate.solutionType !== "direct-equivalent")
-    ) {
-      setMessage("Confirmed equivalent is only available when every necessary requirement is evidenced, no blockers or unknowns remain, and the result is a direct equivalent.");
-      return;
-    }
-
-    if (
-      decisionType === "confirmed-equivalent" &&
-      !isGovernedEvidenceUrl(evidenceUrl.trim())
-    ) {
-      setMessage("Add a valid manufacturer or datasheet source URL before confirming equivalence.");
-      return;
-    }
 
     if (
       decisionType !== "no-suitable-match" &&
@@ -464,9 +460,9 @@ export function GovernedDecisionPanel({
       },
       wyrestormSku,
       decisionType,
-      reviewStatus,
+      reviewStatus: "pending-review",
       reviewer: reviewerName || null,
-      reviewedAt: reviewStatus === "approved" ? now : null,
+      reviewedAt: null,
       matchedPoints: candidate?.matched ?? [],
       importantDifferences: uniqueText([
         ...(candidate?.mismatches ?? []),
@@ -481,7 +477,7 @@ export function GovernedDecisionPanel({
               sourceUrl,
               sourceType: "manufacturer",
               checkedAt: now,
-              note: "Reviewed from the Compare decision desk.",
+              note: "Local review submission from Compare; awaiting workspace admin approval.",
             },
           ]
         : [],
@@ -491,37 +487,33 @@ export function GovernedDecisionPanel({
 
     saveCompetitorMatchDecision(window.localStorage, governedDecision);
     setMessage(
-      reviewStatus === "pending-review"
-        ? "Saved as review required. It will not override heuristic matching until approved."
-        : `${governedDecisionLabel(governedDecision)} saved as review evidence. Live matching will continue to use current product data.`,
+      "Saved locally as a pending review note. It does not govern automatic matching or enter the server review queue; a workspace admin must record the approval in Data Manager.",
     );
     onSaved();
   }
 
-  const equivalentAllowed =
-    Boolean(candidate) &&
-    candidate?.verdict === "GOOD MATCH" &&
-    candidate.blockers.length === 0;
+  const hasApprovedDecision = isApprovedCompetitorDecision(existingDecision);
+  const confirmedEquivalentEvidence = confirmedEquivalentEvidenceReady(candidate);
 
   return (
     <section className="compare-native-card wm-ui-section wm-ui-card" data-wingman-governed-decision>
       <div className="compare-native-section-title wm-ui-title">
         <h3 className="wm-ui-title">Governed match decision</h3>
         <p className="wm-ui-copy">
-          A reviewed decision overrides automatic ranking for this manufacturer and SKU.
+          Approved server decisions override automatic ranking for this manufacturer and SKU. Browser-local entries are review notes stored only in this browser; workspace admins approve decisions in the server review queue in Data Manager.
         </p>
       </div>
 
       {existingDecision ? (
         <p className={`wm-ui-copy compare-governed-status compare-governed-status--${compareDecisionTone(existingDecision.decisionType)}`}>
           <span className="compare-decision-icon" aria-hidden="true">{compareDecisionIcon(existingDecision.decisionType)}</span>
-          <strong>Current decision:</strong> {governedDecisionLabel(existingDecision)}
+          <strong>{hasApprovedDecision ? "Current decision:" : "Local review note:"}</strong> {governedDecisionLabel(existingDecision)}
           {existingDecision.wyrestormSku ? ` - ${existingDecision.wyrestormSku}` : ""}
           {existingDecision.reviewer ? ` | Reviewer: ${existingDecision.reviewer}` : ""}
         </p>
       ) : (
         <p className="wm-ui-copy">
-          No approved decision is stored yet. Automatic results remain advisory until reviewed.
+          No approved server decision is stored yet. Automatic results remain advisory until a workspace admin approves a decision in Data Manager.
         </p>
       )}
 
@@ -546,16 +538,23 @@ export function GovernedDecisionPanel({
         </label>
       </div>
 
+      <p className="wm-ui-copy">
+        These buttons save a browser-local pending review note. They do not approve a decision, enter the server review queue, or change live matching.
+      </p>
       <div className="compare-native-action-row wm-ui-action-row wm-ui-card">
         <button
           type="button"
           className={`compare-native-secondary-action wm-ui-button ${compareDecisionButtonClass("confirmed-equivalent", existingDecision)}`}
-          disabled={!equivalentAllowed}
-          onClick={() => saveDecision("confirmed-equivalent")}
-          aria-pressed={existingDecision?.decisionType === "confirmed-equivalent"}
+          disabled
+          title={
+            confirmedEquivalentEvidence
+              ? "Confirmed equivalents require server approval from the admin review queue in Data Manager."
+              : "Confirmed equivalent is only available when every necessary requirement is evidenced, no blockers or unknowns remain, and the result is a direct equivalent."
+          }
+          aria-pressed={hasApprovedDecision && existingDecision?.decisionType === "confirmed-equivalent"}
         >
           <span className="compare-decision-icon" aria-hidden="true">✓</span>
-          Confirm equivalent
+          Confirm equivalent (admin review)
         </button>
         <button
           type="button"
@@ -565,7 +564,7 @@ export function GovernedDecisionPanel({
           aria-pressed={existingDecision?.decisionType === "closest-technical-match"}
         >
           <span className="compare-decision-icon" aria-hidden="true">≈</span>
-          Approve closest match
+          Save closest match for review
         </button>
         <button
           type="button"
@@ -575,16 +574,16 @@ export function GovernedDecisionPanel({
           aria-pressed={existingDecision?.decisionType === "architecture-alternative"}
         >
           <span className="compare-decision-icon" aria-hidden="true">⇄</span>
-          Approve architecture alternative
+          Save architecture alternative for review
         </button>
         <button
           type="button"
           className={`compare-native-secondary-action wm-ui-button ${compareDecisionButtonClass("review-required", existingDecision)}`}
-          onClick={() => saveDecision("review-required", "pending-review")}
+          onClick={() => saveDecision("review-required")}
           aria-pressed={existingDecision?.decisionType === "review-required"}
         >
           <span className="compare-decision-icon" aria-hidden="true">!</span>
-          Mark review required
+          Flag review required
         </button>
         <button
           type="button"
@@ -593,7 +592,7 @@ export function GovernedDecisionPanel({
           aria-pressed={existingDecision?.decisionType === "no-suitable-match"}
         >
           <span className="compare-decision-icon" aria-hidden="true">×</span>
-          Reject: no suitable match
+          Save no-match for review
         </button>
       </div>
 
@@ -616,9 +615,9 @@ export function GovernedDecisionPanel({
                   if (next === "no-suitable-match") setOverrideSku("");
                 }}
               >
-                {COMPARE_DECISION_TYPES.map((decisionType) => (
+                {COMPARE_DECISION_TYPES.filter((decisionType) => decisionType !== "review-required").map((decisionType) => (
                   <option key={decisionType} value={decisionType}>
-                    {governedDecisionTypeLabel(decisionType)}
+                    {governedDecisionTypeBaseLabel(decisionType)}
                   </option>
                 ))}
               </select>
@@ -630,7 +629,7 @@ export function GovernedDecisionPanel({
                 value={overrideSku}
                 disabled={savingOverride || overrideDecisionType === "no-suitable-match"}
                 onChange={(event) => setOverrideSku(event.target.value)}
-                placeholder={overrideDecisionType === "review-required" ? "Optional for review required" : "e.g. SW-620-TX-W"}
+                placeholder="e.g. SW-620-TX-W"
               />
             </label>
             <label className="wm-field">
@@ -653,7 +652,7 @@ export function GovernedDecisionPanel({
             >
               {savingOverride ? "Saving override…" : "Save override"}
             </button>
-            {existingDecision.reviewedOverride ? (
+            {existingDecision?.reviewedOverride ? (
               <button
                 type="button"
                 className="compare-native-secondary-action wm-ui-button compare-decision-button compare-decision-button--neutral"

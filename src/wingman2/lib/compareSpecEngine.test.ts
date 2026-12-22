@@ -11,7 +11,8 @@ import {
   rankResolution,
   runSpecShowdown,
 } from "./compareSpecEngine";
-import { classifyCatalogCategory } from "./compareRoleClassification";
+import { classifyCatalogCategory, isPresentationRoomCoreMatrix } from "./compareRoleClassification";
+import { classifyCompetitorProduct } from "./competitorCatalogDomain";
 
 const PUBLIC_DIR = resolve(__dirname, "../../../public");
 
@@ -158,7 +159,17 @@ describe("normalizeCompetitor", () => {
       const category = String(raw.category ?? "").trim().toLowerCase();
       const expected = expectedByCategory[category];
       const actual = normalizeCompetitor(raw).specClass;
-      if (!expected || !expected.includes(actual)) {
+      const sharedClass = classifyCompetitorProduct(raw).specClass;
+      // Structured identity may refine two declared categories: a multi-output
+      // matrix multiviewer moves to MATRIX, and a UC wireless hub moves to
+      // WIRELESS_PRESENTATION. Both refinements come from the shared model.
+      const identityRefinement =
+        (category === "multiview processor" && actual === "MATRIX") ||
+        (category === "uc" && actual === "WIRELESS_PRESENTATION");
+      if (actual !== sharedClass) {
+        failures.push(`${String(raw.brand)} ${String(raw.sku)}: engine ${actual} != shared ${sharedClass}`);
+      }
+      if (!expected || (!expected.includes(actual) && !identityRefinement)) {
         failures.push(`${String(raw.brand)} ${String(raw.sku)}: category ${category}, normalized ${actual}`);
       }
     }
@@ -396,7 +407,15 @@ describe("runSpecShowdown", () => {
       const result = await runSpecShowdown(String(entry.brand ?? ""), String(entry.sku ?? ""));
       if (result.coverage !== "found") continue;
       for (const match of result.matches) {
-        if (!(compatible[competitor.specClass] ?? []).includes(match.sheet.specClass)) {
+        const compatibleLane = (compatible[competitor.specClass] ?? []).includes(match.sheet.specClass);
+        // A presentation competitor with a matrix endpoint role may use the
+        // dual-purpose Presentation / Room Core matrix through the shared rule.
+        // Matrices from other families stay outside this exception.
+        const presentationRoomCoreMatrix =
+          competitor.specClass === "PRESENTATION" &&
+          competitor.role === "matrix" &&
+          isPresentationRoomCoreMatrix(match.sheet);
+        if (!compatibleLane && !presentationRoomCoreMatrix) {
           violations.push(
             `${competitor.brand} ${competitor.sku} (${competitor.specClass}) -> `
             + `${match.sheet.sku} (${match.sheet.specClass})`,

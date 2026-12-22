@@ -234,6 +234,17 @@ export function reviewedOverrideErrors(decision: ReviewedOverrideSubject): strin
   return errors;
 }
 
+/** Only a server-recorded approval is approved; a review-required row never is. */
+export function isApprovedCompetitorDecision(
+  decision: Pick<CompetitorMatchDecision, "reviewStatus" | "decisionType"> | null | undefined,
+): boolean {
+  return Boolean(
+    decision &&
+      decision.reviewStatus === "approved" &&
+      decision.decisionType !== "review-required",
+  );
+}
+
 export function validateCompetitorMatchDecision(
   decision: CompetitorMatchDecision,
 ): string[] {
@@ -277,6 +288,13 @@ export function validateCompetitorMatchDecision(
   }
 
   errors.push(...reviewedOverrideErrors(decision));
+
+  if (
+    decision.reviewStatus === "approved" &&
+    decision.decisionType === "review-required"
+  ) {
+    errors.push("A review-required decision cannot be approved.");
+  }
 
   if (decision.decisionType === "confirmed-equivalent") {
     if (decision.reviewStatus !== "approved") {
@@ -352,6 +370,26 @@ export function normaliseCompetitorMatchDecision(
   };
 }
 
+/** Browser storage is never an approval authority. Legacy local "approved" rows become pending notes. */
+function sanitizeLocalLedger(
+  ledger: CompetitorMatchDecisionLedger,
+): CompetitorMatchDecisionLedger {
+  let changed = false;
+  const decisions = ledger.decisions.map((decision) => {
+    if (decision.reviewStatus !== "approved") return decision;
+    changed = true;
+    const downgradedEquivalent = decision.decisionType === "confirmed-equivalent";
+    return {
+      ...decision,
+      decisionType: downgradedEquivalent ? "closest-technical-match" : decision.decisionType,
+      reviewedOverride: downgradedEquivalent ? null : decision.reviewedOverride,
+      reviewStatus: "pending-review" as const,
+      reviewedAt: null,
+    };
+  });
+  return changed ? { ...ledger, decisions } : ledger;
+}
+
 export function readCompetitorMatchDecisionLedger(
   storage?: CompareDecisionStorage | null,
 ): CompetitorMatchDecisionLedger {
@@ -367,11 +405,11 @@ export function readCompetitorMatchDecisionLedger(
       return emptyCompetitorMatchDecisionLedger();
     }
 
-    return {
+    return sanitizeLocalLedger({
       version: 1,
       updatedAt: clean(parsed.updatedAt) || null,
       decisions: parsed.decisions,
-    };
+    });
   }
   catch {
     return emptyCompetitorMatchDecisionLedger();
@@ -382,7 +420,18 @@ export function saveCompetitorMatchDecision(
   storage: CompareDecisionStorage,
   decision: CompetitorMatchDecision,
 ): CompetitorMatchDecisionLedger {
-  const normalised = normaliseCompetitorMatchDecision(decision);
+  if (decision.decisionType === "confirmed-equivalent") {
+    throw new Error(
+      "Confirmed equivalents require server approval from the admin review queue.",
+    );
+  }
+
+  // Browser-local writes are review notes only: never store an approved row.
+  const localInput: CompetitorMatchDecision =
+    decision.reviewStatus === "approved"
+      ? { ...decision, reviewStatus: "pending-review", reviewedAt: null }
+      : decision;
+  const normalised = normaliseCompetitorMatchDecision(localInput);
   const errors = validateCompetitorMatchDecision(normalised);
 
   if (errors.length > 0) {
@@ -433,20 +482,24 @@ export function mergeApprovedLedgerDecisions(
   local: CompetitorMatchDecisionLedger,
   approved: CompetitorMatchDecision[],
 ): CompetitorMatchDecisionLedger {
-  if (approved.length === 0) return local;
+  const sanitizedLocal = sanitizeLocalLedger(local);
+  const validApproved = approved.filter((decision) =>
+    isApprovedCompetitorDecision(decision),
+  );
+  if (validApproved.length === 0) return sanitizedLocal;
 
   const approvedIdentities = new Set(
-    approved.map(makeCompetitorIdentity),
+    validApproved.map(makeCompetitorIdentity),
   );
 
-  const localDecisions = local.decisions.filter(
+  const localDecisions = sanitizedLocal.decisions.filter(
     (decision) => !approvedIdentities.has(makeCompetitorIdentity(decision)),
   );
 
   return {
     version: 1,
-    updatedAt: approved[0]?.updatedAt ?? local.updatedAt,
-    decisions: [...approved, ...localDecisions],
+    updatedAt: validApproved[0]?.updatedAt ?? sanitizedLocal.updatedAt,
+    decisions: [...validApproved, ...localDecisions],
   };
 }
 
@@ -461,7 +514,7 @@ export function findApprovedCompetitorMatchDecision(
   return (
     ledger.decisions.find(
       (decision) =>
-        decision.reviewStatus === "approved" &&
+        isApprovedCompetitorDecision(decision) &&
         clean(decision.competitorManufacturer).toLowerCase() ===
           normalisedManufacturer &&
         normaliseSku(decision.competitorSku) === normalisedCompetitorSku,

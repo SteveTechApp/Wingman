@@ -1,6 +1,13 @@
 import type { RoomTemplate, TemplateBomRow } from "./roomTemplates";
 
 /**
+ * The label the proposal writes the receiver reason under. The project record
+ * reads the note back by this label, so the two surfaces cannot name the same
+ * sentence differently.
+ */
+export const DISPLAY_RECEIVER_NOTE_LABEL = "Display receiver";
+
+/**
  * The two receivers a room template quotes for an HDBaseT display run, with the
  * run each is rated for. Distance is the one fact a survey measures, so it is
  * what chooses between them — but the parts differ on more than length, so the

@@ -7,6 +7,7 @@ import {
 } from "./competitorMatchDecisionLedger";
 import {
   applyGovernedCandidateOrder,
+  governedDecisionLabel,
   governedDecisionSuppressesCandidates,
   resolveApprovedGovernedDecision,
 } from "./governedCompareRuntime";
@@ -96,6 +97,24 @@ describe("governed Compare runtime", () => {
     ).toEqual([]);
   });
 
+  it("does not apply a pending-review decision at runtime", () => {
+    const pending = decision({
+      reviewStatus: "pending-review",
+      wyrestormSku: null,
+      decisionType: "no-suitable-match",
+    });
+    const candidates = [{ sku: "NHD-500-TX" }, { sku: "NHD-120-RX" }];
+
+    expect(governedDecisionSuppressesCandidates(pending)).toBe(false);
+    expect(
+      applyGovernedCandidateOrder(
+        candidates,
+        pending,
+        (candidate) => candidate.sku,
+      ).map((candidate) => candidate.sku),
+    ).toEqual(["NHD-500-TX", "NHD-120-RX"]);
+  });
+
   it("overlays server-approved decisions onto the local ledger by competitor identity", () => {
     const localApproved = decision({
       id: "local-approved",
@@ -133,12 +152,60 @@ describe("governed Compare runtime", () => {
     ).toEqual(serverApproved);
   });
 
-  it("leaves the local ledger untouched when there are no approved server decisions", () => {
+  it("leaves a pending local ledger untouched when there are no approved server decisions", () => {
     const local = ledger(
       decision({ reviewStatus: "pending-review", reviewer: null, reviewedAt: null }),
     );
 
     expect(mergeApprovedLedgerDecisions(local, [])).toBe(local);
+  });
+
+  it("demotes legacy browser-local approvals so they cannot govern live Compare", () => {
+    const local = ledger(
+      decision({ reviewStatus: "approved", reviewer: "Local reviewer" }),
+    );
+
+    const merged = mergeApprovedLedgerDecisions(local, []);
+
+    expect(merged.decisions[0].reviewStatus).toBe("pending-review");
+    expect(merged.decisions[0].reviewedAt).toBeNull();
+    expect(
+      resolveApprovedGovernedDecision(merged, "blustream", "ip250uhd-tx"),
+    ).toBeNull();
+    expect(governedDecisionLabel(merged.decisions[0])).toBe(
+      "Closest technical match - pending review",
+    );
+  });
+
+  it("ignores a server row that is both approved and review-required", () => {
+    const invalid = decision({
+      decisionType: "review-required",
+      wyrestormSku: null,
+      reviewStatus: "approved",
+    });
+    const candidates = [{ sku: "NHD-500-TX" }, { sku: "NHD-120-RX" }];
+
+    expect(governedDecisionSuppressesCandidates(invalid)).toBe(false);
+    expect(
+      applyGovernedCandidateOrder(candidates, invalid, (candidate) => candidate.sku).map(
+        (candidate) => candidate.sku,
+      ),
+    ).toEqual(["NHD-500-TX", "NHD-120-RX"]);
+    expect(mergeApprovedLedgerDecisions(ledger(), [invalid]).decisions).toEqual([]);
+    expect(governedDecisionLabel(invalid)).toBe(
+      "Technical review required - not approved",
+    );
+  });
+
+  it("does not label an unapproved equivalent claim as confirmed", () => {
+    expect(
+      governedDecisionLabel(
+        decision({
+          decisionType: "confirmed-equivalent",
+          reviewStatus: "pending-review",
+        }),
+      ),
+    ).toBe("Equivalent pending admin confirmation");
   });
 
   it("hard-blocks transmitter versus receiver direction", () => {

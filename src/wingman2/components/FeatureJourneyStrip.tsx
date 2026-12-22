@@ -1,19 +1,28 @@
-import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { lazy, Suspense, useState } from "react";
 import type { WingmanRouteKey } from "../app/routeCatalog";
-import { featureJourneyActions, type FeatureJourneyContext } from "../features/navigation";
+import type { FeatureJourneyContext } from "../features/navigation";
+import { hasFeatureJourneyRoute } from "../lib/featureJourneyRoutes";
+
+const FeatureJourneyActions = lazy(() =>
+  import("./FeatureJourneyActions").then((module) => ({ default: module.FeatureJourneyActions })),
+);
 
 export function FeatureJourneyStrip({ routeKey, context = {} }: { routeKey: WingmanRouteKey; context?: FeatureJourneyContext }) {
-  const actions = featureJourneyActions(routeKey, context);
-  if (!actions.length) return null;
+  const [opened, setOpened] = useState(false);
+  if (!hasFeatureJourneyRoute(routeKey)) return null;
 
-  return <details className="wm-feature-journey" aria-label="Useful next tools">
+  return <details
+    className="wm-feature-journey"
+    aria-label="Useful next tools"
+    onToggle={(event) => {
+      if (event.currentTarget.open) setOpened(true);
+    }}
+  >
     <summary>More tools</summary>
-    <div className="wm-feature-journey__actions">
-      {actions.map((action) => {
-        const isCallCoach = action.routeKey === "callCoach";
-        return <Link key={`${action.routeKey}-${action.label}`} to={action.to} className={`wm-feature-journey__action${isCallCoach ? " wm-feature-journey__action--compact" : ""}`}><span><strong>{action.label}</strong><small>{action.reason}</small></span><ArrowRight aria-hidden="true" /></Link>;
-      })}
-    </div>
+    {opened ? (
+      <Suspense fallback={null}>
+        <FeatureJourneyActions routeKey={routeKey} context={context} />
+      </Suspense>
+    ) : null}
   </details>;
 }

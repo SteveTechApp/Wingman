@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { isPresentationRoomCoreMatrix } from "./compareRoleClassification";
 import {
   findCompetitorCatalogEntry,
   loadWyrestormIndex,
@@ -106,6 +107,30 @@ describe("compare classification and role regressions", () => {
   it("ranks a 4K broadcast camera string such as P4K at 4K, not 1080p", async () => {
     const { top } = await topMatch("BirdDog", "P4K");
     expect(top.sheet.sku).toBe("CAM-420-PTZ");
+  });
+
+  it.each([
+    ["EL-42M-PIP", "MX-0804-EDC"],
+    ["EL-44M-VW", "MX-0404-SCL"],
+  ])("resolves matrix-capable multiviewer %s as a technical matrix match with lead %s", async (sku, target) => {
+    const { result, top } = await topMatch("CYP", sku);
+    expect(result.competitor.specClass).toBe("MATRIX");
+    expect(result.competitor.role).toBe("matrix");
+    expect(top.decision).toBe("closest-technical-match");
+    expect(top.sheet.sku).toBe(target);
+    expect(top.sheet.specClass).toBe("MATRIX");
+    expect(result.matches.every((match) => match.sheet.specClass === "MATRIX")).toBe(true);
+  });
+
+  it("resolves CYP OR-32USBC-4K22 to presentation room-core matrix MX-0402-MST-V2", async () => {
+    expect(isPresentationRoomCoreMatrix({ specClass: "MATRIX", role: "matrix", family: "Presentation / Room Core" })).toBe(true);
+    expect(isPresentationRoomCoreMatrix({ specClass: "MATRIX", role: "matrix", family: "HDMI Matrix" })).toBe(false);
+
+    const { result, top } = await topMatch("CYP", "OR-32USBC-4K22");
+    expect(top.sheet.sku).toBe("MX-0402-MST-V2");
+    expect(top.sheet.family).toMatch(/Presentation \/ Room Core/i);
+    expect(top.decision).toBe("closest-technical-match");
+    expect(result.matches.map((match) => match.sheet.sku)).toEqual(["MX-0402-MST-V2"]);
   });
 
   it("treats Dante AV-A as a network AV transport for a Dante multiviewer", () => {

@@ -32,7 +32,7 @@ async function resetAt(page: Page, path: string) {
 
 async function completeDiscovery(page: Page) {
   await resetAt(page, "/discovery");
-  await page.getByRole("button", { name: "Start with the guided wizard" }).click();
+  await page.getByRole("button", { name: "Answer room questions" }).click();
   const questions = page.getByTestId("discovery-essential-capture");
   const heading = questions.locator("h2[data-discovery-question-id]");
   await expect(heading).toBeVisible();
@@ -44,9 +44,9 @@ async function completeDiscovery(page: Page) {
     if (!(await next.isVisible())) break;
     await next.click();
   }
-  await questions.getByRole("button", { name: "Review room brief" }).click();
-  await expect(questions.getByRole("heading", { name: "Review the room brief" })).toBeVisible();
-  await questions.getByRole("button", { name: "See room recommendations" }).click();
+  await questions.getByRole("button", { name: "Check your answers", exact: true }).click();
+  await expect(questions.getByRole("heading", { name: "Check your answers" })).toBeVisible();
+  await questions.getByRole("button", { name: "See recommended products" }).click();
   await page.waitForURL("**/wingman/recommendations");
 }
 

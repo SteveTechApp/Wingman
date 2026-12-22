@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isBannedNetworkHdSku, mapCompetitorToNetworkHdAvoip } from "../lib/networkHdAvoipEquivalence";
 import { loadProductIntelligenceDetailRecords } from "../lib/productIntelligenceIndexCache";
 import {
@@ -20,27 +20,16 @@ import {
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { VerifyBeforeQuoteNote } from "../components/VerifyBeforeQuoteNote";
-import {
-  saveCompareRunToProject,
-  readProjectStore,
-  type StoredCompareRun,
-  saveProductSelectionToCurrentProject,
-  saveRecommendationEvidenceToProject,
-  setActiveProjectId,
-  type StoredProductSelection,
-} from "../features/projects";
+import type { StoredCompareRun, StoredProductSelection } from "../features/projects";
+import { readProjectSnapshot, subscribeProjectSnapshot } from "../lib/storeSnapshotReader";
 import { buildWyrestormCompareProfile } from "../lib/wyrestormCompareProfile";
 import { classifyCompetitorCompareDecision } from "../lib/competitorCompareDecision";
 import { isWyreStormSkuCompareLeadAllowed } from "../lib/wyrestormSkuBusinessStatus";
 import type { RigorousCompareResult, RigorousMatch } from "../lib/rigorousCompare";
 import { applyCompareEligibilityRanking } from "../lib/compareEligibilityEngine";
 import { audioOnlySortRank, isAudioOnlyCompetitorRecord, isAudioOnlyProductRecord } from "../lib/compareAudioOnly";
-import {
-  mergeApprovedLedgerDecisions,
-  readCompetitorMatchDecisionLedger,
-  type CompetitorMatchDecision,
-} from "../lib/competitorMatchDecisionLedger";
-import { governedDecisionLabel, resolveApprovedGovernedDecision } from "../lib/governedCompareRuntime";
+import { governedDecisionLabel, governedDecisionSuppressesCandidates } from "../lib/governedCompareRuntime";
+import { isApprovedCompetitorDecision } from "../lib/competitorMatchDecisionLedger";
 import { CompetitorEvidencePanel } from "./compare/CompetitorEvidencePanel";
 import {
   buildRealWyrestormCandidates,
@@ -62,17 +51,13 @@ import {
   needsLiveLookup,
   skuOptionsForBrand,
 } from "./compare/compareRunLookup";
-import {
-  fetchApprovedCompetitorDecisions,
-  getWingmanSession,
-  type WingmanWorkspaceSession,
-} from "../api/wingmanApi";
+import { getWingmanSession, type WingmanWorkspaceSession } from "../api/wingmanApi";
+import { useGovernedDecisionLedger } from "./compare/useGovernedDecisionLedger";
 import { useCompareLiveLookup } from "./compare/useCompareLiveLookup";
 import { buildWyrestormIoSnapshot } from "./compare/compareComparisonFacts";
 import {
   assessLiveCompetitorResearch,
 } from "../lib/liveCompetitorResearch";
-import { CompareShowdown } from "../components/compare/CompareShowdown";
 import { findSavedCompetitorSpec } from "../lib/savedCompetitorSpecs";
 import { WYRESTORM_PRODUCTS } from "./compare/compareCuratedCatalog";
 import {
@@ -131,6 +116,8 @@ import {
 } from "./compare/comparePageStatic";
 import { savedComparisonCount, savedComparisonRuns } from "./compare/compareSavedHistory";
 
+const CompareShowdown = lazy(() => import("../components/compare/CompareShowdown"));
+
 export { compareVerdictTier };
 
 function isCompareAdminSession(session: WingmanWorkspaceSession | null): boolean {
@@ -165,12 +152,6 @@ function ComparePageNew() {
   const [restoreMessage, setRestoreMessage] = useState("");
   const [catalogVersion, setCatalogVersion] = useState(0);
   const [decisionRevision, setDecisionRevision] = useState(0);
-  // Ledger-approved decisions fetched from the governed server; merged over
-  // the per-browser localStorage ledger so a queue approval promotes into the
-  // runtime results immediately (see mergeApprovedLedgerDecisions).
-  const [approvedLedgerDecisions, setApprovedLedgerDecisions] = useState<
-    CompetitorMatchDecision[]
-  >([]);
   const [workspaceSession, setWorkspaceSession] = useState<WingmanWorkspaceSession | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const canManageDecisionOverride = sessionReady && isCompareAdminSession(workspaceSession);
@@ -181,26 +162,52 @@ function ComparePageNew() {
   const [candidateIndex, setCandidateIndex] = useState(0);
   const [preferLive, setPreferLive] = useState(false);
   const [liveResearchAttempt, setLiveResearchAttempt] = useState(0);
+  const [evidenceExpanded, setEvidenceExpanded] = useState(false);
   // Verified battle cards are supplemental evidence. The governed Compare
   // runtime remains authoritative for recommendation, project save and proposal handoff.
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!inboundProjectId) return;
-    const store = readProjectStore();
-    if (store.activeProjectId !== inboundProjectId && store.projects.some((project) => project.id === inboundProjectId)) setActiveProjectId(inboundProjectId);
+    let active = true;
+    let activating = false;
+    const syncActiveProject = () => {
+      if (!active || activating) return;
+      const store = readProjectSnapshot();
+      if (store.activeProjectId === inboundProjectId || !store.projects.some((project) => project.id === inboundProjectId)) return;
+      activating = true;
+      void import("../features/projects")
+        .then(({ setActiveProjectId }) => {
+          if (active) setActiveProjectId(inboundProjectId);
+        })
+        .catch((error) => console.error("[wingman] ComparePage: could not select project", error))
+        .finally(() => {
+          activating = false;
+        });
+    };
+    syncActiveProject();
+    const unsubscribe = subscribeProjectSnapshot(syncActiveProject);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [inboundProjectId]);
 
   useEffect(() => {
     const snapshotId = searchParams.get("snapshotId");
     if (!snapshotId) return;
-    const store = readProjectStore();
-    const projectId = searchParams.get("projectId") || store.activeProjectId;
-    const project = store.projects.find((item) => item.id === projectId);
-    const snapshot = project?.compareRuns?.find((run) => run.id === snapshotId && run.mode === "saved-history");
-    if (!snapshot) return;
-    setRestoredComparison(snapshot);
-    setRestoreMessage(`Restored snapshot v${snapshot.version ?? 1}. Saved history was not changed.`);
+    const restoreSnapshot = () => {
+      const store = readProjectSnapshot();
+      const projectId = searchParams.get("projectId") || String(store.activeProjectId ?? "");
+      const project = store.projects.find((item) => item.id === projectId);
+      const runs = Array.isArray(project?.compareRuns) ? (project.compareRuns as StoredCompareRun[]) : [];
+      const snapshot = runs.find((run) => run.id === snapshotId && run.mode === "saved-history");
+      if (!snapshot) return;
+      setRestoredComparison(snapshot);
+      setRestoreMessage(`Restored snapshot v${snapshot.version ?? 1}. Saved history was not changed.`);
+    };
+    restoreSnapshot();
+    return subscribeProjectSnapshot(restoreSnapshot);
   }, [searchParams]);
 
   useEffect(() => {
@@ -255,41 +262,16 @@ function ComparePageNew() {
     };
   }, []);
 
-  // Refresh the governed ledger's approved decisions whenever a decision
-  // changes (queue approval or the local decision desk both bump
-  // decisionRevision), so an approval takes effect on the current results.
-  // Failure is non-fatal: the localStorage ledger and heuristic results stay
-  // authoritative when the governed server is absent (offline / standalone).
-  useEffect(() => {
-    let cancelled = false;
-
-    fetchApprovedCompetitorDecisions()
-      .then((response) => {
-        if (!cancelled && response.ok) {
-          setApprovedLedgerDecisions(response.decisions ?? []);
-        }
-      })
-      .catch(() => {
-        // Keep the last known approved set (or none) - promotion is additive.
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [decisionRevision]);
-
-  const effectiveLedger = useMemo(
-    () =>
-      typeof window === "undefined"
-        ? null
-        : mergeApprovedLedgerDecisions(
-            readCompetitorMatchDecisionLedger(window.localStorage),
-            approvedLedgerDecisions,
-          ),
-    [approvedLedgerDecisions, decisionRevision],
-  );
-
   const effectiveBrand = selectedBrand || brandForCompetitorSku(competitorInput);
+  const {
+    governedDecision,
+    displayedDecision,
+    serverApprovedDecision,
+  } = useGovernedDecisionLedger({
+    manufacturer: effectiveBrand,
+    competitorSku: competitorInput,
+    decisionRevision,
+  });
   const skuSuggestions = useMemo(() => compareSkuSuggestions(competitorInput, effectiveBrand), [competitorInput, effectiveBrand]);
   const knownBrandSkus = useMemo(() => skuOptionsForBrand(effectiveBrand, customSkuStore), [customSkuStore, effectiveBrand]);
 
@@ -303,55 +285,6 @@ function ComparePageNew() {
 
   const localCompetitorSummary = useMemo(() => buildCompetitorSummary(profile, mustMatchFeatures), [mustMatchFeatures, profile]);
   const hasCompetitorSelection = competitorInput.trim().length > 0;
-  const governedDecision = useMemo(() => {
-    if (!effectiveLedger || !competitorInput.trim()) {
-      return null;
-    }
-
-    return resolveApprovedGovernedDecision(
-      effectiveLedger,
-      effectiveBrand,
-      competitorInput,
-    );
-  }, [competitorInput, effectiveLedger, effectiveBrand]);
-
-  const displayedDecision = useMemo(() => {
-    if (!effectiveLedger || !competitorInput.trim()) {
-      return null;
-    }
-
-    const manufacturer = effectiveBrand.trim().toLowerCase();
-    const sku = competitorInput.trim().toUpperCase();
-
-    return (
-      effectiveLedger.decisions.find(
-        (decision) =>
-          decision.competitorManufacturer.trim().toLowerCase() === manufacturer &&
-          decision.competitorSku.trim().toUpperCase() === sku,
-      ) ?? null
-    );
-  }, [competitorInput, effectiveLedger, effectiveBrand]);
-
-  // The override route amends rows in the governed ledger, so only server
-  // approved decisions can offer the operator control - a localStorage-only
-  // decision has no row for the route to find.
-  const serverApprovedDecision = useMemo(() => {
-    if (!approvedLedgerDecisions.length || !competitorInput.trim()) {
-      return null;
-    }
-
-    const manufacturer = effectiveBrand.trim().toLowerCase();
-    const sku = competitorInput.trim().toUpperCase();
-
-    return (
-      approvedLedgerDecisions.find(
-        (decision) =>
-          decision.reviewStatus === "approved" &&
-          decision.competitorManufacturer.trim().toLowerCase() === manufacturer &&
-          decision.competitorSku.trim().toUpperCase() === sku,
-      ) ?? null
-    );
-  }, [approvedLedgerDecisions, competitorInput, effectiveBrand]);
 
   const compareManufacturerOptions = useMemo(() => {
     const seededOptions = manufacturerSelectOptions();
@@ -603,6 +536,13 @@ function ComparePageNew() {
     [effectiveBrand, competitorInput, catalogVersion],
   );
 
+  const governedSuppressed = governedDecisionSuppressesCandidates(governedDecision);
+  const approvedTargetSku =
+    governedDecision &&
+    isApprovedCompetitorDecision(governedDecision) &&
+    governedDecision.decisionType !== "no-suitable-match"
+      ? String(governedDecision.wyrestormSku ?? "").trim().toUpperCase()
+      : "";
   const researchedCompetitor = liveResearchAssessment?.competitor;
   const localKitRequired = requiresHdbasetKit(profile);
   const kitRequired = localKitRequired || Boolean(profile.resolvedSpec?.specTier !== "verified-profile"
@@ -612,18 +552,38 @@ function ComparePageNew() {
       researchedCompetitor.role,
       `${competitorInput} ${researchedCompetitor.title}`,
     ));
-  const researchShowsStandalone = kitRequired && liveResearchAssessment?.outcome === "candidate"
+  const researchShowsStandalone = !approvedTargetSku && kitRequired && liveResearchAssessment?.outcome === "candidate"
     && (!liveResearchCandidate || !isCompleteHdbasetKit(liveResearchCandidate.product));
   const visibleResearchAssessment = researchShowsStandalone && liveResearchAssessment
     ? { ...liveResearchAssessment, outcome: "no-match" as const, summary: HDBASET_PAIR_REPLACEMENT }
     : liveResearchAssessment;
   const displayedCandidate = useMemo(() => {
+    if (governedSuppressed) return null;
+    if (approvedTargetSku) {
+      const governed = [localDisplayedCandidate, best]
+        .find(
+          (candidate) =>
+            candidate &&
+            candidate.product.sku.trim().toUpperCase() === approvedTargetSku,
+        );
+      if (!governed) return null;
+      return kitRequired && isCompleteHdbasetKit(governed.product)
+        ? withHdbasetKitRequirement(governed)
+        : governed;
+    }
     if (!kitRequired) return localDisplayedCandidate ?? best ?? liveResearchCandidate;
     const kit = [localDisplayedCandidate, best, liveResearchCandidate]
       .find((candidate) => candidate && isCompleteHdbasetKit(candidate.product));
     return kit ? withHdbasetKitRequirement(kit) : null;
-  }, [best, kitRequired, liveResearchCandidate, localDisplayedCandidate]);
-  const displayedAlternatives = kitRequired
+  }, [approvedTargetSku, best, governedSuppressed, kitRequired, liveResearchCandidate, localDisplayedCandidate]);
+  const displayedApprovedStandaloneTarget = Boolean(
+    approvedTargetSku &&
+    displayedCandidate &&
+    displayedCandidate.product.sku.trim().toUpperCase() === approvedTargetSku &&
+    !isCompleteHdbasetKit(displayedCandidate.product),
+  );
+  const displayKitRequired = kitRequired && !displayedApprovedStandaloneTarget;
+  const displayedAlternatives = displayKitRequired
     ? alternativeCandidates.filter((candidate) => isCompleteHdbasetKit(candidate.product))
     : alternativeCandidates;
   const primarySearchCriteria = uniqueText([
@@ -680,7 +640,11 @@ function ComparePageNew() {
 
   const summary = useMemo(() => {
     if (!displayedCandidate) {
-      return kitRequired ? HDBASET_PAIR_REPLACEMENT : "No suitable WyreStorm direction found from the current data.";
+      if (governedDecision?.decisionType === "no-suitable-match") {
+        return `Approved decision: ${governedDecisionLabel(governedDecision)}${governedDecision.reviewer ? ` by ${governedDecision.reviewer}` : ""}. No WyreStorm product is offered.`;
+      }
+      if (displayKitRequired) return HDBASET_PAIR_REPLACEMENT;
+      return "No suitable WyreStorm direction found from the current data.";
     }
 
     const directionFit = salesDirectionFitLabel(displayedCandidate);
@@ -691,9 +655,9 @@ function ComparePageNew() {
 
     return [
       `${competitorSummary.heading} appears to be a ${shortRoleLabel(competitorSummary.role)}.`,
-      ...(governedDecision ? [`Historical review: ${governedDecisionLabel(governedDecision)}${governedDecision.reviewer ? ` by ${governedDecision.reviewer}` : ""}. Current matching was recalculated independently.`] : []),
+      ...(governedDecision ? [`Approved decision: ${governedDecisionLabel(governedDecision)}${governedDecision.reviewer ? ` by ${governedDecision.reviewer}` : ""}.`] : []),
       ...identityItems.map((line) => line),
-      kitRequired
+      displayKitRequired
         ? `The WyreStorm direction is the ${displayedCandidate.product.sku} kit. ${HDBASET_PAIR_REPLACEMENT}`
         : `The selected WyreStorm direction is ${displayedCandidate.product.sku} because it performs the same basic job in a ${displayedCandidate.product.family} system.`,
       `${directionFit}. ${replacementConfidence}.`,
@@ -703,7 +667,7 @@ function ComparePageNew() {
       "Ask the customer before quoting:",
       ...askCustomer.slice(0, 4).map((line) => `- ${line}`),
     ].join("\n");
-  }, [competitorInput, competitorSummary, displayedCandidate, effectiveBrand, governedDecision, kitRequired, profile]);
+  }, [competitorInput, competitorSummary, displayedCandidate, displayKitRequired, effectiveBrand, governedDecision, profile]);
 
   const handleCommit = useCallback(
     async (target: "project" | "proposal"): Promise<void> => {
@@ -743,10 +707,17 @@ function ComparePageNew() {
         source: "Competitor Compare",
       };
 
+      const [
+        { saveCompareRunToProject, saveProductSelectionToCurrentProject, saveRecommendationEvidenceToProject },
+        { buildRecommendationEvidence },
+      ] = await Promise.all([
+        import("../features/projects"),
+        import("../lib/recommendationEvidence"),
+      ]);
+
       saveCompareRunToProject(compareRun);
 
       saveProductSelectionToCurrentProject(selection);
-      const { buildRecommendationEvidence } = await import("../lib/recommendationEvidence");
       saveRecommendationEvidenceToProject(
         buildRecommendationEvidence({
           source: "Competitor Compare",
@@ -820,9 +791,10 @@ function ComparePageNew() {
     await navigator.clipboard.writeText(summary);
   }
 
-  function saveComparisonHistory(): void {
+  async function saveComparisonHistory(): Promise<void> {
     if (!displayedCandidate) return;
 
+    const { saveCompareRunToProject } = await import("../features/projects");
     saveCompareRunToProject({
       competitorBrand: effectiveBrand,
       competitorSku: competitorInput || undefined,
@@ -908,7 +880,7 @@ function ComparePageNew() {
                 />
               ) : null}
               {requestLiveLookup && liveResearchStatus === "loading" ? null : (
-                <MinimumCompareCards competitor={competitorSummary} competitorProfile={profile} candidate={activeCandidate} kitRequired={kitRequired} competitorCheckedOn={competitorSavedSpec?.updatedAt} />
+                <MinimumCompareCards competitor={competitorSummary} competitorProfile={profile} candidate={activeCandidate} kitRequired={displayKitRequired} competitorCheckedOn={competitorSavedSpec?.updatedAt} />
               )}
             </div>
             {requestLiveLookup && liveResearchStatus === "done" && liveResearchAssessment?.sourceMode === "live" ? (
@@ -923,8 +895,8 @@ function ComparePageNew() {
             <section className="wm-ui-card wm-ui-section" aria-label="Compare result actions">
               <div className="compare-native-action-row wm-ui-action-row">
                 {activeCandidate ? <>
-                  <button type="button" className="compare-native-more wm-ui-button wm-ui-button-primary" onClick={() => { void handleCommit("project"); }}>{compareReportedStatus(activeCandidate, competitorSummary) === "match" ? "Add to project" : "Add to project for review"}</button>
-                  <button type="button" className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" data-testid="compare-save-history" onClick={saveComparisonHistory} aria-label="Save comparison to history">Save comparison</button>
+                  <button type="button" className="compare-native-more wm-ui-button wm-ui-button-primary" onClick={() => { void handleCommit("project").catch((error) => console.error("[wingman] ComparePage: could not add to project", error)); }}>{compareReportedStatus(activeCandidate, competitorSummary) === "match" ? "Add to project" : "Add to project for review"}</button>
+                  <button type="button" className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" data-testid="compare-save-history" onClick={() => { void saveComparisonHistory().catch((error) => console.error("[wingman] ComparePage: could not save comparison", error)); }} aria-label="Save comparison to history">Save comparison</button>
                   <Link className="compare-native-secondary-action wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.productPitch.path}?sku=${encodeURIComponent(activeCandidate.product.sku)}&source=compare`}>Product details</Link>
                 </> : null}
                 {effectiveBrand && effectiveBrand !== "CUSTOM" && hasCompetitorSelection ? (
@@ -939,9 +911,9 @@ function ComparePageNew() {
                 {committedSku === activeCandidate.product.sku ? <p className="wm-ui-copy">Saved. <Link to={routeCatalogByKey.projects.path}>Open projects</Link>.</p> : null}<p className="wm-ui-copy">{savedComparisonCount()} saved comparison{savedComparisonCount() === 1 ? "" : "s"} in the current project.</p>{restoreMessage ? <p className="wm-ui-copy" role="status">{restoreMessage}</p> : null}{restoredComparison ? <section className="wm-ui-card wm-ui-copy" aria-label="Saved comparison snapshot"><details open><summary>Saved snapshot</summary><div className="mt-4"><p className="wm-ui-copy" role="status">Saved {new Date(restoredComparison.createdAt).toLocaleString()} · Snapshot v{restoredComparison.version ?? 1}. The main result above is recalculated from current product data.</p><dl className="compare-native-core-matrix"><div><dt>Competitor</dt><dd>{restoredComparison.competitorBrand || "Not specified"} {restoredComparison.competitorSku || ""}</dd></div><div><dt>WyreStorm direction</dt><dd>{restoredComparison.wyrestormSku || "Not specified"}{restoredComparison.wyrestormTitle ? ` — ${restoredComparison.wyrestormTitle}` : ""}</dd></div><div><dt>Verdict</dt><dd>{restoredComparison.matchType || "Review"}</dd></div><div><dt>Confidence</dt><dd>{restoredComparison.confidence || "Not recorded"}</dd></div></dl>{restoredComparison.summary ? <><strong>Saved summary</strong><pre>{restoredComparison.summary}</pre></> : null}{restoredComparison.evidence?.length ? <><strong>Saved evidence</strong><ul>{restoredComparison.evidence.map((item) => <li key={`saved-evidence-${item}`}>{item}</li>)}</ul></> : null}{restoredComparison.warnings?.length ? <><strong>Saved quote checks</strong><ul>{restoredComparison.warnings.map((item) => <li key={`saved-warning-${item}`}>{item}</li>)}</ul></> : null}</div></details></section> : null}<div className="compare-native-action-row wm-ui-action-row"><VerifyBeforeQuoteNote /></div>
               </> : null}
             </section>
-            {savedComparisonRuns().length ? <p className="wm-ui-copy"><Link data-testid="compare-review-history" to={`${routeCatalogByKey.projects.path}/${encodeURIComponent(searchParams.get("projectId") || readProjectStore().activeProjectId || "")}?view=history`}>Review saved history in Project</Link></p> : null}
-            {!kitRequired && matrixAlternatives.length ? <section className="compare-candidate-selector wm-ui-card" aria-label="Suggested other matches"><div><h2 className="wm-ui-title">Suggested other matches</h2><p className="wm-ui-copy">Select a thumbnail to compare that option in the main cards.</p></div><div className="compare-candidate-selector__grid">{matrixAlternatives.map((candidate) => <CandidateThumbnailSelector key={`${candidate.product.sku}-${candidate.verdict}`} candidate={candidate} selected={activeCandidate?.product.sku === candidate.product.sku} onSelect={() => { const index = viableCandidates.findIndex((option) => option.product.sku === candidate.product.sku); if (index >= 0) setCandidateIndex(index); }} />)}</div></section> : null}
-            <details className="wm-ui-card wm-ui-copy"><summary>Technical evidence &amp; review</summary><div className="mt-4">
+            {savedComparisonRuns().length ? <p className="wm-ui-copy"><Link data-testid="compare-review-history" to={`${routeCatalogByKey.projects.path}/${encodeURIComponent(searchParams.get("projectId") || String(readProjectSnapshot().activeProjectId ?? ""))}?view=history`}>Review saved history in Project</Link></p> : null}
+            {!displayKitRequired && matrixAlternatives.length ? <section className="compare-candidate-selector wm-ui-card" aria-label="Suggested other matches"><div><h2 className="wm-ui-title">Suggested other matches</h2><p className="wm-ui-copy">Select a thumbnail to compare that option in the main cards.</p></div><div className="compare-candidate-selector__grid">{matrixAlternatives.map((candidate) => <CandidateThumbnailSelector key={`${candidate.product.sku}-${candidate.verdict}`} candidate={candidate} selected={activeCandidate?.product.sku === candidate.product.sku} onSelect={() => { const index = viableCandidates.findIndex((option) => option.product.sku === candidate.product.sku); if (index >= 0) setCandidateIndex(index); }} />)}</div></section> : null}
+            <details className="wm-ui-card wm-ui-copy" onToggle={(event) => setEvidenceExpanded(event.currentTarget.open)}><summary>Technical evidence &amp; review</summary><div className="mt-4">
               <CompetitorSearchCard
                 brand={effectiveBrand}
                 sku={competitorInput}
@@ -964,8 +936,8 @@ function ComparePageNew() {
               />
               {activeCandidate ? <>
                 <BestCandidateCard candidate={activeCandidate} competitor={competitorSummary} competitorProfile={profile} onCopySummary={() => { void copySummary(); }} />
-                {displayedAlternatives.length > 0 && (kitRequired || matrixAlternatives.length === 0) ? <section className="wm-ui-card"><h3 className="wm-ui-title">Other WyreStorm options with known differences</h3><p className="wm-ui-copy">Compare the connection mix and capacity before choosing one. These are alternatives, not claimed one-box equivalents.</p><div className="compare-native-option-grid wm-ui-card">{displayedAlternatives.slice(0, 3).map((candidate) => <CandidateOptionCard key={`${candidate.product.sku}-${candidate.verdict}`} candidate={candidate} />)}</div></section> : null}
-                <CompareShowdown brand={effectiveBrand} competitorSku={competitorInput} active={hasCompared} view="proof" selectedWyrestormSku={activeCandidate.product.sku} onSelectedWyrestormSkuChange={(sku) => { const index = viableCandidates.findIndex((candidate) => candidate.product.sku.toUpperCase() === sku.toUpperCase()); if (index >= 0) setCandidateIndex(index); }} />
+                {displayedAlternatives.length > 0 && (displayKitRequired || matrixAlternatives.length === 0) ? <section className="wm-ui-card"><h3 className="wm-ui-title">Other WyreStorm options with known differences</h3><p className="wm-ui-copy">Compare the connection mix and capacity before choosing one. These are alternatives, not claimed one-box equivalents.</p><div className="compare-native-option-grid wm-ui-card">{displayedAlternatives.slice(0, 3).map((candidate) => <CandidateOptionCard key={`${candidate.product.sku}-${candidate.verdict}`} candidate={candidate} />)}</div></section> : null}
+                <Suspense fallback={<p className="wm-ui-copy">Loading technical proof…</p>}>{evidenceExpanded ? <CompareShowdown brand={effectiveBrand} competitorSku={competitorInput} active={hasCompared} view="proof" selectedWyrestormSku={activeCandidate.product.sku} onSelectedWyrestormSkuChange={(sku) => { const index = viableCandidates.findIndex((candidate) => candidate.product.sku.toUpperCase() === sku.toUpperCase()); if (index >= 0) setCandidateIndex(index); }} /> : null}</Suspense>
               </> : null}
               {requestLiveLookup &&
               liveResearchStatus === "done" &&
@@ -977,7 +949,15 @@ function ComparePageNew() {
                   </p>
                 </section>
               ) : (
-                <GovernedDecisionPanel key={`${effectiveBrand}:${competitorInput}:${displayedDecision?.updatedAt ?? decisionRevision}`} profile={profile} candidate={activeCandidate ?? heuristicLead ?? null} existingDecision={displayedDecision} canManageOverride={canManageDecisionOverride} isServerLedgerDecision={Boolean(serverApprovedDecision)} onSaved={() => setDecisionRevision((revision) => revision + 1)} />
+                <GovernedDecisionPanel
+                  key={`${effectiveBrand}:${competitorInput}:${serverApprovedDecision?.id ?? "none"}:${serverApprovedDecision?.updatedAt ?? ""}`}
+                  profile={profile}
+                  candidate={activeCandidate ?? heuristicLead ?? null}
+                  existingDecision={displayedDecision}
+                  canManageOverride={canManageDecisionOverride}
+                  isServerLedgerDecision={Boolean(serverApprovedDecision)}
+                  onSaved={() => setDecisionRevision((revision) => revision + 1)}
+                />
               )}
               <CompareSummaryPanel summary={summary} requestLiveLookup={requestLiveLookup && liveResearchAssessment?.sourceMode !== "stored-intelligence"} sourceUrl={sourceUrl} />
               {requestLiveLookup && liveResearchStatus === "error" ? <CompetitorEvidencePanel brand={effectiveBrand} sku={competitorInput} onSaved={() => setCatalogVersion((version) => version + 1)} primaryCriteria={primarySearchCriteria} /> : null}

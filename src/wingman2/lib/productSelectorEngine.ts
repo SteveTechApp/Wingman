@@ -9,7 +9,7 @@ import {
   type WingmanProductLike,
   type WingmanProductProfile,
 } from "./productClassification";
-import { collectDealOutcomes } from "./feedbackInformedGuidance";
+import { collectDealOutcomes, projectSnapshotRevision } from "./storeSnapshotReader";
 import { loadProductIntelligenceSummary, loadProductIntelligenceSummaryWithDetail } from "./productIntelligenceIndexCache";
 import { extractRawProducts } from "./productRecordExtraction";
 import { normaliseSkuKey, resolveWyrestormSkuAlias } from "./skuAliasResolver";
@@ -310,10 +310,11 @@ function extraCompatibilityRejections(product: WingmanProductLike, profile: Wing
  * Cache for per-SKU deal outcome counts. Populated lazily on first scoring
  * call and cleared between selectWingmanProducts batches.
  */
-let dealOutcomeCache: Map<string, { wins: number; losses: number }> | null = null;
+let dealOutcomeCache: { revision: number; map: Map<string, { wins: number; losses: number }> } | null = null;
 
 function ensureDealOutcomeCache(): Map<string, { wins: number; losses: number }> {
-  if (dealOutcomeCache) return dealOutcomeCache;
+  const revision = projectSnapshotRevision();
+  if (dealOutcomeCache?.revision === revision) return dealOutcomeCache.map;
   const map = new Map<string, { wins: number; losses: number }>();
   for (const outcome of collectDealOutcomes()) {
     for (const sku of outcome.productSkus) {
@@ -325,7 +326,7 @@ function ensureDealOutcomeCache(): Map<string, { wins: number; losses: number }>
       map.set(key, existing);
     }
   }
-  dealOutcomeCache = map;
+  dealOutcomeCache = { revision, map };
   return map;
 }
 

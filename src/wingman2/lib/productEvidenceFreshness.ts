@@ -1,5 +1,5 @@
 import { getGovernedTechnicalProfile } from "./governedProductTechnicalData";
-import { getProductStory } from "../data/productStories";
+import { getProductStoryProvenance } from "../data/storyProvenanceIndex";
 import {
   PROFILE_CONFIRMATION_FAIL_AFTER_DAYS,
   PROFILE_CONFIRMATION_WARN_AFTER_DAYS,
@@ -264,6 +264,7 @@ export function resolveProductEvidenceStatus(input: {
 /** Convenience lookup for a SKU from the governed profiles and product stories. */
 export function productEvidenceStatus(sku: string, now: Date = new Date()): ProductEvidenceStatus {
   const profile = getGovernedTechnicalProfile(sku);
-  const story = getProductStory(sku);
+  const provenance = getProductStoryProvenance(sku);
+  const story = provenance ? { provenance } : undefined;
   return resolveProductEvidenceStatus({ profile, story, now });
 }

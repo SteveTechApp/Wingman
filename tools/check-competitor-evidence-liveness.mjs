@@ -40,6 +40,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isApprovedDecision } from "../server/governance/competitor-decision-policy.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DECISIONS_FILE = process.env.WINGMAN_DECISIONS_FILE ?? path.join(root, "data/governance/competitor-match-decisions.json");
@@ -233,7 +234,7 @@ async function main() {
   const ledger = Array.isArray(raw) ? { decisions: raw } : raw;
   const decisions = Array.isArray(ledger.decisions) ? ledger.decisions : [];
 
-  const approved = decisions.filter((decision) => decision.reviewStatus === "approved");
+  const approved = decisions.filter(isApprovedDecision);
   const urlToSkus = new Map();
   const urlToManufacturer = new Map();
 

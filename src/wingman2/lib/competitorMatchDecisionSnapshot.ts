@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import { runSpecShowdown } from "./compareSpecEngine";
 import { normalizeCompetitor, type CompetitorEntry } from "./compareCompetitorNormalize";
-import { classifyCompareTransport, endpointRoleFromSpecRole } from "./compareRoleClassification";
+import { competitorFingerprintIdentity } from "./competitorCatalogDomain";
 import {
   cleanList,
   readCompetitorSourceFields,
@@ -25,6 +25,7 @@ import {
   compareDecisionTargetSku,
   decisionTargetId,
   reviewedOverrideErrors,
+  type CompareDecisionEvidence,
   type CompareDecisionType,
   type CompareEndpointRole,
   type CompareTransportClass,
@@ -57,14 +58,99 @@ export interface EngineOutcome {
   verified: boolean;
 }
 
+export const ENGINE_SNAPSHOT_EVIDENCE_PREFIX = "Engine snapshot: ";
+export const ENGINE_SNAPSHOT_EVIDENCE_FALLBACK_URL = "urn:wingman:engine-snapshot";
+
+/**
+ * Legacy hand-written snapshot claims were mixed into quote blockers and review
+ * notes before snapshot evidence became generated data. Refresh strips those
+ * claims once so generated evidence is the only current snapshot wording.
+ */
+const LEGACY_ENGINE_SNAPSHOT_CLAIM = /\b(?:engine\s+(?:snapshot|recheck|lead|tie|shortlist|now|returns?|result|found|still)|current\s+engine|the\s+engine\s+found|engine's|outcome\s+refreshed|decision\s+remains\s+review-required|approval\s+returned\s+to\s+pending-review|lead\s+(?:is|changed|remains|stays|unchanged)\b|lead\s+[A-Z0-9][A-Z0-9/.-]*\b|top\s+shortlist\b)/i;
+
+function splitTopLevelSemicolons(sentence: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < sentence.length; index += 1) {
+    const char = sentence[index];
+    if (char === "(" || char === "[") depth += 1;
+    else if (char === ")" || char === "]") depth = Math.max(0, depth - 1);
+    else if (char === ";" && depth === 0) {
+      parts.push(sentence.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  parts.push(sentence.slice(start).trim());
+  return parts.filter(Boolean);
+}
+
+/** Remove legacy snapshot-claim sentences or clauses, keeping human caveats. */
+export function stripLegacyEngineSnapshotClaims(value: string): string {
+  const source = text(value);
+  if (!source || !LEGACY_ENGINE_SNAPSHOT_CLAIM.test(source)) return source;
+  const kept: string[] = [];
+  for (const sentence of source.split(/(?<=[.!?])\s+/)) {
+    if (!LEGACY_ENGINE_SNAPSHOT_CLAIM.test(sentence)) {
+      kept.push(sentence);
+      continue;
+    }
+    const clauses = splitTopLevelSemicolons(sentence);
+    const keptClauses = clauses.filter((clause) => !LEGACY_ENGINE_SNAPSHOT_CLAIM.test(clause));
+    if (keptClauses.length === 0) continue;
+    let cleaned = keptClauses.join("; ").replace(/\s+/g, " ").trim();
+    cleaned = cleaned.replace(/^[;:,]\s*/, "").replace(/^and\s+/i, "").trim();
+    cleaned = cleaned.replace(/[;:,.\s]+$/, "");
+    if (!cleaned) continue;
+    if (keptClauses.length < clauses.length && /^[a-z]/.test(cleaned)) {
+      cleaned = cleaned[0].toUpperCase() + cleaned.slice(1);
+    }
+    kept.push(`${cleaned}.`);
+  }
+  return kept.join(" ").replace(/\s+/g, " ").trim();
+}
+
+function snapshotRating(outcome: EngineOutcome): number {
+  return Number.isInteger(outcome.rating) ? outcome.rating : Math.round(outcome.rating * 100);
+}
+
 /** Render the canonical snapshot wording from the structured engine outcome. */
 export function formatEngineSnapshotWording(outcome: EngineOutcome): string {
-  const rating = Number.isInteger(outcome.rating) ? outcome.rating : Math.round(outcome.rating * 100);
+  const rating = snapshotRating(outcome);
   const target = outcome.wyrestormSku
     ? `${outcome.decisionType} -> ${outcome.wyrestormSku}`
     : outcome.decisionType;
   const gaps = outcome.gapFields === 1 ? "gap" : "gaps";
   return `${target} (${rating}% on ${outcome.comparableFields} verified fields, ${outcome.gapFields} ${gaps})`;
+}
+
+/** Generate the complete snapshot evidence line from structured outcome fields. */
+export function formatEngineSnapshotEvidence(outcome: EngineOutcome): string {
+  const shortlist = outcome.topSkus.map((sku) => text(sku)).filter(Boolean);
+  const shortlistText = shortlist.length > 0 ? `; top shortlist ${shortlist.join(", ")}` : "";
+  const verification = outcome.verified ? "verified" : "unverified";
+  return `${ENGINE_SNAPSHOT_EVIDENCE_PREFIX}${formatEngineSnapshotWording(outcome)}${shortlistText}; verification ${verification}.`;
+}
+
+function isGeneratedEngineSnapshotEvidence(entry: CompareDecisionEvidence | undefined): boolean {
+  return Boolean(
+    entry &&
+      entry.sourceType === "review" &&
+      text(entry.note).startsWith(ENGINE_SNAPSHOT_EVIDENCE_PREFIX),
+  );
+}
+
+function engineSnapshotEvidenceFor(
+  outcome: EngineOutcome,
+  sourceUrl: string,
+  checkedAt: string,
+): CompareDecisionEvidence {
+  return {
+    sourceUrl,
+    sourceType: "review",
+    checkedAt,
+    note: formatEngineSnapshotEvidence(outcome),
+  };
 }
 
 /** Ledger rows carry the outcome as an extra `engineSnapshot` field. */
@@ -79,6 +165,7 @@ const ENGINE_OUTCOME_FIELDS = [
   "rating",
   "comparableFields",
   "gapFields",
+  "verified",
 ] as const;
 
 export type EngineOutcomeField = (typeof ENGINE_OUTCOME_FIELDS)[number];
@@ -127,6 +214,7 @@ function engineFieldChanges(
     rating: String(committed.rating),
     comparableFields: String(committed.comparableFields),
     gapFields: String(committed.gapFields),
+    verified: String(committed.verified),
   };
   const currentValues: Record<EngineOutcomeField, string> = {
     decisionType: current.decisionType,
@@ -135,6 +223,7 @@ function engineFieldChanges(
     rating: String(current.rating),
     comparableFields: String(current.comparableFields),
     gapFields: String(current.gapFields),
+    verified: String(current.verified),
   };
   return ENGINE_OUTCOME_FIELDS
     .filter((field) => committedValues[field] !== currentValues[field])
@@ -158,6 +247,9 @@ export function decisionReviewRecordIssues(ledger: {
     const sku = text(decision.competitorSku) || "(missing SKU)";
     const add = (message: string) => issues.push({ manufacturer, sku, message });
 
+    if (decision.reviewStatus === "approved" && decision.decisionType === "review-required") {
+      add("A review-required decision cannot be approved.");
+    }
     if (!text(decision.reviewer)) {
       add("Decision must record a reviewer.");
     }
@@ -175,6 +267,8 @@ export function decisionReviewRecordIssues(ledger: {
       )
     ) {
       add("Decision evidence must include a source URL and checked date.");
+    } else if (decision.evidence.every(isGeneratedEngineSnapshotEvidence)) {
+      add("Decision must carry source evidence.");
     }
     if (!Array.isArray(decision.quoteBlockers) || decision.quoteBlockers.length === 0) {
       add("Decision must carry quote blockers.");
@@ -192,17 +286,17 @@ export function formatReviewRecordIssues(issues: ReviewRecordIssue[]): string {
 }
 
 function transportClassFor(row: CompetitorRow): CompareTransportClass {
-  return classifyCompareTransport(row, "catalogue");
+  return competitorFingerprintIdentity(row).transportClass;
 }
 
 function fingerprintIdentityFor(row: CompetitorRow): {
   productClass: string;
   endpointRole: CompareEndpointRole;
 } {
-  const sheet = normalizeCompetitor(row as CompetitorEntry);
+  const identity = competitorFingerprintIdentity(row);
   return {
-    productClass: sheet.specClass,
-    endpointRole: endpointRoleFromSpecRole(sheet.role),
+    productClass: identity.productClass,
+    endpointRole: identity.endpointRole,
   };
 }
 
@@ -218,10 +312,11 @@ function codecFor(row: CompetitorRow): string | null {
 
 function fingerprintFor(row: CompetitorRow): CompetitorMatchDecision["fingerprint"] {
   const sheet = normalizeCompetitor(row as CompetitorEntry);
+  const identity = competitorFingerprintIdentity(row);
   return {
-    productClass: sheet.specClass,
-    endpointRole: endpointRoleFromSpecRole(sheet.role),
-    transportClass: transportClassFor(row),
+    productClass: identity.productClass,
+    endpointRole: identity.endpointRole,
+    transportClass: identity.transportClass,
     codec: codecFor(row),
     maxResolution: sheet.maxResolutionLabel || null,
     chroma: sheet.chroma || null,
@@ -309,6 +404,17 @@ export function buildSnapshotDecision(row: CompetitorRow, outcome: EngineOutcome
   const reviewedAt = snapshotReviewedAt(row.lastReviewed, now);
   const sourceUrl = text(row.sourceUrl);
   const quoteBlockers = cleanList([row.knownLimitations, row.notes]).slice(0, 2);
+  const evidence: CompareDecisionEvidence[] = [
+    ...(sourceUrl
+      ? [{
+          sourceUrl,
+          sourceType: snapshotSourceType(row.evidenceSource),
+          checkedAt: reviewedAt,
+          note: text(row.evidenceSource) || "Catalogue source row.",
+        }]
+      : []),
+    engineSnapshotEvidenceFor(outcome, sourceUrl || ENGINE_SNAPSHOT_EVIDENCE_FALLBACK_URL, now),
+  ];
   return {
     id: decisionTargetId(manufacturer, sku, { decisionType: outcome.decisionType, wyrestormSku }),
     competitorManufacturer: manufacturer,
@@ -327,16 +433,7 @@ export function buildSnapshotDecision(row: CompetitorRow, outcome: EngineOutcome
     importantDifferences: [],
     dependencies: [],
     quoteBlockers,
-    evidence: sourceUrl
-      ? [
-          {
-            sourceUrl,
-            sourceType: snapshotSourceType(row.evidenceSource),
-            checkedAt: reviewedAt,
-            note: text(row.evidenceSource) || "Catalogue source row.",
-          },
-        ]
-      : [],
+    evidence,
     engineSnapshot: outcome,
     createdAt: now,
     updatedAt: now,
@@ -415,254 +512,64 @@ export interface StaleArchitectureRecommendation {
 export interface EngineSnapshotWordingIssue {
   manufacturer: string;
   sku: string;
-  surface: "blocker" | "evidence";
+  surface: "evidence";
   index: number;
   message: string;
 }
 
-const DECISION_TYPE_WORDING = "confirmed-equivalent|closest-technical-match|architecture-alternative|review-required|no-suitable-match";
-const SKU_WORDING =
-  "(?=[A-Z0-9/.-]*[A-Z])(?=[A-Z0-9/.-]*[0-9])(?=[A-Z0-9/.-]{3,})(?=[A-Z0-9/.-]*-)[A-Z0-9][A-Z0-9/-]*(?:\\.[A-Z0-9/-]+)*";
-
-function comparableSku(value: unknown): string | null {
-  const normalised = compareDecisionTargetSku(value);
-  return normalised ? normalised.toUpperCase() : null;
-}
-
-function wordingSku(value: string): string | null {
-  const token = value.trim().replace(/[.,;:)\]]+$/g, "").toUpperCase();
-  if (
-    !/^[A-Z0-9][A-Z0-9._/-]*$/.test(token) ||
-    token.length < 3 ||
-    !/[0-9]/.test(token) ||
-    !/[A-Z]/.test(token)
-  ) {
-    return null;
-  }
-  return token;
-}
-
-function snapshotRating(outcome: EngineOutcome): number {
-  return Number.isInteger(outcome.rating) ? outcome.rating : Math.round(outcome.rating * 100);
-}
+export type EngineSnapshotEvidenceIssue = EngineSnapshotWordingIssue;
 
 /**
- * Check every engine-snapshot sentence in a decision's quote blockers and
- * evidence notes against its structured engineSnapshot. Hand-written prose
- * survives an engine refresh, so an old lead, rating, field count, gap count
- * or top shortlist must be caught here instead of drifting away from the data.
+ * Check the generated engine-snapshot evidence entry against the structured
+ * engineSnapshot. Hand-written quote blockers and evidence notes are review
+ * history and are deliberately not parsed: refresh regenerates this entry
+ * from engineSnapshot instead of expecting manual wording edits.
  */
-function engineSnapshotTextIssues(outcome: EngineOutcome, sourceText: string): string[] {
-  const expectedDecision = text(outcome.decisionType).toLowerCase();
-  const expectedLead = comparableSku(outcome.wyrestormSku);
-  const expectedRating = snapshotRating(outcome);
-  const expectedShortlist = outcome.topSkus.join(", ");
-  const messages = new Set<string>();
-  const checkDecision = (value: string, claim: string) => {
-    if (value.toLowerCase() !== expectedDecision) {
-      messages.add(
-        `Decision type wording "${claim}" does not match engineSnapshot decisionType "${outcome.decisionType}".`,
-      );
-    }
-  };
-  const checkLead = (value: string, claim: string) => {
-    const sku = wordingSku(value);
-    if (!sku) return;
-    if (sku !== expectedLead) {
-      messages.add(
-        `Lead wording "${claim}" does not match engineSnapshot lead "${outcome.wyrestormSku ?? "none"}".`,
-      );
-    }
-  };
-  const checkRating = (value: number, claim: string) => {
-    if (value !== expectedRating) {
-      messages.add(`Rating wording "${claim}" does not match engineSnapshot rating ${expectedRating}%.`);
-    }
-  };
-  const checkFields = (value: number, claim: string) => {
-    if (value !== outcome.comparableFields) {
-      messages.add(
-        `Field count wording "${claim}" does not match engineSnapshot comparableFields ${outcome.comparableFields}.`,
-      );
-    }
-  };
-  const checkGaps = (value: number, claim: string) => {
-    if (value !== outcome.gapFields) {
-      messages.add(
-        `Gap count wording "${claim}" does not match engineSnapshot gapFields ${outcome.gapFields}.`,
-      );
-    }
-  };
-
-  // Decision -> SKU claims. Ignore the old side of a documented transition
-  // ("reclassified away from closest-technical-match -> EX-100-KVM-H2 to
-  // architecture-alternative -> RX3-100"); the destination is still checked.
-  const transitionPattern = new RegExp(
-    `\\b(?:away\\s+)?from\\s+(?:${DECISION_TYPE_WORDING})\\s*(?:->|→)\\s*${SKU_WORDING}\\s+to\\s+`,
-    "gi",
-  );
-  const transitionRanges = [...sourceText.matchAll(transitionPattern)].map((match) => [
-    match.index ?? 0,
-    (match.index ?? 0) + match[0].length,
-  ]);
-  const inTransition = (index: number) =>
-    transitionRanges.some(([start, end]) => index >= start && index < end);
-
-  // A reviewed override names the human target, not the engine snapshot. Skip
-  // only its own clause; an engine claim in the same sentence is still checked.
-  const inReviewedOverrideClause = (index: number) => {
-    const clauseStart = Math.max(
-      sourceText.lastIndexOf(".", index),
-      sourceText.lastIndexOf(";", index),
-      sourceText.lastIndexOf("\n", index),
-    ) + 1;
-    const clauseBefore = sourceText.slice(clauseStart, index);
-    return (
-      /reviewedOverride|reviewed override|reviewed target|reviewed decision/i.test(clauseBefore) &&
-      !/\bengine\b|\bsnapshot\b/i.test(clauseBefore)
-    );
-  };
-  const decisionArrowPattern = new RegExp(
-    `\\b(${DECISION_TYPE_WORDING})\\s*(?:->|→)\\s*(${SKU_WORDING})`,
-    "gi",
-  );
-  for (const match of sourceText.matchAll(decisionArrowPattern)) {
-    const index = match.index ?? 0;
-    if (inTransition(index) || inReviewedOverrideClause(index)) continue;
-    checkDecision(match[1], match[0]);
-    checkLead(match[2], match[0]);
-  }
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\b(?:remains|stays|is)\\s+(${DECISION_TYPE_WORDING})\\s+to\\s+(${SKU_WORDING})`, "gi"),
-  )) {
-    if (inReviewedOverrideClause(match.index ?? 0)) continue;
-    checkDecision(match[1], match[0]);
-    checkLead(match[2], match[0]);
-  }
-  for (const match of sourceText.matchAll(
-    new RegExp(
-      `\\b(${DECISION_TYPE_WORDING})\\s+from\\s+${SKU_WORDING}\\s+to\\s+(${SKU_WORDING})`,
-      "gi",
-    ),
-  )) {
-    if (inReviewedOverrideClause(match.index ?? 0)) continue;
-    checkDecision(match[1], match[0]);
-    checkLead(match[2], match[0]);
-  }
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\b(?:decision|outcome|snapshot)\\s+(?:is|remains|stays|returned to)\\s+(${DECISION_TYPE_WORDING})\\b`, "gi"),
-  )) {
-    if (inReviewedOverrideClause(match.index ?? 0)) continue;
-    checkDecision(match[1], match[0]);
-  }
-
-  // Lead claims that are not written with a decision-type arrow.
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\blead\\s+changed\\s+from\\s+${SKU_WORDING}\\s+to\\s+(${SKU_WORDING})`, "g"),
-  )) {
-    checkLead(match[1], match[0]);
-  }
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\blead\\s+(?:is|remains|stays)(?:\\s+now)?\\s+(${SKU_WORDING})`, "g"),
-  )) {
-    checkLead(match[1], match[0]);
-  }
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\blead\\s+(${SKU_WORDING})\\s+(?:is|remains|stays)\\b`, "g"),
-  )) {
-    checkLead(match[1], match[0]);
-  }
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\bleads?\\s+(?:with|by)\\s+(${SKU_WORDING})`, "g"),
-  )) {
-    checkLead(match[1], match[0]);
-  }
-  // Short forms such as "engine tie lead MX-0808-KIT-V2:" or "engine lead
-  // MX-1616-SCL is an empty chassis".
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\blead\\s+(${SKU_WORDING})(?![A-Z0-9/.-])(?!\\s+(?:is|remains|stays)\\b)`, "g"),
-  )) {
-    checkLead(match[1], match[0]);
-  }
-
-  // Top shortlist claim, if present, must match the recorded topSkus order.
-  for (const match of sourceText.matchAll(
-    new RegExp(`\\btop(?:\\s+shortlist)?(?:\\s+(?:is(?:\\s+now)?|now))?\\s*[:\\-]?\\s*(${SKU_WORDING}(?:\\s*,\\s*${SKU_WORDING})*(?:\\s+and\\s+${SKU_WORDING})?)`, "g"),
-  )) {
-    const listed = match[1]
-      .split(/\s*,\s*|\s+and\s+/i)
-      .map((entry) => entry.trim())
-      .filter(Boolean);
-    if (listed.join(", ") !== expectedShortlist) {
-      messages.add(
-        `Top shortlist wording "${listed.join(", ")}" does not match engineSnapshot topSkus "${expectedShortlist}".`,
-      );
-    }
-  }
-
-  // Rating / field / gap claims in common snapshot phrasings.
-  for (const match of sourceText.matchAll(
-    /\b(\d{1,3})%\s*(?:on|over)?\s*(\d+)\s+(?:verified|comparable)\s+fields?(?:[,\s]+(\d+)\s+gaps?)?/gi,
-  )) {
-    checkRating(Number(match[1]), match[0]);
-    checkFields(Number(match[2]), match[0]);
-    if (match[3] !== undefined) checkGaps(Number(match[3]), match[0]);
-  }
-  for (const match of sourceText.matchAll(
-    /\brating\s+(\d{1,3})\b[^.;()]{0,60}?\b(\d+)\s+(?:comparable|verified)\s+fields?(?:[^.;()]{0,25}?\b(\d+)\s+gaps?)?/gi,
-  )) {
-    checkRating(Number(match[1]), match[0]);
-    checkFields(Number(match[2]), match[0]);
-    if (match[3] !== undefined) checkGaps(Number(match[3]), match[0]);
-  }
-  for (const match of sourceText.matchAll(/\b(\d{1,3})\/100,\s*(\d+)\s+gap fields?/gi)) {
-    checkRating(Number(match[1]), match[0]);
-    checkGaps(Number(match[2]), match[0]);
-  }
-  // Bare NN/100 ratings (e.g. "current 40/100 lead"), ignoring network speed
-  // notation such as "10/100 Ethernet" and "10/100/1000".
-  for (const match of sourceText.matchAll(
-    /\b(\d{1,3})\/100\b(?!\s*(?:,\s*\d+\s+gap fields?|Ethernet|Base|Mbps|Gbps|network|\/))/gi,
-  )) {
-    checkRating(Number(match[1]), match[0]);
-  }
-  for (const match of sourceText.matchAll(/\bengine\s+snapshot\s+shows\s+(\d+)\s+gaps?/gi)) {
-    checkGaps(Number(match[1]), match[0]);
-  }
-
-  return [...messages];
-}
-
-/** Validate snapshot wording in every quote blocker and evidence note. */
-export function engineSnapshotWordingIssues(
+export function engineSnapshotEvidenceIssues(
   decision: SnapshotDecision,
-): EngineSnapshotWordingIssue[] {
+): EngineSnapshotEvidenceIssue[] {
   const outcome = decision.engineSnapshot;
   if (!outcome) return [];
   const manufacturer = text(decision.competitorManufacturer) || "Unknown";
   const sku = text(decision.competitorSku) || "(missing SKU)";
-  const issues: EngineSnapshotWordingIssue[] = [];
-  for (const [index, blocker] of (decision.quoteBlockers ?? []).entries()) {
-    for (const message of engineSnapshotTextIssues(outcome, text(blocker))) {
-      issues.push({ manufacturer, sku, surface: "blocker", index, message });
-    }
+  const evidence = decision.evidence ?? [];
+  const index = evidence.findIndex(isGeneratedEngineSnapshotEvidence);
+  if (index < 0) {
+    return [{
+      manufacturer,
+      sku,
+      surface: "evidence",
+      index,
+      message: "Missing generated engine snapshot evidence.",
+    }];
   }
-  for (const [index, evidence] of (decision.evidence ?? []).entries()) {
-    for (const message of engineSnapshotTextIssues(outcome, text(evidence?.note))) {
-      issues.push({ manufacturer, sku, surface: "evidence", index, message });
-    }
+  const expected = formatEngineSnapshotEvidence(outcome);
+  const actual = text(evidence[index]?.note);
+  if (actual !== expected) {
+    return [{
+      manufacturer,
+      sku,
+      surface: "evidence",
+      index,
+      message: `Generated engine snapshot evidence is stale; run refresh to regenerate it from engineSnapshot.`,
+    }];
   }
-  return issues;
+  return [];
 }
+
+/** Backwards-compatible alias for the generated-evidence check. */
+export const engineSnapshotWordingIssues = engineSnapshotEvidenceIssues;
 
 export function formatStaleEngineSnapshotWording(issues: EngineSnapshotWordingIssue[]): string {
   return issues
     .map(
       (issue) =>
-        `- ${issue.manufacturer} ${issue.sku} [${issue.surface === "blocker" ? "quoteBlockers" : "evidence"}[${issue.index}]]: ${issue.message}`,
+        `- ${issue.manufacturer} ${issue.sku} [evidence[${issue.index}]]: ${issue.message}`,
     )
     .join("\n");
 }
+
+export const formatStaleEngineSnapshotEvidence = formatStaleEngineSnapshotWording;
 
 function rowManufacturer(row: CompetitorRow): string {
   return text(row.brand) || text(row.manufacturer) || "Unknown";
@@ -685,7 +592,7 @@ function recommendationNamesTarget(recommendation: string, targetSku: string): b
   return value.toUpperCase() === target || recommendationSkuTokens(value).includes(target);
 }
 
-function architectureRecommendationIssue(
+function decisionRecommendationIssue(
   manufacturer: string,
   sku: string,
   decision: SnapshotDecision,
@@ -709,6 +616,17 @@ function architectureRecommendationIssue(
     sourceCsv: sourceCsv || "(missing)",
     catalog: catalog || "(missing)",
   };
+}
+
+function decisionHasTarget(decision: SnapshotDecision): boolean {
+  return compareDecisionTargetSku(decision.wyrestormSku) !== null;
+}
+
+function decisionNeedsRecommendationAlignment(decision: SnapshotDecision): boolean {
+  return (
+    decision.decisionType === "closest-technical-match" ||
+    (decision.reviewStatus === "approved" && decisionHasTarget(decision))
+  );
 }
 
 function sameFingerprintNotes(notes: unknown, source: string[]): boolean {
@@ -750,6 +668,74 @@ function syncFingerprintClassification(decision: SnapshotDecision, row: Competit
   return true;
 }
 
+function syncEngineSnapshotEvidence(
+  decision: SnapshotDecision,
+  outcome: EngineOutcome,
+  checkedAt: string,
+): boolean {
+  const evidence = Array.isArray(decision.evidence) ? decision.evidence : [];
+  const generatedIndex = evidence.findIndex(isGeneratedEngineSnapshotEvidence);
+  const current = generatedIndex >= 0 ? evidence[generatedIndex] : undefined;
+  const expectedNote = formatEngineSnapshotEvidence(outcome);
+  const humanSource = evidence.find(
+    (entry) => !isGeneratedEngineSnapshotEvidence(entry) && text(entry.sourceUrl),
+  );
+  const sourceUrl =
+    text(humanSource?.sourceUrl) ||
+    text(current?.sourceUrl) ||
+    ENGINE_SNAPSHOT_EVIDENCE_FALLBACK_URL;
+  if (current && text(current.note) === expectedNote && text(current.sourceUrl) === sourceUrl) {
+    return false;
+  }
+
+  const next = engineSnapshotEvidenceFor(outcome, sourceUrl, checkedAt);
+  if (generatedIndex >= 0) {
+    decision.evidence = evidence
+      .map((entry, index) =>
+        index === generatedIndex ? { ...entry, ...next } : entry,
+      )
+      .filter((entry, index) =>
+        index === generatedIndex || !isGeneratedEngineSnapshotEvidence(entry),
+      );
+  } else {
+    decision.evidence = [...evidence, next];
+  }
+  return true;
+}
+
+function syncLegacyEngineSnapshotWording(decision: SnapshotDecision): boolean {
+  let touched = false;
+  if (Array.isArray(decision.quoteBlockers)) {
+    const cleaned = Array.from(
+      new Set(decision.quoteBlockers.map((blocker) => stripLegacyEngineSnapshotClaims(blocker)).filter(Boolean)),
+    );
+    if (
+      cleaned.length !== decision.quoteBlockers.length ||
+      cleaned.some((blocker, index) => blocker !== decision.quoteBlockers[index])
+    ) {
+      decision.quoteBlockers = cleaned;
+      touched = true;
+    }
+  }
+  if (Array.isArray(decision.evidence)) {
+    let changed = false;
+    const next = decision.evidence.map((entry) => {
+      if (isGeneratedEngineSnapshotEvidence(entry)) return entry;
+      const note = text(entry.note);
+      if (!note) return entry;
+      const cleaned = stripLegacyEngineSnapshotClaims(note);
+      if (cleaned === note) return entry;
+      changed = true;
+      return { ...entry, note: cleaned || null };
+    });
+    if (changed) {
+      decision.evidence = next;
+      touched = true;
+    }
+  }
+  return touched;
+}
+
 /**
  * Re-run the engine over every catalogue row and update the rows whose outcome
  * changed, preserving every other field byte-for-byte - human approvals
@@ -757,7 +743,10 @@ function syncFingerprintClassification(decision: SnapshotDecision, row: Competit
  * every refresh, even when the outcome is unchanged, so stale evidence URLs
  * cannot stay in the runtime ledger. Fingerprint product classes and endpoint
  * roles are re-derived from the normalized competitor sheet, and transport
- * classes from the shared classification rules, on every refresh. The committed baseline is
+ * classes from the shared classification rules, on every refresh. The
+ * generated engine-snapshot evidence entry is regenerated from the structured
+ * outcome fields, so snapshot changes never need hand-written wording edits.
+ * The committed baseline is
  * the source of truth for what a rep sees; this is the deliberate "engine or data moved" path
  * that the drift gate forces, but without the destructive full rewrite of the
  * plain snapshot writer (which wipes approvals).
@@ -781,6 +770,8 @@ export async function refreshLedgerOutcomes(
   approvedDemoted: Array<{ manufacturer: string; sku: string; from: string; to: string }>;
   notesUpdated: Array<{ manufacturer: string; sku: string }>;
   snapshotUpdated: Array<{ manufacturer: string; sku: string; fields: EngineOutcomeField[] }>;
+  snapshotEvidenceUpdated: Array<{ manufacturer: string; sku: string }>;
+  legacyWordingUpdated: Array<{ manufacturer: string; sku: string }>;
   modified: boolean;
 }> {
   const rows = options.rows ?? approvedCompetitorRows();
@@ -792,6 +783,8 @@ export async function refreshLedgerOutcomes(
   const approvedDemoted: Array<{ manufacturer: string; sku: string; from: string; to: string }> = [];
   const notesUpdated: Array<{ manufacturer: string; sku: string }> = [];
   const snapshotUpdated: Array<{ manufacturer: string; sku: string; fields: EngineOutcomeField[] }> = [];
+  const snapshotEvidenceUpdated: Array<{ manufacturer: string; sku: string }> = [];
+  const legacyWordingUpdated: Array<{ manufacturer: string; sku: string }> = [];
   const now = new Date().toISOString();
   let modified = false;
 
@@ -800,6 +793,9 @@ export async function refreshLedgerOutcomes(
       (message) => `${decision.competitorManufacturer} ${decision.competitorSku}: ${message}`,
     ),
     ...(decision.engineSnapshot ? [] : [`${decision.competitorManufacturer} ${decision.competitorSku}: engineSnapshot is required.`]),
+    ...(decision.reviewStatus === "approved" && decision.decisionType === "review-required"
+      ? [`${decision.competitorManufacturer} ${decision.competitorSku}: a review-required decision cannot be approved.`]
+      : []),
   ]);
   if (overrideFailures.length > 0) {
     throw new Error(
@@ -826,12 +822,16 @@ export async function refreshLedgerOutcomes(
       const notesSynced = syncApprovedFingerprintNotes(decision, row, sourceNotesByKey);
       if (notesSynced) notesUpdated.push({ manufacturer, sku });
       const classificationSynced = syncFingerprintClassification(decision, row);
+      const legacyWordingSynced = syncLegacyEngineSnapshotWording(decision);
+      if (legacyWordingSynced) legacyWordingUpdated.push({ manufacturer, sku });
+      const snapshotEvidenceSynced = syncEngineSnapshotEvidence(decision, outcome, now);
+      if (snapshotEvidenceSynced) snapshotEvidenceUpdated.push({ manufacturer, sku });
 
       const committed = decision.engineSnapshot;
       const engineChanges = engineFieldChanges(committed, outcome);
       const override = decision.reviewedOverride ?? null;
       const wasApproved = decision.reviewStatus === "approved";
-      let touched = notesSynced || classificationSynced;
+      let touched = notesSynced || classificationSynced || legacyWordingSynced || snapshotEvidenceSynced;
 
       if (override) {
         const desiredId = decisionTargetId(manufacturer, sku, override);
@@ -913,7 +913,7 @@ export async function refreshLedgerOutcomes(
     });
   }
 
-  return { ledger: { ...ledger, updatedAt: modified ? now : ledger.updatedAt, decisions }, changed, approvedDemoted, notesUpdated, snapshotUpdated, modified };
+  return { ledger: { ...ledger, updatedAt: modified ? now : ledger.updatedAt, decisions }, changed, approvedDemoted, notesUpdated, snapshotUpdated, snapshotEvidenceUpdated, legacyWordingUpdated, modified };
 }
 
 export function readLedgerFile(): CompetitorMatchDecisionLedger {
@@ -943,9 +943,12 @@ export interface OverrideIssue {
  * check that approved ledger fingerprint notes still match the source CSV notes,
  * fingerprint product classes and endpoint roles still match the normalized
  * competitor sheet, fingerprint transport classes still match the source rows,
- * reviewed architecture-alternative targets still match both the source CSV
- * recommendation and the generated catalog, and snapshot wording in every
- * quote blocker and evidence note still matches the committed engineSnapshot.
+ * every closest-technical-match row and approved decision target still matches
+ * both the source CSV recommendation and the generated catalog (the field
+ * battle cards read), and the generated engine-snapshot evidence entry still
+ * matches the committed engineSnapshot.
+ * Hand-written blockers and notes are not parsed: snapshot changes regenerate
+ * the generated evidence entry on refresh.
  * Reviewed overrides are validated separately so an unstructured target edit
  * cannot hide behind the engine snapshot.
  */
@@ -960,6 +963,7 @@ export async function diffLedgerAgainstEngine(
   staleFingerprintTransport: StaleFingerprintTransport[];
   staleArchitectureRecommendations: StaleArchitectureRecommendation[];
   staleEngineSnapshotWording: EngineSnapshotWordingIssue[];
+  staleEngineSnapshotEvidence: EngineSnapshotEvidenceIssue[];
   overrideErrors: OverrideIssue[];
   reviewRecordIssues: ReviewRecordIssue[];
   approvedCount: number;
@@ -982,9 +986,10 @@ export async function diffLedgerAgainstEngine(
   const staleFingerprintEndpointRole: StaleFingerprintEndpointRole[] = [];
   const staleFingerprintTransport: StaleFingerprintTransport[] = [];
   const staleArchitectureRecommendations: StaleArchitectureRecommendation[] = [];
-  const staleEngineSnapshotWording = (ledger.decisions as SnapshotDecision[]).flatMap(
-    (decision) => engineSnapshotWordingIssues(decision),
+  const staleEngineSnapshotEvidence = (ledger.decisions as SnapshotDecision[]).flatMap(
+    (decision) => engineSnapshotEvidenceIssues(decision),
   );
+  const staleEngineSnapshotWording = staleEngineSnapshotEvidence;
   const overrideErrors: OverrideIssue[] = [];
   const seenDecisionKeys = new Set<string>();
   const concurrency = 12;
@@ -1009,8 +1014,8 @@ export async function diffLedgerAgainstEngine(
       for (const message of reviewedOverrideIssues(committed)) {
         overrideErrors.push({ manufacturer, sku, message });
       }
-      if (committed.reviewStatus === "approved" && committed.decisionType === "architecture-alternative") {
-        const issue = architectureRecommendationIssue(
+      if (decisionNeedsRecommendationAlignment(committed)) {
+        const issue = decisionRecommendationIssue(
           manufacturer,
           sku,
           committed,
@@ -1074,16 +1079,12 @@ export async function diffLedgerAgainstEngine(
   }
 
   for (const [key, committed] of byKey) {
-    if (
-      seenDecisionKeys.has(key) ||
-      committed.reviewStatus !== "approved" ||
-      committed.decisionType !== "architecture-alternative"
-    ) {
+    if (seenDecisionKeys.has(key) || !decisionNeedsRecommendationAlignment(committed)) {
       continue;
     }
     const manufacturer = committed.competitorManufacturer;
     const sku = committed.competitorSku;
-    const issue = architectureRecommendationIssue(
+    const issue = decisionRecommendationIssue(
       manufacturer,
       sku,
       committed,
@@ -1101,6 +1102,7 @@ export async function diffLedgerAgainstEngine(
     staleFingerprintTransport,
     staleArchitectureRecommendations,
     staleEngineSnapshotWording,
+    staleEngineSnapshotEvidence,
     overrideErrors,
     reviewRecordIssues: decisionReviewRecordIssues(ledger),
     approvedCount: rows.length,
@@ -1114,8 +1116,8 @@ export function formatStaleArchitectureRecommendations(
   return stale
     .map(
       (entry) =>
-        `- ${entry.manufacturer} ${entry.sku}: reviewed architecture-alternative target differs from the source CSV recommendation or generated catalog` +
-        `\n  reviewed target: ${entry.targetSku}` +
+        `- ${entry.manufacturer} ${entry.sku}: ledger target differs from the source CSV recommendation or generated catalog` +
+        `\n  ledger target: ${entry.targetSku}` +
         `\n  source CSV: ${entry.sourceCsv}` +
         `\n  generated catalog: ${entry.catalog}`,
     )

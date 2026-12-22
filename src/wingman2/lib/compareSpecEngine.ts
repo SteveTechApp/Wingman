@@ -1,4 +1,4 @@
-import { essentialsLineTiebreak } from "./compareEligibilityFit";
+import { essentialsLineTiebreak, promotedMatrixMultiviewerFit } from "./compareEligibilityFit";
 /**
  * Compare Spec Engine (spec-first, fail-closed)
  *
@@ -45,6 +45,7 @@ import {
 import {
   classesCompatible,
   classFromText,
+  isPresentationRoomCoreMatrix,
   roleFromText,
   rolesCompatible,
 } from "./compareRoleClassification";
@@ -917,7 +918,8 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
 function detectBlockers(competitor: SpecSheet, ws: SpecSheet): string[] {
   const blockers: string[] = [];
 
-  const classOk = classesCompatible(competitor.specClass, ws.specClass);
+  const classOk = classesCompatible(competitor.specClass, ws.specClass)
+    || (competitor.specClass === "PRESENTATION" && competitor.role === "matrix" && isPresentationRoomCoreMatrix(ws));
   if (!classOk) {
     blockers.push(`Technology class mismatch: ${competitor.specClass} vs ${ws.specClass}`);
   }
@@ -1016,6 +1018,10 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
 
   const matches: ShowdownMatch[] = [];
   const rejected: Array<{ sku: string; name: string; blockers: string[] }> = [];
+  // A promoted matrix multiviewer with video-wall processing uses the same
+  // matrix-fit ranking as the Compare page, so a right-sized candidate leads.
+  const matrixFit = promotedMatrixMultiviewerFit(entry);
+  const matrixFitBySku = new Map<string, number>();
 
   for (const wsEntry of wsIndex) {
     if (!wsIsSellable(wsEntry)) continue;
@@ -1044,6 +1050,7 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     }
 
     ws.imageUrl = mediaIndex.get(key(ws.sku));
+    if (matrixFit) matrixFitBySku.set(ws.sku, matrixFit(wsEntry, ws));
 
     verdicts ??= buildFieldVerdicts(competitor, ws);
     const summary = summariseVerdicts(verdicts);
@@ -1173,6 +1180,10 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
       return verdict === "match" ? 0 : verdict === "similar" ? 1 : verdict === "exceeds" ? 2 : 3;
     };
     if (transportRank(a) !== transportRank(b)) return transportRank(a) - transportRank(b);
+    if (matrixFit) {
+      const fitDelta = (matrixFitBySku.get(a.sheet.sku) ?? 0) - (matrixFitBySku.get(b.sheet.sku) ?? 0);
+      if (fitDelta !== 0) return fitDelta;
+    }
     if (a.comparableFields !== b.comparableFields) return b.comparableFields - a.comparableFields;
     const linePreference = essentialsLineTiebreak(a.sheet.sku) - essentialsLineTiebreak(b.sheet.sku);
     return linePreference;

@@ -2,7 +2,6 @@ import { useId, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   CheckCircle,
-  Clock,
   FileText,
   XCircle,
 } from "lucide-react";
@@ -10,6 +9,7 @@ import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { PageHero } from "../components/PageHero";
 import { ModalDialog } from "../components/ModalDialog";
+import { ApprovalStatusBadge } from "../components/ApprovalStatusBadge";
 import {
   usePendingApprovals,
   useApproveProposal,
@@ -17,32 +17,6 @@ import {
   type PendingProposal,
 } from "../data/approvalStore";
 import { useProjectStore } from "../data/projectStore";
-
-/* ------------------------------------------------------------------ */
-/*  Approval status badge                                              */
-/* ------------------------------------------------------------------ */
-
-export function ApprovalStatusBadge({
-  status,
-}: {
-  status: string | undefined;
-}) {
-  const map: Record<string, { icon: typeof Clock; label: string; cls: string }> = {
-    draft: { icon: FileText, label: "Draft", cls: "wm-approval-badge--draft" },
-    pending: { icon: Clock, label: "Awaiting review", cls: "wm-approval-badge--pending" },
-    approved: { icon: CheckCircle, label: "Approved", cls: "wm-approval-badge--approved" },
-    rejected: { icon: XCircle, label: "Changes requested", cls: "wm-approval-badge--rejected" },
-  };
-  const info = map[status || "draft"] || map.draft;
-  const Icon = info.icon;
-
-  return (
-    <span className={`wm-approval-badge ${info.cls}`}>
-      <Icon size={13} />
-      {info.label}
-    </span>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /*  Comment modal                                                      */

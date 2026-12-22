@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import { classifyCompareIntent, evaluateProductEligibility } from "./compareEligibilityEngine";
+import { promotedMatrixMultiviewerFit } from "./compareEligibilityFit";
+
+const catalogRows = competitorCatalogRaw as Array<Record<string, unknown>>;
+const catalogRow = (sku: string) => catalogRows.find((row) => row.sku === sku);
 
 function matrixFit(competitorText: string, sku: string, productText: string) {
   return evaluateProductEligibility({
@@ -77,6 +82,13 @@ describe("matrix architecture fit", () => {
       inputCount: 4,
       outputCount: 4,
     }, "4x4 seamless matrix multiviewer")).toBe("matrix");
+  });
+
+  it("scopes promoted matrix multiviewer fit to reclassified products with video-wall processing", () => {
+    expect(promotedMatrixMultiviewerFit(catalogRow("EL-44M-VW"))).toBeTypeOf("function");
+    expect(promotedMatrixMultiviewerFit(catalogRow("EL-42M-PIP"))).toBeNull();
+    expect(promotedMatrixMultiviewerFit(catalogRow("MX44VW"))).toBeNull();
+    expect(promotedMatrixMultiviewerFit(null)).toBeNull();
   });
 
   it("prefers HDBaseT architecture when remote receiver transport is required", () => {

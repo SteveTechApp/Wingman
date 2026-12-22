@@ -37,7 +37,7 @@ const discoveryAnswers: Record<string, string> = {
 };
 
 async function enterEssentialCapture(page: Page) {
-  const startBlank = page.getByRole("button", { name: "Start with the guided wizard" });
+  const startBlank = page.getByRole("button", { name: "Answer room questions" });
   if (await startBlank.isVisible({ timeout: 1_500 }).catch(() => false)) {
     await startBlank.click();
   }
@@ -64,9 +64,9 @@ async function completeDiscovery(page: Page) {
     await next.click();
   }
 
-  await questions.getByRole("button", { name: "Review room brief", exact: true }).click();
-  await expect(questions.getByRole("heading", { name: "Review the room brief", exact: true })).toBeVisible();
-  await questions.getByRole("button", { name: "See room recommendations", exact: true }).click();
+  await questions.getByRole("button", { name: "Check your answers", exact: true }).click();
+  await expect(questions.getByRole("heading", { name: "Check your answers", exact: true })).toBeVisible();
+  await questions.getByRole("button", { name: "See recommended products", exact: true }).click();
   await expect(page).toHaveURL(/\/wingman\/recommendations/, { timeout: 15_000 });
 }
 

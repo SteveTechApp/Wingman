@@ -61,9 +61,9 @@ async function openCompletedRecommendation(page: import("@playwright/test").Page
     if (!(await next.isVisible())) break;
     await next.click();
   }
-  await questions.getByRole("button", { name: "Review room brief" }).click();
-  await expect(questions.getByRole("heading", { name: "Review the room brief" })).toBeVisible();
-  await questions.getByRole("button", { name: "See room recommendations" }).click();
+  await questions.getByRole("button", { name: "Check answers", exact: true }).click();
+  await expect(questions.getByRole("heading", { name: "Check your answers" })).toBeVisible();
+  await questions.getByRole("button", { name: "See recommended products" }).click();
   await page.waitForURL("**/wingman/recommendations");
   await page.getByRole("tab", { name: /Build/ }).click();
 }
@@ -97,8 +97,8 @@ test.describe("Visual regression - Discovery", () => {
   test("discovery template chooser matches baseline", async ({ page }) => {
     await page.goto("/wingman/discovery");
     await expect(page.getByRole("heading", { name: "How do you want to start?" })).toBeVisible();
-    await page.getByRole("button", { name: "Start from a template" }).click();
-    await expect(page.getByRole("heading", { name: "Start with a room template" })).toBeVisible();
+    await page.getByRole("button", { name: "Choose a room template" }).click();
+    await expect(page.getByRole("heading", { name: "Choose a room template" })).toBeVisible();
     await waitForPageReady(page);
     await dismissConnectionNotice(page);
     await page.evaluate(async () => { await document.fonts.ready; });
@@ -117,7 +117,7 @@ test.describe("Visual regression - Discovery", () => {
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto("/wingman/discovery");
     // The room-questions walk is the current progressive disclosure surface.
-    await page.getByRole("button", { name: "Start with the guided wizard" }).click();
+    await page.getByRole("button", { name: "Answer room questions" }).click();
     const progressiveDisclosure = page.getByTestId("discovery-essential-capture");
     await expect(progressiveDisclosure).toBeVisible();
     await waitForPageReady(page);

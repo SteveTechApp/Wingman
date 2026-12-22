@@ -16,6 +16,8 @@ export type DiscoveryQuestion = {
   question: string;
   prompt: string;
   contextualCopy?: true;
+  /** Extra compatibility advice added after filtering choices; plain copy still applies. */
+  compatibilityAdvice?: string;
   why: string;
   required: boolean;
   selectionMode?: "single" | "multiple";

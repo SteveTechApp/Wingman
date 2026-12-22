@@ -2,6 +2,7 @@ import type { ProjectStoreSnapshot } from "../model/projectTypes";
 import { getCurrentWorkflowProjectFromSnapshot } from "../model/projectSelectors";
 import { projectRepository } from "./projectRepository";
 import { projectSyncService } from "./projectSyncService";
+import { registerProjectStoreReader } from "../../../lib/storeSnapshotReader";
 
 export function readProjectStore(): ProjectStoreSnapshot { return projectRepository.read(); }
 
@@ -21,3 +22,5 @@ export function clearActiveProject() {
   const snapshot = readProjectStore();
   writeProjectStore({ ...snapshot, activeProjectId: null });
 }
+
+registerProjectStoreReader(() => readProjectStore());

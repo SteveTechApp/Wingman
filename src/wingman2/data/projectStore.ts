@@ -11,8 +11,7 @@ export {
   saveProjectProposalToProject,
 } from "../features/projects/useProjects";
 export { projectSyncService } from "../features/projects/persistence/projectSyncService";
-import { createDesignProjectCommands } from "../features/design-project";
-import { projectCommandContext, projectLifecycle } from "../features/projects/useProjects";
-export const { refreshDesignProject } = createDesignProjectCommands(projectCommandContext, projectLifecycle);
 
 // Compatibility contract: useProjectStore exposes activeProjectId and syncStatus.
+// The design-project refresh lives on RecommendationsPage, so this facade
+// re-exports the project store only and adds no project-workflow dependency.

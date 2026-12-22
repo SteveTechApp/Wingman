@@ -885,7 +885,7 @@ function partitionFromCaptureShape(
     return {
       value: "no",
       ...(partition === "yes"
-        ? { contradiction: `“${partitionLabel}” fits none of the room types the rest of this capture allows: the capture's own “Single small room” says one contained room, so the carried partition did not change the room. Change “What is the approximate room or system scale?” to a larger room, or state the seat count, and the room is decided again.` }
+        ? { contradiction: `“${partitionLabel}” fits none of the room types the rest of this capture allows: the capture's own “Single small room” says one contained room, so the carried partition did not change the room. Change “How much space will the AV cover?” to a larger room, or state the seat count, and the room is decided again.` }
         : {}),
     };
   }

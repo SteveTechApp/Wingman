@@ -248,6 +248,8 @@ export type CompetitorDecisionQueueItem = {
   maxResolution: string | null;
   inputCount: number | null;
   routedOutputCount: number | null;
+  reviewedOverride?: CompareDecisionTargetOverride | null;
+  canConfirmEquivalent?: boolean;
   lead: boolean;
 };
 
@@ -306,6 +308,8 @@ export function approveCompetitorDecision(input: {
   competitorSku: string;
   reviewer: string;
   evidenceUrl: string;
+  reviewedOverride?: CompareDecisionTargetOverride;
+  note?: string;
 }) {
   return postWingmanJson<CompetitorDecisionApprovalResponse>(
     "/api/governance/competitor-decisions/approve",
