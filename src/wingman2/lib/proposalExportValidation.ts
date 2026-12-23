@@ -239,11 +239,13 @@ function validateChainCompleteness(
 ): ExportValidationBlocker[] {
   const blockers: ExportValidationBlocker[] = [];
 
-  // Check for TX without RX
+  // Check for TX without RX. Wireless presentation switchers carry a TX token
+  // but terminate on local displays, so they do not need a matching receiver.
   const conventionalProducts = products.filter(p => !networkHdFamily(p.sku ?? ""));
-  const txProducts = conventionalProducts.filter((p) =>
-    p.sku?.toUpperCase().includes("-TX") || p.sku?.toUpperCase().includes("TX"),
-  );
+  const txProducts = conventionalProducts.filter((p) => {
+    const sku = p.sku?.toUpperCase() ?? "";
+    return (sku.includes("-TX") || sku.includes("TX")) && !/^SW-\d.*-TX-W$/.test(sku);
+  });
   const rxProducts = conventionalProducts.filter((p) =>
     p.sku?.toUpperCase().includes("-RX") || p.sku?.toUpperCase().includes("RX"),
   );

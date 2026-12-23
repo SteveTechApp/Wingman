@@ -641,6 +641,13 @@ describe("validateProposalExport checks that carry their own domain", () => {
     expect(blocker?.message).toContain("1 BOM row(s) are still placeholders");
   });
 
+  it("does not treat a wireless presentation switcher as an unmatched transmitter", () => {
+    const switcher = validateProposalExport({ products: [{ sku: "SW-640L-TX-W", quantity: 1 }], bomRows: [] });
+    expect(switcher.blockers.some((entry) => entry.id === "chain-tx-without-rx")).toBe(false);
+    const transmitter = validateProposalExport({ products: [{ sku: "SW-130-TX-UK", quantity: 1 }], bomRows: [] });
+    expect(transmitter.blockers.some((entry) => entry.id === "chain-tx-without-rx")).toBe(true);
+  });
+
   it("blocks a quoted HDBaseT display receiver when the measured run exceeds its rating", () => {
     const result = validateProposalExport({
       products: [],

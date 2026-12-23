@@ -175,3 +175,43 @@ test("divisible boardroom export waits for combined routing and independent isol
   await saveToDraft(page, draft, "operating-mode-independent");
   await expectExportAvailable(page);
 });
+
+test("template handoff route review opens without a project and writes evidence back", async ({ page }) => {
+  const routeReviewKey = "wingman:template-route-review:v1:corporate-boardroom-networkhd500";
+  await page.goto("/wingman");
+  await page.evaluate(() => localStorage.setItem("wingman-ui-mode-v1", "unguided"));
+  await page.goto("/wingman/templates/corporate-boardroom-networkhd500");
+  const projectStoreBefore = await page.evaluate((key) => localStorage.getItem(key), storeKey);
+
+  await page.getByRole("button", { name: "Open room builder" }).click();
+  await expect(page).toHaveURL(/\/wingman\/discovery\?routeReview=1$/);
+  await expect(page.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment");
+  await expect(page.getByRole("alertdialog", { name: "Existing Discovery in progress" })).toHaveCount(0);
+  await expect(page.getByText("Pre-populated from template: Divisible Boardroom — One Screen per Half")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Partition state partition-open" })).toHaveValue("open");
+  await expect(page.getByRole("combobox", { name: "Partition state partition-closed" })).toHaveValue("closed");
+
+  await page.getByRole("button", { name: "Review room brief" }).click();
+  await recordEvidence(page, "operating-mode-partition-open");
+  await expect(page.getByText("Evidence recorded: Browser fixture evidence: operating-mode-partition-open")).toBeVisible();
+  await page.getByRole("button", { name: "Save and return to proposal" }).click();
+
+  await expect(page).toHaveURL(/\/wingman\/templates\/corporate-boardroom-networkhd500\?stage=blockers$/);
+  await expect(page.getByRole("tab", { name: "Proposal", exact: true })).toHaveAttribute("aria-selected", "true");
+  const blockers = page.getByTestId("template-preissue-panel-blockers");
+  await expect(blockers).toBeVisible();
+  await expect(blockers.getByText("Verify routes with the partition closed: Independent halves")).toBeVisible();
+  await expect(blockers.getByText("Verify routes with the partition open: Combined boardroom")).toHaveCount(0);
+  expect(await page.evaluate((key) => localStorage.getItem(key), storeKey)).toBe(projectStoreBefore);
+
+  const stored = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key) ?? "null") as {
+      operatingModes?: Array<{ id: string }>;
+      technicalCheckRecords?: Array<{ checkId: string; evidence: string }>;
+    } | null;
+  }, routeReviewKey);
+  expect(stored?.operatingModes?.map((mode) => mode.id)).toEqual(["partition-open", "partition-closed"]);
+  expect(stored?.technicalCheckRecords).toEqual(expect.arrayContaining([
+    expect.objectContaining({ checkId: "operating-mode-partition-open", evidence: "Browser fixture evidence: operating-mode-partition-open" }),
+  ]));
+});

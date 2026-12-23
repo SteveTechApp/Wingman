@@ -4,12 +4,15 @@ import { buildDiscoveryHandoffFromTemplate } from "./discoveryTemplateHandoff";
 import { normaliseProjectTopology } from "./projectTopology";
 import { isWyreStormManufacturer } from "./equipmentLibrary";
 import { roomRouteReviewFor } from "./roomRouteReview";
+import { readTemplateRouteReviewTopology } from "./templateRouteReview";
 
 export function templateRoomBuilderHandoff(template: RoomTemplate | CustomRoomTemplate, rows: TemplateBomRow[]) {
   const handoff = buildDiscoveryHandoffFromTemplate(template);
-  const topology = normaliseProjectTopology(handoff.topology);
   const review = roomRouteReviewFor(handoff.sourceTemplateId, handoff.answers);
-  if (review && topology.devices.length) return { ...handoff, topology };
+  const reviewedTopology = review ? readTemplateRouteReviewTopology(template.id) : null;
+  const topology = normaliseProjectTopology(reviewedTopology ?? handoff.topology);
+  const routeReviewTemplateId = review ? template.id : undefined;
+  if (review && topology.devices.length) return { ...handoff, topology, routeReviewTemplateId };
   if (!topology.locations.length) topology.locations = [{ id: "template-room", name: "Room — positions to confirm", type: "unknown" }];
   topology.devices = rows.filter(row => row.qty > 0 && row.status !== "excluded").map(row => {
     const previous = topology.devices.find(device => device.id === row.id);
@@ -45,5 +48,5 @@ export function templateRoomBuilderHandoff(template: RoomTemplate | CustomRoomTe
       topology.signalExclusions = independentPaths.map(path => ({ ...path, id: `isolate-${path.id}`, toUnit: 3 - path.toUnit }));
     }
   }
-  return { ...handoff, topology };
+  return { ...handoff, topology, ...(routeReviewTemplateId && { routeReviewTemplateId }) };
 }

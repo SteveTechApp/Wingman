@@ -13,6 +13,8 @@ export type DiscoveryHandoff = {
   templateMarket?: string;
   sourceTemplateId?: string;
   sourceTemplateName?: string;
+  /** Template whose room route review this handoff returns to. */
+  routeReviewTemplateId?: string;
   answers?: DiscoveryHandoffAnswers;
   notes?: DiscoveryHandoffNotes;
   topology?: ProjectTopology;

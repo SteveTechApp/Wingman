@@ -190,8 +190,8 @@ describe("Discovery rendered workflow handoff", () => {
       expect(screen.getByRole("combobox", { name: `Partition state ${id}` })).toHaveValue(state);
     }
     fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
-    expect(screen.queryByRole("button", { name: "Save and return to proposal" })).toBeNull();
-    expect(screen.getByTestId("discovery-save-brief")).toHaveTextContent("Save room brief");
+    expect(screen.getByRole("button", { name: "Save and return to proposal" })).toBeVisible();
+    expect(screen.queryByTestId("discovery-save-brief")).toBeNull();
   });
 
   it("keeps the customer's exact wording with the relevant Expert design question", async () => {

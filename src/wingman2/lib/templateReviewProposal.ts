@@ -12,6 +12,7 @@ import { loadTemplateDraft } from "./solutionTemplates";
 import { proposalReadiness } from "./proposalReadiness";
 import { orderedProjectScopeRows, projectScopeSection, PROJECT_SCOPE_SECTIONS } from "./projectScope";
 import type { WallRequirements } from "./videowallOptions";
+import type { ProjectTopology } from "./projectTopology";
 const includedStatuses = new Set(["included", "optional", "validate"]);
 
 /** The newest wall by its own save time, which is the fact a rep can check. */
@@ -45,6 +46,17 @@ export function templateBomRows(template: RoomTemplate, rows: TemplateBomRow[]):
     manufacturer: row.manufacturer, model: row.model, sourceUrl: row.sourceUrl, sourceCheckedOn: row.sourceCheckedOn, specifications: row.specifications,
   }));
 }
+/**
+ * The topology the template page validates: a saved route-review result when one
+ * exists, otherwise the handoff topology for a route-review template. Templates
+ * without a route review keep their own saved topology.
+ */
+export function templateRouteReviewTopology(template: RoomTemplate, rows: TemplateBomRow[]): ProjectTopology | undefined {
+  const customRoom = template as CustomRoomTemplate | undefined;
+  return roomRouteReviewFor(customRoom?.sourceTemplateId || template.id, customRoom?.discoveryAnswers)
+    ? templateRoomBuilderHandoff(template, rows).topology
+    : customRoom?.topology;
+}
 export function templateProducts(rows: TemplateBomRow[]): StoredProductSelection[] {
   return rows.filter((row) => includedStatuses.has(row.status) && row.qty > 0 && !row.sku.startsWith("BY-OTHERS")).map((row) => ({
     sku: row.sku, quantity: row.qty, title: row.description, category: row.role,
@@ -68,7 +80,7 @@ export function buildTemplateProposal(
     assumptions: [...template.assumptions, ...template.validationItems.map((item) => `Unverified: ${item}`)],
     validationItems: template.validationItems,
     wallRequirements,
-    topology: customRoom?.topology,
+    topology: templateRouteReviewTopology(template, rows),
     routeReview,
   });
   const readinessScore = readiness.score;
@@ -111,8 +123,7 @@ export function buildTemplateProject(template: RoomTemplate, rows: TemplateBomRo
   const servedRun = surveyedRun ? template.servedRunMetres : undefined;
   const customRoom = template as Partial<CustomRoomTemplate>;
   const sourceTemplateId = customRoom.sourceTemplateId || template.id;
-  const topology = customRoom.topology ?? (roomRouteReviewFor(sourceTemplateId, customRoom.discoveryAnswers)
-    ? templateRoomBuilderHandoff(template, rows).topology : undefined);
+  const topology = templateRouteReviewTopology(template, rows);
   return {
     id: `template-${template.id}-${Date.now()}`, name: template.name, owner: "Wingman user", stage: "Templates",
     status: "recommended", updated: "Just now", resumeTo: `${routeCatalogByKey.templates.path}/${template.id}`,

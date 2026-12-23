@@ -96,6 +96,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const interviewRequested = searchParams.get("interview") === "1";
   const routeReviewProject = routeReview && searchParams.has("projectId");
   const [entryHandoff] = useState(() => templateHandoff ?? (routeReviewProject ? undefined : readDiscoveryHandoff()));
+  const routeReviewTemplateId = routeReview && !routeReviewProject ? entryHandoff?.routeReviewTemplateId : undefined;
   const isTemplateAuthoring = Boolean(entryHandoff && entryHandoff.mode !== "standard");
   const isTemplateAuthoringOnMount = useRef(isTemplateAuthoring);
   const [builderActive, setBuilderActive] = useState(() => routeReview || (roomBuilder && isTemplateAuthoring && !searchParams.has("edit") && !interviewRequested));
@@ -212,7 +213,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     Record<string, number>
   >({});
   const [topology, setTopology] = useState<ProjectTopology>(() => {
-    const stored = isTemplateAuthoring
+    const stored = isTemplateAuthoring || routeReviewTemplateId
       ? normaliseProjectTopology(discoveryDraft?.brief?.topology ?? entryHandoff?.topology)
       : searchParams.get("projectId")
       ? normaliseProjectTopology(discoveryDraft?.brief?.topology ?? discoveryDraft?.brief?.roomModel?.topology)
@@ -531,6 +532,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   }, [answers, notes, selectedApplication, modeQuestions, opportunityDescription, topology, confirmedSteps]);
 
   useEffect(() => {
+    if (routeReviewTemplateId) return;
     if (answeredCount === 0 && Object.keys(notes).length === 0 && !marketId && !environmentId
       && !answers["physical-room-type"] && !answers["market-application"]) {
       return;
@@ -572,7 +574,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     const generated = refreshRoomLayout(answers, notes, topology);
     if (!projectTopologyHasContent(generated) && !(isLocationsFollowUp && generated.devices.length)) return;
     setTopology(generated);
-    if (!isTemplateAuthoring) writeDiscoveryTopology(generated);
+    if (!isTemplateAuthoring && !routeReviewTemplateId) writeDiscoveryTopology(generated);
   // Rebuild the Discovery-generated layer as answers arrive. The refresh helper
   // carries user-confirmed or explicitly selected devices forward.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -592,7 +594,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     discoveryOwnershipRef.current = { projectId: undefined, projectName: undefined };
     setNotes(imported.notes);
     setTopology(imported.topology);
-    if (!isTemplateAuthoring) writeDiscoveryTopology(imported.topology);
+    if (!isTemplateAuthoring && !routeReviewTemplateId) writeDiscoveryTopology(imported.topology);
 
     setDiscoveryMode(imported.discoveryMode);
     setTemplateEditId(imported.templateEditId);
@@ -604,7 +606,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     setActiveIndex(imported.activeIndex);
 
     clearDiscoveryHandoff();
-  }, [discoveryDraft, entryHandoff, isTemplateAuthoring]);
+  }, [discoveryDraft, entryHandoff, isTemplateAuthoring, routeReviewTemplateId]);
 
   useEffect(() => {
     if (isTemplateAuthoringOnMount.current) return;
@@ -699,7 +701,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
           ? { ...route, generatedByDiscovery: false } : route;
       }),
     };
-    const normalised = isTemplateAuthoring ? normaliseProjectTopology(authored) : writeDiscoveryTopology(authored);
+    const normalised = isTemplateAuthoring || routeReviewTemplateId ? normaliseProjectTopology(authored) : writeDiscoveryTopology(authored);
     setTopology(normalised);
     setAnswers((previous) => {
       const hasRoutes = projectTopologyHasContent(normalised);
@@ -829,7 +831,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     });
   }
 
-  const { savedMessage, setSavedMessage, savePending, saveDiscoveryToProject, saveDiscoveryToOwningProject, saveRouteReviewToProposal, reviewDrawings } = useDiscoveryRoomBriefSave({
+  const { savedMessage, setSavedMessage, savePending, saveDiscoveryToProject, saveDiscoveryToOwningProject, saveRouteReviewToProposal, saveRouteReviewToTemplate, reviewDrawings } = useDiscoveryRoomBriefSave({
     isTemplateAuthoring,
     saveAsCustomTemplate,
     buildBrief: buildDiscoveryBrief,
@@ -1133,7 +1135,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       ) : (builderActive || (isGuided && isTemplateAuthoring)) && !interviewActive ? (
         <DiscoveryRoomWizard
           startAtEquipment={routeReview}
-          onSaveAndReturnToProposal={routeReviewProject ? () => saveRouteReviewToProposal(searchParams.get("roomFlow")) : undefined}
+          onSaveAndReturnToProposal={routeReviewProject ? () => saveRouteReviewToProposal(searchParams.get("roomFlow")) : routeReviewTemplateId ? () => saveRouteReviewToTemplate(routeReviewTemplateId) : undefined}
           roomGuide={roomGuide}
           onReviewAnswer={reviewAnswer}
           templateAuthoring={isTemplateAuthoring}

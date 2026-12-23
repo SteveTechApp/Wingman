@@ -12,7 +12,7 @@ import { upsertStoredProject, useProjectStore } from "../../data/projectStore";
 import { saveRoomTemplateCopy } from "../../lib/customRoomTemplates";
 import { routeCatalogByKey } from "../../app/routeCatalog";
 import { proposalReadiness } from "../../lib/proposalReadiness";
-import { buildTemplateProposal, buildTemplateProject, savedTemplateWall, templateBomRows, templateProducts } from "../../lib/templateReviewProposal";
+import { buildTemplateProposal, buildTemplateProject, savedTemplateWall, templateBomRows, templateProducts, templateRouteReviewTopology } from "../../lib/templateReviewProposal";
 import { templateDocumentDetail } from "../../lib/solutionTemplates";
 import type { RoomTemplate, TemplateBomRow } from "../../lib/roomTemplates";
 import type { CustomRoomTemplate } from "../../lib/customRoomTemplates";
@@ -91,11 +91,15 @@ export function useTemplateProposal({
   const wallRequirements = useMemo(() => wallTransportRequirements(wallRequirementsFromSummary(savedWall)), [savedWall]);
   const installation = useMemo(() => buildInstallationSchedule(wallRequirements), [wallRequirements]);
   const customRoom = template as CustomRoomTemplate | undefined;
+  const routeReviewTopology = useMemo(
+    () => template ? templateRouteReviewTopology(template, selectedRows) : undefined,
+    [template, selectedRows],
+  );
   const exportValidation = useMemo(
     () => validateProposalExport({
       products,
       bomRows,
-      topology: customRoom?.topology,
+      topology: routeReviewTopology,
       routeReview: { templateId: customRoom?.sourceTemplateId || template?.id, answers: customRoom?.discoveryAnswers },
       wallRequirements,
       // The run the receiver serves: a receiver measured past its rating
@@ -103,7 +107,7 @@ export function useTemplateProposal({
       // a run carried in spans is measured against the span, not the whole run.
       displayRunMetres: template?.servedRunMetres ?? template?.surveyedRunMetres,
     }),
-    [products, bomRows, wallRequirements, template, customRoom],
+    [products, bomRows, wallRequirements, template, customRoom, routeReviewTopology],
   );
   const transport = wallRequirements ? wallTransportPlan(wallRequirements) : null;
   const surveyGaps = transport ? wallSurveyGaps(transport, wallRequirements?.linkDetails) : [];

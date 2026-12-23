@@ -6,7 +6,7 @@ import { buildProposalDocx } from "./proposalDocxExport";
 import { createProposalWizardDefaults } from "./proposalWizard";
 import { roomTemplates } from "./roomTemplates";
 import { proposalReadiness } from "./proposalReadiness";
-import { buildTemplateProposal, savedTemplateWall, templateBomRows, templateProducts } from "./templateReviewProposal";
+import { buildTemplateProposal, savedTemplateWall, templateBomRows, templateProducts, templateRouteReviewTopology } from "./templateReviewProposal";
 import { defaultWallRequirements, wallCanvasPlan, wallResolutionSummary } from "./videowallOptions";
 
 const wall = (savedAt: string, templateId?: string): StoredVideowallSummary => ({
@@ -116,7 +116,7 @@ describe("savedTemplateWall", () => {
   });
 
   it("scores an over-limit saved wall inside the proposal it builds", () => {
-    const template = roomTemplates[0];
+    const template = roomTemplates.find((item) => item.id === "education-classroom-hdbaset")!;
     const clean = buildTemplateProposal(template, template.bom);
     const walled = buildTemplateProposal(template, template.bom, {
       ...defaultWallRequirements,
@@ -140,7 +140,8 @@ describe("savedTemplateWall", () => {
     const products = templateProducts(huddle.bom);
     const assumptions = [...huddle.assumptions, ...huddle.validationItems.map((item) => `Unverified: ${item}`)];
     const review = { templateId: huddle.id, answers: undefined };
-    const withReview = proposalReadiness({ products, bomRows, assumptions, validationItems: huddle.validationItems, routeReview: review });
+    const topology = templateRouteReviewTopology(huddle, huddle.bom);
+    const withReview = proposalReadiness({ products, bomRows, assumptions, validationItems: huddle.validationItems, topology, routeReview: review });
     const withoutReview = proposalReadiness({ products, bomRows, assumptions, validationItems: huddle.validationItems });
     const proposal = buildTemplateProposal(huddle, huddle.bom);
 

@@ -5,6 +5,7 @@ import {
   type StoredDiscoveryBrief,
 } from "../../features/projects";
 import { discoveryDrawingsUrl, roomRouteReviewProposalUrl } from "../../lib/discoveryResume";
+import { templateRouteReviewReturnUrl, writeTemplateRouteReviewTopology } from "../../lib/templateRouteReview";
 
 type DiscoveryOwnership = { projectId?: string; projectName?: string } | null;
 
@@ -89,6 +90,15 @@ export function useDiscoveryRoomBriefSave({
     }
   }
 
+  function saveRouteReviewToTemplate(templateId: string) {
+    try {
+      writeTemplateRouteReviewTopology(templateId, buildBrief().topology);
+      navigate(templateRouteReviewReturnUrl(templateId));
+    } catch {
+      setSavedMessage("Discovery could not be saved. Retry before returning to the proposal.");
+    }
+  }
+
   return {
     savedMessage,
     setSavedMessage,
@@ -96,6 +106,7 @@ export function useDiscoveryRoomBriefSave({
     saveDiscoveryToProject,
     saveDiscoveryToOwningProject,
     saveRouteReviewToProposal,
+    saveRouteReviewToTemplate,
     reviewDrawings,
   };
 }

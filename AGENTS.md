@@ -1353,6 +1353,9 @@ states is one they trust by mistake.
 - A template-driven proposal is assembled on the template review page and that
   review is a staged pre-issue walk rather than one long page. The walk
   remembers where the rep left it.
+- A template's route review uses the handoff topology and saves the reviewed
+  routes and technical-check evidence back to the template, so its export gate
+  reads what the rep verified. [Narrative](docs/PROPOSAL_OUTPUT.md)
 - A template's copy carries the design, not the room it was measured in.
   [Narrative](docs/PROPOSAL_OUTPUT.md)
 

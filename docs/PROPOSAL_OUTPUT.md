@@ -1362,6 +1362,10 @@ Small meeting room and divisible boardroom proposals require verified routes bef
 From the proposal’s open checks, **Review room routes** opens the saved room’s device and connection editor.
 Record the interfaces and cable segments, then open **Review room brief** to add the evidence references.
 Use **Save and return to proposal** to recheck the same project.
+For a template, **Open room builder** opens the same route review from the template's handoff topology with
+no project. **Save and return to proposal** writes the room routes and technical-check evidence back to the
+template and reopens its Proposal tab at the technical checks, so the template export gate reads what was
+verified.
 
 For a divisible boardroom, record the required presentation paths in both partition states. Specify which
 matrix inputs can reach each output in each state, which source can feed both halves when combined, and
