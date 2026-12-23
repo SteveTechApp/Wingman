@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import index from "../../public/product-intelligence-summary.json";
 
@@ -8,6 +8,7 @@ import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
 import { GuidedDashboard } from "@/wingman2/components/GuidedDashboard";
 import { OpportunitiesPage } from "@/wingman2/pages/OpportunitiesPage";
 import { ProposalPage } from "@/wingman2/pages/ProposalPage";
+import { TemplateReviewPage } from "@/wingman2/pages/TemplateReviewPage";
 import { RecommendationsPage } from "@/wingman2/pages/RecommendationsPage";
 import { UiModeProvider } from "@/wingman2/data/uiMode";
 import { roomTemplates } from "@/wingman2/lib/roomTemplates";
@@ -18,6 +19,11 @@ vi.mock("@/wingman2/lib/productIntelligenceIndexCache", () => ({
   loadProductIntelligenceSummary: vi.fn().mockResolvedValue(index),
   loadProductIntelligenceDetailRecords: vi.fn().mockResolvedValue(index),
 }));
+
+function AddressProbe() {
+  const location = useLocation();
+  return <output data-testid="address">{`${location.pathname}${location.search}`}</output>;
+}
 
 function buildHospitalityDiscoveryStore(): ProjectStoreSnapshot {
   const timestamp = new Date().toISOString();
@@ -150,6 +156,32 @@ describe("Discovery rendered workflow handoff", () => {
     expect(saved?.discoveryBrief?.roomModel?.sourceTemplateId).toBe(template.id);
     expect(saved?.discoveryBrief?.topology?.signalExclusions).toHaveLength(8);
     expect(saved?.resumeTo).toBe(project.resumeTo);
+  });
+
+  it("opens the template handoff route review editor with ?routeReview=1 and no project", () => {
+    window.localStorage.clear();
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    window.sessionStorage.clear();
+    const template = roomTemplates.find(item => item.id === "corporate-boardroom-networkhd500")!;
+    writeProjectStore(buildHospitalityDiscoveryStore());
+    render(<UiModeProvider><MemoryRouter initialEntries={[`/wingman/templates/${template.id}`]}>
+      <Routes>
+        <Route path="/wingman/templates/:templateId" element={<TemplateReviewPage />} />
+        <Route path="/wingman/discovery" element={<><DiscoveryPage roomBuilder /><AddressProbe /></>} />
+      </Routes>
+    </MemoryRouter></UiModeProvider>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open room builder" }));
+
+    expect(screen.getByTestId("address").textContent).toBe("/wingman/discovery?routeReview=1");
+    expect(screen.queryByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeNull();
+    expect(screen.getByTestId("discovery-room-wizard").getAttribute("data-room-wizard-stage")).toBe("equipment");
+    expect(screen.getByText(`Pre-populated from template: ${template.name}`)).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Partition state partition-open" })).toHaveValue("open");
+    expect(screen.getByRole("combobox", { name: "Partition state partition-closed" })).toHaveValue("closed");
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    expect(screen.queryByRole("button", { name: "Save and return to proposal" })).toBeNull();
+    expect(screen.getByTestId("discovery-save-brief")).toHaveTextContent("Save room brief");
   });
 
   beforeEach(() => {
