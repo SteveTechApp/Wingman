@@ -7,7 +7,6 @@ import { writeDiscoveryHandoff } from "../../lib/discoveryTemplateHandoff";
 import { templateRoomBuilderHandoff } from "../../lib/templateRoomBuilderHandoff";
 import { templateVideoWallHandoff, writeVideoWallHandoff } from "../../lib/videowallHandoff";
 import { buildTemplateProject } from "../../lib/templateReviewProposal";
-import { roomRouteReviewFor } from "../../lib/roomRouteReview";
 import type { RoomTemplate, TemplateBomRow } from "../../lib/roomTemplates";
 
 /**
@@ -47,8 +46,7 @@ export function useTemplateHandoff({
     const handoff = templateRoomBuilderHandoff(template, selectedRows);
     writeDiscoveryHandoff(handoff);
     setMode("unguided");
-    const routeReview = roomRouteReviewFor(handoff.sourceTemplateId, handoff.answers);
-    navigate(`${routeCatalogByKey.discovery.path}${routeReview ? "?routeReview=1" : ""}`);
+    navigate(`${routeCatalogByKey.discovery.path}${handoff.routeReviewTemplateId ? "?routeReview=1" : ""}`);
   }, [template, selectedRows, setMode, navigate, wallHandoff, projects]);
 
   useEffect(() => {

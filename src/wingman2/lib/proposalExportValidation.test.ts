@@ -641,11 +641,15 @@ describe("validateProposalExport checks that carry their own domain", () => {
     expect(blocker?.message).toContain("1 BOM row(s) are still placeholders");
   });
 
-  it("does not treat a wireless presentation switcher as an unmatched transmitter", () => {
-    const switcher = validateProposalExport({ products: [{ sku: "SW-640L-TX-W", quantity: 1 }], bomRows: [] });
-    expect(switcher.blockers.some((entry) => entry.id === "chain-tx-without-rx")).toBe(false);
-    const transmitter = validateProposalExport({ products: [{ sku: "SW-130-TX-UK", quantity: 1 }], bomRows: [] });
-    expect(transmitter.blockers.some((entry) => entry.id === "chain-tx-without-rx")).toBe(true);
+  it("does not treat a standalone wireless presentation switcher as an unmatched transmitter", () => {
+    for (const sku of ["SW-220-TX-W", "SW-620-TX-W", "SW-620L-TX-W", "SW-640L-TX-W", "SW-660-TX-W"]) {
+      const switcher = validateProposalExport({ products: [{ sku, quantity: 1 }], bomRows: [] });
+      expect(switcher.blockers.some((entry) => entry.id === "chain-tx-without-rx")).toBe(false);
+    }
+    for (const sku of ["SW-130-TX-UK", "SW-510-TX-W", "SW-540-TX-W"]) {
+      const transmitter = validateProposalExport({ products: [{ sku, quantity: 1 }], bomRows: [] });
+      expect(transmitter.blockers.some((entry) => entry.id === "chain-tx-without-rx")).toBe(true);
+    }
   });
 
   it("blocks a quoted HDBaseT display receiver when the measured run exceeds its rating", () => {

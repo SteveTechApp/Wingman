@@ -176,4 +176,45 @@ describe("template route review flow", () => {
       expect.objectContaining({ checkId: "compatibility-huddle-usb", evidence: "Verified evidence for compatibility-huddle-usb" }),
     ]));
   });
+
+  it("reconciles a saved route review with current template equipment rows", () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const saved = huddleRouteTopology();
+    saved.devices.push({ ...saved.devices[0], id: "rep-added-device", name: "Rep added adapter" });
+    writeTemplateRouteReviewTopology(huddle.id, saved);
+    const row = huddle.bom.find((item) => item.type === "Required")!;
+    const editedRows = huddle.bom.map((item) => item.id === row.id ? { ...item, qty: item.qty + 3 } : item);
+
+    const handoff = templateRoomBuilderHandoff(huddle, editedRows);
+
+    expect(handoff.routeReviewTemplateId).toBe(huddle.id);
+    expect(handoff.topology?.devices.find((device) => device.id === row.id)?.quantity).toBe(row.qty + 3);
+    expect(handoff.topology?.devices.some((device) => device.id === "rep-added-device")).toBe(true);
+    expect(handoff.topology?.connections.map((connection) => connection.id)).toEqual(
+      expect.arrayContaining(["huddle-input", "huddle-video", "huddle-usb"]),
+    );
+    expect(handoff.topology?.signalRequirements?.map((requirement) => requirement.id)).toEqual(
+      expect.arrayContaining(["huddle-share", "huddle-call"]),
+    );
+  });
+
+  it("keeps route review on a custom copy of a route-review template", () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const custom = {
+      ...huddle,
+      id: "custom-huddle-copy",
+      customTemplate: true as const,
+      createdAt: "2026-12-23T00:00:00.000Z",
+      updatedAt: "2026-12-23T00:00:00.000Z",
+      schemaVersion: 4,
+      sourceTemplateId: huddle.id,
+      discoveryAnswers: {},
+      discoveryNotes: {},
+    };
+
+    const handoff = templateRoomBuilderHandoff(custom, custom.bom);
+
+    expect(handoff.routeReviewTemplateId).toBe(custom.id);
+    expect(handoff.topology?.devices.length).toBeGreaterThan(0);
+  });
 });
