@@ -17,7 +17,6 @@ import { clearActiveProject, getCurrentWorkflowProject, readProjectStore, saveDi
 import { clearLatestDiscoverySnapshot, readLatestDiscoverySnapshot, resolveDiscoverySnapshotProject, writeLatestDiscoverySnapshot } from "../data/workflowHandoff";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
 import { DiscoveryAudioDesignSummary } from "./discovery/DiscoveryAudioDesignSummary";
-import { createBlankCustomRoomTemplate, saveCustomRoomTemplate } from "../lib/customRoomTemplates";
 import { clearDiscoveryHandoff, readDiscoveryHandoff, type DiscoveryHandoff, type DiscoveryHandoffMode } from "../lib/discoveryTemplateHandoff";
 import { discoveryVideoWallHandoff, writeVideoWallHandoff } from "../lib/videowallHandoff";
 import { WALL_ENTRY_SENTENCE_NAME } from "../lib/wallEntry";
@@ -53,7 +52,7 @@ import { hasExpertSurveySystemEvidence } from "./discovery/expertDiscoverySurvey
 import { DiscoveryExpertBuilder } from "./discovery/DiscoveryExpertBuilder";
 import { DiscoveryAnswerReview, discoveryAnswerChanges, type ReviewDiscoveryAnswer } from "./discovery/DiscoveryAnswerReview";
 import { useAnswerReviewFocus } from "./discovery/useAnswerReviewFocus";
-import { normalizeLegacyDiscoveryAnswers, reconcileOperationalAnswer, refreshRoomLayout, roomTemplateEquipment, mergeRoomTemplateEquipment } from "./discovery/operationalDiscovery";
+import { normalizeLegacyDiscoveryAnswers, reconcileOperationalAnswer, refreshRoomLayout } from "./discovery/operationalDiscovery";
 import { DiscoveryMarketEntry, resolveDiscoveryEntryMode } from "./discovery/DiscoveryMarketEntry";
 import { DiscoveryMarketContextSummary } from "./discovery/DiscoveryMarketContextSummary";
 import { useDiscoveryCaptureQuestions, useDiscoveryRoomGuide } from "./discovery/useDiscoveryCaptureQuestions";
@@ -62,6 +61,7 @@ import { readQuickStartSeedRecord, useQuickStartConflictSignals } from "./discov
 import { buildDiscoveryHandoffState } from "./discovery/discoveryHandoffImport";
 import { compileDiscoveryBrief } from "./discovery/discoveryBriefBuilder";
 import { useDiscoveryRoomBriefSave } from "./discovery/useDiscoveryRoomBriefSave";
+import { useDiscoveryCustomTemplateActions } from "./discovery/useDiscoveryCustomTemplateActions";
 import {
   getOptionLabel,
   resolveDiscoveryStartIndex,
@@ -831,6 +831,13 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     });
   }
 
+  const { canSaveCustomTemplate, saveAsCustomTemplate, cancelTemplateMode } = useDiscoveryCustomTemplateActions({
+    answers, notes, selectedApplication, sourceTemplateBom,
+    templateDraftName, templateDraftMarket, templateEditId, sourceTemplateId,
+    handoffTemplateId: entryHandoff?.templateId, buildBrief: buildDiscoveryBrief,
+    setTemplateSavedMessage, navigate,
+  });
+
   const { savedMessage, setSavedMessage, savePending, saveDiscoveryToProject, saveDiscoveryToOwningProject, saveRouteReviewToProposal, saveRouteReviewToTemplate, reviewDrawings } = useDiscoveryRoomBriefSave({
     isTemplateAuthoring,
     saveAsCustomTemplate,
@@ -838,50 +845,6 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     ownershipRef: discoveryOwnershipRef,
     navigate,
   });
-
-  const canSaveCustomTemplate = templateDraftName.trim().length > 0 && wmDiscoveryHasAnswer(answers.opportunity);
-
-  function saveAsCustomTemplate(): void {
-    if (!canSaveCustomTemplate) {
-      setTemplateSavedMessage("Add a template name and answer the application/room type question before saving.");
-      return;
-    }
-
-    const brief = buildDiscoveryBrief();
-    const roomModel = (brief.roomModel ?? {}) as Record<string, unknown>;
-    const templateTopology = normaliseProjectTopology(brief.topology ?? roomModel.topology);
-    const summary = String(roomModel.summary || brief.inference?.summary || "Custom room template created in Discovery.");
-
-    const draft = createBlankCustomRoomTemplate({
-      name: templateDraftName.trim(),
-      vertical: templateDraftMarket || "Custom",
-      application: String(roomModel.application || selectedApplication || "Custom application"),
-      scale: String(roomModel.scale || "Custom"),
-      summary,
-      customerNarrative: String(roomModel.outcome || summary),
-      architecture: String(roomModel.designDirection || ""),
-      assumptions: brief.missingInformation,
-      validationItems: brief.missingInformation,
-      discoveryAnswers: answers,
-      discoveryNotes: notes,
-      topology: templateTopology,
-      bom: mergeRoomTemplateEquipment(sourceTemplateBom, roomTemplateEquipment(templateTopology)),  });
-
-    saveCustomRoomTemplate(draft, {
-      id: templateEditId,
-      sourceTemplateId,
-    });
-
-    clearDiscoveryHandoff();
-    clearTemplateBuilderDraft(entryHandoff?.templateId);
-    navigate(routeCatalogByKey.templates.path);
-  }
-
-  function cancelTemplateMode(): void {
-    clearDiscoveryHandoff();
-    clearTemplateBuilderDraft(entryHandoff?.templateId);
-    navigate(routeCatalogByKey.templates.path);
-  }
 
   function moveForward(target: "recommendations" | "proposal", purposeFirst = false): void {
     if (isTemplateAuthoring) { setIsReviewingAnswers(true); return; }

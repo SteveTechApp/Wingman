@@ -1353,9 +1353,20 @@ states is one they trust by mistake.
 - A template-driven proposal is assembled on the template review page and that
   review is a staged pre-issue walk rather than one long page. The walk
   remembers where the rep left it.
-- A template's route review uses the handoff topology and saves the reviewed
-  routes and technical-check evidence back to the template, so its export gate
-  reads what the rep verified. [Narrative](docs/PROPOSAL_OUTPUT.md)
+- A small meeting room or divisible boardroom proposal requires verified routes
+  before customer export. **Review room routes** opens the saved room's device
+  and connection editor, and **Save and return to proposal** rechecks that
+  project. A small meeting room or divisible boardroom template, including a
+  custom copy, opens the same review from **Open room builder** at
+  `/wingman/discovery?routeReview=1` with no project, using the template handoff
+  topology. **Save and return to proposal** writes the reviewed routes and
+  technical-check evidence back to the template and returns to the Proposal tab
+  at `/wingman/templates/<id>?stage=blockers`, where the template export gate
+  reads the saved review. The template review does not write the shared project
+  store, Discovery snapshot or Discovery topology. Current template equipment
+  rows apply over a saved review; routes for remaining equipment, evidence
+  checks and added devices stay.
+  [Narrative](docs/PROPOSAL_OUTPUT.md#room-route-review)
 - A template's copy carries the design, not the room it was measured in.
   [Narrative](docs/PROPOSAL_OUTPUT.md)
 

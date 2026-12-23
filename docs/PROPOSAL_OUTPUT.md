@@ -1362,10 +1362,17 @@ Small meeting room and divisible boardroom proposals require verified routes bef
 From the proposal’s open checks, **Review room routes** opens the saved room’s device and connection editor.
 Record the interfaces and cable segments, then open **Review room brief** to add the evidence references.
 Use **Save and return to proposal** to recheck the same project.
-For a template, **Open room builder** opens the same route review from the template's handoff topology with
-no project. **Save and return to proposal** writes the room routes and technical-check evidence back to the
-template and reopens its Proposal tab at the technical checks, so the template export gate reads what was
-verified.
+
+For a small meeting room or divisible boardroom template, including a custom copy, **Open room builder** opens
+the same route review from the template handoff topology with no project. The handoff enters
+`/wingman/discovery?routeReview=1` without a `projectId`, opens the equipment stage first and does not show
+the existing Discovery warning. The template review does not write the shared project store, Discovery
+snapshot or Discovery topology. When a saved review exists, current template equipment rows apply over it;
+routes for remaining equipment, evidence checks and added devices stay.
+
+**Save and return to proposal** writes the room routes and technical-check evidence back to the template and
+returns to `/wingman/templates/<id>?stage=blockers` with the Proposal tab selected. The template export gate
+then reads the saved review.
 
 For a divisible boardroom, record the required presentation paths in both partition states. Specify which
 matrix inputs can reach each output in each state, which source can feed both halves when combined, and
