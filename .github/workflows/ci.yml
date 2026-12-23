@@ -365,6 +365,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run snapshot reader cross-tab browser regression
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/snapshot-reader-cross-tab.spec.ts --project=chromium --output=test-results/snapshot-reader-cross-tab
+
+      - name: Upload snapshot reader cross-tab failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-reader-cross-tab-e2e-failure
+          path: test-results/snapshot-reader-cross-tab/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload end-to-end smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
