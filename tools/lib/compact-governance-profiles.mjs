@@ -1,10 +1,15 @@
 /**
- * Production build encoding for the governed technical-profile JSON.
+ * Production build encoding for large governed JSON data modules.
  *
  * Repeated string values become entries in one dictionary, so a spec sentence
- * is stored once instead of once per SKU. The source JSON, the dev server and
- * tests keep the plain shape; this module only builds the JavaScript module
- * the production bundle imports.
+ * is stored once instead of once per SKU or record. The source JSON, the dev
+ * server, tools and tests keep the plain shape; this module only builds the
+ * JavaScript modules the production bundle imports.
+ *
+ * `compactAvProductSemanticsRegistryModule` projects the AV product semantics
+ * registry to the archetype fields `avProductSemanticProfiler.ts` reads before
+ * encoding it. The rest of the registry is reference policy kept in the source
+ * JSON; the app profiler never accesses those top-level fields.
  */
 
 function jsString(value) {
@@ -17,7 +22,7 @@ function jsKey(key) {
   return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key) ? key : jsString(key);
 }
 
-export function compactGovernanceProfileModule(value) {
+export function compactDataModule(value) {
   const counts = new Map();
   const countStrings = (entry) => {
     if (typeof entry === "string") counts.set(entry, (counts.get(entry) ?? 0) + 1);
@@ -45,4 +50,23 @@ export function compactGovernanceProfileModule(value) {
   };
 
   return `const __S=[${dictionary.map(jsString).join(",")}];\nexport default ${encode(value)};\n`;
+}
+
+export const compactGovernanceProfileModule = compactDataModule;
+
+export function projectAvProductSemanticsRegistry(registry) {
+  const archetypes = Array.isArray(registry?.productArchetypes) ? registry.productArchetypes : [];
+  return {
+    productArchetypes: archetypes.map((entry) => ({
+      id: entry.id,
+      name: entry.name,
+      purpose: entry.purpose,
+      topologyModel: entry.topologyModel,
+      ...(entry.typicalDependencies !== undefined ? { typicalDependencies: entry.typicalDependencies } : {}),
+    })),
+  };
+}
+
+export function compactAvProductSemanticsRegistryModule(registry) {
+  return compactDataModule(projectAvProductSemanticsRegistry(registry));
 }

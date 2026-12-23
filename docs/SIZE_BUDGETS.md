@@ -127,6 +127,30 @@ have no exception path at all — see
 
 ## Recorded reductions
 
+### 2026-12-22 — Compare data payload cuts (AV semantics registry and admin product database)
+
+Two more production-only data encodings shrink chunks on the Compare route's
+static graph; source JSON, the dev server, tools and tests keep their plain
+shape:
+
+- **AV product semantics registry projection:** `avProductSemanticProfiler`
+  reads only `id`, `name`, `purpose`, `topologyModel` and `typicalDependencies`
+  from each `productArchetypes` entry. The production build projects the
+  registry to that shape and dictionary-encodes repeated values, instead of
+  emitting the full 42,751-byte registry JSON. The `audio-only-rules` shared
+  chunk imported by the Compare route, engine, decision, shared, spec, support
+  and competitor-registry chunks falls from 75,220 to 41,374 bytes (−33,846 B).
+- **Admin product database compaction:** the production build dictionary-encodes
+  repeated strings in `wingman-product-admin-db.json`. Its chunk falls from
+  11,803 to 7,090 bytes (−4,713 B).
+
+Compare's static JS graph is now 1,380,656 bytes across 28 chunks, down from
+1,419,212 bytes (−38,556 B, −2.7%). **`total:js` limit lowered 6,958,186 →
+6,919,734 bytes** (measured 6,919,734 bytes, 6757.55 KB; the previous measured
+6,958,288 bytes was 102 bytes over the old limit). No other tracked limit was
+raised; `chunk:compare-engine` stays 559 bytes over its recorded limit inside
+the 5% tolerance and `total:css` stays inside its existing approved tolerance.
+
 ### 2026-12-22 — Compare real payload cuts (Compare route, total:js and initial:js lower)
 
 The Compare route now loads only the data and workspace code it uses:
