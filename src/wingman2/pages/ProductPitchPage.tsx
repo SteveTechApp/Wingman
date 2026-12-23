@@ -1027,7 +1027,10 @@ export function ProductPitchPage() {
   // sku that isn't in the current catalogue can recover to the range picker
   // instead of dead-ending.
   const rangeQuery = searchParams.get("q") || "";
-  const currentProject = useMemo(() => getCurrentWorkflowProject(readProjectStore()), [selectedSku]);
+  const currentProject = useMemo(() => {
+    if (!selectedSku) return null;
+    return getCurrentWorkflowProject(readProjectStore());
+  }, [selectedSku]);
 
   const [products, setProducts] = useState<ProductSpec[]>(fallbackProducts);
   const [searchTerm, setSearchTerm] = useState(rangeQuery);

@@ -8,7 +8,10 @@ import { fileURLToPath } from "node:url";
 // The build records the bytes it read, which is what the browser walk asks for
 // before it measures the bundle: a file time cannot tell an edit from a checkout.
 import { buildManifestPlugin } from "./tools/lib/build-freshness.mjs";
-import { compactGovernanceProfileModule } from "./tools/lib/compact-governance-profiles.mjs";
+import {
+  compactAvProductSemanticsRegistryModule,
+  compactDataModule,
+} from "./tools/lib/compact-governance-profiles.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -88,31 +91,50 @@ function wingmanServiceWorkerVersion(): Plugin {
 }
 
 /**
- * Production build only: store each repeated string value from the governance
- * profile JSON once, as a dictionary entry, instead of once per SKU. The source
- * JSON, the dev server and tests keep the plain JSON shape.
+ * Production build only: encode large governed JSON data modules as compact
+ * JavaScript instead of their plain JSON shape. Repeated string values are
+ * stored once as dictionary entries; the AV product semantics registry is first
+ * projected to the archetype fields the app profiler reads. The source JSON,
+ * the dev server, tools and tests keep the plain JSON shape.
  */
-function compactGovernanceTechnicalProfiles(): Plugin {
-  const virtualId = "\0wingman-governance-technical-profiles";
-  const targetPath = path.resolve(__dirname, "data/governance/wyrestorm-technical-profiles.json");
-  const targetId = normalizePath(targetPath);
+function compactProductionJsonDataModules(): Plugin {
+  const targets = [
+    {
+      path: path.resolve(__dirname, "data/governance/wyrestorm-technical-profiles.json"),
+      virtualId: "\0wingman-governance-technical-profiles",
+      encode: compactDataModule,
+    },
+    {
+      path: path.resolve(__dirname, "data/admin/wingman-product-admin-db.json"),
+      virtualId: "\0wingman-admin-product-db",
+      encode: compactDataModule,
+    },
+    {
+      path: path.resolve(__dirname, "data/governance/av-product-semantics-registry.json"),
+      virtualId: "\0wingman-av-product-semantics-registry",
+      encode: compactAvProductSemanticsRegistryModule,
+    },
+  ];
+  const targetByPath = new Map(targets.map((target) => [normalizePath(target.path), target]));
+  const targetByVirtualId = new Map(targets.map((target) => [target.virtualId, target]));
 
   return {
-    name: "wingman-compact-governance-technical-profiles",
+    name: "wingman-compact-production-json-data",
     apply: "build",
     enforce: "pre",
     resolveId(source, importer) {
       const clean = source.split("?")[0];
-      if (!clean.endsWith("wyrestorm-technical-profiles.json")) return null;
+      if (!clean.endsWith(".json")) return null;
       const importerFile = importer?.split("?")[0];
       const resolved = importerFile
         ? path.resolve(path.dirname(importerFile), clean)
         : path.resolve(__dirname, clean);
-      return normalizePath(resolved) === targetId ? virtualId : null;
+      return targetByPath.get(normalizePath(resolved))?.virtualId ?? null;
     },
     load(id) {
-      if (id !== virtualId) return null;
-      return compactGovernanceProfileModule(JSON.parse(readFileSync(targetPath, "utf8")));
+      const target = targetByVirtualId.get(id);
+      if (!target) return null;
+      return target.encode(JSON.parse(readFileSync(target.path, "utf8")));
     },
   };
 }
@@ -182,7 +204,7 @@ export default defineConfig({
     tailwindcss(),
     react(),
     wingmanServiceWorkerVersion(),
-    compactGovernanceTechnicalProfiles(),
+    compactProductionJsonDataModules(),
     compactCompetitorCatalogAsset(),
     wingmanChunkBudget(),
     buildManifestPlugin(),

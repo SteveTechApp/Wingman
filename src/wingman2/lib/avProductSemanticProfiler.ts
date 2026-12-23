@@ -18,6 +18,9 @@ type Rule = {
   outputBehaviour: AvOutputBehaviour;
 };
 
+// Production builds project the source registry to the fields of this shape and
+// dictionary-encode them. Keep projectAvProductSemanticsRegistry in
+// tools/lib/compact-governance-profiles.mjs in step when this reads new fields.
 const REGISTRY = registryJson as {
   productArchetypes: Array<{
     id: string;
