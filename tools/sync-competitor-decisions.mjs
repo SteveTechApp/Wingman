@@ -33,6 +33,10 @@ import {
   readLedgerFromSupabase,
   writeCommittedLedgerFile,
 } from "../server/governance/competitor-decision-ledger-store.mjs";
+import {
+  isApprovedDecision,
+  normalizeLedgerApprovals,
+} from "../server/governance/competitor-decision-policy.mjs";
 
 const seedFlag = process.argv.includes("--seed");
 const testFile = "src/wingman2/lib/competitorMatchDecisions.snapshot.test.ts";
@@ -42,11 +46,12 @@ if (!ledgerSyncEnabled()) {
   process.exit(0);
 }
 
-const local = await readCommittedLedgerFile();
-if (!local || !Array.isArray(local.decisions)) {
+const rawLocal = await readCommittedLedgerFile();
+if (!rawLocal || !Array.isArray(rawLocal.decisions)) {
   console.error("[sync:competitor-decisions] committed ledger is missing or malformed - refusing to sync.");
   process.exit(1);
 }
+const local = normalizeLedgerApprovals(rawLocal);
 
 const remote = await readLedgerFromSupabase();
 if (!remote.ok) {
@@ -66,8 +71,9 @@ if (seedFlag || remote.decisions.length === 0) {
   merged = mergeLedgers(local, remote);
   mode = "merged";
 }
+merged = normalizeLedgerApprovals(merged);
 
-const approved = merged.decisions.filter((decision) => decision.reviewStatus === "approved").length;
+const approved = merged.decisions.filter(isApprovedDecision).length;
 console.log(`[sync:competitor-decisions] ${mode}: ${merged.decisions.length} decisions (${approved} approved), writing the committed file...`);
 await writeCommittedLedgerFile(merged);
 

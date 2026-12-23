@@ -85,8 +85,8 @@ function advanceTo(id: string) {
 }
 
 async function openRecommendationBuild() {
-  fireEvent.click(screen.getByRole("button", { name: "Review", exact: true }));
-  fireEvent.click(screen.getByRole("button", { name: "See room recommendations" }));
+  fireEvent.click(screen.getByRole("button", { name: "Check answers", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "See recommended products" }));
   await screen.findByRole("tab", { name: /Build/ }, { timeout: 8000 });
   fireEvent.click(screen.getByRole("tab", { name: /Build/ }));
   const build = await screen.findByRole("region", { name: "What the complete solution needs" }, { timeout: 8000 });
@@ -120,7 +120,7 @@ async function walkMeetingRoomWithFixedAndByodDevices(usbChoice: "byod-byom" | "
   choose("source-device-workflows", "user-laptops");
   fireEvent.click(screen.getByText("Other devices and feeds"));
   choose("source-device-workflows", "signage-media-players");
-  fireEvent.click(screen.getByRole("button", { name: "Record devices and positions" }));
+  fireEvent.click(screen.getByRole("button", { name: "List each device and where it sits" }));
 
   const rowTypes = screen.getAllByLabelText("Device or feed").map(input => (input as HTMLSelectElement).value);
   const names: Record<string, string> = {
@@ -179,12 +179,12 @@ async function walkDivisibleRoom(modes: Array<{ name: string; state: "open" | "c
   if (question("display-behaviour")) choose("display-behaviour", "same-content-all-displays");
   advanceTo("signal-standard");
   choose("signal-standard", "1080p-standard-hdmi");
-  advanceTo("audio");
-  choose("audio", "display-audio");
   advanceTo("uc-purpose");
   choose("uc-purpose", "no-uc");
   advanceTo("usb");
   choose("usb", "room-pc-uc");
+  advanceTo("audio");
+  choose("audio", "display-audio");
 
   advanceTo("locations-connections");
   fireEvent.click(screen.getByText("Record devices and cable routes (optional)"));

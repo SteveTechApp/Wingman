@@ -155,15 +155,19 @@ export function VoiceAnswerCaptureOverlay() {
       setPosition(getPositionForTarget(target));
     }
 
+    function activateTarget(target: VoiceTarget) {
+      targetRef.current = target;
+      setFieldLabel(getTargetLabel(target));
+      setMessage("Click to dictate the customer answer");
+      setPosition(getPositionForTarget(target));
+    }
+
     function handleFocusIn(event: FocusEvent) {
       if (!isVoiceTarget(event.target)) {
         return;
       }
 
-      targetRef.current = event.target;
-      setFieldLabel(getTargetLabel(event.target));
-      setMessage("Click to dictate the customer answer");
-      setPosition(getPositionForTarget(event.target));
+      activateTarget(event.target);
     }
 
     function handleFocusOut(event: FocusEvent) {
@@ -181,6 +185,12 @@ export function VoiceAnswerCaptureOverlay() {
           setPosition(null);
         }
       }, 80);
+    }
+
+    // This chunk loads on the first focus event, so the field that triggered
+    // the load is already focused when the listener mounts.
+    if (isVoiceTarget(document.activeElement)) {
+      activateTarget(document.activeElement);
     }
 
     document.addEventListener("focusin", handleFocusIn);

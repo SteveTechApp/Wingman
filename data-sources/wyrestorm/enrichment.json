@@ -41100,7 +41100,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Analog audio",
       "CEC control",
@@ -41117,8 +41117,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -41132,10 +41130,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -41196,11 +41193,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -41280,7 +41276,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -41294,14 +41290,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -41311,13 +41305,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -41952,7 +41944,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "HDR",
@@ -41976,8 +41968,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -41997,11 +41987,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -42080,12 +42069,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -42171,7 +42159,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -42188,14 +42176,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -42205,14 +42191,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -42939,7 +42923,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -42960,8 +42944,6 @@
       "NetworkHD",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDR",
@@ -42982,10 +42964,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDR",
@@ -43031,11 +43012,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDR",
@@ -43122,7 +43102,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -43136,14 +43116,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -43153,13 +43131,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -43863,7 +43839,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "USB-C video input",
@@ -43885,8 +43861,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "USB-C video input",
       "USB 3.x",
@@ -43903,11 +43877,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "USB-C video input",
       "USB 3.x",
@@ -43986,12 +43959,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "USB-C video input",
       "USB 3.x",
@@ -44073,7 +44045,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -44090,14 +44062,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -44107,14 +44077,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -44784,7 +44752,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -44829,7 +44797,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -44912,7 +44880,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -45004,7 +44972,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -45026,7 +44994,7 @@
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -45036,7 +45004,7 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -45917,7 +45885,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -45936,8 +45904,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -45955,11 +45921,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -46013,12 +45978,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -46101,7 +46065,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -46118,14 +46082,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -46135,14 +46097,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -46786,7 +46746,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -46804,7 +46764,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
       "HDBaseT",
       "HDMI",
       "KVM / USB extension",
@@ -46819,7 +46778,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -46884,7 +46843,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -46969,7 +46928,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -46986,13 +46945,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -47002,13 +46960,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -47661,7 +47618,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "USB 3.x",
@@ -47689,7 +47646,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -47758,7 +47715,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -47837,7 +47794,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -47859,7 +47816,7 @@
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -47869,7 +47826,7 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -48465,7 +48422,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -48481,7 +48438,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
       "HDMI 2.1 / 8K",
       "Analog audio",
       "Audio breakout",
@@ -48489,8 +48445,7 @@
       "IR control",
       "RS-232 control",
       "HDCP support",
-      "PoE / PoH / PoC",
-      "transmitter"
+      "PoE / PoH / PoC"
     ],
     "tags": [
       "HDBaseT",
@@ -48498,7 +48453,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "HDMI 2.1 / 8K",
@@ -48523,8 +48478,7 @@
       "Control room",
       "USB workflow",
       "Product selection",
-      "SKU lookup",
-      "transmitter"
+      "SKU lookup"
     ],
     "capabilities": [
       "HDBaseT",
@@ -48550,7 +48504,7 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -48609,7 +48563,6 @@
       "Use for architectural judgement, product-family selection and proposal-safe trade-off language.",
       "Be explicit when the product is technically possible but unlikely to be the most natural choice.",
       "Do not let a feature match override the real application, architecture or operational requirement.",
-      "transmitter",
       "Check the practical signal path around HDBaseT, HDMI, HDMI 2.1 / 8K before finalising the design."
     ],
     "source": {
@@ -48635,7 +48588,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -48649,14 +48602,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -48666,13 +48617,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -49286,7 +49235,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT"
     ],
@@ -49301,7 +49250,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "Point-to-point extension",
@@ -49320,7 +49269,7 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -49401,7 +49350,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -49420,7 +49369,7 @@
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -49430,7 +49379,7 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -49820,7 +49769,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "HDR",
@@ -49840,8 +49789,6 @@
       "HDBaseT",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -49858,10 +49805,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -49928,11 +49874,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -50015,7 +49960,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -50029,14 +49974,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -50046,13 +49989,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -50829,7 +50770,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDR",
       "Analog audio",
@@ -50850,8 +50791,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDR",
       "Analog audio",
       "Audio breakout",
@@ -50869,10 +50808,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDR",
       "Analog audio",
       "Audio breakout",
@@ -50941,11 +50879,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDR",
       "Analog audio",
       "Audio breakout",
@@ -51029,7 +50966,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -51043,14 +50980,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -51060,13 +50995,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -51843,7 +51776,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -51858,8 +51791,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "IR control",
@@ -51871,11 +51802,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "IR control",
@@ -51932,12 +51862,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "IR control",
@@ -52016,7 +51945,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -52033,14 +51962,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -52050,14 +51977,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -52662,7 +52587,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -52683,8 +52608,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "HDR",
       "Analog audio",
@@ -52702,10 +52625,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "HDR",
       "Analog audio",
@@ -52791,11 +52713,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI 2.1 / 8K",
       "HDR",
       "Analog audio",
@@ -52879,7 +52800,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -52893,14 +52814,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -52910,13 +52829,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -53675,7 +53592,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDBaseT 3.0",
@@ -53701,8 +53618,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDBaseT 3.0",
       "HDR",
@@ -53722,11 +53637,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDBaseT 3.0",
       "HDR",
@@ -53805,12 +53719,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDBaseT 3.0",
       "HDR",
@@ -53895,7 +53808,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -53912,14 +53825,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -53929,14 +53840,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -54763,7 +54672,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "KVM / USB extension",
@@ -54780,8 +54689,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "KVM / USB extension",
       "USB 2.0",
@@ -54795,11 +54702,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "KVM / USB extension",
       "USB 2.0",
@@ -54856,12 +54762,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "KVM / USB extension",
       "USB 2.0",
@@ -54941,7 +54846,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -54958,14 +54863,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -54975,14 +54878,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -55598,7 +55499,7 @@
       "Dual-display workstation support",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "KVM / USB extension",
@@ -55639,7 +55540,7 @@
       "Operator workstation",
       "Dual-display workstation",
       "Extension",
-      "KVM extender",
+      "Extender kit",
       "Dual HDMI KVM extender",
       "extender",
       "kvm",
@@ -55656,10 +55557,8 @@
       "Product selection",
       "SKU lookup",
       "USB / KVM extender",
-      "Receiver",
       "Signal extension endpoint",
       "usb-kvm",
-      "transmitter",
       "KVM / USB extension",
       "USB routing / switching",
       "Ethernet / LAN",
@@ -55679,7 +55578,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -55696,14 +55595,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -55713,14 +55610,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -56308,8 +56203,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDMI",
       "KVM / USB extension",
       "USB 2.0",
@@ -56324,12 +56217,11 @@
       "60m Dual HDMI KVM Extender",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDMI",
       "KVM / USB extension",
       "USB 2.0",
@@ -56426,7 +56318,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Analog audio",
       "CEC control",
@@ -56443,8 +56335,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -56459,10 +56349,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -56523,11 +56412,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "Analog audio",
       "CEC control",
       "IR control",
@@ -56607,7 +56495,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -56621,14 +56509,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -56638,13 +56524,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -57366,7 +57250,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "HDR",
@@ -57385,8 +57269,6 @@
       "HDBaseT",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDMI",
       "HDR",
       "Ethernet / LAN",
@@ -57402,10 +57284,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Ethernet / LAN",
@@ -57472,11 +57353,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Ethernet / LAN",
@@ -57559,7 +57439,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -57573,14 +57453,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -57590,13 +57468,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -58404,7 +58280,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI 2.1 / 8K",
@@ -58419,8 +58295,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "Audio breakout",
@@ -58434,11 +58308,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "Audio breakout",
@@ -58485,12 +58358,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "Audio breakout",
@@ -58573,7 +58445,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -58590,14 +58462,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -58607,14 +58477,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -59229,7 +59097,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDR",
       "Ethernet / LAN",
@@ -59254,7 +59122,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "HDR",
@@ -59286,7 +59154,7 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -59367,7 +59235,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -59386,7 +59254,7 @@
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -59396,7 +59264,7 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
@@ -59841,7 +59709,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "KVM / USB extension",
       "IR control",
@@ -59861,8 +59729,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "KVM / USB extension",
       "IR control",
       "EDID management",
@@ -59878,11 +59744,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "KVM / USB extension",
       "IR control",
       "EDID management",
@@ -59943,12 +59808,11 @@
       "Accessory / request-only",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "KVM / USB extension",
       "IR control",
       "EDID management",
@@ -60032,7 +59896,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "KVM extender",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -60049,14 +59913,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -60066,14 +59928,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -60778,7 +60638,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "HDMI",
@@ -60801,8 +60661,6 @@
       "HDBaseT",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0",
       "HDMI",
       "HDR",
@@ -60821,11 +60679,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -60897,12 +60754,11 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDMI",
       "HDR",
       "Analog audio",
@@ -60986,7 +60842,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -61000,14 +60856,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -61018,14 +60872,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -61851,7 +61703,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI",
@@ -61868,8 +61720,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDMI 2.1 / 8K",
@@ -61883,11 +61733,10 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDMI 2.1 / 8K",
@@ -61950,12 +61799,11 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "HDMI 2.1 / 8K",
@@ -62038,7 +61886,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -62055,14 +61903,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -62072,14 +61918,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -62706,7 +62550,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT",
       "HDMI 2.1 / 8K",
@@ -62721,8 +62565,6 @@
       "HDMI",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -62737,10 +62579,9 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -62788,11 +62629,10 @@
       "Endpoint hardware",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "HDBaseT",
       "HDMI 2.1 / 8K",
       "HDR",
@@ -62875,7 +62715,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -62890,14 +62730,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -62907,13 +62745,11 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -63543,21 +63379,20 @@
     "title": "WyreStorm EXF-300-H2 4K HDMI Fiber Extender | Long-Range AV over Fiber",
     "url": "https://www.wyrestorm.com/product/exf-300-h2/",
     "description": "Buy the WyreStorm EXF-300-H2 4K HDMI fiber extender to transmit pristine 4K HDR video over long distances with ultra-low latency, reliable fiber performance, and professional-grade signal quality for commercial and AV installations.",
-    "family": "Extender / HDBaseT",
+    "family": "Extender / Fiber",
     "role": "Endpoint hardware",
     "productRole": "endpoint-hardware",
     "catalogVisibility": "default",
     "features": [
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
@@ -63568,14 +63403,11 @@
     ],
     "featureTags": [
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "extender",
-      "receiver",
-      "transmitter",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
@@ -63584,24 +63416,22 @@
     ],
     "tags": [
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
-      "transmitter",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
       "EDID management",
       "HDCP support",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport",
+      "Long-distance video, audio and control transport",
       "Control",
       "4K60",
       "Fibre",
@@ -63625,28 +63455,23 @@
       "SKU reference",
       "product family reference",
       "product reference",
-      "AV over IP",
-      "Compatibility",
       "Control room",
       "Retail",
       "Sports bar",
-      "USB workflow",
       "Product selection",
       "SKU lookup"
     ],
     "capabilities": [
       "HDMI",
-      "Extender / HDBaseT",
-      "HDBaseT",
+      "Extender / Fiber",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
       "EDID management",
-      "HDCP support",
-      "Fiber"
+      "HDCP support"
     ],
     "searchTerms": [
       "EXF-300-H2",
@@ -63654,35 +63479,33 @@
       "Product",
       "Primary hardware",
       "HDMI",
-      "Extender / HDBaseT",
+      "Extender / Fiber",
       "Endpoint hardware",
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
-      "transmitter",
-      "HDBaseT",
+      "Fiber",
       "HDR",
       "Analog audio",
-      "USB 3.x",
       "SFP / fibre",
       "IR control",
       "RS-232 control",
       "EDID management",
       "HDCP support",
-      "Long-distance video, USB, control and network transport",
+      "Long-distance video, audio and control transport",
       "wingman-sales-language-v1",
       "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-      "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+      "Use this when the source, display or control point is too far away for a simple local cable.",
       "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
       "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-      "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+      "Start with distance and what has to travel: video, audio and control.",
       "It solves a distance problem.",
-      "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
+      "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control.",
       "It is usually simpler than AV-over-IP when the path is one source to one display.",
-      "How far is the source from the display or USB device?",
+      "How far is the source from the display?",
       "What signals need to travel over the same path?",
       "Is this a single fixed route or does it need to switch between many destinations?",
       "Best for defined point-to-point paths.",
@@ -63695,17 +63518,17 @@
       "SI / installer",
       "Installer or system integrator",
       "EXF-300-H2: deployment and commissioning view",
-      "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
+      "Use this view when the installer needs to prove the point-to-point route, fiber type, cable distance, signal direction and power method.",
       "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-      "Check the practical signal path around HDBaseT, Fiber, HDMI, USB 3.x before finalising the design.",
+      "Check the practical signal path around OM3 multimode fiber and HDMI before finalising the design.",
       "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-      "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute.",
+      "Check fiber type, power method, control path and cable distance before treating the product as a like-for-like substitute.",
       "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
       "What cable type, distance and route are available between each endpoint?",
-      "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
+      "Which products, transmitters, receivers or controllers must be present for this to work?",
       "Good installer language should make dependencies visible before a quote is issued.",
-      "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
-      "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
+      "Call out install risk early when the product depends on fiber type, endpoint pairing or control integration.",
+      "Do not imply it is plug-and-play where fiber type, cable distance, endpoint compatibility or control programming still needs validation.",
       "Consultant / technical",
       "Consultant or technical designer",
       "EXF-300-H2: architecture fit and trade-off view",
@@ -63714,7 +63537,7 @@
       "Validate the application first, then decide whether this product family is the cleanest architecture.",
       "Compare against simpler or more scalable alternatives where the requirement is fixed, expandable, distance-led or conferencing-led.",
       "Use the specification as evidence after the room workflow and signal architecture are clear.",
-      "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
+      "Is this requirement driven by user experience, source/display routing, distance, collaboration, processing or control?",
       "What would make this product the wrong choice even if it technically works?",
       "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
       "Use for architectural judgement, product-family selection and proposal-safe trade-off language.",
@@ -63737,36 +63560,32 @@
       "wingmanClassificationConfidence": "medium",
       "wingmanClassificationReason": "General fallback classification"
     },
-    "technologyType": "Extender / HDBaseT",
-    "hardwareType": "Extender / HDBaseT",
+    "technologyType": "Extender / Fiber",
+    "hardwareType": "Extender / Fiber",
     "roleCorrectionSource": "product-manager-profile:wyrestorm-product-manager-v1",
     "productClassification": {
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
-      "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "category": "Fiber extender",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
-      "applicationRole": "Long-distance video, USB, control and network transport",
+      "applicationRole": "Long-distance video, audio and control transport",
       "transportClass": [
-        "HDBaseT",
         "Fiber"
       ],
       "signalDomains": [
         "Video",
-        "Control",
-        "Network"
+        "Control"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
-        "HDBaseT extender",
-        "Receiver",
+        "Fiber extender",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -63775,14 +63594,12 @@
     },
     "classificationPath": [
       "Extension",
-      "HDBaseT extender",
-      "Receiver",
+      "Fiber extender",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -63795,16 +63612,12 @@
       "signalDomains": [
         "Video",
         "Control",
-        "Network",
         "Audio",
-        "USB",
         "Processing"
       ],
       "transports": [
-        "HDBaseT",
         "Fiber",
-        "HDMI",
-        "USB 3.x"
+        "HDMI"
       ],
       "io": {
         "ports": [
@@ -63902,15 +63715,11 @@
         "processing": []
       },
       "usb": {
-        "present": true,
-        "versions": [
-          "USB 3.x"
-        ],
+        "present": false,
+        "versions": [],
         "connectors": [],
         "roles": [],
-        "bandwidth": [
-          "10Gbps"
-        ],
+        "bandwidth": [],
         "powerDelivery": false
       },
       "network": {
@@ -63964,15 +63773,12 @@
       },
       "featureGroups": {
         "Video": [
-          "HDBaseT",
+          "Fiber",
           "HDMI",
           "HDR"
         ],
         "Audio": [
           "Analog audio"
-        ],
-        "USB": [
-          "USB 3.x"
         ],
         "Network": [
           "SFP / fibre"
@@ -63988,11 +63794,11 @@
       },
       "features": [
         {
-          "id": "hdbaset",
-          "label": "HDBaseT",
+          "id": "fiber",
+          "label": "Fiber",
           "group": "Video",
-          "evidence": "hdbaset",
-          "confidence": 0.72
+          "evidence": "1x OM3: SFP+ Fiber LC Connection",
+          "confidence": 0.94
         },
         {
           "id": "hdmi",
@@ -64013,13 +63819,6 @@
           "label": "Analog audio",
           "group": "Audio",
           "evidence": "1x RS-232: 3-pin Phoenix | Bidirectional over OM3",
-          "confidence": 0.94
-        },
-        {
-          "id": "usb-30",
-          "label": "USB 3.x",
-          "group": "USB",
-          "evidence": "10Gbps",
           "confidence": 0.94
         },
         {
@@ -64060,11 +63859,11 @@
       ],
       "applications": [
         "Point-to-point extension",
-        "Long-distance video, USB, control and network transport"
+        "Long-distance video, audio and control transport"
       ],
       "selectionGuidance": {
         "recommendedWhen": [
-          "Long-distance video, USB, control and network transport"
+          "Long-distance video, audio and control transport"
         ],
         "cautionWhen": [],
         "betterAlternativesWhen": []
@@ -64072,17 +63871,17 @@
       "salesLanguage": {
         "voiceVersion": "wingman-sales-language-v1",
         "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-        "plainEnglishSummary": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+        "plainEnglishSummary": "Use this when the source, display or control point is too far away for a simple local cable.",
         "customerValue": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
         "realWorldApplication": "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-        "salespersonCue": "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+        "salespersonCue": "Start with distance and what has to travel: video, audio and control.",
         "talkTrack": [
           "It solves a distance problem.",
-          "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
+          "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control.",
           "It is usually simpler than AV-over-IP when the path is one source to one display."
         ],
         "discoveryPrompts": [
-          "How far is the source from the display or USB device?",
+          "How far is the source from the display?",
           "What signals need to travel over the same path?",
           "Is this a single fixed route or does it need to switch between many destinations?"
         ],
@@ -64094,25 +63893,25 @@
         ],
         "marketApplications": [
           "Point-to-point extension",
-          "Long-distance video, USB, control and network transport"
+          "Long-distance video, audio and control transport"
         ],
         "voices": {
           "endUser": {
             "label": "End user",
             "audience": "Customer stakeholder",
             "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-            "pitch": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+            "pitch": "Use this when the source, display or control point is too far away for a simple local cable.",
             "value": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
             "talkTrack": [
-              "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+              "Start with distance and what has to travel: video, audio and control.",
               "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
               "It solves a distance problem.",
-              "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals."
+              "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control."
             ],
             "discoveryPrompts": [
               "What do users need to do when they walk into the room?",
               "What would make the room feel easier or more reliable for everyday use?",
-              "How far is the source from the display or USB device?",
+              "How far is the source from the display?",
               "What signals need to travel over the same path?"
             ],
             "positioningNotes": [
@@ -64127,27 +63926,27 @@
             "label": "SI / installer",
             "audience": "Installer or system integrator",
             "headline": "EXF-300-H2: deployment and commissioning view",
-            "pitch": "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
+            "pitch": "Use this view when the installer needs to prove the point-to-point route, fiber type, cable distance, signal direction and power method.",
             "value": "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
             "talkTrack": [
-              "Check the practical signal path around HDBaseT, Fiber, HDMI, USB 3.x before finalising the design.",
+              "Check the practical signal path around OM3 multimode fiber and HDMI before finalising the design.",
               "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-              "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute."
+              "Check fiber type, power method, control path and cable distance before treating the product as a like-for-like substitute."
             ],
             "discoveryPrompts": [
               "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
               "What cable type, distance and route are available between each endpoint?",
-              "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
-              "How far is the source from the display or USB device?",
+              "Which products, transmitters, receivers or controllers must be present for this to work?",
+              "How far is the source from the display?",
               "What signals need to travel over the same path?"
             ],
             "positioningNotes": [
               "Good installer language should make dependencies visible before a quote is issued.",
-              "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
+              "Call out install risk early when the product depends on fiber type, endpoint pairing or control integration.",
               "Best for defined point-to-point paths."
             ],
             "avoidPositioningAs": [
-              "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
+              "Do not imply it is plug-and-play where fiber type, cable distance, endpoint compatibility or control programming still needs validation.",
               "Do not use an extender as a routing system when many sources and many displays need flexible switching."
             ]
           },
@@ -64163,10 +63962,10 @@
               "Use the specification as evidence after the room workflow and signal architecture are clear."
             ],
             "discoveryPrompts": [
-              "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
+              "Is this requirement driven by user experience, source/display routing, distance, collaboration, processing or control?",
               "What would make this product the wrong choice even if it technically works?",
               "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
-              "How far is the source from the display or USB device?",
+              "How far is the source from the display?",
               "What signals need to travel over the same path?"
             ],
             "positioningNotes": [
@@ -64236,17 +64035,17 @@
     "salesLanguage": {
       "voiceVersion": "wingman-sales-language-v1",
       "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-      "plainEnglishSummary": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+      "plainEnglishSummary": "Use this when the source, display or control point is too far away for a simple local cable.",
       "customerValue": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
       "realWorldApplication": "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-      "salespersonCue": "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+      "salespersonCue": "Start with distance and what has to travel: video, audio and control.",
       "talkTrack": [
         "It solves a distance problem.",
-        "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
+        "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control.",
         "It is usually simpler than AV-over-IP when the path is one source to one display."
       ],
       "discoveryPrompts": [
-        "How far is the source from the display or USB device?",
+        "How far is the source from the display?",
         "What signals need to travel over the same path?",
         "Is this a single fixed route or does it need to switch between many destinations?"
       ],
@@ -64258,25 +64057,25 @@
       ],
       "marketApplications": [
         "Point-to-point extension",
-        "Long-distance video, USB, control and network transport"
+        "Long-distance video, audio and control transport"
       ],
       "voices": {
         "endUser": {
           "label": "End user",
           "audience": "Customer stakeholder",
           "headline": "EXF-300-H2: gets the signal from one place to another without moving the equipment",
-          "pitch": "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
+          "pitch": "Use this when the source, display or control point is too far away for a simple local cable.",
           "value": "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
           "talkTrack": [
-            "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
+            "Start with distance and what has to travel: video, audio and control.",
             "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
             "It solves a distance problem.",
-            "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals."
+            "The fiber link carries HDMI video, embedded audio and bidirectional IR or RS-232 control."
           ],
           "discoveryPrompts": [
             "What do users need to do when they walk into the room?",
             "What would make the room feel easier or more reliable for everyday use?",
-            "How far is the source from the display or USB device?",
+            "How far is the source from the display?",
             "What signals need to travel over the same path?"
           ],
           "positioningNotes": [
@@ -64291,27 +64090,27 @@
           "label": "SI / installer",
           "audience": "Installer or system integrator",
           "headline": "EXF-300-H2: deployment and commissioning view",
-          "pitch": "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
+          "pitch": "Use this view when the installer needs to prove the point-to-point route, fiber type, cable distance, signal direction and power method.",
           "value": "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
           "talkTrack": [
-            "Check the practical signal path around HDBaseT, Fiber, HDMI, USB 3.x before finalising the design.",
+            "Check the practical signal path around OM3 multimode fiber and HDMI before finalising the design.",
             "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-            "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute."
+            "Check fiber type, power method, control path and cable distance before treating the product as a like-for-like substitute."
           ],
           "discoveryPrompts": [
             "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
             "What cable type, distance and route are available between each endpoint?",
-            "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
-            "How far is the source from the display or USB device?",
+            "Which products, transmitters, receivers or controllers must be present for this to work?",
+            "How far is the source from the display?",
             "What signals need to travel over the same path?"
           ],
           "positioningNotes": [
             "Good installer language should make dependencies visible before a quote is issued.",
-            "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
+            "Call out install risk early when the product depends on fiber type, endpoint pairing or control integration.",
             "Best for defined point-to-point paths."
           ],
           "avoidPositioningAs": [
-            "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
+            "Do not imply it is plug-and-play where fiber type, cable distance, endpoint compatibility or control programming still needs validation.",
             "Do not use an extender as a routing system when many sources and many displays need flexible switching."
           ]
         },
@@ -64327,10 +64126,10 @@
             "Use the specification as evidence after the room workflow and signal architecture are clear."
           ],
           "discoveryPrompts": [
-            "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
+            "Is this requirement driven by user experience, source/display routing, distance, collaboration, processing or control?",
             "What would make this product the wrong choice even if it technically works?",
             "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
-            "How far is the source from the display or USB device?",
+            "How far is the source from the display?",
             "What signals need to travel over the same path?"
           ],
           "positioningNotes": [
@@ -64357,12 +64156,10 @@
     "technologies": [
       "Control",
       "4K60",
-      "HDBaseT extender",
-      "Extender / HDBaseT",
-      "HDBaseT",
+      "Fiber extender",
+      "Extender / Fiber",
       "Fiber",
       "HDMI",
-      "USB 3.x",
       "Video",
       "Network"
     ],
@@ -64376,16 +64173,13 @@
       "Meeting room",
       "Training room",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport",
+      "Long-distance video, audio and control transport",
       "Product reference",
       "Product selection",
       "SKU lookup",
-      "AV over IP",
-      "Compatibility",
       "Control room",
       "Retail",
-      "Sports bar",
-      "USB workflow"
+      "Sports bar"
     ],
     "brochureEvidence": [
       {
@@ -64405,12 +64199,9 @@
           "SKU lookup"
         ],
         "contexts": [
-          "AV over IP",
-          "Compatibility",
           "Control room",
           "Retail",
-          "Sports bar",
-          "USB workflow"
+          "Sports bar"
         ]
       }
     ],
@@ -64428,7 +64219,7 @@
       "usb": "",
       "audio": "Dolby Vision; PCM; Dolby TrueHD and DTS-HD Master Audio Video Resolutions; Dolby Vision up to 30Hz",
       "control": "RS-232; IR; EDID",
-      "networkRequirement": "1x OM3: SFP+ Fiber LC Connection; PoH",
+      "networkRequirement": "1x OM3: SFP+ Fiber LC Connection",
       "dependencies": [],
       "compatibleFamilies": [],
       "quoteWarnings": "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation. Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
@@ -125216,9 +125007,9 @@
       "SKU lookup",
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
+      "BYOM / UC",
       "Compatibility chart page 2",
-      "Compatible receivers: RX3-100",
-      "BYOM / UC"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Matrix",
@@ -126600,7 +126391,7 @@
         "compatibleSkus": [
           "RX3-100"
         ],
-        "note": "Recommended receiver for hybrid matrix / TX-SCL-HDBT path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
+        "note": "Recommended receiver for hybrid matrix path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
         "role": "source"
       }
     ],
@@ -129480,7 +129271,9 @@
       "product reference",
       "Compatibility",
       "Product selection",
-      "SKU lookup"
+      "SKU lookup",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "routingClass": "Fixed Switching",
     "source": "2026 WyreStorm SKU spreadsheet | 2026 WyreStorm Product Guide PDF | Product Guide 2026 pages 23",
@@ -130306,7 +130099,18 @@
         ]
       }
     ],
-    "compatibilityReferences": [],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0404-H2A-KIT",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
+    ],
     "lifecycleStatus": "review",
     "doNotSpec": false,
     "successor": "",
@@ -130522,7 +130326,9 @@
       "Scaling",
       "PoE / PoH / PoC",
       "Rack installation",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -131506,7 +131312,19 @@
       ],
       "compatibleFamilies": [],
       "quoteWarnings": "HDBaseT distribution matrix - 4K60 4:4:4 to 4 zones via VLC lossless. v2 bundles 2x RXV-35-SCL scaling receivers for mixed 4K/1080p displays. Class B, 9.2Gbps. 4K60 4:4:4 is delivered via VLC lossless compression, not native uncompressed. HDBaseT range is 35m/115ft (Class B)."
-    }
+    },
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0404-H2A-KIT-V2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
+    ]
   },
   {
     "id": "MXV-0408-H2A",
@@ -131552,7 +131370,9 @@
       "Matrix routing core",
       "IR control",
       "Rack installation",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -132074,6 +131894,18 @@
     "successor": "",
     "connectors": [
       "HDBaseT"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0408-H2A",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -132120,7 +131952,9 @@
       "Matrix routing core",
       "IR control",
       "Rack installation",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -132637,217 +132471,107 @@
     "lifecycleStatus": "discontinued",
     "doNotSpec": true,
     "successor": "",
-    "connectors": []
+    "connectors": [],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0408-H2A-KIT",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
+    ]
   },
   {
-    "id": "RXV-70-4K-G2",
+    "id": "MXV-0606-H2A-70",
     "brand": "WyreStorm",
     "vendorType": "wyrestorm",
     "sku": "MXV-0606-H2A-70",
-    "name": "70m 4K60 HDBaseT Receiver for MXV - WyreStorm",
-    "title": "70m 4K60 HDBaseT Receiver for MXV - WyreStorm",
-    "url": "https://www.wyrestorm.com/product/rxv-70-4k-g2/",
-    "description": "Consumer HDMI content is now breaking through the once comfortable HDBaseT ‘ceiling’ of 10Gbps, with HFR (High Frame Rate). HDR is here already in the form of Blu-Ray, Satellite & Cable (HLG) and gaming content. The RXV-70-4K-G2 is the perfect companion for WyreStorm’s MXV line-up of matrices also when distances of under 70 meters are required. This receiver is exclusively used for MXV-0606-H2A-70 & MXV-0808-H2A-70 Matrix solutions.",
-    "family": "Matrix Switcher",
+    "name": "6x6 4K HDR HDBaseT Matrix with 4 Mirrored HDMI Outputs and Audio Breakout - WyreStorm",
+    "title": "6x6 4K HDR HDBaseT Matrix with 4 Mirrored HDMI Outputs and Audio Breakout - WyreStorm",
+    "url": "",
+    "description": "MXV-0606-H2A-70 is a 6x6 4K HDR HDBaseT matrix with four mirrored HDMI outputs and audio breakout. The product record stays blocked as do-not-spec because the official WyreStorm product page is not available.",
+    "family": "HDBaseT Matrix",
     "role": "Primary hardware",
-    "productRole": "primary-hardware",
+    "productRole": "review-required",
     "catalogVisibility": "default",
     "features": [
       "Matrix",
       "Switching",
       "HDBaseT",
       "HDMI",
-      "Extender / HDBaseT",
-      "Extension",
-      "HDBaseT extender",
-      "Receiver",
-      "Signal extension endpoint",
       "HDR",
-      "USB 3.x",
-      "CEC control",
-      "IR control",
-      "RS-232 control",
-      "EDID management",
-      "HDCP support",
-      "PoE / PoH / PoC",
-      "Matrix / Routing",
-      "HDBaseT matrix",
-      "Matrix with HDBaseT extension",
-      "Matrix routing core"
-    ],
-    "featureTags": [
-      "Matrix",
-      "Switching",
-      "HDBaseT",
-      "HDMI",
-      "Extender / HDBaseT",
-      "extender",
-      "receiver",
-      "HDR",
-      "USB 3.x",
-      "CEC control",
-      "IR control",
-      "RS-232 control",
-      "EDID management",
-      "HDCP support",
-      "PoE / PoH / PoC"
-    ],
-    "tags": [
-      "Matrix",
-      "Switching",
-      "HDBaseT",
-      "HDMI",
-      "Extender / HDBaseT",
-      "Extension",
-      "HDBaseT extender",
-      "Receiver",
-      "Signal extension endpoint",
-      "extender",
-      "HDR",
-      "USB 3.x",
-      "CEC control",
-      "IR control",
-      "RS-232 control",
-      "EDID management",
-      "HDCP support",
-      "PoE / PoH / PoC",
-      "Point-to-point extension",
-      "Long-distance video, USB, control and network transport",
+      "Audio breakout",
+      "Mirrored HDMI outputs",
       "Matrix / Routing",
       "HDBaseT matrix",
       "Matrix with HDBaseT extension",
       "Matrix routing core",
       "Fixed I/O source-to-display routing"
     ],
+    "featureTags": [
+      "Matrix",
+      "Switching",
+      "HDBaseT",
+      "HDMI",
+      "HDR",
+      "Audio breakout",
+      "Mirrored HDMI outputs",
+      "Matrix / Routing",
+      "HDBaseT matrix",
+      "matrix",
+      "hdbaset",
+      "hdr"
+    ],
+    "tags": [
+      "Matrix",
+      "Switching",
+      "HDBaseT",
+      "HDMI",
+      "HDR",
+      "Audio breakout",
+      "Mirrored HDMI outputs",
+      "Matrix / Routing",
+      "HDBaseT matrix",
+      "Matrix with HDBaseT extension",
+      "Matrix routing core",
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-70-4K-G2"
+    ],
     "capabilities": [
       "Matrix",
       "Switching",
       "HDBaseT",
       "HDMI",
-      "Extender / HDBaseT",
       "HDR",
-      "USB 3.x",
-      "CEC control",
-      "IR control",
-      "RS-232 control",
-      "EDID management",
-      "HDCP support",
-      "PoE / PoH / PoC"
+      "Audio breakout",
+      "Mirrored HDMI outputs",
+      "Matrix / Routing"
     ],
     "searchTerms": [
-      "RXV-70-4K-G2",
-      "70m 4K60 HDBaseT Receiver for MXV - WyreStorm",
-      "Matrix Switcher",
+      "MXV-0606-H2A-70",
+      "6x6 4K HDR HDBaseT Matrix with 4 Mirrored HDMI Outputs and Audio Breakout - WyreStorm",
+      "Matrix switching",
+      "HDBaseT Matrix",
       "Matrix",
       "Switching",
       "HDBaseT",
       "HDMI",
-      "Extender / HDBaseT",
-      "Endpoint hardware",
-      "Extension",
-      "HDBaseT extender",
-      "Receiver",
-      "Signal extension endpoint",
-      "Point-to-point extension",
-      "extender",
       "HDR",
-      "USB 3.x",
-      "CEC control",
-      "IR control",
-      "RS-232 control",
-      "EDID management",
-      "HDCP support",
-      "PoE / PoH / PoC",
-      "Long-distance video, USB, control and network transport",
-      "wingman-sales-language-v1",
-      "RXV-70-4K-G2: gets the signal from one place to another without moving the equipment",
-      "Use this when the source, display, USB device or control point is too far away for a simple local cable.",
-      "It lets the room be built around where people and displays need to be, rather than where short cables happen to reach.",
-      "Displays away from the rack, lecterns, teaching rooms, meeting rooms and point-to-point signal paths.",
-      "Start with distance and what has to travel: video only, video plus USB, audio, control or network.",
-      "It solves a distance problem.",
-      "If USB is included, it can support cameras, touch displays, keyboards, mice or conferencing peripherals.",
-      "It is usually simpler than AV-over-IP when the path is one source to one display.",
-      "How far is the source from the display or USB device?",
-      "What signals need to travel over the same path?",
-      "Is this a single fixed route or does it need to switch between many destinations?",
-      "Best for defined point-to-point paths.",
-      "Do not use an extender as a routing system when many sources and many displays need flexible switching.",
-      "End user",
-      "Customer stakeholder",
-      "What do users need to do when they walk into the room?",
-      "What would make the room feel easier or more reliable for everyday use?",
-      "Keep the language about outcomes and the user experience before talking about ports.",
-      "SI / installer",
-      "Installer or system integrator",
-      "RXV-70-4K-G2: deployment and commissioning view",
-      "Use this view when the installer needs to prove the point-to-point route, cable distance, signal direction, power method and USB behaviour if USB is involved.",
-      "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-      "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-      "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute.",
-      "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
-      "What cable type, distance and route are available between each endpoint?",
-      "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
-      "Good installer language should make dependencies visible before a quote is issued.",
-      "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
-      "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
-      "Consultant / technical",
-      "Consultant or technical designer",
-      "RXV-70-4K-G2: architecture fit and trade-off view",
-      "Use this view to decide whether the project is simply a defined distance problem or whether routing, switching or networked AV is actually required.",
-      "Helps separate a technically possible product choice from the strongest design choice for the application, budget, risk and future expansion.",
-      "Validate the application first, then decide whether this product family is the cleanest architecture.",
-      "Compare against simpler or more scalable alternatives where the requirement is fixed, expandable, distance-led or conferencing-led.",
-      "Use the specification as evidence after the room workflow and signal architecture are clear.",
-      "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
-      "What would make this product the wrong choice even if it technically works?",
-      "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
-      "Use for architectural judgement, product-family selection and proposal-safe trade-off language.",
-      "Be explicit when the product is technically possible but unlikely to be the most natural choice.",
-      "Do not let a feature match override the real application, architecture or operational requirement.",
-      "MXV-0606-H2A-70",
+      "Audio breakout",
+      "Mirrored HDMI outputs",
       "Matrix / Routing",
       "HDBaseT matrix",
       "Matrix with HDBaseT extension",
       "Matrix routing core",
-      "Central video routing",
       "Fixed I/O source-to-display routing",
-      "MXV-0606-H2A-70: lets several sources feed several displays from one controlled system",
-      "Use this when the customer has a known number of sources and displays and wants reliable routing without building a full networked AV system.",
-      "It keeps switching predictable and commercially efficient for fixed rooms or smaller multi-display systems.",
-      "Boardrooms, divisible rooms, education spaces, hospitality areas and fixed source-to-display systems.",
-      "Confirm the source and display count first. If those numbers are stable, a matrix may be the cleanest answer.",
-      "It avoids manual cable changes by routing sources to the right display.",
-      "It is often a strong commercial option where the system is fixed and not expected to grow heavily.",
-      "Scaling or seamless behaviour can help when displays and sources do not all match perfectly.",
-      "How many sources need to be connected?",
-      "How many displays need independent control?",
-      "Are the display runs local HDMI, HDBaseT, or mixed?",
-      "Is future expansion likely, or is this a fixed room?",
-      "For smaller fixed systems, check matrix before jumping to AV-over-IP.",
-      "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV.",
-      "MXV-0606-H2A-70: deployment and commissioning view",
-      "Use this view when the installer needs a clear source-to-display count, cable path, rack location and control method for a fixed routing system.",
-      "Check the practical signal path around HDMI, HDBaseT, USB 3.x before finalising the design.",
-      "MXV-0606-H2A-70: architecture fit and trade-off view",
-      "Use this view to compare fixed-I/O matrix switching against AV-over-IP, especially where source and display counts are stable and expansion is not the main driver."
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-70-4K-G2"
     ],
-    "source": {
-      "type": "official-product-page",
-      "url": "https://www.wyrestorm.com/product/rxv-70-4k-g2/",
-      "capturedFieldsOnly": true,
-      "family": "Unclassified",
-      "productFamily": "Unclassified",
-      "wingmanFamily": "Unclassified",
-      "role": "Product",
-      "wingmanRole": "Product",
-      "category": "General AV",
-      "wingmanCategory": "General AV",
-      "technologyType": "General AV",
-      "routingClass": "Accessory / supporting item",
-      "wingmanClassificationConfidence": "medium",
-      "wingmanClassificationReason": "General fallback classification"
-    },
     "technologyType": "Matrix",
     "hardwareType": "Matrix",
     "roleCorrectionSource": "product-manager-profile:wyrestorm-product-manager-v1",
@@ -132894,664 +132618,6 @@
       "matrix",
       "hdbaset"
     ],
-    "technicalProfile": {
-      "profileVersion": "wyrestorm-product-manager-v1",
-      "sourceQuality": {
-        "officialProductUrl": "https://www.wyrestorm.com/product/rxv-70-4k-g2/",
-        "officialPageStatus": 200,
-        "livePageUsed": true,
-        "capturedTechnicalLineCount": 70
-      },
-      "signalDomains": [
-        "Video",
-        "Audio",
-        "Control",
-        "Network",
-        "USB",
-        "Processing",
-        "Power"
-      ],
-      "transports": [
-        "HDMI",
-        "HDBaseT",
-        "USB 3.x"
-      ],
-      "io": {
-        "ports": [
-          {
-            "count": 1,
-            "connector": "HDBaseT",
-            "direction": "input",
-            "category": "video",
-            "evidence": "1x HDBaseT In: 8-pin RJ-45 Female"
-          },
-          {
-            "count": 1,
-            "connector": "HDMI",
-            "direction": "output",
-            "category": "video",
-            "evidence": "1x HDMI Out: 19-pin type A"
-          },
-          {
-            "count": 1,
-            "connector": "RS-232",
-            "direction": "output",
-            "category": "control",
-            "evidence": "1x RS-232: 3-pin Terminal Block – 3.5mm"
-          },
-          {
-            "count": 1,
-            "connector": "IR",
-            "direction": "bidirectional",
-            "category": "control",
-            "evidence": "1x IR TX: 3.5mm (1/8in) TS Mono | 1x IR RX: 3.5mm (1/8in) TRS Stereo | Bidirectional over HDBaseT"
-          },
-          {
-            "count": 1,
-            "connector": "IR",
-            "direction": "bidirectional",
-            "category": "control",
-            "evidence": "1x IR RX 3.5mm (1/8in) TRS Stereo | 1x IR TX: 3.5mm (1/8in) TS Mono | Bidirectional over HDBaseT"
-          }
-        ],
-        "video": [
-          {
-            "count": 1,
-            "connector": "HDBaseT",
-            "direction": "input",
-            "category": "video",
-            "evidence": "1x HDBaseT In: 8-pin RJ-45 Female"
-          },
-          {
-            "count": 1,
-            "connector": "HDMI",
-            "direction": "output",
-            "category": "video",
-            "evidence": "1x HDMI Out: 19-pin type A"
-          }
-        ],
-        "control": [
-          {
-            "count": 1,
-            "connector": "RS-232",
-            "direction": "output",
-            "category": "control",
-            "evidence": "1x RS-232: 3-pin Terminal Block – 3.5mm"
-          },
-          {
-            "count": 1,
-            "connector": "IR",
-            "direction": "bidirectional",
-            "category": "control",
-            "evidence": "1x IR TX: 3.5mm (1/8in) TS Mono | 1x IR RX: 3.5mm (1/8in) TRS Stereo | Bidirectional over HDBaseT"
-          },
-          {
-            "count": 1,
-            "connector": "IR",
-            "direction": "bidirectional",
-            "category": "control",
-            "evidence": "1x IR RX 3.5mm (1/8in) TRS Stereo | 1x IR TX: 3.5mm (1/8in) TS Mono | Bidirectional over HDBaseT"
-          }
-        ]
-      },
-      "video": {
-        "present": true,
-        "maxResolutions": [
-          "1920x1080p @60Hz 16bit",
-          "3840x2160p @24Hz 10bit",
-          "3840x2160p @30Hz 8bit",
-          "3840x2160p @60Hz 10bit",
-          "4096x2160p @60Hz 8bit"
-        ],
-        "standards": [
-          "HDMI",
-          "HDMI 2.0",
-          "HDCP 2.2",
-          "HDCP",
-          "Dolby Vision",
-          "HDR"
-        ],
-        "bandwidth": [
-          "18Gbps"
-        ],
-        "distance": [
-          "70m",
-          "70m/230ft",
-          "100m/230ft"
-        ],
-        "processing": [
-          "EDID management"
-        ],
-        "evidence": [
-          "AUDIO & VIDEO",
-          "1x HDBaseT In: 8-pin RJ-45 Female",
-          "1x HDMI Out: 19-pin type A",
-          "Output Video Encoding",
-          "HDBaseT Class A",
-          "HDMI: 2ch LPCM | Multichannel up to DTS-X and Dolby Atmos",
-          "Video Resolution (Max)",
-          "Maximum Pixel Clock",
-          "HDMI: 600MHz | HDBaseT: 297MHz",
-          "HDMI",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | DVI-D supported with adapter (not included)",
-          "HDBaseT",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH | Bidirectional IR",
-          "1x IR TX: 3.5mm (1/8in) TS Mono | 1x IR RX: 3.5mm (1/8in) TRS Stereo | Bidirectional over HDBaseT",
-          "Reliable HDBaseT-HDMI conversion over distance using single Cat6 cable",
-          "Supports HDMI2.0 video standard up to 18Gbps",
-          "Class A HDBaseT supporting the transmission of video, multichannel audio, bidirectional control and PoH",
-          "HDCP 2.2 compatibility",
-          "LED indication for HDCP presence within signal and transmission link between devices",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH to Receiver | Bidirectional IR",
-          "1x IR RX 3.5mm (1/8in) TRS Stereo | 1x IR TX: 3.5mm (1/8in) TS Mono | Bidirectional over HDBaseT"
-        ]
-      },
-      "audio": {
-        "present": true,
-        "formats": [
-          "Dolby Digital",
-          "DTS-X and Dolby Atmos Video Resolution",
-          "Dolby Vision up to 30Hz",
-          "Dolby Vision",
-          "Dolby Vision supported up to 30Hz"
-        ],
-        "networkAudio": [],
-        "amplifierPower": [],
-        "microphone": [],
-        "speaker": [],
-        "processing": []
-      },
-      "usb": {
-        "present": true,
-        "versions": [
-          "USB 3.x"
-        ],
-        "connectors": [],
-        "roles": [],
-        "bandwidth": [
-          "10Gbps"
-        ],
-        "powerDelivery": false
-      },
-      "network": {
-        "present": false,
-        "interfaces": [],
-        "protocols": [],
-        "linkSpeeds": [
-          "10Gbps"
-        ],
-        "powerOverNetwork": [
-          "PoH"
-        ]
-      },
-      "control": {
-        "present": true,
-        "protocols": [
-          "RS-232",
-          "IR",
-          "CEC",
-          "EDID"
-        ],
-        "evidence": [
-          "COMMUNICATION & CONTROL",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | DVI-D supported with adapter (not included)",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH | Bidirectional IR",
-          "RS-232",
-          "1x RS-232: 3-pin Terminal Block – 3.5mm",
-          "IR",
-          "1x IR TX: 3.5mm (1/8in) TS Mono | 1x IR RX: 3.5mm (1/8in) TRS Stereo | Bidirectional over HDBaseT",
-          "CEC",
-          "CEC Power Triggering for connected screens – Requires CEC compatibility",
-          "Class A HDBaseT supporting the transmission of video, multichannel audio, bidirectional control and PoH",
-          "Bidirectional IR supported with both IR TX & RX ports",
-          "RS-232 port for routed 2-way serial communication",
-          "Wall mounting brackets and IR accessories included",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH to Receiver | Bidirectional IR",
-          "1x IR RX 3.5mm (1/8in) TRS Stereo | 1x IR TX: 3.5mm (1/8in) TS Mono | Bidirectional over HDBaseT",
-          "1x Wide-band IR Emitter",
-          "1x Wide-band IR Receiver (30-50KHz) 2x Mounting Brackets"
-        ]
-      },
-      "processing": [
-        "EDID management",
-        "HDCP support"
-      ],
-      "power": {
-        "poe": true,
-        "powerDelivery": false,
-        "evidence": [
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH | Bidirectional IR",
-          "CEC Power Triggering for connected screens – Requires CEC compatibility",
-          "POWER",
-          "Power Supply",
-          "18V DC (Optional)",
-          "PoH",
-          "Max Power Consumption",
-          "Class A HDBaseT supporting the transmission of video, multichannel audio, bidirectional control and PoH",
-          "Powered remotely via PoH from MXV matrix",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH to Receiver | Bidirectional IR"
-        ]
-      },
-      "mechanical": {
-        "installation": [],
-        "evidence": [
-          "Wall mounting brackets and IR accessories included"
-        ]
-      },
-      "featureGroups": {
-        "Video": [
-          "HDBaseT",
-          "HDMI",
-          "HDR"
-        ],
-        "USB": [
-          "USB 3.x"
-        ],
-        "Control": [
-          "CEC control",
-          "IR control",
-          "RS-232 control"
-        ],
-        "Processing": [
-          "EDID management",
-          "HDCP support"
-        ],
-        "Power": [
-          "PoE / PoH / PoC"
-        ]
-      },
-      "features": [
-        {
-          "id": "hdbaset",
-          "label": "HDBaseT",
-          "group": "Video",
-          "evidence": "1x HDBaseT In: 8-pin RJ-45 Female",
-          "confidence": 0.94
-        },
-        {
-          "id": "hdmi",
-          "label": "HDMI",
-          "group": "Video",
-          "evidence": "1x HDMI Out: 19-pin type A",
-          "confidence": 0.94
-        },
-        {
-          "id": "hdr",
-          "label": "HDR",
-          "group": "Video",
-          "evidence": "3840x2160p @24Hz 10bit 4:2:0 HDR",
-          "confidence": 0.94
-        },
-        {
-          "id": "usb-30",
-          "label": "USB 3.x",
-          "group": "USB",
-          "evidence": "10gbps",
-          "confidence": 0.72
-        },
-        {
-          "id": "cec",
-          "label": "CEC control",
-          "group": "Control",
-          "evidence": "HDMI 2.0 | HDCP 2.2 | EDID | CEC | DVI-D supported with adapter (not included)",
-          "confidence": 0.94
-        },
-        {
-          "id": "ir",
-          "label": "IR control",
-          "group": "Control",
-          "evidence": "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH | Bidirectional IR",
-          "confidence": 0.94
-        },
-        {
-          "id": "rs232",
-          "label": "RS-232 control",
-          "group": "Control",
-          "evidence": "RS-232",
-          "confidence": 0.94
-        },
-        {
-          "id": "edid",
-          "label": "EDID management",
-          "group": "Processing",
-          "evidence": "HDMI 2.0 | HDCP 2.2 | EDID | CEC | DVI-D supported with adapter (not included)",
-          "confidence": 0.94
-        },
-        {
-          "id": "hdcp",
-          "label": "HDCP support",
-          "group": "Processing",
-          "evidence": "HDMI 2.0 | HDCP 2.2 | EDID | CEC | DVI-D supported with adapter (not included)",
-          "confidence": 0.94
-        },
-        {
-          "id": "poe",
-          "label": "PoE / PoH / PoC",
-          "group": "Power",
-          "evidence": "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH | Bidirectional IR",
-          "confidence": 0.94
-        }
-      ],
-      "applications": [
-        "Fixed I/O source-to-display routing"
-      ],
-      "selectionGuidance": {
-        "recommendedWhen": [
-          "A fixed number of sources and displays need predictable routed outputs."
-        ],
-        "cautionWhen": [
-          "Confirm whether scaling, seamless switching, audio breakout or HDBaseT outputs are required."
-        ],
-        "betterAlternativesWhen": [
-          "Use NetworkHD when future expansion or distributed routing is more important than fixed I/O simplicity."
-        ]
-      },
-      "salesLanguage": {
-        "voiceVersion": "wingman-sales-language-v1",
-        "headline": "MXV-0606-H2A-70: lets several sources feed several displays from one controlled system",
-        "plainEnglishSummary": "Use this when the customer has a known number of sources and displays and wants reliable routing without building a full networked AV system.",
-        "customerValue": "It keeps switching predictable and commercially efficient for fixed rooms or smaller multi-display systems.",
-        "realWorldApplication": "Boardrooms, divisible rooms, education spaces, hospitality areas and fixed source-to-display systems.",
-        "salespersonCue": "Confirm the source and display count first. If those numbers are stable, a matrix may be the cleanest answer.",
-        "talkTrack": [
-          "It avoids manual cable changes by routing sources to the right display.",
-          "It is often a strong commercial option where the system is fixed and not expected to grow heavily.",
-          "Scaling or seamless behaviour can help when displays and sources do not all match perfectly."
-        ],
-        "discoveryPrompts": [
-          "How many sources need to be connected?",
-          "How many displays need independent control?",
-          "Are the display runs local HDMI, HDBaseT, or mixed?",
-          "Is future expansion likely, or is this a fixed room?"
-        ],
-        "positioningNotes": [
-          "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-        ],
-        "avoidPositioningAs": [
-          "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-        ],
-        "marketApplications": [
-          "Fixed I/O source-to-display routing"
-        ],
-        "voices": {
-          "endUser": {
-            "label": "End user",
-            "audience": "Customer stakeholder",
-            "headline": "MXV-0606-H2A-70: lets several sources feed several displays from one controlled system",
-            "pitch": "Use this when the customer has a known number of sources and displays and wants reliable routing without building a full networked AV system.",
-            "value": "It keeps switching predictable and commercially efficient for fixed rooms or smaller multi-display systems.",
-            "talkTrack": [
-              "Confirm the source and display count first. If those numbers are stable, a matrix may be the cleanest answer.",
-              "Boardrooms, divisible rooms, education spaces, hospitality areas and fixed source-to-display systems.",
-              "It avoids manual cable changes by routing sources to the right display.",
-              "It is often a strong commercial option where the system is fixed and not expected to grow heavily."
-            ],
-            "discoveryPrompts": [
-              "What do users need to do when they walk into the room?",
-              "What would make the room feel easier or more reliable for everyday use?",
-              "How many sources need to be connected?",
-              "How many displays need independent control?"
-            ],
-            "positioningNotes": [
-              "Keep the language about outcomes and the user experience before talking about ports.",
-              "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-            ],
-            "avoidPositioningAs": [
-              "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-            ]
-          },
-          "systemIntegrator": {
-            "label": "SI / installer",
-            "audience": "Installer or system integrator",
-            "headline": "MXV-0606-H2A-70: deployment and commissioning view",
-            "pitch": "Use this view when the installer needs a clear source-to-display count, cable path, rack location and control method for a fixed routing system.",
-            "value": "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-            "talkTrack": [
-              "Check the practical signal path around HDMI, HDBaseT, USB 3.x before finalising the design.",
-              "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-              "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute."
-            ],
-            "discoveryPrompts": [
-              "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
-              "What cable type, distance and route are available between each endpoint?",
-              "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
-              "How many sources need to be connected?",
-              "How many displays need independent control?"
-            ],
-            "positioningNotes": [
-              "Good installer language should make dependencies visible before a quote is issued.",
-              "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
-              "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-            ],
-            "avoidPositioningAs": [
-              "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
-              "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-            ]
-          },
-          "consultant": {
-            "label": "Consultant / technical",
-            "audience": "Consultant or technical designer",
-            "headline": "MXV-0606-H2A-70: architecture fit and trade-off view",
-            "pitch": "Use this view to compare fixed-I/O matrix switching against AV-over-IP, especially where source and display counts are stable and expansion is not the main driver.",
-            "value": "Helps separate a technically possible product choice from the strongest design choice for the application, budget, risk and future expansion.",
-            "talkTrack": [
-              "Validate the application first, then decide whether this product family is the cleanest architecture.",
-              "Compare against simpler or more scalable alternatives where the requirement is fixed, expandable, distance-led or conferencing-led.",
-              "Use the specification as evidence after the room workflow and signal architecture are clear."
-            ],
-            "discoveryPrompts": [
-              "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
-              "What would make this product the wrong choice even if it technically works?",
-              "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
-              "How many sources need to be connected?",
-              "How many displays need independent control?"
-            ],
-            "positioningNotes": [
-              "Use for architectural judgement, product-family selection and proposal-safe trade-off language.",
-              "Be explicit when the product is technically possible but unlikely to be the most natural choice.",
-              "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-            ],
-            "avoidPositioningAs": [
-              "Do not let a feature match override the real application, architecture or operational requirement.",
-              "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-            ]
-          }
-        }
-      },
-      "evidence": {
-        "technicalLines": [
-          "Additional Features",
-          "AUDIO & VIDEO",
-          "Inputs",
-          "1x HDBaseT In: 8-pin RJ-45 Female",
-          "Outputs",
-          "1x HDMI Out: 19-pin type A",
-          "Output Video Encoding",
-          "HDBaseT Class A",
-          "Encoding Data Rate",
-          "9.2Gbps",
-          "End to End Latency",
-          "10μs (micro seconds)",
-          "Audio Formats",
-          "Analog: 2ch analog",
-          "S/PDIF: 2ch LPCM | Dolby Digital/CTS up to 5.1ch",
-          "HDMI: 2ch LPCM | Multichannel up to DTS-X and Dolby Atmos",
-          "Video Resolution (Max)",
-          "1920x1080p @60Hz 16bit",
-          "3840x2160p @24Hz 10bit 4:2:0 HDR",
-          "3840x2160p @30Hz 8bit 4:4:4",
-          "3840x2160p @60Hz 10bit 4:2:0 HDR",
-          "4096x2160p @60Hz 8bit 4:4:4",
-          "Supported Standards",
-          "DCI | RGB | HDR | HDR10 | Dolby Vision up to 30Hz | HLG | BT.2020 | BT.2100",
-          "Maximum Pixel Clock",
-          "HDMI: 600MHz | HDBaseT: 297MHz",
-          "COMMUNICATION & CONTROL",
-          "HDMI",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | DVI-D supported with adapter (not included)",
-          "HDBaseT",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH | Bidirectional IR",
-          "RS-232",
-          "1x RS-232: 3-pin Terminal Block – 3.5mm",
-          "IR",
-          "1x IR TX: 3.5mm (1/8in) TS Mono | 1x IR RX: 3.5mm (1/8in) TRS Stereo | Bidirectional over HDBaseT",
-          "CEC",
-          "CEC Power Triggering for connected screens – Requires CEC compatibility",
-          "POWER",
-          "Power Supply",
-          "18V DC (Optional)",
-          "PoH",
-          "1-way Matrix to Receiver",
-          "Max Power Consumption",
-          "12.42W",
-          "For use exclusively with Class A 6×6 & 8×8 MXV-H2A-70 range of matrix switchers",
-          "Uses WyreStorm’s proprietary compression technology for lossless transmission of 4K HDR content, without latency",
-          "Reliable HDBaseT-HDMI conversion over distance using single Cat6 cable",
-          "4K UHD signals up to 70m/230ft (2160p 4:4:4 60Hz 8-bit) and 2K signals up to 100m/230ft (1200p 60Hz 16-bit)",
-          "Supports HDMI2.0 video standard up to 18Gbps",
-          "Compatible with HDR standards including HDR-10, HDR-10+, HLG and Dolby Vision™ (Dolby Vision supported up to 30Hz)",
-          "Class A HDBaseT supporting the transmission of video, multichannel audio, bidirectional control and PoH",
-          "Powered remotely via PoH from MXV matrix",
-          "HDCP 2.2 compatibility",
-          "Bidirectional IR supported with both IR TX & RX ports",
-          "RS-232 port for routed 2-way serial communication",
-          "LED indication for HDCP presence within signal and transmission link between devices",
-          "Ventilated steel chassis",
-          "Conforms to IEEE-568B standards",
-          "Compact design for convenient and unobtrusive installation",
-          "Wall mounting brackets and IR accessories included",
-          "HDMI 2.0 | HDCP 2.2 | EDID | CEC | 1-way PoH to Receiver | Bidirectional IR",
-          "1x IR RX 3.5mm (1/8in) TRS Stereo | 1x IR TX: 3.5mm (1/8in) TS Mono | Bidirectional over HDBaseT",
-          "In the Box",
-          "1x RXV-70-4K-G2 Receiver",
-          "1x Wide-band IR Emitter",
-          "1x Wide-band IR Receiver (30-50KHz) 2x Mounting Brackets",
-          "2x Mounting Brackets",
-          "1x 3-pin Terminal Block",
-          "1x Quickstart Guide",
-          "Product Resources"
-        ],
-        "featureLines": [
-          "Compatible with HDR standards including HDR-10, HDR-10+, HLG and Dolby Vision™ (Dolby Vision supported up to 30Hz)",
-          "Class A HDBaseT supporting the transmission of video, multichannel audio, bidirectional control and PoH",
-          "Bidirectional IR supported with both IR TX & RX ports",
-          "Wall mounting brackets and IR accessories included"
-        ]
-      }
-    },
-    "activeSku": "Yes",
-    "salesLanguage": {
-      "voiceVersion": "wingman-sales-language-v1",
-      "headline": "MXV-0606-H2A-70: lets several sources feed several displays from one controlled system",
-      "plainEnglishSummary": "Use this when the customer has a known number of sources and displays and wants reliable routing without building a full networked AV system.",
-      "customerValue": "It keeps switching predictable and commercially efficient for fixed rooms or smaller multi-display systems.",
-      "realWorldApplication": "Boardrooms, divisible rooms, education spaces, hospitality areas and fixed source-to-display systems.",
-      "salespersonCue": "Confirm the source and display count first. If those numbers are stable, a matrix may be the cleanest answer.",
-      "talkTrack": [
-        "It avoids manual cable changes by routing sources to the right display.",
-        "It is often a strong commercial option where the system is fixed and not expected to grow heavily.",
-        "Scaling or seamless behaviour can help when displays and sources do not all match perfectly."
-      ],
-      "discoveryPrompts": [
-        "How many sources need to be connected?",
-        "How many displays need independent control?",
-        "Are the display runs local HDMI, HDBaseT, or mixed?",
-        "Is future expansion likely, or is this a fixed room?"
-      ],
-      "positioningNotes": [
-        "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-      ],
-      "avoidPositioningAs": [
-        "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-      ],
-      "marketApplications": [
-        "Fixed I/O source-to-display routing"
-      ],
-      "voices": {
-        "endUser": {
-          "label": "End user",
-          "audience": "Customer stakeholder",
-          "headline": "MXV-0606-H2A-70: lets several sources feed several displays from one controlled system",
-          "pitch": "Use this when the customer has a known number of sources and displays and wants reliable routing without building a full networked AV system.",
-          "value": "It keeps switching predictable and commercially efficient for fixed rooms or smaller multi-display systems.",
-          "talkTrack": [
-            "Confirm the source and display count first. If those numbers are stable, a matrix may be the cleanest answer.",
-            "Boardrooms, divisible rooms, education spaces, hospitality areas and fixed source-to-display systems.",
-            "It avoids manual cable changes by routing sources to the right display.",
-            "It is often a strong commercial option where the system is fixed and not expected to grow heavily."
-          ],
-          "discoveryPrompts": [
-            "What do users need to do when they walk into the room?",
-            "What would make the room feel easier or more reliable for everyday use?",
-            "How many sources need to be connected?",
-            "How many displays need independent control?"
-          ],
-          "positioningNotes": [
-            "Keep the language about outcomes and the user experience before talking about ports.",
-            "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-          ],
-          "avoidPositioningAs": [
-            "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-          ]
-        },
-        "systemIntegrator": {
-          "label": "SI / installer",
-          "audience": "Installer or system integrator",
-          "headline": "MXV-0606-H2A-70: deployment and commissioning view",
-          "pitch": "Use this view when the installer needs a clear source-to-display count, cable path, rack location and control method for a fixed routing system.",
-          "value": "Turns the sales conversation into practical install checks: location, cabling, signal direction, dependencies, control and commissioning risk.",
-          "talkTrack": [
-            "Check the practical signal path around HDMI, HDBaseT, USB 3.x before finalising the design.",
-            "Confirm what connects locally, what leaves the room, and which accessories or endpoints are required.",
-            "Check USB class, power method, control path and firmware notes before treating the product as a like-for-like substitute."
-          ],
-          "discoveryPrompts": [
-            "Where will the product physically live: table, wall, display, rack, lectern or network closet?",
-            "What cable type, distance and route are available between each endpoint?",
-            "Which products, receivers, USB devices, controllers or network switches must be present for this to work?",
-            "How many sources need to be connected?",
-            "How many displays need independent control?"
-          ],
-          "positioningNotes": [
-            "Good installer language should make dependencies visible before a quote is issued.",
-            "Call out install risk early when the product depends on USB bandwidth, network design, endpoint pairing or control integration.",
-            "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-          ],
-          "avoidPositioningAs": [
-            "Do not imply it is plug-and-play where cable distance, USB class, endpoint compatibility, network design or control programming still needs validation.",
-            "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-          ]
-        },
-        "consultant": {
-          "label": "Consultant / technical",
-          "audience": "Consultant or technical designer",
-          "headline": "MXV-0606-H2A-70: architecture fit and trade-off view",
-          "pitch": "Use this view to compare fixed-I/O matrix switching against AV-over-IP, especially where source and display counts are stable and expansion is not the main driver.",
-          "value": "Helps separate a technically possible product choice from the strongest design choice for the application, budget, risk and future expansion.",
-          "talkTrack": [
-            "Validate the application first, then decide whether this product family is the cleanest architecture.",
-            "Compare against simpler or more scalable alternatives where the requirement is fixed, expandable, distance-led or conferencing-led.",
-            "Use the specification as evidence after the room workflow and signal architecture are clear."
-          ],
-          "discoveryPrompts": [
-            "Is this requirement driven by user experience, source/display routing, distance, USB, collaboration, network distribution, processing or control?",
-            "What would make this product the wrong choice even if it technically works?",
-            "Is the system expected to grow, change rooms, add endpoints, record, stream or integrate with a wider AV platform?",
-            "How many sources need to be connected?",
-            "How many displays need independent control?"
-          ],
-          "positioningNotes": [
-            "Use for architectural judgement, product-family selection and proposal-safe trade-off language.",
-            "Be explicit when the product is technically possible but unlikely to be the most natural choice.",
-            "For smaller fixed systems, check matrix before jumping to AV-over-IP."
-          ],
-          "avoidPositioningAs": [
-            "Do not let a feature match override the real application, architecture or operational requirement.",
-            "Do not position as fully flexible site-wide routing if the customer needs scalable distributed AV."
-          ]
-        }
-      }
-    },
     "productFamily": "HDBaseT Matrix",
     "wingmanFamily": "HDBaseT Matrix",
     "wingmanRole": "HDBaseT matrix switcher",
@@ -133581,14 +132647,20 @@
     "matrixSizeEvidence": "SKU evidence: MXV-0606-H2A-70",
     "ioEvidenceStatus": "derived",
     "quoteSafety": "verify-before-quote",
-    "lifecycleStatus": "review",
-    "doNotSpec": false,
+    "lifecycleStatus": "do-not-spec",
+    "doNotSpec": true,
     "successor": "",
-    "connectors": [
-      "HDBaseT",
-      "HDMI",
-      "RS-232",
-      "IR"
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0606-H2A-70",
+        "compatibleSkus": [
+          "RXV-70-4K-G2"
+        ],
+        "note": "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -133641,7 +132713,9 @@
       "Audio breakout",
       "IR control",
       "Rack installation",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -134188,6 +133262,18 @@
     "successor": "",
     "connectors": [
       "HDBaseT"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0606-H2A-V2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -134267,7 +133353,9 @@
       "HDCP support",
       "PoE / PoH / PoC",
       "Rack installation",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -135189,6 +134277,18 @@
       "IR",
       "RS-232",
       "RJ45 / Ethernet"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0606-H2A-V3",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -135241,7 +134341,9 @@
       "Audio breakout",
       "IR control",
       "Rack installation",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-70-4K-G2"
     ],
     "capabilities": [
       "Matrix",
@@ -135789,6 +134891,18 @@
     "successor": "",
     "connectors": [
       "HDBaseT"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-70-V2",
+        "compatibleSkus": [
+          "RXV-70-4K-G2"
+        ],
+        "note": "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -137093,7 +136207,9 @@
       "Compatibility",
       "Retail",
       "Product selection",
-      "SKU lookup"
+      "SKU lookup",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -138180,7 +137296,19 @@
       ],
       "compatibleFamilies": [],
       "quoteWarnings": "A real HDBaseT distribution matrix (unlike the HDMI-only SCL line) - 4K60 4:4:4 to 8 zones via VLC lossless. Includes 8 receivers. Class B, 18Gbps. 4 mirrored local HDMI outputs in addition to the 8 HDBaseT zones. 4K60 4:4:4 is delivered via VLC lossless compression, not native uncompressed transport. HDBaseT range is 35m/115ft (Class B)."
-    }
+    },
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-KIT",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
+    ]
   },
   {
     "id": "MXV-0808-H2A-MK2",
@@ -138301,7 +137429,9 @@
       "CEC control",
       "IP / web control",
       "Fixed I/O source-to-display routing",
-      "Fixed I/O matrix"
+      "Fixed I/O matrix",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "routingClass": "Fixed I/O HDBaseT matrix routing",
     "source": "2026 WyreStorm Product Guide PDF",
@@ -138836,7 +137966,19 @@
       ],
       "compatibleFamilies": [],
       "quoteWarnings": "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation. Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue. Live product page 404 at batch review (2026-08); data from the 2026 Product Guide p22, the verified MXV-0808-H2A-70-V3 family profile, and catalogue-grounded product stories - confirm current datasheet before quotation."
-    }
+    },
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-MK2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
+    ]
   },
   {
     "id": "MXV-0808-H2A-V2",
@@ -138888,7 +138030,9 @@
       "Audio breakout",
       "IR control",
       "Rack installation",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -139436,6 +138580,18 @@
     "successor": "",
     "connectors": [
       "HDBaseT"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-V2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -139543,7 +138699,9 @@
       "AC Power Cord with AU pins 1x AC Power Cord with AU pins",
       "IR",
       "Matrix Mounting Brackets with screws 2x Matrix Mounting Brackets with screws",
-      "Quickstart Guide 1x Quickstart Guide"
+      "Quickstart Guide 1x Quickstart Guide",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K"
     ],
     "capabilities": [
       "Matrix",
@@ -140484,7 +139642,19 @@
     ],
     "lifecycleStatus": "discontinued",
     "doNotSpec": true,
-    "successor": ""
+    "successor": "",
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-V3",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "source"
+      }
+    ]
   },
   {
     "id": "MXV-0808-H2L",
@@ -140551,7 +139721,9 @@
       "EDID management",
       "HDCP support",
       "PoE / PoH / PoC",
-      "Fixed I/O source-to-display routing"
+      "Fixed I/O source-to-display routing",
+      "Compatibility chart page 3",
+      "Compatible receivers: RXV-35-4K, RXV-35-SCL"
     ],
     "capabilities": [
       "Matrix",
@@ -141394,6 +140566,19 @@
       "IR",
       "RS-232",
       "RJ45 / Ethernet"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2L",
+        "compatibleSkus": [
+          "RXV-35-4K",
+          "RXV-35-SCL"
+        ],
+        "note": "Receiver options for 1U HDBaseT matrix use; confirm scaler and audio de-embed requirement.",
+        "role": "source"
+      }
     ]
   },
   {
@@ -199231,10 +198416,10 @@
       "Switcher transmitter pairing",
       "Boardroom",
       "Huddle room",
-      "Compatibility chart page 4",
-      "Compatible with TX-35-IW",
       "IR control",
-      "RS-232 control"
+      "RS-232 control",
+      "Compatibility chart page 4",
+      "Compatible with TX-35-IW"
     ],
     "capabilities": [
       "Matrix",
@@ -200086,8 +199271,6 @@
       "Switcher transmitter pairing",
       "Boardroom",
       "Huddle room",
-      "Compatibility chart page 4",
-      "Compatible with TX-35-IW-KVM",
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
@@ -200096,7 +199279,9 @@
       "extender",
       "usb-kvm",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Compatibility chart page 4",
+      "Compatible with TX-35-IW-KVM"
     ],
     "routingClass": "Transport",
     "source": "2026 WyreStorm SKU spreadsheet | 2026 WyreStorm Product Guide PDF | Education Solutions Brochure pages 11 | Product Guide 2026 pages 14, 16 | Switcher Receiver Compatibility Chart pages 4 | WyreStorm Unified Communications Brochure pages 6",
@@ -201168,6 +200353,9 @@
       "Huddle room",
       "Compatibility chart page 2",
       "Compatible with MX-1616-SCL",
+      "Compatible with TX-SCL-HDBT",
+      "Compatibility chart page 4",
+      "Compatible with TX-70-4K",
       "Compatibility chart page 5",
       "Compatible with SW-130-TX-US",
       "Compatible with SW-130-TX-UK"
@@ -202089,13 +201277,34 @@
       },
       {
         "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 2,
+        "sourceSku": "TX-SCL-HDBT",
+        "compatibleSkus": [
+          "RX-70-4K"
+        ],
+        "note": "Recommended receiver for TX-SCL-HDBT card path with 70m 4K A/V plus PoH, 1-way IR (TX > RX) and routed RS-232 passthrough notes.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 4,
+        "sourceSku": "TX-70-4K",
+        "compatibleSkus": [
+          "RX-70-4K",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for TX-70-4K; confirm PoH, IR and RS-232 pass-through direction and 70m 4K A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
         "sourcePage": 5,
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -202106,9 +201315,9 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -204169,14 +203378,6 @@
       "SKU lookup",
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
-      "Compatibility chart page 5",
-      "Compatible with SW-130-TX-US",
-      "Compatible with SW-130-TX-UK",
-      "Compatible with SW-120-TX3",
-      "Compatible with SW-120-TX3-US",
-      "Compatible with SW-120-TX3-UK",
-      "Compatibility chart page 6",
-      "Compatible with SW-510-TX",
       "Extension",
       "USB / KVM extender",
       "Receiver",
@@ -204186,7 +203387,12 @@
       "Extender / HDBaseT",
       "Audio breakout",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Compatibility chart page 5",
+      "Compatible with SW-130-TX-US",
+      "Compatible with SW-130-TX-UK",
+      "Compatibility chart page 6",
+      "Compatible with SW-510-TX"
     ],
     "capabilities": [
       "HDBaseT",
@@ -205183,9 +204389,9 @@
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -205196,44 +204402,11 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-120-TX3",
-        "compatibleSkus": [
-          "RX-700",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-120-TX3-US",
-        "compatibleSkus": [
-          "RX-700",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-120-TX3-UK",
-        "compatibleSkus": [
-          "RX-700",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       },
       {
@@ -205242,9 +204415,10 @@
         "sourceSku": "SW-510-TX",
         "compatibleSkus": [
           "SW-515-RX",
-          "RX-700"
+          "RX-700",
+          "TX-H2X-HDBT"
         ],
-        "note": "Recommended receiver path for presentation switcher use with USB, Ethernet, RS-232 and IR pass-through notes.",
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
         "role": "compatible-device"
       }
     ],
@@ -205443,15 +204617,6 @@
       "Switcher transmitter pairing",
       "Boardroom",
       "Huddle room",
-      "Compatibility chart page 2",
-      "Compatible with MX-1007-HYB",
-      "Compatible with TX-SCL-HDBT",
-      "Compatibility chart page 5",
-      "Compatible with SW-130-TX-US",
-      "Compatible with SW-130-TX-UK",
-      "Compatible with SW-120-TX3",
-      "Compatible with SW-120-TX3-US",
-      "Compatible with SW-120-TX3-UK",
       "Extension",
       "USB / KVM extender",
       "Receiver",
@@ -205461,7 +204626,13 @@
       "Extender / HDBaseT",
       "transmitter",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Compatibility chart page 2",
+      "Compatible with MX-1007-HYB",
+      "Compatibility chart page 5",
+      "Compatible with SW-120-TX3",
+      "Compatible with SW-120-TX3-US",
+      "Compatible with SW-120-TX3-UK"
     ],
     "capabilities": [
       "HDBaseT",
@@ -206568,43 +205739,7 @@
         "compatibleSkus": [
           "RX3-100"
         ],
-        "note": "Recommended receiver for hybrid matrix / TX-SCL-HDBT path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 2,
-        "sourceSku": "TX-SCL-HDBT",
-        "compatibleSkus": [
-          "RX3-100"
-        ],
-        "note": "Recommended receiver path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-130-TX-US",
-        "compatibleSkus": [
-          "RX-700",
-          "SW-515-RX",
-          "RX-70-4K",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
-        "role": "compatible-device"
-      },
-      {
-        "sourceDocumentId": "switcher-receiver-compatibility-2026",
-        "sourcePage": 5,
-        "sourceSku": "SW-130-TX-UK",
-        "compatibleSkus": [
-          "RX-700",
-          "SW-515-RX",
-          "RX-70-4K",
-          "RX3-100"
-        ],
-        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
+        "note": "Recommended receiver for hybrid matrix path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
         "role": "compatible-device"
       },
       {
@@ -206612,10 +205747,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       },
       {
@@ -206623,10 +205757,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-US",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       },
       {
@@ -206634,10 +205767,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-UK",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "compatible-device"
       }
     ],
@@ -207651,7 +206783,16 @@
       "Switcher transmitter pairing",
       "Compatibility chart page 3",
       "Compatible with MXV-0808-H2L",
-      "Compatible with MXV-0808-H2A"
+      "Compatible with MXV-0404-H2A-KIT",
+      "Compatible with MXV-0404-H2A-KIT-V2",
+      "Compatible with MXV-0408-H2A",
+      "Compatible with MXV-0408-H2A-KIT",
+      "Compatible with MXV-0606-H2A-V2",
+      "Compatible with MXV-0606-H2A-V3",
+      "Compatible with MXV-0808-H2A-KIT",
+      "Compatible with MXV-0808-H2A-MK2",
+      "Compatible with MXV-0808-H2A-V2",
+      "Compatible with MXV-0808-H2A-V3"
     ],
     "capabilities": [
       "HDBaseT",
@@ -208528,7 +207669,97 @@
       {
         "sourceDocumentId": "switcher-receiver-compatibility-2026",
         "sourcePage": 3,
-        "sourceSku": "MXV-0808-H2A",
+        "sourceSku": "MXV-0404-H2A-KIT",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0404-H2A-KIT-V2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0408-H2A",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0408-H2A-KIT",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0606-H2A-V2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0606-H2A-V3",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-KIT",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-MK2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-V2",
+        "compatibleSkus": [
+          "RXV-35-4K"
+        ],
+        "note": "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-V3",
         "compatibleSkus": [
           "RXV-35-4K"
         ],
@@ -210907,6 +210138,8 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 3",
+      "Compatible with MXV-0606-H2A-70",
+      "Compatible with MXV-0808-H2A-70-V2",
       "Compatible with MXV-0808-H2A-70-V3"
     ],
     "routingClass": "Transport",
@@ -211629,6 +210862,26 @@
       }
     ],
     "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0606-H2A-70",
+        "compatibleSkus": [
+          "RXV-70-4K-G2"
+        ],
+        "note": "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 3,
+        "sourceSku": "MXV-0808-H2A-70-V2",
+        "compatibleSkus": [
+          "RXV-70-4K-G2"
+        ],
+        "note": "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V.",
+        "role": "compatible-device"
+      },
       {
         "sourceDocumentId": "switcher-receiver-compatibility-2026",
         "sourcePage": 3,
@@ -219554,7 +218807,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, RX3-100"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Video Wall",
@@ -220658,10 +219911,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "source"
       }
     ],
@@ -220849,7 +220101,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, RX3-100"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Video Wall",
@@ -221931,10 +221183,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-UK",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "source"
       }
     ],
@@ -222090,7 +221341,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, RX3-100"
+      "Compatible receivers: RX3-100"
     ],
     "capabilities": [
       "Video Wall",
@@ -223173,10 +222424,9 @@
         "sourcePage": 5,
         "sourceSku": "SW-120-TX3-US",
         "compatibleSkus": [
-          "RX-700",
           "RX3-100"
         ],
-        "note": "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
+        "note": "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs.",
         "role": "source"
       }
     ],
@@ -224420,7 +223670,7 @@
       "Boardroom",
       "Huddle room",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, SW-515-RX, RX-70-4K, RX3-100",
+      "Compatible receivers: RX-700, RX-70-4K, TX-H2X-HDBT, SW-515-RX",
       "Compatibility chart page 6",
       "Compatible with SW-515-RX"
     ],
@@ -225435,9 +224685,9 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "source"
@@ -225622,7 +224872,7 @@
       "Boardroom",
       "Huddle room",
       "Compatibility chart page 5",
-      "Compatible receivers: RX-700, SW-515-RX, RX-70-4K, RX3-100",
+      "Compatible receivers: RX-700, RX-70-4K, TX-H2X-HDBT, SW-515-RX",
       "Compatibility chart page 6",
       "Compatible with SW-515-RX"
     ],
@@ -226662,9 +225912,9 @@
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "source"
@@ -227819,7 +227069,7 @@
       "Boardroom",
       "Huddle room",
       "Compatibility chart page 6",
-      "Compatible receivers: SW-515-RX, RX-700",
+      "Compatible receivers: SW-515-RX, RX-700, TX-H2X-HDBT",
       "Compatible with SW-515-RX"
     ],
     "routingClass": "Transport",
@@ -228712,9 +227962,10 @@
         "sourceSku": "SW-510-TX",
         "compatibleSkus": [
           "SW-515-RX",
-          "RX-700"
+          "RX-700",
+          "TX-H2X-HDBT"
         ],
-        "note": "Recommended receiver path for presentation switcher use with USB, Ethernet, RS-232 and IR pass-through notes.",
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
         "role": "source"
       },
       {
@@ -229861,9 +229112,9 @@
         "sourceSku": "SW-130-TX-US",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -229874,9 +229125,9 @@
         "sourceSku": "SW-130-TX-UK",
         "compatibleSkus": [
           "RX-700",
-          "SW-515-RX",
           "RX-70-4K",
-          "RX3-100"
+          "TX-H2X-HDBT",
+          "SW-515-RX"
         ],
         "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
         "role": "compatible-device"
@@ -229887,9 +229138,10 @@
         "sourceSku": "SW-510-TX",
         "compatibleSkus": [
           "SW-515-RX",
-          "RX-700"
+          "RX-700",
+          "TX-H2X-HDBT"
         ],
-        "note": "Recommended receiver path for presentation switcher use with USB, Ethernet, RS-232 and IR pass-through notes.",
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
         "role": "compatible-device"
       },
       {
@@ -233720,7 +232972,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
@@ -233729,8 +232981,6 @@
       "Accessory",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0"
     ],
     "tags": [
@@ -233739,11 +232989,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "Point-to-point extension",
       "Long-distance video, USB, control and network transport",
       "2026 WyreStorm Product Guide PDF",
@@ -233773,12 +233022,11 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "Long-distance video, USB, control and network transport",
       "wingman-sales-language-v1",
       "SWX-100-HDBT3: gets the signal from one place to another without moving the equipment",
@@ -233851,7 +233099,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -233865,14 +233113,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -233883,14 +233129,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -234309,7 +233553,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "In-wall installation"
@@ -234319,8 +233563,6 @@
       "Accessory",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0",
       "In-wall installation"
     ],
@@ -234330,11 +233572,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Point-to-point extension",
       "Long-distance video, USB, control and network transport"
@@ -234354,12 +233595,11 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Long-distance video, USB, control and network transport",
       "wingman-sales-language-v1",
@@ -234433,7 +233673,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -234447,14 +233687,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -234465,14 +233703,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -234866,7 +234102,7 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "In-wall installation"
@@ -234876,8 +234112,6 @@
       "Accessory",
       "Extender / HDBaseT",
       "extender",
-      "receiver",
-      "transmitter",
       "HDBaseT 3.0",
       "In-wall installation"
     ],
@@ -234887,11 +234121,10 @@
       "Extender / HDBaseT",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Point-to-point extension",
       "Long-distance video, USB, control and network transport"
@@ -234911,12 +234144,11 @@
       "Accessory",
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
       "extender",
-      "transmitter",
       "In-wall installation",
       "Long-distance video, USB, control and network transport",
       "wingman-sales-language-v1",
@@ -234990,7 +234222,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "HDBaseT extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -235004,14 +234236,12 @@
         "Network"
       ],
       "subClassifications": [
-        "extender",
-        "receiver",
-        "transmitter"
+        "extender"
       ],
       "classificationPath": [
         "Extension",
         "HDBaseT extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -235022,14 +234252,12 @@
     "classificationPath": [
       "Extension",
       "HDBaseT extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
     "subClassifications": [
-      "extender",
-      "receiver",
-      "transmitter"
+      "extender"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -235462,7 +234690,7 @@
       "One-way PoH+",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "HDBaseT",
@@ -235527,7 +234755,7 @@
       "Product selection",
       "SKU lookup",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "usb-kvm",
       "HDBaseT",
@@ -235551,7 +234779,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Endpoint",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "HDBaseT 3.0",
       "systemRole": "Point-to-point extension",
@@ -235573,7 +234801,7 @@
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Endpoint",
+        "Extender kit",
         "Signal extension endpoint",
         "HDBaseT 3.0"
       ],
@@ -235584,7 +234812,7 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0"
     ],
@@ -236084,7 +235312,7 @@
       "100m 4K60 HDBaseT 3.0 In-Wall KVM Extender with USB-C and HDMI",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDBaseT 3.0",
       "Point-to-point extension",
@@ -246392,7 +245620,19 @@
       "PoE / PoH / PoC",
       "Control room",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Switcher Receiver Compatibility Chart",
+      "compatibility-reference",
+      "HDBaseT receiver",
+      "compatible receiver",
+      "receiver compatibility",
+      "transmitter receiver pairing",
+      "Compatibility",
+      "USB workflow",
+      "HDBaseT receiver selection",
+      "Switcher transmitter pairing",
+      "Compatibility chart page 4",
+      "Compatible receivers: RX-70-4K, TX-H2X-HDBT"
     ],
     "capabilities": [
       "HDBaseT",
@@ -246547,7 +245787,18 @@
         "officialProductUrl": "https://www.wyrestorm.com/product/tx-70-4k/",
         "officialPageStatus": 200,
         "livePageUsed": true,
-        "capturedTechnicalLineCount": 60
+        "capturedTechnicalLineCount": 60,
+        "sourcePdfs": [
+          {
+            "documentId": "switcher-receiver-compatibility-2026",
+            "title": "Switcher Receiver Compatibility Chart",
+            "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+            "sourceType": "compatibility-reference",
+            "pageReferences": [
+              4
+            ]
+          }
+        ]
       },
       "signalDomains": [
         "Video",
@@ -247185,6 +246436,46 @@
       "HDBaseT",
       "IR",
       "Analog audio"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 4,
+        "sourceSku": "TX-70-4K",
+        "compatibleSkus": [
+          "RX-70-4K",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for TX-70-4K; confirm PoH, IR and RS-232 pass-through direction and 70m 4K A/V.",
+        "role": "source"
+      }
+    ],
+    "applications": [
+      "HDBaseT receiver selection",
+      "Receiver compatibility",
+      "Switcher transmitter pairing",
+      "Compatibility",
+      "USB workflow"
+    ],
+    "brochureEvidence": [
+      {
+        "documentId": "switcher-receiver-compatibility-2026",
+        "title": "Switcher Receiver Compatibility Chart",
+        "sourceType": "compatibility-reference",
+        "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+        "pageReferences": [
+          4
+        ],
+        "marketApplications": [
+          "HDBaseT receiver selection",
+          "Receiver compatibility",
+          "Switcher transmitter pairing"
+        ],
+        "contexts": [
+          "Compatibility",
+          "USB workflow"
+        ]
+      }
     ]
   },
   {
@@ -248012,7 +247303,24 @@
       "HDCP support",
       "PoE / PoH / PoC",
       "Point-to-point extension",
-      "Long-distance video, USB, control and network transport"
+      "Long-distance video, USB, control and network transport",
+      "Switcher Receiver Compatibility Chart",
+      "compatibility-reference",
+      "HDBaseT receiver",
+      "compatible receiver",
+      "receiver compatibility",
+      "transmitter receiver pairing",
+      "Compatibility",
+      "USB workflow",
+      "HDBaseT receiver selection",
+      "Switcher transmitter pairing",
+      "Compatibility chart page 4",
+      "Compatible with TX-70-4K",
+      "Compatibility chart page 5",
+      "Compatible with SW-130-TX-US",
+      "Compatible with SW-130-TX-UK",
+      "Compatibility chart page 6",
+      "Compatible with SW-510-TX"
     ],
     "capabilities": [
       "Matrix",
@@ -248171,7 +247479,20 @@
         "officialProductUrl": "https://www.wyrestorm.com/product/tx-h2x-hdbt/",
         "officialPageStatus": 200,
         "livePageUsed": true,
-        "capturedTechnicalLineCount": 51
+        "capturedTechnicalLineCount": 51,
+        "sourcePdfs": [
+          {
+            "documentId": "switcher-receiver-compatibility-2026",
+            "title": "Switcher Receiver Compatibility Chart",
+            "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+            "sourceType": "compatibility-reference",
+            "pageReferences": [
+              4,
+              5,
+              6
+            ]
+          }
+        ]
       },
       "signalDomains": [
         "Video",
@@ -248797,6 +248118,86 @@
       "HDMI",
       "Analog audio",
       "IR"
+    ],
+    "compatibilityReferences": [
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 4,
+        "sourceSku": "TX-70-4K",
+        "compatibleSkus": [
+          "RX-70-4K",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for TX-70-4K; confirm PoH, IR and RS-232 pass-through direction and 70m 4K A/V.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 5,
+        "sourceSku": "SW-130-TX-US",
+        "compatibleSkus": [
+          "RX-700",
+          "RX-70-4K",
+          "TX-H2X-HDBT",
+          "SW-515-RX"
+        ],
+        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 5,
+        "sourceSku": "SW-130-TX-UK",
+        "compatibleSkus": [
+          "RX-700",
+          "RX-70-4K",
+          "TX-H2X-HDBT",
+          "SW-515-RX"
+        ],
+        "note": "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance.",
+        "role": "compatible-device"
+      },
+      {
+        "sourceDocumentId": "switcher-receiver-compatibility-2026",
+        "sourcePage": 6,
+        "sourceSku": "SW-510-TX",
+        "compatibleSkus": [
+          "SW-515-RX",
+          "RX-700",
+          "TX-H2X-HDBT"
+        ],
+        "note": "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance.",
+        "role": "compatible-device"
+      }
+    ],
+    "applications": [
+      "HDBaseT receiver selection",
+      "Receiver compatibility",
+      "Switcher transmitter pairing",
+      "Compatibility",
+      "USB workflow"
+    ],
+    "brochureEvidence": [
+      {
+        "documentId": "switcher-receiver-compatibility-2026",
+        "title": "Switcher Receiver Compatibility Chart",
+        "sourceType": "compatibility-reference",
+        "fileName": "Switcher Receiver Compatibility Chart (1).pdf",
+        "pageReferences": [
+          4,
+          5,
+          6
+        ],
+        "marketApplications": [
+          "HDBaseT receiver selection",
+          "Receiver compatibility",
+          "Switcher transmitter pairing"
+        ],
+        "contexts": [
+          "Compatibility",
+          "USB workflow"
+        ]
+      }
     ]
   },
   {
@@ -251389,8 +250790,8 @@
     "sku": "TX-SCL-HDBT",
     "name": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL",
     "title": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL",
-    "description": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL | HDR | PoH | Audio De-Embed (4K: 100m/328ft)",
-    "summary": "4K60Hz 4:2:0 HDBaseT TM Scaling Output Card for MX-1616-SCL | HDR | PoH | Audio De-Embed (4K: 100m/328ft)",
+    "description": "4K60 HDR HDBaseT Scaling Output Card for MX-1616-SCL | 4K60 4:2:2 HDR10/HDR10+ | 4K60 4:2:0 Dolby Vision | PoH | 5-Pin Balanced Audio De-Embed",
+    "summary": "4K60 HDR HDBaseT Scaling Output Card for MX-1616-SCL | 4K60 4:2:2 HDR10/HDR10+ | 4K60 4:2:0 Dolby Vision | PoH | 5-Pin Balanced Audio De-Embed",
     "category": "Matrix / routing",
     "family": "Extender / HDBaseT",
     "technologies": [
@@ -251471,7 +250872,7 @@
       "HDBaseT receiver selection",
       "Switcher transmitter pairing",
       "Compatibility chart page 2",
-      "Compatible receivers: RX3-100"
+      "Compatible receivers: RX-70-4K"
     ],
     "routingClass": "Fixed Switching",
     "source": "2026 WyreStorm SKU spreadsheet | Switcher Receiver Compatibility Chart pages 2",
@@ -251545,16 +250946,31 @@
       "video": {
         "present": true,
         "maxResolutions": [
-          "4K60Hz 4:2:0",
-          "4K"
+          "1080p60 16bit",
+          "3840x2160p60 10bit 4:2:2 HDR10/HDR10+",
+          "3840x2160p60 12bit 4:2:0 Dolby Vision",
+          "3840x2160p50 10bit 4:2:2 HLG",
+          "4096x2160p60 8bit 4:4:4",
+          "5120x2160@30"
         ],
         "standards": [
-          "HDR"
+          "HDMI",
+          "HDMI 2.0",
+          "HDCP 2.2",
+          "CEC",
+          "EDID",
+          "HDR",
+          "HDR10",
+          "HDR10+",
+          "Dolby Vision",
+          "HLG",
+          "BT.2020"
         ],
-        "bandwidth": [],
-        "distance": [
-          "100m/328ft"
+        "bandwidth": [
+          "18Gbps",
+          "10.2Gbps"
         ],
+        "distance": [],
         "processing": [
           "Scaling"
         ],
@@ -251562,12 +250978,19 @@
       },
       "audio": {
         "present": true,
-        "formats": [],
+        "formats": [
+          "PCM",
+          "LPCM",
+          "Dolby Atmos",
+          "DTS-X"
+        ],
         "networkAudio": [],
         "amplifierPower": [],
         "microphone": [],
         "speaker": [],
-        "processing": []
+        "processing": [
+          "Audio de-embed"
+        ]
       },
       "usb": {
         "present": false,
@@ -251920,9 +251343,9 @@
         "sourcePage": 2,
         "sourceSku": "TX-SCL-HDBT",
         "compatibleSkus": [
-          "RX3-100"
+          "RX-70-4K"
         ],
-        "note": "Recommended receiver path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes.",
+        "note": "Recommended receiver for TX-SCL-HDBT card path with 70m 4K A/V plus PoH, 1-way IR (TX > RX) and routed RS-232 passthrough notes.",
         "role": "source"
       }
     ],
@@ -252014,14 +251437,14 @@
     "sourceCatalog": {
       "inputs": [],
       "outputs": [],
-      "resolutionBandwidth": "4K60Hz 4:2:0 HDR10",
+      "resolutionBandwidth": "4K60 10bit 4:2:2 HDR10/HDR10+; 4K60 12bit 4:2:0 Dolby Vision; 4096x2160p60 8bit 4:4:4; 1080p60 16bit",
       "usb": "",
-      "audio": "Audio De-embed",
+      "audio": "5-pin balanced audio de-embed; 2ch PCM / multichannel LPCM up to DTS-X and Dolby Atmos",
       "control": "",
       "networkRequirement": "",
       "dependencies": [],
       "compatibleFamilies": [],
-      "quoteWarnings": ""
+      "quoteWarnings": "Official card documentation checked 2026-12-20 does not state 100m 4K reach: the card SpecSheet prints 7m/5m values beside its max-resolution rows and lists HDBaseT 10.2Gbps / HDMI 1.4, while WyreStorm's Switcher Receiver Compatibility Chart pairs TX-SCL-HDBT with RX-70-4K at 70m 4K A/V. Confirm reach and 4K60 HDR chroma path before quoting; do not claim 100m 4K for TX-SCL-HDBT."
     }
   },
   {
@@ -256110,7 +255533,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -256127,7 +255550,6 @@
       "USB transport",
       "Remote power",
       "PoE / PoH / PoC",
-      "Receiver",
       "HDR",
       "EDID management"
     ],
@@ -256150,8 +255572,6 @@
       "RS-232 control",
       "HDCP support",
       "PoE / PoH / PoC",
-      "receiver",
-      "transmitter",
       "HDR",
       "EDID management"
     ],
@@ -256162,7 +255582,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -256214,8 +255634,6 @@
       "Product selection",
       "SKU lookup",
       "PoE / PoH / PoC",
-      "Receiver",
-      "transmitter",
       "HDR",
       "EDID management"
     ],
@@ -256251,7 +255669,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -256321,8 +255739,6 @@
       "Check the practical signal path around HDBaseT, USB, HDMI, KVM / USB extension before finalising the design.",
       "EX-40-KVM-H2",
       "WyreStorm EX-40-KVM-H2 4K60 KVM Extender over UTP",
-      "Receiver",
-      "transmitter",
       "HDR",
       "EDID management",
       "EX-40-KVM-H2: gets the signal from one place to another without moving the equipment",
@@ -256352,7 +255768,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -256369,14 +255785,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -256386,14 +255800,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -257136,7 +256548,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI 2.1 / 8K",
       "Analog audio",
@@ -257153,7 +256565,6 @@
       "USB transport",
       "Remote power",
       "PoE / PoH / PoC",
-      "Receiver",
       "CEC control",
       "EDID management"
     ],
@@ -257176,8 +256587,6 @@
       "RS-232 control",
       "HDCP support",
       "PoE / PoH / PoC",
-      "receiver",
-      "transmitter",
       "CEC control",
       "EDID management"
     ],
@@ -257188,7 +256597,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
@@ -257240,8 +256649,6 @@
       "Product selection",
       "SKU lookup",
       "PoE / PoH / PoC",
-      "Receiver",
-      "transmitter",
       "CEC control",
       "EDID management"
     ],
@@ -257277,7 +256684,7 @@
       "Endpoint hardware",
       "Extension",
       "USB / KVM extender",
-      "Endpoint",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
@@ -257347,8 +256754,6 @@
       "Check the practical signal path around HDBaseT, USB, HDMI, KVM / USB extension before finalising the design.",
       "EX-100-KVM-H2",
       "WyreStorm EX-100-KVM-H2 4K60 HDBaseT KVM Extender with Loop-Out",
-      "Receiver",
-      "transmitter",
       "CEC control",
       "EDID management",
       "EX-100-KVM-H2: gets the signal from one place to another without moving the equipment",
@@ -257378,7 +256783,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -257395,14 +256800,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -257412,14 +256815,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -263335,7 +262736,7 @@
       "Extender / HDBaseT",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "HDMI",
       "Analog audio",
@@ -263352,11 +262753,10 @@
       "Extension",
       "Extender / HDBaseT",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "Analog audio",
@@ -263384,7 +262784,7 @@
       "taxonomyVersion": "wyrestorm-product-manager-v1",
       "primaryCategory": "Extension",
       "category": "USB / KVM extender",
-      "subCategory": "Receiver",
+      "subCategory": "Extender kit",
       "productType": "Signal extension endpoint",
       "productSubType": "",
       "systemRole": "Point-to-point extension",
@@ -263401,14 +262801,12 @@
       ],
       "subClassifications": [
         "extender",
-        "usb-kvm",
-        "receiver",
-        "transmitter"
+        "usb-kvm"
       ],
       "classificationPath": [
         "Extension",
         "USB / KVM extender",
-        "Receiver",
+        "Extender kit",
         "Signal extension endpoint"
       ],
       "confidence": 0.92,
@@ -263418,14 +262816,12 @@
     "classificationPath": [
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint"
     ],
     "subClassifications": [
       "extender",
-      "usb-kvm",
-      "receiver",
-      "transmitter"
+      "usb-kvm"
     ],
     "technicalProfile": {
       "profileVersion": "wyrestorm-product-manager-v1",
@@ -264051,8 +263447,6 @@
       "Extender / HDBaseT",
       "extender",
       "usb-kvm",
-      "receiver",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "Analog audio",
@@ -264082,12 +263476,11 @@
       "HDMI2.0 4K60Hz Video HDMI Extender Set",
       "Extension",
       "USB / KVM extender",
-      "Receiver",
+      "Extender kit",
       "Signal extension endpoint",
       "Point-to-point extension",
       "extender",
       "usb-kvm",
-      "transmitter",
       "HDBaseT",
       "HDMI",
       "Analog audio",

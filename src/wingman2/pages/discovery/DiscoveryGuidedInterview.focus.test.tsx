@@ -38,9 +38,9 @@ describe("DiscoveryGuidedInterview focus", () => {
     expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
 
     fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByRole("heading", { name: "Interview complete" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Check your answers" })).toHaveFocus();
 
-    fireEvent.click(screen.getByRole("button", { name: "Back to questions" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to last question" }));
     expect(screen.getByRole("heading", { name: "Second question" })).toHaveFocus();
   });
 

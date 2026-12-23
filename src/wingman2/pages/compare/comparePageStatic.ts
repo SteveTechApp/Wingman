@@ -1,4 +1,4 @@
-import { COMPETITOR_SKU_CATALOG } from "./compareRunLookup";
+import { getCompetitorSkuCatalog } from "./compareRunLookup";
 
 /*
   Compare workflow guard markers retained for scripts.
@@ -34,9 +34,11 @@ export const ROUTE_LOCK_MARKER = "COMPARE_ROUTE_LOCK_V5_TYPEAHEAD_SKU";
 export const compareManufacturerNames = (left: string, right: string) =>
   left.localeCompare(right, undefined, { sensitivity: "base" });
 
-export const MANUFACTURER_SELECT_OPTIONS = Object.keys(COMPETITOR_SKU_CATALOG)
-  .filter((brand) => brand !== "CUSTOM")
-  .sort(compareManufacturerNames);
+export function manufacturerSelectOptions(): string[] {
+  return Object.keys(getCompetitorSkuCatalog())
+    .filter((brand) => brand !== "CUSTOM")
+    .sort(compareManufacturerNames);
+}
 
 export const COMPARE_TYPEAHEAD_STATIC_MARKERS = [
   "Competitor product",

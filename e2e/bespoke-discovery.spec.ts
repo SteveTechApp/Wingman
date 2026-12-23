@@ -42,19 +42,19 @@ test("uses venue coverage and screen counts for a sports bar", async ({ page }) 
   const sourceQuestion = page.locator('[data-guided-question-id="source-device-workflows"]');
   await expect(sourceQuestion).toBeVisible();
   await expect(page.locator('[data-guided-question-id="scale"]')).toHaveCount(0);
-  await expect(page.getByText(/The room this brief decides:/)).toContainText("One viewing area");
+  await expect(page.getByText(/The room from your answers:/)).toContainText("One viewing area");
   // Coverage stays editable in the standard questions; change it there, then
   // return to the guided interview for the screen-count flow.
-  await page.getByRole("button", { name: "Exit to standard questions" }).click();
+  await page.getByRole("button", { name: "Back to room questions" }).click();
   await expect(page.getByTestId("discovery-essential-capture")).toBeVisible();
-  await expect(page.getByText(/Starting coverage is one viewing area/)).toBeVisible();
-  await page.getByRole("button", { name: "Change coverage" }).click();
+  await expect(page.getByText(/This room covers one viewing area/)).toBeVisible();
+  await page.getByRole("button", { name: "Change room size" }).click();
   const coverage = page.getByTestId("discovery-brief-question-scale");
   await expect(coverage.getByRole("heading", { name: "Which areas of the bar or venue need AV?" })).toBeVisible();
   await expect(coverage.getByText(/single small room|single large room/i)).toHaveCount(0);
   await coverage.getByText("Several viewing areas", { exact: true }).click();
   await expect(coverage.locator('[data-answer-value="multi-room"]')).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "More room questions" }).click();
+  await page.getByRole("button", { name: "See all room questions" }).click();
   await expect(sourceQuestion).toBeVisible();
   await expect.poll(async () => page.evaluate(() => {
     const answers = JSON.parse(localStorage.getItem("wingman-discovery-snapshot-v3") ?? "{}").state?.answers ?? {};
@@ -73,7 +73,7 @@ test("uses venue coverage and screen counts for a sports bar", async ({ page }) 
   await repeaters.locator('[data-guided-answer-value="no-repeater-displays"]').click();
   await displays.locator('[data-guided-answer-value="one-display"]').click();
   for (const question of [displays, repeaters, primary]) {
-    await page.getByRole("button", { name: "Previous question", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(question).toBeVisible();
   }
   const twoMainScreens = primary.locator('[data-guided-answer-value="dual-large-flat-panels"]');
@@ -95,7 +95,7 @@ for (const [name, choices] of scenarios) {
     await page.getByTestId("discovery-start-blank-design").click();
     const questionSelector = "[data-guided-question-id]";
     const question = page.locator(questionSelector);
-    const finish = page.getByRole("button", { name: "Generate product recommendations", exact: true });
+    const finish = page.getByRole("button", { name: "See recommended products", exact: true });
     const selections: Record<string, readonly string[]> = {
       ...choices, scale: [name.includes("Teams") ? "single-small-room" : "single-large-room"], "primary-display": ["single-large-flat-panel"],
       displays: ["one-display"], "repeater-displays": ["no-repeater-displays"],
@@ -119,10 +119,10 @@ for (const [name, choices] of scenarios) {
       expect(seen.has(id), `Repeated question ${id}`).toBe(false);
       seen.add(id);
       if (id === "remote-management" && name.includes("third-party")) {
-        await question.getByRole("textbox", { name: "Notes for this question" }).fill(supportNote);
+        await question.getByRole("textbox", { name: "Anything else to remember (optional)" }).fill(supportNote);
       }
       if (id === "control-operation") {
-        await question.getByRole("textbox", { name: "Notes for this question" }).fill(expectedControlNote);
+        await question.getByRole("textbox", { name: "Anything else to remember (optional)" }).fill(expectedControlNote);
       }
       if (id === "source-device-workflows") {
         const fixed = ["room-pc-uc-source", "Fixed room PC", "room-rack", "hdmi"];
@@ -203,7 +203,7 @@ for (const [name, choices] of scenarios) {
         await expect(cable.getByLabel("Planned transport")).toHaveValue("hdbaset-3");
       }
       if (id === "usb") {
-        const speedSummary = question.getByText("USB speed and cable distance (optional)", { exact: true });
+        const speedSummary = question.getByText("USB speed and cable length (optional)", { exact: true });
         if (await speedSummary.isVisible()) await speedSummary.click();
       }
       const values = selections[id] ?? [];

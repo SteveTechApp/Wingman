@@ -20,6 +20,7 @@ export function DiscoveryExpertRoomContext({
   const market = getDiscoveryMarket(marketId);
   return <fieldset className="wm-expert-room-context">
     <legend>Room context</legend>
+    <p className="wm-expert-room-context-hint">Set the room type and use first. These choices decide which survey questions apply.</p>
     <div className="wm-expert-context-fields">
       <label>Market
         <select value={market?.id ?? ""} onChange={event => onMarketChange(event.target.value)}>
@@ -37,10 +38,10 @@ export function DiscoveryExpertRoomContext({
         </select>
       </label>
       <label>Room or space description
-        <input value={String(answers["physical-room-type"] ?? "")} onChange={event => onRoomDescriptionChange(event.target.value)} />
+        <input value={String(answers["physical-room-type"] ?? "")} placeholder="e.g. Boardroom on the second floor" onChange={event => onRoomDescriptionChange(event.target.value)} />
       </label>
-      <label className="wm-room-wizard-field-wide">Room use or application
-        <input id="expert-room-use" value={String(answers["market-application"] ?? "")} onChange={event => onRoomUseChange(event.target.value)} />
+      <label>Room use or application
+        <input id="expert-room-use" value={String(answers["market-application"] ?? "")} placeholder="e.g. Hybrid meetings and presentations" onChange={event => onRoomUseChange(event.target.value)} />
       </label>
       {customerWording !== undefined && <label className="wm-room-wizard-field-wide">Previously captured customer wording
         <textarea value={customerWording} onChange={event => onCustomerWordingChange(event.target.value)} />

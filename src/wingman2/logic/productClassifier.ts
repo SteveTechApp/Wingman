@@ -237,7 +237,7 @@ export function classifySkuPackage(input: ProductClassificationInput | string): 
     leadEligibility = "default";
   }
 
-  if (endpointRole === "unknown" && sku.startsWith("MX-")) {
+  if (endpointRole === "unknown" && (sku.startsWith("MX-") || /\bmatrix\b/.test(text))) {
     commercialPackageType = "standalone";
     endpointRole = "matrix_switcher";
     productClass = text.includes("hdbaset") || text.includes("hdbase t") ? "hdbaset_matrix" : "hdmi_matrix";

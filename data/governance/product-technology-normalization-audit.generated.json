@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T15:00:36.294Z",
+  "generatedAt": "2026-12-20T20:58:49.117Z",
   "sources": {
     "competitor": "data/catalog/competitor-products.generated.json",
     "wyrestorm": "public/product-intelligence-summary.json + product-intelligence-details"
   },
   "totals": {
-    "records": 700,
-    "competitorRecords": 353,
+    "records": 698,
+    "competitorRecords": 351,
     "wyrestormRecords": 347,
-    "normalizedByGovernedRule": 73,
-    "canonicalTransportKnown": 103,
-    "networkClassKnown": 51,
-    "codecKnown": 51
+    "normalizedByGovernedRule": 72,
+    "canonicalTransportKnown": 102,
+    "networkClassKnown": 50,
+    "codecKnown": 50
   },
   "byManufacturer": [
     {
@@ -113,11 +113,11 @@
     },
     {
       "manufacturer": "Extron",
-      "products": 36,
-      "normalized": 25,
-      "canonicalTransportKnown": 25,
-      "networkClassKnown": 10,
-      "codecKnown": 10
+      "products": 35,
+      "normalized": 24,
+      "canonicalTransportKnown": 24,
+      "networkClassKnown": 9,
+      "codecKnown": 9
     },
     {
       "manufacturer": "HDANYWHERE",
@@ -145,7 +145,7 @@
     },
     {
       "manufacturer": "Lightware",
-      "products": 28,
+      "products": 27,
       "normalized": 4,
       "canonicalTransportKnown": 4,
       "networkClassKnown": 0,
@@ -252,10 +252,6 @@
     {
       "manufacturer": "Atlona",
       "sku": "OMNISTREAM AT-OMNI-121"
-    },
-    {
-      "manufacturer": "Lightware",
-      "sku": "VINX-110-HDMI-ENC"
     },
     {
       "manufacturer": "Lightware",

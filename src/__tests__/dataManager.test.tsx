@@ -11,6 +11,8 @@ const postWingmanJson = vi.fn();
 const fetchLiveResearchReviewQueue = vi.fn();
 const approveLiveResearchReview = vi.fn();
 const rejectLiveResearchReview = vi.fn();
+const fetchCompetitorDecisionQueue = vi.fn();
+const approveCompetitorDecision = vi.fn();
 
 vi.mock("@/wingman2/api/wingmanApi", () => ({
   getWingmanSession: (...args: unknown[]) => getWingmanSession(...args),
@@ -19,6 +21,8 @@ vi.mock("@/wingman2/api/wingmanApi", () => ({
   fetchLiveResearchReviewQueue: (...args: unknown[]) => fetchLiveResearchReviewQueue(...args),
   approveLiveResearchReview: (...args: unknown[]) => approveLiveResearchReview(...args),
   rejectLiveResearchReview: (...args: unknown[]) => rejectLiveResearchReview(...args),
+  fetchCompetitorDecisionQueue: (...args: unknown[]) => fetchCompetitorDecisionQueue(...args),
+  approveCompetitorDecision: (...args: unknown[]) => approveCompetitorDecision(...args),
 }));
 
 const record: ProductIntelligenceRecord = {
@@ -87,6 +91,14 @@ describe("ADMIN Data Manager", () => {
     fetchLiveResearchReviewQueue.mockResolvedValue({ ok: true, records: [] });
     approveLiveResearchReview.mockResolvedValue({ ok: true });
     rejectLiveResearchReview.mockResolvedValue({ ok: true });
+    fetchCompetitorDecisionQueue.mockResolvedValue({
+      ok: true,
+      total: 1,
+      pending: 1,
+      approved: 0,
+      queue: [],
+    });
+    approveCompetitorDecision.mockResolvedValue({ ok: true });
   });
 
   it("allows an administrator to access the product table", async () => {
@@ -130,6 +142,57 @@ describe("ADMIN Data Manager", () => {
     // though every record still matches it.
     fireEvent.change(screen.getByLabelText("Search products"), { target: { value: "Encoder" } });
     expectResultsWindow(1, 12, 13);
+  });
+
+  it("opens the Compare Decisions admin queue and approves through the server API", async () => {
+    getWingmanSession.mockResolvedValue({
+      ok: true,
+      session: { workspaceRole: "admin", user: { email: "admin@example.com" } },
+    });
+    fetchCompetitorDecisionQueue.mockResolvedValue({
+      ok: true,
+      total: 4,
+      pending: 1,
+      approved: 3,
+      queue: [
+        {
+          id: "maker-SKU-1--closest-technical-match",
+          competitorManufacturer: "Maker",
+          competitorSku: "SKU-1",
+          decisionType: "closest-technical-match",
+          wyrestormSku: "MX-0808-SCL",
+          productClass: "MATRIX",
+          endpointRole: "matrix",
+          transportClass: "hdmi",
+          maxResolution: "4K60",
+          inputCount: 8,
+          routedOutputCount: 8,
+          reviewedOverride: null,
+          lead: true,
+        },
+      ],
+    });
+
+    render(<MemoryRouter><DataManagerPage /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "Data Manager" });
+    fireEvent.click(screen.getByRole("button", { name: "Compare Decisions" }));
+
+    const queue = await screen.findByLabelText("Competitor decision review queue");
+    const row = within(queue).getByRole("article", { name: "Maker SKU-1" });
+    fireEvent.change(within(row).getByLabelText("Manufacturer or datasheet source"), {
+      target: { value: "https://maker.example/sku-1" },
+    });
+    fireEvent.click(within(row).getByRole("button", { name: "Approve decision" }));
+
+    await waitFor(() =>
+      expect(approveCompetitorDecision).toHaveBeenCalledWith({
+        competitorManufacturer: "Maker",
+        competitorSku: "SKU-1",
+        reviewer: "admin@example.com",
+        evidenceUrl: "https://maker.example/sku-1",
+      }),
+    );
+    expect(await screen.findByText(/Approved Maker SKU-1:/)).toBeInTheDocument();
   });
 
   it("allows local development access without an admin session", async () => {

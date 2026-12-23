@@ -10,7 +10,7 @@ import {
 } from "./recommendations/RecommendationHandoffStage";
 
 import { routeCatalogByKey } from "../app/routeCatalog";
-import { refreshDesignProject } from "../data/projectStore";
+import { createDesignProjectCommands } from "../features/design-project";
 import { PageHero } from "../components/PageHero";
 import { SectionCard } from "../components/SectionCard";
 import { CarriedRoomFacts } from "../components/CarriedRoomFacts";
@@ -21,6 +21,8 @@ import {
   readProjectStore,
   setActiveProjectId,
   useProjectStore,
+  projectCommandContext,
+  projectLifecycle,
   type StoredDiscoveryBrief,
   type StoredProductSelection,
 } from "../features/projects";
@@ -55,6 +57,7 @@ import { useWingmanProfile } from "../data/wingmanProfile";
 import { buildDesignAssuranceLedger, getProductAssurance } from "../lib/productAssurance";
 import { suggestComplementaryProducts } from "../lib/systemBundler";
 import { generateSuggestedKits, detectMissingAccessories } from "../lib/suggestedKit";
+import { discoverySourceDisplayCounts, planAvoipSwitchesForProject } from "../lib/avoipSwitchSizing";
 import { collectCompetitorBrandLosses } from "../lib/feedbackInformedGuidance";
 import {
   findStrandedQuickStartDefaults,
@@ -64,7 +67,7 @@ import {
   wmDiscoveryHasAnswer,
   type StrandedQuickStartDefault,
 } from "./discovery/discoveryAnswerUtils";
-import { getVisibleDiscoveryQuestions } from "./discovery/discoveryQuestions";
+import { getVisibleDiscoveryQuestions, isLegacyHiddenQuestion } from "./discovery/discoveryQuestions";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
 import { readQuickStartSeedRecord } from "./discovery/useQuickStartConflictSignals";
 import { findQuickStartApplicationDrift } from "./discovery/discoveryQuickStart";
@@ -96,6 +99,13 @@ import {
   selectionFromDecision,
   text,
 } from "./recommendations/recommendationProductCopy";
+
+let designProjectCommands: ReturnType<typeof createDesignProjectCommands> | null = null;
+
+function refreshDesignProject(projectId: string) {
+  designProjectCommands ??= createDesignProjectCommands(projectCommandContext, projectLifecycle);
+  return designProjectCommands.refreshDesignProject(projectId);
+}
 
 type LoadState = "loading" | "ready" | "missing" | "error";
 type RecommendationStage = "overview" | "resolve" | "build" | "validate" | "handoff";
@@ -486,6 +496,8 @@ export function RecommendationsPage() {
     return contradictions.length ? { ...brief.roomDecision, contradictions } : brief.roomDecision;
   }, [brief]);
 
+  const discoveryCounts = useMemo(() => discoverySourceDisplayCounts(brief), [brief]);
+
   // Run the full assurance ledger against the active project's product
   // selections so chain, regional, power, network and feedback checks surface
   // at selection time — not only at proposal export.
@@ -506,11 +518,18 @@ export function RecommendationsPage() {
       products,
       requirementText,
       discoveryPercent: brief?.capturedPercent ?? (brief ? 100 : 0),
+      sourceCount: discoveryCounts.sourceCount,
+      displayCount: discoveryCounts.displayCount,
       topology: activeProject?.discoveryBrief?.topology,
       region: profile.region,
       feedback: activeProject?.feedback,
     });
-  }, [activeProject, brief, need, roomModel, profile.region]);
+  }, [activeProject, brief, need, roomModel, profile.region, discoveryCounts]);
+
+  const switchPlan = useMemo(() => planAvoipSwitchesForProject({
+    products: activeProject?.productSelections ?? [],
+    brief,
+  }), [activeProject, brief]);
 
   // Detect missing complementary products (TX/RX pairs, UC completeness, etc.)
   const bundleSuggestions = useMemo(() => {
@@ -522,8 +541,8 @@ export function RecommendationsPage() {
       roomModel.application,
       roomModel.summary,
     ].filter(Boolean).join(" ");
-    return suggestComplementaryProducts(products, requirementText);
-  }, [activeProject, need, roomModel]);
+    return suggestComplementaryProducts(products, requirementText, discoveryCounts);
+  }, [activeProject, need, roomModel, discoveryCounts]);
 
   // Generate suggested kits based on room model
   const suggestedKits = useMemo(() => {
@@ -547,7 +566,8 @@ export function RecommendationsPage() {
   }, [brief, readActiveProjectDiscoverySnapshot]);
   const visibleDiscoveryQuestions = useMemo(() => {
     const application = text(discoveryAnswers.opportunity, text(brief?.roomModel?.application, "not-sure"));
-    return getVisibleDiscoveryQuestions(application, discoveryAnswers);
+    return getVisibleDiscoveryQuestions(application, discoveryAnswers)
+      .filter(question => !isLegacyHiddenQuestion(question.id));
   }, [discoveryAnswers, brief]);
   const { roomQuestions, verification } = groupRecommendationChecks(missingInformation, visibleDiscoveryQuestions, (id) => {
     if (id === "sources" && listedDiscoverySourceCount(discoveryAnswers) !== undefined) return true;
@@ -1308,6 +1328,22 @@ export function RecommendationsPage() {
           </details>
           ) : null}
 
+          {/* AV-over-IP switch and PoE plan */}
+          {stage === "validate" && switchPlan && (
+            <section className="wm-ui-card rounded-2xl border p-5">
+              <header className="mb-3">
+                <p className="wm-ui-kicker">AV-over-IP power and ports</p>
+                <h2 className="wm-ui-title text-xl font-black">Switch and PoE plan</h2>
+                <p className="wm-ui-copy text-sm">Wingman uses the project inputs to add up ports and PoE, then recommends switches and uplinks.</p>
+              </header>
+              <p className="text-sm wm-ui-copy">{switchPlan.summary}</p>
+              <p className="mt-2 text-sm wm-ui-copy">{switchPlan.uplinkGuidance}</p>
+              {switchPlan.assumptions.length ? (
+                <p className="mt-2 text-xs opacity-70">{switchPlan.assumptions.join(" ")}</p>
+              ) : null}
+            </section>
+          )}
+
           {/* Missing Accessories Alerts */}
           {stage === "validate" && missingAccessories.length > 0 && (
             <section className="wm-ui-card rounded-2xl border p-5">
@@ -1347,10 +1383,11 @@ export function RecommendationsPage() {
                           saveProductSelectionToCurrentProject({
                             sku: accessory.sku,
                             title: accessory.name,
+                            quantity: accessory.quantity ?? 1,
                             source: "missing-accessory-detection",
                             evidence: [accessory.reason],
                           });
-                          setMessage(`Added ${accessory.sku} to the project.`);
+                          setMessage(`Added ${accessory.sku} to the project${accessory.quantity && accessory.quantity > 1 ? ` (${accessory.quantity}×)` : ""}.`);
                         }}
                       >
                         <Plus className="mr-1 inline h-3 w-3" aria-hidden="true" />
@@ -1411,6 +1448,7 @@ export function RecommendationsPage() {
                               saveProductSelectionToCurrentProject({
                                 sku: product.sku,
                                 title: product.name,
+                                quantity: product.quantity,
                                 source: `suggested-kit-${kit.id}`,
                                 evidence: [product.reason],
                               });
@@ -1472,10 +1510,11 @@ export function RecommendationsPage() {
                           saveProductSelectionToCurrentProject({
                             sku: suggestion.sku,
                             title: suggestion.name,
+                            quantity: suggestion.quantity ?? 1,
                             source: "system-bundler",
                             evidence: [suggestion.reason],
                           });
-                          setMessage(`Added ${suggestion.sku} to the project.`);
+                          setMessage(`Added ${suggestion.sku} to the project${suggestion.quantity && suggestion.quantity > 1 ? ` (${suggestion.quantity}×)` : ""}.`);
                         }}
                       >
                         <Plus className="mr-1 inline h-3 w-3" aria-hidden="true" />

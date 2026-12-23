@@ -1,5 +1,7 @@
-import type { StoredProductSelection, StoredRecommendationFeedback } from "../data/projectStore";
-import { readProjectStore } from "../data/projectStore";
+import { readProjectStore, type StoredProductSelection, type StoredRecommendationFeedback } from "../features/projects";
+import { collectDealOutcomes } from "./storeSnapshotReader";
+
+export { collectDealOutcomes, type DealOutcomeRecord } from "./storeSnapshotReader";
 
 export type FeedbackInformedGuidanceInput = {
   products: StoredProductSelection[];
@@ -211,15 +213,6 @@ export function collectCrossProjectFeedback(): CrossProjectFeedbackSummary[] {
 
 // ── Win/loss patterns ────────────────────────────────────────────────
 
-export type DealOutcomeRecord = {
-  projectId: string;
-  projectName: string;
-  outcome: "won" | "lost" | "deferred";
-  why: string;
-  productSkus: string[];
-  stage: string;
-};
-
 export type DealOutcomePattern = {
   /** Competitor or reason keyword extracted from "why" text. */
   keyword: string;
@@ -230,28 +223,6 @@ export type DealOutcomePattern = {
   /** Project names that mention this keyword. */
   projectNames: string[];
 };
-
-/** Collect all projects with a deal outcome set. */
-export function collectDealOutcomes(): DealOutcomeRecord[] {
-  const { projects } = readProjectStore();
-  const records: DealOutcomeRecord[] = [];
-
-  for (const project of projects) {
-    if (project.isDemo) continue;
-    if (!project.dealOutcome) continue;
-
-    records.push({
-      projectId: project.id,
-      projectName: project.name || "Untitled",
-      outcome: project.dealOutcome as "won" | "lost" | "deferred",
-      why: text(project.dealOutcomeWhy),
-      productSkus: (project.productSelections ?? []).map((p) => text(p.sku).toUpperCase()).filter(Boolean),
-      stage: text(project.stage),
-    });
-  }
-
-  return records;
-}
 
 /** Extract common keywords from deal outcome "why" text. */
 function extractKeywords(why: string): string[] {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import index from "../../../public/product-intelligence-summary.json";
@@ -92,6 +92,24 @@ describe("compare page minimum verdict surface", () => {
     expect(note?.textContent).toContain("best-efforts");
     expect(note?.textContent).toContain("Verify specifications");
     expect(note?.querySelector("a")?.getAttribute("href")).toBe("/wingman/terms");
+  });
+
+  it("shows the presentation room-core matrix lead for CYP OR-32USBC-4K22", async () => {
+    render(
+      <MemoryRouter
+        initialEntries={["/wingman/compare?brand=CYP&sku=OR-32USBC-4K22"]}
+      >
+        <ComparePageNew />
+      </MemoryRouter>,
+    );
+
+    const cards = await screen.findByLabelText("Compare product cards");
+    await waitFor(() => {
+      const lead = within(cards).getByLabelText("WyreStorm product card");
+      expect(lead.textContent).toContain("MX-0402-MST-V2");
+      expect(lead.getAttribute("data-match-tone")).toBe("confirm");
+    });
+    expect(within(cards).queryByLabelText("No WyreStorm product match")).toBeNull();
   });
 
   it("answers honestly on the no-match path and exposes evidence as the next step", async () => {

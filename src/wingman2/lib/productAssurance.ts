@@ -60,6 +60,8 @@ type AssuranceContext = {
   products: StoredProductSelection[];
   requirementText?: string;
   discoveryPercent?: number;
+  sourceCount?: number | null;
+  displayCount?: number | null;
   /** The captured project topology (routes, distances, transports). */
   topology?: unknown;
   /** The rep's market/region from the Wingman profile. */
@@ -284,6 +286,8 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
     products: context.products,
     topology: context.topology,
     requirementText: context.requirementText,
+    sourceCount: context.sourceCount,
+    displayCount: context.displayCount,
   }));
 
   items.push(...verticalAssuranceItems(context.requirementText ?? ""));

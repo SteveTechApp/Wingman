@@ -117,9 +117,10 @@ describe("Product Pitch rendered workflow", () => {
       expect(handoff?.checks.join(" ").toLowerCase()).toMatch(/ndi|camera|usb/);
     });
 
-    ["What it does", "Use it for", "Check with the customer", "When to choose another product"].forEach((heading) => {
+    ["What it does", "Use it for", "How Wingman checks it", "When to choose another product"].forEach((heading) => {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     });
+    expect(screen.queryByRole("heading", { name: "Check with the customer" })).toBeNull();
     expect(screen.queryByText("Conversation anchors")).toBeNull();
     expect(screen.queryByRole("tab", { name: "Technical Overview" })).toBeNull();
 

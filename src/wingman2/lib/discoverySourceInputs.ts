@@ -17,10 +17,16 @@ export const sourceInputPositions: { value: ProjectLocationType; label: string }
   { value: "unknown", label: "Position to confirm" },
 ];
 
-export const sourceInputConnectors: { value: ProjectTransport; label: string }[] = [
-  { value: "hdmi", label: "HDMI" }, { value: "usb-c", label: "USB-C video" },
-  { value: "displayport", label: "DisplayPort" }, { value: "shared-ip-network", label: "Network feed" },
-  { value: "unknown", label: "Connection to confirm" },
+type SourceInputConnectorValue = "hdmi" | "hdmi-usb-host" | "usb-c" | "displayport" | "shared-ip-network" | "unknown";
+type SourceInputConnector = { value: SourceInputConnectorValue; label: string; transport: ProjectTransport };
+
+export const sourceInputConnectors: SourceInputConnector[] = [
+  { value: "hdmi", label: "HDMI", transport: "hdmi" },
+  { value: "hdmi-usb-host", label: "HDMI and USB Host", transport: "hdmi" },
+  { value: "usb-c", label: "USB-C video", transport: "usb-c" },
+  { value: "displayport", label: "DisplayPort", transport: "displayport" },
+  { value: "shared-ip-network", label: "Network feed", transport: "shared-ip-network" },
+  { value: "unknown", label: "Connection to confirm", transport: "unknown" },
 ];
 
 export const roomAvEndpointGroups = [
@@ -77,6 +83,17 @@ export function sourceInputLocationAndConnection(row: DiscoverySourceInput) {
 
 export function isTableByod(row: DiscoverySourceInput): boolean {
   return row.type === "user-laptops" && row.position === "table";
+}
+
+/** True when a source row describes HDMI video plus a separate USB host connection. */
+export function sourceInputUsesHdmiUsbHost(row: DiscoverySourceInput, outbound = false): boolean {
+  if (outbound) return false;
+  if (row.connector === "hdmi-usb-host") return true;
+  return Boolean(row.deskBox && ["hdmi", "both"].includes(row.deskBox.video) && row.deskBox.usb === "yes");
+}
+
+export function discoveryUsbDataService(values: readonly string[]): "usb-2" | "usb-3" {
+  return values.includes("usb3-high-bandwidth-path") ? "usb-3" : "usb-2";
 }
 
 export function readDiscoverySourceInputs(value: unknown): DiscoverySourceInput[] {

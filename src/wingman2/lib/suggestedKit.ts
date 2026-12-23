@@ -7,6 +7,7 @@
  */
 import type { StoredProductSelection, StoredDiscoveryBrief } from "../data/projectStore";
 import { parseDiscoveryCount } from "./discoveryExactCounts";
+import { discoverySourceDisplayCounts } from "./avoipSwitchSizing";
 import {
   auditSolutionCombination,
   parseDistanceMetres,
@@ -40,6 +41,7 @@ export type MissingAccessory = {
   sku: string;
   name: string;
   reason: string;
+  quantity?: number;
   severity: "blocker" | "warning";
   pairedWith?: string;
   category: string;
@@ -394,7 +396,8 @@ function buildAvoipKit(
   if (!skus.some((sku) => /^NHD-(?:120|124|128|150|500|510|600|610)/.test(sku))) return null;
   const products: SuggestedKitProduct[] = [];
   const basedOn: string[] = ["NetworkHD endpoint selection"];
-  const issues = auditSolutionCombination(selections, { requirementText: roomText(brief) });
+  const { sourceCount, displayCount } = discoverySourceDisplayCounts(brief);
+  const issues = auditSolutionCombination(selections, { requirementText: roomText(brief), sourceCount, displayCount });
   for (const issue of issues) {
     if (!issue.suggestion || !isNhdSuggestionSku(issue.suggestion.sku)) continue;
     addProduct(
@@ -409,7 +412,7 @@ function buildAvoipKit(
   return finishKit(products, basedOn, {
     id: "avoip-kit",
     name: "AVoIP Distribution Kit",
-    description: "Missing NetworkHD controller or endpoint companions from documented 100, 500 or 600-series combinations. Network switches and cabling are project infrastructure and are not WyreStorm SKUs.",
+    description: "Missing NetworkHD controller or endpoint companions from documented 100, 500 or 600-series combinations. The PoE and port switch plan is shown in the complete system kit and missing accessory checks.",
     severity: "essential",
     category: "signal-path",
   });
@@ -457,6 +460,7 @@ function buildHospitalityKit(skus: string[], brief: StoredDiscoveryBrief | null)
 function roleForCategory(category: CombinationAuditCategory): string {
   if (category === "uc-completeness") return "Required UC companion";
   if (category === "control") return "Required control companion";
+  if (category === "network") return "AV-over-IP switch and uplinks";
   if (category === "audio") return "Recommended audio companion";
   return "Required signal-path companion";
 }
@@ -468,14 +472,15 @@ function buildCompleteSystemKit(
 ): SuggestedKit | null {
   const products: SuggestedKitProduct[] = [];
   const basedOn: string[] = ["Documented pairings and completeness checks"];
-  const issues = auditSolutionCombination(selections, { requirementText: roomText(brief) });
+  const { sourceCount, displayCount } = discoverySourceDisplayCounts(brief);
+  const issues = auditSolutionCombination(selections, { requirementText: roomText(brief), sourceCount, displayCount });
   let hasBlocker = false;
 
   for (const issue of issues) {
     if (!issue.suggestion) continue;
     if (coveredSkus.has(issue.suggestion.sku)) continue;
     if (issue.severity === "blocker") hasBlocker = true;
-    addProduct(products, issue.suggestion.sku, 1, roleForCategory(issue.category), issue.suggestion.reason);
+    addProduct(products, issue.suggestion.sku, issue.suggestion.quantity ?? 1, roleForCategory(issue.category), issue.suggestion.reason);
     if (!basedOn.includes(issue.message)) basedOn.push(issue.message);
   }
 
@@ -499,7 +504,8 @@ export function detectMissingAccessories(
 ): MissingAccessory[] {
   const seen = new Set<string>();
   const accessories: MissingAccessory[] = [];
-  for (const issue of auditSolutionCombination(products, { requirementText: roomText(brief) })) {
+  const { sourceCount, displayCount } = discoverySourceDisplayCounts(brief);
+  for (const issue of auditSolutionCombination(products, { requirementText: roomText(brief), sourceCount, displayCount })) {
     const add = issue.suggestion;
     const sku = add?.sku ?? issue.skus[0] ?? "CHECK";
     const key = `${sku}|${add?.pairedWith ?? ""}|${add ? "add" : issue.id}`;
@@ -509,6 +515,7 @@ export function detectMissingAccessories(
       sku,
       name: add?.name ?? "Compatibility check",
       reason: add?.reason ?? issue.message,
+      ...(add?.quantity && add.quantity > 1 ? { quantity: add.quantity } : {}),
       severity: issue.severity,
       ...(add?.pairedWith ? { pairedWith: add.pairedWith } : {}),
       category: issue.category,

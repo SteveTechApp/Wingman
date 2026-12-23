@@ -1,4 +1,5 @@
 import type { ProductClassificationFacts } from "./productRoleResolution";
+import { hasFiberTransportEvidence, isUsbPrimaryExtenderText } from "./compareSpecShared";
 
 export type CompareCompetitorClass =
   | "AVOIP"
@@ -23,6 +24,7 @@ export type CompareCandidateGateInput = {
   category?: string;
   family?: string;
   productFamily?: string;
+  transport?: string;
   tags?: string[];
   features?: Record<string, unknown> | string[];
   text?: string;
@@ -227,6 +229,29 @@ function classifyCandidate(candidate: CompareCandidateGateInput): CompareCompeti
 
 type EndpointRole = "transmitter" | "receiver" | "transceiver" | "kit" | "unknown";
 
+function fiberTransportEvidence(value: string): { fiber: boolean; fiberOnly: boolean } {
+  const source = clean(value).toLowerCase();
+  if (isUsbPrimaryExtenderText(source) || !hasFiberTransportEvidence(source)) {
+    return { fiber: false, fiberOnly: false };
+  }
+  // Fiber extenders carry local HDMI connectors and may carry a USB control
+  // path. Treat the candidate as fiber-only unless another primary transport
+  // (HDBaseT/copper/AVoIP/wireless/SDI/DTP) is also declared.
+  const nonFiber = source
+    .replace(/\b(?:fiber|fibre|optical|om[1-4]|sfp)\b/g, " ")
+    .match(/\b(?:hdbaset|hdbt|cat(?:\d+a?|6a?|7)?|copper|avoip|wireless|sdi|dtp)\b/);
+  return { fiber: true, fiberOnly: !nonFiber };
+}
+
+function candidateTransportEvidence(candidate: CompareCandidateGateInput): { fiber: boolean; fiberOnly: boolean } {
+  const declaredTransport = [
+    ...(candidate.classification?.transportClass ?? []),
+    candidate.transport,
+  ].map(clean).filter(Boolean).join(" ");
+  if (declaredTransport) return fiberTransportEvidence(declaredTransport);
+  return fiberTransportEvidence([identityTextFor(candidate), markerTextFor(candidate)].join(" "));
+}
+
 function endpointRoleFromText(value: string): EndpointRole {
   const compact = value.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const words = value.toLowerCase();
@@ -417,6 +442,32 @@ export function gateCompareCandidate(
 
   if (competitorClass !== "CONTROL" && candidateClass === "CONTROL") {
     blockedBy.push("Control product cannot satisfy a non-control competitor comparison as the primary candidate.");
+  }
+
+  // Fiber transport gate: fiber extenders are a distinct signal architecture.
+  // Never present a fiber-only candidate as a primary equivalent for an
+  // HDBaseT/HDMI/USB competitor, and never present a non-fiber candidate as a
+  // primary equivalent for a fiber competitor. The spec engine keeps such
+  // mismatches as architecture alternatives instead.
+  const competitorTransportText = clean(context.competitorTransport);
+  if (
+    competitorTransportText &&
+    ["HDBASET", "EXTENDER", "USB_EXTENSION"].includes(competitorClass) &&
+    ["HDBASET", "EXTENDER", "USB_EXTENSION"].includes(candidateClass)
+  ) {
+    const competitorFiber = fiberTransportEvidence(competitorTransportText).fiber;
+    const candidateTransport = candidateTransportEvidence(candidate);
+    evidence.push(
+      "competitorTransport=" + competitorTransportText,
+      "competitorTransportFiber=" + competitorFiber,
+      "candidateTransportFiber=" + candidateTransport.fiber,
+      "candidateTransportFiberOnly=" + candidateTransport.fiberOnly,
+    );
+    if (competitorFiber && !candidateTransport.fiber) {
+      blockedBy.push("Fiber transport mismatch: competitor requires fiber transport but candidate does not evidence fiber.");
+    } else if (!competitorFiber && candidateTransport.fiberOnly) {
+      blockedBy.push("Fiber transport mismatch: fiber-only candidate cannot be offered as a primary equivalent unless the competitor requires fiber transport.");
+    }
   }
 
   if (blockedBy.length) {

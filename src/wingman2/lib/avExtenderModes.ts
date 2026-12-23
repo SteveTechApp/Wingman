@@ -1,7 +1,7 @@
 type FinderFeatureAnswers = Record<string, string[]>;
 type FinderFeatureQuestion = { id: string; label: string; options: { value: string; label: string }[]; selection?: "single" | "checkboxes" };
 
-const formats = {
+export const EXTENDER_VIDEO_FORMATS = {
   hd: "1080p60",
   uhd30: "4K30 4:4:4",
   uhd60: "4K60 4:2:0",
@@ -21,21 +21,26 @@ const services = {
 } as const;
 const inputs = { usbc: "USB-C video", dp: "DisplayPort", sdi: "SDI" } as const;
 
-type Video = keyof typeof formats;
-type Cable = keyof typeof cables;
-type Service = keyof typeof services;
-type Input = keyof typeof inputs;
-type Usb = "usb-hid" | "usb-two" | "usb-three" | "usb-ten";
-type Mode = {
+export type ExtenderVideoFormat = keyof typeof EXTENDER_VIDEO_FORMATS;
+export type ExtenderCable = keyof typeof cables;
+export type ExtenderService = keyof typeof services;
+export type ExtenderInput = keyof typeof inputs;
+export type ExtenderUsb = "usb-hid" | "usb-two" | "usb-three" | "usb-ten";
+export type ExtenderOperatingMode = {
   metres: number;
-  cable: readonly Cable[];
-  video?: readonly Video[];
-  usb?: readonly Usb[];
-  services?: readonly Service[];
-  input?: Input;
+  cable: readonly ExtenderCable[];
+  video?: readonly ExtenderVideoFormat[];
+  usb?: readonly ExtenderUsb[];
+  services?: readonly ExtenderService[];
+  input?: ExtenderInput;
   note?: string;
   usbMbps?: number;
 };
+type Video = ExtenderVideoFormat;
+type Cable = ExtenderCable;
+type Service = ExtenderService;
+type Usb = ExtenderUsb;
+type Mode = ExtenderOperatingMode;
 
 const HD = ["hd"] as const;
 const FOUR_K_30 = [...HD, "uhd30"] as const;
@@ -155,6 +160,10 @@ export function isDocumentedExtenderKit(sku: string): boolean {
   return Object.hasOwn(operatingModes, sku.toUpperCase());
 }
 
+export function documentedExtenderModes(sku: string): readonly ExtenderOperatingMode[] {
+  return operatingModes[sku.trim().toUpperCase()] ?? [];
+}
+
 export function documentedExtenderReach(sku: string): { minMetres: number; maxMetres: number } | undefined {
   const rows = operatingModes[sku.trim().toUpperCase()];
   if (!rows?.length) return undefined;
@@ -170,7 +179,7 @@ function options(labels: Record<string, string>) {
 export function extenderQualificationQuestions(signal?: string, usb?: string): FinderFeatureQuestion[] {
   const video = signal !== "extend-usb" && signal !== "extend-other";
   return [
-    ...(video ? [{ id: "extension-format", label: "What picture quality must arrive?", options: options(formats), selection: "single" as const }] : []),
+    ...(video ? [{ id: "extension-format", label: "What picture quality must arrive?", options: options(EXTENDER_VIDEO_FORMATS), selection: "single" as const }] : []),
     { id: "extension-cable", label: "What cable or network will carry the signal?", options: options(cables), selection: "single" },
     ...(signal === "extend-other-video" ? [{ id: "extension-input", label: "Which plug does the source use?", options: options(inputs), selection: "single" as const }] : []),
     ...(usb === "usb-two" ? [{

@@ -20,4 +20,4 @@ Successful HTML, DOCX, PDF/print, and BOM CSV outputs emit privacy-safe journey 
 
 ## Governed Compare
 
-**Governed Compare** turns current competitor evidence and WyreStorm product evidence into a decision. Its public decision interface is `src/wingman2/features/compare/index.ts`. Historical approvals remain review evidence and never replace, insert, or suppress current engine candidates.
+**Governed Compare** turns current competitor evidence and WyreStorm product evidence into a decision. Its public decision interface is `src/wingman2/features/compare/index.ts`. Approved ledger decisions govern the live result for that manufacturer and SKU: an approved reviewed target leads the candidates, and an approved no-suitable-match suppresses automated candidates. Pending-review rows remain review evidence only. The Compare page, spec engine and decision ledger share one competitor classification and fingerprint model (`src/wingman2/lib/competitorCatalogDomain.ts`) so a matrix-capable multiviewer such as CYP EL-44M-VW stays in the MATRIX lane everywhere.

@@ -238,7 +238,7 @@ describe("Discovery answer review in the page flow", () => {
     );
 
     const page = screen.getByRole("main");
-    const heading = await screen.findByRole("heading", { name: "What is the primary display arrangement?" });
+    const heading = await screen.findByRole("heading", { name: "What will people look at?" });
     expect(heading).toBeVisible();
     expect(screen.getByRole("navigation", { name: "Interview navigation" })).toBeVisible();
     expect(heading.closest("[data-guided-question]")).toHaveAttribute(
@@ -246,8 +246,8 @@ describe("Discovery answer review in the page flow", () => {
       "primary-display",
     );
 
-    const dual = screen.getByRole("button", { name: "Two large flat panel displays" });
-    const three = screen.getByRole("button", { name: "Three large flat panel displays" });
+    const dual = screen.getByRole("button", { name: "Two large screens" });
+    const three = screen.getByRole("button", { name: "Three large screens" });
     expect(dual).toHaveAttribute("aria-pressed", "true");
     expect(three).toHaveAttribute("aria-pressed", "false");
 
@@ -267,11 +267,11 @@ describe("Discovery answer review in the page flow", () => {
     // fresh query proves the surface and its current question are still mounted.
     expect(screen.getByRole("navigation", { name: "Interview navigation" })).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "What is the primary display arrangement?" })
+      screen.getByRole("heading", { name: "What will people look at?" })
         .closest("[data-guided-question]"),
     ).toHaveAttribute("data-guided-question-id", "primary-display");
 
-    const reopenedThree = screen.getByRole("button", { name: "Three large flat panel displays" });
+    const reopenedThree = screen.getByRole("button", { name: "Three large screens" });
     reopenedThree.focus();
     fireEvent.click(reopenedThree);
     const secondReview = await within(page).findByRole("alert", { name: "This change affects earlier answers" });
@@ -305,21 +305,21 @@ describe("Discovery answer review in the page flow", () => {
 
     const page = screen.getByRole("main");
     const heading = await screen.findByRole("heading", {
-      name: "How many video feeds must the distribution system deliver?",
+      name: "How many separate pictures must the screens show?",
     });
     expect(heading.closest("[data-guided-question]")).toHaveAttribute(
       "data-guided-question-id",
       "displays",
     );
 
-    expect(screen.getByRole("button", { name: "3-8 displays / outputs" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "3 to 8 separate pictures" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     expect(
-      screen.getByText("Last question in this walk — continuing opens the review of what was captured."),
+      screen.getByText("Last question. Next, check your answers."),
     ).toBeVisible();
-    const nine = screen.getByRole("button", { name: "9+ displays / outputs" });
+    const nine = screen.getByRole("button", { name: "9 or more separate pictures" });
     nine.focus();
     fireEvent.click(nine);
 
@@ -330,11 +330,11 @@ describe("Discovery answer review in the page flow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply change" }));
     expect(within(page).queryByRole("alert", { name: "This change affects earlier answers" })).not.toBeInTheDocument();
 
-    const summaryHeading = await screen.findByRole("heading", { name: "Interview complete", level: 2 });
+    const summaryHeading = await screen.findByRole("heading", { name: "Check your answers", level: 2 });
     expect(summaryHeading).toHaveAttribute("tabindex", "-1");
     expect(summaryHeading).toBeVisible();
     await waitFor(() => expect(summaryHeading).toHaveFocus());
-    expect(within(page).getByText("9+ displays / outputs")).toBeVisible();
+    expect(within(page).getByText("9 or more separate pictures")).toBeVisible();
     expect(page.querySelector("[data-guided-question]")).toBeNull();
   });
 
@@ -354,11 +354,11 @@ describe("Discovery answer review in the page flow", () => {
     const page = screen.getByRole("main");
     expect(await screen.findByText("Resumed — continuing at the first open question. Earlier answers are saved.")).toBeVisible();
     expect(screen.queryByText(/Reviewing conversation/)).not.toBeInTheDocument();
-    const heading = await screen.findByRole("heading", { name: "What is the primary display arrangement?" });
+    const heading = await screen.findByRole("heading", { name: "What will people look at?" });
     expect(heading).toBeVisible();
     expect(screen.getByText(/Question \d+ of \d+/)).toBeVisible();
 
-    const three = screen.getByRole("button", { name: "Three large flat panel displays" });
+    const three = screen.getByRole("button", { name: "Three large screens" });
     expect(three).toHaveAttribute("aria-pressed", "false");
     three.focus();
     expect(three).toHaveFocus();
@@ -372,7 +372,7 @@ describe("Discovery answer review in the page flow", () => {
     expect(three).toHaveAttribute("aria-pressed", "false");
     expect(within(page).queryByRole("alert", { name: "This change affects earlier answers" })).not.toBeInTheDocument();
 
-    const reopenedThree = screen.getByRole("button", { name: "Three large flat panel displays" });
+    const reopenedThree = screen.getByRole("button", { name: "Three large screens" });
     reopenedThree.focus();
     fireEvent.click(reopenedThree);
     const secondReview = await within(page).findByRole("alert", { name: "This change affects earlier answers" });

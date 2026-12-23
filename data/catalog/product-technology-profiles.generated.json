@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T15:00:36.284Z",
+  "generatedAt": "2026-12-20T20:58:49.107Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -239,13 +239,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2422a",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2422a-decoder",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2422a"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2422a-decoder"
     },
     {
       "vendorType": "competitor",
@@ -256,13 +256,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2622s",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2622s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2622s"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2622s"
     },
     {
       "vendorType": "competitor",
@@ -273,13 +273,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en/site_elements/data-sheet-nmx-dec-n2625d-wp",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2625d-wp",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en/site_elements/data-sheet-nmx-dec-n2625d-wp"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2625d-wp"
     },
     {
       "vendorType": "competitor",
@@ -324,13 +324,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en-US/products/nmx-enc-n2612s",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2612s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en-US/products/nmx-enc-n2612s"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2612s"
     },
     {
       "vendorType": "competitor",
@@ -341,13 +341,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2615d-wp",
+            "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2615d-wp",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2615d-wp"
+      "sourceUrl": "https://www.amx.com/en/products/nmx-enc-n2615d-wp"
     },
     {
       "vendorType": "competitor",
@@ -443,13 +443,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/pdf/data_sheet/AT-AVA-EX70C-KIT_Spec.pdf",
+            "sourceUrl": "https://ts.atlona.com/product/at-ava-ex70c-kit/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/pdf/data_sheet/AT-AVA-EX70C-KIT_Spec.pdf"
+      "sourceUrl": "https://ts.atlona.com/product/at-ava-ex70c-kit/"
     },
     {
       "vendorType": "competitor",
@@ -460,13 +460,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/pdf/manuals/AT-HDDA-2_V2.pdf",
+            "sourceUrl": "https://ts.atlona.com/product/at-hdda-2/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/pdf/manuals/AT-HDDA-2_V2.pdf"
+      "sourceUrl": "https://ts.atlona.com/product/at-hdda-2/"
     },
     {
       "vendorType": "competitor",
@@ -477,13 +477,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/pdf/manuals/AT-HDDA-4_V2.pdf",
+            "sourceUrl": "https://ts.atlona.com/product/at-hdda-4/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/pdf/manuals/AT-HDDA-4_V2.pdf"
+      "sourceUrl": "https://ts.atlona.com/product/at-hdda-4/"
     },
     {
       "vendorType": "competitor",
@@ -562,13 +562,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/pdf/manuals/AT-JUNO-451_G.pdf",
+            "sourceUrl": "https://ts.atlona.com/product/at-juno-451/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/pdf/manuals/AT-JUNO-451_G.pdf"
+      "sourceUrl": "https://ts.atlona.com/product/at-juno-451/"
     },
     {
       "vendorType": "competitor",
@@ -647,13 +647,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/",
+            "sourceUrl": "https://ts.atlona.com/product/ome-ms52w/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/",
+      "sourceUrl": "https://ts.atlona.com/product/ome-ms52w/",
       "routedInputs": 5,
       "routedOutputs": 2,
       "routedInputCount": 5,
@@ -722,13 +722,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/",
+            "sourceUrl": "https://ts.atlona.com/product/at-ome-tx11-wp/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://ts.atlona.com/omega-4k-hdbaset-collaboration/"
+      "sourceUrl": "https://ts.atlona.com/product/at-ome-tx11-wp/"
     },
     {
       "vendorType": "competitor",
@@ -855,13 +855,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/pdf/AT-OMNI-311_G.pdf",
+            "sourceUrl": "https://ts.atlona.com/product/at-omni-311/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/pdf/AT-OMNI-311_G.pdf"
+      "sourceUrl": "https://ts.atlona.com/product/at-omni-311/"
     },
     {
       "vendorType": "competitor",
@@ -872,13 +872,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://atlona.com/pdf/data_sheet/AT-OMNI-324_Spec.pdf",
+            "sourceUrl": "https://ts.atlona.com/product/at-omni-324/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://atlona.com/pdf/data_sheet/AT-OMNI-324_Spec.pdf"
+      "sourceUrl": "https://ts.atlona.com/product/at-omni-324/"
     },
     {
       "vendorType": "competitor",
@@ -889,13 +889,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://support.atlona.com/hc/en-us/articles/236080327-KB01068-Why-am-I-unable-to-pass-certain-4K-signals-over-my-AT-UHD-EX-extenders-but-1080p-works",
+            "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://support.atlona.com/hc/en-us/articles/236080327-KB01068-Why-am-I-unable-to-pass-certain-4K-signals-over-my-AT-UHD-EX-extenders-but-1080p-works"
+      "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/"
     },
     {
       "vendorType": "competitor",
@@ -1433,13 +1433,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.barco.com/es/support/knowledge-base/15155-clickshare-cx50gen1-eol",
+            "sourceUrl": "https://www.barco.com/en/support/knowledge-base/15155-clickshare-cx50gen1-eol",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.barco.com/es/support/knowledge-base/15155-clickshare-cx50gen1-eol"
+      "sourceUrl": "https://www.barco.com/en/support/knowledge-base/15155-clickshare-cx50gen1-eol"
     },
     {
       "vendorType": "competitor",
@@ -1875,13 +1875,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X?item=VS-2101X",
+            "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X?item=VS-2101X"
+      "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/HDMI-over-IP-H-264-H-265-Encoder-Decoder/VS-2101X"
     },
     {
       "vendorType": "competitor",
@@ -2062,13 +2062,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.blustream-us.com/ip300uhd-rx",
+            "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-rx",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.blustream-us.com/ip300uhd-rx"
+      "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-rx"
     },
     {
       "vendorType": "competitor",
@@ -2079,13 +2079,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.blustream-us.com/ip300uhd-tx",
+            "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-tx-",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.blustream-us.com/ip300uhd-tx"
+      "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-tx-"
     },
     {
       "vendorType": "competitor",
@@ -2232,13 +2232,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.blustream-us.com/sw41ab-v2",
+            "sourceUrl": "https://www.blustream-us.com/hdmi-switcher-sw41ab-v2",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.blustream-us.com/sw41ab-v2"
+      "sourceUrl": "https://www.blustream-us.com/hdmi-switcher-sw41ab-v2"
     },
     {
       "vendorType": "competitor",
@@ -3342,10 +3342,10 @@
           }
         ],
         "vendorTechnology": "Extron DTP",
-        "canonicalTransport": "HDBaseT",
+        "canonicalTransport": "Extron DTP twisted-pair AV",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "compatible",
-        "interoperability": "third-party-compatible",
+        "standardRelationship": "proprietary",
+        "interoperability": "requires-matched-endpoint",
         "medium": "shielded CAT twisted pair"
       },
       "sourceUrl": "https://www.extron.com/product/dtptusw233"
@@ -3493,7 +3493,8 @@
       "sku": "DTP3-T-203",
       "profile": {
         "matchedRuleIds": [
-          "extron-dtp-family"
+          "extron-dtp-family",
+          "extron-dtp-hdbaset-compatible-models"
         ],
         "notes": [],
         "evidence": [
@@ -3502,13 +3503,19 @@
             "sourceType": "manufacturer",
             "statement": "DTP is retained as the vendor technology. Only products explicitly identified by Extron as HDBaseT compatible are promoted to HDBaseT compatibility.",
             "confidence": "verified"
+          },
+          {
+            "sourceUrl": "https://www.extron.com/article/hdbaset",
+            "sourceType": "manufacturer",
+            "statement": "Extron lists these models as providing selectable or compatible HDBaseT operation.",
+            "confidence": "verified"
           }
         ],
         "vendorTechnology": "Extron DTP",
-        "canonicalTransport": "Extron DTP twisted-pair AV",
+        "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "proprietary",
-        "interoperability": "requires-matched-endpoint",
+        "standardRelationship": "selectable-mode",
+        "interoperability": "third-party-compatible",
         "medium": "shielded CAT twisted pair"
       },
       "sourceUrl": "https://www.extron.com/product/dtp3t203"
@@ -3565,10 +3572,10 @@
           }
         ],
         "vendorTechnology": "Extron DTP",
-        "canonicalTransport": "HDBaseT",
+        "canonicalTransport": "Extron DTP twisted-pair AV",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "compatible",
-        "interoperability": "third-party-compatible",
+        "standardRelationship": "proprietary",
+        "interoperability": "requires-matched-endpoint",
         "medium": "shielded CAT twisted pair"
       },
       "sourceUrl": "https://media.extron.com/public/download/files/brochure/in1608xi.pdf"
@@ -3796,36 +3803,6 @@
     {
       "vendorType": "competitor",
       "manufacturer": "Extron",
-      "sku": "NAV D 501",
-      "profile": {
-        "matchedRuleIds": [
-          "extron-nav-1g"
-        ],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://www.extron.com/NAV-Pro-AV-Over-IP/prodsubtype-874",
-            "sourceType": "manufacturer",
-            "statement": "NAV includes explicit 1G endpoint models and uses Extron PURE3.",
-            "confidence": "verified"
-          }
-        ],
-        "vendorTechnology": "Extron NAV",
-        "canonicalTransport": "AV-over-IP",
-        "transportFamily": "ethernet-ip",
-        "standardRelationship": "proprietary",
-        "interoperability": "vendor-ecosystem",
-        "networkClass": "1GbE",
-        "codecName": "PURE3",
-        "codecStandard": "Extron proprietary",
-        "compressionClass": "visually-lossless",
-        "latencyClass": "ultra-low"
-      },
-      "sourceUrl": ""
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Extron",
       "sku": "NAV E 101",
       "profile": {
         "matchedRuleIds": [
@@ -3851,7 +3828,7 @@
         "compressionClass": "visually-lossless",
         "latencyClass": "ultra-low"
       },
-      "sourceUrl": "https://videos.extron.com/product/nave101?subtype=706"
+      "sourceUrl": "https://www.extron.com/product/nave101"
     },
     {
       "vendorType": "competitor",
@@ -4063,13 +4040,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/250913",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/250913"
     },
     {
       "vendorType": "competitor",
@@ -4080,13 +4057,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/250905",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/250905"
     },
     {
       "vendorType": "competitor",
@@ -4097,13 +4074,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://support.hda.systems/compare-mhub-models/"
     },
     {
       "vendorType": "competitor",
@@ -4114,13 +4091,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://support.hda.systems/compare-mhub-models/"
     },
     {
       "vendorType": "competitor",
@@ -4131,13 +4108,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://hda.systems/mhub-s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://hda.systems/mhub-s"
     },
     {
       "vendorType": "competitor",
@@ -4148,13 +4125,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://hda.systems/mhub-s",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://hda.systems/mhub-s"
     },
     {
       "vendorType": "competitor",
@@ -4165,13 +4142,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/mhubu41140",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/mhubu41140"
     },
     {
       "vendorType": "competitor",
@@ -4182,13 +4159,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://support.hda.systems/products/xtnd2k150/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://support.hda.systems/products/xtnd2k150/"
     },
     {
       "vendorType": "competitor",
@@ -4199,13 +4176,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://support.hdanywhere.com/downloads/XTND_2K_%2830m%29.pdf",
+            "sourceUrl": "https://support.hda.systems/products/xtnd2k30/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://support.hdanywhere.com/downloads/XTND_2K_%2830m%29.pdf"
+      "sourceUrl": "https://support.hda.systems/products/xtnd2k30/"
     },
     {
       "vendorType": "competitor",
@@ -4216,13 +4193,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/xtnd-4k-100-with-earc-usb",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/xtnd-4k-100-with-earc-usb"
     },
     {
       "vendorType": "competitor",
@@ -4233,13 +4210,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc"
     },
     {
       "vendorType": "competitor",
@@ -4250,13 +4227,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/xtnd4k141tpc",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/xtnd4k141tpc"
     },
     {
       "vendorType": "competitor",
@@ -4267,13 +4244,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/xtnd4k40arctpc",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/xtnd4k40arctpc"
     },
     {
       "vendorType": "competitor",
@@ -4284,13 +4261,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/4k40tpc",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/4k40tpc"
     },
     {
       "vendorType": "competitor",
@@ -4301,13 +4278,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/xtnd-audio-100-earc",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/xtnd-audio-100-earc"
     },
     {
       "vendorType": "competitor",
@@ -4318,13 +4295,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/xtnda300",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/xtnda300"
     },
     {
       "vendorType": "competitor",
@@ -4335,13 +4312,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/ucontrol-zone-processor-mini",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/ucontrol-zone-processor-mini"
     },
     {
       "vendorType": "competitor",
@@ -4352,13 +4329,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://library.hdanywhere.com/",
+            "sourceUrl": "https://store.hda.systems/products/2-50-824",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://library.hdanywhere.com/"
+      "sourceUrl": "https://store.hda.systems/products/2-50-824"
     },
     {
       "vendorType": "competitor",
@@ -4590,13 +4567,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://oauth.kramerav.com/product/ext3-tr",
+            "sourceUrl": "https://www1.kramerav.com/product/EXT3-TR",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://oauth.kramerav.com/product/ext3-tr"
+      "sourceUrl": "https://www1.kramerav.com/product/EXT3-TR"
     },
     {
       "vendorType": "competitor",
@@ -4658,13 +4635,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www1.kramerav.com/us/Product/KDS-DEC6",
+            "sourceUrl": "https://www1.kramerav.com/product/kds-dec6",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www1.kramerav.com/us/Product/KDS-DEC6"
+      "sourceUrl": "https://www1.kramerav.com/product/kds-dec6"
     },
     {
       "vendorType": "competitor",
@@ -4692,13 +4669,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://k.kramerav.com/downloads/pdf/product/1/KDS-EN6.pdf",
+            "sourceUrl": "https://www1.kramerav.com/product/kds-en6",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://k.kramerav.com/downloads/pdf/product/1/KDS-EN6.pdf"
+      "sourceUrl": "https://www1.kramerav.com/product/kds-en6"
     },
     {
       "vendorType": "competitor",
@@ -4777,13 +4754,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www1.kramerav.com/Product/VIA%20GO%C2%B2",
+            "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-via-go%C3%A2%C2%B2_user_manual-rev_7.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www1.kramerav.com/Product/VIA%20GO%C2%B2"
+      "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-via-go%C3%A2%C2%B2_user_manual-rev_7.pdf"
     },
     {
       "vendorType": "competitor",
@@ -4896,13 +4873,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-vs-42-h2-um-2.pdf#page=26",
+            "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-42h2_um_rev_3.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-vs-42-h2-um-2.pdf#page=26"
+      "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-42h2_um_rev_3.pdf"
     },
     {
       "vendorType": "competitor",
@@ -4930,13 +4907,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-vs-44h2a-qs-2.pdf#page=4",
+            "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-44h2a_um_rev_6.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-vs-44h2a-qs-2.pdf#page=4"
+      "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer_vs-44h2a_um_rev_6.pdf"
     },
     {
       "vendorType": "competitor",
@@ -4947,13 +4924,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www1.kramerav.com/Product/VS-66H2",
+            "sourceUrl": "https://www.kramerav.com/us/product/vs-66h2",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www1.kramerav.com/Product/VS-66H2"
+      "sourceUrl": "https://www.kramerav.com/us/product/vs-66h2"
     },
     {
       "vendorType": "competitor",
@@ -5041,13 +5018,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/DCX_series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/dcx-3x1-hc20",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/DCX_series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/dcx-3x1-hc20"
     },
     {
       "vendorType": "competitor",
@@ -5230,13 +5207,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/Taurus_UCX_series_Users_Manual.pdf",
+            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UCX_series_UserManual.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/Taurus_UCX_series_Users_Manual.pdf"
+      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UCX_series_UserManual.pdf"
     },
     {
       "vendorType": "competitor",
@@ -5315,13 +5292,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UBEX_Extender/UM.html",
+            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UBEX_Extender/UM.html"
+      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf"
     },
     {
       "vendorType": "competitor",
@@ -5349,13 +5326,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-2x1-hc40",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-2x1-hc40"
     },
     {
       "vendorType": "competitor",
@@ -5427,13 +5404,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-4x3-hc40",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/Matrix-Switchers/ucx-4x3-hc40"
     },
     {
       "vendorType": "competitor",
@@ -5444,13 +5421,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html",
+            "sourceUrl": "https://www.lightware.com/en/products/matrix-switchers/ucx-4x3-hc40-bd",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/UCX_Series/UM.html"
+      "sourceUrl": "https://www.lightware.com/en/products/matrix-switchers/ucx-4x3-hc40-bd"
     },
     {
       "vendorType": "competitor",
@@ -5478,17 +5455,6 @@
       "matrixSizeEvidence": "SKU/summary evidence: UCX-4X3-HCM40 / 4x3 universal matrix switcher",
       "ioEvidenceStatus": "derived",
       "quoteSafety": "comparison-only-verify"
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Lightware",
-      "sku": "VINX-110-HDMI-ENC",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": []
-      },
-      "sourceUrl": ""
     },
     {
       "vendorType": "competitor",
@@ -5703,13 +5669,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dsh",
+            "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dsh/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dsh"
+      "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dsh/"
     },
     {
       "vendorType": "competitor",
@@ -5720,13 +5686,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dss-tech-specs",
+            "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dss/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://video.matrox.com/en/products/infrastructure/convertip-series/convertip-dss-tech-specs"
+      "sourceUrl": "https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dss/"
     },
     {
       "vendorType": "competitor",
@@ -5771,13 +5737,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://documentation.mersive.com/en/solstice/deploy-solstice/solstice-setup/gen3-solstice-pod-specs.html",
+            "sourceUrl": "https://documentation.mersive.com/content/pdf/gen3_pod_specs.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://documentation.mersive.com/en/solstice/deploy-solstice/solstice-setup/gen3-solstice-pod-specs.html"
+      "sourceUrl": "https://documentation.mersive.com/content/pdf/gen3_pod_specs.pdf"
     },
     {
       "vendorType": "competitor",
@@ -5839,13 +5805,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.qsys.com/resources/news/detail/q-sys-expands-nv-series-with-nv-1-h-we-wallplate-encoder/",
+            "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-1-h-we",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.qsys.com/resources/news/detail/q-sys-expands-nv-series-with-nv-1-h-we-wallplate-encoder/"
+      "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-1-h-we"
     },
     {
       "vendorType": "competitor",
@@ -5856,13 +5822,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
+            "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-21-hu",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/"
+      "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-21-hu"
     },
     {
       "vendorType": "competitor",
@@ -5873,13 +5839,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/",
+            "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-32-h-core-capable/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.qsys.com/products-solutions/q-sys/video/nv-series/"
+      "sourceUrl": "https://www.qsys.com/products/q-sys/video/nv-series/nv-32-h-core-capable/"
     },
     {
       "vendorType": "competitor",
@@ -5907,13 +5873,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://pro.sony/ue_US/press/ndi-capability",
+            "sourceUrl": "https://pro.sony/en_GB/products/ptz-network-cameras/brc-x400",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://pro.sony/ue_US/press/ndi-capability"
+      "sourceUrl": "https://pro.sony/en_GB/products/ptz-network-cameras/brc-x400"
     },
     {
       "vendorType": "competitor",
@@ -6366,13 +6332,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://turtleav.com/portfolio-category/products/",
+            "sourceUrl": "https://turtleav.com/portfolio/",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://turtleav.com/portfolio-category/products/"
+      "sourceUrl": "https://turtleav.com/portfolio/"
     },
     {
       "vendorType": "competitor",
@@ -6417,13 +6383,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/z4kmp48-data-sheet/",
+            "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/07/Z4KMP48-Data-Sheet.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/z4kmp48-data-sheet/"
+      "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/07/Z4KMP48-Data-Sheet.pdf"
     },
     {
       "vendorType": "competitor",
@@ -6434,13 +6400,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-encoder-single-lan-with-hdmi-loopout/",
+            "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2025/07/ZyPerUHD60-user-manual.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-encoder-single-lan-with-hdmi-loopout/"
+      "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2025/07/ZyPerUHD60-user-manual.pdf"
     },
     {
       "vendorType": "competitor",
@@ -6451,13 +6417,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-decoder-dual-1g-lan/",
+            "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-decoder-dual-1g-lan/"
+      "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf"
     },
     {
       "vendorType": "competitor",
@@ -6468,13 +6434,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-encoder-3x1-switching-input-dual-lan-integrated-management/",
+            "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2EMP-Data-Sheet.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/product/zyperuhd60-encoder-3x1-switching-input-dual-lan-integrated-management/"
+      "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2EMP-Data-Sheet.pdf"
     },
     {
       "vendorType": "competitor",
@@ -6485,13 +6451,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/product/zyper4k-hdmi-2-0-copper-decoder/",
+            "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/09/ZeeVee-Z4KDECC3-Data-Sheet.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/product/zyper4k-hdmi-2-0-copper-decoder/"
+      "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/09/ZeeVee-Z4KDECC3-Data-Sheet.pdf"
     },
     {
       "vendorType": "competitor",
@@ -6502,13 +6468,13 @@
         "notes": [],
         "evidence": [
           {
-            "sourceUrl": "https://www.zeevee.com/product/zyper4k-copper-encoder-usb/",
+            "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/11/ZyPer4K-Data-Sheet.pdf",
             "sourceType": "manufacturer",
             "confidence": "requires-review"
           }
         ]
       },
-      "sourceUrl": "https://www.zeevee.com/product/zyper4k-copper-encoder-usb/"
+      "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/11/ZyPer4K-Data-Sheet.pdf"
     },
     {
       "vendorType": "competitor",

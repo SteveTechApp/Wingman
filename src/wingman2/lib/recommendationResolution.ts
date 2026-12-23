@@ -23,7 +23,7 @@ const resolutionRules: ResolutionRule[] = [
     matches: /source count|source connector/i,
     category: "Sources",
     explanation: "Confirm how many devices connect and what people bring or use in the room.",
-    questionIds: ["sources", "source-connection", "source-device-workflows"],
+    questionIds: ["sources", "source-device-workflows"],
   },
   {
     matches: /display\/output count|display count|display feed count|routed output count|number of (zoned tvs|menu boards|operator displays|shared status displays|feeds to the (lcd|led) wall)/i,
@@ -65,7 +65,7 @@ const resolutionRules: ResolutionRule[] = [
     matches: /network availability|managed switch|av vlan|network switching/i,
     category: "AV network",
     explanation: "Confirm whether the existing network can carry AV or a dedicated switch design is needed.",
-    questionIds: ["network-path", "source-connection", "avoip-profile"],
+    questionIds: ["network-path", "avoip-profile"],
   },
   {
     matches: /wall layout|canvas|preset|processor path|video wall/i,

@@ -33,6 +33,68 @@ describe("expert room builder", () => {
     expect(screen.getByRole("button", { name: /One large flat panel display/ })).toBeVisible();
   });
 
+  it("orders the site survey into clear blocks with section progress", () => {
+    render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})} answers={{}} notes={{}} confirmed={{}}
+      topology={createBlankProjectTopology()} issues={[]} onAnswersChange={vi.fn()} onNotesChange={vi.fn()}
+      onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()} onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />);
+
+    expect(screen.getByText("Section 1 of 10")).toBeVisible();
+    expect(screen.getByText("Existing equipment, dimensions, structure, access and services")).toBeVisible();
+    expect(screen.getByText(/^0 of \d+ answered$/)).toBeVisible();
+    expect(screen.getByRole("button", { name: /Site conditions 0 of 1 answered/ })).toBeVisible();
+    const headings = screen.getAllByRole("heading", { level: 3 }).map(heading => heading.textContent);
+    expect(headings.indexOf("People and spaces")).toBeLessThan(headings.indexOf("Room dimensions and seating"));
+    expect(headings.indexOf("Room dimensions and seating")).toBeLessThan(headings.indexOf("Room and site conditions"));
+    expect(headings.indexOf("Room and site conditions")).toBeLessThan(headings.indexOf("Site survey"));
+    expect(screen.getByRole("spinbutton", { name: "Length (m)" })).toBeVisible();
+  });
+
+  it("counts a site visit status as an answered survey item", () => {
+    function Survey() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({});
+      return <DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})} answers={answers}
+        notes={{}} confirmed={{}} topology={createBlankProjectTopology()} issues={[]} onAnswersChange={setAnswers}
+        onNotesChange={vi.fn()} onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()}
+        onSave={vi.fn()} onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />;
+    }
+    render(<Survey />);
+
+    fireEvent.click(screen.getByRole("button", { name: "These details need an onsite check" }));
+    expect(screen.getByText("Needs site visit")).toBeVisible();
+    expect(screen.getByRole("button", { name: /Site conditions 1 of 1 answered/ })).toBeVisible();
+    expect(screen.getByText(/^1 of \d+ answered$/)).toBeVisible();
+  });
+
+  it("hides room features and offers HDMI and USB Host for source devices", () => {
+    function Survey() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({
+        "physical-source-inputs": JSON.stringify([{ id: "input-1", name: "Room PC", type: "room-pc-uc-source", position: "room-rack", connector: "unknown" }]),
+      });
+      return <DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})}
+        answers={answers} notes={{}} confirmed={{}} topology={createBlankProjectTopology()} issues={[]} onAnswersChange={setAnswers}
+        onNotesChange={vi.fn()} onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()}
+        onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" />;
+    }
+    render(<Survey />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Sources & inputs/ }));
+    expect(screen.queryByRole("heading", { name: "Room features" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Connection"), { target: { value: "hdmi-usb-host" } });
+    expect(screen.getByLabelText("Connection")).toHaveValue("hdmi-usb-host");
+    expect(screen.getByText("Room PC · Room equipment rack · HDMI and USB Host")).toBeVisible();
+  });
+
+  it("does not reopen room features from a follow-up link", () => {
+    render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})} answers={{}} notes={{}} confirmed={{}}
+      topology={createBlankProjectTopology()} issues={[]} onAnswersChange={vi.fn()} onNotesChange={vi.fn()}
+      onConfirm={vi.fn()} onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()}
+      onExport={vi.fn()} onContinue={vi.fn()} savedMessage="" initialQuestionId="source-connection"
+      followUp={{ onReturn: vi.fn() }} />);
+
+    expect(screen.queryByRole("heading", { name: "Room features" })).toBeNull();
+    expect(screen.getByText("This question is no longer part of the room brief.")).toBeVisible();
+  });
+
   it("ends on the decided room reading", () => {
     render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})}
       answers={{ opportunity: "meeting-room", market: "corporate", "room-occupancy": "12", "display-behaviour": "independent-routing-per-display", "uc-purpose": ["video-conferencing"] }}

@@ -1,11 +1,11 @@
 import type { StoredProject } from "../features/projects";
 import {
+  DISPLAY_RECEIVER_NOTE_LABEL,
   HDBT_DISPLAY_RECEIVERS,
   servedDisplayRunMetres,
   surveyedDisplayRunMetres,
   surveyedDisplayRunText,
 } from "./hdbtDisplayReceiver";
-import { DISPLAY_RECEIVER_NOTE_LABEL } from "./templateReviewDesignNotes";
 
 /** The project record's display run panel, and the panel id a link lands on. */
 export const DISPLAY_RUN_ANCHOR = "project-display-run";

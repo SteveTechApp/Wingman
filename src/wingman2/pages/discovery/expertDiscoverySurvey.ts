@@ -1,12 +1,13 @@
 import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
 import { isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryHasAnswer } from "./discoveryAnswerUtils";
+import { isLegacyHiddenQuestion } from "./discoveryQuestions";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 
 // Order the visible governed questions by the evidence each design decision
 // needs. The interview has its own conversational order over the same IDs.
 export const expertSurveySections = [
   { id: "site", title: "Site conditions", description: "Existing equipment, dimensions, structure, access and services", questions: ["site-survey", "site-lighting-provision", "site-lighting-acoustics"] },
-  { id: "inputs", title: "Sources & inputs", description: "Installed devices, guest connections and incoming feeds", questions: ["source-device-workflows", "source-connection", "sources", "byod-connection-points", "wireless-presentation-operation"] },
+  { id: "inputs", title: "Sources & inputs", description: "Installed devices, guest connections and incoming feeds", questions: ["source-device-workflows", "sources", "byod-connection-points", "wireless-presentation-operation"] },
   { id: "outputs", title: "Displays & viewing", description: "Viewing surfaces, video feeds, routing and formats", questions: ["display-roles", "primary-display", "video-wall-technology", "video-wall-purpose", "repeater-displays", "displays", "display-behaviour", "signal-standard"] },
   { id: "capture", title: "Calls & capture", description: "Meeting hosts, outbound streams, cameras and picture destinations", questions: ["uc-purpose", "stream-feed", "stream-audience", "uc-platform", "mtr-av-integration", "uc-camera", "uc-camera-count", "uc-multi-camera-path", "uc-camera-bridge-views", "uc-camera-routing"] },
   { id: "audio", title: "Audio", description: "Playback, microphone pickup, processing and listening zones", questions: ["audio", "audio-programme", "audio-zones", "audio-route", "uc-microphones", "uc-microphone-count", "uc-microphone-connection", "uc-audio-processing", "room-acoustics"] },
@@ -20,7 +21,7 @@ export const expertSurveySections = [
 const filedQuestionIds = new Set<string>(expertSurveySections.flatMap(section => [...section.questions]));
 
 export function isExpertSurveyQuestion(question: DiscoveryQuestion): boolean {
-  return question.id !== "opportunity" && question.id !== "scale";
+  return !["opportunity", "scale"].includes(question.id) && !isLegacyHiddenQuestion(question.id);
 }
 
 export function hasExpertSurveySystemEvidence(answers: DiscoveryAnswers): boolean {

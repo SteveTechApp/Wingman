@@ -105,7 +105,7 @@ describe("solution alternative keyword hints", () => {
     }
   });
 
-  it("ranks every declared alternative hint on its own as evidence of its documented combination", () => {
+  it("ranks each declared alternative hint and backs non-hinted boosts with keyword evidence", () => {
     expect(declaredAlternativeHints.length).toBeGreaterThan(0);
 
     for (const entry of declaredAlternativeHints) {
@@ -115,13 +115,15 @@ describe("solution alternative keyword hints", () => {
       const influence = solutionRankingInfluence(hint, SOLUTION_RANKING_POLICY.defaultInfluenceLimit);
       const documentedCombination = WYRESTORM_SOLUTION_COMBINATIONS.find((combination) => combination.id === combinationId);
       expect(documentedCombination, label).toBeDefined();
-      for (const product of documentedCombination?.products ?? []) {
-        expect(influence.get(product.sku)?.boost ?? 0, `${label}: documented combination must rank ${product.sku}`).toBeGreaterThan(0);
-      }
       const alternativeInfluence = influence.get(alternative);
       const alternativeBoost = alternativeInfluence?.boost ?? 0;
       const preferredBoost = influence.get(slotSku)?.boost ?? 0;
-      expect(preferredBoost, `${label}: bare hint must trigger the documented combination`).toBeGreaterThan(0);
+      expect(alternativeInfluence, `${label}: bare hint must rank its alternative`).toBeDefined();
+      expect(alternativeBoost, `${label}: bare hint must boost its alternative`).toBeGreaterThan(0);
+      const preferredInfluence = influence.get(slotSku);
+      if (preferredInfluence?.combinationId === combinationId) {
+        expect(preferredInfluence.matchedTerms, `${label}: non-hinted preferred SKU needs keyword evidence`).not.toEqual([]);
+      }
       expect(alternativeBoost, `${label}: bare hint ranking must beat the preferred SKU`).toBeGreaterThan(preferredBoost);
       if (alternativeInfluence?.combinationId === combinationId) {
         const hintKey = hint.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -132,7 +134,11 @@ describe("solution alternative keyword hints", () => {
       }
       for (const sibling of siblingAlternatives) {
         if (sibling === alternative) continue;
-        const siblingBoost = influence.get(sibling)?.boost ?? 0;
+        const siblingInfluence = influence.get(sibling);
+        const siblingBoost = siblingInfluence?.boost ?? 0;
+        if (siblingInfluence?.combinationId === combinationId) {
+          expect(siblingInfluence.matchedTerms, `${label}: non-hinted sibling ${sibling} needs keyword evidence`).not.toEqual([]);
+        }
         expect(alternativeBoost, `${label}: bare hint ranking must beat sibling ${sibling}`).toBeGreaterThan(siblingBoost);
       }
     }
@@ -233,37 +239,30 @@ describe("solution alternative keyword hints", () => {
     }
   });
 
-  it("breaks a hint tie by declared alternative order for selection and ranking", () => {
+  it("uses documented SW-130 receiver alternatives without RX3-100", () => {
     const { combination, slot, rolePattern } = combinationSlot("synergy-sw130-hdbaset", "Display-end HDBaseT receiver");
     const combinationId = combination.id;
     const role = rolePattern;
     const preferred = slot.sku;
     const alternatives = slot.alternatives ?? [];
-    expect(alternatives).toEqual(["RX-500", "SW-515-RX", "RX-70-4K", "RX3-100"]);
-    for (const hintText of ["short run 4:4:4", "4:4:4 short run"]) {
-      const requirementText = `SW-130-TX-UK in-wall switcher ${hintText}`;
-      const scores = alternativeHintScoresForCombination(combinationId, role, { requirementText });
-      expect(scores["RX-500"], requirementText).toBe(2);
-      expect(scores["RX3-100"], requirementText).toBe(2);
+    expect(alternatives).toEqual(["RX-500", "SW-515-RX", "RX-70-4K"]);
+    expect(alternatives).not.toContain("RX3-100");
+    const requirementText = "SW-130-TX-UK in-wall switcher short run";
+    const scores = alternativeHintScoresForCombination(combinationId, role, { requirementText });
+    expect(scores["RX-500"], requirementText).toBe(2);
+    expect(scores["RX3-100"], requirementText).toBeUndefined();
 
-      const selected = registeredSkuForCombination(combinationId, role, { requirementText });
-      expect(selected, `${requirementText}: first declared alternative wins the tie`).toBe("RX-500");
+    const selected = registeredSkuForCombination(combinationId, role, { requirementText });
+    expect(selected).toBe("RX-500");
 
-      const influence = solutionRankingInfluence(requirementText, SOLUTION_RANKING_POLICY.defaultInfluenceLimit);
-      const ranked = [preferred, ...alternatives]
-        .map((sku) => ({ sku, boost: influence.get(sku)?.boost ?? 0 }))
-        .sort((left, right) => right.boost - left.boost || alternatives.indexOf(left.sku) - alternatives.indexOf(right.sku));
-      expect(ranked[0]?.sku, `${requirementText}: ranking chooses the same winner`).toBe(selected);
-      expect(influence.get("RX-500")?.boost, requirementText).toBe(6);
-      for (const sku of alternatives) {
-        if (sku === selected) {
-          expect(influence.get(sku)?.matchedHints, requirementText).toEqual(["short run"]);
-        } else {
-          expect(influence.get(sku)?.matchedHints, requirementText).toEqual([]);
-          expect(influence.get(sku)?.boost, requirementText).toBe(2);
-        }
-      }
-    }
+    const influence = solutionRankingInfluence(requirementText, SOLUTION_RANKING_POLICY.defaultInfluenceLimit);
+    const ranked = [preferred, ...alternatives]
+      .map((sku) => ({ sku, boost: influence.get(sku)?.boost ?? 0 }))
+      .sort((left, right) => right.boost - left.boost || alternatives.indexOf(left.sku) - alternatives.indexOf(right.sku));
+    expect(ranked[0]?.sku).toBe(selected);
+    expect(influence.get("RX-500")?.boost).toBe(6);
+    expect(influence.get("RX-500")?.matchedHints).toEqual(["short run"]);
+    expect(influence.get("RX3-100")).toBeUndefined();
   });
 
   it("breaks tied hints by declared slot order instead of SKU or wording order", () => {

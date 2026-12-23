@@ -1,4 +1,4 @@
-import { essentialsLineTiebreak } from "./compareEligibilityFit";
+import { essentialsLineTiebreak, promotedMatrixMultiviewerFit } from "./compareEligibilityFit";
 /**
  * Compare Spec Engine (spec-first, fail-closed)
  *
@@ -20,151 +20,87 @@ import { essentialsLineTiebreak } from "./compareEligibilityFit";
  * page + Product Guide PDF page references) so the UI can render proof.
  */
 
-import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
-import governedTechnicalProfilesRaw from "../../../data/governance/wyrestorm-technical-profiles.json";
 import { loadProductIntelligenceDetailRecords } from "./productIntelligenceIndexCache";
-import { extractRawProducts } from "./productStoryEngine";
+import { extractRawProducts } from "./productRecordExtraction";
 import { resolutionRank as rankResolution, chromaRank as rankChroma } from "./compareResolution";
+import {
+  capabilitiesFromEvidence,
+  capabilitiesFromFeatureRecord,
+  connectionsFromPorts,
+  detectAudioReturn,
+  emptyCapabilities,
+  isAudioExtenderText,
+  isAudioOnlyExtender,
+  isAudioOnlyResolution,
+  isAudioOnlyTechnology,
+  key,
+  num,
+  parseDistanceM,
+  rankUsb,
+  summariseVerdicts,
+  text,
+  transportFrom,
+  uniq,
+} from "./compareSpecShared";
+import {
+  classesCompatible,
+  classFromText,
+  isPresentationRoomCoreMatrix,
+  roleFromText,
+  rolesCompatible,
+} from "./compareRoleClassification";
+import type {
+  AudioReturnSupport,
+  Citation,
+  SpecCapabilities,
+  SpecClass,
+  SpecPort,
+  SpecRole,
+  SpecSheet,
+} from "./compareSpecShared";
+import {
+  GOVERNED_BATTLE_PROFILES,
+  normalizeGovernedBattleCard,
+  reviewerEvidenceFromProfile,
+} from "./compareGovernedBattleCard";
+import {
+  findCompetitorCatalogEntry,
+  normalizeCompetitor,
+} from "./compareCompetitorNormalize";
+import { hdbasetSimilarityNoteForPair } from "./compareTransportSimilarity";
+import {
+  applyExtenderOperatingMode,
+  buildExtenderOperatingModes,
+  defaultExtenderOperatingMode,
+  selectBestExtenderOperatingMode,
+} from "./compareExtenderModes";
+
+export { findCompetitorCatalogEntry, normalizeCompetitor };
 
 // Re-exported for backwards compatibility: the resolution/chroma ranking now
 // lives in the shared compareResolution module so competitorCompareDecision and
 // compareSpecEngine rank a capability identically.
 export { rankResolution, rankChroma };
 
+// Shared spec helpers and types live in ./compareSpecShared so the engine and
+// governed battle-card normaliser import them directly.
+export type {
+  AudioReturnSupport,
+  CapabilityState,
+  Citation,
+  ConnectionItem,
+  ReviewerEvidence,
+  SpecCapabilities,
+  SpecClass,
+  SpecConnections,
+  SpecRole,
+  SpecSheet,
+  SpecTransport,
+} from "./compareSpecShared";
+
 /* ------------------------------------------------------------------ types */
 
-export type SpecClass =
-  | "AVOIP"
-  | "HDBASET"
-  | "MATRIX"
-  | "DISTRIBUTION"
-  | "PRESENTATION"
-  | "VIDEO_WALL"
-  | "MULTIVIEW"
-  | "EXTENDER"
-  | "USB_EXTENSION"
-  | "WIRELESS_PRESENTATION"
-  | "AUDIO"
-  | "CONTROL"
-  | "CAMERA"
-  | "UNKNOWN";
-
-export type SpecRole =
-  | "transmitter"
-  | "receiver"
-  | "transceiver"
-  | "matrix"
-  | "switcher"
-  | "processor"
-  | "extender-kit"
-  | "controller"
-  | "amplifier"
-  | "dongle"
-  | "camera"
-  | "unknown";
-
-export type SpecTransport =
-  | "hdmi"
-  | "hdbaset"
-  | "avoip-1g"
-  | "avoip-10g"
-  | "usb"
-  | "wireless"
-  | "sdi"
-  | "hybrid"
-  | "unknown";
-
-export type Citation = {
-  label: string;
-  url?: string;
-  detail?: string;
-};
-
-/**
- * The human reviewer trail behind a `verified` WyreStorm sheet: who confirmed
- * the spec-critical fields, when, and the official source they confirmed
- * against. Only present when the governed profile is human-verified
- * (`status: "verified"` + an evidence entry with a source URL).
- */
-export type ReviewerEvidence = {
-  url: string;
-  reviewer: string;
-  reviewedOn: string;
-};
-
-export type ConnectionItem = {
-  type: string;
-  count: number;
-  detail?: string;
-};
-
-export type SpecConnections = {
-  videoInputs: ConnectionItem[];
-  videoOutputs: ConnectionItem[];
-  usb: ConnectionItem[];
-  network: ConnectionItem[];
-  audioInputs: ConnectionItem[];
-  audioOutputs: ConnectionItem[];
-  control: ConnectionItem[];
-};
-
-/** null = not verified; false = explicitly unsupported; string = irrelevant to this product. */
-export type CapabilityState = true | false | null | "not-applicable";
-
-export type SpecCapabilities = {
-  wirelessCasting: CapabilityState;
-  byom: CapabilityState;
-  multiview: CapabilityState;
-  scaling: CapabilityState;
-  videoWall: CapabilityState;
-  kvm: CapabilityState;
-};
-
-export type SpecSheet = {
-  sku: string;
-  brand: string;
-  name: string;
-  family: string;
-  summary: string;
-  specClass: SpecClass;
-  role: SpecRole;
-  transport: SpecTransport;
-  transportLabel: string;
-  maxResolutionLabel: string;
-  resolutionRank: number; // 0 = unknown
-  chroma: string;
-  chromaRank: number; // 0 = unknown
-  hdr: boolean | null;
-  bandwidthGbps: number | null;
-  hdmiIn: number | null;
-  hdmiOut: number | null;
-  routedIn: number | null;
-  routedOut: number | null;
-  physicalOut?: number | null;
-  mirroredOut?: number | null;
-  usbVersion: string;
-  usbRank: number; // 0 unknown, 2 = USB2, 3 = USB3
-  audioOptions: string[];
-  controlOptions: string[];
-  distanceM: number | null;
-  poe: string;
-  connections?: SpecConnections;
-  capabilities?: SpecCapabilities;
-  inputSummary?: string;
-  routedOutputSummary?: string;
-  mirroredOutputSummary?: string;
-  loopOutputSummary?: string;
-  audioSummary?: string;
-  controlSummary?: string;
-  matrixSize?: string;
-  verificationStatus?: "verified" | "verified-with-warning" | "inferred" | "missing" | "conflicting";
-  citations: Citation[];
-  /** Reviewer trail when this sheet is backed by a human-verified governed profile. */
-  reviewerEvidence?: ReviewerEvidence;
-  imageUrl?: string;
-};
-
-export type VerdictKind = "match" | "exceeds" | "gap" | "unverified";
+export type VerdictKind = "match" | "exceeds" | "gap" | "similar" | "unverified";
 
 /**
  * Per-side data provenance for one comparison field. Weakest to strongest:
@@ -256,397 +192,8 @@ export type ShowdownResult =
       verified: boolean; // true only when at least one fully verified equivalent exists
     };
 
-/* ---------------------------------------------------------------- helpers */
-
-function key(value: unknown): string {
-  return String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-}
-
-function text(value: unknown): string {
-  return String(value ?? "").trim();
-}
-
-function num(value: unknown): number | null {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-function uniq(list: string[]): string[] {
-  return Array.from(new Set(list.map((item) => item.trim()).filter(Boolean)));
-}
-
 /* Resolution / chroma ranking now lives in ./compareResolution (imported and
    re-exported above) so both Compare engines rank a capability identically. */
-
-function rankUsb(label: string): number {
-  const t = label.toLowerCase();
-  if (/usb\s*3|3\.[012x]/.test(t)) return 3;
-  if (/usb\s*2|2\.0/.test(t)) return 2;
-  if (/usb/.test(t)) return 1;
-  return 0;
-}
-
-function parseDistanceM(label: string): number | null {
-  const m = /(\d{2,4})\s*m\b/i.exec(label);
-  return m ? Number(m[1]) : null;
-}
-
-/* --------------------------------------------- competitor catalogue access */
-
-type CompetitorEntry = Record<string, unknown> & {
-  sku?: string;
-  brand?: string;
-  aliases?: string[];
-};
-
-const COMPETITOR_CATALOG: CompetitorEntry[] = Array.isArray(competitorCatalogRaw)
-  ? (competitorCatalogRaw as CompetitorEntry[])
-  : [];
-
-export function findCompetitorCatalogEntry(brand: string, sku: string): CompetitorEntry | null {
-  const skuKey = key(sku);
-  const brandKey = key(brand);
-  if (!skuKey) return null;
-
-  let best: CompetitorEntry | null = null;
-  for (const entry of COMPETITOR_CATALOG) {
-    const entrySku = key(entry.sku);
-    const aliases = Array.isArray(entry.aliases) ? entry.aliases.map(key) : [];
-    const skuHit = entrySku === skuKey || aliases.includes(skuKey);
-    if (!skuHit) continue;
-    const entryBrand = key(entry.brand);
-    if (!brandKey || entryBrand === brandKey) return entry;
-    // SKU matched but brand differs — keep as fallback only.
-    best = best ?? entry;
-  }
-  return best;
-}
-
-/* --------------------------------------------------- competitor normaliser */
-
-function classFromText(t: string): SpecClass {
-  const s = t.toLowerCase();
-  if (/av.?o(ver)?.?ip|avoip|networkhd|sdvoe|nvx|zyper|mxnet|vinx|ndi/.test(s)) return "AVOIP";
-  if (/video\s*wall/.test(s)) return "VIDEO_WALL";
-  // Function outranks transport/capability keywords: an "8x8 HDBaseT matrix"
-  // or a "matrix switching / multiview" product IS a matrix - its transport
-  // (HDBaseT vs HDMI) is captured separately by transportFrom() and expressed
-  // through the transport verdict, and multiview is a capability, not the
-  // product class. Checking hdbaset/multiview first classified every real
-  // matrix out of the MATRIX class, leaving mis-sized boxes as the only
-  // candidates for matrix competitors.
-  if (/matrix/.test(s)) return "MATRIX";
-  // Splitter / distribution amplifier - after matrix, before the generic
-  // audio/switcher rules so a "1x4 HDMI splitter with audio breakout" is
-  // distribution, not audio.
-  if (/splitter|distribution\s*amp|distribution\b|duplicator/.test(s)) return "DISTRIBUTION";
-  // Product purpose outranks transport. A presentation switcher with an
-  // HDBaseT input/output remains a PRESENTATION product, not an extender.
-  if (/presentation|collab.*switch|room.*switch/.test(s)) return "PRESENTATION";
-  if (/hdbaset|hdbt/.test(s)) return "HDBASET";
-  if (/multiview|multi-view/.test(s)) return "MULTIVIEW";
-  if (/switcher|switch\b/.test(s)) return "PRESENTATION";
-  if (/usb.*ext|extender.*usb/.test(s)) return "USB_EXTENSION";
-  if (/extender|extension/.test(s)) return "EXTENDER";
-  if (/wireless|clickshare|airtame|casting|byod|solstice/.test(s)) return "WIRELESS_PRESENTATION";
-  if (/camera|ptz/.test(s)) return "CAMERA";
-  if (/audio|amplifier|amp\b|dsp|dante/.test(s)) return "AUDIO";
-  if (/control|automation/.test(s)) return "CONTROL";
-  return "UNKNOWN";
-}
-
-function classFromDeclaredCategory(category: string): SpecClass {
-  switch (category.trim().toLowerCase()) {
-    case "avoip":
-      return "AVOIP";
-    case "hdbaset":
-      return "HDBASET";
-    case "matrix":
-      return "MATRIX";
-    case "distribution":
-      return "DISTRIBUTION";
-    case "switcher":
-    case "uc":
-      return "PRESENTATION";
-    case "video wall":
-      return "VIDEO_WALL";
-    case "extender":
-      return "EXTENDER";
-    case "wireless presentation":
-      return "WIRELESS_PRESENTATION";
-    case "audio":
-      return "AUDIO";
-    case "control":
-      return "CONTROL";
-    case "camera":
-      return "CAMERA";
-    default:
-      return "UNKNOWN";
-  }
-}
-
-function roleFromText(t: string): SpecRole {
-  const s = t.toLowerCase();
-  if (/transceiver/.test(s)) return "transceiver";
-  // A "matrix kit" (matrix bundled with receivers) is a matrix, not an
-  // extender kit - check matrix before the kit/pair patterns.
-  if (/matrix/.test(s)) return "matrix";
-  if (/kit|tx\s*\/\s*rx|tx\+rx|pair/.test(s)) return "extender-kit";
-  // A wireless conferencing / presentation hub is the room-side receiving unit
-  // of the casting system (ClickShare hub vs the laptop-side button/dongle),
-  // mirroring the base catalogue rows that label the same products
-  // "receiver / hub". Without this, the CLICKSHARE-* prefixed SKUs reps type
-  // classify as role "unknown" and can never produce a verified decision.
-  if (/\bhub\b/.test(s) && /wireless|conferencing|presentation/.test(s) && !/peripheral/.test(s)) return "receiver";
-  if (/encoder|transmitter|\btx\b/.test(s)) return "transmitter";
-  if (/decoder|receiver|\brx\b/.test(s)) return "receiver";
-  if (/switcher|switch\b/.test(s)) return "switcher";
-  if (/processor/.test(s)) return "processor";
-  if (/controller|control processor/.test(s)) return "controller";
-  if (/amplifier|amp\b/.test(s)) return "amplifier";
-  if (/dongle/.test(s)) return "dongle";
-  if (/camera|ptz/.test(s)) return "camera";
-  return "unknown";
-}
-
-function transportFrom(classGuess: SpecClass, sources: string[]): {
-  transport: SpecTransport;
-  label: string;
-} {
-  const s = sources.join(" ").toLowerCase();
-  if (classGuess === "AVOIP" || /av.?over.?ip|avoip/.test(s)) {
-    if (/10g|10\s*gbe|10gbe|sdvoe/.test(s)) return { transport: "avoip-10g", label: "AVoIP (10GbE)" };
-    return { transport: "avoip-1g", label: "AVoIP (1GbE)" };
-  }
-  if (/hdbaset|hdbt/.test(s)) return { transport: "hdbaset", label: "HDBaseT" };
-  if (/wireless|wi-?fi|casting/.test(s)) return { transport: "wireless", label: "Wireless" };
-  if (/\busb\b/.test(s) && classGuess === "USB_EXTENSION") return { transport: "usb", label: "USB extension" };
-  if (/sdi/.test(s)) return { transport: "sdi", label: "SDI" };
-  if (/hdmi/.test(s)) return { transport: "hdmi", label: "HDMI" };
-  return { transport: "unknown", label: "Unverified" };
-}
-
-type PortLike = { type?: unknown; count?: unknown };
-
-function countPorts(list: unknown, match: RegExp): number | null {
-  if (!Array.isArray(list)) return null;
-  let total = 0;
-  let seen = false;
-  for (const port of list as PortLike[]) {
-    const type = text(port?.type);
-    if (match.test(type)) {
-      seen = true;
-      total += num(port?.count) ?? 0;
-    }
-  }
-  return seen ? total : null;
-}
-
-function countAllPorts(list: unknown): number | null {
-  if (!Array.isArray(list)) return null;
-  let total = 0;
-  let seen = false;
-  for (const port of list as PortLike[]) {
-    const count = num(port?.count);
-    if (count == null) continue;
-    seen = true;
-    total += count;
-  }
-  return seen ? total : null;
-}
-
-const emptyConnections = (): SpecConnections => ({
-  videoInputs: [], videoOutputs: [], usb: [], network: [],
-  audioInputs: [], audioOutputs: [], control: [],
-});
-
-const emptyCapabilities = (): SpecCapabilities => ({
-  wirelessCasting: null, byom: null, multiview: null,
-  scaling: null, videoWall: null, kvm: null,
-});
-
-function connectionItems(list: unknown): ConnectionItem[] {
-  if (!Array.isArray(list)) return [];
-  return (list as Array<Record<string, unknown>>)
-    .map((port) => ({
-      type: text(port.type || port.connector),
-      count: num(port.count) ?? 0,
-      detail: text(port.detail) || undefined,
-    }))
-    .filter((port) => port.type && port.count > 0);
-}
-
-function explicitCapability(source: string, positive: RegExp, negative: RegExp): CapabilityState {
-  if (negative.test(source)) return false;
-  if (positive.test(source)) return true;
-  return null;
-}
-
-function capabilitiesFromEvidence(values: unknown[]): SpecCapabilities {
-  const source = values.map(text).filter(Boolean).join(" ");
-  return {
-    wirelessCasting: explicitCapability(source, /wireless (?:screen )?(?:casting|presentation)|airplay|miracast|google cast/i, /no (?:wireless )?(?:casting|presentation)|without wireless/i),
-    byom: explicitCapability(source, /\bbyom\b|bring your own meeting/i, /no \bbyom\b|without \bbyom\b/i),
-    multiview: explicitCapability(source, /multi[- ]?view|multiple (?:sources|windows).*(?:screen|display)/i, /no multi[- ]?view|without multi[- ]?view/i),
-    scaling: explicitCapability(source, /\bscal(?:er|ing)\b/i, /no (?:video )?scal(?:er|ing)|without (?:video )?scal(?:er|ing)/i),
-    videoWall: explicitCapability(source, /video wall/i, /no video wall|without video wall/i),
-    kvm: explicitCapability(source, /\bkvm\b|keyboard.*mouse/i, /no \bkvm\b|without \bkvm\b/i),
-  };
-}
-
-function capabilitiesFromFeatureRecord(record: Record<string, unknown>): SpecCapabilities {
-  const result = emptyCapabilities();
-  const aliases: Record<keyof SpecCapabilities, string[]> = {
-    wirelessCasting: ["wirelessCasting", "wirelessPresentation"], byom: ["byom"],
-    multiview: ["multiview", "multiView"], scaling: ["scaling", "scaler"],
-    videoWall: ["videoWall", "videoWallProcessing"], kvm: ["kvm", "usbKvm"],
-  };
-  for (const [capability, names] of Object.entries(aliases) as Array<[keyof SpecCapabilities, string[]]>) {
-    const value = names.map((name) => record[name]).find((candidate) => typeof candidate === "boolean");
-    if (typeof value === "boolean") result[capability] = value;
-  }
-  return result;
-}
-
-export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
-  const category = text(entry.category);
-  const technology = text(entry.technology);
-  const subcategory = text(entry.subcategory);
-  const roleText = text(entry.role);
-  const summary = text(entry.summary);
-  const specs = (entry.specs ?? {}) as Record<string, unknown>;
-  const video = (entry.video ?? (specs.video as Record<string, unknown>) ?? {}) as Record<string, unknown>;
-  const specVideo = (specs.video ?? {}) as Record<string, unknown>;
-
-  // The curated category is a governed product-purpose field. Capability
-  // prose can mention NDI, HDBaseT, a matrix, a paired receiver, or a control
-  // processor without changing what the product itself is. Only fall back to
-  // broad text inference when the catalogue category is not governed.
-  const declaredClass = classFromDeclaredCategory(category);
-  const specClass = declaredClass !== "UNKNOWN"
-    ? declaredClass
-    : classFromText([technology, subcategory, summary].join(" "));
-  // Product identity must come from structured identity fields. Descriptive
-  // prose routinely mentions the *other* endpoint ("pairs with a receiver")
-  // and previously let that incidental word turn a TX-only product into a
-  // complete extender kit. Use prose only when the catalogue has no usable
-  // role/SKU/name evidence at all.
-  const identityRole = roleFromText([
-    roleText,
-    text(entry.sku),
-    text(entry.name),
-    subcategory,
-  ].join(" "));
-  const role = identityRole !== "unknown" ? identityRole : roleFromText(summary);
-  const networkSpeed = text(specs.networkSpeed);
-  const { transport, label: transportLabel } = transportFrom(specClass, [
-    text(entry.transport),
-    technology,
-    category,
-    networkSpeed,
-    summary,
-  ]);
-
-  const resolutionLabel =
-    text(video.maxResolution) || text(specVideo.maxResolution) || "";
-  const chroma = text(video.chroma) || text(specVideo.chroma) || "";
-  const hdrRaw = video.hdr ?? specVideo.hdr;
-  const bandwidth =
-    num(video.bandwidthGbps) ?? num(specVideo.bandwidthGbps) ?? null;
-
-  const hdmiIn = countPorts(entry.inputs, /hdmi/i);
-  const hdmiOut = countPorts(entry.outputs, /hdmi/i);
-  const routedIn = num(entry.routedInputCount) ?? num(entry.matrixInputs) ?? hdmiIn;
-  const routedOut = num(entry.routedOutputCount) ?? num(entry.matrixOutputs) ?? hdmiOut;
-  const physicalOut = num(entry.physicalOutputCount) ?? countAllPorts(entry.outputs);
-  const mirroredOut = num(entry.mirroredOutputCount)
-    ?? (specClass === "DISTRIBUTION" ? physicalOut : null);
-
-  const featureText = Array.isArray(entry.features) ? (entry.features as unknown[]).map(text).join(" ") : "";
-  const usbSource = `${featureText} ${summary}`;
-  const usbVersion = /usb\s*3[.x]?\d?/i.exec(usbSource)?.[0]
-    ?? /usb\s*2\.0|usb\s*2/i.exec(usbSource)?.[0]
-    ?? (/\busb\b/i.test(usbSource) ? "USB" : "");
-
-  const distance =
-    parseDistanceM(featureText) ?? parseDistanceM(summary) ?? null;
-
-  const poeMatch = /poe\+\+|poe\+|802\.3bt|802\.3at|802\.3af|\bpoe\b|\bpoh\b/i.exec(
-    `${featureText} ${summary} ${text((specs.power as Record<string, unknown> | undefined)?.poe)}`,
-  );
-
-  const sourceUrl = text(entry.sourceUrl) || text(entry.evidenceSource);
-  const citations: Citation[] = [];
-  if (sourceUrl) {
-    citations.push({
-      label: `${text(entry.brand)} datasheet / specification`,
-      url: sourceUrl,
-      detail: text(entry.lastReviewed) ? `Reviewed ${text(entry.lastReviewed)}` : undefined,
-    });
-  }
-
-  // Provenance for the competitor side: a human-approved curated fingerprint
-  // or official-page source is verified; a bare SKU seed / raw feed row is at
-  // best inferred. Values missing on a field are stamped unverified later.
-  const competitorStatus = text(entry.status).toLowerCase();
-  const sourceTier = text(entry.sourceTier).toLowerCase();
-  const verificationStatus: SpecSheet["verificationStatus"] =
-    competitorStatus === "approved" &&
-    /curated-fingerprint|official-structured|official-product-page|official-manufacturer|reviewed-import|official-product-guide|official-product-library|official-product-brochure/.test(sourceTier)
-      ? "verified"
-      : competitorStatus === "approved"
-        ? "verified-with-warning"
-        : competitorStatus === "review" || competitorStatus === "draft"
-          ? "inferred"
-          : undefined;
-
-  const connections = emptyConnections();
-  connections.videoInputs = connectionItems(entry.inputs);
-  connections.videoOutputs = connectionItems(entry.outputs);
-  const structuredConnectionItems = [...connections.videoInputs, ...connections.videoOutputs];
-  connections.usb = structuredConnectionItems.filter((item) => /usb/i.test(item.type));
-  connections.network = structuredConnectionItems.filter((item) => /ethernet|rj-?45|\blan\b|\bgbe\b/i.test(item.type));
-  connections.videoInputs = connections.videoInputs.filter((item) => !/usb(?!-c)|ethernet|rj-?45|\blan\b/i.test(item.type));
-  connections.videoOutputs = connections.videoOutputs.filter((item) => !/usb(?!-c)|ethernet|rj-?45|\blan\b/i.test(item.type));
-  const capabilities = capabilitiesFromEvidence([
-    ...(Array.isArray(entry.features) ? entry.features as unknown[] : []),
-    specs.capabilities,
-  ]);
-
-  return {
-    sku: text(entry.sku),
-    brand: text(entry.brand),
-    name: text(entry.name) || text(entry.sku),
-    family: text(entry.family) || category,
-    summary,
-    specClass,
-    role,
-    transport,
-    transportLabel,
-    maxResolutionLabel: resolutionLabel,
-    resolutionRank: rankResolution(`${resolutionLabel} ${chroma}`),
-    chroma,
-    chromaRank: rankChroma(chroma || resolutionLabel),
-    hdr: typeof hdrRaw === "boolean" ? hdrRaw : null,
-    bandwidthGbps: bandwidth,
-    hdmiIn,
-    hdmiOut,
-    routedIn,
-    routedOut,
-    physicalOut,
-    mirroredOut,
-    usbVersion: usbVersion || "",
-    usbRank: rankUsb(usbVersion || ""),
-    audioOptions: uniq(Array.isArray(entry.audio) ? (entry.audio as unknown[]).map(text) : []),
-    controlOptions: uniq(Array.isArray(entry.control) ? (entry.control as unknown[]).map(text) : []),
-    distanceM: distance,
-    poe: poeMatch ? poeMatch[0].toUpperCase() : "",
-    connections,
-    capabilities,
-    verificationStatus,
-    citations,
-  };
-}
 
 /* ---------------------------------------------------- WyreStorm normaliser */
 
@@ -752,34 +299,41 @@ function wsClass(entry: WsEntry): SpecClass {
   return classFromText([path, text(entry.technologyType), text(entry.category), text(entry.primarySystemFamily), text(entry.name)].join(" "));
 }
 
+// Complete extender sets are indexed under their display-side receiver in the
+// classification path, but a product sold as a set/kit contains both endpoints.
+// Name and summary outrank that generic path leaf. Non-hardware roles are
+// excluded so prose mentions of an extender set cannot promote an accessory.
+const EXTENDER_KIT_IDENTITY = /\b(?:extender|extension)\s+(?:set|kit)\b/i;
+const EXTENDER_PRODUCT_NAME = /\b(?:extender|extension)\b/i;
+const SINGLE_ENDPOINT_NAME = /\b(?:receiver|transmitter|decoder|encoder|dongle)\b/i;
+const EXTENDER_KIT_ENDPOINTS = /\bTX\b[\s\S]*\bRX\b|\bRX\b[\s\S]*\bTX\b|\btransmitter\b[\s\S]*\breceiver\b|\breceiver\b[\s\S]*\btransmitter\b/i;
+const NON_HARDWARE_PRODUCT_ROLE = /^(?:cable|accessory|power-accessory|rack-mount|system-controller)$/;
+
 function wsRole(entry: WsEntry): SpecRole {
   const path = Array.isArray(entry.classificationPath)
     ? (entry.classificationPath as unknown[]).map(text).join(" ")
     : "";
-  return roleFromText([path, text(entry.name), text(entry.hardwareType), text(entry.sku)].join(" "));
-}
-
-type WsPort = { count?: unknown; connector?: unknown; direction?: unknown; category?: unknown };
-
-function connectionsFromPorts(ports: Array<WsPort & { detail?: unknown }>): SpecConnections {
-  const result = emptyConnections();
-  for (const port of ports) {
-    const item = connectionItems([port])[0];
-    if (!item) continue;
-    const direction = text(port.direction).toLowerCase();
-    const category = text(port.category).toLowerCase();
-    if (category === "video" && direction === "input") result.videoInputs.push(item);
-    else if (category === "video" && direction === "output") result.videoOutputs.push(item);
-    else if (category === "usb") result.usb.push(item);
-    else if (category === "network") result.network.push(item);
-    else if (category === "audio" && direction === "input") result.audioInputs.push(item);
-    else if (category === "audio" && direction === "output") result.audioOutputs.push(item);
-    else if (category === "control") result.control.push(item);
+  const name = text(entry.name);
+  const sku = text(entry.sku);
+  const productRole = text(entry.productRole).toLowerCase();
+  const identity = `${name} ${text(entry.summary)}`;
+  // A product named simply "Extender" that documents both TX and RX endpoints
+  // is a complete set. Names that already identify one endpoint stay single
+  // endpoint products even when their prose mentions the paired partner.
+  const pairedKit =
+    EXTENDER_PRODUCT_NAME.test(name) &&
+    !SINGLE_ENDPOINT_NAME.test(name) &&
+    EXTENDER_KIT_ENDPOINTS.test(identity);
+  if (
+    !NON_HARDWARE_PRODUCT_ROLE.test(productRole) &&
+    (EXTENDER_KIT_IDENTITY.test(identity) || isAudioExtenderText(identity) || pairedKit)
+  ) {
+    return "extender-kit";
   }
-  return result;
+  return roleFromText([path, name, text(entry.hardwareType), sku].join(" "));
 }
 
-function wsCountPorts(ports: WsPort[], direction: "input" | "output", match: RegExp): number | null {
+function wsCountPorts(ports: SpecPort[], direction: "input" | "output", match: RegExp): number | null {
   let total = 0;
   let seen = false;
   for (const port of ports) {
@@ -790,230 +344,6 @@ function wsCountPorts(ports: WsPort[], direction: "input" | "output", match: Reg
   }
   return seen ? total : null;
 }
-
-// WINGMAN_GOVERNED_BATTLE_CARD_NORMALISER_START
-type GovernedBattlePort = {
-  count?: unknown;
-  connector?: unknown;
-  direction?: unknown;
-  category?: unknown;
-  detail?: unknown;
-};
-
-type GovernedBattleProfile = {
-  sku?: unknown;
-  status?: unknown;
-  productClass?: unknown;
-  role?: unknown;
-  productType?: unknown;
-  transport?: unknown;
-  maxResolution?: unknown;
-  chroma?: unknown;
-  inputCount?: unknown;
-  outputCount?: unknown;
-  ports?: unknown;
-  audio?: unknown;
-  control?: unknown;
-  power?: unknown;
-  features?: unknown;
-  specs?: unknown;
-  evidence?: unknown;
-};
-
-const GOVERNED_BATTLE_PROFILES: GovernedBattleProfile[] = Array.isArray(
-  (governedTechnicalProfilesRaw as { profiles?: unknown }).profiles,
-)
-  ? ((governedTechnicalProfilesRaw as { profiles: GovernedBattleProfile[] }).profiles)
-  : [];
-
-function governedValue(record: Record<string, unknown>, name: string): unknown {
-  return record[name];
-}
-
-/** Latest evidence entry's reviewer trail (source URL, reviewer, date) if one exists. */
-function reviewerEvidenceFromProfile(profile: GovernedBattleProfile | undefined): ReviewerEvidence | undefined {
-  const evidence = Array.isArray(profile?.evidence) ? (profile.evidence as Array<Record<string, unknown>>) : [];
-  const latest = evidence[evidence.length - 1] ?? {};
-  const url = text(latest.sourceUrl);
-  if (!url) return undefined;
-  return {
-    url,
-    reviewer: text(latest.reviewer) || "Human reviewer",
-    reviewedOn: text(latest.reviewedOn),
-  };
-}
-
-function governedPortCount(
-  ports: GovernedBattlePort[],
-  direction: "input" | "output",
-  category: string,
-  connectorPattern?: RegExp,
-): number {
-  return ports.reduce((total, port) => {
-    if (text(port.direction).toLowerCase() !== direction) return total;
-    if (text(port.category).toLowerCase() !== category) return total;
-    if (connectorPattern && !connectorPattern.test(text(port.connector))) return total;
-    return total + (num(port.count) ?? 0);
-  }, 0);
-}
-
-function governedPortSummary(
-  ports: GovernedBattlePort[],
-  direction: "input" | "output",
-  category: string,
-): string {
-  const grouped = new Map<string, number>();
-
-  for (const port of ports) {
-    if (text(port.direction).toLowerCase() !== direction) continue;
-    if (text(port.category).toLowerCase() !== category) continue;
-
-    const connector = text(port.connector)
-      .replace(/\s+Type\s+A$/i, "")
-      .replace(/^3-pin Phoenix$/i, "analogue")
-      .trim();
-
-    if (!connector) continue;
-    grouped.set(connector, (grouped.get(connector) ?? 0) + (num(port.count) ?? 0));
-  }
-
-  return Array.from(grouped.entries())
-    .map(([connector, count]) => `${count} x ${connector}`)
-    .join(" · ");
-}
-
-function normalizeGovernedBattleCard(entry: WsEntry): SpecSheet | null {
-  const sku = text(entry.sku);
-  const profile = GOVERNED_BATTLE_PROFILES.find((candidate) => key(candidate.sku) === key(sku));
-  if (!profile) return null;
-
-  const features = (
-    profile.features && typeof profile.features === "object" && !Array.isArray(profile.features)
-      ? profile.features
-      : {}
-  ) as Record<string, unknown>;
-
-  if (governedValue(features, "battleCardApproved") !== true) return null;
-
-  const ports = Array.isArray(profile.ports)
-    ? (profile.ports as GovernedBattlePort[])
-    : [];
-
-  const evidence = Array.isArray(profile.evidence)
-    ? (profile.evidence as Array<Record<string, unknown>>)
-    : [];
-
-  const citations: Citation[] = evidence
-    .map((item) => ({
-      label: text(item.sourceType) || "WyreStorm governed technical source",
-      url: text(item.sourceUrl) || undefined,
-      detail: [
-        text(item.reviewedOn) ? `Reviewed ${text(item.reviewedOn)}` : "",
-        text(item.reviewer),
-        text(item.note),
-      ].filter(Boolean).join(" · ") || undefined,
-    }))
-    .filter((item) => item.url || item.detail);
-
-  const transportValues = Array.isArray(profile.transport)
-    ? (profile.transport as unknown[]).map(text).filter(Boolean)
-    : [];
-
-  const maxResolutionLabel = text(profile.maxResolution);
-  const chroma = text(profile.chroma);
-  const audioOptions = Array.isArray(profile.audio)
-    ? (profile.audio as unknown[]).map(text).filter(Boolean)
-    : [];
-  const controlOptions = Array.isArray(profile.control)
-    ? (profile.control as unknown[]).map(text).filter(Boolean)
-    : [];
-  const powerText = Array.isArray(profile.power)
-    ? (profile.power as unknown[]).map(text).join(" ")
-    : "";
-
-  const routedIn = num(governedValue(features, "routedInputCount"))
-    ?? num(profile.inputCount)
-    ?? governedPortCount(ports, "input", "video");
-
-  const routedOut = num(governedValue(features, "routedOutputCount"))
-    ?? num(profile.outputCount)
-    ?? governedPortCount(ports, "output", "video");
-
-  const mirroredOutputCount = num(governedValue(features, "mirroredOutputCount")) ?? 0;
-  const physicalOutputCount = governedPortCount(ports, "output", "video") || null;
-  const loopOutputCount = num(governedValue(features, "loopOutputCount")) ?? 0;
-  const status = text(profile.status).toLowerCase();
-  const capabilities = capabilitiesFromFeatureRecord(features);
-
-  return {
-    sku,
-    brand: "WyreStorm",
-    name: text(profile.productType) || text(entry.name) || sku,
-    family: text(entry.primarySystemFamily) || text(entry.category) || "WyreStorm",
-    summary: text(entry.summary) || text(entry.description) || text(profile.productType),
-    specClass: classFromText(text(profile.productClass) || text(profile.productType)),
-    role: roleFromText(text(profile.role) || text(profile.productType)),
-    transport: transportFrom(
-      classFromText(text(profile.productClass) || text(profile.productType)),
-      transportValues,
-    ).transport,
-    transportLabel: transportValues.join(" · ") || "Verified governed profile",
-    maxResolutionLabel,
-    resolutionRank: rankResolution(`${maxResolutionLabel} ${chroma}`),
-    chroma,
-    chromaRank: rankChroma(chroma || maxResolutionLabel),
-    hdr: /hdr|dolby vision|hlg/i.test(
-      Array.isArray(profile.transport)
-        ? JSON.stringify(profile)
-        : text(profile.productType),
-    ) ? true : null,
-    bandwidthGbps: num(
-      profile.specs && typeof profile.specs === "object"
-        ? (profile.specs as Record<string, unknown>).bandwidthGbps
-        : null,
-    ),
-    hdmiIn: governedPortCount(ports, "input", "video", /hdmi/i) || null,
-    hdmiOut: governedPortCount(ports, "output", "video", /hdmi/i) || null,
-    routedIn,
-    routedOut,
-    physicalOut: physicalOutputCount,
-    mirroredOut: mirroredOutputCount || null,
-    usbVersion: "",
-    usbRank: 0,
-    audioOptions,
-    controlOptions,
-    distanceM: null,
-    poe: /\bpoe\b|\bpoh\b/i.test(powerText) && !/\bno\s+(?:poe|poh)\b/i.test(powerText)
-      ? "PoE/PoH"
-      : "",
-    connections: connectionsFromPorts(ports),
-    capabilities,
-    inputSummary: governedPortSummary(ports, "input", "video"),
-    routedOutputSummary: governedPortSummary(ports, "output", "video"),
-    mirroredOutputSummary: mirroredOutputCount > 0
-      ? `${mirroredOutputCount} x HDMI mirrored`
-      : "",
-    loopOutputSummary: loopOutputCount > 0
-      ? `${loopOutputCount} x local loop output`
-      : "",
-    audioSummary: governedPortSummary(ports, "output", "audio"),
-    controlSummary: controlOptions
-      .filter((item) => !/front[- ]panel/i.test(item))
-      .map((item) => item.replace(/\s+API$/i, ""))
-      .join(" · "),
-    matrixSize: text(governedValue(features, "matrixSize"))
-      || (routedIn && routedOut ? `${routedIn}x${routedOut}` : ""),
-    verificationStatus:
-      status === "verified"
-        ? "verified"
-        : status === "verified-with-warning"
-          ? "verified-with-warning"
-          : "inferred",
-    citations,
-    reviewerEvidence: reviewerEvidenceFromProfile(profile),
-  };
-}
-// WINGMAN_GOVERNED_BATTLE_CARD_NORMALISER_END
 
 export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
   const governed = normalizeGovernedBattleCard(entry);
@@ -1032,7 +362,7 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
           ? "inferred"
           : undefined;
   const tp = (entry.technicalProfile ?? {}) as Record<string, unknown>;
-  const io = (tp.io ?? {}) as { ports?: WsPort[] };
+  const io = (tp.io ?? {}) as { ports?: SpecPort[] };
   const ports = Array.isArray(io.ports) ? io.ports : [];
   const video = (tp.video ?? {}) as Record<string, unknown>;
   const network = (tp.network ?? {}) as Record<string, unknown>;
@@ -1096,19 +426,52 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
     ...(Array.isArray(video.bandwidth) ? (video.bandwidth as unknown[]).map(text) : []),
     ...standards,
   ].join(" ");
-  const bandwidthMatch = /(\d{1,2})\s*gbps/i.exec(bandwidthText);
-  const bandwidthGbps = bandwidthMatch ? Number(bandwidthMatch[1]) : transport === "hdbaset" || /hdmi 2\.0/i.test(bandwidthText) ? 18 : null;
+  const bandwidthMatch = /(\d+(?:\.\d+)?)\s*gbps\b/i.exec(bandwidthText);
+  // Only explicit evidence sets bandwidth. A transport name or an HDMI 2.0
+  // label does not prove that every mode runs at 18 Gbps.
+  const bandwidthGbps = bandwidthMatch ? Number(bandwidthMatch[1]) : null;
 
   const distanceList = Array.isArray(video.distance) ? (video.distance as unknown[]).map(text) : [];
   const distanceM = distanceList.map(parseDistanceM).find((value): value is number => value != null) ?? null;
 
   const usbVersions = Array.isArray(usb.versions) ? (usb.versions as unknown[]).map(text) : [];
   const usbVersion = usbVersions[0] ?? (usb.present === true ? "USB" : "");
+  // A raw detail profile can inherit a USB tag from page metadata even when
+  // the product has no USB path. The summary's generated technicalEvidence has
+  // already reconciled those labels; keep it as the USB truth for comparisons
+  // that require a specific USB generation.
+  const technicalEvidence = entry.technicalEvidence && typeof entry.technicalEvidence === "object"
+    ? (entry.technicalEvidence as { usb?: { present?: unknown; versions?: unknown[] } })
+    : undefined;
+  let evidenceUsbVersion: string | undefined;
+  if (technicalEvidence?.usb && typeof technicalEvidence.usb.present === "boolean") {
+    if (!technicalEvidence.usb.present) {
+      evidenceUsbVersion = "";
+    } else if (rankUsb(usbVersion) > 0) {
+      evidenceUsbVersion = usbVersion;
+    } else {
+      const evidenceVersions = Array.isArray(technicalEvidence.usb.versions)
+        ? technicalEvidence.usb.versions.map(text).filter(Boolean)
+        : [];
+      evidenceUsbVersion = evidenceVersions.length > 0 ? `USB ${evidenceVersions[0]}` : "USB";
+    }
+  }
 
   const audioOptions = uniq([
     ...(Array.isArray(audio.networkAudio) ? (audio.networkAudio as unknown[]).map(text) : []),
     ...(Array.isArray(audio.formats) ? (audio.formats as unknown[]).map(text).filter((item) => item.length <= 24) : []),
   ]).slice(0, 8);
+  const summary = text(entry.summary) || text(entry.description);
+  const audioReturn = detectAudioReturn([
+    text(entry.name),
+    summary,
+    ...audioOptions,
+  ]);
+  const entryVideo = (entry.video ?? {}) as Record<string, unknown>;
+  const audioOnly = isAudioOnlyExtender([text(entry.name), summary])
+    || isAudioOnlyTechnology(entry.technologyType)
+    || isAudioOnlyResolution(video.maxResolution)
+    || isAudioOnlyResolution(entryVideo.maxResolution);
 
   const controlOptions = uniq(
     Array.isArray(control.protocols) ? (control.protocols as unknown[]).map(text) : [],
@@ -1148,12 +511,12 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
     });
   }
 
-  return {
+  const baseSheet: SpecSheet = {
     sku: text(entry.sku),
     brand: "WyreStorm",
     name: text(entry.name) || text(entry.sku),
     family: text(entry.primarySystemFamily) || text(entry.category),
-    summary: text(entry.summary) || text(entry.description),
+    summary,
     specClass,
     role,
     transport,
@@ -1172,8 +535,11 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
     mirroredOut: num(entry.mirroredOutputCount),
     usbVersion,
     usbRank: rankUsb(usbVersion),
+    evidenceUsbVersion,
     audioOptions,
     controlOptions,
+    audioReturn,
+    audioOnly,
     distanceM,
     poe,
     connections,
@@ -1182,50 +548,16 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
     citations,
     reviewerEvidence,
   };
+  const operatingModes = buildExtenderOperatingModes(text(entry.sku), baseSheet);
+  if (operatingModes.length === 0) return baseSheet;
+  const selected = defaultExtenderOperatingMode(operatingModes) ?? operatingModes[0];
+  return {
+    ...applyExtenderOperatingMode(baseSheet, selected),
+    operatingModes,
+  };
 }
 
 /* -------------------------------------------------------------- comparison */
-
-const CLASS_COMPATIBILITY: Record<SpecClass, SpecClass[]> = {
-  AVOIP: ["AVOIP"],
-  HDBASET: ["HDBASET", "EXTENDER"],
-  MATRIX: ["MATRIX"],
-  DISTRIBUTION: ["DISTRIBUTION"],
-  // The WyreStorm wireless range (SW-* switchers, APO-* dongles) is classified
-  // PRESENTATION, while wireless competitors (ClickShare, VIA, Solstice...) are
-  // WIRELESS_PRESENTATION - the two must meet or the headline wireless lead
-  // class can never produce a verified spec-engine decision. The compare page
-  // already recommends SW-* for wireless competitors, so this mirrors the
-  // product reality in both directions.
-  WIRELESS_PRESENTATION: ["WIRELESS_PRESENTATION", "PRESENTATION"],
-  PRESENTATION: ["PRESENTATION", "WIRELESS_PRESENTATION"],
-  VIDEO_WALL: ["VIDEO_WALL", "AVOIP", "MULTIVIEW"],
-  MULTIVIEW: ["MULTIVIEW", "VIDEO_WALL"],
-  EXTENDER: ["EXTENDER", "HDBASET"],
-  USB_EXTENSION: ["USB_EXTENSION"],
-  AUDIO: ["AUDIO"],
-  CONTROL: ["CONTROL"],
-  CAMERA: ["CAMERA"],
-  UNKNOWN: [],
-};
-
-function rolesCompatible(competitor: SpecRole, ws: SpecRole): { ok: boolean; note?: string } {
-  if (competitor === "unknown" || ws === "unknown") return { ok: false, note: "Role unverified" };
-  if (competitor === ws) return { ok: true };
-  const txSide: SpecRole[] = ["transmitter"];
-  const rxSide: SpecRole[] = ["receiver"];
-  if (txSide.includes(competitor) && ws === "transmitter") return { ok: true };
-  if (rxSide.includes(competitor) && ws === "receiver") return { ok: true };
-  if (competitor === "transceiver" && (ws === "transmitter" || ws === "receiver")) {
-    return { ok: true, note: "Competitor transceiver maps to a WyreStorm TX + RX pair — quote both directions." };
-  }
-  if ((competitor === "transmitter" || competitor === "receiver") && ws === "transceiver") return { ok: true };
-  if (competitor === "extender-kit" && (ws === "extender-kit" || ws === "transmitter")) {
-    return { ok: ws === "extender-kit", note: ws === "extender-kit" ? undefined : "Kit vs single endpoint" };
-  }
-  if (competitor === "switcher" && ws === "matrix") return { ok: true, note: "Matrix architecture covers switcher role" };
-  return { ok: false };
-}
 
 function fmt(value: string | number | null | undefined, suffix = ""): string {
   if (value === null || value === undefined || value === "") return "Unverified";
@@ -1319,7 +651,44 @@ function stampVerdictProvenance(verdict: UnstampedVerdict, competitor: SpecSheet
   };
 }
 
-export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldVerdict[] {
+/** Camera HDMI/SDI output interfaces differ within one product class; other transport gaps stay architectural. */
+export function isCameraInterfaceDifference(
+  competitor: Pick<SpecSheet, "specClass" | "transport">,
+  candidate: Pick<SpecSheet, "specClass" | "transport">,
+): boolean {
+  if (competitor.specClass !== "CAMERA" || candidate.specClass !== "CAMERA") return false;
+  const interfaces: Array<SpecSheet["transport"]> = ["hdmi", "sdi"];
+  return interfaces.includes(competitor.transport) && interfaces.includes(candidate.transport) && competitor.transport !== candidate.transport;
+}
+
+function isExtensionCompetitor(competitor: SpecSheet): boolean {
+  return competitor.specClass === "EXTENDER" || competitor.specClass === "HDBASET" || Boolean(competitor.audioOnly);
+}
+
+function audioOnlyVideoMismatch(competitor: SpecSheet, ws: SpecSheet): boolean {
+  return Boolean(ws.audioOnly) && !competitor.audioOnly;
+}
+
+type AudioReturnNeed = Exclude<AudioReturnSupport, null>;
+
+function audioReturnVerdict(needed: AudioReturnNeed, offered: AudioReturnSupport | undefined): VerdictKind {
+  if (needed === "eARC") return offered === "eARC" ? "match" : "gap";
+  if (offered === "eARC") return "exceeds";
+  return offered === "ARC" ? "match" : "gap";
+}
+
+function audioReturnBlocker(
+  needed: AudioReturnSupport | undefined,
+  offered: AudioReturnSupport | undefined,
+): string | null {
+  if (!needed || audioReturnVerdict(needed, offered) !== "gap") return null;
+  if (needed === "ARC") return "Required ARC audio return is not evidenced";
+  return offered === "ARC"
+    ? "Audio return mismatch: needs eARC, candidate supports ARC only"
+    : "Required eARC audio return is not evidenced";
+}
+
+function buildFieldVerdictsForSheet(competitor: SpecSheet, ws: SpecSheet): FieldVerdict[] {
   const verdicts: UnstampedVerdict[] = [];
 
   // Transport (architecture) — compared, never silently equalised.
@@ -1332,11 +701,45 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
   ) {
     verdicts.push({ field: "transport", label: "Transport / architecture", competitorValue: competitor.transportLabel, wyrestormValue: ws.transportLabel, verdict: "exceeds", note: "10GbE uncompressed architecture" });
   } else {
-    verdicts.push({ field: "transport", label: "Transport / architecture", competitorValue: competitor.transportLabel, wyrestormValue: ws.transportLabel, verdict: "gap", note: "Different signal architecture — position as alternative, not equivalent." });
+    const similarTransport = hdbasetSimilarityNoteForPair(
+      { transport: competitor.transport, transportLabel: competitor.transportLabel },
+      { transport: ws.transport, transportLabel: ws.transportLabel },
+    );
+    if (similarTransport) {
+      verdicts.push({
+        field: "transport",
+        label: "Transport / architecture",
+        competitorValue: competitor.transportLabel,
+        wyrestormValue: ws.transportLabel,
+        verdict: "similar",
+        note: similarTransport.note,
+      });
+    } else {
+      const cameraInterfaceDifference = isCameraInterfaceDifference(competitor, ws);
+      verdicts.push({
+        field: "transport",
+        label: "Transport / architecture",
+        competitorValue: competitor.transportLabel,
+        wyrestormValue: ws.transportLabel,
+        verdict: "gap",
+        note: cameraInterfaceDifference
+          ? "Camera output interface differs — confirm the required conversion or cabling."
+          : "Different signal architecture — position as alternative, not equivalent.",
+      });
+    }
   }
 
   // Resolution
-  if (competitor.resolutionRank === 0 || ws.resolutionRank === 0) {
+  if (audioOnlyVideoMismatch(competitor, ws)) {
+    verdicts.push({
+      field: "resolution",
+      label: "Max resolution",
+      competitorValue: fmt(competitor.maxResolutionLabel),
+      wyrestormValue: fmt(ws.maxResolutionLabel),
+      verdict: "gap",
+      note: "Audio-only extender does not carry video.",
+    });
+  } else if (competitor.resolutionRank === 0 || ws.resolutionRank === 0) {
     verdicts.push({ field: "resolution", label: "Max resolution", competitorValue: fmt(competitor.maxResolutionLabel), wyrestormValue: fmt(ws.maxResolutionLabel), verdict: "unverified" });
   } else {
     verdicts.push({
@@ -1395,23 +798,29 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
     verdicts.push(compareNumbers("routedOut", "Routed outputs", competitor.routedOut, ws.routedOut));
   }
 
-  // USB
-  if (competitor.usbRank > 0 || ws.usbRank > 0) {
+  // USB. When the competitor asks for a specific USB generation, use the
+  // generated technicalEvidence truth for the candidate instead of a raw
+  // profile tag that may have leaked from page metadata.
+  const wsUsbVersion = competitor.usbRank >= 2 && ws.evidenceUsbVersion !== undefined
+    ? ws.evidenceUsbVersion
+    : ws.usbVersion;
+  const wsUsbRank = rankUsb(wsUsbVersion);
+  if (competitor.usbRank > 0 || wsUsbRank > 0) {
     verdicts.push({
       field: "usb",
       label: "USB",
       competitorValue: fmt(competitor.usbVersion),
-      wyrestormValue: fmt(ws.usbVersion),
+      wyrestormValue: fmt(wsUsbVersion),
       verdict:
         competitor.usbRank === 0
-          ? ws.usbRank > 0
+          ? wsUsbRank > 0
             ? "exceeds"
             : "unverified"
-          : ws.usbRank === 0
+          : wsUsbRank === 0
             ? "gap"
-            : ws.usbRank > competitor.usbRank
+            : wsUsbRank > competitor.usbRank
               ? "exceeds"
-              : ws.usbRank === competitor.usbRank
+              : wsUsbRank === competitor.usbRank
                 ? "match"
                 : "gap",
     });
@@ -1422,6 +831,39 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
   // "beat" five different control methods.
   verdicts.push(compareCapabilityLists("audio", "Audio", competitor.audioOptions, ws.audioOptions));
   verdicts.push(compareCapabilityLists("control", "Control", competitor.controlOptions, ws.controlOptions));
+  // Controllers are sparse on media fields; confirm the matched control role
+  // as a comparable field so a valid same-class controller is not dropped for
+  // having fewer than three media verdicts.
+  if (
+    competitor.specClass === "CONTROL" &&
+    ws.specClass === "CONTROL" &&
+    competitor.role === ws.role &&
+    competitor.controlCategoryScope === "control-processor"
+  ) {
+    verdicts.push({
+      field: "role",
+      label: "Control role",
+      competitorValue: competitor.role,
+      wyrestormValue: ws.role,
+      verdict: "match",
+    });
+  }
+
+  // Audio return is a distinct requirement from audio formats. Treat missing
+  // or weaker return-channel evidence as a gap so a product without ARC/eARC
+  // cannot tie or lead an extender that explicitly requires it.
+  if (competitor.audioReturn && isExtensionCompetitor(competitor)) {
+    const needed = competitor.audioReturn;
+    const offered = ws.audioReturn;
+    verdicts.push({
+      field: "audioReturn",
+      label: "Audio return (ARC/eARC)",
+      competitorValue: needed,
+      wyrestormValue: offered ?? "None verified",
+      verdict: audioReturnVerdict(needed, offered),
+      ...(offered == null ? { note: "Candidate evidence does not confirm ARC or eARC." } : {}),
+    });
+  }
 
   // Distance / reach for extension technologies
   if (competitor.distanceM != null || ws.distanceM != null) {
@@ -1442,16 +884,52 @@ export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldV
   return verdicts.map((verdict) => stampVerdictProvenance(verdict, competitor, ws));
 }
 
+type ResolvedCandidate = { sheet: SpecSheet; verdicts: FieldVerdict[] };
+
+function resolveCandidateForCompetitor(
+  competitor: SpecSheet,
+  sheet: SpecSheet,
+  prefer?: (candidate: SpecSheet) => boolean,
+): ResolvedCandidate {
+  if (!sheet.operatingModes?.length) {
+    return { sheet, verdicts: buildFieldVerdictsForSheet(competitor, sheet) };
+  }
+  const selected = selectBestExtenderOperatingMode(sheet, (candidate) => {
+    const verdicts = buildFieldVerdictsForSheet(competitor, candidate);
+    const summary = summariseVerdicts(verdicts);
+    return {
+      verdicts,
+      comparable: summary.comparableFields,
+      gaps: summary.gapFields,
+      rating: summary.rating,
+    };
+  }, prefer);
+  return selected
+    ? { sheet: selected.sheet, verdicts: selected.result.verdicts }
+    : { sheet, verdicts: buildFieldVerdictsForSheet(competitor, sheet) };
+}
+
+export function buildFieldVerdicts(competitor: SpecSheet, ws: SpecSheet): FieldVerdict[] {
+  return resolveCandidateForCompetitor(competitor, ws).verdicts;
+}
+
 /* -------------------------------------------------------------- showdown */
 
 function detectBlockers(competitor: SpecSheet, ws: SpecSheet): string[] {
   const blockers: string[] = [];
 
-  const compatible = CLASS_COMPATIBILITY[competitor.specClass] ?? [];
-  const classOk =
-    competitor.specClass !== "UNKNOWN" && compatible.includes(ws.specClass);
+  const classOk = classesCompatible(competitor.specClass, ws.specClass)
+    || (competitor.specClass === "PRESENTATION" && competitor.role === "matrix" && isPresentationRoomCoreMatrix(ws));
   if (!classOk) {
     blockers.push(`Technology class mismatch: ${competitor.specClass} vs ${ws.specClass}`);
+  }
+
+  if (isExtensionCompetitor(competitor)) {
+    if (audioOnlyVideoMismatch(competitor, ws)) {
+      blockers.push("Audio-only candidate cannot carry the required video signal");
+    }
+    const audioReturnIssue = audioReturnBlocker(competitor.audioReturn, ws.audioReturn);
+    if (audioReturnIssue) blockers.push(audioReturnIssue);
   }
 
   const roleCheck = rolesCompatible(competitor.role, ws.role);
@@ -1529,57 +1007,88 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
   }
 
   const competitor = normalizeCompetitor(entry);
+  // The broad catalogue category "Control" also covers touch panels, sensors,
+  // keypads and inline EDID controllers. Only governed controller categories
+  // (control processor / AVoIP controller) may compare against a system
+  // controller; the rest stay in the runtime eligibility lane.
+  const unscopedGenericControl =
+    competitor.specClass === "CONTROL" &&
+    competitor.controlCategoryScope === "generic";
   const [wsIndex, mediaIndex] = await Promise.all([loadWyrestormIndex(), loadWyrestormMediaIndex()]);
 
   const matches: ShowdownMatch[] = [];
   const rejected: Array<{ sku: string; name: string; blockers: string[] }> = [];
+  // A promoted matrix multiviewer with video-wall processing uses the same
+  // matrix-fit ranking as the Compare page, so a right-sized candidate leads.
+  const matrixFit = promotedMatrixMultiviewerFit(entry);
+  const matrixFitBySku = new Map<string, number>();
 
   for (const wsEntry of wsIndex) {
     if (!wsIsSellable(wsEntry)) continue;
-    const ws = normalizeWyrestorm(wsEntry);
+    let ws = normalizeWyrestorm(wsEntry);
     if (ws.specClass === "UNKNOWN") continue;
+    if (unscopedGenericControl && ws.specClass === "CONTROL") continue;
+
+    let verdicts: FieldVerdict[] | undefined;
+    if (ws.operatingModes?.length) {
+      const resolved = resolveCandidateForCompetitor(
+        competitor,
+        ws,
+        (candidate) => detectBlockers(competitor, candidate).length === 0,
+      );
+      ws = resolved.sheet;
+      verdicts = resolved.verdicts;
+    }
 
     const blockers = detectBlockers(competitor, ws);
     if (blockers.length > 0) {
       // Only surface rejects that were at least in the right technology class.
-      if ((CLASS_COMPATIBILITY[competitor.specClass] ?? []).includes(ws.specClass)) {
+      if (classesCompatible(competitor.specClass, ws.specClass)) {
         rejected.push({ sku: ws.sku, name: ws.name, blockers });
       }
       continue;
     }
 
     ws.imageUrl = mediaIndex.get(key(ws.sku));
+    if (matrixFit) matrixFitBySku.set(ws.sku, matrixFit(wsEntry, ws));
 
-    const verdicts = buildFieldVerdicts(competitor, ws);
-    const comparable = verdicts.filter((verdict) => verdict.verdict !== "unverified");
-    const matched = comparable.filter((verdict) => verdict.verdict === "match" || verdict.verdict === "exceeds");
-    const exceeded = comparable.filter((verdict) => verdict.verdict === "exceeds");
-    const gaps = comparable.filter((verdict) => verdict.verdict === "gap");
-    const unverified = verdicts.filter((verdict) => verdict.verdict === "unverified");
+    verdicts ??= buildFieldVerdicts(competitor, ws);
+    const summary = summariseVerdicts(verdicts);
 
-    if (comparable.length < 3) continue; // not enough verified evidence to claim anything
+    // A sparse audio-only candidate must still enter the ranking for an
+    // audio-only competitor; the sort guarantee below keeps it ahead of video
+    // candidates even when it has fewer than three comparable fields. A
+    // zero-field candidate stays at rating 0 instead of being dropped.
+    const sparseAudioOnlyCandidate = Boolean(competitor.audioOnly) && Boolean(ws.audioOnly);
+    if (summary.comparable.length < 3 && !sparseAudioOnlyCandidate) continue; // not enough verified evidence to claim anything
 
     const transportVerdict = verdicts.find((verdict) => verdict.field === "transport");
     const roleNote = rolesCompatible(competitor.role, ws.role).note;
     const fullyVerifiedEquivalent =
-      gaps.length === 0
-      && unverified.length === 0
+      summary.gapFields === 0
+      && summary.unverified.length === 0
+      && transportVerdict?.verdict !== "similar"
       && ws.verificationStatus === "verified"
       && !roleNote;
+    // A camera HDMI/SDI interface difference stays a closest technical match
+    // with the interface recorded as a gap; other transport gaps remain
+    // architecture alternatives.
+    const cameraInterfaceGap = isCameraInterfaceDifference(competitor, ws);
     const decision: ShowdownDecision =
-      transportVerdict?.verdict === "gap"
+      transportVerdict?.verdict === "gap" && !cameraInterfaceGap
         ? "architecture-alternative"
         : fullyVerifiedEquivalent
           ? "confirmed-equivalent"
           : "closest-technical-match";
 
-    const advantages = exceeded.map(
+    const advantages = summary.exceeded.map(
       (verdict) => `${verdict.label}: ${verdict.wyrestormValue} vs ${verdict.competitorValue}${verdict.note ? ` — ${verdict.note}` : ""}`,
     );
     const cautions = [
-      ...gaps.map((verdict) => `${verdict.label}: ${verdict.wyrestormValue} vs competitor ${verdict.competitorValue}`),
+      ...summary.gaps.map((verdict) => `${verdict.label}: ${verdict.wyrestormValue} vs competitor ${verdict.competitorValue}`),
+      ...summary.similar.map((verdict) => verdict.note || `${verdict.label}: similar technology — confirm compatibility before quoting`),
       ...(roleNote ? [roleNote] : []),
-      ...(unverified.length > 0 ? [`${unverified.length} comparison field${unverified.length === 1 ? " is" : "s are"} not verified.`] : []),
+      ...(summary.unverified.length > 0 ? [`${summary.unverified.length} comparison field${summary.unverified.length === 1 ? " is" : "s are"} not verified.`] : []),
       ...(ws.verificationStatus !== "verified" ? ["WyreStorm candidate profile is not yet fully verified."] : []),
     ];
 
@@ -1587,11 +1096,11 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
       sheet: ws,
       decision,
       verdicts,
-      comparableFields: comparable.length,
-      matchedFields: matched.length,
-      exceededFields: exceeded.length,
-      gapFields: gaps.length,
-      rating: Math.round((matched.length / comparable.length) * 100),
+      comparableFields: summary.comparableFields,
+      matchedFields: summary.matchedFields,
+      exceededFields: summary.exceeded.length,
+      gapFields: summary.gapFields,
+      rating: summary.rating,
       advantages,
       cautions,
       provenance: verdicts.reduce<FieldProvenance>(
@@ -1602,11 +1111,36 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
   }
 
   matches.sort((a, b) => {
+    // An audio-only extender carries no video, so a video-only candidate cannot
+    // outrank an audio-only extension even when its rating is higher. Keep the
+    // video candidates as lower alternatives, but let audio-only products lead.
+    if (competitor.audioOnly) {
+      const audioOnlyRank = (match: ShowdownMatch): number => (match.sheet.audioOnly ? 0 : 1);
+      if (audioOnlyRank(a) !== audioOnlyRank(b)) return audioOnlyRank(a) - audioOnlyRank(b);
+    }
+
     const decisionOrder: Record<ShowdownDecision, number> = {
       "confirmed-equivalent": 0,
       "closest-technical-match": 1,
       "architecture-alternative": 2,
     };
+    if (competitor.specClass === "CAMERA") {
+      const resolutionDistance = (match: ShowdownMatch): number => {
+        if (competitor.resolutionRank <= 0) return 0;
+        if (match.sheet.resolutionRank <= 0) return 10000;
+        if (match.sheet.resolutionRank < competitor.resolutionRank) {
+          return 5000 + competitor.resolutionRank - match.sheet.resolutionRank;
+        }
+        return match.sheet.resolutionRank - competitor.resolutionRank;
+      };
+      const resolutionDelta = resolutionDistance(a) - resolutionDistance(b);
+      if (resolutionDelta !== 0) return resolutionDelta;
+      const wantsNdi = /\bndi\b/i.test(`${competitor.name} ${competitor.summary}`);
+      const isNdiSheet = (sheet: SpecSheet): boolean => /\bndi\b/i.test(`${sheet.name} ${sheet.sku} ${sheet.summary}`);
+      const aNdi = isNdiSheet(a.sheet);
+      const bNdi = isNdiSheet(b.sheet);
+      if (aNdi !== bNdi) return wantsNdi ? (aNdi ? -1 : 1) : (aNdi ? 1 : -1);
+    }
     if (competitor.specClass === "DISTRIBUTION") {
       if (a.gapFields !== b.gapFields) return a.gapFields - b.gapFields;
 
@@ -1643,9 +1177,13 @@ export async function runSpecShowdown(brand: string, sku: string): Promise<Showd
     // a 1GbE competitor ahead of the matching 1GbE candidate.
     const transportRank = (match: ShowdownMatch): number => {
       const verdict = match.verdicts.find((entry) => entry.field === "transport")?.verdict;
-      return verdict === "match" ? 0 : verdict === "exceeds" ? 1 : 2;
+      return verdict === "match" ? 0 : verdict === "similar" ? 1 : verdict === "exceeds" ? 2 : 3;
     };
     if (transportRank(a) !== transportRank(b)) return transportRank(a) - transportRank(b);
+    if (matrixFit) {
+      const fitDelta = (matrixFitBySku.get(a.sheet.sku) ?? 0) - (matrixFitBySku.get(b.sheet.sku) ?? 0);
+      if (fitDelta !== 0) return fitDelta;
+    }
     if (a.comparableFields !== b.comparableFields) return b.comparableFields - a.comparableFields;
     const linePreference = essentialsLineTiebreak(a.sheet.sku) - essentialsLineTiebreak(b.sheet.sku);
     return linePreference;

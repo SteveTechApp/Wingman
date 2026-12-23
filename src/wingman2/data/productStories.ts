@@ -1829,7 +1829,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
   },
   {
     sku: "EXF-300-H2",
-    plainEnglishName: "Fibre HDBaseT extender set, 300m",
+    plainEnglishName: "Fibre extender set, 300m",
     family: "Extenders",
     category: "Fibre extender set",
     productType: "Multi-mode fibre extender set (transmitter and receiver)",

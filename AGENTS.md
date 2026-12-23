@@ -37,17 +37,21 @@ states is one they trust by mistake.
   recommendation. The room walk covers purpose, inputs, screens, sound and
   remote viewers, controls, then installation. The site step captures what
   stays, what connects where and who will check the open facts. A rep reviews
-  captured and open answers before handing off. Fresh Simplified rooms offer
-  purpose-first paths for small meetings and sports bars. Their short answers
-  use the same Discovery record and the recommendation handoff builds the
-  proposal draft. Home reopens the saved draft by project ID and takes an
-  unfinished room in either path to its room review. Other rooms open
-  **Browse other rooms**, a room-questions-first picker that also opens
-  templates to search by purpose or browse by market and confirm the
-  reference design. **Use this template** opens the equipment schedule in
-  the template workspace; **Answer room questions** starts the guided
-  capture from the reference design. The preview puts both actions above
-  the template’s outcomes, customer decisions and example connections. A
+  captured and open answers before handing off. Fresh Simplified rooms start
+  with a clear choice: **Choose a room template** opens the template picker,
+  and **Answer room questions** goes straight to a blank room interview without
+  a second start screen. The short questions and the guided interview read the
+  same plain question titles, short prompts and everyday option labels from
+  `discoveryPlainLanguage.ts`; custom question text stays unchanged.
+  Small-meeting and sports-bar rooms reached from a template keep their short
+  purpose-first walks. Their answers use the same Discovery record and the
+  recommendation handoff builds the proposal draft. Home reopens the saved
+  draft by project ID and takes an unfinished room in either path to its room
+  review. The template picker searches by purpose or browses by market and
+  confirms the reference design. **Open equipment list** opens the equipment
+  schedule in the template workspace; **Answer room questions** starts the
+  guided capture from the reference design. The preview puts both actions above
+  the template’s outcomes, customer decisions and example setup. A
   named room shows common choices first and
   promotes applicable follow-ups. Other compatible and previously recorded
   choices stay editable. Browsing another market leaves the saved context
@@ -228,7 +232,9 @@ states is one they trust by mistake.
   product when the role declares no such alternative, with no matched-hint
   evidence. Selection and ranking use the same resolver. An answer that
   contains only an alternative hint can establish its documented combination
-  in ranking; incidental hint wording in a longer answer does not.
+  in ranking for the hinted alternative only; it does not boost another
+  product in that combination. Incidental hint wording in a longer answer
+  does not.
   Explicit processor types and port counts constrain eligibility, so video-wall
   support alone cannot prove a direct-view LED processor or enough outputs.
   Match by the product's job before ranking its features. Splitters use
@@ -323,7 +329,7 @@ states is one they trust by mistake.
   and who selects content and how. Simplified shows the room’s likely inputs
   first and separates incoming video from already recorded outgoing feeds.
   A brief retains the named room’s reference source and destination layout
-  as examples. Record devices and positions uses the shared physical input
+  as examples. List each device and where it sits uses the shared physical input
   record, with a separate name for each actual connection position.
   Include central rack, local rack, lectern,
   table, display and remote locations; preserve device type, quantity,

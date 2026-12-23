@@ -634,7 +634,7 @@ function CompetitorDecisionApprovedCard() {
       </header>
       <p>
         {state.approved}/{state.total} competitor decisions human-approved · {pending} awaiting review in the{" "}
-        <Link to={routeCatalogByKey.compare.path}>Compare decision queue</Link>.
+        <Link to="/wingman/admin/data-manager">Data Manager compare decision queue</Link>.
       </p>
       <ul className="wm-dashboard-verified-card__list">
         {rows.map((decision) => (

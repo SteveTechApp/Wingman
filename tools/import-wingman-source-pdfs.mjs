@@ -132,8 +132,8 @@ const SKU_ALIASES = new Map([
   ["NHD500TXV2", ["NHD-500-TX"]],
   ["SW130TXUX", ["SW-130-TX-US", "SW-130-TX-UK"]],
   ["SW120TX3UX", ["SW-120-TX3-US", "SW-120-TX3-UK"]],
-  ["MXV0X0XH2A", ["MXV-0808-H2A", "MXV-0808-H2A-70-V3"]],
-  ["MXV0X0XH2A70", ["MXV-0808-H2A-70-V3"]],
+  ["MXV0X0XH2A", ["MXV-0404-H2A-KIT", "MXV-0404-H2A-KIT-V2", "MXV-0408-H2A", "MXV-0408-H2A-KIT", "MXV-0606-H2A-V2", "MXV-0606-H2A-V3", "MXV-0808-H2A-KIT", "MXV-0808-H2A-MK2", "MXV-0808-H2A-V2", "MXV-0808-H2A-V3"]],
+  ["MXV0X0XH2A70", ["MXV-0606-H2A-70", "MXV-0808-H2A-70-V2", "MXV-0808-H2A-70-V3"]],
 ]);
 
 const NON_PRODUCT_SKU_KEYS = new Set([
@@ -150,27 +150,42 @@ const NON_PRODUCT_SKU_KEYS = new Set([
   "CEC",
 ]);
 
+const CHART_COMPATIBILITY_DOCUMENT_ID = "switcher-receiver-compatibility-2026";
+const CHART_COMPATIBILITY_TAG_PATTERN = /^(?:Compatibility chart page \d+|Compatible with .+|Compatible receivers: .+|Receiver compatibility)$/;
+
 const COMPATIBILITY_RULES = [
   compatibility("MX-1616-SCL", ["RX-70-4K"], 2, "Recommended receiver for custom HDBaseT matrix use with 70m 4K A/V plus PoH, IR and RS-232 notes."),
-  compatibility("MX-1007-HYB", ["RX3-100"], 2, "Recommended receiver for hybrid matrix / TX-SCL-HDBT path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes."),
-  compatibility("TX-SCL-HDBT", ["RX3-100"], 2, "Recommended receiver path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes."),
+  compatibility("MX-1007-HYB", ["RX3-100"], 2, "Recommended receiver for hybrid matrix path with 100m 4K 18Gbps A/V plus PoH, IR and RS-232 notes."),
+  compatibility("TX-SCL-HDBT", ["RX-70-4K"], 2, "Recommended receiver for TX-SCL-HDBT card path with 70m 4K A/V plus PoH, 1-way IR (TX > RX) and routed RS-232 passthrough notes."),
   compatibility("MXV-0808-H2L", ["RXV-35-4K", "RXV-35-SCL"], 3, "Receiver options for 1U HDBaseT matrix use; confirm scaler and audio de-embed requirement."),
-  compatibility("MXV-0808-H2A", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0404-H2A-KIT", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0404-H2A-KIT-V2", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0408-H2A", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0408-H2A-KIT", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0606-H2A-70", ["RXV-70-4K-G2"], 3, "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V."),
+  compatibility("MXV-0606-H2A-V2", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0606-H2A-V3", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0808-H2A-70-V2", ["RXV-70-4K-G2"], 3, "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V."),
   compatibility("MXV-0808-H2A-70-V3", ["RXV-70-4K-G2"], 3, "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V."),
+  compatibility("MXV-0808-H2A-KIT", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0808-H2A-MK2", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0808-H2A-V2", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
+  compatibility("MXV-0808-H2A-V3", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
   compatibility("TX-35-IW", ["RX-35-POH"], 4, "Recommended receiver for 35m in-wall transmitter path; confirm PoH, IR and RS-232 direction."),
   compatibility("TX-35-IW-KVM", ["RX-500"], 4, "Recommended receiver for KVM transmitter path with USB and RS-232 pass-through."),
-  compatibility("SW-130-TX-US", ["RX-700", "SW-515-RX", "RX-70-4K", "RX3-100"], 5, "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance."),
-  compatibility("SW-130-TX-UK", ["RX-700", "SW-515-RX", "RX-70-4K", "RX3-100"], 5, "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance."),
-  compatibility("SW-120-TX3", ["RX-700", "RX3-100"], 5, "Receiver options for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs."),
-  compatibility("SW-120-TX3-US", ["RX-700", "RX3-100"], 5, "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs."),
-  compatibility("SW-120-TX3-UK", ["RX-700", "RX3-100"], 5, "Receiver options for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs."),
-  compatibility("SW-510-TX", ["SW-515-RX", "RX-700"], 6, "Recommended receiver path for presentation switcher use with USB, Ethernet, RS-232 and IR pass-through notes."),
+  compatibility("TX-70-4K", ["RX-70-4K", "TX-H2X-HDBT"], 4, "Receiver options for TX-70-4K; confirm PoH, IR and RS-232 pass-through direction and 70m 4K A/V."),
+  compatibility("SW-130-TX-US", ["RX-700", "RX-70-4K", "TX-H2X-HDBT", "SW-515-RX"], 5, "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance."),
+  compatibility("SW-130-TX-UK", ["RX-700", "RX-70-4K", "TX-H2X-HDBT", "SW-515-RX"], 5, "Receiver options for SW-130-TX-Ux; confirm USB pass-through, power direction and 4K distance."),
+  compatibility("SW-120-TX3", ["RX3-100"], 5, "Recommended receiver for SW-120-TX3; confirm 100m 4K 18Gbps and control pass-through needs."),
+  compatibility("SW-120-TX3-US", ["RX3-100"], 5, "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs."),
+  compatibility("SW-120-TX3-UK", ["RX3-100"], 5, "Recommended receiver for SW-120-TX3-Ux; confirm 100m 4K 18Gbps and control pass-through needs."),
+  compatibility("SW-510-TX", ["SW-515-RX", "RX-700", "TX-H2X-HDBT"], 6, "Receiver options for SW-510-TX; confirm USB, Ethernet, RS-232 and IR pass-through notes and 4K distance."),
   compatibility("SW-515-RX", ["SW-510-TX", "SW-130-TX-US", "SW-130-TX-UK", "TX-35-IW"], 6, "Compatible transmitter options for SW-515-RX; confirm power, USB and control requirements."),
 ];
 
 function compatibility(sourceSku, compatibleSkus, sourcePage, note) {
   return {
-    sourceDocumentId: "switcher-receiver-compatibility-2026",
+    sourceDocumentId: CHART_COMPATIBILITY_DOCUMENT_ID,
     sourcePage,
     sourceSku,
     compatibleSkus,
@@ -360,6 +375,22 @@ function sourceLabelForDocument(documentMention) {
   return `${documentMention.title}${pages}`;
 }
 
+function mergeSource(existingSource, documentMentions) {
+  if (existingSource !== null && existingSource !== undefined && typeof existingSource !== "string") {
+    return existingSource;
+  }
+
+  const existingLabels = typeof existingSource === "string"
+    ? existingSource.split(" | ").map(clean).filter(Boolean)
+    : [];
+  const labels = unique([
+    ...existingLabels,
+    ...documentMentions.map(sourceLabelForDocument),
+  ]);
+
+  return labels.length ? labels.join(" | ") : asString(existingSource);
+}
+
 function mergeSalesLanguage(record, marketApplications, wordingCues, compatibilityNotes) {
   const existing = record.salesLanguage && typeof record.salesLanguage === "object"
     ? record.salesLanguage
@@ -408,6 +439,10 @@ function mergeSourceQuality(record, documentMentions) {
   };
 }
 
+function isChartCompatibilityTag(tag) {
+  return typeof tag === "string" && CHART_COMPATIBILITY_TAG_PATTERN.test(tag);
+}
+
 function compatibilityForSku(sku) {
   const key = normaliseSkuKey(sku);
   return COMPATIBILITY_RULES.flatMap((rule) => {
@@ -432,6 +467,19 @@ function compatibilityForSku(sku) {
   });
 }
 
+function chartCompatibilityTags(compatibilityReferences) {
+  return unique(compatibilityReferences.flatMap((reference) => [
+    `Compatibility chart page ${reference.sourcePage}`,
+    reference.role === "source"
+      ? `Compatible receivers: ${reference.compatibleSkus.join(", ")}`
+      : `Compatible with ${reference.sourceSku}`,
+  ]));
+}
+
+function compatibilityReferenceKey(reference) {
+  return `${reference?.sourceDocumentId || ""}:${reference?.sourceSku || ""}:${(reference?.compatibleSkus || []).join(",")}:${reference?.role || ""}`;
+}
+
 function enrichRecords(productDbRaw, mentions) {
   const mentionBySku = new Map(mentions.map((mention) => [normaliseSkuKey(mention.sku), mention]));
   const records = Array.isArray(productDbRaw.records) ? productDbRaw.records : [];
@@ -440,8 +488,13 @@ function enrichRecords(productDbRaw, mentions) {
   const enrichedRecords = records.map((record) => {
     const mention = mentionBySku.get(normaliseSkuKey(record.sku));
     const compatibilityReferences = compatibilityForSku(record.sku);
+    const existingTags = Array.isArray(record.tags) ? record.tags : [];
+    const existingReferences = Array.isArray(record.compatibilityReferences) ? record.compatibilityReferences : [];
+    const nonChartReferences = existingReferences.filter((reference) => reference?.sourceDocumentId !== CHART_COMPATIBILITY_DOCUMENT_ID);
+    const hasExistingChartData =
+      existingTags.some(isChartCompatibilityTag) || nonChartReferences.length !== existingReferences.length;
 
-    if (!mention && compatibilityReferences.length === 0) return record;
+    if (!mention && compatibilityReferences.length === 0 && !hasExistingChartData) return record;
 
     const documentMentions = mention?.documents || [];
     const marketApplications = unique(documentMentions.flatMap((document) => [
@@ -459,15 +512,26 @@ function enrichRecords(productDbRaw, mentions) {
       ...documentMentions.flatMap((document) => document.compatibilityNotes),
       ...compatibilityReferences.map((reference) => reference.note),
     ]);
-    const compatibilityTags = compatibilityReferences.flatMap((reference) => [
-      "Receiver compatibility",
-      `Compatibility chart page ${reference.sourcePage}`,
-      reference.role === "source"
-        ? `Compatible receivers: ${reference.compatibleSkus.join(", ")}`
-        : `Compatible with ${reference.sourceSku}`,
+    const compatibilityTags = chartCompatibilityTags(compatibilityReferences);
+    const tagsWithoutChart = existingTags.filter((tag) => !isChartCompatibilityTag(tag));
+    const nextTags = (extraTags) => unique([
+      ...tagsWithoutChart,
+      ...extraTags,
     ]);
+    const nextCompatibilityReferences = uniqueObjects([
+      ...nonChartReferences,
+      ...compatibilityReferences,
+    ], compatibilityReferenceKey);
 
     changedCount += 1;
+
+    if (!mention) {
+      return {
+        ...record,
+        tags: nextTags(compatibilityTags),
+        compatibilityReferences: nextCompatibilityReferences,
+      };
+    }
 
     return {
       ...record,
@@ -475,16 +539,12 @@ function enrichRecords(productDbRaw, mentions) {
         ...(Array.isArray(record.applications) ? record.applications : []),
         ...marketApplications,
       ]),
-      tags: unique([
-        ...(Array.isArray(record.tags) ? record.tags : []),
+      tags: nextTags([
         ...searchTags,
         ...marketApplications,
         ...compatibilityTags,
       ]),
-      source: unique([
-        record.source || "",
-        ...documentMentions.map(sourceLabelForDocument),
-      ]).join(" | "),
+      source: mergeSource(record.source, documentMentions),
       salesLanguage: mergeSalesLanguage(record, marketApplications, wordingCues, compatibilityNotes),
       technicalProfile: mergeSourceQuality(record, documentMentions),
       brochureEvidence: uniqueObjects([
@@ -499,10 +559,7 @@ function enrichRecords(productDbRaw, mentions) {
           contexts: document.contexts,
         })),
       ], (evidence) => `${evidence.documentId}:${(evidence.pageReferences || []).join(",")}`),
-      compatibilityReferences: uniqueObjects([
-        ...(Array.isArray(record.compatibilityReferences) ? record.compatibilityReferences : []),
-        ...compatibilityReferences,
-      ], (reference) => `${reference.sourceDocumentId}:${reference.sourceSku}:${reference.compatibleSkus.join(",")}:${reference.role || ""}`),
+      compatibilityReferences: nextCompatibilityReferences,
     };
   });
 
@@ -581,8 +638,17 @@ async function main() {
   console.log("[source-pdf-import] Run npm run data:sources:build to publish the updated source package.");
 }
 
-main().catch((error) => {
-  console.error("[source-pdf-import] Failed.");
-  console.error(error);
-  process.exitCode = 1;
-});
+export {
+  chartCompatibilityTags,
+  enrichRecords,
+  isChartCompatibilityTag,
+  mergeSource,
+};
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((error) => {
+    console.error("[source-pdf-import] Failed.");
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

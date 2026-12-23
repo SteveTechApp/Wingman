@@ -108,7 +108,7 @@ export function buildRaiseVerdict(args: {
   );
   for (const item of nonTierVerify) {
     if (steps.length >= 4) break;
-    add(`Confirm: ${item}`);
+    add(/^confirm\b/i.test(item) ? item : `Confirm: ${item}`);
   }
 
   if (steps.length === 0) {

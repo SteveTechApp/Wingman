@@ -34,48 +34,67 @@ function seedRoomBrief() {
     state: { answers: { market: "corporate", environment: "meeting", opportunity: "meeting-room" }, notes: {}, clientName: "Original customer" },
     brief: { capturedPercent: 5 }, savedAt: "" });
 }
-function browseRoomTemplates() {
-  const other = screen.queryByRole("button", { name: "Browse other rooms" });
-  if (other) fireEvent.click(other);
-  fireEvent.click(screen.getByRole("button", { name: "Browse room templates" }));
+function startWithTemplate() {
+  const start = screen.queryByRole("button", { name: "Choose a room template" });
+  if (start) fireEvent.click(start);
+}
+function startGuidedWizard() {
+  fireEvent.click(screen.getByRole("button", { name: "Answer room questions" }));
 }
 
 describe("Simplified and Expert room workflows", () => {
   beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
-  it("starts at the first purpose question after setting aside an existing room", () => {
+  it("starts at the first guided question after setting aside an existing room", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     seedRoomBrief();
     render(<div className="wingman-workspace" />);
     mount();
     fireEvent.click(screen.getByRole("button", { name: "Start new project" }));
-    fireEvent.click(screen.getByRole("button", { name: /Show sports and other content in a bar/ }));
-    expect(screen.getByRole("heading", { name: "What should customers see around the bar?" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "How do you want to start?" })).toBeVisible();
+    startGuidedWizard();
+    expect(screen.getByRole("heading", { name: "What will people use this room for?" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Review the room" })).toBeNull();
   });
-  it("offers templates after the purpose chooser and opens the matching room questions after confirmation", () => {
+  it("starts a second room at its first question after setting aside an existing draft", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    seedRoomBrief();
+    render(<div className="wingman-workspace" />);
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Start new project" }));
+    startWithTemplate();
+    fireEvent.click(screen.getByTestId("discovery-market-hospitality"));
+    fireEvent.click(screen.getByTestId("discovery-environment-sports"));
+    fireEvent.click(screen.getByRole("button", { name: "Answer room questions" }));
+    expect(screen.getByRole("heading", { name: "What should customers see around the bar?" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Review the room" })).toBeNull();
+  });
+  it("starts from the template or guided wizard entry and opens the matching room questions after template confirmation", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
-    expect(screen.getByRole("heading", { name: "What should people be able to do in this room?" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Browse other rooms" }));
-    expect(screen.getByTestId("discovery-market-entry")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Not sure where to start?" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Start with room questions" }).className).toContain("wm-ui-button-primary");
-    expect(screen.queryByTestId("discovery-market-corporate")).toBeNull();
-    expect(screen.queryByRole("textbox", { name: "Filter market and room examples" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "How do you want to start?" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Choose a room template" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Answer room questions" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "What will people use this room for?" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Full room builder" })).toBeNull();
-    browseRoomTemplates();
-    expect(screen.getByRole("button", { name: "Hide room templates" })).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Choose a room template" }));
+    expect(screen.getByTestId("discovery-market-entry")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Choose a room template" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Filter market and room examples" })).toBeVisible();
+    expect(screen.getByTestId("discovery-market-corporate")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Answer room questions instead" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Back to start options" }));
+    expect(screen.getByRole("heading", { name: "How do you want to start?" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Choose a room template" }));
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     expect(screen.getByRole("heading", { name: "Choose a room in Corporate & enterprise" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back to start options" })).toBeVisible();
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
     expect(screen.getByRole("heading", { name: "Meeting or boardroom" })).toHaveFocus();
-    expect(screen.getByRole("link", { name: "Use this template" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Open equipment list" })).toHaveAttribute(
       "href", "/wingman/templates/corporate-teams-room-medium-apollo?fromDiscoveryMarket=corporate&step=schedule",
     );
     expect(screen.getByRole("button", { name: "Answer room questions" })).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.state.answers ?? {}).not.toHaveProperty("environment");
-    fireEvent.click(screen.getByRole("link", { name: "Use this template" }));
+    fireEvent.click(screen.getByRole("link", { name: "Open equipment list" }));
     expect(screen.getByLabelText("Room design step")).toHaveValue("schedule");
     expect(screen.getByRole("heading", { name: "Input sources" })).toBeVisible();
   });
@@ -107,7 +126,7 @@ describe("Simplified and Expert room workflows", () => {
   it("opens the room questions when the rep chooses the secondary action", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
-    browseRoomTemplates();
+    startWithTemplate();
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
     fireEvent.click(screen.getByRole("button", { name: "Answer room questions" }));
@@ -133,12 +152,12 @@ describe("Simplified and Expert room workflows", () => {
   it("starts the school hall with its coverage and opens the first room-specific question", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
-    browseRoomTemplates();
+    startWithTemplate();
     fireEvent.click(screen.getByTestId("discovery-market-education"));
     fireEvent.click(screen.getByTestId("discovery-environment-school-hall"));
     fireEvent.click(screen.getByTestId("discovery-answer-room-questions"));
 
-    expect(screen.getByText("Starting coverage is one large room.")).toBeVisible();
+    expect(screen.getByText("This room covers one large room.")).toBeVisible();
     const sourceQuestion = screen.getByTestId("discovery-brief-question-source-device-workflows");
     expect(sourceQuestion).toBeVisible();
     const primary = within(sourceQuestion).getByRole("group", { name: "Which devices will staff and presenters use in the hall?" });
@@ -147,7 +166,8 @@ describe("Simplified and Expert room workflows", () => {
     expect(presenter).toHaveAttribute("aria-pressed", "false");
     expect(within(primary).queryByRole("button", { name: /signage|production/i })).toBeNull();
     fireEvent.click(within(sourceQuestion).getByText("Other devices and feeds", { exact: true }));
-    expect(within(sourceQuestion).queryByRole("button", { name: /Streaming feed from the room|AV over IP feed from the room/ })).toBeNull();
+    const incoming = sourceQuestion.querySelector('[role="group"][aria-labelledby="discovery-simple-question-title"]') as HTMLElement;
+    expect(within(incoming).queryByRole("button", { name: /Streaming feed from the room|AV over IP feed from the room/ })).toBeNull();
     expect(screen.queryByTestId("discovery-brief-question-scale")).toBeNull();
     expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({
       opportunity: "classroom", scale: "single-large-room", "environment-inferred-scale": "single-large-room",
@@ -162,25 +182,25 @@ describe("Simplified and Expert room workflows", () => {
     fireEvent.click(presenter);
     fireEvent.click(screen.getByTestId("discovery-simple-next"));
     expect(screen.getByRole("heading", { name: "How will presenters connect a laptop at the stage?" })).toBeVisible();
-    expect(screen.getByRole("button", { name: /USB-C cable/ })).toBeVisible();
-    expect(screen.getByText("HDMI + USB host")).not.toBeVisible();
+    expect(screen.getByRole("button", { name: /USB-C cable for picture/ })).toBeVisible();
+    expect(screen.getByText("HDMI + USB for camera or microphone")).not.toBeVisible();
 
-    fireEvent.click(screen.getByRole("button", { name: "Change coverage" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
     expect(screen.getByTestId("discovery-brief-question-scale")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /Multiple rooms \/ zones/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Several rooms or areas/ }));
     expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ scale: "multi-room" });
     expect(readLatestDiscoverySnapshot()?.state.answers).not.toHaveProperty("environment-inferred-scale");
   });
   it("records actual school hall source positions separately from the reference layout", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
-    browseRoomTemplates();
+    startWithTemplate();
     fireEvent.click(screen.getByTestId("discovery-market-education"));
     fireEvent.click(screen.getByTestId("discovery-environment-school-hall"));
     fireEvent.click(screen.getByTestId("discovery-answer-room-questions"));
     fireEvent.click(screen.getByRole("button", { name: /School computer/ }));
     fireEvent.click(screen.getByRole("button", { name: /Presenter’s laptop/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Record devices and positions" }));
+    fireEvent.click(screen.getByRole("button", { name: "List each device and where it sits" }));
 
     const laptop = within(screen.getByRole("group", { name: "Source input 2" }));
     expect(laptop.getByLabelText("Position", { exact: true })).toHaveValue("unknown");
@@ -208,7 +228,7 @@ describe("Simplified and Expert room workflows", () => {
     expect(snapshot?.brief.roomModel?.referenceLayout).toMatchObject({
       sources: expect.arrayContaining([["School PC HDMI output", 1, "stage input point"]]),
     });
-    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answers" }));
     fireEvent.click(screen.getByText(/^What connects \(/));
     expect(screen.getByText("School computer · Control booth rack · HDMI")).toBeVisible();
     expect(screen.getByText("Presenter’s laptop · Stage-left lectern · USB-C video")).toBeVisible();
@@ -221,7 +241,7 @@ describe("Simplified and Expert room workflows", () => {
       brief: { capturedPercent: 5 },
     });
     mount();
-    expect(screen.getByText("Starting coverage is one large room.")).toBeVisible();
+    expect(screen.getByText("This room covers one large room.")).toBeVisible();
     expect(screen.getByTestId("discovery-brief-question-source-device-workflows")).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ "room-length": "24", scale: "single-large-room" });
   });
@@ -238,8 +258,7 @@ describe("Simplified and Expert room workflows", () => {
   it("offers a blank guided brief when the customer’s purpose is unclear", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Browse other rooms" }));
-    fireEvent.click(screen.getByRole("button", { name: "Start with room questions" }));
+    startGuidedWizard();
     expect(screen.getByRole("heading", { name: "What will people use this room for?" })).toBeVisible();
     expect(screen.queryByTestId("discovery-room-guide")).toBeNull();
     expect(screen.getByRole("button", { name: /Not sure yet/ })).toHaveAttribute("aria-pressed", "false");
@@ -250,10 +269,10 @@ describe("Simplified and Expert room workflows", () => {
   it("opens a room directly from search and leaves its brief intact when a market change is cancelled", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
-    browseRoomTemplates();
+    startWithTemplate();
     fireEvent.change(screen.getByRole("textbox", { name: "Filter market and room examples" }), { target: { value: "digital menu boards" } });
     fireEvent.click(screen.getByRole("button", { name: /Quick-service restaurant or digital menu boards/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Back to room matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to room choices" }));
     expect(screen.getByRole("textbox", { name: "Filter market and room examples" })).toHaveValue("digital menu boards");
     fireEvent.click(screen.getByRole("button", { name: /Quick-service restaurant or digital menu boards/ }));
     fireEvent.click(screen.getByRole("button", { name: "Answer room questions" }));
@@ -264,7 +283,7 @@ describe("Simplified and Expert room workflows", () => {
     fireEvent.click(screen.getByRole("button", { name: "What connects" }));
     expect(screen.getByRole("heading", { name: "Where does the information on these screens come from?" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Change market or environment/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Change market" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to room types" }));
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     fireEvent.click(screen.getByRole("button", { name: "Back to room questions" }));
 
@@ -282,7 +301,7 @@ describe("Simplified and Expert room workflows", () => {
   it("switches an open focused discovery into the Expert survey when the global view changes", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
-    browseRoomTemplates();
+    startWithTemplate();
     fireEvent.click(screen.getByTestId("discovery-market-corporate"));
     fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
     fireEvent.click(screen.getByRole("button", { name: "Answer room questions" }));
@@ -298,21 +317,21 @@ describe("Simplified and Expert room workflows", () => {
     mount("/wingman/discovery?resume=project");
     expect(screen.getByRole("region", { name: "Expert room design" })).toBeVisible();
     expect(screen.queryByRole("region", { name: "Essential room details" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Room builder" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build the room" }));
     expect(screen.getByRole("region", { name: "Full room builder" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
     expect(screen.getByRole("region", { name: "Room signal connections" })).toBeVisible();
     fireEvent.change(screen.getByRole("textbox", { name: "Location name" }), { target: { value: "Rear confidence display" } });
     fireEvent.click(screen.getByRole("button", { name: "Add location" }));
     await waitFor(() => expect(readLatestDiscoverySnapshot()?.brief.topology?.locations.some(item => item.name === "Rear confidence display")).toBe(true));
-    expect(screen.getByRole("button", { name: "Detailed questions" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "All room questions" })).toBeVisible();
   });
   it("keeps an unfinished Expert room when changing interface views", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
     seedRoomBrief();
     mount("/wingman/discovery?resume=project");
     expect(screen.getByRole("region", { name: "Expert room design" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Room builder" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build the room" }));
     fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Location name" }), { target: { value: "Lectern" } });
     fireEvent.click(screen.getByRole("button", { name: "Add location" }));
@@ -320,7 +339,7 @@ describe("Simplified and Expert room workflows", () => {
     expect(screen.getByRole("region", { name: "Room questions" })).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.brief.topology?.locations.some(item => item.name === "Lectern")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /^Expert view:/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Room builder" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build the room" }));
     fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
     expect(screen.getByRole("textbox", { name: "Name for Lectern" })).toHaveValue("Lectern");
   });

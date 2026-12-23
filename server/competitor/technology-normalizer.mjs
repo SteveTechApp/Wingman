@@ -71,13 +71,19 @@ function testPattern(pattern, value) {
   return new RegExp(pattern, "i").test(value);
 }
 
+function skuVariants(input) {
+  const raw = tidy(input.sku || input.model);
+  if (!raw) return [""];
+  const spaced = raw.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  return spaced && spaced !== raw ? [raw, spaced] : [raw];
+}
+
 function matchesRule(rule, input, blob) {
   const manufacturer = tidy(input.manufacturer || input.brand);
-  const sku = tidy(input.sku || input.model);
 
   return (
     testPattern(rule.manufacturerPattern, manufacturer) &&
-    testPattern(rule.skuPattern, sku) &&
+    skuVariants(input).some((sku) => testPattern(rule.skuPattern, sku)) &&
     testPattern(rule.textPattern, blob)
   );
 }
@@ -124,7 +130,7 @@ export function normaliseProductTechnology(input = {}) {
   }
 
   if (
-    /\bhdbaset(?:\s+standard)?[\s-]+(?:compatible|compliant|certified)\b/i.test(blob) ||
+    /\bhdbaset(?:\s+standard)?\s+(?:compatible|compliant|certified)\b/i.test(blob) ||
     /configurable\s+for\s+compatibility\s+with\s+hdbaset/i.test(blob) ||
     /uses?\s+hdbaset(?:\s+technology)?/i.test(blob)
   ) {
@@ -175,6 +181,20 @@ export function normaliseProductTechnology(input = {}) {
 
 export function technologyProfilesAreDirectlyComparable(left = {}, right = {}) {
   if (!left.canonicalTransport || !right.canonicalTransport) return false;
+
+  const standardHdbaset = (profile) =>
+    profile.canonicalTransport === "HDBaseT" && profile.standardRelationship !== "proprietary";
+  const proprietaryTwistedPair = (profile) =>
+    profile.transportFamily === "twisted-pair" &&
+    profile.canonicalTransport !== "HDBaseT" &&
+    (profile.standardRelationship === "proprietary" || profile.standardRelationship === "unknown");
+  if (
+    (standardHdbaset(left) && proprietaryTwistedPair(right)) ||
+    (standardHdbaset(right) && proprietaryTwistedPair(left))
+  ) {
+    return true;
+  }
+
   if (left.canonicalTransport !== right.canonicalTransport) return false;
 
   if (left.canonicalTransport === "HDBaseT") {

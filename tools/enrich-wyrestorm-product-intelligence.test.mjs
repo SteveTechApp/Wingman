@@ -43,6 +43,63 @@ function assertNonPoe(record) {
   }
 }
 
+function extenderProduct(sku, name, description) {
+  return {
+    id: sku,
+    sku,
+    brand: "WyreStorm",
+    vendorType: "wyrestorm",
+    name,
+    title: name,
+    description,
+    summary: description,
+    category: "Extension",
+    family: "Extender / HDBaseT",
+    url: `https://www.wyrestorm.com/product/${sku.toLowerCase()}/`,
+    features: [],
+    featureTags: [],
+    tags: [],
+    capabilities: [],
+    searchTerms: [],
+  };
+}
+
+function enrichExtender(product, technicalLines) {
+  return enrichProduct(product, {
+    url: product.url,
+    status: "offline",
+    lines: technicalLines,
+    technicalLines,
+    featureEvidenceLines: technicalLines,
+  });
+}
+
+describe("enrichment generator extender classification", () => {
+  it("classifies a complete EX extender kit from identity when datasheet prose names transmitter and receiver", () => {
+    const description = "4K60 HDBaseT KVM Extender with loop-out. Includes a Transmitter and a Receiver for point-to-point extension.";
+    const record = enrichExtender(
+      extenderProduct("EX-100-KVM-H2", "WyreStorm EX-100-KVM-H2 4K60 HDBaseT KVM Extender with Loop-Out", description),
+      ["Transmitter inputs: 1x HDMI, 1x USB-B", "Receiver outputs: 1x HDMI, 1x USB-A"],
+    );
+    expect(record.productClassification.subCategory).toBe("Extender kit");
+    expect(record.productClassification.classificationPath).toContain("Extender kit");
+    expect(record.subClassifications).toContain("extender");
+    expect(record.subClassifications).not.toContain("receiver");
+    expect(record.subClassifications).not.toContain("transmitter");
+  });
+
+  it("keeps a single receiver endpoint classified as Receiver", () => {
+    const description = "100m 4K60 HDBaseT receiver with USB. Pairs with a transmitter over one Cat6 cable.";
+    const record = enrichExtender(
+      extenderProduct("RX-700", "100m 4K60 HDBaseT DSC Receiver with USB - WyreStorm", description),
+      ["Receiver outputs: 1x HDMI, 1x USB-A"],
+    );
+    expect(record.productClassification.subCategory).toBe("Receiver");
+    expect(record.subClassifications).toContain("receiver");
+    expect(record.subClassifications).not.toContain("extender-kit");
+  });
+});
+
 describe("enrichment generator PoE negation", () => {
   it.each([
     ["non PoE", "24x10G non PoE, 4xSFP+(shared) ports"],

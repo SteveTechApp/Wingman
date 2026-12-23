@@ -11,42 +11,18 @@ import {
   type CompareTransportClass,
   type CompetitorMatchDecision,
 } from "../../lib/competitorMatchDecisionLedger";
+import { classifyCompareTransport, classifyEndpointRole } from "../../lib/compareRoleClassification";
 import type { CompetitorProfile } from "./compareTypes";
 
 export function governedEndpointRole(profile: CompetitorProfile): CompareEndpointRole {
-  const role = `${profile.role} ${profile.productClass}`.toLowerCase();
-
-  if (/transceiver|encoder\/decoder|trx/.test(role)) return "transceiver";
-  if (/encoder|transmitter|\btx\b/.test(role)) return "transmitter";
-  if (/decoder|receiver|\brx\b/.test(role)) return "receiver";
-  if (/matrix/.test(role)) return "matrix";
-  if (/switcher|presentation/.test(role)) return "switcher";
-  if (/extender|tx\/rx/.test(role)) return "extender-kit";
-  if (/processor|multiview|video wall/.test(role)) return "processor";
-  if (/controller|control/.test(role)) return "controller";
-  if (/accessory|cable|mount|power supply/.test(role)) return "accessory";
-
-  return "unknown";
+  return classifyEndpointRole(
+    { role: profile.role, productClass: profile.productClass },
+    "profile",
+  );
 }
 
 export function governedTransportClass(profile: CompetitorProfile): CompareTransportClass {
-  const transport = [
-    profile.transport,
-    profile.resolvedSpec?.transport,
-    profile.resolvedSpec?.specs?.networkSpeed,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-
-  if (/\b10\s*g(?:be|bps)?\b|sdvoe/.test(transport)) return "avoip-10g";
-  if (/\b1\s*g(?:be|bps)?\b|avoip|jpeg[\s-]?xs|h\.?26[45]/.test(transport)) return "avoip-1g";
-  if (/hdbaset|hdbt|tps/.test(transport)) return "hdbaset";
-  if (/usb/.test(transport) && /hdmi|video|hdbaset|wireless/.test(transport)) return "hybrid";
-  if (/usb/.test(transport)) return "usb";
-  if (/hdmi/.test(transport)) return "hdmi";
-
-  return "unknown";
+  return classifyCompareTransport(profile, "profile");
 }
 
 export function governedDecisionIdPart(value: string): string {

@@ -20,12 +20,15 @@ export type CompareEndpointRole =
   | "extender-kit"
   | "processor"
   | "controller"
+  | "camera"
   | "accessory"
   | "unknown";
 
 export type CompareTransportClass =
   | "hdmi"
   | "hdbaset"
+  | "dtp"
+  | "hdbaset-like"
   | "avoip-1g"
   | "avoip-10g"
   | "usb"
@@ -64,6 +67,12 @@ export interface CompareDecisionEvidence {
   note?: string | null;
 }
 
+export interface CompareDecisionTargetOverride {
+  decisionType: CompareDecisionType;
+  wyrestormSku: string | null;
+  reason: string;
+}
+
 export interface CompetitorMatchDecision {
   id: string;
   competitorManufacturer: string;
@@ -71,6 +80,8 @@ export interface CompetitorMatchDecision {
   fingerprint: CompareTechnicalFingerprint;
   wyrestormSku?: string | null;
   decisionType: CompareDecisionType;
+  /** Structured reviewed target when human review differs from engineSnapshot. */
+  reviewedOverride?: CompareDecisionTargetOverride | null;
   reviewStatus: CompareDecisionReviewStatus;
   reviewer?: string | null;
   reviewedAt?: string | null;
@@ -97,13 +108,15 @@ export interface CompareDecisionStorage {
 export const COMPETITOR_MATCH_DECISION_STORAGE_KEY =
   "wingman.compare.match-decisions.v1";
 
-const DECISION_TYPES = new Set<CompareDecisionType>([
+export const COMPARE_DECISION_TYPES: readonly CompareDecisionType[] = [
   "confirmed-equivalent",
   "closest-technical-match",
   "architecture-alternative",
   "review-required",
   "no-suitable-match",
-]);
+];
+
+const DECISION_TYPES = new Set<CompareDecisionType>(COMPARE_DECISION_TYPES);
 
 const REVIEW_STATUSES = new Set<CompareDecisionReviewStatus>([
   "draft",
@@ -156,6 +169,82 @@ export function emptyCompetitorMatchDecisionLedger(): CompetitorMatchDecisionLed
   };
 }
 
+export function compareDecisionTargetSku(value: unknown): string | null {
+  return normaliseSku(value) || null;
+}
+
+export function decisionTargetId(
+  manufacturer: string,
+  sku: string,
+  target: { decisionType: CompareDecisionType; wyrestormSku: string | null },
+): string {
+  return [
+    clean(manufacturer).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    clean(sku),
+    target.wyrestormSku ?? target.decisionType,
+  ].join("--").replace(/-{2,}/g, "-");
+}
+
+export interface ReviewedOverrideSubject {
+  decisionType?: CompareDecisionType;
+  wyrestormSku?: string | null;
+  reviewedOverride?: CompareDecisionTargetOverride | null;
+  reviewer?: string | null;
+  reviewedAt?: string | null;
+}
+
+/** One shared validator for the structured reviewed target override contract. */
+export function reviewedOverrideErrors(decision: ReviewedOverrideSubject): string[] {
+  const override = decision.reviewedOverride;
+  if (override === undefined || override === null) return [];
+  if (typeof override !== "object" || Array.isArray(override)) {
+    return ["reviewedOverride must be an object."];
+  }
+
+  const errors: string[] = [];
+  if (!DECISION_TYPES.has(override.decisionType)) {
+    errors.push(`reviewedOverride has an unsupported decision type: ${String(override.decisionType)}`);
+  }
+  if (!clean(override.reason)) {
+    errors.push("reviewedOverride.reason is required.");
+  }
+  const overrideSku = compareDecisionTargetSku(override.wyrestormSku);
+  if (override.decisionType === "no-suitable-match" && overrideSku) {
+    errors.push("A no-suitable-match reviewedOverride must not include a WyreStorm SKU.");
+  }
+  if (
+    override.decisionType !== "no-suitable-match" &&
+    override.decisionType !== "review-required" &&
+    !overrideSku
+  ) {
+    errors.push("A WyreStorm SKU is required for this reviewedOverride decision type.");
+  }
+  if (decision.decisionType !== override.decisionType) {
+    errors.push("decisionType must match reviewedOverride.decisionType.");
+  }
+  if (compareDecisionTargetSku(decision.wyrestormSku) !== overrideSku) {
+    errors.push("wyrestormSku must match reviewedOverride.wyrestormSku.");
+  }
+  if (!clean(decision.reviewer)) {
+    errors.push("reviewedOverride requires a reviewer on the decision.");
+  }
+  if (!clean(decision.reviewedAt)) {
+    errors.push("reviewedOverride requires reviewedAt on the decision.");
+  }
+  return errors;
+}
+
+/** Only a server-recorded approval is approved; a review-required row never is. */
+export function isApprovedCompetitorDecision(
+  decision: Pick<CompetitorMatchDecision, "reviewStatus" | "decisionType"> | null | undefined,
+): boolean {
+  return Boolean(
+    decision &&
+      decision.reviewStatus === "approved" &&
+      decision.decisionType !== "review-required",
+  );
+}
+
 export function validateCompetitorMatchDecision(
   decision: CompetitorMatchDecision,
 ): string[] {
@@ -198,6 +287,15 @@ export function validateCompetitorMatchDecision(
     errors.push("A no-suitable-match decision must not include a WyreStorm SKU.");
   }
 
+  errors.push(...reviewedOverrideErrors(decision));
+
+  if (
+    decision.reviewStatus === "approved" &&
+    decision.decisionType === "review-required"
+  ) {
+    errors.push("A review-required decision cannot be approved.");
+  }
+
   if (decision.decisionType === "confirmed-equivalent") {
     if (decision.reviewStatus !== "approved") {
       errors.push("Confirmed equivalents must be approved.");
@@ -216,6 +314,17 @@ export function validateCompetitorMatchDecision(
   return errors;
 }
 
+function normaliseReviewedOverride(
+  override: CompareDecisionTargetOverride | null | undefined,
+): CompareDecisionTargetOverride | null | undefined {
+  if (!override) return override;
+  return {
+    decisionType: override.decisionType,
+    wyrestormSku: normaliseSku(override.wyrestormSku) || null,
+    reason: clean(override.reason),
+  };
+}
+
 export function normaliseCompetitorMatchDecision(
   decision: CompetitorMatchDecision,
 ): CompetitorMatchDecision {
@@ -227,6 +336,7 @@ export function normaliseCompetitorMatchDecision(
     competitorManufacturer: clean(decision.competitorManufacturer),
     competitorSku: normaliseSku(decision.competitorSku),
     wyrestormSku: normaliseSku(decision.wyrestormSku) || null,
+    reviewedOverride: normaliseReviewedOverride(decision.reviewedOverride),
     reviewer: clean(decision.reviewer) || null,
     reviewedAt: clean(decision.reviewedAt) || null,
     matchedPoints: cleanList(decision.matchedPoints),
@@ -260,6 +370,26 @@ export function normaliseCompetitorMatchDecision(
   };
 }
 
+/** Browser storage is never an approval authority. Legacy local "approved" rows become pending notes. */
+function sanitizeLocalLedger(
+  ledger: CompetitorMatchDecisionLedger,
+): CompetitorMatchDecisionLedger {
+  let changed = false;
+  const decisions = ledger.decisions.map((decision) => {
+    if (decision.reviewStatus !== "approved") return decision;
+    changed = true;
+    const downgradedEquivalent = decision.decisionType === "confirmed-equivalent";
+    return {
+      ...decision,
+      decisionType: downgradedEquivalent ? "closest-technical-match" : decision.decisionType,
+      reviewedOverride: downgradedEquivalent ? null : decision.reviewedOverride,
+      reviewStatus: "pending-review" as const,
+      reviewedAt: null,
+    };
+  });
+  return changed ? { ...ledger, decisions } : ledger;
+}
+
 export function readCompetitorMatchDecisionLedger(
   storage?: CompareDecisionStorage | null,
 ): CompetitorMatchDecisionLedger {
@@ -275,11 +405,11 @@ export function readCompetitorMatchDecisionLedger(
       return emptyCompetitorMatchDecisionLedger();
     }
 
-    return {
+    return sanitizeLocalLedger({
       version: 1,
       updatedAt: clean(parsed.updatedAt) || null,
       decisions: parsed.decisions,
-    };
+    });
   }
   catch {
     return emptyCompetitorMatchDecisionLedger();
@@ -290,7 +420,18 @@ export function saveCompetitorMatchDecision(
   storage: CompareDecisionStorage,
   decision: CompetitorMatchDecision,
 ): CompetitorMatchDecisionLedger {
-  const normalised = normaliseCompetitorMatchDecision(decision);
+  if (decision.decisionType === "confirmed-equivalent") {
+    throw new Error(
+      "Confirmed equivalents require server approval from the admin review queue.",
+    );
+  }
+
+  // Browser-local writes are review notes only: never store an approved row.
+  const localInput: CompetitorMatchDecision =
+    decision.reviewStatus === "approved"
+      ? { ...decision, reviewStatus: "pending-review", reviewedAt: null }
+      : decision;
+  const normalised = normaliseCompetitorMatchDecision(localInput);
   const errors = validateCompetitorMatchDecision(normalised);
 
   if (errors.length > 0) {
@@ -341,20 +482,24 @@ export function mergeApprovedLedgerDecisions(
   local: CompetitorMatchDecisionLedger,
   approved: CompetitorMatchDecision[],
 ): CompetitorMatchDecisionLedger {
-  if (approved.length === 0) return local;
+  const sanitizedLocal = sanitizeLocalLedger(local);
+  const validApproved = approved.filter((decision) =>
+    isApprovedCompetitorDecision(decision),
+  );
+  if (validApproved.length === 0) return sanitizedLocal;
 
   const approvedIdentities = new Set(
-    approved.map(makeCompetitorIdentity),
+    validApproved.map(makeCompetitorIdentity),
   );
 
-  const localDecisions = local.decisions.filter(
+  const localDecisions = sanitizedLocal.decisions.filter(
     (decision) => !approvedIdentities.has(makeCompetitorIdentity(decision)),
   );
 
   return {
     version: 1,
-    updatedAt: approved[0]?.updatedAt ?? local.updatedAt,
-    decisions: [...approved, ...localDecisions],
+    updatedAt: validApproved[0]?.updatedAt ?? sanitizedLocal.updatedAt,
+    decisions: [...validApproved, ...localDecisions],
   };
 }
 
@@ -369,7 +514,7 @@ export function findApprovedCompetitorMatchDecision(
   return (
     ledger.decisions.find(
       (decision) =>
-        decision.reviewStatus === "approved" &&
+        isApprovedCompetitorDecision(decision) &&
         clean(decision.competitorManufacturer).toLowerCase() ===
           normalisedManufacturer &&
         normaliseSku(decision.competitorSku) === normalisedCompetitorSku,

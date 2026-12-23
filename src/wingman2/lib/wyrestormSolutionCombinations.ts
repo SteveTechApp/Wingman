@@ -15,6 +15,13 @@ export type SolutionProductSlot = {
   sku: string;
   /** Other active SKUs that can fill the same role. */
   alternatives?: readonly string[];
+  /**
+   * Additional compatibility-chart-listed SKUs that are not active
+   * recommendation alternatives (for example discontinued legacy cards).
+   * BOM audits recognise them and copy can mention them; ranking never
+   * promotes them as active alternatives.
+   */
+  chartListedOptions?: readonly string[];
   /** Documented requirement terms that make an alternative the better fit. */
   alternativeKeywords?: Readonly<Record<string, readonly string[]>>;
   /** Maps a selected SKU in another slot to the matching alternative SKU in this slot. */
@@ -152,52 +159,52 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
   },
   {
     id: "synergy-sw120-hdbaset",
-    title: "Synergy HDMI + USB-C to HDBaseT 3.0: SW-120-TX3 with RX3-100 or RX-700",
+    title: "Synergy HDMI + USB-C to HDBaseT 3.0: SW-120-TX3 with RX3-100",
     capability: "wired-presentation-hdbaset",
     summary:
-      "SW-120-TX3 or SW-120-TX3-UK switches HDMI and USB-C and sends 4K60 4:4:4, USB, control and CEC over HDBaseT 3.0 to RX3-100 up to 100 m. The compatibility chart also lists RX-700 as a receiver option.",
-    keywords: ["sw-120-tx3", "sw-120-tx3-uk", "rx3-100", "rx-700", "hdbaset 3.0", "synergy transmitter", "usb-c charging", "long run", "in-wall transmitter"],
+      "SW-120-TX3 or SW-120-TX3-UK switches HDMI and USB-C and sends 4K60 4:4:4, USB, control and CEC over HDBaseT 3.0 to RX3-100 up to 100 m.",
+    keywords: ["sw-120-tx3", "sw-120-tx3-uk", "rx3-100", "hdbaset 3.0", "synergy transmitter", "usb-c charging", "long run", "in-wall transmitter"],
     products: [
       { sku: "SW-120-TX3", alternatives: ["SW-120-TX3-UK"], alternativeKeywords: { "SW-120-TX3-UK": ["in-wall", "in wall", "uk", "uk variant"] }, role: "HDBaseT 3.0 switching transmitter", requirement: "required", reason: "Switches HDMI and USB-C sources and sends them with USB and control over HDBaseT 3.0; SW-120-TX3-UK is the in-wall UK variant." },
-      { sku: "RX3-100", alternatives: ["RX-700", "MX-1007-HYB"], alternativeKeywords: { "RX-700": ["dsc", "hdbaset dsc"], "MX-1007-HYB": ["matrix input", "hybrid matrix"] }, role: "Display-end HDBaseT receiver / matrix input", requirement: "required", reason: "RX3-100 receives the HDBaseT 3.0 link at the display; the chart also lists RX-700 as the HDBaseT DSC receiver option, and local product guidance names MX-1007-HYB as a hybrid matrix input." },
+      { sku: "RX3-100", alternatives: ["MX-1007-HYB"], alternativeKeywords: { "MX-1007-HYB": ["matrix input", "hybrid matrix"] }, role: "Display-end HDBaseT receiver / matrix input", requirement: "required", reason: "RX3-100 receives the HDBaseT 3.0 link at the display; local product guidance names MX-1007-HYB as a hybrid matrix input." },
     ],
     checks: [
       "SW-120-TX3 and SW-120-TX3-UK have HDMI + USB-C inputs. USB-C charging up to 60 W requires a compatible power supply sold separately.",
       "RX3-100 pairs with HDBaseT 3.0 transmitters, supports 4K60 4:4:4 up to 100 m on Cat6A and provides USB for cameras, whiteboards and storage.",
-      "The compatibility chart also lists RX-700 for SW-120-TX3, and product guidance names MX-1007-HYB as a matrix input. Confirm which endpoint is used and its USB, control and resolution limits.",
+      "Product guidance names MX-1007-HYB as a matrix input. Confirm which endpoint is used and its USB, control and resolution limits.",
     ],
   },
   {
     id: "synergy-sw130-hdbaset",
-    title: "Synergy in-wall switching to a distant display: SW-130-TX-UK with RX-700, RX-500 or chart receivers",
+    title: "Synergy in-wall switching to a distant display: SW-130-TX-UK with RX-700, RX-500, SW-515-RX, RX-70-4K or TX-H2X-HDBT",
     capability: "wired-presentation-hdbaset",
     summary:
-      "SW-130-TX-UK accepts two HDMI and one USB-C input at the wall and sends video, USB, audio and CEC over HDBaseT. RX-500 covers shorter runs; RX-700 covers up to 100 m. The compatibility chart also lists SW-515-RX, RX-70-4K and RX3-100.",
-    keywords: ["sw-130-tx-uk", "sw-130", "rx-700", "rx-500", "sw-515-rx", "rx-70-4k", "rx3-100", "hdbaset receiver", "in-wall switcher", "classroom", "long run", "usb over hdbaset"],
+      "SW-130-TX-UK accepts two HDMI and one USB-C input at the wall and sends video, USB, audio and CEC over HDBaseT. RX-500 covers shorter runs; RX-700 covers up to 100 m. The compatibility chart also lists SW-515-RX, RX-70-4K and the legacy TX-H2X-HDBT card option.",
+    keywords: ["sw-130-tx-uk", "sw-130", "rx-700", "rx-500", "sw-515-rx", "rx-70-4k", "tx-h2x-hdbt", "hdbaset receiver", "in-wall switcher", "classroom", "long run", "usb over hdbaset"],
     products: [
       { sku: "SW-130-TX-UK", role: "In-wall HDBaseT switching transmitter", requirement: "required", reason: "Selects between two HDMI and one USB-C source at a 2-gang wall plate and sends them down one HDBaseT link." },
-      { sku: "RX-700", alternatives: ["RX-500", "SW-515-RX", "RX-70-4K", "RX3-100"], alternativeKeywords: { "RX-500": ["short run", "shorter run", "35 m", "35m"], "SW-515-RX": ["switching receiver", "3-input", "3 input", "relays"], "RX-70-4K": ["70 m", "70m", "70 m 4k"], "RX3-100": ["hdbaset 3.0", "hdbaset 3", "4k60 4:4:4", "4:4:4"] }, role: "Display-end HDBaseT receiver", requirement: "required", reason: "RX-700 completes runs up to 100 m; RX-500 is the shorter-run option where its 35 m 4K / 70 m 1080p limits fit. SW-515-RX is the chart-listed 3-input switching receiver with relays, RX-70-4K covers 70 m 4K, and RX3-100 is the HDBaseT 3.0 4K60 4:4:4 option; confirm the chosen receiver." },
+      { sku: "RX-700", alternatives: ["RX-500", "SW-515-RX", "RX-70-4K"], chartListedOptions: ["TX-H2X-HDBT"], alternativeKeywords: { "RX-500": ["short run", "shorter run", "35 m", "35m"], "SW-515-RX": ["switching receiver", "3-input", "3 input", "relays"], "RX-70-4K": ["70 m", "70m", "70 m 4k"] }, role: "Display-end HDBaseT receiver", requirement: "required", reason: "RX-700 completes runs up to 100 m; RX-500 is the shorter-run option where its 35 m 4K / 70 m 1080p limits fit. SW-515-RX is the chart-listed 3-input switching receiver with relays and RX-70-4K covers 70 m 4K; the chart also lists the legacy TX-H2X-HDBT card as a 70 m 4K option. Confirm the chosen receiver." },
     ],
     checks: [
       "SW-130-TX-UK has 2 HDMI + USB-C inputs, CEC and USB routing and uses a 2-gang UK back-box.",
-      "RX-700 is documented with SW-130-TX for runs up to 100 m. RX-500 covers 35 m at 4K or 70 m at 1080p. The chart also lists SW-515-RX, RX-70-4K and RX3-100; confirm USB pass-through, power direction and 4K distance for the chosen receiver.",
+      "RX-700 is documented with SW-130-TX for runs up to 100 m. RX-500 covers 35 m at 4K or 70 m at 1080p. The chart also lists SW-515-RX, RX-70-4K and the legacy TX-H2X-HDBT card option; confirm USB pass-through, power direction and 4K distance for the chosen receiver.",
       "Confirm 4:2:0 is acceptable for the content, the cable grade and USB bandwidth.",
     ],
   },
   {
     id: "synergy-sw510-hdbaset",
-    title: "Synergy four-input HDBaseT switching: SW-510-TX with SW-515-RX or RX-700",
+    title: "Synergy four-input HDBaseT switching: SW-510-TX with SW-515-RX, RX-700 or TX-H2X-HDBT",
     capability: "wired-presentation-hdbaset",
     summary:
-      "SW-510-TX switches HDMI, USB-C, DisplayPort and VGA sources and sends 4K60 4:2:0 video and USB 2.0 over HDBaseT. The compatibility chart documents SW-515-RX and RX-700; RX-500 is a shorter-run option up to 35 m at 4K.",
-    keywords: ["sw-510-tx", "sw-515-rx", "rx-700", "rx-500", "hdbaset", "legacy inputs", "displayport", "vga", "usb over hdbaset", "synergy"],
+      "SW-510-TX switches HDMI, USB-C, DisplayPort and VGA sources and sends 4K60 4:2:0 video and USB 2.0 over HDBaseT. The compatibility chart documents SW-515-RX and RX-700, plus the legacy TX-H2X-HDBT card option; RX-500 is a shorter-run option up to 35 m at 4K.",
+    keywords: ["sw-510-tx", "sw-515-rx", "rx-700", "rx-500", "tx-h2x-hdbt", "hdbaset", "legacy inputs", "displayport", "vga", "usb over hdbaset", "synergy"],
     products: [
       { sku: "SW-510-TX", role: "HDBaseT presentation switcher", requirement: "required", reason: "Switches modern and legacy inputs and sends video and USB 2.0 over one HDBaseT run." },
-      { sku: "SW-515-RX", alternatives: ["RX-700", "RX-500"], alternativeKeywords: { "RX-700": ["100 m", "100m", "long run"], "RX-500": ["35 m", "35m", "short run", "shorter run"] }, role: "Display-end HDBaseT receiver", requirement: "required", reason: "SW-515-RX is the chart-listed switching receiver for SW-510-TX; RX-700 is the 100 m receiver and RX-500 is the shorter 35 m 4K option." },
+      { sku: "SW-515-RX", alternatives: ["RX-700", "RX-500"], chartListedOptions: ["TX-H2X-HDBT"], alternativeKeywords: { "RX-700": ["100 m", "100m", "long run"], "RX-500": ["35 m", "35m", "short run", "shorter run"] }, role: "Display-end HDBaseT receiver", requirement: "required", reason: "SW-515-RX is the chart-listed switching receiver for SW-510-TX; RX-700 is the 100 m receiver and RX-500 is the shorter 35 m 4K option; the chart also lists the legacy TX-H2X-HDBT card as a 70 m 4K option." },
     ],
     checks: [
       "SW-510-TX has HDMI, USB-C, DisplayPort and VGA inputs for legacy sources; 4K60 is 4:2:0 and HDBaseT carries USB 2.0.",
-      "The compatibility chart documents SW-515-RX and RX-700 for SW-510-TX with 100 m 4K support. RX-500 is documented for shorter 35 m 4K runs; confirm receiver choice, USB/control pass-through and distance.",
+      "The compatibility chart documents SW-515-RX and RX-700 for SW-510-TX with 100 m 4K support, plus the legacy 70 m TX-H2X-HDBT card option. RX-500 is documented for shorter 35 m 4K runs; confirm receiver choice, USB/control pass-through and distance.",
       "Confirm the required adapters for legacy sources and whether 4:2:0 output and USB 2.0 bandwidth are acceptable.",
     ],
   },
@@ -609,7 +616,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     title: "Long-run HDMI extension with EX extender sets",
     capability: "extension",
     summary:
-      "EX3-100-EARC is a 4K60 HDBaseT 3.0 extender set with eARC; EXF-300-H2, EX-70-H2 and EX-35-H2 cover other fiber and HDBaseT distance needs.",
+      "EX3-100-EARC is a 4K60 HDBaseT 3.0 extender set with eARC; EXF-300-H2 is a fiber extender set for runs up to 300 m, while EX-70-H2 and EX-35-H2 cover HDBaseT distance needs.",
     keywords: ["extender", "hdmi extender", "long run", "hdbaset extender", "ex3-100-earc", "exf-300-h2", "ex-70-h2", "ex-35-h2", "fiber extender", "earc"],
     products: [
       { sku: "EX3-100-EARC", alternatives: ["EXF-300-H2", "EX-70-H2", "EX-35-H2"], alternativeKeywords: { "EXF-300-H2": ["fiber", "fibre", "300 m", "300m"], "EX-70-H2": ["70 m", "70m", "70 m 4k"], "EX-35-H2": ["35 m", "35m", "short run"] }, role: "HDMI extender set", requirement: "required", reason: "A matched transmitter/receiver set that carries HDMI over HDBaseT 3.0 or fiber; EXF-300-H2 is the fiber or fibre extender for runs up to 300 m, EX-70-H2 is the 70 m 4K HDBaseT set, and EX-35-H2 is the 35 m short-run set. Confirm the exact model for distance, resolution and audio return." },

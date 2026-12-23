@@ -79,7 +79,7 @@ describe("room-brief save state", () => {
     const essential = render(<DiscoveryEssentialCapture questions={baseDiscoveryQuestions.filter(row => row.id === "opportunity")}
       answers={{}} notes={{}} onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()}
       onSave={vi.fn()} savePending onContinue={vi.fn()} onDetails={vi.fn()} />);
-    expect(screen.getByRole("button", { name: "Save room brief" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save answers" })).toBeDisabled();
     essential.unmount();
 
     render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})}

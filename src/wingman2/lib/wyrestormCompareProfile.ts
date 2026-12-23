@@ -9,11 +9,13 @@
 
 import type { CompareDecisionProfile, CompareSpecFacts } from "./competitorCompareDecision";
 import type { WyrestormProduct } from "./competitorMatchEngine";
-import { canonicalTransport } from "./competitorSpecRegistry";
+import { canonicalTransport } from "./competitorCanonicalTransport";
 import { resolveProductTechnicalData } from "./governedProductTechnicalData";
 import { deriveSystemRequirements } from "./systemDependencies";
 import { normaliseProductTechnology } from "./technologyNormalizer";
 import { buildAvProductSemanticProfile } from "./avProductSemanticProfiler";
+import { isAudioOnlyProductRecord } from "./compareAudioOnly";
+import { hasExplicitMultiviewEvidence, isAudioOnlyResolution } from "./compareSpecShared";
 
 type TechnicalPort = {
   count?: number;
@@ -621,9 +623,19 @@ export function buildWyrestormCompareProfile(product: WyrestormProduct): Compare
       ? semantic.canonicalRole
       : detectRole(product, blob, domain);
   const resolvedRole = governed.compare.role ?? fallbackRole;
+  const resolvedRoleLower = String(resolvedRole ?? "").trim().toLowerCase();
+  const skuPrefix = String(product.sku ?? "").trim().toUpperCase();
+  const directedExtenderRole =
+    /^point[\s-]+to[\s-]+point extension$/.test(resolvedRoleLower)
+      ? /^RX(?:\d+-|-)/.test(skuPrefix)
+        ? "receiver"
+        : /^TX(?:\d+-|-)/.test(skuPrefix)
+          ? "transmitter"
+          : resolvedRole
+      : resolvedRole;
   const role = domain === "DISTRIBUTION" && /splitter|distribution amplifier/i.test(String(resolvedRole ?? blob))
     ? "distribution amplifier"
-    : resolvedRole;
+    : directedExtenderRole;
   const io = structuredIo(product, blob, domain);
   const fallbackSpecs = buildSpecFacts(product, blob, io.inputCount, io.outputCount, domain);
   // Verification is an authority layer, not a destructive projection. The
@@ -639,6 +651,7 @@ export function buildWyrestormCompareProfile(product: WyrestormProduct): Compare
     ...fallbackFeatures,
     ...(governed.compare.features ?? {}),
   };
+  if (hasExplicitMultiviewEvidence(product)) features.explicitMultiview = true;
   const tier = governed.sourceTier;
   const fallbackTransports = [
     canonicalTransport(domain),
@@ -682,11 +695,17 @@ export function buildWyrestormCompareProfile(product: WyrestormProduct): Compare
     sourceUrl: governed.sourceUrl ?? technicalProfile(product)?.sourceQuality?.officialProductUrl,
   });
 
+  const audioOnly =
+    isAudioOnlyProductRecord(product) ||
+    isAudioOnlyResolution(governed.compare.maxResolution) ||
+    isAudioOnlyProductRecord({ name: product.name, title: product.title, summary: blob });
+
   return {
     sku: product.sku,
     title: product.name || product.title || product.sku,
     domain,
     role,
+    audioOnly: audioOnly || undefined,
     transport: technology.canonicalTransport || governed.compare.transport || fallbackTransports || canonicalTransport(domain),
     technology,
     inputCount:

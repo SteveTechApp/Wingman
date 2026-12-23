@@ -64,7 +64,8 @@ declared non-Dante baseline alternative, or keeps the preferred product when
 the role declares none, with no positive matched-hint claim.
 If no hint matches, the preferred product stays selected. An answer that
 contains only an alternative hint can establish its documented combination in
-ranking; incidental hint wording in a longer answer does not.
+ranking for the hinted alternative only; it does not boost another product in
+that combination. Incidental hint wording in a longer answer does not.
 Explicit processor requirements and output counts are eligibility checks: a
 general video-wall feature does not establish an LED processor, and a matrix's
 output count must meet the selected display range before it can be recommended.

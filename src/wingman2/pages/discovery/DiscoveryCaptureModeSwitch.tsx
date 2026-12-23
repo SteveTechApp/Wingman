@@ -11,15 +11,15 @@ export type DiscoveryCaptureMode = "room-builder" | "detailed" | null;
 const CAPTURE_MODES = [
   {
     id: "room-builder" as const,
-    label: "Room builder",
-    detail: "Develop the layout with the room summary alongside",
+    label: "Build the room",
+    detail: "Place devices in the room and check the layout",
     icon: LayoutGrid,
     testId: "discovery-room-builder-toggle",
   },
   {
     id: "detailed" as const,
-    label: "Detailed questions",
-    detail: "Work through requirements, site conditions, design and verification",
+    label: "All room questions",
+    detail: "Answer every question, including site and installation details",
     icon: ListChecks,
     testId: "discovery-detailed-toggle",
   },
@@ -35,7 +35,7 @@ export function DiscoveryCaptureModeSwitch({
 }) {
   const id = useId();
   return (
-    <div className="wm-capture-mode" role="group" aria-label="Room capture mode" data-capture-mode={active ?? "none"}>
+    <div className="wm-capture-mode" role="group" aria-label="How to build the room" data-capture-mode={active ?? "none"}>
       {CAPTURE_MODES.map((mode) => {
         const Icon = mode.icon;
         const detailId = `${id}-${mode.id}-detail`;

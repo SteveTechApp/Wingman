@@ -52,7 +52,10 @@ function boundedScore(candidate: CompetitorMatchCandidate | null | undefined): n
 }
 
 function sourceModeFor(response: CompetitorMatchResponse): CompetitorResearchSourceMode {
-  if (response.competitor_lookup_mode === "stored-intelligence") {
+  if (
+    response.competitor_lookup_mode === "stored-intelligence" ||
+    response.competitor_lookup_mode === "decision-ledger-approved"
+  ) {
     return "stored-intelligence";
   }
   if (response.competitor_lookup_mode === "live") {

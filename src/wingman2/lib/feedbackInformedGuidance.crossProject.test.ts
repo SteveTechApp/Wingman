@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../data/projectStore", () => ({
+vi.mock("../features/projects", () => ({
   readProjectStore: vi.fn(() => ({
     projects: [
       {

@@ -9,9 +9,10 @@ import type { RigorousMatch } from "./rigorousCompare";
 import type { CompetitorMatchDecision } from "./competitorMatchDecisionLedger";
 
 /**
- * Pins the live engineSnapshot -> verdict pipeline in isolation. Historical
- * decisions remain audit evidence and must never promote, insert or suppress
- * candidates produced from current product data.
+ * Pins the engineSnapshot -> approved decision -> verdict pipeline in
+ * isolation: approved targets are promoted (including a SKU the engine never
+ * surfaced), approved no-suitable-match decisions suppress candidates, and
+ * pending-review rows stay as evidence only.
  */
 
 const ACTIVE_SKUS = ["MX-0402-MST-V2", "NHD-500-TX", "SP-0104-H2"];
@@ -172,7 +173,7 @@ describe("resolveCompareVerdictCandidates", () => {
     ]);
   });
 
-  it("does not let an approved historical decision replace the current engine lead", () => {
+  it("promotes the approved decision target to the lead with its verdict and evidence", () => {
     const result = run(
       [
         makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
@@ -185,12 +186,18 @@ describe("resolveCompareVerdictCandidates", () => {
     );
 
     const lead = result.viable[0];
-    expect(lead.product.sku).toBe("MX-0402-MST-V2");
+    expect(lead.product.sku).toBe("NHD-500-TX");
     expect(lead.verdict).toBe("GOOD MATCH");
-    expect(lead.score).toBe(80);
+    expect(lead.score).toBeGreaterThanOrEqual(100);
+    expect(lead.outcomeLabel).toBe("Confirmed equivalent");
+    expect(lead.matched).toContain("switches multiple sources");
+    expect(
+      result.viable.filter((candidate) => candidate.product.sku === "NHD-500-TX"),
+    ).toHaveLength(1);
+    expect(result.heuristicLead?.product.sku).toBe("MX-0402-MST-V2");
   });
 
-  it("does not insert a historical decision SKU the current engine did not surface", () => {
+  it("promotes an approved target the current engine did not surface", () => {
     const result = run(
       [makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80)],
       baseDecision({
@@ -199,10 +206,25 @@ describe("resolveCompareVerdictCandidates", () => {
       }),
     );
 
-    expect(result.viable.map((candidate) => candidate.product.sku)).toEqual(["MX-0402-MST-V2"]);
+    expect(result.viable[0].product.sku).toBe("SP-0104-H2");
+    expect(result.viable[0].verdict).toBe("PARTIAL MATCH");
+    expect(result.viable[0].outcomeLabel).toBe("Approved closest technical match");
   });
 
-  it("does not let a historical no-suitable-match suppress current candidates", () => {
+  it("fails closed when an approved target cannot be resolved", () => {
+    const result = run(
+      [makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80)],
+      baseDecision({
+        wyrestormSku: "MISSING-SKU",
+        decisionType: "closest-technical-match",
+      }),
+    );
+
+    expect(result.viable).toEqual([]);
+    expect(result.nearMatches).toEqual([]);
+  });
+
+  it("suppresses every automated candidate on an approved no-suitable-match", () => {
     const result = run(
       [
         makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
@@ -211,11 +233,59 @@ describe("resolveCompareVerdictCandidates", () => {
       baseDecision({ decisionType: "no-suitable-match", wyrestormSku: null }),
     );
 
-    expect(result.viable.map((candidate) => candidate.product.sku)).toEqual([
+    expect(result.viable).toEqual([]);
+    expect(result.nearMatches).toEqual([]);
+    expect(result.heuristicLead?.product.sku).toBe("MX-0402-MST-V2");
+  });
+
+  it("ignores pending-review decisions until they are approved", () => {
+    const result = run(
+      [
+        makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
+        makeMatch("NHD-500-TX", "PARTIAL MATCH", 60),
+      ],
+      baseDecision({
+        reviewStatus: "pending-review",
+        wyrestormSku: "NHD-500-TX",
+        decisionType: "confirmed-equivalent",
+      }),
+    );
+
+    expect(result.viable[0].product.sku).toBe("MX-0402-MST-V2");
+
+    const noMatch = run(
+      [
+        makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
+        makeMatch("NHD-500-TX", "PARTIAL MATCH", 60),
+      ],
+      baseDecision({
+        reviewStatus: "pending-review",
+        decisionType: "no-suitable-match",
+        wyrestormSku: null,
+      }),
+    );
+
+    expect(noMatch.viable.map((candidate) => candidate.product.sku)).toEqual([
       "MX-0402-MST-V2",
       "NHD-500-TX",
     ]);
-    expect(result.heuristicLead?.product.sku).toBe("MX-0402-MST-V2");
+  });
+
+  it("ignores an invalid row that is both approved and review-required", () => {
+    const result = run(
+      [
+        makeMatch("MX-0402-MST-V2", "GOOD MATCH", 80),
+        makeMatch("NHD-500-TX", "PARTIAL MATCH", 60),
+      ],
+      baseDecision({
+        reviewStatus: "approved",
+        decisionType: "review-required",
+        wyrestormSku: "NHD-500-TX",
+      }),
+    );
+
+    expect(result.viable[0].product.sku).toBe("MX-0402-MST-V2");
+    expect(result.viable[0].outcomeLabel).not.toMatch(/^Approved/);
   });
 
   it("excludes NO MATCH candidates from viable but keeps the raw engine lead", () => {

@@ -5,11 +5,12 @@ import { getWingmanSession, postWingmanJson, type WingmanWorkspaceSession } from
 import { PRODUCT_LIFECYCLES, displayLifecycle, emptyProduct, isArchivedProduct, productIntelligenceRepository, type AdminLifecycle, type ProductIntelligenceRecord, type ProductPort } from "../data/productIntelligenceRepository";
 import { downloadBlob } from "../lib/downloadBlob";
 import { LiveResearchReviewQueue } from "../components/data/LiveResearchReviewQueue";
+import { CompetitorDecisionReviewQueue } from "../components/data/CompetitorDecisionReviewQueue";
 import { GovernedProfileBrowser } from "../components/data/GovernedProfileBrowser";
 import { ManufacturerRefresh } from "../components/data/ManufacturerRefresh";
 import AnalyticsDashboardPage from "./AnalyticsDashboardPage";
 
-const TABS = ["Governed Profiles", "WyreStorm Products", "Competitor Products", "Live Research", "Import / Export"] as const;
+const TABS = ["Governed Profiles", "WyreStorm Products", "Competitor Products", "Live Research", "Compare Decisions", "Import / Export"] as const;
 type Tab = typeof TABS[number];
 export const isImportExportTab = (tab: Tab): boolean => tab === "Import / Export";
 const isAdminSession = (session: WingmanWorkspaceSession | null) =>
@@ -32,7 +33,7 @@ function DataManagerContent() {
   const [editing, setEditing] = useState<ProductIntelligenceRecord | null>(null); const [loading, setLoading] = useState(true); const [message, setMessage] = useState("");
   const admin = isAdminSession(session);
   const isProductTab = tab === "WyreStorm Products" || tab === "Competitor Products";
-  const needsRecords = tab !== "Governed Profiles";
+  const needsRecords = tab !== "Governed Profiles" && tab !== "Compare Decisions";
   const vendorType = tab === "Competitor Products" ? "competitor" : "wyrestorm";
 
   useEffect(() => { getWingmanSession().then((value) => setSession(value.session || null)).catch(() => setSession(null)).finally(() => setSessionReady(true)); }, []);
@@ -89,7 +90,11 @@ function DataManagerContent() {
       </section>
       <section className="wm-data-table-card wm-section-card"><header><div><h2>{visible.length} records</h2></div><button type="button" onClick={() => setSort(sort === "sku" ? "updatedAt" : "sku")}><ArrowUpDown /> Sort by {sort === "sku" ? "last edited" : "SKU"}</button></header>
         <PagedItems items={visible} pageSize={12} resetKey={JSON.stringify([vendorType, query, manufacturer, family, category, status, errorsOnly, sort])}>{(pageItems) => (<div className="wm-data-table-scroll"><table><thead><tr><th>Product</th><th>Classification</th><th>Lifecycle</th><th>Last edited</th><th>Actions</th></tr></thead><tbody>{pageItems.map((record) => { const blocked = isArchivedProduct(record); return <tr key={`${record.vendorType}-${record.brand}-${record.sku}`}><td><strong>{record.sku}</strong><span>{record.name}</span><small>{record.brand}</small></td><td>{record.family}<small>{record.category}</small></td><td><span className={`wm-status ${blocked ? "is-validate" : "is-confirmed"}`}>{displayLifecycle(record)}</span></td><td>{record.updatedAt ? new Date(record.updatedAt).toLocaleDateString() : "—"}<small>{record.reviewedBy || "System import"}</small></td><td><div className="wm-data-row-actions"><button type="button" onClick={() => setEditing(structuredClone(record))} aria-label="Edit product" title="Edit"><Pencil /></button><button type="button" onClick={() => setEditing({ ...structuredClone(record), id: undefined, sku: `${record.sku}-COPY`, lifecycle: "draft" })}><Copy /><span className="wm-sr-only">Duplicate</span></button>{blocked ? <button type="button" onClick={() => void lifecycle(record, "review")}><RefreshCcw /> Restore</button> : <button type="button" onClick={() => void lifecycle(record, "do-not-use")}><Archive /><span className="wm-sr-only">Archive</span></button>}</div></td></tr>; })}</tbody></table></div>)}</PagedItems>{loading ? <p>Loading records…</p> : null}</section>
-    </> : tab === "Live Research" ? (
+    </> : tab === "Compare Decisions" ? (
+      <CompetitorDecisionReviewQueue
+        reviewerDefault={session?.user?.email || session?.user?.name || "ADMIN"}
+      />
+    ) : tab === "Live Research" ? (
       <LiveResearchReviewQueue
         existingRecords={records.filter((record) => record.vendorType === "competitor")}
         reviewer={session?.user?.email || session?.user?.name || "ADMIN"}

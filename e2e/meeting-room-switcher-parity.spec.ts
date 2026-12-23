@@ -54,14 +54,14 @@ async function submitRoom(page: Page, answers: DiscoveryAnswers, mode: "guided" 
   const toggle = page.getByTestId(simplified ? "ui-mode-focused" : "ui-mode-expert");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   if (simplified) {
-    const essentialReview = page.getByRole("button", { name: "Review", exact: true });
-    const purposeHandoff = page.getByRole("button", { name: "See recommended setup", exact: true });
+    const essentialReview = page.getByRole("button", { name: "Check answers", exact: true });
+    const purposeHandoff = page.getByRole("button", { name: "See recommended products", exact: true });
     await expect(essentialReview.or(purposeHandoff).first()).toBeVisible();
     if (await purposeHandoff.isVisible()) {
       await purposeHandoff.click();
     } else {
       await essentialReview.click();
-      await page.getByRole("button", { name: "See room recommendations", exact: true }).click();
+      await page.getByRole("button", { name: "See recommended products", exact: true }).click();
     }
   } else {
     await page.getByRole("button", { name: /Review & validation/ }).click();

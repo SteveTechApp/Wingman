@@ -12,9 +12,9 @@ describe("Compare route modes", () => {
     expect(screen.getByText("Advanced competitor comparison")).toBeInTheDocument();
   });
 
-  it("opens objection guidance from the router URL", () => {
+  it("opens objection guidance from the router URL", async () => {
     render(<MemoryRouter initialEntries={["/wingman/compare?mode=battle-cards"]}><ComparePageNew /></MemoryRouter>);
-    expect(screen.getByText("Competitor objection guidance")).toBeInTheDocument();
+    expect(await screen.findByText("Competitor objection guidance")).toBeInTheDocument();
     expect(screen.queryByText("Advanced competitor comparison")).toBeNull();
   });
 });

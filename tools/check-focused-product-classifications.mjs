@@ -8,6 +8,8 @@ const expectations = [
   ["data/wingman-canonical-product-store.json", "SW-0204-VW", /video wall processor/i],
   ["data/wingman-canonical-product-store.json", "SW-0206-VW", /video wall processor/i],
   ["data/wingman-canonical-product-store.json", "NHD-128-NDI-TRX", /av-over-ip|ndi bridge|networkhd/i],
+  ["data/wingman-canonical-product-store.json", "EX-100-KVM-H2", /extender kit/i],
+  ["public/product-intelligence-summary.json", "EX-100-KVM-H2", /extender kit/i],
   ["public/product-call-card-products.json", "EXP-MX-0402-H2", /matrix/i],
   ["data/wingman-canonical-product-store.json", "EXP-SP-0102-8K", /splitter|distribution|signal management/i],
   ["public/product-call-card-products.json", "EXP-SP-0102-8K", /splitter|distribution|signal management/i],

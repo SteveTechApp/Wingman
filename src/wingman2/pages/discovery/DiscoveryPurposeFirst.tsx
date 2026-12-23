@@ -1,39 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines } from "../../lib/discoveryDisplayRoles";
-import { purposeFirstRooms, type PurposeFirstRoom } from "../../lib/discoveryPurposeFirst";
+import type { PurposeFirstRoom } from "../../lib/discoveryPurposeFirst";
 import { listedDiscoverySourceCount } from "../../lib/discoverySourceCount";
 import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { applyExactQuantity, reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
 
-export function DiscoveryPurposeEntry({ onChoose, onBrowse }: {
-  onChoose: (room: PurposeFirstRoom) => void;
-  onBrowse: () => void;
-}) {
-  return <section className="wm-room-wizard wm-brief-question" aria-labelledby="purpose-first-entry">
-    <h1 id="purpose-first-entry" className="wm-ui-title text-2xl font-bold">What should people be able to do in this room?</h1>
-    <div className="wm-room-wizard-options">
-      {purposeFirstRooms.map(room => <button key={room.environment} type="button" className="wm-room-wizard-option" onClick={() => onChoose(room)}>
-        <strong>{room.action}</strong>
-        <small className="wm-ui-copy block">{room.description}</small>
-      </button>)}
-    </div>
-    <button type="button" className="wm-ui-button wm-ui-button-secondary justify-self-start" data-testid="discovery-browse-other-rooms" onClick={onBrowse}>Browse other rooms</button>
-  </section>;
-}
-
 const callHosts = [
-  ["Their own laptop", ["byom-user-laptop"]],
-  ["A dedicated room computer", ["room-pc-conferencing"]],
-  ["Both", ["byom-user-laptop", "room-pc-conferencing"]],
-  ["Screen sharing only", []],
-  ["I’ll check", ["unknown-uc"]],
+  ["A visitor's laptop", ["byom-user-laptop"]],
+  ["A room computer", ["room-pc-conferencing"]],
+  ["A laptop and a room computer", ["byom-user-laptop", "room-pc-conferencing"]],
+  ["Screen sharing only, no calls", []],
+  ["Not sure yet", ["unknown-uc"]],
 ] as const;
 
 const sourceBands = [[1, "one-source"], [4, "two-four-sources"], [8, "five-eight-sources"], [256, "nine-plus-sources"]] as const;
 const retainedField = "site-existing-av-audio";
-const knownNone = "No existing AV to retain";
+const knownNone = "No existing AV to keep";
 
 function values(answers: DiscoveryAnswers, id: string): string[] {
   return [answers[id]].flat().filter((value): value is string => Boolean(value));
@@ -72,7 +56,7 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
     { id: "routing", title: "Should areas show different things at the same time?", reading: routingQuestion?.options.filter(option => routing.includes(option.value) && !option.value.startsWith("unknown-")).map(option => option.label).join(" · ") || "To confirm" },
     { id: "sources", title: "How many feeds can the bar choose from?", reading: sourceReading ? String(sourceReading) : "To confirm" },
   ] : [
-    { id: "calls", title: "How will people run video calls?", reading: call?.[0] === "I’ll check" ? "To confirm" : call?.[0] || host.map(value => questionFor("uc-platform")?.options.find(option => option.value === value)?.label ?? value).join(" · ") || "To confirm" },
+    { id: "calls", title: "How will people run video calls?", reading: call?.[0] === "Not sure yet" ? "Not sure yet" : call?.[0] || host.map(value => questionFor("uc-platform")?.options.find(option => option.value === value)?.label ?? value).join(" · ") || "To confirm" },
     { id: "screens", title: "How many screens will the room use?", reading: questionFor("primary-display")?.options.find(option => option.value === answers["primary-display"] && !option.value.startsWith("unknown-"))?.label || "To confirm" },
     { id: "retained", title: "Is there AV equipment the customer wants to keep?", reading: String(answers[retainedField] || "To confirm") },
   ];
@@ -130,10 +114,10 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
     className="wm-room-wizard-option" aria-pressed={selected} onClick={action}><strong>{label}</strong></button>;
 
   return <section className="wm-room-wizard wm-brief-question" aria-labelledby="purpose-first-question">
-    <p className="wm-room-wizard-eyebrow">{room.name} · {reviewing ? "Review" : "Describe the room"}</p>
-    <h1 id="purpose-first-question" className="wm-ui-title text-2xl font-bold" ref={heading} tabIndex={-1}>{reviewing ? "Review the room" : active.title}</h1>
+    <p className="wm-room-wizard-eyebrow">{room.name} · {reviewing ? "Check answers" : "Describe the room"}</p>
+    <h1 id="purpose-first-question" className="wm-ui-title text-2xl font-bold" ref={heading} tabIndex={-1}>{reviewing ? "Check your answers" : active.title}</h1>
     {reviewing ? <>
-      <p className="wm-ui-copy">Open answers carry through to the draft for confirmation.</p>
+      <p className="wm-ui-copy">Anything still open is marked for you to confirm.</p>
       <ul className="wm-guided-summary-list">
         {steps.filter(item => item.id !== "quantities").map(item => <li key={item.id} className="wm-guided-summary-row">
           <strong>{item.title}</strong><span>{item.reading}</span>
@@ -144,8 +128,8 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
         </li>)}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={onReview}>See recommended setup</button>
-        <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={onDetails}>Open full room questions</button>
+        <button type="button" className="wm-ui-button wm-ui-button-primary" onClick={onReview}>See recommended products</button>
+        <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={onDetails}>See all room questions</button>
       </div>
     </> : <>
       {active.id === "calls" && <>
@@ -153,10 +137,10 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
         <div className="wm-room-wizard-options">{callHosts.map(([label, hosts]) => option(label, call?.[0] === label, () => chooseCall(hosts)))}</div>
       </>}
       {active.id === "screens" && <>
-        <p className="wm-ui-copy">For projectors or additional screens, use the full room questions.</p>
+        <p className="wm-ui-copy">Choose how many screens share the main picture. For projectors or extra screens, use all room questions.</p>
         <div className="wm-room-wizard-options">
           {[
-            ["One shared screen", "single-large-flat-panel"], ["Two shared screens", "dual-large-flat-panels"], ["I’ll check", "unknown-primary-display"],
+            ["One shared screen", "single-large-flat-panel"], ["Two shared screens", "dual-large-flat-panels"], ["Not sure yet", "unknown-primary-display"],
           ].map(([label, value]) => option(label, answers["primary-display"] === value, () => chooseScreens(value)))}
         </div>
       </>}
@@ -165,19 +149,19 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
         const value = String(new FormData(event.currentTarget).get(retainedField) ?? "").trim();
         choose(retainedField, value);
       }}>
-        <label>Equipment to keep
-          <input className="wm-ui-input" name={retainedField} defaultValue={String(answers[retainedField] ?? "")} placeholder="Existing display, speakers or room computer…" />
+        <label>Equipment to keep (optional)
+          <input className="wm-ui-input" name={retainedField} defaultValue={String(answers[retainedField] ?? "")} placeholder="Existing screen, speakers or room computer…" />
         </label>
         <div className="flex flex-wrap gap-2">
           <button type="submit" className="wm-ui-button wm-ui-button-primary">Continue</button>
-          <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => choose(retainedField, knownNone)}>Use new equipment</button>
-          <button type="button" className="wm-guided-chip" onClick={() => choose(retainedField, "")}>I’ll check</button>
+          <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => choose(retainedField, knownNone)}>No existing AV to keep</button>
+          <button type="button" className="wm-guided-chip" onClick={() => choose(retainedField, "")}>Not sure yet</button>
         </div>
       </form>}
       {active.id === "roles" && <>
         <p className="wm-ui-copy">Choose all that apply. We’ll ask how many of each next.</p>
         <div className="wm-room-wizard-options">
-          {roleQuestion?.options.map(item => option(item.value === "unknown-display-roles" ? "I’ll check" : item.label, roles.includes(item.value),
+          {roleQuestion?.options.map(item => option(item.value === "unknown-display-roles" ? "Not sure yet" : item.label, roles.includes(item.value),
             () => onChange(DISPLAY_ROLES_QUESTION, previous => updateOperationalAnswer(previous, roleQuestion, item.value))))}
         </div>
         <button type="button" className="wm-ui-button wm-ui-button-primary justify-self-start" onClick={() => {
@@ -194,7 +178,7 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
         <p className="wm-ui-copy">For example, one area could show a different match while the menu stays up.</p>
         <div className="wm-room-wizard-options">
           {[
-            ["Show the same programme everywhere", "same-content-all-displays"], ["Choose separately by area or screen", "independent-routing-per-display"], ["I’ll check", "unknown-display-behaviour"],
+            ["Show the same programme everywhere", "same-content-all-displays"], ["Choose separately by area or screen", "independent-routing-per-display"], ["Not sure yet", "unknown-display-behaviour"],
           ].map(([label, value]) => option(label, routing.includes(value), () => choose("display-behaviour", value.startsWith("unknown-") ? [value] :
             [...routing.filter(item => !["same-content-all-displays", "independent-routing-per-display", "unknown-display-behaviour"].includes(item)), value])))}
         </div>
@@ -213,14 +197,14 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
         }}>
           <p className="wm-ui-copy">Count each sports receiver and each separate menu or promotions player once. Leave blank if you’ll check.</p>
           <label>Available feeds<input className="wm-ui-input" name="feeds" type="number" min="1" max="256" step="1" defaultValue={sourceCount} /></label>
-          <button type="submit" className="wm-ui-button wm-ui-button-primary justify-self-start">Review room</button>
+          <button type="submit" className="wm-ui-button wm-ui-button-primary justify-self-start">Check answers</button>
         </form>)}
       <div className="flex flex-wrap gap-2">
         {(index > 0 || returnToReview) && <button type="button" className="wm-guided-chip" onClick={() => {
           if (returnToReview) setReturnToReview(false);
           setStep(returnToReview ? "review" : steps[index - 1].id);
-        }}>{returnToReview ? "Back to review" : "Back"}</button>}
-        <button type="button" className="wm-guided-chip" onClick={onDetails}>Open full room questions</button>
+        }}>{returnToReview ? "Back to answers" : "Back"}</button>}
+        <button type="button" className="wm-guided-chip" onClick={onDetails}>See all room questions</button>
       </div>
     </>}
   </section>;
