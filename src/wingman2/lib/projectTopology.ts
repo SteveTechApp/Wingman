@@ -401,6 +401,8 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
       toUnit: normaliseUnit(row.toUnit),
       generatedByDiscovery: typeof row.generatedByDiscovery === "boolean" ? row.generatedByDiscovery : undefined,
       fromPort: cleanText(row.fromPort) || undefined,
+      ...(Array.isArray(row.fromInputPortIds) && list(row.fromInputPortIds).length
+        ? { fromInputPortIds: list(row.fromInputPortIds) } : {}),
       toPort: cleanText(row.toPort) || undefined,
       services,
       transport: TRANSPORT_TYPES.has(transportValue) ? transportValue : "unknown",

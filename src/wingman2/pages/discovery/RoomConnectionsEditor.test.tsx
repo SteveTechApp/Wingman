@@ -80,13 +80,25 @@ describe("room builder connections", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Isolation source" }), { target: { value: "Laptop" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Isolation destination" }), { target: { value: "Display" } });
     selectServices(screen.getByRole("listbox", { name: "Prohibited services" }) as HTMLSelectElement, ["video"]);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Partition closed" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Must be isolated in" })).getByRole("checkbox", { name: "Partition closed" }));
     fireEvent.click(screen.getByRole("button", { name: "Add isolation rule" }));
 
     expect(JSON.parse(screen.getByTestId("topology").textContent!)).toMatchObject({
       operatingModes: [{ id: mode.id, name: "Partition closed", partitionState: "closed" }],
       signalExclusions: [{ fromDeviceId: "Laptop", toDeviceId: "Display", services: ["video"], operatingModeIds: [mode.id] }],
     });
+  });
+
+  it("can restrict a path that starts in every mode to the closed partition", () => {
+    render(<Room />);
+    for (const name of ["Partition open", "Partition closed"]) {
+      fireEvent.change(screen.getByRole("textbox", { name: "New operating mode name" }), { target: { value: name } });
+      fireEvent.click(screen.getByRole("button", { name: "Add operating mode" }));
+    }
+    const group = within(screen.getByRole("group", { name: "Required in" }));
+    fireEvent.click(group.getByRole("checkbox", { name: "Partition open" }));
+    expect(group.getByRole("checkbox", { name: "Partition open" })).not.toBeChecked();
+    expect(group.getByRole("checkbox", { name: "Partition closed" })).toBeChecked();
   });
 
   it("adds an open connection, edits its transport and removes routes with their equipment", () => {

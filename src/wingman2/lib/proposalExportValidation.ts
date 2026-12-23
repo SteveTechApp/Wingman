@@ -24,6 +24,7 @@ import {
 } from "./hdbtDisplayReceiver";
 import type { WallRequirements } from "./videowallOptions";
 import { buildNetworkHdChainAssurance, networkHdFamily } from "./productChainValidation";
+import { roomRouteReviewFor, roomRouteReviewIssues } from "./roomRouteReview";
 import { buildConnectionAssuranceItems, type ConnectionAssuranceItem } from "./recommendedConnectionValidation";
 import {
   normaliseProjectTopology,
@@ -238,11 +239,16 @@ function validateChainCompleteness(
 ): ExportValidationBlocker[] {
   const blockers: ExportValidationBlocker[] = [];
 
-  // Check for TX without RX
+  // Check for TX without RX. Standalone wireless presentation switchers carry
+  // a TX token but terminate on local displays, so they need no receiver.
+  const localWirelessSwitchers = new Set([
+    "SW-220-TX-W", "SW-620-TX-W", "SW-620L-TX-W", "SW-640L-TX-W", "SW-660-TX-W",
+  ]);
   const conventionalProducts = products.filter(p => !networkHdFamily(p.sku ?? ""));
-  const txProducts = conventionalProducts.filter((p) =>
-    p.sku?.toUpperCase().includes("-TX") || p.sku?.toUpperCase().includes("TX"),
-  );
+  const txProducts = conventionalProducts.filter((p) => {
+    const sku = p.sku?.toUpperCase() ?? "";
+    return (sku.includes("-TX") || sku.includes("TX")) && !localWirelessSwitchers.has(sku);
+  });
   const rxProducts = conventionalProducts.filter((p) =>
     p.sku?.toUpperCase().includes("-RX") || p.sku?.toUpperCase().includes("RX"),
   );
@@ -614,6 +620,7 @@ export function validateProposalExport({
   products,
   bomRows,
   topology,
+  routeReview,
   discoveryConversation,
   wallRequirements,
   displayRunMetres,
@@ -622,6 +629,7 @@ export function validateProposalExport({
   bomRows: SalesBomRow[];
   /** The saved room topology; connection and required-path checks normalise it. */
   topology?: unknown;
+  routeReview?: { templateId?: unknown; answers?: Record<string, unknown> };
   discoveryConversation?: DiscoveryConversationItem[];
   /** Saved wall design, when the proposal carries one. */
   wallRequirements?: WallRequirements | null;
@@ -633,7 +641,17 @@ export function validateProposalExport({
    */
   displayRunMetres?: number | null;
 }): ExportValidationResult {
+  const room = roomRouteReviewFor(routeReview?.templateId, routeReview?.answers);
+  const uc = [routeReview?.answers?.["uc-purpose"]].flat();
+  const conferencing = uc.includes("video-conferencing") || uc.includes("conferencing-recording")
+    || (!uc.some(Boolean) && (routeReview?.templateId === "corporate-huddle-apollo"
+      || routeReview?.templateId === "corporate-boardroom-networkhd500"));
+  const routeIssues = room ? roomRouteReviewIssues(topology, room, conferencing) : [];
   const allBlockers: ExportValidationBlocker[] = [
+    ...routeIssues.map((message, index): ExportValidationBlocker => ({
+      id: `room-route-review-${index}`, domain: "discovery", severity: "blocker", message,
+      fix: "Open room route review, enter the missing route details and record the verification evidence.",
+    })),
     ...validateChainCompleteness(products, bomRows),
     ...validateSignalRequirementPaths(topology),
     ...buildNetworkHdChainAssurance({ products, topology, wallRequirements }).map((item): ExportValidationBlocker => ({

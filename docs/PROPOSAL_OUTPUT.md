@@ -1355,3 +1355,20 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   The BOM CSV is the one output without the line: it is an equipment schedule a
   buyer imports, not a document anyone signs, and a comment row would break the
   parse it exists for.
+
+## Room route review
+
+Small meeting room and divisible boardroom proposals require verified routes before customer export.
+From the proposal’s open checks, **Review room routes** opens the saved room’s device and connection editor.
+Record the interfaces and cable segments, then open **Review room brief** to add the evidence references.
+Use **Save and return to proposal** to recheck the same project.
+For a template, **Open room builder** opens the same route review from the template's handoff topology with
+no project. **Save and return to proposal** writes the room routes and technical-check evidence back to the
+template and reopens its Proposal tab at the technical checks, so the template export gate reads what was
+verified.
+
+For a divisible boardroom, record the required presentation paths in both partition states. Specify which
+matrix inputs can reach each output in each state, which source can feed both halves when combined, and
+which cross-partition paths must stay isolated when divided. Conferencing adds USB routes to the active
+call host in combined mode and to each half’s host in independent mode. Each partition state has its own
+evidence reference. Changing routes, equipment, locations or the required paths reopens the affected checks.

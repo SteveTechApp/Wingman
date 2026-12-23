@@ -39,6 +39,13 @@ export function purposeFirstDiscoveryUrl(projectId: string): string {
   return `${routeCatalogByKey.discovery.path}?${new URLSearchParams({ resume: "project", roomFlow: "purpose", projectId })}`;
 }
 
+/** Proposal Builder URL a room route review returns to after saving the same project. */
+export function roomRouteReviewProposalUrl(projectId: string, roomFlow: string | null): string {
+  const params = new URLSearchParams({ projectId });
+  if (roomFlow === "purpose") params.set("roomFlow", "purpose");
+  return `${routeCatalogByKey.proposal.path}?${params}`;
+}
+
 export function discoveryDrawingsUrl(projectId?: string): string {
   const params = new URLSearchParams({ view: "drawings" });
   if (projectId) params.set("projectId", projectId);

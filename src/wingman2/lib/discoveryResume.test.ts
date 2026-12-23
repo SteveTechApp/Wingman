@@ -5,6 +5,7 @@ import {
   discoveryQuestionUrl,
   discoveryResumeInfo,
   discoveryResumeUrl,
+  roomRouteReviewProposalUrl,
 } from "./discoveryResume";
 
 const partialBrief: StoredDiscoveryBrief = {
@@ -75,5 +76,13 @@ describe("discoveryQuestionUrl", () => {
     // Discovery then reads this browser's own discovery snapshot, which is what
     // a link from outside a project record means.
     expect(discoveryQuestionUrl("scale")).toBe("/wingman/discovery?edit=scale");
+  });
+});
+
+describe("roomRouteReviewProposalUrl", () => {
+  it("returns to the same project's proposal and keeps the purpose flow", () => {
+    expect(roomRouteReviewProposalUrl("project-1", "purpose"))
+      .toBe("/wingman/proposal?projectId=project-1&roomFlow=purpose");
+    expect(roomRouteReviewProposalUrl("project-1", null)).toBe("/wingman/proposal?projectId=project-1");
   });
 });

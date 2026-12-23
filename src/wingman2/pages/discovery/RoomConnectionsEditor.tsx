@@ -1,5 +1,6 @@
 import { AV_COPPER_CATEGORIES, AV_VIDEO_TIMINGS, avCopperCategory, avVideoTiming } from "../../lib/avCableLimits";
 import { projectRouteCableCheck } from "../../lib/projectRouteCableCheck";
+import { isSignalRequirementEndpoint } from "../../lib/projectTopologyReview";
 import { useState, type ChangeEvent } from "react";
 import { RoomCableBoard } from "./RoomCableBoard";
 import {
@@ -58,12 +59,15 @@ function portOptions(device: ProjectDevice | undefined, direction: "input" | "ou
 
 function operatingModeSelect(label: string, selected: string[] | undefined, modes: ProjectOperatingMode[], onChange: (value: string[]) => void, emptyMeansAll = true) {
   if (!modes.length) return null;
-  const allModes = emptyMeansAll && !selected?.length;
+  const allIds = modes.map(mode => mode.id);
+  const activeIds = emptyMeansAll && !selected?.length ? allIds : (selected ?? []);
   return <fieldset className="wm-room-wizard-field-wide"><legend>{label}</legend>
-    <label><input type="checkbox" checked={emptyMeansAll ? allModes || selected?.length === modes.length : selected?.length === modes.length} onChange={(event) => onChange(event.target.checked ? (emptyMeansAll ? [] : modes.map((mode) => mode.id)) : [])} />Every operating mode</label>
-    {!allModes && modes.map((mode) => <label key={mode.id}><input type="checkbox" checked={allModes || Boolean(selected?.includes(mode.id))} onChange={(event) => onChange(event.target.checked
-      ? [...(selected ?? []), mode.id]
-      : (selected ?? []).filter((id) => id !== mode.id))} />{mode.name}</label>)}
+    {modes.map((mode) => <label key={mode.id}><input type="checkbox" checked={activeIds.includes(mode.id)}
+      disabled={emptyMeansAll && activeIds.length === 1 && activeIds.includes(mode.id)}
+      onChange={(event) => {
+        const next = event.target.checked ? [...activeIds, mode.id] : activeIds.filter(id => id !== mode.id);
+        onChange(emptyMeansAll && next.length === modes.length ? [] : next);
+      }} />{mode.name}</label>)}
   </fieldset>;
 }
 
@@ -94,12 +98,12 @@ export function RoomConnectionsEditor({ topology, onChange, showBoard = true }: 
   const exclusionToDevice = devices.find((device) => device.id === exclusionTo);
   const validRoute = from !== to && Boolean(routeFromDevice && routeToDevice);
   const validRequirement = requiredFrom !== requiredTo
-    && requirementFromDevice?.signalRole === "source"
-    && requirementToDevice?.signalRole === "destination"
+    && isSignalRequirementEndpoint(requirementFromDevice, "output", requiredServices)
+    && isSignalRequirementEndpoint(requirementToDevice, "input", requiredServices)
     && requiredServices.length > 0;
   const deviceOptions = devices.map((device) => <option key={device.id} value={device.id}>{device.name}</option>);
-  const sourceDevices = devices.filter((device) => device.signalRole === "source");
-  const destinationDevices = devices.filter((device) => device.signalRole === "destination");
+  const sourceDevices = devices.filter((device) => isSignalRequirementEndpoint(device, "output"));
+  const destinationDevices = devices.filter((device) => isSignalRequirementEndpoint(device, "input"));
   const sourceOptions = sourceDevices.map((device) => <option key={device.id} value={device.id}>{device.name}</option>);
   const destinationOptions = destinationDevices.map((device) => <option key={device.id} value={device.id}>{device.name}</option>);
   const currentRoleOption = (selectedId: string, device: ProjectDevice | undefined, eligibleIds: Set<string>, role: string) =>
@@ -282,6 +286,14 @@ export function RoomConnectionsEditor({ topology, onChange, showBoard = true }: 
           <label>Source output<select aria-label={`Source output ${connection.id}`} value={connection.fromPort ?? ""} onChange={(event) => onChange(updateConnection(topology, connection.id, { fromPort: event.target.value || undefined }))}>
             <option value="">Not selected / to confirm</option>{sourcePorts.map((port) => <option key={port.id} value={port.id}>{port.name}{port.connector ? ` · ${port.connector}` : ""}</option>)}
           </select></label>
+          {source?.signalRole === "processor" && operatingModes.length > 0 && <label>Processor inputs routed to this output
+            <select multiple value={connection.fromInputPortIds ?? []} onChange={(event) => onChange(updateConnection(topology, connection.id, {
+              fromInputPortIds: Array.from(event.target.selectedOptions, (option) => option.value),
+            }))}>
+              {portOptions(source, "input").map((port) => <option key={port.id} value={port.id}>{port.name}</option>)}
+            </select>
+            <small>Leave blank if any input can reach this output. Use separate route segments for different operating modes.</small>
+          </label>}
           <label>Receiving input<select aria-label={`Receiving input ${connection.id}`} value={connection.toPort ?? ""} onChange={(event) => onChange(updateConnection(topology, connection.id, { toPort: event.target.value || undefined }))}>
             <option value="">Not selected / to confirm</option>{destinationPorts.map((port) => <option key={port.id} value={port.id}>{port.name}{port.connector ? ` · ${port.connector}` : ""}</option>)}
           </select></label>

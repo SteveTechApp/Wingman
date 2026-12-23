@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import index from "../../public/product-intelligence-summary.json";
 
@@ -8,14 +8,22 @@ import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
 import { GuidedDashboard } from "@/wingman2/components/GuidedDashboard";
 import { OpportunitiesPage } from "@/wingman2/pages/OpportunitiesPage";
 import { ProposalPage } from "@/wingman2/pages/ProposalPage";
+import { TemplateReviewPage } from "@/wingman2/pages/TemplateReviewPage";
 import { RecommendationsPage } from "@/wingman2/pages/RecommendationsPage";
 import { UiModeProvider } from "@/wingman2/data/uiMode";
+import { roomTemplates } from "@/wingman2/lib/roomTemplates";
+import { buildTemplateProject } from "@/wingman2/lib/templateReviewProposal";
 
 vi.mock("@/wingman2/lib/productIntelligenceIndexCache", () => ({
   loadProductIntelligenceIndex: vi.fn().mockResolvedValue(index),
   loadProductIntelligenceSummary: vi.fn().mockResolvedValue(index),
   loadProductIntelligenceDetailRecords: vi.fn().mockResolvedValue(index),
 }));
+
+function AddressProbe() {
+  const location = useLocation();
+  return <output data-testid="address">{`${location.pathname}${location.search}`}</output>;
+}
 
 function buildHospitalityDiscoveryStore(): ProjectStoreSnapshot {
   const timestamp = new Date().toISOString();
@@ -120,10 +128,70 @@ function buildHospitalityDiscoveryStore(): ProjectStoreSnapshot {
 }
 
 describe("Discovery rendered workflow handoff", () => {
+  it("opens the saved divisible boardroom route editor and returns to its proposal", async () => {
+    window.localStorage.clear();
+    const template = roomTemplates.find(item => item.id === "corporate-boardroom-networkhd500")!;
+    const project = buildTemplateProject(template, template.bom);
+    if (project.discoveryBrief) {
+      project.discoveryBrief.discoveryAnswers = { market: "corporate", environment: "divisible", opportunity: "meeting-room" };
+    }
+    const store = buildHospitalityDiscoveryStore();
+    writeProjectStore({ ...store, projects: [...store.projects, project] });
+    render(<UiModeProvider><MemoryRouter initialEntries={[`/wingman/proposal?projectId=${project.id}`]}>
+      <Routes>
+        <Route path="/wingman/proposal" element={<ProposalPage />} />
+        <Route path="/wingman/discovery" element={<DiscoveryPage roomBuilder />} />
+      </Routes>
+    </MemoryRouter></UiModeProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Review open checks" }));
+    fireEvent.click(screen.getByRole("link", { name: "Review room routes" }));
+    expect(screen.queryByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeNull();
+    expect(screen.getByTestId("discovery-room-wizard").getAttribute("data-room-wizard-stage")).toBe("equipment");
+    expect(screen.getByRole("combobox", { name: "Partition state partition-open" })).toHaveValue("open");
+    expect(screen.getByRole("combobox", { name: "Partition state partition-closed" })).toHaveValue("closed");
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and return to proposal" }));
+    await screen.findByRole("button", { name: "Review open checks" });
+    const saved = readProjectStore().projects.find(item => item.id === project.id);
+    expect(saved?.discoveryBrief?.roomModel?.sourceTemplateId).toBe(template.id);
+    expect(saved?.discoveryBrief?.topology?.signalExclusions).toHaveLength(8);
+    expect(saved?.resumeTo).toBe(project.resumeTo);
+  });
+
   beforeEach(() => {
     window.localStorage.clear();
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
     window.sessionStorage.clear();
+  });
+
+  it.each([
+    { templateId: "corporate-boardroom-networkhd500", partitions: { "partition-open": "open", "partition-closed": "closed" } as Record<string, string> },
+    { templateId: "corporate-huddle-apollo", partitions: {} as Record<string, string> },
+  ])("opens the template handoff route review editor for $templateId with ?routeReview=1 and no project", ({ templateId, partitions }) => {
+    const template = roomTemplates.find(item => item.id === templateId)!;
+    writeProjectStore(buildHospitalityDiscoveryStore());
+    render(<UiModeProvider>
+      <div className="wingman-workspace" />
+      <MemoryRouter initialEntries={[`/wingman/templates/${template.id}`]}>
+        <Routes>
+          <Route path="/wingman/templates/:templateId" element={<TemplateReviewPage />} />
+          <Route path="/wingman/discovery" element={<><DiscoveryPage roomBuilder /><AddressProbe /></>} />
+        </Routes>
+      </MemoryRouter>
+    </UiModeProvider>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open room builder" }));
+
+    expect(screen.getByTestId("address").textContent).toBe("/wingman/discovery?routeReview=1");
+    expect(screen.queryByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeNull();
+    expect(screen.getByTestId("discovery-room-wizard").getAttribute("data-room-wizard-stage")).toBe("equipment");
+    expect(screen.getByText(`Pre-populated from template: ${template.name}`)).toBeVisible();
+    for (const [id, state] of Object.entries(partitions)) {
+      expect(screen.getByRole("combobox", { name: `Partition state ${id}` })).toHaveValue(state);
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    expect(screen.getByRole("button", { name: "Save and return to proposal" })).toBeVisible();
+    expect(screen.queryByTestId("discovery-save-brief")).toBeNull();
   });
 
   it("keeps the customer's exact wording with the relevant Expert design question", async () => {

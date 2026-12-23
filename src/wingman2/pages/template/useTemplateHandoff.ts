@@ -43,9 +43,10 @@ export function useTemplateHandoff({
       navigate(routeCatalogByKey.videowall.path);
       return;
     }
-    writeDiscoveryHandoff(templateRoomBuilderHandoff(template, selectedRows));
+    const handoff = templateRoomBuilderHandoff(template, selectedRows);
+    writeDiscoveryHandoff(handoff);
     setMode("unguided");
-    navigate(routeCatalogByKey.discovery.path);
+    navigate(`${routeCatalogByKey.discovery.path}${handoff.routeReviewTemplateId ? "?routeReview=1" : ""}`);
   }, [template, selectedRows, setMode, navigate, wallHandoff, projects]);
 
   useEffect(() => {

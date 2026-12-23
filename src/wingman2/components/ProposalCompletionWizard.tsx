@@ -498,6 +498,10 @@ function ProposalCompletionWizardContent({
       products: selectedProducts,
       bomRows,
       topology: project.discoveryBrief?.topology,
+      routeReview: {
+        templateId: project.discoveryBrief?.roomModel?.sourceTemplateId,
+        answers: project.discoveryBrief?.discoveryAnswers,
+      },
       discoveryConversation: project.discoveryBrief?.discoveryConversation,
       wallRequirements,
       // The run this room's survey recorded: a display receiver quoted on a span
@@ -510,6 +514,7 @@ function ProposalCompletionWizardContent({
     [
       bomRows,
       project.discoveryBrief?.topology,
+      project.discoveryBrief?.discoveryAnswers,
       project.discoveryBrief?.discoveryConversation,
       selectedProducts,
       wallRequirements,
@@ -941,7 +946,7 @@ function ProposalCompletionWizardContent({
     setFeedbackMessage("Thanks - this helps improve future recommendations.");
   }
 
-  return <ProposalCompletionWizardView view={{ activeStep, bomRows, customerOutputBlocked, dependencyScopeFixes, discovery, displayRunFix, draft, exportCsv, exportDiscoveryBrief, exportDocx, exportHtml, exportMessage, exportPdf, exportValidation, feedbackMessage, feedbackRating, finalReadinessScore, installation, profile, project, proposal, readiness, recallProposal, requirementRows, salesReadiness, setActiveStep, setDraft, setExportMessage, setShowValidationDetails, showValidationDetails, steps, submitForApproval, submitRecommendationFeedback, topologySurvey, typeConfig, updateDraft, wallRequirements, wallSurvey, wallTransport }} />;
+  return <ProposalCompletionWizardView view={{ activeStep, bomRows, customerOutputBlocked, dependencyScopeFixes, discovery, displayRunFix, draft, exportCsv, exportDiscoveryBrief, exportDocx, exportHtml, exportMessage, exportPdf, exportValidation, feedbackMessage, feedbackRating, finalReadinessScore, installation, openDraftReview, profile, project, proposal, readiness, recallProposal, requirementRows, salesReadiness, setActiveStep, setDraft, setExportMessage, setShowValidationDetails, showValidationDetails, steps, submitForApproval, submitRecommendationFeedback, topologySurvey, typeConfig, updateDraft, wallRequirements, wallSurvey, wallTransport }} />;
 }
 
 export default ProposalCompletionWizard;

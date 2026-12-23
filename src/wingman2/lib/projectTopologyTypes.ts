@@ -119,6 +119,8 @@ export type ProjectConnection = {
   /** One-based physical unit index. Missing values in legacy records mean unit 1. */
   toUnit?: number;
   fromPort?: string;
+  /** When set, a processor's output segment only carries these input ports. */
+  fromInputPortIds?: string[];
   toPort?: string;
   services: ProjectConnectionService[];
   transport: ProjectTransport;

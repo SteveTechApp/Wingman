@@ -178,6 +178,9 @@ states is one they trust by mistake.
   resolves readiness items and issues it.
 - Proposal Builder leads with **Review open checks** while customer export is
   blocked. The action focuses the review step and opens export validation details.
+  Small meeting rooms and divisible boardrooms require verified topology routes
+  before customer proposal export. The divisible boardroom records open and
+  closed partition evidence separately and checks closed-mode isolation.
   [Narrative](docs/PROPOSAL_OUTPUT.md)
 - Recommendation Resolve is a route back to the governed Discovery question
   that owns each answer, not a second store of guessed room facts. Repeated
@@ -1350,6 +1353,9 @@ states is one they trust by mistake.
 - A template-driven proposal is assembled on the template review page and that
   review is a staged pre-issue walk rather than one long page. The walk
   remembers where the rep left it.
+- A template's route review uses the handoff topology and saves the reviewed
+  routes and technical-check evidence back to the template, so its export gate
+  reads what the rep verified. [Narrative](docs/PROPOSAL_OUTPUT.md)
 - A template's copy carries the design, not the room it was measured in.
   [Narrative](docs/PROPOSAL_OUTPUT.md)
 

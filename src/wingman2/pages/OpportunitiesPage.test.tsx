@@ -252,8 +252,11 @@ describe("Simplified and Expert room workflows", () => {
     fireEvent.click(screen.getByRole("tab", { name: PROJECT_SCOPE_SECTIONS.find(section => section.id === projectScopeSection(row))!.title }));
     fireEvent.change(screen.getByRole("spinbutton", { name: `Quantity for ${row.sku}` }), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: /^Expert view:/ }));
-    await waitFor(() => expect(readLatestDiscoverySnapshot()?.brief.topology?.devices.find(item => item.id === row.id)?.quantity).toBe(4));
-    expect(readLatestDiscoverySnapshot()?.state.sourceTemplateId).toBe(template.id);
+    await waitFor(() => expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment"));
+    expect(screen.getByTestId("address")).toHaveTextContent("?routeReview=1");
+    const device = screen.getByDisplayValue(row.description).closest("div")!;
+    expect(within(device).getByRole("spinbutton", { name: "Quantity" })).toHaveValue(4);
+    expect(readLatestDiscoverySnapshot()).toBeNull();
   });
   it("offers a blank guided brief when the customer’s purpose is unclear", () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");

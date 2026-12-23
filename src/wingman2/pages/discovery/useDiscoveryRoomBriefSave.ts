@@ -4,7 +4,8 @@ import {
   saveDiscoveryBriefToProject,
   type StoredDiscoveryBrief,
 } from "../../features/projects";
-import { discoveryDrawingsUrl } from "../../lib/discoveryResume";
+import { discoveryDrawingsUrl, roomRouteReviewProposalUrl } from "../../lib/discoveryResume";
+import { templateRouteReviewReturnUrl, writeTemplateRouteReviewTopology } from "../../lib/templateRouteReview";
 
 type DiscoveryOwnership = { projectId?: string; projectName?: string } | null;
 
@@ -34,11 +35,12 @@ export function useDiscoveryRoomBriefSave({
   const savePendingRef = useRef(false);
   const [savePending, setSavePending] = useState(false);
 
-  function saveDiscoveryToOwningProject() {
+  function saveDiscoveryToOwningProject({ preserveWorkflow = false } = {}) {
     const ownership = ownershipRef.current;
     const savedProject = saveDiscoveryBriefToProject(
       buildBrief(),
       ownership ? ownership.projectId ?? null : undefined,
+      { preserveWorkflow },
     );
     ownershipRef.current = {
       projectId: savedProject.id,
@@ -79,12 +81,32 @@ export function useDiscoveryRoomBriefSave({
     }
   }
 
+  function saveRouteReviewToProposal(roomFlow: string | null) {
+    try {
+      const project = saveDiscoveryToOwningProject({ preserveWorkflow: true });
+      navigate(roomRouteReviewProposalUrl(project.id, roomFlow));
+    } catch {
+      setSavedMessage("Discovery could not be saved. Retry before returning to the proposal.");
+    }
+  }
+
+  function saveRouteReviewToTemplate(templateId: string) {
+    try {
+      writeTemplateRouteReviewTopology(templateId, buildBrief().topology);
+      navigate(templateRouteReviewReturnUrl(templateId));
+    } catch {
+      setSavedMessage("Discovery could not be saved. Retry before returning to the proposal.");
+    }
+  }
+
   return {
     savedMessage,
     setSavedMessage,
     savePending,
     saveDiscoveryToProject,
     saveDiscoveryToOwningProject,
+    saveRouteReviewToProposal,
+    saveRouteReviewToTemplate,
     reviewDrawings,
   };
 }

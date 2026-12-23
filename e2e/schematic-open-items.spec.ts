@@ -31,6 +31,6 @@ test("reviews open schematic items and opens their editors", async ({ page }) =>
   await drawings.click();
   await review.click();
   await panel.getByRole("button", { name: "Review room connections" }).click();
-  await expect(page).toHaveURL(/\/wingman\/discovery(?:\?|$)/);
-  await expect(page.getByRole("region", { name: "Expert room design" })).toBeVisible();
+  await expect(page).toHaveURL(/\/wingman\/discovery\?routeReview=1$/);
+  await expect(page.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment");
 });

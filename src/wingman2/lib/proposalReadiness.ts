@@ -21,8 +21,10 @@ export type ProposalReadinessInput = {
   validationItems?: string[];
   /** Pre-computed export validation (optional — computed internally if omitted). */
   exportValidation?: ExportValidationResult;
-  /** Topology connections for reach validation (optional). */
-  topology?: { connections: Array<{ lengthMetres?: number; services?: string[] }> };
+  /** Saved room topology for route and connection validation (optional). */
+  topology?: unknown;
+  /** Room route review context, when the proposal came from a template or saved room. */
+  routeReview?: { templateId?: unknown; answers?: Record<string, unknown> };
   /** Discovery conversation items (optional). */
   discoveryConversation?: DiscoveryConversationItem[];
   /** Saved wall design, so its cable runs are scored like every other gate. */
@@ -82,6 +84,7 @@ export function proposalReadiness(
       products: input.products,
       bomRows: input.bomRows,
       topology: input.topology,
+      routeReview: input.routeReview,
       discoveryConversation: input.discoveryConversation,
       wallRequirements: input.wallRequirements,
     });
