@@ -4,7 +4,7 @@ import {
   saveDiscoveryBriefToProject,
   type StoredDiscoveryBrief,
 } from "../../features/projects";
-import { discoveryDrawingsUrl } from "../../lib/discoveryResume";
+import { discoveryDrawingsUrl, roomRouteReviewProposalUrl } from "../../lib/discoveryResume";
 
 type DiscoveryOwnership = { projectId?: string; projectName?: string } | null;
 
@@ -80,12 +80,22 @@ export function useDiscoveryRoomBriefSave({
     }
   }
 
+  function saveRouteReviewToProposal(roomFlow: string | null) {
+    try {
+      const project = saveDiscoveryToOwningProject({ preserveWorkflow: true });
+      navigate(roomRouteReviewProposalUrl(project.id, roomFlow));
+    } catch {
+      setSavedMessage("Discovery could not be saved. Retry before returning to the proposal.");
+    }
+  }
+
   return {
     savedMessage,
     setSavedMessage,
     savePending,
     saveDiscoveryToProject,
     saveDiscoveryToOwningProject,
+    saveRouteReviewToProposal,
     reviewDrawings,
   };
 }

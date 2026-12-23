@@ -1,4 +1,4 @@
-import { discoveryResolveQuestionUrl, isDiscoveryResolveFollowUp, recommendationsResolveUrl, roomRouteReviewProposalUrl } from "../lib/discoveryResume";
+import { discoveryResolveQuestionUrl, isDiscoveryResolveFollowUp, recommendationsResolveUrl } from "../lib/discoveryResume";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines, readDiscoveryDisplayRoles } from "../lib/discoveryDisplayRoles";
 import { derivedDiscoveryDisplayFeeds } from "../lib/discoveryDisplayCount";
 import { listedDiscoverySourceCount } from "../lib/discoverySourceCount";
@@ -94,7 +94,8 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const [searchParams] = useSearchParams();
   const routeReview = searchParams.get("routeReview") === "1";
   const interviewRequested = searchParams.get("interview") === "1";
-  const [entryHandoff] = useState(() => templateHandoff ?? (routeReview && searchParams.has("projectId") ? undefined : readDiscoveryHandoff()));
+  const routeReviewProject = routeReview && searchParams.has("projectId");
+  const [entryHandoff] = useState(() => templateHandoff ?? (routeReviewProject ? undefined : readDiscoveryHandoff()));
   const isTemplateAuthoring = Boolean(entryHandoff && entryHandoff.mode !== "standard");
   const isTemplateAuthoringOnMount = useRef(isTemplateAuthoring);
   const [builderActive, setBuilderActive] = useState(() => routeReview || (roomBuilder && isTemplateAuthoring && !searchParams.has("edit") && !interviewRequested));
@@ -137,7 +138,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       Boolean(window.sessionStorage.getItem("wingman.roomBuilderSeedProduct"))
     );
   const hasDiscoveryEntryIntent =
-    (routeReview && searchParams.has("projectId")) ||
+    routeReviewProject ||
     Boolean(editQuestionId) ||
     searchParams.get("resume") === "project" ||
     Boolean(entryHandoff) ||
@@ -828,7 +829,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     });
   }
 
-  const { savedMessage, setSavedMessage, savePending, saveDiscoveryToProject, saveDiscoveryToOwningProject, reviewDrawings } = useDiscoveryRoomBriefSave({
+  const { savedMessage, setSavedMessage, savePending, saveDiscoveryToProject, saveDiscoveryToOwningProject, saveRouteReviewToProposal, reviewDrawings } = useDiscoveryRoomBriefSave({
     isTemplateAuthoring,
     saveAsCustomTemplate,
     buildBrief: buildDiscoveryBrief,
@@ -1132,12 +1133,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       ) : (builderActive || (isGuided && isTemplateAuthoring)) && !interviewActive ? (
         <DiscoveryRoomWizard
           startAtEquipment={routeReview}
-          onSaveAndReturnToProposal={routeReview && searchParams.has("projectId") ? () => {
-            try {
-              const project = saveDiscoveryToOwningProject({ preserveWorkflow: true });
-              navigate(roomRouteReviewProposalUrl(project.id, searchParams.get("roomFlow")));
-            } catch { setSavedMessage("Discovery could not be saved. Retry before returning to the proposal."); }
-          } : undefined}
+          onSaveAndReturnToProposal={routeReviewProject ? () => saveRouteReviewToProposal(searchParams.get("roomFlow")) : undefined}
           roomGuide={roomGuide}
           onReviewAnswer={reviewAnswer}
           templateAuthoring={isTemplateAuthoring}

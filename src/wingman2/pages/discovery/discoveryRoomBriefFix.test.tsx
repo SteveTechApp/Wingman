@@ -64,6 +64,20 @@ describe("room-brief save state", () => {
     expect(result.current.savedMessage).toContain("(save 2)");
   });
 
+  it("saves the route review room and returns to the same project's proposal", () => {
+    const navigate = vi.fn();
+    const { result } = renderHook(() => useDiscoveryRoomBriefSave({
+      isTemplateAuthoring: false,
+      saveAsCustomTemplate: vi.fn(),
+      buildBrief: () => ({ roomModel: { roomType: "Test" }, savedAt: new Date().toISOString(), capturedPercent: 10 }),
+      ownershipRef: { current: null },
+      navigate,
+    }));
+
+    act(() => result.current.saveRouteReviewToProposal("purpose"));
+    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/wingman\/proposal\?projectId=.+&roomFlow=purpose$/));
+  });
+
   it("disables Save room brief while the write is pending on all three surfaces", () => {
     const question = baseDiscoveryQuestions.find(row => row.id === "display-behaviour")!;
     const wizard = render(<DiscoveryRoomWizard questions={[question]} answers={{}} notes={{}} activeIndex={0}

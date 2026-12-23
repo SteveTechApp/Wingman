@@ -5,7 +5,8 @@ import type { StoredProject, StoredVideowallSummary } from "../data/projectStore
 import { buildProposalDocx } from "./proposalDocxExport";
 import { createProposalWizardDefaults } from "./proposalWizard";
 import { roomTemplates } from "./roomTemplates";
-import { buildTemplateProposal, savedTemplateWall, templateBomRows } from "./templateReviewProposal";
+import { proposalReadiness } from "./proposalReadiness";
+import { buildTemplateProposal, savedTemplateWall, templateBomRows, templateProducts } from "./templateReviewProposal";
 import { defaultWallRequirements, wallCanvasPlan, wallResolutionSummary } from "./videowallOptions";
 
 const wall = (savedAt: string, templateId?: string): StoredVideowallSummary => ({
@@ -131,6 +132,21 @@ describe("savedTemplateWall", () => {
     // The template page refuses the export, so the document's own readiness
     // score has to carry the same deduction rather than reading as ready.
     expect(walled.readinessScore ?? 0).toBeLessThan(clean.readinessScore ?? 0);
+  });
+
+  it("scores route-review blockers on a small-meeting template proposal", () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const bomRows = templateBomRows(huddle, huddle.bom);
+    const products = templateProducts(huddle.bom);
+    const assumptions = [...huddle.assumptions, ...huddle.validationItems.map((item) => `Unverified: ${item}`)];
+    const review = { templateId: huddle.id, answers: undefined };
+    const withReview = proposalReadiness({ products, bomRows, assumptions, validationItems: huddle.validationItems, routeReview: review });
+    const withoutReview = proposalReadiness({ products, bomRows, assumptions, validationItems: huddle.validationItems });
+    const proposal = buildTemplateProposal(huddle, huddle.bom);
+
+    expect(withReview.exportValidation.blockers.some((item) => item.id.startsWith("room-route-review-"))).toBe(true);
+    expect(withReview.exportValidation.blockers.length).toBeGreaterThan(withoutReview.exportValidation.blockers.length);
+    expect(proposal.readinessScore).toBe(withReview.score);
   });
 
   it("ignores walls from other templates and projects without a wall", () => {

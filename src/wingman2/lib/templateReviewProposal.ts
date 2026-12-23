@@ -60,12 +60,16 @@ export function buildTemplateProposal(
 ): StoredProjectProposal {
   const bomRows = templateBomRows(template, rows);
   const products = templateProducts(rows);
+  const customRoom = template as CustomRoomTemplate | undefined;
+  const routeReview = { templateId: customRoom?.sourceTemplateId || template.id, answers: customRoom?.discoveryAnswers };
   // Use the unified readiness scorer — no hard-coded fallback.
   const readiness = proposalReadiness({
     products, bomRows,
     assumptions: [...template.assumptions, ...template.validationItems.map((item) => `Unverified: ${item}`)],
     validationItems: template.validationItems,
     wallRequirements,
+    topology: customRoom?.topology,
+    routeReview,
   });
   const readinessScore = readiness.score;
   const coach = buildWingmanCoachState({
