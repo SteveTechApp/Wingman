@@ -24,10 +24,11 @@ describe("analyzeCompetitor", () => {
       expect(result.brand).toBe("Extron");
     });
 
-    it("should detect Extron DTP when spaces are omitted", () => {
+    it("should detect proprietary Extron DTP when spaces are omitted", () => {
       const result = analyzeCompetitor("DTP2T211");
       expect(result.brand).toBe("Extron");
-      expect(result.technologyClass).toBe("HDBASET");
+      expect(result.technologyClass).toBe("EXTENDER");
+      expect(result.proprietaryTransport).toBe("dtp");
       expect(result.role).toBe("transmitter");
     });
 
@@ -83,9 +84,41 @@ describe("analyzeCompetitor", () => {
       expect(result.technologyClass).toBe("AVOIP");
     });
 
-    it("should detect HDBASET for DTP products", () => {
+    it("keeps proprietary DTP products out of the HDBaseT class", () => {
       const result = analyzeCompetitor("DTP2 T 211");
+      expect(result.technologyClass).toBe("EXTENDER");
+      expect(result.proprietaryTransport).toBe("dtp");
+
+      const receiver = analyzeCompetitor("DTP2 R 211");
+      expect(receiver.technologyClass).toBe("EXTENDER");
+      expect(receiver.proprietaryTransport).toBe("dtp");
+      expect(receiver.role).toBe("receiver");
+    });
+
+    it("keeps documented HDBaseT-compatible DTP models in the HDBaseT class", () => {
+      const result = analyzeCompetitor("DTP3 T 202", "Extron");
       expect(result.technologyClass).toBe("HDBASET");
+      expect(result.proprietaryTransport).toBeUndefined();
+    });
+
+    it("detects CYP AVX, SY HX and AMX DXLink as proprietary HDBaseT-like transports", () => {
+      const cyp = analyzeCompetitor("CYP AVX-101C-KIT");
+      expect(cyp.proprietaryTransport).toBe("hdbaset-like");
+      expect(cyp.proprietaryTransportVendor).toBe("CYP AVX");
+      expect(cyp.technologyClass).toBe("EXTENDER");
+
+      const syMatrix = analyzeCompetitor("SY XCALIBUR-44");
+      expect(syMatrix.proprietaryTransport).toBe("hdbaset-like");
+      expect(syMatrix.proprietaryTransportVendor).toBe("SY HX");
+      expect(syMatrix.technologyClass).toBe("MATRIX");
+
+      const syExtender = analyzeCompetitor("SY XCALIBUR-11U");
+      expect(syExtender.proprietaryTransportVendor).toBe("SY HX");
+      expect(syExtender.technologyClass).toBe("EXTENDER");
+
+      const amx = analyzeCompetitor("AMX DVX-2265-4K");
+      expect(amx.proprietaryTransportVendor).toBe("AMX DXLink");
+      expect(amx.technologyClass).toBe("PRESENTATION");
     });
 
     it("should detect MATRIX for matrix products", () => {
@@ -319,6 +352,30 @@ describe("compareCompetitor", () => {
       expect(extenderMatch).toBeUndefined();
       expect(result.matches.some((match) => match.sku.startsWith("MX-"))).toBe(false);
       expect(result.matches.some((match) => match.sku.startsWith("SW-"))).toBe(false);
+    });
+
+    it("should not offer HDBaseT extender kits for a proprietary DTP receiver", () => {
+      const result = compareCompetitor("DTP2 R 211", mockProducts, "Extron");
+      expect(result.competitor.proprietaryTransport).toBe("dtp");
+      expect(result.matches.some((match) => match.sku.startsWith("EX-"))).toBe(false);
+      expect(result.recommendation).toContain("No strong matches");
+    });
+
+    it("classifies a structured receiver from taxonomy before incidental prose role words", () => {
+      const receiver: WyrestormProduct = {
+        sku: "RX-700",
+        name: "100m 4K60 HDBaseT DSC Receiver with USB",
+        description: "Works with the SW-130-TX matrix transmitter and TX-H2X-VLC.",
+        role: "Endpoint hardware",
+        productClassification: {
+          category: "HDBaseT extender",
+          subCategory: "Receiver",
+        },
+      };
+      const result = compareCompetitor("DTP2 R 211", [receiver], "Extron");
+
+      expect(result.matches[0]?.sku).toBe("RX-700");
+      expect(result.matches[0]?.matchReasons.join(" ")).toMatch(/role/i);
     });
 
     it("should match Dante competitor to audio products", () => {

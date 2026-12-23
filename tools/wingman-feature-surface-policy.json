@@ -69,14 +69,17 @@
     "src/wingman2/components/RoomSchematicDiagram.tsx",
     "src/wingman2/components/TemplateCompletionChecklist.tsx",
     "src/wingman2/lib/competitorMatchDecisionSnapshot.ts",
+    "src/wingman2/lib/competitorMatchDecisionSnapshotSources.ts",
     "src/wingman2/lib/scenarioValidation.ts",
     "src/wingman2/lib/templateCompletionChecklist.ts",
     "src/wingman2/lib/templateRealismAuditEntry.ts",
     "src/wingman2/lib/testHelpers/fullProductIndexRecords.ts",
     "src/wingman2/lib/testHelpers/governedProfilesHarness.ts",
     "src/wingman2/lib/testHelpers/resultsPager.ts",
+    "src/wingman2/lib/wyrestormSolutionRegistryEvidence.ts",
     "src/wingman2/logic/matrixOutputModel.ts",
-    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts"
+    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts",
+    "src/wingman2/pages/discovery/DiscoveryEscalationConfirmation.tsx"
   ],
   "retainedSourceReasons": {
     "src/wingman2/components/AVSignalFlowDiagram.tsx": "Optional lightweight signal-flow visual; retained reusable presentation with check-optional-visual-support guard. Not currently routed.",
@@ -84,6 +87,7 @@
     "src/wingman2/components/RoomSchematicDiagram.tsx": "Lightweight per-product diagram; productCheatSheet and productTopologyUiContract regressions exercise this retained presentation.",
     "src/wingman2/components/TemplateCompletionChecklist.tsx": "Reusable completeness presentation for a future template review tab; templateCompletionChecklistTab regression protects rendering.",
     "src/wingman2/lib/competitorMatchDecisionSnapshot.ts": "Competitor decision snapshot CLI and regression fixture builder.",
+    "src/wingman2/lib/competitorMatchDecisionSnapshotSources.ts": "Competitor CSV source-note reader shared by the decision snapshot CLI and regression fixtures.",
     "src/wingman2/lib/scenarioValidation.ts": "Behavioural recommendation scenario test harness.",
     "src/wingman2/lib/spaceExpectations.ts": "Reference-design check only: spaceExpectations.test.ts compares each discovery environment's declared display count and network with the design that starts it. No product surface imports it, so the room facts stay in one place.",
     "src/wingman2/lib/templateCompletionChecklist.ts": "Template coverage scorecard CLI and checklist tests consume it.",
@@ -91,7 +95,9 @@
     "src/wingman2/lib/testHelpers/fullProductIndexRecords.ts": "Full product fixtures for catalogue and recommendation tests.",
     "src/wingman2/lib/testHelpers/governedProfilesHarness.ts": "Governed-profile coverage-loss regression fixture injection.",
     "src/wingman2/lib/testHelpers/resultsPager.ts": "Shared paging assertions for the paged-list specs, so every PagedItems caller states the same window, page turn and one-page rule.",
+    "src/wingman2/lib/wyrestormSolutionRegistryEvidence.ts": "Solution registry evidence audit consumed by wyrestormSolutionRegistryEvidence.test.ts and check:technical-data-tests; test/CLI support, not live routing.",
     "src/wingman2/logic/matrixOutputModel.ts": "Reference matrix-output model inspected by check-matrix-output-model; retain separate routed/mirrored/loop output semantics for future consolidation, not live comparison evidence.",
-    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts": "Default-answer and saved-project consistency auditors used by discoveryDefaultsValidation and discoverySavedDataConsistency tests."
+    "src/wingman2/pages/discovery/discoveryCrossFieldRules.ts": "Default-answer and saved-project consistency auditors used by discoveryDefaultsValidation and discoverySavedDataConsistency tests.",
+    "src/wingman2/pages/discovery/DiscoveryEscalationConfirmation.tsx": "Unreferenced retained confirmation dialog for leaving Essential Discovery; kept intact for a future escalation flow."
   }
 }

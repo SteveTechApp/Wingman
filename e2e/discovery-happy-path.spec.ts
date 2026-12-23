@@ -20,9 +20,61 @@ import { test, expect, type Page } from "@playwright/test";
 
 const BASE = "/wingman";
 
+const discoveryAnswers: Record<string, string> = {
+  opportunity: "meeting-room",
+  scale: "single-large-room",
+  "source-device-workflows": "user-laptops",
+  sources: "one-source",
+  "byod-connection-points": "byod-hdmi-input",
+  usb: "no-usb",
+  "repeater-displays": "no-repeater-displays",
+  control: "simple-auto",
+  "primary-display": "single-large-flat-panel",
+  displays: "one-display",
+  "display-behaviour": "same-content-all-displays",
+  "signal-standard": "1080p-standard-hdmi",
+  "uc-purpose": "no-uc",
+  audio: "no-room-audio",
+  "locations-connections": "source-position-table",
+  "site-survey": "site-visit-needed",
+};
+
+async function enterEssentialCapture(page: Page) {
+  const startBlank = page.getByRole("button", { name: "Answer room questions" });
+  if (await startBlank.isVisible({ timeout: 1_500 }).catch(() => false)) {
+    await startBlank.click();
+  }
+  const questions = page.getByTestId("discovery-essential-capture");
+  await expect(questions).toBeVisible({ timeout: 15_000 });
+  return questions;
+}
+
+async function completeDiscovery(page: Page) {
+  const questions = await enterEssentialCapture(page);
+  const heading = questions.locator("h2[data-discovery-question-id]");
+  await expect(heading).toBeVisible();
+
+  for (let turn = 0; turn < 24; turn += 1) {
+    const id = await heading.getAttribute("data-discovery-question-id");
+    const value = discoveryAnswers[id ?? ""];
+    if (value) {
+      const option = questions.locator(`[data-answer-value="${value}"]`).first();
+      await expect(option).toBeVisible();
+      await option.click();
+    }
+    const next = questions.getByTestId("discovery-simple-next");
+    if (!(await next.isVisible().catch(() => false))) break;
+    await next.click();
+  }
+
+  await questions.getByRole("button", { name: "Check your answers", exact: true }).click();
+  await expect(questions.getByRole("heading", { name: "Check your answers", exact: true })).toBeVisible();
+  await questions.getByRole("button", { name: "See recommended products", exact: true }).click();
+  await expect(page).toHaveURL(/\/wingman\/recommendations/, { timeout: 15_000 });
+}
+
 test.describe("Discovery workflow", () => {
   test.beforeEach(async ({ page }) => {
-    // Clear localStorage to start fresh
     await page.goto(`${BASE}/discovery`);
     await page.evaluate(() => {
       localStorage.clear();
@@ -33,77 +85,19 @@ test.describe("Discovery workflow", () => {
   });
 
   test("completes a meeting room discovery and navigates to recommendations", async ({ page }) => {
-    // Step 1: Verify the discovery page loaded — may use different selectors
-    // Use .first() to avoid strict mode violations from nested elements
-    await expect(page.locator('main, [data-wingman-page], [class*="discovery"]').first()).toBeVisible({ timeout: 15_000 });
-
-    // Step 2: Check for existing discovery warning (if any) and dismiss it
-    const warningButton = page.locator('button:has-text("Start new")');
-    if (await warningButton.isVisible({ timeout: 2_000 }).catch(() => false)) {
-      await warningButton.click();
-      await page.waitForTimeout(500);
-    }
-
-    // Step 3: Select application — "Meeting room / boardroom"
-    const opportunityStep = page.locator('[data-wingman-discovery-step="opportunity"]');
-    if (await opportunityStep.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      // Click the meeting room option
-      const meetingRoomOption = page.locator('button:has-text("Meeting room"), [data-value="meeting-room"]');
-      if (await meetingRoomOption.isVisible({ timeout: 3_000 }).catch(() => false)) {
-        await meetingRoomOption.first().click();
-        await page.waitForTimeout(300);
-      }
-    }
-
-    // Step 4: Select scale — "Single large room"
-    const scaleOption = page.locator('button:has-text("Single large room"), [data-value="single-large-room"]');
-    if (await scaleOption.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await scaleOption.first().click();
-      await page.waitForTimeout(300);
-    }
-
-    // Step 5: Select sources — "2"
-    const sourcesOption = page.locator('button:has-text("2"), [data-value="2"]');
-    if (await sourcesOption.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await sourcesOption.first().click();
-      await page.waitForTimeout(300);
-    }
-
-    // Step 6: Select displays — "1"
-    const displaysOption = page.locator('button:has-text("1"), [data-value="1"]');
-    if (await displaysOption.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await displaysOption.first().click();
-      await page.waitForTimeout(300);
-    }
-
-    // Step 7: Look for completion panel or "Send to recommendations" button
-    const completeButton = page.locator('button:has-text("Send to recommendations"), button:has-text("Go to recommendations"), button:has-text("View recommendations")');
-    if (await completeButton.isVisible({ timeout: 5_000 }).catch(() => false)) {
-      await completeButton.first().click();
-      await page.waitForLoadState("networkidle");
-
-      // Verify we landed on recommendations
-      await expect(page).toHaveURL(/recommendations/, { timeout: 10_000 });
-    }
+    await completeDiscovery(page);
+    await expect(page.locator('[data-wingman-page-key="recommendations"]')).toBeVisible({ timeout: 15_000 });
   });
 
   test("discovery page renders the opportunity question first", async ({ page }) => {
-    // The first visible question should be about the opportunity/application
-    const heading = page.locator('h1, h2, [data-wingman-discovery-step]');
-    await expect(heading.first()).toBeVisible({ timeout: 15_000 });
-
-    // Page should have a discovery-related heading
-    const pageText = await page.textContent("body");
-    expect(pageText).toContain("Discovery");
+    const questions = await enterEssentialCapture(page);
+    await expect(questions.getByTestId("discovery-brief-question-opportunity")).toBeVisible();
+    await expect(questions.locator('h2[data-discovery-question-id="opportunity"]')).toBeVisible();
   });
 
-  test("discovery page has a reset button", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
-
-    const resetButton = page.locator('button:has-text("Reset"), button:has-text("Start over"), button[aria-label*="reset" i]');
-    // Reset button should exist (may not be visible until interaction)
-    const exists = await resetButton.count();
-    expect(exists).toBeGreaterThanOrEqual(0); // Page loaded without error
+  test("discovery page shows answer options", async ({ page }) => {
+    const questions = await enterEssentialCapture(page);
+    await expect(questions.locator("[data-answer-value]").first()).toBeVisible();
   });
 });
 
@@ -112,12 +106,9 @@ test.describe("Discovery navigation", () => {
     await page.goto(`${BASE}`);
     await page.waitForLoadState("networkidle");
 
-    // Find and click a link to discovery
-    const discoveryLink = page.locator('a[href*="discovery"], a:has-text("Discovery"), a:has-text("Start discovery")');
-    if (await discoveryLink.isVisible({ timeout: 5_000 }).catch(() => false)) {
-      await discoveryLink.first().click();
-      await page.waitForLoadState("networkidle");
-      await expect(page).toHaveURL(/discovery/);
-    }
+    const discoveryLink = page.locator('a[href="/wingman/discovery"]').first();
+    await expect(discoveryLink).toBeVisible();
+    await discoveryLink.click();
+    await expect(page).toHaveURL(/\/wingman\/discovery/);
   });
 });

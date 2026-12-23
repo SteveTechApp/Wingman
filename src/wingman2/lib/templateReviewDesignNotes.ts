@@ -1,13 +1,10 @@
 import type { RoomTemplate, TemplateBomRow } from "./roomTemplates";
 import { projectScopeSection } from "./projectScope";
-import { hdbtDisplayReceiverForTemplate, quotesHdbtDisplayReceiver } from "./hdbtDisplayReceiver";
-
-/**
- * The label the proposal writes the receiver reason under. The project record
- * reads the note back by this label, so the two surfaces cannot name the same
- * sentence differently.
- */
-export const DISPLAY_RECEIVER_NOTE_LABEL = "Display receiver";
+import {
+  DISPLAY_RECEIVER_NOTE_LABEL,
+  hdbtDisplayReceiverForTemplate,
+  quotesHdbtDisplayReceiver,
+} from "./hdbtDisplayReceiver";
 
 /** Output schedules describe the current included rows, including edited quantities. */
 export function templateReviewDesignNotes(template: RoomTemplate, rows: TemplateBomRow[]) {

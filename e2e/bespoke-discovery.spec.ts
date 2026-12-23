@@ -33,15 +33,33 @@ test.use({ reducedMotion: "reduce" });
 
 test("uses venue coverage and screen counts for a sports bar", async ({ page }) => {
   await page.goto("/wingman/discovery?interview=1");
+  await page.getByTestId("discovery-browse-room-templates").click();
   await page.getByTestId("discovery-market-hospitality").click();
-  const details = page.getByRole("button", { name: "Describe this environment for a custom design" });
-  if (await details.isVisible()) await details.click();
   await page.getByTestId("discovery-environment-sports").click();
-  const coverage = page.locator('[data-guided-question-id="scale"]');
+  await page.getByTestId("discovery-answer-room-questions").click();
+  // Sports venues infer one viewing area, so the guided interview skips scale
+  // and starts at the first open question.
+  const sourceQuestion = page.locator('[data-guided-question-id="source-device-workflows"]');
+  await expect(sourceQuestion).toBeVisible();
+  await expect(page.locator('[data-guided-question-id="scale"]')).toHaveCount(0);
+  await expect(page.getByText(/The room from your answers:/)).toContainText("One viewing area");
+  // Coverage stays editable in the standard questions; change it there, then
+  // return to the guided interview for the screen-count flow.
+  await page.getByRole("button", { name: "Back to room questions" }).click();
+  await expect(page.getByTestId("discovery-essential-capture")).toBeVisible();
+  await expect(page.getByText(/This room covers one viewing area/)).toBeVisible();
+  await page.getByRole("button", { name: "Change room size" }).click();
+  const coverage = page.getByTestId("discovery-brief-question-scale");
   await expect(coverage.getByRole("heading", { name: "Which areas of the bar or venue need AV?" })).toBeVisible();
   await expect(coverage.getByText(/single small room|single large room/i)).toHaveCount(0);
   await coverage.getByText("Several viewing areas", { exact: true }).click();
-  await expect(page.locator('[data-guided-question-id="source-device-workflows"]')).toBeVisible();
+  await expect(coverage.locator('[data-answer-value="multi-room"]')).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "See all room questions" }).click();
+  await expect(sourceQuestion).toBeVisible();
+  await expect.poll(async () => page.evaluate(() => {
+    const answers = JSON.parse(localStorage.getItem("wingman-discovery-snapshot-v3") ?? "{}").state?.answers ?? {};
+    return { scale: answers.scale, inferredScale: answers["environment-inferred-scale"] ?? null };
+  })).toEqual({ scale: "multi-room", inferredScale: null });
   const primary = page.locator('[data-guided-question-id="primary-display"]');
   const repeaters = page.locator('[data-guided-question-id="repeater-displays"]');
   const displays = page.locator('[data-guided-question-id="displays"]');
@@ -55,11 +73,11 @@ test("uses venue coverage and screen counts for a sports bar", async ({ page }) 
   await repeaters.locator('[data-guided-answer-value="no-repeater-displays"]').click();
   await displays.locator('[data-guided-answer-value="one-display"]').click();
   for (const question of [displays, repeaters, primary]) {
-    await page.getByRole("button", { name: "Previous question", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(question).toBeVisible();
   }
   const twoMainScreens = primary.locator('[data-guided-answer-value="dual-large-flat-panels"]');
-  const review = page.getByRole("alertdialog", { name: "This change affects earlier answers" });
+  const review = page.getByRole("alert", { name: "This change affects earlier answers" });
   await twoMainScreens.click();
   await expect(review).toContainText("Previously selected 1 display / output");
   await review.getByRole("button", { name: "Keep current answers" }).click();
@@ -77,7 +95,7 @@ for (const [name, choices] of scenarios) {
     await page.getByTestId("discovery-start-blank-design").click();
     const questionSelector = "[data-guided-question-id]";
     const question = page.locator(questionSelector);
-    const finish = page.getByRole("button", { name: "Generate product recommendations", exact: true });
+    const finish = page.getByRole("button", { name: "See recommended products", exact: true });
     const selections: Record<string, readonly string[]> = {
       ...choices, scale: [name.includes("Teams") ? "single-small-room" : "single-large-room"], "primary-display": ["single-large-flat-panel"],
       displays: ["one-display"], "repeater-displays": ["no-repeater-displays"],
@@ -101,10 +119,10 @@ for (const [name, choices] of scenarios) {
       expect(seen.has(id), `Repeated question ${id}`).toBe(false);
       seen.add(id);
       if (id === "remote-management" && name.includes("third-party")) {
-        await question.getByRole("textbox", { name: "Notes for this question" }).fill(supportNote);
+        await question.getByRole("textbox", { name: "Anything else to remember (optional)" }).fill(supportNote);
       }
       if (id === "control-operation") {
-        await question.getByRole("textbox", { name: "Notes for this question" }).fill(expectedControlNote);
+        await question.getByRole("textbox", { name: "Anything else to remember (optional)" }).fill(expectedControlNote);
       }
       if (id === "source-device-workflows") {
         const fixed = ["room-pc-uc-source", "Fixed room PC", "room-rack", "hdmi"];
@@ -124,10 +142,10 @@ for (const [name, choices] of scenarios) {
           const row = question.getByRole("group", { name: `Source input ${index + 1}` });
           await row.getByLabel("Device or feed", { exact: true }).selectOption(type);
           await row.getByLabel("Name", { exact: true }).fill(title);
-          await row.getByLabel("Position").selectOption(position);
-          await row.getByLabel("Connection").selectOption(connector);
+          await row.getByLabel("Position", { exact: true }).selectOption(position);
+          await row.getByLabel("Connection", { exact: true }).selectOption(connector);
           if (position === "table" && name.includes("third-party")) {
-            await row.getByLabel("Connection").selectOption("desk-box");
+            await row.getByLabel("Connection", { exact: true }).selectOption("desk-box");
             const box = row.getByRole("group", { name: "What should the table box provide?" });
             await expect(box.getByLabel("Video connections")).toHaveValue("usb-c");
             await box.getByLabel("Video connections").selectOption("both");
@@ -138,7 +156,7 @@ for (const [name, choices] of scenarios) {
             await box.getByLabel("Cable management").selectOption("both");
           }
           if (position === "display-wall") {
-            await expect(row.getByLabel("Connection").locator('option[value="desk-box"]')).toHaveCount(0);
+            await expect(row.getByLabel("Connection", { exact: true }).locator('option[value="desk-box"]')).toHaveCount(0);
           }
         }
         if (sources.length > 1) {
@@ -152,12 +170,12 @@ for (const [name, choices] of scenarios) {
         if (name.includes("third-party")) {
           await question.getByRole("button", { name: "Add device or feed", exact: true }).click();
           const chooser = question.getByRole("group", { name: "Source input 5" }).getByLabel("Device or feed", { exact: true });
-          await expect(chooser.locator("option[value=cameras-production]")).toHaveCount(0);
+          await expect(chooser.locator('optgroup[label="Fixed room devices"] option[value="cameras-production"]')).toHaveCount(1);
           await chooser.selectOption("teams-mtr-in");
           const feed = question.getByRole("group", { name: "Output feed 5" });
           await expect(feed.getByLabel("Name", { exact: true })).toHaveValue("Room AV → Teams Room input");
-          await feed.getByLabel("Position").selectOption("room-rack");
-          await feed.getByLabel("Connection").selectOption("hdmi");
+          await feed.getByLabel("Position", { exact: true }).selectOption("room-rack");
+          await feed.getByLabel("Connection", { exact: true }).selectOption("hdmi");
         }
       }
       if (id === "uc-camera-count" && name.includes("recording")) {
@@ -183,6 +201,10 @@ for (const [name, choices] of scenarios) {
         await expect(cable).toContainText("Planning option: HDBaseT");
         await cable.getByRole("button", { name: "Use planning option" }).click();
         await expect(cable.getByLabel("Planned transport")).toHaveValue("hdbaset-3");
+      }
+      if (id === "usb") {
+        const speedSummary = question.getByText("USB speed and cable length (optional)", { exact: true });
+        if (await speedSummary.isVisible()) await speedSummary.click();
       }
       const values = selections[id] ?? [];
       const multiple = await question.getAttribute("data-guided-multiple") === "true";

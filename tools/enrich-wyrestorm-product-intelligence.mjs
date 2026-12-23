@@ -1,12 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { matchesPositiveTerm, matchesTerm } from "./lib/product-fact-terms.mjs";
+import { projectGovernedFacts } from "./lib/governed-product-facts.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 
 const wyrestormSourcePath = path.join(projectRoot, "data-sources", "wyrestorm", "enrichment.json");
+const governanceProfilesPath = path.join(projectRoot, "data", "governance", "wyrestorm-technical-profiles.json");
 const reportPath = path.join(projectRoot, "reports", "wingman-product-technical-profile-summary.json");
 // reports/ is gitignored, so the detailed summary is a local artefact only.
 // The freshness guard needs something that survives a fresh clone and shows
@@ -199,19 +202,22 @@ function uniqueObjects(values, keySelector) {
   return output;
 }
 
-// Word-boundary term match: a short token like "ndi" must NOT match inside a
-// longer word ("i-ndi-viduals"). Terms may contain spaces/hyphens/dots/slashes,
-// so we only require the boundaries to be non-alphanumeric.
-function matchesTerm(text, term) {
-  const needle = lower(term).trim();
-  if (!needle) return false;
-  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(lower(text));
+// PoE-family terms are often explicitly negated in official copy (for example
+// "24x10G non PoE", "No PoE or PoH" or "PoE support: No"). The shared matcher
+// in tools/lib/product-fact-terms.mjs treats a negated match as absent, so a
+// non-PoE switch does not gain a PoE feature, Power signal domain or power flag
+// from its own product description. The fact-consistency gate uses the same
+// matcher, so extraction and checking cannot drift apart.
+function includesAnyPositive(text, terms) {
+  return terms.some((term) => matchesPositiveTerm(text, term, { relatedTerms: terms }));
 }
 
 function includesAny(text, terms) {
   return terms.some((term) => matchesTerm(text, term));
 }
+
+const POE_FEATURE_RULE = FEATURE_RULES.find((rule) => rule.id === "poe");
+const POE_POWER_TERMS = POE_FEATURE_RULE?.terms ?? [];
 
 function normaliseSkuKey(value) {
   return upper(value).replace(/[^A-Z0-9]/g, "");
@@ -369,7 +375,7 @@ function extractPageFacts(html, url, status, sku = "") {
             return true;
           }
           if (/^(TX|RX)\*?:?$/i.test(line)) {
-            activeVariant = line.replace(/[\*:]/g, "").toUpperCase();
+            activeVariant = line.replace(/[*:]/g, "").toUpperCase();
             return false;
           }
           return !activeVariant || activeVariant === variant;
@@ -785,7 +791,7 @@ function baseClassification(product, text) {
       systemRole: "Network infrastructure for AV over IP",
       applicationRole: "NetworkHD infrastructure",
       transportClass: ["Ethernet", includesAny(text, ["10g"]) ? "10G" : "1G"],
-      signalDomains: ["Network", "Power"],
+      signalDomains: ["Network", ...(includesAnyPositive(text, POE_POWER_TERMS) ? ["Power"] : [])],
       subClassifications: ["network-switch", "avoip-infrastructure"],
       confidence: 0.94,
     });
@@ -1028,17 +1034,37 @@ function baseClassification(product, text) {
 
   if (/^(EX-|EX3-|EXA-|EXF-|RX-|RX3-|RXF-|RXV-|TX-|SWX-)/.test(sku) || includesAny(identityText, ["extender", "hdbaset receiver", "hdbaset transmitter"])) {
     const isUsb = includesAny(text, ["usb", "kvm"]);
+    // Complete kits ship both endpoints. Datasheet prose also names the
+    // receiver and transmitter, so identity must decide the sub-category;
+    // checking full page text labels every kit as a Receiver.
+    const isExtenderName = /\b(?:extender|extension)\b/.test(identityOnlyText);
+    const isSingleEndpointName = /\b(?:receiver|transmitter|decoder|encoder|dongle)\b/.test(identityOnlyText);
+    const isKit =
+      /^(EX-|EX3-|EXA-|EXF-|SWX-)/.test(sku) ||
+      /\b(?:kit|set|pair)\b/.test(identityOnlyText) ||
+      (isExtenderName && !isSingleEndpointName && includesAny(identityText, ["receiver"]) && includesAny(identityText, ["transmitter"]));
     return make({
       primaryCategory: "Extension",
       category: isUsb ? "USB / KVM extender" : "HDBaseT extender",
-      subCategory: includesAny(text, ["receiver"]) ? "Receiver" : includesAny(text, ["transmitter"]) ? "Transmitter" : includesAny(text, ["kit"]) ? "Extender kit" : "Endpoint",
+      subCategory: isKit
+        ? "Extender kit"
+        : includesAny(identityOnlyText, ["receiver"])
+          ? "Receiver"
+          : includesAny(identityOnlyText, ["transmitter"])
+            ? "Transmitter"
+            : "Endpoint",
       productType: "Signal extension endpoint",
       productSubType: includesAny(text, ["hdbaset 3", "hdbaset3"]) ? "HDBaseT 3.0" : "",
       systemRole: "Point-to-point extension",
       applicationRole: "Long-distance video, USB, control and network transport",
       transportClass: ["HDBaseT", isUsb && "USB", includesAny(text, ["fiber", "fibre"]) && "Fiber"].filter(Boolean),
       signalDomains: ["Video", isUsb && "USB", "Control", "Network"].filter(Boolean),
-      subClassifications: ["extender", isUsb && "usb-kvm", includesAny(text, ["receiver"]) && "receiver", includesAny(text, ["transmitter"]) && "transmitter"].filter(Boolean),
+      subClassifications: [
+        "extender",
+        isUsb && "usb-kvm",
+        !isKit && includesAny(identityOnlyText, ["receiver"]) && "receiver",
+        !isKit && includesAny(identityOnlyText, ["transmitter"]) && "transmitter",
+      ].filter(Boolean),
       confidence: 0.92,
     });
   }
@@ -1173,10 +1199,13 @@ function familyForTechnologyType(type) {
 
 function featureEvidence(rule, lines, fallbackText) {
   const allLines = lines.map(clean).filter(Boolean);
-  const term = rule.terms.find((candidate) => matchesTerm(fallbackText, candidate));
+  const matcher = rule === POE_FEATURE_RULE
+    ? (value, candidate) => matchesPositiveTerm(value, candidate, { relatedTerms: rule.terms })
+    : matchesTerm;
+  const term = rule.terms.find((candidate) => matcher(fallbackText, candidate));
   if (!term) return null;
 
-  const evidence = allLines.find((line) => matchesTerm(line, term)) || "";
+  const evidence = allLines.find((line) => matcher(line, term)) || "";
   return {
     id: rule.id,
     label: rule.label,
@@ -1438,7 +1467,8 @@ function inferVideoProfile(text, lines, product) {
 
 function inferNetworkProfile(text, lines) {
   return {
-    present: includesAny(text, ["network", "ethernet", "lan", "rj45", "ip", "poe", "sfp", "dante", "ndi"]),
+    present: includesAny(text, ["network", "ethernet", "lan", "rj45", "ip", "sfp", "dante", "ndi"])
+      || includesAnyPositive(text, POE_POWER_TERMS),
     interfaces: unique(lines.filter((line) => includesAny(line, ["rj45", "lan", "ethernet", "sfp", "network"]))),
     protocols: unique([
       includesAny(text, ["networkhd"]) ? "NetworkHD" : "",
@@ -1454,9 +1484,9 @@ function inferNetworkProfile(text, lines) {
         .flatMap(line => extractMatches(line, /\b(?:1|2\.5|5|10)\s*(?:Gbps|G)\b/gi, 4)),
     ]),
     powerOverNetwork: unique([
-      includesAny(text, ["poe"]) ? "PoE" : "",
-      includesAny(text, ["poh"]) ? "PoH" : "",
-      includesAny(text, ["poc"]) ? "PoC" : "",
+      matchesPositiveTerm(text, "poe", { relatedTerms: POE_POWER_TERMS }) ? "PoE" : "",
+      matchesPositiveTerm(text, "poh", { relatedTerms: POE_POWER_TERMS }) ? "PoH" : "",
+      matchesPositiveTerm(text, "poc", { relatedTerms: POE_POWER_TERMS }) ? "PoC" : "",
     ]),
   };
 }
@@ -2102,7 +2132,10 @@ function buildTechnicalProfile(product, classification, pageFacts) {
     power: {
       poe: features.some((feature) => feature.id === "poe"),
       powerDelivery: features.some((feature) => feature.id === "usb-pd"),
-      evidence: unique(lines.filter((line) => includesAny(line, ["power", "poe", "poh", "poc", "consumption", "dc", "watts"]))),
+      evidence: unique(lines.filter((line) =>
+        includesAny(line, ["power", "consumption", "dc", "watts"])
+        || includesAnyPositive(line, POE_POWER_TERMS)
+      )),
     },
     mechanical: {
       installation: unique(features.filter((feature) => feature.group === "Mechanical").map((feature) => feature.label)),
@@ -2120,7 +2153,7 @@ function buildTechnicalProfile(product, classification, pageFacts) {
   };
 }
 
-function enrichProduct(product, pageFacts) {
+export function enrichProduct(product, pageFacts) {
   const text = buildTextBlob(product, pageFacts);
   const productClassification = baseClassification(product, text);
   const technicalProfile = buildTechnicalProfile(product, productClassification, pageFacts);
@@ -2274,7 +2307,16 @@ async function main() {
     return fetchOfficialPage(product);
   });
 
-  const enrichedSourceProducts = sourceProducts.map((product, index) => enrichProduct(product, sourcePageFacts[index]));
+  const governancePayload = JSON.parse(await fs.readFile(governanceProfilesPath, "utf8"));
+  const governedProfilesBySku = new Map(
+    (governancePayload.profiles ?? []).map((profile) => [normaliseSkuKey(profile.sku), profile]),
+  );
+  const enrichedSourceProducts = sourceProducts.map((product, index) =>
+    projectGovernedFacts(
+      enrichProduct(product, sourcePageFacts[index]),
+      governedProfilesBySku.get(normaliseSkuKey(product.sku)),
+    ),
+  );
   const enrichedBySkuKey = new Map(enrichedSourceProducts.map((product) => [normaliseSkuKey(product.sku), product]));
 
   const enrichedFinderRecords = await mapLimit(finderRecords, 5, async (record) => {
@@ -2326,8 +2368,10 @@ async function main() {
   console.log(JSON.stringify(summary.categorySummary, null, 2));
 }
 
-main().catch((error) => {
-  console.error("[wyrestorm-enrich] Failed.");
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((error) => {
+    console.error("[wyrestorm-enrich] Failed.");
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

@@ -12,6 +12,7 @@ import { type ScoredCandidate, type Verdict } from "../../features/compare";
 import { type ResolvedCompetitorProfile } from "../../lib/competitorSpecRegistry";
 import { buildWyrestormCompareProfile } from "../../lib/wyrestormCompareProfile";
 import { classifyCompetitorCompareDecision } from "../../lib/competitorCompareDecision";
+import { legacyCompareScore } from "../../lib/compareVerdictGuidance";
 import type { RigorousMatch } from "../../lib/rigorousCompare";
 import type { CompetitorProfile } from "./compareTypes";
 import { applyCompareEquivalenceGuards } from "./compareCandidateScoring";
@@ -33,6 +34,8 @@ export function productClassFromResolvedDomain(domain?: string): string | null {
       return "HDMI splitter";
     case "HDBASET":
       return "HDBaseT extender";
+    case "AUDIO_EXTENSION":
+      return "Audio extender";
     case "PRESENTATION":
       return "Presentation switcher";
     case "WIRELESS_PRESENTATION":
@@ -99,6 +102,7 @@ export function rigorousMatchToCandidate(match: RigorousMatch, profile: Competit
           : []),
       ],
       outcomeLabel: match.decision.summary,
+      raiseVerdict: match.decision.raiseVerdict,
       requirements: match.decision.requirements,
       necessaryCoverage: match.decision.necessaryCoverage,
       fitPenalty: (match as { compareEligibility?: { fitPenalty?: number } }).compareEligibility?.fitPenalty,
@@ -145,7 +149,7 @@ export function normalizeRankedRigorousMatches(
             title: match.name || match.sku,
             sourceTier: "missing" as const,
           });
-    const score = Number(match.heuristicScore ?? match.confidence ?? match.score ?? 72);
+    const score = legacyCompareScore(match.heuristicScore ?? match.confidence ?? match.score);
     const evidence = uniqueText([
       ...(match.compareEligibility?.reasons ?? []),
       ...(match.eligibility?.reasons ?? []),
@@ -156,12 +160,12 @@ export function normalizeRankedRigorousMatches(
       sku: match.sku,
       name: match.name || product?.name || match.sku,
       family: match.family || product?.family || "WyreStorm",
-      heuristicScore: Number.isFinite(score) ? score : 72,
+      heuristicScore: score,
       wyrestorm,
       decision: classifyCompetitorCompareDecision({
         competitor,
         wyrestorm,
-        score: Number.isFinite(score) ? score : 72,
+        score,
         evidence,
       }),
     };

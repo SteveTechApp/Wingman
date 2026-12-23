@@ -44,6 +44,7 @@ function parseCsvLine(line) {
 const atlonaPath = path.join(root, "data-sources", "competitors", "atlona.csv");
 const profilesPath = path.join(root, "data", "governance", "wyrestorm-technical-profiles.json");
 const enginePath = path.join(root, "src", "wingman2", "lib", "compareSpecEngine.ts");
+const roleClassificationPath = path.join(root, "src", "wingman2", "lib", "compareRoleClassification.ts");
 const showdownPath = path.join(root, "src", "wingman2", "components", "compare", "CompareShowdown.tsx");
 const battleCardPath = path.join(root, "src", "wingman2", "components", "compare", "BattleCard.tsx");
 
@@ -86,10 +87,11 @@ if (apo) {
 }
 
 const engine = fs.readFileSync(enginePath, "utf8");
+const roleClassification = fs.readFileSync(roleClassificationPath, "utf8");
 const showdown = fs.readFileSync(showdownPath, "utf8");
 const battleCard = fs.readFileSync(battleCardPath, "utf8");
 
-check(engine.includes("Product purpose outranks transport"),
+check(roleClassification.includes("Product purpose outranks transport"),
   "Presentation product purpose outranks HDBaseT transport");
 check(engine.includes("Routed input capacity unverified"),
   "Routed input capacity fails closed");

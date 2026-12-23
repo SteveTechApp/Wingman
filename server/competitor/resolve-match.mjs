@@ -12,6 +12,12 @@ import {
   WYRESTORM_SKU_MASTER_FILE,
 } from "../catalog/files.mjs";
 import { readLedgerForApi } from "../governance/competitor-decision-ledger-store.mjs";
+import { isApprovedDecision } from "../governance/competitor-decision-policy.mjs";
+import {
+  audioOnlySortRank,
+  isAudioOnlyCompetitorProfile,
+  isAudioOnlyProductProfile,
+} from "./audio-only.mjs";
 
 const MATCH_CACHE = new Map();
 const WYRESTORM_PAGE_CACHE = new Map();
@@ -149,7 +155,7 @@ function enhanceCompetitorProfile(profile) {
     next.category = "Presentation Switcher";
   }
 
-  if (blob.includes("hdbaset") && !profile?.technologyProfile?.canonicalTransport) {
+  if (blob.includes("hdbaset") && !profile?.technologyProfile?.canonicalTransport && !/\bdtp[23]?\b/.test(blob)) {
     next.transport = "HDBaseT";
   }
 
@@ -174,6 +180,7 @@ function enhanceCompetitorProfile(profile) {
 }
 function detectTransport(blob) {
   const b = normalise(blob);
+  if (/\bdtp[23]?\b/.test(b)) return "Extron DTP";
   if (b.includes("hdbaset")) return "HDBaseT";
   if (b.includes("sdvoe")) return "AVoIP";
   if (b.includes("jpeg2000") || b.includes("j2k")) return "AVoIP";
@@ -249,7 +256,7 @@ function detectComparisonUseCase(blobInput, domain) {
 function detectHdbtGeneration(blobInput) {
   const blob = normalise(blobInput);
   if (/3\.0|hdbaset 3|hdbt 3|tx3|rx3|dtp3/.test(blob)) return "HDBT_3_0";
-  if (/hdbaset|dtp/.test(blob)) return "HDBT_2_0";
+  if (/hdbaset|hdbt|dtp2/.test(blob)) return "HDBT_2_0";
   return "UNKNOWN";
 }
 
@@ -963,6 +970,8 @@ function buildCandidateFromCatalog(row) {
     comparisonDomain,
     role,
   });
+  const structuredDeviceClass = deviceClassFromStructuredCategory(structuredFields);
+  const audioOnly = isAudioOnlyProductProfile(row) || isAudioOnlyProductProfile({ name, blob, summary: row?.summary });
 
   return {
     sku,
@@ -970,7 +979,7 @@ function buildCandidateFromCatalog(row) {
     comparisonDomain: base.comparisonDomain,
     comparisonUseCase: base.comparisonUseCase,
     hdbtGeneration: base.hdbtGeneration,
-    deviceClass: detectDeviceClass(blob, sku),
+    deviceClass: structuredDeviceClass || detectDeviceClass(blob, sku),
     transport: base.transport,
     technologyProfile: base.technologyProfile,
     subtype: base.subtype,
@@ -981,6 +990,7 @@ function buildCandidateFromCatalog(row) {
     ioProfile: buildNormalizedIoProfile({ manufacturer: "WyreStorm", model: sku, title: name, ports: detectPortCounts(blob), rawText: blob }),
     features: detectFeatures(blob),
     formFactor: detectExactFormFactor(blob, sku),
+    audioOnly,
     blob,
   };
 }
@@ -989,6 +999,7 @@ function shortlistWyreStormCandidates(competitorProfile, rows, limit = 5) {
   const candidates = rows
     .map(buildCandidateFromCatalog)
     .filter((item) => item.sku);
+  const competitorAudioOnly = competitorProfile.audioOnly === true || isAudioOnlyCompetitorProfile(competitorProfile);
 
   const scored = candidates.map((candidate) => {
     let score = 0;
@@ -1026,7 +1037,12 @@ function shortlistWyreStormCandidates(competitorProfile, rows, limit = 5) {
   });
 
   return scored
-    .sort((a, b) => b.shortlistScore - a.shortlistScore || a.sku.localeCompare(b.sku))
+    .sort((a, b) =>
+      audioOnlySortRank(competitorAudioOnly, a.audioOnly === true) -
+        audioOnlySortRank(competitorAudioOnly, b.audioOnly === true) ||
+      b.shortlistScore - a.shortlistScore ||
+      a.sku.localeCompare(b.sku),
+    )
     .slice(0, limit);
 }
 
@@ -1127,9 +1143,11 @@ function buildRankedCandidate(competitorProfile, candidate, page, competitorLook
   const scored = scoreProfiles(competitorProfile, profile, {
     competitorLookupMode,
   });
+  const audioOnly = candidate.audioOnly === true || isAudioOnlyProductProfile(profile);
 
   return {
     sku: candidate.sku,
+    audioOnly,
     name: profile.title,
     match_score: scored.matchScore,
     match_type: scored.matchType,
@@ -1146,6 +1164,72 @@ function buildRankedCandidate(competitorProfile, candidate, page, competitorLook
     readiness: scored.readiness,
     verified_catalog_sku: true,
     live_spec_extracted: liveSpecExtracted,
+  };
+}
+
+function buildApprovedDecisionRankedCandidate({
+  approvedDecision,
+  competitorProfile,
+  wyrestormRows,
+  competitorLookupMode,
+}) {
+  const targetSku = tidy(approvedDecision?.wyrestormSku);
+  if (!targetSku) return null;
+  const row = (Array.isArray(wyrestormRows) ? wyrestormRows : []).find(
+    (item) => tidy(pickSku(item)).toUpperCase() === targetSku.toUpperCase(),
+  );
+  const candidate = row
+    ? buildCandidateFromCatalog(row)
+    : {
+        sku: targetSku,
+        name: targetSku,
+        blob: targetSku,
+        comparisonDomain: "UNKNOWN",
+        comparisonUseCase: "UNKNOWN",
+        hdbtGeneration: "UNKNOWN",
+        deviceClass: "UNKNOWN",
+        transport: "",
+        role: "Unknown",
+        category: "Unknown",
+        video: {},
+        ports: {},
+        features: {},
+        audioOnly: false,
+      };
+  const page = {
+    ok: false,
+    sku: candidate.sku,
+    url: buildWyreStormProductUrl(candidate.sku),
+    error: "Resolved from approved decision ledger.",
+  };
+  const ranked = buildRankedCandidate(
+    competitorProfile,
+    candidate,
+    page,
+    competitorLookupMode,
+  );
+  const decisionType = tidy(approvedDecision?.decisionType) || "closest-technical-match";
+  const confirmed = decisionType === "confirmed-equivalent";
+  const summary = `Approved decision ledger target: ${decisionType}.`;
+
+  return {
+    ...ranked,
+    match_score: Math.max(ranked.match_score ?? 0, confirmed ? 100 : 95),
+    confidence_score: Math.max(ranked.confidence_score ?? 0, confirmed ? 100 : 95),
+    confidence: "High",
+    match_type: confirmed
+      ? "DIRECT MATCH"
+      : decisionType === "architecture-alternative"
+        ? "ALTERNATIVE"
+        : "CLOSE MATCH",
+    summary,
+    readiness: {
+      ...(ranked.readiness || {}),
+      status: confirmed ? "ready" : "review",
+      summary,
+      reviewRequired: !confirmed,
+      blockers: [],
+    },
   };
 }
 
@@ -1810,6 +1894,44 @@ function buildBlobFromCompetitorIntelligence(record) {
   return parts.filter(Boolean).join(" ");
 }
 
+async function loadApprovedDecision(manufacturer, model) {
+  const brandKey = normalise(manufacturer);
+  const skuKey = normalise(model);
+  if (!brandKey || !skuKey) return null;
+  try {
+    const { ledger } = await readLedgerForApi(COMPETITOR_DECISION_LEDGER_FILE);
+    const decisions = Array.isArray(ledger?.decisions) ? ledger.decisions : [];
+    return (
+      decisions.find((decision) => {
+        if (!isApprovedDecision(decision)) return false;
+        if (normalise(decision?.competitorManufacturer) !== brandKey) return false;
+        if (normalise(decision?.competitorSku) !== skuKey) return false;
+        return true;
+      }) || null
+    );
+  } catch {
+    // Ledger read failure is non-fatal — fall through to live lookup
+    return null;
+  }
+}
+
+function buildDecisionLedgerIntelligenceRecord(approvedDecision) {
+  return {
+    brand: tidy(approvedDecision?.competitorManufacturer),
+    sku: tidy(approvedDecision?.competitorSku),
+    name: tidy(approvedDecision?.competitorSku),
+    status: "approved",
+    vendorType: "competitor",
+    source: "decision-ledger",
+    approvedBy: approvedDecision?.reviewer || "unknown",
+    approvedAt: approvedDecision?.reviewedAt || approvedDecision?.updatedAt,
+    decisionType: approvedDecision?.decisionType || "closest-technical-match",
+    wyrestormSku: tidy(approvedDecision?.wyrestormSku) || null,
+    _approvedDecision: approvedDecision || null,
+    _fromDecisionLedger: true,
+  };
+}
+
 async function loadCompetitorIntelligenceRecord(manufacturer, model) {
   const db = await readJsonFile(PRODUCT_INTELLIGENCE_DB_FILE, null);
   const operationalRecords = Array.isArray(db?.records) ? db.records : [];
@@ -1822,7 +1944,8 @@ async function loadCompetitorIntelligenceRecord(manufacturer, model) {
   const brandKey = normalise(manufacturer);
   const skuKey = normalise(model);
 
-  // Check file-based intelligence store first
+  // Check file-based intelligence store first. An approved ledger row still
+  // governs the WyreStorm target even when rich competitor facts exist.
   if (records.length > 0) {
     const exact = records.find((record) => {
       if (!isApprovedCompetitorIntelligenceRecord(record)) return false;
@@ -1830,40 +1953,18 @@ async function loadCompetitorIntelligenceRecord(manufacturer, model) {
       if (normalise(record?.sku) !== skuKey) return false;
       return true;
     });
-    if (exact) return exact;
+    if (exact) {
+      if (exact._fromDecisionLedger) return exact;
+      const approvedDecision = await loadApprovedDecision(manufacturer, model);
+      return approvedDecision ? { ...exact, _approvedDecision: approvedDecision } : exact;
+    }
   }
 
   // Fallback: check the Supabase-synced decision ledger for approved decisions
   // This enables cross-machine visibility — an approval made on machine A
   // is visible to machine B via the ledger's Supabase mirror.
-  try {
-    const { ledger } = await readLedgerForApi(COMPETITOR_DECISION_LEDGER_FILE);
-    const decisions = Array.isArray(ledger?.decisions) ? ledger.decisions : [];
-    const approvedDecision = decisions.find((decision) => {
-      if (decision.reviewStatus !== "approved") return false;
-      if (normalise(decision?.competitorManufacturer) !== brandKey) return false;
-      if (normalise(decision?.competitorSku) !== skuKey) return false;
-      return true;
-    });
-    if (approvedDecision) {
-      // Convert the decision ledger entry into a shape compatible with
-      // the intelligence record interface so downstream code works unchanged.
-      return {
-        brand: approvedDecision.recommendedWyrestormManufacturer || approvedDecision.competitorManufacturer,
-        sku: approvedDecision.recommendedWyrestormSku || "",
-        name: approvedDecision.recommendedWyrestormSku || approvedDecision.competitorSku,
-        status: "approved",
-        vendorType: "competitor",
-        source: "decision-ledger",
-        approvedBy: approvedDecision.reviewer || "unknown",
-        approvedAt: approvedDecision.reviewedAt || approvedDecision.updatedAt,
-        decisionType: approvedDecision.decisionType || "review-required",
-        _fromDecisionLedger: true,
-      };
-    }
-  } catch {
-    // Ledger read failure is non-fatal — fall through to live lookup
-  }
+  const approvedDecision = await loadApprovedDecision(manufacturer, model);
+  if (approvedDecision) return buildDecisionLedgerIntelligenceRecord(approvedDecision);
 
   return null;
 }
@@ -1934,6 +2035,8 @@ const STRUCTURED_ROLE_RULES = [
   { role: "Presentation Switcher", pattern: /\bpresentation switcher\b/i },
   { role: "Switcher", pattern: /\bswitcher\b/i },
   { role: "Controller", pattern: /\bcontroller\b|\bmanagement platform\b|\bdirector\b/i },
+  // Complete TX/RX kits must be identified before single-endpoint roles.
+  { role: "Extender kit", pattern: /\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/i },
   // Encoder/Decoder checked before the generic Extender catch-all: an
   // HDBaseT "receiver" is more precisely a Decoder than a bare "Extender",
   // matching detectRole()'s original decoder-before-extender ordering.
@@ -1951,6 +2054,24 @@ function roleFromStructuredCategory(fields) {
 
   const rule = STRUCTURED_ROLE_RULES.find((entry) => entry.pattern.test(text));
   return rule?.role;
+}
+
+function deviceClassFromStructuredCategory(fields) {
+  const text = Object.values(fields || {})
+    .flatMap((value) => (Array.isArray(value) ? value : [value]))
+    .filter((value) => typeof value === "string" && value.trim())
+    .join(" ");
+  if (!text) return undefined;
+
+  if (/\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/i.test(text)) return "extender-kit";
+  if (/\bwallplate\b/i.test(text) && /\b(?:transmitter|encoder)\b/i.test(text)) return "wallplate-transmitter";
+  if (/\bwallplate\b/i.test(text) && /\b(?:receiver|decoder)\b/i.test(text)) return "wallplate-receiver";
+  if (/\bpresentation switcher\b/i.test(text)) return "presentation-switcher";
+  if (/\bmatrix\b/i.test(text)) return "matrix";
+  if (/\b(?:encoder|transmitter)\b/i.test(text)) return "transmitter";
+  if (/\b(?:decoder|receiver)\b/i.test(text)) return "receiver";
+  if (/\bextender\b|\bextension\b/i.test(text)) return "extender";
+  return undefined;
 }
 
 function buildCompetitorProfileFromIntelligenceRecord(record) {
@@ -1994,7 +2115,7 @@ function buildCompetitorProfileFromIntelligenceRecord(record) {
     tidy(productTruth?.identity?.role) ||
     roleFromStructuredCategory(structuredFields);
 
-  return enrichProfile(toStructuredProfile({
+  const profile = enrichProfile(toStructuredProfile({
     manufacturer: tidy(record?.brand),
     model: tidy(record?.sku),
     title: tidy(record?.name || record?.sku),
@@ -2030,6 +2151,11 @@ function buildCompetitorProfileFromIntelligenceRecord(record) {
             : undefined,
     },
   }));
+  const audioOnly =
+    isAudioOnlyCompetitorProfile(record) ||
+    isAudioOnlyCompetitorProfile(profile) ||
+    isAudioOnlyProductProfile({ name: record?.name, summary: record?.summary, blob, video: storedVideo, technologyType: record?.technologyType });
+  return audioOnly ? { ...profile, audioOnly: true } : profile;
 }
 
 export async function resolveCompetitorMatch(payload) {
@@ -2079,6 +2205,7 @@ export async function resolveCompetitorMatch(payload) {
   let competitorLookupMode = "live";
   let decisionLedgerSource = null;
 
+  const approvedDecision = storedCompetitorRecord?._approvedDecision ?? null;
   if (storedCompetitorRecord) {
     competitorProfile = buildCompetitorProfileFromIntelligenceRecord(storedCompetitorRecord);
     competitorResolvedUrl = firstSourceUrl(storedCompetitorRecord);
@@ -2087,14 +2214,16 @@ export async function resolveCompetitorMatch(payload) {
       : competitorResolvedUrl
         ? [competitorResolvedUrl]
         : [];
-    // Detect whether this came from the decision ledger (Supabase-backed)
-    // vs the file-based intelligence store
-    if (storedCompetitorRecord._fromDecisionLedger) {
+    // Detect whether the approved decision ledger governs this lookup.
+    if (storedCompetitorRecord._fromDecisionLedger || approvedDecision) {
       competitorLookupMode = "decision-ledger-approved";
       decisionLedgerSource = {
-        approvedBy: storedCompetitorRecord.approvedBy,
-        approvedAt: storedCompetitorRecord.approvedAt,
-        decisionType: storedCompetitorRecord.decisionType,
+        approvedBy: approvedDecision?.reviewer || storedCompetitorRecord.approvedBy,
+        approvedAt:
+          approvedDecision?.reviewedAt ||
+          approvedDecision?.updatedAt ||
+          storedCompetitorRecord.approvedAt,
+        decisionType: approvedDecision?.decisionType || storedCompetitorRecord.decisionType,
       };
     } else {
       competitorLookupMode = "stored-intelligence";
@@ -2126,7 +2255,13 @@ export async function resolveCompetitorMatch(payload) {
   }
 
   const wyrestormRows = await getWyreStormCatalog();
-  const shortlist = shortlistWyreStormCandidates(competitorProfile, wyrestormRows, 5);
+  const approvedNoMatch = approvedDecision?.decisionType === "no-suitable-match";
+  const approvedTargetSku =
+    approvedDecision && !approvedNoMatch ? tidy(approvedDecision.wyrestormSku) : "";
+  const shortlist =
+    approvedNoMatch || approvedTargetSku
+      ? []
+      : shortlistWyreStormCandidates(competitorProfile, wyrestormRows, 5);
 
   const ranked = [];
   for (const candidate of shortlist) {
@@ -2148,7 +2283,25 @@ export async function resolveCompetitorMatch(payload) {
     ));
   }
 
-  ranked.sort((a, b) => b.match_score - a.match_score || b.confidence_score - a.confidence_score || a.sku.localeCompare(b.sku));
+  if (approvedTargetSku) {
+    const approvedCandidate = buildApprovedDecisionRankedCandidate({
+      approvedDecision,
+      competitorProfile,
+      wyrestormRows,
+      competitorLookupMode,
+    });
+    if (approvedCandidate) ranked.push(approvedCandidate);
+  }
+
+  const competitorAudioOnly =
+    competitorProfile.audioOnly === true || isAudioOnlyCompetitorProfile(competitorProfile);
+  ranked.sort((a, b) =>
+    audioOnlySortRank(competitorAudioOnly, a.audioOnly === true) -
+      audioOnlySortRank(competitorAudioOnly, b.audioOnly === true) ||
+    b.match_score - a.match_score ||
+    b.confidence_score - a.confidence_score ||
+    a.sku.localeCompare(b.sku),
+  );
 
   const best = ranked[0] || null;
   const alternatives = best ? ranked.filter((item) => item.sku !== best.sku) : [];
@@ -2167,6 +2320,7 @@ export async function resolveCompetitorMatch(payload) {
       comparisonUseCase: competitorProfile.comparisonUseCase,
       transport: competitorProfile.transport,
       role: competitorProfile.role,
+      audioOnly: competitorAudioOnly,
       subtype: competitorProfile.subtype,
       hdbtGeneration: competitorProfile.hdbtGeneration,
       summary: competitorProfile.summary,
@@ -2180,7 +2334,7 @@ export async function resolveCompetitorMatch(payload) {
     },
     best_match: best,
     alternatives,
-    shortlist_count: shortlist.length,
+    shortlist_count: Math.max(shortlist.length, ranked.length),
     resolved_competitor_url: competitorResolvedUrl,
     compare_quality: best?.quality || null,
     compare_readiness: best?.readiness || null,
@@ -2210,7 +2364,10 @@ export const compareInternals = {
   domainFromStructuredCategory,
   roleFromStructuredCategory,
   isApprovedCompetitorIntelligenceRecord,
+  buildDecisionLedgerIntelligenceRecord,
+  buildApprovedDecisionRankedCandidate,
   buildCandidateFromCatalog,
+  shortlistWyreStormCandidates,
   buildRankedCandidate,
   buildCompetitorProfileFromIntelligenceRecord,
 };

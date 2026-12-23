@@ -1,7 +1,8 @@
 import { routeCatalogByKey } from "../../../app/routeCatalog";
-import type { ProposalVisualAsset, StoredProjectProposal, StoredProposalVisualBlock, StoredRequirementRecord } from "../model/projectTypes";
+import type { ProposalVisualAsset, StoredProjectProposal, StoredRequirementRecord } from "../model/projectTypes";
 import { mergeProposalVisualBlocks, proposalVisualBlockFromAsset } from "../model/projectVisualBlocks";
 import { normalizeRequirementRecords } from "../persistence/projectCodecs";
+import { currentResultRevision, evaluateSavedRevision, markProjectResultStaleness, normalizeResultRevisionLock } from "../../../lib/resultRevisionLock";
 import type { ProjectCommandContext, ProjectLifecycleCommands } from "./projectLifecycle";
 
 function haveAcceptanceCriteriaChanged(previous: StoredProjectProposal, next: StoredProjectProposal) {
@@ -23,7 +24,20 @@ export function createProposalCommands(context: ProjectCommandContext, lifecycle
     saveProjectProposalToProject(draft: StoredProjectProposal, projectId?: string) {
       const existing = projectId ? read().projects.find((project) => project.id === projectId) : getCurrentWorkflowProject();
       if (projectId && !existing) return null;
-      const proposal = { ...draft, visualBlocks: mergeProposalVisualBlocks(existing?.visualAssets, draft.visualBlocks) };
+      const currentRevision = currentResultRevision(existing?.discoveryBrief, existing);
+      const draftRevision = normalizeResultRevisionLock(draft.readinessRevision)
+        ?? normalizeResultRevisionLock(draft.approvalRevision)
+        ?? normalizeResultRevisionLock(draft.designRevision?.sourceRevision);
+      const evaluation = draftRevision ? evaluateSavedRevision(draftRevision, currentRevision) : null;
+      const draftStale = Boolean(draft.stale || evaluation?.stale);
+      const proposal = {
+        ...draft,
+        visualBlocks: mergeProposalVisualBlocks(existing?.visualAssets, draft.visualBlocks),
+        readinessRevision: draftRevision ?? currentRevision,
+        stale: draftStale,
+        staleKinds: draftStale ? Array.from(new Set([...(draft.staleKinds ?? []), ...(evaluation?.kinds ?? [])])) : undefined,
+        staleReasons: draftStale ? Array.from(new Set([...(draft.staleReasons ?? []), ...(evaluation?.reasons ?? [])])) : undefined,
+      };
       const timestamp = proposal.updatedAt || now();
       const workflow = { source: "Proposal Builder", lastStep: "Proposal preview generated", nextRoute: routeCatalogByKey.support.path, updatedAt: timestamp };
       let proposalVersions = existing?.proposalVersions ?? [];
@@ -49,7 +63,23 @@ export function createProposalCommands(context: ProjectCommandContext, lifecycle
       const existing = getCurrentWorkflowProject();
       const version = existing?.proposalVersions?.find((item) => item.id === versionId);
       if (!existing || !version) return false;
-      upsertStoredProject({ ...existing, proposal: version.proposal, updatedAt: now() });
+      const savedRevision = normalizeResultRevisionLock(version.proposal.readinessRevision)
+        ?? normalizeResultRevisionLock(version.proposal.approvalRevision)
+        ?? normalizeResultRevisionLock(version.proposal.designRevision?.sourceRevision);
+      const restoredProposal = savedRevision
+        ? version.proposal
+        : {
+            ...version.proposal,
+            stale: true,
+            staleKinds: ["project-inputs" as const],
+            staleReasons: ["Restored proposal version has no input revision. Review and recompute readiness before issue."],
+          };
+      const restored = markProjectResultStaleness({
+        ...existing,
+        proposal: restoredProposal,
+        updatedAt: now(),
+      });
+      upsertStoredProject(restored);
       return true;
     },
     saveProposalVisualAsset(projectId: string, input: Omit<ProposalVisualAsset, "id" | "projectId" | "revision" | "createdAt" | "updatedAt"> & { id?: string }): ProposalVisualAsset | null {

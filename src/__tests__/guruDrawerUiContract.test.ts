@@ -49,4 +49,10 @@ describe("Guru structured conversation UI", () => {
     expect(cssSource).toContain(".wingman-guru-message-user .wingman-guru-message-bubble");
     expect(cssSource).toContain('.wingman-guru-message[data-message-tone="caution"]');
   });
+
+  it("renders documented combination guidance in product and system answers", () => {
+    expect(drawerSource).toContain("answerCombinationQuestion");
+    expect(drawerSource).toContain("combinationGuidanceLines");
+    expect(drawerSource).toContain("How it combines in a system:");
+  });
 });

@@ -29,7 +29,12 @@ export function DiscoverySurveySpaces({ answers, notes, onChange, onNotesChange 
   }
 
   return <section className="wm-expert-layout-facts" aria-labelledby="expert-people-and-spaces">
-    <h3 id="expert-people-and-spaces">People and spaces</h3>
+    <header className="wm-expert-survey-block-head">
+      <div>
+        <h3 id="expert-people-and-spaces">People and spaces</h3>
+        <p>Set how many areas the AV covers and how many people use them.</p>
+      </div>
+    </header>
     <div className="wm-room-wizard-fields">
       <label>Number of spaces or zones
         <input type="number" min="1" step="1" value={String(answers["physical-space-count"] ?? "")}
@@ -60,14 +65,17 @@ export function DiscoverySurveySpaces({ answers, notes, onChange, onNotesChange 
       </label>)}
     </fieldset>
     <label>Space and zone details
-      <textarea value={String(answers["physical-space-notes"] ?? "")}
+      <textarea value={String(answers["physical-space-notes"] ?? "")} placeholder="e.g. One open room with a movable partition. The overflow area is not in scope."
         onChange={event => onChange(previous => ({ ...previous, "physical-space-notes": event.target.value }))} />
     </label>
-    {notes.scale && <label>Previously captured coverage notes
-      <textarea value={notes.scale} onChange={event => {
-        const value = event.target.value;
-        onNotesChange(previous => ({ ...previous, scale: value }));
-      }} />
-    </label>}
+    {notes.scale && <details className="wm-expert-inherited-note">
+      <summary>Coverage notes from earlier capture</summary>
+      <label>Previously captured coverage notes
+        <textarea value={notes.scale} onChange={event => {
+          const value = event.target.value;
+          onNotesChange(previous => ({ ...previous, scale: value }));
+        }} />
+      </label>
+    </details>}
   </section>;
 }

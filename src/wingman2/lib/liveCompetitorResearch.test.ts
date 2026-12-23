@@ -108,6 +108,39 @@ describe("live competitor research assessment", () => {
     expect(assessment.readinessStatus).toBe("ready");
   });
 
+  it("treats an approved decision ledger match as stored intelligence", () => {
+    const assessment = assessLiveCompetitorResearch({
+      ok: true,
+      competitor_lookup_mode: "decision-ledger-approved",
+      competitor_product: {
+        manufacturer: "AMX",
+        model: "DXL-TX-4K60",
+        title: "DXL-TX-4K60",
+      },
+      best_match: {
+        sku: "TX-35-IW-KVM",
+        match_type: "CLOSE MATCH",
+        confidence_score: 95,
+        readiness: {
+          status: "review",
+          summary: "Approved decision ledger target: closest-technical-match.",
+          warnings: ["Confirm the receiver pairing."],
+          blockers: [],
+          reviewRequired: true,
+        },
+      },
+      confidence_source: {
+        mode: "decision-ledger-approved",
+        approvedBy: "Reviewer",
+      },
+    });
+
+    expect(assessment.sourceMode).toBe("stored-intelligence");
+    expect(assessment.candidateSku).toBe("TX-35-IW-KVM");
+    expect(assessment.outcome).toBe("candidate");
+    expect(assessment.reviewRequired).toBe(true);
+  });
+
   it("returns no-match when the resolver blocks the candidate", () => {
     const assessment = assessLiveCompetitorResearch({
       ok: true,

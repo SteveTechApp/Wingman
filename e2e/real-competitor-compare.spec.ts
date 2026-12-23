@@ -28,75 +28,59 @@ test.describe("Real competitor compare", () => {
     const bodyText = await page.locator("body").innerText().catch(() => "");
     expect(bodyText.length).toBeGreaterThan(20);
 
-    // Should have at least one input field
-    const inputs = page.locator("input, [role='combobox']");
-    const count = await inputs.count();
-    expect(count).toBeGreaterThanOrEqual(1);
+    await expect(page.getByRole("combobox", { name: "Manufacturer", exact: true })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Competitor SKU", exact: true })).toBeVisible();
   });
 
   test("selects a known brand (Crestron) and types a SKU", async ({ page }) => {
     await navigateAndClear(page);
 
-    // Find brand selector and type Crestron
-    const brandInput = page.locator("input, [role='combobox']").first();
-    const biCount = await brandInput.count();
-    if (biCount === 0) {
-      test.skip(true, "No brand input found");
-      return;
-    }
+    const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
+    await expect(brandInput).toBeVisible();
     await brandInput.fill("Crestron");
-    await page.waitForTimeout(500);
+    await expect(brandInput).toHaveValue("Crestron");
 
-    // Find SKU input — should be the second text input
-    const skuInputs = page.locator("input[type='text']");
-    const siCount = await skuInputs.count();
-    if (siCount >= 2) {
-      await skuInputs.nth(1).fill("DM-MD8X8");
-    } else if (siCount === 1) {
-      await skuInputs.first().fill("DM-MD8X8");
-    }
-    await page.waitForTimeout(500);
+    const skuInput = page.getByRole("combobox", { name: "Competitor SKU", exact: true });
+    await expect(skuInput).toBeVisible();
+    await skuInput.fill("DM-MD8X8");
+    await expect(page.getByTestId("compare-result")).toBeVisible({ timeout: 15_000 });
 
-    // Compare button should exist
-    const compareBtn = page.locator("button").filter({ hasText: /Compare|Submit/i }).first();
-    const cbCount = await compareBtn.count();
-    expect(cbCount).toBeGreaterThanOrEqual(0); // May be hidden until valid input
+    const resultText = await page.locator("body").innerText();
+    expect(resultText).toContain("Crestron");
+    expect(resultText).toContain("DM-MD8X8");
   });
 
   test("enters Extron brand with a model", async ({ page }) => {
     await navigateAndClear(page);
 
-    const brandInput = page.locator("input, [role='combobox']").first();
-    if ((await brandInput.count()) === 0) return;
+    const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
+    await expect(brandInput).toBeVisible();
     await brandInput.fill("Extron");
-    await page.waitForTimeout(500);
+    await expect(brandInput).toHaveValue("Extron");
 
-    const skuInputs = page.locator("input[type='text']");
-    const siCount = await skuInputs.count();
-    if (siCount >= 2) {
-      await skuInputs.nth(1).fill("IN1608");
-    }
-    await page.waitForTimeout(300);
+    const skuInput = page.getByRole("combobox", { name: "Competitor SKU", exact: true });
+    await expect(skuInput).toBeVisible();
+    await skuInput.fill("IN1608");
+    await expect(page.getByTestId("compare-result")).toBeVisible({ timeout: 15_000 });
 
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(20);
+    const resultText = await page.locator("body").innerText();
+    expect(resultText).toContain("Extron");
+    expect(resultText).toContain("IN1608");
   });
 
   test("enters a custom brand (CYP) manually", async ({ page }) => {
     await navigateAndClear(page);
 
-    const brandInput = page.locator("input, [role='combobox']").first();
-    if ((await brandInput.count()) === 0) return;
+    const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
+    await expect(brandInput).toBeVisible();
     await brandInput.fill("CYP");
-    await page.waitForTimeout(300);
 
-    const skuInputs = page.locator("input[type='text']");
-    const siCount = await skuInputs.count();
-    if (siCount >= 2) {
-      await skuInputs.nth(1).fill("PU-1107-KIT");
-    }
-    await page.waitForTimeout(300);
+    const skuInput = page.getByRole("combobox", { name: "Competitor SKU", exact: true });
+    await expect(skuInput).toBeVisible();
+    await skuInput.fill("PU-1107-KIT");
 
+    await expect(brandInput).toHaveValue("CYP");
+    await expect(skuInput).toHaveValue("PU-1107-KIT");
     const bodyText = await page.locator("body").innerText().catch(() => "");
     expect(bodyText.length).toBeGreaterThan(20);
   });

@@ -1,196 +1,39 @@
 import { buildCompetitorDecisionEvidence } from "./competitorProductIntelligence";
+import { COMPARE_VERDICT_THRESHOLDS, buildRaiseVerdict, calibratedBaseConfidence } from "./compareVerdictGuidance";
 import { resolutionRank } from "./compareResolution";
+import { hdbasetSimilarityNoteForPair } from "./compareTransportSimilarity";
 import { deriveSystemRequirements } from "./systemDependencies";
-import type { ProductTechnologyProfile } from "../types/technologyProfile";
-export type CompareDecisionOutcome = "GOOD MATCH" | "PARTIAL MATCH" | "NO MATCH" | "VERIFY";
+import {
+  audioOnlyRelationshipNotes,
+  competitorProfileIsAudioOnly,
+  wyrestormProfileIsAudioOnly,
+} from "./compareAudioOnly";
+import {
+  compareDomainsCompatible,
+  normaliseRoleLabel,
+  roleLabelsCompatible,
+} from "./compareRoleClassification";
+import type {
+  CompareDecisionInput,
+  CompareDecisionOutcome,
+  CompareDecisionProfile,
+  CompareDecisionResult,
+  CompareRequirementAssessment,
+  CompareRequirementStatus,
+  CompareRequirementTier,
+  CompareSpecFacts,
+} from "./competitorCompareDecisionTypes";
 
-export type CompareRequirementTier = "necessary" | "conditional" | "beneficial";
-export type CompareRequirementStatus = "meets" | "exceeds" | "fails" | "unknown" | "not-applicable";
-
-export type CompareRequirementAssessment = {
-  key: string;
-  label: string;
-  tier: CompareRequirementTier;
-  status: CompareRequirementStatus;
-  competitorValue: string;
-  wyrestormValue: string;
-  evidence: string;
-};
-
-export type CompareSpecFacts = {
-  hdmiInputs?: number;
-  hdmiOutputs?: number;
-  hdmiLoopOutputs?: number;
-  hdmiVersion?: string;
-  hdcpVersion?: string;
-  displayPortInputs?: number;
-  displayPortOutputs?: number;
-  dviInputs?: number;
-  dviOutputs?: number;
-  vgaInputs?: number;
-  vgaOutputs?: number;
-  sdiInputs?: number;
-  sdiOutputs?: number;
-  compositeInputs?: number;
-  compositeOutputs?: number;
-  componentInputs?: number;
-  componentOutputs?: number;
-  usbHostPorts?: number;
-  usbDevicePorts?: number;
-  usbTotalPorts?: number;
-  usbCPorts?: number;
-  usbCInputs?: number;
-  usbStandard?: string;
-  audioInputs?: number;
-  audioOutputs?: number;
-  networkPorts?: number;
-  controlPorts?: number;
-  rs232?: boolean;
-  ir?: boolean;
-  cec?: boolean;
-  relay?: boolean;
-  gpio?: boolean;
-  ethernetControl?: boolean;
-  audioEmbed?: boolean;
-  audioDeEmbed?: boolean;
-  analogAudio?: boolean;
-  arc?: boolean;
-  earc?: boolean;
-  dante?: boolean;
-  dedicatedDantePort?: boolean;
-  aes67?: boolean;
-  wirelessCasting?: boolean;
-  castingDongleSupport?: string;
-  poe?: boolean;
-  poc?: boolean;
-  poh?: boolean;
-  powerDelivery?: boolean;
-  internalPsu?: boolean;
-  externalPsu?: boolean;
-  powerSupply?: string;
-  gpioPortCount?: number;
-  relayPortCount?: number;
-  hdbasetVersion?: string;
-  hdbasetClass?: string;
-  hdbasetDistance?: number;
-  networkSpeed?: string;
-  networkSpeedConfidence?: "confirmed" | "inferred" | "verify";
-  networkSpeedEvidence?: string;
-  avoipChip?: string | null;
-  avoipChipStatus?: "known" | "not-publicly-confirmed" | "verify";
-  avoipCodec?: string;
-  ndiVersion?: string;
-  ptzProtocol?: string;
-  wirelessStandard?: string;
-  cableCategory?: string;
-};
-
-export type CompareDecisionProfile = {
-  sku?: string;
-  title?: string;
-  domain?: string;
-  role?: string;
-  transport?: string;
-  technology?: ProductTechnologyProfile;
-  inputCount?: number;
-  outputCount?: number;
-  maxResolution?: string;
-  chroma?: string;
-  latency?: string;
-  features?: Record<string, boolean | undefined>;
-  specs?: CompareSpecFacts;
-  sourceUrl?: string;
-  sourceTier?: "verified-profile" | "official-structured" | "text-inferred" | "missing";
-  sourceLabel?: string;
-  profileEvidence?: string[];
-  profileWarnings?: string[];
-  specTier?: string;
-  readiness?: string;
-  /**
-   * Whether this product operates on its own. `false` means it is one component
-   * of a larger system - see `systemRequirements` for what else is needed. Used
-   * to stop a single SKU being positioned as a one-box replacement for a
-   * competitor's complete system.
-   */
-  standalone?: boolean;
-  systemRequirements?: string[];
-};
-
-export type CompareDecisionInput = {
-  competitor: CompareDecisionProfile;
-  wyrestorm: CompareDecisionProfile;
-  score?: number;
-  evidence?: string[];
-  warnings?: string[];
-};
-
-export type CompareDecisionResult = {
-  outcome: CompareDecisionOutcome;
-  confidence: number;
-  blockers: string[];
-  gaps: string[];
-  matches: string[];
-  verify: string[];
-  summary: string;
-  nextAction: string;
-  /**
-   * What else the WyreStorm candidate needs to operate as a system (empty when
-   * it works standalone). Surfaced so a single component is never presented as a
-   * one-box replacement for a competitor's complete system.
-   */
-  systemRequirements: string[];
-  /** Structured proof used by the UI to separate essentials from advantages. */
-  requirements: CompareRequirementAssessment[];
-  necessaryCoverage: { confirmed: number; total: number; unknown: number; failed: number };
-  evidenceCompleteness: number;
-  solutionType: "direct-equivalent" | "qualified-alternative" | "architecture-alternative" | "insufficient-evidence" | "no-match";
-};
-
-const ROLE_EQUIVALENTS: Record<string, string[]> = {
-  encoder: ["transmitter", "source endpoint", "tx"],
-  decoder: ["receiver", "display endpoint", "rx"],
-  transmitter: ["encoder", "source endpoint", "tx"],
-  receiver: ["decoder", "display endpoint", "rx"],
-  transceiver: ["encoder", "decoder", "transmitter", "receiver", "encoder/decoder", "trx"],
-  matrix: ["matrix switcher"],
-  "distribution amplifier": ["splitter", "hdmi splitter", "distribution amp"],
-  controller: ["control processor", "control module"],
-  // Wireless presentation products (Barco ClickShare, Extron ShareLink, Kramer
-  // VIA, Blustream WMF...) resolve with a "wireless presentation" role while
-  // WyreStorm's governed role for the SW-* family is "Room presentation and
-  // source switching core". All of them describe the same room-presentation
-  // job, so treat them as one role rather than blocking every wireless
-  // comparison with a false role mismatch.
-  "presentation switcher": [
-    "presentation scaler",
-    "room switcher",
-    "collaboration switcher",
-    "wireless presentation",
-    "wireless collaboration",
-    "wireless casting",
-    // The Apollo casting dongle (APO-DG2) is the wireless-presentation
-    // endpoint itself - a competitor described as a wireless casting dongle
-    // (e.g. ClickShare Button, ScreenBeam) must not be blocked as a role
-    // mismatch against the presentation-switcher lane.
-    "wireless casting dongle",
-    "wireless presentation dongle",
-    "casting dongle",
-    "room presentation and source switching core",
-  ],
-  "video bar": [
-    "room appliance",
-    "conferencing bar",
-    "conference bar",
-    "usb conferencing",
-    "conference bar / usb conferencing",
-    "uc soundbar",
-    "uc room product",
-    "uc room endpoint",
-  ],
-  "video wall processor": ["wall processor", "videowall processor"],
-  "multiview processor": ["windowing processor", "multi-view processor"],
-};
-
+export type {
+  CompareDecisionInput,
+  CompareDecisionOutcome,
+  CompareDecisionProfile,
+  CompareDecisionResult,
+  CompareRequirementAssessment,
+  CompareRequirementStatus,
+  CompareRequirementTier,
+  CompareSpecFacts,
+} from "./competitorCompareDecisionTypes";
 const HARD_FEATURES = [
   "usbRouting",
   "usbC",
@@ -264,53 +107,6 @@ function requirement(
   evidence: string,
 ): CompareRequirementAssessment {
   return { key, label, tier, status, competitorValue, wyrestormValue, evidence };
-}
-
-// Competitor intelligence buckets every meeting-room switcher/scaler under one
-// coarse "PRESENTATION" domain, while WyreStorm's own product classifier
-// (wyrestormCompareProfile.ts's detectDomain) splits that same category into
-// "PRESENTATION" and "WIRELESS_PRESENTATION" depending on whether the
-// candidate also supports wireless casting. A wireless-capable presentation
-// switcher is still a presentation switcher, so treat these two domains as
-// compatible rather than blocking every wireless-capable candidate with a
-// false "technology class mismatch" against a competitor description that
-// was never that granular in the first place.
-const COMPATIBLE_DOMAIN_GROUPS: ReadonlyArray<ReadonlySet<string>> = [
-  new Set(["presentation", "wireless_presentation"]),
-];
-
-function domainsCompatible(competitorDomain: unknown, wyrestormDomain: unknown): boolean {
-  const a = lower(competitorDomain);
-  const b = lower(wyrestormDomain);
-
-  if (a === b) {
-    return true;
-  }
-
-  return COMPATIBLE_DOMAIN_GROUPS.some((group) => group.has(a) && group.has(b));
-}
-
-function normaliseRole(value: unknown): string {
-  const role = lower(value);
-
-  for (const [canonical, equivalents] of Object.entries(ROLE_EQUIVALENTS)) {
-    if (role === canonical || equivalents.includes(role)) return canonical;
-  }
-
-  return role;
-}
-
-function rolesMatch(a: unknown, b: unknown): boolean {
-  const left = normaliseRole(a);
-  const right = normaliseRole(b);
-
-  if (!left || !right) return false;
-  if (left === right) return true;
-
-  const leftEquivalents = ROLE_EQUIVALENTS[left] ?? [];
-  const rightEquivalents = ROLE_EQUIVALENTS[right] ?? [];
-
-  return leftEquivalents.includes(right) || rightEquivalents.includes(left);
 }
 
 function transportTokens(value: unknown): string[] {
@@ -569,8 +365,22 @@ function compareDistributionOutputs(
   addUnique(matches, "Output fan-out matches (1:" + wyrestormCount + ").");
 }
 
-function scoreConfidence(input: CompareDecisionInput, blockers: string[], gaps: string[], verify: string[]): number {
-  const base = Number.isFinite(Number(input.score)) ? Number(input.score) : 72;
+export { COMPARE_VERDICT_THRESHOLDS } from "./compareVerdictGuidance";
+
+function scoreConfidence(
+  input: CompareDecisionInput,
+  blockers: string[],
+  gaps: string[],
+  verify: string[],
+  necessaryCoverage: CompareDecisionResult["necessaryCoverage"],
+  tiers: { competitorTrusted: boolean; competitorFamilyRuleComplete: boolean },
+): number {
+  const base = calibratedBaseConfidence(
+    input,
+    necessaryCoverage,
+    tiers.competitorTrusted,
+    tiers.competitorFamilyRuleComplete,
+  );
   const blockerPenalty = blockers.length * 28;
   const gapPenalty = gaps.length * 11;
   const verifyPenalty = verify.length * 4;
@@ -653,6 +463,8 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
 
   const competitor = input.competitor;
   const wyrestorm = input.wyrestorm;
+  const competitorAudioOnly = competitorProfileIsAudioOnly(competitor);
+  const wyrestormAudioOnly = wyrestormProfileIsAudioOnly(wyrestorm);
   const competitorTrusted = hasTrustedCompetitorProfile(competitor);
   // A family-rule profile (domain/role/transport from the governed competitor
   // intelligence, not a datasheet) is enough to allow a DIRECTIONAL PARTIAL
@@ -666,9 +478,16 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     !isUnknown(competitor.role) &&
     !isUnknown(competitor.transport);
   const competitorIntelligence = buildCompetitorDecisionEvidence(competitor);
+  const similarTransport = hdbasetSimilarityNoteForPair(
+    { transport: competitor.transport, technology: competitor.technology, title: competitor.title, sku: competitor.sku, domain: competitor.domain },
+    { transport: wyrestorm.transport, technology: wyrestorm.technology, title: wyrestorm.title, sku: wyrestorm.sku, domain: wyrestorm.domain },
+  );
+  const similarProprietaryEndpoint =
+    Boolean(similarTransport) &&
+    ["transmitter", "receiver", "encoder", "decoder", "transceiver"].includes(normaliseRoleLabel(competitor.role));
 
   const domainKnown = !isUnknown(competitor.domain) && !isUnknown(wyrestorm.domain);
-  const domainMatches = domainKnown && domainsCompatible(competitor.domain, wyrestorm.domain);
+  const domainMatches = domainKnown && compareDomainsCompatible(competitor.domain, wyrestorm.domain);
 
   if (!domainKnown) {
     addUnique(verify, "Technology class needs verification.");
@@ -679,7 +498,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   }
 
   const roleKnown = !isUnknown(competitor.role) && !isUnknown(wyrestorm.role);
-  const roleMatchesFlag = roleKnown && rolesMatch(competitor.role, wyrestorm.role);
+  const roleMatchesFlag = roleKnown && roleLabelsCompatible(competitor.role, wyrestorm.role);
 
   if (!roleKnown) {
     addUnique(verify, "Product role needs verification.");
@@ -689,6 +508,11 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     addUnique(matches, "Product role matches.");
   }
 
+  const audioOnlyNotes = audioOnlyRelationshipNotes(competitorAudioOnly, wyrestormAudioOnly);
+  for (const note of audioOnlyNotes.matches) addUnique(matches, note);
+  for (const note of audioOnlyNotes.gaps) addUnique(gaps, note);
+  for (const note of audioOnlyNotes.verify) addUnique(verify, note);
+  for (const note of audioOnlyNotes.blockers) addUnique(blockers, note);
   const competitorNetworkClass = compareNetworkClass(competitor);
   const wyrestormNetworkClass = compareNetworkClass(wyrestorm);
   const networkClassMismatch =
@@ -741,6 +565,12 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
 
     if (isUnknown(competitor.transport) || isUnknown(wyrestorm.transport)) {
       addUnique(verify, "Transport needs verification.");
+    } else if (similarTransport) {
+      addUnique(matches, similarTransport.note);
+      addUnique(
+        verify,
+        "Confirm the proprietary transport compatibility mode or plan to replace both link ends before quoting.",
+      );
     } else if (!transportMatches(competitor.transport, wyrestorm.transport)) {
       // Transport wording is brand-specific. If technology class and role agree,
       // a wording difference remains a review item rather than a hard rejection.
@@ -776,7 +606,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   // false gaps. Counts are compared for matrices/switchers, where they matter.
   const endpointRoles = new Set(["encoder", "decoder", "transceiver", "transmitter", "receiver"]);
   const endpointComparison =
-    endpointRoles.has(normaliseRole(competitor.role)) || endpointRoles.has(normaliseRole(wyrestorm.role));
+    endpointRoles.has(normaliseRoleLabel(competitor.role)) || endpointRoles.has(normaliseRoleLabel(wyrestorm.role));
 
   // A distribution amplifier / splitter is defined by its output fan-out, so an
   // over-sized unit (more outputs than required) is a right-sizing gap, not a
@@ -803,7 +633,9 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const competitorResolution = resolutionRank(competitor.maxResolution);
   const wyrestormResolution = resolutionRank(wyrestorm.maxResolution);
 
-  if (competitorResolution > 0 && wyrestormResolution > 0) {
+  if (competitorAudioOnly || wyrestormAudioOnly) {
+    if (competitorAudioOnly && wyrestormAudioOnly) addUnique(matches, "Both sides are audio-only; video resolution capability is not applicable.");
+  } else if (competitorResolution > 0 && wyrestormResolution > 0) {
     if (wyrestormResolution < competitorResolution) {
       addUnique(blockers, "WyreStorm candidate has lower stated resolution capability.");
     } else {
@@ -819,7 +651,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const competitorChroma = normaliseChroma(competitor.chroma);
   const wyrestormChroma = normaliseChroma(wyrestorm.chroma);
 
-  if (competitorChroma && wyrestormChroma) {
+  if (!competitorAudioOnly && !wyrestormAudioOnly && competitorChroma && wyrestormChroma) {
     const competitorChromaRank = CHROMA_RANK[competitorChroma] ?? 0;
     const wyrestormChromaRank = CHROMA_RANK[wyrestormChroma] ?? 0;
 
@@ -842,7 +674,10 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     if (!wyrestormHdbasetVersion) {
       addUnique(gaps, `Competitor requires ${competitor.specs?.hdbasetVersion}; WyreStorm candidate generation is not evidenced.`);
     } else if (competitorHdbasetVersion !== wyrestormHdbasetVersion) {
-      addUnique(blockers, `HDBaseT generation mismatch: competitor uses ${competitor.specs?.hdbasetVersion}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetVersion}.`);
+      addUnique(
+        similarTransport ? gaps : blockers,
+        `HDBaseT generation mismatch: competitor uses ${competitor.specs?.hdbasetVersion}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetVersion}.`,
+      );
     } else {
       addUnique(matches, `${competitor.specs?.hdbasetVersion} generation matches.`);
     }
@@ -854,7 +689,10 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     if (!wyrestormHdbasetClass) {
       addUnique(gaps, `Competitor requires ${competitor.specs?.hdbasetClass}; WyreStorm candidate HDBaseT class is not evidenced.`);
     } else if (competitorHdbasetClass !== wyrestormHdbasetClass) {
-      addUnique(blockers, `HDBaseT class mismatch: competitor uses ${competitor.specs?.hdbasetClass}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetClass}.`);
+      addUnique(
+        similarTransport ? gaps : blockers,
+        `HDBaseT class mismatch: competitor uses ${competitor.specs?.hdbasetClass}, WyreStorm candidate uses ${wyrestorm.specs?.hdbasetClass}.`,
+      );
     } else {
       addUnique(matches, `${competitor.specs?.hdbasetClass} matches.`);
     }
@@ -866,7 +704,13 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     if (wyrestormDistance === null) {
       addUnique(gaps, `Competitor HDBaseT reach is ${competitorDistance}m; candidate reach is not evidenced.`);
     } else if (wyrestormDistance < competitorDistance) {
-      addUnique(blockers, `HDBaseT reach is insufficient: ${wyrestormDistance}m versus the required ${competitorDistance}m.`);
+      addUnique(
+        similarTransport ? gaps : blockers,
+        `HDBaseT reach is insufficient: ${wyrestormDistance}m versus the required ${competitorDistance}m.`,
+      );
+      if (similarTransport) {
+        addUnique(verify, "Confirm the shorter reach satisfies the room distance before quoting.");
+      }
     } else {
       addUnique(matches, `HDBaseT reach meets the ${competitorDistance}m requirement.`);
     }
@@ -954,44 +798,6 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     addUnique(matches, "Competitor profile: verified structured specs.");
   }
 
-  const competitorPenalty = competitorTrusted ? 0 : competitorIntelligence.confidencePenalty;
-  // Confidence and the GOOD MATCH gate are scored on substantive findings only;
-  // administrative `info` notes are surfaced but never penalise or block.
-  const confidence = Math.max(5, scoreConfidence(input, blockers, gaps, verify) - competitorPenalty);
-  const trustedCompetitor = competitorTrusted;
-  const usableWyrestorm = hasUsableWyrestormProfile(wyrestorm);
-  const competitorEvidenceSufficient = trustedCompetitor || competitorFamilyRuleComplete;
-
-  if (!trustedCompetitor) {
-    addUnique(verify, competitorEvidenceSufficient
-      ? "Competitor profile is family-rule based (not datasheet-verified); a directional PARTIAL alternative is allowed but a verified equivalent is still blocked."
-      : "Competitor technical profile is not verified; automatic equivalence is blocked.");
-  }
-
-  if (!usableWyrestorm) {
-    addUnique(verify, "WyreStorm technical profile is incomplete or review-only; automatic equivalence is blocked.");
-  }
-
-  let outcome: CompareDecisionOutcome = "VERIFY";
-
-  if (blockers.length > 0) {
-    outcome = "NO MATCH";
-  } else if (trustedCompetitor && usableWyrestorm && confidence >= 78 && gaps.length === 0 && verify.length <= 3) {
-    outcome = "GOOD MATCH";
-  } else if (confidence >= 55 && gaps.length <= 4 && competitorEvidenceSufficient && usableWyrestorm) {
-    // GOOD MATCH stays exclusive to verified profiles; family-rule evidence can
-    // only ever reach a directional PARTIAL MATCH. The family-rule tier carries
-    // an inherent evidence penalty (missing-facts verify notes plus the
-    // family-rule confidence penalty), so its PARTIAL threshold sits slightly
-    // lower than the verified-tier one - the comparison itself (domain, role,
-    // transport, gaps) still has to be clean for PARTIAL to be allowed.
-    outcome = "PARTIAL MATCH";
-  }
-
-  if ((!trustedCompetitor || !usableWyrestorm || verify.length >= 5) && outcome !== "NO MATCH" && outcome !== "PARTIAL MATCH") {
-    outcome = "VERIFY";
-  }
-
   // What else the WyreStorm candidate needs to operate as a system. Prefer the
   // requirements already resolved onto the profile; otherwise derive from its
   // domain/role. Kept out of blockers/gaps/verify so it never changes the
@@ -1012,31 +818,6 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const classificationComplete = domainKnown && roleKnown && !isUnknown(competitor.transport) && !isUnknown(wyrestorm.transport);
   const candidateIsStandalone = wyrestorm.standalone ?? systemRequirements.length === 0;
   const competitorIsStandalone = competitor.standalone;
-
-  if (!classificationComplete && outcome !== "NO MATCH") {
-    outcome = "VERIFY";
-    addUnique(verify, "Direct equivalence is blocked until product class, endpoint role and transport are all confirmed.");
-  }
-
-  if (systemRequirements.length > 0) {
-    addUnique(
-      verify,
-      "Complete-solution requirement: include " + systemRequirements.join("; ") + ".",
-    );
-    if (outcome === "GOOD MATCH" && competitorIsStandalone !== false) {
-      outcome = "PARTIAL MATCH";
-      addUnique(gaps, "WyreStorm is a component-led architecture rather than a confirmed one-box equivalent.");
-    }
-  }
-
-  if (!wyrestormPower) {
-    addUnique(verify, "WyreStorm power method is not verified (local PSU, voltage, PoE/PoH/PoC and direction must be confirmed).");
-    if (outcome !== "NO MATCH") outcome = "VERIFY";
-  }
-  if (!competitorPower) {
-    addUnique(verify, "Competitor power method is not verified; confirm local PSU and PoE/PoH/PoC requirements.");
-    if (outcome !== "NO MATCH") outcome = "VERIFY";
-  }
 
   const requirements: CompareRequirementAssessment[] = [
     requirement(
@@ -1063,10 +844,10 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
       "necessary",
       isUnknown(competitor.transport) || isUnknown(wyrestorm.transport)
         ? "unknown"
-        : transportMatches(competitor.transport, wyrestorm.transport) ? "meets" : "fails",
+        : similarTransport || transportMatches(competitor.transport, wyrestorm.transport) ? "meets" : "fails",
       clean(competitor.transport) || "Not verified",
       clean(wyrestorm.transport) || "Not verified",
-      "Underlying transport must be architecture-compatible.",
+      similarTransport?.note ?? "Underlying transport must be architecture-compatible.",
     ),
     requirement(
       "resolution",
@@ -1108,13 +889,102 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   const evidenceCompleteness = necessary.length
     ? Math.round((necessaryCoverage.confirmed / necessary.length) * 100)
     : 0;
+
+  const competitorPenalty = competitorTrusted ? 0 : competitorIntelligence.confidencePenalty;
+  const trustedCompetitor = competitorTrusted;
+  const usableWyrestorm = hasUsableWyrestormProfile(wyrestorm);
+  const competitorEvidenceSufficient = trustedCompetitor || competitorFamilyRuleComplete;
+  // Confidence and the GOOD MATCH gate are scored on substantive findings only;
+  // administrative `info` notes are surfaced but never penalise or block.
+  const confidence = Math.max(5, scoreConfidence(input, blockers, gaps, verify, necessaryCoverage, {
+    competitorTrusted,
+    competitorFamilyRuleComplete,
+  }) - competitorPenalty);
+
+  if (!trustedCompetitor) {
+    addUnique(verify, competitorEvidenceSufficient
+      ? "Competitor profile is family-rule based (not datasheet-verified); a directional PARTIAL alternative is allowed but a verified equivalent is still blocked."
+      : "Competitor technical profile is not verified; automatic equivalence is blocked.");
+  }
+
+  if (!usableWyrestorm) {
+    addUnique(verify, "WyreStorm technical profile is incomplete or review-only; automatic equivalence is blocked.");
+  }
+
+  let outcome: CompareDecisionOutcome = "VERIFY";
+
+  if (blockers.length > 0) {
+    outcome = "NO MATCH";
+  } else if (
+    trustedCompetitor
+    && usableWyrestorm
+    && confidence >= COMPARE_VERDICT_THRESHOLDS.goodMatch
+    && gaps.length === 0
+    && verify.length <= COMPARE_VERDICT_THRESHOLDS.goodMatchMaxVerifyItems
+  ) {
+    outcome = "GOOD MATCH";
+  } else if (
+    confidence >= COMPARE_VERDICT_THRESHOLDS.partialMatch
+    && gaps.length <= COMPARE_VERDICT_THRESHOLDS.partialMatchMaxGaps
+    && competitorEvidenceSufficient
+    && usableWyrestorm
+  ) {
+    // GOOD MATCH stays exclusive to verified profiles; family-rule evidence can
+    // only ever reach a directional PARTIAL MATCH. The family-rule tier carries
+    // an inherent evidence penalty (missing-facts verify notes plus the
+    // family-rule confidence penalty), so its PARTIAL threshold sits slightly
+    // lower than the verified-tier one - the comparison itself (domain, role,
+    // transport, gaps) still has to be clean for PARTIAL to be allowed.
+    outcome = "PARTIAL MATCH";
+  }
+
+  if ((!trustedCompetitor || !usableWyrestorm || verify.length >= 5) && outcome !== "NO MATCH" && outcome !== "PARTIAL MATCH") {
+    outcome = "VERIFY";
+  }
+
+  if (!classificationComplete && outcome !== "NO MATCH") {
+    outcome = "VERIFY";
+    addUnique(verify, "Direct equivalence is blocked until product class, endpoint role and transport are all confirmed.");
+  }
+
+  if (systemRequirements.length > 0) {
+    addUnique(
+      verify,
+      "Complete-solution requirement: include " + systemRequirements.join("; ") + ".",
+    );
+    if ((outcome === "GOOD MATCH" || outcome === "PARTIAL MATCH") && competitorIsStandalone !== false && !similarProprietaryEndpoint) {
+      if (outcome === "GOOD MATCH") outcome = "PARTIAL MATCH";
+      addUnique(gaps, "WyreStorm is a component-led architecture rather than a confirmed one-box equivalent.");
+    }
+  }
+
+  if (!wyrestormPower) {
+    addUnique(verify, "WyreStorm power method is not verified (local PSU, voltage, PoE/PoH/PoC and direction must be confirmed).");
+    if (outcome !== "NO MATCH") outcome = "VERIFY";
+  }
+  if (!competitorPower) {
+    addUnique(verify, "Competitor power method is not verified; confirm local PSU and PoE/PoH/PoC requirements.");
+    if (outcome !== "NO MATCH") outcome = "VERIFY";
+  }
+
   const solutionType: CompareDecisionResult["solutionType"] = outcome === "NO MATCH"
     ? "no-match"
-    : systemRequirements.length > 0 && competitorIsStandalone !== false && classificationComplete && Boolean(competitorPower && wyrestormPower)
+    : systemRequirements.length > 0 && competitorIsStandalone !== false && !similarProprietaryEndpoint && classificationComplete && Boolean(competitorPower && wyrestormPower)
         ? "architecture-alternative"
       : !classificationComplete || necessaryCoverage.unknown > 0
         ? "insufficient-evidence"
         : outcome === "GOOD MATCH" ? "direct-equivalent" : "qualified-alternative";
+  const raiseVerdict = buildRaiseVerdict({
+    outcome,
+    blockers,
+    gaps,
+    verify,
+    requirements,
+    confidence,
+    competitorTrusted: trustedCompetitor,
+    competitorFamilyRuleComplete,
+    usableWyrestorm,
+  });
 
   return {
     outcome,
@@ -1125,6 +995,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     verify: verify.concat(info),
     summary: summaryFor(outcome, input),
     nextAction: nextActionFor(outcome),
+    raiseVerdict,
     systemRequirements,
     requirements,
     necessaryCoverage,

@@ -6,7 +6,9 @@ import { getOptionLabel, type StrandedQuickStartDefault } from "./discoveryAnswe
 import { translateInterviewQuestion, type InterviewLangId } from "./discoveryGuidedInterviewI18n";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
 import type { RoomDecision } from "../../lib/roomBrief";
+import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
 import { answerReviewFallbackProps } from "./useAnswerReviewFocus";
+import { plainDiscoveryQuestion, plainQuestionShortLabel } from "./discoveryPlainLanguage";
 
 type ConfirmedUpdater = (value: Record<string, boolean> | ((previous: Record<string, boolean>) => Record<string, boolean>)) => void;
 
@@ -34,9 +36,11 @@ export function SummaryPanel({
   interviewLang = "en",
   speechLang = "en-GB",
   roomDecision,
+  roomGuide,
 }: {
   /** The room the captured answers decide, read back so the review shows it. */
   roomDecision?: RoomDecision;
+  roomGuide?: DiscoveryRoomGuide;
   questions: DiscoveryQuestion[];
   answers: DiscoveryAnswers;
   notes: DiscoveryNotes;
@@ -85,8 +89,8 @@ export function SummaryPanel({
           <Sparkles />
         </span>
         <div>
-          <h2 {...answerReviewFallbackProps} tabIndex={-1}>Interview complete</h2>
-          <p>Here is everything Wingman noted from the conversation.</p>
+          <h2 {...answerReviewFallbackProps} tabIndex={-1}>Check your answers</h2>
+          <p>Here is what Wingman has so far. You can edit any answer.</p>
         </div>
       </div>
 
@@ -96,16 +100,16 @@ export function SummaryPanel({
 
       {unansweredCount > 0 && (
         <p className="wm-guided-warning">
-          {unansweredCount} question{unansweredCount === 1 ? " was" : "s were"} left
-          open — Wingman will flag these for confirmation rather than assume them.
+          {unansweredCount} question{unansweredCount === 1 ? " still needs" : "s still need"} an answer.
+          Wingman marked {unansweredCount === 1 ? "it" : "them"} for you to confirm.
         </p>
       )}
       {lowConfidenceAnswers && lowConfidenceAnswers.length > 0 && (
         <p className="wm-guided-warning">
           <CheckCheck aria-hidden="true" />{" "}
-          {lowConfidenceAnswers.length} low-confidence answer
-          {lowConfidenceAnswers.length === 1 ? " was" : "s were"} captured on
-          partial matches — re-verify before generating recommendations:{" "}
+          Wingman was not sure about {lowConfidenceAnswers.length} answer
+          {lowConfidenceAnswers.length === 1 ? "" : "s"}. Check
+          {lowConfidenceAnswers.length === 1 ? " it" : " them"} before you choose products:{" "}
           {lowConfidenceAnswers.join("; ")}.
         </p>
       )}
@@ -114,14 +118,15 @@ export function SummaryPanel({
         {questions.map((question) => {
           const hasAnswer = hasFocusedAnswer(answers, question.id);
           const note = notes[question.id]?.trim() ?? "";
-          const localized = translateInterviewQuestion(question, interviewLang);
-          const localizedDiffers = localized.question !== question.question;
+          const plainQuestion = plainDiscoveryQuestion(question, roomGuide);
+          const localized = translateInterviewQuestion(plainQuestion, interviewLang);
+          const localizedDiffers = localized.question !== plainQuestion.question;
           return (
             <li key={question.id} className="wm-guided-summary-row">
               <div className="wm-guided-summary-row-head">
                 <div>
-                  <strong>{question.shortLabel}</strong>
-                  <small>{question.question}</small>
+                  <strong>{plainQuestionShortLabel(question)}</strong>
+                  <small>{plainQuestion.question}</small>
                   {localizedDiffers && (
                     <p lang={speechLang} className="wm-guided-stem">
                       {localized.question}
@@ -130,7 +135,7 @@ export function SummaryPanel({
                 </div>
                 <span className="wm-guided-tags">
                   <span className={hasAnswer ? "wm-guided-tag is-captured" : "wm-guided-tag is-open"}>
-                    {hasAnswer ? "Captured" : "Open"}
+                    {hasAnswer ? "Answered" : "Needs an answer"}
                   </span>
                   {onConfirmedChange && (
                     <button
@@ -145,15 +150,15 @@ export function SummaryPanel({
                       }
                     >
                       {confirmed[question.id] === true
-                        ? "Confirmed with customer"
-                        : "Confirm with customer"}
+                        ? "Customer confirmed"
+                        : "Mark as confirmed"}
                     </button>
                   )}
                 </span>
               </div>
               {hasAnswer && (
                 <p className="wm-guided-summary-row-answer">
-                  {getOptionLabel(question, answers[question.id], application)}
+                  {getOptionLabel(plainQuestion, answers[question.id], application)}
                 </p>
               )}
               {note && <p className="wm-guided-summary-row-note">“{note}”</p>}
@@ -176,7 +181,7 @@ export function SummaryPanel({
       <div className="wm-guided-summary-actions">
         {onReviewDrawings && <button type="button" onClick={onReviewDrawings} className="wm-ui-button wm-ui-button-secondary">Review drawings</button>}
         <button type="button" onClick={onFinish} className="wm-ui-button wm-ui-button-primary">
-          Generate product recommendations
+          See recommended products
           <ArrowRight />
         </button>
         {onConfirmedChange && unconfirmedCapturedCount > 0 && (
@@ -192,24 +197,24 @@ export function SummaryPanel({
             className="wm-ui-button wm-ui-button-secondary"
           >
             <CheckCheck />
-            Confirm all captured ({unconfirmedCapturedCount})
+            Confirm all answered ({unconfirmedCapturedCount})
           </button>
         )}
         {openCount > 0 && onReviewOpen && (
           <button type="button" onClick={onReviewOpen} className="wm-ui-button wm-ui-button-secondary">
             <ListChecks />
-            Re-verify {openCount} open question{openCount === 1 ? "" : "s"}
+            Check {openCount} open question{openCount === 1 ? "" : "s"}
           </button>
         )}
         <button type="button" onClick={onReview} className="wm-ui-button wm-ui-button-secondary">
           <ListChecks />
-          Review all questions
+          Check all questions
         </button>
         <button type="button" onClick={onBack} className="wm-guided-chip">
-          Back to questions
+          Back to last question
         </button>
         <button type="button" onClick={onExit} className="wm-guided-chip">
-          Exit to standard questions
+          Back to room questions
         </button>
       </div>
     </section>

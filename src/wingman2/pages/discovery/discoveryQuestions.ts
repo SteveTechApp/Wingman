@@ -1,9 +1,9 @@
 import { derivedDiscoveryDisplayFeeds, isStandalonePrimaryDisplay, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleProfile, displayRoleFitsRoom, readDiscoveryDisplayRoles } from "../../lib/discoveryDisplayRoles";
-import { readDiscoverySourceInputs } from "../../lib/discoverySourceInputs";
 import { discoveryEnvironmentQuestion, isSportsVenue } from "./discoveryEnvironmentQuestions";
 import { discoveryCompatibleOptions, requiresDiscoveryVideoNetwork } from "./discoveryCompatibleOptions";
 import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "../../lib/discoveryNetworkScope";
+import { isDivisibleRoom } from "../../lib/discoveryDivisibleRooms";
 import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, WIRED_CAMERA_TYPES } from "../../lib/discoveryCameraBridges";
 import { inferredDiscoveryCameraDestination } from "../../lib/discoveryCameraRouting";
 // Discovery question definitions, application-specific question sets, and the
@@ -23,6 +23,11 @@ import {
   operationalWorkflowQuestions,
 } from "./discoveryQuestionCatalog";
 export { baseDiscoveryQuestions, canonicalDiscoveryQuestions } from "./discoveryQuestionCatalog";
+
+/** Legacy room-feature profile hidden from capture views; saved answers stay readable. */
+export function isLegacyHiddenQuestion(questionId: string): boolean {
+  return questionId === "source-connection";
+}
 import { discoveryHasAudio } from "../../lib/discoveryAudioDesign";
 
 
@@ -63,9 +68,9 @@ export function orderFocusedDiscoveryQuestions(questions: DiscoveryQuestion[], i
   return questions
     // Source origin (installed, user-provided or network) is covered by the
     // more concrete device/feed choices in the preceding question. Keep the
-    // legacy profile available to Expert and existing room records, but avoid
-    // asking Focused users to answer the same thing twice.
-    .filter(({ id }) => id !== "source-connection" && (id !== "sources" || includeSourceCount))
+    // legacy profile available to existing room records, but avoid asking
+    // users to answer the same thing twice.
+    .filter((question) => !isLegacyHiddenQuestion(question.id) && (question.id !== "sources" || includeSourceCount))
     .map((question, sourceIndex) => ({ question, sourceIndex }))
     .sort((left, right) =>
       (focusedQuestionRank.get(left.question.id) ?? focusedQuestionOrder.length + left.sourceIndex)
@@ -205,6 +210,7 @@ export function getVisibleDiscoveryQuestions(
     || requiresDiscoveryVideoNetwork(answers)
     || spansMultipleSpaces
     || hasStreamWorkflow
+    || isDivisibleRoom({ environment: answers.environment })
     || Boolean(answers["avoip-profile"]);
   const minimumDisplayFeeds = minimumDiscoveryDisplayFeeds(answers);
   const exactDisplayFeeds = Number(answers["display-count-exact"]);
@@ -237,7 +243,6 @@ export function getVisibleDiscoveryQuestions(
     if (selectedApplication === "video-wall" && cameraDesignSteps.has(step.id) && !sourceDeviceValues.includes("cameras-production")) return false;
     if (selectedApplication === "video-wall" && step.id === "display-behaviour") return false;
     if (step.id === "wireless-presentation-operation" && !wirelessRelevant) return false;
-    if (step.id === "byod-connection-points" && readDiscoverySourceInputs(answers["physical-source-inputs"]).some(row => row.type === "user-laptops")) return false;
     if (step.id === "byod-connection-points" && !sourceProfileValues.includes("laptops-wireless-inputs")
       && !sourceDeviceValues.some((value) => ["user-laptops", "mobile-tablet-sources"].includes(value))) return false;
     if (["multiview-destination", "multiview-operation"].includes(step.id) && !multiviewRequired) return false;

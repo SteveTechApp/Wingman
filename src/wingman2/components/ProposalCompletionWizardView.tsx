@@ -16,76 +16,30 @@ import {
   ThumbsUp,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { NeedsSiteSurveyFlag } from "./NeedsSiteSurveyFlag";
 import { DiscoveryConversationReview } from "./DiscoveryConversationReview";
 import { VerifyBeforeQuoteNote } from "./VerifyBeforeQuoteNote";
 import { CrmSharePanel } from "./CrmSharePanel";
+import { CopyFollowUpDraftButton } from "./CopyFollowUpDraftButton";
 import { SiteSurveyChecklist } from "./SiteSurveyChecklist";
 import { ProposalWallGate } from "./ProposalWallGate";
 import {
   recordWallInstallDetail,
-  saveProjectProposalToProject,
-  saveRecommendationFeedback,
-  useProjectStore,
-  type StoredProject,
-  type StoredProjectProposal,
-  type StoredRecommendationFeedback,
 } from "../features/projects";
-import {
-  normaliseProjectTopology,
-} from "../lib/projectTopology";
-import { projectTopologySurveyState } from "../lib/projectTopologyPlanning";
-import { buildSiteSurveyChecklist } from "../lib/siteSurveyChecklist";
-import { getInstallChecked } from "../lib/siteSurveyStorage";
-import { useWingmanProfile, type WingmanProfile } from "../data/wingmanProfile";
-import {
-  exportBomCsv,
-  exportProposalHtml,
-  exportProposalPdf,
-} from "../lib/proposalExport";
-import { exportProposalDocx } from "../lib/proposalDocxExport";
-import { REP_COPY, customerCopyText } from "../lib/proposalCopy";
+import { REP_COPY } from "../lib/proposalCopy";
 import { updateSavedWallRequirements } from "../lib/savedWallUpdates";
-import { wallRequirementsFromSummary } from "../lib/videowallOptions";
-import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../lib/wallSurvey";
-import { buildInstallationSchedule, type InstallationSchedule } from "../lib/installationSchedule";
 import { ProposalEquipmentSchedule } from "./ProposalEquipmentSchedule";
 import { ProposalInstallationScope } from "./ProposalInstallationScope";
-import { wallTransportPlan, wallTransportRequirements } from "../lib/videowallTransport";
-import { exportProposalDiscoveryBriefDocx } from "../lib/discoveryBriefDocxExport";
+import type { ExportValidationResult } from "../lib/proposalExportValidation";
 import {
-  validateProposalExport,
-  type ExportValidationResult,
-} from "../lib/proposalExportValidation";
-import {
-  computeProposalReadiness,
-  createProposalWizardDefaults,
-  getProposalDocumentTypeConfig,
-  linesFromText,
-  loadProposalWizardDraft,
   PROPOSAL_DOCUMENT_TYPES,
-  saveProposalWizardDraft,
   type ProposalWizardDraft,
 } from "../lib/proposalWizard";
-import { rankProductsByFamilyScores } from "../lib/productFamilyShortlistRanking";
-import {
-  buildSalesReadinessPackage,
-  type SalesBomRow,
-  type SalesReadinessPackage,
-} from "../lib/salesReadiness";
-import { compileProjectApplicationProposal } from "../lib/proposalCompiler";
-import { useSubmitForApproval, useRecallProposal } from "../data/approvalStore";
-import { proposalReadiness } from "../lib/proposalReadiness";
-import {
-  extractUnresolvedDiscoveryItems,
-  unresolvedToAssumptions,
-  unresolvedToRisks,
-} from "../lib/unresolvedDiscoveryItems";
-import { ApprovalStatusBadge } from "../pages/ApprovalQueuePage";
-import { compileDesignProposal } from "../lib/designProposal";
+import type { SalesReadinessPackage } from "../lib/salesReadiness";
+import { ApprovalStatusBadge } from "./ApprovalStatusBadge";
 import { DesignProposalReview } from "./DesignProposalReview";
 import { DisplayRunSpanFix } from "./DisplayRunSpanFix";
 import { DependencyScopeFixes } from "./DependencyScopeFixes";
@@ -125,8 +79,6 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
     requirementRows,
     salesReadiness,
     setActiveStep,
-    setDraft,
-    setExportMessage,
     setShowValidationDetails,
     showValidationDetails,
     steps,
@@ -746,11 +698,23 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                   <FileText aria-hidden="true" />
                   Export discovery brief
                 </button>
+
+                <CopyFollowUpDraftButton
+                  project={{ ...project, proposal }}
+                  testId="proposal-copy-follow-up-draft"
+                />
               </div>
 
               {exportMessage ? (
                 <p className="wm-proposal-export-message">
                   {exportMessage}
+                </p>
+              ) : null}
+
+              {project.proposal?.stale ? (
+                <p className="wm-proposal-approval-note wm-proposal-approval-note--pending" role="status" data-proposal-stale="true">
+                  Readiness was stale because the brief or governed product data changed. Review and save this proposal to recompute it before issue.
+                  {project.proposal.staleReasons?.length ? ` ${project.proposal.staleReasons.join(" ")}` : ""}
                 </p>
               ) : null}
 
@@ -814,7 +778,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 <p className="wm-proposal-crm-intro">
                   Send this proposal to your CRM to create or update the opportunity record.
                 </p>
-                <CrmSharePanel project={project} />
+                <CrmSharePanel project={{ ...project, proposal }} />
               </div>
 
               <SiteSurveyChecklist project={project} />

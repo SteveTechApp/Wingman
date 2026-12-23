@@ -128,6 +128,8 @@ try {
     ["GET", "/api/wingman/projects"],
     ["GET", "/api/intelligence/drafts"],
     ["GET", "/api/governance/live-research/queue"],
+    ["GET", "/api/governance/competitor-decisions/queue"],
+    ["POST", "/api/governance/competitor-decisions/override", { competitorManufacturer: "Extron", competitorSku: "IN1608" }],
   ];
   for (const [method, pathname, body] of unauthChecks) {
     const response = await request(pathname, { method, body });
@@ -248,6 +250,49 @@ try {
     `${adminOnly.status} ${JSON.stringify(adminOnly.json)?.slice(0, 140)}`,
   );
 
+  const memberOverride = await request("/api/governance/competitor-decisions/override", {
+    method: "POST",
+    body: {
+      competitorManufacturer: "Extron",
+      competitorSku: "IN1608",
+      reviewer: "Member Test",
+      evidenceUrl: "https://example.com/evidence",
+      reviewedOverride: {
+        decisionType: "review-required",
+        wyrestormSku: null,
+        reason: "Contract check",
+      },
+    },
+    cookie: memberCookie,
+  });
+  assert(
+    "POST /api/governance/competitor-decisions/override (sales member) → 403 {ok:false}",
+    memberOverride.status === 403 && memberOverride.json?.ok === false,
+    `${memberOverride.status} ${JSON.stringify(memberOverride.json)?.slice(0, 140)}`,
+  );
+
+  // The owner passes the admin permission gate and reaches override-specific
+  // validation: reviewer + evidence are valid, but no override action is given.
+  // The handler rejects this before any ledger read or write, so the committed
+  // ledger file is never touched.
+  const ownerOverrideValidation = await request("/api/governance/competitor-decisions/override", {
+    method: "POST",
+    body: {
+      competitorManufacturer: "Extron",
+      competitorSku: "IN1608",
+      reviewer: "Contract Test",
+      evidenceUrl: "https://example.com/evidence",
+    },
+    cookie,
+  });
+  assert(
+    "POST /api/governance/competitor-decisions/override (owner, missing override action) → 400 {ok:false, error}",
+    ownerOverrideValidation.status === 400 &&
+      ownerOverrideValidation.json?.ok === false &&
+      /structured reviewedOverride|clearReviewedOverride/i.test(String(ownerOverrideValidation.json?.error ?? "")),
+    `${ownerOverrideValidation.status} ${JSON.stringify(ownerOverrideValidation.json)?.slice(0, 140)}`,
+  );
+
   const anonymousProposalDecision = await request("/api/wingman/projects/contract-project/proposal-decision", {
     method: "POST",
     body: { expectedRevisionHash: "revision-1", decision: "approve", approvedBy: "Request Body Manager" },
@@ -282,6 +327,13 @@ try {
     "GET /api/governance/competitor-decisions/queue → 200 {ok:true}",
     queue.status === 200 && queue.json?.ok === true,
     `${queue.status} ${JSON.stringify(queue.json)?.slice(0, 140)}`,
+  );
+
+  const memberQueue = await request("/api/governance/competitor-decisions/queue", { cookie: memberCookie });
+  assert(
+    "GET /api/governance/competitor-decisions/queue (sales member) → 403 {ok:false}",
+    memberQueue.status === 403 && memberQueue.json?.ok === false,
+    `${memberQueue.status} ${JSON.stringify(memberQueue.json)?.slice(0, 140)}`,
   );
 } finally {
   child.kill("SIGTERM");

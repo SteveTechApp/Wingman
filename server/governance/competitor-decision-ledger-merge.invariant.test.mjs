@@ -342,7 +342,9 @@ describe("mergeLedgers against the committed ledger", () => {
 
   it("promotes a newly approved row and leaves every other row verbatim", async () => {
     const committed = await readCommittedLedgerFile();
-    const pendingIndex = committed.decisions.findIndex((row) => row.reviewStatus !== "approved");
+    const pendingIndex = committed.decisions.findIndex(
+      (row) => row.reviewStatus !== "approved" && row.decisionType !== "review-required",
+    );
     expect(pendingIndex).toBeGreaterThanOrEqual(0);
 
     const approvedCopy = {

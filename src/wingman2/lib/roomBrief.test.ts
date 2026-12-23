@@ -10,7 +10,6 @@ import {
   setupArchetypes,
   survivingArchetypes,
   type RoomBriefAnswers,
-  type RoomDecision,
 } from "./roomBrief";
 import { ARCHETYPE_DISPLAY_COUNTS } from "./roomBriefDisplayCounts";
 

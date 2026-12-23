@@ -37,16 +37,22 @@ states is one they trust by mistake.
   recommendation. The room walk covers purpose, inputs, screens, sound and
   remote viewers, controls, then installation. The site step captures what
   stays, what connects where and who will check the open facts. A rep reviews
-  captured and open answers before handing off. Fresh Simplified rooms offer
-  purpose-first paths for small meetings and sports bars. Their short answers
-  use the same Discovery record and the recommendation handoff builds the
-  proposal draft. Home reopens the saved draft by project ID and takes an
-  unfinished room in either path to its room review. Other rooms start with a
-  template match or an explicit blank interview. Search by purpose or
-  browse by market and confirm the reference design before it shapes the
-  questions. The preview puts both actions above the template’s outcomes,
-  customer decisions and example connections. The full design carries the
-  equipment schedule. A named room shows common choices first and
+  captured and open answers before handing off. Fresh Simplified rooms start
+  with a clear choice: **Choose a room template** opens the template picker,
+  and **Answer room questions** goes straight to a blank room interview without
+  a second start screen. The short questions and the guided interview read the
+  same plain question titles, short prompts and everyday option labels from
+  `discoveryPlainLanguage.ts`; custom question text stays unchanged.
+  Small-meeting and sports-bar rooms reached from a template keep their short
+  purpose-first walks. Their answers use the same Discovery record and the
+  recommendation handoff builds the proposal draft. Home reopens the saved
+  draft by project ID and takes an unfinished room in either path to its room
+  review. The template picker searches by purpose or browses by market and
+  confirms the reference design. **Open equipment list** opens the equipment
+  schedule in the template workspace; **Answer room questions** starts the
+  guided capture from the reference design. The preview puts both actions above
+  the template’s outcomes, customer decisions and example setup. A
+  named room shows common choices first and
   promotes applicable follow-ups. Other compatible and previously recorded
   choices stay editable. Browsing another market leaves the saved context
   intact until a room is chosen. Canonical prerequisites govern visibility. The
@@ -220,9 +226,19 @@ states is one they trust by mistake.
   matches. Counts are confirmed together. Optional connection priorities and
   governed product requirements refine the visible matches in place. An
   installed cable choice requires product evidence for that exact grade or
-  fibre mode. Answers influence ranking where the governed product record
-  provides matching evidence;
-  explicit processor types and port counts constrain eligibility, so video-wall
+  fibre mode.   Answers influence ranking where the governed product record
+  provides matching evidence. Alternative hints in a documented role resolve
+  to one winner: the highest hint score wins, a score tie goes to the first
+  declared alternative, and only that winner receives the hint boost and
+  matched-hint evidence. A negated Dante requirement overrides competing hints
+  and picks the declared non-Dante baseline alternative, or keeps the preferred
+  product when the role declares no such alternative, with no matched-hint
+  evidence. Selection and ranking use the same resolver. An answer that
+  contains only an alternative hint can establish its documented combination
+  in ranking for the hinted alternative only; it does not boost another
+  product in that combination. Incidental hint wording in a longer answer
+  does not.
+  Explicit processor types and port counts constrain eligibility, so video-wall
   support alone cannot prove a direct-view LED processor or enough outputs.
   Match by the product's job before ranking its features. Splitters use
   mirrored output counts and matrices use independently routed counts. The
@@ -275,12 +291,30 @@ states is one they trust by mistake.
   Size switching for both input sets and verify separate conferencing paths.
   [Narrative](docs/DISCOVERY.md#space-expectations)
 - A reference design is checked against the space it stands for, and only the
-  facts that can be compared are declared: `SPACE_EXPECTATIONS` gives each
-  discovery environment a display count and a network family, and adds the
-  display roles and source families where the room type's own wording settles
-  them. The rest of the room is already in the design, so it is not restated.
+  facts that can be compared are declared once, in `ROOM_FACTS`: a space key
+  (`market/environment`) gives its starting design a display count, a network
+  family, the display roles and the source families, and a design id gives a
+  second design for the same space its own — and, only where the space's own
+  label or cue settles it, which of the four capabilities the room owes:
+  signage, recording, uc and microphones. One map holds both, so a room is
+  described in one place and a second design cannot be checked against the
+  first design's facts. The count and the network catch a design at the wrong scale; the
+  roles and the families catch one at the right scale for a different room. The
+  capability is one way, because the cue is the rep's question rather than a
+  specification: a space that names one owes it, and a design may carry one the
+  cue never named. The rest of the room is already in the design, so it is not
+  restated.
+  A design no space reaches is named in `DESIGNS_WITHOUT_SPACE` rather than given
+  a fact, because a fact is written for the room and it answers no room yet;
+  the spec fails on an unlisted design and on a listed one that gains a space.
   `spaceExpectationFit` compares every declared fact with the design, and the
-  design must meet all of them. There are no exceptions: a mismatch fails the
+  design must meet all of them. The purpose hint a rep reads is checked the same
+  way: `hintNetworkConflict` fails a hint that names a reach across a building
+  on a local design, and a hint that names one small room on a distributed one.
+  It cannot judge a hint that names neither, so a single room on a distributed
+  design can pass on its wording alone; the single-room spaces where that
+  happens are named in the spec, which fails on a new one and on a listed hint
+  that gains a direction. A hint that names both directions still fails. There are no exceptions: a mismatch fails the
   spec, and the design is fixed rather than only explained.
   [Narrative](docs/DISCOVERY.md#space-expectations)
 - Simplified Discovery reuses the primary and repeater screen answers when
@@ -298,7 +332,7 @@ states is one they trust by mistake.
   and who selects content and how. Simplified shows the room’s likely inputs
   first and separates incoming video from already recorded outgoing feeds.
   A brief retains the named room’s reference source and destination layout
-  as examples. Record devices and positions uses the shared physical input
+  as examples. List each device and where it sits uses the shared physical input
   record, with a separate name for each actual connection position.
   Include central rack, local rack, lectern,
   table, display and remote locations; preserve device type, quantity,
@@ -1275,6 +1309,11 @@ states is one they trust by mistake.
   hold the export, and each offers its own one-tap fix where the rep meets it —
   the template page applies the fix rather than describing it, and the project
   record offers the same fix because that is where a rep is reading.
+- Proposal export and design assurance check reach, power, USB and port
+  compatibility per route through the shared connection validator, against the
+  route's real device units, selected ports and recorded length. A BOM product
+  on an unrelated line or requirement wording never creates a product-wide
+  reach, remote-power or USB blocker. [Narrative](docs/PROPOSAL_OUTPUT.md)
 - A governed dependency prompt holds the export too. Answering one records the
   decision on the stored project and leaves the prompt in the document's
   dependency list, where the question belongs, while the BOM drops it. Only

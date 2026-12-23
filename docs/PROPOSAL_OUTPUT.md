@@ -192,6 +192,19 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   quoted part's own rating: scheduling a set that leaves a 35 m receiver on a
   65 m span would be the reason asserting a fit the room does not have, so that
   rep has to change the receiver instead.
+- Proposal export checks reach, power, USB and port compatibility per route
+  through `validateTopologyConnections` / `buildConnectionAssuranceItems`
+  (`recommendedConnectionValidation.ts`). Each route is checked against its own
+  device units, selected ports and recorded length, so the finding names the
+  route and only the products actually on it. Product-wide reach, power budget
+  and requirement-text power/USB checks are retired: `buildProductChainAssurance`
+  no longer compares a BOM profile's regex reach against every HDBaseT run or
+  fails a USB 2.0 extender across the BOM from a topology-wide USB 3.x service,
+  and `buildDesignAssuranceLedger` emits no product-wide power budget warnings
+  (`power-unknown-*` / `power-budget-high`) and no longer turns PoE/PoH wording
+  into remote-power blockers. Both export builders still call
+  `powerBudgetSummary` to print the governed power data and summed consumption
+  table; link and route power belongs to the connection check.
 - A template's copy carries the design, not the room it was measured in.
   `duplicateCustomRoomTemplate` and `saveRoomTemplateCopy`
   (`customRoomTemplates.ts`) both spread the template record, so the surveyed

@@ -26,36 +26,54 @@ import { uniqueSkuOptions } from "./textTokens";
  */
 
 /** Competitor SKUs the app knows per brand, before a rep types one. */
-export const COMPETITOR_SKU_CATALOG: Record<string, string[]> = competitorSkuSeeds().reduce<Record<string, string[]>>((catalog, seed) => {
-  if (!catalog[seed.brand]) {
-    catalog[seed.brand] = [];
+export const COMPETITOR_SKU_CATALOG: Record<string, string[]> = {};
+let competitorSkuCatalogLoaded = false;
+let allCompetitorSkusCache: string[] | null = null;
+
+function ensureCompetitorSkuCatalog(): void {
+  if (competitorSkuCatalogLoaded) return;
+  competitorSkuCatalogLoaded = true;
+
+  for (const seed of competitorSkuSeeds()) {
+    if (!COMPETITOR_SKU_CATALOG[seed.brand]) {
+      COMPETITOR_SKU_CATALOG[seed.brand] = [];
+    }
+
+    if (!COMPETITOR_SKU_CATALOG[seed.brand].includes(seed.sku)) {
+      COMPETITOR_SKU_CATALOG[seed.brand].push(seed.sku);
+    }
   }
 
-  if (!catalog[seed.brand].includes(seed.sku)) {
-    catalog[seed.brand].push(seed.sku);
+  for (const product of UC_COMPETITOR_PRODUCTS) {
+    const models = COMPETITOR_SKU_CATALOG[product.manufacturer] ?? [];
+
+    if (!models.includes(product.model)) {
+      models.push(product.model);
+    }
+
+    COMPETITOR_SKU_CATALOG[product.manufacturer] = models;
   }
 
-  return catalog;
-}, {});
-
-for (const product of UC_COMPETITOR_PRODUCTS) {
-  const models = COMPETITOR_SKU_CATALOG[product.manufacturer] ?? [];
-
-  if (!models.includes(product.model)) {
-    models.push(product.model);
-  }
-
-  COMPETITOR_SKU_CATALOG[product.manufacturer] = models;
+  COMPETITOR_SKU_CATALOG.CUSTOM = [];
 }
 
-COMPETITOR_SKU_CATALOG.CUSTOM = [];
+/** The full competitor SKU catalogue, built on first use. */
+export function getCompetitorSkuCatalog(): Record<string, string[]> {
+  ensureCompetitorSkuCatalog();
+  return COMPETITOR_SKU_CATALOG;
+}
 
-const ALL_COMPETITOR_SKUS: string[] = Object.values(COMPETITOR_SKU_CATALOG)
-  .flat()
-  .map((sku) => String(sku));
+function allCompetitorSkus(): string[] {
+  ensureCompetitorSkuCatalog();
+  allCompetitorSkusCache ||= Object.values(COMPETITOR_SKU_CATALOG)
+    .flat()
+    .map((sku) => String(sku));
+  return allCompetitorSkusCache;
+}
 
 /** The SKUs a brand offers, plus any this rep has typed before. */
 export function skuOptionsForBrand(brand: string, customSkus: string[] = []): string[] {
+  ensureCompetitorSkuCatalog();
   const seeded = (COMPETITOR_SKU_CATALOG as Record<string, readonly string[]>)[brand] ?? [];
   return uniqueSkuOptions([...seeded, ...customSkus]);
 }
@@ -63,7 +81,7 @@ export function skuOptionsForBrand(brand: string, customSkus: string[] = []): st
 /** The suggestions a typed SKU earns: the catalogue, narrowed when it can be. */
 export function compareSkuSuggestions(input: string, brand: string): string[] {
   const queryKey = compareSkuKey(input);
-  const source = brand ? skuOptionsForBrand(brand) : ALL_COMPETITOR_SKUS;
+  const source = brand ? skuOptionsForBrand(brand) : allCompetitorSkus();
 
   if (!queryKey) {
     return source;
@@ -77,6 +95,7 @@ export function compareSkuSuggestions(input: string, brand: string): string[] {
 
 /** The brand a typed SKU belongs to, or CUSTOM when no brand catalogue has it. */
 export function brandForCompetitorSku(sku: string): string {
+  ensureCompetitorSkuCatalog();
   const key = compareSkuKey(sku);
 
   for (const [brand, skus] of Object.entries(COMPETITOR_SKU_CATALOG)) {
@@ -95,6 +114,7 @@ export function brandForCompetitorSku(sku: string): string {
  * brand catalogue, or a rep has saved a reviewed live lookup for it.
  */
 export function isCompetitorSkuHeldLocally(brand: string, sku: string): boolean {
+  ensureCompetitorSkuCatalog();
   const skuKey = compareSkuKey(sku);
   if (!skuKey) return false;
 
@@ -241,7 +261,7 @@ export function compareReset() {
 export function competitorSkusAfterRun(competitorInput: string, customSkus: string[]): string[] {
   const normalizedSku = normalizeCompetitorSku(competitorInput);
 
-  if (!normalizedSku || ALL_COMPETITOR_SKUS.includes(normalizedSku) || customSkus.includes(normalizedSku)) {
+  if (!normalizedSku || allCompetitorSkus().includes(normalizedSku) || customSkus.includes(normalizedSku)) {
     return customSkus;
   }
 

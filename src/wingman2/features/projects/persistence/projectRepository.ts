@@ -2,9 +2,12 @@ import { createDefaultProjectStore } from "../model/projectDefaults";
 import type { ProjectStoreSnapshot } from "../model/projectTypes";
 import { decodeProjectStore } from "./projectCodecs";
 import { createIndexedDbProjectCacheAdapter, createProjectCache, type ProjectCache, type ProjectCacheScope } from "./projectCache";
+import { PROJECT_STORE_EVENT } from "../../../lib/projectStoreEvents";
 
+export { PROJECT_STORE_EVENT };
 export const PROJECT_STORE_KEY = "wingman-project-store-v1";
-export const PROJECT_STORE_EVENT = "wingman:project-store-updated";
+export const PROJECT_STORE_CORRUPT_KEY = `${PROJECT_STORE_KEY}.corrupt-backup`;
+export const PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE = "Saved project data is corrupt and could not be backed up. New saves are blocked to protect the stored copy.";
 
 export interface ProjectRepository {
   read(): ProjectStoreSnapshot;
@@ -22,6 +25,34 @@ function defaultSnapshot() {
 let activeScope: { cache: ProjectCache; snapshot: ProjectStoreSnapshot } | null = null;
 let scopeRevision = 0;
 let cacheQueue = Promise.resolve();
+let blockedCorruptSnapshot: ProjectStoreSnapshot | null = null;
+
+/**
+ * Keep the unreadable browser store before recovering. The raw text moves to a
+ * separate key so a later save cannot overwrite the only recoverable copy.
+ * When the backup itself cannot be written, saves are blocked instead.
+ */
+function quarantineCorruptStore(raw: string): ProjectStoreSnapshot {
+  try {
+    const backupKey = window.localStorage.getItem(PROJECT_STORE_CORRUPT_KEY) === null
+      ? PROJECT_STORE_CORRUPT_KEY
+      : `${PROJECT_STORE_CORRUPT_KEY}-${Date.now()}`;
+    window.localStorage.setItem(backupKey, raw);
+    window.localStorage.removeItem(PROJECT_STORE_KEY);
+    return defaultSnapshot();
+  } catch {
+    const snapshot = defaultSnapshot();
+    blockedCorruptSnapshot = {
+      ...snapshot,
+      syncStatus: {
+        state: "error",
+        message: PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE,
+        updatedAt: new Date().toISOString(),
+      },
+    };
+    return blockedCorruptSnapshot;
+  }
+}
 
 function queueCacheWork(work: () => Promise<void>) {
   const pending = cacheQueue.then(work);
@@ -53,12 +84,32 @@ export const projectRepository: ProjectRepository = {
   read() {
     if (typeof window === "undefined") return defaultSnapshot();
     if (activeScope) return activeScope.snapshot;
+    if (blockedCorruptSnapshot) return blockedCorruptSnapshot;
 
     try {
       const raw = window.localStorage.getItem(PROJECT_STORE_KEY);
       if (!raw) return defaultSnapshot();
-      const parsed = JSON.parse(raw) as ProjectStoreSnapshot;
-      const normalized = decodeProjectStore(parsed);
+      let parsed: ProjectStoreSnapshot;
+      let normalized: ProjectStoreSnapshot;
+      try {
+        const candidate = JSON.parse(raw) as unknown;
+        if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+          throw new Error("Invalid project store shape.");
+        }
+        const projects = (candidate as { projects?: unknown }).projects;
+        // `projects: null` is an older empty-store shape and stays readable.
+        if ((projects !== null && !Array.isArray(projects)) || (Array.isArray(projects) && projects.some((project) => {
+          if (!project || typeof project !== "object" || Array.isArray(project)) return true;
+          const id = (project as { id?: unknown }).id;
+          return typeof id !== "string" || !id.trim();
+        }))) {
+          throw new Error("Invalid project store projects.");
+        }
+        parsed = candidate as ProjectStoreSnapshot;
+        normalized = decodeProjectStore(parsed);
+      } catch {
+        return quarantineCorruptStore(raw);
+      }
       if (normalized.projects.some(project => project.videowall?.ownershipMigratedAt && !parsed.projects?.find(previous => previous.id === project.id)?.videowall?.ownershipMigratedAt)) {
         // Keep migration metadata durable without publishing a write during render.
         try { window.localStorage.setItem(PROJECT_STORE_KEY, JSON.stringify(normalized)); } catch { /* The migrated snapshot is still available for this read. */ }
@@ -71,6 +122,7 @@ export const projectRepository: ProjectRepository = {
 
   write(snapshot) {
     if (typeof window === "undefined") return undefined;
+    if (blockedCorruptSnapshot) return undefined;
     const normalized = decodeProjectStore(snapshot);
     const scope = activeScope;
     if (scope) {
@@ -113,6 +165,7 @@ export const projectRepository: ProjectRepository = {
 
   reset() {
     if (typeof window === "undefined") return;
+    blockedCorruptSnapshot = null;
     const scope = activeScope;
     if (scope) {
       scope.snapshot = defaultSnapshot();

@@ -21,17 +21,19 @@
  * already ships, so the value a document prints is computed from the same data
  * the document was built from, and a spec can reproduce it with `node:crypto`.
  *
- * Only the four fields read here are named. The manifest also records the tool
+ * Only the five fields read here are named. The manifest also records the tool
  * that wrote it and the source files it read, which are for a person auditing
  * the repository rather than for a document: `dist/` is copied whole into a
  * document root, so a chunk carrying `generator` publishes a map of the tree the
  * bundle was made from. Naming the fields is what keeps them out — the published
  * surface names the chunk that leaks it, so this stays a gate rather than a
- * convention.
+ * convention. The governance digest is small metadata about the profiles, so
+ * revision locks do not pull the whole profile file into the eager bundle.
  */
 import {
   counts,
   generatedAt,
+  governance,
   hashes,
   schemaVersion,
 } from "../../../data/catalog/product-data-manifest.generated.json";
@@ -43,9 +45,21 @@ export type ProductDataManifest = {
   generatedAt: string;
   hashes: Record<string, string>;
   counts: Record<string, number>;
+  governance?: {
+    source?: string;
+    version?: number | string | null;
+    profileCount: number;
+    contentDigest: string;
+  };
 };
 
-export const PRODUCT_DATA_MANIFEST: ProductDataManifest = { schemaVersion, generatedAt, hashes, counts };
+export const PRODUCT_DATA_MANIFEST: ProductDataManifest = {
+  get schemaVersion() { return schemaVersion; },
+  get generatedAt() { return generatedAt; },
+  get hashes() { return hashes; },
+  get counts() { return counts; },
+  get governance() { return governance; },
+};
 
 /**
  * The manifest as a stable string: schema version, then every source hash and

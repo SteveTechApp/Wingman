@@ -1,9 +1,9 @@
 import { discoverySourceQuantity, listedDiscoverySourceCount } from "./discoverySourceCount";
-import { readDiscoverySourceInputs, roomAvOutputTypes, sourceInputPositions, sourceInputConnectors } from "./discoverySourceInputs";
+import { discoveryUsbDataService, readDiscoverySourceInputs, roomAvOutputTypes, sourceInputPositions, sourceInputConnectors, sourceInputUsesHdmiUsbHost } from "./discoverySourceInputs";
 import { deskBoxSummary } from "./discoveryDeskBox";
 import { selectedCameraBridge } from "./discoveryCameraBridges";
 import { isNetworkDistributionExcluded } from "./discoveryNetworkScope";
-import type { ProjectDevice, ProjectLocation, ProjectLocationType } from "./projectTopology";
+import type { ProjectConnection, ProjectConnectionService, ProjectDevice, ProjectDevicePort, ProjectLocation, ProjectLocationType, ProjectTransport } from "./projectTopology";
 
 type DiscoverySourcePlanContext = {
   answers: Record<string, unknown>;
@@ -28,8 +28,44 @@ function list(value: unknown): string[] {
   return output ? [output] : [];
 }
 
-function hasAnswer(answers: Record<string, unknown>, key: string, expected: string): boolean {
-  return list(answers[key]).includes(expected);
+type AddTopologyConnection = (
+  from: ProjectDevice,
+  to: ProjectDevice,
+  services: ProjectConnectionService[],
+  preferred?: ProjectTransport,
+  note?: string,
+) => ProjectConnection;
+
+function usbHostPort(device: ProjectDevice) {
+  const port = device.ports?.find(item => item.id === "usb-host");
+  const service = port?.services.find(item => item === "usb-2" || item === "usb-3");
+  return port && service ? { port, service } : undefined;
+}
+
+export function connectSourceUsbHost(context: {
+  source: ProjectDevice; core: ProjectDevice; usbSwitch?: ProjectDevice | null; roomHost?: ProjectDevice | null; userLaptop?: ProjectDevice | null; addConnection: AddTopologyConnection;
+}) {
+  const { source, core, usbSwitch, roomHost, userLaptop, addConnection } = context;
+  const host = usbHostPort(source);
+  const routedBySwitch = Boolean(usbSwitch && roomHost && userLaptop && [roomHost.id, userLaptop.id].includes(source.id));
+  if (!host || routedBySwitch) return;
+  const route = addConnection(source, usbSwitch ?? core, [host.service], undefined, "USB host connection from the source. Confirm host ownership, connected room USB devices, switching or extension, bandwidth and cable reach.");
+  route.fromPort = host.port.id;
+}
+
+export function connectUsbSwitchHosts(context: {
+  usbSwitch: ProjectDevice; roomHost: ProjectDevice; userLaptop: ProjectDevice; sharedServices: ProjectConnectionService[]; usbRouteNote: string; addConnection: AddTopologyConnection;
+}) {
+  const { usbSwitch, roomHost, userLaptop, sharedServices, usbRouteNote, addConnection } = context;
+  [roomHost, userLaptop].forEach((hostDevice) => {
+    const host = usbHostPort(hostDevice);
+    if (host) {
+      const route = addConnection(hostDevice, usbSwitch, [host.service], undefined, usbRouteNote);
+      route.fromPort = host.port.id;
+      return;
+    }
+    addConnection(usbSwitch, hostDevice, sharedServices, undefined, usbRouteNote);
+  });
 }
 
 function sourceCountFrom(value: unknown): number {
@@ -156,6 +192,7 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
   const cameraSku = ndiCamera ? "CAM-210-NDI-PTZ" : wiredPtz ? "CAM-420-PTZ" : undefined;
 
   const physicalInputs = readDiscoverySourceInputs(answers["physical-source-inputs"]).filter(row => row.name.trim() || row.type);
+  const sourceUsbService: ProjectConnectionService = discoveryUsbDataService([...list(answers.usb), ...list(answers["usb-path"])]);
   if (physicalInputs.length) {
     physicalInputs.forEach((row, index) => {
       const position = sourceInputPositions.find(option => option.value === row.position);
@@ -166,13 +203,29 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
       const connector = sourceInputConnectors.find(option => option.value === row.connector);
       const outbound = roomAvOutputTypes.has(row.type);
       const name = row.name.trim() || `${outbound ? "Output feed" : "Source input"} ${index + 1}`;
+      const hdmiUsbHost = sourceInputUsesHdmiUsbHost(row, outbound);
+      const ports: ProjectDevicePort[] = [];
+      if (hdmiUsbHost) {
+        ports.push(
+          { id: "output", name: "HDMI", connector: "HDMI", direction: "output", services: ["video", "embedded-audio"], status: "assumed" },
+          { id: "usb-host", name: "USB Host", connector: "USB", direction: "output", services: [sourceUsbService], status: "assumed" },
+        );
+      } else if (!row.deskBox && connector && connector.value !== "unknown") {
+        const combined = connector.value === "hdmi-usb-host";
+        ports.push({
+          id: outbound ? "input" : "output",
+          name: combined ? "HDMI" : connector.label,
+          connector: combined ? "HDMI" : connector.label,
+          direction: outbound ? "input" : "output",
+          services: ["video"],
+          status: "assumed",
+        });
+      }
       sourceDevices.push(addDevice({
         id: `device-input-${row.id}`, name, category: outbound ? "feed-output" : "source", signalRole: outbound ? "destination" : "source",
         locationId: location.id, quantity: 1, thirdParty: true, status: "unknown",
         notes: row.deskBox ? deskBoxSummary(row.deskBox) : undefined,
-        ports: !row.deskBox && connector && connector.value !== "unknown" ? [
-          { id: outbound ? "input" : "output", name: connector.label, connector: connector.label, direction: outbound ? "input" : "output", services: ["video"], status: "assumed" },
-        ] : [],
+        ports,
       }));
     });
   } else {

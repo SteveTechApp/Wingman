@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import { DiscoveryMarketEntry } from "./DiscoveryMarketEntry";
+import { DiscoveryMarketEntry, resolveDiscoveryEntryMode } from "./DiscoveryMarketEntry";
 import { applyDiscoveryEnvironmentInference, clearUnchangedDiscoveryEnvironmentInference, inferDiscoveryEnvironment } from "./discoveryMarketContext";
 import { baseDiscoveryQuestions } from "./discoveryQuestions";
 import { updateOperationalAnswer } from "./operationalDiscovery";
@@ -11,7 +11,7 @@ describe("Discovery market entry", () => {
     const onEnvironmentSelect = vi.fn();
     render(<DiscoveryMarketEntry marketId="" environmentId="" onMarketChange={vi.fn()} onEnvironmentSelect={onEnvironmentSelect} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Start with a blank AV design/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Start an empty room/ }));
 
     expect(onEnvironmentSelect).toHaveBeenCalledWith(
       "custom-room",
@@ -33,16 +33,16 @@ describe("Discovery market entry", () => {
   it("shows specific environments and suggests an existing application", () => {
     const onEnvironmentSelect = vi.fn();
     render(<MemoryRouter><DiscoveryMarketEntry marketId="emergency" environmentId="" onMarketChange={vi.fn()} onEnvironmentSelect={onEnvironmentSelect} /></MemoryRouter>);
-    expect(screen.getByText("Start from a pre-built room design")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Describe this environment for a custom design/ }));
+    expect(screen.getByText("Start with a ready-made room")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Describe a room that is not listed/ }));
     fireEvent.click(screen.getByRole("button", { name: /Incident command room/ }));
     expect(onEnvironmentSelect).toHaveBeenCalledWith("incident", "av-over-ip");
   });
 
   it("offers market-relevant pre-built templates before custom discovery", () => {
     render(<MemoryRouter><DiscoveryMarketEntry marketId="education" environmentId="" onMarketChange={vi.fn()} onEnvironmentSelect={vi.fn()} /></MemoryRouter>);
-    expect(screen.getAllByRole("link", { name: /Review & use template/ }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: /Describe this environment for a custom design/ })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: /Open this template/ }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Describe a room that is not listed/ })).toBeTruthy();
   });
 
   it("lets the rep choose the environment directly in Simplified Discovery", () => {
@@ -50,31 +50,80 @@ describe("Discovery market entry", () => {
     render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments marketId="education" environmentId="" onMarketChange={vi.fn()} onEnvironmentSelect={select} /></MemoryRouter>);
     fireEvent.click(screen.getByTestId("discovery-environment-lecture"));
     expect(select).toHaveBeenCalledWith("lecture", "classroom");
-    expect(screen.getByText("Browse pre-built room designs")).toBeVisible();
+    expect(screen.getByText("Browse ready-made rooms")).toBeVisible();
   });
 
-  it("previews stadium fit and example connections before applying the template", () => {
+  it("leads a fresh room-builder entry with room questions and reveals templates on request", () => {
     const select = vi.fn();
-    render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments templateFirst marketId="venues" environmentId=""
+    const onMarketChange = vi.fn();
+    render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments entryMode="room-questions-first" marketId="" environmentId=""
+      onMarketChange={onMarketChange} onEnvironmentSelect={select} /></MemoryRouter>);
+
+    expect(screen.getByRole("heading", { name: "Start with room questions" })).toBeVisible();
+    const start = screen.getByRole("button", { name: "Start with room questions" });
+    expect(start.className).toContain("wm-ui-button-primary");
+    expect(screen.queryByTestId("discovery-market-corporate")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Filter market and room examples" })).toBeNull();
+    const browse = screen.getByRole("button", { name: "Browse templates" });
+    expect(browse).toHaveAttribute("aria-expanded", "false");
+    expect(browse).not.toHaveAttribute("aria-controls");
+    fireEvent.click(browse);
+    expect(screen.getByRole("button", { name: "Hide templates" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Hide templates" })).toHaveAttribute("aria-controls", "discovery-template-browser");
+    expect(screen.getByRole("textbox", { name: "Filter market and room examples" })).toBeVisible();
+    expect(screen.getByTestId("discovery-market-corporate")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Hide templates" }));
+    expect(screen.getByRole("button", { name: "Browse templates" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("textbox", { name: "Filter market and room examples" })).toBeNull();
+    expect(screen.queryByTestId("discovery-market-corporate")).toBeNull();
+    fireEvent.click(screen.getByTestId("discovery-browse-room-templates"));
+    expect(screen.getByTestId("discovery-market-corporate")).toBeVisible();
+    fireEvent.click(screen.getByTestId("discovery-market-corporate"));
+    expect(onMarketChange).toHaveBeenCalledWith("corporate");
+    fireEvent.click(start);
+    expect(select).toHaveBeenCalledWith("custom-room", undefined, expect.stringContaining("no market or template assumptions"));
+  });
+
+  it("previews stadium fit and example connections before opening the template or starting the walk", () => {
+    const select = vi.fn();
+    render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments entryMode="template-first" marketId="venues" environmentId=""
       onMarketChange={vi.fn()} onEnvironmentSelect={select} /></MemoryRouter>);
     fireEvent.click(screen.getByTestId("discovery-environment-arena"));
 
     const preview = within(screen.getByTestId("discovery-template-match"));
     expect(preview.getByRole("heading", { name: "Arena or stadium" })).toHaveFocus();
     expect(preview.getByRole("region", { name: "What this template covers" })).toHaveTextContent("VIP rooms get independent, approved channel selection.");
-    expect(preview.getByRole("region", { name: "Confirm with the customer" })).toHaveTextContent("Confirm the content rights");
-    const examples = within(preview.getByRole("region", { name: "Example connections" }));
+    expect(preview.getByRole("region", { name: "Ask the customer to confirm" })).toHaveTextContent("Confirm the content rights");
+    const examples = within(preview.getByRole("region", { name: "Example setup" }));
     const concourse = examples.getByText("Concourse display").closest("li")!;
     expect(concourse).toHaveTextContent("four public zones");
     expect(within(concourse).getByText("40", { exact: true })).toBeVisible();
     expect(examples.getByText("head end", { exact: true })).toBeVisible();
     expect(preview.queryByText("Reference equipment and allowances")).toBeNull();
-    expect(preview.getByRole("link", { name: "Open full template design" })).toHaveAttribute(
-      "href", "/wingman/templates/hospitality-stadium-concourse-vip-nhd500?fromDiscoveryMarket=venues",
+    expect(preview.getByRole("link", { name: "Open equipment list" })).toHaveAttribute(
+      "href", "/wingman/templates/hospitality-stadium-concourse-vip-nhd500?fromDiscoveryMarket=venues&step=schedule",
     );
+    expect(preview.getByRole("button", { name: "Answer room questions" })).toBeVisible();
     expect(select).not.toHaveBeenCalled();
-    fireEvent.click(preview.getByRole("button", { name: "Use this template" }));
-    expect(select).toHaveBeenCalledWith("arena", "av-over-ip", undefined, "venues");
+    fireEvent.click(preview.getByRole("button", { name: "Answer room questions" }));
+    expect(select).toHaveBeenCalledWith("arena", "av-over-ip", undefined, "venues", "hospitality-stadium-concourse-vip-nhd500");
+  });
+
+  it("starts the walk from the second design a rep picks inside the room card", () => {
+    const select = vi.fn();
+    render(<MemoryRouter><DiscoveryMarketEntry prioritizeEnvironments entryMode="template-first" marketId="corporate" environmentId=""
+      onMarketChange={vi.fn()} onEnvironmentSelect={select} /></MemoryRouter>);
+    fireEvent.click(screen.getByTestId("discovery-environment-meeting"));
+
+    const preview = within(screen.getByTestId("discovery-template-match"));
+    fireEvent.click(preview.getByRole("radio", { name: /Laptop-First Presentation/i }));
+    expect((preview.getByRole("radio", { name: /Laptop-First Presentation/i }) as HTMLInputElement).checked).toBe(true);
+
+    expect(preview.getByRole("link", { name: "Open equipment list" })).toHaveAttribute(
+      "href", "/wingman/templates/corporate-boardroom-laptop-first-matrix?fromDiscoveryMarket=corporate&step=schedule",
+    );
+    fireEvent.click(preview.getByRole("button", { name: "Answer room questions" }));
+    expect(select).toHaveBeenCalledWith("meeting", "meeting-room", undefined, "corporate", "corporate-boardroom-laptop-first-matrix");
   });
 
   it("captures an environment outside the catalogue in the customer's words", () => {
@@ -205,5 +254,23 @@ describe("Discovery market entry", () => {
       { "room-occupancy": "Starting estimate from Education · Lecture theatre: approximately 100 seats." },
     );
     expect(result.answers).toEqual({ scale: "single-large-room" });
+  });
+});
+
+describe("Discovery entry mode resolution", () => {
+  it("uses room questions first for a fresh simplified room or fresh guided interview", () => {
+    expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: true, freshInterviewRoom: false, templateEntry: true }))
+      .toBe("room-questions-first");
+    expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: true, freshInterviewRoom: false, templateEntry: true, startChoice: "template" }))
+      .toBe("template-first");
+    expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: false, freshInterviewRoom: true, templateEntry: false }))
+      .toBe("room-questions-first");
+  });
+
+  it("keeps resumed and editing flows on their template-first or environment-first entry", () => {
+    expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: false, freshInterviewRoom: false, templateEntry: true }))
+      .toBe("template-first");
+    expect(resolveDiscoveryEntryMode({ freshSimplifiedRoom: false, freshInterviewRoom: false, templateEntry: false }))
+      .toBe("environment-first");
   });
 });

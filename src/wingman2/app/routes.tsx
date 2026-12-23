@@ -4,6 +4,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { AppShell } from "../layout/AppShell";
 import { routeCatalog, type WingmanRouteKey } from "./routeCatalog";
 import { discoveryDrawingsUrl } from "../lib/discoveryResume";
+import { loadCompetitorCatalog } from "../lib/competitorCatalogRuntime";
 
 type PageModule = { default: ComponentType };
 type PageLoader = () => Promise<PageModule>;
@@ -19,10 +20,17 @@ function fromNamedExport<TModule extends Record<string, unknown>>(
     }));
 }
 
+function withCompetitorCatalog<TModule>(loader: () => Promise<TModule>): () => Promise<TModule> {
+  return async () => {
+    await loadCompetitorCatalog();
+    return loader();
+  };
+}
+
 const pageRegistry: Record<Exclude<WingmanRouteKey, "documents" | "salesHelper" | "callCards" | "battleCards" | "support" | "quoteSafetyDashboard" | "analyticsDashboard">, LazyPageComponent> = {
-  dashboard: lazy(fromNamedExport(() => import("../pages/DashboardPage"), "DashboardPage")),
-  callCoach: lazy(fromNamedExport(() => import("../pages/NavigationHubPages"), "CallCoachPage")),
-  products: lazy(fromNamedExport(() => import("../pages/NavigationHubPages"), "ProductsPage")),
+  dashboard: lazy(fromNamedExport(withCompetitorCatalog(() => import("../pages/DashboardPage")), "DashboardPage")),
+  callCoach: lazy(fromNamedExport(withCompetitorCatalog(() => import("../pages/NavigationHubPages")), "CallCoachPage")),
+  products: lazy(fromNamedExport(withCompetitorCatalog(() => import("../pages/NavigationHubPages")), "ProductsPage")),
   responsePack: lazy(fromNamedExport(() => import("../pages/ProposalPage"), "ProposalPage")),
   learn: lazy(fromNamedExport(() => import("../pages/TrainingPortalPage"), "TrainingPortalPage")),
   projects: lazy(fromNamedExport(() => import("../pages/ProjectsPage"), "ProjectsPage")),
@@ -30,13 +38,13 @@ const pageRegistry: Record<Exclude<WingmanRouteKey, "documents" | "salesHelper" 
   recommendations: lazy(fromNamedExport(() => import("../pages/RecommendationsPage"), "RecommendationsPage")),
   productFinder: lazy(fromNamedExport(() => import("../pages/ProductFinderPage"), "ProductFinderPage")),
   productFamilies: lazy(fromNamedExport(() => import("../pages/ProductFamilyPage"), "ProductFamilyPage")),
-  productPitch: lazy(fromNamedExport(() => import("../pages/ProductPitchPage"), "ProductPitchPage")),
+  productPitch: lazy(fromNamedExport(withCompetitorCatalog(() => import("../pages/ProductPitchPage")), "ProductPitchPage")),
   catalogBrowser: lazy(fromNamedExport(() => import("../pages/CatalogBrowserPage"), "CatalogBrowserPage")),
-  compare: lazy(() => import("../pages/ComparePageNew")),
+  compare: lazy(withCompetitorCatalog(() => import("../pages/ComparePageNew"))),
   templates: lazy(fromNamedExport(() => import("../pages/TemplatesPage"), "TemplatesPage")),
   videowall: lazy(() => import("../pages/VideowallBuilderPage")),
   glossary: lazy(fromNamedExport(() => import("../pages/GlossaryPage"), "GlossaryPage")),
-  productCallCards: lazy(() => import("../pages/ProductCallCardsPage")),
+  productCallCards: lazy(withCompetitorCatalog(() => import("../pages/ProductCallCardsPage"))),
   ingest: lazy(fromNamedExport(() => import("../pages/IngestPage"), "IngestPage")),
   proposal: lazy(fromNamedExport(() => import("../pages/ProposalPage"), "ProposalPage")),
   profile: lazy(() => import("../pages/ProfilePage")),

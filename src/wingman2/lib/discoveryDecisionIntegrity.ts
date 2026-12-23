@@ -76,13 +76,6 @@ export const EXCLUSIVE_SCOPE_CONTRADICTIONS: ExclusiveScopeRule[] = [
     detail: "Unknown display behaviour is selected alongside a concrete routing mode.",
     followUpQuestion: "Should the displays mirror, route independently, form a wall, or use multiview?",
   },
-  {
-    questionId: "source-connection",
-    scope: "unsettled",
-    title: "Unsettled source profile",
-    detail: "Not yet confirmed is selected alongside a concrete source profile.",
-    followUpQuestion: "Which source profile should drive the design: fixed sources, user presentation, mixed sources, or network video?",
-  },
 ];
 
 const UNCERTAINTY_MARKER_PREFIX = "unknown-";

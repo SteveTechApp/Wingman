@@ -3,6 +3,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dns from "node:dns/promises";
 import net from "node:net";
+import {
+  audioOnlySortRank,
+  isAudioOnlyExtender,
+  isAudioOnlyProductProfile,
+  isAudioOnlyResolution,
+  isAudioOnlyTechnology,
+} from "./audio-only.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..", "..");
@@ -13,6 +20,50 @@ const MAX_PAGES_TO_READ = Number(process.env.LOOKUP_MAX_PAGES_TO_READ || 6);
 const WYRESTORM_PRODUCT_FILES = [
   "data/wingman-canonical-product-store.json"
 ];
+const COMPETITOR_CATALOG_PATH = "data/catalog/competitor-products.generated.json";
+let cachedCompetitorAudioCatalog = null;
+
+function normalizeLookupKey(value) {
+  return lower(value).replace(/[^a-z0-9]+/g, "");
+}
+
+async function audioOnlyCompetitorCatalogEntry(brand, sku) {
+  const skuKey = normalizeLookupKey(sku);
+  if (!skuKey) return null;
+  if (!cachedCompetitorAudioCatalog) {
+    try {
+      const parsed = JSON.parse(await fs.readFile(path.join(repoRoot, COMPETITOR_CATALOG_PATH), "utf8"));
+      cachedCompetitorAudioCatalog = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.products)
+          ? parsed.products
+          : [];
+    } catch {
+      cachedCompetitorAudioCatalog = [];
+    }
+  }
+  const brandKey = normalizeLookupKey(brand);
+  const row = cachedCompetitorAudioCatalog.find((entry) => {
+    if (!entry || normalizeLookupKey(entry.sku) !== skuKey) return false;
+    const entryBrand = normalizeLookupKey(entry.brand || entry.manufacturer);
+    return !brandKey || !entryBrand || entryBrand === brandKey || entryBrand.includes(brandKey) || brandKey.includes(entryBrand);
+  });
+  if (!row || !isAudioOnlyProductProfile(row)) return null;
+  return {
+    row,
+    text: [
+      row.name,
+      row.category,
+      row.subcategory,
+      row.summary,
+      row.transport,
+      row.technology,
+      row.video?.maxResolution,
+      ...(Array.isArray(row.features) ? row.features : []),
+      ...(Array.isArray(row.audio) ? row.audio : []),
+    ].filter(Boolean).join(" "),
+  };
+}
 
 async function loadLocalEnvFile() {
   try {
@@ -998,6 +1049,36 @@ function classifyKnownModel(input = {}) {
   const compactSku = lower(sku).replace(/[^a-z0-9]/g, "");
   const text = lower([brand, sku, input.productName, input.rawText, input.text].filter(Boolean).join(" "));
 
+  const structuredCategory = lower([input.domain, input.comparisonDomain, input.category, input.subcategory].filter(Boolean).join(" "));
+  const identityValues = [input.productName, input.name, input.title].filter((value) => cleanText(value));
+  const evidenceValues = identityValues.length
+    ? identityValues
+    : [input.rawText, input.text].filter((value) => cleanText(value) && cleanText(value).length <= 300);
+  if (
+    isAudioOnlyTechnology(input.technologyType) ||
+    isAudioOnlyTechnology(input.technology) ||
+    isAudioOnlyResolution(input.maxResolution) ||
+    isAudioOnlyResolution(input.video?.maxResolution) ||
+    /\baudio[\s_-]*extension\b|\baudio[-\s]?extender(?: kit)?\b|\baudio[-\s]?only extender\b/.test(structuredCategory) ||
+    isAudioOnlyProductProfile({
+      domain: input.domain || input.comparisonDomain,
+      category: input.category,
+      subcategory: input.subcategory,
+      technologyType: input.technologyType,
+      video: input.video,
+      maxResolution: input.maxResolution,
+    }) ||
+    isAudioOnlyExtender([...identityValues, ...evidenceValues, input.sku, input.model])
+  ) {
+    return {
+      category: "hdbaset_extender",
+      categoryLabel: "Audio-only extender / audio extension",
+      confidence: 0.9,
+      wyrestormOverlap: true,
+      reason: "Audio-only wording or structured facts identify an audio extension product."
+    };
+  }
+
   if (/extron/.test(brand) && (compactSku === "navd121" || /\bnav\s*d\s*121\b/.test(text))) {
     return {
       category: "av_over_ip",
@@ -1637,11 +1718,17 @@ function scoreWyrestormCandidate(competitorClassification, competitorProfile, pr
   const scoredPorts = portScore(competitorProfile, candidateProfile);
   const total = Math.min(100, categoryScore + purposeScore + featureScore + scoredPorts.score);
 
+  const audioOnly = isAudioOnlyProductProfile(product) ||
+    isAudioOnlyProductProfile({ name: product.name, text: product.text, summary: product.summary }) ||
+    isAudioOnlyProductProfile(product.raw) ||
+    isAudioOnlyExtender([product.name, product.text, product.summary]);
+
   return {
     sku: product.sku,
     name: product.name,
     family: product.family,
     sourceFile: product.sourceFile,
+    audioOnly,
     score: total,
     confidence: Math.min(0.96, total / 100),
     candidateCategory: candidateClassification.category,
@@ -1820,6 +1907,15 @@ function curatedHdbasetExtenderCandidates(classification, profile) {
 
   const competitorPurpose = inferProductPurpose(classification, evidenceText);
   const specificity = identifyHdbasetSpecificity(evidenceText);
+  const competitorAudioOnly =
+    isAudioOnlyProductProfile(profile) ||
+    isAudioOnlyProductProfile({ rawText: evidenceText }) ||
+    isAudioOnlyExtender([evidenceText]);
+
+  if (competitorAudioOnly) {
+    // Audio-only candidates come from catalog scoring and its audioOnly flag.
+    return [];
+  }
 
   if (specificity.standard === "hdbaset_3") {
     return [
@@ -2037,6 +2133,10 @@ function buildCuratedWyrestormCandidates(classification, profile) {
 async function matchWyrestormProducts(classification, profile) {
   const products = await loadWyrestormProducts();
   const evidenceText = String(profile.__evidenceText || "");
+  const competitorAudioOnly =
+    isAudioOnlyProductProfile(profile) ||
+    isAudioOnlyProductProfile({ rawText: evidenceText }) ||
+    isAudioOnlyExtender([evidenceText]);
   const competitorPurpose = inferProductPurpose(classification, evidenceText);
   const hdbasetSpecificity = identifyHdbasetSpecificity(evidenceText);
   const videoWallSpecificity = identifyVideoWallSpecificity(evidenceText);
@@ -2064,7 +2164,7 @@ async function matchWyrestormProducts(classification, profile) {
       continue;
     }
 
-    if (classification.category === "hdbaset_extender" && hdbasetSpecificity.standard === "hdbaset_3" && key !== "EX-100-USB3") {
+    if (!competitorAudioOnly && classification.category === "hdbaset_extender" && hdbasetSpecificity.standard === "hdbaset_3" && key !== "EX-100-USB3") {
       continue;
     }
 
@@ -2087,11 +2187,19 @@ async function matchWyrestormProducts(classification, profile) {
     }
   }
 
-  let candidates = Array.from(bySku.values()).sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+  let candidates = Array.from(bySku.values());
+  if (competitorAudioOnly) {
+    candidates.sort((a, b) =>
+      audioOnlySortRank(true, a.audioOnly === true) - audioOnlySortRank(true, b.audioOnly === true) ||
+      Number(b.score || 0) - Number(a.score || 0),
+    );
+  } else {
+    candidates.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+  }
 
   if (classification.category === "av_over_ip") {
     candidates = candidates.slice(0, profile.verifiedSource ? 3 : 1);
-  } else if (hdbasetSpecificity.standard === "hdbaset_3") {
+  } else if (!competitorAudioOnly && hdbasetSpecificity.standard === "hdbaset_3") {
     candidates = candidates.slice(0, 1);
   } else {
     candidates = candidates.slice(0, 8);
@@ -2172,13 +2280,23 @@ export async function resolveCompetitorIntelligence(input = {}) {
     web = await lookupPublicWebSpecs({ brand, sku, productName, productUrl });
   }
 
-  const evidenceText = [brand, sku, productName, productUrl, rawNotes, web.text].filter(Boolean).join("\n\n");
+  const catalogAudio = await audioOnlyCompetitorCatalogEntry(brand, sku);
+  const evidenceText = [brand, sku, productName, productUrl, rawNotes, catalogAudio?.text, web.text].filter(Boolean).join("\n\n");
 
   const classification = classifyProduct({
     brand,
     sku,
     productName,
-    rawText: evidenceText
+    rawText: evidenceText,
+    ...(catalogAudio
+      ? {
+          category: catalogAudio.row.category,
+          subcategory: catalogAudio.row.subcategory,
+          domain: "AUDIO_EXTENSION",
+          technologyType: catalogAudio.row.technology,
+          maxResolution: catalogAudio.row.video?.maxResolution,
+        }
+      : {}),
   });
 
   const verifiedProfile = buildVerifiedSpecProfile({ brand, sku, productName, evidenceText });

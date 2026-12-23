@@ -1,11 +1,20 @@
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../../app/routeCatalog";
+import type { SolutionGuidance } from "../../lib/wyrestormSolutionKnowledge";
 import type { recommendPresentationSystem } from "./productFinderPresentation";
 
 type PresentationSystem = NonNullable<ReturnType<typeof recommendPresentationSystem>>;
 
-export function PresentationSystemResult({ system }: { system: PresentationSystem }) {
+export function PresentationSystemResult({
+  system,
+  guidance,
+}: {
+  system: PresentationSystem;
+  guidance?: SolutionGuidance;
+}) {
   const productLink = (sku: string) => `${routeCatalogByKey.productCallCards.path}/${encodeURIComponent(sku)}`;
+  const listed = new Set([system.sku, ...system.companions.map((companion) => companion.sku)]);
+  const alsoPlan = (guidance?.partners ?? []).filter((partner) => !listed.has(partner.sku));
 
   return (
     <article className="wm-ui-card wm-product-finder-result grid gap-4 p-5" data-testid="product-finder-system">
@@ -25,6 +34,27 @@ export function PresentationSystemResult({ system }: { system: PresentationSyste
           <p className="wm-ui-copy">{companion.connection}</p>
         </div>
       ))}
+      {alsoPlan.length ? (
+        <div>
+          <h4 className="font-bold">Optional add-ons</h4>
+          <ul className="grid gap-2 text-sm">
+            {alsoPlan.map((partner) => (
+              <li key={`${partner.role}-${partner.sku}`}>
+                <Link className="text-cyan-200" to={productLink(partner.sku)}>{partner.sku}</Link>
+                {" — "}{partner.role}. <span className="wm-ui-copy">{partner.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {guidance?.checks.length ? (
+        <div>
+          <h4 className="font-bold">Checks before you quote</h4>
+          <ul className="grid gap-2 wm-ui-copy text-sm">
+            {guidance.checks.map((check) => <li key={check}>{check}</li>)}
+          </ul>
+        </div>
+      ) : null}
     </article>
   );
 }

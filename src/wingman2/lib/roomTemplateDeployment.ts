@@ -3,8 +3,9 @@ import type { DisplayRole, SourceFamily } from "./roomRoleVocabulary";
 import type { TemplateArchitectureFamily, TemplateCapability } from "./templateApplicationProfiles";
 import { audioDesignNotes, roomAudioBom, validRoomAudio, type RoomAudioDesign } from "./roomTemplateAudio";
 import { getTemplateMarketStory, readTemplateMarketStory, type TemplateMarketStory } from "./templateMarketStories";
-import { completeProjectServiceRows } from "./projectScope";
+import { completeProjectServiceRows, type ProjectScopeSectionId } from "./projectScope";
 import { hdbtUsbDataRequired } from "./hdbtDisplayReceiver";
+import { isDivisibleRoom } from "./discoveryDivisibleRooms";
 
 export type RoomTransport = "apollo" | "hdbt" | "matrix4" | "matrix8" | "hybrid" | "nhd100" | "nhd500" | "nhd600" | "wall" | "studio" | "pods";
 export type ScheduleItem = readonly [description: string, qty: number, location: string];
@@ -59,7 +60,13 @@ export type RoomDeploymentDesign = {
   signage?: boolean; resilience?: boolean; accessibility?: boolean;
   inputExtensions?: number;
   ucHostCount?: number;
-  additionalScope?: Array<{ key: string; description: string; qty: number; notes: string }>;
+  /** Use a local presentation switcher (two HDMI and two USB-C inputs, two HDMI
+   * outputs, separate USB host switching and MST) as the matrix4 room core
+   * instead of the generic 4x4 HDMI matrix plus display extenders. */
+  presentationCore?: boolean;
+  /** Authored scope rows. \`scopeSection\` places the row in the room's schedule
+   * beside the work it belongs to instead of the catch-all additional section. */
+  additionalScope?: Array<{ key: string; description: string; qty: number; notes: string; scopeSection?: ProjectScopeSectionId }>;
   rationale: string; alternative: string; constraints: string[];
   completion?: RoomCompletionDesign;
   /** Authored market story. Published designs resolve theirs by id; custom designs may carry one directly. */
@@ -81,7 +88,9 @@ export function readRoomConcept(value: unknown): RoomConcept | undefined {
   if (!value || typeof value !== "object") return undefined;
   const c = value as RoomConcept;
   if (![c.statement, c.environment, c.construction, c.occupancy, c.rationale, c.alternative].every((text) => typeof text === "string")) return undefined;
-  if (!(c.transport in families) || c.architectureFamily !== families[c.transport]) return undefined;
+  const validFamily = c.transport in families
+    && (c.architectureFamily === families[c.transport] || (c.transport === "matrix4" && c.architectureFamily === "Presentation"));
+  if (!validFamily) return undefined;
   const schedule = (items: unknown): items is ScheduleItem[] => Array.isArray(items) && items.every((item) => Array.isArray(item) && typeof item[0] === "string" && Number.isInteger(item[1]) && item[1] > 0 && typeof item[2] === "string");
   if (!schedule(c.sources) || !schedule(c.outputs) || c.sourceCount !== total(c.sources) || c.outputCount !== total(c.outputs)) return undefined;
   if (!Array.isArray(c.signalFlow) || !c.signalFlow.every((line) => typeof line === "string") || !Array.isArray(c.capabilities)) return undefined;
@@ -111,8 +120,24 @@ const families: Record<RoomTransport, TemplateArchitectureFamily> = {
  */
 const HDBT_RECEIVER_RULE = "Any HDBaseT receiver suited to the cable run will do: the matched receiver is only needed where USB data travels with the picture, for an interactive display or USB KVM.";
 
-const descriptions: Record<Exclude<RoomTransport, "hdbt">, string> = {
-  apollo: "The laptop connects to the Apollo bar by USB-C; HDMI presentation also needs the documented USB host connection for conferencing. The bar feeds one display over HDMI and supplies the room camera, microphone and loudspeakers. Calls run on the connected computer.",
+const APOLLO_ROOM_SENTENCE = "The Apollo bar supplies the room camera, microphone and loudspeakers, feeds one display over HDMI and works as the USB peripheral of the room computer, which runs the call.";
+const APOLLO_GUEST_AT_BAR_SENTENCE = "A guest laptop is a separate presentation input to the bar.";
+const APOLLO_GUEST_AT_TABLE_SENTENCE = "A guest laptop at the table reaches the bar's HDMI input through the scheduled source input extension.";
+const APOLLO_GUEST_AT_PLATE_SENTENCE = "A guest laptop at the table reaches the bar through the passive table input plate and its short installed HDMI tail.";
+
+function usesPresentationCore(d: RoomDeploymentDesign): boolean {
+  return d.transport === "matrix4" && d.presentationCore === true;
+}
+
+function presentationCoreDescription(d: RoomDeploymentDesign): string {
+  const outputs = total(d.outputs);
+  const reach = outputs > 2
+    ? "with the scheduled display extension path where a run exceeds HDMI reach"
+    : "directly where each display run stays within HDMI reach";
+  return `An MX-0402-MST-V2 presentation switcher is the room core: visiting laptops connect to its two HDMI and two USB-C inputs, and it sends the selected picture to ${outputs} HDMI display${outputs === 1 ? "" : "s"} ${reach}. It switches USB host data independently from video, ready for confirmed fixed room USB devices (camera, microphone or touch), and USB-C MST supplies two extended desktops where the laptop and displays support it. Confirm the laptop connector mix, MST and USB-C charging support, installed HDMI reach and whether any fixed room USB peripherals are in scope; USB-C MST is display routing, not USB device switching.`;
+}
+
+const descriptions: Record<Exclude<RoomTransport, "hdbt" | "apollo">, string> = {
   matrix4: "An MX-0404-HDMI routes up to four HDMI sources independently to four output ports. Each scheduled display has a complete EX-70-H2 transmitter/receiver set, dedicated category run and short HDMI tails. Design the installed path at 1080p60 with runs at or below 35m; verify the exact resolution and cable limit before approving a higher-format design. USB, microphone and control paths are separate from the video matrix.",
   matrix8: "An MX-0808-KIT-V2 routes up to eight HDMI sources to eight independent HDBaseT zones. Its eight receivers are included in the kit and are not purchased again. Each used zone gets a dedicated category run and HDMI tail, with a 35m maximum design allowance. Mirrored HDMI sockets are not extra independent routes. Confirm the required colour format; 4K60 4:4:4 is not the baseline for this kit.",
   hybrid: "One MX-1007-HYB serves the local room. Up to four display destinations use HDMI outputs with complete EX-70-H2 extender sets; any fifth and sixth destinations use the two native HDBaseT 3.0 outputs with RX3-100 receivers. Source devices present HDMI locally at the rack. The NetworkHD ports are unused in this base design. Audio and USB conferencing are separately scheduled and commissioned.",
@@ -140,16 +165,36 @@ function hdbtDescription(d: RoomDeploymentDesign): string {
   return `The SW-130-TX-UK selects one HDMI/USB-C presentation source at a time and sends it over a dedicated category cable to the HDBaseT receiver at the far end, then HDMI to the ${destination}.${needsUsbData(d) ? " USB touch return uses the matched USB host/device path, which is why this room takes the matched receiver." : ` ${HDBT_RECEIVER_RULE}`} Design at 1080p60 or 4K30; the receiver's higher rating does not raise the transmitter limit, and USB-C is not a laptop charging supply.`;
 }
 
-/** The architecture sentence for a design; only HDBaseT has a room-specific variant. */
+/**
+ * An Apollo room's second sentence says where the guest picture arrives, and
+ * that is one fact: the laptop is at the bar, or at the table and reaching the
+ * bar by plate and tail, or at the table and reaching it by a scheduled input
+ * extension. Writing two of those sentences says it twice, so the table case
+ * replaces the bar sentence rather than following it.
+ */
+function apolloDescription(d: RoomDeploymentDesign): string {
+  const tableInput = d.sources.some(([name, , location]) => /laptop|guest|present/i.test(name) && /table/i.test(location));
+  const guestRoute = !tableInput
+    ? APOLLO_GUEST_AT_BAR_SENTENCE
+    : d.inputExtensions
+      ? APOLLO_GUEST_AT_TABLE_SENTENCE
+      : APOLLO_GUEST_AT_PLATE_SENTENCE;
+  return `${APOLLO_ROOM_SENTENCE} ${guestRoute}`;
+}
+
+/** The architecture sentence for a design; HDBaseT and Apollo are built from their own room. */
 function descriptionFor(d: RoomDeploymentDesign): string {
-  return d.transport === "hdbt" ? hdbtDescription(d) : descriptions[d.transport];
+  if (d.transport === "hdbt") return hdbtDescription(d);
+  if (d.transport === "apollo") return apolloDescription(d);
+  if (usesPresentationCore(d)) return presentationCoreDescription(d);
+  return descriptions[d.transport];
 }
 
 function row(id: string, sku: string, description: string, role: string, qty: number, notes: string): TemplateBomRow {
   return { id, sku, description, role, qty, type: "Required", status: "included", evidence: "Quantity follows the authored room concept and source/output schedule; confirm by site survey.", notes, owner: "wyrestorm" };
 }
-function optionalProductRow(id: string, sku: string, description: string, role: string, notes: string, qty = 1): TemplateBomRow {
-  return { ...row(id, sku, description, role, qty, notes), type: "Optional", status: "optional", evidence: "Compatible WyreStorm option; include only when confirmed by discovery and the final signal/control design." };
+function optionalProductRow(id: string, sku: string, description: string, role: string, notes: string, qty = 1, scopeSection?: ProjectScopeSectionId): TemplateBomRow {
+  return { ...row(id, sku, description, role, qty, notes), type: "Optional", status: "optional", scopeSection, evidence: "Compatible WyreStorm option; include only when confirmed by discovery and the final signal/control design." };
 }
 function core(d: RoomDeploymentDesign): TemplateBomRow[] {
   const inputCount = total(d.sources), outputCount = total(d.outputs);
@@ -158,7 +203,10 @@ function core(d: RoomDeploymentDesign): TemplateBomRow[] {
   // The receiver row names the same choice the sentence describes: the matched
   // part where USB data travels, a receiver chosen for the run where it does not.
   if (d.transport === "hdbt" || d.transport === "pods") return [add("SW-130-TX-UK", "HDMI/USB-C wallplate transmitter", "Presentation input transmitter", outputCount), add("RX-700", needsUsbData(d) ? "Matched display receiver with power supply" : "HDBaseT display receiver with power supply", "Display receiver", outputCount)];
-  if (d.transport === "matrix4") return [add("MX-0404-HDMI", "4×4 HDMI matrix", "Local routing core"), add("EX-70-H2", "Complete HDBaseT extender set (TX and RX)", "Display extension set", outputCount)];
+  if (d.transport === "matrix4") {
+    if (usesPresentationCore(d)) return [add("MX-0402-MST-V2", "4×2 presentation switcher with USB host switching and MST (2 HDMI + 2 USB-C in, 2 HDMI out)", "Local routing core")];
+    return [add("MX-0404-HDMI", "4×4 HDMI matrix", "Local routing core"), add("EX-70-H2", "Complete HDBaseT extender set (TX and RX)", "Display extension set", outputCount)];
+  }
   if (d.transport === "matrix8") return [add("MX-0808-KIT-V2", "8×8 HDBaseT matrix kit including eight receivers", "Local routing core")];
   if (d.transport === "hybrid") return [add("MX-1007-HYB", "Local hybrid presentation matrix", "Local routing core"), add("EX-70-H2", "Complete HDMI-output extension set (TX and RX)", "Display extension set", Math.min(4, outputCount)), ...(outputCount > 4 ? [add("RX3-100", "HDBaseT 3.0 receiver", "Display receiver", outputCount - 4)] : [])];
   if (d.transport === "wall") return [add("SW-0204-VW", "Four-output LCD video wall processor", "Video wall core")];
@@ -175,11 +223,16 @@ function core(d: RoomDeploymentDesign): TemplateBomRow[] {
 function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   const rows: TemplateBomRow[] = [], inputs = total(d.sources), outputs = total(d.outputs);
   const networked = d.transport.startsWith("nhd"), integrated = d.transport === "apollo";
-  const add = (key: string, description: string, qty: number, notes: string, owner = "integrator") => {
+  const presentationCore = usesPresentationCore(d);
+  const divisible = isDivisibleRoom({
+    roomText: `${d.name} ${d.space} ${d.activity} ${d.rationale} ${d.constraints.join(" ")}`,
+  });
+  const modeControlNote = divisible ? " This room has separate and combined operating modes: provide a control preset and partition-state interlock for every mode, and isolate video, USB, audio and control between partitions when separated." : "";
+  const add = (key: string, description: string, qty: number, notes: string, owner = "integrator", scopeSection?: ProjectScopeSectionId) => {
     rows.push({
       ...row(`${d.id}-${key}`, `BY-OTHERS-${key.toUpperCase()}`, description, `${description} by others`, qty, notes),
       type: "Validate", status: "validate", evidence: "Scope allowance only. Select and verify a compatible manufacturer and model before design sign-off.",
-      owner, manufacturer: "", model: "",
+      owner, manufacturer: "", model: "", scopeSection,
     });
   };
   d.sources.forEach(([description, qty, location], i) => add(`source-${i + 1}`, description, qty, `Source position: ${location}. Supply or confirm the existing device, authorised content/software and the nominated HDMI/USB-C interface. Include power, mounting and any required output adapter. Source HDMI tails are at most 5m unless an input extension is explicitly scheduled.`, "customer"));
@@ -205,16 +258,32 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
     }
     if (integrated) add("uc-mount", "Video bar bracket and mounting allowance", 1, "Use the included mounting hardware where suitable; select a compatible additional bracket only if needed. Camera, microphone, DSP and speakers are inside the Apollo bar; no separate room audio package is assumed. Acoustic treatment is separately scheduled.");
   }
+  if (!d.uc && presentationCore) {
+    add("usb-path", "USB host switching, device ports and compliant USB cables", 1, "The MX-0402-MST-V2 switches USB host data independently from video. Confirm whether fixed room USB devices (camera, microphone, capture or touch) are in scope; when none are scheduled, each visiting laptop uses its own camera and microphone. Include switched USB 3.x cabling, power/hubs and bandwidth testing for the selected host, and define what happens to room devices when a laptop disconnects. USB-C MST is display routing, not USB device switching.");
+  }
   const sourceBrief = `${d.activity} ${d.sources.map(([name]) => name).join(" ")}`;
-  if (!integrated && (d.uc || /guest laptop|visiting laptop|wireless|casting/i.test(sourceBrief))) {
-    const wirelessSku = inputs > 2 ? "SW-640L-TX-W" : "SW-220-TX-W";
+  if (!integrated && !presentationCore && (d.uc || /guest laptop|visiting laptop|wireless|casting/i.test(sourceBrief))) {
+    const wirelessSku = d.uc ? "SW-640L-TX-W" : "SW-220-TX-W";
+    const workflow = d.uc
+      ? "Evaluate this option when a wireless laptop also needs the room camera and microphone. Verify the supported dongle and which host owns the USB devices."
+      : "Evaluate this compact option when a guest needs to cast a picture and the room requires no wireless USB peripheral access.";
     rows.push(optionalProductRow(`${d.id}-wireless-presentation`, wirelessSku, `${wirelessSku} · wireless presentation option`, "Wireless casting option",
-      `Add this WyreStorm wireless presentation switcher when guest or BYOD casting is required. Route its HDMI output into the scheduled matrix/NetworkHD/video-bar input and verify input count, output routing, USB conferencing handoff and the existing system's control method. This is an alternative presentation input, not a second mandatory switcher.`));
+      `${workflow} Verify the casting protocols, guest network policy, signal format and an available HDMI input on the room system before adding it to the schedule.`));
+    if (wirelessSku === "SW-640L-TX-W") {
+      rows.push(optionalProductRow(`${d.id}-wireless-dongle-option`, "APO-DG2", "APO-DG2 · wireless casting/conferencing dongle accessory for SW-640L-TX-W", "Wireless casting option",
+        "Optional visitor-laptop dongle accessory for the SW-640L-TX-W wireless core when a confirmed plug-in button workflow is required. APO-DG2 is not a standalone receiver and is not compatible with MX-0402-MST-V2 or SW-220-TX-W. Quote the active APO-DG2 only; the brochure's APO-DG2-PRO variant is not currently spec-ready. Verify laptop USB-C host support, firmware/pairing, network policy and wireless UC/BYOM room-device access before including it.", 1, "control"));
+    }
   }
-  if (networked) {
-    rows.push(optionalProductRow(`${d.id}-synergy-flow-panel`, "SYN-TP10-B", "SYN-TP10-B · Synergy Flow dedicated touch panel", "Room control option",
-      "Choose this only for a Synergy Flow design; it is the dedicated panel, not a standalone NetworkHD controller. Confirm the matching SYN-CTL-FL10 processor, current availability, drivers, programming and whether the free NetworkHD Touch App on a customer tablet is sufficient for source routing."));
-  }
+  rows.push(optionalProductRow(`${d.id}-control-keypad-option`, "SYN-KEY10", "SYN-KEY10 · Synergy 10-button keypad controller", "Room control option",
+    "Optional simple wall keypad for fixed source and display buttons over RS-232 or IP. SYN-KEY10 includes a 1-gang US backbox/plate; confirm regional backbox and labelling needs (or choose an approved regional keypad such as SYN-KEY12-UK-EU) and confirm who programs and commissions the buttons.", 1, "control"));
+  rows.push(optionalProductRow(`${d.id}-control-touch-option`, "SYN-TOUCH10-V3", "SYN-TOUCH10-V3 · Synergy all-in-one touch panel", "Room control option",
+    "Optional 10.1-inch PoE room touch panel for source selection and display control over IP/RS-232. Add SYN-CTL-HUB where a controlled device needs RS-232, relay or IR conversion. SYN-TOUCH10-V3 supersedes the discontinued SYN-TOUCH10/V2 and is not a Synergy Flow panel; confirm current availability, drivers and programming owner. Its governed approval currently blocks it from proposal/recommendation selection until commercial review is confirmed, so verify eligibility before quoting it from this optional row.", 1, "control"));
+  rows.push(optionalProductRow(`${d.id}-control-touch-bridge-option`, "SYN-CTL-HUB", "SYN-CTL-HUB · IP to RS-232, relay and IR protocol bridge", "Room control option",
+    "Optional protocol bridge for SYN-TOUCH10-V3 or another IP controller when a display, projector, lift or other device needs RS-232, relay or IR control. It is not a standalone room controller or touch panel; pair it with the confirmed IP control interface and confirm drivers, programming and power.", 1, "control"));
+  rows.push(optionalProductRow(`${d.id}-control-flow-processor-option`, "SYN-CTL-FL10", "SYN-CTL-FL10 · Synergy Flow automation processor", "Room control option",
+    "Optional central Synergy Flow automation processor with network, RS-232/422/485, IR, GPIO and relay control for room scenes, multi-device logic and divisible-room presets. Pair it with SYN-TP10-B or another compatible interface; confirm drivers, programming owner, licensing and current availability.", 1, "control"));
+  rows.push(optionalProductRow(`${d.id}-control-flow-panel-option`, "SYN-TP10-B", "SYN-TP10-B · Synergy Flow dedicated touch panel", "Room control option",
+    "Optional 10.1-inch PoE touch panel for Synergy Flow; it pairs with and requires the matching SYN-CTL-FL10 processor and is not a standalone NetworkHD controller. Choose it instead of SYN-TOUCH10-V3 when Synergy Flow logic, scenes or partition presets are needed. Confirm current availability, programming and whether the free NetworkHD Touch App on a customer tablet is sufficient for simple source routing.", 1, "control"));
   if (integrated && /meeting|huddle|boardroom|conference|training|collaboration/i.test(`${d.name} ${d.space}`)) {
     rows.push(optionalProductRow(`${d.id}-apollo-extension-mic`, "APO-SKY-MIC", "APO-SKY-MIC · Apollo companion ceiling microphone", "UC microphone option",
       "Optional microphone extension for compatible Apollo VX20 rooms when the integrated pickup does not cover the furnished seating plan. Verify the exact VX20 generation, microphone count, extension path and USB host before issue."));
@@ -224,11 +293,13 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   if (d.transport === "studio" && !d.uc) add("production-host", "Production computer, USB ingest cable and recording software", 1, "Connect bridge USB video and the audio mixer interface to the same host; include headphones, monitoring and sync test. This computer also fulfils the recording-platform allowance; do not purchase a second recording PC.");
   if (d.recording) add("recording", "Capture/streaming appliance or ingest interface, storage and licences", 1, "One complete platform allowance. Provide a supported camera/programme ingest, separate agreed audio feed, network connectivity, recording consent, retention and access controls. A display decoder alone is not a recorder.");
   if (d.recording) {
-    add("capture-feed", "Presentation/programme recording split and ingest interface", 1, "One selected programme feed: include a format-compatible HDMI distribution amplifier or a verified source loop-out, signal cables and capture input. This branch does not consume a scheduled display destination. Multiple isolated recordings need additional ingest channels and storage.");
+    add("capture-feed", "Presentation/programme recording split and ingest interface", 1, "One selected programme feed: include a format-compatible HDMI distribution amplifier or a verified source loop-out, signal cables and capture input. This branch does not consume a scheduled display destination. Multiple isolated recordings need additional ingest channels and storage.", "integrator", "control");
     if (!d.sources.some(([name]) => /camera|vision|programme/i.test(name))) add("capture-camera", "Lecture/training camera with power, mount and capture connection", 1, "One presenter view into the capture platform; provide a second video ingest channel and synchronise it with presentation and audio.");
   }
   if (d.signage) add("cms", "Content management licences, scheduling and monitoring", inputs, "One allowance per scheduled content player/feed; the source devices are counted above. Confirm ownership, network access, recurring subscriptions, permitted content and local playback on WAN loss.", "customer");
-  add("room-control", networked ? "Room control choice and integration" : "Room operation, source selection and display/audio control", 1, networked ? "Choose one control route: the free NetworkHD Touch App on a customer/integrator tablet for NetworkHD source routing; WyreStorm Synergy Flow with its dedicated SYN-TP10-B touch panel for room scenes and broader automation (confirm the matching Flow processor and current availability); or a named third-party control system. NHD-CTL-PRO-V2 supplies NetworkHD routes, not full room automation. Confirm the selected controller, drivers, USB/audio/display control, programming and owner before issue." : "Use supplied front-panel/remote controls and tested CEC where practical. Include a WyreStorm Synergy Flow or named third-party controller when the room needs integrated source, display and audio operation; identify its model and programming owner before issue.");
+  add("room-control", networked ? "Room control choice and integration" : "Room operation, source selection and display/audio control", 1, (networked
+    ? "Choose one control route: the free NetworkHD Touch App on a customer/integrator tablet for NetworkHD source routing; WyreStorm Synergy Flow with its dedicated SYN-TP10-B touch panel and matching SYN-CTL-FL10 processor for room scenes and broader automation (confirm current availability); SYN-TOUCH10-V3 touch panel for room control (add SYN-CTL-HUB for RS-232/relay/IR; confirm proposal approval); SYN-KEY10 keypad for fixed buttons; or a named third-party control system. NHD-CTL-PRO-V2 supplies NetworkHD routes, not full room automation. Confirm the selected controller, drivers, USB/audio/display control, programming and owner before issue."
+    : "Choose one control route: automatic switching, front-panel buttons or the remote where practical; SYN-KEY10 wall keypad for fixed source/display buttons; SYN-TOUCH10-V3 touch panel for source and display control (add SYN-CTL-HUB for RS-232, relay or IR; confirm proposal approval); SYN-CTL-FL10 Synergy Flow processor with SYN-TP10-B dedicated touch panel for scenes, automation and divisible-room modes; or a named third-party control system. Confirm the selected controller, drivers, USB/audio/display control, programming and owner before issue.") + modeControlNote);
   if (networked) {
     const usbEndpoints = d.uc && d.transport === "nhd500" ? 2 : 0;
     const ports = inputs + outputs + 3 + usbEndpoints;
@@ -243,7 +314,7 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   add("labour", "Installation labour, access equipment and making good", 1, "Measured labour allowance: survey cable routes and access restrictions, quantify engineering days, lifting, furniture/ceiling works and out-of-hours attendance.");
   add("commissioning", "Programming, commissioning, acceptance testing and training", 1, "System allowance: exercise every source/output route, audio/USB path, start/stop sequence and recovery mode; record results and train the operators.");
   add("design", "Survey, project management, CAD/Visio and as-built documentation", 1, "System allowance: issue room elevations, source/output schedule, schematics, rack/power drawings, cable schedule and responsibility matrix before installation.");
-  for (const item of d.additionalScope ?? []) add(item.key, item.description, item.qty, item.notes);
+  for (const item of d.additionalScope ?? []) add(item.key, item.description, item.qty, item.notes, "integrator", item.scopeSection);
   return rows;
 }
 
@@ -265,11 +336,11 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
   const notes: Array<{ label: string; description: string }> = [];
   const completion = d.completion;
   if (!completion) return { rows, notes };
-  const add = (key: string, description: string, qty: number, notes: string) => {
+  const add = (key: string, description: string, qty: number, notes: string, scopeSection?: ProjectScopeSectionId) => {
     rows.push({
       ...row(`${d.id}-${key}`, `BY-OTHERS-${key.toUpperCase()}`, description, `${description} by others`, qty, notes),
       type: "Validate", status: "validate", evidence: "Scope allowance only. Select and verify a compatible manufacturer and model before design sign-off.",
-      owner: "integrator", manufacturer: "", model: "",
+      owner: "integrator", manufacturer: "", model: "", scopeSection,
     });
   };
 
@@ -290,7 +361,7 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
       notes.push({ label: "Brightness versus ambient light", description: `The stated ambient condition (${ambient}) drives panel brightness: ${brightness[ambient]}. Confirm the measured ambient level on survey; a domestic-grade panel will look washed out and reflects the room back at the audience.` });
     }
     if (hf.speechPrivacy) {
-      add("sound-masking", "Sound masking / speech-privacy system (emitters, control and tuning)", 1, "One measured allowance: emitters and control tuned to the stated privacy requirement, with comfort and acoustic survey. Isolation (wall/floor construction) is a building scope decision and is separate from masking.");
+      add("sound-masking", "Sound masking / speech-privacy system (emitters, control and tuning)", 1, "One measured allowance: emitters and control tuned to the stated privacy requirement, with comfort and acoustic survey. Isolation (wall/floor construction) is a building scope decision and is separate from masking.", "audio");
       notes.push({ label: "Speech privacy", description: "The design assumes conversations must not be intelligible outside the room. Masking emitters plus partition/isolation scope deliver that; a conferencing bar or DSP does not." });
     }
     if (hf.cameraFov) {
@@ -360,7 +431,7 @@ function completionScope(d: RoomDeploymentDesign): { rows: TemplateBomRow[]; not
       notes.push({ label: "Assistive listening (recommended)", description: "Assistive listening is not mandated for this application but is commonly expected: confirm with the venue whether to include it, and price it as an option if not required." });
     }
     if (compliance.lifeSafetyAudioPriority) {
-      add("va-paging-interface", "Voice-alarm / paging priority interface (life-safety mute and override)", 1, "One engineered interface allowance: emergency/voice-alarm override of programme audio, priority hierarchy and mute contacts, designed with the fire/life-safety contractor. Programme audio must always yield to life-safety announcements.");
+      add("va-paging-interface", "Voice-alarm / paging priority interface (life-safety mute and override)", 1, "One engineered interface allowance: emergency/voice-alarm override of programme audio, priority hierarchy and mute contacts, designed with the fire/life-safety contractor. Programme audio must always yield to life-safety announcements.", "audio");
       notes.push({ label: "Life-safety audio priority", description: "Programme audio in this space must yield to life-safety/voice-alarm announcements. That interface is a governed, engineered connection designed with the fire/life-safety authority — it is never a software setting on an amplifier." });
     }
     if (compliance.recordingConsentPolicy) {
@@ -396,7 +467,7 @@ export function createDeploymentTemplate(d: RoomDeploymentDesign): RoomTemplate 
     statement, environment: d.space, construction: d.construction, occupancy: d.occupancy,
     sources: d.sources, outputs: d.outputs, sourceCount, outputCount, transport: d.transport,
     roles: d.roles, sourceFamilies: d.sourceFamilies,
-    architectureFamily: families[d.transport], rationale: d.rationale, alternative: d.alternative, capabilities, audio: d.audio,
+    architectureFamily: usesPresentationCore(d) ? "Presentation" : families[d.transport], rationale: d.rationale, alternative: d.alternative, capabilities, audio: d.audio,
     signalFlow: [schedule(d.sources), descriptionFor(d), schedule(d.outputs)],
     completion: d.completion,
     story,
@@ -404,7 +475,7 @@ export function createDeploymentTemplate(d: RoomDeploymentDesign): RoomTemplate 
   return {
     id: d.id, name: d.name, vertical: d.vertical, application: d.activity, scale: `${d.occupancy} · ${sourceCount} source positions · ${outputCount} outputs`,
     summary: d.activity, customerNarrative: story ? `${story.requirement} ${story.situation} ${statement}` : statement, architecture: descriptionFor(d), concept, story,
-    bom: completeProjectServiceRows([...core(d), ...(d.inputExtensions ? [row(`${d.id}-source-extension`, "EX-70-H2", "Complete source-to-rack HDBaseT extender set (TX and RX)", "Remote source input extension", d.inputExtensions, "One transmitter at each remote source and one receiver into rack HDMI. Use dedicated category cable; baseline 1080p60 and routes at or below 35m, with higher formats confirmed separately. These are additional to the display extension sets.")] : []), ...completeScope(d), ...completion.rows], d.id),
+    bom: completeProjectServiceRows([...core(d), ...(d.inputExtensions ? [row(`${d.id}-source-extension`, "EX-70-H2", "Complete source-to-input HDBaseT extender set (TX and RX)", "Remote source input extension", d.inputExtensions, "One transmitter at each remote source and one receiver at the room's HDMI input, in the rack or at the video bar. Use dedicated category cable; baseline 1080p60 and routes at or below 35m, with higher formats confirmed separately. These are additional to the display extension sets.")] : []), ...completeScope(d), ...completion.rows], d.id),
     designNotes: [
       ...(story ? [
         { label: "Customer requirement", description: story.requirement },

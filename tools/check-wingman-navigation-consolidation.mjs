@@ -158,9 +158,9 @@ assert(
 );
 
 assert(
-  discoveryDisclosure.includes('label: "Essential"') && discoveryDisclosure.includes('label: "Detailed"') &&
-    discoveryDisclosure.includes('label: "Voice interview"'),
-  "Discovery terminology must define Essential / Detailed depth and Voice interview capture labels.",
+  discoveryDisclosure.includes('label: "Short questions"') && discoveryDisclosure.includes('label: "Detailed"') &&
+    discoveryDisclosure.includes('label: "Answer by voice"'),
+  "Discovery terminology must define Short questions / Detailed depth and Answer by voice capture labels.",
 );
 
 const formerVisibleTerminology = [

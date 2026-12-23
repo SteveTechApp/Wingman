@@ -104,7 +104,14 @@ export default [
       "prefer-const": "warn",
       "no-irregular-whitespace": "warn",
       "no-case-declarations": "warn",
-      ...jsxA11yRecommendedRules
+      ...jsxA11yRecommendedRules,
+      // Scrollable table and diagram regions must be keyboard-focusable to scroll.
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "warn",
+        { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+      ],
+      // Label copy often wraps its text in a span/strong pair; scan past that nesting.
+      "jsx-a11y/label-has-associated-control": ["warn", { depth: 3 }]
     }
   }
 ];

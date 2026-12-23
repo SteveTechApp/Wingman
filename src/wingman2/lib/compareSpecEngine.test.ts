@@ -11,6 +11,8 @@ import {
   rankResolution,
   runSpecShowdown,
 } from "./compareSpecEngine";
+import { classifyCatalogCategory, isPresentationRoomCoreMatrix } from "./compareRoleClassification";
+import { classifyCompetitorProduct } from "./competitorCatalogDomain";
 
 const PUBLIC_DIR = resolve(__dirname, "../../../public");
 
@@ -107,32 +109,103 @@ describe("normalizeCompetitor", () => {
     expect(failures).toEqual([]);
   });
 
-  it("does not let descriptive prose move products between declared technology classes", () => {
+  it("maps every declared catalogue category without summary text inference", () => {
     const expectedByCategory: Record<string, string[]> = {
       avoip: ["AVOIP"],
+      "av-over-ip endpoint": ["AVOIP"],
+      "encoder/decoder": ["AVOIP"],
       distribution: ["DISTRIBUTION"],
+      "distribution amplifier": ["DISTRIBUTION"],
       switcher: ["PRESENTATION"],
+      presentation: ["PRESENTATION"],
+      "presentation switcher": ["PRESENTATION"],
+      uc: ["PRESENTATION"],
       matrix: ["MATRIX"],
+      "matrix switcher": ["MATRIX"],
+      "matrix input card": ["MATRIX"],
+      "matrix output card": ["MATRIX"],
+      "modular matrix chassis": ["MATRIX"],
+      processor: ["MATRIX"],
       control: ["CONTROL"],
-      extender: ["EXTENDER", "HDBASET"],
-      hdbaset: ["HDBASET", "EXTENDER"],
+      software: ["CONTROL"],
+      "software platform": ["CONTROL"],
+      "software / cloud management": ["CONTROL"],
+      extender: ["EXTENDER"],
+      "extender kit": ["EXTENDER"],
+      "fiber extender": ["EXTENDER"],
+      "audio extender": ["EXTENDER"],
+      hdbaset: ["HDBASET"],
+      audio: ["AUDIO"],
       "wireless presentation": ["WIRELESS_PRESENTATION"],
+      wireless_presentation: ["WIRELESS_PRESENTATION"],
+      accessories: ["WIRELESS_PRESENTATION"],
       camera: ["CAMERA"],
       "video wall": ["VIDEO_WALL"],
+      "video wall processor": ["VIDEO_WALL"],
+      multiview: ["MULTIVIEW"],
+      "multiview processor": ["MULTIVIEW"],
+      "control processor": ["CONTROL"],
+      "avoip controller": ["CONTROL"],
     };
-    const failures: string[] = [];
+    const catalogCategories = new Set(
+      (competitorCatalogRaw as Array<Record<string, unknown>>).map((raw) =>
+        String(raw.category ?? "").trim().toLowerCase(),
+      ),
+    );
+    expect([...catalogCategories].filter((category) => !(category in expectedByCategory))).toEqual([]);
 
+    const failures: string[] = [];
     for (const raw of competitorCatalogRaw as Array<Record<string, unknown>>) {
       const category = String(raw.category ?? "").trim().toLowerCase();
       const expected = expectedByCategory[category];
-      if (!expected) continue;
       const actual = normalizeCompetitor(raw).specClass;
-      if (!expected.includes(actual)) {
+      const sharedClass = classifyCompetitorProduct(raw).specClass;
+      // Structured identity may refine two declared categories: a multi-output
+      // matrix multiviewer moves to MATRIX, and a UC wireless hub moves to
+      // WIRELESS_PRESENTATION. Both refinements come from the shared model.
+      const identityRefinement =
+        (category === "multiview processor" && actual === "MATRIX") ||
+        (category === "uc" && actual === "WIRELESS_PRESENTATION");
+      if (actual !== sharedClass) {
+        failures.push(`${String(raw.brand)} ${String(raw.sku)}: engine ${actual} != shared ${sharedClass}`);
+      }
+      if (!expected || (!expected.includes(actual) && !identityRefinement)) {
         failures.push(`${String(raw.brand)} ${String(raw.sku)}: category ${category}, normalized ${actual}`);
       }
     }
-
     expect(failures).toEqual([]);
+  });
+
+  it("assigns explicit control scopes to every control and software category", () => {
+    for (const category of ["Control", "CONTROL", "Software", "Software Platform", "Software / Cloud Management"]) {
+      expect(classifyCatalogCategory(category)).toEqual({
+        specClass: "CONTROL",
+        controlCategoryScope: "generic",
+      });
+    }
+    expect(classifyCatalogCategory("Control Processor")).toEqual({
+      specClass: "CONTROL",
+      controlCategoryScope: "control-processor",
+    });
+    expect(classifyCatalogCategory("AVoIP Controller")).toEqual({
+      specClass: "CONTROL",
+      controlCategoryScope: "avoip-controller",
+    });
+  });
+
+  it("fails closed to UNKNOWN when a catalogue category is not declared", () => {
+    expect(classifyCatalogCategory("Unlisted product type")).toEqual({ specClass: "UNKNOWN" });
+
+    const sheet = normalizeCompetitor({
+      sku: "TEST-UNKNOWN-CATEGORY",
+      brand: "Example",
+      name: "Example 4x4 HDBaseT Matrix",
+      category: "Unlisted product type",
+      subcategory: "HDBaseT matrix switcher",
+      technology: "MATRIX",
+      summary: "AV over IP matrix switcher with presentation and extender features.",
+    });
+    expect(sheet.specClass).toBe("UNKNOWN");
   });
 });
 
@@ -140,6 +213,16 @@ describe("runSpecShowdown", () => {
   it("fails closed for SKUs outside the verified catalogue", async () => {
     const result = await runSpecShowdown("Crestron", "TOTALLY-FAKE-9000");
     expect(result.coverage).toBe("missing");
+  });
+
+  it("keeps an exact 1GbE transport match ahead of a 10GbE candidate", async () => {
+    const result = await runSpecShowdown("ZeeVee", "ZUHD60-2D");
+    expect(result.coverage).toBe("found");
+    if (result.coverage !== "found") return;
+
+    const top = result.matches[0];
+    expect(top.sheet.transport).toBe("avoip-1g");
+    expect(top.verdicts.find((verdict) => verdict.field === "transport")?.verdict).toBe("match");
   });
 
   it("produces governed NetworkHD candidates for DM-NVX-350 with citations and no invented values", async () => {
@@ -324,7 +407,15 @@ describe("runSpecShowdown", () => {
       const result = await runSpecShowdown(String(entry.brand ?? ""), String(entry.sku ?? ""));
       if (result.coverage !== "found") continue;
       for (const match of result.matches) {
-        if (!(compatible[competitor.specClass] ?? []).includes(match.sheet.specClass)) {
+        const compatibleLane = (compatible[competitor.specClass] ?? []).includes(match.sheet.specClass);
+        // A presentation competitor with a matrix endpoint role may use the
+        // dual-purpose Presentation / Room Core matrix through the shared rule.
+        // Matrices from other families stay outside this exception.
+        const presentationRoomCoreMatrix =
+          competitor.specClass === "PRESENTATION" &&
+          competitor.role === "matrix" &&
+          isPresentationRoomCoreMatrix(match.sheet);
+        if (!compatibleLane && !presentationRoomCoreMatrix) {
           violations.push(
             `${competitor.brand} ${competitor.sku} (${competitor.specClass}) -> `
             + `${match.sheet.sku} (${match.sheet.specClass})`,

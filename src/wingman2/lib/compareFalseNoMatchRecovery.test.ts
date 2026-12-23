@@ -191,4 +191,43 @@ describe("Compare false-no-match recovery matrix", () => {
       String(dg2?.decision?.systemRequirements ?? ""),
     ).toMatch(/compatible WyreStorm room core/i);
   });
+
+  it("treats proprietary Extron DTP receivers as similar technology in runtime Compare", () => {
+    const result = runCompareRuntimePipeline(
+      "Extron DTP2 R 211",
+      products,
+      "Extron",
+      12,
+    );
+    const matches = result.matches as AnyRecord[];
+
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches.every((match) => match.decision?.solutionType !== "architecture-alternative")).toBe(true);
+    expect(leadSkus(result)[0]).toBe("RX3-100");
+    expect(leadSkus(result)).not.toContain("EX-100-KVM-H2");
+    expect(matches.every((match) => /^RX/i.test(sku(match)))).toBe(true);
+    expect(result.competitor.domain).toBe("HDBASET");
+    expect(String(matches[0]?.decision?.gaps ?? "")).not.toMatch(/Extron DTP twisted-pair AV/);
+    expect((matches[0]?.decision?.matches ?? []).join(" ")).toMatch(/Similar technology: Extron DTP/);
+    expect((matches[0]?.decision?.verify ?? []).join(" ")).toMatch(/Confirm the proprietary transport compatibility mode/);
+    expect((matches[0]?.decision?.raiseVerdict ?? []).join(" ")).not.toMatch(/blocking difference/i);
+  });
+
+  it("treats proprietary Extron DTP matrices as similar technology in runtime Compare", () => {
+    const result = runCompareRuntimePipeline(
+      "Extron DTP3 CROSSPOINT 42",
+      products,
+      "Extron",
+      12,
+    );
+    const matches = result.matches as AnyRecord[];
+
+    expect(matches.length).toBeGreaterThan(0);
+    expect(leadSkus(result)[0]).toBe("MXV-0404-H2A-KIT");
+    expect(matches[0]?.decision?.solutionType).not.toBe("architecture-alternative");
+    expect(String(matches[0]?.decision?.gaps ?? "")).not.toMatch(/Proprietary Extron DTP/);
+    expect((matches[0]?.decision?.matches ?? []).join(" ")).toMatch(/Similar technology: Extron DTP/);
+    expect((matches[0]?.decision?.verify ?? []).join(" ")).toMatch(/Confirm the proprietary transport compatibility mode/);
+    expect(String(matches[0]?.decision?.summary ?? "")).not.toMatch(/architecture alternative/i);
+  });
 });

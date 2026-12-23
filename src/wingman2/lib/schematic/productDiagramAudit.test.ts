@@ -74,7 +74,6 @@ describe("product diagram audit",()=>{
   it("includes kit receivers, respects mixed HDMI/HDBaseT outputs and expands full extender sets",()=>{
     const eight=buildWingmanSchematic({title:"Eight zones",products:[{sku:"MX-0808-KIT-V2"}],sources:[{label:"HDMI player"}],displays:[{label:"Display",quantity:8}]});
     expect(eight.nodes.filter(n=>n.id.startsWith("kit-rx"))).toHaveLength(8);
-    const runs=eight.connections.filter(c=>c.transport==="hdbaset");
     const drawnRuns = buildTechnicalDrawingLayout(eight).connections.filter(({ connection }) => connection.transport === "hdbaset");
     expect(new Set(drawnRuns.map(({ points }) => points[1].x)).size).toBe(8);
     expect(eight.connections.filter(c=>c.transport==="hdbaset").every(c=>c.maxLengthM===35)).toBe(true);

@@ -289,14 +289,24 @@ async function walkDiscovery(page) {
   await resetBrowserStoreBeforeBoot(page);
   const simple = page.getByTestId("discovery-essential-capture");
   const picker = page.getByTestId("discovery-market-entry");
-  const browse = page.getByTestId("discovery-browse-other-rooms");
-  await openPage(page, "/wingman/discovery", browse);
-  await browse.click();
+  const startTemplate = page.getByTestId("discovery-start-template");
+  await openPage(page, "/wingman/discovery", startTemplate);
+  await startTemplate.click();
   await picker.getByTestId("discovery-market-corporate").click();
   await picker.getByTestId("discovery-environment-meeting").click();
-  await page.getByTestId("discovery-use-template").click();
-  const purpose = simple.getByTestId("discovery-brief-question-opportunity");
-  const meeting = purpose.locator('[data-answer-value="meeting-room"]');
+  const useTemplate = page.getByTestId("discovery-use-template");
+  await useTemplate.waitFor({ state: "visible" });
+  const useTemplateHref = await useTemplate.getAttribute("href");
+  if (!useTemplateHref?.startsWith("/wingman/templates/")) {
+    throw new Error(`[e2e-smoke] Use this template link did not target a template workspace: ${useTemplateHref}`);
+  }
+  await page.getByTestId("discovery-answer-room-questions").click();
+  // The chosen room already sets its purpose and starting coverage, so the
+  // simplified questions open on the first open topic, with that room's guide.
+  const firstQuestion = simple.getByTestId("discovery-brief-question-source-device-workflows");
+  await firstQuestion.waitFor({ state: "visible", timeout: 10_000 });
+  const roomGuide = simple.getByTestId("discovery-room-guide");
+  await roomGuide.waitFor({ state: "visible", timeout: 10_000 });
 
   const viewSwitcher = page.locator(".wm-topbar-mode-toggle");
   const simplifiedView = viewSwitcher.getByTestId("ui-mode-focused");
@@ -304,10 +314,10 @@ async function walkDiscovery(page) {
   await expertView.click();
   await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible" });
   await simplifiedView.click();
-  await simple.getByTestId("discovery-simple-section-purpose").click();
-  await meeting.waitFor({ state: "visible" });
-  if ((await meeting.getAttribute("aria-pressed")) !== "true") {
-    throw new Error("[e2e-smoke] Simplified view lost the room answer after switching modes.");
+  await firstQuestion.waitFor({ state: "visible", timeout: 10_000 });
+  await roomGuide.waitFor({ state: "visible", timeout: 10_000 });
+  if (!(await roomGuide.innerText()).toLowerCase().includes("meeting or boardroom")) {
+    throw new Error("[e2e-smoke] Simplified view lost the chosen room answer after switching modes.");
   }
 
   await expertView.click();

@@ -151,6 +151,64 @@ describe("project topology discovery model", () => {
     expect(topology.devices.some(device => device.id.startsWith("device-unconfirmed-source-"))).toBe(false);
   });
 
+  it("models an HDMI and USB Host source connector as HDMI and USB host ports with a USB host route", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        opportunity: "meeting-room",
+        scale: "single-small-room",
+        displays: "one-display",
+        "physical-source-inputs": JSON.stringify([{ id: "input-1", name: "Room PC", type: "room-pc-uc-source", position: "lectern", connector: "hdmi-usb-host" }]),
+      },
+      notes: {},
+    });
+    const source = topology.devices.find((device) => device.id === "device-input-input-1");
+    expect(source?.ports).toEqual([
+      expect.objectContaining({ id: "output", name: "HDMI", connector: "HDMI", direction: "output", services: ["video", "embedded-audio"] }),
+      expect.objectContaining({ id: "usb-host", name: "USB Host", connector: "USB", direction: "output", services: ["usb-2"] }),
+    ]);
+    const hdmiRoute = topology.connections.find((connection) => connection.fromDeviceId === source?.id && connection.fromPort === "output");
+    expect(hdmiRoute).toMatchObject({ transport: "hdmi", services: ["video", "embedded-audio"] });
+    const usbRoute = topology.connections.find((connection) => connection.fromDeviceId === source?.id && connection.fromPort === "usb-host");
+    expect(usbRoute).toMatchObject({ toDeviceId: "device-system-core", services: ["usb-2"] });
+    expect(["usb-data", "usb-extender"]).toContain(usbRoute?.transport);
+  });
+
+  it("binds the HDMI and USB Host port to USB switching and uses USB 3.x when requested", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        opportunity: "meeting-room",
+        scale: "single-small-room",
+        displays: "one-display",
+        usb: ["switchable-host-usb", "usb3-high-bandwidth-path"],
+        "physical-source-inputs": JSON.stringify([{ id: "input-1", name: "Room PC", type: "room-pc-uc-source", position: "lectern", connector: "hdmi-usb-host" }]),
+      },
+      notes: {},
+    });
+    const source = topology.devices.find((device) => device.id === "device-input-input-1");
+    expect(source?.ports?.find((port) => port.id === "usb-host")).toMatchObject({ direction: "output", services: ["usb-3"] });
+    const usbRoute = topology.connections.find((connection) => connection.fromDeviceId === source?.id && connection.fromPort === "usb-host");
+    expect(usbRoute).toMatchObject({ toDeviceId: "device-usb-host-switch", services: ["usb-3"] });
+  });
+
+  it("models HDMI and USB Host inside an in-desk connection box", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        opportunity: "meeting-room",
+        scale: "single-small-room",
+        displays: "one-display",
+        "physical-source-inputs": JSON.stringify([{
+          id: "input-1", name: "Guest laptop", type: "user-laptops", position: "table", connector: "hdmi-usb-host",
+          deskBox: { video: "hdmi", usb: "yes", charging: "no", power: "none", cables: "none" },
+        }]),
+      },
+      notes: {},
+    });
+    const source = topology.devices.find((device) => device.id === "device-input-input-1");
+    expect(source?.ports?.map((port) => port.id)).toEqual(["output", "usb-host"]);
+    expect(topology.connections.some((connection) => connection.fromDeviceId === source?.id && connection.fromPort === "output" && connection.transport === "hdmi")).toBe(true);
+    expect(topology.connections.some((connection) => connection.fromDeviceId === source?.id && connection.fromPort === "usb-host" && connection.services.includes("usb-2"))).toBe(true);
+  });
+
   it("uses the primary screens and repeater range to size a provisional display schedule", () => {
     const answers = { "primary-display": "dual-large-flat-panels", "repeater-displays": "one-two-repeater-displays" };
     const count = (extra: Record<string, string> = {}) => generateProjectTopologyFromDiscovery({
@@ -450,4 +508,42 @@ it("drafts separate encoder and decoder network channels when AV-over-IP is requ
   expect(topology.connections).toContainEqual(expect.objectContaining({
     fromDeviceId: decoder!.id, toDeviceId: "device-display-1", transport: "hdmi",
   }));
+});
+
+it("flags an explicit topology fromPort input or toPort output as the wrong direction", () => {
+  const base = createBlankProjectTopology();
+  const directionGap = "Select a declared output on each source device and a declared input on each receiving device.";
+  const topologyWithPorts = (ports: { fromPort?: string; toPort?: string }): ProjectTopology => ({
+    ...base,
+    locations: [{ id: "room", name: "Room", type: "custom" }],
+    devices: [
+      {
+        id: "source", name: "Laptop", category: "source", signalRole: "source",
+        locationId: "room", quantity: 1, thirdParty: true, status: "confirmed", ownership: "third-party",
+        ports: [
+          { id: "source-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+          { id: "source-in", direction: "input", name: "USB-C IN", connector: "USB-C", services: ["video"], status: "confirmed" },
+        ],
+      },
+      {
+        id: "display", name: "Display", category: "display", signalRole: "destination",
+        locationId: "room", quantity: 1, thirdParty: false, status: "confirmed", ownership: "wyrestorm",
+        ports: [
+          { id: "display-in", direction: "input", name: "HDMI IN", connector: "HDMI", services: ["video"], status: "confirmed" },
+          { id: "display-out", direction: "output", name: "HDMI OUT", connector: "HDMI", services: ["video"], status: "confirmed" },
+        ],
+      },
+    ],
+    connections: [{
+      id: "laptop-display", fromDeviceId: "source", fromPort: "source-out",
+      toDeviceId: "display", toPort: "display-in",
+      services: ["video"], transport: "hdmi", lengthMode: "confirmed", lengthMetres: 3, status: "confirmed",
+      ...ports,
+    }],
+    signalRequirements: [{ id: "laptop-video", fromDeviceId: "source", fromUnit: 1, toDeviceId: "display", toUnit: 1, services: ["video"] }],
+  });
+
+  expect(projectTopologyMissingInformation(topologyWithPorts({}))).not.toContain(directionGap);
+  expect(projectTopologyMissingInformation(topologyWithPorts({ fromPort: "source-in" }))).toContain(directionGap);
+  expect(projectTopologyMissingInformation(topologyWithPorts({ toPort: "display-out" }))).toContain(directionGap);
 });

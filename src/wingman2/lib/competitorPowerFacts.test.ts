@@ -76,8 +76,8 @@ describe("competitor power facts", () => {
     const wyrestorm = buildWyrestormCompareProfile(sw620 as never);
 
     const result = classifyCompetitorCompareDecision({
-      // scoreToBaseConfidence() upper band: 55 + 80*0.4 = 87; a strong match
-      // scores at the top of that band.
+      // legacyHeuristicBaseConfidence() upper band: 55 + 80*0.4 = 87; a strong
+      // match scores at the top of that band.
       score: 88,
       competitor: {
         sku: competitor.sku,
@@ -99,8 +99,12 @@ describe("competitor power facts", () => {
       ],
     });
 
-    expect(result.outcome).toBe("VERIFY");
+    // Necessary coverage and power evidence are complete; the remaining
+    // secondary port/control gaps keep this a PARTIAL alternative, not GOOD.
+    expect(result.outcome).toBe("PARTIAL MATCH");
+    expect(result.outcome).not.toBe("GOOD MATCH");
     expect(result.gaps.join(" ")).toMatch(/USB device ports|Ethernet \/ API control/i);
+    expect(result.raiseVerdict.length).toBeGreaterThan(0);
     const power = result.requirements.find((item) => item.key === "power");
     expect(power?.status).toBe("meets");
     expect(power?.competitorValue).toContain("12V DC 2A external adapter");

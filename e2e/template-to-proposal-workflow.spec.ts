@@ -33,16 +33,16 @@ test.describe("Template to Proposal workflow", () => {
     expect(bodyText.length).toBeGreaterThan(50);
 
     // Should show template cards or a template grid
-    const cards = page.locator("[class*='template'], a[href*='templates/']");
-    const count = await cards.count();
-    expect(count).toBeGreaterThanOrEqual(1);
+    const cards = page.locator("button.wm-template-library-card__open");
+    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
+    expect(await cards.count()).toBeGreaterThanOrEqual(1);
   });
 
   test("opens a template and navigates tabs", async ({ page }) => {
     await navigateAndClear(page, "/templates");
 
     // Click the first template card
-    const firstCard = page.locator("button.wm-library-tile").first();
+    const firstCard = page.locator("button.wm-template-library-card__open").first();
     const cardCount = await firstCard.count();
     if (cardCount === 0) {
       test.skip(true, "No template cards found on page");
@@ -55,23 +55,20 @@ test.describe("Template to Proposal workflow", () => {
     const bodyText = await page.locator("body").innerText().catch(() => "");
     expect(bodyText.length).toBeGreaterThan(50);
 
-    // Find Equipment tab and click it
-    const equipmentTab = page.locator('[role=tab]').getByText('Equipment', { exact: true });
-    const etCount = await equipmentTab.count();
-    if (etCount > 0) {
-      await equipmentTab.click();
-      await page.waitForTimeout(1000);
+    // Switch to Equipment and services step
+    await page.getByLabel("Room design step").selectOption({ label: "2. Equipment and services" });
+    await expect(page.getByLabel("Room design step")).toHaveValue("schedule");
+    await page.waitForTimeout(1000);
 
-      // Equipment tab should show scope groups: Required, Validate, Optional, Third-party
-      const tabText = await page.locator("body").innerText().catch(() => "");
-      expect(tabText.length).toBeGreaterThan(30);
-    }
+    // Equipment and services step should show scope groups: Required, Validate, Optional, Third-party
+    const tabText = await page.locator("body").innerText().catch(() => "");
+    expect(tabText.length).toBeGreaterThan(30);
   });
 
   test("verifies connectivity tab renders", async ({ page }) => {
     await navigateAndClear(page, "/templates");
 
-    const firstCard = page.locator("button.wm-library-tile").first();
+    const firstCard = page.locator("button.wm-template-library-card__open").first();
     if ((await firstCard.count()) === 0) {
       test.skip(true, "No templates found");
       return;
@@ -93,7 +90,7 @@ test.describe("Template to Proposal workflow", () => {
   test("navigates to proposal tab from template", async ({ page }) => {
     await navigateAndClear(page, "/templates");
 
-    const firstCard = page.locator("button.wm-library-tile").first();
+    const firstCard = page.locator("button.wm-template-library-card__open").first();
     if ((await firstCard.count()) === 0) {
       test.skip(true, "No templates found");
       return;

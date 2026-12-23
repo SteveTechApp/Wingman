@@ -9,9 +9,10 @@ product direction and customer-ready response. It does not replace a survey, a
 check against the live site, or your own judgement: anything it says is a
 starting point that says what still needs confirming.
 
-This guide is also the in-app **Help** page: open **Help** in the sidebar, or ask
-Guru for a section and it will send you to it. Help prints this file, so a
-sentence corrected here is corrected for every rep on their next page load.
+This guide is also the in-app **Help** page: open **Help** from the navigation
+menu, or ask Guru for a section and it will send you to it. Help prints this
+file, so a sentence corrected here is corrected for every rep on their next page
+load.
 
 ## Getting in
 
@@ -47,20 +48,26 @@ project record keeps what was captured and the response reads it.
 
 ## Home
 
-Home offers several ways to start and lets you continue recent work.
+**Simplified view** is the default. Home starts each job with a card:
 
-| Action | What it starts |
+| Card | What it starts |
 | --- | --- |
-| **New Opportunity** | A guided requirement capture for a room |
-| **Decode Request** | Turning an email, RFQ, BOM or scope into requirements |
-| **Compare Products** | A competitor product against the closest WyreStorm direction |
-| **Build Response** | A customer response from a project you have captured |
-| **My Projects** | Your workspace of saved rooms, drafts and responses |
+| **Build a Room** | A room brief from room questions and matched WyreStorm products, or a room template to adapt |
+| **Compare a competitor** | A competitor product against the closest WyreStorm direction |
+| **Decode a request** | An email, RFQ, BOM, voice note or file turned into requirements |
+| **Find one product** | A product for one job, chosen by what the product must do |
 | **Video wall designer** | A video wall or LED wall design |
+| **Ask Guru** | Guru help with AV terms, connections and WyreStorm products |
 
-Recent projects on Home carry their stage and a **Continue** action that returns
-you to the exact place you left. Projects with survey work outstanding are
-counted on the Projects entry, so you see that work before opening the list.
+**Expert view** shows the longer Home actions: **New Opportunity**, **Decode
+Request**, **Compare Products**, **Build Response**, **My Projects**, and
+**Video wall designer**. Switch views with the **Simplified view / Expert view**
+control in the header. Both views read and write the same projects.
+
+Recent projects on Home carry their status and stage. Select a project to open
+it, or select **See all projects** for the full list. A room with unfinished
+Discovery opens in the room interview. Projects with survey work outstanding
+are counted on the Projects entry, so you see that work before opening the list.
 
 ## Decode a request
 
@@ -94,56 +101,52 @@ from the review step in Simplified or Expert view.
 Open **Build a Room** in Simplified view or **Virtual Site Survey** in Expert
 view. Record what the room needs to do, then use the brief to select a design.
 
-For a small meeting room, choose **Hold small meetings**, then capture how
-people run calls, how many screens they need and what equipment stays. For a
-sports bar, choose **Show sports and other content in a bar**, then capture
-viewing roles and quantities, which areas need different content at the same
-time, and the number of inputs. Use **Browse other rooms** for templates and
-other designs.
+In Simplified view, a new room starts with two clear entry paths:
 
-Select **See recommended setup** when the room is ready to review, then
+- **Choose a room template** opens the template picker. Search by room or
+  purpose, or browse by room type to preview the closest room template. The
+  preview shows what the template covers, what to ask the customer to confirm,
+  and an example setup. **Answer room questions** starts the room interview
+  from that design. **Open equipment list** opens its equipment schedule in the
+  template workspace, ready to adapt.
+- **Answer room questions** goes straight to a blank room interview. Answer
+  short questions about what the room must do; Wingman builds the design and
+  recommendations as you go. The short questions and the guided interview use
+  the same plain question titles, short prompts and everyday option labels.
+
+Select **See recommended products** when the room is ready to review, then
 **Build AV proposal draft**. Site and technical checks carry forward for
 confirmation before issue. From Home, select the project marked **Open
 proposal draft** to reopen it.
 
-The brief asks three facts a customer can answer without any AV vocabulary:
+The brief asks facts a customer can answer without AV vocabulary:
 
-- the market or vertical,
-- what the room has to do,
-- how many people are in it.
+The room interview asks short, plain-language questions: what the room has to
+do, what devices and feeds must connect, what people see and hear, how they
+operate the room, and what the installation needs. Choose an answer or **Skip
+for now**. An unknown answer, such as **Not sure yet** or **Not yet
+confirmed**, records a fact to confirm. **Why we ask** explains a question.
+**Save answers** saves the project. **Check your answers** shows the answers
+and lets you edit any of them; **See recommended products** starts the product
+match for this room. **See all room questions** opens the full question set
+when you need more detail.
 
-After those, every question is asked because it separates one kind of room from
-another, so a huddle is usually decided in two questions and a divisible
-boardroom in three. Each question carries the reason it is being asked, and
-**Decide with what I have** stops the ladder if you already know enough.
+In Expert view, **Virtual Site Survey** opens the full room survey directly.
+Start with **Room context**. Then follow the ten numbered survey sections:
+Site conditions, Sources & inputs, Displays & viewing, Calls & capture, Audio,
+Signal paths & infrastructure, Control & operation, Equipment schedule,
+Verification & handover, and Review & validation. Each section header states
+its step and what it covers. **Site conditions** runs in a clear order:
+**People and spaces**, **Room dimensions and seating**, **Room and site
+conditions**, then the **Site survey** status and notes. Select
+**Build the room** to develop the layout with the room summary alongside. Inside
+Build the room you can switch between **Build the room** and **All room questions**,
+or expand **Voice capture options** to open **Answer by voice**: Wingman reads
+each question aloud and captures spoken answers, with the spoken language
+chosen up front.
 
-The decision names the room type, what that room needs to do its job, what to
-check on site, what is assumed, and what would change the answer. It also tells
-you when the answers still fit more than one room type — those are the questions
-to ask before the system design is drafted. A requirement always carries the
-answer that asked for it, so the rep can explain and validate the recommendation.
-
-**Take this into the discovery brief** opens the full capture starting from the
-decided room. If you already know exactly what you want,
-**Browse the design library instead** goes straight to Templates, opened on the
-market you named.
-
-### Capture modes
-
-Inside the brief you choose how much structure you want:
-
-- **Room builder** — the guided path, one step per part of the room: room and
-  people, sources, screens, sound and calls, routing and connections, room
-  operation.
-- **Detailed questions** — every question Wingman has, grouped into eleven
-  sections: room brief, site and construction, sources, displays and outputs,
-  video routing, audio, conferencing and USB, control, locations and cabling,
-  equipment schedule, and review and validation.
-- **Voice interview** — Wingman reads each question aloud and captures spoken
-  answers, with the spoken language chosen up front.
-
-Depth is a separate choice: **Essential** asks the core questions plus the
-network path where it matters, and **Detailed** asks everything.
+Each question records the answer that asked for it, so the rep can explain and
+validate the recommendation.
 
 ### What to do with the answers
 
@@ -171,6 +174,9 @@ Projects.
 - **Products** is the workspace for the catalogue: search by SKU, family or use
   case, review what a product actually does in a system, and open the guidance
   for it.
+- **Find one product** starts from the product's job. Choose what the product
+  must do, answer a few questions about the connection and room, and review the
+  matched WyreStorm products with the fit checks to confirm.
 - **Product Families** explains what a family is for and where it fits.
 - **Product workspace** has two views for the same selected product. Focused
   prepares customer-safe wording and carries **Report a problem** for facts
@@ -332,8 +338,10 @@ the project you are currently reading.
 - **Call Coach** gives live call support: sales prompts, next questions and
   customer conversation guidance.
 
-The **Guru** is the floating assistant available on every page. It knows which
-page you are on and what that page is for, so it can help with:
+On Simplified Home, **Ask Guru** is one of the start cards. On every other page,
+use the Guru button at the lower right; on a narrow screen, use the **Ask Guru**
+row under the workspace. Guru knows which page you are on and what that page is
+for, so it can help with:
 
 - turning messy customer language into room purpose and signal-path questions,
 - explaining what a product does in a system and what to confirm first,

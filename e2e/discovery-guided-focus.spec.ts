@@ -6,7 +6,7 @@
  *   Next     -> the next guided heading; Previous -> the heading it came from
  *   Keep     -> the option that opened the review
  *   Apply    -> the next heading after the opener is replaced
- *   Next     -> the completion summary; Back to questions -> the last heading
+ *   Next     -> the completion summary; Back to last question -> the last heading
  *   Apply on the final open row -> the completion summary
  *
  * The run uses the Playwright config's base URL. With PLAYWRIGHT_BASE_URL
@@ -22,9 +22,9 @@ import { expect, test, type Page } from "@playwright/test";
 const SNAPSHOT_KEY = "wingman-discovery-snapshot-v3";
 const UI_MODE_KEY = "wingman-ui-mode-v1";
 
-const primaryHeading = "What is the primary display arrangement?";
-const displaysHeading = "How many video feeds must the distribution system deliver?";
-const signalHeading = "Which video formats and compatibility constraints must the system support?";
+const primaryHeading = "What will people look at?";
+const displaysHeading = "How many separate pictures must the screens show?";
+const signalHeading = "What picture quality does the room need?";
 
 async function seedOpenQuestions(page: Page, openQuestions: string[], answerOverrides: Record<string, string> = {}) {
   await page.goto("/wingman");
@@ -83,7 +83,7 @@ test("guided focus follows keyboard Next, Back, Keep, Apply, and the summary", a
   const primary = page.locator('[data-guided-question-id="primary-display"]');
   const signal = page.locator('[data-guided-question-id="signal-standard"]');
   const next = page.getByRole("button", { name: "Next question", exact: true });
-  const previous = page.getByRole("button", { name: "Previous question", exact: true });
+  const previous = page.getByRole("button", { name: "Back", exact: true });
   await expect(primary.getByRole("heading", { name: primaryHeading })).toBeFocused();
 
   await next.press("Enter");
@@ -120,9 +120,9 @@ test("guided focus follows keyboard Next, Back, Keep, Apply, and the summary", a
   await next.press("Enter");
   await expect(signal.getByRole("heading", { name: signalHeading })).toBeFocused();
   await next.press("Enter");
-  await expect(page.getByRole("heading", { name: "Interview complete" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
 
-  await page.getByRole("button", { name: "Back to questions" }).press("Enter");
+  await page.getByRole("button", { name: "Back to last question" }).press("Enter");
   await expect(signal.getByRole("heading", { name: signalHeading })).toBeFocused();
 });
 
@@ -146,5 +146,5 @@ test("guided Apply on the final open row lands focus on the completion summary",
   await apply.press("Enter");
   await expect(review).toHaveCount(0);
   await expect(displays).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Interview complete" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
 });

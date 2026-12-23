@@ -20,6 +20,7 @@ import {
 } from "../lib/productPitchGuidance";
 import { CompareBackToListButton } from "../components/compare/CompareBackToListButton";
 import { GovernedDataBadge } from "../components/GovernedDataBadge";
+import { productEvidenceStatus } from "../lib/productEvidenceFreshness";
 import { GovernedReviewerTrail } from "../components/GovernedReviewerTrail";
 import { ProductFilterPanel, ProductSearchField, ProductWorkspaceHeader, ProductWorkspaceNav } from "../components/ProductWorkspaceChrome";
 import { ReportProblemButton } from "../components/ReportProblemButton";
@@ -37,6 +38,7 @@ import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
 import { getProductDisplayImage, getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
 import { getCompetitorLandscape } from "../lib/competitorLandscape";
 import { buildTechnologySalesPositioning } from "../lib/technologySalesPositioning";
+import { isAvoipNetworkSwitchSku, planAvoipSwitchesForProject } from "../lib/avoipSwitchSizing";
 
 
 function useProductPitchDensityClass() {
@@ -199,12 +201,6 @@ function DisplayList({ items, max = 6 }: { items: string[]; max?: number }) {
       ))}
     </ul>
   );
-}
-
-function conciseSalesCopy(value: string, maxWords = 28) {
-  const words = String(value || "").trim().split(/\s+/).filter(Boolean);
-  if (words.length <= maxWords) return words.join(" ");
-  return `${words.slice(0, maxWords).join(" ").replace(/[,:;.-]+$/, "")}…`;
 }
 
 function WorkCard({
@@ -408,7 +404,7 @@ function SelectionPage({
       <span className="wm-product-pitch-result-status" data-label="Status">
         {decisionBySku.get(normaliseSkuKey(product.sku))?.lifecycleLabel ?? "Needs verification"}
       </span>
-      <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} />
+      <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} evidence={productEvidenceStatus(product.sku)} />
       {product.technicalData?.reviewerTrail ? (
         <GovernedReviewerTrail trail={product.technicalData.reviewerTrail} />
       ) : null}
@@ -632,21 +628,35 @@ function OverviewTab({
   product,
   narrative,
   context,
+  project,
 }: {
   product: ProductSpec;
   narrative: ProductNarrative;
   context: ProductSalesContext;
+  project?: ReturnType<typeof getCurrentWorkflowProject>;
 }) {
   const guidance = buildProductPitchSalesGuidance(product, narrative, context);
   const { isGuided } = useUiMode();
   const technology = buildTechnologySalesPositioning(product);
+  const projectSwitchPlan = useMemo(() => {
+    if (!project || !isAvoipNetworkSwitchSku(product.sku)) return null;
+    return planAvoipSwitchesForProject({
+      products: project.productSelections ?? [],
+      brief: project.discoveryBrief ?? null,
+    });
+  }, [product.sku, project]);
   return <div className="wm-product-pitch-overview grid gap-4" data-positioning-mode={isGuided ? "focused" : "expert"}>
     <WorkCard title={isGuided ? "What it does" : "Product role"}>
       <p className="wm-ui-copy">{isGuided ? guidance.plainDescription : guidance.productRole}</p>
     </WorkCard>
     <div className="grid gap-4 md:grid-cols-2">
       <WorkCard title="Use it for"><DisplayList items={guidance.bestFitApplications} max={isGuided ? 3 : 8} /></WorkCard>
-      <WorkCard title="Check with the customer" tone="caution"><p className="wm-ui-copy">{guidance.confirmationQuestion}</p></WorkCard>
+      <WorkCard title="How Wingman checks it">
+        <p className="wm-ui-copy">{guidance.automaticCheck}</p>
+        {projectSwitchPlan ? (
+          <p className="mt-2 wm-ui-copy"><strong>Current project:</strong> {projectSwitchPlan.summary} {projectSwitchPlan.uplinkGuidance}</p>
+        ) : null}
+      </WorkCard>
     </div>
     {isGuided ? <WorkCard title="When to choose another product" tone="caution"><DisplayList items={guidance.poorFitApplications} max={2} /></WorkCard> : <>
       <div className="grid gap-4 md:grid-cols-2">
@@ -795,10 +805,12 @@ function WorkflowTab({ product, narrative }: { product: ProductSpec; narrative: 
 
 function ProductWorkspace({
   product,
-  backToSelection
+  backToSelection,
+  project,
 }: {
   product: ProductSpec;
   backToSelection: () => void;
+  project?: ReturnType<typeof getCurrentWorkflowProject>;
 }) {
   const { isGuided } = useUiMode();
   const [activeTab, setActiveTab] = useState<ProductTab>("overview");
@@ -834,15 +846,15 @@ function ProductWorkspace({
     <main data-product-pitch-view="workspace" className="grid gap-4 pb-6 wm-ui-page wingman-page-host wm-product-pitch-page">
       <ProductWorkspaceNav />
       <section className={`${PRODUCT_PITCH_PANEL_CLASS} wm-product-pitch-identity p-5`}>
-        <div className="grid items-center gap-5 md:grid-cols-3">
+        <div className="grid items-center gap-5">
           <div className="grid h-52 place-items-center overflow-hidden rounded-2xl border wm-ui-card" aria-hidden={!imageUrl}>
             {imageUrl ? <img className="h-48 w-full object-contain" src={imageUrl} alt="" /> : <span>{product.sku.slice(0, 2)}</span>}
           </div>
-          <div className="grid gap-3 md:col-span-2">
+          <div className="grid gap-3">
             <div>
               <p className={`${PRODUCT_PITCH_KICKER_CLASS} text-cyan-300`}>Expert product workspace</p>
               <h1 className={`${PRODUCT_PITCH_HERO_TITLE_CLASS} text-cyan-200`}>{product.sku}</h1>
-              <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} />
+              <GovernedDataBadge tier={product.technicalData?.sourceTier} label={product.technicalData?.statusLabel} evidence={productEvidenceStatus(product.sku)} />
               {product.technicalData?.reviewerTrail ? (
                 <GovernedReviewerTrail trail={product.technicalData.reviewerTrail} />
               ) : null}
@@ -961,7 +973,7 @@ function ProductWorkspace({
       </section>
 
       <section className={`wm-product-pitch-tab-view is-${isGuided ? "overview" : activeTab}`} role="tabpanel">
-        {(isGuided || activeTab === "overview") ? <OverviewTab product={product} narrative={narrative} context={salesContext} /> : null}
+        {(isGuided || activeTab === "overview") ? <OverviewTab product={product} narrative={narrative} context={salesContext} project={project} /> : null}
         {!isGuided && activeTab === "features" ? <FeaturesTab product={product} narrative={narrative} context={salesContext} /> : null}
         {!isGuided && activeTab === "design" ? <DesignTab product={product} narrative={narrative} /> : null}
         {!isGuided && activeTab === "competitors" ? <CompetitorsTab product={product} /> : null}
@@ -993,14 +1005,32 @@ function ProductPitchSafetyPanel() {
 export function ProductPitchPage() {
   useProductPitchDensityClass();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const selectedSku = searchParams.get("sku") || "";
+  const successor = searchParams.get("reference") === "1"
+    ? undefined
+    : resolveProductLifecycle(selectedSku).supersededBy;
+  const replacementSku = successor && resolveProductLifecycle(successor).recommendable
+    ? successor
+    : undefined;
+
+  useEffect(() => {
+    if (!replacementSku) return;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("sku", replacementSku);
+    setSearchParams(nextParams, { replace: true });
+  }, [replacementSku, searchParams, setSearchParams]);
+
   // A family / "range" entry point (e.g. from Product Families) arrives with
   // ?q=<family> rather than a specific ?sku=. Carry it into the picker so the
   // page opens pre-filtered to that range instead of a blank search, and so a
   // sku that isn't in the current catalogue can recover to the range picker
   // instead of dead-ending.
   const rangeQuery = searchParams.get("q") || "";
+  const currentProject = useMemo(() => {
+    if (!selectedSku) return null;
+    return getCurrentWorkflowProject(readProjectStore());
+  }, [selectedSku]);
 
   const [products, setProducts] = useState<ProductSpec[]>(fallbackProducts);
   const [searchTerm, setSearchTerm] = useState(rangeQuery);
@@ -1049,8 +1079,8 @@ export function ProductPitchPage() {
   const selectedProduct = useMemo(() => {
     if (!selectedSku) return null;
 
-    return products.find((product) => product.sku.toLowerCase() === selectedSku.toLowerCase()) || null;
-  }, [products, selectedSku]);
+    return products.find((product) => product.sku.toLowerCase() === (replacementSku ?? selectedSku).toLowerCase()) || null;
+  }, [products, replacementSku, selectedSku]);
 
   // Arriving with a fresh ?q=<range> (no specific sku) should pre-fill the
   // picker search. Kept in an effect so navigating between range links while
@@ -1118,7 +1148,7 @@ export function ProductPitchPage() {
     );
   }
 
-  return <ProductWorkspace product={selectedProduct} backToSelection={backToSelection} />;
+  return <ProductWorkspace product={selectedProduct} backToSelection={backToSelection} project={currentProject} />;
 }
 
 export default ProductPitchPage;

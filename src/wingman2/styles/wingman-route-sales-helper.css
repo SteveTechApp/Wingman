@@ -12,31 +12,6 @@ html[data-wingman-route="salesHelper"] .wm-sh-page {
   padding: 28px 28px 64px;
 }
 
-html[data-wingman-route="salesHelper"] .wm-sh-page-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-html[data-wingman-route="salesHelper"] .wm-sh-page-hero h1 {
-  margin: 6px 0 4px;
-  color: var(--wm-palette-cyan-muted);
-  font-size: clamp(1.7rem, 2.4vw, 2.65rem);
-  line-height: 1.05;
-  font-weight: var(--wm-weight-heading);
-}
-
-html[data-wingman-route="salesHelper"] .wm-sh-page-hero p {
-  margin: 0;
-  color: rgba(232, 244, 255, 0.84);
-}
-
-html[data-wingman-route="salesHelper"] .wm-sh-page-section {
-  display: grid;
-  gap: 16px;
-}
-
 html[data-wingman-route="salesHelper"] .wm-sh-card-grid {
   display: grid;
 }
@@ -97,16 +72,6 @@ html[data-wingman-route="salesHelper"] .wm-sh-page {
   max-width: 1240px;
   padding-top: 20px;
   padding-bottom: 52px;
-}
-
-html[data-wingman-route="salesHelper"] .wm-sh-page-hero {
-  margin-bottom: 18px;
-}
-
-html[data-wingman-route="salesHelper"] .wm-sh-page-hero p {
-  max-width: 76ch;
-  font-size: 1.03rem;
-  line-height: 1.55;
 }
 
 html[data-wingman-route="salesHelper"] .wm-sh-card-grid {

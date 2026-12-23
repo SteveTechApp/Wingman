@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { WingmanProductLike } from "../../lib/productClassification";
 import { selectWingmanProducts } from "../../lib/productSelectorEngine";
+import { preferredSkuForCombination } from "../../lib/wyrestormSolutionKnowledge";
 import { matchPresentationProduct, presentationWorkflowQuestions, recommendPresentationSystem } from "./productFinderPresentation";
 import { rankProductFinderCandidates } from "./productFinderRanking";
 
@@ -31,6 +32,9 @@ describe("presentation and BYOD qualification", () => {
   });
 
   it("separates casting, wired room USB and wireless room USB", () => {
+    const wirelessMeetingDescription = matchPresentationProduct("SW-620-TX-W", { ...mixed, "presentation-meeting": "meeting-wireless" })?.description ?? "";
+    expect(wirelessMeetingDescription).toContain("APO-DG2");
+    expect(wirelessMeetingDescription).not.toContain("APO-DG2-PRO");
     expect(find({ ...mixed, "presentation-meeting": "share-only" })).toContain("SW-220-TX-W");
     const wireless = find({ ...mixed, "presentation-meeting": "meeting-wireless" });
     expect(wireless).toContain("SW-620-TX-W");
@@ -107,5 +111,63 @@ describe("presentation and BYOD qualification", () => {
     expect(recommendPresentationSystem(eligibleSkus, local)?.companions).toMatchObject([{ sku: "EXP-SP-0102-H2" }]);
     expect(recommendPresentationSystem(eligibleSkus, { ...local, "presentation-sharing": "presentation-independent" })).toBeUndefined();
     expect(recommendPresentationSystem(eligibleSkus, mirrored)).toBeUndefined();
+  });
+
+  it("uses affirmative option labels, not helper details or optional wording, for influence", () => {
+    const base = {
+      "presentation-connection": "presentation-both",
+      "presentation-meeting": "meeting-wireless",
+      "presentation-sharing": "presentation-mirror",
+    };
+    const noWirelessMethod = recommendPresentationSystem(eligibleSkus, base);
+    expect(noWirelessMethod?.sku).toBe("SW-620-TX-W");
+    expect(noWirelessMethod?.weightedRegistryBoost).toBe(0);
+
+    const optionalCharging = recommendPresentationSystem(eligibleSkus, { ...base, "presentation-charging": "no-charging" });
+    expect(optionalCharging?.sku).toBe("SW-620-TX-W");
+    expect(optionalCharging?.weightedRegistryBoost).toBe(0);
+
+    const dongle = recommendPresentationSystem(eligibleSkus, {
+      "presentation-connection": "presentation-mixed",
+      "presentation-meeting": "meeting-wireless",
+      "presentation-sharing": "presentation-mirror",
+      "presentation-wired-sources": "6",
+      "presentation-usbc-sources": "2",
+      "presentation-wireless-method": "dongle",
+    });
+    expect(dongle?.sku).toBe("SW-640L-TX-W");
+    expect(dongle?.weightedRegistryBoost).toBe(12);
+  });
+
+  it("uses registry influence before choosing the presentation system lead", () => {
+    // SW-510-TX has less port excess, but the documented SW-220-TX-W
+    // combination matches these sharing requirements and takes the lead.
+    const system = recommendPresentationSystem(eligibleSkus, {
+      "presentation-connection": "presentation-both",
+      "presentation-meeting": "share-only",
+      "presentation-sharing": "presentation-mirror",
+    });
+    expect(system?.sku).toBe("SW-220-TX-W");
+    expect(system?.weightedRegistryBoost).toBe(12);
+    expect(system?.companions).toMatchObject([
+      { sku: preferredSkuForCombination("presentation-hdmi-splitter-addon") },
+    ]);
+  });
+
+  it("chooses presentation companions from the combination registry", () => {
+    const answers = {
+      ...mixed,
+      "presentation-meeting": "meeting-wireless",
+      "presentation-sharing": "presentation-one-at-time",
+      "presentation-wired-sources": "6",
+      "presentation-usbc-sources": "1",
+      "presentation-wired-video": "4k30",
+      "presentation-display-link": "remote-hdbaset",
+    };
+    const companions = recommendPresentationSystem(eligibleSkus, answers)?.companions ?? [];
+    expect(companions.map(({ sku }) => sku)).toEqual([
+      preferredSkuForCombination("presentation-hdmi-switcher-addon"),
+      preferredSkuForCombination("long-run-hdmi-extender"),
+    ]);
   });
 });

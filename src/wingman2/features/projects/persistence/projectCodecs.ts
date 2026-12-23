@@ -4,7 +4,7 @@ import { decodeVisualDesign } from "../../../lib/visualDesign";
 import { normaliseProjectTopology } from "../../../lib/projectTopology";
 import { TEMPLATE_MARKETS } from "../../../lib/templateMarkets";
 import { ARCHETYPE_DISPLAY_COUNTS } from "../../../lib/roomBriefDisplayCounts";
-import { STRANDED_BRIEF_QUOTE_SAFETY_MESSAGE } from "../../../lib/strandedBriefQuoteSafety";
+import { markProjectResultStaleness, normalizeResultRevisionLock } from "../../../lib/resultRevisionLock";
 import type { StatusVariant } from "../../../types";
 import type {
   DiscoveryConversationItem,
@@ -15,6 +15,7 @@ import type {
   ProposalVisualKind,
   ProposalVisualPurpose,
   ProposalVisualStatus,
+  StoredApplicationProposal,
   StoredCompareRun,
   StoredDesignProposalRevision,
   StoredDesignProject,
@@ -31,6 +32,9 @@ import type {
   StoredProjectSyncStatus,
   StoredProposalBomRow,
   StoredProposalDraft,
+  StoredProposalProductSpecification,
+  StoredProposalScopeItem,
+  StoredProposalVerification,
   StoredProposalVisualBlock,
   StoredQuoteSafetyStatus,
   StoredRecommendationEvidence,
@@ -40,6 +44,7 @@ import type {
   StoredVideowallSummary,
   StoredWorkflowState,
 } from "../model/projectTypes";
+import type { RevisionDriftKind } from "../../../lib/resultRevisionLock";
 
 const projectStages: ProjectStage[] = ["Discovery", "Competitor Compare", "Proposal Builder", "Recommendations", "Templates", "Support"];
 
@@ -163,6 +168,18 @@ function normalizeProductFamilyScores(value: unknown): StoredProductFamilyScore[
     .filter((item): item is StoredProductFamilyScore => Boolean(item));
 }
 
+function normalizeStaleKinds(value: unknown): RevisionDriftKind[] | undefined {
+  const kinds = stringArray(value).filter(
+    (kind): kind is RevisionDriftKind => kind === "brief" || kind === "product-data" || kind === "project-inputs",
+  );
+  return kinds.length ? kinds : undefined;
+}
+
+function normalizeStaleReasonList(value: unknown): string[] | undefined {
+  const reasons = stringArray(value);
+  return reasons.length ? reasons : undefined;
+}
+
 export function normalizeRecommendationEvidence(value: unknown): StoredRecommendationEvidence | undefined {
   const record = objectRecord(value);
   if (!record) return undefined;
@@ -171,6 +188,9 @@ export function normalizeRecommendationEvidence(value: unknown): StoredRecommend
   const productDirection = stringValue(record.productDirection);
   const systemShape = stringValue(record.systemShape);
   if (!customerRequirement && !productDirection && !systemShape) return undefined;
+  const staleKinds = normalizeStaleKinds(record.staleKinds);
+  const staleReasons = normalizeStaleReasonList(record.staleReasons);
+  const stale = record.stale === true || Boolean(staleKinds?.length || staleReasons?.length);
 
   return {
     updatedAt: stringValue(record.updatedAt, nowIso()),
@@ -192,6 +212,10 @@ export function normalizeRecommendationEvidence(value: unknown): StoredRecommend
     quoteSafetyMessage: stringValue(record.quoteSafetyMessage, "Do not quote yet - confirm the missing information first."),
     confidence: normalizeEvidenceConfidence(record.confidence),
     nextBestQuestion: stringValue(record.nextBestQuestion, undefined),
+    inputRevision: normalizeResultRevisionLock(record.inputRevision),
+    ...(stale ? { stale: true } : {}),
+    staleKinds,
+    staleReasons,
   };
 }
 
@@ -422,6 +446,84 @@ function normalizeCompareRuns(value: unknown): StoredCompareRun[] {
     .filter((item): item is StoredCompareRun => Boolean(item));
 }
 
+function normalizeProposalVerification(value: unknown): StoredProposalVerification | undefined {
+  const record = objectRecord(value);
+  if (!record) return undefined;
+  const status = record.status === "VERIFIED" || record.status === "NOT VERIFIED" ? record.status : undefined;
+  if (!status) return undefined;
+  return {
+    status,
+    verifiedAt: stringValue(record.verifiedAt, undefined),
+    verifiedBy: stringValue(record.verifiedBy, undefined),
+    sourceTemplateId: stringValue(record.sourceTemplateId, undefined),
+    summary: stringValue(record.summary),
+    issues: stringArray(record.issues),
+  };
+}
+
+function normalizeApplicationProposal(value: unknown): StoredApplicationProposal | undefined {
+  const record = objectRecord(value);
+  if (!record) return undefined;
+  const benefits = Array.isArray(record.benefits)
+    ? record.benefits.flatMap((item) => {
+        const benefit = objectRecord(item);
+        if (!benefit) return [];
+        const title = stringValue(benefit.title);
+        const detail = stringValue(benefit.detail);
+        return title || detail ? [{ title, detail }] : [];
+      })
+    : [];
+  const productSpecifications: StoredProposalProductSpecification[] | undefined = Array.isArray(record.productSpecifications)
+    ? record.productSpecifications.flatMap((item) => {
+        const specification = objectRecord(item);
+        if (!specification) return [];
+        return [{
+          sku: stringValue(specification.sku),
+          name: stringValue(specification.name),
+          role: stringValue(specification.role),
+          quantity: Number.isFinite(Number(specification.quantity)) ? Number(specification.quantity) : 0,
+          summary: stringValue(specification.summary),
+          keyFeatures: stringArray(specification.keyFeatures),
+          validation: stringArray(specification.validation),
+        }];
+      })
+    : undefined;
+  const thirdPartyScope: StoredProposalScopeItem[] | undefined = Array.isArray(record.thirdPartyScope)
+    ? record.thirdPartyScope.flatMap((item) => {
+        const scope = objectRecord(item);
+        if (!scope) return [];
+        const status = stringValue(scope.status);
+        return [{
+          category: stringValue(scope.category),
+          description: stringValue(scope.description),
+          responsibility: stringValue(scope.responsibility),
+          status: status === "included" || status === "allowance" || status === "by-others" || status === "validate"
+            ? status
+            : "validate",
+          quantity: Number.isFinite(Number(scope.quantity)) ? Number(scope.quantity) : 0,
+          notes: stringValue(scope.notes),
+        }];
+      })
+    : undefined;
+  return {
+    vertical: stringValue(record.vertical),
+    application: stringValue(record.application),
+    executiveSummary: stringValue(record.executiveSummary),
+    customerNeed: stringValue(record.customerNeed),
+    solutionOverview: stringValue(record.solutionOverview),
+    benefits,
+    userJourney: stringArray(record.userJourney),
+    technicalFacts: stringArray(record.technicalFacts),
+    architectureDiagram: stringValue(record.architectureDiagram),
+    acceptanceCriteria: stringArray(record.acceptanceCriteria),
+    verifiedDesignParameters: stringArray(record.verifiedDesignParameters),
+    marketStory: stringValue(record.marketStory, undefined),
+    roomVisualUrl: stringValue(record.roomVisualUrl, undefined),
+    productSpecifications,
+    thirdPartyScope,
+  };
+}
+
 function normalizeProjectProposal(value: unknown): StoredProjectProposal | undefined {
   const record = objectRecord(value);
   if (!record) return undefined;
@@ -438,6 +540,9 @@ function normalizeProjectProposal(value: unknown): StoredProjectProposal | undef
         behaviour: stringArray(displayPlan.behaviour),
       }
     : undefined;
+  const staleKinds = normalizeStaleKinds(record.staleKinds);
+  const staleReasons = normalizeStaleReasonList(record.staleReasons);
+  const stale = record.stale === true || Boolean(staleKinds?.length || staleReasons?.length);
 
   return {
     title: stringValue(record.title, "Untitled Proposal"),
@@ -462,9 +567,16 @@ function normalizeProjectProposal(value: unknown): StoredProjectProposal | undef
     repGuidance: stringArray(record.repGuidance),
     governanceWarnings: stringArray(record.governanceWarnings),
     validationNotes: stringArray(record.validationNotes),
+    verification: normalizeProposalVerification(record.verification),
+    applicationProposal: normalizeApplicationProposal(record.applicationProposal),
     surveyAcceptanceCriteria: surveyAcceptanceCriteria.length ? surveyAcceptanceCriteria : undefined,
     visualBlocks: normalizeProposalVisualBlocks(record.visualBlocks),
     readinessScore: Number.isFinite(Number(record.readinessScore)) ? Number(record.readinessScore) : undefined,
+    readinessRevision: normalizeResultRevisionLock(record.readinessRevision),
+    approvalRevision: normalizeResultRevisionLock(record.approvalRevision),
+    ...(stale ? { stale: true } : {}),
+    staleKinds,
+    staleReasons,
     companyName: stringValue(record.companyName, undefined),
     preparedBy: stringValue(record.preparedBy, undefined),
     proposalFooter: stringValue(record.proposalFooter, undefined),
@@ -493,7 +605,14 @@ function normalizeDesignProposalRevision(value: unknown): StoredDesignProposalRe
   if (!record || Number(record.schemaVersion) !== 1) return undefined;
   // Design revisions are generated atomically by compileDesignProposal. Preserve
   // the versioned payload here; the compiler owns its schema and defaults.
-  return record as unknown as StoredDesignProposalRevision;
+  if (!Object.prototype.hasOwnProperty.call(record, "sourceRevision")) {
+    return record as unknown as StoredDesignProposalRevision;
+  }
+  const sourceRevision = normalizeResultRevisionLock(record.sourceRevision);
+  const normalized = { ...record } as Record<string, unknown>;
+  if (sourceRevision) normalized.sourceRevision = sourceRevision;
+  else delete normalized.sourceRevision;
+  return normalized as unknown as StoredDesignProposalRevision;
 }
 
 function normalizeDesignProject(value: unknown): StoredDesignProject | undefined {
@@ -793,7 +912,7 @@ export function decodeStoredProject(value: unknown): StoredProject | null {
   if (syncConflict) project.syncConflict = syncConflict;
   else delete project.syncConflict;
 
-  return project;
+  return markProjectResultStaleness(project);
 }
 
 function normalizeAuditTrail(value: unknown): ProjectAuditEntry[] {

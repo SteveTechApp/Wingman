@@ -181,6 +181,90 @@ describe("buildCandidateFromCatalog (WyreStorm canonical rows)", () => {
   });
 });
 
+describe("decision ledger approved fallback", () => {
+  const {
+    buildDecisionLedgerIntelligenceRecord,
+    buildApprovedDecisionRankedCandidate,
+    toStructuredProfile,
+  } = compareInternals;
+  const decision = {
+    competitorManufacturer: "Example",
+    competitorSku: "EX-1",
+    wyrestormSku: "TX-35-IW-KVM",
+    decisionType: "closest-technical-match",
+    reviewStatus: "approved",
+    reviewer: "Reviewer",
+    reviewedAt: "2026-12-20T10:00:00.000Z",
+  };
+
+  it("maps the real ledger competitor fields into an intelligence record", () => {
+    const record = buildDecisionLedgerIntelligenceRecord(decision);
+
+    expect(record).toMatchObject({
+      brand: "Example",
+      sku: "EX-1",
+      name: "EX-1",
+      status: "approved",
+      vendorType: "competitor",
+      source: "decision-ledger",
+      decisionType: "closest-technical-match",
+      wyrestormSku: "TX-35-IW-KVM",
+      _fromDecisionLedger: true,
+    });
+    expect(record.recommendedWyrestormSku).toBeUndefined();
+    expect(record.recommendedWyrestormManufacturer).toBeUndefined();
+  });
+
+  it("builds the approved target as the governing ranked candidate", () => {
+    const competitorProfile = toStructuredProfile({
+      manufacturer: "Example",
+      model: "EX-1",
+      title: "EX-1",
+      comparisonDomain: "EXTENDER",
+      role: "Transmitter",
+      transport: "HDBaseT",
+    });
+    const ranked = buildApprovedDecisionRankedCandidate({
+      approvedDecision: decision,
+      competitorProfile,
+      wyrestormRows: [],
+      competitorLookupMode: "decision-ledger-approved",
+    });
+
+    expect(ranked.sku).toBe("TX-35-IW-KVM");
+    expect(ranked.match_score).toBeGreaterThanOrEqual(95);
+    expect(ranked.confidence_score).toBeGreaterThanOrEqual(95);
+    expect(ranked.match_type).toBe("CLOSE MATCH");
+    expect(ranked.readiness.status).toBe("review");
+    expect(ranked.readiness.blockers).toEqual([]);
+  });
+
+  it("returns the approved ledger target as best_match for a stored approved row", async () => {
+    const result = await resolveCompetitorMatch({
+      manufacturer: "AMX",
+      model: "DXL-TX-4K60",
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.competitor_lookup_mode).toBe("decision-ledger-approved");
+    expect(result.best_match?.sku).toBe("TX-35-IW-KVM");
+    expect(result.confidence_source?.mode).toBe("decision-ledger-approved");
+  });
+
+  it("suppresses best_match for an approved no-suitable-match row", async () => {
+    const result = await resolveCompetitorMatch({
+      manufacturer: "HDANYWHERE",
+      model: "ZP1",
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.competitor_lookup_mode).toBe("decision-ledger-approved");
+    expect(result.best_match).toBeNull();
+    expect(result.alternatives).toEqual([]);
+    expect(result.shortlist_count).toBe(0);
+  });
+});
+
 describe("buildRankedCandidate", () => {
   const { buildCandidateFromCatalog, buildRankedCandidate, toStructuredProfile } = compareInternals;
 

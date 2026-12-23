@@ -648,7 +648,6 @@ function inferTechnologies(input: {
   // boilerplate such as “KVM / USB extension” on unrelated products.
   const identityText = [input.sku, input.name].join(" ").toLowerCase();
   const summaryText = input.summary.toLowerCase();
-  const featureText = input.features.join(" ").toLowerCase();
   const transportText = input.transport.join(" ").toLowerCase();
   const classificationText = classificationFacetText(input.classification);
   const evidence = input.technicalEvidence ?? {};

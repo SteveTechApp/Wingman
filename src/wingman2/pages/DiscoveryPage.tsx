@@ -1,10 +1,9 @@
-import { discoveryResolveQuestionUrl, isDiscoveryResolveFollowUp, recommendationsResolveUrl } from "../lib/discoveryResume";
+import { discoveryResolveQuestionUrl, isDiscoveryResolveFollowUp, recommendationsResolveUrl, roomRouteReviewProposalUrl } from "../lib/discoveryResume";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines, readDiscoveryDisplayRoles } from "../lib/discoveryDisplayRoles";
 import { derivedDiscoveryDisplayFeeds } from "../lib/discoveryDisplayCount";
 import { listedDiscoverySourceCount } from "../lib/discoverySourceCount";
 import { groupRecommendationChecks } from "../lib/recommendationResolution";
 import { DiscoveryCompactClient } from "./discovery/DiscoveryCompactClient";
-import { DiscoveryEscalationConfirmation } from "./discovery/DiscoveryEscalationConfirmation";
 import { roomTopologyHasDraft } from "../lib/roomTopologyDraft";
 import { clearTemplateBuilderDraft, readTemplateBuilderDraft, writeTemplateBuilderDraft } from "./discovery/discoveryTemplateDraft";
 import { discoveryEntryDraft } from "./discovery/discoveryEntryDraft";
@@ -34,9 +33,10 @@ import { projectTopologySummary } from "../lib/projectTopologyReview";
 import { clearDiscoveryTopology, readDiscoveryTopology, writeDiscoveryTopology } from "../lib/projectTopologyPlanning";
 import type { TemplateBomRow } from "../lib/roomTemplates";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discovery/discoveryTypes";
-import { getVisibleDiscoveryQuestions } from "./discovery/discoveryQuestions";
+import { getVisibleDiscoveryQuestions, isLegacyHiddenQuestion } from "./discovery/discoveryQuestions";
 import { DiscoveryClientDetailsPanel } from "./discovery/DiscoveryClientDetailsPanel";
-import { DiscoveryPurposeEntry, DiscoveryPurposeFirst } from "./discovery/DiscoveryPurposeFirst";
+import { DiscoveryPurposeFirst } from "./discovery/DiscoveryPurposeFirst";
+import { DiscoveryStartEntry } from "./discovery/DiscoveryStartEntry";
 import { purposeFirstRoom } from "../lib/discoveryPurposeFirst";
 import { DiscoveryCustomTemplatePanel } from "./discovery/DiscoveryCustomTemplatePanel";
 import { basicQuestionIds, type DiscoveryMode as ProgressiveMode } from "./discovery/discoveryProgressiveDisclosure";
@@ -54,7 +54,7 @@ import { DiscoveryExpertBuilder } from "./discovery/DiscoveryExpertBuilder";
 import { DiscoveryAnswerReview, discoveryAnswerChanges, type ReviewDiscoveryAnswer } from "./discovery/DiscoveryAnswerReview";
 import { useAnswerReviewFocus } from "./discovery/useAnswerReviewFocus";
 import { normalizeLegacyDiscoveryAnswers, reconcileOperationalAnswer, refreshRoomLayout, roomTemplateEquipment, mergeRoomTemplateEquipment } from "./discovery/operationalDiscovery";
-import { DiscoveryMarketEntry } from "./discovery/DiscoveryMarketEntry";
+import { DiscoveryMarketEntry, resolveDiscoveryEntryMode } from "./discovery/DiscoveryMarketEntry";
 import { DiscoveryMarketContextSummary } from "./discovery/DiscoveryMarketContextSummary";
 import { useDiscoveryCaptureQuestions, useDiscoveryRoomGuide } from "./discovery/useDiscoveryCaptureQuestions";
 import { applyDiscoveryEnvironmentInference, applyDiscoveryPurposeScale, applyExpertDiscoveryRoomContext, inferDiscoveryEnvironment, getDiscoveryEnvironment, keepExplicitDiscoveryAnswer, clearUnchangedDiscoveryEnvironmentInference, DISCOVERY_TEMPLATE_MARKET } from "./discovery/discoveryMarketContext";
@@ -93,9 +93,11 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const { isGuided, setMode } = useUiMode();
   const [searchParams] = useSearchParams();
   const routeReview = searchParams.get("routeReview") === "1";
-  const [entryHandoff] = useState(() => templateHandoff ?? (searchParams.has("projectId") ? undefined : readDiscoveryHandoff()));
+  const interviewRequested = searchParams.get("interview") === "1";
+  const [entryHandoff] = useState(() => templateHandoff ?? (routeReview && searchParams.has("projectId") ? undefined : readDiscoveryHandoff()));
   const isTemplateAuthoring = Boolean(entryHandoff && entryHandoff.mode !== "standard");
-  const [builderActive, setBuilderActive] = useState(() => routeReview || (roomBuilder && isTemplateAuthoring && !searchParams.has("edit") && searchParams.get("interview") !== "1"));
+  const isTemplateAuthoringOnMount = useRef(isTemplateAuthoring);
+  const [builderActive, setBuilderActive] = useState(() => routeReview || (roomBuilder && isTemplateAuthoring && !searchParams.has("edit") && !interviewRequested));
   const editQuestionId = searchParams.get("edit")?.trim() ?? "";
   const resolveFollowUp = !isTemplateAuthoring && isDiscoveryResolveFollowUp(searchParams);
   const isLocationsFollowUp = resolveFollowUp && editQuestionId === "locations-connections";
@@ -134,14 +136,14 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       window.sessionStorage.getItem("wingman:use-video-wall-in-discovery") === "1" ||
       Boolean(window.sessionStorage.getItem("wingman.roomBuilderSeedProduct"))
     );
-  const hasIntentionalDiscoveryEntry =
+  const hasDiscoveryEntryIntent =
     (routeReview && searchParams.has("projectId")) ||
     Boolean(editQuestionId) ||
     searchParams.get("resume") === "project" ||
-    searchParams.get("interview") === "1" ||
     Boolean(entryHandoff) ||
     hasSessionDiscoveryHandoff ||
     hasExplicitResumeIntent;
+  const hasIntentionalDiscoveryEntry = interviewRequested || hasDiscoveryEntryIntent;
   const [showExistingDiscoveryWarning, setShowExistingDiscoveryWarning] = useState(
     () => hasExistingDiscoveryContent && !hasIntentionalDiscoveryEntry,
   );
@@ -234,7 +236,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const [siteName, setSiteName] = useState(() => draftField("siteName"));
   const [budgetLevel, setBudgetLevel] = useState(() => draftField("budgetLevel"));
   const [timeline, setTimeline] = useState(() => draftField("timeline"));
-  const [detailedCapture, setDetailedCapture] = useState(() => !isGuided || isTemplateAuthoring || Boolean(editQuestionId) || searchParams.get("interview") === "1");
+  const [detailedCapture, setDetailedCapture] = useState(() => !isGuided || isTemplateAuthoring || Boolean(editQuestionId) || interviewRequested);
   const essentialCapture = isGuided && !detailedCapture && !isTemplateAuthoring && !routeReview;
   const progressiveMode: ProgressiveMode = essentialCapture ? "basic" : "expert";
   // Pending escalation: set when a non-basic question is edited in basic mode —
@@ -243,7 +245,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   // `?interview=1` (dashboard / project-card resume links) opens straight into
   // the guided interview, which resumes at the first open question.
   const [interviewActive, setInterviewActive] = useState(
-    () => searchParams.get("interview") === "1",
+    () => interviewRequested,
   );
   const previousGuidedMode = useRef(isGuided);
   useEffect(() => {
@@ -252,11 +254,11 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     if (!modeChanged || isTemplateAuthoring) return;
 
     // Both views read the same room answers when the header switch changes.
-    const resumeInterview = isGuided && searchParams.get("interview") === "1";
+    const resumeInterview = isGuided && interviewRequested;
     setDetailedCapture(!isGuided || resumeInterview);
     setBuilderActive(false);
     setInterviewActive(resumeInterview);
-  }, [isGuided, isTemplateAuthoring, searchParams]);
+  }, [isGuided, isTemplateAuthoring, interviewRequested]);
   const [discoveryPace, setDiscoveryPace] = useState<DiscoveryPace>("live");
   // Which review walk the interview starts with: the whole conversation, or
   // only the questions still marked "to be confirmed" (`?review=open`).
@@ -321,12 +323,15 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   const marketId = wmDiscoveryAnswerToText(answers.market);
   const environmentId = wmDiscoveryAnswerToText(answers.environment);
   const expertSurvey = !isGuided && !isTemplateAuthoring && !builderActive;
-  const roomGuide = useDiscoveryRoomGuide(isGuided, marketId, environmentId);
+  const roomDesignId = wmDiscoveryAnswerToText(answers["room-design"]);
+  const roomGuide = useDiscoveryRoomGuide(isGuided, marketId, environmentId, roomDesignId);
   useEffect(() => {
     if (!isGuided) return;
     const settled = confirmedSteps.scale ? keepExplicitDiscoveryAnswer(answers, "scale") : answers;
     const next = applyDiscoveryPurposeScale(settled);
-    if (!wmDiscoveryHasAnswer(next.scale) && inferDiscoveryEnvironment(marketId, environmentId).answers.scale) {
+    const environmentDefaults = inferDiscoveryEnvironment(marketId, environmentId).answers;
+    if ((!wmDiscoveryHasAnswer(next.scale) && environmentDefaults.scale)
+      || (!wmDiscoveryHasAnswer(next.opportunity) && environmentDefaults.opportunity)) {
       const inferred = applyDiscoveryEnvironmentInference(next, notes, marketId, environmentId);
       setAnswers(inferred.answers);
       setNotes(inferred.notes);
@@ -344,7 +349,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   );
 
   // The full question set remains available for technical detail and saved answers.
-  const modeQuestions = useDiscoveryCaptureQuestions(discoveryQuestions, essentialCapture, isGuided, roomGuide, expertSurvey);
+  const modeQuestions = useDiscoveryCaptureQuestions(discoveryQuestions, essentialCapture, isGuided, expertSurvey);
   const focusedInterviewQuestions = modeQuestions;
   const reviewAnswer: ReviewDiscoveryAnswer = (id, update, afterApply) => {
     const impact = discoveryAnswerChanges(answers, update(answers), discoveryQuestions, id);
@@ -363,22 +368,34 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     setAnswerReview({ advice: impact.advice, apply });
   };
 
-  // Fresh Simplified rooms begin with an authored template or an explicit
-  // blank start. Resumed rooms and incoming handoffs keep their entry point.
-  const [browseRoomTemplates, setBrowseRoomTemplates] = useState(false);
-  const [enteredRoomPurpose, setEnteredRoomPurpose] = useState(false);
+
+  const [roomStartChoice, setRoomStartChoice] = useState<"template" | "guided" | null>(null);
+  // Fresh Simplified rooms lead with room questions, with templates available
+  // from the same entry. Resumed rooms and incoming handoffs keep their entry point.
   const useTemplateEntry = roomBuilder && essentialCapture;
-  const newSimplifiedRoom = useTemplateEntry && !hasIntentionalDiscoveryEntry
-    && !Object.values(answers).some(wmDiscoveryHasAnswer) && !Object.values(notes).some(wmDiscoveryHasAnswer)
-    && !projectTopologyHasContent(topology);
-  const fastRoom = useTemplateEntry && !entryHandoff && !editQuestionId && !editingMarketContext && !browseRoomTemplates
+  const roomCaptureIsEmpty = !Object.values(answers).some(wmDiscoveryHasAnswer)
+    && !Object.values(notes).some(wmDiscoveryHasAnswer) && !projectTopologyHasContent(topology);
+  const freshRoomCapture = !hasDiscoveryEntryIntent && !searchParams.get("projectId") && roomCaptureIsEmpty;
+  const newSimplifiedRoom = useTemplateEntry && freshRoomCapture && !interviewRequested;
+  const freshInterviewRoom = roomBuilder && isGuided && interviewRequested && freshRoomCapture;
+  const templateEntryChoice = newSimplifiedRoom && roomStartChoice === "template" && !editingMarketContext;
+  const startEntry = newSimplifiedRoom && roomStartChoice === null && !editingMarketContext;
+  const entryMode = resolveDiscoveryEntryMode({
+    freshSimplifiedRoom: newSimplifiedRoom,
+    freshInterviewRoom,
+    templateEntry: useTemplateEntry,
+    startChoice: roomStartChoice,
+  });
+  const fastRoom = useTemplateEntry && !entryHandoff && !editQuestionId && !editingMarketContext
     ? purposeFirstRoom(answers) : undefined;
-  const purposeEntry = newSimplifiedRoom && !browseRoomTemplates && !editingMarketContext;
-  const purposeFirstCapture = Boolean(fastRoom || purposeEntry);
+  // A fresh rep who picked "Answer room questions" skips the market picker and
+  // lands straight on short questions. There is no second start choice to make.
+  const guidedStartEntry = newSimplifiedRoom && roomStartChoice === "guided";
+  const minimalEntry = Boolean(fastRoom || startEntry || guidedStartEntry);
   const namedQuestionOnScreen =
     Boolean(editQuestionId) && modeQuestions.some((question) => question.id === editQuestionId);
-  const showMarketContext = !routeReview && !expertSurvey && (editingMarketContext || newSimplifiedRoom || (
-    ((isGuided && searchParams.get("interview") === "1") || isTemplateAuthoring) && !environmentId && !namedQuestionOnScreen &&
+  const showMarketContext = !routeReview && !expertSurvey && !guidedStartEntry && (editingMarketContext || newSimplifiedRoom || (
+    ((isGuided && interviewRequested) || isTemplateAuthoring) && !environmentId && !namedQuestionOnScreen &&
     (Boolean(marketId) || !selectedApplication)
   ));
 
@@ -589,7 +606,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
   }, [discoveryDraft, entryHandoff, isTemplateAuthoring]);
 
   useEffect(() => {
-    if (isTemplateAuthoring) return;
+    if (isTemplateAuthoringOnMount.current) return;
     const storedCallNotes = window.sessionStorage.getItem(callNotesStorageKey);
 
     if (!storedCallNotes) {
@@ -746,7 +763,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     // prior workflow project while no replacement project exists yet.
     discoveryOwnershipRef.current = { projectId: undefined, projectName: undefined };
     setShowExistingDiscoveryWarning(false);
-    setBrowseRoomTemplates(false);
+    setRoomStartChoice(null);
     resetDiscovery();
   }
 
@@ -886,14 +903,15 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     customerWording={notes.opportunity}
     onCustomerWordingChange={value => setNotes(previous => ({ ...previous, opportunity: value }))} />;
   if (resolveFollowUp) {
-    const question = discoveryQuestions.find(({ id }) => id === editQuestionId);
+    const followUpQuestions = discoveryQuestions.filter(question => !isLegacyHiddenQuestion(question.id));
+    const question = followUpQuestions.find(({ id }) => id === editQuestionId);
     const hasAnswer = (id: string, values: DiscoveryAnswers) => {
       if (id === "sources" && listedDiscoverySourceCount(values) !== undefined) return true;
       if (id === DISPLAY_ROLES_QUESTION) return readDiscoveryDisplayRoles(values).length > 0 && Boolean(derivedDiscoveryDisplayFeeds(values));
       if (id === "displays" && derivedDiscoveryDisplayFeeds(values)) return true;
       return wmDiscoveryHasAnswer(values[id]) && !isUnknownDiscoveryValue(wmDiscoveryAnswerToText(values[id]));
     };
-    const { roomQuestions } = groupRecommendationChecks(discoveryDraft?.brief?.missingInformation ?? [], discoveryQuestions,
+    const { roomQuestions } = groupRecommendationChecks(discoveryDraft?.brief?.missingInformation ?? [], followUpQuestions,
       id => hasAnswer(id, draftAnswers));
     const currentIndex = roomQuestions.findIndex(({ id }) => id === editQuestionId);
     const canOpen = ({ id }: DiscoveryQuestion) => id !== editQuestionId && !hasAnswer(id, answers);
@@ -902,7 +920,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       <div className="wm-discovery-capture-page wm-ui-page">
         {answerReviewCard}
         <DiscoveryExpertBuilder onReviewAnswer={reviewAnswer}
-          questions={discoveryQuestions} answers={answers} notes={notes} confirmed={confirmedSteps}
+          questions={followUpQuestions} answers={answers} notes={notes} confirmed={confirmedSteps}
           roomContext={roomContext}
           topology={topology} issues={[]} onAnswersChange={setAnswers} onNotesChange={setNotes}
           onConfirm={(id, value) => setConfirmedSteps(previous => ({ ...previous, [id]: value }))}
@@ -945,7 +963,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     if (DISCOVERY_TEMPLATE_MARKET[nextMarket]) setTemplateDraftMarket(DISCOVERY_TEMPLATE_MARKET[nextMarket]);
   }
 
-  function updateEnvironment(nextEnvironment: string, description?: string, nextMarket = marketId) {
+  function updateEnvironment(nextEnvironment: string, description?: string, nextMarket = marketId, designId?: string) {
     const changingRoom = marketId !== nextMarket || environmentId !== nextEnvironment;
     const current = changingRoom
       ? clearUnchangedDiscoveryEnvironmentInference(answers, notes, confirmedSteps)
@@ -955,7 +973,10 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     const inferred = expertSurvey ? {
       answers: applyExpertDiscoveryRoomContext(current.answers, nextMarket, nextEnvironment), notes: current.notes,
     } : applyDiscoveryEnvironmentInference(current.answers, current.notes, nextMarket, nextEnvironment);
-    setAnswers({ ...inferred.answers, market: nextMarket, environment: nextEnvironment, "environment-detail": description ?? "" });
+    // The chosen design is kept with the answer that named it, so the walk, the
+    // brief and the saved project read the same reference design.
+    const chosenDesign = designId ?? (changingRoom ? "" : wmDiscoveryAnswerToText(answers["room-design"]));
+    setAnswers({ ...inferred.answers, market: nextMarket, environment: nextEnvironment, "environment-detail": description ?? "", "room-design": chosenDesign });
     setNotes(inferred.notes);
     if (DISCOVERY_TEMPLATE_MARKET[nextMarket]) setTemplateDraftMarket(DISCOVERY_TEMPLATE_MARKET[nextMarket]);
     setRoomPickerMarket(undefined);
@@ -1000,7 +1021,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
             existingDiscoveryPortalTarget,
           )
         : null}
-      {!expertSurvey && !purposeFirstCapture && <DiscoverySessionHero title={isTemplateAuthoring ? "Custom room template" : builderActive ? "Room builder" : isGuided ? SIMPLIFIED_DISCOVERY_LABEL : "Expert survey"} pace={discoveryPace} clientName={clientName} siteName={siteName} completionPercent={completionPercent} answeredCount={answeredCount} questionCount={modeQuestions.length} />}
+      {!expertSurvey && !minimalEntry && <DiscoverySessionHero title={isTemplateAuthoring ? "Custom room template" : builderActive ? "Build the room" : isGuided ? SIMPLIFIED_DISCOVERY_LABEL : "Expert survey"} pace={discoveryPace} clientName={clientName} siteName={siteName} completionPercent={completionPercent} answeredCount={answeredCount} questionCount={modeQuestions.length} />}
 
       {!isGuided && !isTemplateAuthoring && !expertSurvey && (
         <div className="wm-discovery-tool-row">
@@ -1021,8 +1042,8 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
         </div>
       )}
 
-      {isGuided && !isTemplateAuthoring && !purposeFirstCapture && clientDetails}
-      {isGuided && detailedCapture && !interviewActive && !showMarketContext && !isTemplateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { setDetailedCapture(false); setActiveIndex(0); }}>Return to essential details</button>}
+      {isGuided && !isTemplateAuthoring && !minimalEntry && clientDetails}
+      {isGuided && detailedCapture && !interviewActive && !showMarketContext && !isTemplateAuthoring && <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { setDetailedCapture(false); setActiveIndex(0); }}>Back to short questions</button>}
 
       {roomBuilder && !isGuided && !isTemplateAuthoring && !showMarketContext && !expertSurvey && (
         <DiscoveryCaptureModeSwitch
@@ -1063,7 +1084,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
         </section>
       ) : null}
 
-      {!expertSurvey && !purposeFirstCapture && !showMarketContext && marketId && environmentId && <DiscoveryMarketContextSummary
+      {!expertSurvey && !minimalEntry && !showMarketContext && marketId && environmentId && <DiscoveryMarketContextSummary
         marketId={marketId}
         environmentId={environmentId}
         environmentDetail={wmDiscoveryAnswerToText(answers["environment-detail"])}
@@ -1077,15 +1098,16 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
           {isGuided ? "Back to room questions" : "Back to physical space"}
         </button>
       )}
-      {purposeEntry ? (
-        <DiscoveryPurposeEntry onChoose={room => {
-          setEnteredRoomPurpose(true);
-          updateEnvironment(room.environment, undefined, room.market);
-        }}
-          onBrowse={() => setBrowseRoomTemplates(true)} />
+      {startEntry ? (
+        <DiscoveryStartEntry
+          onTemplate={() => setRoomStartChoice("template")}
+          onGuided={() => {
+            setRoomStartChoice("guided");
+            updateEnvironment("custom-room", "Custom room design — no market or template assumptions.");
+          }} />
       ) : fastRoom ? (
         <DiscoveryPurposeFirst key={`${marketId}/${environmentId}`} room={fastRoom} questions={discoveryQuestions} answers={answers}
-          resume={Boolean(discoveryDraft) && !enteredRoomPurpose} onChange={(id, update, afterApply) => reviewAnswer(id, update, () => {
+          resume={Boolean(discoveryDraft) && roomStartChoice === null} onChange={(id, update, afterApply) => reviewAnswer(id, update, () => {
             setConfirmedSteps(previous => ({ ...previous, [id]: false }));
             afterApply?.();
           })} onReview={() => moveForward("recommendations", true)}
@@ -1094,17 +1116,18 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
         <DiscoveryMarketEntry
           allowTemplates={!roomBuilder && !isTemplateAuthoring}
           prioritizeEnvironments={isGuided}
-          templateFirst={useTemplateEntry}
+          entryMode={entryMode}
+          onBack={templateEntryChoice ? () => setRoomStartChoice(null) : undefined}
           marketId={roomPickerMarket ?? marketId}
           environmentId={roomPickerMarket === undefined || roomPickerMarket === marketId ? environmentId : ""}
           onMarketChange={setRoomPickerMarket}
-          onEnvironmentSelect={(id, _application, description, resultMarket) =>
-            updateEnvironment(id, description, resultMarket ?? roomPickerMarket ?? marketId)}
+          onEnvironmentSelect={(id, _application, description, resultMarket, designId) =>
+            updateEnvironment(id, description, resultMarket ?? roomPickerMarket ?? marketId, designId)}
         />
       ) : essentialCapture ? (
         <DiscoveryEssentialCapture roomGuide={roomGuide} roomLayout={roomLayout} savedMessage={savedMessage} savePending={savePending} questions={modeQuestions} answers={answers} notes={notes} onAnswersChange={setAnswers} onNotesChange={setNotes} onReviewAnswer={reviewAnswer}
           onChanged={id => setConfirmedSteps(previous => ({ ...previous, [id]: false }))} onSave={saveDiscoveryToProject} onReviewDrawings={reviewDrawings}
-          onContinue={() => moveForward("recommendations")} onRoomType={() => setEditingMarketContext(true)}
+          onContinue={() => moveForward("recommendations")}
           onDetails={() => { setReviewScope("all"); setDetailedCapture(true); setBuilderActive(false); setInterviewActive(true); }} />
       ) : (builderActive || (isGuided && isTemplateAuthoring)) && !interviewActive ? (
         <DiscoveryRoomWizard
@@ -1112,12 +1135,8 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
           onSaveAndReturnToProposal={routeReview && searchParams.has("projectId") ? () => {
             try {
               const project = saveDiscoveryToOwningProject({ preserveWorkflow: true });
-              const params = new URLSearchParams({ projectId: project.id });
-              if (searchParams.get("roomFlow") === "purpose") params.set("roomFlow", "purpose");
-              navigate(`${routeCatalogByKey.proposal.path}?${params}`);
-            } catch {
-              setSavedMessage("Discovery could not be saved. Retry before returning to the proposal.");
-            }
+              navigate(roomRouteReviewProposalUrl(project.id, searchParams.get("roomFlow")));
+            } catch { setSavedMessage("Discovery could not be saved. Retry before returning to the proposal."); }
           } : undefined}
           roomGuide={roomGuide}
           onReviewAnswer={reviewAnswer}

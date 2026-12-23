@@ -142,14 +142,22 @@ const FORBIDDEN_PROFILE_MAP = [
 ];
 
 const violations = [];
+const compatibilityViolations = [];
+const compatibilityTagPattern = /^(?:Compatibility chart page \d+|Compatible with .+|Compatible receivers: .+)$/;
 
 for (const card of products) {
   const sku = card.sku;
-  const profile = card.copyRefreshProfile;
-  if (!profile) continue; // no profile → nothing to contradict
-
   const idx = indexBySku.get(sku);
   if (!idx) continue; // SKU not in index → coverage issue caught elsewhere
+
+  const cardCompatibilityTags = (Array.isArray(card.tags) ? card.tags : []).filter((tag) => compatibilityTagPattern.test(tag));
+  const indexCompatibilityTags = (Array.isArray(idx.tags) ? idx.tags : []).filter((tag) => compatibilityTagPattern.test(tag));
+  if (JSON.stringify(cardCompatibilityTags) !== JSON.stringify(indexCompatibilityTags)) {
+    compatibilityViolations.push({ sku, cardCompatibilityTags, indexCompatibilityTags });
+  }
+
+  const profile = card.copyRefreshProfile;
+  if (!profile) continue; // no profile → nothing to contradict
 
   const subClass = Array.isArray(idx.productClassification?.subClassifications)
     ? idx.productClassification.subClassifications
@@ -172,14 +180,24 @@ for (const card of products) {
   }
 }
 
-if (violations.length > 0) {
-  console.error(
-    `[profile-consistency] ${violations.length} call-card entry/entries have copyRefreshProfile that contradicts governed productClass:\n` +
-    violations.map((v) => `  ${v.message}`).join("\n")
-  );
+if (violations.length > 0 || compatibilityViolations.length > 0) {
+  if (violations.length > 0) {
+    console.error(
+      `[profile-consistency] ${violations.length} call-card entry/entries have copyRefreshProfile that contradicts governed productClass:\n` +
+      violations.map((v) => `  ${v.message}`).join("\n")
+    );
+  }
+  if (compatibilityViolations.length > 0) {
+    console.error(
+      `[profile-consistency] ${compatibilityViolations.length} call-card entry/entries have compatibility tags that differ from product-intelligence-summary.json:\n` +
+      compatibilityViolations
+        .map((v) => `  ${v.sku}: call card ${JSON.stringify(v.cardCompatibilityTags)} != summary ${JSON.stringify(v.indexCompatibilityTags)}`)
+        .join("\n")
+    );
+  }
   process.exit(1);
 }
 
 console.log(
-  `[profile-consistency] OK: ${products.length} call-card entries have copyRefreshProfile consistent with governed productClass.`
+  `[profile-consistency] OK: ${products.length} call-card entries have copyRefreshProfile and compatibility tags consistent with the product index.`
 );

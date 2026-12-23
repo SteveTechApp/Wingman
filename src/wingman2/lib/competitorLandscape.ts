@@ -1,4 +1,4 @@
-import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
+import { getCompetitorCatalog } from "./competitorCatalogRuntime";
 import { classifyWingmanProduct, type WingmanProductClass, type WingmanProductLike } from "./productClassification";
 
 type RawCompetitorRow = {
@@ -17,8 +17,6 @@ type RawCompetitorRow = {
   closestWyrestormSkuOrFamily?: string;
   sourceUrl?: string;
 };
-
-const catalog = competitorCatalogRaw as RawCompetitorRow[];
 
 export type CompetitorLandscapeEntry = {
   brand: string;
@@ -99,6 +97,7 @@ export function getCompetitorLandscape(product: WingmanProductLike): CompetitorL
   const profile = classifyWingmanProduct(product);
   const productClass = profile.productClass;
 
+  const catalog = getCompetitorCatalog() as RawCompetitorRow[];
   const entries: CompetitorLandscapeEntry[] = catalog
     .filter((row) => classMatches(row, productClass))
     .map((row) => ({

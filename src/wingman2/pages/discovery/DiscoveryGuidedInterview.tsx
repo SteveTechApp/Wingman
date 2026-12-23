@@ -56,6 +56,7 @@ import {
 import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
 import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
 import { reconcileOperationalAnswer } from "./operationalDiscovery";
+import { plainDiscoveryQuestion, plainSectionTitle } from "./discoveryPlainLanguage";
 import {
   guidedVoicePreview,
   isInterviewLanguageLoaded,
@@ -197,7 +198,7 @@ export function DiscoveryGuidedInterview({
       if (seen.has(id)) return [];
       seen.add(id);
       const section = DISCOVERY_SECTIONS.find((item) => item.id === id);
-      return section ? [{ id, label: section.title, firstIndex }] : [];
+      return section ? [{ id, label: plainSectionTitle(id, section.title), firstIndex }] : [];
     });
   }, [walkQuestions]);
 
@@ -302,17 +303,20 @@ export function DiscoveryGuidedInterview({
   }, [currentQuestion?.id, showSummary]);
   const application = wmDiscoveryAnswerToText(answers.opportunity);
   const currentView = useMemo(
-    () => getQuestionView(currentQuestion, application),
-    [currentQuestion, application],
+    () => getQuestionView(plainDiscoveryQuestion(currentQuestion, roomGuide), application),
+    [currentQuestion, application, roomGuide],
   );
   // The stem Wingman reads aloud: localised for the active spoken language
   // (profile capture language unless the rep overrides it mid-call), falling
   // back to the governed English text.
   const spokenText = useMemo(
-    () => translateInterviewQuestion(currentView, activeInterviewLang),
-    // tablesVersion: re-derive the stem once the active language's tables load
-    // so the read-aloud text flips from the English fallback to the capture
-    // language (English is always loaded, so the memo is stable there).
+    () => {
+      // tablesVersion: re-derive the stem once the active language's tables load
+      // so the read-aloud text flips from the English fallback to the capture
+      // language (English is always loaded, so the memo is stable there).
+      void tablesVersion;
+      return translateInterviewQuestion(currentView, activeInterviewLang);
+    },
     [currentView, activeInterviewLang, tablesVersion],
   );
   // True while a non-English capture language's tables are still being fetched
@@ -630,9 +634,9 @@ export function DiscoveryGuidedInterview({
             localConfidenceByStep[question.id] === "low",
         )
         .map((question) =>
-          getOptionLabel(question, answers[question.id], application),
+          getOptionLabel(plainDiscoveryQuestion(question, roomGuide), answers[question.id], application),
         ),
-    [questions, answers, localConfidenceByStep, application],
+    [questions, answers, localConfidenceByStep, application, roomGuide],
   );
 
   if (!currentQuestion) {
@@ -697,7 +701,7 @@ export function DiscoveryGuidedInterview({
   // — it just shows and lets the rep change what was captured.
   const capturedLabel =
     reviewMode && hasFocusedAnswer(answers, currentQuestion.id)
-      ? getOptionLabel(currentQuestion, answers[currentQuestion.id], application)
+      ? getOptionLabel(plainDiscoveryQuestion(currentQuestion, roomGuide), answers[currentQuestion.id], application)
       : "";
   const capturedNote = reviewMode ? (notes[currentQuestion.id]?.trim() ?? "") : "";
   const capturedConfirmed = confirmed[currentQuestion.id] === true;
@@ -721,7 +725,7 @@ export function DiscoveryGuidedInterview({
       <section className="wm-guided-progress" aria-label="Interview progress">
         <div className="wm-guided-meter">
           <div className="wm-guided-meter-line">
-            <span>{answeredCount} of {captureQuestions.length} questions captured</span>
+            <span>{answeredCount} of {captureQuestions.length} questions answered</span>
             <b>{percent}%</b>
           </div>
           <div className="wm-guided-meter-track" aria-hidden="true">
@@ -731,11 +735,11 @@ export function DiscoveryGuidedInterview({
 
         {focusedReview ? (
           <p className="wm-guided-note is-warning">
-            Re-verifying {openQuestions.length} open question{openQuestions.length === 1 ? "" : "s"} still marked “to be confirmed” — confirm with the customer to settle each row before sign-off.
+            Checking {openQuestions.length} question{openQuestions.length === 1 ? "" : "s"} that still need{openQuestions.length === 1 ? "s" : ""} an answer — confirm with the customer before you finish.
           </p>
         ) : reviewMode ? (
           <p className="wm-guided-note">
-            Reviewing conversation — every question is captured. Answers stay saved; change anything before sign-off.
+            Reviewing your answers — every question is answered. Answers stay saved. Change anything before you finish.
           </p>
         ) : startedResumed ? (
           <p className="wm-guided-note">
@@ -752,7 +756,7 @@ export function DiscoveryGuidedInterview({
             with the answer being captured; review gets the full panel. */}
         {roomDecision && !reviewMode && !showSummary && (
           <p className="wm-guided-note">
-            The room this brief decides: <strong>{roomDecision.roomType}</strong>
+            The room from your answers: <strong>{roomDecision.roomType}</strong>
             {roomReading
               // The compact line names the room once; the full carried reading,
               // where both rooms are named, is on the review.
@@ -791,6 +795,7 @@ export function DiscoveryGuidedInterview({
           interviewLang={activeInterviewLang}
           speechLang={activeSpeechLang}
           roomDecision={roomDecision}
+          roomGuide={roomGuide}
         />
       ) : (
         <>
@@ -835,7 +840,7 @@ export function DiscoveryGuidedInterview({
                       data-guided-section={section.id}
                       onClick={() => jumpToSection(section.id)}
                     >
-                      {section.title}
+                      {plainSectionTitle(section.id, section.title)}
                       <span>{capturedInSection(section.id)}/{questionsInSection(section.id)}</span>
                     </button>
                   );
@@ -851,7 +856,7 @@ export function DiscoveryGuidedInterview({
           >
             <div className="wm-guided-question-meta">
               <span className="wm-guided-section">
-                {discoverySectionTitle(activeSectionId)} · {sectionPosition} of {sectionQuestions.length} in this section
+                {plainSectionTitle(activeSectionId, discoverySectionTitle(activeSectionId))} · {sectionPosition} of {sectionQuestions.length} in this section
               </span>
               <span className="wm-guided-step">
                 {focusedReview
@@ -913,11 +918,11 @@ export function DiscoveryGuidedInterview({
             {capturedLabel && (
               <div className="wm-guided-state is-captured" data-guided-captured="true">
                 <div className="wm-guided-state-head">
-                  <p className="wm-guided-state-label">Currently captured</p>
+                  <p className="wm-guided-state-label">Your current answer</p>
                   <span className={capturedConfirmed ? "wm-guided-tag is-captured" : "wm-guided-tag is-open"}>
                     {capturedConfirmed
-                      ? "Confirmed with customer"
-                      : "To be confirmed"}
+                      ? "Customer confirmed"
+                      : "Needs confirmation"}
                   </span>
                 </div>
                 <p className="wm-guided-state-text">{capturedLabel}</p>
@@ -925,8 +930,8 @@ export function DiscoveryGuidedInterview({
                   <p className="wm-guided-state-quote">“{capturedNote}”</p>
                 )}
                 <p className="wm-guided-state-hint">
-                  Captured earlier — change it below before sign-off. Nothing
-                  else in the discovery is reset.
+                  You answered this earlier. Change it below if needed. No other
+                  answers change.
                 </p>
               </div>
             )}
@@ -1049,7 +1054,7 @@ export function DiscoveryGuidedInterview({
               {currentQuestion.id === "usb"
                 ? <DiscoveryUsbOptions options={currentView.options} answer={answers.usb} onSelect={selectOption} />
                 : !isKvmQuestion && manualOptions.length > 0 && <><p className="wm-guided-label">
-                Choose an answer
+                Choose what fits the room
                 {wmDiscoveryIsMultiSelectStep(currentQuestion) ? " (pick all that apply)" : ""}
               </p>
               <div className="wm-room-wizard-options">
@@ -1096,7 +1101,7 @@ export function DiscoveryGuidedInterview({
               )}
               {!isKvmQuestion && !isSourceQuestion && currentQuestion.capturePlaceholder && (
                 <label>
-                  Notes for this question
+                  Anything else to remember (optional)
                   <textarea value={notes[currentQuestion.id] ?? ""} placeholder={currentQuestion.capturePlaceholder}
                     onChange={event => {
                       const note = event.target.value;
@@ -1112,13 +1117,12 @@ export function DiscoveryGuidedInterview({
                   question is, and the summary already counts what was left open. */}
               {!answeredThisQuestion && (
                 <p className="wm-guided-state-hint">
-                  Nothing captured here yet. Skip it and Wingman flags it for confirmation
-                  rather than assuming an answer.
+                  No answer yet. Skip it and Wingman will mark it for you to confirm.
                 </p>
               )}
               {safeIndex >= walkQuestions.length - 1 && (
                 <p className="wm-guided-state-hint">
-                  Last question in this walk — continuing opens the review of what was captured.
+                  Last question. Next, check your answers.
                 </p>
               )}
             </div>
@@ -1158,6 +1162,7 @@ export function DiscoveryGuidedInterview({
             confirmed={confirmed}
             onConfirmedChange={onConfirmedChange}
             toggleConfirmed={toggleConfirmed}
+            roomGuide={roomGuide}
           />
         </>
       )}

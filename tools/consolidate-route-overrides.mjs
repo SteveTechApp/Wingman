@@ -234,8 +234,6 @@ for (const chunk of chunks) {
     const tail = chunk.slice(chunk.lastIndexOf("}"));
     const innerChunks = parseTopLevel(body);
     const keptInner = [];
-    let innerRemoved = 0;
-    let innerSplit = 0;
     for (const inner of innerChunks) {
       const innerSelector = selectorOf(inner);
       const innerIsRule = innerSelector && !innerSelector.trim().startsWith("@") && inner.trimEnd().endsWith("}");
@@ -244,12 +242,7 @@ for (const chunk of chunks) {
         continue;
       }
       const result = pruneRuleChunk(inner);
-      if (result.chunk === null) {
-        innerRemoved += result.removed;
-      } else {
-        innerSplit += result.removed;
-        keptInner.push(result.chunk);
-      }
+      if (result.chunk !== null) keptInner.push(result.chunk);
     }
     const prunedBody = keptInner.join("");
     if (prunedBody.trim()) {

@@ -14,6 +14,12 @@ import {
   applyRoutedIoEvidence,
   loadRoutedIoEvidence,
 } from "./lib/routed-io-evidence.mjs";
+import {
+  GOVERNANCE_PROFILES_SOURCE,
+  governanceManifestDriftErrors,
+  governanceProfileMetadata,
+} from "./lib/governance-profile-digest.mjs";
+import { projectGovernedFacts } from "./lib/governed-product-facts.mjs";
 
 const root = process.cwd();
 const checkOnly = process.argv.includes("--check");
@@ -249,8 +255,13 @@ function confidenceFor(product, lifecycleStatus, doNotSpec) {
   return Math.max(5, Math.min(98, score));
 }
 
-function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows) {
+function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows, governedProfiles = []) {
   const lifecycleBySku = new Map(lifecycleRows.map((row) => [normaliseKey(row.sku), row]));
+  const governedProfilesBySku = new Map(
+    governedProfiles
+      .map((profile) => [normaliseKey(profile?.sku), profile])
+      .filter(([key]) => Boolean(key)),
+  );
   const enrichmentBySku = new Map(
     enrichmentRows.map((product) => [normaliseKey(product.sku || product.id), product]),
   );
@@ -297,9 +308,10 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
 
       const enrichment = enrichmentBySku.get(key) || {};
       if (checkOnly && !enrichmentBySku.has(key)) fail(`WyreStorm enrichment row missing for ${sku}.`);
+      const governedProfile = governedProfilesBySku.get(key);
       const blocked = doNotSpec || blockedLifecycleStatuses.has(lifecycleStatus);
       const supportingOnly = businessStatus === "cable" || clean(sourceRow.role).toLowerCase() === "cable";
-      const product = {
+      const baseProduct = {
         ...enrichment,
         brand: "WyreStorm",
         vendorType: "wyrestorm",
@@ -316,6 +328,12 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
         successor: clean(lifecycle.successor || sourceRow.successor),
         sourceCatalog: (() => {
           const fallback = deriveSourceCatalogFallback(enrichment);
+          const enrichmentCatalog = enrichment?.sourceCatalog && typeof enrichment.sourceCatalog === "object" ? enrichment.sourceCatalog : {};
+          const catalogList = (value) => (Array.isArray(value) ? value.map(clean).filter(Boolean) : splitList(value));
+          const csvOrCatalogList = (cell, catalogValue) => {
+            const fromCsv = splitList(cell);
+            return fromCsv.length ? fromCsv : catalogList(catalogValue);
+          };
           return {
           inputs: clean(sourceRow.inputs) || fallback.inputs,
           outputs: clean(sourceRow.outputs) || fallback.outputs,
@@ -325,11 +343,11 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
           audio: clean(sourceRow.audio) || fallback.audio,
           control: clean(sourceRow.control) || fallback.control,
           networkRequirement: clean(sourceRow.network_requirement) || fallback.networkRequirement,
-          dependencies: splitList(sourceRow.dependencies),
-          compatibleFamilies: splitList(sourceRow.compatible_families),
+          dependencies: csvOrCatalogList(sourceRow.dependencies, enrichmentCatalog.dependencies),
+          compatibleFamilies: csvOrCatalogList(sourceRow.compatible_families, enrichmentCatalog.compatibleFamilies),
           applicationFit: clean(sourceRow.application_fit),
           disqualifiers: clean(sourceRow.disqualifiers),
-          quoteWarnings: clean(sourceRow.quote_warnings),
+          quoteWarnings: clean(sourceRow.quote_warnings) || clean(enrichmentCatalog.quoteWarnings),
           evidenceSource: clean(sourceRow.evidence_source || lifecycle.evidence_source),
           lastReviewed: clean(sourceRow.last_reviewed || lifecycle.last_reviewed),
           reviewer: clean(sourceRow.reviewer || lifecycle.reviewer),
@@ -337,6 +355,7 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
           };
         })(),
       };
+      const product = projectGovernedFacts(baseProduct, governedProfile);
       const confidence = confidenceFor(product, lifecycleStatus, doNotSpec);
       const officialSourcePass = Boolean(sourceUrl(product, sourceRow));
       const technicalProfilePass = Boolean(product.technicalProfile && featureCount(product));
@@ -693,6 +712,9 @@ async function buildManifest(products, competitors, competitorFiles) {
       competitorApproved: competitors.filter((record) => record.approvalStatus === "approved").length,
       competitorManufacturers: new Set(competitors.map((record) => record.manufacturer)).size,
     },
+    // The governed profiles are not catalogue rows, but revision locks need a
+    // small digest of them without shipping the full 778 KB file on boot.
+    governance: governanceProfileMetadata(await readJson(GOVERNANCE_PROFILES_SOURCE)),
   };
 }
 
@@ -865,7 +887,13 @@ async function main() {
     fail(`WyreStorm product/lifecycle SKU mismatch. Product-only: ${productOnly.slice(0, 10).join(", ") || "-"}; lifecycle-only: ${lifecycleOnly.slice(0, 10).join(", ") || "-"}`);
   }
 
-  const products = buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows);
+  const governanceProfilesPayload = await readJson(GOVERNANCE_PROFILES_SOURCE);
+  const products = buildWyrestormProducts(
+    productSourceRows,
+    lifecycleRows,
+    enrichmentRows,
+    governanceProfilesPayload.profiles ?? [],
+  );
   const competitors = await compileCompetitors();
   applyRoutedIoEvidenceBySku(products, competitors);
   const knownCompareProfiles = await readJson(knownCompareProfilesPath);
@@ -894,6 +922,8 @@ async function main() {
     if (stale.length) {
       fail(`Source files changed since the manifest was generated — ${stale.join(", ")}. Run: npm run data:sources:build`);
     }
+    const governanceDrift = governanceManifestDriftErrors(committed?.governance, await readJson(GOVERNANCE_PROFILES_SOURCE));
+    if (governanceDrift.length) fail(governanceDrift.join(" "));
   }
   const maintenance = await buildMaintenanceOutputs(products, competitors, manifest);
 

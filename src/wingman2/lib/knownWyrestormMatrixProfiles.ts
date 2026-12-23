@@ -1,13 +1,5 @@
 import { hydrateWyrestormCompareProfile } from "./knownWyrestormCompareProfiles";
 
-const KNOWN_WYRESTORM_MATRIX_PROFILE_ALIASES = [
-  "MXV-0808-H2A",
-  "MXV-0808-70-H2A",
-  "MX-0808-KIT",
-] as const;
-
-const KNOWN_WYRESTORM_MATRIX_PROFILE_SOURCE = "known-wyrestorm-profile";
-
 export interface KnownWyrestormMatrixProfile {
   sku: string;
   name: string;

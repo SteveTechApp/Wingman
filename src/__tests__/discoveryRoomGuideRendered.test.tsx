@@ -93,6 +93,31 @@ describe("named room guide on DiscoveryPage", () => {
     expectNamedRoomGuide();
   });
 
+  it("leads a fresh guided interview entry with room questions and keeps templates available", async () => {
+    renderDiscoveryPage("/wingman/discovery?interview=1", { roomBuilder: true });
+
+    expect(await screen.findByRole("heading", { name: "Start with room questions" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Start with room questions" }).className).toContain("wm-ui-button-primary");
+    expect(screen.queryByTestId("discovery-market-hospitality")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Browse templates" }));
+    expect(screen.getByTestId("discovery-market-hospitality")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Start with room questions" }));
+    expect(await screen.findByRole("navigation", { name: "Interview navigation" })).toBeVisible();
+  });
+
+  it("previews a template from a fresh guided interview and starts the interview from it", async () => {
+    renderDiscoveryPage("/wingman/discovery?interview=1", { roomBuilder: true });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Browse templates" }));
+    fireEvent.click(screen.getByTestId("discovery-market-hospitality"));
+    fireEvent.click(screen.getByTestId("discovery-environment-sports"));
+
+    const preview = await screen.findByTestId("discovery-template-match");
+    expect(within(preview).getByRole("link", { name: "Open equipment list" })).toBeVisible();
+    fireEvent.click(within(preview).getByRole("button", { name: "Answer room questions" }));
+    expect(await screen.findByRole("navigation", { name: "Interview navigation" })).toBeVisible();
+  });
+
   it("adopts legacy handoff answers and opens its requested question", async () => {
     // The handoff's start index is resolved in visible-question order, which
     // this builder reads directly rather than the guided walk's focus order.
@@ -103,7 +128,7 @@ describe("named room guide on DiscoveryPage", () => {
     });
 
     expect(await screen.findByRole("region", { name: "Full room builder" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "What needs a USB connection in this room?" })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "What needs a USB connection, and who owns it?" })).toHaveAttribute(
       "data-discovery-question-id",
       "usb",
     );
@@ -122,7 +147,7 @@ describe("named room guide on DiscoveryPage", () => {
     renderDiscoveryPage("/wingman/discovery", { roomBuilder: true });
 
     expect(await screen.findByRole("region", { name: "Full room builder" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "What needs a USB connection in this room?" })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "What needs a USB connection, and who owns it?" })).toHaveAttribute(
       "data-discovery-question-id",
       "usb",
     );

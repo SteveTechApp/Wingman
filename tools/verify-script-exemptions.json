@@ -25,7 +25,6 @@
         "check:fingerprint-integrity",
         "check:fixture-sku-lifecycle",
         "check:focused-product-classifications",
-        "check:generated-manifests",
         "check:governance-data",
         "check:known-wyrestorm-matrix-profiles",
         "check:mx0402-mst-resolution",
@@ -38,7 +37,6 @@
         "check:technical-data",
         "check:technical-data-tests",
         "check:template-sku-lifecycle",
-        "data:sources:check",
         "lifecycle:manual-decisions",
         "lifecycle:reconcile",
         "notice:data-revision"

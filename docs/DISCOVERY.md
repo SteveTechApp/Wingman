@@ -9,11 +9,14 @@ copper Ethernet channel including patch cords. Unknown physical media, USB
 capabilities and endpoint-specific limits remain checks for the installer.
 
 
-Simplified Discovery starts with a short room Q&A. Each question shows its
-choices and any useful explanation on one screen. A rep can skip an unknown
-answer, see recommendations early, add room context, or open the full
-interview. Product jobs go to Product Finder. Expert opens the full room
-record and reads the same answers, including those captured in Simplified.
+Fresh Simplified Discovery starts with two clear choices. **Start from a
+template** opens the room picker: preview a room template, open its equipment
+schedule, or start the guided room questions from it. **Start with the guided
+wizard** opens a blank room Q&A. Each question shows its choices and any useful
+explanation on one screen. A rep can skip an unknown answer, see
+recommendations early, add room context, or open the full interview. Product
+jobs go to Product Finder. Expert opens the full room record and reads the same
+answers, including those captured in Simplified.
 
 The narrative behind the invariants in `AGENTS.md`: each rule in full, why it
 exists, and the probe that proved it. A number quoted here records the run that
@@ -30,9 +33,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   sequence from [AVIXA's AV project guidance](https://www.avixa.org/explore/articles/guidelines-for-managing-and-coordinating-audio-visual-system-design-and-installation-following-avixa-standards-for-successful-projects)
   and its [performance verification framework](https://www.avixa.org/resources/standards/av-systems-performance-verification).
   Expert opens Site conditions. Room context carries the market, room type,
-  description and intended use. Site conditions capture the count of spaces,
-  occupancy, layout and building coverage alongside measured dimensions,
-  retained equipment, structure, lighting, access and services. A rep can
+  description and intended use, paired in two columns above the survey. The
+  numbered survey sections each state their step, scope and answer progress.
+  Site conditions capture the count of spaces, occupancy and layout, then room
+  dimensions and seating, building and site conditions, and survey status and
+  notes in that order. Retained equipment, structure, lighting, access and
+  services stay in the building and site conditions groups. A rep can
   go straight to any section and complete its applicable fields together.
   Display selections and the AV network path open the relevant design fields.
   Open items stay visible for the site visit or responsible party.
@@ -70,24 +76,25 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   room facts and requirements remain authoritative. The market-selected
   template path remains available as an optional starting pattern.
 
-- Fresh Simplified room capture asks what people need to do. Small meetings
-  capture the call host, main screens and equipment to retain. Sports bars
-  capture viewing roles and feed quantities first, then simultaneous content
-  and input count. Review uses the same answers as full Discovery. The
-  recommended setup leads straight to a Proposal Builder draft with open
-  checks. Home opens the saved proposal for its owning project or shows the
-  room review when a draft has yet to be built.
-  **Browse other rooms** opens the template choice. A rep can
-  search by purpose or browse by market, preview the closest authored design,
-  then use it to guide the questions or open its full design. Both actions
-  appear at the top of the preview, which shows the room outcomes, decisions
-  to confirm and a short example of connected sources and destinations. Open
-  the full design for the complete equipment schedule. When the purpose
-  is unclear, **Start with room questions** opens a blank interview. Resumed
-  briefs and targeted question links keep their entry points. Browsing or
-  previewing a template leaves the current brief intact until the rep
-  confirms the choice. The reference includes an example schedule, equipment
-  and site checks.
+- Fresh Simplified room capture starts with two clear paths:
+  **Choose a room template** opens the template picker, and **Answer room
+  questions** goes straight to a blank room interview without a second start
+  screen. The short questions and the guided interview read the same plain
+  question titles, short prompts and everyday option labels from
+  `discoveryPlainLanguage.ts`; custom question text stays unchanged.
+  The template picker searches by purpose or browses by market; previewing a
+  design shows the room outcomes, decisions to confirm and an example setup of
+  connected devices and outputs. **Open equipment list** opens the equipment
+  schedule in the template workspace; **Answer room questions** starts guided
+  capture from the design. Small-meeting and sports-bar rooms reached from a
+  template keep their short purpose-first walks and use the same Discovery
+  record. Review uses the same answers as full Discovery, and the recommended
+  products action leads to a Proposal
+  Builder draft with open checks. Home opens the saved proposal for its owning
+  project or the room review. Resumed briefs and targeted question links
+  keep their entry points. Browsing or previewing a template leaves the
+  current brief intact until the rep confirms the choice. The reference
+  includes an example schedule, equipment and site checks.
   Relevant choices appear first. A disclosure keeps other compatible choices
   accessible and opens when it contains a recorded answer. Unknown and
   out-of-scope answers are available wherever the question supports them.
@@ -109,7 +116,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   Other local sources and incoming feeds remain available, while previously
   recorded outgoing feeds have their own disclosure. The physical device
   editor and full interview support new outgoing routes.
-  **Record devices and positions** opens the shared physical source editor.
+  **List each device and where it sits** opens the shared physical source editor.
   The rep can name the actual lectern, technical desk, equipment rack or
   remote location and record its connector. When quick source choices exist,
   the editor starts from those selections and quantities and leaves positions
@@ -220,7 +227,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   them. Room measurements and site conditions are optional. The full site form
   groups fields by contacts, room conditions, construction, infrastructure and
   installation access. A collapsed section shows how many fields have notes or
-  a survey status. More room questions
+  a survey status. See all room questions
   opens the full governed interview. That interview starts with source count and device types, then
   camera/call purpose, camera types and quantity, the multi-camera bridge/NDI
   choice, displays and sharing features, audio, control, site conditions and
@@ -746,12 +753,30 @@ partition isolates both halves and that opening it enables shared presentation
 and one active conferencing host.
 
 A room type is the first thing a rep knows, so the reference design offered for
-it has to be the right room. `SPACE_EXPECTATIONS` in
-`src/wingman2/lib/spaceExpectations.ts` declares just the two facts that can be
+it has to be the right room. `ROOM_FACTS` in
+`src/wingman2/lib/spaceExpectations.ts` declares only the facts that can be
 compared with a design: how many displays a typical space of that type needs,
-and which network family it uses. The size, sources, audio, control and layout
-are already written in the design, so they are not restated — a second copy of a
-fact is a copy that can drift.
+which network family it uses, what its displays are for, what feeds them, and —
+only where the space's own label or cue settles it — which of the four
+capabilities the room owes: signage, recording, uc (a call system) and
+microphones. The map is keyed by space (`market/environment`) for the design a
+space starts from, and by design id for a second design of the same space, so
+one room is described once and each design is checked against its own facts. The size, audio, control and layout are already written in the
+design, so they are not restated — a second copy of a fact is a copy that can
+drift.
+
+The purpose hint under the space name is checked against the same design.
+`hintNetworkConflict` fails a hint that names a reach across a building when
+the design is a local switcher, and a hint that names one small room when the
+design is distributed. A hint that promises more than the design delivers is a
+hint a rep cannot trust. It reads two directions and cannot judge a hint that
+names neither, so a single room on a distributed design can pass on its
+wording alone. The six single-room spaces where that happens — the operations
+room, the lecture theatre, the esports lab, the control room, the observation
+room and the auditorium — are named in `spaceHintNetwork.test.ts`, which fails
+when a seventh appears and when one of the six gains a direction the check can
+read. A venue area or a wider site is not listed, because its hint does not
+have to name a reach.
 
 `spaceExpectationFit` compares the declared count and family with the design the
 Simplified flow starts from. `spaceExpectations.test.ts` holds both sides: every
@@ -762,21 +787,52 @@ stood for another room, the space got its own design in `roomTemplatesSpaces.ts`
 the production gallery, the newsroom, the corporate campus, remote-site
 monitoring, the retail estate and the reception lobby.
 
+Some reference designs are reached from the template library before Discovery
+has an environment for them. `DESIGNS_WITHOUT_SPACE` names those designs, so a
+new one cannot arrive unnoticed: the spec fails when a design is neither
+reachable from a space nor listed, and when a listed design gains a space. They
+carry no fact, because a fact is written for the room and these answer no room
+yet.
+
 The same rule fixed five designs that started beside the wrong room: the town hall
-now has an audience screen and a lobby repeat over the network, the divisible
-boardroom one screen per half, the interview studio and podcast room a preview
-display beside the programme monitor, and the library commons now runs over the
-network across two floors.
+now has one audience screen sized for the room, the divisible boardroom one screen
+per half, the interview studio and podcast room a preview display beside the
+programme monitor, and the library commons now runs over the network across two
+floors.
+
+The town hall count follows the room, not the design. A 20m × 15m room seating
+60–100 staff puts the furthest seat about 18m from the screen, so one display
+about 5m wide keeps text legible and the side seats stay inside the viewing cone.
+A repeat in the lobby is a different space; when the customer asks for one, the
+rep captures it as its own destination with its own display count. That is why
+the expectation is one display and the design schedules one.
 
 A count and a network family cannot tell a room from a room that looks like it.
-Eleven spaces also state what their displays are for and what kind of source
-feeds them, using the small shared vocabularies in `roomRoleVocabulary.ts` — for
-example audience and overflow screens fed by a computer, a media player and
-signage. The design declares the same two lists, and `spaceExpectationFit`
-compares them, so a design that fits the count and the network but puts the
-wrong screens in the room fails the spec. A space that states no roles is not
-compared on them, which is why the lists are added only where the room type's own
-wording settles the answer.
+Every space therefore also states what its displays are for and what kinds of
+source feed them, using the small shared vocabularies in
+`roomRoleVocabulary.ts` — audience and overflow screens, for example, fed by a
+computer, a media player and signage. The design declares the same two lists, and
+`spaceExpectationFit` compares them both ways: a design that fits the count and
+the network but puts the wrong screens in the room fails the spec, and so does
+one that adds a role or a source family the space never named.
+
+The capability comparison is one way, because the cue is the rep's question and
+not a specification. A space that says "signage", "recording", "hybrid" or
+"microphones" owes that capability in its design; a space that says none of
+them is not compared on it, and a design may carry a capability the cue never
+named — a divisible boardroom has microphones whether its one-line cue mentions
+them or not. Reading the other direction would strip real rooms to the size of a
+prompt.
+
+Five facts are the whole check, and they are the ones a wrong room changes. Size,
+audio balance, control and layout stay in the design, because a copy of those is
+another thing to drift. Filling the two lists for every space is what moved the
+check from the scale of a room to the room itself: before it, a design that met
+the count and the network passed with no screens or sources of its own, and
+nothing said so. The capability comparison is narrower still: twenty of the
+sixty spaces have a cue that settles one, and the auditorium failed it, because
+its activity passed the programme to "the venue recording system" while its
+schedule held no capture path at all.
 
 ## Source quantities
 

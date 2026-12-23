@@ -9,6 +9,7 @@ import {
 import type { StoredProjectProposal, StoredProductSelection, StoredVideowallSummary } from "../data/projectStore";
 import { downloadBlob } from "./downloadBlob";
 import { powerBudgetSummary } from "./powerBudget";
+import { productEvidenceStatus } from "./productEvidenceFreshness";
 import type { SalesBomRow } from "./salesReadiness";
 import { getProposalDocumentTypeConfig, type ProposalWizardDraft } from "./proposalWizard";
 import { extractUnresolvedDiscoveryItems } from "./unresolvedDiscoveryItems";
@@ -181,7 +182,12 @@ function equipmentTable(rows: SalesBomRow[]) {
   const widths = [1350, 3000, 1700, 2200, 650, 1060];
   const header = tableRow({ tableHeader: true, children: ["SKU", "Description", "Role", "Evidence / notes", "Qty", "Status"].map((value, index) => cell(value, widths[index], { bold: true, fill: PALE })) });
   const body = rows.map((row) => {
-    const values = [row.sku || "TBC", row.description || "Selected equipment", row.role || "System component", [row.evidence, row.notes].filter(Boolean).join(" — ") || "See technical validation", String(row.qty), row.type || "Required"];
+    const evidenceStatus = productEvidenceStatus(row.sku);
+    const evidenceText = [
+      [row.evidence, row.notes].filter(Boolean).join(" — ") || "See technical validation",
+      `Evidence status: ${evidenceStatus.label}${evidenceStatus.sourceUrl ? ` (${evidenceStatus.sourceUrl})` : ""}`,
+    ].join(" · ");
+    const values = [row.sku || "TBC", row.description || "Selected equipment", row.role || "System component", evidenceText, String(row.qty), row.type || "Required"];
     return tableRow({ children: values.map((value, index) => cell(value, widths[index], { align: index === 4 ? AlignmentType.RIGHT : undefined })) });
   });
   if (!rows.length) body.push(tableRow({ children: [new TableCell({ columnSpan: 6, width: { size: TABLE_WIDTH, type: WidthType.DXA }, margins: { top: 100, bottom: 100, left: 120, right: 120 }, children: [paragraph("No equipment schedule rows are selected yet.", { colour: MUTED })] })] }));
@@ -329,7 +335,7 @@ function architectureTable(diagram: string) {
   ]);
 }
 
-function powerStrategyTable(products: StoredProductSelection[]): { table: Table; totalWatts: number; poeSkus: string[] } {
+function powerStrategyTable(products: StoredProductSelection[]): { table: Table; totalWatts: number } {
   const summaries = powerBudgetSummary(products);
   const widths = [2200, 900, 1600, 1600, 3060];
   const header = tableRow({ tableHeader: true, children: ["SKU", "Qty", "Per-unit max", "Total max", "Power data (WyreStorm)"].map((title, index) => cell(title, widths[index], { bold: true, fill: PALE })) });
@@ -342,13 +348,12 @@ function powerStrategyTable(products: StoredProductSelection[]): { table: Table;
   ] }));
   const knownTotals = summaries.filter((s) => s.totalWatts !== null) as Array<import("./powerBudget").PowerBudgetSummary & { totalWatts: number }>;
   const totalWatts = knownTotals.reduce((sum, s) => sum + s.totalWatts, 0);
-  const poeSkus = summaries.filter((s) => s.powerLines.some((line) => /poe|poh|power over ethernet|power over hdbt|802\.3/i.test(line))).map((s) => s.sku);
-  return { table: fixedTable(widths, [header, ...rows]), totalWatts, poeSkus };
+  return { table: fixedTable(widths, [header, ...rows]), totalWatts };
 }
 
 function powerStrategyContent(products: StoredProductSelection[]): Array<Paragraph | Table> {
   if (!products.length) return [paragraph("No products have been selected, so a power budget cannot be calculated.", { colour: MUTED })];
-  const { table, totalWatts, poeSkus } = powerStrategyTable(products);
+  const { table, totalWatts } = powerStrategyTable(products);
   const lines: Array<Paragraph | Table> = [
     paragraph("The power figures below come from WyreStorm product data for each selected product. They are the maximum the published specification states, and should be checked against the current datasheet before ordering.", { justified: true }),
     table,
@@ -357,9 +362,6 @@ function powerStrategyContent(products: StoredProductSelection[]): Array<Paragra
     lines.push(paragraph(`Stated maximum consumption: approximately ${Math.round(totalWatts)}W across the products with proven figures. Confirm the local power strategy (circuits, rack PSUs, PoE/PoH injector budgets) covers the full BOM before quoting.`, { colour: NAVY }));
   } else {
     lines.push(paragraph("None of the selected products has a published power figure yet. Confirm power supply requirements before quoting.", { colour: MUTED }));
-  }
-  if (poeSkus.length) {
-    lines.push(paragraph(`PoE/PoH requirement: ${poeSkus.join(", ")} — confirm the injector or switch PoE budget covers the total before order.`, { colour: NAVY }));
   }
   return lines;
 }

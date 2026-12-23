@@ -36,6 +36,7 @@
             "extender-kit",
             "processor",
             "controller",
+            "camera",
             "accessory",
             "unknown"
           ]
@@ -44,6 +45,8 @@
           "enum": [
             "hdmi",
             "hdbaset",
+            "dtp",
+            "hdbaset-like",
             "avoip-1g",
             "avoip-10g",
             "usb",
@@ -71,6 +74,24 @@
           "type": "array",
           "items": { "type": "string" }
         }
+      },
+      "additionalProperties": false
+    },
+    "reviewedOverride": {
+      "type": "object",
+      "required": ["decisionType", "wyrestormSku", "reason"],
+      "properties": {
+        "decisionType": {
+          "enum": [
+            "confirmed-equivalent",
+            "closest-technical-match",
+            "architecture-alternative",
+            "review-required",
+            "no-suitable-match"
+          ]
+        },
+        "wyrestormSku": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 }
       },
       "additionalProperties": false
     },
@@ -117,6 +138,12 @@
             "architecture-alternative",
             "review-required",
             "no-suitable-match"
+          ]
+        },
+        "reviewedOverride": {
+          "oneOf": [
+            { "$ref": "#/$defs/reviewedOverride" },
+            { "type": "null" }
           ]
         },
         "reviewStatus": {
@@ -166,6 +193,19 @@
         },
         {
           "if": {
+            "required": ["decisionType"],
+            "properties": {
+              "decisionType": { "const": "review-required" }
+            }
+          },
+          "then": {
+            "properties": {
+              "reviewStatus": { "not": { "const": "approved" } }
+            }
+          }
+        },
+        {
+          "if": {
             "properties": {
               "decisionType": { "const": "no-suitable-match" }
             }
@@ -173,6 +213,20 @@
           "then": {
             "properties": {
               "wyrestormSku": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["reviewedOverride"],
+            "properties": {
+              "reviewedOverride": { "type": "object" }
+            }
+          },
+          "then": {
+            "properties": {
+              "reviewer": { "type": "string", "minLength": 1 },
+              "reviewedAt": { "type": "string", "format": "date-time" }
             }
           }
         }

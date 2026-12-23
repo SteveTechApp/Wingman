@@ -1,12 +1,17 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, normalizePath, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 // The build records the bytes it read, which is what the browser walk asks for
 // before it measures the bundle: a file time cannot tell an edit from a checkout.
 import { buildManifestPlugin } from "./tools/lib/build-freshness.mjs";
+import {
+  compactAvProductSemanticsRegistryModule,
+  compactDataModule,
+} from "./tools/lib/compact-governance-profiles.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -85,6 +90,68 @@ function wingmanServiceWorkerVersion(): Plugin {
   };
 }
 
+/**
+ * Production build only: encode large governed JSON data modules as compact
+ * JavaScript instead of their plain JSON shape. Repeated string values are
+ * stored once as dictionary entries; the AV product semantics registry is first
+ * projected to the archetype fields the app profiler reads. The source JSON,
+ * the dev server, tools and tests keep the plain JSON shape.
+ */
+function compactProductionJsonDataModules(): Plugin {
+  const targets = [
+    {
+      path: path.resolve(__dirname, "data/governance/wyrestorm-technical-profiles.json"),
+      virtualId: "\0wingman-governance-technical-profiles",
+      encode: compactDataModule,
+    },
+    {
+      path: path.resolve(__dirname, "data/admin/wingman-product-admin-db.json"),
+      virtualId: "\0wingman-admin-product-db",
+      encode: compactDataModule,
+    },
+    {
+      path: path.resolve(__dirname, "data/governance/av-product-semantics-registry.json"),
+      virtualId: "\0wingman-av-product-semantics-registry",
+      encode: compactAvProductSemanticsRegistryModule,
+    },
+  ];
+  const targetByPath = new Map(targets.map((target) => [normalizePath(target.path), target]));
+  const targetByVirtualId = new Map(targets.map((target) => [target.virtualId, target]));
+
+  return {
+    name: "wingman-compact-production-json-data",
+    apply: "build",
+    enforce: "pre",
+    resolveId(source, importer) {
+      const clean = source.split("?")[0];
+      if (!clean.endsWith(".json")) return null;
+      const importerFile = importer?.split("?")[0];
+      const resolved = importerFile
+        ? path.resolve(path.dirname(importerFile), clean)
+        : path.resolve(__dirname, clean);
+      return targetByPath.get(normalizePath(resolved))?.virtualId ?? null;
+    },
+    load(id) {
+      const target = targetByVirtualId.get(id);
+      if (!target) return null;
+      return target.encode(JSON.parse(readFileSync(target.path, "utf8")));
+    },
+  };
+}
+
+function compactCompetitorCatalogAsset(): Plugin {
+  return {
+    name: "wingman-compact-competitor-catalog-asset",
+    generateBundle(_options, bundle) {
+      for (const output of Object.values(bundle)) {
+        if (output.type !== "asset" || !/competitor-products\.generated.*\.json$/.test(output.fileName)) continue;
+        const source = typeof output.source === "string" ? output.source : Buffer.from(output.source).toString("utf8");
+        output.source = JSON.stringify(JSON.parse(source));
+      }
+    },
+  };
+}
+
 function wingmanChunkBudget(): Plugin {
   const reviewKb = Number(process.env.WM_CHUNK_REVIEW_KB ?? 500);
   const failKb = Number(process.env.WM_CHUNK_FAIL_KB ?? 850);
@@ -137,6 +204,8 @@ export default defineConfig({
     tailwindcss(),
     react(),
     wingmanServiceWorkerVersion(),
+    compactProductionJsonDataModules(),
+    compactCompetitorCatalogAsset(),
     wingmanChunkBudget(),
     buildManifestPlugin(),
   ],
@@ -176,9 +245,13 @@ export default defineConfig({
             // downloads from ~3.1 MB to ~0.47 MB. Verified via the entry HTML's
             // modulepreload set (see the initial:js size budget).
             {
+              // The shell image asset, the competitor-catalogue URL module and
+              // Vite's preload helper are shared by the entry and the app shell.
+              // Keeping them in this eager chunk leaves the entry chunk as the
+              // only importer instead of making the shell chunk import it back.
               name: "wm-app-core",
               tags: ["$initial"],
-              test: /src[\\/]wingman2[\\/]/,
+              test: /(?:src[\\/]wingman2[\\/]|src[\\/]assets[\\/]branding[\\/]|data[\\/]catalog[\\/]competitor-products\.generated\.json\?url$|vite[\\/]preload-helper\.js$)/,
               priority: 100,
             },
             {
@@ -186,8 +259,11 @@ export default defineConfig({
               // that renders it. Only the proposal-visuals and template review
               // workspaces use it, so it must stay out of the eager preload set
               // (the entry previously pulled it via VisualStudioCanvas's import).
+              // The Visio export shares the diagram factory and print layout
+              // with the canvas, and the canvas imports the export; they must
+              // build as one chunk so neither imports the other's chunk back.
               name: "wm-visual-canvas",
-              test: /src[\\/]wingman2[\\/](?:components[\\/](?:VisualStudioCanvas|visualStudioCanvasEntry)|lib[\\/]visualStudio(?:DiagramFactory|PrintLayout))\.tsx?$/,
+              test: /src[\\/]wingman2[\\/](?:components[\\/](?:VisualStudioCanvas|visualStudioCanvasEntry)|lib[\\/](?:visualStudio(?:DiagramFactory|PrintLayout)|visioExport))\.tsx?$/,
               priority: 95,
             },
             {
@@ -206,8 +282,19 @@ export default defineConfig({
               test: /node_modules[\\/](@radix-ui|lucide-react|clsx|class-variance-authority)[\\/]/,
             },
             {
+              // Dialog primitives load with the lazy routes that open a modal,
+              // not with the eager shell. One lazy vendor chunk keeps @base-ui
+              // and its positioning helpers out of whichever route chunk first
+              // imported a dialog (ProjectsPage).
+              name: "vendor-dialog",
+              test: /node_modules[\\/](?:@base-ui|@floating-ui)[\\/]/,
+            },
+            {
+              // The xyflow graph and html-to-image export helpers carry their
+              // own small dependencies (zustand, classcat, d3-*). Grouping them
+              // together keeps those dependencies out of the lazy route chunks.
               name: "vendor-visual-tools",
-              test: /node_modules[\\/](@xyflow|reactflow|dagre)[\\/]/,
+              test: /node_modules[\\/](?:@xyflow|reactflow|dagre|zustand|classcat|html-to-image|d3-[^\\/]+)[\\/]/,
             },
             {
               name: "wm-competitor-catalogue",
@@ -216,7 +303,38 @@ export default defineConfig({
             },
             {
               name: "wm-competitor-registry",
-              test: /src[\\/]wingman2[\\/]lib[\\/](competitorProductIntelligence|competitorSpecRegistry|knownCompareProfiles|knownWyrestormCompareProfiles)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/]lib[\\/](competitorProductIntelligence|competitorSpecRegistry|knownCompareProfiles)\.tsx?$/,
+            },
+            {
+              // Leaf Compare helpers shared by the route, engine, decision and
+              // registry chunks form their own base chunk. Without it these
+              // helpers fall into ComparePageNew's chunk and the engine,
+              // decision and registry chunks import the route chunk back.
+              name: "wm-compare-shared",
+              test: /src[\\/]wingman2[\\/](?:lib[\\/](?:matrixVariantFit|semanticProductRecall|wirelessCastingRecommendationRules|knownWyrestormMatrixProfiles|knownWyrestormCompareProfiles)|logic[\\/]productClassifier|data[\\/]competitorSourceFeeds)\.tsx?$/,
+              priority: 35,
+            },
+            {
+              // Keep proof rendering out of the shared Compare decision engine
+              // chunk; CompareShowdown imports this chunk on demand.
+              name: "wm-compare-spec",
+              test: /src[\\/]wingman2[\\/]lib[\\/](compareSpecEngine|compareGovernedBattleCard|compareExtenderModes|compareCompetitorNormalize)\.tsx?$/,
+              priority: 30,
+            },
+            {
+              // Leaf Compare helpers form a one-way base support chunk: the
+              // decision engine imports them, and they import no engine module.
+              name: "wm-compare-support",
+              test: /src[\\/]wingman2[\\/]lib[\\/](compareAudioOnly|compareEligibilityText|compareEligibilityTypes|compareHistory|compareResolution|compareSpecFacts|compareTransportSimilarity|competitorLandscape|competitorMatchDecisionLedger|liveCompetitorResearch|savedCompetitorSpecs)\.tsx?$/,
+              priority: 30,
+            },
+            {
+              // Heavy scoring and runtime decision modules form a one-way
+              // decision chunk above the eligibility core. They import the
+              // engine chunk, and the engine chunk never imports them back.
+              name: "wm-compare-decision",
+              test: /src[\\/]wingman2[\\/]lib[\\/](competitorCompareDecision|competitorMatchEngine|rigorousCompare|compareVerdictGuidance|compareFalseNoMatchRecovery|compareEquivalenceGuard|compareRuntimePipeline)\.tsx?$/,
+              priority: 30,
             },
             {
               name: "wm-compare-engine",
@@ -236,7 +354,7 @@ export default defineConfig({
             {
               // Template constructors and authored data initialize as one unit.
               name: "wm-room-catalogue",
-              test: /src[\\/]wingman2[\\/]lib[\\/](?:roomTemplates.*|roomTemplateDeployment|roomTemplateAudio|templateMarketStories|templateApplicationProfiles|templateMarkets|projectScope)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/]lib[\\/](?:roomTemplates.*|roomTemplateDeployment|roomTemplateAudio|templateMarketStories.*|templateApplicationProfiles|templateMarkets|projectScope)\.tsx?$/,
               priority: 85,
             },
             {
@@ -248,7 +366,7 @@ export default defineConfig({
               // lazy project/template workflow. Keep their document runtime and
               // market-story compiler out of the shared project workspace chunk.
               name: "wm-proposal-generation",
-              test: /src[\\/]wingman2[\\/]lib[\\/](?:proposalCompiler|proposalDocxExport)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/]lib[\\/](?:proposalCompiler|proposalDocxExport|discoveryBriefDocxExport)\.tsx?$/,
               priority: 20,
             },
             {
@@ -263,13 +381,23 @@ export default defineConfig({
             },
             {
               name: "wm-product-governance",
-              test: /(?:data[\\/]governance[\\/]wyrestorm-technical-profiles\.json|data-sources[\\/]wyrestorm[\\/]lifecycle\.csv)/,
+              test: /(?:data[\\/]governance[\\/]wyrestorm-technical-profiles\.json|data-sources[\\/]wyrestorm[\\/]lifecycle\.csv|wingman-governance-technical-profiles)/,
               priority: 90,
             },
             {
               name: "wm-product-stories",
               test: /src[\\/]wingman2[\\/]data[\\/]productStories\.ts$/,
               priority: 80,
+            },
+            {
+              // The project store is loaded on demand by the shell and lazy
+              // routes. Its command modules and normalisers previously sat in
+              // the eager app-core chunk; keep them together in one on-demand
+              // chunk instead of spilling topology/ingest helpers into the
+              // tracked Compare, room-catalogue and project-workflow chunks.
+              name: "wm-store",
+              test: /src[\\/]wingman2[\\/](?:features[\\/]projects[\\/](?:index\.ts|useProjects\.ts|(?:commands|model|persistence)[\\/].*\.tsx?)|lib[\\/](?:projectTopology(?:DisplayPlan|SourcePlan|Planning)?|projectRoomGeometry|templateMarkets|roomBriefDisplayCounts|visualDesign|resultRevisionLock|productDataRevision|sha256|strandedBriefQuoteSafety|wallLinkDetail|avCableLimits|rackMounting|discovery(?:DisplayRoles|DisplayCount|LaptopConnections|SourceInputs|DeskBox|SourceCount|CameraBridges|CameraRouting|NetworkScope))\.tsx?|lib[\\/]documentIngest[\\/](?:multiSkuCompetitorIngest|skuTriage)\.tsx?)$/,
+              priority: 96,
             },
             {
               name: "wm-project-core",
@@ -292,6 +420,26 @@ export default defineConfig({
               name: "wm-room-design",
               test: /src[\\/]wingman2[\\/](?:components[\\/](?:TemplateRoomBrief|ProjectScopeSchedule|DiagramViewport|TechnicalSchematic|TemplateConceptOverview|TemplateSchematic)|lib[\\/]schematic[\\/].*)\.tsx?$/,
               priority: 20,
+            },
+            {
+              // Template helpers that read the room catalogue sit in their own
+              // base chunk above wm-room-catalogue and wm-project-shared.
+              // Keeping them out of wm-project-shared stops small approval and
+              // survey routes from pulling the room catalogue.
+              name: "wm-template-shared",
+              test: /src[\\/]wingman2[\\/]lib[\\/](?:templateReviewDesignNotes|templateImages|solutionTemplates)\.tsx?$/,
+              priority: 56,
+            },
+            {
+              // Leaf project, proposal, approval and survey helpers shared by the
+              // workflow, proposal, design and room chunks form one base chunk.
+              // Without it every feature group imported these helpers back from
+              // the workflow chunk, and the workflow chunk imported route chunks
+              // for survey, approval and review helpers, closing cycle after
+              // cycle across the project graph.
+              name: "wm-project-shared",
+              test: /src[\\/]wingman2[\\/](?:lib[\\/](?:proposalCopy|proposalDiagram|proposalPrintPagination|proposalRoomBrief|proposalSalesContent|proposalWizard|projectTopologyReview|projectRouteCableCheck|projectAnchors|projectFreshness|displayRunRecord|displayRunFix|projectWorkflow|wingmanCoach|productFamilyShortlistRanking|siteSurveyChecklist|siteSurveyStorage|siteSurveyPhotoAnalysis|siteSurveyPhotoToTopology|siteSurveySync|qrCodeSvg|savedWallUpdates|discoveryBriefExport|crmWebhookPayload|followUpDraft)|components[\\/](?:NeedsSiteSurveyFlag|SiteSurveyChecklist|SiteSurveyPhotoCapture|ApprovalStatusBadge|DiscoveryConversationReview|CrmSharePanel|CopyFollowUpDraftButton|WebhookDropsNote)|data[\\/]approvalStore)\.tsx?$/,
+              priority: 55,
             },
             {
               name: "wm-project-workflow",

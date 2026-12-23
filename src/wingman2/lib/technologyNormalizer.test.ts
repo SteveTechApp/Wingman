@@ -56,6 +56,18 @@ describe("cross-vendor technology normalisation", () => {
     expect(result.standardRelationship).toBe("selectable-mode");
   });
 
+  it("matches a registry-listed Extron model when the SKU uses hyphens instead of spaces", () => {
+    const result = normaliseProductTechnology({
+      manufacturer: "Extron",
+      sku: "DTP3-T-203",
+      technology: "HDBaseT",
+    });
+
+    expect(result.vendorTechnology).toBe("Extron DTP");
+    expect(result.canonicalTransport).toBe("HDBaseT");
+    expect(result.standardRelationship).toBe("selectable-mode");
+  });
+
   it("normalises Lightware TPS to HDBaseT while preserving the TPS name", () => {
     const result = normaliseProductTechnology({
       manufacturer: "Lightware",

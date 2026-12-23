@@ -6,6 +6,7 @@ import { getFinderWorkflowQuestions, isFinderStrictWorkflowOption, isSplitterWor
 import { supportsFinderFeature } from "./productFinderFeatures";
 import { matrixTransportFit, readMatrixCount } from "./productFinderMatrix";
 import { readSplitterCapabilities, selectedSplitterRequirements, type SplitterAnswers } from "./productFinderSplitter";
+import { solutionRankingInfluence, weightedSolutionRankingBoost, type SolutionRankingInfluence } from "../../lib/wyrestormSolutionKnowledge";
 
 export type FinderNeed = "present" | "extend" | "duplicate" | "matrix" | "network" | "camera" | "wall" | "sound" | "usb" | "control" | "not-sure";
 export type FinderConnection = "hdmi" | "usb-c" | "hdbaset" | "fibre" | "usb-kvm" | "network" | "dante" | "poe" | "control";
@@ -63,6 +64,13 @@ export const finderConnectionLabels: Record<FinderConnection, string> = {
   control: "RS-232 / control",
 };
 
+// Keep the declared hint wording for ranking; display reasons still use the
+// full UI labels above.
+const finderConnectionHintLabels: Record<FinderConnection, string> = {
+  ...finderConnectionLabels,
+  fibre: "fibre",
+};
+
 export type RankedFinderProduct = ProductSelectorDecision & {
   extensionReach?: number;
   extensionMode?: string;
@@ -70,6 +78,8 @@ export type RankedFinderProduct = ProductSelectorDecision & {
   finderScore: number;
   finderReasons: string[];
   splitterCapabilities: string[];
+  /** Documented combination that added to this product's Finder score. */
+  solutionInfluence?: SolutionRankingInfluence;
 };
 
 function values(value: unknown): string[] {
@@ -262,6 +272,25 @@ export function rankProductFinderPool(
   const cableReach = exactRun === undefined
     ? selectedWorkflowOptions.find((option) => option.cableReach)?.cableReach
     : { metres: exactRun };
+  const hintLabels = [
+    ...selectedWorkflowOptions.map((option) => option.cableReach && !option.cableReach.exclusive
+      ? option.label.replace(/^Up to\s+/i, "").trim()
+      : option.label),
+    ...connections.map((connection) => finderConnectionHintLabels[connection]),
+    ...splitterRequirements.map((requirement) => requirement.label),
+    ...Object.values(featureAnswers).flatMap((value) => Array.isArray(value) ? value : [value])
+      .map((value) => String(value ?? "").trim()),
+  ].filter(Boolean);
+  // Keep negative answer wording for conflict detection, but let the shared
+  // ranking resolver filter it out of keyword and hint evidence. Upper-bound
+  // distance labels use only their range hint; lower bounds keep their words
+  // so "More than 100 m" cannot claim a 100 m hint.
+  const rawHintText = hintLabels.join(", ");
+  const rawRankingText = [need, rawHintText].filter(Boolean).join(", ");
+  const solutionInfluence = solutionRankingInfluence(rawRankingText, undefined, {
+    hintText: rawHintText,
+    hintTexts: hintLabels,
+  });
   return products
     .filter((decision) => decision.eligible && !["accessory", "software"].includes(decision.profile.productRole))
     .flatMap((decision) => {
@@ -334,10 +363,15 @@ export function rankProductFinderPool(
         + (matrixOutputs ? (counts.outputs ?? 0) - matrixOutputs : 0);
       const dedicatedUsb = (optionIds.includes("extend-usb") || optionIds.includes("usb-one-host"))
         && !videoPath && usbPath && matchesAny(identity, ["extender", "kit"]);
+      const influence = solutionInfluence.get(decision.sku.toUpperCase());
       const finderScore = connectionMatches.length * 8 + workflowMatches.length * 5 + (decision.profile.productRole === "primary" ? 2 : 0)
-        + Number(exactTwo || dedicated || dedicatedUsb) * 6 + smallMatrixFit - Math.min(spareMatrixPorts, 20);
+        + Number(exactTwo || dedicated || dedicatedUsb) * 6 + smallMatrixFit - Math.min(spareMatrixPorts, 20)
+        + weightedSolutionRankingBoost(solutionInfluence, decision.sku, "productFinder");
       const finderReasons = Array.from(new Set([
         ...(needMatch ? [`Matches the requested function: ${needMatch}.`] : []),
+        ...(influence && (influence.matchedTerms.length || influence.matchedHints.length)
+          ? [`Matches documented combination: ${influence.combinationTitle}.`]
+          : []),
         ...(extension ? [extension.description] : []),
         ...(presentation ? [presentation.description] : []),
         ...workflowMatches.slice(0, 2).map((option) => `Product information supports: ${option.label}.`),
@@ -354,7 +388,7 @@ export function rankProductFinderPool(
           `The product record does not confirm ${finderConnectionLabels[connection]}; verify before specifying it.`,
         ),
       ]));
-      return [{ ...decision, finderScore, finderReasons, extensionReach: extension?.metres, extensionMode: extension?.description, presentationEvidence: presentation?.description, presentationExcess: presentation?.excess ?? 0, splitterCapabilities: splitter?.labels ?? [] }];
+      return [{ ...decision, finderScore, finderReasons, solutionInfluence: influence, extensionReach: extension?.metres, extensionMode: extension?.description, presentationEvidence: presentation?.description, presentationExcess: presentation?.excess ?? 0, splitterCapabilities: splitter?.labels ?? [] }];
     })
     .sort((left, right) => right.finderScore - left.finderScore || left.presentationExcess - right.presentationExcess || (cableReach ? (left.extensionReach ?? 0) - (right.extensionReach ?? 0) : 0) || right.score - left.score || left.sku.localeCompare(right.sku));
 }

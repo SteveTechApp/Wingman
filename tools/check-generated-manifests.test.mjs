@@ -4,6 +4,7 @@ import {
   sha256,
   technologyProfilesDriftErrors,
 } from "./check-generated-manifests.mjs";
+import { governanceManifestDriftErrors, governanceProfileMetadata } from "./lib/governance-profile-digest.mjs";
 
 // The two tracked generated manifests must never drift from their committed
 // sources. These tests mutate the inputs the checks compare and assert the
@@ -67,6 +68,20 @@ describe("dataManifestDriftErrors (product-data-manifest.generated.json)", () =>
     const { reader, expected } = cleanManifest();
     const errors = dataManifestDriftErrors({ sourceFiles: [SOURCE_A] }, reader, expected);
     expect(errors.join("\n")).toContain("hashes");
+  });
+});
+
+describe("governanceManifestDriftErrors", () => {
+  const source = { version: 2, profiles: [{ sku: "B" }, { sku: "A" }] };
+
+  it("passes for metadata generated from the current governed profiles", () => {
+    expect(governanceManifestDriftErrors(governanceProfileMetadata(source), source)).toEqual([]);
+  });
+
+  it("fails when governed profiles change without rebuilding the manifest", () => {
+    const metadata = governanceProfileMetadata(source);
+    const changed = { version: 2, profiles: [...source.profiles, { sku: "C" }] };
+    expect(governanceManifestDriftErrors(metadata, changed).join("\n")).toContain("data:sources:build");
   });
 });
 

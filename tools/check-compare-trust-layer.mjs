@@ -90,6 +90,15 @@ if (failures.length === 0) {
             `No-match decision includes a WyreStorm SKU: ${decision.competitorSku}`,
           );
         }
+
+        if (
+          decision.decisionType === "review-required" &&
+          decision.reviewStatus === "approved"
+        ) {
+          failures.push(
+            `Review-required decision cannot be approved: ${decision.competitorSku}`,
+          );
+        }
       }
     }
   } catch (error) {
@@ -110,7 +119,6 @@ if (failures.length === 0) {
 
   const requiredRuntimeMarkers = [
     "readCompetitorMatchDecisionLedger",
-    "resolveApprovedGovernedDecision",
     "GovernedDecisionPanel",
     "data-wingman-governed-decision",
     "no-suitable-match",
@@ -122,26 +130,36 @@ if (failures.length === 0) {
     }
   }
 
-  // Saved decisions are review evidence only. The verdict pipeline must accept
-  // the review context but explicitly keep it out of current candidate
-  // selection; every comparison is recalculated from the current engine data.
+  // Approved ledger decisions govern live Compare: the verdict pipeline must
+  // promote the reviewed target and suppress automated candidates for an
+  // approved no-suitable-match. Pending-review rows stay review evidence only.
   const pipeline = read(files.pipeline);
   for (const marker of [
     "governedDecision: CompetitorMatchDecision | null",
-    "Historical review decisions are deliberately not merged here",
+    "applyGovernedCandidateOrder",
+    "governedDecisionLabel",
+    "governedDecisionSuppressesCandidates",
+    'decision.reviewStatus !== "approved"',
   ]) {
     if (!pipeline.includes(marker)) {
-      failures.push(`Compare verdict pipeline missing current-data decision marker: ${marker}`);
+      failures.push(`Compare verdict pipeline missing approved-decision governance marker: ${marker}`);
     }
   }
 
   if (!comparePage.includes("governedDecisionLabel")) {
-    failures.push("Live Compare page does not label historical review evidence.");
+    failures.push("Live Compare page does not label the applied governed decision.");
+  }
+
+  if (comparePage.includes("localApprovalGovernsLive")) {
+    failures.push("Live Compare page still lets a browser-local approval govern live matching.");
   }
 
   const runtime = read(files.runtime);
   if (!runtime.includes("governedDecisionSuppressesCandidates")) {
     failures.push("Governed runtime does not implement no-match suppression.");
+  }
+  if (!runtime.includes("isApprovedCompetitorDecision")) {
+    failures.push("Governed runtime does not reject invalid approved review-required rows.");
   }
 
   const orphanGuard = read(files.orphanGuard);

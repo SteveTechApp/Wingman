@@ -21,7 +21,13 @@ import {
   skuLookupKeys,
 } from "./compareEligibilityText";
 import type { NetworkHdAvoipRecommendation } from "./networkHdAvoipEquivalence";
+import { isProprietaryDtpComparison } from "./compareEligibilityFit";
+import {
+  detectProprietaryHdbasetLikeTransport,
+  hdbasetSimilarityNoteForPair,
+} from "./compareTransportSimilarity";
 import type { CompareIntentKind, LooseMatch, LooseRecord } from "./compareEligibilityTypes";
+import { isAudioOnlyCompetitorRecord, isAudioOnlyProductRecord } from "./compareAudioOnly";
 
 function makeEligibilityCandidateFromProduct(product: LooseRecord, reason: string, confidence = 72, displaySku?: string): LooseMatch {
   const sku = String(displaySku || product.sku || product.model || product.partNumber || "");
@@ -116,8 +122,11 @@ export function ensureEligibilityCandidatePool(
   intent: CompareIntentKind,
   competitorText: string,
   avoipRecommendation: NetworkHdAvoipRecommendation,
+  competitorAudioOnly = false,
 ): LooseMatch[] {
   const nextMatches = [...matches];
+  const audioOnlyCompetitor =
+    competitorAudioOnly || isAudioOnlyCompetitorRecord({ rawText: competitorText });
 
   // AVoIP endpoints: inject only the truth-resolved series (correct network class
   // + codec + role, banned SKUs already removed). This never mixes 10G and 1G.
@@ -143,7 +152,9 @@ export function ensureEligibilityCandidatePool(
 
   if (intent === "matrix" || intent === "hdbaset-matrix") {
     const size = extractMatrixSizeFromText(competitorText);
-    const prefersHdBaseTMatrix = /\bhdbaset\b|\bhdbt\b|\btps\b/i.test(competitorText);
+    const prefersHdBaseTMatrix =
+      /\bhdbaset\b|\bhdbt\b|\btps\b/i.test(competitorText) ||
+      Boolean(detectProprietaryHdbasetLikeTransport(competitorText));
 
     if (size.inputs === 4 && size.outputs === 4) {
       addCandidateBySku(nextMatches, products, "MXV-0404-H2A-KIT", "Eligibility correction: correctly sized 4x4 HDBaseT matrix candidate inserted for routed matrix comparison.", 90);
@@ -152,7 +163,11 @@ export function ensureEligibilityCandidatePool(
     }
 
     if (size.inputs === 4 && size.outputs === 2) {
-      addCandidateBySku(nextMatches, products, "MX-0402-MST-V2", "Eligibility correction: correctly sized 4x2 WyreStorm matrix candidate inserted ahead of oversized 8x8 options.", 86);
+      if (prefersHdBaseTMatrix) {
+        addCandidateBySku(nextMatches, products, "MXV-0404-H2A-KIT", "Eligibility correction: HDBaseT matrix with a similar extension output inserted ahead of HDMI-only matrices for proprietary twisted-pair comparison.", 90);
+        addCandidateBySku(nextMatches, products, "MXV-0808-H2A-70-V3", "Eligibility correction: HDBaseT matrix with a similar extension output inserted for proprietary twisted-pair comparison.", 86);
+      }
+      addCandidateBySku(nextMatches, products, "MX-0402-MST-V2", prefersHdBaseTMatrix ? "Eligibility correction: local HDMI 4x2 matrix inserted as an architecture alternative to a proprietary twisted-pair matrix." : "Eligibility correction: correctly sized 4x2 WyreStorm matrix candidate inserted ahead of oversized 8x8 options.", prefersHdBaseTMatrix ? 76 : 86);
       addCandidatesByPredicate(
         nextMatches,
         products,
@@ -213,7 +228,24 @@ export function ensureEligibilityCandidatePool(
     addCandidateBySku(nextMatches, products, "APO-VX20-UC-V2", "Eligibility correction: UC room hardware candidate inserted for conferencing workflow comparison.", 78);
   }
 
-  if (intent === "extender") {
+  if (intent === "extender" && !isProprietaryDtpComparison(competitorText)) {
+    if (audioOnlyCompetitor) {
+      addCandidatesByPredicate(
+        nextMatches,
+        products,
+        (product) => isAudioOnlyProductRecord(product),
+        "Eligibility correction: audio-only extender candidate inserted because the competitor is an audio-only extender.",
+        8,
+        92,
+      );
+      addCandidateBySku(
+        nextMatches,
+        products,
+        "EXA-100-EARC",
+        "Eligibility correction: eARC audio-only extender candidate inserted for audio-only extension comparison.",
+        90,
+      );
+    }
     addCandidateBySku(nextMatches, products, "EX-70-H2", "Eligibility correction: HDBaseT extender candidate inserted for point-to-point transport comparison.", 84);
     addCandidateBySku(nextMatches, products, "EX-35-H2", "Eligibility correction: compact HDBaseT extender candidate inserted for shorter point-to-point transport comparison.", 82);
     addCandidateBySku(nextMatches, products, "EX-100-USB3", "Eligibility correction: USB 3 extension candidate inserted for USB/KVM workflow comparison.", 84);
@@ -323,6 +355,32 @@ export function ensureEligibilityCandidatePool(
       "Eligibility correction: current NetworkHD system controller inserted as the closest ecosystem-role equivalent for AVoIP control and management.",
       90,
     );
+  }
+
+  // Injected candidates bypass the classifier, so add the proprietary-HDBaseT
+  // similarity note explicitly when the candidate uses an HDBaseT path.
+  for (const match of nextMatches) {
+    const decision = match.decision;
+    if (!decision || typeof decision !== "object") continue;
+    if (decision.relationship !== "eligibility_injected_candidate") continue;
+    // Only use product evidence here. The eligibility reason can mention
+    // "proprietary twisted-pair comparison", which must not be mistaken for the
+    // candidate's own transport.
+    const candidateText = [
+      match.sku,
+      match.name,
+      match.wyrestorm?.transport,
+      match.wyrestorm?.technology?.canonicalTransport,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const similar = hdbasetSimilarityNoteForPair(competitorText, candidateText);
+    if (!similar) continue;
+    decision.matches = Array.from(new Set([...(decision.matches ?? []), similar.note]));
+    decision.verify = Array.from(new Set([
+      ...(decision.verify ?? []),
+      "Confirm the proprietary transport compatibility mode or plan to replace both link ends before quoting.",
+    ]));
   }
 
   return nextMatches;

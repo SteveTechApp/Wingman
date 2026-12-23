@@ -1,4 +1,5 @@
 import { getBestProductPositioningCardForSku } from "../data/productPositioningCards";
+import { switchGuidanceForSku } from "./avoipSwitchSizing";
 import type { ProductPositioningCard } from "../types/productPositioning";
 import { buildProductFeatureBenefits, cleanUsefulList, productText, type ProductNarrative, type ProductRole, type ProductSpec } from "./productStoryEngine";
 
@@ -7,6 +8,8 @@ export type ProductPitchSalesGuidance = {
   productRole: string;
   scenarioFit: string;
   confirmationQuestion: string;
+  /** How Wingman sizes or checks the product from project inputs, not customer answers. */
+  automaticCheck: string;
   bestFitApplications: string[];
   poorFitApplications: string[];
   featureBenefits: string[];
@@ -60,7 +63,7 @@ function roleJob(role: ProductRole): string {
   return jobs[role];
 }
 
-function confirmationForRole(role: ProductRole, scenario: string): string {
+function confirmationForRole(role: ProductRole, _scenario: string): string {
   const checks: Record<ProductRole, string> = {
     avoip: "the source count, display count and managed network are available",
     matrix: "the number of sources and independently controlled displays is correct",
@@ -119,7 +122,7 @@ function roleDiscoveryQuestions(role: ProductRole): string[] {
     avoip: [
       "Are the sources and displays spread across rooms or expected to expand?",
       "Which NetworkHD family is required, and is the correct controller included?",
-      "Who owns the AV network, switch configuration and commissioning?",
+      "Is one equipment rack enough, or are local switches needed in other rooms or floors?",
     ],
     matrix: [
       "Is this a fixed local system or likely to expand across rooms?",
@@ -229,9 +232,9 @@ function roleAlternatives(role: ProductRole): string[] {
 function roleAttachProducts(role: ProductRole): string[] {
   const attach: Record<ProductRole, string[]> = {
     avoip: [
-      "Correct NetworkHD controller - confirm the controller matches the selected NetworkHD family.",
-      "Managed network switch and commissioning - confirm bandwidth, power, VLAN and multicast requirements.",
-      "Matching encoders and decoders - do not mix NetworkHD families casually.",
+      "Correct NetworkHD controller - match the controller to the selected NetworkHD family.",
+      "Pre-configured NetworkHD switch plan - Wingman sizes the ports, PoE budget and fibre uplinks from the project inputs.",
+      "Matching encoders and decoders - keep endpoints inside one NetworkHD family.",
     ],
     matrix: [
       "Matching receivers or extender endpoints - include them where the matrix output uses an extended transport.",
@@ -281,6 +284,25 @@ function formatAttachProducts(card: ProductPositioningCard | undefined): string[
     const label = item.sku || item.productFamily || "Companion product";
     return `${label} - ${item.reason}`;
   }) ?? [];
+}
+
+function projectCheckForProduct(sku: string, role: ProductRole): string {
+  const switchCheck = switchGuidanceForSku(sku);
+  if (switchCheck) return switchCheck;
+
+  const checks: Record<ProductRole, string> = {
+    avoip: "Wingman uses the source and display counts from the project and the selected NetworkHD endpoints to add up ports, PoE power and uplinks. It recommends one switch, or several switches with a core switch and fibre links when one switch cannot carry the full load.",
+    matrix: "Wingman matches the source and display counts from the project inputs to this product's inputs and outputs.",
+    extension: "Wingman uses the cable distance and source/display count from the project inputs to check this product's reach.",
+    presentation: "Wingman matches the captured room sources, displays and USB requirements to this product's connections.",
+    wireless: "Wingman checks the project's sharing workflow and captured user devices against this product's wireless features.",
+    multiview: "Wingman matches the captured source count and display layout to this product's multiview inputs.",
+    videoWall: "Wingman matches the captured display count and wall layout to this product's outputs and processing.",
+    camera: "Wingman checks the project's camera requirement and room coverage against this product's features.",
+    audio: "Wingman checks the project's speaker load, room size and audio sources against this product's outputs.",
+    general: "Wingman matches the captured project inputs to this product's documented connections and limits.",
+  };
+  return checks[role];
 }
 
 function specificSafetyGuidance(sku: string): Partial<ProductPitchSalesGuidance> {
@@ -351,7 +373,7 @@ function specificSafetyGuidance(sku: string): Partial<ProductPitchSalesGuidance>
 export function buildProductPitchSalesGuidance(
   product: ProductSpec,
   narrative: ProductNarrative,
-  context: ProductSalesContext = {},
+  _context: ProductSalesContext = {},
 ): ProductPitchSalesGuidance {
   const sku = product.sku.trim().toUpperCase();
   const card = getBestProductPositioningCardForSku(sku);
@@ -366,6 +388,7 @@ export function buildProductPitchSalesGuidance(
   // role-generic template, which reads identically for every SKU of a role.
   const practicalDescription = cleanSalesText(narrative.whyItHelps || "");
   const plainDescription = practicalDescription || `This product is used to ${roleJob(narrative.role)}.`;
+  const automaticCheck = projectCheckForProduct(sku, narrative.role);
   const scenarioFit = safeList([...(card?.bestFitApplications ?? []), ...product.applications], 3).join("; ") || "Application fit needs confirmation from the product documentation.";
   const featureBenefits = safeList(buildProductFeatureBenefits(product, 6), 6);
   const bestFitApplications = safeList([
@@ -420,7 +443,8 @@ export function buildProductPitchSalesGuidance(
     plainDescription,
     productRole,
     scenarioFit,
-    confirmationQuestion: confirmationForRole(narrative.role, "this application"),
+    confirmationQuestion: narrative.role === "avoip" ? automaticCheck : confirmationForRole(narrative.role, "this application"),
+    automaticCheck,
     bestFitApplications,
     poorFitApplications,
     featureBenefits,

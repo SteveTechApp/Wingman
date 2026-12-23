@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { downloadBlob } from "../lib/downloadBlob";
+import { PROJECT_STALE_DAYS } from "../lib/projectFreshness";
 import {
   buildQuoteSafetyDashboard,
   type ProjectSafetyRecord,
@@ -197,7 +198,7 @@ export default function QuoteSafetyDashboardPage() {
                     <span className="wm-safety-badge wm-safety-badge--slate">
                       {project.productCount} product{project.productCount !== 1 ? "s" : ""}
                     </span>
-                    <span className={`wm-safety-badge ${project.daysSinceUpdate > 14 ? "wm-safety-badge--stale" : "wm-safety-badge--slate"}`}>
+                    <span className={`wm-safety-badge ${project.daysSinceUpdate > PROJECT_STALE_DAYS ? "wm-safety-badge--stale" : "wm-safety-badge--slate"}`}>
                       <Clock size={10} aria-hidden="true" />
                       {staleLabel(project.daysSinceUpdate)}
                     </span>

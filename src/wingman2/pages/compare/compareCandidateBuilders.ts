@@ -1,7 +1,8 @@
 import type { CompetitorAvoipClassification, NetworkHdAvoipRecommendation } from "../../lib/networkHdAvoipEquivalence";
 import { isBannedNetworkHdSku } from "../../lib/networkHdAvoipEquivalence";
 import { isWyreStormSkuCompareLeadAllowed } from "../../lib/wyrestormSkuBusinessStatus";
-import type { ScoredCandidate, Verdict, WyreStormProduct } from "../../features/compare";
+import type { ScoredCandidate, WyreStormProduct } from "../../features/compare";
+import { legacyVerdictForScore } from "./compareCandidateScoring";
 import { uniqueSkuOptions } from "./textTokens";
 import { candidateRequiredDependencies, plainLanguageOutcome } from "./compareCompetitorFacts";
 import {
@@ -140,7 +141,7 @@ export function buildAvoipCandidates(
       const specific = avoipCandidateSpecificEvidence(product);
       const isLead = index === 0;
       const score = recommendation.verifyCodec ? (isLead ? 70 : 60) : isLead ? 94 : 82;
-      const verdict: Verdict = score >= 72 ? "GOOD MATCH" : score >= 42 ? "PARTIAL MATCH" : "NO MATCH";
+      const verdict = legacyVerdictForScore(score);
 
       const candidate: ScoredCandidate = {
         product,

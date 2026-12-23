@@ -1,6 +1,6 @@
 import { findUsbProductRule } from "../data/usbTierRules";
 
-import type { WingmanProductClass, WingmanTransportClass, WingmanFinderNeedLike, WingmanProductLike, WingmanSpecEvidenceSource, WingmanSpecEvidence, WingmanProductProfile, SignalRank } from "./productClassificationTypes";
+import type { WingmanProductClass, WingmanTransportClass, WingmanFinderNeedLike, WingmanProductLike, WingmanProductProfile, SignalRank } from "./productClassificationTypes";
 export type { WingmanProductClass, WingmanTransportClass, WingmanFinderNeedLike, WingmanProductLike, WingmanSpecEvidenceSource, WingmanSpecEvidence, WingmanProductProfile, SignalRank } from "./productClassificationTypes";
 
 const SIGNAL_RANK_LABEL: Record<SignalRank, string> = {
@@ -409,7 +409,7 @@ function inferProductClassBySkuPrefix(sku: string, text: string): WingmanProduct
   if (sku.includes("-RACK") || startsAny(sku, ["PSU-"])) return "accessory";
   if (startsAny(sku, ["SP-"]) || /^SP\d/i.test(sku)) return "distribution-amplifier";
 
-  if (startsAny(sku, ["EX-"])) return "signal-extender-kit";
+  if (startsAny(sku, ["EX-", "EXF-"])) return "signal-extender-kit";
 
   if (sku.startsWith("NHD-")) {
     if (sku.endsWith("-TRX") || sku.includes("-TRX-")) return "avoip-transceiver";

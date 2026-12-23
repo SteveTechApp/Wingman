@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readCsv } from "./product-update-utils.mjs";
+import { readStorySourceText, STORY_SOURCE_FILES, storySourcePaths } from "./lib/story-source-files.mjs";
 
 /**
  * Product story coverage audit.
  *
- * Governed product stories (src/wingman2/data/productStories.ts) are the
- * high-confidence sales copy a rep can quote directly. Everything else falls back
+ * Governed product stories (the shared list in tools/lib/story-source-files.mjs)
+ * are the high-confidence sales copy a rep can quote directly. Everything else falls back
  * to auto-generated positioning that the UI flags "verify before quoting".
  *
  * Coverage is measured against the governed lifecycle source, not the raw catalogue:
@@ -27,12 +28,12 @@ import { readCsv } from "./product-update-utils.mjs";
  */
 
 const repoRoot = process.cwd();
-const storiesPath = path.join(repoRoot, "src", "wingman2", "data", "productStories.ts");
+const storyPaths = storySourcePaths(repoRoot);
 const catalogPath = path.join(repoRoot, "data", "wingman-canonical-product-store.json");
 const policyPath = path.join(repoRoot, "data", "product-story-coverage-policy.json");
 const backlogPath = path.join(repoRoot, "docs", "product-story-coverage-backlog.md");
 
-for (const file of [storiesPath, catalogPath, policyPath]) {
+for (const file of [...storyPaths, catalogPath, policyPath]) {
   if (!fs.existsSync(file)) {
     console.error(`[story-coverage] Missing required file: ${path.relative(repoRoot, file)}`);
     process.exit(1);
@@ -111,7 +112,7 @@ const sourceHygieneExclusions = new Map([
   [canonKey("SW-0X01-8K"), "range placeholder, not an exact lead story SKU"],
   [canonKey("SW-130-TX"), "polluted generated record carrying receiver/camera facts"],
 ]);
-const storiesText = fs.readFileSync(storiesPath, "utf8");
+const storiesText = readStorySourceText(repoRoot);
 const storyMatches = [...storiesText.matchAll(/\n\s*sku:\s*"([^"]+)",\s*\n\s*plainEnglishName:/g)].map((m) => m[1]);
 const storyKeys = new Set(storyMatches.map(canonKey));
 const groundedCount = (storiesText.match(/provenance:\s*"catalogue-grounded"/g) || []).length;
@@ -229,7 +230,7 @@ lines.push(buckets.unlisted.length
 lines.push("");
 lines.push("## Human-review backlog (catalogue-grounded stories)");
 lines.push("");
-lines.push(`${groundedCount} stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching \`provenance: "catalogue-grounded"\` in \`src/wingman2/data/productStories.ts\`.`);
+lines.push(`${groundedCount} stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching \`provenance: "catalogue-grounded"\` in ${STORY_SOURCE_FILES.map((file) => `\`${file}\``).join(" or ")}.`);
 lines.push("");
 
 fs.mkdirSync(path.dirname(backlogPath), { recursive: true });

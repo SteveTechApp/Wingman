@@ -25,6 +25,7 @@ import {
   weakestLinkCardTier,
 } from "./compareComparisonFacts";
 import { GovernedDataBadge as GovernanceBadge, weakestLinkTier } from "../../components/GovernedDataBadge";
+import { productEvidenceStatus } from "../../lib/productEvidenceFreshness";
 import {
   COMPARE_REPORTED_STATUS_OPTIONS,
   compareReportedStatus,
@@ -475,6 +476,7 @@ export function CompetitorSearchCard({
   locallyRecognised,
   liveResearched = false,
   confidenceSource,
+  source,
 }: {
   brand: string;
   sku: string;
@@ -487,6 +489,12 @@ export function CompetitorSearchCard({
     approvedAt?: string | null;
     decisionType?: string | null;
     note?: string;
+  };
+  source?: {
+    url?: string;
+    label?: string;
+    tier?: string;
+    checkedOn?: string;
   };
 }) {
   const primaryFacts = summary.facts.slice(0, 4);
@@ -511,6 +519,18 @@ export function CompetitorSearchCard({
           <span className="wm-compare-confidence-source__text">{confidenceSource.note}</span>
         </div>
       )}
+      {source ? (
+        <div className="wm-compare-confidence-source" role="status" data-competitor-evidence="true">
+          <span className="wm-compare-confidence-source__icon" aria-hidden="true">📄</span>
+          <span className="wm-compare-confidence-source__text">
+            Evidence source: {source.label || "Competitor evidence"}
+            {source.tier ? ` (${source.tier})` : ""}
+            {". "}
+            {source.checkedOn ? `Last checked ${source.checkedOn.slice(0, 10)}.` : "Check date not recorded."}
+            {source.url ? ` Source: ${source.url}` : ""}
+          </span>
+        </div>
+      ) : null}
       <dl>
         {primaryFacts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
       </dl>
@@ -541,6 +561,11 @@ export function BestCandidateCard({
   const askCustomer = salesAskCustomer(competitor, candidate);
   const status = compareReportedStatus(candidate, competitor);
   const statusMeta = compareReportedStatusMeta(status);
+  const architectureAlternative = candidate.verdict === "ARCHITECTURE ALTERNATIVE" || candidate.solutionType === "architecture-alternative";
+  const resultHeading = architectureAlternative ? "Architecture alternative" : statusMeta.heading;
+  const resultGuidance = architectureAlternative
+    ? candidate.outcomeLabel || "Credible WyreStorm architecture alternative found; do not position it as a one-box direct replacement."
+    : statusMeta.guidance;
   const quoteChecks = compactCompareQuoteChecks(competitor, candidate, status);
   const conciseReason =
     commercializeCompareCopy(
@@ -557,8 +582,8 @@ export function BestCandidateCard({
 
       <header className="compare-compact-result__headline">
         <div>
-          <h2 className="wm-ui-title">{statusMeta.heading}</h2>
-          <p className="wm-ui-copy">{statusMeta.guidance}</p>
+          <h2 className="wm-ui-title">{resultHeading}</h2>
+          <p className="wm-ui-copy">{resultGuidance}</p>
         </div>
       </header>
 
@@ -575,7 +600,7 @@ export function BestCandidateCard({
           <span>WyreStorm direction</span>
           <strong>{wyrestorm.heading}</strong>
           <small>{wyrestorm.detail}</small>
-          <GovernanceBadge tier={badgeTier} label={candidate.governedLabel} />
+          <GovernanceBadge tier={badgeTier} label={candidate.governedLabel} evidence={productEvidenceStatus(candidate.product.sku)} />
         </section>
       </div>
 
@@ -598,6 +623,17 @@ export function BestCandidateCard({
             <span>Solution type</span>
             <strong>{String(candidate.solutionType || "qualified-alternative").replace(/-/g, " ")}</strong>
           </div>
+        </section>
+      ) : null}
+
+      {candidate.raiseVerdict?.length ? (
+        <section className="compare-compact-result__warnings compare-compact-result__footnotes wm-ui-card" aria-label="What would raise the verdict">
+          <strong>What would raise the verdict</strong>
+          <ul>
+            {candidate.raiseVerdict.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
@@ -743,7 +779,7 @@ export function CandidateOptionCard({ candidate }: { candidate: ScoredCandidate 
         <span><small>Inputs</small><strong>{comparisonFacts.get("Inputs") || "Needs verification"}</strong></span>
         <span><small>Outputs</small><strong>{comparisonFacts.get("Outputs") || "Needs verification"}</strong></span>
         <span><small>Connection</small><strong>{candidate.product.transport}</strong></span>
-        <span><small>Data status</small><strong><GovernanceBadge tier={optionTier} label={candidate.governedLabel} /></strong></span>
+        <span><small>Data status</small><strong><GovernanceBadge tier={optionTier} label={candidate.governedLabel} evidence={productEvidenceStatus(candidate.product.sku)} /></strong></span>
       </div>
 
       <section className="compare-product-info-card__fit wm-ui-card">
@@ -759,6 +795,7 @@ export function CandidateOptionCard({ candidate }: { candidate: ScoredCandidate 
         <CompareEvidenceList title="Why this direction" items={candidate.matched.slice(0, 3)} />
         <CompareEvidenceList title="Important differences" items={candidate.mismatches.slice(0, 2)} className="wm-ui-title" />
         <CompareEvidenceList title="Commercial checks" items={uniqueText([...candidate.unknowns, ...candidate.checks, ...candidate.gaps, ...candidate.dependencies], 4)} className="wm-ui-title" />
+        {candidate.raiseVerdict?.length ? <CompareEvidenceList title="What would raise the verdict" items={candidate.raiseVerdict} className="wm-ui-title" /> : null}
       </details>
 
       <div className="compare-native-action-row compare-product-info-card__actions wm-ui-card">

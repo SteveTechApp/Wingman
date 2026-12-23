@@ -3,9 +3,9 @@ import type { StoredProductSelection, StoredRecommendationFeedback } from "../da
 import { resolveProductLifecycle } from "./wyrestormProductLifecycle";
 import { buildProductChainAssurance } from "./productChainValidation";
 import { buildRegionalSkuAssurance } from "./regionalSkuGovernance";
-import { buildPowerBudgetAssurance } from "./powerBudget";
 import { buildFeedbackInformedGuidance } from "./feedbackInformedGuidance";
 import { buildNetworkInfrastructureAssurance } from "./networkInfrastructureAssurance";
+import { buildConnectionAssuranceItems } from "./recommendedConnectionValidation";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -60,6 +60,8 @@ type AssuranceContext = {
   products: StoredProductSelection[];
   requirementText?: string;
   discoveryPercent?: number;
+  sourceCount?: number | null;
+  displayCount?: number | null;
   /** The captured project topology (routes, distances, transports). */
   topology?: unknown;
   /** The rep's market/region from the Wingman profile. */
@@ -202,11 +204,9 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
 
   const requirementText = context.requirementText ?? "";
   const lower = requirementText.toLowerCase();
-  // Negative and out-of-scope answers are part of the room record too. A
-  // literal scan for "USB" treated "No USB transport required" and USB-C
-  // video inputs as peripheral paths, while "audio by others" was treated as
-  // an unproven WyreStorm audio design. Gate only positive, in-scope needs.
-  const usbNotRequired = /\bno usb (?:transport|path|requirement) (?:is )?required\b|\bno usb devices? required\b|\bno camera or microphone requirements\b|\bwithout (?:a )?usb (?:transport|peripheral) path\b/i.test(requirementText);
+  // Negative and out-of-scope answers are part of the room record too.
+  // "audio by others" is not an unproven WyreStorm audio design; gate only
+  // positive, in-scope needs.
   const audioByOthers = /\baudio\b.{0,80}\bby others\b/i.test(requirementText);
   const selectedSkus = context.products.map((product) => product.sku.toUpperCase());
   const selectedProfiles = selectedSkus
@@ -214,11 +214,6 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
     .filter((profile): profile is UnknownRecord => Boolean(profile));
   const transportText = selectedProfiles
     .flatMap((profile) => Array.isArray(profile.transport) ? profile.transport : [])
-    .map(text)
-    .join(" ")
-    .toLowerCase();
-  const dependencyText = selectedProfiles
-    .flatMap((profile) => Array.isArray(profile.dependencies) ? profile.dependencies : [])
     .map(text)
     .join(" ")
     .toLowerCase();
@@ -244,14 +239,6 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
       message: "A NetworkHD endpoint is selected without a governed NetworkHD controller in the BOM.",
     });
   }
-  if (!usbNotRequired && (/\busb (?:camera|microphone|devices?|peripherals?|extension|host)|\btouch(?:screen)?\b|\bkvm\b|\bbyom\b|\bcamera (?:path|transport|to the call|and microphone)\b|\broom pc owns usb\b/i.test(requirementText)) && !/usb/.test(transportText + " " + dependencyText)) {
-    items.push({
-      id: "usb-path-unproven",
-      severity: "blocker",
-      domain: "usb",
-      message: "The requirement includes USB, but the selected governed profiles do not prove a complete USB path and host/device ownership.",
-    });
-  }
   if (!audioByOthers && /speaker|amplif|room audio|reinforcement|dante|aes67/.test(lower) && !/audio|dante|aes67/.test(transportText)) {
     items.push({
       id: "audio-path-unproven",
@@ -260,32 +247,22 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
       message: "The room requires an audio path that is not proven by the selected governed profiles.",
     });
   }
-  if (/hdbaset|hdbt|extender|long run/.test(lower) && !/hdbaset|hdbt/.test(transportText)) {
-    items.push({
-      id: "hdbaset-path-unproven",
-      severity: "blocker",
-      domain: "signal",
-      message: "An HDBaseT extension requirement is present, but the governed product transport does not prove the path.",
-    });
-  }
-  if (/poh|poe|remote power|power over/.test(lower) && !/poh|poe|power/.test(transportText + " " + dependencyText)) {
-    items.push({
-      id: "remote-power-unproven",
-      severity: "blocker",
-      domain: "power",
-      message: "Remote power is required, but its standard, direction and budget are not proven by the selected profiles.",
-    });
-  }
 
   // Cross-product chain validation: TX/RX pairing, NetworkHD generation
-  // mixing, USB generation mismatch, signal-capability and distance-vs-reach
-  // checks. This is the "what do the selected products do to each other"
-  // layer that single-product profiles cannot see.
+  // mixing and signal-capability checks. Reach, power, USB and port
+  // compatibility are checked per route by buildConnectionAssuranceItems.
+  // This is the "what do the selected products do to each other" layer that
+  // single-product profiles cannot see.
   items.push(...buildProductChainAssurance({
     products: context.products,
     topology: context.topology,
     requirementText: context.requirementText,
   }));
+
+  // Per-connection governed port validation: connector type, direction,
+  // transport, reach, power and USB path for every topology route with a
+  // governed product endpoint.
+  items.push(...buildConnectionAssuranceItems(context.topology));
 
   // Regional SKU gating: family/range base SKUs must become real regional
   // variants, and the variant must match the rep's market.
@@ -294,12 +271,8 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
     region: context.region,
   }));
 
-  // Power budget: proven consumption figures, silent profiles, and remote
-  // power (PoE/PoH) proof.
-  items.push(...buildPowerBudgetAssurance({
-    products: context.products,
-    requirementText: context.requirementText,
-  }));
+  // Power is checked per route by the connection validator; the printed
+  // consumption table in exports still reads powerBudgetSummary.
 
   // Feedback loop: surface what the field previously said about each SKU.
   items.push(...buildFeedbackInformedGuidance({
@@ -313,6 +286,8 @@ export function buildDesignAssuranceLedger(context: AssuranceContext): DesignAss
     products: context.products,
     topology: context.topology,
     requirementText: context.requirementText,
+    sourceCount: context.sourceCount,
+    displayCount: context.displayCount,
   }));
 
   items.push(...verticalAssuranceItems(context.requirementText ?? ""));

@@ -1,7 +1,8 @@
 import { UiModeProvider } from "@/wingman2/data/uiMode";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import productIntelligenceSummary from "../../public/product-intelligence-summary.json";
 
 import { saveProductSelectionToCurrentProject } from "@/wingman2/data/projectStore";
 import { readProductWorkspaceHandoff, writeProductWorkspaceHandoff } from "@/wingman2/data/productWorkspaceHandoff";
@@ -76,6 +77,20 @@ function guidanceText(guidance: ReturnType<typeof buildProductPitchSalesGuidance
   return Object.values(guidance).flat().join(" ");
 }
 
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
+}
+
+function supersededMatrixProducts() {
+  const skus = ["MXV-0808-H2A-V2", "MXV-0808-H2A-MK2"];
+  return skus.map((sku) => {
+    const record = productIntelligenceSummary.products.find((product) => product.sku === sku);
+    if (!record) throw new Error(`Missing real catalog record for ${sku}`);
+    return record;
+  });
+}
+
 describe("Product Pitch rendered workflow", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -102,9 +117,10 @@ describe("Product Pitch rendered workflow", () => {
       expect(handoff?.checks.join(" ").toLowerCase()).toMatch(/ndi|camera|usb/);
     });
 
-    ["What it does", "Use it for", "Check with the customer", "When to choose another product"].forEach((heading) => {
+    ["What it does", "Use it for", "How Wingman checks it", "When to choose another product"].forEach((heading) => {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     });
+    expect(screen.queryByRole("heading", { name: "Check with the customer" })).toBeNull();
     expect(screen.queryByText("Conversation anchors")).toBeNull();
     expect(screen.queryByRole("tab", { name: "Technical Overview" })).toBeNull();
 
@@ -428,6 +444,50 @@ describe("Product Pitch rendered workflow", () => {
 
     expect(await screen.findByRole("heading", { name: "NHD-600-TRXF", level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+  });
+
+  it("redirects an unguarded superseded SKU to its current successor", async () => {
+    vi.mocked(loadProductIntelligenceSummary).mockResolvedValue({ products: supersededMatrixProducts() });
+
+    render(
+      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=MXV-0808-H2A-V2"]}>
+        <ProductPitchPage />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole("heading", { name: "MXV-0808-H2A-MK2", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "4K60 8x8 HDMI Matrix", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("Official data - review required")).toBeInTheDocument();
+    expect(screen.getByText("Residential AV")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "MXV-0808-H2A-V2", level: 1 })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("location")).toHaveTextContent("/wingman/product-pitch?sku=MXV-0808-H2A-MK2");
+    });
+    expect(screen.getByTestId("location")).not.toHaveTextContent("reference=1");
+  });
+
+  it("keeps a superseded SKU in reference view when reference=1 is set", async () => {
+    vi.mocked(loadProductIntelligenceSummary).mockResolvedValue({ products: supersededMatrixProducts() });
+
+    render(
+      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=MXV-0808-H2A-V2&reference=1"]}>
+        <ProductPitchPage />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole("heading", { name: "MXV-0808-H2A-V2", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", {
+      name: "4K HDR 4:4:4 60Hz HDBaseT 8x8 Matrix Switch with Assignable Audio De-Embed and 4 mirrored HDMI outputs (4K 35m/114ft, 1080p 70m/230ft) - WyreStorm",
+      level: 2,
+    })).toBeInTheDocument();
+    expect(screen.getByText("Technical data not resolved")).toBeInTheDocument();
+    expect(screen.getByText("Fixed I/O source-to-display routing")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "MXV-0808-H2A-MK2", level: 1 })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("location")).toHaveTextContent("/wingman/product-pitch?sku=MXV-0808-H2A-V2&reference=1");
+    });
   });
 
   it("limits initial rendered catalogue results and show more reveals additional products", async () => {

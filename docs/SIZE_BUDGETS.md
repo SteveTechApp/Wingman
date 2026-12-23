@@ -29,8 +29,13 @@ source bytes as a proxy for design quality.
 | Budget id | Artefact | Kind |
 |---|---|---|
 | `chunk:compare-engine` | `wm-compare-engine-*.js` production chunk | emitted JS |
+| `chunk:compare-decision` | `wm-compare-decision-*.js` production chunk | emitted JS |
+| `chunk:compare-support` | `wm-compare-support-*.js` production chunk | emitted JS |
+| `chunk:compare-spec` | `wm-compare-spec-*.js` production chunk | emitted JS |
+| `chunk:compare-shared` | `wm-compare-shared-*.js` production chunk | emitted JS |
 | `chunk:competitor-registry` | `wm-competitor-registry-*.js` production chunk | emitted JS |
 | `chunk:project-workflow` | `wm-project-workflow-*.js` production chunk | emitted JS |
+| `chunk:project-shared` | `wm-project-shared-*.js` production chunk | emitted JS |
 | `initial:js` | the entry `<script>` + every `<link rel="modulepreload">` in `dist/index.html` | eager JS |
 | `total:js` | every emitted `.js` file | emitted JS |
 | `total:css` | every emitted `.css` file | emitted CSS |
@@ -121,6 +126,227 @@ have no exception path at all — see
 [`docs/CI_GUARD_GATES.md`](CI_GUARD_GATES.md).
 
 ## Recorded reductions
+
+### 2026-12-22 — Compare data payload cuts (AV semantics registry and admin product database)
+
+Two more production-only data encodings shrink chunks on the Compare route's
+static graph; source JSON, the dev server, tools and tests keep their plain
+shape:
+
+- **AV product semantics registry projection:** `avProductSemanticProfiler`
+  reads only `id`, `name`, `purpose`, `topologyModel` and `typicalDependencies`
+  from each `productArchetypes` entry. The production build projects the
+  registry to that shape and dictionary-encodes repeated values, instead of
+  emitting the full 42,751-byte registry JSON. The `audio-only-rules` shared
+  chunk imported by the Compare route, engine, decision, shared, spec, support
+  and competitor-registry chunks falls from 75,220 to 41,374 bytes (−33,846 B).
+- **Admin product database compaction:** the production build dictionary-encodes
+  repeated strings in `wingman-product-admin-db.json`. Its chunk falls from
+  11,803 to 7,090 bytes (−4,713 B).
+
+Compare's static JS graph is now 1,380,656 bytes across 28 chunks, down from
+1,419,212 bytes (−38,556 B, −2.7%). **`total:js` limit lowered 6,958,186 →
+6,919,734 bytes** (measured 6,919,734 bytes, 6757.55 KB; the previous measured
+6,958,288 bytes was 102 bytes over the old limit). No other tracked limit was
+raised; `chunk:compare-engine` stays 559 bytes over its recorded limit inside
+the 5% tolerance and `total:css` stays inside its existing approved tolerance.
+
+### 2026-12-22 — Compare real payload cuts (Compare route, total:js and initial:js lower)
+
+The Compare route now loads only the data and workspace code it uses:
+
+- **Story provenance only:** `productEvidenceFreshness` reads the new
+  `storyProvenanceIndex` (`[sku, provenance]` entries for the 173 authored and
+  roster stories) instead of the full 437,680-byte `productStories` chunk and
+  the 117,259-byte roster chunk. A parity test guards the index against story
+  drift, and `productRecordExtraction` builds in its own tiny
+  `productRecordExtraction-*.js` chunk (338 bytes) so `productSelectorEngine`
+  no longer shares the roster chunk either.
+- **Project workspace on demand:** Compare reads saved history, snapshots and
+  the active project through the lightweight `storeSnapshotReader` chunk
+  (1,343 bytes) and dynamic-imports the Project Workspace public API for project
+  selection and saves. `productSelectorEngine` gets deal outcomes through the
+  same reader; the project feature registers its live store reader when loaded,
+  with a persisted-snapshot fallback before then. This removes the 167,694-byte
+  `wm-store` chunk and the project workflow branch from Compare's static graph.
+- **Battle cards on demand:** the `mode=battle-cards` page is a lazy chunk in
+  `ComparePageNew`; the route still renders `<BattleCardsPage />` under its
+  Suspense boundary. The Compare route chunk falls from 202,541 to 187,238
+  bytes.
+- **Compact governance profiles:** a production build plugin encodes repeated
+  string values in `wyrestorm-technical-profiles.json` once into a dictionary
+  and references them from the emitted module. The source JSON, dev server and
+  tests keep their original shape. The `wm-product-governance` chunk falls from
+  634,564 to 472,380 bytes (−162,184 B); the lazy chunk overhead elsewhere is
+  small, so total emitted JavaScript falls by 152,353 bytes.
+- **Feature journey on demand:** `AppShell` lazy-loads `FeatureJourneyStrip`,
+  which keeps a tiny "More tools" details trigger; the journey action links and
+  their data load only when the details opens. The journey data and telemetry
+  helpers leave `wm-app-core`; the 9,302-byte navigation chunk loads only when
+  "More tools" is opened, so startup no longer downloads it.
+
+Compare's static JS graph is now 1,419,212 bytes across 28 chunks, down from
+2,332,263 bytes across 32 chunks (−913,051 B, −39.2%).
+
+**`total:js` limit lowered 7,108,695 → 6,958,186 bytes**; measured 6,958,288
+bytes (6795.20 KB) after the snapshot-reader subscription review, inside the 5%
+tolerance. **`initial:js` lowered 294,808 → 285,409 bytes** (measured 278.72 KB).
+**`chunk:compare-decision` lowered 56,994 → 56,990 bytes**,
+**`chunk:compare-support` 21,287 → 21,252**,
+**`chunk:compare-spec` 28,101 → 28,039** and
+**`chunk:project-shared` 176,920 → 176,907**. No tracked limit was raised;
+`total:css` stays inside its existing approved tolerance.
+
+### 2026-12-22 — Project workflow, visual canvas and app boot cycles broken (project-workflow lower)
+
+The three remaining cyclic chunk groups now form acyclic graphs:
+
+- **App boot:** `wm-app-core` also takes the Wingman brand logo, the
+  competitor-catalogue `?url` module and Vite's preload helper. The entry
+  `index` chunk keeps only the entry modules, so `wm-app-core` no longer
+  imports back into `index`.
+- **Visual canvas:** `visioExport` builds with `VisualStudioCanvas`, the
+  diagram factory and the print layout in `wm-visual-canvas`, because the
+  canvas imports the export and the export imports the factory and layout.
+  `vendor-visual-tools` also takes the canvas graph's own dependencies
+  (`zustand`, `classcat`, `html-to-image`, `d3-*`) so they stay out of route
+  chunks. `vendor-dialog` is a new lazy vendor chunk for `@base-ui` and
+  `@floating-ui`; modal code no longer lands in `ProjectsPage`.
+- **Project graph:** the new `wm-project-shared` base chunk owns the leaf
+  project, proposal, approval and survey helpers and components that higher
+  chunks used to import back from `wm-project-workflow` (proposal copy, sales
+  content, room brief, wizard, diagram and print pagination, topology review,
+  route cable check, anchors, freshness, display-run record and fix, project
+  approval helpers, coach, product-family ranking, site-survey
+  checklist/storage/photo/topology/sync, QR SVG, saved-wall updates, discovery
+  brief export, CRM payload and follow-up draft, approval store,
+  `NeedsSiteSurveyFlag`, `SiteSurveyChecklist`, `SiteSurveyPhotoCapture`,
+  `ApprovalStatusBadge`, `DiscoveryConversationReview`, `CrmSharePanel`,
+  `CopyFollowUpDraftButton` and `WebhookDropsNote`). `ApprovalStatusBadge` moved
+  from `ApprovalQueuePage` to its own component module in this shared chunk.
+  Template helpers that read the room catalogue (`templateReviewDesignNotes`,
+  `templateImages` and `solutionTemplates`) build into `wm-template-shared`
+  above `wm-room-catalogue` and `wm-project-shared`, so the project shared
+  chunk does not pull the room catalogue into approval and survey routes.
+  `wm-room-catalogue` takes all `templateMarketStories*` modules, and
+  `wm-proposal-generation` takes `discoveryBriefDocxExport`. The `projectStore`
+  compatibility facade no longer imports the design-project feature; its only
+  live caller (`RecommendationsPage`) builds `refreshDesignProject` from the
+  feature public API, and `workflowHandoff` imports the Projects feature public
+  interface.
+
+No production chunk cycle remains: the build graph has 0 cyclic SCCs across
+149 chunks (previously 3: 19 project chunks, 4 visual chunks and the 2-chunk
+app boot pair). `check:init-order` passes over 620 module-scope reads and 47
+entry loads.
+
+The new `chunk:project-shared` budget is recorded at its measured 176,920 bytes
+(172.77 KB). **`chunk:project-workflow` lowered 273,942 → 118,747 bytes**
+(−155,195 B, measured 115.96 KB). **`chunk:project-core` lowered 148 → 31
+bytes**; **`initial:js` lowered 296,025 → 294,808 bytes** (measured 287.90 KB)
+and **`total:js` lowered 7,115,959 → 7,108,695 bytes** (measured 6,942.08 KB).
+No tracked limit was raised; `total:css` stays inside its existing approved
+tolerance.
+
+### 2026-12-22 — Compare shared helper chunk (ComparePageNew cycle broken)
+
+The leaf helpers that landed in the `ComparePageNew` route chunk now build into
+the named `wm-compare-shared` chunk: `matrixVariantFit`,
+`semanticProductRecall`, `wirelessCastingRecommendationRules`,
+`productClassifier`, `competitorSourceFeeds`,
+`knownWyrestormMatrixProfiles` and `knownWyrestormCompareProfiles`. The engine,
+decision and competitor-registry chunks import this shared chunk instead of the
+route chunk, so the Compare chunks form an acyclic graph; the shared chunk
+imports only `wm-app-core`, `wm-product-lifecycle` and `audio-only-rules`.
+`check:init-order` confirms no module-scope read runs before its chunk. The
+Compare route's static JS graph is 2,338,619 bytes across 32 chunks.
+
+The new `chunk:compare-shared` budget is recorded at its measured 34,692 bytes
+(33.88 KB). **`chunk:competitor-registry` lowered 53,667 → 34,682 bytes**
+(measured 33.87 KB, −18.54 KB). **`total:js` lowered 7,116,046 → 7,115,959
+bytes** and **`initial:js` lowered 296,076 → 296,025 bytes** (measured 6,949.18
+KB and 289.09 KB). No tracked limit was raised.
+
+### 2026-12-22 — Competitor catalogue asset and Compare dependency cuts (initial:js and total:js lower)
+
+The 1,032,058-byte `competitor-products.generated.json` catalogue is no longer
+compiled into JavaScript. Production builds emit it as a hashed JSON asset that
+route loaders fetch before importing the pages that read it (Dashboard,
+Call Coach, Products, Product Pitch, Compare and Product Call Cards), and a
+`generateBundle` plugin minifies the asset to 827,495 bytes. Development and
+tests keep the synchronous source import. This removes the 827,612-byte
+`competitor-products.generated` JS chunk from the bundle.
+
+Compare now imports the Project Workspace public interface instead of the
+compatibility `data/projectStore` facade, loads `recommendationEvidence` only
+when a comparison is saved, and no longer pulls the proposal/project-workflow
+shared chunk through `productSelectorEngine` (the payload extractor moved to
+`productRecordExtraction.ts`). The Compare route's static JS graph fell from
+5,456,890 bytes across 74 chunks to 2,338,491 bytes across 31 chunks.
+`VoiceAnswerCaptureOverlay` is now a 4,832-byte lazy chunk loaded only after a
+text field is focused, so startup makes no request for it.
+
+Production init order was fixed for the split modules: `canonicalTransport`
+moved to `competitorCanonicalTransport.ts` to break the engine/registry chunk
+cycle, and every catalogue consumer builds its index on first use instead of at
+module load, so loading a shared chunk never requires the catalogue.
+
+**`total:js` lowered 7,772,227 → 7,116,046 bytes** (measured 6,949.26 KB,
+−640.80 KB from the previous recorded limit; 821,417 bytes below the previous
+measured build). **`initial:js` lowered 298,353 → 296,076 bytes** (measured
+289.14 KB). No tracked limit was raised; `total:css` stays on its existing
+approved exception path.
+
+### 2026-12-22 — Compare decision chunk split (compare-engine lower)
+
+The heavy scoring and runtime decision modules (`competitorCompareDecision`,
+`competitorMatchEngine`, `rigorousCompare`, `compareRuntimePipeline`,
+`compareFalseNoMatchRecovery`, `compareEquivalenceGuard` and
+`compareVerdictGuidance`) now build into the tracked `wm-compare-decision`
+chunk. At module level it imports the eligibility core and support base, and
+no engine, support or proof module imports a decision module back. At chunk
+level the route entry chunk and both Compare chunks still referenced shared
+helpers placed in each other (such as `matrixVariantFit`), so that split alone
+left the graph cyclic; the shared helper chunk entry above breaks that cycle.
+`check:init-order` confirms no module-scope read runs before its chunk. The Compare route loads the decision chunk with the engine, while the
+lazy `CompareShowdown` proof view still loads only the spec, engine and support
+chunks.
+
+**`chunk:compare-engine` lowered 156,045 → 99,372 bytes** (measured 97.04 KB,
+−36.3%). The new `chunk:compare-decision` budget is recorded at its measured
+56,994 bytes (55.66 KB). `chunk:compare-support` (20.79 KB) and
+`chunk:compare-spec` (27.44 KB) are unchanged. `initial:js` and `total:js`
+remain inside their existing budgets.
+
+### 2026-12-22 — Compare proof and support chunks split (compare-engine lower)
+
+The Compare proof engine (`compareSpecEngine`, `compareGovernedBattleCard`,
+`compareExtenderModes`, `compareCompetitorNormalize`) now builds into the named
+`wm-compare-spec` chunk. The lazy `CompareShowdown` view brings it in when the
+user opens “Technical evidence & review”. A one-way `wm-compare-support` chunk
+owns leaf helpers such as the decision ledger, transport similarity,
+resolution, saved specs and history; it imports no engine module. The decision engine imports the support chunk, and `wm-compare-spec` imports both.
+At module level the support base has no import from the engine or proof modules.
+
+The new `chunk:compare-support` (20.79 KB) and `chunk:compare-spec` (27.44 KB)
+budgets are recorded. **`chunk:compare-engine` lowered 157,975 → 156,045 bytes**
+(measured 152.39 KB). `initial:js` and `total:js` remain inside their existing
+budgets.
+
+### 2026-12-19 — Eager project store split (initial:js lower)
+
+`AppShell` no longer imports the project store statically. It loads the small
+slice it needs through a dynamic import, subscribes to store updates, and starts
+backend hydration after mount. The project command modules and the heavy
+codecs/topology normalisers therefore leave `wm-app-core` and load with the
+shared on-demand `wm-store` chunk. A dedicated chunk group keeps those
+normalisers out of the tracked Compare, room-catalogue and project-workflow
+chunks.
+
+**`initial:js` lowered 461,994 → 298,353 bytes (−35.4%)**, measured as 291.36 KB
+across the entry script, runtime, React, UI and app-core files. The measured
+`chunk:competitor-registry` is also below its recorded ceiling, so its limit is
+lowered from 85,554 to 53,667 bytes.
 
 ### 2026-10-19 — Dead-ancestor rules drained (total:css lower)
 

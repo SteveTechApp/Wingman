@@ -39,6 +39,38 @@ export const TRACKED_ENTRIES = [
       "Split Compare domain/lib modules (Phase 4/5) so ranking, competitor data and evidence load on demand.",
   },
   {
+    id: "chunk:compare-decision",
+    kind: "chunk",
+    match: "wm-compare-decision",
+    label: "Compare decision chunk",
+    remediation:
+      "Keep scoring and runtime decision modules above the eligibility core; do not fold them back into the engine chunk.",
+  },
+  {
+    id: "chunk:compare-support",
+    kind: "chunk",
+    match: "wm-compare-support",
+    label: "Compare support chunk",
+    remediation:
+      "Keep leaf Compare helpers one-way below the decision engine; do not move shared ranking logic into this support base.",
+  },
+  {
+    id: "chunk:compare-spec",
+    kind: "chunk",
+    match: "wm-compare-spec",
+    label: "Compare proof engine chunk",
+    remediation:
+      "Keep proof rendering behind the lazy CompareShowdown boundary so evidence does not return to the shared decision engine.",
+  },
+  {
+    id: "chunk:compare-shared",
+    kind: "chunk",
+    match: "wm-compare-shared",
+    label: "Compare shared helper chunk",
+    remediation:
+      "Keep the leaf Compare helpers one-way below the engine, decision and registry chunks; do not fold them back into a route chunk.",
+  },
+  {
     id: "chunk:competitor-registry",
     kind: "chunk",
     match: "wm-competitor-registry",
@@ -53,6 +85,14 @@ export const TRACKED_ENTRIES = [
     label: "Project workflow chunk",
     remediation:
       "Keep project/proposal/template code behind its route and split large helpers into lazily-loaded modules.",
+  },
+  {
+    id: "chunk:project-shared",
+    kind: "chunk",
+    match: "wm-project-shared",
+    label: "Project shared helper chunk",
+    remediation:
+      "Keep the leaf project, proposal, approval and survey helpers one-way below the workflow, proposal, design and room chunks; do not fold feature state or workflow UI back into this base.",
   },
   {
     id: "initial:js",

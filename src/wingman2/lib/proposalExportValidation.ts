@@ -1,18 +1,18 @@
 /**
- * ProposalExportValidation — Gates proposal export on reach, power budget,
- * and chain completeness checks.
+ * ProposalExportValidation — Gates proposal export on connection reach, power,
+ * USB and port checks plus chain completeness.
  *
- * Returns a list of blockers that must be resolved before allowing DOCX/PDF
- * generation. Non-blocking warnings are also returned for informational
- * purposes.
+ * Connection checks come from the shared connection validator so each route is
+ * checked against its own devices, ports and length. Returns a list of blockers
+ * that must be resolved before allowing DOCX/PDF generation. Non-blocking
+ * warnings are also returned for informational purposes.
  */
 import type {
   DiscoveryConversationItem,
   StoredProductSelection,
 } from "../data/projectStore";
 import type { SalesBomRow } from "./salesReadiness";
-import { powerBudgetSummary } from "./powerBudget";
-import { resolveProductTechnicalData } from "./governedProductTechnicalData";
+import { lifecycleCannotBeQuoted } from "./selectedProductLifecycle";
 import { resolveProductLifecycle } from "./wyrestormProductLifecycle";
 import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "./wallSurvey";
 import { WALL_ENTRY_SENTENCE_NAME } from "./wallEntry";
@@ -23,9 +23,14 @@ import {
   type DisplayReceiverRow,
 } from "./hdbtDisplayReceiver";
 import type { WallRequirements } from "./videowallOptions";
-import { buildInstallationSchedule } from "./installationSchedule";
 import { buildNetworkHdChainAssurance, networkHdFamily } from "./productChainValidation";
 import { roomRouteReviewFor, roomRouteReviewIssues } from "./roomRouteReview";
+import { buildConnectionAssuranceItems, type ConnectionAssuranceItem } from "./recommendedConnectionValidation";
+import {
+  normaliseProjectTopology,
+  type ProjectConnectionService,
+  type ProjectDevice,
+} from "./projectTopology";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -41,6 +46,7 @@ export const EXPORT_VALIDATION_DOMAINS = [
   "reach",
   "power",
   "chain",
+  "signal-path",
   "lifecycle",
   "discovery",
   "transport",
@@ -69,165 +75,159 @@ export type ExportValidationBlocker = {
 };
 
 export type ExportValidationResult = {
+  /** Export may proceed when no blocker remains; warnings stay visible. */
   allowed: boolean;
+  /** True only when every blocker and every open/unproven check is cleared. */
+  engineeringReady: boolean;
   blockers: ExportValidationBlocker[];
   warnings: ExportValidationBlocker[];
+  /** Warning-level checks that still leave the engineering design unproven. */
+  openChecks: ExportValidationBlocker[];
   summary: string;
 };
 
-// ─── Reach Validation ─────────────────────────────────────────────────────────
+// ─── Signal Requirement Path Validation ──────────────────────────────────────
 
-function validateReach(
-  products: StoredProductSelection[],
-  topology?: { connections: Array<{ lengthMetres?: number; services?: string[] }> },
-): ExportValidationBlocker[] {
+function findRequirementPath(
+  topology: ReturnType<typeof normaliseProjectTopology>,
+  deviceById: Map<string, ProjectDevice>,
+  requirement: { fromDeviceId: string; fromUnit: number; toDeviceId: string; toUnit: number },
+  service: ProjectConnectionService,
+  modeId: string | undefined,
+  requireConfirmed: boolean,
+): boolean {
+  const key = (deviceId: string, unit: number) => `${deviceId}\u001f${unit}`;
+  const validUnit = (device: ProjectDevice | undefined, unit: number) => Boolean(
+    device && Number.isInteger(unit) && unit >= 1 && unit <= device.quantity,
+  );
+  const start = key(requirement.fromDeviceId, requirement.fromUnit);
+  const target = key(requirement.toDeviceId, requirement.toUnit);
+  const visited = new Set<string>([start]);
+  const pending = [start];
+  while (pending.length) {
+    const current = pending.shift()!;
+    if (current === target) return true;
+    for (const connection of topology.connections) {
+      const from = deviceById.get(connection.fromDeviceId);
+      const to = deviceById.get(connection.toDeviceId);
+      const fromUnit = connection.fromUnit ?? 1;
+      const toUnit = connection.toUnit ?? 1;
+      if (key(connection.fromDeviceId, fromUnit) !== current
+        || !validUnit(from, fromUnit)
+        || !validUnit(to, toUnit)
+        || !connection.services.includes(service)
+        || (modeId && connection.operatingModeIds?.length && !connection.operatingModeIds.includes(modeId))
+        || (requireConfirmed && connection.status !== "confirmed")) continue;
+      const next = key(connection.toDeviceId, toUnit);
+      if (visited.has(next)) continue;
+      visited.add(next);
+      pending.push(next);
+    }
+  }
+  return false;
+}
+
+/**
+ * Every explicitly recorded source-to-destination path must be served by a
+ * directed, unit-specific chain of connections carrying each required service.
+ * Operating modes scope which connections may be used. A path that exists only
+ * through assumed or unknown connections is open, not proven. Wingman never
+ * infers all-to-all routing to fill a missing chain.
+ */
+function validateSignalRequirementPaths(topology: unknown): ExportValidationBlocker[] {
+  const normalized = normaliseProjectTopology(topology);
+  const requirements = normalized.signalRequirements ?? [];
+  if (!requirements.length) return [];
+  const deviceById = new Map(normalized.devices.map((device) => [device.id, device]));
+  const modes = normalized.operatingModes ?? [];
+  const validUnit = (device: ProjectDevice | undefined, unit: number) => Boolean(
+    device && Number.isInteger(unit) && unit >= 1 && unit <= device.quantity,
+  );
+  const unitLabel = (device: ProjectDevice | undefined, fallbackId: string, unit: number) =>
+    `${device?.name ?? fallbackId}${device && device.quantity > 1 ? ` unit ${unit}` : ""}`;
+  const slug = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "-");
   const blockers: ExportValidationBlocker[] = [];
 
-  // Extract exact cable lengths from topology
-  const videoConnections = (topology?.connections ?? []).filter(
-    (c) => !c.services?.some((s) => ["usb-2", "usb-3", "usb-kvm"].includes(s)),
-  );
-  const usbConnections = (topology?.connections ?? []).filter(
-    (c) => c.services?.some((s) => ["usb-2", "usb-3", "usb-kvm"].includes(s)),
-  );
-
-  const maxVideoDistance = videoConnections
-    .filter((c) => c.lengthMetres !== undefined && c.lengthMetres > 0)
-    .reduce((max, c) => Math.max(max, c.lengthMetres as number), 0);
-
-  const maxUsbDistance = usbConnections
-    .filter((c) => c.lengthMetres !== undefined && c.lengthMetres > 0)
-    .reduce((max, c) => Math.max(max, c.lengthMetres as number), 0);
-
-  for (const product of products) {
-    const profile = resolveProductTechnicalData(product.sku);
-    if (!profile) continue;
-
-    const text = [
-      profile.ioSummary.join(" "),
-      profile.video.join(" "),
-      profile.audio.join(" "),
-      profile.network.join(" "),
-      profile.physical.join(" "),
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    // Check HDBaseT reach
-    if (maxVideoDistance > 0) {
-      const hdbtMatch = text.match(/(\d+)\s*m\s*(?:HDBaseT|HDBaseT3|HDBaseT2|over cat)/i);
-      const hdmiMatch = text.match(/HDMI.*?(\d+)\s*m/i);
-      const networkHdMatch = text.match(/NHD.*?(\d+)\s*m/i);
-
-      let maxReach = 0;
-      if (hdbtMatch) maxReach = Math.max(maxReach, parseInt(hdbtMatch[1], 10));
-      if (networkHdMatch) maxReach = Math.max(maxReach, parseInt(networkHdMatch[1], 10));
-
-      // HDMI is typically 5-10m without active cable
-      if (!hdbtMatch && !networkHdMatch && hdmiMatch) {
-        maxReach = Math.max(maxReach, parseInt(hdmiMatch[1], 10));
-      }
-
-      // If product has no stated reach and cable run is > 10m, flag it
-      if (maxReach === 0 && maxVideoDistance > 10) {
-        blockers.push({
-          id: `reach-${product.sku}-unknown`,
-          domain: "reach",
-          severity: "warning",
-          sku: product.sku,
-          message: `${product.sku} has no documented reach for a ${maxVideoDistance}m cable run.`,
-          fix: "Verify the product's maximum cable distance against the datasheet.",
-        });
-      }
-
-      // If product reach is less than cable run, flag it
-      if (maxReach > 0 && maxVideoDistance > maxReach) {
-        blockers.push({
-          id: `reach-${product.sku}-exceeded`,
-          domain: "reach",
-          severity: "blocker",
-          sku: product.sku,
-          message: `${product.sku} supports ${maxReach}m but the topology specifies ${maxVideoDistance}m.`,
-          fix: "Add an extender, use HDBaseT transport, or reduce the cable distance.",
-        });
-      }
+  for (const requirement of requirements) {
+    const from = deviceById.get(requirement.fromDeviceId);
+    const to = deviceById.get(requirement.toDeviceId);
+    const fromLabel = unitLabel(from, requirement.fromDeviceId, requirement.fromUnit);
+    const toLabel = unitLabel(to, requirement.toDeviceId, requirement.toUnit);
+    if (!from || !to || !validUnit(from, requirement.fromUnit) || !validUnit(to, requirement.toUnit)) {
+      blockers.push({
+        id: `signal-path-${slug(requirement.id)}-invalid-unit`,
+        domain: "signal-path",
+        severity: "blocker",
+        message: `Required signal path ${requirement.id} (${fromLabel} → ${toLabel}) refers to equipment or a physical unit that is not in the room inventory.`,
+        fix: "Record the source and destination units in the room equipment and topology, then connect them with directed route segments.",
+      });
+      continue;
     }
-
-    // Check USB reach
-    if (maxUsbDistance > 0 && product.category?.toLowerCase().includes("usb")) {
-      const usbReachMatch = text.match(/USB.*?(\d+)\s*m/i);
-      if (usbReachMatch) {
-        const usbReach = parseInt(usbReachMatch[1], 10);
-        if (maxUsbDistance > usbReach) {
+    if (from.id === to.id && requirement.fromUnit === requirement.toUnit) {
+      blockers.push({
+        id: `signal-path-${slug(requirement.id)}-same-unit`,
+        domain: "signal-path",
+        severity: "blocker",
+        message: `Required signal path ${requirement.id} starts and ends on ${fromLabel}; a source-to-destination path must connect different physical units.`,
+        fix: "Choose a different destination unit for this required path, or remove the requirement if it is not a real route.",
+      });
+      continue;
+    }
+    if (!requirement.services.length) {
+      blockers.push({
+        id: `signal-path-${slug(requirement.id)}-missing-service`,
+        domain: "signal-path",
+        severity: "blocker",
+        message: `Required signal path ${requirement.id} (${fromLabel} → ${toLabel}) does not record which service it must carry.`,
+        fix: "Choose at least one service (video, audio, USB, network or control) for this required path.",
+      });
+      continue;
+    }
+    const requestedModes = requirement.operatingModeIds?.length
+      ? requirement.operatingModeIds
+      : modes.map((mode) => mode.id);
+    const modeOptions: Array<{ id?: string; name: string }> = requestedModes.length
+      ? requestedModes.map((id) => ({ id, name: modes.find((mode) => mode.id === id)?.name ?? id }))
+      : [{ name: "" }];
+    for (const mode of modeOptions) {
+      if (mode.id && !modes.some((entry) => entry.id === mode.id)) {
+        blockers.push({
+          id: `signal-path-${slug(requirement.id)}-${slug(mode.id)}-unknown-mode`,
+          domain: "signal-path",
+          severity: "blocker",
+          message: `Required signal path ${requirement.id} (${fromLabel} → ${toLabel}) names operating mode “${mode.name}”, which is not recorded in this room design.`,
+          fix: "Record the operating mode or correct the required path's mode selection before issuing the design.",
+        });
+        continue;
+      }
+      for (const service of requirement.services) {
+        const modeSuffix = mode.id ? `-${slug(mode.id)}` : "";
+        const serviceSuffix = `-${slug(service)}`;
+        const pathId = `signal-path-${slug(requirement.id)}${modeSuffix}${serviceSuffix}`;
+        const anyPath = findRequirementPath(normalized, deviceById, requirement, service, mode.id, false);
+        if (!anyPath) {
           blockers.push({
-            id: `reach-usb-${product.sku}`,
-            domain: "reach",
+            id: `${pathId}-missing`,
+            domain: "signal-path",
             severity: "blocker",
-            sku: product.sku,
-            message: `${product.sku} USB reach is ${usbReach}m but topology specifies ${maxUsbDistance}m.`,
-            fix: "Add a USB extender or hub, or reduce the USB cable distance.",
+            message: `No recorded directed route carries ${service} from ${fromLabel} to ${toLabel}${mode.name ? ` in ${mode.name}` : ""}.`,
+            fix: `Add or correct the unit-specific route segments carrying ${service} for this path, or change the required signal path. Wingman does not infer all-to-all routing.`,
+          });
+          continue;
+        }
+        const confirmedPath = findRequirementPath(normalized, deviceById, requirement, service, mode.id, true);
+        if (!confirmedPath) {
+          blockers.push({
+            id: `${pathId}-unconfirmed`,
+            domain: "signal-path",
+            severity: "warning",
+            message: `A route carries ${service} from ${fromLabel} to ${toLabel}${mode.name ? ` in ${mode.name}` : ""}, but it relies on a connection that is assumed or unknown rather than confirmed.`,
+            fix: `Confirm every connection on this ${service} route (or record a confirmed alternative path) before treating the design as engineering-ready.`,
           });
         }
       }
     }
   }
-
-  return blockers;
-}
-
-// ─── Power Budget Validation ──────────────────────────────────────────────────
-
-function validatePowerBudget(products: StoredProductSelection[]): ExportValidationBlocker[] {
-  const blockers: ExportValidationBlocker[] = [];
-  const summaries = powerBudgetSummary(products);
-
-  // Check if any products have unknown power
-  const unknownPower = summaries.filter((s) => s.watts === null);
-  if (unknownPower.length > 0) {
-    blockers.push({
-      id: "power-unknown",
-      domain: "power",
-      severity: "warning",
-      message: `${unknownPower.length} product(s) have no documented power consumption: ${unknownPower.map((s) => s.sku).join(", ")}.`,
-      fix: "Verify power requirements against datasheets before quoting.",
-    });
-  }
-
-  // Check PoE/PoH products
-  const poeProducts = summaries.filter((s) =>
-    s.powerLines.some((line) => /poe|poh|power over ethernet|802\.3/i.test(line)),
-  );
-
-  if (poeProducts.length > 0) {
-    const totalPoeWatts = poeProducts
-      .filter((s) => s.totalWatts !== null)
-      .reduce((sum, s) => sum + (s.totalWatts ?? 0), 0);
-
-    if (totalPoeWatts > 0) {
-      blockers.push({
-        id: "power-poe-budget",
-        domain: "power",
-        severity: "warning",
-        message: `${poeProducts.length} product(s) require PoE/PoH with a total budget of approximately ${Math.round(totalPoeWatts)}W. Confirm the PoE switch or injector can supply this.`,
-        fix: "Verify PoE switch power budget covers all PoE-powered devices.",
-      });
-    }
-  }
-
-  // Check total power consumption
-  const knownTotals = summaries.filter((s) => s.totalWatts !== null) as (typeof summaries[0] & { totalWatts: number })[];
-  const totalWatts = knownTotals.reduce((sum, s) => sum + s.totalWatts, 0);
-
-  if (totalWatts > 500) {
-    blockers.push({
-      id: "power-high-total",
-      domain: "power",
-      severity: "warning",
-      message: `Total power consumption is approximately ${Math.round(totalWatts)}W. Confirm the rack power supply and circuit capacity.`,
-      fix: "Verify the rack UPS and circuit can handle the total load.",
-    });
-  }
-
   return blockers;
 }
 
@@ -360,13 +360,8 @@ function validateLifecycle(products: StoredProductSelection[]): ExportValidation
   for (const product of products) {
     const lifecycle = resolveProductLifecycle(product.sku);
     const supersededBy = lifecycle.supersededBy?.trim() || "";
-    const cannotBeQuoted =
-      lifecycle.status === "discontinued" ||
-      lifecycle.status === "do-not-spec" ||
-      lifecycle.adminBlocked ||
-      Boolean(supersededBy);
 
-    if (!cannotBeQuoted) continue;
+    if (!lifecycleCannotBeQuoted(lifecycle)) continue;
 
     blockers.push({
       id: `lifecycle-${product.sku}`,
@@ -601,8 +596,21 @@ export function exportBlockerMessage(blockers: ExportValidationBlocker[]): strin
   return `Proposal export blocked — ${count} issue${count === 1 ? "" : "s"} to resolve first. ${details.join(" ")}`;
 }
 
-// ─── Main Validation Function ─────────────────────────────────────────────────
+function connectionAssuranceBlocker(item: ConnectionAssuranceItem): ExportValidationBlocker {
+  const base = {
+    id: item.id,
+    severity: item.severity,
+    ...(item.sku ? { sku: item.sku } : {}),
+    message: item.message,
+    fix: "Verify the governed port, transport, reach, power and USB path for this connection, then update the product pairing or route.",
+  };
+  if (item.id.includes("-reach-")) return { ...base, domain: "reach" };
+  if (item.domain === "power") return { ...base, domain: "power" };
+  if (item.id.includes("-transport-")) return { ...base, domain: "transport" };
+  return { ...base, domain: "chain" };
+}
 
+// ─── Main Validation Function ─────────────────────────────────────────────────
 export function validateProposalExport({
   products,
   bomRows,
@@ -614,7 +622,8 @@ export function validateProposalExport({
 }: {
   products: StoredProductSelection[];
   bomRows: SalesBomRow[];
-  topology?: { connections: Array<{ lengthMetres?: number; services?: string[] }> };
+  /** The saved room topology; connection and required-path checks normalise it. */
+  topology?: unknown;
   routeReview?: { templateId?: unknown; answers?: Record<string, unknown> };
   discoveryConversation?: DiscoveryConversationItem[];
   /** Saved wall design, when the proposal carries one. */
@@ -638,13 +647,13 @@ export function validateProposalExport({
       id: `room-route-review-${index}`, domain: "discovery", severity: "blocker", message,
       fix: "Open room route review, enter the missing route details and record the verification evidence.",
     })),
-    ...validateReach(products, topology),
-    ...validatePowerBudget(products),
     ...validateChainCompleteness(products, bomRows),
+    ...validateSignalRequirementPaths(topology),
     ...buildNetworkHdChainAssurance({ products, topology, wallRequirements }).map((item): ExportValidationBlocker => ({
       id: item.id, domain: "chain", severity: item.severity === "blocker" ? "blocker" : "warning", message: item.message,
       fix: "Record the endpoint roles and compatible stream path for each NetworkHD family.",
     })),
+    ...buildConnectionAssuranceItems(topology).map(connectionAssuranceBlocker),
     ...validateLifecycle(products),
     ...validateDiscoveryConversation(discoveryConversation),
     ...wallTransportBlockers(wallRequirements),
@@ -655,7 +664,12 @@ export function validateProposalExport({
   const blockers = allBlockers.filter((b) => b.severity === "blocker");
   const warnings = allBlockers.filter((b) => b.severity === "warning");
 
+  // Export only needs the blockers cleared. Engineering readiness also needs
+  // every open/unproven check resolved; an allowed export can still carry a
+  // warning that holds the design short of issue-ready evidence.
   const allowed = blockers.length === 0;
+  const openChecks = warnings;
+  const engineeringReady = allowed && openChecks.length === 0;
 
   const parts: string[] = [];
   if (blockers.length) parts.push(`${blockers.length} blocker(s)`);
@@ -664,8 +678,10 @@ export function validateProposalExport({
 
   return {
     allowed,
+    engineeringReady,
     blockers,
     warnings,
+    openChecks,
     summary,
   };
 }

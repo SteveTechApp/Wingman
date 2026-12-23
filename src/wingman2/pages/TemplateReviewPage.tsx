@@ -1,7 +1,7 @@
 import { TemplateProposalPanel } from "../components/TemplateProposalPanel";
 import { ProjectScopeSchedule } from "../components/ProjectScopeSchedule";
 import { completeProjectServiceRows, PROJECT_SCOPE_SECTIONS, projectScopeSection, type ProjectScopeSectionId } from "../lib/projectScope";
-import { lazy, Suspense, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowUpRight, Check, CheckCircle2, Download,
@@ -10,12 +10,7 @@ import {
 } from "lucide-react";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { PageHero } from "../components/PageHero";
-// The static reference diagrams are small, but keep them behind the lazy route
-// chunk so the template page itself never pays for them.
-const ExcalidrawBlockSchematic = lazy(() =>
-  import("../components/ExcalidrawBlockSchematic"),
-);
-import { TemplateSchematic } from "../components/TemplateSchematic";
+const TemplateRoomModel = lazy(() => import("./template/TemplateRoomModel"));
 import { TemplateLineageNote } from "../components/TemplateLineageNote";
 import { OpenTemplateLink } from "../components/OpenTemplateLink";
 import { TemplateRoomBrief, TemplateDesignReview } from "../components/TemplateRoomBrief";
@@ -30,6 +25,7 @@ import { applyHdbtReceiver } from "../lib/hdbtDisplayReceiver";
 import { templateDependencyPrompts } from "../lib/dependencyScope";
 import { templateRowWrites } from "./template/templateRowWrites";
 import { TEMPLATE_PRE_ISSUE_STAGE_PARAM } from "../lib/templatePreIssuePass";
+import { templateDesignStepFromSearch, templateDesignStepSearch, type TemplateDesignStep } from "../lib/templateDesignStep";
 import type { ProductSearchResult } from "../lib/productSearch";
 import { classifyProduct, checkRoleCompatibility } from "../lib/roleCompatibility";
 import { getTemplateApplicationProfile } from "../lib/templateApplicationProfiles";
@@ -37,20 +33,7 @@ import { templateImageFor } from "../lib/templateImages";
 import { useTemplateHandoff } from "./template/useTemplateHandoff";
 import { useProductPageDetails } from "./template/useProductPageDetails";
 import { useTemplateProposal } from "./template/useTemplateProposal";
-const tabs = ["Room design", "Drawings", "Proposal"] as const;
-type Tab = (typeof tabs)[number];
-const tabId = (tab: Tab) => tab.toLowerCase().replaceAll(" ", "-");
-const drawingViews = [
-  { id: "native", label: "System schematic" },
-  { id: "generated", label: "Equipment block diagram" },
-  { id: "excalidraw", label: "Reference diagram" },
-] as const;
-function normalizeProductIdentity(row: TemplateBomRow): TemplateBomRow {
-  if (!row.manufacturer?.trim()) return row;
-  const manufacturer = canonicalManufacturerName(row.manufacturer);
-  if (isWyreStormManufacturer(manufacturer)) return { ...row, manufacturer, productRelationship: undefined };
-  return { ...row, manufacturer, owner: row.owner === "wyrestorm" ? "integrator" : row.owner, productRelationship: row.productRelationship || "complementary" };
-}
+import { TemplateStepActions, drawingViews, normalizeProductIdentity, tabId, tabs, templateTabSearch, type Tab } from "./template/templateReviewChrome";
 
 export function TemplateReviewPage() {
   const { templateId } = useParams();
@@ -61,7 +44,12 @@ export function TemplateReviewPage() {
   const selectedTemplate = useMemo(() => availableTemplates.find((template) => template.id === templateId), [availableTemplates, templateId]);
   const [briefEdits, setBriefEdits] = useState<Partial<RoomTemplate>>({});
   const editedTemplate = useMemo(() => selectedTemplate ? { ...selectedTemplate, ...briefEdits } : undefined, [selectedTemplate, briefEdits]);
-  const [designStep, setDesignStep] = useState<"brief" | "schedule" | "review">("brief");
+  const [designStep, setDesignStep] = useState<TemplateDesignStep>(
+    () => templateDesignStepFromSearch(searchParams) ?? "brief",
+  );
+  // The mount effect reads the step the address names without resetting the
+  // brief and row edits whenever the address changes.
+  const addressDesignStep = useRef<TemplateDesignStep | null>(templateDesignStepFromSearch(searchParams));
   const [scopeSection, setScopeSection] = useState<ProjectScopeSectionId>("inputs");
   const [selectedRows, setSelectedRows] = useState<TemplateBomRow[]>(() => selectedTemplate ? completeProjectServiceRows(selectedTemplate.bom, selectedTemplate.id).map(normalizeProductIdentity) : []);
   // A surveyed run chooses the display receiver, so the schedule, the drawings,
@@ -73,17 +61,16 @@ export function TemplateReviewPage() {
   const [activeTab, setActiveTab] = useState<Tab>(() =>
     searchParams.get(TEMPLATE_PRE_ISSUE_STAGE_PARAM) ? "Proposal" : "Room design",
   );
-  /**
-   * Leaving the Proposal tab drops the stage from the address: an address that
-   * names a stage nobody can see is one a reload would jump back to.
-   */
+  // Leaving a tab drops its address-only stage so a reload cannot jump back.
   function chooseTab(tab: Tab) {
     setActiveTab(tab);
-    if (tab !== "Proposal" && searchParams.has(TEMPLATE_PRE_ISSUE_STAGE_PARAM)) {
-      const next = new URLSearchParams(searchParams);
-      next.delete(TEMPLATE_PRE_ISSUE_STAGE_PARAM);
-      setSearchParams(next, { replace: true });
-    }
+    if (tab !== "Room design") setDesignStep("brief");
+    const next = templateTabSearch(searchParams, tab, TEMPLATE_PRE_ISSUE_STAGE_PARAM);
+    if (next) setSearchParams(next, { replace: true });
+  }
+  function chooseDesignStep(step: TemplateDesignStep) {
+    setDesignStep(step);
+    setSearchParams(templateDesignStepSearch(searchParams, step), { replace: true });
   }
   const [dirty, setDirty] = useState(false);
   const [savedProjectPath, setSavedProjectPath] = useState("");
@@ -93,6 +80,7 @@ export function TemplateReviewPage() {
   const [connectivityView, setConnectivityView] = useState<(typeof drawingViews)[number]["id"]>("native");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const workspaceNavigation = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
   // The template the page was showing: a shared stage link sets the tab on the
   // first render, and only a move to another template may reset it.
   const mountedTemplateId = useRef<string | null>(null);
@@ -104,8 +92,25 @@ export function TemplateReviewPage() {
   }, [activeTab, designStep]);
 
   useEffect(() => {
+    addressDesignStep.current = templateDesignStepFromSearch(searchParams);
+  }, [searchParams]);
+
+  // The panel is the detail page's only scroll container, so a new tab, step
+  // or section must start at its top instead of the previous reading's offset.
+  useLayoutEffect(() => {
+    if (panelRef.current) {
+      panelRef.current.scrollTop = 0;
+      panelRef.current.scrollLeft = 0;
+    }
+  }, [activeTab, designStep, selectedTemplate?.id, scopeSection, connectivityView, savedProjectPath, savedTemplate]);
+
+  useEffect(() => {
     if (selectedTemplate) {
-      setBriefEdits({}); setDesignStep("brief"); setScopeSection("inputs");
+      setBriefEdits({});
+      // The address can name the room-design step: Simplified Discovery's
+      // "Use this template" opens the equipment schedule, not the brief.
+      setDesignStep(addressDesignStep.current ?? "brief");
+      setScopeSection("inputs");
       setSelectedRows(completeProjectServiceRows(selectedTemplate.bom, selectedTemplate.id).map(normalizeProductIdentity)); setDirty(false);
       // The address decides the tab on the first render; only a move to another
       // template resets it here, so a shared stage link is not overwritten by
@@ -204,12 +209,7 @@ export function TemplateReviewPage() {
     event.preventDefault(); chooseTab(tabs[next]); tabRefs.current[next]?.focus();
   }
 
-  const stepActions = <div className="wm-review-step-actions">
-    {designStep !== "brief" && <button type="button" onClick={() => setDesignStep(designStep === "review" ? "schedule" : "brief")}>Previous step</button>}
-    <button type="button" onClick={() => { if (designStep === "review") chooseTab("Proposal"); else setDesignStep(designStep === "brief" ? "schedule" : "review"); }}>
-      {designStep === "brief" ? "Review equipment and services" : designStep === "schedule" ? "Review assumptions and checks" : "Preview proposal"}
-    </button>
-  </div>;
+  const stepActions = <TemplateStepActions designStep={designStep} onChooseTab={chooseTab} onChooseStep={chooseDesignStep} />;
 
   return (
     <div className="wm-template-workspace wm-room-design-page pb-10" data-wingman-template-detail-page="true"
@@ -251,7 +251,7 @@ export function TemplateReviewPage() {
         </div>
         {activeTab === "Room design" && <div className="wm-template-context-actions">
           <label className="wm-review-step">Room design step
-            <select value={designStep} onChange={event => setDesignStep(event.target.value as typeof designStep)}>
+            <select value={designStep} onChange={event => chooseDesignStep(event.target.value as TemplateDesignStep)}>
               <option value="brief">1. Room brief</option><option value="schedule">2. Equipment and services</option><option value="review">3. Review and confirmations</option>
             </select>
           </label>
@@ -259,7 +259,8 @@ export function TemplateReviewPage() {
           <button className="wm-button wm-template-reset" type="button" onClick={resetEquipment}><RotateCcw /> Reset room edits</button>
         </div>}
       </div>
-      <main id={`template-panel-${tabId(activeTab)}`} role="tabpanel" aria-labelledby={`template-tab-${tabId(activeTab)}`} tabIndex={0}>
+
+      <main ref={panelRef} id={`template-panel-${tabId(activeTab)}`} role="tabpanel" aria-labelledby={`template-tab-${tabId(activeTab)}`} tabIndex={0}>
         {activeTab === "Drawings" ? (
           <div className="wm-template-connectivity">
             <div className="wm-template-drawing-bar">
@@ -267,18 +268,16 @@ export function TemplateReviewPage() {
                 {drawingViews.map(view => <button key={view.id} className="wm-button" type="button" aria-pressed={connectivityView === view.id}
                   onClick={() => setConnectivityView(view.id)}>{view.label}</button>)}
               </div>
-              <button className="wm-button wm-button-secondary" type="button" onClick={proposal.createProposalVisual}><ArrowUpRight /> Save &amp; open Proposal Visuals</button>
+              {connectivityView === "native" && <button className="wm-button wm-button-secondary" type="button" onClick={proposal.createProposalVisual}><ArrowUpRight /> Save &amp; open Proposal Visuals</button>}
             </div>
-            {connectivityView === "excalidraw" ? (
-              <Suspense fallback={<div className="wm-excalidraw-empty"><p>Loading block schematic…</p></div>}>
-                <ExcalidrawBlockSchematic />
+            {connectivityView === "room" ? (
+              <Suspense fallback={<p role="status">Loading 3D room model…</p>}>
+                <TemplateRoomModel template={template} rows={displayRows} />
               </Suspense>
-            ) : connectivityView === "native" ? (
-              <NativeTemplateSchematic template={template} rows={displayRows}
-                onEditEquipment={() => { setDesignStep("schedule"); chooseTab("Room design"); tabRefs.current[0]?.focus(); }}
-                onReviewConnections={openFullRoomBuilder} />
             ) : (
-              <TemplateSchematic template={template} rows={displayRows} />
+              <NativeTemplateSchematic template={template} rows={displayRows}
+                onEditEquipment={() => { chooseTab("Room design"); chooseDesignStep("schedule"); tabRefs.current[0]?.focus(); }}
+                onReviewConnections={openFullRoomBuilder} />
             )}
           </div>
         ) : null}

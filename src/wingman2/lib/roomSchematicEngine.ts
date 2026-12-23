@@ -5,9 +5,8 @@
 //   2. a cable/connectivity schedule (what connects to what, and what to validate)
 //
 // It is deliberately independent of React and of the exact RoomTemplate/TemplateBomRow
-// shape so it can be reused both by the in-app Template Review schematic
-// (components/TemplateSchematic.tsx) and by the static, exported proposal document
-// (lib/proposalExport.ts), which only has plain BOM rows (SalesBomRow) to work with.
+// shape so the exported proposal document (lib/proposalExport.ts) can use plain
+// BOM rows (SalesBomRow).
 
 export type SchematicSourceRow = {
   sku: string;

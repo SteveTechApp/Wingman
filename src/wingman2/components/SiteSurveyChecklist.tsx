@@ -52,7 +52,6 @@ import {
   startSurveySync,
   stopSurveySync,
   onSyncStatusChange,
-  getSurveyConflict,
   resolveSurveyConflict,
   type SurveySyncStatus,
 } from "../lib/siteSurveySync";
@@ -91,13 +90,22 @@ export function SiteSurveyChecklist({ project, productSelections }: SiteSurveyCh
   );
 
   const progress = useMemo(
-    () => getSurveyProgress(project.id, installItemIds),
+    () => {
+      // These values tick the memo after localStorage edits refresh the checklist.
+      void edits;
+      void installChecked;
+      return getSurveyProgress(project.id, installItemIds);
+    },
     [project.id, edits, installChecked, installItemIds],
   );
 
   // Comparison mode data
   const comparisons = useMemo(
-    () => buildCableComparisons(project.id, checklist.cables),
+    () => {
+      // edits ticks the memo after localStorage edits refresh the comparison.
+      void edits;
+      return buildCableComparisons(project.id, checklist.cables);
+    },
     [project.id, checklist.cables, edits],
   );
   const comparisonSummary = useMemo(
@@ -500,7 +508,6 @@ export function SiteSurveyChecklist({ project, productSelections }: SiteSurveyCh
             <LocationCard
               key={loc.id}
               location={loc}
-              projectId={project.id}
               expanded={expandedLocations.has(loc.id)}
               onToggle={() => toggleLocation(loc.id)}
               edits={edits}
@@ -540,7 +547,6 @@ export function SiteSurveyChecklist({ project, productSelections }: SiteSurveyCh
           cables={checklist.cables}
           comparisons={comparisons}
           summary={comparisonSummary}
-          projectId={project.id}
           edits={edits}
           onLengthChange={handleCableLengthChange}
           onConfirmedChange={handleCableConfirmedChange}
@@ -564,7 +570,6 @@ export function SiteSurveyChecklist({ project, productSelections }: SiteSurveyCh
                   key={cable.id}
                   cable={cable}
                   index={i + 1}
-                  projectId={project.id}
                   edits={edits}
                   onLengthChange={handleCableLengthChange}
                   onConfirmedChange={handleCableConfirmedChange}
@@ -629,7 +634,6 @@ export function SiteSurveyChecklist({ project, productSelections }: SiteSurveyCh
 
 function LocationCard({
   location,
-  projectId,
   expanded,
   onToggle,
   edits,
@@ -637,7 +641,6 @@ function LocationCard({
   onLocationNotes,
 }: {
   location: SurveyLocation;
-  projectId: string;
   expanded: boolean;
   onToggle: () => void;
   edits: SurveyProjectEdits;
@@ -740,7 +743,6 @@ function LocationCard({
 function CableRow({
   cable,
   index,
-  projectId,
   edits,
   onLengthChange,
   onConfirmedChange,
@@ -748,7 +750,6 @@ function CableRow({
 }: {
   cable: SurveyCable;
   index: number;
-  projectId: string;
   edits: SurveyProjectEdits;
   onLengthChange: (cableId: string, value: string) => void;
   onConfirmedChange: (cableId: string, checked: boolean) => void;
@@ -835,7 +836,6 @@ function ComparisonView({
   cables,
   comparisons,
   summary,
-  projectId,
   edits,
   onLengthChange,
   onConfirmedChange,
@@ -843,7 +843,6 @@ function ComparisonView({
   cables: SurveyCable[];
   comparisons: CableComparison[];
   summary: ComparisonSummary;
-  projectId: string;
   edits: SurveyProjectEdits;
   onLengthChange: (cableId: string, value: string) => void;
   onConfirmedChange: (cableId: string, checked: boolean) => void;

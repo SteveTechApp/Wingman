@@ -41,7 +41,7 @@ test.describe("Template BOM verification", () => {
     await navigateAndClear(page);
 
     // Click first template
-    const firstCard = page.locator("button.wm-library-tile").first();
+    const firstCard = page.locator("button.wm-template-library-card__open").first();
     if ((await firstCard.count()) === 0) {
       test.skip(true, "No templates loaded");
       return;
@@ -49,12 +49,10 @@ test.describe("Template BOM verification", () => {
     await firstCard.click();
     await page.waitForTimeout(2000);
 
-    // Click Equipment tab
-    const equipmentTab = page.locator('[role=tab]').getByText('Equipment', { exact: true });
-    if ((await equipmentTab.count()) > 0) {
-      await equipmentTab.click();
-      await page.waitForTimeout(1000);
-    }
+    // Switch to Equipment and services step
+    await page.getByLabel("Room design step").selectOption({ label: "2. Equipment and services" });
+    await expect(page.getByLabel("Room design step")).toHaveValue("schedule");
+    await page.waitForTimeout(1000);
 
     const bodyText = await page.locator("body").innerText().catch(() => "");
     expect(bodyText.length).toBeGreaterThan(50);
@@ -69,7 +67,7 @@ test.describe("Template BOM verification", () => {
   test("template overview shows customer narrative", async ({ page }) => {
     await navigateAndClear(page);
 
-    const firstCard = page.locator("button.wm-library-tile").first();
+    const firstCard = page.locator("button.wm-template-library-card__open").first();
     if ((await firstCard.count()) === 0) {
       test.skip(true, "No templates loaded");
       return;
@@ -86,7 +84,7 @@ test.describe("Template BOM verification", () => {
   test("navigates back to templates list from detail", async ({ page }) => {
     await navigateAndClear(page);
 
-    const firstCard = page.locator("button.wm-library-tile").first();
+    const firstCard = page.locator("button.wm-template-library-card__open").first();
     if ((await firstCard.count()) === 0) {
       test.skip(true, "No templates loaded");
       return;
@@ -108,7 +106,7 @@ test.describe("Template BOM verification", () => {
   test("has validation items visible on template", async ({ page }) => {
     await navigateAndClear(page);
 
-    const firstCard = page.locator("button.wm-library-tile").first();
+    const firstCard = page.locator("button.wm-template-library-card__open").first();
     if ((await firstCard.count()) === 0) {
       test.skip(true, "No templates loaded");
       return;

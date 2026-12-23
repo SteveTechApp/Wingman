@@ -1,4 +1,5 @@
 import { recommendPresentationSystem } from "./productFinder/productFinderPresentation";
+import { buildFinderLeadGuidance } from "./productFinder/productFinderLeadGuidance";
 import { extenderQualificationQuestions, isExtenderQualification } from "../lib/avExtenderModes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleHelp } from "lucide-react";
@@ -216,6 +217,9 @@ export function ProductFinderPage() {
       }),
     ];
   }), ...splitterRequirements, ...groupRequirements];
+  const { leadGuidance, systemGuidance, leadExplanation } = buildFinderLeadGuidance({
+    lead, next: ranked[1], system, needLabel, workflowQuestions, workflowAnswers, workflowSummary, splitterRequirements, groupRequirements, connectionLabels,
+  });
 
   function startAgain() {
     setNarrowHistory([]);
@@ -286,7 +290,7 @@ export function ProductFinderPage() {
     <main className="wm-ui-page wingman-page-host wm-catalog-page" data-wingman-page="product-finder">
       <ProductWorkspaceHeader
         title="Find a product for a job"
-        description="Tell Wingman what the customer needs. It will ask a few questions and show products that fit."
+        description="Choose what the product must do, then answer a few questions about the job. Wingman shows WyreStorm products that fit."
         actions={<Link className="wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.discovery.path}?expert=1`}>Open Expert view <ArrowRight size={16} /></Link>}
       />
       <ProductWorkspaceNav />
@@ -378,6 +382,9 @@ export function ProductFinderPage() {
             lead={lead}
             ranked={ranked}
             system={system}
+            solution={leadGuidance}
+            systemGuidance={systemGuidance}
+            leadExplanation={leadExplanation}
             need={need}
             leadSummary={leadSummary}
             groupRequirements={groupRequirements}

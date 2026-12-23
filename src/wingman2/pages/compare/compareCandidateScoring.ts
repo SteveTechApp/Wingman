@@ -1,4 +1,5 @@
 import type { ScoredCandidate, Verdict, WyreStormProduct } from "../../features/compare";
+import { buildRaiseVerdict } from "../../lib/compareVerdictGuidance";
 import { uniqueSkuOptions } from "./textTokens";
 import { compareSkuKey } from "./compareProductTaxonomy";
 import {
@@ -37,6 +38,18 @@ import type { CompetitorProfile } from "./compareTypes";
  * match for the same reason.
  */
 
+const LEGACY_GOOD_MATCH_SCORE = 72;
+const LEGACY_PARTIAL_MATCH_SCORE = 42;
+
+/** Legacy keyword-score verdict, used only to shape pre-classification candidates. */
+export function legacyVerdictForScore(score: number): Verdict {
+  return score >= LEGACY_GOOD_MATCH_SCORE
+    ? "GOOD MATCH"
+    : score >= LEGACY_PARTIAL_MATCH_SCORE
+      ? "PARTIAL MATCH"
+      : "NO MATCH";
+}
+
 export function applyCompareEquivalenceGuards(candidate: ScoredCandidate, profile?: CompetitorProfile): ScoredCandidate {
   if (!profile) return candidate;
 
@@ -46,10 +59,16 @@ export function applyCompareEquivalenceGuards(candidate: ScoredCandidate, profil
     || /^MX|^SW/.test(candidate.product.sku);
 
   if (isHdbasetExtenderProfile && changesArchitecture) {
+    const architectureGap = "The competitor product is a point-to-point HDBaseT extender kit. This WyreStorm product changes the system architecture because it adds presentation switching rather than simply replacing the extender path.";
     return {
       ...candidate,
       score: Math.min(candidate.score, 54),
       verdict: "ARCHITECTURE ALTERNATIVE",
+      raiseVerdict: uniqueSkuOptions([
+        ...(candidate.raiseVerdict ?? []),
+        "Agree the architecture change from a point-to-point extender to a switching-led room design.",
+        "Resolve or explain this difference: " + architectureGap,
+      ]).slice(0, 4),
       matched: uniqueSkuOptions([
         ...candidate.matched,
         "ARCHITECTURE ALTERNATIVE: this WyreStorm option changes the room design rather than replacing the point-to-point HDBaseT extender path.",
@@ -459,13 +478,25 @@ export function scoreProduct(profile: CompetitorProfile, product: WyreStormProdu
   }
 
   const boundedScore = competitorClassUnknown ? Math.min(38, Math.max(0, score)) : Math.max(0, Math.min(100, score));
-  const verdict: Verdict = boundedScore >= 72 ? "GOOD MATCH" : boundedScore >= 42 ? "PARTIAL MATCH" : "NO MATCH";
+  const verdict: Verdict = legacyVerdictForScore(boundedScore);
   const requiredDependencies = candidateRequiredDependencies(product, profile);
+  const raiseVerdict = buildRaiseVerdict({
+    outcome: verdict === "GOOD MATCH" ? "GOOD MATCH" : blockers.length > 0 ? "NO MATCH" : "VERIFY",
+    blockers,
+    gaps,
+    verify: [...checks, ...unknowns],
+    requirements: [],
+    confidence: boundedScore,
+    competitorTrusted: true,
+    competitorFamilyRuleComplete: false,
+    usableWyrestorm: true,
+  });
 
   const candidate = applyCompareEquivalenceGuards({
     product,
     score: boundedScore,
     verdict,
+    raiseVerdict,
     matched: uniqueSkuOptions(matched),
     checks: uniqueSkuOptions(checks),
     gaps: uniqueSkuOptions(gaps),

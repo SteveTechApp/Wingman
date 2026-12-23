@@ -54,14 +54,14 @@ export function DiscoveryGuidedNavigation({
                 {safeIndex > 0 && (
                   <button type="button" onClick={goBack} className="wm-guided-chip">
                     <ChevronLeft />
-                    Previous question
+                    Back
                   </button>
                 )}
                 <button type="button" onClick={skipQuestion} className="wm-guided-chip">
-                  Skip for now
+                  Skip this question
                 </button>
                 <button type="button" onClick={exitInterview} className="wm-guided-chip">
-                  Exit to standard questions
+                  Back to room questions
                 </button>
               </div>
               <button

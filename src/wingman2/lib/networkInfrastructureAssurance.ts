@@ -1,6 +1,7 @@
 import type { StoredProductSelection } from "../data/projectStore";
 import type { DesignAssuranceItem } from "./productAssurance";
 import { normaliseProjectTopology } from "./projectTopology";
+import { isAvoipNetworkSwitchSku, planAvoipSwitches } from "./avoipSwitchSizing";
 
 export type NetworkInfrastructureAssuranceInput = {
   products: StoredProductSelection[];
@@ -8,6 +9,9 @@ export type NetworkInfrastructureAssuranceInput = {
   topology?: unknown;
   /** Requirement text used to detect network language (managed switch, VLAN, 10G). */
   requirementText?: string;
+  /** Discovery source/display counts used when only a switch is selected. */
+  sourceCount?: number | null;
+  displayCount?: number | null;
 };
 
 function text(value: unknown): string {
@@ -52,8 +56,13 @@ export function buildNetworkInfrastructureAssurance(input: NetworkInfrastructure
     }
   }
 
-  if (!families.size) {
-    // No AV-over-IP endpoints selected - nothing to check at the network layer.
+  const switchPlan = planAvoipSwitches({
+    products: input.products,
+    sourceCount: input.sourceCount,
+    displayCount: input.displayCount,
+  });
+  if (!families.size && !switchPlan) {
+    // No AV-over-IP endpoints or sized switch plan - nothing to check at the network layer.
     const topology = normaliseProjectTopology(input.topology);
     const hasAvoipTransport = topology.connections.some(
       (connection) => connection.transport === "ip-av-vlan" || connection.transport === "shared-ip-network",
@@ -62,23 +71,38 @@ export function buildNetworkInfrastructureAssurance(input: NetworkInfrastructure
   }
 
   const requirementText = (input.requirementText ?? "").toLowerCase();
-  const networkProven = /\bmanaged\s*switch\b|managed network|av vlan|10g|10gb|10gbe|igmp|multicast|dedicated av network/.test(requirementText);
+  const hasSelectedAvoipSwitch = input.products.some((product) => isAvoipNetworkSwitchSku(text(product.sku)));
+  const networkProven = /\bmanaged\s*switch\b|managed network|av vlan|10g|10gb|10gbe|igmp|multicast|dedicated av network/.test(requirementText)
+    || Boolean(switchPlan?.hasSelectedSwitch)
+    || hasSelectedAvoipSwitch;
   const topology = normaliseProjectTopology(input.topology);
   const topologyNetworkProven = topology.connections.some(
     (connection) => connection.transport === "ip-av-vlan" && Boolean(connection.networkSegmentId),
   );
 
-  if (!networkProven && !topologyNetworkProven) {
+  if (switchPlan?.hasSelectedSwitch && !switchPlan.selectedSwitchCoversPlan && switchPlan.recommendations.length) {
+    items.push({
+      id: "network-avoip-switch-capacity",
+      severity: "blocker",
+      domain: "network",
+      message: `AV-over-IP switch plan: ${switchPlan.summary} ${switchPlan.uplinkGuidance}`,
+    });
+  } else if (!networkProven && !topologyNetworkProven) {
+    const planDetail = switchPlan && switchPlan.recommendations.length
+      ? ` ${switchPlan.summary} ${switchPlan.uplinkGuidance}`
+      : "";
     items.push({
       id: "network-igmp-switch-unproven",
       severity: "blocker",
       domain: "network",
-      message: "This design includes AV-over-IP endpoints, but the network infrastructure is not proven. Confirm a managed switch with IGMP snooping, a dedicated AV VLAN (or governed multicast policy), and sufficient bandwidth before quoting.",
+      message: `This design includes AV-over-IP endpoints, but the network infrastructure is not proven. Wingman recommends a managed switch with IGMP snooping and a dedicated AV VLAN.${planDetail}`,
     });
   }
 
   const uses600 = families.has("600");
-  const tenGigProven = /10g|10gb|10gbe|10 gig/.test(requirementText) || topologyNetworkProven;
+  const tenGigProven = /10g|10gb|10gbe|10 gig/.test(requirementText)
+    || topologyNetworkProven
+    || Boolean(switchPlan?.selectedTenGigSwitch);
   if (uses600 && !tenGigProven) {
     items.push({
       id: "network-nhd600-ten-gig",
@@ -91,12 +115,13 @@ export function buildNetworkInfrastructureAssurance(input: NetworkInfrastructure
   // Bandwidth sanity: a 1GbE backbone carries a handful of 4K streams; the
   // exact per-stream figure depends on codec, so this stays a warning that
   // forces the switch-capacity conversation rather than a hard number.
-  if (endpointCount > 8 && !tenGigProven) {
+  const plannedEndpointCount = Math.max(endpointCount, switchPlan?.endpointCount ?? 0);
+  if (plannedEndpointCount > 8 && !tenGigProven) {
     items.push({
       id: "network-bandwidth-endpoint-count",
       severity: "warning",
       domain: "network",
-      message: `${endpointCount} AV-over-IP endpoints are selected. Validate the switch backplane and uplink capacity against the per-stream bandwidth for the chosen codec before quoting.`,
+      message: `${plannedEndpointCount} AV-over-IP endpoints are selected. Validate the switch backplane and uplink capacity against the per-stream bandwidth for the chosen codec before quoting.`,
     });
   }
 

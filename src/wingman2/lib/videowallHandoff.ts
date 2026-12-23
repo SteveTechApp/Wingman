@@ -207,7 +207,7 @@ export function discoveryVideoWallHandoff(answers: AnswerMap, projectName?: stri
   const rows = answerNumber(answers, "video-wall-rows", "wall-rows") ?? answerArray?.rows ?? explicitArray?.rows;
   const arrayKnown = columns !== undefined && rows !== undefined;
   const pixelCanvas = pixelCanvasFromNotes(dimensionNotes);
-  const lcdPanelSize = dimensionNotes.join(" ").match(/\b(\d{2,3}(?:\.\d+)?)\s*(?:in(?:ch(?:es)?)?\b|\")/i);
+  const lcdPanelSize = dimensionNotes.join(" ").match(/\b(\d{2,3}(?:\.\d+)?)\s*(?:in(?:ch(?:es)?)?\b|")/i);
   const pitch = dimensionNotes.join(" ").match(/\b(\d+(?:\.\d+)?)\s*mm\s*(?:pixel\s*)?pitch\b/i);
   const application: WallApplication = led ? "led" : projection ? "projection" : independent ? "lcd-direct" : "lcd-loop";
   const behaviourLabel = independent ? "independent tiles"

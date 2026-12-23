@@ -47,21 +47,7 @@ const MIRRORED_TREES: ReadonlyArray<readonly [tree: string, mirror: string]> = [
   ["server/migrations/", "supabase/migrations/"],
 ];
 
-/**
- * The compare and recommendations empty states render identically, so Playwright's
- * two baselines hold the same pixels. `e2e/visual-regression.spec.ts` names both
- * files, so neither can be dropped; the entry fails on the day they differ, which is
- * the day one of those pages changed.
- */
-const REVIEWED_COPIES: ReadonlyArray<{ files: string[]; because: string }> = [
-  {
-    files: [
-      "e2e/__screenshots__/visual-regression.spec.ts/compare-empty.png",
-      "e2e/__screenshots__/visual-regression.spec.ts/recommendations-empty.png",
-    ],
-    because: "both are the empty-state baseline, and the two empty states are one rendering",
-  },
-];
+const REVIEWED_COPIES: ReadonlyArray<{ files: string[]; because: string }> = [];
 
 const ROOT = process.cwd();
 

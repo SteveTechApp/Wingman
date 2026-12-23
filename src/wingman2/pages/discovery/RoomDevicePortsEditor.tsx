@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import type { ChangeEvent } from "react";
 import {
   PROJECT_CONNECTION_SERVICE_OPTIONS,
   type ProjectConnectionService,

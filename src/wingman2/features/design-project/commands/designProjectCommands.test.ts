@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { governedProductDataVersion } from "../../../lib/resultRevisionLock";
 import type { ProjectStoreSnapshot, StoredProject } from "../../projects/model/projectTypes";
 import { createProjectLifecycleCommands } from "../../projects/commands/projectLifecycle";
 import { createDesignProjectCommands } from "./designProjectCommands";
@@ -24,12 +25,48 @@ describe("Design Project commands", () => {
     expect(snapshot.projects[0].designProject?.contentHash).toBe(graph?.contentHash);
   });
 
+  it("keeps a readiness lock stale when refresh runs after the brief changed", () => {
+    const brief = { savedAt: now, roomModel: { sources: "2" } };
+    const readinessRevision = { briefRevision: "br1-old", productDataVersion: governedProductDataVersion() };
+    const project: StoredProject = {
+      id: "p4",
+      name: "Changed inputs",
+      owner: "Sales",
+      stage: "Proposal Builder",
+      status: "alternative",
+      updated: now,
+      createdAt: now,
+      updatedAt: now,
+      resumeTo: "/wingman/proposal",
+      discoveryBrief: brief,
+      proposal: {
+        title: "Room",
+        summary: "Draft",
+        sections: [],
+        products: [],
+        assumptions: [],
+        updatedAt: now,
+        readinessScore: 92,
+        readinessRevision,
+        stale: true,
+        staleKinds: ["brief"],
+        staleReasons: ["Discovery brief changed since this result was saved."],
+      },
+    };
+    let snapshot: ProjectStoreSnapshot = { projects: [project], proposalDrafts: [], activeProjectId: project.id };
+    const context = { read: () => snapshot, write: (next: ProjectStoreSnapshot) => { snapshot = next; }, now: () => now, createId: (prefix: string) => `${prefix}-1`, createAuditId: () => "audit-1" };
+    createDesignProjectCommands(context, createProjectLifecycleCommands(context)).refreshDesignProject(project.id);
+    expect(snapshot.projects[0].proposal?.readinessRevision).toEqual(readinessRevision);
+    expect(snapshot.projects[0].proposal?.stale).toBe(true);
+    expect(snapshot.projects[0].proposal?.staleKinds).toEqual(["brief"]);
+  });
+
   it("recalls a pending submission when its compiled revision changes", () => {
     const project: StoredProject = { id: "p3", name: "Changed Room", owner: "Sales", stage: "Proposal Builder", status: "alternative", updated: now, createdAt: now, updatedAt: now, resumeTo: "/wingman/proposal", proposal: { title: "Room", summary: "Draft", sections: [], products: [], assumptions: [], updatedAt: now, approvalStatus: "pending", submittedBy: "Ada", submittedAt: now, submittedRevisionHash: "old-hash" } };
     let snapshot: ProjectStoreSnapshot = { projects: [project], proposalDrafts: [], activeProjectId: project.id };
     const context = { read: () => snapshot, write: (next: ProjectStoreSnapshot) => { snapshot = next; }, now: () => now, createId: (prefix: string) => `${prefix}-1` };
     createDesignProjectCommands(context, createProjectLifecycleCommands(context)).refreshDesignProject(project.id);
-    expect(snapshot.projects[0].proposal).toMatchObject({ approvalStatus: "draft", approvalComments: "Submission recalled because the design changed." });
+    expect(snapshot.projects[0].proposal).toMatchObject({ approvalStatus: "draft", approvalComments: "Submission recalled because the design (or its brief / product data) changed." });
     expect(snapshot.projects[0].proposal?.submittedRevisionHash).toBeUndefined();
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createBlankProjectTopology } from "./projectTopology";
 import {
   buildDesignAssuranceLedger,
   getProductAssurance,
@@ -52,14 +53,32 @@ describe("product assurance", () => {
     expect(ledger.blockers.some((item) => item.id === "audio-path-unproven")).toBe(false);
   });
 
-  it("still blocks an unproven positive USB peripheral requirement", () => {
-    const ledger = buildDesignAssuranceLedger({
+  it("checks a USB requirement on the route that carries it instead of the whole BOM", () => {
+    const textOnly = buildDesignAssuranceLedger({
       products: [{ sku: "EX-70-H2" }],
       discoveryPercent: 100,
       requirementText: "A USB camera and touch display must connect to the room system.",
     });
+    expect(textOnly.blockers.some((item) => item.id === "usb-path-unproven")).toBe(false);
 
-    expect(ledger.blockers.some((item) => item.id === "usb-path-unproven")).toBe(true);
+    const topology = createBlankProjectTopology();
+    topology.locations = [{ id: "room", name: "Room", type: "room-rack" }];
+    topology.devices = [
+      { id: "from", sku: "MX-0402-MST-V2", name: "Switcher", category: "switcher", quantity: 1, locationId: "room", thirdParty: false, status: "confirmed" },
+      { id: "to", sku: "NHD-500-TX-V2", name: "Encoder", category: "encoder", quantity: 1, locationId: "room", thirdParty: false, status: "confirmed" },
+    ] as never;
+    topology.connections = [{
+      id: "usb-route", fromDeviceId: "from", toDeviceId: "to",
+      services: ["video", "usb-2"], transport: "hdmi",
+      lengthMode: "confirmed", lengthMetres: 5, status: "confirmed",
+    }] as never;
+    const routed = buildDesignAssuranceLedger({
+      products: [{ sku: "MX-0402-MST-V2" }, { sku: "NHD-500-TX-V2" }],
+      discoveryPercent: 100,
+      topology,
+    });
+
+    expect(routed.blockers.some((item) => item.id.startsWith("connection-usb-route-usb-"))).toBe(true);
   });
 
   it("keeps request-only and do-not-spec records out of recommendations", () => {

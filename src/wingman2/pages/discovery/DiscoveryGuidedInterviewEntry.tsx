@@ -42,18 +42,18 @@ export function DiscoveryGuidedInterviewEntry({
       <button type="button" onClick={onStart} className="wm-guided-entry-card">
         <span className="wm-guided-entry-icon" aria-hidden="true"><Mic /></span>
         <span className="wm-guided-entry-copy">
-          <strong>{reviewing ? `Review ${DISCOVERY_CAPTURE_PRESENTATION.label.toLowerCase()}` : resuming ? `Continue ${DISCOVERY_CAPTURE_PRESENTATION.label.toLowerCase()}` : DISCOVERY_CAPTURE_PRESENTATION.label}</strong>
+          <strong>{reviewing ? "Check your answers" : resuming ? "Continue answering" : DISCOVERY_CAPTURE_PRESENTATION.label}</strong>
           <small>
             {reviewing
-              ? `${answeredCount} of ${total} captured`
+              ? `${answeredCount} of ${total} answered`
               : resuming
-                ? `${answeredCount} of ${total} captured — pick up at the first open question`
-                : "Answer aloud — Wingman asks each question and keeps the wording you answer with"}
-            {reviewing && <span className="sr-only"> Re-walk every question.</span>}
+                ? `${answeredCount} of ${total} answered — pick up at the first open question`
+                : "Answer aloud, or choose an option on screen. Wingman keeps your answers."}
+            {reviewing && <span className="sr-only"> Check every question.</span>}
           </small>
         </span>
         <span className="wm-guided-entry-go" aria-hidden="true">
-          {reviewing ? "Review" : resuming ? "Continue" : "Start"}
+          {reviewing ? "Check" : resuming ? "Continue" : "Start"}
           <ArrowRight />
         </span>
       </button>
@@ -61,11 +61,11 @@ export function DiscoveryGuidedInterviewEntry({
         <button type="button" onClick={onStartReviewOpen} className="wm-guided-entry-card is-open">
           <span className="wm-guided-entry-icon" aria-hidden="true"><ListChecks /></span>
           <span className="wm-guided-entry-copy">
-            <strong>Re-verify open questions — voice Q&A</strong>
-            <small>{openCount} question{openCount === 1 ? " is" : "s are"} still marked “to be confirmed” — walk only those before sign-off, answers stay saved.</small>
+            <strong>Check open answers by voice</strong>
+            <small>{openCount} question{openCount === 1 ? " still needs" : "s still need"} an answer. Check only those before you finish — your answers stay saved.</small>
           </span>
           <span className="wm-guided-entry-go" aria-hidden="true">
-            Open
+            Check
             <ArrowRight />
           </span>
         </button>

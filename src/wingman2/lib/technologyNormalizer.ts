@@ -64,17 +64,23 @@ function testPattern(pattern: string | undefined, value: string): boolean {
   return new RegExp(pattern, "i").test(value);
 }
 
+function skuVariants(input: TechnologyNormalisationInput): string[] {
+  const raw = String(input.sku || input.model || "").trim();
+  if (!raw) return [""];
+  const spaced = raw.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  return spaced && spaced !== raw ? [raw, spaced] : [raw];
+}
+
 function matchesRule(
   rule: RegistryRule,
   input: TechnologyNormalisationInput,
   blob: string,
 ): boolean {
   const manufacturer = String(input.manufacturer || "").trim();
-  const sku = String(input.sku || input.model || "").trim();
 
   return (
     testPattern(rule.manufacturerPattern, manufacturer) &&
-    testPattern(rule.skuPattern, sku) &&
+    skuVariants(input).some((sku) => testPattern(rule.skuPattern, sku)) &&
     testPattern(rule.textPattern, blob)
   );
 }
@@ -185,6 +191,21 @@ export function technologyProfilesAreDirectlyComparable(
   right: ProductTechnologyProfile,
 ): boolean {
   if (!left.canonicalTransport || !right.canonicalTransport) return false;
+
+  const standardHdbaset = (profile: ProductTechnologyProfile) =>
+    profile.canonicalTransport === "HDBaseT" && profile.standardRelationship !== "proprietary";
+  const proprietaryTwistedPair = (profile: ProductTechnologyProfile) =>
+    profile.transportFamily === "twisted-pair" &&
+    profile.canonicalTransport !== "HDBaseT" &&
+    (profile.standardRelationship === "proprietary" || profile.standardRelationship === "unknown");
+  if (
+    (standardHdbaset(left) && proprietaryTwistedPair(right)) ||
+    (standardHdbaset(right) && proprietaryTwistedPair(left))
+  ) {
+    // Comparable as similar twisted-pair extension technologies, never as
+    // plug-compatible HDBaseT. Callers surface the proprietary distinction.
+    return true;
+  }
 
   if (left.canonicalTransport !== right.canonicalTransport) return false;
 

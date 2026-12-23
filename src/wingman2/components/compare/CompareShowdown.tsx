@@ -91,9 +91,9 @@ export function buildOnePagerHtml(
   const rows = match.verdicts
     .map((row) => {
       const verdictText =
-        row.verdict === "match" ? "Match" : row.verdict === "exceeds" ? "WyreStorm wins" : row.verdict === "gap" ? "Gap" : "Unverified";
+        row.verdict === "match" ? "Match" : row.verdict === "exceeds" ? "WyreStorm wins" : row.verdict === "gap" ? "Gap" : row.verdict === "similar" ? "Similar technology" : "Unverified";
       const color =
-        row.verdict === "match" ? "#0f766e" : row.verdict === "exceeds" ? "#166534" : row.verdict === "gap" ? "#b45309" : "#64748b";
+        row.verdict === "match" ? "#0f766e" : row.verdict === "exceeds" ? "#166534" : row.verdict === "gap" ? "#b45309" : row.verdict === "similar" ? "#0369a1" : "#64748b";
       return `<tr>
         <td class="field">${escapeHtml(row.label)}</td>
         <td>${escapeHtml(row.competitorValue)}</td>

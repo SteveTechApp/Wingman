@@ -35,6 +35,7 @@
  * two screens because each requirement stays tied to the answer that asked for it.
  */
 import type { TemplateMarket } from "./templateMarkets";
+import { parseDiscoveryCount } from "./discoveryExactCounts";
 
 export { ARCHETYPE_DISPLAY_COUNTS } from "./roomBriefDisplayCounts";
 
@@ -884,7 +885,7 @@ function partitionFromCaptureShape(
     return {
       value: "no",
       ...(partition === "yes"
-        ? { contradiction: `“${partitionLabel}” fits none of the room types the rest of this capture allows: the capture's own “Single small room” says one contained room, so the carried partition did not change the room. Change “What is the approximate room or system scale?” to a larger room, or state the seat count, and the room is decided again.` }
+        ? { contradiction: `“${partitionLabel}” fits none of the room types the rest of this capture allows: the capture's own “Single small room” says one contained room, so the carried partition did not change the room. Change “How much space will the AV cover?” to a larger room, or state the seat count, and the room is decided again.` }
         : {}),
     };
   }
@@ -898,10 +899,10 @@ export function roomBriefAnswersFromDiscovery(answers: Record<string, unknown>):
   const application = value("opportunity");
   const ucPurpose = list("uc-purpose");
   const displayBehaviour = list("display-behaviour");
-  const seated = Number.parseInt(value("room-occupancy"), 10);
-  const statedSeats = Number.isFinite(seated) && seated > 0;
+  const seated = parseDiscoveryCount(value("room-occupancy"));
+  const statedSeats = seated !== null;
   const scale = value("scale");
-  const occupancy = statedSeats
+  const occupancy = seated !== null
     ? occupancyBandFor(seated)
     : ({ "single-small-room": "small", "single-large-room": "large" } as Record<string, string>)[scale] ?? "";
   const result: RoomBriefAnswers = {};
@@ -965,11 +966,11 @@ export function decisionForCapturedRoom(answers: Record<string, unknown>, market
   // allow: an answer that rules the room out still overrides it.
   const preferred = DEFAULT_ARCHETYPE_BY_APPLICATION[application];
   if (!brief.purpose) return null;
-  const seated = Number.parseInt(String(answers["room-occupancy"] ?? ""), 10);
+  const seated = parseDiscoveryCount(answers["room-occupancy"]);
   const capturePartition = partitionFromCaptureShape(
     String(answers.scale ?? "").trim(),
     String(answers.partition ?? "").trim(),
-    Number.isFinite(seated) && seated > 0,
+    seated !== null,
   );
   return resolveRoomBrief(
     brief,

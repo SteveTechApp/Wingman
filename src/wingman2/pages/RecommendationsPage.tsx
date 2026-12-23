@@ -1,7 +1,7 @@
 import { PurposeFirstRecommendation } from "./recommendations/PurposeFirstRecommendation";
 import { useWorkflowPage } from "../components/WorkflowPages";
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, Boxes, Check, CheckCircle2, Link2, PackageCheck, PencilLine, Plus, RefreshCw, Route, ShieldCheck, XCircle } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, PackageCheck, Plus, RefreshCw, Route, ShieldCheck, XCircle } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   RecommendationBrandLandscape,
@@ -10,7 +10,7 @@ import {
 } from "./recommendations/RecommendationHandoffStage";
 
 import { routeCatalogByKey } from "../app/routeCatalog";
-import { refreshDesignProject } from "../data/projectStore";
+import { createDesignProjectCommands } from "../features/design-project";
 import { PageHero } from "../components/PageHero";
 import { SectionCard } from "../components/SectionCard";
 import { CarriedRoomFacts } from "../components/CarriedRoomFacts";
@@ -21,6 +21,8 @@ import {
   readProjectStore,
   setActiveProjectId,
   useProjectStore,
+  projectCommandContext,
+  projectLifecycle,
   type StoredDiscoveryBrief,
   type StoredProductSelection,
 } from "../features/projects";
@@ -36,6 +38,7 @@ import { discoveryResolveQuestionUrl, discoveryResumeUrl } from "../lib/discover
 import { useUiMode } from "../data/uiMode";
 import { deriveDiscoveryRoomDecision } from "./discovery/discoveryBriefBuilder";
 import {
+  productMatchesSlot,
   type SystemSlot,
 } from "../lib/discoverySystemDesign";
 import {
@@ -46,6 +49,7 @@ import {
 import { resolveProductTechnicalData } from "../lib/governedProductTechnicalData";
 import { normaliseSkuKey } from "../lib/skuAliasResolver";
 import { GovernedDataBadge } from "../components/GovernedDataBadge";
+import { productEvidenceStatus } from "../lib/productEvidenceFreshness";
 import { GovernedSpecEvidence } from "../components/GovernedSpecEvidence";
 import { VerifyBeforeQuoteNote } from "../components/VerifyBeforeQuoteNote";
 import { ProductAssuranceBadge } from "../components/ProductAssuranceBadge";
@@ -53,6 +57,7 @@ import { useWingmanProfile } from "../data/wingmanProfile";
 import { buildDesignAssuranceLedger, getProductAssurance } from "../lib/productAssurance";
 import { suggestComplementaryProducts } from "../lib/systemBundler";
 import { generateSuggestedKits, detectMissingAccessories } from "../lib/suggestedKit";
+import { discoverySourceDisplayCounts, planAvoipSwitchesForProject } from "../lib/avoipSwitchSizing";
 import { collectCompetitorBrandLosses } from "../lib/feedbackInformedGuidance";
 import {
   findStrandedQuickStartDefaults,
@@ -62,15 +67,12 @@ import {
   wmDiscoveryHasAnswer,
   type StrandedQuickStartDefault,
 } from "./discovery/discoveryAnswerUtils";
-import { getVisibleDiscoveryQuestions } from "./discovery/discoveryQuestions";
-import {
-  recommendationCandidateAllowed,
-  shouldShowRecommendationAlternatives,
-} from "../lib/recommendationSafety";
+import { getVisibleDiscoveryQuestions, isLegacyHiddenQuestion } from "./discovery/discoveryQuestions";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
 import { readQuickStartSeedRecord } from "./discovery/useQuickStartConflictSignals";
 import { findQuickStartApplicationDrift } from "./discovery/discoveryQuickStart";
 import { buildDiscoveryRecommendationEvidence } from "../lib/recommendationEvidence";
+import { briefRevision } from "../lib/resultRevisionLock";
 import { groupRecommendationChecks, groupVerificationTopics } from "../lib/recommendationResolution";
 import { listedDiscoverySourceCount } from "../lib/discoverySourceCount";
 import { derivedDiscoveryDisplayFeeds } from "../lib/discoveryDisplayCount";
@@ -82,6 +84,28 @@ import {
 } from "./discovery/DiscoveryStrandedDefaultsNotice";
 import type { DiscoveryAnswers, DiscoveryNotes } from "./discovery/discoveryTypes";
 import { discoverySnapshotFromProject } from "./discovery/discoverySnapshotFromProject";
+import { readClassificationFacts } from "../lib/productStoryEngine";
+import { retiredSelectedProduct } from "../lib/selectedProductLifecycle";
+import { RecommendationSlotCard } from "./recommendations/RecommendationSlotCard";
+import {
+  RecommendationRetiredSelections,
+  retiredSelectionsForStage,
+  type RetiredSelectionChoice,
+} from "./recommendations/RecommendationRetiredSelections";
+import {
+  productDescription,
+  productTitle,
+  quoteStatusLabel,
+  selectionFromDecision,
+  text,
+} from "./recommendations/recommendationProductCopy";
+
+let designProjectCommands: ReturnType<typeof createDesignProjectCommands> | null = null;
+
+function refreshDesignProject(projectId: string) {
+  designProjectCommands ??= createDesignProjectCommands(projectCommandContext, projectLifecycle);
+  return designProjectCommands.refreshDesignProject(projectId);
+}
 
 type LoadState = "loading" | "ready" | "missing" | "error";
 type RecommendationStage = "overview" | "resolve" | "build" | "validate" | "handoff";
@@ -115,80 +139,12 @@ const roomModelFieldByQuestion: Record<string, string[]> = {
   network: ["networkAvailability", "network"],
 };
 
-function text(value: unknown, fallback = "") {
-  const output = String(value ?? "").trim();
-  return output || fallback;
-}
-
-function list(value: unknown) {
-  return Array.isArray(value)
-    ? value.map((item) => text(item)).filter(Boolean)
-    : [];
-}
-
-function productField(decision: RecommendationDecision, key: string) {
-  return text((decision.product as Record<string, unknown>)[key]);
-}
-
-function productTitle(decision: RecommendationDecision) {
-  return (
-    productField(decision, "title") ||
-    productField(decision, "name") ||
-    decision.sku
-  );
-}
-
-function productDescription(decision: RecommendationDecision) {
-  return (
-    productField(decision, "description") ||
-    "Open the product call card to review the governed product detail."
-  );
-}
-
-function selectionFromDecision(
-  decision: RecommendationDecision,
-  quantity?: number,
-  systemRole?: string,
-): StoredProductSelection {
-  const status =
-    decision.status === "compatible"
-      ? "recommended"
-      : decision.status === "blocked"
-        ? "caution"
-        : "alternative";
-
-  return {
-    sku: decision.sku,
-    systemRole,
-    quantity,
-    title: productTitle(decision),
-    family: productField(decision, "family"),
-    category:
-      productField(decision, "category") ||
-      decision.profile.productClass.replace(/-/g, " "),
-    status,
-    tags: list((decision.product as Record<string, unknown>).tags),
-    addedAt: new Date().toISOString(),
-    source: "Discovery Recommendations",
-    evidence: decision.reasons,
-    cautions: decision.warningReasons,
-  };
-}
-
-function quoteStatusLabel(brief: StoredDiscoveryBrief | null) {
-  if (brief?.quoteSafetyStatus === "quote-ready") return "Quote-ready draft";
-  if (brief?.quoteSafetyStatus === "validate-before-quote") {
-    return "Validate before quote";
-  }
-  return "Do not quote yet";
-}
-
 export function RecommendationsPage() {
   const { activeProject } = useProjectStore();
   const { isGuided } = useUiMode();
   const [params] = useSearchParams();
   const roomProjectId = params.get("roomFlow") === "purpose" ? params.get("projectId") : null;
-  const readActiveProjectDiscoverySnapshot = () => {
+  const readActiveProjectDiscoverySnapshot = useCallback(() => {
     const latest = readLatestDiscoverySnapshot();
     // Recommendations may be used directly from a Discovery session before
     // a rep creates or selects a saved project. Keep that local handoff; once
@@ -197,7 +153,7 @@ export function RecommendationsPage() {
     if (!activeProject) return latest;
     if (latest && resolveDiscoverySnapshotProject(latest)?.id === activeProject.id) return latest;
     return discoverySnapshotFromProject(activeProject);
-  };
+  }, [activeProject]);
   const { profile } = useWingmanProfile();
   const [brief, setBrief] = useState<StoredDiscoveryBrief | null>(null);
   const [need, setNeed] = useState<Partial<FinderNeedDraft>>({});
@@ -207,6 +163,7 @@ export function RecommendationsPage() {
   const [message, setMessage] = useState("");
   const { current: stage, go: setStage } = useWorkflowPage(recommendationStages);
   const [showAlternatives, setShowAlternatives] = useState(false);
+  const activeBriefRevision = activeProject?.id ? briefRevision(activeProject.discoveryBrief) : "";
 
   useEffect(() => {
     let cancelled = false;
@@ -251,7 +208,7 @@ export function RecommendationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [roomProjectId]);
+  }, [roomProjectId, activeProject?.id, activeBriefRevision]);
 
   const matches = useMemo(
     () =>
@@ -307,54 +264,137 @@ export function RecommendationsPage() {
     return map;
   }, [activeProject?.productSelections]);
   // A selection written before products recorded their role still fills a role
-  // when it is one of that role's own candidates: the room already holds it, and
-  // reading it as unfilled is how a rep came to add a second product for it.
+  // when it is one of that role's own candidates, or when it is a retired
+  // product whose governed role matches the slot.
   const unroledSelections = useMemo(
     () => (activeProject?.productSelections ?? []).filter((selection) => !String(selection.systemRole ?? "").trim()),
     [activeProject?.productSelections],
   );
-  const chosenFor = (slot: SystemSlot, candidates: RecommendationDecision[] = []) => {
+  const decisionPool = useMemo(() => {
+    const map = new Map<string, RecommendationDecision>();
+    for (const decision of [...slotPool, ...decisions]) {
+      const key = normaliseSkuKey(decision.sku);
+      if (key && !map.has(key)) map.set(key, decision);
+    }
+    return map;
+  }, [decisions, slotPool]);
+  const chosenFor = useCallback((slot: SystemSlot, candidates: RecommendationDecision[] = []) => {
     const roled = chosenByRole.get(slot.kind.trim().toLowerCase());
     if (roled) return roled;
-    if (!candidates.length) return undefined;
     const candidateSkus = new Set(candidates.map((decision) => normaliseSkuKey(decision.sku)));
-    return unroledSelections.find((selection) => candidateSkus.has(normaliseSkuKey(selection.sku)));
-  };
+    const direct = unroledSelections.find((selection) => candidateSkus.has(normaliseSkuKey(selection.sku)));
+    if (direct) return direct;
+    return unroledSelections.find((selection) => {
+      if (!retiredSelectedProduct(selection.sku)) return false;
+      const decision = decisionPool.get(normaliseSkuKey(selection.sku));
+      return Boolean(decision && productMatchesSlot(readClassificationFacts(decision.product as Record<string, unknown>), slot));
+    });
+  }, [chosenByRole, unroledSelections, decisionPool]);
 
   const unfilledSlots = useMemo(
     () => systemSlots.filter((entry) => entry.slot.supply === "wyrestorm" && !entry.ucCovered && !entry.candidates.length && !chosenFor(entry.slot, entry.candidates)),
-    [systemSlots, chosenByRole, unroledSelections],
+    [systemSlots, chosenFor],
   );
 
-  function addSlotToProject(slot: SystemSlot, decision: RecommendationDecision, candidates: RecommendationDecision[]) {
+  function saveSlotSelection(
+    slot: SystemSlot,
+    choice: { decision?: RecommendationDecision; sku?: string },
+    candidates: RecommendationDecision[],
+    replacedOverride?: StoredProductSelection,
+  ) {
     if (selectionBlockedByStrand) return;
-    const selection = selectionFromDecision(decision, slot.quantity, slot.kind);
-    const replaced = chosenFor(slot, candidates);
+    const replaced = replacedOverride ?? chosenFor(slot, candidates);
+    const decision = choice.decision;
+    const sku = decision?.sku ?? choice.sku ?? "";
+    if (!sku) return;
+    const quantity = replaced?.quantity ?? slot.quantity;
+    const selection: StoredProductSelection = decision
+      ? selectionFromDecision(decision, quantity, slot.kind)
+      : {
+          sku,
+          systemRole: slot.kind,
+          quantity,
+          title: sku,
+          status: "recommended",
+          addedAt: new Date().toISOString(),
+          source: `Discovery system design - ${slot.label}`,
+          evidence: [],
+        };
+    const retired = replaced ? retiredSelectedProduct(replaced.sku) : null;
+    const roleSiblingSkus = [replaced?.sku, ...candidates.map((candidate) => candidate.sku)].filter(
+      (sku): sku is string => Boolean(sku),
+    );
     const savedProject = saveProductSelectionToCurrentProject(
       {
         ...selection,
         source: `Discovery system design - ${slot.label}`,
         evidence: [
-          `Fills the ${slot.label} slot (qty ${slot.quantity}): ${slot.purpose}`,
+          `Fills the ${slot.label} slot (qty ${quantity}): ${slot.purpose}`,
+          ...(retired && replaced ? [`Lifecycle replacement for ${replaced.sku}. ${retired.lifecycle.note}`] : []),
           ...(selection.evidence ?? []),
         ],
       },
-      // The role's other candidates belong to the role too, so a product added
-      // for it before roles were stored is replaced rather than left beside it.
-      { roleSiblingSkus: candidates.map((candidate) => candidate.sku) },
+      // The role's other candidates and the replaced retired selection belong to
+      // the role too, so a product added for it before roles were stored is
+      // replaced rather than left beside it.
+      { roleSiblingSkus },
     );
-
-    const replacing = replaced && normaliseSkuKey(replaced.sku) !== normaliseSkuKey(decision.sku);
+    const replacing = Boolean(replaced && normaliseSkuKey(replaced.sku) !== normaliseSkuKey(sku));
     setMessage(
       savedProject
         ? replacing
-          ? `${decision.sku} replaced ${replaced.sku} as ${slot.label} (qty ${slot.quantity}).`
-          : `${decision.sku} added to ${savedProject.name} as ${slot.label} (qty ${slot.quantity}).`
-        : `${decision.sku} could not be added to a project.`,
+          ? `${sku} replaced ${replaced!.sku} as ${slot.label} (qty ${quantity}).`
+          : `${sku} added to ${savedProject.name} as ${slot.label} (qty ${quantity}).`
+        : `${sku} could not be added to a project.`,
     );
   }
 
+  function swapStandaloneSelection(selection: StoredProductSelection, choice: RetiredSelectionChoice) {
+    if (selectionBlockedByStrand) return;
+    const retired = retiredSelectedProduct(selection.sku);
+    const decision = choice.decision;
+    const quantity = selection.quantity ?? 1;
+    const role = String(selection.systemRole ?? "").trim() || decision?.profile.productClass || "replacement";
+    const target: StoredProductSelection = decision
+      ? selectionFromDecision(decision, quantity, role)
+      : {
+          sku: choice.sku,
+          title: choice.title || choice.sku,
+          systemRole: role,
+          quantity,
+          status: "recommended",
+          addedAt: new Date().toISOString(),
+          source: "Recommendations",
+          evidence: [],
+        };
+    const savedProject = saveProductSelectionToCurrentProject(
+      {
+        ...target,
+        evidence: [
+          ...(retired ? [`Lifecycle replacement for ${selection.sku}. ${retired.lifecycle.note}`] : []),
+          ...(target.evidence ?? []),
+        ],
+      },
+      { roleSiblingSkus: [selection.sku] },
+    );
+    setMessage(
+      savedProject
+        ? `${target.sku} replaced ${selection.sku}.`
+        : `${target.sku} could not be added to a project.`,
+    );
+  }
+
+  function persistReviewedBriefToActiveProject() {
+    if (!activeProject || !brief) return;
+    if (!activeProject.discoveryBrief
+      || activeProject.discoveryBrief.savedAt !== brief.savedAt
+      || JSON.stringify(activeProject.discoveryBrief) !== JSON.stringify(brief)) {
+      saveDiscoveryBriefToProject(brief, activeProject.id);
+    }
+  }
+
   function addWholeSystemToProject(): boolean {
+    persistReviewedBriefToActiveProject();
     if (selectionBlockedByStrand || !activeProject) return false;
     const omitted = new Set((activeProject?.productOmissions ?? []).map((entry) => entry.sku.trim().toUpperCase()));
     // A role the rep has already filled keeps their product: the batch must not
@@ -434,8 +474,10 @@ export function RecommendationsPage() {
       setMessage("Save the Discovery brief to a project before building its proposal.");
       return;
     }
-    // The room and its cable schedule are useful in a draft while the equipment
-    // roles are still open. The proposal readiness checks govern issue.
+    // addWholeSystemToProject persists the brief shown here when it is newer
+    // than the saved copy, so the proposal reads the room answers the rep just
+    // reviewed. The room and its cable schedule are useful in a draft while the
+    // equipment roles are still open; readiness checks govern issue.
     if (!addWholeSystemToProject()) refreshDesignProject(activeProject.id);
     navigate(roomProjectId
       ? `${routeCatalogByKey.proposal.path}?${new URLSearchParams({ projectId: roomProjectId, roomFlow: "purpose" })}`
@@ -453,6 +495,8 @@ export function RecommendationsPage() {
     ])];
     return contradictions.length ? { ...brief.roomDecision, contradictions } : brief.roomDecision;
   }, [brief]);
+
+  const discoveryCounts = useMemo(() => discoverySourceDisplayCounts(brief), [brief]);
 
   // Run the full assurance ledger against the active project's product
   // selections so chain, regional, power, network and feedback checks surface
@@ -474,11 +518,18 @@ export function RecommendationsPage() {
       products,
       requirementText,
       discoveryPercent: brief?.capturedPercent ?? (brief ? 100 : 0),
+      sourceCount: discoveryCounts.sourceCount,
+      displayCount: discoveryCounts.displayCount,
       topology: activeProject?.discoveryBrief?.topology,
       region: profile.region,
       feedback: activeProject?.feedback,
     });
-  }, [activeProject, brief, need, roomModel, profile.region]);
+  }, [activeProject, brief, need, roomModel, profile.region, discoveryCounts]);
+
+  const switchPlan = useMemo(() => planAvoipSwitchesForProject({
+    products: activeProject?.productSelections ?? [],
+    brief,
+  }), [activeProject, brief]);
 
   // Detect missing complementary products (TX/RX pairs, UC completeness, etc.)
   const bundleSuggestions = useMemo(() => {
@@ -490,8 +541,8 @@ export function RecommendationsPage() {
       roomModel.application,
       roomModel.summary,
     ].filter(Boolean).join(" ");
-    return suggestComplementaryProducts(products, requirementText);
-  }, [activeProject, need, roomModel]);
+    return suggestComplementaryProducts(products, requirementText, discoveryCounts);
+  }, [activeProject, need, roomModel, discoveryCounts]);
 
   // Generate suggested kits based on room model
   const suggestedKits = useMemo(() => {
@@ -512,10 +563,11 @@ export function RecommendationsPage() {
   const discoveryAnswers = useMemo(() => {
     const snapshot = readActiveProjectDiscoverySnapshot();
     return (snapshot?.state.answers as DiscoveryAnswers | undefined) ?? brief?.discoveryAnswers ?? {};
-  }, [activeProject?.id, brief]);
+  }, [brief, readActiveProjectDiscoverySnapshot]);
   const visibleDiscoveryQuestions = useMemo(() => {
     const application = text(discoveryAnswers.opportunity, text(brief?.roomModel?.application, "not-sure"));
-    return getVisibleDiscoveryQuestions(application, discoveryAnswers);
+    return getVisibleDiscoveryQuestions(application, discoveryAnswers)
+      .filter(question => !isLegacyHiddenQuestion(question.id));
   }, [discoveryAnswers, brief]);
   const { roomQuestions, verification } = groupRecommendationChecks(missingInformation, visibleDiscoveryQuestions, (id) => {
     if (id === "sources" && listedDiscoverySourceCount(discoveryAnswers) !== undefined) return true;
@@ -555,12 +607,14 @@ export function RecommendationsPage() {
   // same notice the discovery page uses. Detection mirrors DiscoveryPage:
   // full visible question set, origin-aware through the persisted records.
   const strandedAnswers = useMemo((): StrandedQuickStartDefault[] => {
+    // brief keeps the snapshot read fresh when the saved brief loads.
+    void brief;
     const draft = readActiveProjectDiscoverySnapshot();
     if (!draft) return [];
     const draftAnswers = (draft.state.answers as DiscoveryAnswers | undefined) ?? {};
     const appliedDefaults = (draft.state.appliedDefaults as Partial<DiscoveryAnswers> | undefined) ?? {};
     return findStrandedQuickStartDefaults(getVisibleDiscoveryQuestions("not-sure", draftAnswers), draftAnswers, appliedDefaults);
-  }, [activeProject?.id, brief]);
+  }, [brief, readActiveProjectDiscoverySnapshot]);
   const [strandedCleared, setStrandedCleared] = useState(false);
   const navigate = useNavigate();
   const visibleStrandedAnswers = strandedCleared ? [] : strandedAnswers;
@@ -568,6 +622,8 @@ export function RecommendationsPage() {
   // removed value that was also a drift item stops flagging.
   const applicationDrift = useMemo((): DiscoveryApplicationDrift | null => {
     if (strandedCleared) return null;
+    // brief keeps the snapshot read fresh when the saved brief loads.
+    void brief;
     const draft = readActiveProjectDiscoverySnapshot();
     if (!draft) return null;
     const seed = readQuickStartSeedRecord(draft.state.quickStartSeed);
@@ -576,7 +632,7 @@ export function RecommendationsPage() {
     const application = text(draftAnswers.opportunity, "not-sure");
     const items = findQuickStartApplicationDrift(seed, draftAnswers, application);
     return items.length ? { previousApplication: seed.application, application, items } : null;
-  }, [activeProject?.id, brief, strandedCleared]);
+  }, [brief, strandedCleared, readActiveProjectDiscoverySnapshot]);
   // Product selection is refused while the brief still carries a stranded
   // default OR an untouched quick-start answer still following a previous
   // application's profile (the discovery integrity gate marked it
@@ -584,6 +640,12 @@ export function RecommendationsPage() {
   // selectable. The resolve rail above names the offending answers so the rep
   // can clear or re-choose them here or on the discovery page.
   const selectionBlockedByStrand = visibleStrandedAnswers.length > 0 || (applicationDrift?.items.length ?? 0) > 0;
+  const retiredNotice = retiredSelectionsForStage({
+    selections: activeProject?.productSelections ?? [],
+    stage,
+    systemSlots,
+    chosenFor,
+  });
 
   // Remove-stranded from the recommendations rail: clear every untouched
   // app-applied default from the persisted draft (so discovery resumes clean),
@@ -637,7 +699,7 @@ export function RecommendationsPage() {
       missingInformation: integrity.issues.map((issue) => issue.followUpQuestion),
       quoteSafetyStatus: integrity.canProceedToRecommendation ? "validate-before-quote" : "do-not-quote-yet",
     };
-    const nextEvidence = buildDiscoveryRecommendationEvidence(nextBrief);
+    const nextEvidence = buildDiscoveryRecommendationEvidence(nextBrief, activeProject);
     const finalBrief: StoredDiscoveryBrief = {
       ...nextBrief,
       quoteSafetyStatus: integrity.canProceedToRecommendation ? nextEvidence.quoteSafetyStatus : "do-not-quote-yet",
@@ -700,7 +762,7 @@ export function RecommendationsPage() {
       missingInformation: integrity.issues.map((issue) => issue.followUpQuestion),
       quoteSafetyStatus: integrity.canProceedToRecommendation ? "validate-before-quote" : "do-not-quote-yet",
     };
-    const nextEvidence = buildDiscoveryRecommendationEvidence(nextBrief);
+    const nextEvidence = buildDiscoveryRecommendationEvidence(nextBrief, activeProject);
     const finalBrief: StoredDiscoveryBrief = {
       ...nextBrief,
       quoteSafetyStatus: integrity.canProceedToRecommendation ? nextEvidence.quoteSafetyStatus : "do-not-quote-yet",
@@ -890,6 +952,15 @@ export function RecommendationsPage() {
       {brief && loadState === "ready" ? (
         <>
           <div className="wm-rec-stage-content" data-recommendation-stage={stage}>
+          {retiredNotice.selections.length > 0 ? (
+            <RecommendationRetiredSelections
+              selections={retiredNotice.selections}
+              alternativesBySku={retiredNotice.alternativesBySku}
+              decisionPool={decisionPool}
+              selectionBlocked={selectionBlockedByStrand}
+              onSwap={swapStandaloneSelection}
+            />
+          ) : null}
           {purposeOverview ? (
             <PurposeFirstRecommendation architecture={design.architectureReason} projectId={roomProjectId}
               slots={systemSlots} chosenFor={chosenFor} hasOpenRoles={requiredSystemSlots.length > resolvedSystemSlots.length}
@@ -1088,109 +1159,23 @@ export function RecommendationsPage() {
               </div>
 
               <div className="wm-rec-slot-list">
-                {systemSlots.map(({ slot, candidates, ucCovered }, index) => {
-                  const lead = candidates[0];
-                  // The rep's own pick is what the card shows once a role is
-                  // filled, and the engine's lead moves into the swap list: a
-                  // role holds one product, so the other candidates are the
-                  // ways to change it rather than a second thing to add.
+                {systemSlots.map(({ slot, candidates, ucCovered, leadExplanation }, index) => {
                   const chosen = chosenFor(slot, candidates);
-                  // What the card speaks for is the rep's pick when the role is
-                  // filled and the engine's lead otherwise; the remaining
-                  // candidates are the ways to change it, not a second add.
-                  const displayed = chosen
-                    ? { sku: chosen.sku, title: chosen.title || chosen.sku }
-                    : lead
-                      ? { sku: lead.sku, title: productTitle(lead) }
-                      : null;
-                  const shownKey = displayed ? normaliseSkuKey(displayed.sku) : "";
-                  const alternatives = shouldShowRecommendationAlternatives(showAlternatives)
-                    ? candidates.filter((decision) => normaliseSkuKey(decision.sku) !== shownKey)
-                    : [];
                   return (
-                    <article className={`wm-rec-slot${slot.supply === "external" ? " is-external" : ""}${!lead && slot.supply === "wyrestorm" && !ucCovered ? " is-unresolved" : ""}${ucCovered ? " is-uc-covered" : ""}`} key={slot.kind}>
-                      <div className="wm-rec-slot-index">{index + 1}</div>
-                      <div className="wm-rec-slot-copy">
-                        <div className="wm-rec-slot-title-row">
-                          <div>
-                            <span className="wm-rec-slot-role">System role</span>
-                            <h3>{slot.label}</h3>
-                          </div>
-                          <div className="wm-rec-slot-badges">
-                            <span className={slot.required ? "is-required" : "is-optional"}>{slot.required ? "Required" : "Optional"}</span>
-                            <span>Qty {slot.quantity}</span>
-                          </div>
-                        </div>
-                        <p className="wm-rec-slot-purpose">{slot.purpose}</p>
-
-                        {slot.supply === "external" ? (
-                          <div className="wm-rec-external-dependency">
-                            <Link2 size={20} aria-hidden="true" />
-                            <div>
-                              <strong>Mandatory external dependency</strong>
-                              <span>Specify the LED manufacturer’s processor/controller separately. It is required, but it is not a WyreStorm product.</span>
-                            </div>
-                          </div>
-                        ) : displayed ? (
-                          <div className="wm-rec-lead-product">
-                            <div className="wm-rec-product-check"><Check size={18} aria-hidden="true" /></div>
-                            <div>
-                              <span>{chosen ? "Selected for this role" : "Best fit for this role"}</span>
-                              <strong>{displayed.sku}</strong>
-                              <p>{displayed.title}</p>
-                            </div>
-                            {chosen || !lead ? null : (
-                              <button
-                                type="button"
-                                className="wm-ui-button wm-ui-button-secondary"
-                                disabled={selectionBlockedByStrand}
-                                title={selectionBlockedByStrand ? "Resolve the stranded discovery answers before selecting a product." : undefined}
-                                onClick={() => addSlotToProject(slot, lead, candidates)}
-                              >
-                                Add role
-                              </button>
-                            )}
-                          </div>
-                        ) : ucCovered ? (
-                          <div className="wm-rec-uc-covered">
-                            <Check size={20} aria-hidden="true" />
-                            <div><strong>Covered by UC all-in-one</strong><span>This role is built into the selected UC video bar or speakerphone. No separate product is needed.</span></div>
-                          </div>
-                        ) : (
-                          <div className="wm-rec-unresolved">
-                            <AlertTriangle size={20} aria-hidden="true" />
-                            <div><strong>Product not resolved</strong><span>This role still belongs on the quote. Validate it with pre-sales before sending.</span></div>
-                          </div>
-                        )}
-
-                        <div className="wm-rec-slot-evidence"><Route size={15} aria-hidden="true" /><span>Included because {slot.derivedFrom.join(" · ")}</span></div>
-
-                        {alternatives.length ? (
-                          <details className="wm-rec-alternatives">
-                            <summary>
-                              {chosen
-                                ? "Change the product for this role"
-                                : `Compare ${alternatives.length} alternative${alternatives.length === 1 ? "" : "s"} for this role`}
-                            </summary>
-                            <div>
-                              {alternatives.map((decision) => (
-                                <div className="wm-rec-alternative" key={decision.sku}>
-                                  <span><strong>{decision.sku}</strong>{productTitle(decision)}</span>
-                                  <button
-                                    type="button"
-                                    disabled={selectionBlockedByStrand}
-                                    title={selectionBlockedByStrand ? "Resolve the stranded discovery answers before selecting a product." : undefined}
-                                    onClick={() => addSlotToProject(slot, decision, candidates)}
-                                  >
-                                    Use this instead
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          </details>
-                        ) : null}
-                      </div>
-                    </article>
+                    <RecommendationSlotCard
+                      key={slot.kind}
+                      slot={slot}
+                      index={index}
+                      chosen={chosen}
+                      candidates={candidates}
+                      ucCovered={ucCovered}
+                      leadExplanation={leadExplanation}
+                      showAlternatives={showAlternatives}
+                      selectionBlocked={selectionBlockedByStrand}
+                      decisionPool={decisionPool}
+                      onUseDecision={(decision) => saveSlotSelection(slot, { decision }, candidates, chosen)}
+                      onSwapToSuccessor={(successorSku, decision) => saveSlotSelection(slot, { sku: successorSku, decision }, candidates, chosen)}
+                    />
                   );
                 })}
               </div>
@@ -1273,7 +1258,7 @@ export function RecommendationsPage() {
                           <strong className="text-xs font-black uppercase tracking-wide text-slate-400">
                             Why it passed the gates
                           </strong>
-                          <GovernedDataBadge tier={governedTiers.get(normaliseSkuKey(decision.sku))} />
+                          <GovernedDataBadge tier={governedTiers.get(normaliseSkuKey(decision.sku))} evidence={productEvidenceStatus(decision.sku)} />
                         </div>
                         <GovernedSpecEvidence evidence={decision.profile.specEvidence} />
                       </div>
@@ -1343,18 +1328,34 @@ export function RecommendationsPage() {
           </details>
           ) : null}
 
+          {/* AV-over-IP switch and PoE plan */}
+          {stage === "validate" && switchPlan && (
+            <section className="wm-ui-card rounded-2xl border p-5">
+              <header className="mb-3">
+                <p className="wm-ui-kicker">AV-over-IP power and ports</p>
+                <h2 className="wm-ui-title text-xl font-black">Switch and PoE plan</h2>
+                <p className="wm-ui-copy text-sm">Wingman uses the project inputs to add up ports and PoE, then recommends switches and uplinks.</p>
+              </header>
+              <p className="text-sm wm-ui-copy">{switchPlan.summary}</p>
+              <p className="mt-2 text-sm wm-ui-copy">{switchPlan.uplinkGuidance}</p>
+              {switchPlan.assumptions.length ? (
+                <p className="mt-2 text-xs opacity-70">{switchPlan.assumptions.join(" ")}</p>
+              ) : null}
+            </section>
+          )}
+
           {/* Missing Accessories Alerts */}
           {stage === "validate" && missingAccessories.length > 0 && (
             <section className="wm-ui-card rounded-2xl border p-5">
               <header className="mb-4">
                 <p className="wm-ui-kicker">Before you quote</p>
-                <h2 className="wm-ui-title text-xl font-black">Missing accessories detected</h2>
-                <p className="wm-ui-copy text-sm">These items are missing from the BOM and may block a complete quote.</p>
+                <h2 className="wm-ui-title text-xl font-black">Missing accessories and checks</h2>
+                <p className="wm-ui-copy text-sm">These items are missing from the BOM or need a compatibility check before a complete quote.</p>
               </header>
               <div>
                 {missingAccessories.map((accessory) => (
                   <div
-                    key={accessory.sku + accessory.category}
+                    key={`${accessory.sku}|${accessory.category}|${accessory.name}`}
                     className={`wm-missing-accessory wm-missing-accessory--${accessory.severity}`}
                   >
                     <div className="wm-missing-accessory__icon">
@@ -1373,7 +1374,7 @@ export function RecommendationsPage() {
                         <p className="wm-missing-accessory__paired">Paired with: {accessory.pairedWith}</p>
                       )}
                     </div>
-                    {accessory.sku !== "SPEAKER-REQ" && accessory.sku !== "NETWORK-INFRA" && accessory.sku !== "CABLE-INFRA" && (
+                    {accessory.actionable !== false && accessory.sku !== "SPEAKER-REQ" && accessory.sku !== "NETWORK-INFRA" && accessory.sku !== "CABLE-INFRA" && (
                       <button
                         type="button"
                         className="wm-ui-button wm-ui-button-primary shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold"
@@ -1382,10 +1383,11 @@ export function RecommendationsPage() {
                           saveProductSelectionToCurrentProject({
                             sku: accessory.sku,
                             title: accessory.name,
+                            quantity: accessory.quantity ?? 1,
                             source: "missing-accessory-detection",
                             evidence: [accessory.reason],
                           });
-                          setMessage(`Added ${accessory.sku} to the project.`);
+                          setMessage(`Added ${accessory.sku} to the project${accessory.quantity && accessory.quantity > 1 ? ` (${accessory.quantity}×)` : ""}.`);
                         }}
                       >
                         <Plus className="mr-1 inline h-3 w-3" aria-hidden="true" />
@@ -1446,6 +1448,7 @@ export function RecommendationsPage() {
                               saveProductSelectionToCurrentProject({
                                 sku: product.sku,
                                 title: product.name,
+                                quantity: product.quantity,
                                 source: `suggested-kit-${kit.id}`,
                                 evidence: [product.reason],
                               });
@@ -1471,12 +1474,12 @@ export function RecommendationsPage() {
             <section className="wm-ui-card rounded-2xl border p-5">
               <header className="mb-4">
                 <p className="wm-ui-kicker">Complete this system</p>
-                <h2 className="wm-ui-title text-xl font-black">Missing accessories &amp; companions</h2>
-                <p className="wm-ui-copy text-sm">These products are commonly paired with what you have selected. Add them before quoting to avoid incomplete systems.</p>
+                <h2 className="wm-ui-title text-xl font-black">Missing accessories, companions &amp; checks</h2>
+                <p className="wm-ui-copy text-sm">Add the products that complete what you have selected. Compatibility checks have no Add button; review them before quoting.</p>
               </header>
               <ul className="grid gap-3">
                 {bundleSuggestions.map((suggestion) => (
-                  <li key={suggestion.sku + suggestion.pairedWith} className={`flex items-start gap-3 rounded-xl border p-3 ${
+                  <li key={`${suggestion.sku}|${suggestion.pairedWith ?? ""}|${suggestion.name}`} className={`flex items-start gap-3 rounded-xl border p-3 ${
                     suggestion.severity === "blocker"
                       ? "border-red-500/40 bg-red-950/30"
                       : "border-amber-500/30 bg-amber-950/20"
@@ -1498,23 +1501,26 @@ export function RecommendationsPage() {
                         <p className="mt-0.5 text-xs opacity-50">Paired with: {suggestion.pairedWith}</p>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      className="wm-ui-button wm-ui-button-primary shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold"
-                      onClick={() => {
-                        if (!activeProject || suggestion.sku === "speakers" || suggestion.sku === "receivers") return;
-                        saveProductSelectionToCurrentProject({
-                          sku: suggestion.sku,
-                          title: suggestion.name,
-                          source: "system-bundler",
-                          evidence: [suggestion.reason],
-                        });
-                        setMessage(`Added ${suggestion.sku} to the project.`);
-                      }}
-                    >
-                      <Plus className="mr-1 inline h-3 w-3" aria-hidden="true" />
-                      Add
-                    </button>
+                    {suggestion.actionable !== false && (
+                      <button
+                        type="button"
+                        className="wm-ui-button wm-ui-button-primary shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold"
+                        onClick={() => {
+                          if (!activeProject || suggestion.sku === "speakers" || suggestion.sku === "receivers") return;
+                          saveProductSelectionToCurrentProject({
+                            sku: suggestion.sku,
+                            title: suggestion.name,
+                            quantity: suggestion.quantity ?? 1,
+                            source: "system-bundler",
+                            evidence: [suggestion.reason],
+                          });
+                          setMessage(`Added ${suggestion.sku} to the project${suggestion.quantity && suggestion.quantity > 1 ? ` (${suggestion.quantity}×)` : ""}.`);
+                        }}
+                      >
+                        <Plus className="mr-1 inline h-3 w-3" aria-hidden="true" />
+                        Add
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

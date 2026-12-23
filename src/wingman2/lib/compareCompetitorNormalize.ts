@@ -1,0 +1,256 @@
+/**
+ * Competitor catalogue lookup and SpecSheet normaliser for Compare.
+ *
+ * Extracted from compareSpecEngine so the engine stays within the production
+ * file-size limit. The engine re-exports these functions for existing callers.
+ */
+
+import { getCompetitorCatalog } from "./competitorCatalogRuntime";
+import { resolutionRank as rankResolution, chromaRank as rankChroma } from "./compareResolution";
+import {
+  capabilitiesFromEvidence,
+  connectionItems,
+  detectAudioReturn,
+  emptyConnections,
+  isAudioOnlyExtender,
+  isAudioOnlyResolution,
+  isAudioOnlyTechnology,
+  key,
+  num,
+  parseDistanceM,
+  rankUsb,
+  text,
+  transportFrom,
+  uniq,
+} from "./compareSpecShared";
+import type { Citation, SpecSheet } from "./compareSpecShared";
+import { classifyCompetitorProduct } from "./competitorCatalogDomain";
+import {
+  detectProprietaryHdbasetLikeTransport,
+  isDocumentedHdbasetNativeTransport,
+} from "./compareTransportSimilarity";
+
+/* --------------------------------------------- competitor catalogue access */
+
+export type CompetitorEntry = Record<string, unknown> & {
+  sku?: string;
+  brand?: string;
+  aliases?: string[];
+};
+
+export function findCompetitorCatalogEntry(brand: string, sku: string): CompetitorEntry | null {
+  const skuKey = key(sku);
+  const brandKey = key(brand);
+  if (!skuKey) return null;
+
+  const catalog = getCompetitorCatalog() as CompetitorEntry[];
+  let best: CompetitorEntry | null = null;
+  for (const entry of catalog) {
+    const entrySku = key(entry.sku);
+    const aliases = Array.isArray(entry.aliases) ? entry.aliases.map(key) : [];
+    const skuHit = entrySku === skuKey || aliases.includes(skuKey);
+    if (!skuHit) continue;
+    const entryBrand = key(entry.brand);
+    if (!brandKey || entryBrand === brandKey) return entry;
+    // SKU matched but brand differs — keep as fallback only.
+    best = best ?? entry;
+  }
+  return best;
+}
+
+/* --------------------------------------------------- competitor normaliser */
+
+type PortLike = { type?: unknown; count?: unknown };
+
+function countPorts(list: unknown, match: RegExp): number | null {
+  if (!Array.isArray(list)) return null;
+  let total = 0;
+  let seen = false;
+  for (const port of list as PortLike[]) {
+    const type = text(port?.type);
+    if (match.test(type)) {
+      seen = true;
+      total += num(port?.count) ?? 0;
+    }
+  }
+  return seen ? total : null;
+}
+
+function bandwidthGbps(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  const match = String(value ?? "").match(/^\s*(\d+(?:\.\d+)?)/);
+  return match ? Number(match[1]) : null;
+}
+
+function countAllPorts(list: unknown): number | null {
+  if (!Array.isArray(list)) return null;
+  let total = 0;
+  let seen = false;
+  for (const port of list as PortLike[]) {
+    const count = num(port?.count);
+    if (count == null) continue;
+    seen = true;
+    total += count;
+  }
+  return seen ? total : null;
+}
+
+export function normalizeCompetitor(entry: CompetitorEntry): SpecSheet {
+  const category = text(entry.category);
+  const technology = text(entry.technology);
+  const subcategory = text(entry.subcategory);
+  const summary = text(entry.summary);
+  const specs = (entry.specs ?? {}) as Record<string, unknown>;
+  const video = (entry.video ?? (specs.video as Record<string, unknown>) ?? {}) as Record<string, unknown>;
+  const specVideo = (specs.video ?? {}) as Record<string, unknown>;
+
+  // Product purpose, class and role come from the shared classification model
+  // the Compare page fingerprint and decision ledger also consume. Unknown
+  // category labels still fail closed to UNKNOWN.
+  const { specClass, specRole: role, controlCategoryScope } = classifyCompetitorProduct(entry);
+  const networkSpeed = text(specs.networkSpeed);
+  const rawTransport = transportFrom(specClass, [
+    text(entry.transport),
+    technology,
+    category,
+    networkSpeed,
+    summary,
+  ]);
+  // Vendor-proprietary twisted-pair transports that behave like HDBaseT stay
+  // distinct from native HDBaseT (Extron DTP, CYP AVX, SY HX, AMX DXLink).
+  // Models explicitly listed as HDBaseT-compatible are normalised to HDBaseT.
+  const transportIdentity = {
+    brand: text(entry.brand),
+    sku: text(entry.sku),
+    model: text(entry.model) || text(entry.name),
+    category,
+    transport: text(entry.transport),
+    technology,
+    summary,
+  };
+  const proprietarySimilarTransport = detectProprietaryHdbasetLikeTransport(transportIdentity);
+  const documentedHdbasetNative = !proprietarySimilarTransport && isDocumentedHdbasetNativeTransport(transportIdentity);
+  const { transport, label: transportLabel } = proprietarySimilarTransport
+    ? { transport: proprietarySimilarTransport.transportValue, label: proprietarySimilarTransport.label }
+    : documentedHdbasetNative
+      ? { transport: "hdbaset" as const, label: "HDBaseT" }
+      : rawTransport;
+
+  const resolutionLabel =
+    text(video.maxResolution) || text(specVideo.maxResolution) || "";
+  const chroma = text(video.chroma) || text(specVideo.chroma) || "";
+  const hdrRaw = video.hdr ?? specVideo.hdr;
+  const bandwidth =
+    bandwidthGbps(video.bandwidthGbps) ?? bandwidthGbps(specVideo.bandwidthGbps) ?? null;
+
+  const hdmiIn = countPorts(entry.inputs, /hdmi/i);
+  const rawHdmiOut = countPorts(entry.outputs, /hdmi/i);
+  const routedIn = num(entry.routedInputCount) ?? num(entry.matrixInputs) ?? hdmiIn;
+  const routedOut = num(entry.routedOutputCount) ?? num(entry.matrixOutputs) ?? rawHdmiOut;
+  // Video-wall/multiview controllers can list a loop-through output beside
+  // their processed outputs. Compare the routed output count, not the loop.
+  const hdmiOut =
+    (specClass === "VIDEO_WALL" || specClass === "MULTIVIEW") && routedOut != null
+      ? routedOut
+      : rawHdmiOut;
+  const physicalOut = num(entry.physicalOutputCount) ?? countAllPorts(entry.outputs);
+  const mirroredOut = num(entry.mirroredOutputCount)
+    ?? (specClass === "DISTRIBUTION" ? physicalOut : null);
+
+  const featureText = Array.isArray(entry.features) ? (entry.features as unknown[]).map(text).join(" ") : "";
+  const audioReturn = detectAudioReturn([
+    text(entry.name),
+    summary,
+    ...(Array.isArray(entry.audio) ? (entry.audio as unknown[]) : []),
+    ...(Array.isArray(entry.features) ? (entry.features as unknown[]) : []),
+  ]);
+  const audioOnly = isAudioOnlyExtender([category, subcategory, text(entry.name), summary])
+    || isAudioOnlyTechnology(technology)
+    || isAudioOnlyResolution(resolutionLabel);
+  const usbSource = `${featureText} ${summary}`;
+  const usbVersion = /usb\s*3[.x]?\d?/i.exec(usbSource)?.[0]
+    ?? /usb\s*2\.0|usb\s*2/i.exec(usbSource)?.[0]
+    ?? (/\busb\b/i.test(usbSource) ? "USB" : "");
+
+  const distance =
+    parseDistanceM(featureText) ?? parseDistanceM(summary) ?? null;
+
+  const poeMatch = /poe\+\+|poe\+|802\.3bt|802\.3at|802\.3af|\bpoe\b|\bpoh\b/i.exec(
+    `${featureText} ${summary} ${text((specs.power as Record<string, unknown> | undefined)?.poe)}`,
+  );
+
+  const sourceUrl = text(entry.sourceUrl) || text(entry.evidenceSource);
+  const citations: Citation[] = [];
+  if (sourceUrl) {
+    citations.push({
+      label: `${text(entry.brand)} datasheet / specification`,
+      url: sourceUrl,
+      detail: text(entry.lastReviewed) ? `Reviewed ${text(entry.lastReviewed)}` : undefined,
+    });
+  }
+
+  // Provenance for the competitor side: a human-approved curated fingerprint
+  // or official-page source is verified; a bare SKU seed / raw feed row is at
+  // best inferred. Values missing on a field are stamped unverified later.
+  const competitorStatus = text(entry.status).toLowerCase();
+  const sourceTier = text(entry.sourceTier).toLowerCase();
+  const verificationStatus: SpecSheet["verificationStatus"] =
+    competitorStatus === "approved" &&
+    /curated-fingerprint|official-structured|official-product-page|official-manufacturer|reviewed-import|official-product-guide|official-product-library|official-product-brochure/.test(sourceTier)
+      ? "verified"
+      : competitorStatus === "approved"
+        ? "verified-with-warning"
+        : competitorStatus === "review" || competitorStatus === "draft"
+          ? "inferred"
+          : undefined;
+
+  const connections = emptyConnections();
+  connections.videoInputs = connectionItems(entry.inputs);
+  connections.videoOutputs = connectionItems(entry.outputs);
+  const structuredConnectionItems = [...connections.videoInputs, ...connections.videoOutputs];
+  connections.usb = structuredConnectionItems.filter((item) => /usb/i.test(item.type));
+  connections.network = structuredConnectionItems.filter((item) => /ethernet|rj-?45|\blan\b|\bgbe\b/i.test(item.type));
+  connections.videoInputs = connections.videoInputs.filter((item) => !/usb(?!-c)|ethernet|rj-?45|\blan\b/i.test(item.type));
+  connections.videoOutputs = connections.videoOutputs.filter((item) => !/usb(?!-c)|ethernet|rj-?45|\blan\b/i.test(item.type));
+  const capabilities = capabilitiesFromEvidence([
+    ...(Array.isArray(entry.features) ? entry.features as unknown[] : []),
+    specs.capabilities,
+  ]);
+
+  return {
+    sku: text(entry.sku),
+    brand: text(entry.brand),
+    name: text(entry.name) || text(entry.sku),
+    family: text(entry.family) || category,
+    controlCategoryScope,
+    summary,
+    specClass,
+    role,
+    transport,
+    transportLabel,
+    maxResolutionLabel: resolutionLabel,
+    resolutionRank: rankResolution(`${resolutionLabel} ${chroma}`),
+    chroma,
+    chromaRank: rankChroma(chroma || resolutionLabel),
+    hdr: typeof hdrRaw === "boolean" ? hdrRaw : null,
+    bandwidthGbps: bandwidth,
+    hdmiIn,
+    hdmiOut,
+    routedIn,
+    routedOut,
+    physicalOut,
+    mirroredOut,
+    usbVersion: usbVersion || "",
+    usbRank: rankUsb(usbVersion || ""),
+    audioOptions: uniq(Array.isArray(entry.audio) ? (entry.audio as unknown[]).map(text) : []),
+    controlOptions: uniq(Array.isArray(entry.control) ? (entry.control as unknown[]).map(text) : []),
+    audioReturn,
+    audioOnly,
+    distanceM: distance,
+    poe: poeMatch ? poeMatch[0].toUpperCase() : "",
+    connections,
+    capabilities,
+    verificationStatus,
+    citations,
+  };
+}

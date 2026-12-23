@@ -198,9 +198,10 @@ function VisualStudioCanvasInner({ model, mode, onSaveAsset }: VisualStudioCanva
   const expandButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!expanded) return;
+    const expandButtonElement = expandButton.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    expandButton.current?.focus();
+    expandButtonElement?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setExpanded(false);
       if (event.key === "Tab") {
@@ -211,7 +212,7 @@ function VisualStudioCanvasInner({ model, mode, onSaveAsset }: VisualStudioCanva
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = previousOverflow; expandButton.current?.focus(); };
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = previousOverflow; expandButtonElement?.focus(); };
   }, [expanded]);
   const { fitView } = useReactFlow();
   const drawingNumber = `WM-${safeFileName(model.id).toUpperCase().slice(0, 18)}`;

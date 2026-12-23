@@ -1,4 +1,4 @@
-import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
+import { getCompetitorCatalog } from "../lib/competitorCatalogRuntime";
 
 export type CompetitorSourceProduct = {
   sourceName: string;
@@ -17,6 +17,8 @@ export type CompetitorSourceProduct = {
     | "USB_EXTENSION"
     | "CONTROL"
     | "WIRELESS_COLLAB"
+    | "AUDIO"
+    | "AUDIO_EXTENSION"
     | "UNKNOWN";
   role:
     | "Transceiver"
@@ -55,7 +57,7 @@ type GeneratedCompetitor = Record<string, any>;
 
 function generatedDomain(value: unknown): CompetitorSourceProduct["domain"] {
   const domain = String(value ?? "").trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_");
-  const allowed: CompetitorSourceProduct["domain"][] = ["AVOIP", "HDBASET", "PRESENTATION", "MATRIX", "VIDEO_WALL", "MULTIVIEW", "USB_EXTENSION", "CONTROL", "WIRELESS_COLLAB", "UNKNOWN"];
+  const allowed: CompetitorSourceProduct["domain"][] = ["AVOIP", "HDBASET", "PRESENTATION", "MATRIX", "VIDEO_WALL", "MULTIVIEW", "USB_EXTENSION", "CONTROL", "WIRELESS_COLLAB", "AUDIO", "AUDIO_EXTENSION", "UNKNOWN"];
   if (allowed.includes(domain as CompetitorSourceProduct["domain"])) return domain as CompetitorSourceProduct["domain"];
   if (domain.includes("WIRELESS")) return "WIRELESS_COLLAB";
   return "UNKNOWN";
@@ -79,32 +81,42 @@ function generatedFeatures(value: unknown): Record<string, boolean> {
   return {};
 }
 
-export const competitorSourceProducts: CompetitorSourceProduct[] = (competitorCatalogRaw as GeneratedCompetitor[]).map((product) => ({
-  sourceName: String(product.sourceTier || "manufacturer-source"),
-  sourceCollection: String(product.sourceFile || product.sourceUrl || ""),
-  manufacturer: String(product.manufacturer || product.brand || "Unknown"),
-  sku: String(product.model || product.sku || ""),
-  title: String(product.name || product.model || product.sku || ""),
-  summary: String(product.summary || ""),
-  domain: generatedDomain(product.technology || product.category),
-  role: generatedRole(product.role),
-  transport: String(product.transport || ""),
-  family: String(product.family || ""),
-  maxResolution: String(product.video?.maxResolution || ""),
-  chroma: String(product.video?.chroma || ""),
-  latency: "",
-  inputCount: Number.isFinite(Number(product.routedInputCount)) ? Number(product.routedInputCount) : undefined,
-  outputCount: Number.isFinite(Number(product.routedOutputCount)) ? Number(product.routedOutputCount) : undefined,
-  features: generatedFeatures(product.features),
-  sourceUrl: String(product.sourceUrl || ""),
-  evidence: [product.notes, product.knownLimitations].map(String).filter(Boolean),
-}));
+export const competitorSourceProducts: CompetitorSourceProduct[] = [];
+let competitorSourceProductsLoaded = false;
+
+function ensureCompetitorSourceProducts(): void {
+  if (competitorSourceProductsLoaded) return;
+  competitorSourceProductsLoaded = true;
+  competitorSourceProducts.push(
+    ...(getCompetitorCatalog() as GeneratedCompetitor[]).map((product) => ({
+      sourceName: String(product.sourceTier || "manufacturer-source"),
+      sourceCollection: String(product.sourceFile || product.sourceUrl || ""),
+      manufacturer: String(product.manufacturer || product.brand || "Unknown"),
+      sku: String(product.model || product.sku || ""),
+      title: String(product.name || product.model || product.sku || ""),
+      summary: String(product.summary || ""),
+      domain: generatedDomain(product.technology || product.category),
+      role: generatedRole(product.role),
+      transport: String(product.transport || ""),
+      family: String(product.family || ""),
+      maxResolution: String(product.video?.maxResolution || ""),
+      chroma: String(product.video?.chroma || ""),
+      latency: "",
+      inputCount: Number.isFinite(Number(product.routedInputCount)) ? Number(product.routedInputCount) : undefined,
+      outputCount: Number.isFinite(Number(product.routedOutputCount)) ? Number(product.routedOutputCount) : undefined,
+      features: generatedFeatures(product.features),
+      sourceUrl: String(product.sourceUrl || ""),
+      evidence: [product.notes, product.knownLimitations].map(String).filter(Boolean),
+    })),
+  );
+}
 
 export function findCompetitorSourceProduct(
   manufacturer: string,
   sku: string,
   sourceUrl = "",
 ): CompetitorSourceProduct | null {
+  ensureCompetitorSourceProducts();
   const brandKey = squash(manufacturer);
   const skuKey = squash(sku);
   const url = normalised(sourceUrl);

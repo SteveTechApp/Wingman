@@ -7,6 +7,7 @@ describe("shared resolutionRank", () => {
     expect(resolutionRank("4K120 4:4:4")).toBeGreaterThan(resolutionRank("4K60 4:4:4"));
     expect(resolutionRank("4K60 4:4:4")).toBeGreaterThan(resolutionRank("4K60"));
     expect(resolutionRank("5K")).toBeGreaterThan(resolutionRank("4K60 4:4:4"));
+    expect(resolutionRank("5K30 4:4:4")).toBe(resolutionRank("5K"));
     expect(resolutionRank("5K")).toBeLessThan(resolutionRank("4K120 4:4:4"));
     expect(resolutionRank("4K60")).toBeGreaterThan(resolutionRank("4K30"));
     expect(resolutionRank("4K30")).toBeGreaterThan(resolutionRank("1080p60"));

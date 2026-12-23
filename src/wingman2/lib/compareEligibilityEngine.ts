@@ -6,16 +6,22 @@ import {
 import { selectWingmanProducts } from "./productSelectorEngine";
 import { getWyreStormCompareLeadBlockReason } from "./wyrestormSkuBusinessStatus";
 import { AVOIP_ENDPOINT_INTENTS, classifyCompareIntent } from "./compareEligibilityIntent";
+import {
+  audioOnlySortRank,
+  isAudioOnlyCompetitorRecord,
+  isAudioOnlyProductRecord,
+} from "./compareAudioOnly";
 import { extractMatrixSizeFromText, structuredMatrixText } from "./compareEligibilityMatrix";
+import { detectProprietaryHdbasetLikeTransport } from "./compareTransportSimilarity";
 import { ensureEligibilityCandidatePool } from "./compareEligibilityPool";
 import {
   alternative,
   avoipNetworkMismatch,
   blocked,
-  candidateProductTransportText,
   deriveExtenderStructuralFitFacts,
   direct,
   invalidLeadReasonForIntent,
+  isProprietaryDtpComparison,
   matrixFitPenalty,
   networkHdEndpointRoleFromSku,
   productHasNetworkHdEndpointRole,
@@ -217,6 +223,29 @@ export function evaluateProductEligibility(args: {
       return blocked(sku, args.intent, ["Matrix candidate is undersized for the confirmed routed I/O requirement."]);
     }
 
+    const similarMatrixTransport = detectProprietaryHdbasetLikeTransport(args.competitorText);
+    const candidateHasHdbaseT = /\bhdbaset\b|\bhdbt\b/i.test(
+      [combined, product?.wyrestorm?.transport, product?.transport].filter(Boolean).join(" "),
+    );
+    if (similarMatrixTransport) {
+      if (!candidateHasHdbaseT) {
+        return alternative(
+          args.intent,
+          [
+            "Local HDMI matrix has the routed switching core but no twisted-pair extension path similar to the competitor transport; use it as an architecture alternative only.",
+          ],
+          Math.max(70, penalty),
+        );
+      }
+      return direct(
+        args.intent,
+        [
+          `HDBaseT matrix is a similar-technology matrix candidate for proprietary ${similarMatrixTransport.vendorTechnology} extension; confirm compatibility or replace both link ends.`,
+        ],
+        penalty - 80,
+      );
+    }
+
     const size = extractMatrixSizeFromText(args.competitorText);
     const matrixBonus = size.inputs === 4 && size.outputs === 2 && (/0402|4X2/.test(key)) ? -100 : 0;
 
@@ -303,7 +332,12 @@ export function evaluateProductEligibility(args: {
   }
 
   if (args.intent === "extender") {
-    if (/^MX|^SW/.test(key) || /\b(presentation|matrix|switcher)\b/i.test(combined)) {
+    const structuredCategory = normalise(
+      product?.productClass ?? product?.category ?? product?.wyrestorm?.domain ?? product?.domain ?? "",
+    );
+    const topologyAlternativeCandidate =
+      /^(?:MX|MXV|SW)/.test(key) || /\b(?:matrix|switcher|presentation)\b/i.test(structuredCategory);
+    if (topologyAlternativeCandidate) {
       return alternative(
         args.intent,
         [
@@ -327,6 +361,33 @@ export function evaluateProductEligibility(args: {
       candidateExtenderFit,
     );
 
+    if (isProprietaryDtpComparison(args.competitorText)) {
+      const candidateIsKit = /\b(?:extender|extension)\s+(?:kit|set)\b|\b(?:tx\s*[/+&]\s*rx|tx\+rx)\b/i.test(combined);
+      if (candidateIsKit) {
+        return related(
+          args.intent,
+          ["Complete extender kit cannot satisfy a single proprietary Extron DTP endpoint comparison."],
+          80,
+        );
+      }
+      if (
+        /^EX|^RX|^TX/.test(key) ||
+        /\b(extender|extension|hdbaset|hdbt|transmitter|receiver|usb\s*(2\.0|3\.0|extension|extender))\b/i.test(combined)
+      ) {
+        const competitorWantsUsb = /\busb\b|\bkvm\b/i.test(args.competitorText);
+        const candidateHasExtraUsb = !competitorWantsUsb && /\busb\b|\bkvm\b/i.test(combined);
+        const extraPenalty = candidateHasExtraUsb && /\btransmitter\b/i.test(args.competitorText) ? 5 : 0;
+        return direct(
+          args.intent,
+          [
+            "Proprietary Extron DTP is a similar technology to HDBaseT; compare this candidate on capabilities, distance and power as a similar-technology extender.",
+            ...structuralFit.reasons,
+          ],
+          Math.max(20, structuralFit.fitPenalty - 30) + extraPenalty,
+        );
+      }
+    }
+
     // Generation is a design constraint, not a vague feature match. An
     // HDBaseT 3.0 competitor must not be led by a generic extender whose
     // generation is absent from the official SKU/profile evidence.
@@ -340,7 +401,11 @@ export function evaluateProductEligibility(args: {
       );
     }
 
-    if (/^NHDUSBTRX$/.test(key) && /\busb\b/i.test(args.competitorText)) {
+    if (
+      /^NHDUSBTRX$/.test(key) &&
+      /\busb\b/i.test(args.competitorText) &&
+      !detectProprietaryHdbasetLikeTransport(args.competitorText)
+    ) {
       if (!structuralFit.directCapable) {
         return related(
           args.intent,
@@ -626,7 +691,17 @@ export function applyCompareEligibilityRanking<T extends { matches?: LooseMatch[
     : "unknown";
   const recommendedSkuKeys = new Set(avoipRecommendation.candidateSkus.map((sku) => skuKey(sku)));
 
-  const matches = ensureEligibilityCandidatePool(rawMatches, products, intent, competitorText, avoipRecommendation);
+  const competitorAudioOnly =
+    isAudioOnlyCompetitorRecord(result.competitor || result) ||
+    isAudioOnlyCompetitorRecord({ rawText: inputText });
+  const matches = ensureEligibilityCandidatePool(
+    rawMatches,
+    products,
+    intent,
+    competitorText,
+    avoipRecommendation,
+    competitorAudioOnly,
+  );
   const selectorDecisions = selectWingmanProducts(products, {
     mode: "compare",
     query: competitorText,
@@ -726,6 +801,15 @@ export function applyCompareEligibilityRanking<T extends { matches?: LooseMatch[
   const accepted = evaluated
     .filter((item) => item.compareEligibility.eligibility !== "blocked")
     .sort((a, b) => {
+      const aAudioOnly = isAudioOnlyProductRecord(
+        (a.match as any).wyrestorm ?? (a.match as any).product ?? getProduct(a.match as any, products),
+      );
+      const bAudioOnly = isAudioOnlyProductRecord(
+        (b.match as any).wyrestorm ?? (b.match as any).product ?? getProduct(b.match as any, products),
+      );
+      const audioDelta = audioOnlySortRank(competitorAudioOnly, aAudioOnly) - audioOnlySortRank(competitorAudioOnly, bAudioOnly);
+      if (audioDelta !== 0) return audioDelta;
+
       const rankDelta = eligibilityRank(a.compareEligibility.eligibility) - eligibilityRank(b.compareEligibility.eligibility);
       if (rankDelta !== 0) return rankDelta;
 

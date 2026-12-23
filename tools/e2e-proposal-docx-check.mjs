@@ -100,9 +100,10 @@ async function walkDiscovery(page) {
   const expertView = page.locator(".wm-topbar-mode-toggle").getByTestId("ui-mode-expert");
   await page.getByTestId("discovery-browse-other-rooms").click();
   const marketEntry = page.getByTestId("discovery-market-entry");
+  await marketEntry.getByTestId("discovery-browse-room-templates").click();
   await marketEntry.getByTestId("discovery-market-corporate").click();
   await marketEntry.getByTestId("discovery-environment-meeting").click();
-  await page.getByRole("button", { name: "Use this template", exact: true }).click();
+  await page.getByRole("link", { name: "Open equipment list", exact: true }).click();
   await expertView.click();
   await page.getByTestId("discovery-expert-builder").waitFor({ state: "visible", timeout: 15_000 });
   await page.getByTestId("discovery-room-builder-toggle").click();

@@ -4,10 +4,10 @@
 > Coverage is measured against active governed lifecycle rows only; SKUs are alias-resolved.
 > Dependency-only exclusions remain available to catalogue, compatibility and BOM workflows.
 
-- Governed stories: **142** (reviewed **44**, catalogue-grounded **98**)
-- Active catalogue SKUs (alias-deduped): **137**
-- Active covered: **137 (100%)** · Active uncovered: **0**
-- Excluded (deliberately not storied): cable **34**, dependency-only **1**, discontinued **0**, do-not-spec **0**, unlisted **4**, source-hygiene **0**
+- Governed stories: **173** (reviewed **43**, catalogue-grounded **130**)
+- Active catalogue SKUs (alias-deduped): **157**
+- Active covered: **157 (100%)** · Active uncovered: **0**
+- Excluded (deliberately not storied): cable **37**, dependency-only **14**, discontinued **0**, do-not-spec **1**, unlisted **4**, source-hygiene **0**
 
 ## Active SKUs still needing a governed story
 
@@ -17,7 +17,20 @@ _None — every active lead SKU has a governed story._
 
 These active catalogue records remain available for compatibility and BOM use but are excluded from lead-product story coverage.
 
+- [ ] IDB-HDMI-C — accessory: In-desk pass-through socket module retained for configuring IDB units; not a lead product story.
+- [ ] IDB-K2-C — accessory: In-desk plate adaptor for smaller socket modules retained for configuring IDB units; not a lead product story.
+- [ ] IDB-PWR-SCH — power-supply: IDB mains power module retained for catalogue and BOM use; not a lead product story.
+- [ ] IDB-PWR-UK — power-supply: IDB mains power module retained for catalogue and BOM use; not a lead product story.
+- [ ] IDB-RJ45-C — accessory: In-desk RJ45 pass-through socket module retained for configuring IDB units; not a lead product story.
 - [ ] NHD-124-RACK-1U — rack: Rack accessory dependency retained for catalogue and BOM use; not a lead product story.
+- [ ] NHD-140-RACK-1U — rack: Rack accessory dependency retained for catalogue and BOM use; not a lead product story.
+- [ ] NHD-RACK4-BLK — rack: Rack mounting accessory retained for catalogue and BOM use; not a lead product story.
+- [ ] PSU-20V-6A-BOX — power-supply: Replacement power supply dependency retained for catalogue and BOM use; not a lead product story.
+- [ ] PSU-20V-6A-WP — power-supply: Replacement power supply dependency retained for catalogue and BOM use; not a lead product story.
+- [ ] SR-10G-MM-SFPP — dependency: 10G multimode SFP+ transceiver dependency retained for network links and BOM use; not a lead product story.
+- [ ] SR-1G-MM-SFP — dependency: 1G multimode SFP transceiver dependency retained for network links and BOM use; not a lead product story.
+- [ ] TX-SCL-HDBT — dependency: MX-1616-SCL HDBaseT output card dependency retained for matrix configuration and BOM use; not a standalone lead product story.
+- [ ] TX-SCL-HDMI — dependency: MX-1616-SCL HDMI output card dependency retained for matrix configuration and BOM use; not a standalone lead product story.
 
 ## Source-hygiene exclusions
 
@@ -36,7 +49,7 @@ Confirm whether these are active before authoring a story; the compare engine tr
 
 ## Human-review backlog (catalogue-grounded stories)
 
-98 stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching `provenance: "catalogue-grounded"` in `src/wingman2/data/productStories.ts`.
+130 stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching `provenance: "catalogue-grounded"` in `src/wingman2/data/productStories.ts` or `src/wingman2/data/productStoriesRoster2026.ts`.
 
 <!-- lifecycle-manual-decisions -->
 

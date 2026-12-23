@@ -5,6 +5,7 @@ import { roomBriefHtml } from "./proposalRoomBrief";
 import type { StoredProjectProposal, StoredProductSelection, StoredVideowallSummary } from "../data/projectStore";
 import { downloadBlob } from "./downloadBlob";
 import { powerBudgetSummary, type PowerBudgetSummary } from "./powerBudget";
+import { productEvidenceStatus } from "./productEvidenceFreshness";
 import {
   buildCableSchedule,
   buildSchematicNodes,
@@ -338,16 +339,12 @@ function buildPowerStrategyHtml(products: StoredProductSelection[]): string {
 
   const knownTotals = summaries.filter((s) => s.totalWatts !== null) as (PowerBudgetSummary & { totalWatts: number })[];
   const totalWatts = knownTotals.reduce((sum, s) => sum + s.totalWatts, 0);
-  const poeProducts = summaries.filter((s) => s.powerLines.some((line) => /poe|poh|power over ethernet|power over hdbt|802\.3/i.test(line)));
 
   let summaryHtml = `<p style="margin-top:10px;font-size:13px;">`;
   if (knownTotals.length > 0) {
     summaryHtml += `<strong>Stated maximum consumption:</strong> approximately ${Math.round(totalWatts)}W across ${knownTotals.length} product${knownTotals.length > 1 ? "s" : ""} with proven figures.`;
   } else {
     summaryHtml += `None of the selected products has a published power figure yet. Confirm power supply requirements before quoting.`;
-  }
-  if (poeProducts.length) {
-    summaryHtml += ` ${poeProducts.length} product${poeProducts.length > 1 ? "s" : ""} (${poeProducts.map((s) => s.sku).join(", ")}) ${poeProducts.length > 1 ? "require" : "requires"} PoE/PoH — confirm the injector or switch PoE budget covers the total.`;
   }
   summaryHtml += `</p>`;
 
@@ -866,7 +863,11 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     </tbody>
     <tfoot><tr><th colspan="4" scope="row">Equipment schedule totals</th><td>${bomRows.reduce((sum, row) => sum + row.qty, 0)}</td><td colspan="2">${bomRows.length} line items</td></tr></tfoot>
   </table>
-  <p style="margin-top:8px;font-size:12px;color:#475569;"><strong>Evidence basis:</strong> ${bomRows.length ? escapeHtml(bomRows.map((row) => `${row.sku}: ${row.evidence}`).join(" | ")) : "No product evidence captured yet."}</p>
+  <p style="margin-top:8px;font-size:12px;color:#475569;"><strong>Evidence basis:</strong> ${bomRows.length ? escapeHtml(bomRows.map((row) => {
+        const evidenceStatus = productEvidenceStatus(row.sku);
+        const source = evidenceStatus.sourceUrl ? `; source: ${evidenceStatus.sourceUrl}` : "";
+        return `${row.sku}: ${row.evidence} (${evidenceStatus.label}${source})`;
+      }).join(" | ")) : "No product evidence captured yet."}</p>
   ${installation ? `<h3>Installation and Services</h3>
   <p>${escapeHtml(installation.text)}</p>
   <table>

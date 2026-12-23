@@ -276,7 +276,6 @@ function fakePostgrestHandler(req, res) {
 let child = null;
 let fakeServer = null;
 let fakePort = 0;
-let sessionCookie = "";
 // Snapshot of the fake's request log taken IMMEDIATELY after signup, before
 // any test-driven read-back (fakeReadAll/fakeReadPage) pollutes the log. The
 // paging assertion below must prove the SERVER paged during the signup write
@@ -370,7 +369,7 @@ beforeAll(async () => {
   // Clear the log of pre-signup noise (boot probes) so the paging assertion
   // below proves the signup read specifically walked past the cap.
   requestLog.length = 0;
-  sessionCookie = await signupAndCaptureCookie();
+  await signupAndCaptureCookie();
   // Freeze the signup's telemetry GETs now: the assertions that follow run
   // AFTER read-backs (fakeReadAll) that would otherwise look like paging.
   signupTelemetryReads = requestLog.filter(
