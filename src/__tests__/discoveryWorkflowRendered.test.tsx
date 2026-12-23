@@ -158,18 +158,27 @@ describe("Discovery rendered workflow handoff", () => {
     expect(saved?.resumeTo).toBe(project.resumeTo);
   });
 
-  it("opens the template handoff route review editor with ?routeReview=1 and no project", () => {
+  beforeEach(() => {
     window.localStorage.clear();
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
     window.sessionStorage.clear();
-    const template = roomTemplates.find(item => item.id === "corporate-boardroom-networkhd500")!;
+  });
+
+  it.each([
+    { templateId: "corporate-boardroom-networkhd500", partitions: { "partition-open": "open", "partition-closed": "closed" } as Record<string, string> },
+    { templateId: "corporate-huddle-apollo", partitions: {} as Record<string, string> },
+  ])("opens the template handoff route review editor for $templateId with ?routeReview=1 and no project", ({ templateId, partitions }) => {
+    const template = roomTemplates.find(item => item.id === templateId)!;
     writeProjectStore(buildHospitalityDiscoveryStore());
-    render(<UiModeProvider><MemoryRouter initialEntries={[`/wingman/templates/${template.id}`]}>
-      <Routes>
-        <Route path="/wingman/templates/:templateId" element={<TemplateReviewPage />} />
-        <Route path="/wingman/discovery" element={<><DiscoveryPage roomBuilder /><AddressProbe /></>} />
-      </Routes>
-    </MemoryRouter></UiModeProvider>);
+    render(<UiModeProvider>
+      <div className="wingman-workspace" />
+      <MemoryRouter initialEntries={[`/wingman/templates/${template.id}`]}>
+        <Routes>
+          <Route path="/wingman/templates/:templateId" element={<TemplateReviewPage />} />
+          <Route path="/wingman/discovery" element={<><DiscoveryPage roomBuilder /><AddressProbe /></>} />
+        </Routes>
+      </MemoryRouter>
+    </UiModeProvider>);
 
     fireEvent.click(screen.getByRole("button", { name: "Open room builder" }));
 
@@ -177,17 +186,12 @@ describe("Discovery rendered workflow handoff", () => {
     expect(screen.queryByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeNull();
     expect(screen.getByTestId("discovery-room-wizard").getAttribute("data-room-wizard-stage")).toBe("equipment");
     expect(screen.getByText(`Pre-populated from template: ${template.name}`)).toBeVisible();
-    expect(screen.getByRole("combobox", { name: "Partition state partition-open" })).toHaveValue("open");
-    expect(screen.getByRole("combobox", { name: "Partition state partition-closed" })).toHaveValue("closed");
+    for (const [id, state] of Object.entries(partitions)) {
+      expect(screen.getByRole("combobox", { name: `Partition state ${id}` })).toHaveValue(state);
+    }
     fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
     expect(screen.queryByRole("button", { name: "Save and return to proposal" })).toBeNull();
     expect(screen.getByTestId("discovery-save-brief")).toHaveTextContent("Save room brief");
-  });
-
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
-    window.sessionStorage.clear();
   });
 
   it("keeps the customer's exact wording with the relevant Expert design question", async () => {
