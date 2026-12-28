@@ -76,9 +76,10 @@ Supabase-backed production storage and follow the migration runbook in `OPERATIO
 - [ ] Secure cookies confirmed over HTTPS (`WINGMAN_SESSION_COOKIE_SECURE=true`).
 - [ ] CORS locked to the exact front-end origin (not `*`).
 - [ ] Rate limiting verified on auth and competitor look-up.
-- [ ] **CSRF**: server guard + SPA wiring both implemented, shipping dark. For an external
-      launch, set `WINGMAN_CSRF_ENFORCE=true` in staging, test, then enable in production
-      (steps in `OPERATIONS.md` §7). Internal-only launch may rely on `SameSite=Strict`.
+- [ ] **CSRF**: server guard + SPA wiring are implemented and on by default. Confirm the
+      staging login → save → export cycle succeeds and a raw mutating request without
+      `X-CSRF-Token` gets 403. Keep `WINGMAN_CSRF_ENFORCE` unset or `true`; `false` is
+      only a deliberate local-test or rollback escape hatch (see `OPERATIONS.md` §7).
 - [ ] Security review completed; no high-severity findings open.
 
 ## 6. Soap-Test Workshop (Blocker — WyreStorm standard)

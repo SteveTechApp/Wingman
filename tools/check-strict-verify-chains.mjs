@@ -37,8 +37,8 @@
  * `notice:data-revision`, a script both data stages run, because a notice is not
  * a reason to stop comparing the four gates beside it.
  *
- * The guard is wired into `verify:fast`, which is what the pre-commit hook and
- * CI's `Pre-commit lane ×2` job run: a strict-lane wiring problem is caught on
+ * The guard is wired into `verify:fast`, which the pre-commit hook and CI's
+ * `Verify (contract)` job run once: a strict-lane wiring problem is caught on
  * the commit that introduces it, not on the release that trusts the lane.
  *
  * Usage: node tools/check-strict-verify-chains.mjs

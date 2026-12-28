@@ -26,8 +26,8 @@
  * guard exists for — the old name stays in the file, the new script is orphaned,
  * and the two lines have to be read together.
  *
- * The guard is wired into `verify:fast`, the lane the pre-commit hook and CI's
- * `Pre-commit lane ×2` job run, so a script that lands outside the graph is
+ * The guard is wired into `verify:fast`, which the pre-commit hook and CI's
+ * `Verify (contract)` job run once, so a script that lands outside the graph is
  * caught on the commit that adds it rather than when someone later wonders
  * whether a check still runs.
  *

@@ -10,6 +10,7 @@ import {
 import { handleProfileConfirmationPost } from "./governance/profile-confirmation.mjs";
 import { handleAffectedChecksPost, handleDataValidationPost } from "./governance/data-jobs.mjs";
 import { enforceCsrf, issueCsrf } from "./security/csrf.mjs";
+import { createRateLimiter } from "./rate-limit-store.mjs";
 import { assertSyncFetchTarget } from "./security/safe-fetch-target.mjs";
 import { handleSiteSurveySyncGet, handleSiteSurveySyncPost } from "./site-survey-sync.mjs";
 import { handleTemplateRouteReviewSyncDelete, handleTemplateRouteReviewSyncGet, handleTemplateRouteReviewSyncPost } from "./template-route-review-sync.mjs";
@@ -60,6 +61,7 @@ import {
   handleWingmanWorkspaceMembersGet,
   handleWingmanWorkspaceTeamGet,
   handleWingmanWorkspaceSettingsPost,
+  getSharedRateLimitClient,
 } from "./wingman-app-store.mjs";
 import { resolveCompetitorMatch } from "./competitor/resolve-match.mjs";
 import { resolveCompetitorLiveLookup } from "./competitor/live-lookup.mjs";
@@ -211,7 +213,22 @@ const BRAND_ADAPTERS = {
 let catalogCache = null;
 let supabaseClient = null;
 const liveLookupCache = new Map();
-const liveLookupRateBuckets = new Map();
+const liveLookupRateLimiter = createRateLimiter({
+  namespace: "lookup",
+  windowMs: LOOKUP_RATE_LIMIT_WINDOW_MS,
+  maxRequests: LOOKUP_RATE_LIMIT_MAX_REQUESTS,
+  getSharedClient: getSharedRateLimitClient,
+  onSharedError: (error) => {
+    console.warn(JSON.stringify({
+      ts: nowIso(),
+      level: "warn",
+      scope: "wingman-api",
+      event: "rate_limit.shared_fallback",
+      limitScope: "lookup",
+      reason: error instanceof Error ? error.message : String(error),
+    }));
+  },
+});
 const runtimeDiagnosticsEvents = [];
 let runtimeEventsPersistedCount = 0;
 let runtimeEventsPersistFailures = 0;
@@ -538,38 +555,8 @@ function writeLookupCache(cacheKey, payload) {
   }
 }
 
-function takeRateLimitToken(bucketKey) {
-  const key = tidy(bucketKey) || "global";
-  const nowMs = Date.now();
-  const current = liveLookupRateBuckets.get(key);
-
-  if (!current || nowMs - current.windowStart >= LOOKUP_RATE_LIMIT_WINDOW_MS) {
-    liveLookupRateBuckets.set(key, {
-      windowStart: nowMs,
-      count: 1,
-    });
-    return {
-      ok: true,
-      remaining: Math.max(0, LOOKUP_RATE_LIMIT_MAX_REQUESTS - 1),
-      retryAfterMs: 0,
-    };
-  }
-
-  if (current.count >= LOOKUP_RATE_LIMIT_MAX_REQUESTS) {
-    return {
-      ok: false,
-      remaining: 0,
-      retryAfterMs: Math.max(0, (current.windowStart + LOOKUP_RATE_LIMIT_WINDOW_MS) - nowMs),
-    };
-  }
-
-  current.count += 1;
-  liveLookupRateBuckets.set(key, current);
-  return {
-    ok: true,
-    remaining: Math.max(0, LOOKUP_RATE_LIMIT_MAX_REQUESTS - current.count),
-    retryAfterMs: 0,
-  };
+async function takeRateLimitToken(bucketKey) {
+  return liveLookupRateLimiter.consume(tidy(bucketKey) || "global");
 }
 
 function truncateText(value, maxLength = 240) {
@@ -1295,7 +1282,7 @@ async function fetchProductCandidate({ adapterKey, brand, sku, query, searchTerm
     return cached;
   }
 
-  const token = takeRateLimitToken(adapterKey || "lookup");
+  const token = await takeRateLimitToken(adapterKey || "lookup");
   if (!token.ok) {
     warnings.push(`Live enrichment rate limit reached for ${brand || adapterKey}. Retry in ${Math.ceil(token.retryAfterMs / 1000)}s.`);
     traces.push({
@@ -1388,7 +1375,7 @@ async function lookupManufacturerMetadata({ brand, sku, query }) {
       continue;
     }
 
-    const token = takeRateLimitToken(adapterKey);
+    const token = await takeRateLimitToken(adapterKey);
     if (!token.ok) {
       warnings.push(`Live enrichment rate limit reached for ${brand || adapterKey}. Retry in ${Math.ceil(token.retryAfterMs / 1000)}s.`);
       traces.push({
@@ -2719,8 +2706,8 @@ const server = http.createServer(async (req, res) => {
   const method = req.method || "GET";
   const url = new URL(req.url || "/", `http://${req.headers.host || `${HOST}:${PORT}`}`);
 
-  // CSRF token bootstrap + double-submit guard. The guard is inert unless
-  // WINGMAN_CSRF_ENFORCE=true, so this is a no-op until explicitly enabled.
+  // CSRF token bootstrap + double-submit guard. Enforcement is on by default;
+  // only an explicit WINGMAN_CSRF_ENFORCE=false turns the guard off.
   if (method === "GET" && url.pathname === "/api/csrf") {
     issueCsrf(req, res, sendJson);
     return;

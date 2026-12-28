@@ -6,9 +6,9 @@
  * token is fetched once from `GET /api/csrf` and cached (the server also sets a
  * readable `wingman_csrf` cookie used as a fallback).
  *
- * This is safe to ship even when the server guard is disabled
- * (`WINGMAN_CSRF_ENFORCE` unset): the extra header is simply ignored. Once the
- * server flag is enabled, mutating calls will already carry a valid token.
+ * The server guard is enabled by default, so mutating calls carry the token on
+ * first use. When the server explicitly disables enforcement
+ * (`WINGMAN_CSRF_ENFORCE=false`), the extra header is simply ignored.
  *
  * Call installCsrfFetch() once at app startup (see main.tsx).
  */

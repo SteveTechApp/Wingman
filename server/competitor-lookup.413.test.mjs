@@ -81,6 +81,8 @@ beforeAll(async () => {
       WINGMAN_UI_PORT: "3996",
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "file",
+      // Raw fetch test of the body-size contract, not CSRF.
+      WINGMAN_CSRF_ENFORCE: "false",
     },
     stdio: "ignore",
     windowsHide: true,

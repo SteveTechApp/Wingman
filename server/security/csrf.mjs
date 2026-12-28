@@ -9,9 +9,10 @@
  *  - This is defence-in-depth on top of the SameSite=Strict session cookie,
  *    which already blocks cross-site cookie use in production.
  *
- * SAFETY: enforcement is OFF unless `WINGMAN_CSRF_ENFORCE=true`. With it off,
- * `enforceCsrf` always returns true (no behaviour change) — so this can ship
- * dark and be enabled only after the client is wired and the soap-test passes.
+ * SAFETY: enforcement is ON by default. Set `WINGMAN_CSRF_ENFORCE=false` (or
+ * `0`, `off`, `no`) only as an explicit escape hatch for local tests or a
+ * temporary rollback. Every state-changing API request must carry a token
+ * that matches the `wingman_csrf` cookie.
  */
 
 import crypto from "node:crypto";
@@ -35,9 +36,12 @@ const COOKIE_SAMESITE = (() => {
   return ["Strict", "Lax", "None"].includes(value) ? value : "Lax";
 })();
 
-/** Whether CSRF checks are actively enforced. Default: false. */
-export const CSRF_ENFORCE =
-  String(process.env.WINGMAN_CSRF_ENFORCE || "").toLowerCase() === "true";
+const DISABLED_VALUES = new Set(["0", "false", "off", "no"]);
+
+/** Whether CSRF checks are actively enforced. Default: true unless explicitly disabled. */
+export const CSRF_ENFORCE = !DISABLED_VALUES.has(
+  String(process.env.WINGMAN_CSRF_ENFORCE ?? "").trim().toLowerCase(),
+);
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 

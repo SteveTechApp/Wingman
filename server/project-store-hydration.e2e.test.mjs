@@ -332,6 +332,8 @@ beforeAll(async () => {
       WINGMAN_UI_PORT: "3996",
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "file",
+      // Raw fetch store tests, not CSRF; dedicated CSRF tests cover enforcement.
+      WINGMAN_CSRF_ENFORCE: "false",
     },
     stdio: "ignore",
     windowsHide: true,
@@ -874,6 +876,7 @@ describe("projectStore sync in supabase-tables mode (stage/status row vocabulary
         WINGMAN_UI_PORT: "3996",
         WINGMAN_DATA_DIR: supabaseDataDir,
         WINGMAN_STORAGE_MODE: "supabase-tables",
+        WINGMAN_CSRF_ENFORCE: "false",
         // Fail closed so a fake hiccup surfaces as a request failure instead of
         // a silent fallback to the throwaway file store.
         WINGMAN_STORAGE_FAIL_CLOSED: "true",

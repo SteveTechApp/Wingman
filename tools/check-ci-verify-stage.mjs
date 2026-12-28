@@ -16,9 +16,10 @@
  * can report that, because deleting the job deletes its runners too.
  *
  * That is why the guard is wired into `verify:fast` rather than into the stage
- * it inspects — the fast lane is what the pre-commit hook runs, and the same lane
- * runs twice in CI's `Pre-commit lane ×2` job, which is not the Verify job and
- * does not disappear with it.
+ * it inspects — the fast lane is what the pre-commit hook runs, and CI runs it
+ * once in `Verify (contract)`, which is a separate job and does not disappear
+ * with the Verify job it inspects. The `Pre-commit lane ×2` job repeats only
+ * the behavioral test suite.
  *
  * Four wirings are pinned, all read from `package.json` and the workflow text:
  *

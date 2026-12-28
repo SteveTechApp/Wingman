@@ -101,8 +101,9 @@ the API and frontend hostnames.
    confirm the telemetry endpoint loads through the frontend. An empty event
    list is valid.
 8. **Instance count** — confirm the API runs as one instance. Render attaches
-   each persistent disk to one instance and Wingman's rate limits are per
-   process. See [Operations](OPERATIONS.md#4-monitoring--logging).
+   each persistent disk to one instance. Auth and look-up rate limits are shared
+   through Supabase RPC when `WINGMAN_STORAGE_MODE=supabase-tables`; file mode
+   keeps in-process buckets. See [Operations](OPERATIONS.md#4-monitoring--logging).
 
 Record both URLs, the commit hash, the storage mode log line, and the result
 of each check in the launch checklist.

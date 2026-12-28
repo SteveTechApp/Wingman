@@ -1,5 +1,15 @@
 # Late-beta v1 candidate evidence
 
+## Current release-gate re-verification (2026-12-28)
+
+All five blockers recorded from the 2026-09-11 Task 9 snapshot below are resolved on `main`. This section records the commands and results from 2026-12-28; it does not replace the real-device offline UAT or other launch-checklist items.
+
+- **Size budgets:** `npm run build`, `npm run check:size-budgets` and `npm run check:architecture-boundaries` all PASS. The build measured `chunk:project-workflow` 121.65 KB against its 115.96 KB limit (inside the 5% tolerance), `total:js` 6876.73 KB against its 6757.55 KB limit (inside tolerance), and `initial:js` 279.35 KB against 278.72 KB (inside tolerance). No budget or tolerance was raised.
+- **Bundle advisory sizes:** the current build emits `wm-proposal-generation` 47.94 kB (gzip 16.64 kB) and `wm-competitor-registry` 34.01 kB (gzip 10.85 kB), both below the former 850 kB advisory target.
+- **DOCX page-image sign-off:** `npm run check:proposal-output-parity` PASS (12 semantic markers and 3 SKU quantities agree across screen, DOCX and PDF). The parity script found LibreOffice 26.2.5.2 (`C:/Program Files/LibreOffice/program/soffice.com`), converted `proposal.docx` to `proposal-docx.pdf` with 11 pages, and rasterized them at scale 2 with `pdfjs-dist` + `@napi-rs/canvas` into `docx-pages/page-1.png` through `page-11.png`; the manifest records `docxRender`. All 11 page images and the screen capture were inspected: cover, tables, product pages, cable schedule, headers/footers and disclaimer are legible with no clipping, overlap, missing content or broken images. Narrow table cells wrap long URLs across lines, and the Equipment Schedule heading/introduction sits at the bottom of page 5 with its table starting page 6; nothing is obscured. The script looks for LibreOffice at `WINGMAN_SOFFICE_PATH`, on `PATH`, and at the standard Windows install paths, and prints a clear skip message when LibreOffice is absent (for example on a runner without it).
+- **Legacy real-flow helper:** `node tools/e2e-proposal-docx-check.mjs` PASS. The helper now follows the current guided sports-venue Discovery template (12 zoned TVs, 3 menu boards, 4 available feeds), builds the proposal draft from Recommendations, fills customer/project details, clears the technical release gate by recording the AV-network dependency, and exports `hospitality-sports-bar-av-system.engineering-appendix.docx` (184,678 bytes on the latest run). It verified the ZIP/DOCX archive, required proposal content and the absence of pricing fields through the real browser flow without weakening the export gate.
+- **Standalone offline command:** `npx playwright test e2e/offline-reconnect.spec.ts --project=chromium --workers=1 --retries=0` PASS: 6/6 tests in 40.8s. With no `PLAYWRIGHT_BASE_URL`, the Playwright config starts its own throwaway file-mode API on 127.0.0.1:8787 and Vite on 127.0.0.1:4310, so the documented direct command is self-contained. The isolated `node tools/run-windows-critical-e2e.mjs --offline` runner remains available.
+
 ## Task 6 — responsive and offline reconnect (2026-09-11)
 
 Command: `node tools/run-windows-critical-e2e.mjs --offline`
@@ -31,15 +41,15 @@ Artifacts: `npm run check:proposal-output-parity` generates `docs/release-eviden
 
 Visual review: all nine PDF page PNGs and the full screen capture were inspected. No horizontal clipping, table overflow, broken image scaling, missing content, or out-of-order headings were observed. Tables split at row boundaries and retain their headers; the long disclaimer continues legibly onto the next page. The final PDF page has substantial unused space after the safety summary, but no content is missing or obscured.
 
-DOCX render status: semantic Word XML parity passed, but page-image sign-off remains blocked on this host. The mandated bundled `render_docx.py` was used and reported `LibreOffice soffice.exe was not found on PATH`; the workspace runtime inventory contains bundled Python, Node, and Poppler but no bundled LibreOffice executable. A desktop Office/LibreOffice installation was deliberately not used. DOCX visual sign-off therefore remains a Task 9 release-decision item.
+DOCX render status (historical 2026-09-11 snapshot): semantic Word XML parity passed, but page-image sign-off was blocked on this host because bundled `render_docx.py` reported `LibreOffice soffice.exe was not found on PATH` and no bundled LibreOffice was in the workspace runtime. **Resolved 2026-12-28:** see Current release-gate re-verification above; LibreOffice 26.2.5.2 rendered all 11 DOCX pages and all were visually inspected.
 
 Legacy real-flow command: `node tools/e2e-proposal-docx-check.mjs`
 
-Result: NO-GO for that older helper. The browser reached a 100% captured Discovery, added six selections, and priced all 14 BOM rows, but the current technical assurance gate correctly prevented export because the helper did not prove managed AV-network infrastructure and retained estimated/site-confirmation items. The new canonical parity gate remains green; the legacy helper must be updated to resolve the strengthened release gate before the overall release decision.
+Result (historical 2026-09-11 snapshot): NO-GO for the older helper. The browser reached a 100% captured Discovery, added six selections, and priced all 14 BOM rows, but the strengthened technical assurance gate correctly prevented export because the helper did not prove managed AV-network infrastructure and retained estimated/site-confirmation items. **Resolved 2026-12-28:** the helper was updated to the current guided Discovery flow and now PASSES, exporting a valid DOCX as recorded above.
 
-## Task 9 — release gate and decision (2026-09-11)
+## Task 9 — historical release gate and decision (2026-09-11)
 
-**Decision: NO-GO.** The functional, data, recommendation, compile, unit, browser, offline-sync, and semantic proposal-parity checks are green, but the complete release gate fails the unchanged size ratchet. DOCX page-image sign-off is also unavailable in the mandated bundled runtime, and the legacy authenticated proposal-export helper remains incompatible with the strengthened assurance gate. These are classified release blockers rather than waived failures.
+**Historical decision (2026-09-11): NO-GO.** This snapshot is retained for history; see Current release-gate re-verification (2026-12-28) above for the resolved state. The functional, data, recommendation, compile, unit, browser, offline-sync, and semantic proposal-parity checks are green, but the complete release gate fails the unchanged size ratchet. DOCX page-image sign-off is also unavailable in the mandated bundled runtime, and the legacy authenticated proposal-export helper remains incompatible with the strengthened assurance gate. These are classified release blockers rather than waived failures.
 
 Candidate commit: `26f7efde5f95e4ea93fb650052bbb2058420b243` (working tree contains the uncommitted Tasks 1–9 changes). Exact final `git status --short` output is preserved in `docs/release-evidence/task9-git-status.txt`; the commit hash is also preserved in `docs/release-evidence/task9-commit.txt`.
 
@@ -87,6 +97,8 @@ Candidate commit: `26f7efde5f95e4ea93fb650052bbb2058420b243` (working tree conta
 4. `node tools/e2e-proposal-docx-check.mjs` remains blocked by the strengthened technical-assurance requirements and does not complete a real-flow export.
 5. The plan’s literal standalone offline Playwright invocation is not self-contained; the isolated runner passes, but the documented release command itself must be corrected or wrapped before a reproducible GO.
 
+**Resolution status (2026-12-28):** blockers 1–5 are resolved. Size budgets and architecture boundaries pass with no raised limits; emitted `wm-proposal-generation` and `wm-competitor-registry` are well under the old advisory target; all 11 DOCX page images rendered and were inspected; `node tools/e2e-proposal-docx-check.mjs` passes the real flow; and the standalone offline Playwright command passes 6/6 by starting its own API/UI pair.
+
 ### Generated artifacts
 
 These files are produced by the commands above and are not stored in git.
@@ -97,6 +109,8 @@ These files are produced by the commands above and are not stored in git.
 - `docs/release-evidence/proposal-output-parity/latest/proposal-docx.txt`
 - `docs/release-evidence/proposal-output-parity/latest/proposal.pdf`
 - `docs/release-evidence/proposal-output-parity/latest/proposal-pdf.txt`
+- `docs/release-evidence/proposal-output-parity/latest/proposal-docx.pdf`
+- `docs/release-evidence/proposal-output-parity/latest/docx-pages/page-1.png` through `page-11.png`
 - `docs/release-evidence/proposal-output-parity/latest/manifest.json`
 - `playwright-report/windows-critical/index.html`
 - `playwright-report/offline-reconnect/index.html`

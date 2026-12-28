@@ -59,12 +59,13 @@ import { installRuntimeTelemetry } from "./wingman2/lib/runtimeTelemetry";
 import { installFeatureAnalytics } from "./wingman2/lib/featureAnalytics";
 import { sweepWebhookHistory } from "./wingman2/lib/crmWebhook";
 import { sweepRetiredStorage, takeRetiredStorageReclaim } from "./wingman2/lib/retiredStorage";
-// Attach the X-CSRF-Token header to mutating API calls. No-op until the server
-// guard is enabled (WINGMAN_CSRF_ENFORCE=true).
+// Attach the X-CSRF-Token header to mutating API calls. The server guard is on
+// by default; an explicit WINGMAN_CSRF_ENFORCE=false only makes the header
+// ignored.
 installCsrfFetch();
 
 // Report uncaught errors and rejected promises to /api/wingman/telemetry.
-// Best-effort and silent on failure; no-op for a signed-out user.
+// Best-effort and silent on failure; signed-out pages use a small anonymous path.
 installRuntimeTelemetry();
 
 // Track feature usage patterns for product intelligence improvements.

@@ -10,9 +10,9 @@
 //  1. Telemetry must never make a bad situation worse. Every failure path is
 //     swallowed; a reporting error must not surface to the user or recurse
 //     back into the error handlers that triggered it.
-//  2. The endpoint requires an authenticated session and returns 401 otherwise.
-//     A signed-out user simply produces no telemetry - that is expected, not an
-//     error worth retrying.
+//  2. Signed-in events are stored in the workspace. Signed-out pages use a
+//     limited anonymous path that accepts single runtime events, strips
+//     project ids and unknown fields, and rate-limits by client address.
 //  3. No customer or project content is sent. Only the error itself, the route
 //     it happened on, and an optional project id for correlation.
 

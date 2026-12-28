@@ -30,6 +30,8 @@ function boot(port, dataDir, extraEnv) {
       PORT: String(port),
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "file",
+      // Raw fetch tests exercise auth/session behaviour, not CSRF.
+      WINGMAN_CSRF_ENFORCE: "false",
       GEMINI_API_KEY: "",
       ...extraEnv,
     },

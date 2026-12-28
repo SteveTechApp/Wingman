@@ -310,6 +310,7 @@ function spawnServer(port, uiPort, dataDir) {
       WINGMAN_UI_PORT: String(uiPort),
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "supabase-tables",
+      WINGMAN_CSRF_ENFORCE: "false",
       // Fail closed: a fake hiccup must surface as a request failure, never a
       // silent fallback to a throwaway file store (which would fork the DB).
       WINGMAN_STORAGE_FAIL_CLOSED: "true",
