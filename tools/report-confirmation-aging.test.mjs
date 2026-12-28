@@ -18,6 +18,10 @@ const TOOL = path.join(__dirname, "report-confirmation-aging.mjs");
 
 // Calendar pinned so the fixture ages are deterministic.
 const NOW = new Date("2026-10-30T12:00:00.000Z");
+// Snapshot date the live backlog assertions were read from. Keep it with the
+// expected SKU lists: a live check that moves with the calendar stops checking
+// the same fixture and starts reporting whatever today happens to be.
+const LIVE_NOW = new Date("2026-11-25T12:00:00.000Z");
 
 function profile(overrides = {}) {
   return {
