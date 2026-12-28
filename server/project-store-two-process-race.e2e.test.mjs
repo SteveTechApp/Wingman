@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import net from "node:net";
 
 // Cross-INSTANCE concurrency regression for the whole-snapshot Supabase commit
 // (ADR-0001 §1.2 / migration 013).
@@ -45,10 +46,12 @@ import { fileURLToPath } from "node:url";
 // other writer's rows, failing the "both projects survive" assertion - proving
 // the suite goes red against pre-013 behaviour.
 
-const PORT_A = 8881; // distinct: 8873 stress, 8875/8880 hydration, 8876 413 e2e, 8877/8878 agents, 8879 unread-tail
-const PORT_B = 8882;
-const BASE_A = `http://127.0.0.1:${PORT_A}`;
-const BASE_B = `http://127.0.0.1:${PORT_B}`;
+// Reserve both ports for this run so a stale or parallel server on a fixed
+// port cannot be mistaken for one of these children.
+let PORT_A = 0;
+let PORT_B = 0;
+let BASE_A = "";
+let BASE_B = "";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
 const dataDirA = fs.mkdtempSync(path.join(os.tmpdir(), "wingman-two-process-a-"));
@@ -272,6 +275,18 @@ let tokenA = "";
 let tokenB = "";
 const childLog = [];
 
+async function reservePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      server.close((error) => (error ? reject(error) : resolve(port)));
+    });
+  });
+}
+
 async function waitForHealth(base, timeoutMs = 40_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -392,6 +407,10 @@ function makeProject(projectId, name) {
 beforeAll(async () => {
   fakeServer = http.createServer(fakePostgrestHandler);
   await new Promise((resolve) => fakeServer.listen(0, "127.0.0.1", resolve));
+  PORT_A = await reservePort();
+  PORT_B = await reservePort();
+  BASE_A = `http://127.0.0.1:${PORT_A}`;
+  BASE_B = `http://127.0.0.1:${PORT_B}`;
 
   childA = spawnServer(PORT_A, 3993, dataDirA);
   childB = spawnServer(PORT_B, 3994, dataDirB);

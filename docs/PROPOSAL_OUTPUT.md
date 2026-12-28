@@ -47,13 +47,16 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   cable schedule retains the full port names. The same SVG carries the drawing
   legend and cable IDs on screen, in exports and in saved project visuals.
 
-- `buildProposalHtml` in `src/wingman2/lib/proposalExport.ts` is the only
+-   `buildProposalHtml` in `src/wingman2/lib/proposalExport.ts` is the only
   printed/PDF surface: the PDF export opens it and calls `window.print`, and
   `check:proposal-output-parity` renders the same HTML to PDF. Page setup lives
   there in `@page` (A4, margins, `@top-left` running header, `@top-right`
   `counter(page)`/`counter(pages)`, reference and draft lines in the bottom
   margin). Chromium renders those margin boxes; the parity spec must keep
   `preferCSSPageSize: true` or Playwright's own margins replace the CSS margins.
+  The generated evidence under `docs/release-evidence/proposal-output-parity/latest/`
+  is local output and is ignored by git; CI's Verify (visual) job uploads it as
+  the `proposal-output-parity-evidence` artifact.
 - A document's detail level decides which sections print. `DOCUMENT_SECTIONS`
   (`documentSections.ts`) files every section of the document at the shallowest
   level that carries it, and `documentSectionPlan(detail)` is what a builder

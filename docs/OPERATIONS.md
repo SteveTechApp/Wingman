@@ -19,9 +19,11 @@ the log identifies unresolved packages and advisory IDs.
 
 Dispatch Optional flake characterization with lane `crash` or `precommit` to
 run the same tree twice. A mixed pass/fail result files an issue containing
-both log tails and the run URL; all logs are retained as artifacts. The normal
-precommit characterization files issues on main pushes; PR runs retain logs
-without requiring write credentials for contributions from forks.
+both log tails and the run URL; all logs are retained as artifacts. CI's
+`Pre-commit lane ×2` check runs the two passes as parallel jobs and summarizes
+them under one required check. The normal precommit characterization files
+issues on main pushes; PR runs retain logs without requiring write credentials
+for contributions from forks.
 
 Current default: Wingman uses local file storage and does not require Supabase.
 The database-backed deployment procedures below are retained for later use.

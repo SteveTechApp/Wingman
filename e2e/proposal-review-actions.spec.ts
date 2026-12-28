@@ -261,14 +261,15 @@ test("live rep and manager review the same revision and both exports", async ({ 
     const rep = await post(page, "/invitations/accept", { token, name: "Sam Sales", password });
     expect(rep.session.workspaceRole).toBe("sales");
     await page.addInitScript(() => localStorage.setItem("wingman-ui-mode-v1", "guided"));
-    for (const seat of [page, manager]) seat.on("response", async res => {
-      if (!res.url().includes("/api/wingman/projects")) return;
-      const body = await res.json().catch(() => ({}));
-      for (const obj of [body.project, ...(body.projects ?? [])].filter(Boolean)) {
-        const p = obj.proposal;
-        console.log(seat === page ? "rep" : "mgr", res.request().method(), obj.syncRevision, p?.approvalStatus, p?.designRevision?.contentHash, p?.submittedBy, p?.updatedAt);
-      }
+    await page.goto("/wingman");
+    const backendSyncEnabled = await page.evaluate(async () => {
+      const { projectBackendSyncEnabled } = await import("/src/wingman2/features/projects/useProjects.ts");
+      return projectBackendSyncEnabled();
     });
+    expect(
+      backendSyncEnabled,
+      "Project backend sync is disabled. Start the e2e dev server with VITE_WINGMAN_ENABLE_PROJECT_BACKEND_SYNC=true.",
+    ).toBe(true);
     await sportsBrief(page);
     await page.getByRole("button", { name: "See recommended products" }).click();
     await page.getByRole("button", { name: "Build AV proposal draft" }).click();
@@ -279,7 +280,6 @@ test("live rep and manager review the same revision and both exports", async ({ 
     async function read() {
       const response = await manager.request.get(api + route);
       const body = await response.json();
-      if (!body.project?.proposal) console.log(route, response.status(), body.error, !!body.project);
       return body.project?.proposal;
     }
     async function status(value: string) {
@@ -307,7 +307,6 @@ test("live rep and manager review the same revision and both exports", async ({ 
       await expect(manager.getByRole("dialog")).toHaveCount(0);
       const decision = await status(approve ? "approved" : "rejected");
       expect(decision.approvedBy).toBe("Morgan Manager");
-      console.log("decision",decision.approvalStatus,decision.updatedAt);
       await page.reload();
       await openReview();
       await expect(page.getByText(approve ? /Approved by Morgan Manager/ : /Clarify staff controls/).first()).toBeVisible();
