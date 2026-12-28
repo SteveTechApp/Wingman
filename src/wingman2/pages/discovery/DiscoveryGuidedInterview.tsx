@@ -94,6 +94,12 @@ export type DiscoveryGuidedInterviewProps = {
   roomGuide?: DiscoveryRoomGuide;
   questions: DiscoveryQuestion[];
   answers: DiscoveryAnswers;
+  /**
+   * The room decision saved with the brief. Its contradictions are kept beside
+   * the ones the current answers derive, so an older capture's dropped answer
+   * is not silently repaired by opening the guided summary.
+   */
+  savedRoomDecision?: RoomDecision;
   notes: DiscoveryNotes;
   onAnswersChange: (value: DiscoveryAnswersUpdater) => void;
   onReviewAnswer?: ReviewDiscoveryAnswer;
@@ -141,6 +147,7 @@ export function DiscoveryGuidedInterview({
   roomGuide,
   questions,
   answers,
+  savedRoomDecision,
   notes,
   onAnswersChange,
   onReviewAnswer,
@@ -334,7 +341,22 @@ export function DiscoveryGuidedInterview({
   const percent = Math.round((answeredCount / total) * 100);
   // One reading of the room for the whole walk: the capture names the room it is
   // capturing, and the review shows the facts the decision was read from.
-  const roomDecision = useMemo(() => deriveDiscoveryRoomDecision(answers), [answers]);
+  const derivedRoomDecision = useMemo(
+    () => deriveDiscoveryRoomDecision(answers),
+    [answers],
+  );
+  // A saved brief can carry a contradiction the current answers no longer
+  // derive — an answer that was dropped before a later edit, for example. Read
+  // the room from the current answers, but keep both audits: Recommendations
+  // already prints the union, and the guided summary is the same sign-off view.
+  // If the current answers derive no room, show no room reading at all: the
+  // saved identity belongs to the saved answers, while the facts beside it are
+  // read from the live ones.
+  const roomDecision = useMemo(() => {
+    if (!derivedRoomDecision) return undefined;
+    if (!savedRoomDecision) return derivedRoomDecision;
+    return mergeRoomDecisionContradictions(derivedRoomDecision, savedRoomDecision);
+  }, [derivedRoomDecision, savedRoomDecision]);
   const roomReading = useMemo(
     () => (roomDecision ? carriedRoomFactLabels(answers, roomDecision) : []),
     [answers, roomDecision],

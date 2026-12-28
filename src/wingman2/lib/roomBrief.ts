@@ -115,6 +115,24 @@ export type RoomDecision = {
   liveStreamDestination?: string;
 };
 
+/**
+ * One decision with every contradiction read beside it, in first-seen order.
+ *
+ * `base` decides the room; the other decisions contribute only their audit
+ * lines. Surfaces that read a live decision beside a saved one use this so a
+ * contradiction is never lost to whichever decision happened to be read last.
+ */
+export function mergeRoomDecisionContradictions(
+  base: RoomDecision,
+  ...others: Array<RoomDecision | undefined>
+): RoomDecision {
+  const contradictions = [...new Set([
+    ...(base.contradictions ?? []),
+    ...others.flatMap((decision) => decision?.contradictions ?? []),
+  ])];
+  return contradictions.length ? { ...base, contradictions } : base;
+}
+
 /** The four facts a customer can answer without being taught anything. */
 export type RoomBriefSetup = {
   market: TemplateMarket | "";

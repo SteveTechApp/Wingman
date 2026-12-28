@@ -143,6 +143,53 @@ describe("DiscoveryGuidedInterview contradiction", () => {
   });
 });
 
+describe("DiscoveryGuidedInterview saved room", () => {
+  it("does not present a saved room when the current answers derive none", () => {
+    const questions: DiscoveryQuestion[] = [
+      {
+        id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "a", label: "Option A" }],
+      },
+      {
+        id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "c", label: "Option C" }],
+      },
+    ];
+    const savedRoomDecision: RoomDecision = {
+      archetype: "divisible-boardroom",
+      roomType: "Divisible boardroom",
+      summary: "One large room that becomes two.",
+      requirements: [],
+      verifyOnSite: [],
+      assumptions: [],
+      changesIf: [],
+      market: "",
+      questionsAsked: 0,
+      unresolved: [],
+      displayCount: 4,
+      contradictions: ["A saved answer no longer fits."],
+    };
+
+    render(
+      <DiscoveryGuidedInterview
+        questions={questions}
+        answers={{ q1: "a", q2: "c" }}
+        savedRoomDecision={savedRoomDecision}
+        notes={{}}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    expect(screen.getByText("Interview complete")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Carried from the room decision" })).toBeNull();
+  });
+});
+
 describe("DiscoveryGuidedInterview resume", () => {
   it("starts at the first unanswered question when a discovery is partially complete", () => {
     const questions = renderInterview({ opportunity: "meeting-room" });
