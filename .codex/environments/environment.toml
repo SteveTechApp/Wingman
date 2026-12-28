@@ -1,0 +1,12 @@
+version = 1
+name = "Wingman"
+
+[setup]
+script = '''
+node -e "
+  const { execSync } = require('node:child_process')
+  execSync('npm ci', { stdio: 'inherit' })
+  execSync('npm ci --prefix server', { stdio: 'inherit' })
+  require('node:fs').cpSync('.env.example', '.env', { force: false })
+"
+'''

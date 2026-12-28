@@ -4,18 +4,30 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import net from "node:net";
 
 // Real HTTP contract for the workspace template-route-review sync store:
 // auth gates, input validation, revision conflict, delete and workspace scope.
-// Port is distinct from the other server-spawn tests (8873-8880, 8883-8886,
-// 8888-8889) and tools checks (8898-8899).
-const PORT = 8882;
-const BASE = `http://127.0.0.1:${PORT}`;
+// The server binds an ephemeral port so a stale or parallel server on a fixed
+// port cannot be mistaken for this run's child.
+let BASE = "";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "wingman-template-review-sync-"));
 
 let child = null;
+
+async function reservePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      server.close((error) => (error ? reject(error) : resolve(port)));
+    });
+  });
+}
 
 async function waitForHealth(timeoutMs = 20_000) {
   const deadline = Date.now() + timeoutMs;
@@ -85,11 +97,13 @@ const topology = (metres) => ({
 });
 
 beforeAll(async () => {
+  const port = await reservePort();
+  BASE = `http://127.0.0.1:${port}`;
   child = spawn(process.execPath, ["server/competitor-lookup-server.mjs"], {
     cwd: projectRoot,
     env: {
       ...process.env,
-      PORT: String(PORT),
+      PORT: String(port),
       WINGMAN_UI_PORT: "3995",
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "file",
