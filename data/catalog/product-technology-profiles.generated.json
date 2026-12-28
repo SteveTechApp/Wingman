@@ -9142,17 +9142,6 @@
     {
       "vendorType": "wyrestorm",
       "manufacturer": "WyreStorm",
-      "sku": "MXV-0808-H2A-MK2",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": []
-      },
-      "sourceUrl": ""
-    },
-    {
-      "vendorType": "wyrestorm",
-      "manufacturer": "WyreStorm",
       "sku": "MXV-0808-H2A-V2",
       "profile": {
         "matchedRuleIds": [],
@@ -9483,12 +9472,12 @@
         "matchedRuleIds": [],
         "notes": [],
         "evidence": [],
-        "canonicalTransport": "HDBaseT",
-        "transportFamily": "twisted-pair",
+        "canonicalTransport": "AV-over-IP",
+        "transportFamily": "ethernet-ip",
         "interoperability": "third-party-compatible",
         "standardRelationship": "compatible"
       },
-      "sourceUrl": ""
+      "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-300-tx/"
     },
     {
       "vendorType": "wyrestorm",

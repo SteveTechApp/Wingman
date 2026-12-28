@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-06-12T07:57:04.191Z",
-  "repairedCount": 105,
+  "repairedCount": 104,
   "audit": [
     {
       "sku": "AMP-2120",
@@ -1865,41 +1865,6 @@
           "4:4:4 support is useful for detailed PC graphics and sharp text.",
           "HDR support matters where the display chain is expected to handle premium video content.",
           "HDBaseT transport is relevant for structured-cable display runs.",
-          "8x8 SKU structure gives the sales person a quick I/O starting point to verify."
-        ]
-      },
-      "after": {
-        "family": "Matrix / HDBaseT",
-        "questions": [
-          "How many source devices and display destinations are required?",
-          "Does each display need an independently routed source, or are any outputs mirrored?",
-          "What are the cable distances and are HDBaseT receivers included or required?",
-          "Is audio breakout, IR, RS-232, ARC/eARC or IP control needed?"
-        ],
-        "proofPoints": [
-          "Matrix products are strongest where the source and display count is known.",
-          "HDBaseT outputs are relevant when displays are away from the rack or source position.",
-          "Mirrored, loop and local outputs should not be counted as independent routed matrix outputs."
-        ]
-      }
-    },
-    {
-      "sku": "MXV-0808-H2A-MK2",
-      "profile": "matrix",
-      "before": {
-        "family": "Matrix / HDBaseT",
-        "questions": [
-          "How many source devices and display destinations are required?",
-          "Does each display need an independently routed source, or are any outputs mirrored?",
-          "What are the cable distances and are HDBaseT receivers included or required?",
-          "Is audio breakout, IR, RS-232 or IP control needed?"
-        ],
-        "proofPoints": [
-          "Supports 4K60 where the full signal chain allows it.",
-          "Supports 4K/UHD signal workflows.",
-          "4:4:4 support is useful for detailed PC graphics and sharp text.",
-          "HDMI connectivity keeps the system aligned with common AV source and display devices.",
-          "Audio de-embedding is useful when audio needs to feed an amplifier, DSP or local sound system.",
           "8x8 SKU structure gives the sales person a quick I/O starting point to verify."
         ]
       },

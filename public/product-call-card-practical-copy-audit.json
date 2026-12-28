@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-08-23T12:18:31.361Z",
-  "repairedCount": 239,
+  "repairedCount": 238,
   "sourceCounts": {
-    "story": 109,
+    "story": 108,
     "positioning-card": 10,
     "narrative": 42,
     "profile-fallback": 78
@@ -4672,39 +4672,6 @@
       }
     },
     {
-      "sku": "MXV-0808-H2A-MK2",
-      "profile": "matrix",
-      "source": "story",
-      "before": {
-        "description": "MXV-0808-H2A-MK2 belongs in the meeting-room workflow discussion. Position it around host device, USB path, camera/audio behaviour and how the room actually joins calls.",
-        "fit": "Use when the room needs a reliable conferencing or BYOD/BYOM path, not just local video switching. Confirm host location, USB device path, room size and call workflow before quote.",
-        "openingLine": "MXV-0808-H2A-MK2 should be sold as part of the room meeting experience: what the user plugs into, what camera/audio they take over, and what still needs validation before quote.",
-        "questions": [
-          "Is the room BYOD, BYOM, room PC, Teams appliance or mixed use?",
-          "Which camera, microphone, speakerphone or USB device needs to connect?",
-          "Where are the host laptop or room PC and the room peripherals physically located?",
-          "Is USB extension, switching or wireless presentation part of the workflow?",
-          "Who or what needs to be seen clearly - the presenter, the whole room, or a whiteboard?"
-        ],
-        "followUp": "\"MXV-0808-H2A-MK2 is the room camera.\" The practical hooks are 1080p, 4K60, 4:4:4. Then place it in the range: Part of the WyreStorm camera family. NDI models join network-video workflows; PTZ models give controllable framing; camera bridges (CAM-...-BRG) combine several cameras into one feed. Match the model to where the picture has to end up - UC call, recorder, stream or network - not just to the camera spec.",
-        "objectionHandling": []
-      },
-      "after": {
-        "description": "MXV-0808-H2A-MK2 is a 4K60 4:4:4 eight-in, eight-out HDBaseT matrix with Dolby Vision and HDR, PoH power, audio de-embed, and routable CEC and RS232, reaching 35m at 4K and 70m at 1080p.",
-        "fit": "It routes eight sources to eight screens at full 4:4:4 colour, lets each screen show its own source, and drives distant displays over long HDBaseT cable runs with its matching receivers.",
-        "openingLine": "MXV-0808-H2A-MK2 is the full-quality 8x8 HDBaseT matrix for venues that need eight sources on eight distant screens at true 4:4:4.",
-        "questions": [
-          "How far are the screens from where the equipment sits?",
-          "Is the content detailed - fine text, graphics, brand colour - where softening would show?",
-          "Do the screens each need to show something different at once?",
-          "Is there cabling to the screens already, or does it need running?",
-          "How many source devices and display destinations are required now and later?"
-        ],
-        "followUp": "Position it as the quality 8x8 HDBaseT matrix: full 4:4:4 colour, long runs, each screen its own source. Confirm the receiver choice and the cable distances.",
-        "objectionHandling": []
-      }
-    },
-    {
       "sku": "MXV-0808-H2A-V2",
       "profile": "matrix",
       "source": "narrative",
@@ -4756,9 +4723,9 @@
         "objectionHandling": []
       },
       "after": {
-        "description": "MXV-0808-H2A-MK2 is a 4K60 4:4:4 eight-in, eight-out HDBaseT matrix with Dolby Vision and HDR, PoH power, audio de-embed, and routable CEC and RS232, reaching 35m at 4K and 70m at 1080p.",
+        "description": "Discontinued 8x8 HDBaseT matrix for reference in existing installations.",
         "fit": "It routes eight sources to eight screens at full 4:4:4 colour, lets each screen show its own source, and drives distant displays over long HDBaseT cable runs with its matching receivers.",
-        "openingLine": "MXV-0808-H2A-MK2 is the full-quality 8x8 HDBaseT matrix for venues that need eight sources on eight distant screens at true 4:4:4.",
+        "openingLine": "Confirm the installed matrix revision and receiver models before planning an upgrade.",
         "questions": [
           "How far are the screens from where the equipment sits?",
           "Is the content detailed - fine text, graphics, brand colour - where softening would show?",

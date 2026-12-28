@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-06-12T06:51:48.888Z",
-  "count": 138,
+  "count": 137,
   "enrichedCount": 124,
-  "notFoundCount": 14,
+  "notFoundCount": 13,
   "enriched": [
     {
       "sku": "AMP-2120",
@@ -1724,7 +1724,6 @@
     "EXP-CAB-USBC-2M",
     "EXP-SW-0201-8K",
     "EXP-SW-0401-8K",
-    "MXV-0808-H2A-MK2",
     "NHD-500-E-RX",
     "NHD-500-E-TX",
     "NHD-500-RX",
