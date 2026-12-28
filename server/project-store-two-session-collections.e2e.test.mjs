@@ -341,6 +341,7 @@ beforeAll(async () => {
       WINGMAN_UI_PORT: "3995",
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "file",
+      WINGMAN_CSRF_ENFORCE: "false",
     },
     stdio: "ignore",
     windowsHide: true,

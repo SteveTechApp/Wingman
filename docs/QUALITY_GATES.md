@@ -8,8 +8,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   itself, because that job is where most of the wiring guards run: deleting it,
   or dropping a stage from its matrix, silences every one of them at once and no
   guard inside those stages can report it — their runners leave with the job.
-  That is why it lives in `verify:fast` (the pre-commit hook, and the same lane
-  twice in CI's `Pre-commit lane ×2` job) instead of in `verify:contract`. It
+  That is why it lives in `verify:fast` (the pre-commit hook, and once in CI's
+  `Verify (contract)` job) instead of in `verify:contract`. CI's `Pre-commit
+  lane ×2` job repeats only the behavioral test suite. It
   reads `.github/workflows/ci.yml`, requires the `verify:` job to exist, its
   stage matrix to name `data`, `contract` and `visual`, and each stage to be run
   by some step — by name or through a script whose chain reaches it, with the
@@ -89,8 +90,8 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   quietly either: a declared script that a stage now reaches fails, and so does an
   entry naming a script `package.json` no longer has — that second reading is the
   rename again, with the new name orphaned in one finding and the old name still
-  excused in the next. It lives in `verify:fast` (the pre-commit hook, CI's
-  `Pre-commit lane ×2`) so the commit that adds the script is the one that fails,
+  excused in the next. It   lives in `verify:fast` (the pre-commit hook, and once in CI's
+  `Verify (contract)`) so the commit that adds the script is the one that fails,
   and a spec asserts the fast lane still reaches it, since a guard invoked only by
   hand is the same silence one level up. Measured on this tree: 127 of 270 scripts
   reached, 143 declared across the groups, and no group is a queue any more — the

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
     name: Lint
@@ -118,13 +122,16 @@ jobs:
         id: characterize
         run: node tools/characterize-test-lane.mjs precommit --summarize
       - name: File flake incident with both tails
-        if: ${{ failure() && steps.characterize.outputs.classification == 'flake' && github.event_name == 'push' }}
+        if: ${{ failure() && steps.characterize.outputs.classification == 'flake' && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          printf '\nRun: %s/%s/actions/runs/%s\nCommit: %s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_SHA" >> data/runtime/flake-characterization/precommit/incident.md
-          gh issue create --title "Flake: precommit characterization (run $GITHUB_RUN_ID)" --body-file data/runtime/flake-characterization/precommit/incident.md
+          LABEL="run $GITHUB_RUN_ID"
+          if [ -n "$PR_NUMBER" ]; then LABEL="PR #$PR_NUMBER run $GITHUB_RUN_ID"; fi
+          printf '\nRun: %s/%s/actions/runs/%s\nCommit: %s\nEvent: %s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_EVENT_NAME" >> data/runtime/flake-characterization/precommit/incident.md
+          gh issue create --title "Flake: precommit characterization ($LABEL)" --body-file data/runtime/flake-characterization/precommit/incident.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -155,6 +162,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache Playwright browsers
+        if: matrix.stage == 'visual'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
       - name: Install Playwright browser for visual verification
         if: matrix.stage == 'visual'
         run: npx playwright install --with-deps chromium
@@ -167,6 +183,15 @@ jobs:
 
       - name: Run verify stage
         run: npm run verify:${{ matrix.stage }}
+
+      # The behavioral suites run twice above; these wiring guards run once so
+      # removing the old pre-commit characterization lane does not drop them.
+      - name: Run verify wiring guards once
+        if: matrix.stage == 'contract'
+        run: |
+          npm run check:ci-verify-stage
+          npm run check:strict-verify-chains
+          npm run check:verify-script-coverage
 
       - name: Upload proposal output parity evidence
         if: matrix.stage == 'visual' && success()
@@ -254,11 +279,18 @@ jobs:
             echo "All four Supabase secrets are configured - both live jobs will run in full mode."
           fi
 
-  # Proves the built app actually boots and renders. Playwright was already a
-  # devDependency and check:browser already existed; neither had ever run in CI.
-  smoke:
-    name: Browser Smoke
+  # Proves the built app actually boots and renders. The independent browser
+  # suites are split into parallel shards so one slow lane does not serialize
+  # the whole Browser Smoke gate. The aggregator below keeps the required check
+  # name `Browser Smoke` and fails if any shard fails or is cancelled.
+  smoke-parts:
+    name: Browser Smoke (${{ matrix.shard }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [core, discovery-proposal, shell-review, outputs]
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -272,6 +304,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
@@ -282,6 +322,7 @@ jobs:
         run: npm run build
 
       - name: Run browser smoke check
+        if: matrix.shard == 'core'
         run: npm run check:browser
 
       # Boots the real API (throwaway file-mode data dir) and the Vite dev UI,
@@ -293,6 +334,7 @@ jobs:
       # take the workspace copy instead of being reported as a team member's
       # edit (check-dev-pair-sync.mjs).
       - name: Run end-to-end smoke check
+        if: matrix.shard == 'core'
         run: npm run check:e2e-smoke
 
       # The guided Discovery walk is keyboard-only. With PLAYWRIGHT_BASE_URL
@@ -300,173 +342,91 @@ jobs:
       # loopback; every test gets a throwaway browser context. The named script
       # is the same lane a developer runs locally.
       - name: Run guided focus e2e lane
-        if: success() || failure()
+        if: ${{ matrix.shard == 'core' && !cancelled() }}
         run: npm run test:e2e:guided-focus
 
-      - name: Upload guided focus failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: guided-focus-e2e-failure
-          path: test-results/
-          if-no-files-found: ignore
-          retention-days: 7
+      - name: Run CSRF protection browser regression
+        if: ${{ matrix.shard == 'core' && !cancelled() }}
+        run: npm run test:e2e -- e2e/csrf-protection.spec.ts --project=chromium --output=test-results/csrf-protection
 
       # Discovery room-size focus and carried-fact layout checks across Simplified,
       # Guided, the full room builder, the Guided summary and Recommendations at
       # 1366×900 and 390×844, plus Guided inferred-scale review and open-count
       # checks. The Playwright config starts its own API/Vite pair.
       - name: Run Discovery room-size and carried-facts browser regressions
-        if: success() || failure()
+        if: ${{ matrix.shard == 'discovery-proposal' && !cancelled() }}
         run: npm run test:e2e -- e2e/discovery-room-size-facts.spec.ts --project=chromium --output=test-results/discovery-room-size-facts
 
-      - name: Upload Discovery room-size failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: discovery-room-size-facts-e2e-failure
-          path: test-results/discovery-room-size-facts/
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Run proposal review browser regressions
-        if: success() || failure()
+        if: ${{ matrix.shard == 'discovery-proposal' && !cancelled() }}
         run: npm run test:e2e -- e2e/proposal-review-actions.spec.ts --project=chromium --output=test-results/proposal-review
 
-      - name: Upload proposal review failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: proposal-review-e2e-failure
-          path: test-results/proposal-review/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Run room route-review browser regressions
-        id: room-route-review
-        if: success() || failure()
-        run: npm run test:e2e -- e2e/room-route-review.spec.ts --project=chromium --output=test-results/room-route-review
-
-      - name: Upload room route-review failure diagnostics
-        if: failure() && steps.room-route-review.outcome == 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: room-route-review-e2e-failure
-          path: test-results/room-route-review/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Run meeting-room switcher browser regressions
-        if: success() || failure()
-        run: npm run test:e2e -- e2e/meeting-room-switcher-parity.spec.ts --project=chromium --output=test-results/meeting-room-switcher
-
-      - name: Upload meeting-room switcher failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: meeting-room-switcher-e2e-failure
-          path: test-results/meeting-room-switcher/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Run video wall output browser regressions
-        if: success() || failure()
-        run: npm run test:e2e -- e2e/video-wall-output-parity.spec.ts --project=chromium --output=test-results/video-wall-output
-
-      - name: Upload video wall output failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: video-wall-output-e2e-failure
-          path: test-results/video-wall-output/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Run Extron live search browser regressions
-        if: success() || failure()
-        run: npm run test:e2e -- e2e/extron-live-search.spec.ts --project=chromium --output=test-results/extron-live-search
-
-      - name: Upload Extron live search failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: extron-live-search-e2e-failure
-          path: test-results/extron-live-search/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Run schematic review browser regression
-        if: success() || failure()
-        run: npm run test:e2e -- e2e/schematic-open-items.spec.ts --project=chromium --output=test-results/schematic-open-items
-
-      - name: Upload schematic review failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: schematic-review-e2e-failure
-          path: test-results/schematic-open-items/
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Run Proposal Visuals browser regression
-        if: success() || failure()
+        if: ${{ matrix.shard == 'discovery-proposal' && !cancelled() }}
         run: npm run test:e2e -- e2e/proposal-visuals-handoff.spec.ts --project=chromium --output=test-results/proposal-visuals-handoff
 
-      - name: Upload Proposal Visuals failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: proposal-visuals-handoff-e2e-failure
-          path: test-results/proposal-visuals-handoff/
-          if-no-files-found: ignore
-          retention-days: 7
+      - name: Run room route-review browser regressions
+        if: ${{ matrix.shard == 'shell-review' && !cancelled() }}
+        run: npm run test:e2e -- e2e/room-route-review.spec.ts --project=chromium --output=test-results/room-route-review
+
+      - name: Run meeting-room switcher browser regressions
+        if: ${{ matrix.shard == 'shell-review' && !cancelled() }}
+        run: npm run test:e2e -- e2e/meeting-room-switcher-parity.spec.ts --project=chromium --output=test-results/meeting-room-switcher
+
+      - name: Run schematic review browser regression
+        if: ${{ matrix.shard == 'shell-review' && !cancelled() }}
+        run: npm run test:e2e -- e2e/schematic-open-items.spec.ts --project=chromium --output=test-results/schematic-open-items
 
       - name: Run Guru narrow-layout browser regression
-        if: success() || failure()
+        if: ${{ matrix.shard == 'shell-review' && !cancelled() }}
         run: npm run test:e2e -- e2e/guru-narrow-layout.spec.ts --project=chromium --output=test-results/guru-narrow-layout
 
-      - name: Upload Guru narrow-layout failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: guru-narrow-layout-e2e-failure
-          path: test-results/guru-narrow-layout/
-          if-no-files-found: ignore
-          retention-days: 7
+      - name: Run video wall output browser regressions
+        if: ${{ matrix.shard == 'outputs' && !cancelled() }}
+        run: npm run test:e2e -- e2e/video-wall-output-parity.spec.ts --project=chromium --output=test-results/video-wall-output
+
+      - name: Run Extron live search browser regressions
+        if: ${{ matrix.shard == 'outputs' && !cancelled() }}
+        run: npm run test:e2e -- e2e/extron-live-search.spec.ts --project=chromium --output=test-results/extron-live-search
 
       - name: Run snapshot reader cross-tab browser regression
-        if: success() || failure()
+        if: ${{ matrix.shard == 'outputs' && !cancelled() }}
         run: npm run test:e2e -- e2e/snapshot-reader-cross-tab.spec.ts --project=chromium --output=test-results/snapshot-reader-cross-tab
 
-      - name: Upload snapshot reader cross-tab failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: snapshot-reader-cross-tab-e2e-failure
-          path: test-results/snapshot-reader-cross-tab/
-          if-no-files-found: ignore
-          retention-days: 7
+      # The crash-atomicity suites spawn a child process and hard-kill it
+      # mid-write (wingman-app-store + competitor-lookup file writers). They
+      # are excluded from the parallel fast stage (vitest.config.ts) because
+      # the kill window is timing-sensitive and the coverage run instrumented
+      # them uselessly; they run in the core shard so the process-spawn tests
+      # stay out of the parallel unit lane but still gate every PR.
+      - name: Run crash-atomicity suites (process kill mid-write)
+        if: ${{ matrix.shard == 'core' && !cancelled() }}
+        run: npm run test:crash-atomicity
 
-      - name: Upload end-to-end smoke failure diagnostics
+      - name: Upload browser smoke failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-smoke-failure-diagnostics
+          name: browser-smoke-${{ matrix.shard }}-failure
           path: |
+            test-results/
             /tmp/wingman-e2e-smoke-*/api.log
             /tmp/wingman-e2e-smoke-*/ui.log
             /tmp/wingman-e2e-smoke-*/diagnostics/
           if-no-files-found: ignore
           retention-days: 7
 
-      # The crash-atomicity suites spawn a child process and hard-kill it
-      # mid-write (wingman-app-store + competitor-lookup file writers). They
-      # are excluded from the parallel fast stage (vitest.config.ts) because
-      # the kill window is timing-sensitive and the coverage run instrumented
-      # them uselessly; they run HERE sequentially so the process-spawn tests
-      # stay out of the parallel lane but still gate every PR.
-      - name: Run crash-atomicity suites (process kill mid-write)
-        run: npm run test:crash-atomicity
+  smoke:
+    name: Browser Smoke
+    needs: smoke-parts
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every browser smoke shard to pass
+        if: needs.smoke-parts.result != 'success'
+        run: |
+          echo "Browser Smoke shards ended with result: ${{ needs.smoke-parts.result }}"
+          exit 1
 
 
   audit:

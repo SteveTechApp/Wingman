@@ -483,6 +483,20 @@ async function signupUser(baseUrl, index) {
   return setCookie.split(";")[0];
 }
 
+// Every mutating API call needs a token matching its wingman_csrf cookie.
+// The load harness runs with CSRF enforcement on, like production.
+async function csrfFor(baseUrl, cookie) {
+  const res = await fetch(`${baseUrl}/api/csrf`, {
+    headers: { accept: "application/json", ...(cookie ? { cookie } : {}) },
+  });
+  if (!res.ok) throw new Error(`[load-test] /api/csrf failed with HTTP ${res.status}.`);
+  const body = await res.json();
+  const setCookie = res.headers.getSetCookie().find((header) => header.startsWith("wingman_csrf="));
+  const token = String(body?.token ?? "");
+  if (!token) throw new Error("[load-test] /api/csrf did not return a token.");
+  return { token, cookie: setCookie ? setCookie.split(";")[0] : "" };
+}
+
 // Resolve the session's user and workspace ids (ownerId of that user's
 // projects must be a real wingman_users row in supabase-tables mode - owner_id
 // is a foreign key; the workspace id scopes the wingman_projects rows).
@@ -816,7 +830,7 @@ function formatBytes(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
-async function runScenario({ baseUrl, scenario, concurrency, totalRequests, timeout, cookies, userIds, payload }) {
+async function runScenario({ baseUrl, scenario, concurrency, totalRequests, timeout, cookies, csrfTokens = [], userIds, payload }) {
   // The 413 probe is a contract check, not a throughput benchmark: a handful
   // of oversized requests is enough (each one moves ~2 MiB).
   const requestCount = scenario === "payload-413" ? Math.min(totalRequests, 3) : totalRequests;
@@ -832,9 +846,13 @@ async function runScenario({ baseUrl, scenario, concurrency, totalRequests, time
   const namespaceBase = 1_000_000 + Math.floor(Math.random() * 2_000_000_000);
 
   const job = (userIndex) => {
-    const cookie = cookies[userIndex % cookies.length] || "";
+    const slot = userIndex % cookies.length;
+    const cookie = cookies[slot] || "";
+    const csrf = csrfTokens[slot % Math.max(csrfTokens.length, 1)] || { token: "", cookie: "" };
     const headers = { accept: "application/json" };
-    if (cookie) headers.cookie = cookie;
+    if (csrf.token) headers["x-csrf-token"] = csrf.token;
+    const cookieParts = [cookie, csrf.cookie].filter(Boolean);
+    if (cookieParts.length) headers.cookie = cookieParts.join("; ");
 
     if (scenario === "health") {
       // Round-robin both public probes so the row measures the pair.
@@ -2249,6 +2267,8 @@ async function main() {
       sessions.push(await resolveSession(baseUrl, cookie));
     }
     const userIds = sessions.map((session) => session.userId);
+    const csrfTokens = [];
+    for (const cookie of cookies) csrfTokens.push(await csrfFor(baseUrl, cookie));
 
     const analyses = [];
     for (const scenario of config.scenarios) {
@@ -2268,6 +2288,7 @@ async function main() {
         totalRequests: config.totalRequests,
         timeout: config.timeout,
         cookies,
+        csrfTokens,
         userIds,
         payload: config.payload,
       });

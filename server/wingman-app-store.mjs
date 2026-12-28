@@ -11,6 +11,7 @@ import {
 import { POSTGREST_MAX_ROWS, readAllSupabaseRows } from "./supabase-pagination.mjs";
 import { canonicalStageForRow, canonicalStatusForRow } from "./project-row-vocabulary.mjs";
 import { ProposalApprovalError, decideProposalApproval } from "./governance/proposal-approval.mjs";
+import { createRateLimiter } from "./rate-limit-store.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,6 +32,10 @@ const TELEMETRY_RETENTION = Math.max(50, Number(process.env.WINGMAN_TELEMETRY_RE
 const AUTH_RATE_LIMIT_WINDOW_MS = Math.max(5_000, Number(process.env.WINGMAN_AUTH_RATE_LIMIT_WINDOW_MS || 60_000));
 const AUTH_RATE_LIMIT_MAX_REQUESTS = Math.max(1, Number(process.env.WINGMAN_AUTH_RATE_LIMIT_MAX_REQUESTS || 8));
 const AUTH_RATE_BUCKET_LIMIT = 10_000;
+const ANONYMOUS_TELEMETRY_MAX_EVENTS = 100;
+const ANONYMOUS_TELEMETRY_RATE_LIMIT_WINDOW_MS = Math.max(5_000, Number(process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_WINDOW_MS || 60_000));
+const ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS = Math.max(1, Number(process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS || 20));
+const ANONYMOUS_TELEMETRY_LIMITS = { message: 300, stack: 2000, source: 300, route: 200 };
 const TRUSTED_AUTH_PROXY_PEERS = new Set(
   String(process.env.WINGMAN_TRUSTED_AUTH_PROXY_PEERS || "").split(",").map(normalizeIpAddress).filter(Boolean),
 );
@@ -113,8 +118,7 @@ async function withStoreLock(fn) {
   );
   return run;
 }
-const authRateBuckets = new Map();
-let nextAuthRatePruneAt = 0;
+const anonymousTelemetryEvents = [];
 
 function nowIso() {
   return new Date().toISOString();
@@ -388,6 +392,15 @@ function getSupabaseAdmin() {
       auth: { autoRefreshToken: false, persistSession: false },
     });
     return supabaseAdmin;
+  } catch {
+    return null;
+  }
+}
+
+/** Shared rate-limit client: only normalized Supabase tables are multi-instance production storage. */
+export function getSharedRateLimitClient() {
+  try {
+    return configuredStorageMode() === "supabase-tables" ? getSupabaseAdmin() : null;
   } catch {
     return null;
   }
@@ -1728,47 +1741,22 @@ function authRateLimitAddress(req) {
   return peer || "unknown";
 }
 
-function takeAuthRateLimitToken(req, action) {
-  const key = `${action}:${authRateLimitAddress(req)}`;
-  const nowMs = Date.now();
-  if (nowMs >= nextAuthRatePruneAt) {
-    for (const [candidate, bucket] of authRateBuckets) {
-      if (nowMs - bucket.windowStart >= AUTH_RATE_LIMIT_WINDOW_MS) authRateBuckets.delete(candidate);
-    }
-    nextAuthRatePruneAt = nowMs + AUTH_RATE_LIMIT_WINDOW_MS;
-  }
-  const current = authRateBuckets.get(key);
-
-  if (!current || nowMs - current.windowStart >= AUTH_RATE_LIMIT_WINDOW_MS) {
-    if (!current && authRateBuckets.size >= AUTH_RATE_BUCKET_LIMIT) {
-      return { ok: false, remaining: 0, retryAfterMs: AUTH_RATE_LIMIT_WINDOW_MS };
-    }
-    authRateBuckets.set(key, {
-      windowStart: nowMs,
-      count: 1,
+const authRateLimiter = createRateLimiter({
+  namespace: "auth",
+  windowMs: AUTH_RATE_LIMIT_WINDOW_MS,
+  maxRequests: AUTH_RATE_LIMIT_MAX_REQUESTS,
+  bucketLimit: AUTH_RATE_BUCKET_LIMIT,
+  getSharedClient: getSharedRateLimitClient,
+  onSharedError: (error) => {
+    logWingmanEvent("warn", "rate_limit.shared_fallback", {
+      scope: "auth",
+      reason: error instanceof Error ? error.message : String(error),
     });
-    return {
-      ok: true,
-      remaining: Math.max(0, AUTH_RATE_LIMIT_MAX_REQUESTS - 1),
-      retryAfterMs: 0,
-    };
-  }
+  },
+});
 
-  if (current.count >= AUTH_RATE_LIMIT_MAX_REQUESTS) {
-    return {
-      ok: false,
-      remaining: 0,
-      retryAfterMs: Math.max(0, (current.windowStart + AUTH_RATE_LIMIT_WINDOW_MS) - nowMs),
-    };
-  }
-
-  current.count += 1;
-  authRateBuckets.set(key, current);
-  return {
-    ok: true,
-    remaining: Math.max(0, AUTH_RATE_LIMIT_MAX_REQUESTS - current.count),
-    retryAfterMs: 0,
-  };
+async function takeAuthRateLimitToken(req, action) {
+  return authRateLimiter.consume(`${action}:${authRateLimitAddress(req)}`);
 }
 
 function publicUser(user) {
@@ -2306,7 +2294,7 @@ function clearWingmanSessionCookie(res) {
 }
 export async function handleWingmanAuthSignupPost(req, res, { sendJson, parseJsonBody }) {
   return withStoreLock(async () => {
-  const signupRateLimit = takeAuthRateLimitToken(req, "signup");
+  const signupRateLimit = await takeAuthRateLimitToken(req, "signup");
   if (!signupRateLimit.ok) {
     const retryAfterSeconds = Math.max(1, Math.ceil(signupRateLimit.retryAfterMs / 1000));
     res.setHeader("Retry-After", String(retryAfterSeconds));
@@ -2403,7 +2391,7 @@ export async function handleWingmanAuthSignupPost(req, res, { sendJson, parseJso
 
 export async function handleWingmanAuthLoginPost(req, res, { sendJson, parseJsonBody }) {
   return withStoreLock(async () => {
-  const loginRateLimit = takeAuthRateLimitToken(req, "login");
+  const loginRateLimit = await takeAuthRateLimitToken(req, "login");
   if (!loginRateLimit.ok) {
     const retryAfterSeconds = Math.max(1, Math.ceil(loginRateLimit.retryAfterMs / 1000));
     res.setHeader("Retry-After", String(retryAfterSeconds));
@@ -3917,7 +3905,115 @@ export async function handleWingmanTelemetryGet(req, res, url, { sendJson }) {
   sendJson(res, 200, { ok: true, events });
 }
 
+const anonymousTelemetryRateLimiter = createRateLimiter({
+  namespace: "telemetry-anonymous",
+  windowMs: ANONYMOUS_TELEMETRY_RATE_LIMIT_WINDOW_MS,
+  maxRequests: ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS,
+  bucketLimit: 1_000,
+  getSharedClient: getSharedRateLimitClient,
+  onSharedError: (error) => {
+    logWingmanEvent("warn", "rate_limit.shared_fallback", {
+      scope: "telemetry-anonymous",
+      reason: error instanceof Error ? error.message : String(error),
+    });
+  },
+});
+
+function truncateTelemetryText(value, maxLength) {
+  const text = tidy(value);
+  if (!text) return undefined;
+  return text.length > maxLength ? `${text.slice(0, Math.max(0, maxLength - 3))}...` : text;
+}
+
+function boundedTelemetryNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? Math.trunc(number) : undefined;
+}
+
+/** Test seam: read the bounded signed-out ring without exposing a public route. */
+export function getAnonymousTelemetryBufferForTests() {
+  return anonymousTelemetryEvents.map((event) => ({ ...event }));
+}
+
+/** Test seam: clear the signed-out ring and its rate-limit buckets. */
+export function resetAnonymousTelemetryForTests() {
+  anonymousTelemetryEvents.length = 0;
+  anonymousTelemetryRateLimiter.reset();
+}
+
+async function handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody }) {
+  const rateLimit = await anonymousTelemetryRateLimiter.consume(`telemetry:${authRateLimitAddress(req)}`);
+  if (!rateLimit.ok) {
+    const retryAfterSeconds = Math.max(1, Math.ceil(rateLimit.retryAfterMs / 1000));
+    res.setHeader("Retry-After", String(retryAfterSeconds));
+    sendJson(res, 429, {
+      ok: false,
+      error: "Too many runtime telemetry events. Please try again shortly.",
+      retryAfterSeconds,
+    });
+    return;
+  }
+
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (error) {
+    sendJson(res, error?.statusCode === 413 ? 413 : 400, { ok: false, error: "Invalid JSON body." });
+    return;
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    sendJson(res, 400, { ok: false, error: "Telemetry payload must be a JSON object." });
+    return;
+  }
+  if (tidy(body.kind) === "analytics_batch" || Array.isArray(body.events)) {
+    sendJson(res, 400, { ok: false, error: "Signed-out telemetry accepts one runtime event at a time." });
+    return;
+  }
+
+  const kind = tidy(body.kind);
+  if (!["error", "unhandledrejection", "info"].includes(kind)) {
+    sendJson(res, 400, { ok: false, error: "Signed-out telemetry accepts only error, unhandledrejection, or info events." });
+    return;
+  }
+
+  // Allow-list fields so signed-out events cannot attach project ids, customer
+  // content, arbitrary metadata, or unbounded strings. Timestamps are stamped
+  // by the server rather than trusted from the browser.
+  const event = {
+    id: makeId("telemetry"),
+    kind,
+    message: truncateTelemetryText(body.message, ANONYMOUS_TELEMETRY_LIMITS.message) || "Runtime event",
+    stack: truncateTelemetryText(body.stack, ANONYMOUS_TELEMETRY_LIMITS.stack),
+    source: truncateTelemetryText(body.source, ANONYMOUS_TELEMETRY_LIMITS.source),
+    line: boundedTelemetryNumber(body.line),
+    column: boundedTelemetryNumber(body.column),
+    route: truncateTelemetryText(body.route, ANONYMOUS_TELEMETRY_LIMITS.route),
+    handled: typeof body.handled === "boolean" ? body.handled : undefined,
+    anonymous: true,
+    timestamp: nowIso(),
+  };
+  anonymousTelemetryEvents.unshift(event);
+  if (anonymousTelemetryEvents.length > ANONYMOUS_TELEMETRY_MAX_EVENTS) {
+    anonymousTelemetryEvents.length = ANONYMOUS_TELEMETRY_MAX_EVENTS;
+  }
+  logWingmanEvent(kind === "info" ? "info" : "warn", "client.runtime.error", {
+    kind: event.kind,
+    message: event.message,
+    route: event.route,
+    source: event.source,
+    line: event.line,
+    column: event.column,
+    anonymous: true,
+  });
+  sendJson(res, 202, { ok: true, accepted: 1, anonymous: true });
+}
+
 export async function handleWingmanTelemetryPost(req, res, url, { sendJson, parseJsonBody }) {
+  if (!getTokenFromRequest(req, url)) {
+    await handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody });
+    return;
+  }
   return withStoreLock(async () => {
   const db = await readDb();
   const auth = getAuthContext(req, url, db);

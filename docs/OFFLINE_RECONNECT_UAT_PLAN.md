@@ -7,7 +7,9 @@ conflict resolution."_
 
 The offline behaviour is already pinned by automation
 (`e2e/offline-reconnect.spec.ts`, run via
-`node tools/run-windows-critical-e2e.mjs --offline`; result recorded in
+`node tools/run-windows-critical-e2e.mjs --offline`, or directly with
+`npx playwright test e2e/offline-reconnect.spec.ts --project=chromium --workers=1 --retries=0`,
+which starts its own API/UI pair; results recorded in
 [`docs/release-evidence/late-beta-v1-candidate.md`](release-evidence/late-beta-v1-candidate.md)).
 Automation is **not** UAT. This criterion closes only when a human performs
 the drills below on real devices with real radios switched off, and the signed

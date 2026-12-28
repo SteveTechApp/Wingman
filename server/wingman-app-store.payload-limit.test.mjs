@@ -113,8 +113,10 @@ describe("migration 009 snapshot RPC oversized-payload rejection", () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     await signupThroughStore(makeReq({ name: "Avery Long Company Name ".repeat(200) }));
 
-    // The write refused to RPC the oversized payload...
-    expect(supabaseMock.current.__rpc).not.toHaveBeenCalled();
+    // The write refused to RPC the oversized payload (the rate-limit RPC
+    // during signup is unrelated and allowed)...
+    const snapshotRpcCalls = () => supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit");
+    expect(snapshotRpcCalls()).toHaveLength(0);
     // ...it logged the event class loudly...
     const errorLines = errorSpy.mock.calls.map((call) => String(call[0]));
     errorSpy.mockRestore();
@@ -131,8 +133,9 @@ describe("migration 009 snapshot RPC oversized-payload rejection", () => {
 
     const store = await signupThroughStore();
 
-    expect(supabaseMock.current.__rpc).toHaveBeenCalledTimes(1);
-    const [fn, args] = supabaseMock.current.__rpc.mock.calls[0];
+    const snapshotRpcCalls = supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit");
+    expect(snapshotRpcCalls).toHaveLength(1);
+    const [fn, args] = snapshotRpcCalls[0];
     expect(fn).toBe("wingman_snapshot_commit");
     // The real (default 8 MiB) ceiling easily admits a realistic signup payload.
     expect(store.snapshotCommitPayloadBytes(args.payload)).toBeLessThan(store.SNAPSHOT_COMMIT_MAX_PAYLOAD_BYTES);

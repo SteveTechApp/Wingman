@@ -79,9 +79,12 @@ async function openChecklistPage(page: Page) {
 
 async function apiSync(page: Page, projectId: string) {
   const edits = await page.evaluate(async (id) => (window as any).__surveyHarness.storage.getProjectEdits(id), projectId);
-  const response = await page.context().request.post("/api/wingman/site-survey/sync", { data: {
-    projectId, edits, clientTimestamp: new Date().toISOString(), baseServerTimestamp: edits.serverTimestamp,
-  } });
+  const csrfResponse = await page.context().request.get("/api/csrf");
+  const csrf = await csrfResponse.json();
+  const response = await page.context().request.post("/api/wingman/site-survey/sync", {
+    data: { projectId, edits, clientTimestamp: new Date().toISOString(), baseServerTimestamp: edits.serverTimestamp },
+    headers: { "X-CSRF-Token": String(csrf.token ?? "") },
+  });
   const body = await response.json();
   if (response.ok() && body.outcome === "synced") {
     await page.evaluate(({ localEdits, timestamp }) => {

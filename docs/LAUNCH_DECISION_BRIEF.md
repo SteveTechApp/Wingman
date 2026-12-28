@@ -79,8 +79,8 @@ test one restore from backup before any real data lands (per OPERATIONS §3).
 
 **Already committed:** email/password workspace auth with roles
 (`owner`/`admin`/`sales`/`customer`), signup/login rate limiting, secure
-`SameSite=Strict` cookies, CSRF double-submit implemented dark and enabled in
-the Blueprint (`WINGMAN_CSRF_ENFORCE=true`). No SSO/OAuth code exists.
+`SameSite=Strict` cookies, and a CSRF double-submit guard that is on by default
+and enabled in the Blueprint. No SSO/OAuth code exists.
 
 **Recommendation: email/password only at launch.** The audience is a handful
 of internal reps (see §5) in a single workspace; admin-created accounts are

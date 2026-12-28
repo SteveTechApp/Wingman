@@ -125,6 +125,8 @@ beforeAll(async () => {
       WINGMAN_UI_PORT: "3997",
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "file",
+      // This suite proves API behaviour through raw fetch, not CSRF.
+      WINGMAN_CSRF_ENFORCE: "false",
       // Deterministic agent execution: no live model calls, no network.
       WINGMAN_AGENT_FORCE_MOCK: "true",
       GEMINI_API_KEY: "",
@@ -536,6 +538,7 @@ describe("guru route config gate (negative control over real HTTP)", () => {
         WINGMAN_UI_PORT: "3998",
         WINGMAN_DATA_DIR: negDataDir,
         WINGMAN_STORAGE_MODE: "file",
+        WINGMAN_CSRF_ENFORCE: "false",
         GEMINI_API_KEY: "",
         // WINGMAN_AGENT_FORCE_MOCK intentionally absent.
       },

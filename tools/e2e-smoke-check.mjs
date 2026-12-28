@@ -122,9 +122,26 @@ async function openPage(page, pathname, ready) {
   await ready.waitFor({ state: "visible", timeout: 30_000 });
 }
 
+let csrfState = null;
+async function ensureCsrf(baseUrl) {
+  if (csrfState) return csrfState;
+  const res = await fetch(`${baseUrl}/api/csrf`, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`[e2e-smoke] /api/csrf returned HTTP ${res.status}.`);
+  const data = await res.json();
+  const csrfHeader = res.headers.getSetCookie().find((header) => header.startsWith("wingman_csrf="));
+  csrfState = {
+    token: String(data?.token ?? ""),
+    cookie: csrfHeader ? csrfHeader.split(";")[0] : "",
+  };
+  if (!csrfState.token) throw new Error("[e2e-smoke] /api/csrf did not return a token.");
+  return csrfState;
+}
+
 async function postJson(baseUrl, requestPath, body, cookie = "") {
-  const headers = { "content-type": "application/json" };
-  if (cookie) headers.cookie = cookie;
+  const csrf = await ensureCsrf(baseUrl);
+  const headers = { "content-type": "application/json", "x-csrf-token": csrf.token };
+  const cookieParts = [csrf.cookie, cookie].filter(Boolean);
+  if (cookieParts.length) headers.cookie = cookieParts.join("; ");
   const res = await fetch(`${baseUrl}${requestPath}`, { method: "POST", headers, body });
   let json = null;
   try {

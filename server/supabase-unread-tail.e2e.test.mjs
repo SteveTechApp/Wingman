@@ -350,6 +350,7 @@ beforeAll(async () => {
       WINGMAN_UI_PORT: "3999", // agents e2e uses 3997/3998; 413 e2e uses 3996
       WINGMAN_DATA_DIR: dataDir,
       WINGMAN_STORAGE_MODE: "supabase-tables",
+      WINGMAN_CSRF_ENFORCE: "false",
       // Shrink the store's read window so the 60-row fake table stands in for
       // a 1500-row one: the read must page 25+25+10 past the 25-row cap.
       SUPABASE_WINGMAN_READ_PAGE_SIZE: String(READ_PAGE_SIZE),

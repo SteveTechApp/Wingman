@@ -20,10 +20,11 @@ the log identifies unresolved packages and advisory IDs.
 Dispatch Optional flake characterization with lane `crash` or `precommit` to
 run the same tree twice. A mixed pass/fail result files an issue containing
 both log tails and the run URL; all logs are retained as artifacts. CI's
-`Pre-commit lane ×2` check runs the two passes as parallel jobs and summarizes
-them under one required check. The normal precommit characterization files
-issues on main pushes; PR runs retain logs without requiring write credentials
-for contributions from forks.
+`Pre-commit lane ×2` check runs the behavioral test suite in two parallel
+passes and summarizes them under one required check; lint, typecheck and the
+wiring guards run once in the other CI jobs. The normal precommit
+characterization files issues on main pushes and same-repository pull request
+runs; fork PRs retain logs without requiring write credentials.
 
 Current default: Wingman uses local file storage and does not require Supabase.
 The database-backed deployment procedures below are retained for later use.
@@ -31,7 +32,7 @@ See [data revision mode](DATA_REVISION_MODE.md) for current defaults and restori
 
 Operational procedures for running Wingman in production: secrets, key rotation,
 storage, monitoring, incident response, repository hygiene (dropping a stash without
-losing it), and the outstanding security hardening item (CSRF).
+losing it), and the CSRF protection layer (enabled by default).
 
 This complements `DEPLOYMENT.md` (how to deploy) and `SUPABASE_SETUP.md` (database setup).
 
@@ -63,6 +64,7 @@ Use the host's secret manager (the platform's "secrets"/"variables" settings, or
 | `WINGMAN_AGENT_TIMEOUT_MS` | Model call timeout (default 45000). |
 | `WINGMAN_AGENT_FORCE_MOCK` | Forces locally-derived answers in the separate model-backed agent implementation. Leave false if that implementation is promoted. |
 | `LOOKUP_RATE_LIMIT_MAX_REQUESTS` / `LOOKUP_RATE_LIMIT_WINDOW_MS` | Competitor look-up rate limiting. |
+| `WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS` / `WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_WINDOW_MS` | Signed-out runtime telemetry limit per client address (default 20 per 60 s). |
 
 A full annotated list lives in `.env.example`.
 
@@ -153,19 +155,28 @@ repeated failures against one account can be correlated without writing the addr
 ### Client runtime errors
 
 The browser reports uncaught errors and rejected promises to `POST /api/wingman/telemetry`
-(`src/wingman2/lib/runtimeTelemetry.ts`). Read them back with `GET /api/wingman/telemetry`.
+(`src/wingman2/lib/runtimeTelemetry.ts`). Signed-in events are stored in the workspace and read
+back with `GET /api/wingman/telemetry`.
 
-Reporting is best-effort by design: it is capped per session, de-duplicates repeats within a
-10-second window so a render loop cannot flood the backend, and silently does nothing for a
-signed-out user (the endpoint requires a session). **Absence of telemetry is therefore not
-evidence of absence of errors** - an unauthenticated crash produces none.
+Signed-out pages use a limited anonymous path: the server accepts one sanitized
+`error`, `unhandledrejection` or `info` event per request, strips project IDs and
+unknown fields, truncates text fields, rate-limits by client address, keeps at most
+100 events in an in-process ring, and writes a structured `client.runtime.error`
+log line. Workspace telemetry reads never expose these anonymous events.
 
-### Known constraint: rate limiting is per-instance
+Reporting is best-effort by design: it is capped per session and de-duplicates repeats within a
+10-second window so a render loop cannot flood the backend. **Absence of telemetry is still not
+proof of absence of errors** - offline or blocked requests leave no trace.
 
-Auth and look-up rate limits are held in an in-process `Map`. They reset on restart or redeploy,
-and do not coordinate across instances. This is acceptable for the current single-instance
-deployment. **Before scaling beyond one instance, move the limiter to Supabase or Redis** - with
-N instances the effective limit becomes N times the configured value.
+### Rate limiting across instances
+
+Auth sign-up/sign-in and competitor look-up use one limiter (`server/rate-limit-store.mjs`).
+With `WINGMAN_STORAGE_MODE=supabase-tables` it calls the atomic `wingman_consume_rate_limit`
+RPC against `wingman_rate_limit_buckets`, so all instances share one window and buckets
+survive restarts. Bucket keys are hashed and the table stores no raw client address. File/local
+mode and a shared-RPC failure fall back to in-process buckets; a fallback logs
+`rate_limit.shared_fallback` at warn level. Apply migration `016_rate_limit_buckets.sql`
+(or the Supabase migration mirror) before relying on the shared limiter in production.
 
 ---
 
@@ -252,7 +263,7 @@ the job also alerts on its own tooling, since a blind green is worthless.
 
 ---
 
-## 7. CSRF Protection (implemented, dark — enable after testing)
+## 7. CSRF Protection (enabled by default)
 
 Defence in depth on top of the production `SameSite=Strict` session cookie (which already
 blocks cross-site cookie use). A stateless **double-submit** CSRF layer is implemented in
@@ -261,21 +272,18 @@ blocks cross-site cookie use). A stateless **double-submit** CSRF layer is imple
 - `GET /api/csrf` issues a random token in a readable `wingman_csrf` cookie and returns it.
 - State-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) must echo that token in the
   `X-CSRF-Token` header; the server checks header == cookie (timing-safe).
+- Enforcement is **ON by default**. Only `WINGMAN_CSRF_ENFORCE=false` (also `0`, `off` or
+  `no`) turns it off as a deliberate local-test or rollback escape hatch.
 
-**It is OFF by default** (`enforceCsrf` returns true unless `WINGMAN_CSRF_ENFORCE=true`), so
-shipping it changes no behaviour until you enable it.
-
-The SPA is already wired: `installCsrfFetch()` (in `src/main.tsx`, from
+The SPA is wired: `installCsrfFetch()` (in `src/main.tsx`, from
 `src/wingman2/api/csrf.ts`) wraps `window.fetch` so every mutating `/api/*` call fetches the
-token once from `/api/csrf` and sends it as `X-CSRF-Token`. While the server guard is off the
-header is simply ignored, so nothing changes until you enable it.
+token once from `/api/csrf` and sends it as `X-CSRF-Token`.
 
-To turn it on:
+Verify a deployment:
 
-1. Set `WINGMAN_CSRF_ENFORCE=true` in staging.
-2. Test the full login → save-project cycle and confirm normal use still works.
+1. Keep `WINGMAN_CSRF_ENFORCE` unset or `true` in staging and production.
+2. Test the full login → save-project → export cycle and confirm normal use works.
 3. Confirm a mutating request sent **without** the header (e.g. via curl) is rejected with 403.
-4. Set `WINGMAN_CSRF_ENFORCE=true` in production.
 
 Exempt paths (token bootstrap / unauthenticated entry): `/api/csrf`,
 `/api/wingman/auth/login`, `/api/wingman/auth/signup`.

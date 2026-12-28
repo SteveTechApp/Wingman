@@ -1566,9 +1566,18 @@ states is one they trust by mistake.
   status logic, so a handler change never affects the 401 contract.
 - Dead routes stay protected by contract tests rather than deleted quietly, and
   the historical Express-style export is retired.
-- The JSON body reader enforces its ceiling, and the CSRF double-submit guard is
-  inert until its environment flag is set — so a CSRF test proves the guard, not
-  the app.
+- The JSON body reader enforces its ceiling, and the CSRF double-submit guard
+  is on by default. Only an explicit `WINGMAN_CSRF_ENFORCE=false` turns it off,
+  so tests that use raw API fetches opt out deliberately while the browser tests
+  and dedicated CSRF tests prove the guard is live.
+- Auth and competitor look-up rate limits use one limiter: the shared Supabase
+  RPC when storage is `supabase-tables`, and in-process buckets for file/local
+  mode or a shared-RPC fallback. Shared keys are hashed so the bucket table
+  stores no raw client address.
+- Signed-out runtime errors use the same telemetry endpoint with a small
+  anonymous path: one sanitized event per request, per-address rate limit, a
+  bounded in-process ring, and structured server logs. Workspace telemetry GET
+  never exposes anonymous events.
 - A development server holds a real workspace session instead of a browser-side
   stand-in: one endpoint creates a fixed local owner in the API's own store, so
   the pair can be driven without signing in on anyone's browser.

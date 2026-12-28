@@ -111,8 +111,10 @@ describe("wingman snapshot truncation sentinel", () => {
 
     await signupThroughStore();
 
-    // The write refused to RPC the destructive reconciliation...
-    expect(supabaseMock.current.__rpc).not.toHaveBeenCalled();
+    // The write refused to RPC the destructive reconciliation (the signup
+    // rate-limit RPC is unrelated and allowed)...
+    const snapshotRpcCalls = () => supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit");
+    expect(snapshotRpcCalls()).toHaveLength(0);
     // ...and the fail-open fallback kept the signup in the file store.
     expect(existsSync(path.join(dataDir, "runtime", "wingman-app-db.json"))).toBe(true);
   });
@@ -122,13 +124,13 @@ describe("wingman snapshot truncation sentinel", () => {
     vi.resetModules();
 
     await signupThroughStore();
-    expect(supabaseMock.current.__rpc).not.toHaveBeenCalled();
+    expect(supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit")).toHaveLength(0);
 
     // The remote becomes fully readable again: every table read now ends in a
     // short page, clearing the sentinel, so the next snapshot commits.
     supabaseMock.current.__state.valveTable = null;
     await signupThroughStore();
-    expect(supabaseMock.current.__rpc).toHaveBeenCalledTimes(1);
+    expect(supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit")).toHaveLength(1);
   });
 
   it("also aborts when a table read fails with a transport/policy error", async () => {
@@ -152,7 +154,7 @@ describe("wingman snapshot truncation sentinel", () => {
 
     await signupThroughStore();
 
-    expect(supabaseMock.current.__rpc).not.toHaveBeenCalled();
+    expect(supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit")).toHaveLength(0);
   });
 });
 
@@ -188,7 +190,9 @@ describe("migration 013 stale-refusal (generation CAS)", () => {
     supabaseMock.current = makeSnapshotClient();
     vi.resetModules();
     await signupThroughStore();
-    const [fn, args] = supabaseMock.current.__rpc.mock.calls[0];
+    const snapshotCalls = supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit");
+    expect(snapshotCalls).toHaveLength(1);
+    const [fn, args] = snapshotCalls[0];
     expect(fn).toBe("wingman_snapshot_commit");
     // Empty register read => baseline generation 0 is what the commit claims.
     expect(args.expected_generation).toBe(0);
@@ -214,8 +218,9 @@ describe("migration 013 stale-refusal (generation CAS)", () => {
     // The commit fired once (refused) and the typed error's current_generation
     // tells the sync-handler retry what to re-read against. Crucially, no file
     // was written: fail-open did not fork the database.
-    expect(supabaseMock.current.__rpc).toHaveBeenCalledTimes(1);
-    const [, args] = supabaseMock.current.__rpc.mock.calls[0];
+    const snapshotCalls = supabaseMock.current.__rpc.mock.calls.filter(([fn]) => fn === "wingman_snapshot_commit");
+    expect(snapshotCalls).toHaveLength(1);
+    const [, args] = snapshotCalls[0];
     expect(args.expected_generation).toBe(0);
     expect(existsSync(path.join(dataDir, "runtime", "wingman-app-db.json"))).toBe(false);
   });

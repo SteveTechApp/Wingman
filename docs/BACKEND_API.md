@@ -16,8 +16,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   models still resolve `ok:true` via synthetic fallback. Force the failure
   branch by importing `resolveCompetitorMatch` directly with empty
   manufacturer/model.
-- `parseJsonBody` enforces `MAX_JSON_BODY_BYTES` (413); a CSRF double-submit
-  guard exists but is inert until `WINGMAN_CSRF_ENFORCE=true`.
+- `parseJsonBody` enforces `MAX_JSON_BODY_BYTES` (413). The CSRF double-submit
+  guard is on by default: mutating requests need a token from `/api/csrf` in
+  `X-CSRF-Token` that matches the `wingman_csrf` cookie. Set
+  `WINGMAN_CSRF_ENFORCE=false` only for a deliberate local test or rollback;
+  `/api/csrf`, login and signup stay exempt.
 - Agent discovery and pipeline routes read the current project from the
   authenticated workspace through the same role filter as the single-project
   endpoint. Customer sessions see customer-visible comments and shares.

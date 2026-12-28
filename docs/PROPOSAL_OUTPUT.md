@@ -56,7 +56,13 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   `preferCSSPageSize: true` or Playwright's own margins replace the CSS margins.
   The generated evidence under `docs/release-evidence/proposal-output-parity/latest/`
   is local output and is ignored by git; CI's Verify (visual) job uploads it as
-  the `proposal-output-parity-evidence` artifact.
+  the `proposal-output-parity-evidence` artifact. When LibreOffice is available
+  (via `WINGMAN_SOFFICE_PATH`, `PATH`, or the standard Windows install path),
+  the parity check also converts `proposal.docx` to `proposal-docx.pdf`, renders
+  each page to `docx-pages/page-N.png` with `pdfjs-dist` and `@napi-rs/canvas`,
+  and records the renderer and page list under `docxRender` in the manifest.
+  Without LibreOffice it prints a skip message and leaves the semantic and PDF
+  checks in force.
 - A document's detail level decides which sections print. `DOCUMENT_SECTIONS`
   (`documentSections.ts`) files every section of the document at the shallowest
   level that carries it, and `documentSectionPlan(detail)` is what a builder

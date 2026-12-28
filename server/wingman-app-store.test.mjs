@@ -254,6 +254,162 @@ describe("wingman-app-store: auth", () => {
     expect(auth.ok).toBe(true);
   });
 
+  it("accepts sanitized signed-out runtime telemetry without writing the workspace store", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq({
+          kind: "error",
+          message: "x".repeat(500),
+          stack: "s".repeat(2500),
+          source: "https://example.test/app.js",
+          route: "/wingman/login",
+          line: 12,
+          column: 4,
+          projectId: "project-secret",
+          customer: "Private customer detail",
+          metadata: { customerNarrative: "Private customer detail" },
+        }, { ip: "192.0.2.40" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(res.statusCode).toBe(202);
+      expect(res.body).toEqual({ ok: true, accepted: 1, anonymous: true });
+      expect(files.size).toBe(0);
+      const [event] = store.getAnonymousTelemetryBufferForTests();
+      expect(event).toMatchObject({
+        kind: "error",
+        route: "/wingman/login",
+        source: "https://example.test/app.js",
+        line: 12,
+        column: 4,
+        anonymous: true,
+      });
+      expect(event.message.length).toBeLessThanOrEqual(300);
+      expect(event.message.endsWith("...")).toBe(true);
+      expect(event.stack.length).toBeLessThanOrEqual(2000);
+      expect(event).not.toHaveProperty("projectId");
+      expect(event).not.toHaveProperty("metadata");
+      expect(event).not.toHaveProperty("customer");
+      expect(JSON.stringify(event)).not.toContain("Private customer detail");
+      expect(JSON.stringify(event)).not.toContain("project-secret");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("rejects signed-out telemetry batches and unknown kinds", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    for (const body of [
+      { kind: "analytics_batch", events: [{ kind: "error", message: "boom" }] },
+      { kind: "journey", message: "anything" },
+      { message: "missing kind" },
+    ]) {
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq(body, { ip: "192.0.2.41" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body.ok).toBe(false);
+    }
+    expect(store.getAnonymousTelemetryBufferForTests()).toEqual([]);
+  });
+
+  it("rate limits signed-out runtime telemetry per client address", async () => {
+    const previousMax = process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS;
+    process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS = "2";
+    vi.resetModules();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const store = await import("./wingman-app-store.mjs");
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const res = makeRes();
+        await store.handleWingmanTelemetryPost(
+          makeReq({ kind: "error", message: `Boom ${attempt}` }, { ip: "192.0.2.42" }),
+          res,
+          new URL("http://localhost/api/wingman/telemetry"),
+          { sendJson, parseJsonBody },
+        );
+        expect(res.statusCode).toBe(202);
+      }
+      const limited = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq({ kind: "error", message: "Third" }, { ip: "192.0.2.42" }),
+        limited,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(limited.statusCode).toBe(429);
+      expect(Number(limited.headers["retry-after"])).toBeGreaterThanOrEqual(1);
+      expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(2);
+    } finally {
+      warn.mockRestore();
+      if (previousMax === undefined) delete process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS;
+      else process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS = previousMax;
+    }
+  });
+
+  it("bounds the signed-out telemetry ring buffer", async () => {
+    const previousMax = process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS;
+    process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS = "200";
+    vi.resetModules();
+    const info = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const store = await import("./wingman-app-store.mjs");
+      for (let index = 0; index < 105; index += 1) {
+        const res = makeRes();
+        await store.handleWingmanTelemetryPost(
+          makeReq({ kind: "info", message: `Event ${index}` }, { ip: "192.0.2.44" }),
+          res,
+          new URL("http://localhost/api/wingman/telemetry"),
+          { sendJson, parseJsonBody },
+        );
+        expect(res.statusCode).toBe(202);
+      }
+      const buffer = store.getAnonymousTelemetryBufferForTests();
+      expect(buffer).toHaveLength(100);
+      expect(buffer[0].message).toBe("Event 104");
+      expect(buffer[99].message).toBe("Event 5");
+    } finally {
+      info.mockRestore();
+      if (previousMax === undefined) delete process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS;
+      else process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS = previousMax;
+    }
+  });
+
+  it("keeps signed-out telemetry out of workspace telemetry reads", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await store.handleWingmanTelemetryPost(
+        makeReq({ kind: "error", message: "Signed out crash" }, { ip: "192.0.2.43" }),
+        makeRes(),
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      const signup = await signUp(store);
+      const token = extractSessionToken(signup);
+      const res = makeRes();
+      await store.handleWingmanTelemetryGet(
+        makeReq(undefined, { headers: { authorization: `Bearer ${token}` } }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson },
+      );
+      expect(res.statusCode).toBe(200);
+      expect(res.body.events).toEqual([]);
+      expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("rate limits repeated login attempts from the same address", async () => {
     const store = await import("./wingman-app-store.mjs");
     const ip = "10.0.0.9";
@@ -519,6 +675,7 @@ describe("wingman-app-store: atomic snapshot commit", () => {
       upserts: [],
       deletes: [],
       rpcs: [],
+      rateLimits: [],
     };
     const client = {
       __calls: calls,
@@ -558,6 +715,13 @@ describe("wingman-app-store: atomic snapshot commit", () => {
         };
       },
       rpc: async (fn, args) => {
+        if (fn === "wingman_consume_rate_limit") {
+          calls.rateLimits.push(args);
+          return {
+            data: { ok: true, remaining: 19, retry_after_ms: 0 },
+            error: null,
+          };
+        }
         calls.rpcs.push({ fn, args });
         return {
           data: { committed: true, upserted_users: (args?.payload?.users ?? []).length },
@@ -591,6 +755,12 @@ describe("wingman-app-store: atomic snapshot commit", () => {
     );
 
     expect(res.statusCode).toBe(200);
+
+    // The auth limiter shares its bucket through the Supabase RPC and hashes
+    // the address instead of storing it raw.
+    expect(client.__calls.rateLimits.length).toBe(1);
+    expect(client.__calls.rateLimits[0].p_key).toMatch(/^auth:[a-f0-9]{64}$/);
+    expect(client.__calls.rateLimits[0].p_key).not.toContain("127.0.0.1");
 
     // Exactly ONE write to the database: the atomic RPC commit.
     expect(client.__calls.rpcs.length).toBe(1);

@@ -127,6 +127,19 @@ have no exception path at all — see
 
 ## Recorded reductions
 
+### 2026-12-28 — Release-blocker re-verification (no budget raised)
+
+`npm run build`, `npm run check:size-budgets` and
+`npm run check:architecture-boundaries` all pass on the current tree. The build
+measured `chunk:project-workflow` 121.65 KB against its 115.96 KB limit and
+`total:js` 6876.73 KB against 6757.55 KB (both inside the 5% tolerance), with
+`initial:js` 279.35 KB against 278.72 KB (inside tolerance). The former release
+blocker for `source:discovery-page` no longer applies because that entry is not
+part of the current tracked set. The advisory chunks named in the old
+late-beta snapshot are now well below the 850 kB target: `wm-proposal-generation`
+47.94 kB and `wm-competitor-registry` 34.01 kB. No limit or tolerance was
+changed.
+
 ### 2026-12-22 — Compare data payload cuts (AV semantics registry and admin product database)
 
 Two more production-only data encodings shrink chunks on the Compare route's
