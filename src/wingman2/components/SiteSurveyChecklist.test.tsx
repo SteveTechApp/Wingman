@@ -14,10 +14,7 @@ import type { StoredDiscoveryBrief, StoredProject } from "../data/projectStore";
 // the deferred revoke under test) stay live.
 // The checklist only starts sync when the workspace runs against the backend.
 // Pin that on so the conflict affordance is testable without a local .env.
-vi.mock("../features/projects", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../features/projects")>()),
-  projectWorkspaceIsRemote: () => true,
-}));
+vi.mock("../features/projects", () => ({ projectWorkspaceIsRemote: () => true }));
 
 vi.mock("../lib/siteSurveySync", () => ({
   startSurveySync: vi.fn(),

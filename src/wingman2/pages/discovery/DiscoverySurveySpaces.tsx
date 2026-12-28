@@ -59,7 +59,7 @@ export function DiscoverySurveySpaces({ answers, notes, onChange, onNotesChange,
       </div>
     </header>
     {showRoomSize && (editingScale
-      ? <div className="wm-expert-room-size" ref={roomSizeGroup}>
+      ? <div ref={roomSizeGroup}>
         <p className="wm-expert-room-size-title" id={roomSizeTitleId}>Room size</p>
         <div className="wm-room-wizard-options" role="group" aria-labelledby={roomSizeTitleId}>
           {roomSizeOptions.map(option => <button type="button" className="wm-room-wizard-option" key={option.value}
@@ -73,7 +73,7 @@ export function DiscoverySurveySpaces({ answers, notes, onChange, onNotesChange,
       : discoveryScaleIsInferred(answers)
         ? <DiscoveryInferredCoverageNotice answers={answers} onChangeRoomSize={() => setEditingScale(true)} />
         : roomSizeLabel
-          ? <p className="wm-expert-room-size-summary">Room size: <strong>{roomSizeLabel}</strong>.{" "}
+          ? <p>Room size: <strong>{roomSizeLabel}</strong>.{" "}
             <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => setEditingScale(true)}>Change room size</button>
           </p>
           : null)}

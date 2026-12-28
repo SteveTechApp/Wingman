@@ -865,7 +865,7 @@ export function DiscoveryGuidedInterview({
             {reviewMode && (
               <div className="wm-guided-jumps wm-guided-review-shortcuts" role="group"
                 aria-label="Review panel shortcuts" data-guided-review-shortcuts="true">
-                <p className="wm-guided-review-summary">
+                <p>
                   {roomDecision && <><span>Carried room: <strong>{roomDecision.roomType}</strong>.</span>{" "}</>}
                   <span>Review checks: <strong>{reviewIssueCount === 0 ? "none open" : `${reviewIssueCount} open item${reviewIssueCount === 1 ? "" : "s"}`}</strong>.</span>
                 </p>

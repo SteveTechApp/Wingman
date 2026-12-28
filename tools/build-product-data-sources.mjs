@@ -19,7 +19,7 @@ import {
   governanceManifestDriftErrors,
   governanceProfileMetadata,
 } from "./lib/governance-profile-digest.mjs";
-import { projectGovernedFacts } from "./lib/governed-product-facts.mjs";
+import { projectGovernedFacts, shouldProjectProfile } from "./lib/governed-product-facts.mjs";
 
 const root = process.cwd();
 const checkOnly = process.argv.includes("--check");
@@ -358,20 +358,11 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
       const product = projectGovernedFacts(baseProduct, governedProfile);
       if (/^verified(?:-with-warning)?$/i.test(governedProfile?.status ?? "")) {
         const profile = product.technicalProfile ??= {};
-        // Keep the evidence the governed-facts projection added to these ports;
-        // the raw governed profile carries the same ports without it.
-        const projectedPorts = Array.isArray(profile.io?.ports) ? profile.io.ports : [];
-        const portKey = (port) => [port?.count, port?.connector, port?.direction, port?.category, port?.detail].join("|");
-        const evidenceByPort = new Map(
-          projectedPorts.filter((port) => port?.evidence).map((port) => [portKey(port), port.evidence]),
-        );
-        profile.io = {
-          ...profile.io,
-          ports: (governedProfile.ports ?? []).map((port) => {
-            const evidence = evidenceByPort.get(portKey(port));
-            return evidence ? { ...port, evidence } : port;
-          }),
-        };
+        // The facts projection already wrote these ports with their evidence;
+        // only an unprojected profile needs the raw governed ports.
+        if (!shouldProjectProfile(governedProfile)) {
+          profile.io = { ...profile.io, ports: governedProfile.ports ?? [] };
+        }
         profile.governedSpecification = governedProfile;
       }
       const confidence = confidenceFor(product, lifecycleStatus, doNotSpec);
