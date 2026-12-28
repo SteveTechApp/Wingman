@@ -27,7 +27,7 @@ Command: `npm run check:proposal-output-parity`
 
 Result: PASS. The canonical Northstar Operations Room fixture was generated once and used for the screen HTML, formatted DOCX, and Chromium print PDF. Eleven content markers and the quantities for `NHD-600-TX` (2), `NHD-600-RX` (4), and `NHD-CTL-PRO-V2` (1) agree across all three outputs. The focused DOCX suite passed 7 tests; the Chromium parity test passed without retries.
 
-Artifacts: `docs/release-evidence/proposal-output-parity/latest/` contains the screen HTML and full-page PNG, DOCX and extracted Word text, PDF and extracted PDF text, plus the normalized manifest. Chromium PDF pages were rendered at 144 DPI to `pdf-pages/`.
+Artifacts: `npm run check:proposal-output-parity` generates `docs/release-evidence/proposal-output-parity/latest/` with the screen HTML and full-page PNG, DOCX and extracted Word text, PDF and extracted PDF text, plus the normalized manifest. The folder is generated output and is ignored by git; CI's Verify (visual) job uploads it as the `proposal-output-parity-evidence` artifact. Chromium PDF pages were rendered at 144 DPI to `pdf-pages/`.
 
 Visual review: all nine PDF page PNGs and the full screen capture were inspected. No horizontal clipping, table overflow, broken image scaling, missing content, or out-of-order headings were observed. Tables split at row boundaries and retain their headers; the long disclaimer continues legibly onto the next page. The final PDF page has substantial unused space after the safety summary, but no content is missing or obscured.
 
@@ -88,6 +88,8 @@ Candidate commit: `26f7efde5f95e4ea93fb650052bbb2058420b243` (working tree conta
 5. The plan’s literal standalone offline Playwright invocation is not self-contained; the isolated runner passes, but the documented release command itself must be corrected or wrapped before a reproducible GO.
 
 ### Generated artifacts
+
+These files are produced by the commands above and are not stored in git.
 
 - `docs/release-evidence/proposal-output-parity/latest/proposal-screen.html`
 - `docs/release-evidence/proposal-output-parity/latest/proposal-screen.png`

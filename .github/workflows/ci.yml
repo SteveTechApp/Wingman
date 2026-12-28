@@ -69,13 +69,14 @@ jobs:
       - name: Run behavioural tests during catalogue revision
         run: npm test
 
-  precommit-lane-twice:
-    name: Pre-commit lane ×2 (flake characterization)
+  precommit-pass:
+    name: Pre-commit pass ${{ matrix.pass }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        pass: [1, 2]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -84,9 +85,38 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run data:canonical-products
-      - name: Run both passes
+      - name: Run pre-commit pass ${{ matrix.pass }}
+        run: node tools/characterize-test-lane.mjs precommit --pass=${{ matrix.pass }}
+      - name: Upload pre-commit pass ${{ matrix.pass }} logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: precommit-characterization-pass-${{ matrix.pass }}
+          path: |
+            data/runtime/flake-characterization/precommit/pass-${{ matrix.pass }}.log
+            data/runtime/flake-characterization/precommit/result-pass-${{ matrix.pass }}.json
+          if-no-files-found: error
+
+  precommit-lane-twice:
+    name: Pre-commit lane ×2 (flake characterization)
+    needs: precommit-pass
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download both pass logs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: precommit-characterization-pass-*
+          path: data/runtime/flake-characterization/precommit
+          merge-multiple: true
+      - name: Summarize both passes
         id: characterize
-        run: node tools/characterize-test-lane.mjs precommit
+        run: node tools/characterize-test-lane.mjs precommit --summarize
       - name: File flake incident with both tails
         if: ${{ failure() && steps.characterize.outputs.classification == 'flake' && github.event_name == 'push' }}
         env:
@@ -137,6 +167,14 @@ jobs:
 
       - name: Run verify stage
         run: npm run verify:${{ matrix.stage }}
+
+      - name: Upload proposal output parity evidence
+        if: matrix.stage == 'visual' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proposal-output-parity-evidence
+          path: docs/release-evidence/proposal-output-parity/latest/
+          retention-days: 14
 
       - name: Generate dead CSS review proposal on failure
         if: failure() && matrix.stage == 'visual'

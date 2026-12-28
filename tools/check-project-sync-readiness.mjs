@@ -31,6 +31,12 @@ expectMarkers(".env.example", [
   "SUPABASE_WINGMAN_PROJECTS_TABLE=wingman_projects",
 ]);
 
+expectMarkers("tools/start-wingman-dev.mjs", [
+  "VITE_WINGMAN_ENABLE_PROJECT_BACKEND_SYNC",
+  "cp .env.example .env",
+  "process.exit(1)",
+]);
+
 expectMarkers("src/wingman2/data/projectStore.ts", [
   "projectBackendSyncEnabled",
   "resetProjectBackendSyncSessionState",
