@@ -138,7 +138,9 @@ Signal paths & infrastructure, Control & operation, Equipment schedule,
 Verification & handover, and Review & validation. Each section header states
 its step and what it covers. **Site conditions** runs in a clear order:
 **People and spaces**, **Room dimensions and seating**, **Room and site
-conditions**, then the **Site survey** status and notes. Select
+conditions**, then the **Site survey** status and notes. When the room type
+sets a starting room size, **People and spaces** shows the assumed coverage
+beside **Change room size**. Select
 **Build the room** to develop the layout with the room summary alongside. Inside
 Build the room you can switch between **Build the room** and **All room questions**,
 or expand **Voice capture options** to open **Answer by voice**: Wingman reads

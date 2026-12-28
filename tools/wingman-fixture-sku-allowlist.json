@@ -1,17 +1,23 @@
 {
   "rule": "Only for a test fixture that exists to prove retirement behaviour. The gate fails an entry once the fixture stops quoting that SKU as equipment, so this list can only shrink.",
   "entries": {
+    "src/wingman2/lib/productSelectorEngine.test.ts": {
+      "MXV-0808-H2A-70": "Checks exclusion of the retired original and selection of the current V3."
+    },
+    "src/wingman2/lib/regionalSkuGovernance.test.ts": {
+      "SW-130-TX": "Checks that a non-orderable family code triggers the regional blocker."
+    },
+    "src/wingman2/lib/productAssurance.upgrades.test.ts": {
+      "SW-130-TX": "Checks that assurance rejects the non-orderable family code."
+    },
     "src/wingman2/lib/productTopology.test.ts": {
       "HALO-90": "Proves a discontinued product remains identifiable when drawing an existing installation and is blocked from new recommendations."
-    },
-    "src/wingman2/lib/productSelectorEngine.test.ts": {
-      "MXV-0808-H2A": "Catalogue fixture for the test that the selector dedupes the discontinued 8x8 panel onto the current MXV-0808-H2A-MK2."
     },
     "src/wingman2/lib/proposalExportValidation.test.ts": {
       "CAB-HAOC-6": "The row is the blocked product in the lifecycle blocker test: an export must refuse a discontinued SKU."
     },
     "src/wingman2/pages/RecommendationsPage.retiredProduct.test.tsx": {
-      "MXV-0808-H2A-V2": "The retired product is the project selection that the page must flag without offering a new quote.",
+      "NHD-500-IW-TX": "The retired product is the project selection that the page must flag without offering a new quote.",
       "SYN-TOUCH10": "The retired touch panel is the saved selection that must stay visible as retired and be blocked from replacement.",
       "CAM-200-PTZ": "The retired camera is a saved project selection used to prove that Recommendations refuses a retired SKU."
     }

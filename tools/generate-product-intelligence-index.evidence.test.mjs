@@ -9,9 +9,10 @@ describe("generated product technical evidence contract", () => {
     expect(evidenceBySku.get("SW-510-TX").kvm.supported).toBe(true);
     expect(evidenceBySku.get("NHD-110-RX").kvm.supported).toBe(true);
     expect(evidenceBySku.get("CAB-UAOC-15").kvm.supported).toBe(false);
-    expect(evidenceBySku.get("CAB-UAOC-15").usb.present).toBe(true);
-    expect(evidenceBySku.get("CAB-UAOC-15").usb.versions).toEqual(expect.arrayContaining(["2.0", "3.0"]));
-    expect(evidenceBySku.get("CAB-UAOC-15").usb.evidence.join(" ")).toMatch(/USB 3\.2 GEN 2/);
+    expect(evidenceBySku.get("CAB-UAOC-15").usb.present).toBe(false);
+    expect(evidenceBySku.get("CAB-UAOC-15-C").usb.present).toBe(true);
+    expect(evidenceBySku.get("CAB-UAOC-15-C").usb.versions).toContain("3.0");
+    expect(evidenceBySku.get("CAB-UAOC-15-C").usb.evidence.join(" ")).toMatch(/USB 3\.2 GEN 2/);
     expect(evidenceBySku.get("CAB-UAOC-15").ethernetSpeeds).toEqual([]);
     expect(evidenceBySku.get("USB-HUB4").kvm.supported).toBe(false);
     expect(evidenceBySku.get("USB-HUB4").usb.versions).toEqual(expect.arrayContaining(["2.0", "3.0"]));

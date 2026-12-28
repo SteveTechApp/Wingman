@@ -3,11 +3,12 @@ import { derivedDiscoveryDisplayFeeds, discoveryDisplayFeedLabel, minimumDiscove
 import { inferredDiscoveryCameraDestination } from "../../lib/discoveryCameraRouting";
 import { getDiscoveryRoomGuide } from "./discoveryRoomGuide";
 import { listedDiscoverySourceCount } from "../../lib/discoverySourceCount";
-import { resolveDiscoveryExactCounts } from "../../lib/discoveryExactCounts";
+import { capturedExactCount, resolveDiscoveryExactCounts } from "../../lib/discoveryExactCounts";
 import { hasSeparateAndCombinedModes, isDivisibleRoom } from "../../lib/discoveryDivisibleRooms";
 import { HDMI_WITH_USB_HOST, USB_C_MST, guestLaptopsUseRoomUsbFromValues, hasLaptopConnection, usbOwnershipKnownFromValues, withLaptopUsbHost } from "../../lib/discoveryLaptopConnections";
 import { byodSourceDeviceTypes, incomingSourceDeviceTypes, readDiscoverySourceInputs, roomAvOutputTypes } from "../../lib/discoverySourceInputs";
-import { deskBoxSiteCheck, deskBoxSummary } from "../../lib/discoveryDeskBox";
+import { deskBoxSummary } from "../../lib/discoveryDeskBox";
+import { discoveryAnswerSiteChecks } from "./discoverySiteChecks";
 import { isNetworkDistributionExcluded } from "../../lib/discoveryNetworkScope";
 import { roomTopologyHasDraft } from "../../lib/roomTopologyDraft";
 import { routeCatalogByKey } from "../../app/routeCatalog";
@@ -47,7 +48,8 @@ import type { DiscoveryMode } from "./discoveryProgressiveDisclosure";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion, DiscoverySummaryItem } from "./discoveryTypes";
 import { roomEquipmentSchedule, supportingRoomScope } from "./operationalDiscovery";
 import { roomDimensionsSummary } from "./RoomDimensionsFields";
-import { hasExpertSurveySystemEvidence } from "./expertDiscoverySurvey";
+import { discoverySiteSurveyApplicability } from "./discoverySiteSurveyRules";
+import { hasExpertSurveySystemEvidence, isExpertSurveyQuestion } from "./expertDiscoverySurvey";
 import { decisionForCapturedRoom, type RoomDecision } from "../../lib/roomBrief";
 import { TEMPLATE_MARKETS } from "../../lib/templateMarkets";
 
@@ -107,7 +109,7 @@ export function compileDiscoveryBrief({
     // switching to Basic mode are not silently dropped from the brief.
     const answerLabel = (stepId: string): string => {
       const step = discoveryQuestions.find((candidate) => candidate.id === stepId);
-      return step && wmDiscoveryHasAnswer(answers[stepId]) ? getOptionLabel(step, answers[stepId], selectedApplication) : "";
+      return step && wmDiscoveryHasAnswer(answers[stepId]) ? getOptionLabel(step, answers[stepId]) : "";
     };
     const answerLabels = (stepId: string): string[] => {
       const step = discoveryQuestions.find(
@@ -131,7 +133,7 @@ export function compileDiscoveryBrief({
       }
 
       return selectedValues
-        .map((value) => getOptionLabel(step, value, selectedApplication))
+        .map((value) => getOptionLabel(step, value))
         .filter(Boolean);
     };
 
@@ -173,8 +175,8 @@ export function compileDiscoveryBrief({
         ? getAvoipNextQuestion(avoipProfileValue, strategy.askNext)
         : strategy.askNext;
     const exactCount = (id: string, fallback: string): string => {
-      const value = Number(answers[id]);
-      return Number.isInteger(value) && value > 0 && value <= 256 ? String(value) : fallback;
+      const value = capturedExactCount(answers[id]);
+      return value !== null ? String(value) : fallback;
     };
     const displayRoles = readDiscoveryDisplayRoles(answers);
     const displayRoleSummary = discoveryDisplayRoleLines(answers);
@@ -239,7 +241,7 @@ export function compileDiscoveryBrief({
     const usbQuestion = discoveryQuestions.find((question) => question.id === "usb");
     const usbNeeds = laptopUsbHost ? usbValues.map((value) => value === "byod-byom"
       ? "Laptop USB host for room devices"
-      : usbQuestion ? getOptionLabel(usbQuestion, value, selectedApplication) : "").filter(Boolean) : answerLabels("usb");
+      : usbQuestion ? getOptionLabel(usbQuestion, value) : "").filter(Boolean) : answerLabels("usb");
     const usbOwnership = [
       usbValues.includes("byod-byom") ? "User laptop / BYOD / BYOM host" : "",
       usbValues.includes("room-pc-uc") ? "Room PC / UC appliance host" : "",
@@ -329,7 +331,7 @@ export function compileDiscoveryBrief({
       ...audioProcessing.map((item) => `Audio processing: ${item}`),
       ...(audioDesign ? [audioDesign.direction, audioDesign.zoning, audioDesign.route, audioDesign.signalPath].filter((line): line is string => Boolean(line)) : []),
     ].filter(Boolean);
-    const missingInformationQuestions = expertSurvey ? modeQuestions : progressiveMode === "expert"
+    const missingInformationQuestions = expertSurvey ? modeQuestions.filter(isExpertSurveyQuestion) : progressiveMode === "expert"
       ? discoveryQuestions
       : discoveryQuestions.filter((step) =>
           BASIC_IDS.has(step.id) || wmDiscoveryHasAnswer(answers[step.id]),
@@ -393,27 +395,13 @@ export function compileDiscoveryBrief({
     if (divisibleDiscovery && !hasSeparateAndCombinedModes(activeTopology.operatingModes)) {
       missingInformation.push("Record every operating mode for this divisible room: each separate partition with the partition closed and each combined room with the partition open.");
     }
-    if (physicalInputs.some(row => !row.type || !row.name.trim() || row.position === "unknown" || (!row.deskBox && row.connector === "unknown"))) {
-      missingInformation.push("Confirm the source type, name, position and connector for each incomplete physical input.");
+    for (const check of discoveryAnswerSiteChecks(answers)) {
+      if (!missingInformation.includes(check.detail)) missingInformation.push(check.detail);
     }
     const deskBoxRequirements = physicalInputs.flatMap(row => {
       if (!row.deskBox) return [];
-      missingInformation.push(deskBoxSiteCheck(row.name.trim(), row.deskBox));
       return [`${row.name.trim() || "Meeting table"} — ${deskBoxSummary(row.deskBox)}`];
     });
-    if (wmDiscoveryAnswerIncludes(answers.usb, "remote-kvm") &&
-      (!wmDiscoveryAnswerToText(answers["kvm-operator-position"]).trim() || !wmDiscoveryAnswerToText(answers["kvm-computer"]).trim())) {
-      missingInformation.push("Confirm the keyboard and mouse position and the computer it controls.");
-    }
-    if (answerLabels("remote-management").length && !wmDiscoveryAnswerIncludes(answers["remote-management"], "no-remote-management")) {
-      missingInformation.push("Confirm support ownership, managed devices, IT-approved access and remote actions with the customer’s IT or AV team.");
-    }
-    if (wmDiscoveryAnswerIncludes(answers["byod-connection-points"], "byod-usbc-power")) {
-      missingInformation.push("Confirm guest laptop USB-C compatibility, required charging wattage and delivered power along the installed path.");
-    }
-    if (["third-party-control", "custom-touch-panel"].some(value => wmDiscoveryAnswerIncludes(answers.control, value))) {
-      missingInformation.push("Verify the named control platform, device interfaces and programming and commissioning ownership.");
-    }
     if ((listedSourceCount === undefined && /two-four|five-eight|nine-plus/.test(wmDiscoveryAnswerToText(answers.sources)) && !answers["source-count-exact"]) ||
         (!displayRoles.length && !displayFeeds && /three-eight|nine-plus/.test(wmDiscoveryAnswerToText(answers.displays)) && !answers["display-count-exact"])) {
       missingInformation.push("Confirm exact source and output quantities for switch and endpoint sizing.");
@@ -433,6 +421,7 @@ export function compileDiscoveryBrief({
 
     const siteConditionLabels: Record<string, string> = {
       "site-owner-contacts": "Site, facilities and AV/IT contacts",
+      "site-design-coordination": "Design coordination and responsibilities",
       "site-room-use-layout": "Room use, shape and seating layout",
       "site-overall-construction": "Overall building construction",
       "site-room-structure": "Room structure and fixing support",
@@ -454,7 +443,10 @@ export function compileDiscoveryBrief({
     const siteConditions = Object.fromEntries(Object.keys(siteConditionLabels)
       .filter(id => wmDiscoveryAnswerToText(answers[id]).trim())
       .map(id => [id, wmDiscoveryAnswerToText(answers[id]).trim()]));
+    const siteApplicability = new Map(discoverySiteSurveyApplicability(answers).fields
+      .map(item => [item.field.id as string, item.applies]));
     for (const [id, label] of Object.entries(siteConditionLabels)) {
+      if (siteApplicability.get(id) === false) continue;
       if (!siteConditions[id] || /to confirm during the site survey/i.test(siteConditions[id])) {
         missingInformation.push(`Confirm ${label.toLowerCase()} during the site survey.`);
       }
@@ -653,7 +645,7 @@ export function compileDiscoveryBrief({
       nextBestQuestion: decisionIntegrity.issues[0]?.followUpQuestion ?? exactCountsResult.conflicts[0] ?? recommendationEvidence.nextBestQuestion ?? strategy.askNext,
       quoteSafetyStatus: decisionIntegrity.canProceedToRecommendation && exactCountsResult.conflicts.length === 0 ? recommendationEvidence.quoteSafetyStatus : "do-not-quote-yet",
       recommendationEvidence,
-      discoveryConversation: buildDiscoveryConversation(discoveryQuestions.filter(step => modeQuestions.some(question => question.id === step.id) || wmDiscoveryHasAnswer(answers[step.id]) || Boolean(notes[step.id]?.trim())), answers, notes, selectedApplication, confirmedSteps, confidenceByStep, confidenceScoresByStep),
+      discoveryConversation: buildDiscoveryConversation(discoveryQuestions.filter(step => modeQuestions.some(question => question.id === step.id) || wmDiscoveryHasAnswer(answers[step.id]) || Boolean(notes[step.id]?.trim())), answers, notes, confirmedSteps, confidenceByStep, confidenceScoresByStep),
       discoveryAnswers: { ...answers },
       discoveryNotes: { ...notes },
     };

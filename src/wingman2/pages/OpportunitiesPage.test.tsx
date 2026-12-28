@@ -245,6 +245,24 @@ describe("Simplified and Expert room workflows", () => {
     expect(screen.getByTestId("discovery-brief-question-source-device-workflows")).toBeVisible();
     expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ "room-length": "24", scale: "single-large-room" });
   });
+  it("fills missing Expert starting coverage from the room context", () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    writeLatestDiscoverySnapshot({
+      projectId: undefined, projectName: undefined, activeStepIndex: 0, savedAt: "2026-12-08T09:00:00Z",
+      state: { answers: { market: "education", environment: "school-hall", opportunity: "classroom", "room-length": "24" }, notes: {}, clientName: "School" },
+      brief: { capturedPercent: 5 },
+    });
+    mount("/wingman/discovery?resume=project");
+    const people = screen.getByRole("region", { name: "People and spaces" });
+    expect(within(people).getByText(/This room covers one large room/)).toBeVisible();
+    fireEvent.click(within(people).getByRole("button", { name: "Change room size" }));
+    const options = within(people).getByRole("group", { name: "Room size" });
+    expect(within(options).getByRole("button", { name: /Single large room/ })).toHaveAttribute("aria-pressed", "true");
+    expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({
+      opportunity: "classroom", "room-length": "24",
+      scale: "single-large-room", "environment-inferred-scale": "single-large-room",
+    });
+  });
   it("retains template equipment edits when switching from Focused to Expert", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount(`/wingman/templates/${template.id}`);
@@ -301,6 +319,40 @@ describe("Simplified and Expert room workflows", () => {
     expect(screen.queryByTestId("discovery-market-entry")).toBeNull();
     expect(screen.queryByTestId("discovery-essential-capture")).toBeNull();
   });
+  it("shows Expert starting coverage in People and spaces and records Change room size", async () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    mount();
+    const context = screen.getByRole("group", { name: "Room context" });
+    fireEvent.change(within(context).getByRole("combobox", { name: "Market" }), { target: { value: "corporate" } });
+    fireEvent.change(within(context).getByRole("combobox", { name: "Room type" }), { target: { value: "huddle" } });
+
+    expect(await screen.findByText(/This room covers one small room/)).toBeVisible();
+    expect(screen.queryByText("Coverage notes from earlier capture")).toBeNull();
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({
+      opportunity: "meeting-room", scale: "single-small-room", "environment-inferred-scale": "single-small-room",
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Room size" })).getByRole("button", { name: /Single large room/ }));
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ scale: "single-large-room" }));
+    expect(readLatestDiscoverySnapshot()?.state.answers).not.toHaveProperty("environment-inferred-scale");
+  });
+  it("clears a starting room-scale assumption note when Expert records an explicit room size", async () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    writeLatestDiscoverySnapshot({ projectId: undefined, projectName: undefined, activeStepIndex: 0,
+      state: {
+        answers: { market: "corporate", environment: "huddle", opportunity: "meeting-room", scale: "single-small-room", "environment-inferred-scale": "single-small-room" },
+        notes: { scale: "Starting room-scale assumption for Huddle room or small meeting room is one small room. Confirm the areas the AV needs to serve." },
+      },
+      brief: { capturedPercent: 5 }, savedAt: "" });
+    mount("/wingman/discovery?resume=project");
+
+    expect(screen.getByText(/This room covers one small room/)).toBeVisible();
+    expect(screen.queryByText("Coverage notes from earlier capture")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Room size" })).getByRole("button", { name: /Single large room/ }));
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state.answers).toMatchObject({ scale: "single-large-room" }));
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state.notes).not.toHaveProperty("scale"));
+  });
   it("switches an open focused discovery into the Expert survey when the global view changes", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "guided");
     mount();
@@ -328,6 +380,74 @@ describe("Simplified and Expert room workflows", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add location" }));
     await waitFor(() => expect(readLatestDiscoverySnapshot()?.brief.topology?.locations.some(item => item.name === "Rear confidence display")).toBe(true));
     expect(screen.getByRole("button", { name: "All room questions" })).toBeVisible();
+  });
+  it("reopens the room builder at the stage and room-size row left before a reload", async () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    render(<div className="wingman-workspace" />);
+    const first = mount("/wingman/discovery?expert=1");
+    const context = within(screen.getByRole("group", { name: "Room context" }));
+    fireEvent.change(context.getByRole("combobox", { name: /^Market$/ }), { target: { value: "hospitality" } });
+    fireEvent.change(context.getByRole("combobox", { name: /^Room type$/ }), { target: { value: "sports" } });
+    fireEvent.click(screen.getByTestId("discovery-room-builder-toggle"));
+    expect(screen.getByRole("region", { name: "Full room builder" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
+    expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment");
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
+    expect(screen.getByRole("heading", { name: "Which areas of the bar or venue need AV?" })).toHaveFocus();
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state).toMatchObject({
+      builderActive: true, builderStage: "questions", builderEditScale: true,
+    }));
+
+    first.unmount();
+    const second = mount("/wingman/discovery?expert=1");
+    expect(screen.getByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Continue existing Discovery" }));
+    const reopened = screen.getByTestId("discovery-room-wizard");
+    expect(reopened).toBeVisible();
+    expect(reopened).toHaveAttribute("data-room-wizard-stage", "questions");
+    expect(screen.getByRole("heading", { name: "Which areas of the bar or venue need AV?" })).toBeVisible();
+    expect(within(reopened).queryByRole("button", { name: "Change room size" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state.builderStage).toBe("equipment"));
+    second.unmount();
+    const third = mount("/wingman/discovery");
+    fireEvent.click(screen.getByRole("button", { name: "Continue existing Discovery" }));
+    expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment");
+    expect(screen.getByRole("heading", { name: "What equipment do you already use?" })).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state.builderStage).toBe("review"));
+    third.unmount();
+    mount("/wingman/discovery?expert=1");
+    fireEvent.click(screen.getByRole("button", { name: "Continue existing Discovery" }));
+    expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "review");
+    expect(screen.getByRole("heading", { name: "Review the custom room design" })).toBeVisible();
+  });
+  it("reopens the saved room builder when a resume link enters from Guided mode", async () => {
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    render(<div className="wingman-workspace" />);
+    const first = mount("/wingman/discovery?expert=1");
+    const context = within(screen.getByRole("group", { name: "Room context" }));
+    fireEvent.change(context.getByRole("combobox", { name: /^Market$/ }), { target: { value: "hospitality" } });
+    fireEvent.change(context.getByRole("combobox", { name: /^Room type$/ }), { target: { value: "sports" } });
+    fireEvent.click(screen.getByTestId("discovery-room-builder-toggle"));
+    fireEvent.click(screen.getByRole("button", { name: "Equipment and room positions" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
+    await waitFor(() => expect(readLatestDiscoverySnapshot()?.state).toMatchObject({
+      builderActive: true, builderStage: "questions", builderEditScale: true,
+    }));
+    first.unmount();
+
+    window.localStorage.setItem("wingman-ui-mode-v1", "guided");
+    mount("/wingman/discovery?resume=project");
+    const reopened = screen.getByTestId("discovery-room-wizard");
+    expect(reopened).toHaveAttribute("data-room-wizard-stage", "questions");
+    expect(screen.getByRole("heading", { name: "Which areas of the bar or venue need AV?" })).toBeVisible();
+    expect(within(reopened).queryByRole("button", { name: "Change room size" })).toBeNull();
+    expect(screen.queryByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeNull();
   });
   it("keeps an unfinished Expert room when changing interface views", async () => {
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");

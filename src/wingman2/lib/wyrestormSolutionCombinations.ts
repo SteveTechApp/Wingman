@@ -501,7 +501,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     checks: [
       "APO-SKY-MIC mounts on the ceiling and connects by RJ45; APO-COM-MIC is the table add-on microphone.",
       "APO-MIC-EXT is the mini-USB-to-Ethernet adapter for Apollo companion mics. On APO-VX20-UC-V2 it supports up to five APO-SKY-MIC and up to 26 m total Cat6 reach; confirm extender quantity.",
-      "For a larger multi-mic room with more than five mics or mixed microphone types, check COM-MIC-HUB instead.",
+      "For mixed microphone types, check COM-MIC-HUB. COM-MIC-HUB supports up to 3 APO-SKY-MIC microphones per cascade.",
     ],
   },
   {
@@ -540,7 +540,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     ],
     checks: [
       "COM-MIC-HUB mixes several microphones with echo cancellation, automatic gain control and noise reduction and is configured through a web interface.",
-      "APO-COM-MIC is a documented companion mic. APO-SKY-MIC is listed with the hub in its catalogue name, while its product story names the Apollo video bar as host; confirm APO-SKY-MIC + COM-MIC-HUB compatibility with WyreStorm. APO-MIC-EXT extends an Apollo companion mic over Cat6 when needed.",
+      "APO-COM-MIC is a documented companion mic. COM-MIC-HUB supports up to 3 APO-SKY-MIC microphones per cascade. APO-MIC-EXT extends an Apollo companion mic over Cat6 when needed.",
       "Confirm mic compatibility, wiring, host connection and speaker amplification. Add AMP-260-DNT only where room speakers need a Dante amplifier.",
     ],
   },

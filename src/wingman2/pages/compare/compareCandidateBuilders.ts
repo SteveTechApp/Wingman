@@ -200,29 +200,24 @@ export function buildMatrixCandidates(
   }
 
   const classA = wantsClassA(profile);
-  const leadSku = classA ? "MXV-0808-H2A-70-V3" : "MXV-0808-H2A-MK2";
-  const alternateSku = classA ? "MXV-0808-H2A-MK2" : "MXV-0808-H2A-70-V3";
+  const leadSku = "MXV-0808-H2A-70-V3";
   // Unlike the generic scoring path below, this hardcoded matrix shortcut built its
   // own candidates without the isWyreStormSkuCompareLeadAllowed business-status
   // gate - a future discontinued/do-not-spec matrix SKU would still be shown as a
   // lead. Guard it the same way here.
   const lead = isWyreStormSkuCompareLeadAllowed(leadSku) ? findProduct(leadSku) : undefined;
-  const alternate = isWyreStormSkuCompareLeadAllowed(alternateSku) ? findProduct(alternateSku) : undefined;
   const fallback = isWyreStormSkuCompareLeadAllowed("MX-0808-KIT-V2") ? findProduct("MX-0808-KIT-V2") : undefined;
 
   const leadMatched = [
         `18Gbps 8x8 HDBaseT matrix path is a closer WyreStorm fit than the kit-style MX matrix path.`,
     classA
       ? "Class A / 70m brief detected. Use the MXV-70 path rather than the shorter Class B matrix."
-      : "No Class A requirement detected. Default to the standard MXV Class B / 35m matrix path.",
-    `Mainframe recommendation: ${leadSku}. ${matrixReceiverRequirement(profile, classA)}`,
+      : "Check whether the longer 70m path is appropriate for this installation.",
+    `Mainframe recommendation: ${leadSku}. ${matrixReceiverRequirement(profile, true)}`,
   ];
 
   const leadChecks = [
-    matrixReceiverRequirement(profile, classA),
-    classA
-      ? "WyreStorm Class A HDBaseT is denoted by '70' in the SKU. Confirm distance really needs the longer Class A path."
-      : "If the room needs longer Class A HDBaseT distance, step up to the '70' MXV path instead.",
+    matrixReceiverRequirement(profile, true),
     "Confirm the actual CAT cable run and whether the quoted distance must hold at 4K60 4:4:4 or only at 1080p.",
     "Commercial reminder: getting HDBaseT class or transmitted resolution wrong can either push price up unnecessarily or stop the signal transporting reliably.",
     "Confirm mirrored outputs, audio breakouts and scaler requirements before quote.",
@@ -233,11 +228,11 @@ export function buildMatrixCandidates(
   if (lead) {
     const leadCandidate: ScoredCandidate = {
       product: lead,
-      score: 95,
-      verdict: "GOOD MATCH",
+      score: classA ? 95 : 83,
+      verdict: classA ? "GOOD MATCH" : "PARTIAL MATCH",
       matched: uniqueSkuOptions(leadMatched),
       checks: uniqueSkuOptions(leadChecks),
-      gaps: [],
+      gaps: classA ? [] : ["Confirm whether the 70m path is needed."],
       partialMatches: [],
       mismatches: [],
       unknowns: uniqueSkuOptions([
@@ -249,38 +244,6 @@ export function buildMatrixCandidates(
       outcomeLabel: "Same product job",
     };
     candidates.push(leadCandidate);
-  }
-
-  if (alternate) {
-    const alternateCandidate: ScoredCandidate = {
-      product: alternate,
-      score: 83,
-      verdict: "PARTIAL MATCH",
-      matched: uniqueSkuOptions([
-        classA
-          ? "Alternative shorter-distance Class B MXV path if Class A distance is not actually required."
-          : "Alternative longer-distance Class A MXV path if the brief later proves to need it.",
-        `Mainframe recommendation: ${alternateSku}. ${matrixReceiverRequirement(profile, !classA)}`,
-      ]),
-      checks: uniqueSkuOptions([
-        matrixReceiverRequirement(profile, !classA),
-        "Choose this path only if the HDBaseT class and distance requirement justify it.",
-      ]),
-      gaps: uniqueSkuOptions([
-        classA ? "Shorter Class B distance may be wrong for this brief." : "Longer Class A path may add cost if distance does not require it.",
-      ]),
-      partialMatches: uniqueSkuOptions([
-        "Same 8x8 MXV architecture, but the HDBaseT class/distance assumption differs from the current lead path.",
-      ]),
-      mismatches: [],
-      unknowns: uniqueSkuOptions([
-        "Verify actual cable distance and transmitted signal requirement before switching HDBaseT class.",
-      ]),
-      blockers: [],
-      dependencies: uniqueSkuOptions(candidateRequiredDependencies(alternate, profile)),
-      outcomeLabel: "Feature check needed",
-    };
-    candidates.push(alternateCandidate);
   }
 
   if (fallback) {

@@ -72,7 +72,9 @@ describe("Expert room design workspace", () => {
       "physical-space-features": ["Divisible room", "Overflow space"], "site-survey": "site-visit-needed",
       scale: "multi-room",
     });
-    expect(saved?.discoveryBrief?.missingInformation?.join(" ")).not.toMatch(/what type of opportunity|approximate room or system scale/i);
+    const missingInformation = saved?.discoveryBrief?.missingInformation?.join(" ") ?? "";
+    expect(missingInformation).toMatch(/what type of opportunity/i);
+    expect(missingInformation).not.toMatch(/approximate room or system scale/i);
     expect(saved?.discoveryBrief?.topology?.devices ?? []).toEqual([]);
     const sections = screen.getByRole("navigation", { name: "Survey sections" });
     fireEvent.click(within(sections).getByRole("button", { name: /Sources & inputs/ }));

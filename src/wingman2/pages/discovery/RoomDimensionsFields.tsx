@@ -1,4 +1,5 @@
 import type { DiscoveryAnswers } from "./discoveryTypes";
+import { updateDiscoverySiteDetails } from "./discoverySiteSurveyRules";
 
 type Props = {
   answers: DiscoveryAnswers;
@@ -14,12 +15,12 @@ const DIMENSIONS = [
 
 export function RoomDimensionsFields({ answers, onChange, idPrefix }: Props) {
   const layout = String(answers["room-layout"] || answers["room-dimensions"] || "");
-  const update = (id: string, value: string) => onChange(previous => {
-    const current = { ...previous };
-    const preservedLayout = id === "room-layout" ? value : String(previous["room-layout"] || previous["room-dimensions"] || "");
-    delete current["room-dimensions"];
-    return { ...current, "room-layout": preservedLayout, [id]: value };
-  });
+  const update = (id: string, value: string) => onChange(previous => updateDiscoverySiteDetails(previous, current => {
+    const next = { ...current };
+    const preservedLayout = id === "room-layout" ? value : String(current["room-layout"] || current["room-dimensions"] || "");
+    delete next["room-dimensions"];
+    return { ...next, "room-layout": preservedLayout, [id]: value };
+  }));
 
   return <div className="wm-room-dimensions-capture">
     <div className="wm-room-dimensions-fields">

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { generateProjectTopologyFromDiscovery } from "../../lib/projectTopology";
 import type { DiscoveryHandoff } from "../../lib/discoveryTemplateHandoff";
 import type { TemplateBomRow } from "../../lib/roomTemplates";
-import { getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { wmDiscoveryFilterUnifiedCommsQuestions } from "./discoveryAnswerUtils";
 import { buildDiscoveryHandoffState } from "./discoveryHandoffImport";
 
@@ -107,7 +107,7 @@ describe("buildDiscoveryHandoffState", () => {
     expect(state.sourceTemplateBom).toEqual([bom]);
 
     const startQuestions = wmDiscoveryFilterUnifiedCommsQuestions(
-      getVisibleDiscoveryQuestions("meeting-room", state.answers),
+      resolveDiscovery(state.answers, { application: "meeting-room" }).questions,
       state.answers,
     );
     expect(startQuestions[state.activeIndex]?.id).toBe("displays");

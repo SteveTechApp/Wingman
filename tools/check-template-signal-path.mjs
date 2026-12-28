@@ -3,7 +3,7 @@
 //
 // The Compare engine already distinguishes an HDMI matrix from an HDBaseT one
 // correctly - findKnownWyrestormMatrixProfile resolves MX-0808-SCL to
-// outputTypes ["HDMI"] and MXV-0808-H2A-MK2 to ["HDBaseT"]. But roomTemplates.ts
+// outputTypes ["HDMI"] and MXV-0808-H2A-70-V3 to ["HDBaseT"]. But roomTemplates.ts
 // is hand-authored and nothing cross-checked its BOMs against that model, so a
 // template could pair an HDMI-output matrix with an HDBaseT receiver and no
 // guard would notice.

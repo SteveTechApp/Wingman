@@ -1,6 +1,7 @@
+import { networkDrawings, networkSections } from "./networkProposal";
 import { loadProductMediaIndex, type ProductMediaIndex } from "../data/productMedia";
 import { proposalAcceptanceCriteria, proposalProductCards, proposalSolutionStory } from "./proposalSalesContent";
-import { proposalRoomBrief } from "./proposalRoomBrief";
+import { customerSections, proposalFileSuffix, proposalIssueStatus, proposalRoomBrief } from "./proposalRoomBrief";
 import {
   AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, Header, HeadingLevel,
   ImageRun, PageBreak, PageNumber, Packer, Paragraph, ShadingType, Table, TableCell,
@@ -64,6 +65,7 @@ export const TABLE_WIDTH = 9360;
 type ProposalImageAsset = { data: Uint8Array; type: "jpg" | "png"; title: string; width?: number; height?: number };
 type WallPreview = { value: "fit" | "fill"; consequence: string; image?: ProposalImageAsset };
 type ProposalDocxAssets = {
+  network?: ProposalImageAsset[];
   logo?: ProposalImageAsset;
   room?: ProposalImageAsset;
   schematic?: ProposalImageAsset;
@@ -788,6 +790,10 @@ function appendixTable(appendix: DocumentAppendix) {
 export function buildProposalDocx(proposal: StoredProjectProposal, rows: SalesBomRow[], wizard: ProposalWizardDraft, assets: ProposalDocxAssets = {}, videoWall: StoredVideowallSummary | null = null, detail: DocumentDetail = HOUSE_DOCUMENT_BRAND.detail) {
   const bomRows = customerBomRows(rows);
   const config = getProposalDocumentTypeConfig(wizard.documentType);
+  const control = proposal.documentControl;
+  const label = control?.label || config.label;
+  const short = control?.part === "customer";
+  const appendix = control?.part === "engineering";
   const displaySchedule = buildDisplaySchedule(proposal, bomRows, videoWall);
   const company = proposal.companyName || "WyreStorm";
   const equipment = equipmentTable(bomRows);
@@ -801,19 +807,19 @@ export function buildProposalDocx(proposal: StoredProjectProposal, rows: SalesBo
   const children: Array<Paragraph | Table> = [
     ...(assets.logo ? [imageParagraph(assets.logo, 190, 64)] : []),
     paragraph(company, { bold: true, size: 32, colour: AQUA, alignment: AlignmentType.CENTER, after: 120 }),
-    paragraph(config.label.toUpperCase(), { bold: true, size: 20, colour: MUTED, alignment: AlignmentType.CENTER, after: 520 }),
+    paragraph(label.toUpperCase(), { bold: true, size: 20, colour: MUTED, alignment: AlignmentType.CENTER, after: 520 }),
     paragraph(wizard.projectName || proposal.title, { bold: true, size: 48, colour: NAVY, alignment: AlignmentType.CENTER, after: 200 }),
     paragraph(wizard.customerName ? `Prepared for ${wizard.customerName}` : "Customer proposal", { size: 26, colour: BLUE, alignment: AlignmentType.CENTER }),
     paragraph([wizard.proposalReference && `Reference: ${wizard.proposalReference}`, wizard.proposalDate && `Date: ${wizard.proposalDate}`, wizard.preparedBy && `Prepared by: ${wizard.preparedBy}`].filter(Boolean).join("  |  "), { size: 18, colour: MUTED, alignment: AlignmentType.CENTER }),
     heading("Document control", 2),
     fixedTable([3000, 6360], [
       tableRow({ children: [cell("Reference", 3000, { bold: true }), cell(wizard.proposalReference || "Not assigned", 6360)] }),
-      tableRow({ children: [cell("Status", 3000, { bold: true }), cell("Draft system proposal — subject to design review and technical validation", 6360)] }),
+      tableRow({ children: [cell("Status", 3000, { bold: true }), cell(proposalIssueStatus(proposal), 6360)] }),
       tableRow({ children: [cell("Prepared by", 3000, { bold: true }), cell(wizard.preparedBy || company, 6360)] }),
       tableRow({ children: [cell("Issue date", 3000, { bold: true }), cell(wizard.proposalDate || "Not recorded", 6360)] }),
-      tableRow({ children: [cell("Revision", 3000, { bold: true }), cell(wizard.updatedAt || proposal.updatedAt, 6360)] }),
+      tableRow({ children: [cell("Revision", 3000, { bold: true }), cell(control?.revision || wizard.updatedAt || proposal.updatedAt, 6360)] }),
     ]),
-    ...(assets.room ? [imageParagraph(assets.room, 560, 315), paragraph(`${application?.application || "Room"} concept image — final room design and finishes are subject to approval.`, { size: 17, colour: MUTED, alignment: AlignmentType.CENTER })] : []),
+    ...(!appendix && !short && assets.room ? [imageParagraph(assets.room, 560, 315), paragraph(`${application?.application || "Room"} concept image — final room design and finishes are subject to approval.`, { size: 17, colour: MUTED, alignment: AlignmentType.CENTER })] : []),
     new Paragraph({ children: [new PageBreak()] }),
   ];
 
@@ -822,12 +828,25 @@ export function buildProposalDocx(proposal: StoredProjectProposal, rows: SalesBo
     if (sections.has(id)) addSection(children, title, content);
   };
 
-  addPlannedSection("executive-summary", "Executive Summary", [paragraph(customerCopyText(wizard.executiveSummary || proposal.summary, "The project summary is still being confirmed."), { justified: true })]);
+  if (short) {
+    for (const section of customerSections(proposal, story, bomRows)) {
+      addSection(children, section.title, section.text.split("\n").map(line => paragraph(line)));
+    }
+  } else {
   const brief = proposalRoomBrief(proposal, bomRows);
+  if (proposal.designRevision?.areas?.length) addSection(children, "Equipment by Location", [
+    paragraph("Physical equipment placements, including existing devices. Use the equipment schedule for supply quantities."),
+    ...proposal.designRevision.areas.map(area => bullet(`${area.name}: ${area.equipment.join("; ")}`)),
+  ]);
+  if (appendix && brief.facts.length) addSection(children, "Room and design details", brief.facts.map(bullet));
+  if (!appendix) {
+  addPlannedSection("executive-summary", "Executive Summary", [paragraph(customerCopyText(wizard.executiveSummary || proposal.summary, "The project summary is still being confirmed."), { justified: true })]);
   addPlannedSection("room-at-a-glance", "Room at a glance", [
-    paragraph(brief.application, { bold: true }), paragraph(wizard.customerObjectives || brief.purpose),
+    paragraph(brief.application, { bold: true }),
+    ...((wizard.customerObjectives || brief.purpose).trim() === (wizard.executiveSummary || proposal.summary).trim() ? [] : [paragraph(wizard.customerObjectives || brief.purpose)]),
     heading("Room and design details", 2),
     ...(brief.facts.length ? brief.facts.map(bullet) : [paragraph("Room dimensions, capacity and site conditions require confirmation.")]),
+    ...(brief.survey.length ? [paragraph("See the installation notes for provisional routes, equipment locations and site checks.")] : []),
     ...(brief.highlights.length ? [heading("What this space delivers", 2), ...brief.highlights.map((item) => bullet(`${item.title}: ${item.detail}`))] : []),
     heading("In this room", 2),
     paragraph("Items are grouped by the job each one does in the room, and the number matches the equipment schedule further on. Anything marked optional is still your decision, and work by others is listed under Complete System Design and Responsibilities."),
@@ -850,10 +869,11 @@ export function buildProposalDocx(proposal: StoredProjectProposal, rows: SalesBo
     ...application.benefits.map((benefit) => bullet(`${benefit.title}: ${benefit.detail}`)),
   ]);
   addPlannedSection("client-objectives", "Client Objectives and Current Challenge", [paragraph(customerCopyText(wizard.customerObjectives || proposal.summary, "The client objectives require confirmation."), { justified: true })]);
+  }
   addPlannedSection("discovery-conversation", "Discovery Conversation", discoveryConversationContent(proposal));
   addPlannedSection("unresolved-discovery-items", "Unresolved Discovery Items", unresolvedDiscoveryContent(proposal));
   addPlannedSection("design-trace", "What You Asked For and How We Designed It", canonicalDesignContent(proposal));
-  addPlannedSection("proposed-solution-and-business-value", "Proposed Solution and Business Value", [paragraph(customerCopyText(wizard.proposedSolution, story.overview), { justified: true }), bullet("A supportable architecture aligned to the stated operational requirement."), bullet("A controlled route from design approval through delivery and acceptance."), bullet("Clear ownership of equipment, services, dependencies and by-others scope.")]);
+  if (!appendix) addPlannedSection("proposed-solution-and-business-value", "Proposed Solution and Business Value", [paragraph(customerCopyText(wizard.proposedSolution, story.overview), { justified: true }), bullet("A supportable architecture aligned to the stated operational requirement."), bullet("A controlled route from design approval through delivery and acceptance."), bullet("Clear ownership of equipment, services, dependencies and by-others scope.")]);
   addPlannedSection("scope-of-work", "Scope of Work", [heading("Included scope", 2), ...bulletLines(wizard.inclusions, "Supply of the WyreStorm equipment listed in this proposal."), heading("Delivery activities", 2), ...["Validate the final design and interfaces against site conditions.", "Supply and configure the listed WyreStorm hardware where expressly included.", "Complete functional testing and record acceptance results where commissioning is included."].map(bullet), heading("Not included / by others", 2), ...bulletLines(wizard.exclusions, "No exclusions have been recorded.")]);
   if (displaySchedule) {
     // The transport column only exists when a saved wall supplied the link
@@ -976,6 +996,12 @@ export function buildProposalDocx(proposal: StoredProjectProposal, rows: SalesBo
     paragraph(customerCopyText(wizard.architectureNarrative,
       customerCopyText(application?.solutionOverview, "The technical architecture requires confirmation.")), { justified: true }),
     ...(assets.schematic ? [imageParagraph(assets.schematic, 560, 620)] : []),
+    ...(assets.network ?? []).map(image => imageParagraph(image, 560, 500)),
+    ...networkSections(proposal.designRevision?.network).flatMap(section => {
+      const widths = section.columns.map(() => TABLE_WIDTH / section.columns.length);
+      return [heading(section.title, 2), fixedTable(widths, [section.columns, ...section.rows].map((row, i) =>
+        tableRow({ tableHeader: i === 0, children: row.map((value, j) => cell(value, widths[j], { bold: i === 0 })) })))];
+    }),
     paragraph("Concept signal-flow diagram: confirm physical connections, cable routes, third-party interfaces and operating modes before installation.", { colour: MUTED }),
     ...(!assets.schematic ? [architectureTable(application?.architectureDiagram || "")] : []),
     ...(proposal.visualBlocks ?? []).flatMap((block) => {
@@ -997,25 +1023,30 @@ export function buildProposalDocx(proposal: StoredProjectProposal, rows: SalesBo
   ]));
   addPlannedSection("product-specifications", "WyreStorm Product Specifications", productSpecificationContent(proposal));
   addPlannedSection("power-strategy", "Power Strategy", powerStrategyContent(proposal.products));
-  const acceptanceCriteria = proposalAcceptanceCriteria(proposal);
+  const acceptanceCriteria = appendix ? story.acceptance : proposalAcceptanceCriteria(proposal);
   if (acceptanceCriteria.length) addPlannedSection("testing-and-acceptance", "Testing and Acceptance Criteria", acceptanceCriteria.map(bullet));
   addPlannedSection("timeline-and-phases", "Timeline and Phases", [paragraph("The programme below is indicative and begins after design and scope approval, stock confirmation and site readiness.", { colour: MUTED }), pipeTable(wizard.implementationTimeline, ["Phase", "Activity", "Indicative timing", "Dependency / output"], [1250, 2500, 1500, 4110])]);
   addPlannedSection("responsibilities-and-dependencies", "Responsibilities and Dependencies", [heading("Responsibilities", 2), ...bulletLines(wizard.responsibilities, "Responsibilities are to be agreed."), heading("Dependencies", 2), ...bulletLines(wizard.dependencies, "Dependencies are to be confirmed.")]);
   addPlannedSection("assumptions-risks-and-exclusions", "Assumptions, Risks and Exclusions", [heading("Assumptions", 2), ...bulletLines(wizard.assumptions, "Final assumptions are to be confirmed."), heading("Open risks and validation", 2), ...(risks.length ? risks : ["Final product specifications, availability and site dependencies are still under review."]).map(bullet)]);
   addPlannedSection("next-steps", "Next Steps", bulletLines(wizard.nextSteps, CUSTOMER_COPY.nextSteps));
+  if (brief.survey.length) addSection(children, "Installation notes", [
+    paragraph("These planning records include estimates and unconfirmed equipment. Use the equipment schedule for quantities. Verify positions and cable lengths on site."),
+    ...brief.survey.map(bullet),
+  ]);
   // The appendix is the document's last content section and its own level's
   // only addition, so the legal notice below still closes every document.
-  const appendix = buildDocumentAppendix(bomRows);
+  const evidenceAppendix = buildDocumentAppendix(bomRows);
   addPlannedSection("technical-appendix", "Appendix — Equipment Evidence and Verification", [
-    paragraph(appendix.headline, { justified: true }),
-    ...(appendix.rows.length ? [appendixTable(appendix)] : []),
+    paragraph(evidenceAppendix.headline, { justified: true }),
+    ...(evidenceAppendix.rows.length ? [appendixTable(evidenceAppendix)] : []),
   ]);
+  }
   addPlannedSection("best-efforts-disclaimer", "Best-Efforts Disclaimer", [
     paragraph("This document has been prepared on a best-efforts basis to support your sales and design process. Product specifications, compatibility, lifecycle status, regional availability and lead times must be verified against the current WyreStorm documentation, datasheet or order desk before this document is used for a project decision. Competitor information is approximate and provided only to start a comparison conversation. Wingman provides no warranty and accepts no liability for any errors, omissions or reliance on the content of this document.", { justified: true, colour: MUTED }),
   ]);
 
   return new Document({
-    creator: wizard.preparedBy || company, title: `${wizard.projectName || proposal.title} - ${config.label}`, subject: "WyreStorm audio visual proposal",
+    creator: wizard.preparedBy || company, title: `${wizard.projectName || proposal.title} - ${label}`, subject: "WyreStorm audio visual proposal",
     styles: { default: { document: { run: { font: "Calibri", size: 22, color: TEXT }, paragraph: { spacing: { after: 160, line: 320 } } } } },
     numbering: { config: [{ reference: "proposal-bullets", levels: [{ level: 0, format: "bullet", text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 540, hanging: 280 }, spacing: { after: 80, line: 290 } } } }] }] },
     sections: [{
@@ -1056,6 +1087,13 @@ export async function exportProposalDocx(proposal: StoredProjectProposal, bomRow
   // exporter refuses before it packs a document that contradicts itself.
   assertWallTransportExportable(wallTransportRequirements(wallRequirementsFromSummary(videoWall)));
 
+  if (proposal.documentControl?.part === "customer") {
+    const logo = await fetchImageAsset(proposal.companyLogoDataUrl, `${proposal.companyName || "WyreStorm"} logo`);
+    const blob = await Packer.toBlob(buildProposalDocx(proposal, bomRows, wizard, { logo }, videoWall, detail));
+    downloadBlob(blob, `${fileBaseName(wizard.projectName || proposal.title)}.customer-proposal.docx`);
+    trackDesignProjectExport(proposal.designRevision, "docx");
+    return;
+  }
   // Build the native schematic from the proposal's products and BOM rows.
   // Use BOM row roles to infer source/display/encoder/decoder for a richer
   // topology than SKU names alone.
@@ -1116,7 +1154,12 @@ export async function exportProposalDocx(proposal: StoredProjectProposal, bomRow
     }))
     : [];
   const wallPreviews = previews ? { chosen: previews.chosen, options: previewOptions } : undefined;
-  const blob = await Packer.toBlob(buildProposalDocx(proposal, bomRows, wizard, { logo, room, schematic, supportingVisuals, wallElevation, wallPreviews, products: productAssets, media }, videoWall, detail));
-  downloadBlob(blob, `${fileBaseName(wizard.projectName || proposal.title)}.proposal.docx`);
+  const network: ProposalImageAsset[] = [];
+  for (const drawing of networkDrawings(proposal.designRevision?.network)) {
+    const image = await fetchImageAsset(drawing.url, drawing.title);
+    if (image) network.push(image);
+  }
+  const blob = await Packer.toBlob(buildProposalDocx(proposal, bomRows, wizard, { network, logo, room, schematic, supportingVisuals, wallElevation, wallPreviews, products: productAssets, media }, videoWall, detail));
+  downloadBlob(blob, `${fileBaseName(wizard.projectName || proposal.title)}.${proposalFileSuffix(proposal)}.docx`);
   trackDesignProjectExport(proposal.designRevision, "docx");
 }

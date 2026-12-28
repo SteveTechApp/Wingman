@@ -37,9 +37,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   numbered survey sections each state their step, scope and answer progress.
   Site conditions capture the count of spaces, occupancy and layout, then room
   dimensions and seating, building and site conditions, and survey status and
-  notes in that order. Retained equipment, structure, lighting, access and
-  services stay in the building and site conditions groups. A rep can
-  go straight to any section and complete its applicable fields together.
+  notes in that order. Simplified and Expert render the same survey blocks and
+  status controls, and both use the same rules for recorded details and visit
+  choices. Retained equipment, structure, lighting, access and services stay in
+  the building and site conditions groups. A rep can go straight to any section
+  and complete its applicable fields together. Fields that do not apply to a
+  named room type are shown with the reason; a recorded value stays editable.
   Display selections and the AV network path open the relevant design fields.
   Open items stay visible for the site visit or responsible party.
 - The survey lists prerequisites ahead of their dependent fields within a
@@ -51,6 +54,121 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   and the rep's acceptance notes to the proposal draft. Review shows the
   room decision and its open checks and takes the rep directly to an owning
   question where one is visible.
+- Simplified, Guided and Expert show one shared review and validation reading
+  from `discoveryReviewModel.ts`. It groups missing answers, contradictions,
+  site checks and next questions from the full resolved question set, using
+  the same integrity, room-decision and site-survey rules. Expert edits room
+  purpose and room size in its own controls (the Room context room-purpose
+  choice and People and spaces), and both answers stay in the shared set so
+  their missing or contradictory items still appear in Expert and its saved
+  brief. Contradictions include answers that no longer fit, quick-start profile
+  drift and room-decision misfits. Site checks include the room decision's site
+  checks, open applicable site-survey fields and answer-dependent checks such as
+  desk-box, charging, integration and remote-support ownership. Each item names
+  its owning question; opening it returns to that question in Simplified, the
+  Guided walk or the Expert section, and the Expert purpose link opens the Room
+  context room-purpose choice. The page uses the same integrity result for
+  gating and the saved brief, and `discoverySiteChecks.ts` owns the
+  answer-driven site check rules for both the model and the brief. Supplied
+  review issues take precedence over generated issues for the same question and
+  kind while distinct issues stay listed. A next question keeps one link per
+  owning question. The Next questions group shows those links as compact
+  owner buttons and does not repeat the question and detail rows from the
+  groups above. Guided review mode also shows the shared panel, and Guided
+  focused review expands its walk when an owner is already confirmed.
+  `discoveryReviewViews.test.tsx` pins the shared groups and owner links across
+  the three views, and `discoveryReviewParityRendered.test.tsx` pins the
+  page-built panel across the three modes.
+
+- Simplified and Expert read one applicable-question set from the shared
+  resolver (`discoveryQuestionResolver.ts`). It builds a room profile from
+  market and environment context, site facts, starting coverage and recorded
+  needs. That profile decides which questions apply, which options fit the
+  room and which options are typical. The resolver omits legacy hidden
+  questions such as `source-connection` from the applicable set; saved answers
+  to them stay readable in the record. Both views read room-summary labels and
+  option choices from the resolved set. The purpose-first room path filters its
+  calls, screens and routing choices through the same resolved question
+  options. Simplified only hides rows it shows
+  inline or handles with shared controls: room purpose, inferred starting
+  coverage, source inventory, display layout and feed total for distribution
+  rooms, and the AV-over-IP profile until network evidence is recorded. Guided
+  capture and the full room builder use the same shared presentation helper
+  (`resolveCapturePresentationQuestions`) as Simplified: an inferred starting
+  coverage row stays hidden during capture. Simplified shows it again while the
+  rep edits room size.   Guided and the full room builder show it in review, and
+  the full room builder offers **Change room size** there to open the scale row
+  for editing. Expert seeds the same starting coverage for a mapped room type
+  (occupancy stays a direct site fact) and shows the inferred coverage in
+  People and spaces beside **Change room size**, which opens the resolved
+  room-size choices in place; selecting one records an explicit scale. While
+  coverage is inferred, the shared notice replaces the inherited starting note,
+  and the page clears a leftover starting room-scale assumption note once
+  coverage stops being inferred in any view. The full room builder keeps its
+  open view, stage, current row and open **Change room size** row in the
+  Discovery draft. A page reload reopens the builder at that stage and row, so
+  the scale choices stay in place. A reload of an open new room also keeps that
+  builder draft and row when an older project with its own saved brief is still
+  in the project store. A project, edit or resume link that switches the page
+  to Expert also reopens a saved open builder at its stage and row, and a reload
+  restores it even when the stored UI mode was Guided. The same fields live in
+  the template builder's session
+  draft. The template route-review room builder keeps its template handoff,
+  stage, current row and open **Change room size** row in session storage,
+  without writing the shared Discovery snapshot. A route-review link opens at
+  equipment. A page reload reopens the template route-review builder at its
+  saved stage and row with the template handoff. A project route-review link
+  also opens at equipment, and its reload reopens the saved stage and open
+  **Change room size** row for that project. A page reload of a saved open
+  builder counts as resuming the draft, so the existing-Discovery warning does
+  not appear; another entry to Discovery still shows that warning and its Start
+  new project choice.
+  Guided's compact capture line leaves out missing facts; the
+  carried room panel on review prints them as "Not in this brief". A fully
+  answered Guided walk opens in review with the current question heading
+  focused and in view. Guided's review-mode check and open-question counts use
+  only the questions its walk shows, so a hidden inferred scale row does not
+  count as open or keep a completed room in capture mode, including when
+  inference arrives after the walk mounts. Its review question carries a compact bar with the
+  carried room, the open review-check count, and buttons that scroll to and
+  focus the carried room facts or review checks panel. A **Back to current
+  question** button below the review panels returns to the question. Returning from Guided to room questions opens Simplified
+  room questions, so the coverage note and **Change room size** stay
+  available. Venue-specific scale
+  wording such as "Several viewing areas" stays on the Simplified scale
+  options and the Expert room-size choices. The venue scale question marks its
+  options as already plain in the question data, so the plain-language helper
+  keeps "Several viewing areas" and Simplified keeps "Coverage to confirm" for
+  the venue unknown option. When an answer or site edit removes
+  the active Simplified row, the walk moves to the nearest remaining row in
+  survey order. Expert files the same questions into sections and moves room
+  purpose and scale to their dedicated controls, with room size in People and
+  spaces. Both views keep every recorded option selectable.
+  The Simplified room survey, Guided, Expert and the full room builder use one
+  shared option presentation (`discoveryOptionPresentation.ts`) and option list
+  (`DiscoveryOptionList.tsx`). Typical choices appear first and carry a
+  "Typical for this room" marker, also exposed as the button description; the
+  other compatible choices stay in a disclosure that opens when it contains a
+  recorded answer. Room-guide choices lead where the guide defines them. For
+  remote support, control actions, audio zones, room acoustics, picture formats,
+  primary and repeater displays, display behaviour and the AV network path, the
+  room profile supplies the typical choices when the guide has none. Sources,
+  laptop connections and room control keep everyday choices first with the same
+  source, incoming, outgoing, laptop and control disclosures in every view.
+  Expert and Guided also show the room-guide guidance text and names typical
+  sources when quick source choices show. Simplified and Expert have the quick
+  source choices and the shared physical source editor behind "List each device
+  and where it sits". Guided shows the same quick source choices while no source
+  rows are recorded; a quick choice counts as answered, and "List each device
+  and where it sits" converts the choices into source rows like Simplified and
+  Expert. The USB groups keep their typical marker and "Other USB devices"
+  disclosure in every view.
+  Expert room context records a
+  mapped environment's suggested application, the same as Simplified. The AV
+  network path is profile-driven in both views: a local room with no network
+  need does not show it until a recorded answer or network requirement calls for
+  it. `discoveryQuestionResolver.test.ts` covers representative rooms and
+  option rules.
 
 - The Simplified survey starts from the room purpose and follows the customer's
   decisions through what connects, what people see, sound and remote viewing,
@@ -95,9 +213,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   keep their entry points. Browsing or previewing a template leaves the
   current brief intact until the rep confirms the choice. The reference
   includes an example schedule, equipment and site checks.
-  Relevant choices appear first. A disclosure keeps other compatible choices
-  accessible and opens when it contains a recorded answer. Unknown and
-  out-of-scope answers are available wherever the question supports them.
+  Relevant choices appear first in Simplified and Expert. A disclosure keeps
+  other compatible choices accessible and opens when it contains a recorded
+  answer. The same rule covers remote support, control actions, audio zones,
+  room acoustics, picture formats, displays, sources and the network path.
+  Unknown and out-of-scope answers are available wherever the question supports
+  them.
   Environment-specific follow-ups join the short walk when captured answers
   meet their prerequisites. For example, a menu-board job starts with content
   players and incoming feeds, and a podcast studio asks where the programme
@@ -130,7 +251,10 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   The school assembly hall starts as one large room and a huddle room starts
   as one small room. Named environments carry a coverage default wherever
   the room type establishes a sensible starting scope. The short walk skips
-  that prompt and shows the assumption beside **Change coverage**. It also
+  that prompt and shows the assumption beside **Change room size**. Expert
+  starts from the same coverage default, including an older draft that names a
+  mapped room type before coverage, and shows it in People and spaces beside
+  **Change room size**. It also
   moves past an already known purpose, which stays editable in Room purpose.
   Broad environments with variable coverage ask for it. Actual site details
   take precedence. The template's dimensions, seat counts and equipment
@@ -196,21 +320,66 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   those measurements. Changing market clears only unchanged inferred values;
   a capacity or scale the rep edited remains theirs.
 
-- The essential brief, guided room walk and expert workspace capture room size
-  through the same three numeric fields: length, width and height in metres.
-  Seating and layout stay in their own note, so they cannot be mistaken for a
-  dimension by a later reader. `RoomDimensionsFields.tsx` owns those controls
-  and `roomDimensionsSummary` is the single text boundary into the existing
+- Simplified, the guided room walk and Expert capture room size through the same
+  three numeric fields: length, width and height in metres. Seating and layout
+  stay in their own note, so they cannot be mistaken for a dimension by a later
+  reader. `RoomDimensionsFields.tsx` owns those controls and
+  `roomDimensionsSummary` is the single text boundary into the existing
   `roomDimensions` brief field; older saved answers under `room-dimensions`
-  remain readable until the rep edits the new fields. The guided interview and
-  Expert workspace share one site-survey record. It captures site and AV/IT
-  contacts and design-coordination responsibilities, room dimensions/capacity
-  and seating, construction/support, floor, ceiling and wall surfaces, overhead access and containment, cable routes,
-  power/rack space, electrical capacity/interference, existing AV/audio,
-  daylight/lighting, acoustics/noise, sightline obstructions, delivery/access
-  logistics and other installation restrictions. The brief carries each answer
-  into `roomModel.siteConditions` and names each unanswered condition for
-  follow-up rather than treating one general site note as proof of the others.
+  remain readable until the rep edits the new fields. `DiscoverySiteSurvey.tsx`
+  composes the shared spaces, dimensions, conditions and status blocks for
+  Simplified and Expert. It captures site and AV/IT contacts and
+  design-coordination responsibilities, room dimensions/capacity and seating,
+  construction/support, floor, ceiling and wall surfaces, overhead access and
+  containment, cable routes, power/rack space, electrical capacity/interference,
+  existing AV/audio, daylight/lighting, acoustics/noise, sightline obstructions,
+  delivery/access logistics and other installation restrictions. The brief
+  carries each answer into `roomModel.siteConditions` and names each unanswered
+  applicable condition for follow-up rather than treating one general site note
+  as proof of the others. Non-applicable fields are not listed as open, but a
+  value recorded before the room type changed stays in the brief.
+
+- `discoverySiteSurveyRules.ts` owns the site-survey rules. A named room type
+  marks fields that do not apply and states why. A simple single room leaves out
+  design coordination, whole-building construction and electrical capacity; a
+  small single room also leaves out overhead access and floor-box work. Complex
+  and multi-zone room types keep those fields from the start, without waiting for
+  other answers. Each environment in `discoveryMarketContext.ts` declares whether
+  it is a complex room type, and the room profile carries that fact into these
+  rules. Fresh rooms keep audio, lighting and sightline checks. Audio by
+  others leaves out the acoustic scope, and an explicit no-room-audio choice does
+  the same when no microphone or capture workflow exists. Blank and custom rooms
+  keep the full survey. Editing any space, dimension or condition sets
+  `site-details-recorded` when a real detail exists in an applicable field and
+  clears it when no applicable detail remains. An explicit `site-visit-needed`
+  or `site-visit-by-others` choice is never overwritten by a later field edit.
+  Unknown and by-others marks are not details, an inferred starting occupancy is
+  not a detail, and changing the room type, coverage or audio scope reconciles
+  the status so a removed non-applicable detail cannot leave `site-details-recorded`
+  behind. Simplified, Expert and Guided use these same rules and status values.
+
+- Site facts drive the shared Discovery flow. A divisible room, an outdoor area,
+  an overflow space or multiple spaces opens the questions they affect:
+  control actions (room modes, lighting), listening zones, listening experience
+  and room acoustics; a divisible or multiple-space room also opens the network
+  path. Recorded existing AV opens control actions and the network path;
+  recorded existing audio also opens listening zones, listening experience and
+  room acoustics. Unknown and by-others marks neither add existing equipment
+  options nor remove the baseline existing source and microphone choices. The
+  same facts filter options.
+  Combinable audio zones and room modes need a divisible or multiple-space room.
+  Outdoor areas make the outdoor acoustic and lighting choices available.
+  Existing AV adds the existing-equipment control choice, while an explicit
+  `No existing AV to keep` removes the existing-equipment source, microphone
+  and control choices. Every site or space edit, including a room-size choice,
+  passes through the shared site answer reconciliation, then through the answer
+  review path. Reconciliation prunes answers whose options no longer fit
+  (including when a site feature is removed), keeps the site status in step and
+  names removed answers for review before the change applies in Simplified,
+  Expert and Guided. An explicit no-user-control answer keeps control actions
+  closed. Any explicit `No existing ...` wording counts as known none. Room
+  context, market and environment changes use the same reconciliation and
+  review path.
 
 - The quick room ladder asks video direction on every path, including after
   purpose and scale already identify one room type. This captures a call, a
@@ -231,10 +400,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   opens the full governed interview. That interview starts with source count and device types, then
   camera/call purpose, camera types and quantity, the multi-camera bridge/NDI
   choice, displays and sharing features, audio, control, site conditions and
-  signal routes. Its dedicated site-survey question embeds the same site fields
-  as Expert; entered details mark that step captured, while unknown fields
-  remain open for follow-up. Each answer updates the shared brief and generated
-  system topology as the room takes shape. Multi-camera Discovery offers
+    signal routes. Its dedicated site-survey question renders the same spaces,
+  dimensions, conditions and status blocks as Expert; entered details mark that
+  step captured, while unknown fields remain open for follow-up. Fields that do
+  not apply to the room type are shown separately with the reason. Each answer
+  updates the shared brief and generated system topology as the room takes shape. Multi-camera Discovery offers
   three bridge paths and leaves the equipment selection open when the input
   allocation or count is outside the known limits.
 
@@ -293,9 +463,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
 - A local laptop input at a meeting table can use an in-desk connection box.
   One source row captures the laptop-facing video connections, room USB access,
   USB-C charging, mains supply and cable management. A UK or Schuko floor-box
-  outlet is a site requirement. The brief and proposal carry these details, and
-  the cable plan leaves the upstream transport open until the box configuration
-  and route are confirmed.
+  outlet is a site requirement. The brief and proposal carry these details.
+  When the box has HDMI video, with or without USB-C video, and room USB
+  access, the design models an assumed HDMI video path plus a separate USB
+  host path. Other box configurations leave the upstream video transport
+  open. Confirm the box configuration, fitted leads and route before
+  specifying a SKU or a cable.
 
 - The attached `Audiovisual Systems Project Documentation Sample` is a 2009
   InfoComm example, not a current prescriptive AVIXA survey standard. Its
@@ -515,9 +688,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   the huddle decision; the no-call answer must not route it to an all-hands room.
 - Choosing a market environment that maps to an application already answers
   Discovery's opportunity question. `DiscoveryPage.tsx` keeps that value in the
-  room record but removes the duplicate from both Basic and Expert survey lists;
-  the selected application also drives `getVisibleDiscoveryQuestions`, which
-  hides question groups that cannot apply and tailors the prompts that remain.
+  room record while the shared resolver removes the duplicate from both
+  Simplified and Expert lists, hides question groups that cannot apply and
+  tailors the prompts and options that remain.
   If the rep changes to an environment mapped to another application,
   `changeDiscoveryApplication` clears the old technical answers before the new
   question set appears. An environment without a mapping leaves opportunity

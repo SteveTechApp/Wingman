@@ -164,6 +164,7 @@ export function savedProposalBomRows(rows: StoredProjectProposal["bomRows"]): Sa
     description: row.description,
     role: row.role,
     qty: row.qty || 1,
+    ...(row.networkBaseQty !== undefined ? { networkBaseQty: row.networkBaseQty } : {}),
     type: row.type === "Required" || row.type === "Optional" || row.type === "Validate"
       ? row.type
       : "Validate",

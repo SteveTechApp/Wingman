@@ -99,10 +99,14 @@ describe("competitor fingerprint integrity", () => {
     expect(presentation.inputCount).toBe(11);
     expect(presentation.outputCount).toBe(2);
 
-    const matrix = resolveCompetitorSpecProfile("C44-KIT", "Blustream");
+    // The blocked C44-KIT row cannot supply verified counts.
+    const blocked = resolveCompetitorSpecProfile("C44-KIT", "Blustream");
+    expect(blocked.domain).toBe("MATRIX");
+    expect(blocked.inputCount).toBeUndefined();
+    const matrix = resolveCompetitorSpecProfile("C88CS", "Blustream");
     expect(matrix.domain).toBe("MATRIX");
-    expect(matrix.inputCount).toBe(4);
-    expect(matrix.outputCount).toBe(4);
+    expect(matrix.inputCount).toBe(8);
+    expect(matrix.outputCount).toBe(8);
 
     const distribution = resolveCompetitorSpecProfile("VM-4HDT", "Kramer");
     expect(distribution.domain).toBe("DISTRIBUTION");

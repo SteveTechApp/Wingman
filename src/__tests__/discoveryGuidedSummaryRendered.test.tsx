@@ -6,7 +6,7 @@ import { UiModeProvider } from "@/wingman2/data/uiMode";
 import { DISCOVERY_SNAPSHOT_KEY } from "@/wingman2/data/workflowHandoff";
 import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
 import { deriveDiscoveryRoomDecision } from "@/wingman2/pages/discovery/discoveryBriefBuilder";
-import { getVisibleDiscoveryQuestions } from "@/wingman2/pages/discovery/discoveryQuestions";
+import { buildDiscoveryRoomProfile, resolveDiscoveryQuestions } from "@/wingman2/pages/discovery/discoveryQuestionResolver";
 
 const savedAt = "2026-01-01T00:00:00.000Z";
 const storedContradiction =
@@ -16,11 +16,11 @@ const capturedSourceInputs = JSON.stringify([
 ]);
 
 function completeAnswers() {
-  const answers: Record<string, string> = {};
+  const answers: Record<string, string> = { opportunity: "meeting-room" };
   // Answer every question the meeting-room walk reveals, including follow-ups
   // that only appear once an earlier answer is present.
   for (let pass = 0; pass < 6; pass += 1) {
-    for (const question of getVisibleDiscoveryQuestions("meeting-room", answers)) {
+    for (const question of resolveDiscoveryQuestions(buildDiscoveryRoomProfile(answers), answers)) {
       answers[question.id] ??= question.options[0]?.value ?? "unknown";
     }
   }
@@ -83,10 +83,10 @@ describe("guided completion summary on DiscoveryPage", () => {
 
     // Every question is captured, so the walk opens in review mode. Walk past
     // the last question into the completion summary.
-    for (let step = 0; step < 40 && !screen.queryByText("Interview complete"); step += 1) {
+    for (let step = 0; step < 40 && !screen.queryByText("Check your answers"); step += 1) {
       fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
     }
-    expect(screen.getByText("Interview complete")).toBeVisible();
+    expect(screen.getByText("Check your answers")).toBeVisible();
 
     const reading = screen.getByRole("region", { name: "Carried from the room decision" });
     expect(liveRoomType).not.toBe("Divisible boardroom");

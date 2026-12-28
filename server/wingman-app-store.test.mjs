@@ -313,6 +313,23 @@ describe("wingman-app-store: project write safety", () => {
     return res;
   }
 
+  it("preserves unseen projects and rejects stale explicit deletions", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const { token } = await signedIn(store);
+    const headers = { authorization: `Bearer ${token}` };
+    const sync = async (removals) => {
+      const res = makeRes();
+      await store.handleWingmanProjectsSyncPost(makeReq({ projects: [], removals }, { headers }), res,
+        new URL("http://localhost/api/wingman/projects/sync"), { sendJson, parseJsonBody });
+      return res;
+    };
+    await putProject(store, token, "old", { id: "old", name: "Old", baseRevision: 0 });
+    await putProject(store, token, "new", { id: "new", name: "New", baseRevision: 0 });
+    expect((await sync(undefined)).body.projects).toHaveLength(2);
+    expect((await sync([{ id: "old", baseRevision: 0 }])).statusCode).toBe(409);
+    expect((await sync([{ id: "old", baseRevision: 1 }])).body.projects.map(p => p.id)).toEqual(["new"]);
+  });
+
   it("rejects a malformed sync body without deleting saved projects", async () => {
     const store = await import("./wingman-app-store.mjs");
     const { token } = await signedIn(store);
@@ -644,6 +661,14 @@ describe("wingman-app-store: storage fail-closed behavior", () => {
 
   afterEach(() => {
     process.env = { ...ORIGINAL_ENV };
+  });
+
+  it("fails readiness when the workspace disk cannot be written", async () => {
+    process.env.WINGMAN_STORAGE_MODE = "file";
+    const fs = await import("node:fs/promises");
+    fs.default.writeFile.mockRejectedValueOnce(new Error("disk full"));
+    const store = await import("./wingman-app-store.mjs");
+    expect(await store.getStorageReadiness()).toMatchObject({ ready: false, mode: "file" });
   });
 
   it("reports ready for explicit file storage regardless of fail-closed", async () => {

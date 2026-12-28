@@ -13,7 +13,8 @@ import { affirmativePeripheralAnswers, discoveryUsbTransportExcluded } from "../
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
 import { resolveDiscoveryExactCounts, type DiscoveryCount } from "../lib/discoveryExactCounts";
 import { affirmativeRequirementText } from "../lib/solutionKeywordMatching";
-import { baseDiscoveryQuestions, getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { baseDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { resolveDiscovery } from "../pages/discovery/discoveryQuestionResolver";
 import type { DiscoveryAnswers, DiscoveryNotes } from "../pages/discovery/discoveryTypes";
 import {
   normaliseProjectTopology,
@@ -599,7 +600,7 @@ export function buildDiscoveryBriefFromState(
   const nextBestQuestion = nextQuestionFromMissingItems(meta.missingItems);
   const discoveryNotes = legacyStateToDiscoveryNotes(state);
   const selectedApplication = applicationFromLegacyState(state);
-  const questions = getVisibleDiscoveryQuestions(selectedApplication, discoveryAnswers);
+  const questions = resolveDiscovery(discoveryAnswers, { application: selectedApplication }).questions;
   const integrity = evaluateDiscoveryDecisionIntegrity(questions, discoveryAnswers, discoveryNotes);
   const topologyCandidate = state.topology ?? state.projectTopology;
   const structuredTopology = projectTopologyHasContent(topologyCandidate)

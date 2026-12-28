@@ -517,6 +517,7 @@ function normalizeApplicationProposal(value: unknown): StoredApplicationProposal
     architectureDiagram: stringValue(record.architectureDiagram),
     acceptanceCriteria: stringArray(record.acceptanceCriteria),
     verifiedDesignParameters: stringArray(record.verifiedDesignParameters),
+    ...(record.generatedFromProject === true ? { generatedFromProject: true } : {}),
     marketStory: stringValue(record.marketStory, undefined),
     roomVisualUrl: stringValue(record.roomVisualUrl, undefined),
     productSpecifications,
@@ -740,6 +741,8 @@ function normalizeProposalBomRows(value: unknown): StoredProposalBomRow[] {
         description: stringValue(record.description, "Unspecified BOM item"),
         role: stringValue(record.role, "Dependency"),
         qty: Number.isFinite(Number(record.qty)) ? Number(record.qty) : 1,
+        ...(typeof record.networkBaseQty === "number" && Number.isSafeInteger(record.networkBaseQty)
+          && record.networkBaseQty > 0 && record.networkBaseQty <= Number(record.qty) ? { networkBaseQty: record.networkBaseQty } : {}),
         type: stringValue(record.type, undefined),
         status: stringValue(record.status, "validate"),
         evidence: stringValue(record.evidence, undefined),

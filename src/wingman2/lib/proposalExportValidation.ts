@@ -1,3 +1,5 @@
+import { networkBandwidth } from "./networkBandwidth";
+import { buildingRouteConflicts, topologyServicePathFinder } from "./projectTopologyReview";
 /**
  * ProposalExportValidation — Gates proposal export on connection reach, power,
  * USB and port checks plus chain completeness.
@@ -96,35 +98,10 @@ function findRequirementPath(
   modeId: string | undefined,
   requireConfirmed: boolean,
 ): boolean {
-  const key = (deviceId: string, unit: number) => `${deviceId}\u001f${unit}`;
-  const validUnit = (device: ProjectDevice | undefined, unit: number) => Boolean(
-    device && Number.isInteger(unit) && unit >= 1 && unit <= device.quantity,
-  );
-  const start = key(requirement.fromDeviceId, requirement.fromUnit);
-  const target = key(requirement.toDeviceId, requirement.toUnit);
-  const visited = new Set<string>([start]);
-  const pending = [start];
-  while (pending.length) {
-    const current = pending.shift()!;
-    if (current === target) return true;
-    for (const connection of topology.connections) {
-      const from = deviceById.get(connection.fromDeviceId);
-      const to = deviceById.get(connection.toDeviceId);
-      const fromUnit = connection.fromUnit ?? 1;
-      const toUnit = connection.toUnit ?? 1;
-      if (key(connection.fromDeviceId, fromUnit) !== current
-        || !validUnit(from, fromUnit)
-        || !validUnit(to, toUnit)
-        || !connection.services.includes(service)
-        || (modeId && connection.operatingModeIds?.length && !connection.operatingModeIds.includes(modeId))
-        || (requireConfirmed && connection.status !== "confirmed")) continue;
-      const next = key(connection.toDeviceId, toUnit);
-      if (visited.has(next)) continue;
-      visited.add(next);
-      pending.push(next);
-    }
-  }
-  return false;
+  return Boolean(topologyServicePathFinder(topology, deviceById)(
+    requirement.fromDeviceId, requirement.fromUnit, requirement.toDeviceId, requirement.toUnit,
+    service, modeId, requireConfirmed,
+  ));
 }
 
 /**
@@ -616,6 +593,99 @@ function connectionAssuranceBlocker(item: ConnectionAssuranceItem): ExportValida
 }
 
 // ─── Main Validation Function ─────────────────────────────────────────────────
+type Building = ReturnType<typeof normaliseProjectTopology>;
+
+// A second mode alone cannot prove resilience. Remove one physical component
+// at a time and search all confirmed alternatives, including processor inputs.
+function sharedFailureWarnings(t: Building): ExportValidationBlocker[] {
+  const warnings: ExportValidationBlocker[] = [];
+  const modes = t.operatingModes ?? [];
+  const standby = (name: string) => /\b(?:fail[- ]?over|backup|standby)\b/i.test(name);
+  if (!modes.some(mode => standby(mode.name))) return warnings;
+  const devices = new Map(t.devices.map(device => [device.id, device]));
+  type Route = Building["connections"][number];
+  const cable = (r: Route) => JSON.stringify([r.fromDeviceId, r.fromUnit ?? 1, r.fromPort, r.toDeviceId, r.toUnit ?? 1, r.toPort]);
+  const checked = new Set<string>();
+  for (const req of t.signalRequirements ?? []) {
+    for (const service of req.services) {
+      // A room can record the same pairing separately for each operating state.
+      const key = JSON.stringify([req.fromDeviceId, req.fromUnit, req.toDeviceId, req.toUnit, service]);
+      if (checked.has(key)) continue;
+      checked.add(key);
+      const matching = (t.signalRequirements ?? []).filter(other => other.fromDeviceId === req.fromDeviceId
+        && other.fromUnit === req.fromUnit && other.toDeviceId === req.toDeviceId
+        && other.toUnit === req.toUnit && other.services.includes(service));
+      const active = modes.filter(mode => matching.some(row => !row.operatingModeIds?.length || row.operatingModeIds.includes(mode.id)));
+      const normal = active.filter(mode => !standby(mode.name));
+      const backup = active.filter(mode => standby(mode.name));
+      if (!backup.length) continue;
+      const find = (mode: string, routes: Route[]) => topologyServicePathFinder({ ...t, connections: routes }, devices)(
+        req.fromDeviceId, req.fromUnit, req.toDeviceId, req.toUnit, service, mode, true,
+      );
+      for (const primary of normal) {
+        const path = find(primary.id, t.connections);
+        if (!path) continue;
+        const failures: Array<{ label: string; remove: (route: Route) => boolean }> = [];
+        for (const leg of path.slice(0, -1)) {
+          const id = leg.toDeviceId;
+          const unit = leg.toUnit ?? 1;
+          failures.push({
+            label: `${devices.get(id)?.name ?? id} unit ${unit}`,
+            remove: r => (r.toDeviceId === id && (r.toUnit ?? 1) === unit) || (r.fromDeviceId === id && (r.fromUnit ?? 1) === unit),
+          });
+        }
+        for (const leg of path) {
+          const key = cable(leg);
+          failures.push({ label: `link ${leg.id}`, remove: r => cable(r) === key });
+          if (leg.networkSegmentId) failures.push({ label: `segment ${leg.networkSegmentId}`, remove: r => r.networkSegmentId === leg.networkSegmentId });
+        }
+        for (const alternate of backup) {
+          if (!find(alternate.id, t.connections)) continue;
+          const shared = failures.filter(failure => {
+            const remaining = t.connections.filter(route => !failure.remove(route));
+            return !find(primary.id, remaining) && !find(alternate.id, remaining);
+          });
+          if (shared.length) warnings.push({
+            id: `shared-failure-${req.id}-${service}-${primary.id}-${alternate.id}`, severity: "warning", domain: "signal-path",
+            message: `${req.id} (${service}) depends on ${[...new Set(shared.map(item => item.label))].join(", ")} in both ${primary.name} and ${alternate.name}.`,
+            fix: "Confirm the intended failure coverage and record independent paths for critical services.",
+          });
+        }
+      }
+    }
+  }
+  return warnings;
+}
+
+function buildingReview(value: unknown, rows: SalesBomRow[]): ExportValidationBlocker[] {
+  const topology = normaliseProjectTopology(value);
+  const issues = buildingRouteConflicts(topology).map((message, index): ExportValidationBlocker => ({
+    id: `building-route-${index}`, severity: "blocker", domain: "signal-path", message,
+    fix: "Check physical units, socket assignments and isolation rules in each operating mode.",
+  }));
+  const inventory = new Map<string, number>();
+  for (const device of topology.devices) {
+    if (!device.sku || device.thirdParty || device.ownership !== "wyrestorm" || device.status !== "confirmed") continue;
+    const sku = device.sku.trim().toUpperCase();
+    inventory.set(sku, (inventory.get(sku) ?? 0) + device.quantity);
+  }
+  for (const [sku, count] of inventory) {
+    const supplied = rows.filter(row => row.type === "Required" && row.sku.trim().toUpperCase() === sku)
+      .reduce((total, row) => total + row.qty, 0);
+    if (count === supplied) continue;
+    issues.push({
+      id: `building-quantity-${sku}`, domain: "chain", sku, severity: supplied < count ? "blocker" : "warning",
+      message: `${sku}: ${count} confirmed physical units in the design and ${supplied} required in the equipment list.`,
+      fix: "Reconcile the room allocations and any spares. Count each shared device once across the building.",
+    });
+  }
+  networkBandwidth(topology).issues.forEach((issue, index) => issues.push({
+    ...issue, id: `network-load-${index}`, domain: "signal-path",
+    fix: "Check simultaneous routes, multicast groups, usable uplink budgets and switch failover in the cable builder.",
+  }));
+  return [...issues, ...sharedFailureWarnings(topology)];
+}
+
 export function validateProposalExport({
   products,
   bomRows,
@@ -653,6 +723,7 @@ export function validateProposalExport({
       fix: "Open room route review, enter the missing route details and record the verification evidence.",
     })),
     ...validateChainCompleteness(products, bomRows),
+    ...buildingReview(topology, bomRows),
     ...validateSignalRequirementPaths(topology),
     ...buildNetworkHdChainAssurance({ products, topology, wallRequirements }).map((item): ExportValidationBlocker => ({
       id: item.id, domain: "chain", severity: item.severity === "blocker" ? "blocker" : "warning", message: item.message,

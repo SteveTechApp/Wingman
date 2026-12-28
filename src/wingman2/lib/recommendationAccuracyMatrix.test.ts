@@ -416,7 +416,7 @@ describe("adversarial recommendation accuracy matrix", () => {
     const profile = getGovernedTechnicalProfile("M4300-XSM4324CS-24X");
     expect(profile).toBeDefined();
     expect(profile?.features?.poe).not.toBe(true);
-    expect((profile?.power ?? []).some((line) => /poe|poh/i.test(line))).toBe(false);
+    expect(profile?.power).toEqual(["No PoE. Supply endpoint power separately."]);
 
     // Positive control: the PoE+ sibling keeps its PoE tag and budget so the
     // negation guard cannot hide a real PoE capability.

@@ -31,7 +31,6 @@ const officialSourceOverrides = new Map([
   ["EXP-SW-0201-8K", "https://www.wyrestorm.com/product/exp-sw-0x01-8k/"],
   ["IDB-USBA-C", "https://www.wyrestorm.com/product/idb-400-ms-c/"],
   ["IDB-USBC-C", "https://www.wyrestorm.com/product/idb-400-ms-c/"],
-  ["MXV-0808-H2A-MK2", "https://www.wyrestorm.com/product-resources/"],
   ["NHD-610-RX", "https://www.wyrestorm.com/global/product/nhd-610/"],
 ]);
 

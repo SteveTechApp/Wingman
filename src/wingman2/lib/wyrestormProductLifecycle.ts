@@ -58,11 +58,6 @@ export const WYRESTORM_SUPERSESSIONS: readonly WyreStormSupersession[] = [
     reason: "SYN-TOUCH10 is discontinued. SYN-TOUCH10-V3 is the current touch panel.",
   },
   {
-    predecessor: "MXV-0808-H2A-V2",
-    successor: "MXV-0808-H2A-MK2",
-    reason: "MXV-0808-H2A-V2 is discontinued; MXV-0808-H2A-MK2 is the current 8x8 HDBaseT matrix.",
-  },
-  {
     predecessor: "NHD-500-IW-TX",
     successor: "NHD-500-IW-TX-V2",
     reason: "NHD-500-IW-TX is discontinued; NHD-500-IW-TX-V2 is the current in-wall 500-series encoder.",

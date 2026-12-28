@@ -274,6 +274,23 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # Discovery room-size focus and carried-fact layout checks across Simplified,
+      # Guided, the full room builder, the Guided summary and Recommendations at
+      # 1366×900 and 390×844, plus Guided inferred-scale review and open-count
+      # checks. The Playwright config starts its own API/Vite pair.
+      - name: Run Discovery room-size and carried-facts browser regressions
+        if: success() || failure()
+        run: npm run test:e2e -- e2e/discovery-room-size-facts.spec.ts --project=chromium --output=test-results/discovery-room-size-facts
+
+      - name: Upload Discovery room-size failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-room-size-facts-e2e-failure
+          path: test-results/discovery-room-size-facts/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Run proposal review browser regressions
         if: success() || failure()
         run: npm run test:e2e -- e2e/proposal-review-actions.spec.ts --project=chromium --output=test-results/proposal-review

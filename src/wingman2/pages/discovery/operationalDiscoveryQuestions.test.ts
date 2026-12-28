@@ -1,23 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { discoveryCameraDestinations } from "../../lib/discoveryCameraRouting";
 import { generateProjectTopologyFromDiscovery } from "../../lib/projectTopology";
-import { getQuestionView, wmDiscoveryFilterUnifiedCommsQuestions } from "./discoveryAnswerUtils";
-import { getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { wmDiscoveryFilterUnifiedCommsQuestions } from "./discoveryAnswerUtils";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { operationalQuestion } from "./operationalDiscovery";
 import type { DiscoveryAnswers } from "./discoveryTypes";
 
 const ids = (answers: Record<string, string | string[]>, application = "meeting-room") =>
-  getVisibleDiscoveryQuestions(application, answers).map((question) => question.id);
+  resolveDiscovery(answers, { application }).questions.map((question) => question.id);
 
 const options = (id: string, answers: Record<string, string | string[]>) =>
-  getVisibleDiscoveryQuestions("meeting-room", answers).find((step) => step.id === id)?.options.map((option) => option.value) ?? [];
+  resolveDiscovery(answers, { application: "meeting-room" }).questions.find((step) => step.id === id)?.options.map((option) => option.value) ?? [];
 
 describe("operational discovery branches", () => {
   it("asks how application-specific source devices are used and prioritises likely devices", () => {
-    const question = getVisibleDiscoveryQuestions("classroom").find((step) => step.id === "source-device-workflows")!;
-    const view = getQuestionView(question, "classroom");
-    expect(view.options[0].value).toBe("teaching-visualisers");
-    expect(view.options.map((option) => option.value)).toEqual(expect.arrayContaining(["cameras-production", "specialist-simulation-medical"]));
+    const question = resolveDiscovery({}, { application: "classroom" }).questions.find((step) => step.id === "source-device-workflows")!;
+    expect(question.options[0].value).toBe("teaching-visualisers");
+    expect(question.options.map((option) => option.value)).toEqual(expect.arrayContaining(["cameras-production", "specialist-simulation-medical"]));
   });
 
   it("shows wireless operation only for a presentation/casting workflow", () => {
@@ -47,9 +46,9 @@ describe("operational discovery branches", () => {
   });
 
   it("removes impossible display behaviours for a single-display system", () => {
-    const displayBehaviour = getVisibleDiscoveryQuestions("meeting-room", {
+    const displayBehaviour = resolveDiscovery({
       displays: "one-display",
-    }).find((step) => step.id === "display-behaviour")!;
+    }, { application: "meeting-room" }).questions.find((step) => step.id === "display-behaviour")!;
 
     expect(displayBehaviour.options.map((option) => option.value)).not.toEqual(expect.arrayContaining([
       "independent-routing-per-display",
@@ -126,7 +125,7 @@ describe("operational discovery branches", () => {
     const answers = {
       "uc-purpose": ["conferencing-recording"], "uc-platform": ["microsoft-teams-room"],
     };
-    const visible = wmDiscoveryFilterUnifiedCommsQuestions(getVisibleDiscoveryQuestions("meeting-room", answers), answers);
+    const visible = wmDiscoveryFilterUnifiedCommsQuestions(resolveDiscovery(answers, { application: "meeting-room" }).questions, answers);
     expect(visible.map(question => question.id)).toContain("mtr-av-integration");
   });
 
@@ -155,11 +154,11 @@ describe("operational discovery branches", () => {
   });
 
   it("filters the multi-camera path to the selected camera technology", () => {
-    const questions = getVisibleDiscoveryQuestions("meeting-room", {
+    const questions = resolveDiscovery({
       "uc-purpose": ["video-conferencing"],
       "uc-camera": ["ndi-network-camera"],
       "uc-camera-count": "three-four-cameras",
-    });
+    }, { application: "meeting-room" }).questions;
     const bridge = questions.find((step) => step.id === "uc-multi-camera-path")!;
 
     expect(bridge.options.map((option) => option.value)).toContain("multi-camera-ndi");
@@ -188,10 +187,10 @@ describe("operational discovery branches", () => {
   });
 
   it("captures microphone interfaces and complete room-audio topology", () => {
-    const questions = getVisibleDiscoveryQuestions("meeting-room", {
+    const questions = resolveDiscovery({
       "uc-purpose": ["video-conferencing"],
       "uc-microphones": ["ceiling-microphone-array"],
-    });
+    }, { application: "meeting-room" }).questions;
     const microphoneConnections = questions.find((step) => step.id === "uc-microphone-connection")!;
     const roomAudio = questions.find((step) => step.id === "audio")!;
     expect(microphoneConnections.options.map((option) => option.value)).toEqual(expect.arrayContaining([
@@ -203,14 +202,14 @@ describe("operational discovery branches", () => {
     // so this list is six answers rather than twelve, including an explicit
     // handoff when another contractor owns the room audio.
     expect(roomAudio.options.map((option) => option.value)).toEqual([
-      "room-audio", "display-audio", "dante-network-audio", "audio-by-others", "no-room-audio", "unknown-audio",
+      "display-audio", "room-audio", "audio-by-others", "dante-network-audio", "no-room-audio", "unknown-audio",
     ]);
   });
 
   it("keeps normal room audio and by-others handoff questions distinct", () => {
-    const normalRoute = getVisibleDiscoveryQuestions("meeting-room", {
+    const normalRoute = resolveDiscovery({
       audio: ["room-audio"],
-    }).find((step) => step.id === "audio-route")!;
+    }, { application: "meeting-room" }).questions.find((step) => step.id === "audio-route")!;
     expect(operationalQuestion(normalRoute).question).toBe("Where does the sound come from, and where should it go?");
     expect(normalRoute.options.map((option) => option.value)).not.toEqual(expect.arrayContaining([
       "switcher-feed-embedded",
@@ -220,9 +219,9 @@ describe("operational discovery branches", () => {
       "switcher-feed-unknown",
     ]));
 
-    const byOthersRoute = getVisibleDiscoveryQuestions("meeting-room", {
+    const byOthersRoute = resolveDiscovery({
       audio: ["audio-by-others"],
-    }).find((step) => step.id === "audio-route")!;
+    }, { application: "meeting-room" }).questions.find((step) => step.id === "audio-route")!;
     expect(operationalQuestion(byOthersRoute).question).toBe("What audio feed should the video switching provide to the separate audio system?");
     expect(byOthersRoute.options.map((option) => option.value)).toEqual([
       "switcher-feed-embedded",
@@ -253,14 +252,8 @@ describe("operational discovery branches", () => {
   });
 
   it("prioritises audio choices and wording for the selected application", () => {
-    const hospitalityAudio = getQuestionView(
-      getVisibleDiscoveryQuestions("hospitality").find((step) => step.id === "audio")!,
-      "hospitality",
-    );
-    const videoWallAudio = getQuestionView(
-      getVisibleDiscoveryQuestions("video-wall").find((step) => step.id === "audio")!,
-      "video-wall",
-    );
+    const hospitalityAudio = resolveDiscovery({}, { application: "hospitality" }).questions.find((step) => step.id === "audio")!;
+    const videoWallAudio = resolveDiscovery({}, { application: "video-wall" }).questions.find((step) => step.id === "audio")!;
 
     expect(hospitalityAudio.options[0].value).toBe("room-audio");
     expect(hospitalityAudio.prompt).toContain("venue sound");

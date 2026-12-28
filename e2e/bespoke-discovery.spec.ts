@@ -125,6 +125,8 @@ for (const [name, choices] of scenarios) {
         await question.getByRole("textbox", { name: "Anything else to remember (optional)" }).fill(expectedControlNote);
       }
       if (id === "source-device-workflows") {
+        const listDevices = question.getByRole("button", { name: "List each device and where it sits", exact: true });
+        if (await listDevices.isVisible()) await listDevices.click();
         const fixed = ["room-pc-uc-source", "Fixed room PC", "room-rack", "hdmi"];
         const wired = [
           ["user-laptops", "Guest table USB-C", "table", "usb-c"],
@@ -209,6 +211,10 @@ for (const [name, choices] of scenarios) {
       const values = selections[id] ?? [];
       const multiple = await question.getAttribute("data-guided-multiple") === "true";
       for (const value of values) {
+        const disclosure = question.locator(`details:has([data-guided-answer-value="${value}"])`);
+        if ((await disclosure.count()) > 0 && (await disclosure.first().getAttribute("open")) === null) {
+          await disclosure.first().locator("summary").click();
+        }
         await question.locator(`[data-guided-answer-value="${value}"]`).click();
       }
       if (multiple || values.length === 0) await page.getByRole("button", { name: "Next question", exact: true }).click();
@@ -241,9 +247,13 @@ for (const [name, choices] of scenarios) {
         expect.stringContaining("Verify the mains outlet location, socket type and matching power lead"),
       ]));
       const table = brief.topology.devices.find((device: { name: string }) => device.name === "Guest table USB-C");
-      expect(brief.topology.connections).toEqual(expect.arrayContaining([
-        expect.objectContaining({ fromDeviceId: table.id, transport: "unknown" }),
-      ]));
+      const tableVideo = brief.topology.connections.find((connection: { fromDeviceId: string; fromPort?: string }) =>
+        connection.fromDeviceId === table.id && connection.fromPort === "output");
+      expect(tableVideo).toMatchObject({ toDeviceId: `encoder-${table.id}`, transport: "hdmi" });
+      const tableUsb = brief.topology.connections.find((connection: { fromDeviceId: string; fromPort?: string }) =>
+        connection.fromDeviceId === table.id && connection.fromPort === "usb-host");
+      expect(tableUsb).toMatchObject({ toDeviceId: "device-system-core", services: ["usb-2"] });
+      expect(["usb-data", "usb-extender"]).toContain(tableUsb?.transport);
       const outputFeed = brief.topology.devices.find((device: { name: string }) => device.name === "Room AV → Teams Room input");
       expect(outputFeed).toMatchObject({ signalRole: "destination" });
       expect(brief.topology.connections).toEqual(expect.arrayContaining([

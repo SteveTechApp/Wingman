@@ -309,11 +309,13 @@ describe("incremental hydration (since=revision)", () => {
 
     // This test owns its own project ids (the first test already created
     // inc-alpha/inc-beta in the same workspace at revision 1).
+    const existing = (await requestJson("/api/wingman/projects", { token: memberToken })).json.projects;
+    const expectedIds = [...existing.map(project => project.id), "inc-a2", "inc-b2"].sort();
     const alpha = baseProject("inc-a2", "Alpha Two", t0);
     const beta = baseProject("inc-b2", "Beta Two", t0);
     const synced = await postSync(ownerToken, [alpha, beta]);
-    expect(synced).toHaveLength(2);
-    expect(synced.map((project) => project.syncRevision)).toEqual([1, 1]);
+    expect(synced.map(project => project.id).sort()).toEqual(expectedIds);
+    expect(synced.filter(project => ["inc-a2", "inc-b2"].includes(project.id)).map(project => project.syncRevision)).toEqual([1, 1]);
 
     // First load on this device: empty store -> the pull has nothing to
     // report, so the server returns everything and the module adopts both.
@@ -323,7 +325,7 @@ describe("incremental hydration (since=revision)", () => {
     );
     await projectStore.hydrateProjectStoreFromBackend();
     let store = projectStore.readProjectStore();
-    expect(store.projects.map((project) => project.id).sort()).toEqual(["inc-a2", "inc-b2"]);
+    expect(store.projects.map((project) => project.id).sort()).toEqual(expectedIds);
     expect(store.projects.find((project) => project.id === "inc-a2")?.syncRevision).toBe(1);
     expect(store.syncStatus?.state).toBe("synced");
 
@@ -334,7 +336,7 @@ describe("incremental hydration (since=revision)", () => {
     projectStore.resetProjectBackendSyncSessionState();
     await projectStore.hydrateProjectStoreFromBackend();
     store = projectStore.readProjectStore();
-    expect(store.projects).toHaveLength(2);
+    expect(store.projects.map(project => project.id).sort()).toEqual(expectedIds);
     expect(store.projects.find((project) => project.id === "inc-b2")?.name).toBe("Beta Two");
     expect(store.syncStatus?.state).toBe("synced");
     expect(store.projects.some((project) => project.syncConflict)).toBe(false);
@@ -349,6 +351,10 @@ describe("incremental hydration (since=revision)", () => {
     projectStore.resetProjectBackendSyncSessionState();
     await projectStore.hydrateProjectStoreFromBackend();
     store = projectStore.readProjectStore();
+    expect(store.projects.map(project => project.id).sort()).toEqual(expectedIds);
+    for (const prior of existing) {
+      expect(store.projects.find(project => project.id === prior.id)?.syncRevision).toBe(prior.syncRevision);
+    }
     const alphaAfter = store.projects.find((project) => project.id === "inc-a2");
     const betaAfter = store.projects.find((project) => project.id === "inc-b2");
     expect(alphaAfter?.proposal?.title).toBe("Alpha Two - member revised");

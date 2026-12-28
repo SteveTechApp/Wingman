@@ -1,3 +1,4 @@
+import { networkBandwidth } from "./networkBandwidth";
 import type { StoredProductSelection } from "../data/projectStore";
 import type { DesignAssuranceItem } from "./productAssurance";
 import { normaliseProjectTopology } from "./projectTopology";
@@ -61,21 +62,40 @@ export function buildNetworkInfrastructureAssurance(input: NetworkInfrastructure
     sourceCount: input.sourceCount,
     displayCount: input.displayCount,
   });
+  const topology = normaliseProjectTopology(input.topology);
+  networkBandwidth(topology).issues.forEach((issue, index) => items.push({
+    ...issue, domain: "network", id: `network-load-${index}`,
+  }));
   if (!families.size && !switchPlan) {
-    // No AV-over-IP endpoints or sized switch plan - nothing to check at the network layer.
-    const topology = normaliseProjectTopology(input.topology);
     const hasAvoipTransport = topology.connections.some(
       (connection) => connection.transport === "ip-av-vlan" || connection.transport === "shared-ip-network",
     );
     if (!hasAvoipTransport) return items;
   }
 
+  if (switchPlan?.inputSource === "selected endpoints" && switchPlan.missingEndpointCount > 0) {
+    const missing = switchPlan.missingEndpointCount;
+    items.push({
+      id: "network-endpoint-shortfall",
+      severity: "blocker",
+      domain: "network",
+      message: `Switch sizing includes ${missing} unselected endpoint${missing === 1 ? "" : "s"}. Verify encoder and decoder allocations for ${input.sourceCount ?? "unconfirmed"} sources and ${input.displayCount ?? "unconfirmed"} displays against the equipment list and any local paths.`,
+    });
+  }
+
   const requirementText = (input.requirementText ?? "").toLowerCase();
   const hasSelectedAvoipSwitch = input.products.some((product) => isAvoipNetworkSwitchSku(text(product.sku)));
-  const networkProven = /\bmanaged\s*switch\b|managed network|av vlan|10g|10gb|10gbe|igmp|multicast|dedicated av network/.test(requirementText)
+  // A requested, denied or unconfirmed capability is not site evidence.
+  const clauses = requirementText.split(/[.;!?\n]+/);
+  const tenGig = /\b10\s*g(?:be|bps|b|ig(?:abit)?)?\b/;
+  const managed = /\b(?:managed\s+(?:switch(?:es)?|network)|av vlan|igmp|multicast|dedicated av network)\b/;
+  const uncertain = /\b(?:no|not|without|unavailable|unsupported|unknown|unconfirmed|unverified|disabled|lacks?|needs?|requires?|required|pending|tbc)\b/;
+  const deniedSpeed = clauses.some(line => (tenGig.test(line) && uncertain.test(line))
+    || /\b1\s*g(?:be|bps|b)?[- ]only\b/.test(line));
+  const deniedNetwork = clauses.some(line => managed.test(line) && uncertain.test(line));
+  const networkProven = clauses.some(line => managed.test(line) && !uncertain.test(line))
     || Boolean(switchPlan?.hasSelectedSwitch)
     || hasSelectedAvoipSwitch;
-  const topology = normaliseProjectTopology(input.topology);
   const topologyNetworkProven = topology.connections.some(
     (connection) => connection.transport === "ip-av-vlan" && Boolean(connection.networkSegmentId),
   );
@@ -87,7 +107,7 @@ export function buildNetworkInfrastructureAssurance(input: NetworkInfrastructure
       domain: "network",
       message: `AV-over-IP switch plan: ${switchPlan.summary} ${switchPlan.uplinkGuidance}`,
     });
-  } else if (!networkProven && !topologyNetworkProven) {
+  } else if (deniedNetwork || (!networkProven && !topologyNetworkProven)) {
     const planDetail = switchPlan && switchPlan.recommendations.length
       ? ` ${switchPlan.summary} ${switchPlan.uplinkGuidance}`
       : "";
@@ -100,9 +120,8 @@ export function buildNetworkInfrastructureAssurance(input: NetworkInfrastructure
   }
 
   const uses600 = families.has("600");
-  const tenGigProven = /10g|10gb|10gbe|10 gig/.test(requirementText)
-    || topologyNetworkProven
-    || Boolean(switchPlan?.selectedTenGigSwitch);
+  const tenGigProven = !deniedSpeed && (clauses.some(line => tenGig.test(line))
+    || Boolean(switchPlan?.selectedTenGigSwitch));
   if (uses600 && !tenGigProven) {
     items.push({
       id: "network-nhd600-ten-gig",

@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { ChevronDown, ListChecks } from "lucide-react";
-import { hasFocusedAnswer } from "./DiscoveryInputQuestion";
+import { hasGuidedAnswer } from "./DiscoveryInputQuestion";
 import { getOptionLabel } from "./discoveryAnswerUtils";
 import { translateInterviewQuestion, type InterviewLangId } from "./discoveryGuidedInterviewI18n";
 import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
@@ -11,7 +11,6 @@ type Props = {
   questions: DiscoveryQuestion[];
   answers: DiscoveryAnswers;
   notes: DiscoveryNotes;
-  application: string;
   answeredCount: number;
   trailOpen: boolean;
   setTrailOpen: Dispatch<SetStateAction<boolean>>;
@@ -27,7 +26,6 @@ export function DiscoveryGuidedTrail({
   questions,
   answers,
   notes,
-  application,
   answeredCount,
   trailOpen,
   setTrailOpen,
@@ -58,7 +56,7 @@ export function DiscoveryGuidedTrail({
               <div className="wm-guided-trail-body">
                 {questions.filter(
                   (question) =>
-                    hasFocusedAnswer(answers, question.id) ||
+                    hasGuidedAnswer(answers, question.id) ||
                     Boolean(notes[question.id]?.trim()),
                 ).length === 0 ? (
                   <p className="wm-guided-trail-empty">
@@ -69,7 +67,7 @@ export function DiscoveryGuidedTrail({
                     {questions
                       .filter(
                         (question) =>
-                          hasFocusedAnswer(answers, question.id) ||
+                          hasGuidedAnswer(answers, question.id) ||
                           Boolean(notes[question.id]?.trim()),
                       )
                       .map((question) => {
@@ -82,8 +80,8 @@ export function DiscoveryGuidedTrail({
                               <p>
                                 <strong>{plainQuestionShortLabel(question)}</strong>
                                 <span>
-                                  {hasFocusedAnswer(answers, question.id)
-                                    ? getOptionLabel(plainQuestion, answers[question.id], application)
+                                  {hasGuidedAnswer(answers, question.id)
+                                    ? getOptionLabel(plainQuestion, answers[question.id])
                                     : "Note only"}
                                   {notes[question.id]?.trim()
                                     ? ` — ${notes[question.id].trim()}`

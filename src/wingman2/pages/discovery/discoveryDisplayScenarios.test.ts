@@ -3,18 +3,20 @@ import { buildDiscoveryRecommendationEvidence } from "../../lib/recommendationEv
 import { evaluateDiscoveryDecisionIntegrity } from "../../lib/discoveryDecisionIntegrity";
 import type { StoredDiscoveryBrief } from "../../features/projects";
 import { BASIC_MODE_REQUIRED_IDS } from "./discoveryProgressiveDisclosure";
-import { canonicalDiscoveryQuestions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { canonicalDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 
 function displayBehaviourOptions(answers: Record<string, string | string[]>) {
-  return getVisibleDiscoveryQuestions("meeting-room", answers)
+  return resolveDiscovery(answers, { application: "meeting-room" }).questions
     .find((question) => question.id === "display-behaviour")?.options.map((option) => option.value) ?? [];
 }
 
 describe("primary and repeater display scenarios", () => {
   it("opens wall and network follow-ups from technical answers with no opportunity selected", () => {
-    const questionIds = (answers: Record<string, string>) =>
-      getVisibleDiscoveryQuestions("", answers, true).map(question => question.id);
-    expect(questionIds({})).toContain("network-path");
+    const questionIds = (answers: Record<string, string | string[]>) =>
+      resolveDiscovery(answers, { application: "" }).questions.map(question => question.id);
+    expect(questionIds({})).not.toContain("network-path");
+    expect(questionIds({ "uc-purpose": ["video-conferencing"], "uc-camera": ["ndi-network-camera"] })).toContain("network-path");
     expect(questionIds({})).not.toContain("avoip-profile");
     expect(questionIds({ "network-path": "corporate-av-vlan" })).toContain("avoip-profile");
     expect(questionIds({ "network-path": "no-network-distribution" })).not.toContain("avoip-profile");
@@ -24,9 +26,9 @@ describe("primary and repeater display scenarios", () => {
   });
 
   it("offers operator and dashboard screens in a control room", () => {
-    const question = getVisibleDiscoveryQuestions("av-over-ip", {
+    const question = resolveDiscovery({
       market: "energy", environment: "control", opportunity: "av-over-ip",
-    }).find(step => step.id === "display-roles");
+    }, { application: "av-over-ip" }).questions.find(step => step.id === "display-roles");
     expect(question?.options.map(option => option.value)).toEqual([
       "operator-displays", "status-displays", "lcd-wall", "led-wall", "unknown-display-roles",
     ]);
@@ -44,7 +46,7 @@ describe("primary and repeater display scenarios", () => {
       "lcd-video-wall",
       "led-video-wall",
     ]));
-    const ids = getVisibleDiscoveryQuestions("meeting-room", {}).map((question) => question.id);
+    const ids = resolveDiscovery({}, { application: "meeting-room" }).questions.map((question) => question.id);
     expect(ids.indexOf("primary-display")).toBeLessThan(ids.indexOf("displays"));
     expect(ids.indexOf("displays")).toBeLessThan(ids.indexOf("repeater-displays"));
     expect(ids.indexOf("repeater-displays")).toBeLessThan(ids.indexOf("display-behaviour"));

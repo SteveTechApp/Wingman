@@ -142,7 +142,7 @@ function todayIsoDate() {
 function referenceFor(projectId: string) {
   const cleanProject = projectId
     .replace(/[^a-z0-9]+/gi, "")
-    .slice(0, 8)
+    .slice(-8)
     .toUpperCase();
 
   return `WM-${todayIsoDate().replaceAll("-", "")}-${cleanProject || "PROJECT"}`;

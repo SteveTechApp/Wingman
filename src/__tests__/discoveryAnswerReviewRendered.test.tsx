@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { UiModeProvider } from "@/wingman2/data/uiMode";
 import { DISCOVERY_SNAPSHOT_KEY, readLatestDiscoverySnapshot } from "@/wingman2/data/workflowHandoff";
 import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
-import { getVisibleDiscoveryQuestions } from "@/wingman2/pages/discovery/discoveryQuestions";
+import { resolveDiscovery } from "@/wingman2/pages/discovery/discoveryQuestionResolver";
 
 const savedAt = "2026-01-01T00:00:00.000Z";
 const seededAnswers = {
@@ -38,16 +38,48 @@ function seedDisplayChange() {
   }));
 }
 
+function seedDivisibleSiteChange() {
+  const answers = {
+    opportunity: "meeting-room", market: "corporate", environment: "meeting", scale: "single-room",
+    "physical-space-count": "1", "physical-space-features": ["Divisible room"],
+    control: ["touch-panel"], "control-operation": ["control-room-modes"],
+  };
+  window.localStorage.setItem(DISCOVERY_SNAPSHOT_KEY, JSON.stringify({
+    activeStepIndex: 0,
+    state: { answers, confirmed: { "control-operation": true, "site-survey": true } },
+    brief: { savedAt, capturedPercent: 50 },
+    savedAt,
+  }));
+}
+
 function completeGuidedAnswers() {
   const answers: Record<string, string> = {};
   // Answer every question the classroom walk reveals, including follow-ups
   // that only appear once an earlier answer is present.
   for (let pass = 0; pass < 6; pass += 1) {
-    for (const question of getVisibleDiscoveryQuestions("classroom", answers)) {
+    for (const question of resolveDiscovery(answers, { application: "classroom" }).questions) {
       answers[question.id] ??= question.options[0]?.value ?? "unknown";
     }
   }
+  // The seed has no site details, so record the visit as still needed instead
+  // of claiming details that do not exist.
+  answers["site-survey"] = "site-visit-needed";
   return { ...answers, ...seededAnswers, "physical-source-inputs": capturedSourceInputs };
+}
+
+function seedMultiRoomScaleChange() {
+  const answers = {
+    opportunity: "meeting-room", market: "corporate", environment: "meeting",
+    scale: "multi-room",
+    control: ["touch-panel"], "control-operation": ["control-room-modes"],
+    audio: ["room-audio"], "audio-zones": ["combinable-audio-zones"],
+  };
+  window.localStorage.setItem(DISCOVERY_SNAPSHOT_KEY, JSON.stringify({
+    activeStepIndex: 0,
+    state: { answers, confirmed: { "control-operation": true, "audio-zones": true } },
+    brief: { savedAt, capturedPercent: 50 },
+    savedAt,
+  }));
 }
 
 function seedGuidedOpenQuestion(openQuestionId: "primary-display" | "displays") {
@@ -203,6 +235,68 @@ describe("Discovery answer review in the page flow", () => {
     expect(screen.getByRole("button", { name: /^3-8 displays \/ outputs/ })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("opens the answer review when a site fact removes dependent options", async () => {
+    window.localStorage.clear();
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    seedDivisibleSiteChange();
+    render(
+      <MemoryRouter initialEntries={["/wingman/discovery?edit=scale"]}>
+        <UiModeProvider>
+          <DiscoveryPage />
+        </UiModeProvider>
+      </MemoryRouter>,
+    );
+
+    const page = screen.getByRole("main");
+    const divisible = await screen.findByRole("checkbox", { name: "Divisible room" });
+    expect(divisible).toBeChecked();
+    fireEvent.click(divisible);
+    const review = await within(page).findByRole("alert", { name: "This change affects earlier answers" });
+    expect(review).toHaveTextContent(/Control operation will need review/i);
+    expect(review).toHaveTextContent(/Recall layouts or combine rooms/i);
+    expect(within(review).getByRole("button", { name: "Keep current answers" })).toHaveFocus();
+
+    fireEvent.click(within(review).getByRole("button", { name: "Apply change" }));
+    expect(within(page).queryByRole("alert", { name: "This change affects earlier answers" })).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Divisible room" })).not.toBeChecked();
+    await waitFor(() => {
+      const saved = readLatestDiscoverySnapshot();
+      expect(saved?.state.answers).not.toHaveProperty("control-operation");
+      expect(saved?.state.answers["physical-space-features"]).toEqual([]);
+      expect(saved?.state.confirmed).not.toHaveProperty("control-operation");
+    });
+  });
+
+  it("opens the answer review when a room-size change removes site-fact options", async () => {
+    window.localStorage.clear();
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    seedMultiRoomScaleChange();
+    render(
+      <MemoryRouter initialEntries={["/wingman/discovery?edit=scale"]}>
+        <UiModeProvider>
+          <DiscoveryPage />
+        </UiModeProvider>
+      </MemoryRouter>,
+    );
+
+    const page = screen.getByRole("main");
+    fireEvent.click(await screen.findByRole("button", { name: "Change room size" }));
+    fireEvent.click(document.querySelector('[data-answer-value="single-large-room"]')!);
+    const review = await within(page).findByRole("alert", { name: "This change affects earlier answers" });
+    expect(review).toHaveTextContent(/Control operation will need review/i);
+    expect(review).toHaveTextContent(/Recall layouts or combine rooms/i);
+    expect(review).toHaveTextContent(/Divisible or combinable rooms/i);
+
+    fireEvent.click(within(review).getByRole("button", { name: "Apply change" }));
+    expect(within(page).queryByRole("alert", { name: "This change affects earlier answers" })).not.toBeInTheDocument();
+    await waitFor(() => {
+      const saved = readLatestDiscoverySnapshot();
+      expect(saved?.state.answers.scale).toBe("single-large-room");
+      expect(saved?.state.answers).not.toHaveProperty("control-operation");
+      expect(saved?.state.answers).not.toHaveProperty("audio-zones");
+    });
+  });
+
   it("returns focus to the question heading when no opener was captured", async () => {
     render(
       <MemoryRouter initialEntries={["/wingman/discovery?edit=primary-display"]}>
@@ -312,14 +406,14 @@ describe("Discovery answer review in the page flow", () => {
       "displays",
     );
 
-    expect(screen.getByRole("button", { name: "3 to 8 separate pictures" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /^3 to 8 separate pictures/ })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     expect(
       screen.getByText("Last question. Next, check your answers."),
     ).toBeVisible();
-    const nine = screen.getByRole("button", { name: "9 or more separate pictures" });
+    const nine = screen.getByRole("button", { name: /^9 or more separate pictures/ });
     nine.focus();
     fireEvent.click(nine);
 

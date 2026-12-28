@@ -1,3 +1,4 @@
+import { networkBom, networkProposal, networkRole } from "./networkProposal";
 import type {
   DesignRequirementState,
   StoredDesignProductOverview,
@@ -6,6 +7,7 @@ import type {
   StoredDesignRoleCoverage,
   StoredProject,
 } from "../data/projectStore";
+import { projectDeviceLocationId } from "./projectTopology";
 import { projectTopologyEvidenceLines } from "./projectTopologyReview";
 import { discoveryNetworkDistributionExcluded, isNetworkDistributionProduct } from "./discoveryNetworkScope";
 import { currentResultRevision } from "./resultRevisionLock";
@@ -14,7 +16,7 @@ const ROLE_DEFINITIONS: Array<{ role: StoredDesignRoleCoverage["role"]; label: s
   { role: "source", label: "Sources and source connections", patterns: /source|laptop|camera|player|input|transmit|encoder|tx\b/i },
   { role: "processing", label: "Switching and processing", patterns: /switch|matrix|process|scale|multiview|wall|route|apollo|presentation/i },
   { role: "transport", label: "Signal transport", patterns: /transport|extend|hdbaset|fibre|fiber|cable|receiver|transmitter|encoder|decoder|rx\b|tx\b|networkhd/i },
-  { role: "destination", label: "Displays and destinations", patterns: /display|projector|led|destination|output|receiver|decoder|rx\b|record/i },
+  { role: "destination", label: "Displays and destinations", patterns: /display|projector|\bled\b|destination|output|receiver|decoder|rx\b|record/i },
   { role: "network", label: "Network infrastructure", patterns: /network|avoip|av over ip|networkhd|ethernet|switch/i },
   // USB-C is a video input connector. A USB design role is required only for
   // peripheral transport, host ownership, extension or KVM; treating every
@@ -88,17 +90,27 @@ function requirementsFrom(project: StoredProject): StoredDesignRequirementTrace[
 function roleCoverage(project: StoredProject, requirements: StoredDesignRequirementTrace[]): StoredDesignRoleCoverage[] {
   const requirementText = requirements.map((item) => `${item.id} ${item.customerStatement} ${item.interpretation}`).join(" ");
   const products = project.proposal?.bomRows?.length ? project.proposal.bomRows : (project.productSelections ?? []).map((item, index) => ({ item: index + 1, sku: item.sku, description: item.title ?? item.sku, role: item.category ?? item.family ?? "", qty: item.quantity ?? 1, status: "selected", notes: "" }));
-  const productText = products.map((item) => `${item.sku} ${item.description} ${item.role} ${item.notes}`).join(" ");
+  const roleText = (item: typeof products[number]) =>
+    `${item.sku} ${item.description} ${item.role}`;
   return ROLE_DEFINITIONS.map((definition) => {
     const roomModel = project.discoveryBrief?.roomModel ?? {};
     const controlNotNeeded = definition.role === "control" &&
       list(roomModel.controlNeeds).some(value => /no user control|no control|one-button|handheld remote/i.test(value));
     const usbNotNeeded = definition.role === "usb" && list(roomModel.usbNeeds).some(value => /no USB transport/i.test(value));
-    const required = !controlNotNeeded && !usbNotNeeded && (["source", "processing", "transport", "destination"].includes(definition.role) || definition.patterns.test(requirementText));
+    const localOnly = definition.role === "network" && list(roomModel.networkPath).some(value => /no network distribution/i.test(value))
+      && !products.some(item => /^(NHD-|BY-OTHERS-NET-)|AV[- ]over[- ]IP/i.test(roleText(item)));
+    const required = !localOnly && !controlNotNeeded && !usbNotNeeded && (["source", "processing", "transport", "destination"].includes(definition.role) || definition.patterns.test(requirementText));
     const matchingRequirements = requirements.filter((item) => definition.patterns.test(`${item.id} ${item.customerStatement} ${item.designConsequence}`));
-    const matchingProducts = products.filter((item) => definition.patterns.test(`${item.sku} ${item.description} ${item.role} ${item.notes}`));
+    // Prefer direct equipment roles. Legacy schedules can assign a role in
+    // installation notes, but cautions about another endpoint are not proof.
+    const direct = products.filter(item => item.sku.startsWith("BY-OTHERS-DISCOVERY-AUDIO-")
+      ? definition.role === "audio"
+      : definition.patterns.test(roleText(item)));
+    const matchingProducts = direct.length ? direct : products.filter(item =>
+      !/^(NHD-|BY-OTHERS-DISCOVERY-AUDIO-)/i.test(item.sku) && definition.patterns.test(item.notes ?? ""));
+
     const byOthers = definition.role === "control" || definition.role === "usb" ? [] : list(roomModel[`${definition.role}Needs`]).concat(list(roomModel[`${definition.role}Path`]));
-    return { role: definition.role, label: definition.label, required, covered: matchingProducts.length > 0 || byOthers.length > 0 || (!required && definition.patterns.test(productText)), evidence: unique([...matchingProducts.map((item) => `${item.qty} × ${item.sku}`), ...byOthers]), requirementIds: matchingRequirements.map((item) => item.id) };
+    return { role: definition.role, label: definition.label, required, covered: matchingProducts.length > 0 || byOthers.length > 0, evidence: unique([...matchingProducts.map((item) => `${item.qty} × ${item.sku}`), ...byOthers]), requirementIds: matchingRequirements.map((item) => item.id) };
   });
 }
 
@@ -113,6 +125,7 @@ function productOverviews(project: StoredProject, requirements: StoredDesignRequ
 }
 
 export function compileDesignProposal(project: StoredProject, compiledAt = new Date().toISOString()): StoredDesignProposalRevision {
+  const network = networkProposal(project, project.proposal?.bomRows ?? []);
   const requirements = requirementsFrom(project);
   const coverage = roleCoverage(project, requirements);
   const products = productOverviews(project, requirements);
@@ -146,13 +159,41 @@ export function compileDesignProposal(project: StoredProject, compiledAt = new D
     ...((roomDecision?.unresolved.length ?? 0) > 0 ? [`Room type still needs confirmation between: ${roomDecision?.unresolved.join(", ")}.`] : []),
   ];
   const draft: StoredDesignProposalRevision = { schemaVersion: 1, revisionId: "", contentHash: "", projectId: project.id, projectName: project.name, sourceRevision: currentResultRevision(project.discoveryBrief, project), compiledAt, customerRequirement, interpretedRequirement: requirements.map((item) => item.interpretation).join(" · ") || "Wingman cannot interpret the requirement yet.", architecture, requirements, roleCoverage: coverage, productOverviews: products, assumptions: unique([...(project.proposal?.assumptions ?? []), ...decisionAssumptions]), blockers, warnings: unique([...warnings, ...decisionWarnings]), canIssue: blockers.length === 0 };
+  if (network.schedule) draft.network = network.schedule;
   const topology = project.discoveryBrief?.topology;
+  // A physical unit belongs to exactly one location. Shared racks are
+  // recorded once rather than repeated in each room they serve.
+  if (topology?.locations.some(location => location.roomId || location.buildingId)) {
+    const locations = new Map(topology.locations.map(location => [location.id, location]));
+    const areas = new Map<string, Map<string, number>>();
+    for (const device of topology.devices) {
+      for (let unit = 1; unit <= device.quantity; unit++) {
+        const location = locations.get(projectDeviceLocationId(device, unit));
+        const area = location?.roomId || location?.name || "Location to confirm";
+        const name = [location?.buildingId, area].filter(Boolean).join(" / ");
+        const items = areas.get(name) ?? new Map<string, number>();
+        const label = (device.sku || device.name) + (device.thirdParty || device.ownership === "third-party" ? " (by others)" : "");
+        items.set(label, (items.get(label) ?? 0) + 1);
+        areas.set(name, items);
+      }
+    }
+    if (areas.size) draft.areas = Array.from(areas, ([name, items]) => ({
+      name, equipment: Array.from(items, ([label, quantity]) => `${quantity} × ${label}`),
+    }));
+  }
   if (topology?.connections.some((route) => route.generatedByDiscovery === false)) {
     draft.recordedCableRoutes = projectTopologyEvidenceLines(topology);
   }
-  const { salesContent, surveyAcceptanceCriteria } = project.proposal ?? {};
+  const { salesContent, surveyAcceptanceCriteria, applicationProposal: app, displayPlan, bomRows } = project.proposal ?? {};
   const contentHash = designProposalHash({
     ...draft,
+    ...(project.proposal ? {
+      title: project.proposal.title.trim(), summary: project.proposal.summary.trim(),
+      display: [displayPlan?.primaryArrangement || "", displayPlan?.totalFeedCount || "", displayPlan?.repeaterCount || "",
+        displayPlan?.behaviour ?? [], displayPlan?.repeaterPurpose ?? []],
+      schedule: (bomRows ?? []).map(row => [row.sku, row.qty, row.role, row.description, row.status || "validate", row.type || "", row.evidence || "", row.notes || "Validate before issue."]),
+      application: app && [app.customerNeed, app.solutionOverview, app.userJourney, app.benefits, app.technicalFacts, app.acceptanceCriteria],
+    } : {}),
     ...(salesContent ? { salesContent } : {}),
     ...(surveyAcceptanceCriteria?.length ? { surveyAcceptanceCriteria } : {}),
   });
@@ -161,16 +202,25 @@ export function compileDesignProposal(project: StoredProject, compiledAt = new D
 
 export function withRefreshedDesignRevision(project: StoredProject, compiledAt = new Date().toISOString()): StoredProject {
   if (!project.proposal) return project;
-  const designRevision = compileDesignProposal(project, compiledAt);
+  const oldRows = project.proposal.bomRows?.length ? project.proposal.bomRows
+    : (project.productSelections ?? project.proposal.products).map((product, index) => ({
+      item: index + 1, sku: product.sku, description: product.title ?? product.sku,
+      role: product.category ?? "System product", qty: product.quantity ?? 1, type: "Required", status: "selected", notes: "",
+    }));
+  const network = networkProposal(project, oldRows);
+  const updatedProposal = network.schedule || oldRows.some(row => row.role === networkRole)
+    ? { ...project.proposal, bomRows: networkBom(oldRows, network.additions) }
+    : project.proposal;
+  const designRevision = compileDesignProposal({ ...project, proposal: updatedProposal }, compiledAt);
   const approvalStillMatches = project.proposal.approvedRevisionHash === designRevision.contentHash;
   const submissionStillMatches = project.proposal.submittedRevisionHash === designRevision.contentHash;
   return {
     ...project,
     proposal: {
-      ...project.proposal,
+      ...updatedProposal,
       designRevision,
       ...(project.proposal.approvalStatus === "approved" && !approvalStillMatches
-        ? { approvalStatus: "draft" as const, approvedBy: undefined, approvedAt: undefined, approvedRevisionHash: undefined, approvalRevision: undefined, approvalComments: "Approval cleared because the design changed." }
+        ? { approvalStatus: "draft" as const, submittedBy: undefined, submittedAt: undefined, submittedRevisionHash: undefined, approvedBy: undefined, approvedAt: undefined, approvedRevisionHash: undefined, approvalRevision: undefined, approvalComments: "Approval cleared because the design changed." }
         : project.proposal.approvalStatus === "pending" && !submissionStillMatches
           ? { approvalStatus: "draft" as const, submittedBy: undefined, submittedAt: undefined, submittedRevisionHash: undefined, approvalRevision: undefined, approvalComments: "Submission recalled because the design changed." }
           : {}),

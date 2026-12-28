@@ -61,7 +61,7 @@ export function inferSchematicArchitecture(contextBlob: string, rows: SchematicS
     hasVideoWall: hasAny(blob, ["video wall", "sw-0204", "sw-0206", "led wall"]),
     hasMultiview: hasAny(blob, ["multiview", "nhd-150", "nhd-0401-mv"]),
     hasCamera: hasAny(blob, ["camera", "ptz", "cam-"]),
-    hasUsb: hasAny(blob, ["usb", "byom", "uc", "conference", "conferencing"]),
+    hasUsb: hasAny(blob, ["usb", "byom", "conference", "conferencing"]) || /\buc\b/.test(blob),
     hasDanteAudio: hasAny(blob, ["dante", "amp-260-dnt"]),
     hasByOthers: blob.includes("by-others"),
   };

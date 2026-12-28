@@ -47,3 +47,18 @@ describe("location-aware dependency governance", () => {
     expect(dependencies.some((item) => /local hdmi.*distance|hdmi.*extender/i.test(`${item.label} ${item.customerSafeNote}`))).toBe(false);
   });
 });
+
+it.each([["NHD-120-TX", "NHD-150-RX"], ["NHD-500-DNT-TX", "NHD-0401-MV"]])(
+  "only adds multiview to %s for a requested layout", (sku, expected) => {
+    const dependencies = (displayBehaviour: string) => buildGovernedDependencies({
+      products: [{ sku, cautions: ["Verify multiview support"] }],
+      discovery: { projectTitle: "Bar", summary: "Four feeds", displays: "15 screens", displayBehaviour,
+        roomSize: "", usb: "", distance: "", budget: "" },
+      assumptions: [],
+    }).map(item => item.label);
+    for (const behaviour of ["Zoned", "No multiview", "Multiview not required"]) {
+      expect(dependencies(behaviour).some(label => label.includes(expected))).toBe(false);
+    }
+    expect(dependencies("Quad view").some(label => label.includes(expected))).toBe(true);
+  },
+);

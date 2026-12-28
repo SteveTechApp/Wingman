@@ -6,6 +6,9 @@ import type { ReviewDiscoveryAnswer } from "./DiscoveryAnswerReview";
 import { DiscoveryDisplayRoleQuantities } from "./DiscoveryDisplayRoleQuantities";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { applyExactQuantity, reconcileOperationalAnswer, updateOperationalAnswer } from "./operationalDiscovery";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
+import { DISCOVERY_NO_EXISTING_AV } from "./discoverySiteFacts";
+import { updateDiscoverySiteFieldAnswer } from "./discoverySiteSurveyRules";
 
 const callHosts = [
   ["A visitor's laptop", ["byom-user-laptop"]],
@@ -17,7 +20,7 @@ const callHosts = [
 
 const sourceBands = [[1, "one-source"], [4, "two-four-sources"], [8, "five-eight-sources"], [256, "nine-plus-sources"]] as const;
 const retainedField = "site-existing-av-audio";
-const knownNone = "No existing AV to keep";
+const knownNone = DISCOVERY_NO_EXISTING_AV;
 
 function values(answers: DiscoveryAnswers, id: string): string[] {
   return [answers[id]].flat().filter((value): value is string => Boolean(value));
@@ -39,7 +42,30 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
   const questionFor = (id: string) => questions.find(question => question.id === id);
   const roleQuestion = questionFor(DISPLAY_ROLES_QUESTION);
   const routingQuestion = questionFor("display-behaviour");
+  const primaryQuestion = questionFor("primary-display");
   const sourceQuestion = questionFor("sources");
+  // Calls are captured before the call-platform question opens, so ask the
+  // resolver for its choices under a call workflow instead of hard-coding them.
+  const callPlatformQuestion = questionFor("uc-platform") ?? resolveDiscovery({
+    ...answers, "uc-purpose": ["video-conferencing"],
+  }, { application: String(answers.opportunity ?? "") }).questions.find(question => question.id === "uc-platform");
+  const purposeValues = new Set(questionFor("uc-purpose")?.options.map(option => option.value));
+  const platformValues = new Set(callPlatformQuestion?.options.map(option => option.value));
+  const callChoices = callHosts.filter(([, hosts]) => hosts.length === 0
+    ? purposeValues.has("no-uc")
+    : hosts[0] === "unknown-uc"
+      ? purposeValues.has("unknown-uc")
+      : purposeValues.has("video-conferencing") && hosts.every(host => platformValues.has(host)));
+  const screenChoices = [
+    ["One shared screen", "single-large-flat-panel"],
+    ["Two shared screens", "dual-large-flat-panels"],
+    ["Not sure yet", "unknown-primary-display"],
+  ].filter(([, value]) => primaryQuestion?.options.some(option => option.value === value));
+  const routingChoices = [
+    ["Show the same programme everywhere", "same-content-all-displays"],
+    ["Choose separately by area or screen", "independent-routing-per-display"],
+    ["Not sure yet", "unknown-display-behaviour"],
+  ].filter(([, value]) => routingQuestion?.options.some(option => option.value === value));
   const host = values(answers, "uc-platform");
   const workflows = values(answers, "uc-purpose");
   const call = callHosts.find(([, hosts]) => hosts[0] === "unknown-uc" ? workflows.includes("unknown-uc") : hosts.length
@@ -72,6 +98,10 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
   }
 
   function choose(id: string, value: string | string[], next?: string) {
+    if (id === retainedField) {
+      onChange(id, previous => updateDiscoverySiteFieldAnswer(previous, id, String(value)), () => advance(next));
+      return;
+    }
     onChange(id, previous => reconcileOperationalAnswer(previous, { ...previous, [id]: value }, id, false), () => advance(next));
   }
 
@@ -134,14 +164,12 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
     </> : <>
       {active.id === "calls" && <>
         <p className="wm-ui-copy">This tells Wingman which computer needs the room camera and microphone.</p>
-        <div className="wm-room-wizard-options">{callHosts.map(([label, hosts]) => option(label, call?.[0] === label, () => chooseCall(hosts)))}</div>
+        <div className="wm-room-wizard-options">{callChoices.map(([label, hosts]) => option(label, call?.[0] === label, () => chooseCall(hosts)))}</div>
       </>}
       {active.id === "screens" && <>
         <p className="wm-ui-copy">Choose how many screens share the main picture. For projectors or extra screens, use all room questions.</p>
         <div className="wm-room-wizard-options">
-          {[
-            ["One shared screen", "single-large-flat-panel"], ["Two shared screens", "dual-large-flat-panels"], ["Not sure yet", "unknown-primary-display"],
-          ].map(([label, value]) => option(label, answers["primary-display"] === value, () => chooseScreens(value)))}
+          {screenChoices.map(([label, value]) => option(label, answers["primary-display"] === value, () => chooseScreens(value)))}
         </div>
       </>}
       {active.id === "retained" && <form className="wm-room-wizard-fields" onSubmit={event => {
@@ -177,9 +205,7 @@ export function DiscoveryPurposeFirst({ room, answers, questions, resume, onChan
       {active.id === "routing" && <>
         <p className="wm-ui-copy">For example, one area could show a different match while the menu stays up.</p>
         <div className="wm-room-wizard-options">
-          {[
-            ["Show the same programme everywhere", "same-content-all-displays"], ["Choose separately by area or screen", "independent-routing-per-display"], ["Not sure yet", "unknown-display-behaviour"],
-          ].map(([label, value]) => option(label, routing.includes(value), () => choose("display-behaviour", value.startsWith("unknown-") ? [value] :
+          {routingChoices.map(([label, value]) => option(label, routing.includes(value), () => choose("display-behaviour", value.startsWith("unknown-") ? [value] :
             [...routing.filter(item => !["same-content-all-displays", "independent-routing-per-display", "unknown-display-behaviour"].includes(item)), value])))}
         </div>
       </>}

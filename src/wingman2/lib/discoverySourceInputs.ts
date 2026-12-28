@@ -88,8 +88,8 @@ export function isTableByod(row: DiscoverySourceInput): boolean {
 /** True when a source row describes HDMI video plus a separate USB host connection. */
 export function sourceInputUsesHdmiUsbHost(row: DiscoverySourceInput, outbound = false): boolean {
   if (outbound) return false;
-  if (row.connector === "hdmi-usb-host") return true;
-  return Boolean(row.deskBox && ["hdmi", "both"].includes(row.deskBox.video) && row.deskBox.usb === "yes");
+  if (row.deskBox) return ["hdmi", "both"].includes(row.deskBox.video) && row.deskBox.usb === "yes";
+  return row.connector === "hdmi-usb-host";
 }
 
 export function discoveryUsbDataService(values: readonly string[]): "usb-2" | "usb-3" {

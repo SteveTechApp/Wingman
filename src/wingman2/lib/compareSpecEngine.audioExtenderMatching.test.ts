@@ -189,6 +189,7 @@ describe("spec-engine ARC and audio extender matching", () => {
 
     const matrixResult = await runSpecShowdown("Extron", "DTP3 CROSSPOINT 42");
     expectFound(matrixResult);
+    expect(matrixResult.matches[0].sheet.summary).not.toMatch(/empty.*chassis/i);
     expect(matrixResult.matches[0].sheet.sku).toBe("MXV-0808-H2A-70-V3");
     expect(matrixResult.matches[0].decision).toBe("closest-technical-match");
     const matrixTransport = matrixResult.matches[0].verdicts.find((verdict) => verdict.field === "transport");

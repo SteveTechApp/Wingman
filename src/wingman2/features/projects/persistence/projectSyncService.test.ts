@@ -53,6 +53,32 @@ describe("projectSyncService", () => {
     vi.restoreAllMocks();
   });
 
+  it("retries a failed project creation after reload before reporting synced", async () => {
+    const repository = memoryRepository(snapshot([project()]));
+    const fetchImpl = vi.fn().mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ projects: [] }))
+      .mockResolvedValueOnce(Response.json({ project: project({ syncRevision: 1 }) }));
+    const start = () => createProjectSyncService({ repository, backendEnabled: true, fetchImpl, now: () => NOW });
+    start().schedule(repository.current, snapshot());
+    await vi.runAllTimersAsync();
+    await vi.dynamicImportSettled();
+    expect(repository.current.syncStatus?.state).toBe("error");
+    await start().hydrate();
+    await vi.dynamicImportSettled();
+    expect(fetchImpl.mock.calls[2][1].method).toBe("PUT");
+  });
+
+  it("sends the revision of only the explicitly removed project", async () => {
+    const prior = snapshot([project({ syncRevision: 4 })]);
+    const repository = memoryRepository(snapshot());
+    const fetchImpl = vi.fn().mockResolvedValue(Response.json({ projects: [] }));
+    const service = createProjectSyncService({ repository, backendEnabled: true, fetchImpl, now: () => NOW });
+    service.schedule(repository.current, prior);
+    await vi.runAllTimersAsync();
+    await vi.dynamicImportSettled();
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body).removals).toEqual([{ id: "project-1", baseRevision: 4 }]);
+  });
+
   it("keeps disabled sync local and never schedules a request", async () => {
     const repository = memoryRepository(snapshot());
     const fetchImpl = vi.fn();

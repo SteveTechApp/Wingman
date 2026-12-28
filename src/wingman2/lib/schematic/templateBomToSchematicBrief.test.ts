@@ -79,7 +79,7 @@ describe("templateBomToSchematicBrief", () => {
       application: "Conference room with USB-C BYOD and Dante audio.",
       customerNarrative: "Users bring laptops with USB-C for wireless conferencing.",
     });
-    const rows = [makeRow({ sku: "SW-130-TX", description: "HDBaseT TX", role: "Extender" })];
+    const rows = [makeRow({ sku: "SW-130-TX-UK", description: "HDBaseT TX", role: "Extender" })];
 
     const brief = templateBomToSchematicBrief(template, rows);
 

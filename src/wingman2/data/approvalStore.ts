@@ -6,6 +6,7 @@ import {
   type ProposalApprovalStatus,
   type StoredProjectProposal,
 } from "./projectStore";
+import { compileDesignProposal, withRefreshedDesignRevision } from "../lib/designProposal";
 import { withSubmittedDesignRevision } from "../lib/projectWorkflow";
 import { markProjectResultStaleness, savedRevisionIsCurrent } from "../lib/resultRevisionLock";
 import { postWingmanJson } from "../api/wingmanApi";
@@ -71,6 +72,12 @@ export function useApproveProposal() {
         upsertStoredProject(markProjectResultStaleness(project));
         return false;
       }
+      const current = compileDesignProposal(project);
+      if (project.proposal.approvalStatus !== "pending" ||
+          current.contentHash !== expectedRevisionHash || current.contentHash !== project.proposal.submittedRevisionHash) {
+        upsertStoredProject(withRefreshedDesignRevision(project));
+        return false;
+      }
       const response = await postWingmanJson<ProposalDecisionResponse>(`/api/wingman/projects/${encodeURIComponent(projectId)}/proposal-decision`, {
         expectedRevisionHash,
         decision: "approve",
@@ -78,7 +85,7 @@ export function useApproveProposal() {
       });
       // The queue decides the proposal, not which project is open: replacing the
       // row in place keeps the gallery and the active project as the rep left them.
-      replaceStoredProject(response.project);
+      replaceStoredProject(response.project, { syncBackend: false });
       return true;
     },
     [projects],
@@ -105,7 +112,7 @@ export function useRejectProposal() {
         decision: "reject",
         comment: comments,
       });
-      replaceStoredProject(response.project);
+      replaceStoredProject(response.project, { syncBackend: false });
       return true;
     },
     [projects],

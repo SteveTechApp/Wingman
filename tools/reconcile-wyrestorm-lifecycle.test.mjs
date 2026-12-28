@@ -73,17 +73,17 @@ describe("classifyVersionFamilyPromotions (reconcile SUPERSEDED / REFUSED split)
     const rows = [
       row("MXV-0808-H2A-V2", "discontinued"),
       row("MXV-0808-H2A-V3", "discontinued"),
-      row("MXV-0808-H2A-MK2", "active"),
+      row("MXV-0808-H2A-V4", "active"),
     ];
     const members = [
       { sku: "MXV-0808-H2A-V2", status: "discontinued" },
       { sku: "MXV-0808-H2A-V3", status: "discontinued" },
-      { sku: "MXV-0808-H2A-MK2", status: "active" },
+      { sku: "MXV-0808-H2A-V4", status: "active" },
     ];
     const { acceptable, refused } = classifyVersionFamilyPromotions(rows, members);
     expect(acceptable).toHaveLength(2);
-    expect(acceptable).toContainEqual({ sourceSku: "MXV-0808-H2A-V2", successorSku: "MXV-0808-H2A-MK2" });
-    expect(acceptable).toContainEqual({ sourceSku: "MXV-0808-H2A-V3", successorSku: "MXV-0808-H2A-MK2" });
+    expect(acceptable).toContainEqual({ sourceSku: "MXV-0808-H2A-V2", successorSku: "MXV-0808-H2A-V4" });
+    expect(acceptable).toContainEqual({ sourceSku: "MXV-0808-H2A-V3", successorSku: "MXV-0808-H2A-V4" });
     expect(refused).toEqual([]);
   });
 });

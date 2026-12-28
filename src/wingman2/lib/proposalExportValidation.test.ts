@@ -1,3 +1,4 @@
+import { buildBomRows } from "./proposalExport";
 import { describe, expect, it } from "vitest";
 import {
   assertWallTransportExportable,
@@ -9,6 +10,7 @@ import { defaultWallRequirements, type WallRequirements } from "./videowallOptio
 import type { DiscoveryConversationItem } from "../data/projectStore";
 import { createBlankProjectTopology, type ProjectDevice, type ProjectConnection } from "./projectTopology";
 import { projectTopologyTechnicalChecks } from "./projectTopologyReview";
+import { roomRouteReviewFor } from "./roomRouteReview";
 
 describe("required room routes at proposal export", () => {
   const partitionReview = { answers: { market: "corporate", environment: "divisible" } };
@@ -18,7 +20,7 @@ describe("required room routes at proposal export", () => {
     ({ id, name: id, category: signalRole ?? "other", signalRole, quantity, ports, locationId: "room", ownership: "third-party", thirdParty: true, status: "confirmed" });
   const cable: Pick<ProjectConnection, "services" | "transport" | "lengthMode" | "lengthMetres" | "status"> =
     { services: ["video"], transport: "hdmi", lengthMode: "confirmed", lengthMetres: 2, status: "confirmed" };
-  const check = (topology: ReturnType<typeof createBlankProjectTopology>, routeReview: { answers: Record<string, unknown> } = partitionReview) =>
+  const check = (topology: ReturnType<typeof createBlankProjectTopology>, routeReview: { templateId?: unknown; answers?: Record<string, unknown> } = partitionReview) =>
     validateProposalExport({ products: [], bomRows: [], topology, routeReview });
   function recordEvidence(topology: ReturnType<typeof createBlankProjectTopology>) {
     topology.technicalCheckRecords = projectTopologyTechnicalChecks(topology).map(item => ({
@@ -53,6 +55,13 @@ describe("required room routes at proposal export", () => {
     return topology;
   }
 
+  it("rejects an unreachable matrix input outside special rooms", () => {
+    const topology = boardroom();
+    topology.signalRequirements![0].fromUnit = 2;
+    recordEvidence(topology);
+    expect(check(topology, {}).blockers.some(b => b.domain === "signal-path")).toBe(true);
+  });
+
   it("requires distinct evidence for both boardroom states and reopens checks after route edits", () => {
     const topology = boardroom();
     expect(check(topology).blockers.map(item => item.message).join(" ")).toMatch(/partition open.*partition closed/);
@@ -71,6 +80,20 @@ describe("required room routes at proposal export", () => {
     expect(check(topology).blockers.map(item => item.message).join(" ")).toContain("Combined room");
     topology.operatingModes = topology.operatingModes?.filter(mode => mode.id !== "independent");
     expect(check(topology).blockers.map(item => item.message).join(" ")).toContain("partition closed");
+  });
+
+  it("requires room route evidence for captured small rooms and divisible rooms in any market", () => {
+    expect(roomRouteReviewFor("custom-room", { opportunity: "meeting-room", scale: "single-small-room" })).toBe("small-meeting");
+    expect(roomRouteReviewFor("custom-room", { market: "education", opportunity: "meeting-room", "room-occupancy": "8" })).toBe("small-meeting");
+    expect(roomRouteReviewFor("custom-room", { market: "healthcare", opportunity: "meeting-room", "room-occupancy": "12", partition: "yes" })).toBe("divisible-boardroom");
+    expect(roomRouteReviewFor("custom-room", { opportunity: "meeting-room", "room-occupancy": "12", partition: "yes" })).toBe("divisible-boardroom");
+    expect(roomRouteReviewFor("custom-room", { market: "retail", environment: "divisible" })).toBe("divisible-boardroom");
+    expect(roomRouteReviewFor("custom-room", { market: "retail", environment: "huddle" })).toBe("small-meeting");
+    expect(roomRouteReviewFor("custom-room", { opportunity: "meeting-room", "room-occupancy": "12", partition: "no" })).toBeUndefined();
+
+    const topology = createBlankProjectTopology();
+    const customReview = { templateId: "custom-esports-room", answers: { market: "hospitality", opportunity: "meeting-room", scale: "single-small-room" } };
+    expect(check(topology, customReview).blockers.some((entry) => entry.id.startsWith("room-route-review-"))).toBe(true);
   });
 
   it("blocks a small meeting room until its video path is verified", () => {
@@ -98,6 +121,11 @@ describe("required room routes at proposal export", () => {
     });
     recordEvidence(topology);
     expect(check(topology, callReview).blockers).toEqual([]);
+    const touch = topology.devices[2];
+    touch.name = "Display touch";
+    touch.ports![0].name = "Touch return";
+    recordEvidence(topology);
+    expect(check(topology, callReview).blockers.some(b => b.message.includes("required USB path"))).toBe(true);
   });
 });
 
@@ -606,6 +634,20 @@ describe("validateProposalExport checks that carry their own domain", () => {
     expect(blocker?.message).toContain("does not carry USB");
   });
 
+  it("blocks the USB extension family and restricted P variant while allowing the active C variant", () => {
+    const products = ["CAB-UAOC-15", "CAB-UAOC-15-C", "CAB-UAOC-15-P"].map(sku => ({ sku, quantity: 1 }));
+    const result = validateProposalExport({ products, bomRows: [] });
+    expect(result.blockers.filter(b => b.domain === "lifecycle").map(b => b.id).sort())
+      .toEqual(["lifecycle-CAB-UAOC-15", "lifecycle-CAB-UAOC-15-P"]);
+  });
+
+  it("blocks the wall plate family and restricted US variant while allowing the active UK variant", () => {
+    const products = ["SW-130-TX", "SW-130-TX-UK", "SW-130-TX-US"].map(sku => ({ sku, quantity: 1 }));
+    const result = validateProposalExport({ products, bomRows: [] });
+    expect(result.blockers.filter(b => b.domain === "lifecycle").map(b => b.id).sort())
+      .toEqual(["lifecycle-SW-130-TX", "lifecycle-SW-130-TX-US"]);
+  });
+
   it("blocks a selected product its lifecycle record no longer allows quoting", () => {
     const result = validateProposalExport({
       products: [{ sku: "CAB-HAOC-6", quantity: 1 }],
@@ -750,5 +792,153 @@ describe("validateProposalExport required signal paths", () => {
     expect(blocker?.domain).toBe("signal-path");
     expect(blocker?.message).toContain("No recorded directed route carries video from Laptop to Display in Combined room");
     expect(result.blockers.some((entry) => entry.id.includes("combined-video-split"))).toBe(false);
+  });
+});
+
+describe("whole-building proposal review", () => {
+  function campus() {
+    const t = createBlankProjectTopology();
+    t.locations = ["rack", "lobby", "hall"].map(id => ({ id, name: id, type: "custom" }));
+    t.devices = ["player", "core", "lobby", "hall"].map((id, i) => ({
+      id, name: id, category: "AV", locationId: i < 2 ? "rack" : id, quantity: 1,
+      status: "confirmed", thirdParty: i !== 1, ownership: i === 1 ? "wyrestorm" : "third-party",
+      signalRole: i === 0 ? "source" : i === 1 ? "processor" : "destination",
+      sku: i === 1 ? "MX-0808-SCL" : undefined,
+      ports: ["out0", "out1", "out2", "standby", "in", "backup", "uplink"].map(port => ({
+        id: port, name: port, direction: ["in", "backup"].includes(port) ? "input" : "output",
+        connector: port === "uplink" ? "RJ45" : "HDMI", services: ["video"], status: "confirmed",
+      })),
+    }));
+    t.connections = ["core", "lobby", "hall"].map((id, i) => ({
+      id, fromDeviceId: i ? "core" : "player", toDeviceId: id, fromPort: "out" + i, toPort: "in",
+      services: ["video"], status: "confirmed", transport: "hdmi", lengthMode: "confirmed", lengthMetres: 3,
+    }));
+    t.operatingModes = ["Normal", "Failover"].map(name => ({ id: name, name, partitionState: "not-applicable" }));
+    t.signalRequirements = ["lobby", "hall"].map(id => ({
+      id, fromDeviceId: "player", fromUnit: 1, toDeviceId: id, toUnit: 1, services: ["video"],
+    }));
+    return t;
+  }
+  function review(topology: ReturnType<typeof campus>, quantities = [1]) {
+    const products = quantities.map(quantity => ({ sku: "MX-0808-SCL", quantity }));
+    return validateProposalExport({ topology, products, bomRows: buildBomRows(products) });
+  }
+
+  it("blocks concurrent use of one physical output, allowing separate units and modes", () => {
+    const t = campus();
+    const collision = () => review(t).blockers.some(b => b.id.startsWith("building-route") && b.message.includes("out1"));
+    t.connections[2].fromPort = "out1";
+    expect(collision()).toBe(true);
+    t.connections[1].operatingModeIds = ["Normal"];
+    t.connections[2].operatingModeIds = ["Failover"];
+    expect(collision()).toBe(false);
+    t.connections[1].operatingModeIds = [];
+    expect(collision()).toBe(true);
+    t.devices[1].quantity = 2;
+    t.connections[2].fromUnit = 2;
+    expect(collision()).toBe(false);
+  });
+
+  it("blocks two rooms driving one physical input but allows multiple services on one cable", () => {
+    const t = campus();
+    const feed = t.connections[0];
+    t.connections.push({ ...feed, id: "sound", services: ["embedded-audio"] });
+    const conflict = () => review(t).blockers.find(item => item.id.startsWith("building-route"));
+    expect(conflict()).toBeUndefined();
+    t.devices[0].quantity = 2;
+    t.connections[3].fromUnit = 2;
+    expect(conflict()?.message).toContain("port in");
+  });
+
+  it("allows multicast fanout but reopens shared segment evidence on a new room", () => {
+    const t = campus();
+    for (const route of t.connections.slice(1)) {
+      route.transport = "ip-av-vlan";
+      route.networkSegmentId = "campus";
+      route.fromPort = "uplink";
+    }
+    const hall = t.connections.pop()!;
+    const network = () => projectTopologyTechnicalChecks(t).find(check => check.id === "network-lobby")!;
+    t.technicalCheckRecords = [{ checkId: network().id, evidence: "Load survey", reviewedAt: "2026-12-01", evidenceFingerprint: network().evidenceFingerprint }];
+    expect(network().status).toBe("verified");
+    t.connections.push(hall);
+    expect(network().reopened).toBe(true);
+    expect(review(t).blockers.some(b => b.id.startsWith("building-route") && b.message.includes("uplink"))).toBe(false);
+  });
+
+  it("checks 48 destinations on six floors with separate normal and backup records", () => {
+    const t = campus();
+    t.devices.splice(2);
+    t.connections.splice(1);
+    t.signalRequirements = [];
+    for (let floor = 1; floor <= 6; floor++) {
+      const locationId = "floor-" + floor;
+      t.locations.push({ id: locationId, name: locationId, type: "other-floor" });
+      t.devices.push({ ...t.devices[0], id: locationId, locationId, signalRole: "destination", quantity: 8 });
+      for (let unit = 1; unit <= 8; unit++) {
+        const id = locationId + "-" + unit;
+        t.connections.push({
+          ...t.connections[0], id, fromDeviceId: "core", fromPort: "uplink", toDeviceId: locationId,
+          toUnit: unit, transport: "ip-av-vlan", networkSegmentId: locationId,
+        });
+        for (const mode of ["Normal", "Failover"]) {
+          t.signalRequirements.push({
+            id: id + mode, fromDeviceId: "player", fromUnit: 1, toDeviceId: locationId, toUnit: unit,
+            services: ["video"], operatingModeIds: [mode],
+          });
+        }
+      }
+    }
+    const result = review(t);
+    expect(result.blockers.filter(issue => issue.id.startsWith("building-") || issue.id.startsWith("signal-path-"))).toEqual([]);
+    expect(result.warnings.filter(issue => issue.id.startsWith("shared-failure"))).toHaveLength(48);
+  });
+
+  it("flags shared failover equipment but accepts an independent standby route", () => {
+    const t = campus();
+    const risk = () => review(t).warnings.filter(b => b.id.startsWith("shared-failure"));
+    expect(risk()).toHaveLength(2);
+    t.devices[1].quantity = 2;
+    const backup = t.connections.map((route, i) => ({
+      ...route, id: route.id + "-backup", operatingModeIds: ["Failover"],
+      fromUnit: i ? 2 : 1, toUnit: i ? 1 : 2, fromPort: i ? route.fromPort : "standby", toPort: i ? "backup" : "in",
+    }));
+    t.connections.push(...backup);
+    expect(risk()).toHaveLength(0);
+  });
+
+  it("retains the failure warning when independent switches still share a network segment", () => {
+    const t = campus();
+    t.devices[1].quantity = 2;
+    for (const leg of t.connections) {
+      leg.networkSegmentId = "shared-riser";
+      leg.transport = "ip-av-vlan";
+    }
+    t.connections.push(...t.connections.map((leg, i) => ({
+      ...leg, id: leg.id + "-secondary", fromUnit: i ? 2 : 1, toUnit: i ? 1 : 2,
+    })));
+    const risks = () => review(t).warnings.filter(b => b.id.startsWith("shared-failure"));
+    expect(risks()).toHaveLength(2);
+    expect(risks()[0].message).toContain("shared-riser");
+    t.connections.slice(3).forEach(leg => { leg.networkSegmentId = "second-riser"; });
+    expect(risks()).toHaveLength(0);
+  });
+
+  it("enforces isolation even without a template or a positive path requirement", () => {
+    const t = campus();
+    t.signalExclusions = [{ ...t.signalRequirements![0], operatingModeIds: ["Normal"] }];
+    t.signalRequirements = [];
+    expect(review(t).blockers.some(b => b.message.includes("Signal isolation"))).toBe(true);
+  });
+
+  it("counts a shared core once and distinguishes spare stock from missing equipment", () => {
+    const t = campus();
+    expect(review(t).warnings.some(b => b.id.startsWith("building-quantity"))).toBe(false);
+    expect(review(t, [1, 1]).warnings.some(b => b.id.startsWith("building-quantity"))).toBe(true);
+    t.devices.push({ ...t.devices[1], id: "annex", locationId: "hall" });
+    expect(review(t).blockers.some(b => b.id.startsWith("building-quantity"))).toBe(true);
+    expect(review(t, [1, 1]).blockers.some(b => b.id.startsWith("building-quantity"))).toBe(false);
+    t.devices.push({ ...t.devices[1], locationId: "lobby" });
+    expect(review(t, [3]).blockers.some(b => b.message.includes("Duplicate device"))).toBe(true);
   });
 });

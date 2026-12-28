@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import index from "../../public/product-intelligence-summary.json";
@@ -8,8 +8,13 @@ import { TemplateReviewPage } from "@/wingman2/pages/TemplateReviewPage";
 import { UiModeProvider } from "@/wingman2/data/uiMode";
 import { roomTemplates } from "@/wingman2/lib/roomTemplates";
 import { normaliseProjectTopology, type ProjectTopology } from "@/wingman2/lib/projectTopology";
+import { projectTopologyTechnicalChecks } from "@/wingman2/lib/projectTopologyReview";
 import { templateRoomBuilderHandoff } from "@/wingman2/lib/templateRoomBuilderHandoff";
+import { createBlankCustomRoomTemplate, saveCustomRoomTemplate } from "@/wingman2/lib/customRoomTemplates";
+import { DISCOVERY_BRIEF_KEY, DISCOVERY_SNAPSHOT_KEY } from "@/wingman2/data/workflowHandoff";
+import { readTemplateRouteReviewRoomBuilderSession } from "@/wingman2/pages/discovery/discoveryTemplateDraft";
 import {
+  setReviewScope, syncTemplateRouteReview,
   readTemplateRouteReviewTopology,
   writeTemplateRouteReviewTopology,
 } from "@/wingman2/lib/templateRouteReview";
@@ -121,6 +126,7 @@ function huddleRouteTopology(): ProjectTopology {
 
 describe("template route review flow", () => {
   beforeEach(() => {
+    setReviewScope("");
     window.localStorage.clear();
     window.sessionStorage.clear();
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
@@ -177,6 +183,77 @@ describe("template route review flow", () => {
     ]));
   });
 
+  it("keeps the template route review handoff and stage across a reload without writing the shared Discovery snapshot", async () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    writeTemplateRouteReviewTopology(huddle.id, huddleRouteTopology());
+    const first = renderTemplateWorkspace(`/wingman/templates/${huddle.id}`);
+    const sharedBefore = {
+      snapshot: window.localStorage.getItem(DISCOVERY_SNAPSHOT_KEY),
+      brief: window.localStorage.getItem(DISCOVERY_BRIEF_KEY),
+    };
+    fireEvent.click(screen.getByRole("button", { name: "Open room builder" }));
+    await waitFor(() => expect(screen.getByTestId("address").textContent).toBe("/wingman/discovery?routeReview=1"));
+    expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment");
+    expect(screen.getByText(`Pre-populated from template: ${huddle.name}`)).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "review");
+    await waitFor(() => expect(readTemplateRouteReviewRoomBuilderSession()).toMatchObject({
+      stage: "review",
+      handoff: { mode: "standard", routeReviewTemplateId: huddle.id },
+    }));
+
+    first.unmount();
+    renderTemplateWorkspace("/wingman/discovery?routeReview=1");
+    expect(screen.queryByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeNull();
+    expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "review");
+    expect(screen.getByText(`Pre-populated from template: ${huddle.name}`)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save and return to proposal" })).toBeVisible();
+    expect({
+      snapshot: window.localStorage.getItem(DISCOVERY_SNAPSHOT_KEY),
+      brief: window.localStorage.getItem(DISCOVERY_BRIEF_KEY),
+    }).toEqual(sharedBefore);
+  });
+
+  it("reopens the template route-review room builder on the open room-size row", async () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const custom = saveCustomRoomTemplate(createBlankCustomRoomTemplate({
+      name: "Huddle size row template",
+      vertical: "Corporate",
+      application: "Meeting room / boardroom",
+      scale: "Single small room",
+      summary: "Route review room-size reload check.",
+      discoveryAnswers: {
+        market: "corporate", environment: "huddle", opportunity: "meeting-room",
+        scale: "single-small-room", "environment-inferred-scale": "single-small-room",
+      },
+      discoveryNotes: {},
+    }), { sourceTemplateId: huddle.id });
+    writeTemplateRouteReviewTopology(custom.id, huddleRouteTopology());
+
+    const first = renderTemplateWorkspace(`/wingman/templates/${custom.id}`);
+    fireEvent.click(screen.getByRole("button", { name: "Open room builder" }));
+    await waitFor(() => expect(screen.getByTestId("address").textContent).toBe("/wingman/discovery?routeReview=1"));
+    expect(screen.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment");
+
+    fireEvent.click(screen.getByRole("button", { name: "Review room brief" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
+    const wizard = screen.getByTestId("discovery-room-wizard");
+    expect(wizard).toHaveAttribute("data-room-wizard-stage", "questions");
+    expect(screen.getByRole("heading", { name: "How big is the space people will use?" })).toBeVisible();
+    expect(within(wizard).queryByRole("button", { name: "Change room size" })).toBeNull();
+    await waitFor(() => expect(readTemplateRouteReviewRoomBuilderSession()).toMatchObject({
+      stage: "questions", builderEditScale: true, activeStepIndex: expect.any(Number),
+    }));
+
+    first.unmount();
+    renderTemplateWorkspace("/wingman/discovery?routeReview=1");
+    const reopened = screen.getByTestId("discovery-room-wizard");
+    expect(reopened).toHaveAttribute("data-room-wizard-stage", "questions");
+    expect(screen.getByRole("heading", { name: "How big is the space people will use?" })).toBeVisible();
+    expect(within(reopened).queryByRole("button", { name: "Change room size" })).toBeNull();
+  });
+
   it("reconciles a saved route review with current template equipment rows", () => {
     const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
     const saved = huddleRouteTopology();
@@ -196,6 +273,157 @@ describe("template route review flow", () => {
     expect(handoff.topology?.signalRequirements?.map((requirement) => requirement.id)).toEqual(
       expect.arrayContaining(["huddle-share", "huddle-call"]),
     );
+  });
+
+  it("clears stale device data when a template row changes product", () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const saved = huddleRouteTopology();
+    const target = saved.devices.find((device) => device.signalRole === "source")!;
+    target.status = "confirmed";
+    target.signalRole = "processor";
+    target.ownership = "wyrestorm";
+    target.unitLocationIds = { 1: "template-room" };
+    writeTemplateRouteReviewTopology(huddle.id, saved);
+    const row = huddle.bom.find((item) => item.id === target.id)!;
+    const editedRows = huddle.bom.map((item) => item.id === row.id
+      ? { ...item, model: "REPLACED-MODEL", manufacturer: "Extron", description: "Replacement source" }
+      : item);
+
+    const handoff = templateRoomBuilderHandoff(huddle, editedRows);
+    const device = handoff.topology?.devices.find((item) => item.id === row.id);
+
+    expect(device).toMatchObject({
+      id: row.id,
+      name: "Replacement source",
+      manufacturer: "Extron",
+      sku: "REPLACED-MODEL",
+      quantity: row.qty,
+      locationId: target.locationId,
+      status: "assumed",
+      ownership: "third-party",
+    });
+    expect(device?.ports).toBeUndefined();
+    expect(device?.unitLocationIds).toBeUndefined();
+    expect(device?.signalRole).not.toBe("processor");
+    const incoming = handoff.topology?.connections.find((connection) => connection.id === "huddle-input");
+    expect(incoming?.fromPort).toBeUndefined();
+    expect(incoming?.status).toBe("assumed");
+    const usb = handoff.topology?.connections.find((connection) => connection.id === "huddle-usb");
+    expect(usb?.toPort).toBeUndefined();
+    const unchanged = handoff.topology?.connections.find((connection) => connection.id === "huddle-video");
+    expect(unchanged?.fromPort).toBe("out");
+  });
+
+  it("drops routes and required paths that reference an excluded template row", () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const saved = huddleRouteTopology();
+    const source = saved.devices.find((device) => device.signalRole === "source")!;
+    const display = saved.devices.find((device) => device.signalRole === "destination")!;
+    saved.signalExclusions = [{
+      id: "exclude-source-cross",
+      fromDeviceId: source.id,
+      fromUnit: 1,
+      toDeviceId: display.id,
+      toUnit: 1,
+      services: ["video"],
+    }];
+    writeTemplateRouteReviewTopology(huddle.id, saved);
+    const row = huddle.bom.find((item) => item.id === source.id)!;
+    const editedRows = huddle.bom.map((item) => item.id === row.id ? { ...item, status: "excluded", qty: 0 } : item);
+
+    const handoff = templateRoomBuilderHandoff(huddle, editedRows);
+
+    expect(handoff.topology?.devices.some((device) => device.id === row.id)).toBe(false);
+    expect(handoff.topology?.connections.map((connection) => connection.id)).toEqual(["huddle-video"]);
+    expect(handoff.topology?.signalRequirements).toEqual([]);
+    expect(handoff.topology?.signalExclusions).toEqual([]);
+  });
+
+  it("isolates unsaved reviews and never automatically rebases a conflict", async () => {
+    let workspace = "a";
+    const revisions: string[] = [];
+    const saved = huddleRouteTopology();
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/auth/session")) return Response.json({ session: { workspace: { id: workspace }, user: { id: "u" } } });
+      if (init?.method === "POST") {
+        revisions.push(JSON.parse(String(init.body)).baseServerTimestamp);
+        return Response.json({ topology: saved, serverTimestamp: "new" }, { status: 409 });
+      }
+      return Response.json({ ok: true });
+    });
+    try {
+      await syncTemplateRouteReview("room");
+      writeTemplateRouteReviewTopology("room", saved);
+      await syncTemplateRouteReview("room");
+      await syncTemplateRouteReview("room");
+      workspace = "b";
+      expect(await syncTemplateRouteReview("room")).toBeNull();
+      expect(revisions).toEqual([undefined, undefined]);
+    } finally { vi.unstubAllGlobals(); vi.restoreAllMocks(); }
+  });
+
+  it("hydrates a template route review saved by another browser", async () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const saved = huddleRouteTopology();
+    saved.technicalCheckRecords = projectTopologyTechnicalChecks(saved).map((check) => ({
+      checkId: check.id,
+      evidence: `Server evidence for ${check.id}`,
+      evidenceFingerprint: check.evidenceFingerprint,
+      reviewedAt: "2026-12-23T00:00:00.000Z",
+    }));
+    const serverTimestamp = "2026-12-23T10:00:00.000Z";
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => ({
+      ok: true,
+      status: 200,
+      json: async () => String(_input).endsWith("/auth/session")
+        ? { session: { workspace: { id: "team" }, user: { id: "rep" } } }
+        : (init?.method === "POST"
+        ? { ok: true, serverTimestamp }
+        : { ok: true, topology: saved, serverTimestamp }),
+    }) as Response);
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      expect(readTemplateRouteReviewTopology(huddle.id)).toBeNull();
+      renderTemplateWorkspace(`/wingman/templates/${huddle.id}`);
+      fireEvent.click(screen.getByRole("tab", { name: "Proposal" }));
+
+      await waitFor(() => expect(readTemplateRouteReviewTopology(huddle.id)?.connections.map((connection) => connection.id))
+        .toEqual(expect.arrayContaining(["huddle-video"])));
+      await waitFor(() => expect((screen.getByRole("button", { name: "Export proposal" }) as HTMLButtonElement).disabled).toBe(false));
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("/api/wingman/template-route-review/sync"),
+        expect.objectContaining({ credentials: "include" }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("waits for a server-saved review before opening the template room builder", async () => {
+    const huddle = roomTemplates.find((template) => template.id === "corporate-huddle-apollo")!;
+    const saved = huddleRouteTopology();
+    const serverTimestamp = "2026-12-23T11:00:00.000Z";
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => ({
+      ok: true,
+      status: 200,
+      json: async () => String(_input).endsWith("/auth/session")
+        ? { session: { workspace: { id: "team" }, user: { id: "rep" } } }
+        : (init?.method === "POST"
+        ? { ok: true, serverTimestamp }
+        : { ok: true, topology: saved, serverTimestamp }),
+    }) as Response);
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      renderTemplateWorkspace(`/wingman/templates/${huddle.id}`);
+      fireEvent.click(screen.getByRole("button", { name: "Open room builder" }));
+
+      await waitFor(() => expect(screen.getByTestId("address").textContent).toBe("/wingman/discovery?routeReview=1"));
+      expect(readTemplateRouteReviewTopology(huddle.id)?.connections.map((connection) => connection.id))
+        .toEqual(expect.arrayContaining(["huddle-video"]));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("keeps route review on a custom copy of a route-review template", () => {

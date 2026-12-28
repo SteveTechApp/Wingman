@@ -821,6 +821,35 @@ html[data-wingman-route="discovery"] .wm-expert-section-content {
   margin: 0;
 }
 
+.wm-expert-layout-facts > p {
+  margin: 0;
+  color: var(--wm-ref-copy);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.wm-expert-layout-facts > p .wm-ui-button {
+  margin-left: 6px;
+}
+
+.wm-expert-room-size-title {
+  margin: 0 0 8px;
+  color: var(--wm-ref-text);
+  font-size: .78rem;
+  font-weight: 750;
+}
+
+.wm-expert-layout-facts .wm-room-wizard-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wm-expert-layout-facts .wm-room-wizard-option {
+  min-height: 40px;
+  padding: 6px 32px 6px 10px;
+  border-radius: 8px;
+}
+
 .wm-expert-survey .wm-room-wizard-actions,
 .wm-discovery-wall-handoff {
   margin: 10px 0;
@@ -878,7 +907,8 @@ html[data-wingman-route="discovery"] .wm-expert-confirm-answer input[type="check
   }
 
   .wm-expert-survey .wm-expert-question .wm-room-wizard-options,
-  .wm-expert-survey-status .wm-room-wizard-options {
+  .wm-expert-survey-status .wm-room-wizard-options,
+  .wm-expert-layout-facts .wm-room-wizard-options {
     grid-template-columns: minmax(0, 1fr);
   }
 

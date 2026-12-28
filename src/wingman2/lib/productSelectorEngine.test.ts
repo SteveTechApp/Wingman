@@ -31,7 +31,7 @@ const products = [
     tags: ["NetworkHD", "600", "transceiver", "10G", "SDVoE"],
   },
   {
-    sku: "MXV-0808-H2A",
+    sku: "MXV-0808-H2A-70",
     name: "8x8 HDBaseT Matrix",
     family: "Matrix",
     category: "HDBaseT matrix",
@@ -39,8 +39,8 @@ const products = [
     tags: ["matrix", "HDBaseT", "routing"],
   },
   {
-    sku: "MXV-0808-H2A-MK2",
-    name: "8x8 HDBaseT Matrix MK2",
+    sku: "MXV-0808-H2A-70-V3",
+    name: "8x8 HDBaseT Matrix 70m",
     family: "Matrix",
     category: "HDBaseT matrix",
     description: "Current eight input eight output routed HDBaseT matrix.",
@@ -170,16 +170,16 @@ describe("product selector engine", () => {
       outputs: "9+",
     });
 
-    expect(skus).not.toContain("MXV-0808-H2A");
+    expect(skus).not.toContain("MXV-0808-H2A-70");
   });
 
   it("dedupes aliases to the canonical SKU", () => {
     const decisions = selectWingmanProducts(products, {
       mode: "catalogue",
-      query: "MXV-0808-H2A",
+      query: "MXV-0808-H2A-70",
     }).filter((decision) => decision.eligible);
 
-    expect(decisions.filter((decision) => decision.sku === "MXV-0808-H2A-MK2")).toHaveLength(1);
+    expect(decisions.filter((decision) => decision.sku === "MXV-0808-H2A-70-V3")).toHaveLength(1);
   });
 
   it("ranks the exact punctuated SKU above a normalization collision", () => {

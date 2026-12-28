@@ -85,7 +85,10 @@ function validateKitConnection(
   const videoPorts = fromProfile.ports.filter((port) => {
     const families = portFamilies(port);
     const category = lower(port.category);
-    return (category === "video" || category === "usb") && (families.has("hdmi") || families.has("displayport") || families.has("usb-c"));
+    // Some kit tables group both ends in one row, e.g. "1x HDMI (TX), 1x HDBaseT (RX)".
+    // Count an explicit socket only for the kit, never a passing reference to HDMI.
+    const groupedHdmi = category === "video" && /(?:^|,)\s*[1-9]\d*\s*[x×]\s*HDMI\s*\((?:TX|RX)\)/i.test(text(port.detail));
+    return (category === "video" || category === "usb") && (groupedHdmi || families.has("hdmi") || families.has("displayport") || families.has("usb-c"));
   });
   const inputPort = videoPorts.find((port) => portDirection(port) === "input");
   const outputPort = videoPorts.find((port) => portDirection(port) === "output");

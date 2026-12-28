@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findStrandedQuickStartDefaults, removeDiscoveryAnswerValue } from "./discoveryAnswerUtils";
-import { getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { quickStartConfigs } from "./discoveryQuickStart";
 import type { DiscoveryAnswers } from "./discoveryTypes";
 
@@ -18,7 +18,7 @@ describe("findStrandedQuickStartDefaults", () => {
       opportunity: "classroom",
       displays: "one-display",
     };
-    const visible = getVisibleDiscoveryQuestions("classroom", changedAnswers);
+    const visible = resolveDiscovery(changedAnswers, { application: "classroom" }).questions;
     const stranded = findStrandedQuickStartDefaults(visible, changedAnswers);
 
     // Without provenance the caller cannot tell the value's origin, so it
@@ -43,7 +43,7 @@ describe("findStrandedQuickStartDefaults", () => {
       opportunity: "classroom",
       displays: "one-display",
     };
-    const visible = getVisibleDiscoveryQuestions("classroom", changedAnswers);
+    const visible = resolveDiscovery(changedAnswers, { application: "classroom" }).questions;
     const stranded = findStrandedQuickStartDefaults(
       visible,
       changedAnswers,
@@ -74,7 +74,7 @@ describe("findStrandedQuickStartDefaults", () => {
       // The rep changed the behaviour answer themselves before displays hid it.
       "display-behaviour": "video-wall-or-processor-feed",
     };
-    const visible = getVisibleDiscoveryQuestions("classroom", changedAnswers);
+    const visible = resolveDiscovery(changedAnswers, { application: "classroom" }).questions;
     const stranded = findStrandedQuickStartDefaults(
       visible,
       changedAnswers,
@@ -99,7 +99,7 @@ describe("findStrandedQuickStartDefaults", () => {
       opportunity: "classroom",
       displays: "one-display",
     };
-    const visible = getVisibleDiscoveryQuestions("classroom", changedAnswers);
+    const visible = resolveDiscovery(changedAnswers, { application: "classroom" }).questions;
     const stranded = findStrandedQuickStartDefaults(visible, changedAnswers);
 
     expect(stranded.filter((entry) => entry.questionId === "display-behaviour")).toEqual([]);
@@ -111,7 +111,7 @@ describe("findStrandedQuickStartDefaults", () => {
       displays: "one-display",
       "display-behaviour": "not-a-real-option",
     };
-    const visible = getVisibleDiscoveryQuestions("not-sure", answers);
+    const visible = resolveDiscovery(answers, { application: "not-sure" }).questions;
     expect(findStrandedQuickStartDefaults(visible, answers)).toEqual([]);
   });
 
@@ -121,7 +121,7 @@ describe("findStrandedQuickStartDefaults", () => {
     // the interview hides at start) holds end to end.
     for (const [roomType, config] of Object.entries(quickStartConfigs)) {
       const seeded = { opportunity: config.suggestedApplication, ...config.defaults } as DiscoveryAnswers;
-      const visible = getVisibleDiscoveryQuestions(config.suggestedApplication, seeded);
+      const visible = resolveDiscovery(seeded, { application: config.suggestedApplication }).questions;
       const stranded = findStrandedQuickStartDefaults(visible, seeded);
       expect(stranded, `${roomType} seeds a self-stranded default`).toEqual([]);
     }

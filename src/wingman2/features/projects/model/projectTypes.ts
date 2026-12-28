@@ -235,6 +235,7 @@ export type StoredCompareRun = {
 };
 
 export type StoredProjectProposal = {
+  documentControl?: { part?: "customer" | "engineering" | "combined"; reference: string; date: string; label: string; customer: string; revision: string };
   displayPlan?: {
     primaryArrangement?: string;
     totalFeedCount?: string;
@@ -342,7 +343,17 @@ export type StoredDesignProductOverview = {
   validation: string[];
 };
 
+export type StoredNetworkSchedule = {
+  frames?: { name: string; height: number; occupied: number[] }[];
+  diagram: string[][];
+  racks: string[][];
+  cables: string[][];
+  checks: string[];
+};
+
 export type StoredDesignProposalRevision = {
+  areas?: { name: string; equipment: string[] }[];
+  network?: StoredNetworkSchedule;
   schemaVersion: 1;
   revisionId: string;
   contentHash: string;
@@ -415,6 +426,8 @@ export type StoredProposalOutputPurpose = {
 };
 
 export type StoredProposalBomRow = {
+  /** Quantity before topping up this row to meet the network design. */
+  networkBaseQty?: number;
   item: number;
   sku: string;
   description: string;
@@ -493,6 +506,7 @@ export type StoredProposalScopeItem = {
 };
 
 export type StoredApplicationProposal = {
+  generatedFromProject?: boolean;
   vertical: string;
   application: string;
   executiveSummary: string;

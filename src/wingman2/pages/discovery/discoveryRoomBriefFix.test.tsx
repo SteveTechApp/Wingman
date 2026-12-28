@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createBlankProjectTopology } from "../../lib/projectTopology";
 import { decisionForCapturedRoom } from "../../lib/roomBrief";
 import { RoomDecisionReading } from "../../components/RoomDecisionReading";
-import { baseDiscoveryQuestions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { baseDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { DiscoveryAnswerReview } from "./DiscoveryAnswerReview";
 import { DiscoveryEssentialCapture } from "./DiscoveryEssentialCapture";
 import { DiscoveryExpertBuilder } from "./DiscoveryExpertBuilder";
@@ -96,7 +97,7 @@ describe("room-brief save state", () => {
     expect(screen.getByRole("button", { name: "Save answers" })).toBeDisabled();
     essential.unmount();
 
-    render(<DiscoveryExpertBuilder questions={getVisibleDiscoveryQuestions("meeting-room", {})}
+    render(<DiscoveryExpertBuilder questions={resolveDiscovery({}, { application: "meeting-room" }).questions}
       answers={{}} notes={{}} confirmed={{}} topology={createBlankProjectTopology()} issues={[]}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onConfirm={vi.fn()}
       onConfirmCaptureSuggestion={vi.fn()} onTopologyChange={vi.fn()} onSave={vi.fn()}

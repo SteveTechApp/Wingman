@@ -18,10 +18,6 @@ const TOOL = path.join(__dirname, "report-confirmation-aging.mjs");
 
 // Calendar pinned so the fixture ages are deterministic.
 const NOW = new Date("2026-10-30T12:00:00.000Z");
-// Snapshot date the live backlog assertions were read from. Keep it with the
-// expected SKU lists: a live check that moves with the calendar stops checking
-// the same fixture and starts reporting whatever today happens to be.
-const LIVE_NOW = new Date("2026-11-25T12:00:00.000Z");
 
 function profile(overrides = {}) {
   return {
@@ -99,13 +95,18 @@ describe("confirmation-aging reporter core", () => {
     expect(tierBoundary.unconfirmedCount).toBe(2);
   });
 
-  it("reports the live review backlog without aging profiles", () => {
-    // Pin the calendar one day after the newest profile evidence, so this
-    // live-data snapshot does not drift into a different warn bucket as the
-    // checkout ages. The aging set below is the set that was overdue or inside
-    // the warn window on that data revision.
-    const result = assessConfirmationAging(profilesData, agingConfig, new Date("2026-11-24T12:00:00.000Z"));
-    expect(result.unconfirmedCount).toBe(25);
+  it("reports the review backlog using evidence available on the snapshot date", () => {
+    const asOf = "2026-11-24";
+    // Later audits must not backdate a refresh into this historical snapshot.
+    const profiles = profilesData.profiles.map(profile => ({
+      ...profile,
+      status: profile.verifiedAt?.slice(0, 10) > asOf && profile.status === "verified"
+        ? "review-required" : profile.status,
+      evidence: profile.evidence.filter(entry =>
+        (entry.reviewedOn || entry.checkedAt?.slice(0, 10) || "") <= asOf),
+    }));
+    const result = assessConfirmationAging({ profiles }, agingConfig, new Date(asOf));
+    expect(result.unconfirmedCount).toBe(24);
     expect(result.aging.map(({ sku }) => sku).sort()).toEqual([
       "APO-SKY-MIC",
       "EX-100-KVM-H2",

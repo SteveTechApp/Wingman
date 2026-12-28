@@ -12,6 +12,7 @@ import { handleAffectedChecksPost, handleDataValidationPost } from "./governance
 import { enforceCsrf, issueCsrf } from "./security/csrf.mjs";
 import { assertSyncFetchTarget } from "./security/safe-fetch-target.mjs";
 import { handleSiteSurveySyncGet, handleSiteSurveySyncPost } from "./site-survey-sync.mjs";
+import { handleTemplateRouteReviewSyncDelete, handleTemplateRouteReviewSyncGet, handleTemplateRouteReviewSyncPost } from "./template-route-review-sync.mjs";
 import http from "node:http";
 import fs from "node:fs/promises";
 import { writeJsonFileAtomic } from "./atomic-json-file.mjs";
@@ -260,7 +261,7 @@ function withCorsHeaders(base = {}) {
   }
   const headers = {
     "Access-Control-Allow-Origin": CORS_ALLOW_ORIGIN,
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Wingman-Session",
     Vary: "Origin",
   };
@@ -2389,6 +2390,21 @@ const ROUTES = [
     method: "POST",
     path: "/api/wingman/site-survey/sync",
     handler: (req, res, url, helpers) => handleSiteSurveySyncPost(req, res, url, helpers),
+  },
+  {
+    method: "GET",
+    path: "/api/wingman/template-route-review/sync",
+    handler: (req, res, url, helpers) => handleTemplateRouteReviewSyncGet(req, res, url, helpers),
+  },
+  {
+    method: "POST",
+    path: "/api/wingman/template-route-review/sync",
+    handler: (req, res, url, helpers) => handleTemplateRouteReviewSyncPost(req, res, url, helpers),
+  },
+  {
+    method: "DELETE",
+    path: "/api/wingman/template-route-review/sync",
+    handler: (req, res, url, helpers) => handleTemplateRouteReviewSyncDelete(req, res, url, helpers),
   },
   {
     method: "GET",

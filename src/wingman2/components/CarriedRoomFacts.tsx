@@ -6,6 +6,9 @@ import {
 } from "../lib/roomBrief";
 import { canonicalDiscoveryQuestions } from "../pages/discovery/discoveryQuestionCatalog";
 
+/** Shown in the read-only facts panel when the brief does not hold a fact. */
+export const CARRIED_ROOM_FACT_MISSING = "Not in this brief";
+
 type LabelledQuestion = { id: string; options: ReadonlyArray<{ value: string; label: string }> };
 
 const optionLabelIn = (
@@ -46,7 +49,7 @@ export function carriedRoomFactLabels(
   decision: RoomDecision,
 ): Array<{ label: string; value: string }> {
   const facts = roomBriefAnswersFromDiscovery(answers);
-  const notInBrief = "Not in this brief";
+  const notInBrief = CARRIED_ROOM_FACT_MISSING;
   const band = ROOM_BRIEF_OCCUPANCIES.find((option) => option.value === facts.occupancy)?.label;
   // Seats decide the band when the capture gave them; otherwise the capture's
   // own scale is the size, in the survey's wording.
@@ -84,16 +87,18 @@ export function CarriedRoomFactsSection({
   answers,
   decision,
   showContradictions = false,
+  tabIndex,
 }: {
   answers: Record<string, unknown>;
   decision: RoomDecision;
   showContradictions?: boolean;
+  tabIndex?: number;
 }) {
   const facts = carriedRoomFactLabels(answers, decision);
   const contradictions = showContradictions ? decision.contradictions ?? [] : [];
 
   return (
-    <section className="wm-room-wizard-fields" aria-label="Carried from the room decision">
+    <section className="wm-carried-room-facts" aria-label="Carried from the room decision" tabIndex={tabIndex}>
       <p className="wm-ui-kicker">Carried from the room decision</p>
       <dl>
         {facts.map((fact) => (
@@ -122,10 +127,12 @@ export function CarriedRoomFactsSection({
 export function CarriedRoomFacts({
   answers,
   decision,
+  tabIndex,
 }: {
   answers: Record<string, unknown>;
   decision?: RoomDecision | null;
+  tabIndex?: number;
 }) {
   if (!decision) return null;
-  return <CarriedRoomFactsSection answers={answers} decision={decision} showContradictions />;
+  return <CarriedRoomFactsSection answers={answers} decision={decision} showContradictions tabIndex={tabIndex} />;
 }

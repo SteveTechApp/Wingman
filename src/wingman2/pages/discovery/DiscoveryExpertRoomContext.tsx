@@ -1,4 +1,5 @@
 import { DISCOVERY_MARKETS, getDiscoveryMarket } from "./discoveryMarketContext";
+import { getFullDiscoveryOptions } from "./discoveryQuestions";
 import type { DiscoveryAnswers } from "./discoveryTypes";
 
 type Props = {
@@ -6,13 +7,16 @@ type Props = {
   onMarketChange: (value: string) => void;
   onEnvironmentChange: (value: string) => void;
   onRoomDescriptionChange: (value: string) => void;
+  onRoomPurposeChange: (value: string) => void;
   onRoomUseChange: (value: string) => void;
+  purposeOptions?: ReadonlyArray<{ value: string; label: string }>;
   customerWording?: string;
   onCustomerWordingChange: (value: string) => void;
 };
 
 export function DiscoveryExpertRoomContext({
-  answers, onMarketChange, onEnvironmentChange, onRoomDescriptionChange, onRoomUseChange,
+  answers, onMarketChange, onEnvironmentChange, onRoomDescriptionChange, onRoomPurposeChange, onRoomUseChange,
+  purposeOptions = getFullDiscoveryOptions("opportunity"),
   customerWording, onCustomerWordingChange,
 }: Props) {
   const marketId = String(answers.market ?? "");
@@ -35,6 +39,13 @@ export function DiscoveryExpertRoomContext({
           <option value="custom-room">Custom room</option>
           {environmentId && environmentId !== "custom-room" && !market?.environments.some(space => space.id === environmentId) &&
             <option value={environmentId}>{String(answers["environment-detail"] || environmentId)}</option>}
+        </select>
+      </label>
+      <label>Room purpose
+        <select id="expert-room-purpose" value={String(answers.opportunity ?? "")}
+          onChange={event => onRoomPurposeChange(event.target.value)}>
+          <option value="" disabled>Choose room purpose</option>
+          {purposeOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </label>
       <label>Room or space description

@@ -81,7 +81,7 @@ test.describe("Discovery to Proposal workflow", () => {
     await page.waitForLoadState("networkidle");
   });
 
-  test("completes discovery, selects products, and navigates to proposal", async ({ page }) => {
+  test("keeps the incomplete meeting room draft blocked after Discovery handoff", async ({ page }) => {
     await completeDiscovery(page);
     await expect(page.locator('[data-wingman-page-key="recommendations"]')).toBeVisible({ timeout: 15_000 });
 
@@ -91,8 +91,10 @@ test.describe("Discovery to Proposal workflow", () => {
     await buildProposal.click();
 
     await expect(page).toHaveURL(/\/wingman\/proposal/, { timeout: 15_000 });
-    const proposalText = await page.locator("body").innerText();
-    expect(proposalText).toMatch(/Proposal|response|export/i);
+    await page.getByRole("button", { name: "Review open checks", exact: true }).click();
+    for (const name of ["Export formatted DOCX", "Export HTML", "Export BOM CSV"]) {
+      await expect(page.getByRole("button", { name, exact: true })).toBeDisabled();
+    }
   });
 
   test("discovery page shows progress indicator", async ({ page }) => {

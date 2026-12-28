@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+const readDiscoveryEntry = () => readFileSync(join(process.cwd(), "src/wingman2/pages/useDiscoveryEntry.ts"), "utf8");
 const readDiscoveryPage = () =>
   readFileSync(join(process.cwd(), "src/wingman2/pages/DiscoveryPage.tsx"), "utf8");
 
@@ -26,8 +27,9 @@ describe("existing Discovery resume warning", () => {
 
     // The active project's capture must beat a draft that names no project, so
     // the page cannot read the snapshot straight into the draft.
-    expect(source).toContain("discoveryEntryDraft({");
-    expect(source).not.toMatch(/const snapshot = readLatestDiscoverySnapshot\(\),[\s\S]{0,120}if \(!id\) return snapshot/);
+    expect(source).toContain("useDiscoveryEntry(roomBuilder, templateHandoff)");
+    expect(readDiscoveryEntry()).toContain("discoveryEntryDraft({");
+    expect(readDiscoveryEntry()).not.toMatch(/const snapshot = readLatestDiscoverySnapshot\(\),[\s\S]{0,120}if \(!id\) return snapshot/);
   });
 
   it("auto-starts the guided interview from the dashboard resume link", () => {
@@ -36,8 +38,8 @@ describe("existing Discovery resume warning", () => {
     // The dashboard/project-card resume links land on `?resume=project&interview=1`;
     // the page must open straight into the interview and treat the visit as intentional
     // (no existing-discovery warning), so the interview resumes at the first open question.
-    expect(source).toContain('const interviewRequested = searchParams.get("interview") === "1";');
-    expect(source).toContain("const hasIntentionalDiscoveryEntry = interviewRequested || hasDiscoveryEntryIntent;");
+    expect(readDiscoveryEntry()).toContain('const interviewRequested = searchParams.get("interview") === "1";');
+    expect(readDiscoveryEntry()).toContain("const hasIntentionalDiscoveryEntry = interviewRequested || hasDiscoveryEntryIntent;");
     expect(source).toContain("() => interviewRequested,");
   });
 });
@@ -51,8 +53,11 @@ describe("voice interview entry", () => {
     // carries the progress the rep would resume.
     expect(source.match(/<DiscoveryGuidedInterviewEntry/g)).toHaveLength(1);
     expect(source).not.toMatch(/>\s*Voice interview\s*</);
-    expect(source).toContain("total={modeQuestions.length}");
-    expect(source).toContain("openCount={modeQuestions.filter((question) => confirmedSteps[question.id] !== true).length}");
+    expect(source).toContain("resolveCapturePresentationQuestions(modeQuestions, answers)");
+    expect(source).toContain("resolveCapturePresentationQuestions(modeQuestions, answers, { showInferredScale: true })");
+    expect(source).toContain("total={guidedCaptureQuestions.length}");
+    expect(source).toContain("reviewing={guidedCaptureQuestions.length > 0 && guidedCaptureAnsweredCount >= guidedCaptureQuestions.length}");
+    expect(source).toContain("openCount={guidedReviewQuestions.filter((question) => confirmedSteps[question.id] !== true).length}");
   });
 
   it("starts the open-row walk when the rep takes the re-verify card", () => {

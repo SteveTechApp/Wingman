@@ -4,12 +4,14 @@ import { buildSystemDesign } from "../../lib/discoverySystemDesign";
 import { generateProjectTopologyFromDiscovery, normaliseProjectTopology } from "../../lib/projectTopology";
 import { discoveryAnswerChanges } from "./DiscoveryAnswerReview";
 import { wmDiscoveryFilterUnifiedCommsQuestions } from "./discoveryAnswerUtils";
-import { getVisibleDiscoveryQuestions, orderFocusedDiscoveryQuestions } from "./discoveryQuestions";
+import { orderFocusedDiscoveryQuestions } from "./discoveryQuestions";
+import { plainDiscoveryOption, plainDiscoveryQuestion } from "./discoveryPlainLanguage";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { refreshRoomLayout, updateOperationalAnswer } from "./operationalDiscovery";
 import type { DiscoveryAnswers } from "./discoveryTypes";
 
 function interview(answers: DiscoveryAnswers) {
-  const questions = getVisibleDiscoveryQuestions(String(answers.opportunity), answers);
+  const questions = resolveDiscovery(answers, { application: String(answers.opportunity) }).questions;
   return orderFocusedDiscoveryQuestions(wmDiscoveryFilterUnifiedCommsQuestions(questions, answers));
 }
 
@@ -61,6 +63,19 @@ describe("bespoke room discovery", () => {
     expect(questions.find(step => step.id === "network-path")?.options.some(option => option.value === "no-network-distribution")).toBe(true);
     const previous = interview({ ...answers, scale: "single-large-room" }).find(step => step.id === "scale")!;
     expect(previous.options.find(option => option.value === "single-large-room")?.label).toBe("One viewing area");
+    expect(scope.plainOptions).toBe(true);
+    const multi = scope.options.find(option => option.value === "multi-room")!;
+    expect(multi).toMatchObject({ label: "Several viewing areas", help: "For example, bar, dining and terrace areas." });
+    expect(Object.keys(multi).sort()).toEqual(["help", "label", "value"]);
+    expect(plainDiscoveryOption(scope, multi).label).toBe("Several viewing areas");
+    expect(plainDiscoveryOption(scope, scope.options.find(option => option.value === "single-venue-area")!).label).toBe("One viewing area");
+    expect(plainDiscoveryOption(scope, scope.options.find(option => option.value === "unknown-scale")!).label).toBe("Coverage to confirm");
+    expect(plainDiscoveryQuestion(scope).options.find(option => option.value === "multi-room")?.label).toBe("Several viewing areas");
+    expect(plainDiscoveryOption({ id: "scale" }, { value: "multi-room", label: "Multiple rooms / zones" }).label).toBe("Several rooms or areas");
+    const control = questions.find(step => step.id === "control")!;
+    expect(control.contextualCopy).toBe(true);
+    expect(plainDiscoveryOption(control, { value: "touch-panel", label: "Venue touch screen" }).label).toBe("Use a room touchscreen");
+    expect(plainDiscoveryOption({ id: "control" }, { value: "touch-panel", label: "Touch panel" }).label).toBe("Use a room touchscreen");
   });
 
   it("only offers display totals that cover the selected main and repeater screens", () => {

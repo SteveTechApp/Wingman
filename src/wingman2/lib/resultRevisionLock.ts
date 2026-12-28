@@ -8,6 +8,7 @@
  * after a product correction and in tests.
  */
 import { PRODUCT_DATA_MANIFEST, productDataManifestHash } from "./productDataRevision";
+import { normaliseProjectTopology } from "./projectTopology";
 import { sha256Hex } from "./sha256";
 import type { StoredProject } from "../data/projectStore";
 
@@ -74,11 +75,11 @@ function projectInputsRevision(
     .map((item) => ({
       sku: item.sku,
       quantity: item.quantity ?? 1,
-      title: item.title,
-      category: item.category,
-      family: item.family,
-      systemRole: item.systemRole,
-      status: item.status,
+      title: item.title ?? "",
+      category: item.category ?? "",
+      family: item.family ?? "",
+      systemRole: item.systemRole ?? "",
+      status: item.status ?? "alternative",
     }))
     .sort((a, b) => `${a.sku}|${a.systemRole ?? ""}`.localeCompare(`${b.sku}|${b.systemRole ?? ""}`));
   return `pi1-${sha256Hex(stable({ requirements, productSelections })).slice(0, 16)}`;
@@ -89,7 +90,8 @@ export function briefRevision(brief: StoredProject["discoveryBrief"] | null | un
   if (!brief) return "brief:none";
   const payload = {
     roomModel: brief.roomModel ?? null,
-    topology: brief.topology ?? null,
+    // Match project persistence before comparing captured and reopened designs.
+    topology: brief.topology ? normaliseProjectTopology(brief.topology) : null,
     discoveryAnswers: brief.discoveryAnswers ?? null,
     discoveryNotes: brief.discoveryNotes ?? null,
     roomDecision: brief.roomDecision ?? null,

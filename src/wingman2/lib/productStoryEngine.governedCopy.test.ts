@@ -240,10 +240,11 @@ describe("governed-first pitch and call-card copy", () => {
       return /(\(family\)|family reference|range page|range reference|family page|not an orderable sku|shared family page|range placeholder)/i.test(text);
     });
 
-    expect(rangePages.map((p) => p.sku).sort()).toEqual(["SW-130-TX"]);
+    expect(rangePages.map((p) => p.sku).sort()).toEqual(["CAB-UAOC-15", "SW-130-TX"]);
 
     for (const product of rangePages) {
-      expect(product.lifecycleStatus).toBe("review");
+      expect(product.lifecycleStatus).toBe("do-not-spec");
+      expect(product.doNotSpec).toBe(true);
       expect(product.commercialRole).toBe("review-required");
       expect((product.features ?? [])).toEqual([]);
       expect((product.connectors ?? [])).toEqual([]);

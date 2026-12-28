@@ -1,13 +1,14 @@
 import {
-  defaultCatalog,
   defaultCompatibilityRules,
   defaultVideoWallRules,
   defaultProductIntelligenceNotes,
 } from "./defaultData.mjs";
 import fs from "node:fs/promises";
 
-const canonicalStoreUrl = new URL("../../../../data/wingman-canonical-product-store.json", import.meta.url);
-const governedProfilesUrl = new URL("../../../../data/governance/wyrestorm-technical-profiles.json", import.meta.url);
+import {
+  WINGMAN_CANONICAL_PRODUCT_STORE_FILE as canonicalStoreUrl,
+  WYRESTORM_TECHNICAL_PROFILES_FILE as governedProfilesUrl,
+} from "../../catalog/files.mjs";
 let repositoryPromise;
 
 function text(value) {
@@ -75,7 +76,7 @@ export async function searchSkuCatalog({ query = "", solutionIntent = "", videoW
       .slice(0, 12)
       .map(({ product }) => publicProduct(product, profileBySku.get(skuKey(product.sku))));
   } catch {
-    return defaultCatalog;
+    return [];
   }
 }
 
@@ -89,7 +90,7 @@ export async function getProductDetails({ sku, deps = {} }) {
     const product = products.find((item) => skuKey(item.sku) === skuKey(sku));
     return product ? publicProduct(product, profileBySku.get(skuKey(product.sku))) : null;
   } catch {
-    return defaultCatalog.find((item) => item.sku === sku) || null;
+    return null;
   }
 }
 
@@ -136,6 +137,6 @@ export async function getProductIntelligenceSummary({ deps = {} }) {
       ...defaultProductIntelligenceNotes,
     ];
   } catch {
-    return defaultProductIntelligenceNotes;
+    return ["Catalogue unavailable. Do not make product-specific claims until the catalogue is restored."];
   }
 }

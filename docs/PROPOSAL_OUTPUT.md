@@ -1358,24 +1358,32 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
 
 ## Room route review
 
-Small meeting room and divisible boardroom proposals require verified routes before customer export.
-From the proposal’s open checks, **Review room routes** opens the saved room’s device and connection editor.
-Record the interfaces and cable segments, then open **Review room brief** to add the evidence references.
-Use **Save and return to proposal** to recheck the same project.
+Small meeting room and divisible boardroom proposals require verified routes before customer export. The room
+scope comes from the captured room decision (`huddle-byod` or `divisible-boardroom`) in every market and when
+no market is recorded; legacy template ids and `huddle`/`divisible` answers still apply. From the proposal’s
+open checks, **Review room routes** opens the saved room’s device and connection editor. Record the interfaces
+and cable segments, then open **Review room brief** to add the evidence references. Use **Save and return to
+proposal** to recheck the same project.
 
 For a small meeting room or divisible boardroom template, including a custom copy, **Open room builder** opens
 the same route review from the template handoff topology with no project. The handoff enters
 `/wingman/discovery?routeReview=1` without a `projectId`, opens the equipment stage first and does not show
-the existing Discovery warning. The template review does not write the shared project store, Discovery
+the existing Discovery warning. A page reload reopens the template route-review room builder at its saved
+stage and open **Change room size** row with the template handoff; a project route-review reload does the
+same for that project. The template review does not write the shared project store, Discovery
 snapshot or Discovery topology. When a saved review exists, current template equipment rows apply over it;
-routes for remaining equipment, evidence checks and added devices stay.
+routes for remaining equipment, evidence checks and added devices stay. Changing a template row’s product
+clears that device’s saved interfaces, status, signal role and ownership; excluding a row removes its routes
+and required paths.
 
 **Save and return to proposal** writes the room routes and technical-check evidence back to the template and
 returns to `/wingman/templates/<id>?stage=blockers` with the Proposal tab selected. The template export gate
-then reads the saved review.
+then reads the saved review. The review is saved in the workspace server store by template id and cached in
+localStorage, so another browser loads the same review. Deleting a custom template deletes its stored review.
 
 For a divisible boardroom, record the required presentation paths in both partition states. Specify which
 matrix inputs can reach each output in each state, which source can feed both halves when combined, and
 which cross-partition paths must stay isolated when divided. Conferencing adds USB routes to the active
 call host in combined mode and to each half’s host in independent mode. Each partition state has its own
-evidence reference. Changing routes, equipment, locations or the required paths reopens the affected checks.
+evidence reference. Changing routes, equipment, locations or the required paths reopens the affected checks;
+a reopened check keeps its previous evidence reference visible so the rep can confirm or replace it.

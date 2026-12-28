@@ -33,7 +33,6 @@ describe("buildDiscoveryConversation confidence", () => {
       questions,
       { opportunity: "meeting-room", scale: "single-large-room" },
       {},
-      "Meeting room / boardroom",
       { opportunity: true },
       { opportunity: "high", scale: "low" },
     );
@@ -49,7 +48,6 @@ describe("buildDiscoveryConversation confidence", () => {
       questions,
       { opportunity: "meeting-room" },
       {},
-      "Meeting room / boardroom",
     );
 
     expect(rows[0].confidence).toBeUndefined();
@@ -60,7 +58,6 @@ describe("buildDiscoveryConversation confidence", () => {
       questions,
       { opportunity: "meeting-room", scale: "single-large-room" },
       {},
-      "Meeting room / boardroom",
       {},
       { opportunity: "high", scale: "low" },
       { opportunity: 12, scale: 1 },
@@ -76,7 +73,6 @@ describe("buildDiscoveryConversation confidence", () => {
       questions,
       { opportunity: "meeting-room" },
       {},
-      "Meeting room / boardroom",
       {},
       { opportunity: "high" },
     );

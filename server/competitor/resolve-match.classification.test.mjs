@@ -241,8 +241,8 @@ describe("decision ledger approved fallback", () => {
 
   it("returns the approved ledger target as best_match for a stored approved row", async () => {
     const result = await resolveCompetitorMatch({
-      manufacturer: "AMX",
-      model: "DXL-TX-4K60",
+      manufacturer: "Crestron",
+      model: "HD-TX-4KZ-211-2G",
     });
 
     expect(result.ok).toBe(true);

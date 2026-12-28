@@ -27,7 +27,7 @@ describe("role resolution prefers the governed taxonomy", () => {
   });
 
   it("treats an audio capability on a video product as a capability, not a role", () => {
-    // MXV-0808-H2A-MK2: a matrix with audio de-embed. The taxonomy already
+    // MX-0808-H2A-MK2: a matrix with audio de-embed. The taxonomy already
     // separates the role token ("matrix") from the capability ("audio-deembed").
     const result = resolveRoleFromClassification(
       facts({
@@ -154,7 +154,7 @@ describe("against the real catalogue", () => {
     };
 
     expect(roleOf("EX-100-H2-EARC")).toBe("extension");
-    expect(roleOf("MXV-0808-H2A-MK2")).toBe("matrix");
+    expect(roleOf("MX-0808-H2A-MK2")).toBe("matrix");
     expect(roleOf("CAM-420-PTZ")).toBe("camera");
     expect(roleOf("NHD-500-DNT-TX")).toBe("avoip");
     expect(roleOf("NHD-610-TX")).toBe("avoip");

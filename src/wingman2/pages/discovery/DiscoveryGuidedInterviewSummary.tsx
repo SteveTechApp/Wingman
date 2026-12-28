@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCheck, ListChecks, Sparkles } from "lucide-react";
 import { CarriedRoomFacts } from "../../components/CarriedRoomFacts";
 import { DiscoveryStrandedDefaultsNotice, type DiscoveryApplicationDrift } from "./DiscoveryStrandedDefaultsNotice";
-import { hasFocusedAnswer } from "./DiscoveryInputQuestion";
+import { hasGuidedAnswer } from "./DiscoveryInputQuestion";
 import { getOptionLabel, type StrandedQuickStartDefault } from "./discoveryAnswerUtils";
 import { translateInterviewQuestion, type InterviewLangId } from "./discoveryGuidedInterviewI18n";
 import type { DiscoveryAnswers, DiscoveryNotes, DiscoveryQuestion } from "./discoveryTypes";
@@ -9,6 +9,8 @@ import type { RoomDecision } from "../../lib/roomBrief";
 import type { DiscoveryRoomGuide } from "./discoveryRoomGuide";
 import { answerReviewFallbackProps } from "./useAnswerReviewFocus";
 import { plainDiscoveryQuestion, plainQuestionShortLabel } from "./discoveryPlainLanguage";
+import { buildDiscoveryReviewModel, type DiscoveryReviewModel } from "./discoveryReviewModel";
+import { DiscoveryReviewValidation, type OpenReviewQuestion } from "./DiscoveryReviewValidation";
 
 type ConfirmedUpdater = (value: Record<string, boolean> | ((previous: Record<string, boolean>) => Record<string, boolean>)) => void;
 
@@ -16,7 +18,6 @@ export function SummaryPanel({
   questions,
   answers,
   notes,
-  application,
   unansweredCount,
   confirmed = {},
   onConfirmedChange,
@@ -37,14 +38,19 @@ export function SummaryPanel({
   speechLang = "en-GB",
   roomDecision,
   roomGuide,
+  reviewModel,
+  onOpenReviewQuestion,
 }: {
   /** The room the captured answers decide, read back so the review shows it. */
   roomDecision?: RoomDecision;
   roomGuide?: DiscoveryRoomGuide;
+  /** Shared review model built once by the page for every Discovery view. */
+  reviewModel?: DiscoveryReviewModel;
+  /** Guided-internal jump to the owning question of a review item. */
+  onOpenReviewQuestion?: OpenReviewQuestion;
   questions: DiscoveryQuestion[];
   answers: DiscoveryAnswers;
   notes: DiscoveryNotes;
-  application: string;
   unansweredCount: number;
   confirmed?: Record<string, boolean>;
   onConfirmedChange?: ConfirmedUpdater;
@@ -76,11 +82,12 @@ export function SummaryPanel({
   // individually via its chip or the re-verify walk. Rows left unanswered stay
   // open — they are flagged for confirmation rather than assumed.
   const capturedIds = questions
-    .filter((question) => hasFocusedAnswer(answers, question.id))
+    .filter((question) => hasGuidedAnswer(answers, question.id))
     .map((question) => question.id);
   const unconfirmedCapturedCount = capturedIds.filter(
     (id) => confirmed[id] !== true,
   ).length;
+  const sharedReview = reviewModel ?? buildDiscoveryReviewModel({ questions, answers, notes, roomDecision });
 
   return (
     <section className="wm-guided-panel wm-guided-summary">
@@ -114,9 +121,11 @@ export function SummaryPanel({
         </p>
       )}
 
+      <DiscoveryReviewValidation model={sharedReview} onOpenQuestion={onOpenReviewQuestion} />
+
       <ul className="wm-guided-summary-list">
         {questions.map((question) => {
-          const hasAnswer = hasFocusedAnswer(answers, question.id);
+          const hasAnswer = hasGuidedAnswer(answers, question.id);
           const note = notes[question.id]?.trim() ?? "";
           const plainQuestion = plainDiscoveryQuestion(question, roomGuide);
           const localized = translateInterviewQuestion(plainQuestion, interviewLang);
@@ -158,7 +167,7 @@ export function SummaryPanel({
               </div>
               {hasAnswer && (
                 <p className="wm-guided-summary-row-answer">
-                  {getOptionLabel(plainQuestion, answers[question.id], application)}
+                  {getOptionLabel(plainQuestion, answers[question.id])}
                 </p>
               )}
               {note && <p className="wm-guided-summary-row-note">“{note}”</p>}

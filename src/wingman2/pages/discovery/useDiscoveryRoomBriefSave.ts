@@ -6,6 +6,7 @@ import {
 } from "../../features/projects";
 import { discoveryDrawingsUrl, roomRouteReviewProposalUrl } from "../../lib/discoveryResume";
 import { templateRouteReviewReturnUrl, writeTemplateRouteReviewTopology } from "../../lib/templateRouteReview";
+import { clearTemplateRouteReviewRoomBuilderSession } from "./discoveryTemplateDraft";
 
 type DiscoveryOwnership = { projectId?: string; projectName?: string } | null;
 
@@ -93,6 +94,7 @@ export function useDiscoveryRoomBriefSave({
   function saveRouteReviewToTemplate(templateId: string) {
     try {
       writeTemplateRouteReviewTopology(templateId, buildBrief().topology);
+      clearTemplateRouteReviewRoomBuilderSession();
       navigate(templateRouteReviewReturnUrl(templateId));
     } catch {
       setSavedMessage("Discovery could not be saved. Retry before returning to the proposal.");

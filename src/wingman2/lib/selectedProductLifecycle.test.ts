@@ -2,10 +2,19 @@ import { describe, expect, it } from "vitest";
 import { retiredSelectedProduct } from "./selectedProductLifecycle";
 
 describe("retiredSelectedProduct", () => {
+  it("keeps discontinued 8x8 revisions separate without an approved successor", () => {
+    for (const sku of ["MXV-0808-H2A-V2", "MXV-0808-H2A-V3"]) {
+      const retired = retiredSelectedProduct(sku);
+      expect(retired?.lifecycle.status).toBe("discontinued");
+      expect(retired?.successor).toBeUndefined();
+    }
+    expect(retiredSelectedProduct("MX-0808-H2A-MK2")).toBeNull();
+  });
+
   it("returns the lifecycle successor for a superseded SKU", () => {
-    const retired = retiredSelectedProduct("MXV-0808-H2A-V2");
-    expect(retired?.lifecycle.supersededBy).toBe("MXV-0808-H2A-MK2");
-    expect(retired?.successor?.sku).toBe("MXV-0808-H2A-MK2");
+    const retired = retiredSelectedProduct("NHD-500-IW-TX");
+    expect(retired?.lifecycle.supersededBy).toBe("NHD-500-IW-TX-V2");
+    expect(retired?.successor?.sku).toBe("NHD-500-IW-TX-V2");
     expect(retired?.successor?.lifecycle.recommendable).toBe(true);
   });
 
@@ -20,7 +29,7 @@ describe("retiredSelectedProduct", () => {
   });
 
   it("returns null for a current product or a blank SKU", () => {
-    expect(retiredSelectedProduct("MXV-0808-H2A-MK2")).toBeNull();
+    expect(retiredSelectedProduct("NHD-500-IW-TX-V2")).toBeNull();
     expect(retiredSelectedProduct("  ")).toBeNull();
   });
 });

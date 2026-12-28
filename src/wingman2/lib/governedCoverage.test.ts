@@ -4,14 +4,9 @@ import { governedCoverageSummary } from "./governedCoverage";
 describe("governed coverage summary", () => {
   it("reports full governed coverage with human-verified separated from machine-transcribed", () => {
     const summary = governedCoverageSummary();
-    // The governed profile set (206 today: the governance audit merged the
-    // NHD-500-TX-V2 / NHD-500-RX v2 / SYN-TOUCH10 v3 variant rows into their
-    // canonical profiles). Confirmation pass 3 (2026-09-30, batches R1-R5)
-    // human-verified every profile; zero remain machine-transcribed.
-    expect(summary.total).toBe(206);
-    expect(summary.verified).toBe(206);
-    // No profile is left on a machine tier and none remain review-required:
-    // pass 3 cleared the whole backlog the aging gate tracked.
+    // Keep full confirmation mandatory as new profiles enter the catalogue.
+    expect(summary.total).toBeGreaterThanOrEqual(206);
+    expect(summary.verified).toBe(summary.total);
     expect(summary.verifiedWithWarning).toBe(0);
     expect(summary.reviewRequired).toBe(0);
     expect(summary.verifiedPct).toBe(100);

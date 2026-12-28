@@ -4,7 +4,7 @@ import { buildSystemDesign } from "./discoverySystemDesign";
 import { normaliseProjectTopology } from "./projectTopology";
 import { compileDiscoveryBrief } from "../pages/discovery/discoveryBriefBuilder";
 import { buildSalesReadinessPackage } from "./salesReadiness";
-import { getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { resolveDiscovery } from "../pages/discovery/discoveryQuestionResolver";
 import { BASIC_MODE_REQUIRED_IDS } from "../pages/discovery/discoveryProgressiveDisclosure";
 import { compileProjectApplicationProposal } from "./proposalCompiler";
 
@@ -12,20 +12,20 @@ describe("Discovery audio design direction", () => {
   it("keeps silent signage free of room audio scope and hides its follow-up questions", () => {
     const answers = { audio: "no-room-audio", "uc-purpose": "no-uc" };
     expect(deriveDiscoveryAudioDesign(answers)).toBeUndefined();
-    expect(getVisibleDiscoveryQuestions("hospitality", answers).some((q) => q.id === "audio-zones")).toBe(false);
+    expect(resolveDiscovery(answers, { application: "hospitality" }).questions.some((q) => q.id === "audio-zones")).toBe(false);
     const uc = { ...answers, "uc-purpose": "video-conferencing" };
-    expect(getVisibleDiscoveryQuestions("meeting-room", uc).some((q) => q.id === "room-acoustics")).toBe(true);
+    expect(resolveDiscovery(uc, { application: "meeting-room" }).questions.some((q) => q.id === "room-acoustics")).toBe(true);
     expect(BASIC_MODE_REQUIRED_IDS).toEqual(expect.arrayContaining(["audio", "audio-zones", "audio-programme", "room-acoustics"]));
   });
   it("asks for the programme-audio route only where audio is in scope", () => {
-    const inScope = getVisibleDiscoveryQuestions("hospitality", { audio: "room-audio" });
+    const inScope = resolveDiscovery({ audio: "room-audio" }, { application: "hospitality" }).questions;
     expect(inScope.some((question) => question.id === "audio-route")).toBe(true);
     // The route sits directly after the audio question, before zones are asked.
     const ids = inScope.map((question) => question.id);
     expect(ids.indexOf("audio-route")).toBe(ids.indexOf("audio") + 1);
     expect(BASIC_MODE_REQUIRED_IDS).toContain("audio-route");
 
-    const silent = getVisibleDiscoveryQuestions("hospitality", { audio: "no-room-audio", "uc-purpose": "no-uc" });
+    const silent = resolveDiscovery({ audio: "no-room-audio", "uc-purpose": "no-uc" }, { application: "hospitality" }).questions;
     expect(silent.some((question) => question.id === "audio-route")).toBe(false);
   });
   it("records where programme audio is extracted and where it must arrive", () => {
@@ -41,7 +41,7 @@ describe("Discovery audio design direction", () => {
 
     // The brief carries the sentence, and the room-audio slot quotes it as the
     // feed it is being asked to play.
-    const visible = getVisibleDiscoveryQuestions("meeting-room", answers);
+    const visible = resolveDiscovery(answers, { application: "meeting-room" }).questions;
     const brief = compileDiscoveryBrief({
       answers, notes: {}, topology: normaliseProjectTopology({}), discoveryQuestions: visible, modeQuestions: visible,
       basicQuestionIds: new Set(BASIC_MODE_REQUIRED_IDS), progressiveMode: "expert", selectedApplication: "meeting-room",

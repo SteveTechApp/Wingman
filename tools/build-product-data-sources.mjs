@@ -356,6 +356,11 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
         })(),
       };
       const product = projectGovernedFacts(baseProduct, governedProfile);
+      if (/^verified(?:-with-warning)?$/i.test(governedProfile?.status ?? "")) {
+        const profile = product.technicalProfile ??= {};
+        profile.io = { ...profile.io, ports: governedProfile.ports ?? [] };
+        profile.governedSpecification = governedProfile;
+      }
       const confidence = confidenceFor(product, lifecycleStatus, doNotSpec);
       const officialSourcePass = Boolean(sourceUrl(product, sourceRow));
       const technicalProfilePass = Boolean(product.technicalProfile && featureCount(product));

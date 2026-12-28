@@ -1,7 +1,8 @@
+import { networkDrawings, networkSections } from "./networkProposal";
 import { proposalDiagramSvg } from "./proposalDiagram";
 import { loadProductMediaIndex, type ProductMediaIndex } from "../data/productMedia";
 import { proposalProductCards, proposalSolutionStory } from "./proposalSalesContent";
-import { roomBriefHtml } from "./proposalRoomBrief";
+import { customerSections, proposalFileSuffix, proposalIssueStatus, proposalRoomBrief, roomBriefHtml } from "./proposalRoomBrief";
 import type { StoredProjectProposal, StoredProductSelection, StoredVideowallSummary } from "../data/projectStore";
 import { downloadBlob } from "./downloadBlob";
 import { powerBudgetSummary, type PowerBudgetSummary } from "./powerBudget";
@@ -111,7 +112,12 @@ function buildSchematicSectionHtml(proposal: StoredProjectProposal, bomRows: Bom
     const bomRowsForSchematic = (bomRows.length ? bomRows : proposal.bomRows ?? []).map((r) => ({ sku: r.sku, description: r.description, role: r.role, qty: r.qty }));
     const brief = proposalSchematicBrief(proposal.title || "System schematic", products, bomRowsForSchematic, proposal.displayPlan);
     const schematicModel = buildWingmanSchematic(brief);
-    nativeDiagram = proposalDiagramSvg(schematicModel) + `<p>Concept drawing: confirm physical connections and site interfaces before installation.</p><ul>${schematicModel.assumptions.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}${schematicModel.warnings.map((item) => `<li>${escapeHtml(item.title)}: ${escapeHtml(item.message)}</li>`).join("")}</ul>`;
+    const checks = new Map<string, number>();
+    for (const warning of schematicModel.warnings) {
+      const message = `${warning.title}: ${warning.message}`;
+      checks.set(message, (checks.get(message) ?? 0) + 1);
+    }
+    nativeDiagram = proposalDiagramSvg(schematicModel) + `<p>Concept drawing: confirm physical connections and site interfaces before installation.</p><ul>${schematicModel.assumptions.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}${Array.from(checks, ([message, count]) => `<li>${count > 1 ? `${count} instances — ` : ""}${escapeHtml(message)}</li>`).join("")}</ul>`;
     const nativeCableRows = buildNativeCableSchedule(schematicModel);
     if (nativeCableRows.length > 0) {
       const statusColor: Record<string, string> = {
@@ -147,7 +153,7 @@ function buildSchematicSectionHtml(proposal: StoredProjectProposal, bomRows: Bom
   return `
     ${nativeDiagram || `<div style="display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:8px;">${nodesHtml}</div>`}
     <p style="margin-top:14px;font-size:12px;color:#475569;">This diagram shows the signal path we expect, from source to screen, so you and the installer are looking at the same picture. The cable schedule below gives the cable type, connectors, maximum length and what still needs checking for each connection.</p>
-    <table>
+    <table class="signal-cables">
       <thead><tr><th>Cable run</th><th>Transport</th><th>Max length</th><th>Connectors</th><th>Status</th><th>Validation reminder</th></tr></thead>
       <tbody>${cableRowsHtml}</tbody>
     </table>`;
@@ -191,7 +197,7 @@ function buildBenefitsHtml(proposal: StoredProjectProposal, bomRows: BomRow[]) {
   }
 
   if (architecture.hasByOthers) {
-    items.push("Placeholder rows in the equipment schedule flag exactly which supporting equipment (displays, audio, control, network, rack) still needs to be confirmed, so nothing outside WyreStorm's scope is silently assumed to be included.");
+    items.push("Items marked as supplied by others need an agreed supplier and installation owner before ordering.");
   }
 
   items.push("We will tie these benefits to your own business measures before this proposal is issued.");
@@ -453,8 +459,14 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     .flatMap(item => customerCopyLines(item, ""));
   const governedDependencies = proposal.governedDependencies ?? [];
 
-  const currentDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const proposalRef = `WYR-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const { survey, facts } = proposalRoomBrief(proposal, bomRows);
+  const control = proposal.documentControl;
+  const short = control?.part === "customer";
+  const appendix = control?.part === "engineering";
+  const status = proposalIssueStatus(proposal);
+  const state = status === "Approved design" ? status : "Draft Proposal";
+  const currentDate = control?.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const proposalRef = control?.reference || `WYR-${Date.now().toString(36).toUpperCase().slice(-6)}`;
   // Which product data and which build produced this document. Printed in the
   // control block rather than only an attachment, because the reader who needs it
   // is holding a sheet of paper.
@@ -466,14 +478,14 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     runningHeader.length > 90 ? `${runningHeader.slice(0, 89).trimEnd()}…` : runningHeader,
   );
   const referenceLineCss = proposalCssString(`Proposal Reference: ${proposalRef}`);
-  const draftLineCss = proposalCssString(`Draft Proposal · ${currentDate}`);
+  const draftLineCss = proposalCssString(`${state} · ${currentDate}`);
 
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${escapeHtml(proposal.title)} | WyreStorm Proposal</title>
+  <title>${escapeHtml(proposal.title)} | ${escapeHtml(control?.label || "WyreStorm Proposal")}</title>
   <style>
     :root {
       --wyrestorm-primary: #0ea5e9;
@@ -677,6 +689,11 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     }
     .wm-proposal-cover { min-height: 230mm; }
     .wm-document-control { margin-top: 32px; }
+    .wm-document-control dl { display: grid; grid-template-columns: 28% 72%; }
+    .wm-document-control dt, .wm-document-control dd { margin: 0; padding: 8px; border-bottom: 1px solid #cbd5e1; overflow-wrap: anywhere; }
+    .wm-document-control dt { font-weight: 600; background: #f1f5f9; }
+    li { margin-bottom: 4px; }
+    td, th { overflow-wrap: anywhere; }
     /* The wall elevation is inline SVG: its fill and stroke come from
        presentation attributes, so its part names carry no declarations of
        their own. Asking for exact colour keeps the drawing intact in the PDF. */
@@ -705,6 +722,11 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
       thead tr, thead th { break-after: avoid; page-break-after: avoid; }
       tbody tr:first-child { break-before: avoid; page-break-before: avoid; }
       tfoot { display: table-footer-group; }
+      .signal-cables { table-layout: fixed; font-size: 9pt; }
+      .signal-cables :is(td, th) { padding: 5px; }
+      .signal-cables th { font-size: 8pt; }
+      .signal-cables th:nth-child(3) { width: 11%; }
+      .signal-cables th:last-child { width: 24%; }
       tr, td, th { break-inside: avoid; page-break-inside: avoid; }
       figure, .visual-card, .notice, .wm-disclaimer, .wm-proposal-footer { break-inside: avoid; page-break-inside: avoid; }
       a { color: inherit; text-decoration: none; }
@@ -717,16 +739,17 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     <div class="wm-proposal-header">
       <div class="wm-brand-logo">${logoHtml}</div>
       <div class="wm-proposal-meta">
-        <strong>Proposal Reference: ${proposalRef}</strong>
-        <div>Date: ${currentDate}</div>
+        <strong>Proposal Reference: ${escapeHtml(proposalRef)}</strong>
+        <div>Date: ${escapeHtml(currentDate)}</div>
         ${preparedBy ? `<div>Prepared by: ${escapeHtml(preparedBy)}</div>` : ""}
-        <div>Document: Draft Proposal</div>
+        <div>Document: ${state}</div>
       </div>
     </div>
 
     <div class="wm-proposal-title-section">
       <h1>${escapeHtml(proposal.title)}</h1>
-      <div class="wm-proposal-subtitle">${escapeHtml(companyName)} | Technical Proposal</div>
+      <div class="wm-proposal-subtitle">${escapeHtml(companyName)} | ${escapeHtml(control?.label || "Technical Proposal")}</div>
+      ${control?.customer ? `<p>Prepared for ${escapeHtml(control.customer)}</p>` : ""}
     </div>
 
     ${contactLine ? `<p class="meta">${escapeHtml(contactLine)}</p>` : ""}
@@ -734,16 +757,19 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
       <h2>Document control</h2>
       <dl>
         <dt>Reference</dt><dd>${escapeHtml(proposalRef)}</dd>
-        <dt>Status</dt><dd>Draft system proposal — subject to design review and technical validation</dd>
+        <dt>Status</dt><dd>${status}</dd>
         <dt>Prepared by</dt><dd>${escapeHtml(preparedBy || companyName)}</dd>
         <dt>Issue date</dt><dd>${escapeHtml(currentDate)}</dd>
-        <dt>Revision</dt><dd>${escapeHtml(proposal.updatedAt)}</dd>
+        <dt>Revision</dt><dd>${escapeHtml(control?.revision || proposal.updatedAt)}</dd>
         <dt>Product data</dt><dd>${escapeHtml(productDataLine)}</dd>
       </dl>
     </section>
     </section>
 
-  <h2>Executive Summary</h2>
+  ${short ? customerSections(proposal, story, bomRows).map(section =>
+    `<h2>${escapeHtml(section.title)}</h2><p style="white-space:pre-line">${escapeHtml(section.text)}</p>`
+  ).join("") : `
+  ${appendix ? "" : `  <h2>Executive Summary</h2>
   <p>${escapeHtml(customerCopyText(proposal.summary, "The project summary is still being confirmed."))}</p>
   ${
     proposal.outputPurpose
@@ -757,13 +783,17 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
   <h3>What successful delivery looks like</h3>
   <ul>${story.acceptance.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
 
-  <h2>What You Asked For</h2>
-  <p>${escapeHtml(customerRequirement)}</p>  ${sections.has("discovery-conversation") ? buildDiscoveryConversationHtml(proposal) : ""}
+  ${control ? "<h2>Confirmed Requirement</h2>" : "<h2>What You Asked For</h2>"}
+  <p>${escapeHtml(customerRequirement)}</p>`}
+  ${proposal.designRevision?.areas?.length ? `<h2>Equipment by Location</h2><p>Physical equipment placements, including existing devices. Use the equipment schedule for supply quantities.</p><table><thead><tr><th>Building / location</th><th>Equipment</th></tr></thead><tbody>${proposal.designRevision.areas.map(area => `<tr><td>${escapeHtml(area.name)}</td><td>${escapeHtml(area.equipment.join("; "))}</td></tr>`).join("")}</tbody></table>` : ""}
+  ${appendix ? `<h2>Testing and Acceptance Criteria</h2><ul>${story.acceptance.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
+  ${appendix && facts.length ? `<h2>Room and design details</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join("")}</ul>` : ""}
+  ${sections.has("discovery-conversation") ? buildDiscoveryConversationHtml(proposal) : ""}
   ${buildUnresolvedDiscoveryHtml(proposal)}
 
   ${sections.has("design-trace") ? buildCanonicalDesignHtml(proposal) : ""}
 
-  <h2>Recommended Solution</h2>
+  ${appendix ? "" : `  ${control ? "<h2>Recommended Architecture</h2>" : "<h2>Recommended Solution</h2>"}
   ${
     leadingProductFamilyScore
       ? `<p><strong>Recommendation:</strong> <strong>${escapeHtml(leadingProductFamilyScore.family)}</strong> is the best fit for this requirement on the evidence gathered so far. Confidence: ${escapeHtml(String(leadingProductFamilyScore.score))} out of 100.</p><p>${escapeHtml(leadingProductFamilyScore.reasons[0] || "Chosen from the requirements captured so far.")}</p>${
@@ -773,7 +803,7 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
         }`
       : "<p>We have not chosen a product family yet, so treat this as a draft until the system design is agreed.</p>"
   }
-  <p><strong>Required WyreStorm products:</strong> ${requiredProductsLine}</p>
+  ${control ? "<h2>Required WyreStorm Products</h2><p>" : "<p><strong>Required WyreStorm products:</strong>"} ${requiredProductsLine}</p>
 
   <h2>Practical Operation</h2>
   <p>This is what the system will do for the people using the room, day to day.</p>
@@ -782,6 +812,7 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
   <h2>Commercial and Operational Benefits</h2>
   ${buildBenefitsHtml(proposal, bomRows)}
 
+`}
   ${
     !sections.has("technical-architecture")
       ? ""
@@ -791,6 +822,11 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     ? "The recorded cable runs below come from the room design. Where shown, the equipment diagram illustrates the proposed architecture."
     : "The diagram and cable schedule below show how the system connects together. Both are built from the equipment schedule further on."}</p>
   ${buildSchematicSectionHtml(proposal, bomRows)}
+  ${networkDrawings(proposal.designRevision?.network).map(image =>
+    `<img style="width:100%;break-inside:avoid" alt="${escapeHtml(image.title)}" src="${escapeHtml(image.url)}" />`).join("")}
+  ${networkSections(proposal.designRevision?.network).map(section =>
+    `<h3>${section.title}</h3><table><thead><tr>${section.columns.map(heading => `<th>${heading}</th>`).join("")}</tr></thead>
+    <tbody>${section.rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("")}
   ${
     visualBlocks.length
       ? `<h3>Supporting visuals</h3><div class="visual-grid">${visualBlocks.map((block) => {
@@ -889,20 +925,20 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
       : ""
   }
 
-  <h2>Options</h2>
+  ${control ? "<h2>Optional Enhancements</h2>" : "<h2>Options</h2>"}
   <ul>${
     optionalRows.length
       ? optionalRows.map((row) => `<li><strong>Option:</strong> ${escapeHtml(row.sku)} - ${escapeHtml(row.description)}</li>`).join("")
       : "<li>No optional enhancements are currently selected.</li>"
   }</ul>
 
-  <h2>Assumptions and Exclusions</h2>
+  ${control ? "<h2>Design Assumptions</h2>" : "<h2>Assumptions and Exclusions</h2>"}
   <h3>Assumptions</h3>
   <ul>${assumptions.map((assumption) => `<li><strong>Assumption:</strong> ${escapeHtml(assumption)}</li>`).join("")}</ul>
   <h3>Exclusions</h3>
   ${buildExclusionsHtml(bomRows)}
 
-  <h2>Risks and Dependencies</h2>
+  ${control ? "<h2>Risks / Needs Validation</h2>" : "<h2>Risks and Dependencies</h2>"}
   <h3>Risks and open questions</h3>
   <ul>${
     risksAndDependencies.length
@@ -919,14 +955,18 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
       : "<p>No dependencies have been identified yet.</p>"
   }
 
-  <h2>Implementation and Next Steps</h2>
+  ${control ? "<h2>Next Steps</h2>" : "<h2>Implementation and Next Steps</h2>"}
   <p>${escapeHtml(CUSTOMER_COPY.nextSteps)}</p>
 
-  <div class="notice ${hasCoreProducts ? 'notice-success' : ''}">${escapeHtml(readinessNotice)}</div>
+  <div class="notice ${hasCoreProducts ? 'notice-success' : ''}">${escapeHtml(state === "Approved design" ? status : readinessNotice)}</div>
   <div class="notice">${escapeHtml(CUSTOMER_COPY.competitorExclusion)}</div>
 
+  ${survey.length ? `<h2>Installation notes</h2>
+  <p>These planning records include estimates and unconfirmed equipment. Use the equipment schedule for quantities. Verify positions and cable lengths on site.</p>
+  <ul>${survey.map(line => `<li>${escapeHtml(line)}</li>`).join("")}</ul>` : ""}
   ${sections.has("technical-appendix") ? appendixHtml(bomRows) : ""}
 
+  `}
   <section class="wm-disclaimer" data-wingman-best-efforts-disclaimer="true">
     <h2>Important Notice & Best-Efforts Disclaimer</h2>
     <p>This system proposal has been prepared on a best-efforts basis using WyreStorm Wingman to support your design and planning process. The information contained herein is provided for planning purposes only and does not constitute an order confirmation or statement of capability.</p>
@@ -953,44 +993,7 @@ export function buildProposalHtml(proposal: StoredProjectProposal, rows: BomRow[
     </div>
   </div>
 
-  <section data-wingman-proposal-safety-sections="true">
-    <h2>Confirmed Requirement</h2>
-    <p>${escapeHtml(customerRequirement)}</p>
 
-    <h2>Design Assumptions</h2>
-    <ul>${assumptions.map((assumption) => `<li>${escapeHtml(assumption)}</li>`).join("")}</ul>
-
-    <h2>Recommended Architecture</h2>
-    ${
-      proposal.productFamilyScores?.[0]
-        ? `<p><strong>${escapeHtml(proposal.productFamilyScores[0].family)}</strong> is our recommended product family.</p><p>${escapeHtml(proposal.productFamilyScores[0].reasons?.[0] || "The design still needs technical checks before this proposal is issued.")}</p>`
-        : "<p>The system architecture is still under review.</p>"
-    }
-
-    <h2>Required WyreStorm Products</h2>
-    <ul>${
-      proposal.products?.length
-        ? proposal.products.map((product) => `<li><strong>${escapeHtml(product.sku)}</strong> - ${escapeHtml(product.title || product.family || product.category || "Selected WyreStorm product")}</li>`).join("")
-        : "<li>No required WyreStorm core products have been selected.</li>"
-    }</ul>
-
-    <h2>Optional Enhancements</h2>
-    <ul>${
-      bomRows.some((row) => row.type === "Optional")
-        ? bomRows.filter((row) => row.type === "Optional").map((row) => `<li><strong>${escapeHtml(row.sku)}</strong> - ${escapeHtml(row.description)}</li>`).join("")
-        : "<li>No optional enhancements are currently selected.</li>"
-    }</ul>
-
-    <h2>Risks / Needs Validation</h2>
-    <ul>${
-      risksAndDependencies.length
-        ? risksAndDependencies.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
-        : "<li>Final product specifications, availability and site dependencies are still under review.</li>"
-    }</ul>
-
-    <h2>Next Steps</h2>
-    <p>${escapeHtml(CUSTOMER_COPY.nextSteps)}</p>
-  </section>
 
   </div><!-- .wm-proposal-container -->
 ${proposalPrintPaginationHtml()}
@@ -1000,7 +1003,7 @@ ${proposalPrintPaginationHtml()}
 
 export async function exportProposalHtml(proposal: StoredProjectProposal, bomRows: BomRow[], products: StoredProductSelection[] = [], videoWall: StoredVideowallSummary | null = null, detail: DocumentDetail = HOUSE_DOCUMENT_BRAND.detail) {
   assertWallTransportExportable(wallTransportRequirements(wallRequirementsFromSummary(videoWall)));
-  downloadBlob(new Blob([buildProposalHtml(proposal, bomRows, products, await loadProductMediaIndex(), videoWall, detail)], { type: "text/html;charset=utf-8" }), `${fileBaseName(proposal.title)}.proposal.html`);
+  downloadBlob(new Blob([buildProposalHtml(proposal, bomRows, products, await loadProductMediaIndex(), videoWall, detail)], { type: "text/html;charset=utf-8" }), `${fileBaseName(proposal.title)}.${proposalFileSuffix(proposal)}.html`);
   trackDesignProjectExport(proposal.designRevision, "html");
 }
 

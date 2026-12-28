@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fullProductIndexRecords } from "../lib/testHelpers/fullProductIndexRecords";
 const index = { products: fullProductIndexRecords };
 import { loadProductIntelligenceSummary } from "../lib/productIntelligenceIndexCache";
-import { governedProfilesWithoutSkus } from "../lib/testHelpers/governedProfilesHarness";
+import { governedProfilesWithoutSkus, governedProfilesWithStatus } from "../lib/testHelpers/governedProfilesHarness";
 import { normaliseSkuKey } from "../lib/skuAliasResolver";
 import { ProductPitchPage } from "./ProductPitchPage";
 import { UiModeProvider } from "../data/uiMode";
@@ -35,7 +35,8 @@ vi.mock("../../../data/governance/wyrestorm-technical-profiles.json", async () =
   const actual = (await vi.importActual(
     "../../../data/governance/wyrestorm-technical-profiles.json",
   )) as { default: { profiles: Array<{ sku: string }> } };
-  return { default: governedProfilesWithoutSkus(actual.default, ["MX-0402-MST-V2", "HALO-30", "APO-COM-MIC"]) };
+  const fixture = governedProfilesWithoutSkus(actual.default, ["MX-0402-MST-V2", "HALO-30", "APO-COM-MIC"]);
+  return { default: governedProfilesWithStatus(fixture, ["M4300-XSM4324CS-24X"], "review-required") };
 });
 
 describe("product pitch governed-coverage render", () => {
@@ -56,8 +57,11 @@ describe("product pitch governed-coverage render", () => {
 
     fireEvent.click(await screen.findByRole("tab", { name: "Technical Overview" }));
 
-    const groups = document.querySelector("[data-spec-groups]");
-    expect(groups).not.toBeNull();
+    const groups = await waitFor(() => {
+      const panel = document.querySelector("[data-spec-groups]");
+      expect(panel).not.toBeNull();
+      return panel;
+    });
     expect(groups?.querySelectorAll("[data-spec-group]").length).toBeGreaterThan(10);
     expect(groups?.querySelectorAll("dd > ul > li").length).toBeGreaterThan(10);
     expect(groups?.querySelector("dd > span")).toBeNull();

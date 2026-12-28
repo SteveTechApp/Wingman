@@ -1,3 +1,4 @@
+import { projectWorkspaceIsRemote } from "../features/projects";
 import { useMemo, useState, useCallback, useEffect } from "react";
 import {
   ClipboardCheck,
@@ -131,8 +132,12 @@ export function SiteSurveyChecklist({ project, productSelections }: SiteSurveyCh
     setEdits(getProjectEdits(project.id));
   }, [project.id]);
 
-  // Start/stop real-time sync
+  const remote = projectWorkspaceIsRemote();
   useEffect(() => {
+    if (!remote) {
+      setSyncStatus({ state: "idle", message: "Saved locally", pendingChanges: 0, lastSyncedAt: null });
+      return;
+    }
     startSurveySync(project.id);
 
     const unsubscribe = onSyncStatusChange((status) => {
@@ -157,7 +162,7 @@ export function SiteSurveyChecklist({ project, productSelections }: SiteSurveyCh
       unsubscribe();
       window.removeEventListener("wingman:survey-sync-update", handleSyncUpdate);
     };
-  }, [project.id]);
+  }, [project.id, remote]);
 
   const refreshEdits = useCallback(() => {
     setEdits(getProjectEdits(project.id));

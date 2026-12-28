@@ -58,6 +58,7 @@ import { useWingmanProfile } from "../data/wingmanProfile";
 import { buildDesignAssuranceLedger, getProductAssurance } from "../lib/productAssurance";
 import { suggestComplementaryProducts } from "../lib/systemBundler";
 import { generateSuggestedKits, detectMissingAccessories } from "../lib/suggestedKit";
+import { NetworkArchitecture } from "../components/NetworkArchitecture";
 import { discoverySourceDisplayCounts, planAvoipSwitchesForProject } from "../lib/avoipSwitchSizing";
 import { collectCompetitorBrandLosses } from "../lib/feedbackInformedGuidance";
 import {
@@ -68,7 +69,7 @@ import {
   wmDiscoveryHasAnswer,
   type StrandedQuickStartDefault,
 } from "./discovery/discoveryAnswerUtils";
-import { getVisibleDiscoveryQuestions, isLegacyHiddenQuestion } from "./discovery/discoveryQuestions";
+import { resolveDiscovery } from "./discovery/discoveryQuestionResolver";
 import { evaluateDiscoveryDecisionIntegrity } from "../lib/discoveryDecisionIntegrity";
 import { readQuickStartSeedRecord } from "./discovery/useQuickStartConflictSignals";
 import { findQuickStartApplicationDrift } from "./discovery/discoveryQuickStart";
@@ -563,8 +564,7 @@ export function RecommendationsPage() {
   }, [brief, readActiveProjectDiscoverySnapshot]);
   const visibleDiscoveryQuestions = useMemo(() => {
     const application = text(discoveryAnswers.opportunity, text(brief?.roomModel?.application, "not-sure"));
-    return getVisibleDiscoveryQuestions(application, discoveryAnswers)
-      .filter(question => !isLegacyHiddenQuestion(question.id));
+    return resolveDiscovery(discoveryAnswers, { application }).questions;
   }, [discoveryAnswers, brief]);
   const { roomQuestions, verification } = groupRecommendationChecks(missingInformation, visibleDiscoveryQuestions, (id) => {
     if (id === "sources" && listedDiscoverySourceCount(discoveryAnswers) !== undefined) return true;
@@ -610,7 +610,7 @@ export function RecommendationsPage() {
     if (!draft) return [];
     const draftAnswers = (draft.state.answers as DiscoveryAnswers | undefined) ?? {};
     const appliedDefaults = (draft.state.appliedDefaults as Partial<DiscoveryAnswers> | undefined) ?? {};
-    return findStrandedQuickStartDefaults(getVisibleDiscoveryQuestions("not-sure", draftAnswers), draftAnswers, appliedDefaults);
+    return findStrandedQuickStartDefaults(resolveDiscovery(draftAnswers, { application: "not-sure" }).questions, draftAnswers, appliedDefaults);
   }, [brief, readActiveProjectDiscoverySnapshot]);
   const [strandedCleared, setStrandedCleared] = useState(false);
   const navigate = useNavigate();
@@ -655,7 +655,7 @@ export function RecommendationsPage() {
     if (!draft) return;
     const draftAnswers = { ...((draft.state.answers as DiscoveryAnswers | undefined) ?? {}) };
     const appliedDefaults = (draft.state.appliedDefaults as Partial<DiscoveryAnswers> | undefined) ?? {};
-    const untouched = findStrandedQuickStartDefaults(getVisibleDiscoveryQuestions("not-sure", draftAnswers), draftAnswers, appliedDefaults)
+    const untouched = findStrandedQuickStartDefaults(resolveDiscovery(draftAnswers, { application: "not-sure" }).questions, draftAnswers, appliedDefaults)
       .filter((item) => item.origin === "quick-start");
     if (!untouched.length) return;
 
@@ -675,7 +675,7 @@ export function RecommendationsPage() {
     });
 
     const application = text(nextAnswers.opportunity, "not-sure");
-    const questions = getVisibleDiscoveryQuestions(application, nextAnswers);
+    const questions = resolveDiscovery(nextAnswers, { application }).questions;
     const persistedSeed = readQuickStartSeedRecord(draft.state.quickStartSeed);
     const integrity = evaluateDiscoveryDecisionIntegrity(questions, nextAnswers, nextNotes, questions, nextAppliedDefaults, persistedSeed);
     // The saved room model carries derived text per question (displayBehaviour,
@@ -742,7 +742,7 @@ export function RecommendationsPage() {
       delete appliedDefaults[item.questionId];
     }
     const nextNotes = { ...((draft.state.notes as DiscoveryNotes | undefined) ?? {}) };
-    const questions = getVisibleDiscoveryQuestions(text(nextAnswers.opportunity, "not-sure"), nextAnswers);
+    const questions = resolveDiscovery(nextAnswers, { application: text(nextAnswers.opportunity, "not-sure") }).questions;
     const integrity = evaluateDiscoveryDecisionIntegrity(questions, nextAnswers, nextNotes, questions, appliedDefaults, seed);
     const removedQuestionIds = new Set(drift.items.map((item) => item.questionId));
     const nextRoomModel: Record<string, unknown> = {
@@ -1325,13 +1325,13 @@ export function RecommendationsPage() {
           </details>
           ) : null}
 
-          {/* AV-over-IP switch and PoE plan */}
+          {stage === "validate" && <NetworkArchitecture topology={activeProject?.discoveryBrief?.topology} products={activeProject?.productSelections} />}
           {stage === "validate" && switchPlan && (
             <section className="wm-ui-card rounded-2xl border p-5">
               <header className="mb-3">
                 <p className="wm-ui-kicker">AV-over-IP power and ports</p>
-                <h2 className="wm-ui-title text-xl font-black">Switch and PoE plan</h2>
-                <p className="wm-ui-copy text-sm">Wingman uses the project inputs to add up ports and PoE, then recommends switches and uplinks.</p>
+                <h2 className="wm-ui-title text-xl font-black">Minimum switch capacity</h2>
+                <p className="wm-ui-copy text-sm">These pooled totals exclude rack separation and core redundancy. Use the proposed network above for distributed equipment quantities.</p>
               </header>
               <p className="text-sm wm-ui-copy">{switchPlan.summary}</p>
               <p className="mt-2 text-sm wm-ui-copy">{switchPlan.uplinkGuidance}</p>

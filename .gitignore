@@ -72,6 +72,11 @@ Apply-*.ps1
 .wingman-work/
 .freebuff/
 .codex/
+# Share only the project's Codex worktree setup.
+!/.codex/
+/.codex/**
+!/.codex/environments/
+!/.codex/environments/environment.toml
 .codex-worktrees/
 
 # --- Runtime / generated data ---

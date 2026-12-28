@@ -4,9 +4,10 @@ import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { generateProjectTopologyFromDiscovery, type ProjectTopology } from "../../lib/projectTopology";
 import { derivedDiscoveryDisplayFeeds, minimumDiscoveryDisplayFeeds } from "../../lib/discoveryDisplayCount";
 import type { DiscoveryNotes } from "./discoveryTypes";
-import { getFullDiscoveryOptions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { getFullDiscoveryOptions, isLegacyHiddenQuestion } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { applyDiscoveryPurposeScale, keepExplicitDiscoveryAnswer } from "./discoveryMarketContext";
-import { wmDiscoveryAnswerToText, wmDiscoveryFilterUnifiedCommsQuestions, wmDiscoveryNormaliseAnswerList, wmDiscoveryToggleMultiSelectAnswer } from "./discoveryAnswerUtils";
+import { wmDiscoveryAnswerToText, wmDiscoveryNormaliseAnswerList, wmDiscoveryToggleMultiSelectAnswer } from "./discoveryAnswerUtils";
 
 const wording: Record<string, [string, string]> = {
   opportunity: ["What will people do in this space?", "Choose the closest everyday use. Your market and room type give Wingman the context."],
@@ -80,6 +81,7 @@ const optionWording: Record<string, string> = {
   "simple-auto": "Start automatically or with one button", "front-panel-remote": "Use a handheld remote or equipment buttons",
   "touch-panel": "Use a simple room touch screen", "software-app-control": "Use an app or browser",
   "third-party-control": "Use our preferred room control system",
+  "control-existing-av": "Keep control of the existing AV equipment",
   "corporate-av-vlan": "IT will provide connections on the organisation's network",
   "dedicated-av-lan": "The AV installer will provide a separate network",
   "no-network-distribution": "Everything stays within local cable routes",
@@ -228,11 +230,12 @@ export function reconcileOperationalAnswer(
   let visible;
   do {
     pruned = false;
-    const questions = wmDiscoveryFilterUnifiedCommsQuestions(getVisibleDiscoveryQuestions(wmDiscoveryAnswerToText(next.opportunity), next), next);
+    const questions = resolveDiscovery(next, { application: wmDiscoveryAnswerToText(next.opportunity) }).questions;
     visible = new Map(questions.map(question => [question.id, question.options]));
     for (const [key, answer] of Object.entries(next)) {
       const governedOptions = getFullDiscoveryOptions(key);
-      if (!governedOptions.length || (key === "displays" && readDiscoveryDisplayRoles(next).length)) continue;
+      if (!governedOptions.length || isLegacyHiddenQuestion(key)
+        || (key === "displays" && readDiscoveryDisplayRoles(next).length)) continue;
       const allowedOptions = visible.get(key);
       const selected = wmDiscoveryNormaliseAnswerList(answer);
       const remaining = selected.filter(value => allowedOptions?.some(option => option.value === value)

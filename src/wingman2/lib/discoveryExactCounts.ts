@@ -157,6 +157,16 @@ export function parseDiscoveryCount(value: unknown): number | null {
   return parseLooseCount(value)?.count ?? null;
 }
 
+/**
+ * A captured exact unit count, or null when it is not an integer in range.
+ * Shared with the topology and the brief compiler so both accept the same
+ * numbers instead of keeping two copies of the 1-256 rule.
+ */
+export function capturedExactCount(value: unknown, max = 256): number | null {
+  const count = Number(value);
+  return Number.isInteger(count) && count > 0 && count <= max ? count : null;
+}
+
 function missingCount(definition: CountDefinition, label = "Unknown"): DiscoveryCount {
   return {
     key: definition.key,

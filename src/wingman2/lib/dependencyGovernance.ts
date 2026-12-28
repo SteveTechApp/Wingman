@@ -61,7 +61,7 @@ type ExactDependencyRule = {
   satisfiedBySkus?: string[];
   productGroups?: string[][];
   requirementGroups?: string[][];
-  combinedGroups?: string[][];
+  multiviewSeries?: "100" | "500";
   excludedCombinedTerms?: string[];
   maxDistanceMetres?: number;
   minDistanceMetres?: number;
@@ -206,10 +206,7 @@ export const EXACT_DEPENDENCY_RULES: ExactDependencyRule[] = [
     type: "Required",
     status: "required",
     confidence: "High",
-    combinedGroups: [
-      ["networkhd 100", "nhd-120"],
-      ["multiview", "multi-view", "quad view", "monitoring wall"],
-    ],
+    multiviewSeries: "100",
     qtyBasis: "one",
     trigger: "NetworkHD 100 plus multiview requirement detected.",
     evidence: "NetworkHD 100 multiview output is governed to NHD-150-RX.",
@@ -225,10 +222,7 @@ export const EXACT_DEPENDENCY_RULES: ExactDependencyRule[] = [
     type: "Required",
     status: "required",
     confidence: "High",
-    combinedGroups: [
-      ["networkhd 500", "nhd-500"],
-      ["multiview", "multi-view", "quad view", "monitoring wall"],
-    ],
+    multiviewSeries: "500",
     qtyBasis: "one",
     trigger: "NetworkHD 500 plus multiview requirement detected.",
     evidence: "NetworkHD 500 multiview output is governed to NHD-0401-MV.",
@@ -567,7 +561,17 @@ function exactDependencyFromRule(
   if (ruleIsSatisfied(rule, selectedSkus)) return null;
   if (rule.productGroups?.length && !hasEveryGroup(productText, rule.productGroups)) return null;
   if (rule.requirementGroups?.length && !hasEveryGroup(requirementText, rule.requirementGroups)) return null;
-  if (rule.combinedGroups?.length && !hasEveryGroup(combinedText, rule.combinedGroups)) return null;
+  if (rule.multiviewSeries) {
+    const family = rule.multiviewSeries === "100" ? /^NHD-1\d\d-/i : /^NHD-5\d\d-/i;
+    if (!input.products.some(product => family.test(product.sku))) return null;
+    // Product descriptions and comparison cautions describe capabilities, not requested layouts.
+    const { displayBehaviour, displays, summary, projectTitle } = input.discovery;
+    const requested = [displayBehaviour, displays, summary, projectTitle, ...(input.ingest?.requirements ?? [])]
+      .flatMap(value => value?.split(/[.,;\n]/) ?? [])
+      .some(clause => /\b(multi[- ]?view(?:er)?|quad view|monitoring wall)\b/i.test(clause)
+        && !/\b(no|without|not|unnecessary|unknown|tbc)\b/i.test(clause));
+    if (!requested) return null;
+  }
   if (rule.excludedCombinedTerms?.length && hasAny(combinedText, rule.excludedCombinedTerms)) return null;
   if (rule.skipWhenUsbNotRequired && usbTransportNotRequired(input)) return null;
   if (!ruleDistanceMatches(rule, input, combinedText)) return null;

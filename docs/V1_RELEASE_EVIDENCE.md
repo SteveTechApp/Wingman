@@ -24,6 +24,21 @@ _Generated from `docs/release-evidence/release-evidence-manifest.json` · Measur
 
 ## Candidate verification
 
+Run `npm run verify:production` before promotion. Set `WINGMAN_RELEASE_COMMIT` to
+the full SHA of the candidate under test or use the CI-provided `GITHUB_SHA`.
+Record that SHA in the evidence manifest's `generatedMetadata.commit`. The
+command runs strict verification, current technical-profile coverage and
+confirmation aging, then checks the eight release criteria against the candidate.
+A partial result blocks promotion. The table above records submitted claims.
+A dated profile confirmation cannot clear a current confirmation failure.
+
+For the persistent-file deployment, verify save, restart and independent
+readback using the [staging runbook](RENDER_STANDUP_RUNBOOK.md). Rehearse
+a backup restore before customer use. Include the template route review store
+in the runtime directory backup even when project storage uses Supabase.
+Record the active storage mode alongside the load measurements.
+
+
 Strict TypeScript, production build, data governance, proposal parity, dependency, architecture and
 contract checks provide engineering confidence. Their latest results belong in dated command or CI
 artifacts; this document does not restate historical counts as current evidence.

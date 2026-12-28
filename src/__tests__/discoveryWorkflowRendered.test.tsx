@@ -167,7 +167,7 @@ describe("Discovery rendered workflow handoff", () => {
   it.each([
     { templateId: "corporate-boardroom-networkhd500", partitions: { "partition-open": "open", "partition-closed": "closed" } as Record<string, string> },
     { templateId: "corporate-huddle-apollo", partitions: {} as Record<string, string> },
-  ])("opens the template handoff route review editor for $templateId with ?routeReview=1 and no project", ({ templateId, partitions }) => {
+  ])("opens the template handoff route review editor for $templateId with ?routeReview=1 and no project", async ({ templateId, partitions }) => {
     const template = roomTemplates.find(item => item.id === templateId)!;
     writeProjectStore(buildHospitalityDiscoveryStore());
     render(<UiModeProvider>
@@ -182,7 +182,7 @@ describe("Discovery rendered workflow handoff", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open room builder" }));
 
-    expect(screen.getByTestId("address").textContent).toBe("/wingman/discovery?routeReview=1");
+    await waitFor(() => expect(screen.getByTestId("address").textContent).toBe("/wingman/discovery?routeReview=1"));
     expect(screen.queryByRole("alertdialog", { name: "Existing Discovery in progress" })).toBeNull();
     expect(screen.getByTestId("discovery-room-wizard").getAttribute("data-room-wizard-stage")).toBe("equipment");
     expect(screen.getByText(`Pre-populated from template: ${template.name}`)).toBeVisible();

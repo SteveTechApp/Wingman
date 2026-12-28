@@ -1,5 +1,6 @@
+import { networkBom, networkProposal } from "../lib/networkProposal";
 import { ProposalCompletionWizardView } from "./ProposalCompletionWizardView";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import {
@@ -20,7 +21,7 @@ import { buildSiteSurveyChecklist } from "../lib/siteSurveyChecklist";
 import { getInstallChecked } from "../lib/siteSurveyStorage";
 import { useWingmanProfile, type WingmanProfile } from "../data/wingmanProfile";
 import { asText, readDiscovery, savedProposalBomRows, standardAssumptions } from "../lib/proposalCompletionModel";
-import { runProposalExport, type ProposalExportContext } from "../lib/proposalWizardExports";
+import { runProposalExport, type ProposalPart, type ProposalExportContext } from "../lib/proposalWizardExports";
 import { wallRequirementsFromSummary } from "../lib/videowallOptions";
 import { wallSurveyDisplayCount, wallSurveyGapText, wallSurveyGaps } from "../lib/wallSurvey";
 import { currentResultRevision } from "../lib/resultRevisionLock";
@@ -383,17 +384,18 @@ function ProposalCompletionWizardContent({
   const baseBomRows = salesReadiness.bomRows.length
     ? salesReadiness.bomRows
     : savedProposalBomRows(project.proposal?.bomRows);
-  const bomRows = useMemo<SalesBomRow[]>(
-    () =>
-      baseBomRows.map((row) => ({
+  const bomRows = useMemo<SalesBomRow[]>(() => {
+      const authored = baseBomRows.map((row) => ({
         ...row,
         qty:
           draft.bomQuantities[row.sku] ??
           row.qty ??
           1,
-      })),
-    [baseBomRows, draft.bomQuantities],
-  );
+      }));
+      return networkBom(authored, networkProposal({
+        discoveryBrief: project.discoveryBrief, productSelections: selectedProducts, productOmissions: project.productOmissions,
+      }, authored).additions);
+    }, [baseBomRows, draft.bomQuantities, project.discoveryBrief, project.productOmissions, selectedProducts]);
 
   // Keep surveyed installation scope with the proposal schedule.
   const installation = useMemo(
@@ -402,7 +404,8 @@ function ProposalCompletionWizardContent({
   );
 
   const applicationProposal = useMemo(() => {
-    const base = project.proposal?.applicationProposal ?? compileProjectApplicationProposal({
+    const saved = project.proposal?.applicationProposal;
+    const live = compileProjectApplicationProposal({
       vertical: asText(project.discoveryBrief?.roomModel?.vertical) || "Commercial AV",
       application: discovery.projectTitle,
       summary: draft.executiveSummary || discovery.summary,
@@ -412,6 +415,15 @@ function ProposalCompletionWizardContent({
       assumptions: linesFromText(draft.assumptions),
       audioDesign: project.discoveryBrief?.roomModel?.audioDesign,
     });
+    // Generated room facts are a snapshot, not a running history of prior surveys.
+    // Older project-generated records predate the explicit source marker.
+    const generated = saved?.generatedFromProject || saved?.marketStory?.startsWith("The proposal is focused on ");
+    const base = !saved ? live : generated ? {
+      ...saved, generatedFromProject: true, technicalFacts: live.technicalFacts,
+      architectureDiagram: live.architectureDiagram, productSpecifications: live.productSpecifications,
+      thirdPartyScope: live.thirdPartyScope, customerNeed: live.customerNeed, solutionOverview: live.solutionOverview,
+      userJourney: live.userJourney,
+    } : saved;
     const technicalFacts = Array.from(new Set([...base.technicalFacts, ...discoveryProposalFacts(project.discoveryBrief)]));
     return { ...base, technicalFacts };
   }, [bomRows, discovery.architecture, discovery.projectTitle, discovery.summary, draft.architectureNarrative, draft.assumptions, draft.executiveSummary, project.discoveryBrief, project.proposal?.applicationProposal, selectedProducts]);
@@ -627,6 +639,7 @@ function ProposalCompletionWizardContent({
         description: row.description,
         role: row.role,
         qty: row.qty,
+        ...(row.networkBaseQty !== undefined ? { networkBaseQty: row.networkBaseQty } : {}),
         type: row.type,
         status: row.status,
         evidence: row.evidence,
@@ -695,7 +708,7 @@ function ProposalCompletionWizardContent({
         stage: project.stage, status: project.status, updated: project.createdAt,
         createdAt: project.createdAt, updatedAt: project.createdAt, resumeTo: project.resumeTo,
         requirements: project.requirements, discoveryBrief: project.discoveryBrief,
-        productSelections: selectedProducts, proposal: baseProposal,
+        productSelections: selectedProducts, productOmissions: project.productOmissions, proposal: baseProposal,
       });
       const approvedMatches = baseProposal.approvedRevisionHash === designRevision.contentHash;
       const submittedMatches = baseProposal.submittedRevisionHash === designRevision.contentHash;
@@ -727,6 +740,7 @@ function ProposalCompletionWizardContent({
       profile.proposalFooter,
       project.discoveryBrief,
       project.requirements,
+      project.productOmissions,
       project.productSelections,
       project.id,
       project.owner,
@@ -769,14 +783,22 @@ function ProposalCompletionWizardContent({
   }, [draft]);
 
   const hasSavedProposal = Boolean(project.proposal);
+  const lastSaved = useRef("");
   useEffect(() => {
-    if (openDraftReview && !hasSavedProposal) {
+    // Saving updates the project store, which rebuilds the proposal. Rewriting
+    // that same document every 250 ms prevents the sync debounce from firing.
+    const key = JSON.stringify([project.id, proposal], (field, value) =>
+      field === "updatedAt" || field === "compiledAt" ? undefined : value);
+    if (hasSavedProposal && lastSaved.current === key) return;
+    const save = () => {
+      lastSaved.current = key;
       saveProjectProposalToProject(proposal, project.id);
+    };
+    if (openDraftReview && !hasSavedProposal) {
+      save();
       return;
     }
-    const timer = window.setTimeout(() => {
-      saveProjectProposalToProject(proposal, project.id);
-    }, 250);
+    const timer = window.setTimeout(save, 250);
 
     return () => window.clearTimeout(timer);
   }, [proposal, project.id, hasSavedProposal, openDraftReview]);
@@ -923,9 +945,9 @@ function ProposalCompletionWizardContent({
     exportValidation,
     chainBlockers,
   };
-  const exportDocx = () => runProposalExport("docx", exportContext, setExportMessage);
-  const exportHtml = () => runProposalExport("html", exportContext, setExportMessage);
-  const exportPdf = () => runProposalExport("pdf", exportContext, setExportMessage);
+  const exportDocx = (part: ProposalPart) => runProposalExport("docx", exportContext, setExportMessage, part);
+  const exportHtml = (part: ProposalPart) => runProposalExport("html", exportContext, setExportMessage, part);
+  const exportPdf = (part: ProposalPart) => runProposalExport("pdf", exportContext, setExportMessage, part);
   const exportCsv = () => runProposalExport("csv", exportContext, setExportMessage);
   const exportDiscoveryBrief = () => runProposalExport("discovery-brief", exportContext, setExportMessage);
 

@@ -26,6 +26,7 @@ const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
   "SW-640L-TX-W": {
     capabilities: ["mst", "multiview", "wirelessCasting", "airplay", "miracast", "chromecast", "wirelessDongle"],
   },
+  "SW-620L-TX-W": { capabilities: ["multiview", "wirelessCasting", "airplay", "miracast", "wirelessDongle"] },
   "SW-620-TX-W": {
     capabilities: ["mst", "multiview", "wirelessCasting", "airplay", "miracast", "wirelessDongle"],
   },
@@ -68,7 +69,6 @@ function canonicalSku(value: unknown) {
 }
 
 const CAPABILITY_SKU_ALIASES: Record<string, string> = {
-  "SW-620L-TX-W": "SW-620-TX-W",
   "SW-640-TX-W": "SW-640L-TX-W",
 };
 

@@ -1,7 +1,7 @@
 // Cross-field consistency rules for Discovery answer sets.
 //
 // The discovery interview derives some questions' option sets from other
-// questions' answers (see discoveryQuestions.getVisibleDiscoveryQuestions),
+// questions' answers (see discoveryQuestionResolver.ts resolveDiscovery),
 // so a default set or saved answer map can silently pair values the UI would
 // never offer together. Each auditor below returns human-readable problems for
 // one such pair; they are the single source of truth consumed by BOTH the
@@ -33,7 +33,7 @@ function toList(value: string | string[] | undefined): string[] {
 // ---------------------------------------------------------------------------
 
 /**
- * Mirrors the interview rules in getVisibleDiscoveryQuestions: a single
+ * Mirrors the interview rules in the shared resolver: a single
  * display only supports mirrored content; a video-wall output requires a
  * wall/processor feed; multi-display rooms may mirror or route independently.
  * A pair outside these is contradictory — the UI would seed it as a default

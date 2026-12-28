@@ -23,7 +23,7 @@ export { projectHasWorkflowData } from "../model/projectSelectors";
 
 export type ProjectCommandContext = {
   read(): ProjectStoreSnapshot;
-  write(snapshot: ProjectStoreSnapshot): void;
+  write(snapshot: ProjectStoreSnapshot, options?: { syncBackend?: boolean }): void;
   now(): string;
   createId(prefix: string): string;
   createAuditId?(): string;
@@ -73,7 +73,7 @@ export function createProjectLifecycleCommands(context: ProjectCommandContext) {
    * upsertStoredProject does both, which is right for a save that comes from the
    * project itself and wrong for a decision that lands from another screen.
    */
-  const replaceStoredProject = (project: StoredProject) => {
+  const replaceStoredProject = (project: StoredProject, options?: { syncBackend?: boolean }) => {
     const snapshot = read();
     const normalized = decodeStoredProject(project) ?? project;
     const known = snapshot.projects.some((item) => item.id === normalized.id);
@@ -84,7 +84,7 @@ export function createProjectLifecycleCommands(context: ProjectCommandContext) {
       projects: known
         ? snapshot.projects.map((item) => (item.id === normalized.id ? normalized : item))
         : [...snapshot.projects, normalized],
-    });
+    }, options);
     return normalized;
   };
 

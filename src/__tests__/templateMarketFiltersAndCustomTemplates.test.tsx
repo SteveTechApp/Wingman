@@ -9,6 +9,7 @@ import {
   CUSTOM_ROOM_TEMPLATE_SCHEMA_VERSION,
 } from "@/wingman2/lib/customRoomTemplates";
 import { roomTemplates } from "@/wingman2/lib/roomTemplates";
+import { readTemplateRouteReviewTopology, writeTemplateRouteReviewTopology } from "@/wingman2/lib/templateRouteReview";
 import { DiscoveryPage } from "@/wingman2/pages/DiscoveryPage";
 import { TemplatesPage } from "@/wingman2/pages/TemplatesPage";
 import { TemplateReviewPage } from "@/wingman2/pages/TemplateReviewPage";
@@ -220,6 +221,23 @@ describe("New Custom Template creation via Discovery", () => {
     fireEvent.click(screen.getByRole("button", { name: /Meeting or boardroom/i }));
     expect(screen.getByRole("button", { name: "Save Custom Template" })).toBeEnabled();
   });
+
+  it("cancels custom template creation, clears its draft and returns to the library", () => {
+    renderApp();
+
+    fireEvent.click(screen.getByRole("button", { name: "+ New Custom Template" }));
+    fireEvent.change(screen.getByLabelText("Template name"), { target: { value: "Discard this room" } });
+    fireEvent.click(screen.getByRole("button", { name: /Corporate & enterprise/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Meeting or boardroom/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.getByRole("button", { name: "+ New Custom Template" })).toBeInTheDocument();
+    expect(getCustomRoomTemplates()).toHaveLength(0);
+    expect(window.sessionStorage.getItem("wingman:template-builder-draft:new")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "+ New Custom Template" }));
+    expect(screen.getByLabelText("Template name")).toHaveValue("");
+  });
 });
 
 describe("Custom template edit, duplicate and delete", () => {
@@ -263,6 +281,26 @@ describe("Custom template edit, duplicate and delete", () => {
     expect(copy).toBeDefined();
     expect(copy!.name).toBe(`${original.name} Copy`);
     expect(copy!.id).not.toBe(original.id);
+  });
+
+  it("deletes the saved route review with a deleted custom template", () => {
+    const original = seedCorporateCustomTemplate();
+    writeTemplateRouteReviewTopology(original.id, {
+      locations: [{ id: "room", name: "Room", type: "table" }],
+      devices: [],
+      connections: [],
+    });
+    expect(readTemplateRouteReviewTopology(original.id)).not.toBeNull();
+    renderApp();
+
+    fireEvent.click(screen.getByRole("button", { name: "Custom" }));
+    const card = screen.getByRole("heading", { name: original.name }).closest("article");
+    fireEvent.click(within(card!).getByRole("button", { name: "Delete" }));
+    fireEvent.click(within(card!).getByRole("button", { name: "Confirm delete?" }));
+
+    expect(getCustomRoomTemplates()).toHaveLength(0);
+    expect(readTemplateRouteReviewTopology(original.id)).toBeNull();
+    expect(window.localStorage.getItem(`wingman:template-route-review:v1:${original.id}`)).toBeNull();
   });
 
   it("requires confirmation before deleting a custom template", () => {

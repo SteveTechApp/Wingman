@@ -1423,35 +1423,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "MXV-0808-H2A-MK2",
-    plainEnglishName: "8x8 HDBaseT matrix, 4:4:4",
-    family: "MXV / Matrix",
-    category: "HDBaseT matrix switcher",
-    productType: "8x8 HDBaseT 4:4:4 matrix",
-    oneLinePosition: "MXV-0808-H2A-MK2 is the full-quality 8x8 HDBaseT matrix for venues that need eight sources on eight distant screens at true 4:4:4.",
-    whatItIs: "MXV-0808-H2A-MK2 is a 4K60 4:4:4 eight-in, eight-out HDBaseT matrix with Dolby Vision and HDR, PoH power, audio de-embed, and routable CEC and RS232, reaching 35m at 4K and 70m at 1080p.",
-    whatItDoes: "It routes eight sources to eight screens at full 4:4:4 colour, lets each screen show its own source, and drives distant displays over long HDBaseT cable runs with its matching receivers.",
-    customerProblem: "A venue needs eight sources on eight spread-out screens, but the content - fine text, graphics, full colour - demands true 4:4:4, which the 4:2:0 kits do not give.",
-    salesTalkTrack: "Position it as the quality 8x8 HDBaseT matrix: full 4:4:4 colour, long runs, each screen its own source. Confirm the receiver choice and the cable distances.",
-    idealApplications: ["Boardrooms and venues with detailed content", "Retail with graphics-heavy signage", "Education", "Hospitality with premium displays"],
-    worksWith: [
-      { sku: "RXV-35-4K", reason: "The matching HDBaseT receiver at each display end." },
-      { sku: "MXV-0808-H2A-KIT", reason: "The same matrix supplied as a kit with receivers included." },
-      { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch screens simply." }
-    ],
-    familyContext: "The MXV range is the full 4:4:4 HDBaseT matrix family. MXV-0808-H2A-MK2 is the standard-distance 8x8; the 70-metre version reaches further, and the KIT version includes the receivers. Where 4:2:0 is acceptable, the MX HDBaseT kits cost less.",
-    whenToUse: ["Eight sources need to reach eight distant screens at true 4:4:4.", "Content has fine detail or graphics that 4:2:0 would soften.", "Long HDBaseT runs are required."],
-    whenNotToUse: ["Do not use it where 4:2:0 is acceptable - the MX kits are cheaper.", "Do not exceed the supported HDBaseT distances.", "Do not forget the matching receivers - quote them or use the KIT."],
-    discoveryQuestions: ["How far are the screens from where the equipment sits?", "Is the content detailed - fine text, graphics, brand colour - where softening would show?", "Do the screens each need to show something different at once?", "Is there cabling to the screens already, or does it need running?"],
-    quoteChecks: ["Confirm the cable runs against the supported distances.", "Confirm the matching receivers are quoted.", "Confirm 4:4:4 is genuinely needed.", "Confirm source and screen count against 8x8."],
-    customerSafeWording: "Use MXV-0808-H2A-MK2 where eight sources need to reach eight distant screens at full 4:4:4 colour over long cable runs.",
-    internalRepGuidance: "Lead with full 4:4:4 quality over distance. Always quote the matching receivers - or use the KIT - and confirm distances.",
-    keyFeatures: ["4K60 4:4:4 8x8 HDBaseT matrix", "Dolby Vision and HDR", "PoH power", "Audio de-embed", "Routable CEC and RS232"],
-    diagramSource: "Eight sources",
-    diagramOutput: "Eight distant HDBaseT screens",
-    provenance: "catalogue-grounded"
-  },
-  {
     sku: "MXV-0808-H2A-70-V3",
     plainEnglishName: "8x8 HDBaseT matrix, 4:4:4, 70m",
     family: "MXV / Matrix",
@@ -1465,7 +1436,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Large venues with distant screens", "Multi-floor retail", "Big hospitality sites", "Education across a building"],
     worksWith: [
       { sku: "RXV-70-4K-G2", reason: "The matching longer-reach HDBaseT receiver at each display." },
-      { sku: "MXV-0808-H2A-MK2", reason: "The standard-distance version where the screens are closer." },
       { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch screens simply." }
     ],
     familyContext: "The extended-distance member of the MXV 8x8 family. Choose it over the standard MK2 when the screens are beyond comfortable reach at 4K; both deliver full 4:4:4 quality.",
@@ -1493,7 +1463,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the complete quality 8x8 kit: full 4:4:4, receivers included, two of them scaling for odd-sized screens. Confirm the cable distances and which screens need scaling.",
     idealApplications: ["Venues with mixed display sizes", "Hospitality", "Retail across a floor", "Education"],
     worksWith: [
-      { sku: "MXV-0808-H2A-MK2", reason: "The same matrix without receivers, when the receiver mix is specified separately." },
       { sku: "RXV-35-SCL", reason: "An additional scaling receiver where more screens need the picture adjusted." },
       { sku: "SYN-TOUCH10-V3", reason: "A touch interface to switch screens simply." }
     ],
@@ -2431,29 +2400,29 @@ export const PRODUCT_STORIES: ProductStory[] = [
   },
   {
     sku: "RX-700",
-    plainEnglishName: "HDBaseT receiver for SW-130-TX, 100m",
+    plainEnglishName: "HDBaseT receiver for SW-130-TX-UK, 100m",
     family: "Synergy / Extension",
     category: "HDBaseT receiver",
     productType: "HDBaseT receiver (display end)",
-    oneLinePosition: "RX-700 is the display-end receiver that completes a 100-metre link from the SW-130-TX in-wall switcher.",
-    whatItIs: "RX-700 is a 4K60 4:2:0 HDBaseT receiver with PoH power, USB 2.0, DSC, audio de-embed and RS232 and IR passthrough, reaching 100m at 4K, designed to pair with the SW-130-TX in-wall switcher.",
-    whatItDoes: "It sits at the screen, rebuilds the picture, USB and audio arriving from the SW-130-TX over a single cable up to 100 metres, and passes control through, completing the room link.",
+    oneLinePosition: "RX-700 is the display-end receiver that completes a 100-metre link from the SW-130-TX-UK in-wall switcher.",
+    whatItIs: "RX-700 is a 4K60 4:2:0 HDBaseT receiver with PoH power, USB 2.0, DSC, audio de-embed and RS232 and IR passthrough, reaching 100m at 4K, designed to pair with the SW-130-TX-UK in-wall switcher.",
+    whatItDoes: "It sits at the screen, rebuilds the picture, USB and audio arriving from the SW-130-TX-UK over a single cable up to 100 metres, and passes control through, completing the room link.",
     customerProblem: "An in-wall switcher selects sources at the wall, but the distant screen needs the matching receiver to turn the signal back into a picture, with USB and audio handled.",
-    salesTalkTrack: "Position it as the partner half of the SW-130-TX link: the screen-end receiver that completes a 100-metre run with USB and audio. Confirm it is quoted with the switcher and the run length.",
+    salesTalkTrack: "Position it as the partner half of the SW-130-TX-UK link: the screen-end receiver that completes a 100-metre run with USB and audio. Confirm it is quoted with the switcher and the run length.",
     idealApplications: ["Display end of an in-wall switcher", "Classrooms", "Meeting rooms with a distant screen", "Wall-plate installations"],
     worksWith: [
       { sku: "SW-130-TX-UK", reason: "The in-wall switcher this receiver pairs with to complete the link." },
       { sku: "RX-500", reason: "An alternative Synergy receiver for shorter runs with other source products." }
     ],
-    familyContext: "A companion receiver in the Synergy range, paired with the SW-130-TX in-wall switcher. It is the display-end half of a link, reaching further than the shorter Synergy receivers.",
-    whenToUse: ["An SW-130-TX in-wall switcher is in the design.", "The screen is up to 100 metres from the switcher.", "USB, audio or control is needed at the screen."],
+    familyContext: "A companion receiver in the Synergy range, paired with the SW-130-TX-UK in-wall switcher. It is the display-end half of a link, reaching further than the shorter Synergy receivers.",
+    whenToUse: ["An SW-130-TX-UK in-wall switcher is in the design.", "The screen is up to 100 metres from the switcher.", "USB, audio or control is needed at the screen."],
     whenNotToUse: ["Do not quote it without its matching switcher.", "Do not exceed the 100-metre reach.", "Do not treat it as a complete extender on its own."],
-    discoveryQuestions: ["Is there an SW-130-TX in-wall switcher this needs to pair with?", "How far is the screen from that switcher?", "Does the screen end need USB, audio or control?", "Is the content fine enough that colour detail matters?"],
-    quoteChecks: ["Confirm the matching SW-130-TX is in the quote.", "Confirm the run length against 100m at 4K.", "Confirm USB, audio and control needs.", "Confirm 4:2:0 is acceptable."],
-    customerSafeWording: "Use RX-700 at the screen to complete a 100-metre link from an SW-130-TX in-wall switcher, with USB and audio handled.",
-    internalRepGuidance: "Companion receiver - always quoted with the SW-130-TX. Confirm the run distance and USB/audio needs.",
-    keyFeatures: ["4K60 4:2:0 HDBaseT receiver", "Pairs with SW-130-TX, up to 100m", "USB 2.0 and audio de-embed", "PoH power", "RS232 and IR passthrough"],
-    diagramSource: "SW-130-TX in-wall switcher",
+    discoveryQuestions: ["Is there an SW-130-TX-UK in-wall switcher this needs to pair with?", "How far is the screen from that switcher?", "Does the screen end need USB, audio or control?", "Is the content fine enough that colour detail matters?"],
+    quoteChecks: ["Confirm the matching SW-130-TX-UK is in the quote.", "Confirm the run length against 100m at 4K.", "Confirm USB, audio and control needs.", "Confirm 4:2:0 is acceptable."],
+    customerSafeWording: "Use RX-700 at the screen to complete a 100-metre link from an SW-130-TX-UK in-wall switcher, with USB and audio handled.",
+    internalRepGuidance: "Companion receiver - always quoted with the SW-130-TX-UK. Confirm the run distance and USB/audio needs.",
+    keyFeatures: ["4K60 4:2:0 HDBaseT receiver", "Pairs with SW-130-TX-UK, up to 100m", "USB 2.0 and audio de-embed", "PoH power", "RS232 and IR passthrough"],
+    diagramSource: "SW-130-TX-UK in-wall switcher",
     diagramOutput: "Display with USB and audio (up to 100m)",
     provenance: "catalogue-grounded"
   },
@@ -2498,7 +2467,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the standard receiver for MXV matrix screens: full 4:4:4 to 35 metres, one per screen. Confirm the matrix and the run distances, and whether any screen needs the scaling receiver instead.",
     idealApplications: ["MXV matrix display ends", "Boardrooms", "Bars and venues", "Retail with detailed signage"],
     worksWith: [
-      { sku: "MXV-0808-H2A-MK2", reason: "The MXV matrix this receiver completes at each screen." },
       { sku: "RXV-35-SCL", reason: "The scaling version for a screen that needs the picture adjusted to fit." }
     ],
     familyContext: "The standard, non-scaling receiver in the MXV matrix range, for the display end of each output. Where a screen needs the picture scaled to fit, the RXV-35-SCL is the move; for longer runs, the 70-metre receivers.",
@@ -2526,7 +2494,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the receiver for odd-sized MXV screens: it scales the picture to fit and breaks out audio. Confirm which screens need scaling and the run distances.",
     idealApplications: ["MXV screens of mixed sizes", "Venues with varied displays", "Boardrooms with a confidence monitor", "Retail signage of different sizes"],
     worksWith: [
-      { sku: "MXV-0808-H2A-MK2", reason: "The MXV matrix this scaling receiver completes at an odd-sized screen." },
       { sku: "RXV-35-4K", reason: "The standard receiver for screens that match the source resolution." }
     ],
     familyContext: "The scaling receiver in the MXV matrix range, for screens that do not match the source resolution. Standard screens use the non-scaling RXV-35-4K; for longer runs, the 70-metre receivers.",

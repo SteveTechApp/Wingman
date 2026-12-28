@@ -1,6 +1,8 @@
+import { readBandwidth } from "./networkBandwidth";
 import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
 import { buildDiscoveryDisplayDestinations, type DiscoveryDisplayDestination } from "./projectTopologyDisplayPlan";
 import { derivedDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
+import { capturedExactCount } from "./discoveryExactCounts";
 import { avCopperCategory, avVideoTiming } from "./avCableLimits";
 import { HDMI_WITH_USB_HOST, USB_C_MST, withLaptopUsbHost } from "./discoveryLaptopConnections";
 import { discoveryUsbDataService, readDiscoverySourceInputs, roomAvOutputTypes, sourceInputConnectors, sourceInputUsesHdmiUsbHost, uniqueSourceInputId } from "./discoverySourceInputs";
@@ -415,6 +417,7 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
       lengthMetres: cleanNumber(row.lengthMetres),
       estimateReason: cleanText(row.estimateReason) || undefined,
       networkSegmentId: cleanText(row.networkSegmentId) || undefined,
+      ...(row.bandwidth ? { bandwidth: readBandwidth(row.bandwidth) } : {}),
       operatingModeIds: list(row.operatingModeIds),
       status: DEVICE_STATUSES.has(statusValue) ? statusValue : "assumed",
       notes: cleanText(row.notes) || undefined,
@@ -576,9 +579,8 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
     multiCameraRequired, ndiMultiCamera, cameraBridge, explicitNoCamera,
   } = sourcePlan;
 
-  const explicitDisplayCount = Number(answers["display-count-exact"]);
-  const outputCount = derivedDiscoveryDisplayFeeds(answers)?.min ?? (Number.isInteger(explicitDisplayCount) && explicitDisplayCount > 0 && explicitDisplayCount <= 256
-    ? explicitDisplayCount : displayCountFrom(answers.displays));
+  const explicitDisplayCount = capturedExactCount(answers["display-count-exact"]);
+  const outputCount = derivedDiscoveryDisplayFeeds(answers)?.min ?? explicitDisplayCount ?? displayCountFrom(answers.displays);
   const displayRoles = readDiscoveryDisplayRoles(answers);
   const displayDestinations: DiscoveryDisplayDestination[] = [];
   const wallOutput = hasAnswer(answers, "displays", "video-wall-output") || /video wall|led wall/.test(blob);

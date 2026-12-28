@@ -232,10 +232,12 @@ export function ApprovalQueuePage() {
     setDecisionPending(true);
     setDecisionError("");
     try {
-      if (modal.type === "approve") {
-        await approveProposal(modal.projectId, undefined, comments);
-      } else {
-        await rejectProposal(modal.projectId, undefined, comments);
+      const saved = modal.type === "approve"
+        ? await approveProposal(modal.projectId, undefined, comments)
+        : await rejectProposal(modal.projectId, undefined, comments);
+      if (saved === false) {
+        setDecisionError("The proposal changed. Reload the queue and review the latest submission.");
+        return;
       }
       setModal(null);
     } catch (error) {

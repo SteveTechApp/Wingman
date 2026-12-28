@@ -406,7 +406,7 @@ export default defineConfig({
             },
             {
               name: "wm-design-workflow",
-              test: /src[\\/]wingman2[\\/](?:lib[\\/]designProposal|components[\\/]DesignProposalReview)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/](?:lib[\\/](?:designProposal|networkProposal)|components[\\/](?:DesignProposalReview|ProposalEquipmentSchedule))\.tsx?$/,
               priority: 25,
             },
             {

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import JSZip from "jszip";
 import { expect, test, type Page } from "@playwright/test";
 import type { StoredProject } from "../src/wingman2/data/projectStore";
 import { createBlankProjectTopology, type ProjectDevice, type ProjectConnection } from "../src/wingman2/lib/projectTopology";
@@ -59,6 +61,14 @@ function smallMeetingRoom() {
 
 const storeKey = "wingman-project-store-v1";
 
+async function storedProjects(page: Page) {
+  // Record the state before and after handoff, including an empty workspace.
+  return page.evaluate((key) => {
+    const stored = JSON.parse(localStorage.getItem(key) ?? "null") as { projects?: unknown; activeProjectId?: unknown } | null;
+    return { projects: stored?.projects ?? null, activeProjectId: stored?.activeProjectId ?? null };
+  }, storeKey);
+}
+
 async function openDraft(page: Page, environment: "huddle" | "divisible", topology: ReturnType<typeof createBlankProjectTopology>) {
   const now = new Date().toISOString();
   const small = environment === "huddle";
@@ -79,6 +89,7 @@ async function openDraft(page: Page, environment: "huddle" | "divisible", topolo
       capturedPercent: 40, roomModel: {}, topology,
       discoveryConversation: [{ stepId: "opportunity", question: "Room purpose", answer: "Presentation", note: "Share slides", confirmed: false }],
       discoveryAnswers: { market: "corporate", environment, opportunity: "meeting",
+        ...(small ? { scale: "single-small-room", "environment-inferred-scale": "single-small-room" } : {}),
         "network-path": "no-network-distribution", control: ["front-panel-remote"], "uc-purpose": small ? "video-conferencing" : "no-uc" },
     },
     proposal: { title, summary: "Share slides", sections: [], assumptions: ["Cable routes to measure"], updatedAt: now, approvalStatus: "draft", products },
@@ -122,8 +133,45 @@ async function saveToDraft(page: Page, draft: { id: string; url: string }, recor
 
 async function expectExportAvailable(page: Page) {
   await page.getByRole("button", { name: "Go to export", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Export formatted DOCX", exact: true })).toBeEnabled();
+  const word = page.getByRole("button", { name: "Export formatted DOCX", exact: true });
+  await expect(word).toBeEnabled();
+  await page.getByLabel("Document to export").selectOption("engineering");
+  const download = page.waitForEvent("download", { timeout: 30000 });
+  await word.click();
+  const file = test.info().outputPath("room.docx");
+  await (await download).saveAs(file);
+  const doc = await JSZip.loadAsync(await readFile(file));
+  const xml = await doc.file("word/document.xml")!.async("string");
+  const small = page.url().includes("route-review-huddle");
+  const destinations = xml.match(/Displays and destinations: Covered[^<]*/)?.[0];
+  expect(destinations).toContain(small ? "APO-VX20-UC-V2" : "MX-0808-KIT-V2");
+  expect(destinations).not.toMatch(/CAM-210-PTZ|COM-MIC-HUB|BY-OTHERS-DISCOVERY-AUDIO/);
+  expect(xml.includes("Network infrastructure: Covered")).toBe(false);
+  for (const sku of small ? ["APO-VX20-UC-V2"] : ["MX-0808-KIT-V2", "CAM-210-PTZ", "COM-MIC-HUB"]) {
+    expect(xml.includes(sku), sku).toBe(true);
+  }
 }
+
+test("project route review keeps the open room-size row after a reload", async ({ page }) => {
+  await openDraft(page, "huddle", smallMeetingRoom());
+  await reviewRoutes(page);
+  await page.getByRole("button", { name: "Review room brief" }).click();
+  const builder = page.getByTestId("discovery-room-wizard");
+  await expect(builder.getByText(/This room covers one small room/)).toBeVisible();
+  await builder.getByRole("button", { name: "Change room size" }).click();
+  await expect(builder).toHaveAttribute("data-room-wizard-stage", "questions");
+  const scaleHeading = builder.getByRole("heading", { name: "How big is the space people will use?" });
+  await expect(scaleHeading).toBeVisible();
+  await expect(builder.getByRole("button", { name: "Change room size" })).toHaveCount(0);
+
+  await page.reload();
+  await expect(page).toHaveURL(/\/wingman\/discovery\?projectId=route-review-huddle&routeReview=1&roomFlow=purpose$/);
+  await expect(page.getByRole("alertdialog", { name: "Existing Discovery in progress" })).toHaveCount(0);
+  const reloaded = page.getByTestId("discovery-room-wizard");
+  await expect(reloaded).toHaveAttribute("data-room-wizard-stage", "questions");
+  await expect(reloaded.getByRole("heading", { name: "How big is the space people will use?" })).toBeVisible();
+  await expect(reloaded.getByRole("button", { name: "Change room size" })).toHaveCount(0);
+});
 
 test("small meeting room export waits for presentation and conferencing route evidence", async ({ page }) => {
   const draft = await openDraft(page, "huddle", smallMeetingRoom());
@@ -176,12 +224,81 @@ test("divisible boardroom export waits for combined routing and independent isol
   await expectExportAvailable(page);
 });
 
+test("template route review keeps the open room-size row after a reload", async ({ page }) => {
+  await page.goto("/wingman");
+  await page.evaluate(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    const now = new Date().toISOString();
+    window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
+    window.localStorage.setItem("wingman-custom-room-templates-v1", JSON.stringify([{
+      id: "custom-huddle-row-template",
+      name: "Huddle size row template",
+      vertical: "Corporate",
+      application: "Meeting room / boardroom",
+      scale: "Single small room",
+      summary: "Route review room-size reload check.",
+      customTemplate: true,
+      schemaVersion: 4,
+      sourceTemplateId: "corporate-huddle-apollo",
+      createdAt: now,
+      updatedAt: now,
+      discoveryAnswers: {
+        market: "corporate", environment: "huddle", opportunity: "meeting-room",
+        scale: "single-small-room", "environment-inferred-scale": "single-small-room",
+      },
+      discoveryNotes: {},
+      bom: [],
+      designNotes: [],
+      assumptions: [],
+      validationItems: [],
+      upgradePaths: [],
+    }]));
+    window.localStorage.setItem("wingman:template-route-review:v1:custom-huddle-row-template", JSON.stringify({
+      schemaVersion: 1,
+      mode: "simple",
+      locations: [{ id: "room", name: "Huddle room", type: "table" }],
+      devices: [],
+      connections: [],
+    }));
+  });
+  await page.goto("/wingman/templates/custom-huddle-row-template");
+  await page.getByRole("button", { name: "Open room builder" }).click();
+  await expect(page).toHaveURL(/\/wingman\/discovery\?routeReview=1$/);
+  const builder = page.getByTestId("discovery-room-wizard");
+  await expect(builder).toHaveAttribute("data-room-wizard-stage", "equipment");
+  await builder.getByRole("button", { name: "Review room brief" }).click();
+  await builder.getByRole("button", { name: "Change room size" }).click();
+  await expect(builder).toHaveAttribute("data-room-wizard-stage", "questions");
+  await expect(builder.getByRole("heading", { name: "How big is the space people will use?" })).toBeVisible();
+  await expect(builder.getByRole("button", { name: "Change room size" })).toHaveCount(0);
+
+  await page.reload();
+  await expect(page).toHaveURL(/\/wingman\/discovery\?routeReview=1$/);
+  await expect(page.getByRole("alertdialog", { name: "Existing Discovery in progress" })).toHaveCount(0);
+  const reloaded = page.getByTestId("discovery-room-wizard");
+  await expect(reloaded).toHaveAttribute("data-room-wizard-stage", "questions");
+  await expect(reloaded.getByRole("heading", { name: "How big is the space people will use?" })).toBeVisible();
+  await expect(reloaded.getByRole("button", { name: "Change room size" })).toHaveCount(0);
+  expect(await page.evaluate(() => ({
+    snapshot: localStorage.getItem("wingman-discovery-snapshot-v3"),
+    brief: localStorage.getItem("wingman-discovery-brief"),
+  }))).toEqual({ snapshot: null, brief: null });
+});
+
 test("template handoff route review opens without a project and writes evidence back", async ({ page }) => {
   const routeReviewKey = "wingman:template-route-review:v1:corporate-boardroom-networkhd500";
   await page.goto("/wingman");
   await page.evaluate(() => localStorage.setItem("wingman-ui-mode-v1", "unguided"));
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({
+    projects: [], proposalDrafts: [], activeProjectId: null,
+  })), storeKey);
   await page.goto("/wingman/templates/corporate-boardroom-networkhd500");
-  const projectStoreBefore = await page.evaluate((key) => localStorage.getItem(key), storeKey);
+  const projectStoreBefore = await storedProjects(page);
+  const sharedDiscoveryBefore = await page.evaluate(() => ({
+    snapshot: localStorage.getItem("wingman-discovery-snapshot-v3"),
+    brief: localStorage.getItem("wingman-discovery-brief"),
+  }));
 
   await page.getByRole("button", { name: "Open room builder" }).click();
   await expect(page).toHaveURL(/\/wingman\/discovery\?routeReview=1$/);
@@ -192,6 +309,17 @@ test("template handoff route review opens without a project and writes evidence 
   await expect(page.getByRole("combobox", { name: "Partition state partition-closed" })).toHaveValue("closed");
 
   await page.getByRole("button", { name: "Review room brief" }).click();
+  await expect(page.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "review");
+  await page.reload();
+  await expect(page).toHaveURL(/\/wingman\/discovery\?routeReview=1$/);
+  await expect(page.getByRole("alertdialog", { name: "Existing Discovery in progress" })).toHaveCount(0);
+  await expect(page.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "review");
+  await expect(page.getByText("Pre-populated from template: Divisible Boardroom — One Screen per Half")).toBeVisible();
+  expect(await page.evaluate(() => ({
+    snapshot: localStorage.getItem("wingman-discovery-snapshot-v3"),
+    brief: localStorage.getItem("wingman-discovery-brief"),
+  }))).toEqual(sharedDiscoveryBefore);
+
   await recordEvidence(page, "operating-mode-partition-open");
   await expect(page.getByText("Evidence recorded: Browser fixture evidence: operating-mode-partition-open")).toBeVisible();
   await page.getByRole("button", { name: "Save and return to proposal" }).click();
@@ -202,7 +330,7 @@ test("template handoff route review opens without a project and writes evidence 
   await expect(blockers).toBeVisible();
   await expect(blockers.getByText("Verify routes with the partition closed: Independent halves")).toBeVisible();
   await expect(blockers.getByText("Verify routes with the partition open: Combined boardroom")).toHaveCount(0);
-  expect(await page.evaluate((key) => localStorage.getItem(key), storeKey)).toBe(projectStoreBefore);
+  expect(await storedProjects(page)).toEqual(projectStoreBefore);
 
   const stored = await page.evaluate((key) => {
     return JSON.parse(localStorage.getItem(key) ?? "null") as {
@@ -214,4 +342,35 @@ test("template handoff route review opens without a project and writes evidence 
   expect(stored?.technicalCheckRecords).toEqual(expect.arrayContaining([
     expect.objectContaining({ checkId: "operating-mode-partition-open", evidence: "Browser fixture evidence: operating-mode-partition-open" }),
   ]));
+});
+
+test("small meeting template handoff opens route review without a project and saves the review", async ({ page }) => {
+  const routeReviewKey = "wingman:template-route-review:v1:corporate-huddle-apollo";
+  await page.goto("/wingman");
+  await page.evaluate(() => localStorage.setItem("wingman-ui-mode-v1", "unguided"));
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({
+    projects: [], proposalDrafts: [], activeProjectId: null,
+  })), storeKey);
+  await page.goto("/wingman/templates/corporate-huddle-apollo");
+  const projectStoreBefore = await storedProjects(page);
+
+  await page.getByRole("button", { name: "Open room builder" }).click();
+  await expect(page).toHaveURL(/\/wingman\/discovery\?routeReview=1$/);
+  await expect(page.getByTestId("discovery-room-wizard")).toHaveAttribute("data-room-wizard-stage", "equipment");
+  await expect(page.getByRole("alertdialog", { name: "Existing Discovery in progress" })).toHaveCount(0);
+  await expect(page.getByText("Pre-populated from template: Corporate Huddle Room — Single-Screen BYOD")).toBeVisible();
+
+  await page.getByRole("button", { name: "Review room brief" }).click();
+  await expect(page.getByRole("heading", { name: "Technical evidence checks" })).toBeVisible();
+  await page.getByRole("button", { name: "Save and return to proposal" }).click();
+
+  await expect(page).toHaveURL(/\/wingman\/templates\/corporate-huddle-apollo\?stage=blockers$/);
+  await expect(page.getByRole("tab", { name: "Proposal", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("template-preissue-panel-blockers")).toBeVisible();
+  expect(await storedProjects(page)).toEqual(projectStoreBefore);
+
+  const stored = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key) ?? "null") as { devices?: Array<{ id: string }> } | null;
+  }, routeReviewKey);
+  expect(stored?.devices?.length).toBeGreaterThan(0);
 });
