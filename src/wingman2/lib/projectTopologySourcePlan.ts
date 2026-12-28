@@ -334,9 +334,11 @@ export function buildDiscoverySourcePlan(context: DiscoverySourcePlanContext) {
     const addUnspecifiedSourcePositions = sourcePositionsToIdentify > 0;
     if (addUnspecifiedSourcePositions) {
       for (let index = 0; index < sourcePositionsToIdentify; index += 1) {
-        const position = sourceDevices.length + index + 1;
+        // Preserve saved route IDs while numbering physical inputs consecutively.
+        const legacyId = sourceDevices.length + index + 1;
+        const position = capturedSourceQuantity + index + 1;
         sourceDevices.push(addDevice({
-          id: `device-unconfirmed-source-${position}`,
+          id: `device-unconfirmed-source-${legacyId}`,
           name: fixedSourcesExpected
             ? `Fixed room source ${position} — model and connector to confirm`
             : `Unspecified source ${position} — type to confirm`,

@@ -16,6 +16,8 @@ export type DiscoveryEnvironment = {
   cue: string;
   suggestedApplication?: string;
   startingCoverage?: StartingCoverage;
+  /** Complex room types keep the full site survey from the start. */
+  complexRoomType: boolean;
 };
 
 export type DiscoveryMarket = {
@@ -60,6 +62,11 @@ export function discoveryCoverageDescription(scale: DiscoveryAnswers["scale"]): 
   }
 }
 
+/** True for the system note that records an inferred starting coverage. */
+export function isStartingScaleNote(note: string | undefined): boolean {
+  return /^Starting room-scale assumption/.test(note ?? "");
+}
+
 export function keepExplicitDiscoveryAnswer(answers: DiscoveryAnswers, field: string): DiscoveryAnswers {
   const key = inferenceKey(field);
   const siteCoverage = field === "scale" && Object.hasOwn(answers, "site-derived-scale");
@@ -70,11 +77,40 @@ export function keepExplicitDiscoveryAnswer(answers: DiscoveryAnswers, field: st
   return next;
 }
 
-export function applyExpertDiscoveryRoomContext(answers: DiscoveryAnswers, marketId: string, environmentId: string): DiscoveryAnswers {
+function startingCoverageFor(
+  answers: DiscoveryAnswers,
+  marketId: string,
+  environmentId: string,
+): { scale?: StartingCoverage; note?: string } {
+  const inference = inferDiscoveryEnvironment(marketId, environmentId);
+  if (!inference.answers.scale || String(answers.scale ?? "").trim()) return {};
+  const siteScale = applyRecordedSiteCoverage(answers).scale;
+  const widerSiteCoverage = siteScale === "building-wide" || siteScale === "multi-room";
+  return {
+    scale: (widerSiteCoverage ? siteScale : inference.answers.scale) as StartingCoverage,
+    note: widerSiteCoverage
+      ? "Starting room-scale assumption from the areas recorded for the site. Confirm how they share AV."
+      : inference.scaleNote,
+  };
+}
+
+/**
+ * Expert starts a mapped room with the same suggested application and starting
+ * coverage as Simplified, so People and spaces can show the assumption beside
+ * **Change room size**. Occupancy and the coverage note stay direct site facts.
+ */
+export function applyExpertDiscoveryRoomContext(
+  answers: DiscoveryAnswers,
+  marketId: string,
+  environmentId: string,
+): DiscoveryAnswers {
   const purpose = getDiscoveryEnvironment(marketId, environmentId)?.suggestedApplication;
   const knownUse = answers.opportunity && answers.opportunity !== "not-sure";
-  if (knownUse || !purpose || !["meeting-room", "classroom", "hospitality"].includes(purpose)) return answers;
-  return { ...answers, opportunity: purpose, [inferenceKey("opportunity")]: purpose };
+  const withPurpose: DiscoveryAnswers = knownUse || !purpose ? answers
+    : { ...answers, opportunity: purpose, [inferenceKey("opportunity")]: purpose };
+  const startingCoverage = startingCoverageFor(withPurpose, marketId, environmentId);
+  if (!startingCoverage.scale) return withPurpose;
+  return { ...withPurpose, scale: startingCoverage.scale, [inferenceKey("scale")]: startingCoverage.scale };
 }
 
 export function applyRecordedSiteCoverage(answers: DiscoveryAnswers): DiscoveryAnswers {
@@ -83,8 +119,9 @@ export function applyRecordedSiteCoverage(answers: DiscoveryAnswers): DiscoveryA
   const features = [answers["physical-space-features"]].flat();
   const existingSingle = !discoveryScaleIsInferred(answers) && typeof answers.scale === "string"
     && ["single-room", "single-small-room", "single-large-room", "single-venue-area"].includes(answers.scale);
+  const overflowSpace = features.includes("Overflow space");
   const scale = features.includes("AV spans floors or buildings") ? "building-wide"
-    : (validCount && count > 1) || features.includes("Multiple rooms or zones") ? "multi-room"
+    : (validCount && count > 1) || features.includes("Multiple rooms or zones") || overflowSpace ? "multi-room"
       : validCount ? existingSingle ? String(answers.scale) : "single-room" : undefined;
   if (!scale && (!answers["site-derived-scale"] || answers.scale !== answers["site-derived-scale"])) return answers;
   if (existingSingle && scale === answers.scale) return answers;
@@ -135,11 +172,10 @@ export function applyDiscoveryEnvironmentInference(
   environmentId: string,
 ): { answers: DiscoveryAnswers; notes: Record<string, string> } {
   const inference = inferDiscoveryEnvironment(marketId, environmentId);
-  const siteScale = inference.answers.scale && !answers.scale ? applyRecordedSiteCoverage(answers).scale : undefined;
-  const widerSiteCoverage = siteScale === "building-wide" || siteScale === "multi-room";
+  const startingCoverage = startingCoverageFor(answers, marketId, environmentId);
   const suggestedApplication = getDiscoveryEnvironment(marketId, environmentId)?.suggestedApplication;
   const candidates: Partial<DiscoveryAnswers> = {
-    ...inference.answers, ...(widerSiteCoverage && { scale: siteScale }), opportunity: suggestedApplication,
+    ...inference.answers, ...(startingCoverage.scale && { scale: startingCoverage.scale }), opportunity: suggestedApplication,
   };
   const nextAnswers: DiscoveryAnswers = { ...answers };
   const inferredFields = new Set<string>();
@@ -152,11 +188,7 @@ export function applyDiscoveryEnvironmentInference(
   }
   const nextNotes = { ...notes };
   if (inference.note && inferredFields.has("room-occupancy") && !notes["room-occupancy"]) nextNotes["room-occupancy"] = inference.note;
-  if (inferredFields.has("scale") && !notes.scale) {
-    const scaleNote = widerSiteCoverage ? "Starting room-scale assumption from the areas recorded for the site. Confirm how they share AV."
-      : inference.scaleNote;
-    if (scaleNote) nextNotes.scale = scaleNote;
-  }
+  if (inferredFields.has("scale") && !notes.scale && startingCoverage.note) nextNotes.scale = startingCoverage.note;
   return { answers: nextAnswers, notes: nextNotes };
 }
 
@@ -166,7 +198,7 @@ export function clearUnchangedDiscoveryEnvironmentInference(
   confirmed: Record<string, boolean> = {},
 ): { answers: DiscoveryAnswers; notes: Record<string, string> } {
   const inferredCapacity = /^(Starting estimate)/.test(notes["room-occupancy"] ?? "");
-  const inferredScale = /^(Starting room-scale assumption)/.test(notes.scale ?? "");
+  const inferredScale = isStartingScaleNote(notes.scale);
   const nextAnswers = { ...answers };
   for (const field of environmentInferredFields) {
     const key = inferenceKey(field);
@@ -182,95 +214,97 @@ export function clearUnchangedDiscoveryEnvironmentInference(
   return { answers: nextAnswers, notes: nextNotes };
 }
 
-const space = (id: string, label: string, cue: string, suggestedApplication?: string, startingCoverage?: StartingCoverage): DiscoveryEnvironment =>
-  ({ id, label, cue, suggestedApplication, startingCoverage });
+const space = (id: string, label: string, cue: string, suggestedApplication?: string, startingCoverage?: StartingCoverage, complexRoomType = false): DiscoveryEnvironment =>
+  ({ id, label, cue, suggestedApplication, startingCoverage, complexRoomType });
+const complex = (id: string, label: string, cue: string, suggestedApplication?: string, startingCoverage?: StartingCoverage): DiscoveryEnvironment =>
+  space(id, label, cue, suggestedApplication, startingCoverage, true);
 
 export const DISCOVERY_MARKETS: readonly DiscoveryMarket[] = [
   { id: "corporate", label: "Corporate & enterprise", environments: [
     space("huddle", "Huddle room or small meeting room", "Quick meetings, screen sharing and calls from laptops or a room system.", "meeting-room", "single-small-room"),
     space("meeting", "Meeting or boardroom", "Check collaboration, laptop access and room control.", "meeting-room", "single-room"),
-    space("divisible", "Divisible meeting room", "Check separate and combined operation, AV routes and conferencing host ownership.", "meeting-room", "single-room"),
+    complex("divisible", "Divisible meeting room", "Check separate and combined operation, AV routes and conferencing host ownership.", "meeting-room", "single-room"),
     space("training", "Training or presentation room", "Check instructor inputs, hybrid participation and display feeds.", "meeting-room", "single-room"),
-    space("town-hall", "Town hall or auditorium", "Check presentation, overflow and live-stream destinations.", "av-over-ip", "single-large-room"),
-    space("reception", "Reception or office lobby", "Visitor information, welcome screens and shared announcements.", "hospitality", "single-room"),
-    space("operations", "Operations or security centre", "Check operator sources, shared displays and availability.", "av-over-ip", "single-room"),
-    space("campus", "Multi-floor or campus distribution", "Check source sharing, network ownership and local control.", "av-over-ip", "building-wide"),
+    complex("town-hall", "Town hall or auditorium", "Check presentation, overflow and live-stream destinations.", "av-over-ip", "single-large-room"),
+    complex("reception", "Reception or office lobby", "Visitor information, welcome screens and shared announcements.", "hospitality", "single-room"),
+    complex("operations", "Operations or security centre", "Check operator sources, shared displays and availability.", "av-over-ip", "single-room"),
+    complex("campus", "Multi-floor or campus distribution", "Check source sharing, network ownership and local control.", "av-over-ip", "building-wide"),
   ] },
   { id: "education", label: "Education & higher education", environments: [
     space("classroom", "Classroom or teaching space", "Check lectern sources, student visibility and room audio.", "classroom", "single-room"),
-    space("lecture", "Lecture theatre", "Check capture, overflow, confidence displays and accessibility.", "classroom", "single-large-room"),
-    space("school-hall", "School assembly or multipurpose hall", "Assemblies, presentations, microphones and a main audience screen.", "classroom", "single-large-room"),
-    space("simulation", "Simulation or specialist lab", "Check multiple workstations, live feeds and observation.", "av-over-ip", "single-room"),
-    space("esports", "Esports or gaming lab", "Player stations, spectator screens and optional live production.", "av-over-ip", "single-room"),
-    space("campus", "Campus-wide distribution", "Check shared sources, AV VLAN and IT ownership.", "av-over-ip", "building-wide"),
-    space("library", "Library or learning commons", "Check information screens, bookable rooms and event content across floors.", "av-over-ip", "building-wide"),
+    complex("lecture", "Lecture theatre", "Check capture, overflow, confidence displays and accessibility.", "classroom", "single-large-room"),
+    complex("school-hall", "School assembly or multipurpose hall", "Assemblies, presentations, microphones and a main audience screen.", "classroom", "single-large-room"),
+    complex("simulation", "Simulation or specialist lab", "Check multiple workstations, live feeds and observation.", "av-over-ip", "single-room"),
+    complex("esports", "Esports or gaming lab", "Player stations, spectator screens and optional live production.", "av-over-ip", "single-room"),
+    complex("campus", "Campus-wide distribution", "Check shared sources, AV VLAN and IT ownership.", "av-over-ip", "building-wide"),
+    complex("library", "Library or learning commons", "Check information screens, bookable rooms and event content across floors.", "av-over-ip", "building-wide"),
   ] },
   { id: "government", label: "Government & public sector", environments: [
-    space("chamber", "Council or committee chamber", "Check speaker visibility, public feeds and recording.", "meeting-room", "single-room"),
-    space("courtroom", "Courtroom or hearing room", "Check evidence sources, controlled display and recording.", "meeting-room", "single-room"),
-    space("briefing", "Public briefing or training room", "Check presentation, hybrid participation and overflow.", "meeting-room", "single-room"),
-    space("control", "Security or operations centre", "Check operator routing, shared displays and resilience.", "av-over-ip", "single-room"),
+    complex("chamber", "Council or committee chamber", "Check speaker visibility, public feeds and recording.", "meeting-room", "single-room"),
+    complex("courtroom", "Courtroom or hearing room", "Check evidence sources, controlled display and recording.", "meeting-room", "single-room"),
+    complex("briefing", "Public briefing or training room", "Check presentation, hybrid participation and overflow.", "meeting-room", "single-room"),
+    complex("control", "Security or operations centre", "Check operator routing, shared displays and resilience.", "av-over-ip", "single-room"),
   ] },
   { id: "emergency", label: "Emergency services / blue light", environments: [
-    space("incident", "Incident command room", "Check live feeds, decision displays and fallback workflows.", "av-over-ip", "single-room"),
-    space("dispatch", "Dispatch or control centre", "Check operator workstations, shared views and availability.", "av-over-ip", "single-room"),
-    space("training", "Training or simulation suite", "Check replay, instructor routing and observation.", "av-over-ip"),
+    complex("incident", "Incident command room", "Check live feeds, decision displays and fallback workflows.", "av-over-ip", "single-room"),
+    complex("dispatch", "Dispatch or control centre", "Check operator workstations, shared views and availability.", "av-over-ip", "single-room"),
+    complex("training", "Training or simulation suite", "Check replay, instructor routing and observation.", "av-over-ip"),
     space("station", "Station briefing room", "Check rapid briefing, local sources and simple control.", "meeting-room", "single-room"),
   ] },
   { id: "energy", label: "Energy, oil & gas", environments: [
-    space("control", "Plant or grid control room", "Check live operational sources, operator views and uptime.", "av-over-ip", "single-room"),
-    space("remote", "Remote-site monitoring", "Check feed transport, network boundaries and availability.", "av-over-ip"),
+    complex("control", "Plant or grid control room", "Check live operational sources, operator views and uptime.", "av-over-ip", "single-room"),
+    complex("remote", "Remote-site monitoring", "Check feed transport, network boundaries and availability.", "av-over-ip"),
     space("engineering", "Engineering collaboration room", "Check high-detail sources, sharing and conferencing.", "meeting-room", "single-room"),
     space("training", "Safety or technical training", "Check instructor sources, replay and participant views.", "classroom", "single-room"),
   ] },
   { id: "manufacturing", label: "Manufacturing & logistics", environments: [
-    space("production", "Production-floor visualisation", "Check operational data, viewing distance and zones.", "av-over-ip"),
-    space("operations", "Operations or control centre", "Check workstation routing and shared situational views.", "hospitality", "single-room"),
+    complex("production", "Production-floor visualisation", "Check operational data, viewing distance and zones.", "av-over-ip"),
+    complex("operations", "Operations or control centre", "Check workstation routing and shared situational views.", "hospitality", "single-room"),
     space("quality", "Quality or engineering room", "Check inspection sources and detailed display needs.", "meeting-room", "single-room"),
-    space("warehouse", "Warehouse information displays", "Check content zones, schedules and source ownership.", "hospitality"),
+    complex("warehouse", "Warehouse information displays", "Check content zones, schedules and source ownership.", "hospitality"),
   ] },
   { id: "healthcare", label: "Healthcare", environments: [
-    space("teaching", "Clinical teaching or simulation", "Check demonstration sources, observation and recording.", "classroom"),
-    space("imaging", "Clinical imaging or case review room", "Share detailed images and agree who can see them.", "meeting-room", "single-room"),
-    space("observation", "Clinical observation room", "Agree which live procedure feeds observers can view and where.", "av-over-ip", "single-room"),
-    space("consultation", "Consultation or meeting room", "Check collaboration, privacy and device ownership.", "meeting-room", "single-room"),
-    space("coordination", "Coordination or command room", "Check shared operational views and availability.", "hospitality", "single-room"),
-    space("public", "Waiting-area information", "Check content zones and scheduling.", "hospitality", "single-venue-area"),
+    complex("teaching", "Clinical teaching or simulation", "Check demonstration sources, observation and recording.", "classroom"),
+    complex("imaging", "Clinical imaging or case review room", "Share detailed images and agree who can see them.", "meeting-room", "single-room"),
+    complex("observation", "Clinical observation room", "Agree which live procedure feeds observers can view and where.", "av-over-ip", "single-room"),
+    complex("consultation", "Consultation or meeting room", "Check collaboration, privacy and device ownership.", "meeting-room", "single-room"),
+    complex("coordination", "Coordination or command room", "Check shared operational views and availability.", "hospitality", "single-room"),
+    complex("public", "Waiting-area information", "Check content zones and scheduling.", "hospitality", "single-venue-area"),
   ] },
   { id: "hospitality", label: "Hospitality & leisure", environments: [
-    space("sports", "Bar or sports venue", "Check simultaneous feeds, zones and staff control.", "hospitality", "single-venue-area"),
-    space("restaurant", "Restaurant or dining area", "Guest screens, background music and staff control.", "hospitality", "single-venue-area"),
-    space("hotel", "Hotel or conference venue", "Check room changes, event sources and staff reset.", "hospitality"),
-    space("cinema", "Private cinema or screening room", "Film playback, the main screen and the cinema sound system.", "hospitality", "single-room"),
-    space("guest", "Guest or public areas", "Check signage, entertainment and audio zones.", "hospitality"),
+    complex("sports", "Bar or sports venue", "Check simultaneous feeds, zones and staff control.", "hospitality", "single-venue-area"),
+    complex("restaurant", "Restaurant or dining area", "Guest screens, background music and staff control.", "hospitality", "single-venue-area"),
+    complex("hotel", "Hotel or conference venue", "Check room changes, event sources and staff reset.", "hospitality"),
+    complex("cinema", "Private cinema or screening room", "Film playback, the main screen and the cinema sound system.", "hospitality", "single-room"),
+    complex("guest", "Guest or public areas", "Check signage, entertainment and audio zones.", "hospitality"),
   ] },
   { id: "retail", label: "Retail", environments: [
-    space("store", "Store displays and signage", "Check content scheduling and display zones.", "hospitality", "single-venue-area"),
-    space("menu-boards", "Quick-service restaurant or digital menu boards", "Menu players, counter screens and changes by time of day.", "hospitality", "single-venue-area"),
-    space("experience", "Experience or demonstration area", "Check interactive sources and staff control.", "video-wall", "single-venue-area"),
-    space("estate", "Multi-site retail estate", "Check content ownership and local versus central control.", "av-over-ip", "multi-room"),
+    complex("store", "Store displays and signage", "Check content scheduling and display zones.", "hospitality", "single-venue-area"),
+    complex("menu-boards", "Quick-service restaurant or digital menu boards", "Menu players, counter screens and changes by time of day.", "hospitality", "single-venue-area"),
+    complex("experience", "Experience or demonstration area", "Check interactive sources and staff control.", "video-wall", "single-venue-area"),
+    complex("estate", "Multi-site retail estate", "Check content ownership and local versus central control.", "av-over-ip", "multi-room"),
   ] },
   { id: "transport", label: "Transport & infrastructure", environments: [
-    space("operations", "Transport operations centre", "Check live feeds, operator views and resilience.", "av-over-ip", "single-room"),
-    space("passenger", "Passenger information area", "Check content zones and live updates.", "hospitality", "single-venue-area"),
+    complex("operations", "Transport operations centre", "Check live feeds, operator views and resilience.", "av-over-ip", "single-room"),
+    complex("passenger", "Passenger information area", "Check content zones and live updates.", "hospitality", "single-venue-area"),
     space("training", "Training or briefing room", "Check presentation, simulation and recording.", "classroom", "single-room"),
   ] },
   { id: "venues", label: "Venues, sport & worship", environments: [
-    space("arena", "Arena or stadium", "Check many display zones and live sources.", "av-over-ip", "multi-room"),
-    space("auditorium", "Auditorium or worship space", "Check live presentation, overflow and recording.", "av-over-ip", "single-large-room"),
-    space("worship", "Chapel or sanctuary", "Lyrics, readings and service audio, with overflow or livestreaming if required.", "classroom", "single-room"),
-    space("event", "Event or performance space", "Check changing sources, operator control and displays.", "video-wall", "single-room"),
+    complex("arena", "Arena or stadium", "Check many display zones and live sources.", "av-over-ip", "multi-room"),
+    complex("auditorium", "Auditorium or worship space", "Check live presentation, overflow and recording.", "av-over-ip", "single-large-room"),
+    complex("worship", "Chapel or sanctuary", "Lyrics, readings and service audio, with overflow or livestreaming if required.", "classroom", "single-room"),
+    complex("event", "Event or performance space", "Check changing sources, operator control and displays.", "video-wall", "single-room"),
   ] },
   { id: "broadcast", label: "Broadcast & media", environments: [
-    space("studio", "Studio or production suite", "Check live source routing and monitoring.", "av-over-ip", "single-room"),
-    space("podcast", "Podcast or content studio", "Microphones, cameras, playback, recording and optional livestreaming.", "av-over-ip", "single-room"),
-    space("gallery", "Production gallery", "Check operator views, multiview and latency.", "hospitality", "single-room"),
-    space("newsroom", "Newsroom display environment", "Check live feeds and content control.", "hospitality", "single-room"),
-    space("edit-review", "Edit suite or client review room", "Choose which edit stations and media players feed the review screen.", "meeting-room", "single-room"),
+    complex("studio", "Studio or production suite", "Check live source routing and monitoring.", "av-over-ip", "single-room"),
+    complex("podcast", "Podcast or content studio", "Microphones, cameras, playback, recording and optional livestreaming.", "av-over-ip", "single-room"),
+    complex("gallery", "Production gallery", "Check operator views, multiview and latency.", "hospitality", "single-room"),
+    complex("newsroom", "Newsroom display environment", "Check live feeds and content control.", "hospitality", "single-room"),
+    complex("edit-review", "Edit suite or client review room", "Choose which edit stations and media players feed the review screen.", "meeting-room", "single-room"),
   ] },
   { id: "residential", label: "Residential", environments: [
     space("living", "Living or entertainment room", "Check source sharing and simple control.", "meeting-room", "single-room"),
-    space("whole-home", "Whole-home distribution", "Check zones, source sharing and infrastructure.", "av-over-ip", "multi-room"),
+    complex("whole-home", "Whole-home distribution", "Check zones, source sharing and infrastructure.", "av-over-ip", "multi-room"),
     space("home-office", "Home office or study", "Work laptop sharing, a local display and calls when needed.", "meeting-room", "single-small-room"),
   ] },
   { id: "other", label: "Other / not sure", environments: [

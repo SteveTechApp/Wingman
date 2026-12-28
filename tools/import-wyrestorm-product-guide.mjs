@@ -206,22 +206,6 @@ const GUIDE_ONLY_RECORDS = {
     subClassifications: ["multiview", "video-processor", "networkhd"],
     pageReferences: [7],
   },
-  "MXV-0808-H2A-MK2": {
-    title: "4K60 8x8 HDMI Matrix",
-    description:
-      "8x8 HDMI matrix supporting up to 4K60 4:4:4 pure HDMI content, automatic 4K to 1080p downscaling on each output, balanced analog and S/PDIF audio de-embedding from input or ARC, CEC power triggering via API, and A/V mute.",
-    technologyType: "Matrix",
-    productRole: "primary-hardware",
-    catalogVisibility: "default",
-    transports: ["HDMI", "Analog audio", "S/PDIF", "CEC", "Control"],
-    signalDomains: ["Video", "Audio", "Control"],
-    connectors: ["8x HDMI input", "8x HDMI output", "Balanced analog audio", "S/PDIF audio"],
-    features: ["8x8 HDMI matrix switching", "4K60 4:4:4 HDMI", "Automatic 4K to 1080p downscaling", "Audio de-embed from input or ARC", "CEC triggering via API", "A/V mute"],
-    applications: ["Residential AV", "Education", "Commercial AV", "HDMI matrix distribution"],
-    classification: ["Video", "Matrix switching", "HDMI matrix", "8x8 HDMI matrix"],
-    subClassifications: ["matrix", "hdmi", "audio-deembed"],
-    pageReferences: [22],
-  },
   "NHD-124-RACK-1U": {
     title: "1U 2-Slot Rack Mount for NetworkHD NHD-124-TX",
     description:

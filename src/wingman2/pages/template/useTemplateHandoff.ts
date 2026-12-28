@@ -5,6 +5,7 @@ import { useUiMode } from "../../data/uiMode";
 import { upsertStoredProject, useProjectStore } from "../../data/projectStore";
 import { writeDiscoveryHandoff } from "../../lib/discoveryTemplateHandoff";
 import { templateRoomBuilderHandoff } from "../../lib/templateRoomBuilderHandoff";
+import { readTemplateRouteReviewTopology, syncTemplateRouteReview } from "../../lib/templateRouteReview";
 import { templateVideoWallHandoff, writeVideoWallHandoff } from "../../lib/videowallHandoff";
 import { buildTemplateProject } from "../../lib/templateReviewProposal";
 import type { RoomTemplate, TemplateBomRow } from "../../lib/roomTemplates";
@@ -27,11 +28,12 @@ export function useTemplateHandoff({
 }) {
   const { isGuided, setMode } = useUiMode();
   const previousGuided = useRef(isGuided);
+  const handoffPending = useRef(false);
   const { projects } = useProjectStore();
   const wallHandoff = useMemo(() => (template ? templateVideoWallHandoff(template) : null), [template]);
 
   const openFullRoomBuilder = useCallback(() => {
-    if (!template) return;
+    if (!template || handoffPending.current) return;
     if (wallHandoff) {
       // The wall is saved to the active project, so make this template's project
       // active first: the saved wall then stays linked to the template and its
@@ -43,10 +45,23 @@ export function useTemplateHandoff({
       navigate(routeCatalogByKey.videowall.path);
       return;
     }
+    const navigateWith = (handoff: ReturnType<typeof templateRoomBuilderHandoff>) => {
+      writeDiscoveryHandoff(handoff);
+      setMode("unguided");
+      navigate(`${routeCatalogByKey.discovery.path}${handoff.routeReviewTemplateId ? "?routeReview=1" : ""}`);
+    };
     const handoff = templateRoomBuilderHandoff(template, selectedRows);
-    writeDiscoveryHandoff(handoff);
-    setMode("unguided");
-    navigate(`${routeCatalogByKey.discovery.path}${handoff.routeReviewTemplateId ? "?routeReview=1" : ""}`);
+    if (handoff.routeReviewTemplateId && !readTemplateRouteReviewTopology(template.id)) {
+      // Another browser may hold the review. Wait for that lookup before the
+      // handoff topology is built so the saved review is not lost on save.
+      handoffPending.current = true;
+      void syncTemplateRouteReview(handoff.routeReviewTemplateId).then(() => {
+        handoffPending.current = false;
+        navigateWith(templateRoomBuilderHandoff(template, selectedRows));
+      });
+      return;
+    }
+    navigateWith(handoff);
   }, [template, selectedRows, setMode, navigate, wallHandoff, projects]);
 
   useEffect(() => {

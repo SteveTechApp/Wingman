@@ -239,6 +239,7 @@
     {
       "reason": "The release lane's own reading: it inspects the release-evidence directory a release writes, which a checkout before a release does not have.",
       "scripts": [
+        "verify:production",
         "check:release-evidence"
       ]
     },

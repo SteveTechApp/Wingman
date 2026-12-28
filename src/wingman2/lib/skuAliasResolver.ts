@@ -6,11 +6,6 @@ export interface CanonicalSkuAlias {
 
 export const WYRESTORM_CANONICAL_SKU_ALIASES: readonly CanonicalSkuAlias[] = [
   {
-    canonicalSku: "MXV-0808-H2A-MK2",
-    aliases: ["MXV-0808-H2A", "MXV0808H2A", "MXV 0808 H2A", "MXV-0808-H2A-V3", "MXV0808H2AV3", "MXV-0808-H2A-MK2", "MXV0808H2AMK2"],
-    note: "Resolve base MXV-0808-H2A request to the current indexed MK2 SKU used for active 2026 compare paths.",
-  },
-  {
     canonicalSku: "MXV-0808-H2A-70-V3",
     aliases: ["MXV-0808-70-H2A", "MXV080870H2A", "MXV 0808 70 H2A", "MXV-0808-H2A-70", "MXV-0808-H2A-70-V3", "MXV0808H2A70V3"],
     note: "Resolve 70m/Class A wording to current indexed MXV-0808-H2A-70-V3 SKU.",

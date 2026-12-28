@@ -15,6 +15,7 @@ export const bespokeDiscoveryQuestions: DiscoveryQuestion[] = [
       { value: "control-camera-presets", label: "Move cameras or recall views" },
       { value: "control-room-modes", label: "Recall layouts or combine rooms" },
       { value: "control-lighting", label: "Control lighting or blinds" },
+      { value: "control-existing-av", label: "Keep control of the existing AV equipment", help: "Record which existing screens, sound equipment or systems the new room control must operate." },
       { value: "unknown-control-operation", label: "Confirm control actions with the customer" },
     ],
   },

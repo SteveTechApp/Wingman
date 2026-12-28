@@ -4,7 +4,7 @@ import type { StoredProductSelection } from "../data/projectStore";
 
 function selection(partial: Partial<StoredProductSelection>): StoredProductSelection {
   return {
-    sku: "SW-130-TX",
+    sku: "SW-130-TX-UK",
     title: "HDBaseT transmitter",
     category: "Transmitter",
     source: "test",
@@ -71,14 +71,14 @@ describe("governed dependency quantities follow selected source units", () => {
 
   it("keeps the SW-130 distance split and sizes the chosen receiver per unit", () => {
     const shortRun = buildGovernedDependencies({
-      products: [selection({ sku: "SW-130-TX", quantity: 3 })],
+      products: [selection({ sku: "SW-130-TX-UK", quantity: 3 })],
       discovery: { ...DISCOVERY, distance: "20m" },
       assumptions: [],
     });
     expect(receiverRows(shortRun).map((item) => `${item.sku}x${item.qty}`)).toEqual(["RX-500x3"]);
 
     const longRun = buildGovernedDependencies({
-      products: [selection({ sku: "SW-130-TX", quantity: 2 })],
+      products: [selection({ sku: "SW-130-TX-UK", quantity: 2 })],
       discovery: { ...DISCOVERY, distance: "40m" },
       assumptions: [],
     });

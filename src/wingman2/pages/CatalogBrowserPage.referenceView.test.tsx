@@ -64,15 +64,15 @@ describe("CatalogBrowserPage reference view links", () => {
     await waitFor(
       () => {
         expect(linkForSku(container, "MXV-0808-H2A-V2")).toBeDefined();
-        expect(linkForSku(container, "MXV-0808-H2A-MK2")).toBeDefined();
+        expect(linkForSku(container, "MXV-0808-H2A-70-V3")).toBeDefined();
       },
       { timeout: 10000 },
     );
 
     expect(linkForSku(container, "MXV-0808-H2A-V2")?.getAttribute("href"))
       .toBe("/wingman/product-pitch?sku=MXV-0808-H2A-V2&reference=1");
-    expect(linkForSku(container, "MXV-0808-H2A-MK2")?.getAttribute("href"))
-      .toBe("/wingman/product-pitch?sku=MXV-0808-H2A-MK2");
+    expect(linkForSku(container, "MXV-0808-H2A-70-V3")?.getAttribute("href"))
+      .toBe("/wingman/product-pitch?sku=MXV-0808-H2A-70-V3");
 
     fireEvent.change(screen.getByLabelText("Search products"), { target: { value: "CAM-200-PTZ" } });
 
@@ -114,7 +114,7 @@ describe("CatalogBrowserPage reference view links", () => {
     fireEvent.click(linkForSku(container, "MXV-0808-H2A-V2")!);
 
     expect(await screen.findByRole("heading", { name: "MXV-0808-H2A-V2", level: 1 })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "MXV-0808-H2A-MK2", level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "MXV-0808-H2A-70-V3", level: 1 })).not.toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId("location")).toHaveTextContent(
         "/wingman/product-pitch?sku=MXV-0808-H2A-V2&reference=1",

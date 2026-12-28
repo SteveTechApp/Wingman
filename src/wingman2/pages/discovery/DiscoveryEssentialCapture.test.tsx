@@ -2,7 +2,8 @@ import { useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DiscoveryEssentialCapture } from "./DiscoveryEssentialCapture";
-import { baseDiscoveryQuestions, canonicalDiscoveryQuestions, getVisibleDiscoveryQuestions, orderFocusedDiscoveryQuestions } from "./discoveryQuestions";
+import { baseDiscoveryQuestions, canonicalDiscoveryQuestions, orderFocusedDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { DISCOVERY_MARKETS } from "./discoveryMarketContext";
 import { getDiscoveryRoomGuide } from "./discoveryRoomGuide";
 import type { DiscoveryAnswers, DiscoveryNotes } from "./discoveryTypes";
@@ -33,7 +34,7 @@ describe("essential capture", () => {
     const guide = getDiscoveryRoomGuide("education", "lecture")!;
     function Capture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>({ opportunity: "classroom", market: "education", environment: "lecture" });
-      const questions = getVisibleDiscoveryQuestions("classroom", answers)
+      const questions = resolveDiscovery(answers, { application: "classroom" }).questions
         .filter(question => question.id === "uc-purpose" || guide.questions[question.id]);
       return <DiscoveryEssentialCapture roomGuide={guide} questions={questions} answers={answers} notes={{}} onAnswersChange={setAnswers}
         onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
@@ -62,7 +63,7 @@ describe("essential capture", () => {
     const context = { market: "retail", environment: "menu-boards", opportunity: "hospitality" };
     function Capture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
-      return <DiscoveryEssentialCapture roomGuide={guide} questions={getVisibleDiscoveryQuestions("hospitality", answers)}
+      return <DiscoveryEssentialCapture roomGuide={guide} questions={resolveDiscovery(answers, { application: "hospitality" }).questions}
         answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
         onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
     }
@@ -89,7 +90,7 @@ describe("essential capture", () => {
   it("keeps specialist laptop connections available without leading with them in a huddle room", () => {
     const guide = getDiscoveryRoomGuide("corporate", "huddle")!;
     const answers = { market: "corporate", environment: "huddle", opportunity: "meeting-room", "source-device-workflows": ["user-laptops"] };
-    const questions = getVisibleDiscoveryQuestions("meeting-room", answers).filter(row => row.id === "byod-connection-points");
+    const questions = resolveDiscovery(answers, { application: "meeting-room" }).questions.filter(row => row.id === "byod-connection-points");
     render(<DiscoveryEssentialCapture roomGuide={guide} questions={questions} answers={answers} notes={{}}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
     expect(screen.getByRole("button", { name: /HDMI cable/ })).toBeVisible();
@@ -101,7 +102,7 @@ describe("essential capture", () => {
 
   it("keeps a saved outgoing feed editable outside the incoming source choices", () => {
     const answers = { opportunity: "classroom", "source-device-workflows": ["streaming-feed-out"] };
-    const questions = getVisibleDiscoveryQuestions("classroom", answers).filter(row => ["source-device-workflows", "sources"].includes(row.id));
+    const questions = resolveDiscovery(answers, { application: "classroom" }).questions.filter(row => ["source-device-workflows", "sources"].includes(row.id));
     render(<DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
     const inputs = screen.getByRole("group", { name: "What will send picture or sound into the room?" });
@@ -116,7 +117,7 @@ describe("essential capture", () => {
     const context = { market: "broadcast", environment: "podcast", opportunity: "av-over-ip", "environment-inferred-opportunity": "av-over-ip" };
     function Capture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
-      return <DiscoveryEssentialCapture roomGuide={guide} questions={getVisibleDiscoveryQuestions("av-over-ip", answers)}
+      return <DiscoveryEssentialCapture roomGuide={guide} questions={resolveDiscovery(answers, { application: "av-over-ip" }).questions}
         answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
         onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
     }
@@ -173,7 +174,7 @@ describe("essential capture", () => {
   it("uses source quantities from the device step and offers an estimate after switching to unknown", () => {
     function Capture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>({});
-      const questions = getVisibleDiscoveryQuestions("", answers)
+      const questions = resolveDiscovery(answers, { application: "" }).questions
         .filter(question => ["sources", "source-device-workflows", "displays"].includes(question.id));
       return <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
         onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
@@ -199,7 +200,7 @@ describe("essential capture", () => {
   it("skips the display total for a known primary and repeater range, and restores it if the range is unknown", () => {
     function Capture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>({});
-      const questions = getVisibleDiscoveryQuestions("", answers)
+      const questions = resolveDiscovery(answers, { application: "" }).questions
         .filter(question => ["primary-display", "repeater-displays", "displays", "display-behaviour"].includes(question.id));
       return <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
         onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
@@ -221,7 +222,7 @@ describe("essential capture", () => {
 
   it("skips the inferred scale in the normal sports-bar flow and lets the rep edit it", () => {
     const answers = { market: "hospitality", environment: "sports", opportunity: "hospitality", scale: "single-venue-area", "environment-inferred-scale": "single-venue-area" };
-    const questions = getVisibleDiscoveryQuestions("hospitality", answers)
+    const questions = resolveDiscovery(answers, { application: "hospitality" }).questions
       .filter(question => ["opportunity", "scale", "sources", "source-device-workflows"].includes(question.id));
     render(<DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
       onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
@@ -230,7 +231,89 @@ describe("essential capture", () => {
     expect(screen.queryByTestId("discovery-brief-question-scale")).toBeNull();
     expect(screen.getByText(/This room covers one viewing area/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Change room size" }));
+    const scale = screen.getByTestId("discovery-brief-question-scale");
+    expect(scale).toBeVisible();
+    expect(within(scale).getByRole("button", { name: /Several viewing areas/ })).toBeVisible();
+    expect(within(scale).getByRole("button", { name: /One viewing area/ })).toBeVisible();
+    expect(within(scale).getByRole("button", { name: /Coverage to confirm/ })).toBeVisible();
+  });
+
+  it("moves past an active scale row when the room context makes coverage inferred", () => {
+    function Capture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({
+        market: "corporate", environment: "huddle", opportunity: "meeting-room", scale: "single-small-room",
+      });
+      const questions = resolveDiscovery(answers, { application: "meeting-room" }).questions
+        .filter(question => ["opportunity", "scale", "source-device-workflows"].includes(question.id));
+      return (
+        <>
+          <button type="button" onClick={() => setAnswers(previous => ({ ...previous, "environment-inferred-scale": previous.scale }))}>
+            Apply inferred coverage
+          </button>
+          <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
+            onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
+            onContinue={vi.fn()} onDetails={vi.fn()} />
+        </>
+      );
+    }
+    render(<Capture />);
     expect(screen.getByTestId("discovery-brief-question-scale")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Apply inferred coverage" }));
+    expect(screen.queryByTestId("discovery-brief-question-scale")).toBeNull();
+    expect(screen.getByTestId("discovery-brief-question-source-device-workflows")).toBeVisible();
+  });
+
+  it("moves to the next visible row when the active source total drops out", () => {
+    function Capture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({});
+      const questions = resolveDiscovery(answers, { application: "" }).questions
+        .filter(question => ["source-device-workflows", "sources", "byod-connection-points"].includes(question.id));
+      return (
+        <>
+          <button type="button" onClick={() => setAnswers(previous => ({ ...previous, "source-device-workflows": ["user-laptops"] }))}>
+            Record a laptop source
+          </button>
+          <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
+            onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
+            onContinue={vi.fn()} onDetails={vi.fn()} />
+        </>
+      );
+    }
+    render(<Capture />);
+    expect(screen.getByTestId("discovery-brief-question-source-device-workflows")).toBeVisible();
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-sources")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Record a laptop source" }));
+    expect(screen.queryByTestId("discovery-brief-question-sources")).toBeNull();
+    expect(screen.getByTestId("discovery-brief-question-byod-connection-points")).toBeVisible();
+  });
+
+  it("moves to the closest remaining row when a dropped row has a nearer earlier row", () => {
+    function Capture() {
+      const [answers, setAnswers] = useState<DiscoveryAnswers>({ usb: ["remote-kvm"] });
+      const questions = resolveDiscovery(answers, { application: "" }).questions
+        .filter(question => ["usb", "usb-kvm-operation", "audio"].includes(question.id));
+      return (
+        <>
+          <button type="button" onClick={() => setAnswers(previous => ({ ...previous, usb: ["byod-byom"] }))}>
+            Change USB use
+          </button>
+          <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
+            onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
+            onContinue={vi.fn()} onDetails={vi.fn()} />
+        </>
+      );
+    }
+    render(<Capture />);
+    expect(screen.getByTestId("discovery-brief-question-usb")).toBeVisible();
+    fireEvent.click(screen.getByTestId("discovery-simple-next"));
+    expect(screen.getByTestId("discovery-brief-question-usb-kvm-operation")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Change USB use" }));
+    expect(screen.queryByTestId("discovery-brief-question-usb-kvm-operation")).toBeNull();
+    expect(screen.getByTestId("discovery-brief-question-usb")).toBeVisible();
   });
 
   it.each([
@@ -241,7 +324,7 @@ describe("essential capture", () => {
     function Capture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>({ opportunity: context.opportunity,
         ...(context.market && { market: context.market }), ...(context.environment && { environment: context.environment }) });
-      return <DiscoveryEssentialCapture questions={getVisibleDiscoveryQuestions(context.opportunity, answers)}
+      return <DiscoveryEssentialCapture questions={resolveDiscovery(answers, { application: context.opportunity }).questions}
         answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
         onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
     }
@@ -275,7 +358,7 @@ describe("essential capture", () => {
       market: "hospitality", environment: "sports", opportunity: "hospitality",
       "primary-display": "dual-large-flat-panels", "repeater-displays": "three-four-repeater-displays",
     };
-    render(<DiscoveryEssentialCapture questions={getVisibleDiscoveryQuestions("hospitality", answers)}
+    render(<DiscoveryEssentialCapture questions={resolveDiscovery(answers, { application: "hospitality" }).questions}
       answers={answers} notes={{}} onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()}
       onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "What people see" }));
@@ -290,7 +373,7 @@ describe("essential capture", () => {
   it("captures zoned TVs, signage, a projector and a wall together", () => {
     function VenueCapture() {
       const [answers, setAnswers] = useState<DiscoveryAnswers>({ market: "hospitality", environment: "sports", opportunity: "hospitality" });
-      return <DiscoveryEssentialCapture questions={getVisibleDiscoveryQuestions("hospitality", answers)}
+      return <DiscoveryEssentialCapture questions={resolveDiscovery(answers, { application: "hospitality" }).questions}
         answers={answers} notes={{}} onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()}
         onSave={vi.fn()} onContinue={vi.fn()} onDetails={vi.fn()} />;
     }
@@ -337,7 +420,7 @@ it("walks mixed equipment, livestreaming and existing AV through the same room b
     const [answers, setAnswers] = useState<DiscoveryAnswers>({});
     const [notes, setNotes] = useState<DiscoveryNotes>({});
     return <DiscoveryEssentialCapture
-      questions={getVisibleDiscoveryQuestions(String(answers.opportunity || ""), answers)}
+      questions={resolveDiscovery(answers, { application: String(answers.opportunity || "") }).questions}
       answers={answers} notes={notes} onAnswersChange={setAnswers} onNotesChange={setNotes}
       onChanged={vi.fn()} onSave={vi.fn()} onContinue={onContinue} onDetails={vi.fn()}
       roomLayout={<button type="button">Add cable route</button>}
@@ -394,6 +477,83 @@ it("walks mixed equipment, livestreaming and existing AV through the same room b
   expect(onContinue).toHaveBeenCalledOnce();
 });
 
+it("edits the same site survey spaces, dimensions, conditions and status in a huddle room", () => {
+  const context: DiscoveryAnswers = {
+    market: "corporate", environment: "huddle", opportunity: "meeting-room",
+    scale: "single-small-room",
+  };
+  function Capture() {
+    const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
+    const questions = resolveDiscovery(answers, { application: "meeting-room" }).questions.filter(question => question.id === "site-survey");
+    return <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
+      onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
+      onContinue={vi.fn()} onDetails={vi.fn()} />;
+  }
+  render(<Capture />);
+
+  expect(screen.getByTestId("discovery-brief-question-site-survey")).toBeVisible();
+  expect(screen.getByRole("spinbutton", { name: "Number of spaces or zones" })).toBeVisible();
+  expect(screen.getByRole("spinbutton", { name: "Length (m)" })).toBeVisible();
+  fireEvent.click(screen.getByText("Cabling, power and existing AV"));
+  expect(screen.getByLabelText("Existing AV and sound system")).toBeVisible();
+  const notApplicable = screen.getByRole("region", { name: "Site fields not applicable to this room type" });
+  expect(within(notApplicable).getByText("Floor type")).toBeVisible();
+  expect(screen.getByRole("button", { name: "I have added what I know" })).toBeDisabled();
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Length (m)" }), { target: { value: "6" } });
+  expect(screen.getByRole("button", { name: "I have added what I know" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "I have added what I know" })).toHaveAttribute("aria-pressed", "true");
+  const visit = screen.getByRole("button", { name: "A site visit is still needed" });
+  fireEvent.click(visit);
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Expected number of people" }), { target: { value: "6" } });
+  expect(screen.getByRole("button", { name: "A site visit is still needed" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "I have added what I know" })).toHaveAttribute("aria-pressed", "false");
+});
+
+it("clears recorded site status when a room-size choice removes the only recorded field", () => {
+  const context: DiscoveryAnswers = {
+    market: "corporate", environment: "meeting", opportunity: "meeting-room", scale: "single-room",
+    "site-floor-type": "Raised floor", "site-survey": "site-details-recorded",
+  };
+  function Capture() {
+    const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
+    const questions = resolveDiscovery(answers, { application: "meeting-room" }).questions.filter(question => question.id === "scale");
+    return <>
+      <output data-testid="site-status">{answers["site-survey"] ?? "none"}</output>
+      <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
+        onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
+        onContinue={vi.fn()} onDetails={vi.fn()} />
+    </>;
+  }
+  render(<Capture />);
+
+  expect(screen.getByTestId("site-status")).toHaveTextContent("site-details-recorded");
+  fireEvent.click(screen.getByTestId("discovery-brief-question-scale").querySelector('[data-answer-value="single-small-room"]')!);
+  expect(screen.getByTestId("site-status")).toHaveTextContent("none");
+});
+
+it("routes a room-size change through site reconciliation and review in Simplified", () => {
+  const context: DiscoveryAnswers = {
+    market: "corporate", environment: "meeting", opportunity: "meeting-room", scale: "multi-room",
+    control: ["touch-panel"], "control-operation": ["control-room-modes"],
+    audio: ["room-audio"], "audio-zones": ["combinable-audio-zones"],
+  };
+  const onReviewAnswer = vi.fn();
+  const questions = resolveDiscovery(context, { application: "meeting-room" }).questions
+    .filter(question => question.id === "scale");
+  render(<DiscoveryEssentialCapture questions={questions} answers={context} notes={{}}
+    onAnswersChange={vi.fn()} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
+    onContinue={vi.fn()} onDetails={vi.fn()} onReviewAnswer={onReviewAnswer} />);
+
+  const room = screen.getByTestId("discovery-brief-question-scale");
+  fireEvent.click(room.querySelector('[data-answer-value="single-large-room"]')!);
+  const [id, update] = onReviewAnswer.mock.calls.at(-1)!;
+  expect(id).toBe("scale");
+  const next = update(context);
+  expect(next).toMatchObject({ scale: "single-large-room" });
+  expect(next).not.toHaveProperty("control-operation");
+  expect(next).not.toHaveProperty("audio-zones");
+});
+
 it("skips the room type question for a named room and asks the full calls and sound chain", () => {
   const guide = getDiscoveryRoomGuide("corporate", "meeting")!;
   const context = {
@@ -402,7 +562,7 @@ it("skips the room type question for a named room and asks the full calls and so
   };
   function Capture() {
     const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
-    const questions = orderFocusedDiscoveryQuestions(getVisibleDiscoveryQuestions("meeting-room", answers), true);
+    const questions = orderFocusedDiscoveryQuestions(resolveDiscovery(answers, { application: "meeting-room" }).questions);
     return <DiscoveryEssentialCapture roomGuide={guide} questions={questions} answers={answers} notes={{}}
       onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
       onContinue={vi.fn()} onDetails={vi.fn()} />;
@@ -495,7 +655,7 @@ it("moves forward to video wall details revealed by the display behaviour answer
   };
   function Capture() {
     const [answers, setAnswers] = useState<DiscoveryAnswers>(context);
-    const questions = orderFocusedDiscoveryQuestions(getVisibleDiscoveryQuestions("meeting-room", answers), true);
+    const questions = orderFocusedDiscoveryQuestions(resolveDiscovery(answers, { application: "meeting-room" }).questions);
     return <DiscoveryEssentialCapture questions={questions} answers={answers} notes={{}}
       onAnswersChange={setAnswers} onNotesChange={vi.fn()} onChanged={vi.fn()} onSave={vi.fn()}
       onContinue={vi.fn()} onDetails={vi.fn()} />;

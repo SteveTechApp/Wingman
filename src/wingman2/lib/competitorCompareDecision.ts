@@ -487,7 +487,13 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
     ["transmitter", "receiver", "encoder", "decoder", "transceiver"].includes(normaliseRoleLabel(competitor.role));
 
   const domainKnown = !isUnknown(competitor.domain) && !isUnknown(wyrestorm.domain);
-  const domainMatches = domainKnown && compareDomainsCompatible(competitor.domain, wyrestorm.domain);
+  // The product catalogue groups audio extenders under Audio. Require
+  // extension roles on both sides so an amplifier cannot pass this gate.
+  const audioExtensionPair = competitorAudioOnly && wyrestormAudioOnly
+    && /extender|extension/i.test(clean(competitor.role))
+    && /extender|extension/i.test(clean(wyrestorm.role));
+  const domainMatches = domainKnown && (compareDomainsCompatible(competitor.domain, wyrestorm.domain)
+    || (audioExtensionPair && lower(competitor.domain) === "audio_extension" && lower(wyrestorm.domain) === "audio"));
 
   if (!domainKnown) {
     addUnique(verify, "Technology class needs verification.");
@@ -498,7 +504,7 @@ export function classifyCompetitorCompareDecision(input: CompareDecisionInput): 
   }
 
   const roleKnown = !isUnknown(competitor.role) && !isUnknown(wyrestorm.role);
-  const roleMatchesFlag = roleKnown && roleLabelsCompatible(competitor.role, wyrestorm.role);
+  const roleMatchesFlag = roleKnown && (audioExtensionPair || roleLabelsCompatible(competitor.role, wyrestorm.role));
 
   if (!roleKnown) {
     addUnique(verify, "Product role needs verification.");

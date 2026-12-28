@@ -78,8 +78,8 @@ describe("recommendations retired selected product", () => {
   it("warns and swaps a retired selection to the lifecycle successor", async () => {
     seedProject([
       {
-        sku: "MXV-0808-H2A-V2",
-        title: "HDBaseT 8x8 Matrix",
+        sku: "NHD-500-IW-TX",
+        title: "NetworkHD in-wall encoder",
         systemRole: "matrix",
         quantity: 3,
         addedAt: savedAt,
@@ -89,28 +89,26 @@ describe("recommendations retired selected product", () => {
     await openBuild();
 
     const warning = await screen.findByTestId("retired-product-warning", undefined, { timeout: 8000 });
-    expect(warning.textContent).toContain("Retired selected product: MXV-0808-H2A-V2");
-    expect(warning.textContent).toContain("MXV-0808-H2A-MK2");
+    expect(warning.textContent).toContain("Retired selected product: NHD-500-IW-TX");
+    expect(warning.textContent).toContain("NHD-500-IW-TX-V2");
     expect(warning.textContent).toContain("superseded");
 
-    fireEvent.click(within(warning).getByRole("button", { name: "Swap to MXV-0808-H2A-MK2" }));
+    fireEvent.click(within(warning).getByRole("button", { name: "Swap to NHD-500-IW-TX-V2" }));
 
     await waitFor(() => {
       const saved = readProjectStore().projects.find((project) => project.id === projectId);
-      expect(saved?.productSelections?.map((selection) => selection.sku)).toEqual(["MXV-0808-H2A-MK2"]);
+      expect(saved?.productSelections?.map((selection) => selection.sku)).toEqual(["NHD-500-IW-TX-V2"]);
       expect(saved?.productSelections?.[0]?.quantity).toBe(3);
-      expect(saved?.productOmissions?.map((entry) => entry.sku)).toContain("MXV-0808-H2A-V2");
+      expect(saved?.productOmissions?.map((entry) => entry.sku)).toContain("NHD-500-IW-TX");
     });
     expect(
-      await screen.findByText(/MXV-0808-H2A-MK2 replaced MXV-0808-H2A-V2 as Matrix switcher/),
+      await screen.findByText(/NHD-500-IW-TX-V2 replaced NHD-500-IW-TX as Matrix switcher/),
     ).toBeTruthy();
     await waitFor(() => expect(screen.queryByTestId("retired-product-warning")).toBeNull());
   });
 
   it("opens the existing alternatives panel with the successor and recommendation alternatives", async () => {
-    // No systemRole recorded: the retired selection is matched to its role by
-    // its governed classification so the rep still sees the warning.
-    seedProject([{ sku: "MXV-0808-H2A-V2", title: "HDBaseT 8x8 Matrix", quantity: 1, addedAt: savedAt }]);
+    seedProject([{ sku: "NHD-500-IW-TX", title: "NetworkHD in-wall encoder", systemRole: "matrix", quantity: 1, addedAt: savedAt }]);
 
     await openBuild();
 
@@ -118,13 +116,13 @@ describe("recommendations retired selected product", () => {
     const panel = summary.closest("details");
     expect(panel).not.toBeNull();
     expect(panel?.hasAttribute("open")).toBe(true);
-    expect(panel?.textContent).toContain("MXV-0808-H2A-MK2");
+    expect(panel?.textContent).toContain("NHD-500-IW-TX-V2");
     expect(panel?.textContent).toContain("Lifecycle replacement");
 
     const replacementRow = within(panel as HTMLElement)
       .getAllByRole("button", { name: "Use this instead" })
       .map((button) => button.closest(".wm-rec-alternative") as HTMLElement | null)
-      .find((row) => row && !row.textContent?.includes("MXV-0808-H2A-MK2"));
+      .find((row) => row && !row.textContent?.includes("NHD-500-IW-TX-V2"));
     expect(replacementRow).toBeTruthy();
     const replacementSku = replacementRow?.querySelector("strong")?.textContent ?? "";
     expect(replacementSku).not.toBe("");
@@ -135,8 +133,8 @@ describe("recommendations retired selected product", () => {
       const saved = readProjectStore().projects.find((project) => project.id === projectId);
       const skus = saved?.productSelections?.map((selection) => selection.sku) ?? [];
       expect(skus).toContain(replacementSku);
-      expect(skus).not.toContain("MXV-0808-H2A-V2");
-      expect(saved?.productOmissions?.map((entry) => entry.sku)).toContain("MXV-0808-H2A-V2");
+      expect(skus).not.toContain("NHD-500-IW-TX");
+      expect(saved?.productOmissions?.map((entry) => entry.sku)).toContain("NHD-500-IW-TX");
     });
     await waitFor(() => expect(screen.queryByTestId("retired-product-warning")).toBeNull());
   });
@@ -175,8 +173,8 @@ describe("recommendations retired selected product", () => {
   it("shows the retired warning and swap on Validate for a selected role product", async () => {
     seedProject([
       {
-        sku: "MXV-0808-H2A-V2",
-        title: "HDBaseT 8x8 Matrix",
+        sku: "NHD-500-IW-TX",
+        title: "NetworkHD in-wall encoder",
         systemRole: "matrix",
         quantity: 1,
         addedAt: savedAt,
@@ -186,13 +184,13 @@ describe("recommendations retired selected product", () => {
     await openStage(/Validate/);
 
     const notice = await screen.findByTestId("retired-selection-notice", undefined, { timeout: 8000 });
-    expect(notice.textContent).toContain("Retired selected product: MXV-0808-H2A-V2");
-    fireEvent.click(within(notice).getByRole("button", { name: "Swap to MXV-0808-H2A-MK2" }));
+    expect(notice.textContent).toContain("Retired selected product: NHD-500-IW-TX");
+    fireEvent.click(within(notice).getByRole("button", { name: "Swap to NHD-500-IW-TX-V2" }));
 
     await waitFor(() => {
       const saved = readProjectStore().projects.find((project) => project.id === projectId);
-      expect(saved?.productSelections?.map((selection) => selection.sku)).toEqual(["MXV-0808-H2A-MK2"]);
-      expect(saved?.productOmissions?.map((entry) => entry.sku)).toContain("MXV-0808-H2A-V2");
+      expect(saved?.productSelections?.map((selection) => selection.sku)).toEqual(["NHD-500-IW-TX-V2"]);
+      expect(saved?.productOmissions?.map((entry) => entry.sku)).toContain("NHD-500-IW-TX");
     });
     await waitFor(() => expect(screen.queryByTestId("retired-selection-notice")).toBeNull());
   });
@@ -213,8 +211,8 @@ describe("recommendations retired selected product", () => {
   it("does not warn when the selected product is current", async () => {
     seedProject([
       {
-        sku: "MXV-0808-H2A-MK2",
-        title: "HDBaseT 8x8 Matrix",
+        sku: "NHD-500-IW-TX-V2",
+        title: "NetworkHD in-wall encoder",
         systemRole: "matrix",
         quantity: 1,
         addedAt: savedAt,

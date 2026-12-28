@@ -2,8 +2,8 @@
   "meta": {
     "generatedAt": "2026-06-07T14:43:46.564Z",
     "source": "Official WyreStorm product pages listed in public/product-intelligence-index.json",
-    "productCount": 187,
-    "mediaRecordCount": 187,
+    "productCount": 186,
+    "mediaRecordCount": 186,
     "withFront": 126,
     "withRear": 33,
     "verifiedFrontBack": 1
@@ -6496,16 +6496,6 @@
     {
       "sku": "MV-0401-PRO",
       "productName": "4-Input 4K60 Multiview Processor for NetworkHD",
-      "status": "no-official-page",
-      "gallery": [],
-      "notes": [
-        "No official product URL is present in the product intelligence index."
-      ],
-      "lastChecked": "2026-06-07"
-    },
-    {
-      "sku": "MXV-0808-H2A-MK2",
-      "productName": "4K60 8x8 HDMI Matrix",
       "status": "no-official-page",
       "gallery": [],
       "notes": [
@@ -13470,16 +13460,6 @@
     "MV-0401-PRO": {
       "sku": "MV-0401-PRO",
       "productName": "4-Input 4K60 Multiview Processor for NetworkHD",
-      "status": "no-official-page",
-      "gallery": [],
-      "notes": [
-        "No official product URL is present in the product intelligence index."
-      ],
-      "lastChecked": "2026-06-07"
-    },
-    "MXV-0808-H2A-MK2": {
-      "sku": "MXV-0808-H2A-MK2",
-      "productName": "4K60 8x8 HDMI Matrix",
       "status": "no-official-page",
       "gallery": [],
       "notes": [

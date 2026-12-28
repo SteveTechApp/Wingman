@@ -132,6 +132,20 @@ export type ProjectConnection = {
   lengthMetres?: number;
   estimateReason?: string;
   networkSegmentId?: string;
+  /** One directed traffic allocation. Rates include overhead, budgets exclude reserved traffic. */
+  bandwidth?: {
+    uplink?: string;
+    switchId?: string;
+    capacityMbps?: number;
+    streamMbps?: number;
+    delivery?: "multicast" | "unicast";
+    codec?: "h264" | "h265" | "other" | "sdvoe" | "jpeg2000" | "nhd" | "ndi" | "custom";
+    streamTiming?: AvVideoTiming | "4k30-420";
+    multicastGroup?: string;
+    backupUplink?: string;
+    backupSwitchId?: string;
+    backupCapacityMbps?: number;
+  };
   /** Empty or omitted means the route is available in every recorded operating mode. */
   operatingModeIds?: string[];
   status: ProjectDeviceStatus;

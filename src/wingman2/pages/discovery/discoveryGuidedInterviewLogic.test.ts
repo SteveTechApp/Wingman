@@ -6,7 +6,7 @@ import {
 } from "./discoveryGuidedInterviewLogic";
 import { buildDiscoveryConversation } from "./discoveryAnswerUtils";
 import { loadInterviewLanguage, unknownPhrasesFor, type InterviewLangId } from "./discoveryGuidedInterviewI18n";
-import { canonicalDiscoveryQuestions } from "./discoveryQuestions";
+import { canonicalDiscoveryQuestions, isLegacyHiddenQuestion } from "./discoveryQuestions";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 
 // The non-English interpretation tables are lazy-loaded (see
@@ -70,7 +70,8 @@ function questionForAny(questionId: string): DiscoveryQuestion {
 
 function guidedUncertaintyQuestions() {
   return canonicalDiscoveryQuestions.filter((question) =>
-    question.id !== "audio-route" && question.options.some((option) => isGuidedUncertaintyOption(option.value)),
+    !isLegacyHiddenQuestion(question.id) && question.id !== "audio-route"
+    && question.options.some((option) => isGuidedUncertaintyOption(option.value)),
   );
 }
 
@@ -289,7 +290,6 @@ describe("guided interview Q&A trail (buildDiscoveryConversation)", () => {
       questions,
       { opportunity: "meeting-room", sources: "two-four-sources" },
       { opportunity: "A boardroom for the exec team." },
-      "meeting-room",
     );
 
     const opportunity = trail.find((item) => item.stepId === "opportunity");
@@ -328,7 +328,6 @@ describe("guided interview Q&A trail (buildDiscoveryConversation)", () => {
       questions,
       { scale: "multi-room" },
       { scale: "several rooms" },
-      "meeting-room",
     );
 
     const scale = trail.find((item) => item.stepId === "scale");
@@ -342,7 +341,6 @@ describe("guided interview Q&A trail (buildDiscoveryConversation)", () => {
       questions,
       { "uc-purpose": ["video-conferencing", "recording-streaming"] },
       { "uc-purpose": "teams calls and recording lectures" },
-      "meeting-room",
     );
 
     const purpose = trail.find((item) => item.stepId === "uc-purpose");
@@ -402,7 +400,6 @@ describe("guided interview Q&A trail (buildDiscoveryConversation)", () => {
       questions,
       { opportunity: "meeting-room", sources: "two-four-sources" },
       {},
-      "meeting-room",
       { opportunity: true },
     );
 
@@ -419,7 +416,6 @@ describe("guided interview Q&A trail (buildDiscoveryConversation)", () => {
       questions,
       { opportunity: "meeting-room" },
       {},
-      "meeting-room",
     );
     expect(trail[0].confirmed).toBe(false);
   });

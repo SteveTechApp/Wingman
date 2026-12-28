@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { discoveryBriefToFinderNeed } from "../data/workflowHandoff";
 import { compileDiscoveryBrief } from "../pages/discovery/discoveryBriefBuilder";
-import { getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { resolveDiscovery } from "../pages/discovery/discoveryQuestionResolver";
 import { DISCOVERY_MARKETS } from "../pages/discovery/discoveryMarketContext";
 import type { DiscoveryAnswers } from "../pages/discovery/discoveryTypes";
 import { buildSystemDesign } from "./discoverySystemDesign";
@@ -15,7 +15,7 @@ import { loadRecommendationsDecisionBoundary } from "./recommendationsDecisionBo
 
 function compile(answers: DiscoveryAnswers, topology = normaliseProjectTopology({})) {
   const application = String(answers.opportunity);
-  const questions = getVisibleDiscoveryQuestions(application, answers);
+  const questions = resolveDiscovery(answers, { application }).questions;
   return compileDiscoveryBrief({
     answers, topology, notes: {}, discoveryQuestions: questions, modeQuestions: questions,
     basicQuestionIds: new Set(), progressiveMode: "expert", selectedApplication: application,

@@ -14,7 +14,7 @@ describe("compare candidate class comes from the taxonomy first", () => {
   it("classifies a matrix with audio de-embed as a matrix, not audio", () => {
     expect(
       classOf({
-        sku: "MXV-0808-H2A-MK2",
+        sku: "MX-0808-H2A-MK2",
         title: "4K60 8x8 HDMI Matrix with audio de-embed",
         classification: { subClassifications: ["matrix", "hdmi", "audio-deembed"] },
       }),

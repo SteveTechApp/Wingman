@@ -352,7 +352,12 @@ async function walkDiscovery(page) {
     }
     const questionId = await heading.getAttribute("data-discovery-question-id");
     const options = wizard.locator("button.wm-room-wizard-option");
-    if (await options.count()) await options.first().click();
+    if (questionId === "site-survey") {
+      // The smoke room has no measured site details.
+      await wizard.locator('[data-answer-value="site-visit-needed"]').click();
+    } else if (await options.count()) {
+      await options.first().click();
+    }
     const continueButton = wizard.getByTestId("discovery-continue");
     if (!(await continueButton.isVisible().catch(() => false))) {
       throw new Error(`[e2e-smoke] Room builder question "${questionId}" has no Continue action.`);

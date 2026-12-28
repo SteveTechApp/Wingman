@@ -52,7 +52,9 @@ export function proposalSchematicBrief(
   // Template proposals deliberately omit BY-OTHERS rows from proposal.products.
   // Add BOM-only equipment here and use the current equipment schedule for
   // quantities represented in both collections.
-  const schematicProducts = mergeProductsWithBomRows(products, bomRows ?? []);
+  // Physical network equipment has its own drawing. This one uses a logical switch.
+  const equipment = (bomRows ?? []).filter(row => row.role !== "Generated network infrastructure");
+  const schematicProducts = mergeProductsWithBomRows(products, equipment);
   const sources = inferSourcesFromProducts(schematicProducts);
   const displays = discoveryDisplays(displayPlan) ?? inferDisplaysFromProducts(schematicProducts, bomBySku);
   const productsBrief = buildProductsBrief(schematicProducts);
@@ -106,6 +108,8 @@ function discoveryDisplays(plan?: {
     const quantity = /three|3\s/.test(lower) ? 3 : /two|dual|2\s/.test(lower) && !wall ? 2 : 1;
     const feedNote = wall ? "one processor feed" : quantity > 1 ? `${quantity} primary displays` : "primary display";
     endpoints.push({ label: `Primary: ${primary} (${feedNote}${totalSuffix})${behaviourSuffix}`, quantity: 1 });
+  } else if (/^[1-9]\d*$/.test(plan.totalFeedCount ?? "") && (!repeaterCount || repeaterNone) && Number(plan.totalFeedCount) <= 256) {
+    endpoints.push({ label: "Display feed", quantity: Number(plan.totalFeedCount) });
   } else if (plan.totalFeedCount) {
     endpoints.push({ label: `Primary display arrangement not confirmed (${totalLabel || "total feed endpoints not confirmed"})${behaviourSuffix}`, quantity: 1 });
   }

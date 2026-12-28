@@ -251,7 +251,12 @@ describe("divisible training room with LED wall project", () => {
 
     const changedRoute = { ...project.connections[0], lengthMetres: 11 };
     const changedDesign = { ...verified, connections: [changedRoute, ...verified.connections.slice(1)] };
-    expect(projectTopologyTechnicalChecks(changedDesign).find((check) => check.id === `compatibility-${changedRoute.id}`)?.status).toBe("open");
+    const reopened = projectTopologyTechnicalChecks(changedDesign).find((check) => check.id === `compatibility-${changedRoute.id}`);
+    expect(reopened).toMatchObject({
+      status: "open",
+      reopened: true,
+      evidence: `Reviewed evidence for compatibility-${changedRoute.id}`,
+    });
   });
 
   it("preserves the room topology and technical unknowns through saved project decoding", () => {

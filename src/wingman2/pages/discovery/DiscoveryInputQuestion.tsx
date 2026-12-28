@@ -13,6 +13,14 @@ export function hasFocusedAnswer(answers: DiscoveryAnswers, id: string): boolean
     : wmDiscoveryHasAnswer(answers[id]);
 }
 
+/** Guided counts a quick source choice as answered before rows replace it. */
+export function hasGuidedAnswer(answers: DiscoveryAnswers, id: string): boolean {
+  if (id === "source-device-workflows") {
+    return hasFocusedAnswer(answers, id) || wmDiscoveryHasAnswer(answers[id]);
+  }
+  return hasFocusedAnswer(answers, id);
+}
+
 export function applyDiscoverySourceRows(previous: DiscoveryAnswers, rows: DiscoverySourceInput[]): DiscoveryAnswers {
   const next: DiscoveryAnswers = { ...previous, "physical-source-inputs": JSON.stringify(rows) };
   const types = [...new Set(rows.map(row => row.type).filter(Boolean))];

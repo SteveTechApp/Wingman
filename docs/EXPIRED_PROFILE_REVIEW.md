@@ -1,0 +1,114 @@
+# Expired profile review · 27 December 2026
+
+The 108 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+
+| Profile and WyreStorm source | Source scope | Finding or action |
+|---|---|---|
+| [AMP-2120](https://www.wyrestorm.com/product/amp-2120-dnt/) | Different model or revision | DNT page only. Obtain the non-Dante model sheet. |
+| [AMP-2120-DNT](https://www.wyrestorm.com/product/amp-2120-dnt/) | Model | Removed PoE+ from the RJ45 entry. The dual-power paragraph names AMP-260-DNT. Confirm supply rating and high-impedance loads. |
+| [AMP-260-DNT](https://www.wyrestorm.com/global/product/amp-260-dnt/) | Model | 24 V or PoE+ supported. Confirm channel configuration because the heading mentions two or four channels while the profile lists two. |
+| [APO-210-UC](https://www.wyrestorm.com/product/apo-210-uc/) | Model | USB-C video reaches 4K30 4:4:4 with up to 60 W charging. Camera link is 1080p30. |
+| [APO-DG2](https://www.wyrestorm.com/product/apo-dg2/) | Model | USB-C wireless casting accessory. Check receiving switcher compatibility. |
+| [APO-VX20-UC-V2](https://www.wyrestorm.com/product/apo-vx20-uc-v2/) | Model | USB-C supports 60 W charging. HDMI input and dual display outputs are separate connections. |
+| [CAM-0402-BRG](https://www.wyrestorm.com/global/product/cam-0402-brg/) | Model | 4K HDMI and USB camera bridge. Keep NDI separate. |
+| [CAM-0402-NDI-BRG](https://www.wyrestorm.com/global/product/cam-0402-ndi-brg/) | Model | 4K bridge adds NDI. Check audio routing separately. |
+| [CAM-210-PTZ](https://www.wyrestorm.com/product/cam-210-ptz/) | Model | Conflicting tables list USB and Cat5e at both 1080p30 and 1080p60 and supplies at 1 A and 2 A. Confirm revision. |
+| [CAM-420-PTZ](https://www.wyrestorm.com/product/cam-420-ptz/) | Model | Dual-lens AI tracking camera reaches 4K30. |
+| [COM-MIC-HUB](https://www.wyrestorm.com/global/product/com-mic-hub/) | Model | USB-B host and powered RJ45 ceiling microphone link. Wireless requires a receiver. |
+| [EX-100-G2](https://www.wyrestorm.com/product/ex-100-g2/) | Model | 4K HDBaseT with bidirectional cable power, IR and serial control. |
+| [EX-100-H2-EARC](https://www.wyrestorm.com/product/ex-100-h2-earc/) | Model | 100 m AVX kit supporting 4K60 and eARC. |
+| [EX-100-IW-USBC](https://www.wyrestorm.com/global/product/ex-100-iw-usbc/) | Model | Removed unsupported video. USB 3.2 Gen 1 at 5 Gbps up to 100 m, one Type-C host and four Type-A peripherals. Micro USB is for firmware. |
+| [EX-100-KVM](https://www.wyrestorm.com/product/ex-100-kvm/) | Model | 4K HDMI with USB KVM over HDBaseT. |
+| [EX-100-KVM-8K](https://www.wyrestorm.com/product/ex-100-kvm-8k/) | Model | 100 m at 8K60 requires 4:2:0. 8K30 allows 4:4:4. |
+| [EX-100-KVM-IP](https://www.wyrestorm.com/product/ex-100-kvm-ip/) | Model | IP KVM model reaches 4K30. |
+| [EX-35-8K](https://www.wyrestorm.com/product/ex-35-8k/) | Model | 35 m at 8K60 requires 4:2:0. |
+| [EX-35-G2](https://www.wyrestorm.com/product/exp-ex-35-g2/) | Different model or revision | Page identifies EXP-EX-35-G2. Confirm alias before transferring the 35 m rating. |
+| [EX-35-H2](https://www.wyrestorm.com/product/ex-35-h2/) | Model | 35 m 4K60 HDBaseT extender. |
+| [EX-35-H2-ARC](https://www.wyrestorm.com/global/product/ex-35-h2-arc/) | Model | 18 Gbps HDR HDBaseT with ARC. |
+| [EX-40-G3](https://www.wyrestorm.com/product/ex-40-g3/) | Model | 40 m UTP model is 1080p. |
+| [EX-40-H2-ARC](https://www.wyrestorm.com/product/ex-40-h2-arc/) | Model | 40 m 4K HDBaseT with ARC and audio breakout. |
+| [EX-40-KVM-5K](https://www.wyrestorm.com/product/ex-40-kvm-5k/) | Model | HDBaseT 3.0 with ultrawide modes. Check pixel dimensions and chroma before specifying 5K60. |
+| [EX-60-USB2](https://www.wyrestorm.com/global/product/ex-60-usb2/) | Model | USB 2.0 over Cat6 with four peripheral ports. |
+| [EX-60D-KVM](https://www.wyrestorm.com/global/blog/ex-60d-kvm-dual-display-kvm-extender/) | Launch notice | Launch notice supports dual 1080p KVM over one cable. Obtain detailed I/O sheet. |
+| [EX-70-G2](https://www.wyrestorm.com/product/ex-70-g2/) | Model | HDBaseT with HDCP 2.2 and two-way PoH. |
+| [EX-70-H2](https://www.wyrestorm.com/product/ex-70-h2/) | Model | 4K HDR to 70 m and 1080p to 100 m. Page says Class B while profile says Class A. Obtain engineering confirmation. |
+| [EX-70-H2C](https://www.wyrestorm.com/global/product/ex-70-h2c/) | Model | 70 m HDMI extension with ARC. |
+| [EX3-100-EARC](https://www.wyrestorm.com/global/product/ex3-100-earc/) | Model | 4K60 HDBaseT 3.0 with eARC. |
+| [EXP-MX-0402-H2](https://www.wyrestorm.com/global/product/exp-mx-0402-h2/) | Model | Four HDMI inputs and two matrix outputs at 4K60. |
+| [EXP-SP-0102-8K](https://www.wyrestorm.com/product/exp-sp-0102-8k/) | Model | One source to two mirrored outputs at up to 8K60. |
+| [EXP-SP-0102-H2](https://www.wyrestorm.com/product/exp-sp-0102-h2/) | Model | Two mirrored 4K60 outputs with scaling. |
+| [EXP-SP-0104-H2](https://www.wyrestorm.com/product/exp-sp-0104-h2/) | Model | Four mirrored 4K60 outputs with scaling. |
+| [EXP-SW-0201-8K](https://www.wyrestorm.com/product/exp-sw-0x01-8k/) | Family | Corrected 8K60 to 4:2:0 10-bit. Family table supports 4K120 4:4:4. Confirm two-input variant. |
+| [EXP-SW-0401-8K](https://www.wyrestorm.com/product/exp-sw-0x01-8k/) | Family | Same family video limits as the two-input model. Confirm four-input variant. |
+| [EXP-SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Model | Four HDMI sources to one display at 4K60. |
+| [HALO-80](https://www.wyrestorm.com/global/product/halo-80/) | Model | Removed video and cable lengths from video capabilities. USB-C audio host, Bluetooth and two Mini USB cascade sockets. |
+| [IDB-300-BTN](https://www.wyrestorm.com/global/product/idb-300-btn/) | Model | HDMI supports 4K60 and USB-C supports 4K30. Do not apply HDMI limits to both. |
+| [MX-0402-MST](https://www.wyrestorm.com/product/mx-0402-mst/) | Model | Original 4×2 model lists 60 W USB-C charging. Avoid v2 power assumptions. |
+| [MX-0403-H3-MST](https://www.wyrestorm.com/product/mx-0403-h3-mst/) | Model | 4×3 USB-C conference switcher. Check host MST capability. |
+| [MX-0404-HDMI](https://www.wyrestorm.com/product/mx-0404-hdmi/) | Model | 4×4 local HDMI matrix with 18 Gbps links. |
+| [MX-0404-KIT](https://www.wyrestorm.com/product/mx-0404-kit/) | Model | Four zones. Check the split between remote and local outputs. |
+| [MX-0404-SCL](https://www.wyrestorm.com/product/mx-0404-scl/) | Model | 4×4 seamless 4K60 HDMI scaling matrix. |
+| [MX-0804-EDC](https://www.wyrestorm.com/product/mx-0804-edc/) | Model | 8×4 matrix with USB-C and Dante. |
+| [MX-0808-H2A-MK2](https://www.wyrestorm.com/global/product/mx-0808-h2a-mk2/) | Model | 8×8 HDMI matrix. Keep distinct from MXV HDBaseT models. |
+| [MX-0808-KIT-V2](https://www.wyrestorm.com/product/mx-0808-kit-v2/) | Model | 8×8 HDBaseT kit. Check 4K60 chroma before specifying full bandwidth. |
+| [MX-0808-SCL](https://www.wyrestorm.com/global/product/mx-0808-scl/) | Model | 8×8 4K60 scaler with USB-C. |
+| [MX-0808-SCL-V2](https://www.wyrestorm.com/product/mx-0808-scl-v2/) | Model | Revision 2 of the 8×8 USB-C scaling matrix. |
+| [MX-0812-SCL](https://www.wyrestorm.com/global/product/mx-0812-scl/) | Model | 8×12 seamless 4K60 scaling matrix. |
+| [MX-1007-HYB](https://www.wyrestorm.com/product/mx-1007-hyb/) | Model | 10×7 hybrid matrix. Confirm transport per output. |
+| [MX-1616-SCL](https://www.wyrestorm.com/product/mx-1616-scl/) | Model | 16×16 modular chassis. Confirm installed cards. |
+| [MXV-0404-H2A-KIT](https://www.wyrestorm.com/global/product/mxv-0404-h2a-kit/) | Different model or revision | Current page lists v2. Obtain original receiver bundle list. |
+| [MXV-0404-H2A-KIT-V2](https://www.wyrestorm.com/global/product/mxv-0404-h2a-kit/) | Model | Page SKU identifies v2 despite unsuffixed URL. 4×4 HDBaseT kit with receivers. |
+| [MXV-0808-H2A-70-V3](https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/) | Model | 8×8 HDBaseT matrix rated for 70 m at 4K60. |
+| [MXV-0808-H2A-KIT](https://www.wyrestorm.com/product/mxv-0808-h2a-kit/) | Model | 8×8 HDBaseT kit supplied with eight receivers. |
+| [NHD-000-RACK4](https://www.wyrestorm.com/product/nhd-000-rack4/) | Model | 12 positions in 6U. Verify supported endpoint series. |
+| [NHD-0401-MV](https://www.wyrestorm.com/product/nhd-0401-mv/) | Model | Four-input multiview. 5120×2160 at 30 Hz and 5120×1440 at 60 Hz are distinct. |
+| [NHD-120-IW-TX](https://www.wyrestorm.com/global/product/nhd-120-iw-tx/) | Model | In-wall encoder limited to 4K30 4:2:0. |
+| [NHD-120-TX](https://www.wyrestorm.com/product/nhd-120-tx/) | Model | H.264/H.265 4K encoder. Check the selected stream format. |
+| [NHD-124-TX](https://www.wyrestorm.com/product/nhd-124-tx/) | Model | Quad HDMI encoder to 4K30. Page lists both DC-only and PoE supply tables. Confirm revision. |
+| [NHD-128-NDI-TRX](https://www.wyrestorm.com/global/product/nhd-128-ndi-trx/) | Model | 4K30 NDI gateway. Network streams do not provide physical HDMI ports. |
+| [NHD-500-DNT-TX](https://www.wyrestorm.com/product/nhd-500-dnt-tx/) | Model | 4K60 JPEG 2000 encoder with Dante. |
+| [NHD-500-E-RX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Lite JPEG 2000 decoder. Check RX column for I/O. |
+| [NHD-500-E-TX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Lite JPEG 2000 encoder. Check TX column for I/O. |
+| [NHD-500-IW-TX-V2](https://www.wyrestorm.com/product/nhd-500-iw-tx-v2/) | Model | In-wall v2 encoder. External power required for 60 W charging. |
+| [NHD-500-RX](https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/) | Different model or revision | Published pair is v2. Obtain original RX sheet before applying revised network ports. |
+| [NHD-500-TX](https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/) | Different model or revision | Published pair is v2. Obtain original TX sheet before applying revised network ports. |
+| [NHD-510-TX](https://www.wyrestorm.com/product/nhd-510-tx/) | Model | 4K60 JPEG 2000 encoder with USB-C. Confirm Dante licensing. |
+| [NHD-600-E-RX](https://www.wyrestorm.com/product/nhd-600-e-tx-rx/) | Family | 600-E SDVoE decoder. Confirm receive-side connections. |
+| [NHD-600-E-TX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | 600-E SDVoE encoder. Confirm transmit-side connections. |
+| [NHD-600-E-TXRX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page covers separate TX and RX models. Confirm whether combined code is orderable. |
+| [NHD-600-TRX](https://www.wyrestorm.com/global/product/nhd-600-trx/) | Model | 10GbE 4K60 SDVoE transceiver. |
+| [NHD-600-TRXF](https://www.wyrestorm.com/product/nhd-600-trxf/) | Model | Optical 10G SDVoE transceiver. Confirm module and fibre selection. |
+| [NHD-610-RX](https://www.wyrestorm.com/global/product/nhd-610/) | Family | 610 series 10GbE SDVoE decoder. Check RX column. |
+| [NHD-610-TX-V2](https://www.wyrestorm.com/product/nhd-610-tx-v2?product_tag=8k&yith_wcan=1) | Model | Revision 2 SDVoE encoder with Dante. |
+| [NHD-CTL-PRO-V2](https://www.wyrestorm.com/product/nhd-ctl-pro-v2/) | Model | NetworkHD controller supports 12 V or PoE. Confirm firmware compatibility. |
+| [NHD-USB-TRX](https://www.wyrestorm.com/product/nhd-usb-trx/) | Model | USB 2.0 over IP. Connector generation does not increase extension speed. |
+| [RX-35-POH](https://www.wyrestorm.com/product/rx-35-poh/) | Model | 35 m 4K HDBaseT receiver. |
+| [RX-500](https://www.wyrestorm.com/global/product/rx-500/) | Model | 35 m 4K HDBaseT receiver with USB. |
+| [RX-70-4K](https://www.wyrestorm.com/global/product/rx-70-4k/) | Model | 70 m 4K receiver. Check refresh and chroma before specifying 4K60. |
+| [RX-70-4K-ARC](https://www.wyrestorm.com/global/product/rx-70-4k-arc/) | Model | 70 m 4K HDBaseT receiver with ARC. |
+| [RX-700](https://www.wyrestorm.com/product/rx-700/) | Model | 100 m 4K60 receiver with DSC and USB. |
+| [RX3-100](https://www.wyrestorm.com/global/product/rx3-100/) | Model | HDBaseT 3.0 receiver with 4K60 4:4:4 and USB peripherals. |
+| [RXV-35-4K](https://www.wyrestorm.com/product/rxv-35-4k/) | Model | 35 m 4K60 MXV receiver. |
+| [RXV-35-SCL](https://www.wyrestorm.com/product/rxv-35-scl/) | Model | 35 m MXV receiver with scaling. |
+| [RXV-70-4K-ARC](https://www.wyrestorm.com/product/rxv-70-4k-arc/) | Model | 70 m 4K60 receiver with ARC. |
+| [RXV-70-4K-G2](https://www.wyrestorm.com/product/rxv-70-4k-g2/) | Model | 70 m 4K60 MXV receiver. |
+| [RXV-70-G2-SCL](https://www.wyrestorm.com/product/rxv-70-g2-scl/) | Model | 70 m 4K60 scaling receiver. |
+| [SP-0104-H2](https://www.wyrestorm.com/global/product/sp-0104-h2/) | Model | One HDMI source feeds four mirrored displays. |
+| [SP-0108-SCL](https://www.wyrestorm.com/product/sp-0108-scl/) | Model | Eight mirrored outputs with scaling and HDR support. |
+| [SW-0204-VW](https://www.wyrestorm.com/product/sw-0204-vw/) | Model | Four 4K60 wall outputs. Check layout. |
+| [SW-0206-VW](https://www.wyrestorm.com/global/product/sw-0206-vw/) | Model | Six-output wall processor. Check input versus output scaling. |
+| [SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Different model or revision | Page identifies EXP-SW-0401-H2. Confirm alias and supply before use. |
+| [SW-120-TX3](https://www.wyrestorm.com/global/product/sw-120-tx3/) | Model | Two-input 4K60 HDBaseT 3.0 switching transmitter. |
+| [SW-120-TX3-UK](https://www.wyrestorm.com/global/product/sw-120-tx3-uk/) | Model | UK in-wall two-input HDBaseT 3.0 transmitter. |
+| [SW-130-TX-UK](https://www.wyrestorm.com/product/sw-130-tx-uk/) | Model | UK two-gang transmitter with three inputs. |
+| [SW-220-TX-W](https://www.wyrestorm.com/global/product/sw-220-tx-w/) | Model | HDMI and USB-C support 4K30 4:4:4. |
+| [SW-510-TX](https://www.wyrestorm.com/global/product/sw-510-tx/) | Model | Four-input HDBaseT switcher with USB and DP Alt Mode. |
+| [SW-515-RX](https://www.wyrestorm.com/global/product/sw-515-rx/) | Model | HDBaseT switching receiver with local inputs and USB. |
+| [SW-620-TX-W](https://www.wyrestorm.com/global/product/sw-620-tx-w/) | Model | USB-C MST supports two 4K30 streams with up to 100 W charging. |
+| [SW-640L-TX-W](https://www.wyrestorm.com/product/sw-640l-tx-w/) | Model | 4K30 inputs and second output. Only output one reaches 4K60. |
+| [SYN-CTL-HUB](https://www.wyrestorm.com/global/product/syn-ctl-hub/) | Model | IP control hub with serial, relay and IR interfaces. |
+| [SYN-KEY10](https://www.wyrestorm.com/global/product/syn-key10/) | Model | Ten-button keypad for control. |
+| [SYN-TOUCH10-V2](https://www.wyrestorm.com/product/syn-touch10-v2/) | Model | 10.1-inch touch controller. Screen size describes the control surface. |
+| [TX-35-IW](https://www.wyrestorm.com/global/product/tx-35-iw/) | Model | Single-gang HDMI wall transmitter. |
+| [TX-35-IW-KVM](https://www.wyrestorm.com/global/product/tx-35-iw-kvm/) | Model | Single-gang HDMI and USB wall transmitter. |
+| [TX-35-IWC-KVM](https://www.wyrestorm.com/product/tx-35-iwc-kvm/) | Model | Single-gang USB-C HDBaseT transmitter. |

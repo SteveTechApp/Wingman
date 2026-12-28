@@ -402,7 +402,15 @@ export async function getStorageReadiness() {
   }
 
   if (mode !== "supabase" && mode !== "supabase-tables") {
-    return { ready: true, mode };
+    const probe = path.join(path.dirname(WINGMAN_APP_DB_FILE), ".readiness-" + crypto.randomUUID());
+    try {
+      await fs.mkdir(path.dirname(probe), { recursive: true });
+      await fs.writeFile(probe, "ready", { flag: "wx" });
+      await fs.rm(probe);
+      return { ready: true, mode };
+    } catch {
+      return { ready: false, mode, error: "Workspace storage write check failed." };
+    }
   }
 
   const client = getSupabaseAdmin();
@@ -1990,7 +1998,7 @@ function stripProjectProtocolFields(project) {
  * their own proposal or rewrite a reviewer's decision. A design change still
  * invalidates an approval because its canonical hash no longer matches.
  */
-function governClientProposalApproval(proposal, storedProposal) {
+function governClientProposalApproval(proposal, storedProposal, actorName, staleWriter = false) {
   if (!proposal || typeof proposal !== "object" || Array.isArray(proposal)) return proposal;
   const next = { ...proposal };
   const canonicalHash = tidy(next.designRevision?.contentHash);
@@ -2019,6 +2027,7 @@ function governClientProposalApproval(proposal, storedProposal) {
   });
 
   if (storedApprovedValid) return storedDecision("approved");
+  if (storedRejectedForRevision && staleWriter) return storedDecision("rejected");
 
   const isSubmission = next.approvalStatus === "pending"
     && Boolean(canonicalHash)
@@ -2031,7 +2040,7 @@ function governClientProposalApproval(proposal, storedProposal) {
       approvedAt: "",
       approvedRevisionHash: "",
       approvalComments: "",
-      submittedBy: tidy(next.submittedBy) || tidy(storedProposal?.submittedBy) || undefined,
+      submittedBy: storedPendingValid ? storedProposal.submittedBy : tidy(actorName) || tidy(next.submittedBy) || undefined,
       submittedAt: tidy(next.submittedAt) || nowIso(),
       submittedRevisionHash: canonicalHash,
     };
@@ -2067,7 +2076,7 @@ function governClientProposalApproval(proposal, storedProposal) {
   };
 }
 
-function mergeWorkspaceProjects(existingProjects, incomingProjects, workspaceId, userId) {
+function mergeWorkspaceProjects(existingProjects, incomingProjects, workspaceId, userId, actorName) {
   const existingMap = new Map(
     asArray(existingProjects).map((project) => {
       const normalized = sanitizeProject(project, workspaceId, userId);
@@ -2084,7 +2093,7 @@ function mergeWorkspaceProjects(existingProjects, incomingProjects, workspaceId,
     const existing = existingMap.get(incoming.id);
     if (!existing) {
       // New project: seed the revision counter and merge metadata.
-      if (incoming.proposal) incoming.proposal = governClientProposalApproval(incoming.proposal, null);
+      if (incoming.proposal) incoming.proposal = governClientProposalApproval(incoming.proposal, null, actorName);
       incoming.syncRevision = Math.max(1, incomingBase + 1);
       const meta = mergeMetaFor(incomingBase, userId);
       for (const subDocumentKey of Object.keys(SUB_DOCUMENT_TIMESTAMP_KEYS)) {
@@ -2126,7 +2135,7 @@ function mergeWorkspaceProjects(existingProjects, incomingProjects, workspaceId,
       combined[subDocumentKey] = picked.value;
       existingMeta.subDocs[subDocumentKey] = picked.meta;
     }
-    if (combined.proposal) combined.proposal = governClientProposalApproval(combined.proposal, existing.proposal);
+    if (combined.proposal) combined.proposal = governClientProposalApproval(combined.proposal, existing.proposal, actorName, incomingBase < existingRev);
     combined.attachments = mergeById(existing.attachments, incoming.attachments, (item) => item);
     combined.comments = mergeById(existing.comments, incoming.comments, (item) => item);
     combined.shares = mergeById(existing.shares, incoming.shares, (item) => item);
@@ -2788,11 +2797,24 @@ export async function handleWingmanProjectsSyncPost(req, res, url, { sendJson, p
       const state = ensureWorkspaceState(db, auth.workspace.id);
       const previousProjects = normalizeProjectsForWorkspace(state.projects, auth.workspace.id, auth.user.id);
       const incomingProjects = normalizeProjectsForWorkspace(body?.projects, auth.workspace.id, auth.user.id);
-      const deletedIds = previousProjects
-        .filter((project) => !incomingProjects.some((candidate) => candidate.id === project.id))
-        .map((project) => project.id);
-
-      state.projects = mergeWorkspaceProjects(previousProjects, incomingProjects, auth.workspace.id, auth.user.id);
+      // Absence is never a delete instruction. Older clients can send a
+      // snapshot that predates projects created by other workspace members.
+      const removals = body.removals ?? [];
+      const previousIds = new Map(previousProjects.map(project => [project.id, project]));
+      const incomingIds = new Set(incomingProjects.map(project => project.id));
+      if (!Array.isArray(removals) || removals.some(item => !tidy(item?.id)
+        || incomingIds.has(item.id) || !Number.isSafeInteger(item.baseRevision) || item.baseRevision < 0)) {
+        sendJson(res, 400, { ok: false, error: "Invalid project deletion request." });
+        return;
+      }
+      if (removals.some(item => previousIds.has(item.id)
+        && (previousIds.get(item.id).syncRevision ?? 0) !== item.baseRevision)) {
+        sendJson(res, 409, { ok: false, error: "A project changed before deletion. Reload and review it." });
+        return;
+      }
+      const deletedIds = removals.map(item => item.id);
+      const untouched = previousProjects.filter(project => !incomingIds.has(project.id) && !deletedIds.includes(project.id));
+      state.projects = [...mergeWorkspaceProjects(previousProjects, incomingProjects, auth.workspace.id, auth.user.id, auth.user.name || auth.user.email), ...untouched];
       state.activeProjectId = tidy(body?.activeProjectId) || state.projects[0]?.id || null;
 
       const previousById = new Map(previousProjects.map((project) => [project.id, project]));
@@ -3007,7 +3029,7 @@ export async function handleWingmanProjectPut(req, res, url, projectId, { sendJs
         : workspaceProject(db, auth, projectId);
       const expectedRevision = existing ? Math.max(0, Number(existing.syncRevision) || 0) : 0;
       const incoming = normalizeProjectsForWorkspace([body], auth.workspace.id, auth.user.id);
-      const merged = mergeWorkspaceProjects(existing ? [existing] : [], incoming, auth.workspace.id, auth.user.id)[0];
+      const merged = mergeWorkspaceProjects(existing ? [existing] : [], incoming, auth.workspace.id, auth.user.id, auth.user.name || auth.user.email)[0];
 
       if (!existing || existing.updatedAt !== merged.updatedAt) {
         appendProjectAudit(merged, makeProjectAuditEvent({
@@ -3155,6 +3177,15 @@ export async function handleWingmanProposalDecisionPost(req, res, url, projectId
     try {
       const result = decideProposalApproval({ ...body, projectId }, auth.user, existing);
       if (!result.idempotent) {
+        // Incremental readers fetch changed revisions. A review is a proposal
+        // edit even though the underlying design hash stays the same.
+        const basis = Number(existing.syncRevision) || 0;
+        result.project.syncRevision = basis + 1;
+        result.project.proposal.updatedAt = result.project.updatedAt;
+        result.project._merge = {
+          ...(existing._merge ?? mergeMetaFor(basis, auth.user.id)),
+          subDocs: { ...existing._merge?.subDocs, proposal: { basis, by: auth.user.id } },
+        };
         result.project.auditTrail = asArray(result.project.auditTrail);
         appendProjectAudit(result.project, result.auditEvent);
         state.projects = state.projects.map((candidate) => candidate.id === projectId ? result.project : candidate);

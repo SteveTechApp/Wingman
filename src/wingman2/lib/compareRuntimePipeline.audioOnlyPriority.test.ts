@@ -50,6 +50,16 @@ function runLiveCompare(brand: string, model: string) {
   return { profile, rigorousResult, verdictResult };
 }
 
+it("keeps unrelated audio and conferencing accessories out of HDBaseT transmitter matches", () => {
+  const { rigorousResult, verdictResult } = runLiveCompare("Crestron", "HD-TX-4KZ-211-2G");
+  const runtime = (rigorousResult.matches as AnyRecord[]).map(sku);
+  const viable = verdictResult.viable.map(candidate => candidate.product.sku);
+  for (const matches of [runtime, viable]) {
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches.filter(value => /^(?:APO-|AMP-)/.test(value))).toEqual([]);
+  }
+});
+
 describe("live Compare audio-only priority", () => {
   it("leads XTNDA300 with the audio-only EXA-100-EARC in the runtime and verdict pipelines", () => {
     const { rigorousResult, verdictResult } = runLiveCompare("HDANYWHERE", "XTNDA300");

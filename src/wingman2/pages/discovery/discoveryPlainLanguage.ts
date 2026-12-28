@@ -268,6 +268,9 @@ const PLAIN_OPTION_COPY: Record<string, Record<string, Pick<DiscoveryOption, "la
     "usb3-high-bandwidth-path": { label: "A device needs faster USB 3", help: "Choose this if a camera or capture device needs USB 3. Check the switcher ports and cable length." },
     "usb-extension-required": { label: "The USB cable must reach further", help: "Record the cable route and the device's speed and power needs before you pick an extension." },
   },
+  "control-operation": {
+    "control-existing-av": { label: "Keep control of the existing equipment" },
+  },
   "site-survey": {
     "site-details-recorded": { label: "I have added what I know" },
     "site-visit-needed": { label: "A site visit is still needed" },
@@ -330,13 +333,17 @@ function plainBasePrompt(question: Pick<DiscoveryQuestion, "id" | "prompt">): st
   }
 }
 
+type OptionQuestion = Pick<DiscoveryQuestion, "id" | "plainOptions">;
+
 export function plainDiscoveryOption(
-  questionId: string | undefined,
+  question: OptionQuestion | undefined,
   option: DiscoveryOption,
   guide?: DiscoveryRoomGuide,
 ): DiscoveryOption {
+  const questionId = question?.id;
   const guideDetail = questionId ? guide?.questions[questionId]?.optionDetails?.[option.value] : undefined;
   if (guideDetail?.label) return { ...option, ...guideDetail };
+  if (question?.plainOptions) return { ...option };
   let next: DiscoveryOption = { ...option };
   if (questionId === "source-device-workflows" && EVERYDAY_SOURCES[option.value]) {
     next.label = EVERYDAY_SOURCES[option.value];
@@ -351,7 +358,7 @@ export function plainDiscoveryOption(
   }
   const plain = questionId ? PLAIN_OPTION_COPY[questionId]?.[option.value] : undefined;
   if (plain) next = { ...next, ...plain };
-  if ((option.value.startsWith("unknown-") || option.value === "not-sure") && !plain && !guideDetail?.label) {
+  if ((option.value.startsWith("unknown-") || option.value === "not-sure") && !plain) {
     next.label = "Not sure yet";
   }
   return next;
@@ -363,7 +370,7 @@ export function plainDiscoveryQuestion(question: DiscoveryQuestion, guide?: Disc
     ...question,
     question: plainQuestionTitle(question, guide),
     prompt: plainQuestionPrompt(question),
-    options: question.options.map((option) => plainDiscoveryOption(question.id, option, guide)),
+    options: question.options.map((option) => plainDiscoveryOption(question, option, guide)),
   };
 }
 

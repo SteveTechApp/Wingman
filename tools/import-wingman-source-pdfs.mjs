@@ -132,7 +132,7 @@ const SKU_ALIASES = new Map([
   ["NHD500TXV2", ["NHD-500-TX"]],
   ["SW130TXUX", ["SW-130-TX-US", "SW-130-TX-UK"]],
   ["SW120TX3UX", ["SW-120-TX3-US", "SW-120-TX3-UK"]],
-  ["MXV0X0XH2A", ["MXV-0404-H2A-KIT", "MXV-0404-H2A-KIT-V2", "MXV-0408-H2A", "MXV-0408-H2A-KIT", "MXV-0606-H2A-V2", "MXV-0606-H2A-V3", "MXV-0808-H2A-KIT", "MXV-0808-H2A-MK2", "MXV-0808-H2A-V2", "MXV-0808-H2A-V3"]],
+  ["MXV0X0XH2A", ["MXV-0404-H2A-KIT", "MXV-0404-H2A-KIT-V2", "MXV-0408-H2A", "MXV-0408-H2A-KIT", "MXV-0606-H2A-V2", "MXV-0606-H2A-V3", "MXV-0808-H2A-KIT", "MXV-0808-H2A-V2", "MXV-0808-H2A-V3"]],
   ["MXV0X0XH2A70", ["MXV-0606-H2A-70", "MXV-0808-H2A-70-V2", "MXV-0808-H2A-70-V3"]],
 ]);
 
@@ -168,7 +168,6 @@ const COMPATIBILITY_RULES = [
   compatibility("MXV-0808-H2A-70-V2", ["RXV-70-4K-G2"], 3, "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V."),
   compatibility("MXV-0808-H2A-70-V3", ["RXV-70-4K-G2"], 3, "Recommended receiver for H2A-70 matrix path with 70m 4K 18Gbps A/V."),
   compatibility("MXV-0808-H2A-KIT", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
-  compatibility("MXV-0808-H2A-MK2", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
   compatibility("MXV-0808-H2A-V2", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
   compatibility("MXV-0808-H2A-V3", ["RXV-35-4K"], 3, "Recommended receiver for MXV H2A matrix path with 35m 4K 18Gbps A/V."),
   compatibility("TX-35-IW", ["RX-35-POH"], 4, "Recommended receiver for 35m in-wall transmitter path; confirm PoH, IR and RS-232 direction."),

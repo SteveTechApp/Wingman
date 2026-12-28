@@ -46,9 +46,8 @@ describe("buildMatrixCandidates", () => {
     // The catalogue lives on the page because it is swapped for the real one
     // after load, so the builder asks for the SKUs it means instead of holding
     // a list that could go stale.
-    expect(asked).toEqual(["MXV-0808-H2A-MK2", "MXV-0808-H2A-70-V3", "MX-0808-KIT-V2"]);
+    expect(asked).toEqual(["MXV-0808-H2A-70-V3", "MX-0808-KIT-V2"]);
     expect(candidates?.map((candidate) => [candidate.product.sku, candidate.score, candidate.verdict])).toEqual([
-      ["MXV-0808-H2A-MK2", 95, "GOOD MATCH"],
       ["MXV-0808-H2A-70-V3", 83, "PARTIAL MATCH"],
       ["MX-0808-KIT-V2", 34, "NO MATCH"],
     ]);
@@ -60,7 +59,7 @@ describe("buildMatrixCandidates", () => {
     const candidates = buildMatrixCandidates(matrixProfile({ requestedTags: ["matrix", "hdbaset", "18g", "class a"] }), find);
 
     expect(candidates?.[0].product.sku).toBe("MXV-0808-H2A-70-V3");
-    expect(candidates?.[1].product.sku).toBe("MXV-0808-H2A-MK2");
+    expect(candidates?.[0].score).toBe(95);
   });
 
   it("stands down for a brief that is not an 18Gbps 8x8 HDBaseT matrix, without asking the catalogue", () => {
@@ -72,11 +71,11 @@ describe("buildMatrixCandidates", () => {
   });
 
   it("drops a mainframe the catalogue cannot resolve, keeping the rest of the answer", () => {
-    const find: WyrestormProductLookup = (sku) => (sku === "MXV-0808-H2A-MK2" ? undefined : product(sku));
+    const find: WyrestormProductLookup = (sku) => (sku === "MXV-0808-H2A-70-V3" ? undefined : product(sku));
 
     const candidates = buildMatrixCandidates(matrixProfile(), find);
 
-    expect(candidates?.map((candidate) => candidate.product.sku)).toEqual(["MXV-0808-H2A-70-V3", "MX-0808-KIT-V2"]);
+    expect(candidates?.map((candidate) => candidate.product.sku)).toEqual(["MX-0808-KIT-V2"]);
   });
 });
 

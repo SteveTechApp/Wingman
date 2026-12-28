@@ -70,7 +70,7 @@ function buildSwitchModel(sku: string, name: string, family: SwitchFamily): Swit
   };
 }
 
-const SWITCH_MODELS: readonly SwitchModel[] = [
+export const SWITCH_MODELS: readonly SwitchModel[] = [
   buildSwitchModel("M4250-GSM4212PX-10P", "Netgear M4250 8-port 1GbE PoE+ switch", "1GbE"),
   buildSwitchModel("M4250-GSM4230PX-26P", "Netgear M4250 24-port 1GbE PoE+ switch", "1GbE"),
   buildSwitchModel("M4250-GSM4248PX-40P", "Netgear M4250 40-port 1GbE PoE+ switch", "1GbE"),
@@ -177,12 +177,12 @@ function explicitMaxWatts(powerLines: readonly string[]): number | null {
   return values.length ? Math.max(...values) : null;
 }
 
-function endpointLoadForSku(rawSku: string): EndpointLoad | null {
+export function endpointLoadForSku(rawSku: string): EndpointLoad | null {
   const sku = text(rawSku).toUpperCase();
   if (!sku) return null;
   if (endpointCache.has(sku)) return endpointCache.get(sku) ?? null;
   const family = switchFamilyFromSku(sku);
-  if (!family) {
+  if (!family || !/-(?:TX|RX|TRXF?|TXRX)(?:-|$)/.test(sku)) {
     endpointCache.set(sku, null);
     return null;
   }
@@ -231,6 +231,7 @@ export type AvoipSwitchRecommendation = {
 export type AvoipSwitchPlan = {
   family: SwitchFamily;
   endpointCount: number;
+  missingEndpointCount: number;
   controllerPorts: number;
   totalPortsNeeded: number;
   poeEndpointCount: number;
@@ -269,7 +270,7 @@ function normaliseProducts(input: ReadonlyArray<AvoipSwitchInputProduct>): Selec
   for (const item of input) {
     const sku = text(typeof item === "string" ? item : item?.sku).toUpperCase();
     if (!sku) continue;
-    const quantity = typeof item === "string" ? 1 : Math.max(1, Math.floor(Number(item?.quantity) || 1));
+    const quantity = typeof item === "string" ? 1 : positiveCount(item?.quantity) || 1;
     totals.set(sku, (totals.get(sku) ?? 0) + quantity);
   }
   return [...totals.entries()].map(([sku, quantity]) => ({ sku, quantity }));
@@ -553,11 +554,19 @@ export function planAvoipSwitches(input: {
   const assumptions: string[] = [];
   const devices: Array<EndpointLoad> = [];
   const endpointFamilies = new Set<string>();
+  let encoders = 0;
+  let decoders = 0;
+  let flexible = 0;
   let assumedDrawUsed = false;
 
   for (const selection of selections) {
     const load = endpointLoadForSku(selection.sku);
     if (!load) continue;
+    // The quad encoder occupies one network endpoint for four source feeds.
+    if (selection.sku === "NHD-124-TX") encoders += 4 * selection.quantity;
+    else if (selection.sku === "NHD-128-NDI-TRX" || /-TX(?:-|$)/.test(selection.sku)) encoders += selection.quantity;
+    else if (/-RX(?:-|$)/.test(selection.sku)) decoders += selection.quantity;
+    else flexible += selection.quantity;
     endpointFamilies.add(networkHdFamily(selection.sku) ?? "500");
     if (load.needsPoe && load.poeWatts === (networkHdFamily(selection.sku) === "100" ? 15.4 : 30)) assumedDrawUsed = true;
     for (let index = 0; index < selection.quantity; index += 1) devices.push({ ...load });
@@ -606,8 +615,10 @@ export function planAvoipSwitches(input: {
     assumedDrawUsed = true;
   }
 
-  if (inputSource === "selected endpoints" && requestedFromInputs > devices.length) {
-    const missing = requestedFromInputs - devices.length;
+  // Dedicated encoders cannot satisfy a display shortage or vice versa.
+  // A transceiver can cover one shortfall, never both.
+  const missing = Math.max(0, sourceCount - encoders) + Math.max(0, displayCount - decoders) - flexible;
+  if (inputSource === "selected endpoints" && missing > 0) {
     const defaultSku = family === "10GbE" ? "NHD-600-TRX" : "NHD-500-RX-V2";
     const fallback = endpointLoadForSku(defaultSku);
     const template: EndpointLoad = fallback ?? {
@@ -618,21 +629,20 @@ export function planAvoipSwitches(input: {
       accessPorts: 1,
     };
     for (let index = 0; index < missing; index += 1) devices.push({ ...template });
-    assumptions.push(`The project inputs ask for ${requestedFromInputs} endpoints (${sourceCount} sources, ${displayCount} displays); the switch plan includes the ${missing} remaining endpoint${missing === 1 ? "" : "s"} at the family's default PoE draw.`);
+    assumptions.push(`The project inputs ask for ${requestedFromInputs} endpoints (${sourceCount} sources, ${displayCount} displays); the switch plan includes the ${missing} additional endpoint${missing === 1 ? "" : "s"} needed for source and display coverage at the ${family} default PoE draw. Confirm endpoint roles before issue.`);
     assumedDrawUsed = true;
   }
 
-  const filteredDevices = devices.filter((device) => device.family === family);
   const endpointUnits: LoadUnit[] = [];
-  for (const device of filteredDevices) {
+  for (const device of devices) {
     endpointUnits.push({
-      family,
+      family: device.family,
       poeWatts: device.poeWatts,
       needsPoe: device.needsPoe,
       fibre: device.fibre,
     });
     for (let port = 1; port < device.accessPorts; port += 1) {
-      endpointUnits.push({ family, poeWatts: 0, needsPoe: false, fibre: false });
+      endpointUnits.push({ family: device.family, poeWatts: 0, needsPoe: false, fibre: false });
     }
   }
   const controllerPorts = selections
@@ -650,39 +660,33 @@ export function planAvoipSwitches(input: {
     assumptions.push("Where a device does not state its wattage, Wingman uses the PoE class maximum (30 W for 802.3at/PoE+ and 15.4 W for 802.3af), and a conservative 30 W for NetworkHD 500/600 devices whose PoE class is not stated.");
   }
 
-  const allocation = family === "10GbE" ? allocate10GbE(allUnits) : allocate1GbE(allUnits);
-  const fullRecommendations = aggregatePlanBins(allocation.bins);
-  const full24xQuantity = fullRecommendations
-    .filter((item) => item.sku === M4300_FIBRE_CORE.sku)
-    .reduce((total, item) => total + item.quantity, 0);
+  const recommendations: AvoipSwitchRecommendation[] = [];
+  const guidance: string[] = [];
+  let selectedSwitchCoversPlan = true;
+  for (const speed of ["1GbE", "10GbE"] as const) {
+    const units = allUnits.filter(unit => unit.family === speed);
+    if (!units.length) continue;
+    const allocation = speed === "10GbE" ? allocate10GbE(units) : allocate1GbE(units);
+    const required = aggregatePlanBins(allocation.bins);
+    guidance.push(buildUplinkGuidance(speed, allocation, required));
+    const selected = existingBins.filter(bin => bin.model.family === speed);
+    const coreCount = selectedSwitchCounts.get(M4300_FIBRE_CORE.sku) ?? 0;
+    if (!fillExistingSwitches(units, selected).remaining.length && coreCount >= allocation.total24x) continue;
 
-  const existingCoverage = fillExistingSwitches(allUnits, existingBins);
-  const existing24xCount = existingBins
-    .filter((bin) => bin.model.sku === M4300_FIBRE_CORE.sku)
-    .length;
-  const selectedSwitchCoversPlan = existingBins.length > 0
-    && existingCoverage.remaining.length === 0
-    && (family !== "10GbE" || existing24xCount >= full24xQuantity);
-
-  const endpointCount = filteredDevices.length;
-  const poeEndpointCount = filteredDevices.filter((device) => device.needsPoe).length;
-  const poeLoadWatts = filteredDevices.reduce((total, device) => total + (device.needsPoe ? device.poeWatts : 0), 0);
-  const totalPortsNeeded = endpointUnits.length + controllerPorts;
-
-  let recommendations: AvoipSwitchRecommendation[];
-  if (selectedSwitchCoversPlan) {
-    recommendations = [];
-  } else if (!existingBins.length) {
-    recommendations = fullRecommendations;
-  } else {
-    const gaps: AvoipSwitchRecommendation[] = [];
-    for (const item of fullRecommendations) {
-      const already = selectedSwitchCounts.get(item.sku) ?? 0;
-      const quantity = item.quantity - already;
-      if (quantity > 0) gaps.push({ ...item, quantity });
-    }
-    recommendations = gaps.length ? gaps : fullRecommendations;
+    selectedSwitchCoversPlan = false;
+    const gaps = required.map(item => ({
+      ...item, quantity: item.quantity - (selectedSwitchCounts.get(item.sku) ?? 0),
+    })).filter(item => item.quantity > 0);
+    recommendations.push(...(gaps.length ? gaps : required));
   }
+  if (guidance.length > 1) {
+    assumptions.push("Size 1GbE and 10GbE separately. Controller ports and unassigned endpoints are counted on 10GbE. Verify room assignments, uplinks and interoperability.");
+  }
+
+  const endpointCount = devices.length;
+  const poeEndpointCount = devices.filter((device) => device.needsPoe).length;
+  const poeLoadWatts = devices.reduce((total, device) => total + (device.needsPoe ? device.poeWatts : 0), 0);
+  const totalPortsNeeded = endpointUnits.length + controllerPorts;
 
   const poeSentence = poeEndpointCount > 0
     ? `${formatWatts(poeLoadWatts)} of PoE for ${poeEndpointCount} powered endpoint${poeEndpointCount === 1 ? "" : "s"}`
@@ -705,11 +709,12 @@ export function planAvoipSwitches(input: {
     summary = `${sourcePrefix}${requirement} Recommended: ${recommendationList}.`;
   }
 
-  const uplinkGuidance = buildUplinkGuidance(family, allocation, fullRecommendations);
+  const uplinkGuidance = guidance.join(" ");
 
   return {
     family,
     endpointCount,
+    missingEndpointCount: Math.max(0, missing),
     controllerPorts,
     totalPortsNeeded,
     poeEndpointCount,
@@ -743,5 +748,5 @@ export function avoipSwitchRecommendationReason(
   recommendation: AvoipSwitchRecommendation,
   family: SwitchFamily,
 ): string {
-  return recommendationReason(recommendation, family);
+  return recommendationReason(recommendation, modelBySku.get(recommendation.sku)?.family ?? family);
 }

@@ -1,3 +1,4 @@
+import { getWyrestormCapabilityProfile } from "../wingman2/lib/wyrestormCapabilityProfiles";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -1076,6 +1077,42 @@ function governedSurfaceBundles(): Map<string, GovernedSurfaceBundle> {
 }
 
 describe("product fact consistency", () => {
+  it("keeps service, audio and control connections out of video claims", () => {
+    const profile = (sku: string) => governedProfiles.find(row => row.sku === sku)!;
+    for (const sku of ["EXA-100-EARC", "SYN-TOUCH10-V3", "NHD-TOUCH", "HALO-80", "EX-100-IW-USBC"]) {
+      expect(profile(sku).video, sku).toEqual([]);
+    }
+    for (const sku of ["HALO-80", "EX-100-IW-USBC"]) {
+      expect(profile(sku).maxResolution).toBeFalsy();
+      expect(profile(sku).transport).not.toContain("USB-C video input");
+      expect(canonicalProducts.find(row => row.sku === sku)?.technicalProfile.video.present).toBe(false);
+    }
+    expect(profile("EXP-SW-0201-8K").video.join(" ")).toContain("7680x4320p @60Hz 4:2:0");
+    const sw = profile("SW-620L-TX-W");
+    expect(getWyrestormCapabilityProfile("SW-620L-TX-W")?.capabilities).not.toContain("mst");
+    expect(sw.dependencies.join(" ")).toContain("APO-DG2 or APO-DG2-PRO");
+    expect(sw.ports.find((port: JsonRecord) => port.connector === "USB-C").direction).toBe("service");
+    expect(sw.video.join(" ")).toMatch(/OUT2: 1920x1080 @60Hz/);
+    for (const source of [canonicalBySku, enrichmentBySku, summaryBySku, detailBySku]) {
+      const extender = source.get("EX-100-USB3");
+      expect(extender).toBeDefined();
+      expect(JSON.stringify([extender?.sourceCatalog, extender?.summary, extender?.productClassification]))
+        .not.toMatch(/HDMI|4K|long-distance video/i);
+    }
+    const cable = profile("CAB-USBC-15");
+    expect(cable.video.join(" ")).toContain("4K30");
+    expect(cable.usb.join(" ")).toContain("5Gbps");
+    expect(cable.power.join(" ")).toContain("60W");
+    for (const source of [canonicalBySku, enrichmentBySku, summaryBySku, detailBySku]) {
+      const entry = source.get("CAB-USBC-15");
+      expect(entry).toBeDefined();
+      expect(JSON.stringify([entry?.summary, entry?.tags, entry?.technologies, entry?.sourceCatalog, cable.evidence]))
+        .not.toMatch(/[45]K60/i);
+    }
+    expect(profile("NHD-300-TX").warnings.join(" ")).toMatch(/HDCP encryption is unsupported/);
+    expect(profile("NHD-300-TX").ports.filter((port: JsonRecord) => port.category === "network")).toHaveLength(1);
+  });
+
   it("keeps PoE claims aligned across governed profiles, catalogue and public surfaces", () => {
     const violations = poeViolationsFor(governedProfiles, canonicalBySku, enrichmentBySku, summaryBySku);
     expect(violations, `PoE conflicts:\n${formatViolations(violations)}`).toEqual([]);

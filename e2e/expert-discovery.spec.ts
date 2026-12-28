@@ -26,7 +26,13 @@ test("Expert opens a venue survey by context and saves a mixed display schedule"
   await context.getByRole("combobox", { name: "Room type", exact: true }).selectOption("sports");
   await context.getByLabel("Room or space description").fill("Main bar and terrace");
   await context.getByRole("textbox", { name: "Room use or application" }).fill("Match viewing and menu signage");
+  await expect(survey.getByText(/This room covers one viewing area/)).toBeVisible();
+  await expect(survey.getByRole("button", { name: "Change room size" })).toBeVisible();
   await survey.getByRole("spinbutton", { name: "Number of spaces or zones" }).fill("2");
+  await page.getByRole("alert", { name: "This change affects earlier answers" })
+    .getByRole("button", { name: "Apply change" }).click();
+  await expect(survey.getByText(/Room size:/)).toContainText("Several viewing areas");
+  await expect(survey.getByRole("button", { name: "Change room size" })).toBeVisible();
   await survey.getByRole("spinbutton", { name: "Expected number of people" }).fill("80");
   await openSection(/Displays & viewing/);
   for (const role of ["zoned-tvs", "menu-signage", "main-projector", "led-wall"]) {
@@ -56,7 +62,7 @@ test("Expert opens a venue survey by context and saves a mixed display schedule"
 
 test("Expert Discovery updates adjacent questions and clears answers from a removed scope", async ({ page }) => {
   await page.goto("/wingman/discovery?expert=1");
-  const { survey, question, option, openSection } = expertSurvey(page);
+  const { survey, question, option, choose, openSection } = expertSurvey(page);
   const openCalls = () => openSection(/Calls & capture/);
 
   await selectMeetingRoom(survey);
@@ -69,21 +75,21 @@ test("Expert Discovery updates adjacent questions and clears answers from a remo
   await option("mtr-av-integration", "mtr-bidirectional-av").click();
 
   await openCalls();
-  await option("uc-purpose", "live-stream-out").click();
+  await choose("uc-purpose", "live-stream-out");
   await expect(question("stream-feed")).toBeVisible();
   await option("stream-feed", "stream-presentation").click();
   await expect(question("stream-audience")).toBeVisible();
   await option("stream-audience", "stream-private").click();
 
   await openCalls();
-  await option("uc-purpose", "no-uc").click();
+  await choose("uc-purpose", "no-uc");
   const change = page.getByRole("alert", { name: "This change affects earlier answers" });
   await expect(change).toContainText("Two-way AV integration");
   await expect(change).toContainText("A private service or organisation network");
   await change.getByRole("button", { name: "Keep current answers" }).click();
   await expect(option("uc-purpose", "live-stream-out")).toHaveAttribute("aria-pressed", "true");
 
-  await option("uc-purpose", "no-uc").click();
+  await choose("uc-purpose", "no-uc");
   await change.getByRole("button", { name: "Apply change" }).click();
   await expect(option("uc-purpose", "no-uc")).toHaveAttribute("aria-pressed", "true");
   const removedQuestionIds = ["uc-platform", "mtr-av-integration", "stream-feed", "stream-audience"];
@@ -125,7 +131,12 @@ test("Expert Discovery offers only display choices supported by the screen plan"
   await option("primary-display", "dual-large-flat-panels").click();
   await expect(option("repeater-displays", "no-repeater-displays")).toHaveAttribute("aria-pressed", "true");
   await expect(question("display-behaviour")).toBeVisible();
-  await expect(option("display-behaviour", "independent-routing-per-display")).toBeVisible();
+  const routing = option("display-behaviour", "independent-routing-per-display");
+  const disclosure = question("display-behaviour").locator('details:has([data-answer-value="independent-routing-per-display"])');
+  await expect(disclosure.locator("summary")).toHaveText("More screen picture choices");
+  await expect(routing).toBeHidden();
+  await disclosure.locator("summary").click();
+  await expect(routing).toBeVisible();
   await expect(option("display-behaviour", "overflow-viewing")).toHaveCount(0);
 });
 
@@ -166,8 +177,15 @@ function expertSurvey(page: Page) {
   const sections = survey.getByTestId("discovery-room-sections");
   const question = (id: string) => survey.locator(`#expert-question-${id}`);
   const option = (id: string, value: string) => question(id).locator(`[data-answer-value="${value}"]`);
+  const choose = async (id: string, value: string) => {
+    const disclosure = question(id).locator(`details:has([data-answer-value="${value}"])`);
+    if ((await disclosure.count()) > 0 && (await disclosure.first().getAttribute("open")) === null) {
+      await disclosure.first().locator("summary").click();
+    }
+    await option(id, value).click();
+  };
   const openSection = (name: RegExp) => sections.getByRole("button", { name }).click();
-  return { survey, question, option, openSection };
+  return { survey, question, option, choose, openSection };
 }
 
 async function selectMeetingRoom(survey: ReturnType<Page["getByTestId"]>) {

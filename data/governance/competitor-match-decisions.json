@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T06:30:50.947Z",
+  "updatedAt": "2026-12-27T11:24:39.017Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -263,8 +263,8 @@
         {
           "sourceUrl": "https://www.amx.com/en-US/products/dgx1600-enc",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (63% on 8 verified fields, 3 gaps); top shortlist MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (83% on 6 verified fields, 1 gap); top shortlist MX-1616-SCL; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -273,13 +273,13 @@
         "topSkus": [
           "MX-1616-SCL"
         ],
-        "rating": 63,
-        "comparableFields": 8,
-        "gapFields": 3,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "amx-DGX6400-ENC-no-suitable-match",
@@ -524,7 +524,7 @@
       },
       "wyrestormSku": "TX-35-IW-KVM",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -545,8 +545,8 @@
         {
           "sourceUrl": "https://www.amx.com/ja/site_elements/amx-data-sheet-dxl-tx-4k60#page=1",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> TX-35-IW-KVM (71% on 7 verified fields, 2 gaps); top shortlist TX-35-IW-KVM, TX-35-IW, TX-35-IWC-KVM; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> TX-35-IW-KVM (71% on 7 verified fields, 2 gaps); top shortlist TX-35-IW-KVM, TX-35-IWC-KVM, TX-35-IW; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -554,8 +554,8 @@
         "wyrestormSku": "TX-35-IW-KVM",
         "topSkus": [
           "TX-35-IW-KVM",
-          "TX-35-IW",
-          "TX-35-IWC-KVM"
+          "TX-35-IWC-KVM",
+          "TX-35-IW"
         ],
         "rating": 71,
         "comparableFields": 7,
@@ -563,7 +563,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "amx-MUSE Automator-no-suitable-match",
@@ -651,7 +651,7 @@
       }
     },
     {
-      "id": "amx-NMX-DEC-N2322-NHD-500-RX-V2",
+      "id": "amx-NMX-DEC-N2322-NHD-500-RX",
       "competitorManufacturer": "AMX",
       "competitorSku": "NMX-DEC-N2322",
       "fingerprint": {
@@ -675,9 +675,9 @@
           "Limited Availability per manufacturer; confirm stock and lifecycle before specifying. Maximum is 4K30, not 4K60; verify the paired N2312 encoder, network switch and bitrate for the complete link."
         ]
       },
-      "wyrestormSku": "NHD-500-RX-V2",
+      "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -698,16 +698,16 @@
         {
           "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2322-decoder",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX-V2 (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX-V2, NHD-500-RX, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX-V2",
+        "wyrestormSku": "NHD-500-RX",
         "topSkus": [
-          "NHD-500-RX-V2",
           "NHD-500-RX",
+          "NHD-500-RX-V2",
           "NHD-500-E-RX"
         ],
         "rating": 100,
@@ -716,7 +716,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "amx-NMX-DEC-N2422A-NHD-500-RX",
@@ -766,8 +766,8 @@
         {
           "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2422a-decoder",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -779,12 +779,12 @@
           "NHD-600-TRX"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "amx-NMX-ENC-N2312-NHD-500-DNT-TX",
@@ -1083,7 +1083,7 @@
       }
     },
     {
-      "id": "atlona-AT-AVA-EX100CE-BP-KIT-EX-100-KVM-H2",
+      "id": "atlona-AT-AVA-EX100CE-BP-KIT-EX-100-KVM",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-AVA-EX100CE-BP-KIT",
       "fingerprint": {
@@ -1107,9 +1107,9 @@
           "Confirm supported 4K chroma at maximum reach from project-specific datasheet."
         ]
       },
-      "wyrestormSku": "EX-100-KVM-H2",
+      "wyrestormSku": "EX-100-KVM",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:09:02.804Z",
       "matchedPoints": [],
@@ -1139,17 +1139,17 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-ava-ex100ce-bp-kit/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-100-KVM; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM, EX-100-KVM-8K, EX-100-KVM-H2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-100-KVM-H2",
+        "wyrestormSku": "EX-100-KVM",
         "topSkus": [
-          "EX-100-KVM-H2",
-          "EX-100-G2",
-          "EX-100-KVM"
+          "EX-100-KVM",
+          "EX-100-KVM-8K",
+          "EX-100-KVM-H2"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -1157,7 +1157,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-AVA-EX70C-BP-KIT-EX-100-KVM-H2",
@@ -1216,8 +1216,8 @@
         {
           "sourceUrl": "https://ts.atlona.com/avance/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-35-H2-ARC; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-100-KVM; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -1226,7 +1226,7 @@
         "topSkus": [
           "EX-100-KVM-H2",
           "EX-100-G2",
-          "EX-35-H2-ARC"
+          "EX-100-KVM"
         ],
         "rating": 100,
         "comparableFields": 9,
@@ -1234,7 +1234,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-AVA-EX70C-KIT-EX-100-KVM-H2",
@@ -1293,8 +1293,8 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-ava-ex70c-kit/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-35-H2-ARC; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-G2, EX-100-KVM; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -1303,7 +1303,7 @@
         "topSkus": [
           "EX-100-KVM-H2",
           "EX-100-G2",
-          "EX-35-H2-ARC"
+          "EX-100-KVM"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -1311,7 +1311,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-HDDA-2-EXP-SP-0102-H2",
@@ -1650,7 +1650,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "atlona-AT-HDR-SW-52ED-MX-0808-KIT-V2",
+      "id": "atlona-AT-HDR-SW-52ED-MX-1616-SCL",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-HDR-SW-52ED",
       "fingerprint": {
@@ -1674,9 +1674,9 @@
           "HDBaseT receiver is sold separately; CEC display-control compatibility should be evaluated."
         ]
       },
-      "wyrestormSku": "MX-0808-KIT-V2",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -1697,25 +1697,25 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-hdr-sw-52ed/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (75% on 8 verified fields, 2 gaps); top shortlist MX-0808-KIT-V2, MX-1616-SCL, MXV-0808-H2A-70-V3; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (83% on 6 verified fields, 1 gap); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0808-KIT-V2",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MX-0808-KIT-V2",
           "MX-1616-SCL",
+          "MX-0808-KIT-V2",
           "MXV-0808-H2A-70-V3"
         ],
-        "rating": 75,
-        "comparableFields": 8,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-JUNO-451-SW-0401-H2",
@@ -1940,7 +1940,7 @@
       }
     },
     {
-      "id": "atlona-AT-OME-EX-KIT-EX-100-KVM-H2",
+      "id": "atlona-AT-OME-EX-KIT-EX-100-KVM",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-OME-EX-KIT",
       "fingerprint": {
@@ -1963,7 +1963,7 @@
           "Discontinued. Atlona specifies AT-OME-EX-TX and AT-OME-EX-RX as the replacement pair."
         ]
       },
-      "wyrestormSku": "EX-100-KVM-H2",
+      "wyrestormSku": "EX-100-KVM",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -1995,17 +1995,17 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-ome-ex-kit/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM, EX-100-KVM-8K, EX-100-KVM-H2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-100-KVM-H2",
+        "wyrestormSku": "EX-100-KVM",
         "topSkus": [
-          "EX-100-KVM-H2",
-          "EX-40-KVM-5K",
-          "EX-40-KVM-H2"
+          "EX-100-KVM",
+          "EX-100-KVM-8K",
+          "EX-100-KVM-H2"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -2013,7 +2013,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-OME-MS42-MX-0403-H3-MST",
@@ -2440,7 +2440,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "atlona-AT-OMNI-112-NHD-500-E-TX",
+      "id": "atlona-AT-OMNI-112-NHD-500-DNT-TX",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-OMNI-112",
       "fingerprint": {
@@ -2464,7 +2464,7 @@
           "Atlona currently labels AT-OMNI-112 discontinued / limited availability and links a product discontinuation notice. Confirm replacement and availability before specifying or quoting. The official product page does not state a 100 m product-level AV reach; usable reach depends on the engineered Ethernet network."
         ]
       },
-      "wyrestormSku": "NHD-500-E-TX",
+      "wyrestormSku": "NHD-500-DNT-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -2487,25 +2487,25 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-omni-112/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-E-TX (100% on 3 verified fields, 0 gaps); top shortlist NHD-500-E-TX, NHD-600-TRXF, NHD-500-DNT-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (80% on 5 verified fields, 1 gap); top shortlist NHD-500-DNT-TX, NHD-500-IW-TX-V2, NHD-500-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-E-TX",
+        "wyrestormSku": "NHD-500-DNT-TX",
         "topSkus": [
-          "NHD-500-E-TX",
-          "NHD-600-TRXF",
-          "NHD-500-DNT-TX"
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2",
+          "NHD-500-TX"
         ],
-        "rating": 100,
-        "comparableFields": 3,
-        "gapFields": 0,
+        "rating": 80,
+        "comparableFields": 5,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-OMNI-121-NHD-500-RX",
@@ -2555,8 +2555,8 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -2564,16 +2564,16 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-500-E-RX"
+          "NHD-500-E-RX",
+          "NHD-500-RX-V2"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-OMNI-122-NHD-500-RX",
@@ -2602,7 +2602,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -2623,8 +2623,8 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-omni-122/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -2632,16 +2632,16 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-E-RX",
-          "NHD-600-TRXF"
+          "NHD-500-RX-V2",
+          "NHD-600-TRX"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-OMNI-311-NHD-500-DNT-TX",
@@ -2832,8 +2832,8 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-uhd-ex-100ce-kit/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-35-H2-ARC; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-100-KVM-8K; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -2842,7 +2842,7 @@
         "topSkus": [
           "EX-100-KVM-H2",
           "EX-40-KVM-5K",
-          "EX-35-H2-ARC"
+          "EX-100-KVM-8K"
         ],
         "rating": 100,
         "comparableFields": 9,
@@ -2850,10 +2850,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "atlona-AT-UHD-PRO3-88M-MXV-0808-H2A-70-V3",
+      "id": "atlona-AT-UHD-PRO3-88M-MX-1616-SCL",
       "competitorManufacturer": "Atlona",
       "competitorSku": "AT-UHD-PRO3-88M",
       "fingerprint": {
@@ -2876,9 +2876,9 @@
           "Discontinued. Atlona lists a separate 8x8 HDMI matrix with Avance extenders or an OmniStream AVoIP design. Verify existing endpoint and cable compatibility before proposing either architecture."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -2899,25 +2899,25 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-uhd-pro3-88m/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-0808-KIT-V2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (100% on 6 verified fields, 0 gaps); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-0808-KIT-V2"
+          "MX-1616-SCL",
+          "MX-0808-KIT-V2",
+          "MXV-0808-H2A-70-V3"
         ],
-        "rating": 88,
-        "comparableFields": 8,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 6,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "atlona-AT-UHD-SW-510W-MX-0403-H3-MST",
@@ -3494,8 +3494,8 @@
         {
           "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-KVM-8K, EX-40-KVM-5K; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -3503,8 +3503,8 @@
         "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
           "EX-100-KVM-H2",
-          "EX-40-KVM-5K",
-          "EX-40-KVM-H2"
+          "EX-100-KVM-8K",
+          "EX-40-KVM-5K"
         ],
         "rating": 100,
         "comparableFields": 9,
@@ -3512,7 +3512,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.367Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "avpro-edge-AC-MX-42X-MX-0804-EDC",
@@ -3582,7 +3582,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "avpro-edge-AC-MX-44HDBT-MXV-0808-H2A-70-V3",
+      "id": "avpro-edge-AC-MX-44HDBT-MX-0808-KIT-V2",
       "competitorManufacturer": "AVPro Edge",
       "competitorSku": "AC-MX-44HDBT",
       "fingerprint": {
@@ -3605,9 +3605,9 @@
           "AVPro Edge confirms four switched output blocks. The HDMI and HDBaseT jacks mirror within each block."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-0808-KIT-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -3628,17 +3628,17 @@
         {
           "sourceUrl": "https://www.avproglobal.com/products/ac-mx-44hdbt",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (86% on 7 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-0404-KIT; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (86% on 7 verified fields, 1 gap); top shortlist MX-0808-KIT-V2, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-0808-KIT-V2",
         "topSkus": [
+          "MX-0808-KIT-V2",
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-0404-KIT"
+          "MXV-0808-H2A-KIT"
         ],
         "rating": 86,
         "comparableFields": 7,
@@ -3646,7 +3646,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "avpro-edge-AC-MX-88-MX-0808-H2A-MK2",
@@ -3829,8 +3829,8 @@
         {
           "sourceUrl": "https://www.avproglobal.com/products/ac-mxnet-1g-d",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -3842,12 +3842,12 @@
           "NHD-600-TRXF"
         ],
         "rating": 100,
-        "comparableFields": 6,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "avpro-edge-MXNet-1G-E-NHD-500-TX",
@@ -6134,7 +6134,7 @@
       },
       "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -6155,8 +6155,8 @@
         {
           "sourceUrl": "https://www.blustream-us.com/8x8-hdbaset-matrix-c88cs",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MX-0808-KIT-V2, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MX-1616-SCL, MX-0808-KIT-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -6164,8 +6164,8 @@
         "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
           "MXV-0808-H2A-70-V3",
-          "MX-0808-KIT-V2",
-          "MX-1616-SCL"
+          "MX-1616-SCL",
+          "MX-0808-KIT-V2"
         ],
         "rating": 88,
         "comparableFields": 8,
@@ -6173,7 +6173,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "blustream-HEX150CS-KIT-EX3-100-EARC",
@@ -6240,8 +6240,8 @@
         {
           "sourceUrl": "https://www.blustream-us.com/150m-hdbaset-extender-hex150cs-kit",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX3-100-EARC (100% on 8 verified fields, 0 gaps); top shortlist EX3-100-EARC, EX-35-H2-ARC, EX-40-H2-ARC; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX3-100-EARC (100% on 8 verified fields, 0 gaps); top shortlist EX3-100-EARC, EX-70-H2C, EX-35-H2-ARC; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -6249,8 +6249,8 @@
         "wyrestormSku": "EX3-100-EARC",
         "topSkus": [
           "EX3-100-EARC",
-          "EX-35-H2-ARC",
-          "EX-40-H2-ARC"
+          "EX-70-H2C",
+          "EX-35-H2-ARC"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -6258,7 +6258,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "blustream-HEX18G-KIT-EX-100-KVM-H2",
@@ -6317,8 +6317,8 @@
         {
           "sourceUrl": "https://www.blustream-us.com/18gbps-hdbaset-extender-vs3000-hex18g-kit",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-40-KVM-5K; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 8 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM-8K; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -6327,7 +6327,7 @@
         "topSkus": [
           "EX-100-KVM-H2",
           "EX3-100-EARC",
-          "EX-40-KVM-5K"
+          "EX-100-KVM-8K"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -6335,7 +6335,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "blustream-HMX44-18G-KIT-MX-1616-SCL",
@@ -6384,8 +6384,8 @@
         {
           "sourceUrl": "https://www.blustream-us.com/4x4-hdbaset-matrix-hmx44-18g-kit",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (78% on 9 verified fields, 2 gaps); top shortlist MX-1616-SCL, MXV-0404-H2A-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -6393,19 +6393,19 @@
         "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
           "MX-1616-SCL",
-          "MXV-0404-H2A-KIT-V2",
-          "MXV-0808-H2A-70-V3"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "blustream-HMX88-18G-KIT-MXV-0808-H2A-70-V3",
+      "id": "blustream-HMX88-18G-KIT-MX-1616-SCL",
       "competitorManufacturer": "Blustream",
       "competitorSku": "HMX88-18G-KIT",
       "fingerprint": {
@@ -6429,7 +6429,7 @@
           "Manufacturer documents HMX88-18G chassis; RX18G receivers are specified separately. Confirm any distributor kit contents."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -6452,25 +6452,25 @@
         {
           "sourceUrl": "https://www.blustream-us.com/hmxl88arc-2",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
+          "MX-1616-SCL",
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-1616-SCL"
+          "MXV-0808-H2A-KIT"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "blustream-IP200UHD-RX-NHD-500-RX-V2",
@@ -6743,7 +6743,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "blustream-IP300UHD-RX-NHD-500-RX-V2",
+      "id": "blustream-IP300UHD-RX-NHD-500-RX",
       "competitorManufacturer": "Blustream",
       "competitorSku": "IP300UHD-RX",
       "fingerprint": {
@@ -6766,7 +6766,7 @@
           "Official Blustream IP300UHD-RX page. | data/product-intelligence-db.json#12 merged into deployed competitor catalog. | data/product-intelligence-db.json#14 merged into deployed competitor catalog. | data/product-intelligence-db.json#25 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | Blustream IP300 products are AV-over-IP endpoints for managed networked distribution. | Compare IP300 products against AVoIP endpoints, not against switchers or HDBaseT kits. | Official competitor family guidance applied during canonical sync."
         ]
       },
-      "wyrestormSku": "NHD-500-RX-V2",
+      "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -6789,16 +6789,16 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip300uhd-rx",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX-V2 (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX-V2, NHD-500-RX, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX-V2",
+        "wyrestormSku": "NHD-500-RX",
         "topSkus": [
-          "NHD-500-RX-V2",
           "NHD-500-RX",
+          "NHD-500-RX-V2",
           "NHD-600-TRX"
         ],
         "rating": 100,
@@ -6807,7 +6807,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "blustream-IP300UHD-TX-NHD-500-DNT-TX",
@@ -7148,7 +7148,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "blustream-PLA88CS-MXV-0808-H2A-70-V3",
+      "id": "blustream-PLA88CS-MX-1616-SCL",
       "competitorManufacturer": "Blustream",
       "competitorSku": "PLA88CS",
       "fingerprint": {
@@ -7171,7 +7171,7 @@
           "Manufacturer specifies a 100m maximum for 4K and 150m for 1080p; verify the receiver and cable for the selected mode."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -7194,25 +7194,25 @@
         {
           "sourceUrl": "https://www.blustream-us.com/8x8-hdbaset-matrix-pla88cs",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
+          "MX-1616-SCL",
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-1616-SCL"
+          "MXV-0808-H2A-KIT"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "blustream-SP14CS-SP-0104-H2",
@@ -8041,8 +8041,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Specifications/Specifications-350.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8051,15 +8051,15 @@
         "topSkus": [
           "NHD-500-RX",
           "NHD-500-RX-V2",
-          "NHD-600-TRXF"
+          "NHD-610-RX"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "crestron-DM-NVX-351-NHD-500-RX",
@@ -8087,7 +8087,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -8108,8 +8108,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Overview/Features-351.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-610-RX, NHD-500-DNT-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8117,19 +8117,19 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-600-TRXF",
-          "NHD-610-RX"
+          "NHD-610-RX",
+          "NHD-500-DNT-TX"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "crestron-DM-NVX-360-NHD-500-TX",
+      "id": "crestron-DM-NVX-360-NHD-500-RX",
       "competitorManufacturer": "Crestron",
       "competitorSku": "DM-NVX-360",
       "fingerprint": {
@@ -8153,7 +8153,7 @@
           "AV transmission uses a managed Gigabit Ethernet network; 100m is not a device-level AV reach specification. The four network interfaces include three copper ports and one SFP fiber port; verify the required network topology and port assignment."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -8176,17 +8176,17 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Specifications/Specifications-360.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-510-TX, NHD-500-DNT-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-TX, NHD-510-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-500-RX",
         "topSkus": [
+          "NHD-500-RX",
           "NHD-500-TX",
-          "NHD-510-TX",
-          "NHD-500-DNT-TX"
+          "NHD-510-TX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -8194,7 +8194,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "crestron-DM-NVX-363-NHD-500-RX",
@@ -8222,7 +8222,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -8243,8 +8243,8 @@
         {
           "sourceUrl": "https://www.crestron.com/Products/Catalog/AV-Over-IP/DM-NVX-AV-Over-IP/Video-Endpoint/DM-NVX-363",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-E-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-610-RX, NHD-500-DNT-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8252,19 +8252,19 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-E-RX",
-          "NHD-500-E-TX"
+          "NHD-610-RX",
+          "NHD-500-DNT-TX"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "crestron-DM-NVX-384-NHD-600-TRXF",
+      "id": "crestron-DM-NVX-384-NHD-600-TRX",
       "competitorManufacturer": "Crestron",
       "competitorSku": "DM-NVX-384",
       "fingerprint": {
@@ -8288,9 +8288,9 @@
           "5K formats are limited to the specified wide/super-wide timings; HDMI and USB-C local inputs support up to 4K60 4:4:4. Encoder/decoder modes expose different logical source counts."
         ]
       },
-      "wyrestormSku": "NHD-600-TRXF",
+      "wyrestormSku": "NHD-600-TRX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -8311,25 +8311,25 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Specifications/Specifications-384.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRXF (100% on 7 verified fields, 0 gaps); top shortlist NHD-600-TRXF, NHD-600-TRX, NHD-610-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (86% on 7 verified fields, 1 gap); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-TRXF",
+        "wyrestormSku": "NHD-600-TRX",
         "topSkus": [
-          "NHD-600-TRXF",
           "NHD-600-TRX",
+          "NHD-600-TRXF",
           "NHD-610-TX"
         ],
-        "rating": 100,
+        "rating": 86,
         "comparableFields": 7,
-        "gapFields": 0,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "crestron-DM-NVX-D30-NHD-500-RX",
@@ -8378,8 +8378,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Specifications/Specifications-D30.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8387,16 +8387,16 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-500-E-RX"
+          "NHD-500-E-RX",
+          "NHD-500-RX-V2"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "crestron-DM-NVX-DIR2-no-suitable-match",
@@ -8675,7 +8675,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "crestron-HD-MD2X1-8K-EXP-SW-0201-8K",
+      "id": "crestron-HD-MD2X1-8K-EXP-SW-0401-8K",
       "competitorManufacturer": "Crestron",
       "competitorSku": "HD-MD2X1-8K",
       "fingerprint": {
@@ -8699,9 +8699,9 @@
           "Single local HDMI output; no extension or independent multi-output routing. Exact regional power accessory should be checked before quoting."
         ]
       },
-      "wyrestormSku": "EXP-SW-0201-8K",
+      "wyrestormSku": "EXP-SW-0401-8K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -8722,16 +8722,16 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9465/Content/Topics/2X1-PMSpecs.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EXP-SW-0201-8K (100% on 8 verified fields, 0 gaps); top shortlist EXP-SW-0201-8K, EXP-SW-0401-8K, SW-0401-H2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EXP-SW-0401-8K (100% on 8 verified fields, 0 gaps); top shortlist EXP-SW-0401-8K, EXP-SW-0201-8K, SW-0401-H2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EXP-SW-0201-8K",
+        "wyrestormSku": "EXP-SW-0401-8K",
         "topSkus": [
-          "EXP-SW-0201-8K",
           "EXP-SW-0401-8K",
+          "EXP-SW-0201-8K",
           "SW-0401-H2"
         ],
         "rating": 100,
@@ -8740,7 +8740,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.628Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "crestron-HD-MD4X2-4KZ-E-MX-0804-EDC",
@@ -9097,7 +9097,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "crestron-UC-SB1-CAM-FLEX-review-required",
+      "id": "crestron-UC-SB1-CAM-FLEX-APO-VX20-UC-V2",
       "competitorManufacturer": "Crestron",
       "competitorSku": "UC-SB1-CAM-FLEX",
       "fingerprint": {
@@ -9121,8 +9121,8 @@
           "1080p30 camera output only (no 4K); digital-only PTZ (no true optical zoom); designed for small/medium rooms, not large spaces."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "APO-VX20-UC-V2",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:34:35.829Z",
@@ -9152,8 +9152,8 @@
         {
           "sourceUrl": "https://www.crestron.com/getmedia/0479ecc1-d043-4d9c-b6de-d280b132a1f9/ss_UC-SB1-CAM-FLEX",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: review-required (0% on 0 verified fields, 0 gaps); verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> APO-VX20-UC-V2 (83% on 6 verified fields, 1 gap); top shortlist APO-VX20-UC-V2; verification unverified."
         },
         {
           "sourceUrl": "https://www.crestron.com/getmedia/0479ecc1-d043-4d9c-b6de-d280b132a1f9/ss_UC-SB1-CAM-FLEX",
@@ -9163,16 +9163,18 @@
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "APO-VX20-UC-V2",
+        "topSkus": [
+          "APO-VX20-UC-V2"
+        ],
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.628Z",
-      "updatedAt": "2026-12-21T21:18:28.306Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "cyp-AVX-101C-KIT-EX-100-KVM-H2",
@@ -9222,8 +9224,8 @@
         {
           "sourceUrl": "https://cypeurope.com/product/avx-101c-kit-4k60hz-444-uhd-hdmi-over-copper-extender/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-40-KVM-5K; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM-8K; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -9232,7 +9234,7 @@
         "topSkus": [
           "EX-100-KVM-H2",
           "EX3-100-EARC",
-          "EX-40-KVM-5K"
+          "EX-100-KVM-8K"
         ],
         "rating": 100,
         "comparableFields": 9,
@@ -9240,7 +9242,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.628Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "cyp-EL-42M-PIP-MX-0804-EDC",
@@ -9298,7 +9300,7 @@
           "checkedAt": "2026-12-22T06:30:50.947Z",
           "reviewedOn": "2026-12-22",
           "reviewer": "Wingman evidence review",
-          "note": "Re-reviewed 2026-12-22: engine restored closest-technical-match -> MX-0804-EDC (100% on 10 verified fields, 0 gaps; top shortlist MX-0804-EDC, MX-0808-SCL, MX-0808-SCL-V2), matching the prior approved evidence and CYP EL-42M-PIP datasheet. MX-0804-EDC has larger 8x4 routing capacity than the 4x2 competitor; retain the quote blocker on multiview mirroring versus matrix-mode routing."
+          "note": "MX-0804-EDC has larger 8x4 routing capacity than the 4x2 competitor; retain the quote blocker on multiview mirroring versus matrix-mode routing."
         }
       ],
       "engineSnapshot": {
@@ -9315,7 +9317,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-22T06:30:50.947Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "cyp-EL-44M-VW-MX-0404-SCL",
@@ -9655,8 +9657,8 @@
         {
           "sourceUrl": "https://cypeurope.com/product/ip-7000rx-hdmi-or-vga-over-ip-receiver-with-usb-support-4k-hdcp2-2-poe/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-150-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 8 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-150-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -9668,12 +9670,12 @@
           "NHD-150-RX"
         ],
         "rating": 100,
-        "comparableFields": 7,
+        "comparableFields": 8,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "cyp-IP-CS7-NHD-CTL-PRO-V2",
@@ -9769,7 +9771,7 @@
       },
       "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -9790,8 +9792,8 @@
         {
           "sourceUrl": "https://cypeurope.com/product/modx-1616-16-x-16-modular-matrix-chassis-inc-1x-ir-remote-1x-rack-ears-pair-1x-ir-emitters-2x-ir-receivers-2x-psus-2x-uk-eu-iec/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (88% on 8 verified fields, 1 gap); top shortlist MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (83% on 6 verified fields, 1 gap); top shortlist MX-1616-SCL; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -9800,13 +9802,13 @@
         "topSkus": [
           "MX-1616-SCL"
         ],
-        "rating": 88,
-        "comparableFields": 8,
+        "rating": 83,
+        "comparableFields": 6,
         "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "cyp-OR-32SDMI-MX-0402-MST-V2",
@@ -10238,7 +10240,7 @@
       },
       "wyrestormSku": "TX-35-IW-KVM",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -10259,8 +10261,8 @@
         {
           "sourceUrl": "https://cypeurope.com/wp-content/uploads/2024/01/CYP_Solutions_Guide_2024_Final_Web-1.pdf#page=16",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> TX-35-IW-KVM (71% on 7 verified fields, 2 gaps); top shortlist TX-35-IW-KVM, TX-35-IW, TX-35-IWC-KVM; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> TX-35-IW-KVM (71% on 7 verified fields, 2 gaps); top shortlist TX-35-IW-KVM, TX-35-IWC-KVM, TX-35-IW; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -10268,8 +10270,8 @@
         "wyrestormSku": "TX-35-IW-KVM",
         "topSkus": [
           "TX-35-IW-KVM",
-          "TX-35-IW",
-          "TX-35-IWC-KVM"
+          "TX-35-IWC-KVM",
+          "TX-35-IW"
         ],
         "rating": 71,
         "comparableFields": 7,
@@ -10277,10 +10279,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "cyp-PUV-44XPL-AVLC-KIT-MX-0404-KIT",
+      "id": "cyp-PUV-44XPL-AVLC-KIT-MX-0808-KIT-V2",
       "competitorManufacturer": "CYP",
       "competitorSku": "PUV-44XPL-AVLC-KIT",
       "fingerprint": {
@@ -10303,9 +10305,9 @@
           "CYP confirms a 4x4 HDBaseT Lite matrix supplied with four matching receivers."
         ]
       },
-      "wyrestormSku": "MX-0404-KIT",
+      "wyrestormSku": "MX-0808-KIT-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -10326,16 +10328,16 @@
         {
           "sourceUrl": "https://cypeurope.com/product/puv-44xpl-avlc-kit-4-x-4-hdmi-hdbaset-lite-matrix-with-avlc-audio-de-embedding-4k-hdcp2-2-poh-35m-supplied-with-4x-puv-1710plrx-avlc-receivers/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-0404-KIT (100% on 8 verified fields, 0 gaps); top shortlist MX-0404-KIT, MX-0808-KIT-V2, MXV-0404-H2A-KIT; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (100% on 8 verified fields, 0 gaps); top shortlist MX-0808-KIT-V2, MX-1616-SCL, MXV-0404-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0404-KIT",
+        "wyrestormSku": "MX-0808-KIT-V2",
         "topSkus": [
-          "MX-0404-KIT",
           "MX-0808-KIT-V2",
+          "MX-1616-SCL",
           "MXV-0404-H2A-KIT"
         ],
         "rating": 100,
@@ -10344,7 +10346,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.058Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "cyp-QU-4-8K23-SP-0104-H2",
@@ -11068,7 +11070,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "extron-DTP CROSSPOINT 84-MXV-0808-H2A-70-V3",
+      "id": "extron-DTP CROSSPOINT 84-MX-1616-SCL",
       "competitorManufacturer": "Extron",
       "competitorSku": "DTP CROSSPOINT 84",
       "fingerprint": {
@@ -11092,7 +11094,7 @@
           "Extron marks this model Retired and suggests DTP CrossPoint 84 4K as replacement. The retired base model supports legacy 4K inputs but its DTP outputs scale only to 1080p/2K; verify source/display formats against its manual."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -11116,25 +11118,25 @@
         {
           "sourceUrl": "https://www.extron.com/product/dtpcp84ipcp",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-0808-KIT-V2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (100% on 6 verified fields, 0 gaps); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-0808-KIT-V2"
+          "MX-1616-SCL",
+          "MX-0808-KIT-V2",
+          "MXV-0808-H2A-70-V3"
         ],
-        "rating": 88,
-        "comparableFields": 8,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 6,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "extron-DTP CROSSPOINT 84 4K-MXV-0808-H2A-70-V3",
@@ -11205,7 +11207,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "extron-DTP T USW 233-SW-640L-TX-W",
+      "id": "extron-DTP T USW 233-SW-510-TX",
       "competitorManufacturer": "Extron",
       "competitorSku": "DTP T USW 233",
       "fingerprint": {
@@ -11228,9 +11230,9 @@
           "Official Extron product page checked 2026-11-16. Confirms two HDMI plus one VGA input, one DTP 230 output, 1920x1200 including 1080p60/2K, and maximum 230 ft/70 m shielded CATx reach."
         ]
       },
-      "wyrestormSku": "SW-640L-TX-W",
-      "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "wyrestormSku": "SW-510-TX",
+      "decisionType": "closest-technical-match",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -11251,24 +11253,25 @@
         {
           "sourceUrl": "https://www.extron.com/product/dtptusw233",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> SW-640L-TX-W (88% on 8 verified fields, 1 gap); top shortlist SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-510-TX (89% on 9 verified fields, 1 gap); top shortlist SW-510-TX, SW-640L-TX-W, SW-660-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
-        "decisionType": "architecture-alternative",
-        "wyrestormSku": "SW-640L-TX-W",
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "SW-510-TX",
         "topSkus": [
+          "SW-510-TX",
           "SW-640L-TX-W",
           "SW-660-TX-W"
         ],
-        "rating": 88,
-        "comparableFields": 8,
+        "rating": 89,
+        "comparableFields": 9,
         "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "extron-DTP2 R 211-RX3-100",
@@ -11422,7 +11425,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "extron-DTP3 CROSSPOINT 42-MXV-0808-H2A-70-V3",
+      "id": "extron-DTP3 CROSSPOINT 42-MX-1616-SCL",
       "competitorManufacturer": "Extron",
       "competitorSku": "DTP3 CROSSPOINT 42",
       "fingerprint": {
@@ -11446,7 +11449,7 @@
           "Output 1A HDMI and output 1B DTP3 are mirrored and are not independent routes. DTP3 is proprietary twisted-pair transport; HDBaseT/XTP compatibility modes have different remote-power limits."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -11469,25 +11472,25 @@
         {
           "sourceUrl": "https://media.extron.com/public/download/files/userman/68-3581-01_A_DTP3_CP_42_UG.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
+          "MX-1616-SCL",
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-1616-SCL"
+          "MXV-0808-H2A-KIT"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.308Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "extron-DTP3 T 202-TX-35-IW-KVM",
@@ -12377,7 +12380,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -12398,8 +12401,8 @@
         {
           "sourceUrl": "https://media.extron.com/public/download/files/brochure/navd121_revA.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -12407,16 +12410,16 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-500-E-RX"
+          "NHD-500-E-RX",
+          "NHD-500-RX-V2"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "extron-NAV E 101-NHD-500-TX",
@@ -12666,8 +12669,8 @@
         {
           "sourceUrl": "https://www.extron.com/product/navsd121",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -12675,16 +12678,16 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-500-E-RX"
+          "NHD-500-E-RX",
+          "NHD-500-RX-V2"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.766Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "extron-NAV SD 501-NHD-500-RX",
@@ -12733,8 +12736,8 @@
         {
           "sourceUrl": "https://www.extron.com/product/navsd501",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -12746,12 +12749,12 @@
           "NHD-600-TRXF"
         ],
         "rating": 100,
-        "comparableFields": 6,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "extron-SHARELINK-PRO-1100-SW-640L-TX-W",
@@ -12974,8 +12977,8 @@
         {
           "sourceUrl": "https://store.hda.systems/products/250913",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (78% on 9 verified fields, 2 gaps); top shortlist MX-1616-SCL, MXV-0404-H2A-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -12983,19 +12986,19 @@
         "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
           "MX-1616-SCL",
-          "MXV-0404-H2A-KIT-V2",
-          "MXV-0808-H2A-70-V3"
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "hdanywhere-MHUB66100A-MXV-0808-H2A-70-V3",
+      "id": "hdanywhere-MHUB66100A-MX-1616-SCL",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUB66100A",
       "fingerprint": {
@@ -13019,7 +13022,7 @@
           "Six HDBaseT zone outputs plus two non-switchable HDMI mirrors that follow HDBaseT outputs A and B; not eight independent zones. Full uControl app, remote and smart-device IP control require a separate Zone Processor (uOS Core standard). Audio extraction gives 6 optical + 6 stereo outputs in source-follow or zone-follow mode with no downmix; optical supports PCM 2.0, Dolby Digital and DTS 5.1, stereo is LPCM 2ch. Warranty wording differs: HDA page and datasheet say 5 years with cloud registration (2 years standard), while the manual also says 2 years +1 with cloud registration. No active WyreStorm 6x6 HDBaseT matrix exists. The reviewed active 8x8 lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but it oversizes the matrix and has no included receivers, so quote six RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT kit includes eight receivers (six standard plus two scaling) and matches 4K60 4:4:4 with 10-bit 4:2:0 HDR and eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options have only four HDMI mirrors and optical audio outputs only, with no line-level volume, no uControl/Zone Processor equivalent, no listed HDR10+ and Dolby Vision limited to 30Hz against HDA Low Latency 60Hz over TPC and HDR10/10+. The standalone MXV-0808-H2A-70-V3 has no output scaler and the kit scales only on two of its eight receivers, against HDA downscaling on all outputs. HDA 6x6 100A also has no built-in downmix, so downmix is not a gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -13068,25 +13071,25 @@
         {
           "sourceUrl": "https://store.hda.systems/products/250905",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
+          "MX-1616-SCL",
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-1616-SCL"
+          "MXV-0808-H2A-KIT"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-MHUBPRO24440-MXV-0808-H2A-70-V3",
@@ -13195,8 +13198,8 @@
         {
           "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (90% on 10 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (90% on 10 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MX-1616-SCL, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -13204,8 +13207,8 @@
         "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-1616-SCL"
+          "MX-1616-SCL",
+          "MXV-0808-H2A-KIT"
         ],
         "rating": 90,
         "comparableFields": 10,
@@ -13213,7 +13216,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-MHUBPRO288100-MX-0808-H2A-MK2",
@@ -13385,8 +13388,8 @@
         {
           "sourceUrl": "https://support.hda.systems/compare-mhub-models/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (70% on 10 verified fields, 3 gaps); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (88% on 8 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -13397,13 +13400,13 @@
           "MXV-0808-H2A-70-V3",
           "MXV-0808-H2A-KIT"
         ],
-        "rating": 70,
-        "comparableFields": 10,
-        "gapFields": 3,
+        "rating": 88,
+        "comparableFields": 8,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-MHUBS161616100A-MX-1616-SCL",
@@ -13496,8 +13499,8 @@
         {
           "sourceUrl": "https://hda.systems/mhub-s",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (67% on 9 verified fields, 3 gaps); top shortlist MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -13506,16 +13509,16 @@
         "topSkus": [
           "MX-1616-SCL"
         ],
-        "rating": 67,
-        "comparableFields": 9,
-        "gapFields": 3,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "hdanywhere-MHUBS888100A-MXV-0808-H2A-70-V3",
+      "id": "hdanywhere-MHUBS888100A-MX-1616-SCL",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "MHUBS888100A",
       "fingerprint": {
@@ -13539,7 +13542,7 @@
           "Eight HDBaseT zone outputs and two non-switchable HDMI output mirrors that follow HDBaseT outputs A and B are not ten independent zones; the eight HDMI input mirrors are stacking ports, not display outputs. Stacking reaches 80 displays with up to 10 MHUB S units per datasheet, while the comparison table lists 72+ stacked; IR cascade is limited to 4 MHUB S units. Audio extraction is source-follow or zone-follow with no downmix on all 8 outputs for the 100A model; Dolby Atmos downmix is only on the 16x16 100ADM variant. Full uControl app, remote and smart-device IP control require a separate Zone Processor or Connect Processor (uOS Core standard). No active WyreStorm 8x8 HDBaseT matrix reaches 100m at 4K / 150m at 1080p or provides stacking and HDMI input mirrors. The reviewed active lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit, HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but has no included receivers, so quote eight RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), 4K60 4:4:4 and 10-bit 4:2:0 HDR with eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options omit stacking/input mirrors, analog stereo audio, line-level volume, uControl/Zone Processor equivalent, downscaling (the standalone 70-V3 has no scaler; the kit scales only on two receivers) and listed HDR10+; the standalone target supports Dolby Vision only up to 30Hz. HDA base 100A also has no built-in downmix, so downmix is not a target gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K / 100m 1080p reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs."
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -13596,25 +13599,25 @@
         {
           "sourceUrl": "https://hda.systems/mhub-s",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (86% on 7 verified fields, 1 gap); top shortlist MX-1616-SCL, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
+          "MX-1616-SCL",
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-1616-SCL"
+          "MXV-0808-H2A-KIT"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 86,
+        "comparableFields": 7,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-MHUBU41140-MXV-0808-H2A-70-V3",
@@ -13691,8 +13694,8 @@
         {
           "sourceUrl": "https://store.hda.systems/products/mhubu41140",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (89% on 9 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MXV-0404-H2A-KIT-V2, MXV-0808-H2A-KIT; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (89% on 9 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MX-1616-SCL, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -13700,7 +13703,7 @@
         "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
           "MXV-0808-H2A-70-V3",
-          "MXV-0404-H2A-KIT-V2",
+          "MX-1616-SCL",
           "MXV-0808-H2A-KIT"
         ],
         "rating": 89,
@@ -13709,7 +13712,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-XTND2K150-EX-100-KVM-H2",
@@ -13776,8 +13779,8 @@
         {
           "sourceUrl": "https://support.hda.systems/products/xtnd2k150/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EXF-300-H2, EX-70-H2L; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX3-100-EARC; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -13785,8 +13788,8 @@
         "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
           "EX-100-KVM-H2",
-          "EXF-300-H2",
-          "EX-70-H2L"
+          "EX-70-H2L",
+          "EX3-100-EARC"
         ],
         "rating": 89,
         "comparableFields": 9,
@@ -13794,7 +13797,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-XTND2K30-EX-100-KVM-H2",
@@ -13853,8 +13856,8 @@
         {
           "sourceUrl": "https://support.hda.systems/products/xtnd2k30/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX-100-KVM; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX3-100-EARC; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -13863,7 +13866,7 @@
         "topSkus": [
           "EX-100-KVM-H2",
           "EX-70-H2L",
-          "EX-100-KVM"
+          "EX3-100-EARC"
         ],
         "rating": 89,
         "comparableFields": 9,
@@ -13871,7 +13874,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.000Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-XTND4K100EARCUSB-EX3-100-EARC",
@@ -14006,7 +14009,7 @@
       },
       "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-21T01:52:53.097Z",
       "matchedPoints": [],
@@ -14045,8 +14048,8 @@
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd4k1002tpc",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-100-KVM, EX-100-KVM-8K; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 9 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-100-G2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -14054,8 +14057,8 @@
         "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
           "EX-100-KVM-H2",
-          "EX-100-KVM",
-          "EX-100-KVM-8K"
+          "EX3-100-EARC",
+          "EX-100-G2"
         ],
         "rating": 100,
         "comparableFields": 9,
@@ -14063,7 +14066,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-XTND4K14140TPC-review-required",
@@ -14152,7 +14155,7 @@
       "updatedAt": "2026-12-21T21:18:28.306Z"
     },
     {
-      "id": "hdanywhere-XTND4K40ARCTPC-EX-40-H2-ARC",
+      "id": "hdanywhere-XTND4K40ARCTPC-EX-70-H2C",
       "competitorManufacturer": "HDANYWHERE",
       "competitorSku": "XTND4K40ARCTPC",
       "fingerprint": {
@@ -14176,7 +14179,7 @@
           "Uses HDBaseT with TPC compression; no local HDMI mirror output is described on the product page. The page confirms ARC, CEC and bi-directional control; confirm ARC and control compatibility with the specific AV receiver before quoting."
         ]
       },
-      "wyrestormSku": "EX-40-H2-ARC",
+      "wyrestormSku": "EX-70-H2C",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -14209,25 +14212,25 @@
         {
           "sourceUrl": "https://store.hda.systems/products/xtnd4k40arctpc",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-40-H2-ARC (100% on 10 verified fields, 0 gaps); top shortlist EX-40-H2-ARC, EX-70-H2C, EX-35-H2-ARC; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-70-H2C (100% on 9 verified fields, 0 gaps); top shortlist EX-70-H2C, EX-40-H2-ARC, EX3-100-EARC; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-40-H2-ARC",
+        "wyrestormSku": "EX-70-H2C",
         "topSkus": [
-          "EX-40-H2-ARC",
           "EX-70-H2C",
-          "EX-35-H2-ARC"
+          "EX-40-H2-ARC",
+          "EX3-100-EARC"
         ],
         "rating": 100,
-        "comparableFields": 10,
+        "comparableFields": 9,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-XTND4K40TPC-EX-100-KVM-H2",
@@ -14256,7 +14259,7 @@
       },
       "wyrestormSku": "EX-100-KVM-H2",
       "decisionType": "architecture-alternative",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-21T01:52:53.097Z",
       "matchedPoints": [],
@@ -14294,8 +14297,8 @@
         {
           "sourceUrl": "https://store.hda.systems/products/4k40tpc",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX-100-KVM; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX3-100-EARC; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -14304,7 +14307,7 @@
         "topSkus": [
           "EX-100-KVM-H2",
           "EX-70-H2L",
-          "EX-100-KVM"
+          "EX3-100-EARC"
         ],
         "rating": 89,
         "comparableFields": 9,
@@ -14312,7 +14315,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "hdanywhere-XTNDA100EARC-EXA-100-EARC",
@@ -14833,8 +14836,8 @@
         {
           "sourceUrl": "https://www.justaddpower.com/products/mc-rx1/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -14846,12 +14849,12 @@
           "NHD-500-E-RX"
         ],
         "rating": 100,
-        "comparableFields": 6,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "just-add-power-MC-RX2-NHD-500-RX",
@@ -14901,8 +14904,8 @@
         {
           "sourceUrl": "https://support.justaddpower.com/kb/article/498-spec-sheet-mc-rx2-4k60-decoder-w-sfp-usb-arc/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -14914,12 +14917,12 @@
           "NHD-600-TRXF"
         ],
         "rating": 100,
-        "comparableFields": 6,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "just-add-power-MC-TX1-NHD-500-DNT-TX",
@@ -15194,7 +15197,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "just-add-power-UL-508POE-NHD-500-RX-V2",
+      "id": "just-add-power-UL-508POE-NHD-500-RX",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "UL-508POE",
       "fingerprint": {
@@ -15218,9 +15221,9 @@
           "Requires a compatible Ultra encoder and configured managed network switch."
         ]
       },
-      "wyrestormSku": "NHD-500-RX-V2",
+      "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -15241,16 +15244,16 @@
         {
           "sourceUrl": "https://support.justaddpower.com/kb/article/157-ultra-series-decoder-comparison/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX-V2 (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX-V2, NHD-500-RX, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX-V2",
+        "wyrestormSku": "NHD-500-RX",
         "topSkus": [
-          "NHD-500-RX-V2",
           "NHD-500-RX",
+          "NHD-500-RX-V2",
           "NHD-500-E-RX"
         ],
         "rating": 100,
@@ -15259,10 +15262,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "just-add-power-UL-518AVP-NHD-500-RX-V2",
+      "id": "just-add-power-UL-518AVP-NHD-500-RX",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "UL-518AVP",
       "fingerprint": {
@@ -15286,9 +15289,9 @@
           "Requires compatible Ultra encoder managed switch and IRD dongle for IR."
         ]
       },
-      "wyrestormSku": "NHD-500-RX-V2",
+      "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -15309,16 +15312,16 @@
         {
           "sourceUrl": "https://support.justaddpower.com/kb/article/110-spec-sheet-ul-518avp-4k30-decoder-w-usb-stereo-out/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX-V2 (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX-V2, NHD-500-RX, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX-V2",
+        "wyrestormSku": "NHD-500-RX",
         "topSkus": [
-          "NHD-500-RX-V2",
           "NHD-500-RX",
+          "NHD-500-RX-V2",
           "NHD-600-TRXF"
         ],
         "rating": 100,
@@ -15327,7 +15330,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "just-add-power-UL-717WP2-NHD-500-DNT-TX",
@@ -15398,7 +15401,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "just-add-power-UL-747POE-NHD-500-E-TX",
+      "id": "just-add-power-UL-747POE-NHD-124-TX",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "UL-747POE",
       "fingerprint": {
@@ -15422,9 +15425,9 @@
           "Four independent encoder endpoints not a 4-input switcher; requires four switch ports and compatible decoders."
         ]
       },
-      "wyrestormSku": "NHD-500-E-TX",
+      "wyrestormSku": "NHD-124-TX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -15445,25 +15448,25 @@
         {
           "sourceUrl": "https://www.justaddpower.com/wp-content/uploads/2023/03/jp-747poe-spec.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-E-TX (100% on 3 verified fields, 0 gaps); top shortlist NHD-500-E-TX, NHD-124-TX, NHD-500-DNT-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-124-TX (83% on 6 verified fields, 1 gap); top shortlist NHD-124-TX, NHD-500-DNT-TX, NHD-500-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-E-TX",
+        "wyrestormSku": "NHD-124-TX",
         "topSkus": [
-          "NHD-500-E-TX",
           "NHD-124-TX",
-          "NHD-500-DNT-TX"
+          "NHD-500-DNT-TX",
+          "NHD-500-TX"
         ],
-        "rating": 100,
-        "comparableFields": 3,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "just-add-power-UL-759A-NHD-500-TX",
@@ -16160,8 +16163,8 @@
         {
           "sourceUrl": "https://k.kramerav.com/downloads/pdf/product/1/VS-1616DN.pdf#page=1",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> MX-1616-SCL (63% on 8 verified fields, 3 gaps); top shortlist MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: architecture-alternative -> MX-1616-SCL (83% on 6 verified fields, 1 gap); top shortlist MX-1616-SCL; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -16170,13 +16173,13 @@
         "topSkus": [
           "MX-1616-SCL"
         ],
-        "rating": 63,
-        "comparableFields": 8,
-        "gapFields": 3,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.477Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "kramer-VS-42H2-MX-0804-EDC",
@@ -16247,7 +16250,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "kramer-VS-44DT-MXV-0404-H2A-KIT",
+      "id": "kramer-VS-44DT-MX-0808-KIT-V2",
       "competitorManufacturer": "Kramer",
       "competitorSku": "VS-44DT",
       "fingerprint": {
@@ -16271,9 +16274,9 @@
           "Compatible HDBaseT receivers are mandatory; HDMI ports are mirrors not extra zones."
         ]
       },
-      "wyrestormSku": "MXV-0404-H2A-KIT",
+      "wyrestormSku": "MX-0808-KIT-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16294,17 +16297,17 @@
         {
           "sourceUrl": "https://www1.kramerav.com/us/product/vs-44dt",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0404-H2A-KIT (100% on 7 verified fields, 0 gaps); top shortlist MXV-0404-H2A-KIT, MXV-0404-H2A-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (100% on 7 verified fields, 0 gaps); top shortlist MX-0808-KIT-V2, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0404-H2A-KIT",
+        "wyrestormSku": "MX-0808-KIT-V2",
         "topSkus": [
-          "MXV-0404-H2A-KIT",
-          "MXV-0404-H2A-KIT-V2",
-          "MXV-0808-H2A-70-V3"
+          "MX-0808-KIT-V2",
+          "MXV-0808-H2A-70-V3",
+          "MXV-0808-H2A-KIT"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -16312,7 +16315,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.477Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "kramer-VS-44H2A-MX-0804-EDC",
@@ -16720,7 +16723,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "lightware-MMX6x2-HT200-MXV-0808-H2A-70-V3",
+      "id": "lightware-MMX6x2-HT200-MX-1616-SCL",
       "competitorManufacturer": "Lightware",
       "competitorSku": "MMX6x2-HT200",
       "fingerprint": {
@@ -16743,9 +16746,9 @@
           "AVITdirect source feed: MMX6x2-HT200 is a 6x2 HDMI/TPS matrix switcher. | Verified via official Lightware MMX6x2-HT200 page: 6x2 matrix (4 HDMI+2 TPS in, 2 HDMI out), 4K30, 170m TPS reach, PoE. | Verified current Lightware MMX6x2-HT Series User Manual, model comparison and HT200 rear-panel map. Confirms model-specific HDMI/TPS routing and control/audio interfaces; preserve distinctions from HT210/HT220 variants. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html"
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16766,28 +16769,28 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-0808-KIT-V2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (100% on 6 verified fields, 0 gaps); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-0808-KIT-V2"
+          "MX-1616-SCL",
+          "MX-0808-KIT-V2",
+          "MXV-0808-H2A-70-V3"
         ],
-        "rating": 88,
-        "comparableFields": 8,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 6,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "lightware-MMX6x2-HT210-MXV-0808-H2A-70-V3",
+      "id": "lightware-MMX6x2-HT210-MX-1616-SCL",
       "competitorManufacturer": "Lightware",
       "competitorSku": "MMX6x2-HT210",
       "fingerprint": {
@@ -16810,9 +16813,9 @@
           "AVITdirect source feed: MMX6x2-HT210 is a 6x2 HDMI/TPS matrix with mirrored TPS output. | Verified via official Lightware MMX6x2-HT210 page: 6-in, 2 HDMI + 1 mirrored TPS out, 170m PoE TPS reach, IR/RS-232-over-LAN injection. | Verified current Lightware MMX6x2-HT Series User Manual, model comparison and HT210 rear-panel map. Confirms model-specific HDMI/TPS routing and control/audio interfaces; preserve distinctions from HT200/HT220 variants. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html"
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16833,28 +16836,28 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (88% on 8 verified fields, 1 gap); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-0808-KIT-V2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (100% on 6 verified fields, 0 gaps); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-0808-KIT-V2"
+          "MX-1616-SCL",
+          "MX-0808-KIT-V2",
+          "MXV-0808-H2A-70-V3"
         ],
-        "rating": 88,
-        "comparableFields": 8,
-        "gapFields": 1,
+        "rating": 100,
+        "comparableFields": 6,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "lightware-MMX8x4-HT400MC-MXV-0808-H2A-70-V3",
+      "id": "lightware-MMX8x4-HT400MC-MX-0808-KIT-V2",
       "competitorManufacturer": "Lightware",
       "competitorSku": "MMX8x4-HT400MC",
       "fingerprint": {
@@ -16877,9 +16880,9 @@
           "AVITdirect source feed: MMX8x4-HT400MC is an 8x4 HDMI/TPS matrix switcher. | Verified via official Lightware MMX8x4-HT400MC page: 8x4 matrix, Special Audio Input mic/line mixer w/ voice activation, 4K/UHD, HDBaseT compatible. | Verified current Lightware MMX8x4-HT Series manual and QSG: 8 video inputs (4 HDMI + 4 TPS), four outputs with exact model-specific HDMI/TPS split; HT420M supports 4K/UHD 30Hz 4:4:4 or 60Hz 4:2:0 and has mic/line special audio block. Manual differentiates output types and audio routing by model. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX8x4-HT_series/UM.html"
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-0808-KIT-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16900,17 +16903,17 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX8x4-HT_series/UM.html",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (100% on 7 verified fields, 0 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-0808-KIT-V2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (100% on 7 verified fields, 0 gaps); top shortlist MX-0808-KIT-V2, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-0808-KIT-V2",
         "topSkus": [
+          "MX-0808-KIT-V2",
           "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-0808-KIT-V2"
+          "MXV-0808-H2A-KIT"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -16918,10 +16921,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "lightware-MMX8x4-HT420M-MXV-0808-H2A-70-V3",
+      "id": "lightware-MMX8x4-HT420M-MX-1616-SCL",
       "competitorManufacturer": "Lightware",
       "competitorSku": "MMX8x4-HT420M",
       "fingerprint": {
@@ -16944,9 +16947,9 @@
           "AVITdirect source feed: MMX8x4-HT420M is an 8x4 HDMI/TPS matrix with mixed HDMI/TPS outputs. | Verified via official Lightware MMX8x4-HT420M page: 8x4 matrix, 2 HDMI+2 PoE HDBaseT out, voice-activated mixer, 170m reach, RS-232/IR/Ethernet/USB/GPIO/Relay. | Verified current Lightware MMX8x4-HT Series manual and QSG: 8 video inputs (4 HDMI + 4 TPS), four outputs with exact model-specific HDMI/TPS split; HT420M supports 4K/UHD 30Hz 4:4:4 or 60Hz 4:2:0 and has mic/line special audio block. Manual differentiates output types and audio routing by model. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX8x4-HT_series/UM.html"
         ]
       },
-      "wyrestormSku": "MXV-0808-H2A-70-V3",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -16967,25 +16970,25 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX8x4-HT_series/UM.html",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (78% on 9 verified fields, 2 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (100% on 6 verified fields, 0 gaps); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MXV-0808-H2A-70-V3",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MXV-0808-H2A-70-V3",
-          "MXV-0808-H2A-KIT",
-          "MX-1616-SCL"
+          "MX-1616-SCL",
+          "MX-0808-KIT-V2",
+          "MXV-0808-H2A-70-V3"
         ],
-        "rating": 78,
-        "comparableFields": 9,
-        "gapFields": 2,
+        "rating": 100,
+        "comparableFields": 6,
+        "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "lightware-MMX8x8-HDMI-4K-A-MX-0812-SCL",
@@ -17146,7 +17149,7 @@
       },
       "wyrestormSku": "NHD-610-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -17167,8 +17170,8 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/Quick-Start-Guide/UBEX_F-series_Endpoint_QSG.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-610-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-610-RX, NHD-600-TRXF, NHD-600-E-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-610-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-610-RX, NHD-600-E-TX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -17176,16 +17179,16 @@
         "wyrestormSku": "NHD-610-RX",
         "topSkus": [
           "NHD-610-RX",
-          "NHD-600-TRXF",
-          "NHD-600-E-TX"
+          "NHD-600-E-TX",
+          "NHD-600-TRX"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "lightware-UBEX-PRO20-HDMI-F110-NHD-610-RX",
@@ -17213,7 +17216,7 @@
       },
       "wyrestormSku": "NHD-610-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -17234,8 +17237,8 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-610-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-610-RX, NHD-600-TRXF, NHD-600-E-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-610-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-610-RX, NHD-600-E-TX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -17243,19 +17246,19 @@
         "wyrestormSku": "NHD-610-RX",
         "topSkus": [
           "NHD-610-RX",
-          "NHD-600-TRXF",
-          "NHD-600-E-TX"
+          "NHD-600-E-TX",
+          "NHD-600-TRX"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "lightware-UBEX-PRO20-HDMI-R100-NHD-610-RX",
+      "id": "lightware-UBEX-PRO20-HDMI-R100-NHD-600-TRX",
       "competitorManufacturer": "Lightware",
       "competitorSku": "UBEX-PRO20-HDMI-R100",
       "fingerprint": {
@@ -17279,7 +17282,7 @@
           "R100 is a receiver family with multiple fiber module configurations; specify the exact R100 variant and optical module to establish reach. Two optical links can carry two independent 4K60 4:4:4 streams; capacity depends on stream format and link bandwidth."
         ]
       },
-      "wyrestormSku": "NHD-610-RX",
+      "wyrestormSku": "NHD-600-TRX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -17302,28 +17305,28 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-610-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-610-RX, NHD-600-TRXF, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (83% on 6 verified fields, 1 gap); top shortlist NHD-600-TRX, NHD-610-RX, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-610-RX",
+        "wyrestormSku": "NHD-600-TRX",
         "topSkus": [
+          "NHD-600-TRX",
           "NHD-610-RX",
-          "NHD-600-TRXF",
-          "NHD-600-TRX"
+          "NHD-600-TRXF"
         ],
-        "rating": 100,
-        "comparableFields": 5,
-        "gapFields": 0,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "lightware-UCX-1x1-C40-EXP-SW-0201-8K",
+      "id": "lightware-UCX-1x1-C40-EXP-SW-0401-8K",
       "competitorManufacturer": "Lightware",
       "competitorSku": "UCX-1x1-C40",
       "fingerprint": {
@@ -17347,9 +17350,9 @@
           "Docking-station architecture rather than a multi-source matrix; exact peripheral port count should be verified."
         ]
       },
-      "wyrestormSku": "EXP-SW-0201-8K",
+      "wyrestormSku": "EXP-SW-0401-8K",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -17370,16 +17373,16 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Technical-Documents/A%26E-Specifications/UCX-1x1-C40-A%26E_specification.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EXP-SW-0201-8K (88% on 8 verified fields, 1 gap); top shortlist EXP-SW-0201-8K, EXP-SW-0401-8K, SW-0401-H2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EXP-SW-0401-8K (88% on 8 verified fields, 1 gap); top shortlist EXP-SW-0401-8K, EXP-SW-0201-8K, SW-0401-H2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EXP-SW-0201-8K",
+        "wyrestormSku": "EXP-SW-0401-8K",
         "topSkus": [
-          "EXP-SW-0201-8K",
           "EXP-SW-0401-8K",
+          "EXP-SW-0201-8K",
           "SW-0401-H2"
         ],
         "rating": 88,
@@ -17388,7 +17391,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "lightware-UCX-2x2-H40-MX-0403-H3-MST",
@@ -17658,7 +17661,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "logitech-Rally Bar-review-required",
+      "id": "logitech-Rally Bar-APO-VX20-UC-V2",
       "competitorManufacturer": "Logitech",
       "competitorSku": "Rally Bar",
       "fingerprint": {
@@ -17682,8 +17685,8 @@
           "HDMI output and passthrough are limited to 1080p60. Two built-in display outputs are supported in appliance mode. In-call camera resolution depends on the conferencing platform."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "APO-VX20-UC-V2",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:34:36.008Z",
@@ -17713,8 +17716,8 @@
         {
           "sourceUrl": "https://hub.sync.logitech.com/Rally-Bar/post/rally-bar---specifications-y6v2UoNh2YbpNKh",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: review-required (0% on 0 verified fields, 0 gaps); verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> APO-VX20-UC-V2 (89% on 9 verified fields, 1 gap); top shortlist APO-VX20-UC-V2; verification unverified."
         },
         {
           "sourceUrl": "https://hub.sync.logitech.com/Rally-Bar/post/rally-bar---specifications-y6v2UoNh2YbpNKh",
@@ -17724,19 +17727,21 @@
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "APO-VX20-UC-V2",
+        "topSkus": [
+          "APO-VX20-UC-V2"
+        ],
+        "rating": 89,
+        "comparableFields": 9,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-21T21:18:28.306Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "logitech-Rally Bar Mini-review-required",
+      "id": "logitech-Rally Bar Mini-APO-VX20-UC-V2",
       "competitorManufacturer": "Logitech",
       "competitorSku": "Rally Bar Mini",
       "fingerprint": {
@@ -17760,8 +17765,8 @@
           "HDMI output and passthrough are limited to 1080p60. Two built-in display outputs are supported in appliance mode. In-call camera resolution depends on the conferencing platform."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "APO-VX20-UC-V2",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:34:36.018Z",
@@ -17791,8 +17796,8 @@
         {
           "sourceUrl": "https://hub.sync.logitech.com/rallybarmini/post/specifications---rally-bar-mini-K3ptSACa3kgpz8h",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: review-required (0% on 0 verified fields, 0 gaps); verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> APO-VX20-UC-V2 (89% on 9 verified fields, 1 gap); top shortlist APO-VX20-UC-V2; verification unverified."
         },
         {
           "sourceUrl": "https://hub.sync.logitech.com/rallybarmini/post/specifications---rally-bar-mini-K3ptSACa3kgpz8h",
@@ -17802,16 +17807,18 @@
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "APO-VX20-UC-V2",
+        "topSkus": [
+          "APO-VX20-UC-V2"
+        ],
+        "rating": 89,
+        "comparableFields": 9,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-21T21:18:28.306Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "marshall-CV420-30X-IP-CAM-420-PTZ",
@@ -18299,7 +18306,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "poly-Poly Studio X32-review-required",
+      "id": "poly-Poly Studio X32-APO-VX20-UC-V2",
       "competitorManufacturer": "Poly",
       "competitorSku": "Poly Studio X32",
       "fingerprint": {
@@ -18323,8 +18330,8 @@
           "Native app mode requires HP Poly Lens cloud subscription for full device management at scale."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "APO-VX20-UC-V2",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:34:36.041Z",
@@ -18354,8 +18361,8 @@
         {
           "sourceUrl": "https://support.hp.com/us-en/product/product-specs/poly-studio-x32-series/2102393595",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: review-required (0% on 0 verified fields, 0 gaps); verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> APO-VX20-UC-V2 (80% on 5 verified fields, 1 gap); top shortlist APO-VX20-UC-V2; verification unverified."
         },
         {
           "sourceUrl": "https://support.hp.com/us-en/product/product-specs/poly-studio-x32-series/2102393595",
@@ -18365,19 +18372,21 @@
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "APO-VX20-UC-V2",
+        "topSkus": [
+          "APO-VX20-UC-V2"
+        ],
+        "rating": 80,
+        "comparableFields": 5,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-21T21:18:28.306Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "poly-Poly Studio X52-review-required",
+      "id": "poly-Poly Studio X52-APO-VX20-UC-V2",
       "competitorManufacturer": "Poly",
       "competitorSku": "Poly Studio X52",
       "fingerprint": {
@@ -18401,8 +18410,8 @@
           "Native app mode requires HP Poly Lens cloud subscription for full device management at scale."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "APO-VX20-UC-V2",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:34:36.058Z",
@@ -18432,8 +18441,8 @@
         {
           "sourceUrl": "https://support.hp.com/us-en/product/product-specs/studio-x52-series/2101842931",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: review-required (0% on 0 verified fields, 0 gaps); verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> APO-VX20-UC-V2 (80% on 5 verified fields, 1 gap); top shortlist APO-VX20-UC-V2; verification unverified."
         },
         {
           "sourceUrl": "https://support.hp.com/us-en/product/product-specs/studio-x52-series/2101842931",
@@ -18443,19 +18452,21 @@
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "APO-VX20-UC-V2",
+        "topSkus": [
+          "APO-VX20-UC-V2"
+        ],
+        "rating": 80,
+        "comparableFields": 5,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-21T21:18:28.306Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "poly-Poly Studio X72-review-required",
+      "id": "poly-Poly Studio X72-APO-VX20-UC-V2",
       "competitorManufacturer": "Poly",
       "competitorSku": "Poly Studio X72",
       "fingerprint": {
@@ -18479,8 +18490,8 @@
           "Native app mode requires HP Poly Lens cloud subscription for full device management at scale."
         ]
       },
-      "wyrestormSku": null,
-      "decisionType": "review-required",
+      "wyrestormSku": "APO-VX20-UC-V2",
+      "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-20T21:34:36.068Z",
@@ -18510,8 +18521,8 @@
         {
           "sourceUrl": "https://h20195.www2.hp.com/v2/getpdf.aspx/c09069077.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: review-required (0% on 0 verified fields, 0 gaps); verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> APO-VX20-UC-V2 (80% on 5 verified fields, 1 gap); top shortlist APO-VX20-UC-V2; verification unverified."
         },
         {
           "sourceUrl": "https://h20195.www2.hp.com/v2/getpdf.aspx/c09069077.pdf",
@@ -18521,16 +18532,18 @@
         }
       ],
       "engineSnapshot": {
-        "decisionType": "review-required",
-        "wyrestormSku": null,
-        "topSkus": [],
-        "rating": 0,
-        "comparableFields": 0,
-        "gapFields": 0,
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "APO-VX20-UC-V2",
+        "topSkus": [
+          "APO-VX20-UC-V2"
+        ],
+        "rating": 80,
+        "comparableFields": 5,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.194Z",
-      "updatedAt": "2026-12-21T21:18:28.306Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "sony-BRC-X1000-CAM-420-PTZ",
@@ -19540,8 +19553,8 @@
         {
           "sourceUrl": "https://www.linkedin.com/posts/s-y-electronics-ltd_ise2026-extender-4k60-activity-7420038778972446720-v318",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-70-H2L, EX3-100-EARC; verification unverified."
+          "checkedAt": "2026-12-27T11:24:39.017Z",
+          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX3-100-EARC, EXF-300-H2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -19549,8 +19562,8 @@
         "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
           "EX-100-KVM-H2",
-          "EX-70-H2L",
-          "EX3-100-EARC"
+          "EX3-100-EARC",
+          "EXF-300-H2"
         ],
         "rating": 89,
         "comparableFields": 9,
@@ -19558,7 +19571,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.417Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T11:24:39.017Z"
     },
     {
       "id": "sy-electronics-HDX80-4K-EX-100-KVM-H2",
@@ -19615,8 +19628,8 @@
         {
           "sourceUrl": "https://backend.vidis.pl/api/media/c/public/fp/product_files/1KS303/sy-hdx80-4k-user-manual-sy.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX3-100-EARC, EX-100-KVM-IP; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (89% on 9 verified fields, 1 gap); top shortlist EX-100-KVM-H2, EX-100-KVM-IP, EX3-100-EARC; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -19624,8 +19637,8 @@
         "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
           "EX-100-KVM-H2",
-          "EX3-100-EARC",
-          "EX-100-KVM-IP"
+          "EX-100-KVM-IP",
+          "EX3-100-EARC"
         ],
         "rating": 89,
         "comparableFields": 9,
@@ -19633,7 +19646,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.417Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "sy-electronics-HS18-18G-SP-0108-SCL",
@@ -19941,7 +19954,7 @@
       },
       "wyrestormSku": "MXV-0808-H2A-70-V3",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -19962,8 +19975,8 @@
         {
           "sourceUrl": "https://s3.eu-central-1.amazonaws.com/uk-sy-assets/www/assets/db_folders/brochures/Brochure_2020_LQ.pdf#page=9",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (100% on 8 verified fields, 0 gaps); top shortlist MXV-0808-H2A-70-V3, MXV-0404-H2A-KIT, MXV-0404-H2A-KIT-V2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MXV-0808-H2A-70-V3 (100% on 8 verified fields, 0 gaps); top shortlist MXV-0808-H2A-70-V3, MX-1616-SCL, MX-0808-KIT-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -19971,8 +19984,8 @@
         "wyrestormSku": "MXV-0808-H2A-70-V3",
         "topSkus": [
           "MXV-0808-H2A-70-V3",
-          "MXV-0404-H2A-KIT",
-          "MXV-0404-H2A-KIT-V2"
+          "MX-1616-SCL",
+          "MX-0808-KIT-V2"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -19980,10 +19993,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.634Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "sy-electronics-SLIM-70-PRO-EX-100-KVM-H2",
+      "id": "sy-electronics-SLIM-70-PRO-EX-100-KVM",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "SLIM-70-PRO",
       "fingerprint": {
@@ -20007,7 +20020,7 @@
           "Point-to-point set; not a routed switcher."
         ]
       },
-      "wyrestormSku": "EX-100-KVM-H2",
+      "wyrestormSku": "EX-100-KVM",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -20039,17 +20052,17 @@
         {
           "sourceUrl": "https://s3.eu-central-1.amazonaws.com/uk-sy-assets/www/assets/db_folders/brochures/Brochure_2024_HQ.pdf#page=13",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM-H2 (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM-H2, EX-40-KVM-5K, EX-40-KVM-H2; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> EX-100-KVM (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM, EX-100-KVM-8K, EX-100-KVM-H2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "EX-100-KVM-H2",
+        "wyrestormSku": "EX-100-KVM",
         "topSkus": [
-          "EX-100-KVM-H2",
-          "EX-40-KVM-5K",
-          "EX-40-KVM-H2"
+          "EX-100-KVM",
+          "EX-100-KVM-8K",
+          "EX-100-KVM-H2"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -20057,7 +20070,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "sy-electronics-WIZARD-4-SW-220-TX-W",
@@ -20280,7 +20293,7 @@
       }
     },
     {
-      "id": "sy-electronics-XCALIBUR-44-MX-0404-KIT",
+      "id": "sy-electronics-XCALIBUR-44-MX-1616-SCL",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "XCALIBUR-44",
       "fingerprint": {
@@ -20304,7 +20317,7 @@
           "Uses proprietary HX transport rather than standards-based HDBaseT."
         ]
       },
-      "wyrestormSku": "MX-0404-KIT",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -20327,28 +20340,28 @@
         {
           "sourceUrl": "https://s3.eu-central-1.amazonaws.com/uk-sy-assets/www/assets/db_folders/brochures/Brochure_2024_HQ.pdf#page=4",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-0404-KIT (71% on 7 verified fields, 2 gaps); top shortlist MX-0404-KIT, MX-0808-KIT-V2, MX-1616-SCL; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (83% on 6 verified fields, 1 gap); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0404-H2A-KIT; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0404-KIT",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MX-0404-KIT",
+          "MX-1616-SCL",
           "MX-0808-KIT-V2",
-          "MX-1616-SCL"
+          "MXV-0404-H2A-KIT"
         ],
-        "rating": 71,
-        "comparableFields": 7,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "sy-electronics-XCALIBUR-88-MX-0808-KIT-V2",
+      "id": "sy-electronics-XCALIBUR-88-MX-1616-SCL",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "XCALIBUR-88",
       "fingerprint": {
@@ -20372,7 +20385,7 @@
           "Uses proprietary HX transport rather than standards-based HDBaseT."
         ]
       },
-      "wyrestormSku": "MX-0808-KIT-V2",
+      "wyrestormSku": "MX-1616-SCL",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -20395,25 +20408,25 @@
         {
           "sourceUrl": "https://s3.eu-central-1.amazonaws.com/uk-sy-assets/www/assets/db_folders/brochures/Brochure_2024_HQ.pdf#page=4",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (71% on 7 verified fields, 2 gaps); top shortlist MX-0808-KIT-V2, MX-1616-SCL, MXV-0808-H2A-70-V3; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-1616-SCL (83% on 6 verified fields, 1 gap); top shortlist MX-1616-SCL, MX-0808-KIT-V2, MXV-0808-H2A-70-V3; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "MX-0808-KIT-V2",
+        "wyrestormSku": "MX-1616-SCL",
         "topSkus": [
-          "MX-0808-KIT-V2",
           "MX-1616-SCL",
+          "MX-0808-KIT-V2",
           "MXV-0808-H2A-70-V3"
         ],
-        "rating": 71,
-        "comparableFields": 7,
-        "gapFields": 2,
+        "rating": 83,
+        "comparableFields": 6,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "turtle-av-BOARDROOM BUDDIES-EX-100-KVM-H2",
@@ -20472,8 +20485,8 @@
         {
           "sourceUrl": "https://turtleav.com/portfolio/boardroom-buddies-specs/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (78% on 9 verified fields, 2 gaps); top shortlist EX-100-KVM-H2, EX-35-H2-ARC, EX-40-H2-ARC; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: architecture-alternative -> EX-100-KVM-H2 (78% on 9 verified fields, 2 gaps); top shortlist EX-100-KVM-H2, EX-35-H2, EX-40-KVM-5K; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -20481,8 +20494,8 @@
         "wyrestormSku": "EX-100-KVM-H2",
         "topSkus": [
           "EX-100-KVM-H2",
-          "EX-35-H2-ARC",
-          "EX-40-H2-ARC"
+          "EX-35-H2",
+          "EX-40-KVM-5K"
         ],
         "rating": 78,
         "comparableFields": 9,
@@ -20490,7 +20503,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "turtle-av-CHAZY 4K MULTIVIEW-SW-0206-VW",
@@ -20614,8 +20627,8 @@
         {
           "sourceUrl": "https://visionary-av.com/wp-content/uploads/2024/10/VISIONARY-ED5200-SpecSheet-241016.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -20627,15 +20640,15 @@
           "NHD-600-TRXF"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "visionary-E5200-NHD-600-TRXF",
+      "id": "visionary-E5200-NHD-600-TRX",
       "competitorManufacturer": "Visionary",
       "competitorSku": "E5200",
       "fingerprint": {
@@ -20659,9 +20672,9 @@
           "Standard 1G Ethernet tier (not 10G); Dante/AES67 module is a separately purchased upgrade, not included standard."
         ]
       },
-      "wyrestormSku": "NHD-600-TRXF",
+      "wyrestormSku": "NHD-600-TRX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -20682,25 +20695,25 @@
         {
           "sourceUrl": "https://visionary-av.com/wp-content/uploads/2024/10/VISIONARY-ED5200-SpecSheet-241016.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRXF (100% on 7 verified fields, 0 gaps); top shortlist NHD-600-TRXF, NHD-600-TRX, NHD-610-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (86% on 7 verified fields, 1 gap); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-TRXF",
+        "wyrestormSku": "NHD-600-TRX",
         "topSkus": [
-          "NHD-600-TRXF",
           "NHD-600-TRX",
+          "NHD-600-TRXF",
           "NHD-610-TX"
         ],
-        "rating": 100,
+        "rating": 86,
         "comparableFields": 7,
-        "gapFields": 0,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "zeevee-ZUHD60-1E-NHD-500-TX",
@@ -20818,8 +20831,8 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -20831,15 +20844,15 @@
           "NHD-600-TRX"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "zeevee-ZUHD60-2EMP-NHD-600-TRXF",
+      "id": "zeevee-ZUHD60-2EMP-NHD-600-TRX",
       "competitorManufacturer": "ZeeVee",
       "competitorSku": "ZUHD60-2EMP",
       "fingerprint": {
@@ -20863,9 +20876,9 @@
           "Compressed 1GbE transport, not uncompressed SDVoE. Three source inputs are 2x HDMI plus USB-C; the encoder requires a compatible ZyPerUHD60 decoder. Optional 20V supply is sold separately when PoE is not used."
         ]
       },
-      "wyrestormSku": "NHD-600-TRXF",
+      "wyrestormSku": "NHD-600-TRX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -20886,25 +20899,25 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2EMP-Data-Sheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRXF (100% on 7 verified fields, 0 gaps); top shortlist NHD-600-TRXF, NHD-600-TRX, NHD-610-TX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (86% on 7 verified fields, 1 gap); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-TRXF",
+        "wyrestormSku": "NHD-600-TRX",
         "topSkus": [
-          "NHD-600-TRXF",
           "NHD-600-TRX",
+          "NHD-600-TRXF",
           "NHD-610-TX"
         ],
-        "rating": 100,
+        "rating": 86,
         "comparableFields": 7,
-        "gapFields": 0,
+        "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "zeevee-ZY-4K-DEC-NHD-600-TRX",
@@ -21225,8 +21238,8 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2021/09/ZV_ZyPerUHD_Datasheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -21238,12 +21251,12 @@
           "NHD-600-TRX"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "zeevee-ZyPerUHD Encoder-NHD-500-TX",
@@ -21360,8 +21373,8 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2023/01/ZeeVee_datasheet_ZyPerUHD60.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-27T06:38:18.314Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -21373,12 +21386,12 @@
           "NHD-600-TRX"
         ],
         "rating": 100,
-        "comparableFields": 5,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
       "id": "zeevee-ZyPerUHD60 Encoder-NHD-500-DNT-TX",

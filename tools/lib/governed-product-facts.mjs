@@ -318,7 +318,7 @@ export function governedFactsFromProfile(profile) {
   };
 }
 
-function shouldProjectProfile(profile) {
+export function shouldProjectProfile(profile) {
   if (!profile || typeof profile !== "object") return false;
   const facts = governedFactsFromProfile(profile);
   if (isSwitchProfile(profile, facts)) return true;

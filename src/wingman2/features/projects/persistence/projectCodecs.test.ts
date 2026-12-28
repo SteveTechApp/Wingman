@@ -415,3 +415,13 @@ it("records a legacy wall migration once and honours deliberate cleared ownershi
   const cleared = decodeStoredProject({ ...project, videowall: { ...project.videowall, projectId: undefined, ownershipCleared: true } });
   expect(cleared?.videowall?.projectId).toBeUndefined();
 });
+
+it("preserves the authored network quantity across a project reload", () => {
+  const saved = decodeStoredProject({
+    ...BASE_PROJECT, proposal: { title: "Building", products: [], bomRows: [
+      { sku: "NHD-500-E-RX", qty: 96, networkBaseQty: 2 },
+      { sku: "M4300-XSM4324CS-24X", qty: 2, networkBaseQty: 5 },
+    ] },
+  });
+  expect(saved?.proposal?.bomRows?.map(row => row.networkBaseQty)).toEqual([2, undefined]);
+});

@@ -21,6 +21,22 @@ const PROJECT_SYNC_SIGN_IN_MESSAGE = "Project backend sync is enabled, but Wingm
 const PROJECT_SYNC_REJECTED_MESSAGE = "Project backend sync was rejected by the server. Local changes are preserved.";
 const PROJECT_SYNC_QUOTA_MESSAGE = "Project cache quota was exceeded. Changes remain available in this session.";
 
+// A reviewer can decide while the rep edits a different lane. Keep the
+// local work, but take the server's review fields for this exact submission.
+function reconcileReview(local: StoredProject, remote?: StoredProject) {
+  const proposal = local.proposal;
+  const review = remote?.proposal;
+  if (!proposal || !review || !proposal.designRevision?.contentHash ||
+      proposal.designRevision.contentHash !== review.designRevision?.contentHash ||
+      proposal.approvalStatus !== "pending" || proposal.submittedAt !== review.submittedAt ||
+      !["pending", "approved", "rejected"].includes(review.approvalStatus ?? "")) return local;
+  return { ...local, proposal: {
+    ...proposal, approvalStatus: review.approvalStatus, submittedBy: review.submittedBy,
+    approvedBy: review.approvedBy, approvedAt: review.approvedAt, approvalComments: review.approvalComments,
+    approvedRevisionHash: review.approvedRevisionHash, approvalRevision: review.approvalRevision,
+  } };
+}
+
 export interface ProjectSyncService {
   enabled(): boolean;
   storageMode(): ProjectStorageMode;
@@ -29,6 +45,7 @@ export interface ProjectSyncService {
   schedule(snapshot: ProjectStoreSnapshot, previousSnapshot: ProjectStoreSnapshot): void;
   hydrate(): Promise<void> | undefined;
   resetSession(): void;
+  reconnect(): void;
 }
 
 interface ProjectSyncDependencies {
@@ -54,6 +71,22 @@ export function createProjectSyncService({
   let hydrationPromise: Promise<void> | null = null;
   let rejectedForSession = false;
   let missingAuth = false;
+  let queueKey = repository.initializeScope ? "" : "wingman:pending:local";
+  type Pending = { writes: string[]; removals: { id: string; baseRevision: number }[] };
+  const readQueue = (): Pending => {
+    try {
+      const value = queueKey && JSON.parse(localStorage.getItem(queueKey) ?? "null");
+      if (Array.isArray(value?.writes) && Array.isArray(value?.removals)) return value;
+    } catch { /* Storage may be unavailable. */ }
+    return { writes: [], removals: [] };
+  };
+  function saveQueue(value?: Pending) {
+    if (!queueKey) return;
+    try {
+      if (value) localStorage.setItem(queueKey, JSON.stringify(value));
+      else localStorage.removeItem(queueKey);
+    } catch { /* The in-memory sync still runs. */ }
+  }
 
   const localMessage = (reason: LocalProjectStorageMode["reason"]) => {
     if (reason === "sync-disabled") return PROJECT_SYNC_DISABLED_MESSAGE;
@@ -94,6 +127,7 @@ export function createProjectSyncService({
     const workspaceId = payload?.session?.workspace?.id;
     const userId = payload?.session?.user?.id;
     if (signal.aborted || typeof workspaceId !== "string" || typeof userId !== "string") return false;
+    queueKey = "wingman:pending:" + JSON.stringify([workspaceId, userId]);
     await repository.initializeScope({ workspaceId, userId });
     return true;
   };
@@ -133,7 +167,17 @@ export function createProjectSyncService({
     } = syncConflict;
     const store = decodeProjectStore(snapshot);
     const sentProjects = store.projects;
-    const pushPlan = buildProjectPushPlan(baseline.projects, store.projects);
+    const queue = readQueue();
+    const removed = new Map(queue.removals.map(item => [item.id, item]));
+    for (const project of baseline.projects) {
+      if (!sentProjects.some(next => next.id === project.id)) {
+        removed.set(project.id, { id: project.id, baseRevision: project.syncRevision ?? 0 });
+      }
+    }
+    for (const project of sentProjects) removed.delete(project.id);
+    const removals = [...removed.values()];
+    const pushPlan = removals.length ? { kind: "snapshot" as const }
+      : buildProjectPushPlan(baseline.projects.filter(p => !queue.writes.includes(p.id)), store.projects);
     const send = (endpoint: string, method: "POST" | "PUT", body: unknown) => fetchImpl(endpoint, buildProjectApiRequest({
       method,
       headers: { "Content-Type": "application/json" },
@@ -141,7 +185,7 @@ export function createProjectSyncService({
       signal,
     }, mode));
     const results = await Promise.allSettled(pushPlan.kind === "snapshot"
-      ? [send(PROJECT_SYNC_ENDPOINT, "POST", { activeProjectId: store.activeProjectId ?? null, projects: store.projects.map(backendProjectForSync) })]
+      ? [send(PROJECT_SYNC_ENDPOINT, "POST", { removals, activeProjectId: store.activeProjectId ?? null, projects: store.projects.map(backendProjectForSync) })]
       : pushPlan.projects.map((project) => send(`${PROJECTS_ENDPOINT}/${encodeURIComponent(project.id)}`, "PUT", backendProjectForSync(project))));
     if (signal.aborted) return;
     const responses = results.map((result) => {
@@ -165,11 +209,24 @@ export function createProjectSyncService({
     const payloads = await Promise.all(responses.map((response) => response.json().catch(() => null)));
     if (signal.aborted) return;
     const returned = pushPlan.kind === "snapshot" ? payloads[0]?.projects : payloads.map((payload) => payload?.project).filter(Boolean);
+    const expected = pushPlan.kind === "snapshot" ? sentProjects : pushPlan.projects;
+    if (expected.some(project => !returned?.some((item: StoredProject) => item?.id === project.id))
+      || (removals.length && (!Array.isArray(returned) || removals.some(r =>
+        returned.some((item: StoredProject) => item?.id === r.id))))) {
+      throw new Error("The workspace did not acknowledge all project changes.");
+    }
+    const reviewed = new Map<string, StoredProject>();
+    for (const row of returned ?? []) {
+      if (!row.proposal?.submittedAt) continue;
+      const project = decodeStoredProject(row);
+      if (project) reviewed.set(project.id, project);
+    }
     const { revisionById, changedLanesByProjectId } = analyzeProjectSyncResponse(sentProjects, returned);
     if (pendingSync && revisionById.size) {
       pendingSync.snapshot = {
         ...pendingSync.snapshot,
-        projects: pendingSync.snapshot.projects.map((project) => {
+        projects: pendingSync.snapshot.projects.map((entry) => {
+          const project = reconcileReview(entry, reviewed.get(entry.id));
           const revision = revisionById.get(project.id);
           return revision !== undefined && revision > (project.syncRevision ?? -1) && !changedLanesByProjectId.get(project.id)?.length
             ? { ...project, syncRevision: revision }
@@ -183,7 +240,7 @@ export function createProjectSyncService({
       repository.write({
         ...current,
         projects: current.projects.map((project) => {
-          let next = project;
+          let next = reconcileReview(project, reviewed.get(project.id));
           const revision = revisionById.get(project.id);
           if (revision !== undefined && revision > (project.syncRevision ?? -1)) next = { ...next, syncRevision: revision };
           const lanes = changedLanesByProjectId.get(project.id);
@@ -199,6 +256,7 @@ export function createProjectSyncService({
       });
     }
     if (!pendingSync) {
+      if (!conflicted.length) saveQueue();
       setStatus(conflicted.length
         ? { state: "conflict", message: syncConflictStatusMessage(conflicted), updatedAt: now() }
         : { state: "synced", message: "Project changes are synced to the workspace backend.", updatedAt: now() });
@@ -257,15 +315,26 @@ export function createProjectSyncService({
       .filter((project): project is Record<string, unknown> => Boolean(project) && typeof project === "object")
       .map(fromBackend);
     const current = repository.read();
-    let conflictDetected = false;
+    const queued = readQueue();
+    // An edit on another device supersedes a pending deletion. Restore
+    // the changed row for review instead of retrying the stale delete.
+    const remaining = queued.removals.filter(removal => !backendProjects.some(p =>
+      p.id === removal.id && (p.syncRevision ?? 0) !== removal.baseRevision));
+    let conflictDetected = remaining.length !== queued.removals.length;
+    if (conflictDetected) {
+      queued.removals = remaining;
+      saveQueue(queued);
+    }
+    const retry = queued.writes.length > 0 || queued.removals.length > 0;
     const localById = new Map(current.projects.map((project) => [project.id, project]));
     const backendIds = new Set(backendProjects.map((project) => project.id));
-    const projects = backendProjects.map((backendProject) => {
+    const projects = backendProjects.filter(p => !queued.removals.some(r => r.id === p.id)).map((backendProject) => {
       const local = localById.get(backendProject.id);
       if (!local) return backendProject;
+      if (queued.writes.includes(local.id)) return reconcileReview(local, backendProject);
       const merged = mergeProjectVersionsForHydration(local, backendProject);
       if (merged.conflict) conflictDetected = true;
-      return merged.project;
+      return reconcileReview(merged.project, backendProject);
     });
     current.projects.forEach((project) => { if (!backendIds.has(project.id)) projects.push(project); });
     if (conflictDetected) trackJourneyEvent("sync_degraded", { journeyId: "project-sync", stage: "sync", reason: "conflict" });
@@ -273,10 +342,21 @@ export function createProjectSyncService({
       ...current,
       projects,
       activeProjectId: current.activeProjectId,
-      syncStatus: (pendingSync || syncing) && !conflictDetected ? current.syncStatus : conflictDetected
-        ? { state: "conflict", message: "Local project changes were newer than backend data, so Wingman preserved the local version.", updatedAt: now() }
+      syncStatus: (retry || pendingSync || syncing) && !conflictDetected ? current.syncStatus : conflictDetected
+        ? { state: "conflict", message: "A project changed on another device. Review the retained projects before continuing.", updatedAt: now() }
         : { state: "synced", message: "Project data was loaded from the workspace backend.", updatedAt: now() },
     });
+    if (retry && !conflictDetected && !pendingSync && !syncing) {
+      const snapshot = repository.read();
+      if (queued.writes.some(id => !snapshot.projects.some(p => p.id === id))) {
+        setStatus({ state: "error", message: "A pending project is unavailable. Check the local cache.", updatedAt: now() });
+        return;
+      }
+      setStatus({ state: "syncing", message: "Retrying unsaved project changes.", updatedAt: now() });
+      syncBaseline = snapshot;
+      pendingSync = { snapshot, mode };
+      flushSync();
+    }
   };
 
   return {
@@ -304,6 +384,21 @@ export function createProjectSyncService({
         pendingSync = null;
         return;
       }
+      const queue = readQueue();
+      const writes = new Set(queue.writes);
+      const removed = new Map(queue.removals.map(item => [item.id, item]));
+      for (const prior of previousSnapshot.projects) {
+        if (!snapshot.projects.some(p => p.id === prior.id)) {
+          removed.set(prior.id, { id: prior.id, baseRevision: prior.syncRevision ?? 0 });
+          writes.delete(prior.id);
+        }
+      }
+      for (const project of snapshot.projects) {
+        removed.delete(project.id);
+        const prior = previousSnapshot.projects.find(p => p.id === project.id);
+        if (!prior || JSON.stringify(prior) !== JSON.stringify(project)) writes.add(project.id);
+      }
+      saveQueue({ writes: [...writes], removals: [...removed.values()] });
       setStatus({ state: "syncing", message: "Saving project changes to the workspace backend...", updatedAt: now() });
       if (syncTimer) clearTimeout(syncTimer);
       syncBaseline ??= previousSnapshot;
@@ -325,7 +420,18 @@ export function createProjectSyncService({
       });
       return hydrationPromise;
     },
+    reconnect() {
+      if (syncing || pendingSync) return;
+      const queue = readQueue();
+      if (!queue.writes.length && !queue.removals.length) return;
+      hydrationPromise = null;
+      void this.hydrate()?.catch(() => {
+        setStatus({ state: "error", message: "Reconnect failed. Project changes remain on this device.", updatedAt: now() });
+      });
+    },
     resetSession() {
+      queueKey = "";
+      if (typeof window !== "undefined") window.dispatchEvent(new Event("wingman:workspace-reset"));
       session.abort();
       session = new AbortController();
       rejectedForSession = false;
@@ -339,6 +445,10 @@ export function createProjectSyncService({
       repository.releaseScope?.();
     },
   };
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => projectSyncService.reconnect());
 }
 
 export const projectSyncService = createProjectSyncService({

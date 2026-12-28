@@ -856,7 +856,7 @@ function normalizeProduct(item, index, sourceFile) {
     showWhenRequestedBy: granularity.showWhenRequestedBy,
     productRole: rangeFamilyPage ? "review-required" : asString(item?.productRole),
     catalogVisibility: rangeFamilyPage ? "default" : asString(item?.catalogVisibility),
-    lifecycleStatus: rangeFamilyPage ? "review" : asString(item?.lifecycleStatus || item?.lifecycle || item?.productLifecycle),
+    lifecycleStatus: rangeFamilyPage && !(item?.doNotSpec === true && item?.lifecycleStatus === "do-not-spec") ? "review" : asString(item?.lifecycleStatus || item?.lifecycle || item?.productLifecycle),
     doNotSpec: item?.doNotSpec === true,
     dataMaintenance: rangeFamilyPage ? rangeFamilyDataMaintenance(item?.dataMaintenance) : item?.dataMaintenance,
     technologyType: asString(item?.technologyType),

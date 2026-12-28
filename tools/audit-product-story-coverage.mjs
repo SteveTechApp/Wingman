@@ -43,7 +43,6 @@ for (const file of [...storyPaths, catalogPath, policyPath]) {
 // Alias map mirrors src/wingman2/lib/skuAliasResolver.ts so a story keyed on the
 // canonical SKU is correctly credited against its catalogue variants.
 const ALIASES = [
-  ["MXV-0808-H2A-MK2", ["MXV-0808-H2A", "MXV-0808-H2A-V3", "MXV-0808-H2A-MK2"]],
   ["MXV-0808-H2A-70-V3", ["MXV-0808-70-H2A", "MXV-0808-H2A-70", "MXV-0808-H2A-70-V3"]],
   ["MXV-0808-H2A-KIT", ["MXV-0808-H2A-KIT"]],
   ["MX-0808-KIT-V2", ["MX-0808-KIT", "MX-0808-KIT-V2"]],

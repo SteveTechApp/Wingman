@@ -62,6 +62,7 @@
     "check:product-media": "node tools/check-product-media-index.mjs",
     "check:project-sync": "node tools/check-project-sync-readiness.mjs",
     "check:readiness": "npm run check:docs && npm run check:release-docs && npm run check:sales-facing-language && node tools/production-readiness-check.mjs",
+    "verify:production": "npm run verify:strict && npm run check:technical-data:strict && npm run check:technical-data && npm run check:release-evidence -- --strict",
     "check:release-evidence": "node tools/check-release-evidence.mjs",
     "generate:release-docs": "node tools/generate-release-status.mjs",
     "check:release-docs": "node tools/generate-release-status.mjs --check",

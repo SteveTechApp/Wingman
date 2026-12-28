@@ -8,6 +8,7 @@ import type { StoredProject, StoredProposalBomRow } from "../data/projectStore";
 import type { RoomTemplate, TemplateBomRow, TemplateBomType } from "./roomTemplates";
 import { getTemplateApplicationProfile, type TemplateApplicationProfile } from "./templateApplicationProfiles";
 import { normaliseProjectTopology, type ProjectTopology } from "./projectTopology";
+import { deleteTemplateRouteReview } from "./templateRouteReview";
 
 export const CUSTOM_ROOM_TEMPLATE_EVENT = "wingman:custom-room-templates-updated";
 
@@ -569,6 +570,7 @@ export function saveProjectAsRoomTemplate(project: StoredProject) {
 
 export function deleteCustomRoomTemplate(templateId: string) {
   writeCustomTemplates(readCustomTemplates().filter((template) => template.id !== templateId));
+  deleteTemplateRouteReview(templateId);
 }
 
 export function useCustomRoomTemplates() {

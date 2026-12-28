@@ -45,6 +45,13 @@ describe("release evidence checker", () => {
     expect(result.criteria[0].reasons).toContain("approver_missing");
   });
 
+  it("rejects absent or incomplete load measurements", () => {
+    for (const metrics of [undefined, {}, { p95Ms: 20, p99Ms: 40 }]) {
+      const budgets = { maxP95Ms: 1000, maxP99Ms: 2000, maxErrorRate: 0.01 };
+      expect(checkReleaseEvidence({ criteria: [criterion({ budgets, metrics })] }, now).state).toBe("blocked");
+    }
+  });
+
   it("blocks unmet latency and error budgets", () => {
     const result = checkReleaseEvidence({ criteria: [criterion({ metrics: { p95Ms: 900, p99Ms: 1800, errorRate: 0.04 }, budgets: { maxP95Ms: 500, maxP99Ms: 1200, maxErrorRate: 0.01 } })] }, now);
     expect(result.criteria[0].reasons).toEqual(expect.arrayContaining(["p95_budget_unmet", "p99_budget_unmet", "error_budget_unmet"]));

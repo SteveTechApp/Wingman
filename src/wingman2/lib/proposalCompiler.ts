@@ -1,3 +1,4 @@
+import { isDependencyPromptSku } from "./dependencyScope";
 import { getProductStory } from "../data/productStories";
 import { templateReviewDesignNotes } from "./templateReviewDesignNotes";
 import { templateImageFor } from "./templateImages";
@@ -128,17 +129,21 @@ export function compileProjectApplicationProposal(input: {
   assumptions: string[];
   audioDesign?: unknown;
 }): StoredApplicationProposal {
-  const rows = input.bomRows;
+  // Open dependencies have their own scope section and are never physical equipment.
+  const rows = input.bomRows.filter(row => !isDependencyPromptSku(row.sku));
   const audioDesign = readDiscoveryAudioDesign(input.audioDesign);
   const value = marketValue(input.vertical || input.application);
   return {
+    generatedFromProject: true,
     vertical: input.vertical || "Commercial AV",
     application: input.application,
     executiveSummary: `${input.summary} The recommended approach is intended to deliver ${value}.`,
     customerNeed: input.summary,
     solutionOverview: [input.architecture, audioDesign?.direction, audioDesign?.zoning].filter(Boolean).join(" "),
     benefits: [{ title: "Business value", detail: value }, { title: "Supportability", detail: "Explicit ownership, assumptions and acceptance criteria reduce delivery and handover risk." }],
-    userJourney: ["Enter and prepare the room.", "Select the required source or meeting workflow.", "Use the agreed displays, audio, camera and control experience.", "Close the session and return the room to its standard state."],
+    userJourney: rows.some(row => /^NHD-/.test(row.sku))
+      ? ["Select the source and the display or zone that should receive it.", "Check the picture at each destination. Confirm the control method and any restrictions on routing before handover."]
+      : ["Prepare the room and select the required source.", "Check the agreed displays and any connected peripherals.", "Return the room to its normal settings after use."],
     // The route sits before the signal path: a reader needs to know which feed
     // reaches the room before reading how the room's audio chain is built.
     technicalFacts: [...rows.map((row) => `${row.sku}: ${row.role}`), ...(audioDesign ? [audioDesign.basis, audioDesign.route, audioDesign.signalPath].filter((line): line is string => Boolean(line)) : [])],

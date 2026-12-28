@@ -17,10 +17,7 @@
 // DiscoveryGuidedInterview.tsx.
 
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
-import { getVisibleDiscoveryQuestions } from "./discoveryQuestions";
-import {
-  wmDiscoveryFilterUnifiedCommsQuestions,
-} from "./discoveryAnswerUtils";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import {
   curatedPhrasesFor,
   normalizeInterviewLang,
@@ -65,10 +62,7 @@ export function buildInterviewQuestions(
   application: string,
   answers: DiscoveryAnswers = {},
 ): DiscoveryQuestion[] {
-  return wmDiscoveryFilterUnifiedCommsQuestions(
-    getVisibleDiscoveryQuestions(application, answers),
-    answers,
-  );
+  return resolveDiscovery(answers, { application }).questions;
 }
 
 // ─── Speech synthesis helpers ────────────────────────────────────────────────

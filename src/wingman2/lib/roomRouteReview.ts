@@ -1,20 +1,38 @@
 import { normaliseProjectTopology } from "./projectTopology";
 import { projectTopologyMissingInformation, projectTopologyTechnicalChecks } from "./projectTopologyReview";
+import { decisionForCapturedRoom } from "./roomBrief";
 
 export type RoomRouteReview = "small-meeting" | "divisible-boardroom";
 
 export function roomRouteReviewFor(templateId: unknown, answers?: Record<string, unknown>): RoomRouteReview | undefined {
-  if (templateId === "corporate-boardroom-networkhd500" || (answers?.market === "corporate"
-    && (answers.environment === "divisible" || [answers.scale].flat().includes("divisible-room")))) return "divisible-boardroom";
-  if (templateId === "corporate-huddle-apollo"
-    || (answers?.market === "corporate" && answers.environment === "huddle")) return "small-meeting";
+  const decision = answers ? decisionForCapturedRoom(answers) : null;
+  if (templateId === "corporate-boardroom-networkhd500" || decision?.archetype === "divisible-boardroom"
+    || answers?.environment === "divisible" || [answers?.scale].flat().includes("divisible-room")) return "divisible-boardroom";
+  if (templateId === "corporate-huddle-apollo" || decision?.archetype === "huddle-byod"
+    || answers?.environment === "huddle") return "small-meeting";
   return undefined;
 }
 
 export function roomRouteReviewIssues(value: unknown, room: RoomRouteReview, conferencing = false): string[] {
   const topology = normaliseProjectTopology(value);
   const requirements = topology.signalRequirements ?? [];
-  const carriesUsb = (path: (typeof requirements)[number]) => path.services.includes("usb-2") || path.services.includes("usb-3");
+  const carriesUsb = (path: (typeof requirements)[number]) => {
+    if (!path.services.includes("usb-2") && !path.services.includes("usb-3")) return false;
+    const peripheral = topology.devices.find(d => d.id === path.fromDeviceId);
+    const host = topology.devices.find(d => d.id === path.toDeviceId);
+    if (!peripheral || !host) return false;
+    const usbPorts = (device: typeof host, source: boolean) => device.ports?.filter(p =>
+      topology.connections.some(c => (source
+        ? c.fromDeviceId === device.id && (c.fromUnit ?? 1) === path.fromUnit && c.fromPort === p.id
+        : c.toDeviceId === device.id && (c.toUnit ?? 1) === path.toUnit && c.toPort === p.id)
+        && c.services.some(s => s === "usb-2" || s === "usb-3"))).map(p => p.name).join(" ") ?? "";
+    const names = usbPorts(peripheral, true);
+    if (/touch|kvm/i.test(names) && !/camera|mic|conferenc/i.test(names)) return false;
+    return /camera|video.?bar|webcam|microphone|speakerphone|conferenc|call peripheral/i
+      .test([peripheral.category, peripheral.name, names].join(" "))
+      && /host|laptop|computer|room pc|codec|desktop|macbook|notebook|byod/i
+        .test([host.category, host.name, usbPorts(host, false)].join(" "));
+  };
   const issues = projectTopologyMissingInformation(topology, { routesOnly: true });
   if (!requirements.some((requirement) => requirement.services.includes("video"))) {
     issues.push("Record the required video path from each presentation source to its intended display.");

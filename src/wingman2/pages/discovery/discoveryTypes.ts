@@ -16,6 +16,8 @@ export type DiscoveryQuestion = {
   question: string;
   prompt: string;
   contextualCopy?: true;
+  /** Options already carry final plain wording; generic plain copy must not replace them. */
+  plainOptions?: true;
   /** Extra compatibility advice added after filtering choices; plain copy still applies. */
   compatibilityAdvice?: string;
   why: string;
@@ -26,8 +28,6 @@ export type DiscoveryQuestion = {
   capturePlaceholder: string;
   options: DiscoveryOption[];
 };
-
-export type DiscoveryQuestionView = DiscoveryQuestion;
 
 export type DiscoveryAnswerValue = string | string[];
 export type DiscoveryAnswers = Record<string, DiscoveryAnswerValue>;

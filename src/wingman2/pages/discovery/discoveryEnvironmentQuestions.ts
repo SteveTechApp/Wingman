@@ -107,6 +107,7 @@ export function discoveryEnvironmentQuestion(step: DiscoveryQuestion, answers: D
     return {
       ...step,
       ...(scaleCopy && { ...scaleCopy, shortLabel: "Venue coverage", contextualCopy: true as const }),
+      ...(sports && { plainOptions: true as const }),
       options: sports ? options.map(option => {
         if (option.value === "multi-room") return { ...option, label: "Several viewing areas", help: "For example, bar, dining and terrace areas." };
         if (option.value === "building-wide") return { ...option, label: "Across the venue or several floors", help: "Screens spread across much of the venue." };

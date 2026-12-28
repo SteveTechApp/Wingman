@@ -9,67 +9,19 @@ import type {
   DiscoveryAnswerValue,
   DiscoveryNotes,
   DiscoveryQuestion,
-  DiscoveryQuestionView,
 } from "./discoveryTypes";
 import { getFullDiscoveryOptions } from "./discoveryQuestions";
 import type { DiscoveryConversationItem } from "../../data/projectStore";
 
-// Preferred option ordering applied by getQuestionView so the most likely
-// choices surface first for the selected application. Exported so the
-// consumer-drift test can pin every listed value to a current canonical
-// option - a renamed or removed option value would otherwise silently stop
-// the preferred ordering from applying to it (the stale value ranks at 99
-// and the option never moves to the front).
-// The audio question asks one thing — where the sound comes out — so this table
-// ranks the same five answers by which is likeliest in each application. It used
-// to rank loudspeaker technologies too, which is how the card list grew to twelve.
-// `discoveryValueConsumerDrift.test.ts` fails on any value that is not a current
-// option, so a renamed answer cannot silently rank at 99 and stop moving.
-export const AUDIO_PREFERRED_OPTION_ORDER: Record<string, string[]> = {
-  "meeting-room": ["display-audio", "room-audio", "audio-by-others", "dante-network-audio", "no-room-audio"],
-  classroom: ["room-audio", "display-audio", "audio-by-others", "dante-network-audio", "no-room-audio"],
-  hospitality: ["room-audio", "audio-by-others", "dante-network-audio", "display-audio", "no-room-audio"],
-  "video-wall": ["room-audio", "display-audio", "audio-by-others", "no-room-audio", "dante-network-audio"],
-  "av-over-ip": ["dante-network-audio", "room-audio", "audio-by-others", "display-audio", "no-room-audio"],
-};
+export {
+  wmDiscoveryFilterUnifiedCommsQuestions,
+  wmDiscoveryIsUnifiedCommsDetailQuestion,
+} from "./discoveryUnifiedComms";
 
-export const SOURCE_DEVICE_WORKFLOWS_PREFERRED_OPTION_ORDER: Record<string, string[]> = {
-  "meeting-room": ["user-laptops", "room-pc-uc-source", "cameras-production", "signage-media-players"],
-  classroom: ["teaching-visualisers", "user-laptops", "room-pc-uc-source", "cameras-production"],
-  hospitality: ["broadcast-tv-feeds", "signage-media-players", "user-laptops", "network-remote-feeds"],
-  "video-wall": ["operational-workstations", "signage-media-players", "broadcast-tv-feeds", "network-remote-feeds", "cameras-production"],
-  "av-over-ip": ["network-remote-feeds", "operational-workstations", "signage-media-players", "cameras-production", "user-laptops"],
-};
-
-export function getQuestionView(step: DiscoveryQuestion, selectedApplication: string): DiscoveryQuestionView {
-  if (step.id === "audio") {
-    const preferred = AUDIO_PREFERRED_OPTION_ORDER[selectedApplication] ?? [];
-    const rank = new Map(preferred.map((value, index) => [value, index]));
-    const options = [...step.options].sort((left, right) => (rank.get(left.value) ?? 99) - (rank.get(right.value) ?? 99));
-    const promptByApplication: Record<string, string> = {
-      "meeting-room": "Choose where calls, presentations and programme sound should be heard.",
-      classroom: "Choose where teaching audio and speech reinforcement should be heard.",
-      hospitality: "Choose where programme audio, announcements and venue sound should be heard.",
-      "video-wall": "Choose where the wall's sound should be heard.",
-      "av-over-ip": "Choose where sound should be heard, and whether it joins the network.",
-    };
-    return { ...step, prompt: promptByApplication[selectedApplication] ?? step.prompt, options };
-  }
-
-  if (step.id !== "source-device-workflows") return step;
-  const preferred = SOURCE_DEVICE_WORKFLOWS_PREFERRED_OPTION_ORDER[selectedApplication] ?? [];
-  const rank = new Map(preferred.map((value, index) => [value, index]));
-  const options = [...step.options].sort((left, right) => (rank.get(left.value) ?? 99) - (rank.get(right.value) ?? 99));
-  return {
-    ...step,
-    options,
-  };
-}
-
-export function getOptionLabel(step: DiscoveryQuestion, value: DiscoveryAnswerValue, selectedApplication = ""): string {
+export function getOptionLabel(step: DiscoveryQuestion, value: DiscoveryAnswerValue): string {
   if (Array.isArray(value)) {
     if (step.selectAllValue && value.includes(step.selectAllValue)) {
-      const selectAllOption = getQuestionView(step, selectedApplication).options.find(
+      const selectAllOption = step.options.find(
         (candidate) => candidate.value === step.selectAllValue,
       );
 
@@ -79,12 +31,12 @@ export function getOptionLabel(step: DiscoveryQuestion, value: DiscoveryAnswerVa
     }
 
     return value
-      .map((item) => getOptionLabel(step, item, selectedApplication))
+      .map((item) => getOptionLabel(step, item))
       .filter(Boolean)
       .join(", ");
   }
 
-  const option = getQuestionView(step, selectedApplication).options.find((candidate) => candidate.value === value);
+  const option = step.options.find((candidate) => candidate.value === value);
 
   if (option) {
     return option.label;
@@ -423,11 +375,15 @@ export function wmDiscoveryAnswerIncludes(
 // conversation behind the design. Works for the standard flow and the guided
 // interview alike. `confirmed` records which steps the rep verified with the
 // customer — only those rows are presented as settled facts in exports.
+export function exactSourceCount(answers: DiscoveryAnswers) {
+  const count = String(answers["source-count-exact"] ?? "");
+  return /^\d+$/.test(count) ? count : "";
+}
+
 export function buildDiscoveryConversation(
   questions: DiscoveryQuestion[],
   answers: DiscoveryAnswers,
   notes: DiscoveryNotes,
-  application = "",
   confirmed: Record<string, boolean> = {},
   confidenceByStep: Record<string, "high" | "matched" | "low"> = {},
   confidenceScoresByStep: Record<string, number> = {},
@@ -439,8 +395,10 @@ export function buildDiscoveryConversation(
     .map((step) => ({
       stepId: step.id,
       question: step.question,
-      answer: wmDiscoveryHasAnswer(answers[step.id])
-        ? getOptionLabel(step, answers[step.id], application)
+      answer: step.id === "sources" && exactSourceCount(answers)
+        ? exactSourceCount(answers)
+        : wmDiscoveryHasAnswer(answers[step.id])
+        ? getOptionLabel(step, answers[step.id])
         : "Captured note only",
       note: notes[step.id]?.trim() ?? "",
       confirmed: confirmed[step.id] === true,
@@ -449,47 +407,6 @@ export function buildDiscoveryConversation(
     }));
 }
 
-// WINGMAN_DISCOVERY_UNIFIED_COMMS_VISIBILITY_START
-export function wmDiscoveryIsUnifiedCommsDetailQuestion(
-  step: DiscoveryQuestion,
-): boolean {
-  if (step.id === "uc-purpose") {
-    return false;
-  }
-
-  const optionalSection = String(
-    (step as DiscoveryQuestion & { section?: string }).section ?? "",
-  ).toLowerCase();
-  const identity = `${step.id} ${step.shortLabel}`.toLowerCase();
-
-  return (
-    optionalSection.includes("unified communications") ||
-    /(^|[-_ ])(camera|microphone|capture)([-_ ]|$)/.test(identity) ||
-    /^uc[-_]/.test(step.id.toLowerCase())
-  );
-}
-
-export function wmDiscoveryFilterUnifiedCommsQuestions(
-  questions: DiscoveryQuestion[],
-  answers: DiscoveryAnswers,
-): DiscoveryQuestion[] {
-  const selectedWorkflows = wmDiscoveryNormaliseAnswerList(
-    answers["uc-purpose"],
-  );
-
-  return questions.filter((step) => {
-    if (selectedWorkflows.includes("no-uc")) {
-      return step.id === "usb-peripheral-operation" || !wmDiscoveryIsUnifiedCommsDetailQuestion(step);
-    }
-
-    if (step.id === "mtr-av-integration") {
-      return selectedWorkflows.some(value => value === "video-conferencing" || value === "conferencing-recording");
-    }
-
-    return true;
-  });
-}
-// WINGMAN_DISCOVERY_UNIFIED_COMMS_VISIBILITY_END
 
 // A hand-off (template, video-wall builder, Sales Helper) can request a
 // specific question to land on once its pre-filled answers are applied, so

@@ -3,7 +3,7 @@ import { buildDesignAssuranceLedger } from "./productAssurance";
 import { validateProposalExport } from "./proposalExportValidation";
 import { createBlankProjectTopology, normaliseProjectTopology, type ProjectConnection, type ProjectDevice } from "./projectTopology";
 import { compileDiscoveryBrief } from "../pages/discovery/discoveryBriefBuilder";
-import { getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { resolveDiscovery } from "../pages/discovery/discoveryQuestionResolver";
 import type { DiscoveryAnswers } from "../pages/discovery/discoveryTypes";
 import { buildSystemDesign } from "./discoverySystemDesign";
 import { marketApplicationReference } from "./marketApplicationReference";
@@ -40,7 +40,7 @@ function product(sku: string) {
 
 function compileBrief(answers: DiscoveryAnswers, topology = normaliseProjectTopology({})): StoredDiscoveryBrief {
   const application = String(answers.opportunity);
-  const questions = getVisibleDiscoveryQuestions(application, answers);
+  const questions = resolveDiscovery(answers, { application }).questions;
   return compileDiscoveryBrief({
     answers, topology, notes: {}, discoveryQuestions: questions, modeQuestions: questions,
     basicQuestionIds: new Set(), progressiveMode: "expert", selectedApplication: application,
@@ -105,12 +105,13 @@ describe("governed recommended connection validation", () => {
     expect(checkFor(connector, "connector").status).toBe("blocker");
 
     const direction = validateRecommendedConnection({
-      fromSku: "NHD-500-TX-V2",
+      fromSku: "NHD-120-TX", // HDMI input only. The 500 V2 has a local loop output.
       toSku: "MX-0402-MST-V2",
       services: ["video"],
       transport: "hdmi",
     });
     expect(direction.allowed).toBe(false);
+    expect(checkFor(direction, "connector").message).not.toContain("Phoenix");
     expect(checkFor(direction, "connector").status).toBe("pass");
     expect(checkFor(direction, "direction").status).toBe("blocker");
     expect(checkFor(direction, "direction").message).toContain("not an output");

@@ -14,7 +14,7 @@ describe("free-text capture suggestions reach the discovery conversation trail",
     expect(source).toContain("reviewAnswer(questionId, previous => reconcileOperationalAnswer(previous");
     expect(source).toContain("[questionId]: wmDiscoveryIsMultiSelectStep(targetQuestion) ? values : values[0]");
     expect(source).toContain("onConfirmCaptureSuggestion={confirmCaptureSuggestion}");
-    expect(expertBuilder).toContain("<DiscoveryCaptureSuggestion step={question} view={view} note={note}");
+    expect(expertBuilder).toContain("<DiscoveryCaptureSuggestion step={question} note={note}");
     expect(roomWizard).toContain("<DiscoveryCaptureSuggestion step={canonical}");
   });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { StoredProjectProposal, StoredProductSelection } from "../data/projectStore";
 import { buildBomCsv, buildBomRows, buildProposalHtml, exportProposalHtml } from "./proposalExport";
+import { auditSolutionCombination } from "./wyrestormSolutionKnowledge";
 import { productDataRevision } from "./productDataRevision";
 import { defaultWallRequirements, wallCanvasPlan, wallResolutionSummary, type WallRequirements } from "./videowallOptions";
 import { wallStartPresets } from "./videowallDecision";
@@ -592,4 +593,32 @@ describe("product-data revision line in the printed proposal", () => {
     expect(revision.manifestHashShort).toHaveLength(12);
     expect(revision.manifestHash).toMatch(/^[0-9a-f]{64}$/);
   });
+});
+
+it("exports the suggested access switches and core for two 10G rooms", () => {
+  const rooms = [
+    { sku: "NHD-600-TRX", quantity: 8 },
+    { sku: "NHD-600-TRX", quantity: 9 },
+    { sku: "NHD-CTL-PRO-V2", quantity: 1 },
+  ];
+  const additions = auditSolutionCombination(rooms)
+    .flatMap(issue => issue.id.startsWith("network-switch-plan-") && issue.suggestion ? [issue.suggestion] : []);
+  const rows = buildBomRows([...rooms, ...additions]);
+  expect(rows.filter(row => row.sku.startsWith("M4300")).map(row => [row.sku, row.qty])).toEqual([
+    ["M4300-XSM4316PA-16X", 3], ["M4300-XSM4324CS-24X", 1],
+  ]);
+  expect(auditSolutionCombination([...rooms, ...additions]).some(issue => issue.id.startsWith("network-switch-plan-"))).toBe(false);
+});
+
+it("preserves each room's receiver allocation and shared controller in the customer CSV", () => {
+  const rows = buildBomRows([
+    { sku: "NHD-500-E-RX", title: "Main bar", quantity: 16 },
+    { sku: "NHD-500-E-RX", title: "Terrace", quantity: 7 },
+    { sku: "NHD-CTL-PRO-V2", title: "Shared rack", quantity: 1 },
+  ]);
+  const csv = buildBomCsv(rows).split("\r\n");
+  expect(csv).toHaveLength(4);
+  expect(csv[1]).toContain('"Main bar","Core product","16"');
+  expect(csv[2]).toContain('"Terrace","Core product","7"');
+  expect(csv[3]).toContain('"Shared rack","Core product","1"');
 });

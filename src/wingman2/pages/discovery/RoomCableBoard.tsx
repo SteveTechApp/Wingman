@@ -1,3 +1,5 @@
+import { NetworkArchitecture } from "../../components/NetworkArchitecture";
+import { networkBandwidth } from "../../lib/networkBandwidth";
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import {
   ArrowDownToLine, ArrowUpFromLine, AudioLines, Cable, Camera, Check, Laptop, Monitor, Network, Plus,
@@ -57,6 +59,7 @@ export function RoomCableBoard({ topology, onChange, surveyDimensions }: {
   const headingId = useId();
   const arrowId = useId();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const bandwidth = networkBandwidth(topology);
   const graph = layoutCableBoard(topology.devices, topology.connections);
   const blocks = new Map(graph.blocks.map((block) => [block.device.id, block]));
   const selected = topology.connections.find((route) => route.id === selectedId);
@@ -101,6 +104,12 @@ export function RoomCableBoard({ topology, onChange, surveyDimensions }: {
         {activeView === "connections" && <p>Connect an output to an input, then choose the cable and record its length.</p>}</div>
       <span>{topology.devices.length} device blocks · {topology.connections.length} cable runs</span>
     </header>
+    <NetworkArchitecture topology={topology} />
+    {(bandwidth.summaries.length > 0 || bandwidth.issues.length > 0) && <details>
+      <summary>Network load and switch failure checks ({bandwidth.issues.length} open)</summary>
+      {bandwidth.issues.map(issue => <p key={issue.message}><strong>{issue.severity === "blocker" ? "Blocked" : "Check"}</strong> {issue.message}</p>)}
+      <ul>{bandwidth.summaries.map((line, index) => <li key={index}>{line}</li>)}</ul>
+    </details>}
     <div className="wm-room-plan-controls" role="group" aria-label="Cable planning views">
       <button type="button" className={`wm-ui-button ${activeView === "connections" ? "wm-ui-button-primary" : "wm-ui-button-secondary"}`} aria-pressed={activeView === "connections"} onClick={() => setActiveView("connections")}>{activeView === "connections" && <Check size={14} aria-hidden="true" />}Cable connections</button>
       <button type="button" className={`wm-ui-button ${activeView === "room" ? "wm-ui-button-primary" : "wm-ui-button-secondary"}`} aria-pressed={activeView === "room"} onClick={() => setActiveView("room")}>{activeView === "room" && <Check size={14} aria-hidden="true" />}3D room planner</button>

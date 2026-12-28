@@ -10,11 +10,10 @@ import type {
   DiscoveryHandoffMode,
 } from "../../lib/discoveryTemplateHandoff";
 import type { TemplateBomRow } from "../../lib/roomTemplates";
-import { getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import {
   resolveDiscoveryStartIndex,
   wmDiscoveryAnswerToText,
-  wmDiscoveryFilterUnifiedCommsQuestions,
   wmDiscoveryNormaliseAnswerList,
 } from "./discoveryAnswerUtils";
 import { normalizeLegacyDiscoveryAnswers } from "./operationalDiscovery";
@@ -118,10 +117,7 @@ export function buildDiscoveryHandoffState(
   delete incomingNotes.infrastructure;
 
   const startApplication = wmDiscoveryAnswerToText(incomingAnswers.opportunity);
-  const startQuestions = wmDiscoveryFilterUnifiedCommsQuestions(
-    getVisibleDiscoveryQuestions(startApplication, incomingAnswers),
-    incomingAnswers,
-  );
+  const startQuestions = resolveDiscovery(incomingAnswers, { application: startApplication }).questions;
 
   return {
     answers: incomingAnswers,

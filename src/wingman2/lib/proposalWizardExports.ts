@@ -16,10 +16,11 @@ import { exportProposalDocx } from "./proposalDocxExport";
 import { exportBomCsv, exportProposalHtml, exportProposalPdf } from "./proposalExport";
 import type { ExportValidationResult } from "./proposalExportValidation";
 import type { DesignAssuranceItem } from "./productAssurance";
-import type { ProposalWizardDraft } from "./proposalWizard";
+import { getProposalDocumentTypeConfig, type ProposalWizardDraft } from "./proposalWizard";
 import type { SalesBomRow } from "./salesReadiness";
 
 /** The documents a rep can issue from the review step. */
+export type ProposalPart = NonNullable<StoredProjectProposal["documentControl"]>["part"];
 export type ProposalExportKind = "docx" | "html" | "pdf" | "csv" | "discovery-brief";
 
 type ExportMessageSet = {
@@ -116,6 +117,7 @@ export async function runProposalExport(
   kind: ProposalExportKind,
   context: ProposalExportContext,
   report: (message: string) => void,
+  part: ProposalPart = "combined",
 ) {
   const messages = EXPORT_MESSAGES[kind];
 
@@ -134,12 +136,20 @@ export async function runProposalExport(
   }
 
   try {
+    const { draft } = context;
+    const printable = { ...context.proposal, documentControl: {
+      reference: draft.proposalReference, date: draft.proposalDate, customer: draft.customerName,
+      part, label: part === "customer" ? "Customer proposal" : part === "engineering" ? "Engineering appendix" : getProposalDocumentTypeConfig(draft.documentType).label,
+      revision: context.proposal.designRevision?.revisionId || draft.updatedAt,
+
+    } };
+    const detail = part === "engineering" ? "Technical" : undefined;
     if (kind === "docx") {
-      await exportProposalDocx(context.proposal, context.bomRows, context.draft, context.videowall);
+      await exportProposalDocx(printable, context.bomRows, context.draft, context.videowall, detail);
     } else if (kind === "html") {
-      await exportProposalHtml(context.proposal, context.bomRows, context.selectedProducts, context.videowall);
+      await exportProposalHtml(printable, context.bomRows, context.selectedProducts, context.videowall, detail);
     } else if (kind === "pdf") {
-      await exportProposalPdf(context.proposal, context.bomRows, context.selectedProducts, context.videowall);
+      await exportProposalPdf(printable, context.bomRows, context.selectedProducts, context.videowall, detail);
     } else if (kind === "csv") {
       exportBomCsv(context.proposal, context.bomRows);
     } else {

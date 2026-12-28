@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoredProject, StoredProjectProposal } from "../data/projectStore";
 import { readProjectStore, resetProjectStore, writeProjectStore } from "../data/projectStore";
+import { withRefreshedDesignRevision } from "../lib/designProposal";
 import { ApprovalQueuePage } from "./ApprovalQueuePage";
 
 const postWingmanJson = vi.fn();
@@ -67,7 +68,11 @@ const SEEDED = [project("project-alpha", "Alpha Room"), project("project-bravo",
 
 /** The store as the rep left it: Bravo open, and the gallery in seed order. */
 function seedStore() {
-  writeProjectStore({ projects: SEEDED, proposalDrafts: [], activeProjectId: "project-bravo" }, { syncBackend: false });
+  const projects = SEEDED.map(project => {
+    const current = withRefreshedDesignRevision(project);
+    return { ...current, proposal: { ...current.proposal!, approvalStatus: "pending" as const, submittedBy: "Dana Rep", submittedRevisionHash: current.proposal!.designRevision!.contentHash } };
+  });
+  writeProjectStore({ projects, proposalDrafts: [], activeProjectId: "project-bravo" }, { syncBackend: false });
 }
 
 function renderQueue() {

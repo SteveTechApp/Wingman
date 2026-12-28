@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runGuruAgent, selectAvStandards } from "./guruAgent.mjs";
 
+import { getProductDetails, searchSkuCatalog } from "./tools/productTools.mjs";
+
+it("loads a real camera bridge from the packaged catalogue", async () => {
+  const sku = "CAM-0402-BRG";
+  expect(await getProductDetails({ sku })).toMatchObject({ sku });
+  expect((await searchSkuCatalog({ query: sku })).some(item => item.sku === sku)).toBe(true);
+});
+
 // Negative control: when mock mode is NOT explicitly forced and no API key is
 // configured, the guru agent must fail loudly instead of silently returning a
 // locally-derived answer as if it were a live model result.

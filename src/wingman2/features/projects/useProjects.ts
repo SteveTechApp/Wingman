@@ -9,6 +9,7 @@ import { createRecommendationCommands } from "./commands/recommendationCommands"
 import { createCompareCommands } from "./commands/compareCommands";
 import { createProposalCommands } from "./commands/proposalCommands";
 export { projectHasWorkflowData, readProjectStore, writeProjectStore };
+export function projectWorkspaceIsRemote() { return projectSyncService.storageMode().kind === "remote"; }
 export function projectBackendSyncEnabled() { return projectSyncService.enabled(); }
 export async function hydrateProjectStoreFromBackend() { return projectSyncService.hydrate(); }
 export function resetProjectBackendSyncSessionState() { projectSyncService.resetSession(); }

@@ -60,7 +60,6 @@ const STORY_PROVENANCE_ENTRIES: ReadonlyArray<readonly [sku: string, provenance:
   ["MX-0808-SCL-V2", "catalogue-grounded"],
   ["MX-0812-SCL", "catalogue-grounded"],
   ["MX-1616-SCL", "catalogue-grounded"],
-  ["MXV-0808-H2A-MK2", "catalogue-grounded"],
   ["MXV-0808-H2A-70-V3", "catalogue-grounded"],
   ["MXV-0808-H2A-KIT", "catalogue-grounded"],
   ["MXV-0404-H2A-KIT", "catalogue-grounded"],

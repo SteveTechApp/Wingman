@@ -1,3 +1,4 @@
+import ts from "typescript";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,53 +41,43 @@ function arrayify(value) {
   return [];
 }
 
-function skuOf(product) {
-  return String(product.sku || product.model || product.partNumber || product.id || "").trim();
-}
-
-function titleOf(product) {
-  return String(product.title || product.name || product.description || skuOf(product)).trim();
-}
-
 function roleOf(product) {
   return String(product.role || product.productRole || product.governanceRole || product.category || product.type || "").trim();
 }
 
-function extractCatalogueCounts(source, marker) {
-  const start = source.indexOf(marker);
-  if (start < 0) return [];
-
-  const endCandidates = [
-    source.indexOf("const COMPARE_SKU_TYPEAHEAD_ALL_OPTIONS", start),
-    source.indexOf("const COMPARE_SKU_TYPEAHEAD_BRAND_ALIASES", start),
-    source.indexOf("const REQUIRED_FACTS", start),
-  ].filter((index) => index > start);
-
-  const end = endCandidates.length ? Math.min(...endCandidates) : start + 20000;
-  const block = source.slice(start, end);
-  const results = [];
-  const brandRegex = /(?:^|\n)\s*(?:"([^"]+)"|([A-Za-z0-9_]+)):\s*\[([\s\S]*?)\]/g;
-  let match;
-
-  while ((match = brandRegex.exec(block)) !== null) {
-    const brand = match[1] || match[2];
-    const body = match[3];
-    const skus = [...body.matchAll(/"([^"]+)"/g)].map((item) => item[1]);
-
-    if (brand) {
-      results.push({ brand, count: skus.length, skus });
-    }
+function catalogueCounts(rows) {
+  const byBrand = new Map();
+  for (const row of rows) {
+    const brand = String(row.manufacturer || row.brand || "Unknown").trim();
+    const sku = String(row.model || row.sku || "").trim();
+    if (!sku) continue;
+    if (!byBrand.has(brand)) byBrand.set(brand, new Set());
+    byBrand.get(brand).add(sku);
   }
+  return [...byBrand].map(([brand, skus]) => ({ brand, count: skus.size, skus: [...skus] }));
+}
 
-  return results;
+// Inspect executable calls and JSX, ignoring comments, imports and display copy.
+function callsIn(file) {
+  const tree = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest);
+  const calls = new Set();
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      const expr = node.expression;
+      if (expr.kind === ts.SyntaxKind.ImportKeyword && node.arguments.length) {
+        calls.add(node.arguments[0].text);
+      } else if (ts.isIdentifier(expr)) calls.add(expr.text);
+      else if (ts.isPropertyAccessExpression(expr)) calls.add(expr.name.text);
+    }
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) calls.add(node.tagName.getText(tree));
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  return calls;
 }
 
 function has(source, marker) {
   return source.includes(marker);
-}
-
-function hasAny(source, markers) {
-  return markers.some((marker) => source.includes(marker));
 }
 
 function addFinding(findings, severity, area, title, detail, evidence = []) {
@@ -100,7 +91,15 @@ function addFinding(findings, severity, area, title, detail, evidence = []) {
 }
 
 const files = {
-  comparePage: "src/wingman2/pages/ComparePage.tsx",
+  routes: "src/wingman2/app/routes.tsx",
+  comparePage: "src/wingman2/pages/ComparePageNew.tsx",
+  compareWorkspace: "src/wingman2/pages/ComparePageNew.advanced.tsx",
+  compareBoundary: "src/wingman2/features/compare/application/runGovernedCompare.ts",
+  pipeline: "src/wingman2/lib/compareRuntimePipeline.ts",
+  rigorous: "src/wingman2/lib/rigorousCompare.ts",
+  registry: "src/wingman2/lib/competitorSpecRegistry.ts",
+  eligibility: "src/wingman2/lib/compareEligibilityEngine.ts",
+  opportunities: "src/wingman2/pages/OpportunitiesPage.tsx",
   recommendationsPage: "src/wingman2/pages/RecommendationsPage.tsx",
   productPitchPage: "src/wingman2/pages/ProductPitchPage.tsx",
   discoveryPage: "src/wingman2/pages/DiscoveryPage.tsx",
@@ -111,14 +110,8 @@ const files = {
   productIndex: "public/product-intelligence-summary.json",
 };
 
-const compare = read(files.comparePage);
-const recommendations = read(files.recommendationsPage);
-const productPitch = read(files.productPitchPage);
-const discovery = read(files.discoveryPage);
 const competitorDecision = read(files.competitorDecision);
 const competitorIntelligence = read(files.competitorIntelligence);
-const _avDecision = read(files.avDecision);
-const _recommendationEvidence = read(files.recommendationEvidence);
 const productIndex = readJson(files.productIndex);
 const products = arrayify(productIndex);
 
@@ -136,24 +129,25 @@ if (!products.length) {
   addFinding(findings, "critical", "Product data", "Product index missing or unreadable", "The live product index is required for credible product comparison.");
 }
 
-if (!has(compare, "classifyCompetitorCompareDecision")) {
-  addFinding(
-    findings,
-    "critical",
-    "ComparePage",
-    "ComparePage does not directly call the GOOD/PARTIAL/NO MATCH/VERIFY classifier",
-    "The classifier exists, but the live Compare page can still present poor candidates unless it calls the decision engine before ranking output."
-  );
-}
-
-if (!has(compare, "buildCompetitorDecisionEvidence") && !has(compare, "competitorProductIntelligence")) {
-  addFinding(
-    findings,
-    "critical",
-    "ComparePage",
-    "ComparePage does not directly call competitor product intelligence",
-    "The page should classify the competitor product first by brand, SKU family, role, technology class and evidence quality."
-  );
+const requiredCalls = {
+  routes: ["../pages/ComparePageNew", "../pages/OpportunitiesPage", "../pages/RecommendationsPage", "../pages/ProductPitchPage"],
+  comparePage: ["CompetitorComparePage"],
+  compareWorkspace: ["runGovernedCompareSync", "classifyCompetitorCompareDecision", "applyCompareEligibilityRanking"],
+  compareBoundary: ["runPipeline"],
+  pipeline: ["rigorousCompare", "applyCompareEligibilityRanking", "recoverFalseNoMatchCandidates"],
+  rigorous: ["resolveCompetitorSpecProfile", "classifyCompetitorCompareDecision"],
+  registry: ["buildCompetitorDecisionEvidence"],
+  eligibility: ["evaluateProductEligibility"],
+  opportunities: ["DiscoveryPage"],
+  discoveryPage: ["compileDiscoveryBrief", "useDiscoveryRoomBriefSave"],
+  recommendationsPage: ["resolveRecommendationSystemSlots"],
+  productPitchPage: ["productEvidenceStatus"],
+};
+for (const [key, expected] of Object.entries(requiredCalls)) {
+  const calls = callsIn(files[key]);
+  for (const name of expected) {
+    if (!calls.has(name)) addFinding(findings, "critical", key, "Missing engine call: " + name, files[key]);
+  }
 }
 
 if (!has(competitorDecision, "Technology class mismatch") || !has(competitorDecision, "Product role mismatch") || !has(competitorDecision, "Transport mismatch")) {
@@ -186,76 +180,16 @@ if (!has(competitorIntelligence, "REQUIRED_FACTS")) {
   );
 }
 
-const compareCatalogueCounts = extractCatalogueCounts(compare, "COMPARE_SKU_TYPEAHEAD_CATALOG");
-const competitorIntelCounts = extractCatalogueCounts(competitorIntelligence, "COMPETITOR_SKU_SEED_CATALOG");
-
-const wrongCandidateSkus = [
-  "APO-120-DNT",
-  "APO-210-UC",
-  "APO-COM-MIC-UC",
-  "APO-DG1",
-  "APO-DG2",
-  "APO-DG-HDMI",
-];
-
-const wrongCandidateEvidence = wrongCandidateSkus
-  .map((sku) => {
-    const product = products.find((item) => skuOf(item).toUpperCase() === sku.toUpperCase());
-    return product
-      ? sku + " | " + titleOf(product) + " | role=" + roleOf(product)
-      : "";
-  })
-  .filter(Boolean);
-
-if (wrongCandidateEvidence.length) {
-  addFinding(
-    findings,
-    "critical",
-    "Compare candidate filtering",
-    "Audio/conferencing/accessory products exist in the product index and must be blocked from unrelated competitor comparisons",
-    "The screenshot showed non-equivalent APO products being returned for a Crestron HDBaseT transmitter comparison.",
-    wrongCandidateEvidence
-  );
+const competitorIntelCounts = catalogueCounts(arrayify(readJson("data/catalog/competitor-products.generated.json")));
+if (!competitorIntelCounts.length) {
+  addFinding(findings, "critical", "Competitor intelligence", "Competitor catalogue empty", "Build the generated competitor catalogue before running Compare.");
 }
 
-if (hasAny(compare, [".sort(", "matchScore", "fitScore", "FIT SCORE"]) && !has(compare, "Technology class mismatch")) {
-  addFinding(
-    findings,
-    "critical",
-    "Compare candidate ranking",
-    "ComparePage appears to rank products before applying hard product-class gates",
-    "Candidate filtering must start by understanding the competitor product, then only compare like-for-like product classes."
-  );
-}
-
-if (!has(recommendations, "product-intelligence-index") && !has(recommendations, "matchProducts")) {
-  addFinding(
-    findings,
-    "medium",
-    "RecommendationsPage",
-    "Recommendation engine routing is unclear",
-    "Recommendations must route through the shared governed product selector."
-  );
-}
-
-if (!has(productPitch, "recommendationEvidence") && !has(productPitch, "buildRecommendationEvidence") && !has(productPitch, "salesReadiness")) {
-  addFinding(
-    findings,
-    "medium",
-    "ProductPitchPage",
-    "Product pitch evidence routing is unclear",
-    "Product pitch output should be driven by recommendation evidence and readiness logic."
-  );
-}
-
-if (!has(discovery, "projectStore") && !has(discovery, "recommendationEvidence") && !has(discovery, "salesReadiness")) {
-  addFinding(
-    findings,
-    "medium",
-    "DiscoveryPage",
-    "Discovery evidence routing is unclear",
-    "Discovery answers should feed structured decision evidence, not only UI state."
-  );
+// Inventory membership is not a match. The live Compare regression test
+// exercises the Crestron wall plate against the full product catalogue.
+const eligibility = read(files.eligibility);
+if (!/\.filter\(\(item\) => item\.compareEligibility\.eligibility !== "blocked"\)\s*\.sort\(/.test(eligibility)) {
+  addFinding(findings, "critical", "Compare ranking", "Eligibility filter missing before ranking", files.eligibility);
 }
 
 const roleSummary = {};
@@ -279,7 +213,6 @@ const summary = {
   generatedAt: new Date().toISOString(),
   productIndexCount: products.length,
   roleSummary,
-  compareCatalogueCounts,
   competitorIntelCounts,
   findingCounts: sortedFindings.reduce((acc, item) => {
     acc[item.severity] = (acc[item.severity] || 0) + 1;
@@ -301,10 +234,6 @@ const markdown = [
   "- Critical findings: " + (summary.findingCounts.critical || 0),
   "- High findings: " + (summary.findingCounts.high || 0),
   "- Medium findings: " + (summary.findingCounts.medium || 0),
-  "",
-  "## Competitor SKU counts from ComparePage",
-  "",
-  ...(compareCatalogueCounts.length ? compareCatalogueCounts.map((item) => "- " + item.brand + ": " + item.count) : ["No ComparePage catalogue found."]),
   "",
   "## Competitor SKU counts from central intelligence layer",
   "",
@@ -339,3 +268,5 @@ console.log("Medium findings:   " + (summary.findingCounts.medium || 0));
 for (const finding of sortedFindings.slice(0, 10)) {
   console.log("- [" + finding.severity.toUpperCase() + "] " + finding.area + ": " + finding.title);
 }
+
+if (summary.findingCounts.critical || summary.findingCounts.high) process.exitCode = 1;

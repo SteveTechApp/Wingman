@@ -28,13 +28,13 @@ async function submitRoom(page: Page, answers: DiscoveryAnswers, mode: "guided" 
   await page.evaluate(async ({ answers, mode }) => {
     // Compile the seeded answers with the app's own brief codec in the browser.
     const builderPath = "/src/wingman2/pages/discovery/discoveryBriefBuilder.ts";
-    const questionsPath = "/src/wingman2/pages/discovery/discoveryQuestions.ts";
+    const questionsPath = "/src/wingman2/pages/discovery/discoveryQuestionResolver.ts";
     const handoffPath = "/src/wingman2/data/workflowHandoff.ts";
     const { compileDiscoveryBrief } = await import(builderPath);
-    const { getVisibleDiscoveryQuestions } = await import(questionsPath);
+    const { resolveDiscovery } = await import(questionsPath);
     const { writeLatestDiscoverySnapshot } = await import(handoffPath);
     const selectedApplication = String(answers.opportunity);
-    const questions = getVisibleDiscoveryQuestions(selectedApplication, answers);
+    const questions = resolveDiscovery(answers, { application: selectedApplication }).questions;
     const brief = compileDiscoveryBrief({
       answers, notes: {}, discoveryQuestions: questions, modeQuestions: questions,
       basicQuestionIds: new Set(), progressiveMode: "expert", selectedApplication,

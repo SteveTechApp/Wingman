@@ -44,7 +44,8 @@ describe("getWyreStormSkuBusinessStatus", () => {
 
   it("still resolves a legacy alias with no CSV row at all to its confirmed-active canonical SKU (pre-existing behaviour, unaffected by the review-row fix)", () => {
     expect(getWyreStormSkuBusinessStatus("MX-0808-KIT")).toBe("active");
-    expect(getWyreStormSkuBusinessStatus("MXV-0808-H2A")).toBe("active");
+    expect(getWyreStormSkuBusinessStatus("MXV-0808-70-H2A")).toBe("active");
+    expect(getWyreStormSkuBusinessStatus("MXV-0808-H2A")).toBe("unlisted");
   });
 
   it("never lets an alias override a SKU's own definitive lifecycle status", () => {

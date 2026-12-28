@@ -99,7 +99,8 @@ function rangePageSpecClaims(product) {
   if (String(product?.commercialRole ?? "") !== "review-required") {
     claims.push(`commercialRole=${String(product?.commercialRole ?? "")}`);
   }
-  if (String(product?.lifecycleStatus ?? "") !== "review") {
+  const blockedFamily = product?.doNotSpec === true && product?.lifecycleStatus === "do-not-spec";
+  if (!blockedFamily && String(product?.lifecycleStatus ?? "") !== "review") {
     claims.push(`lifecycleStatus=${String(product?.lifecycleStatus ?? "")}`);
   }
   return claims;

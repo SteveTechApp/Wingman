@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compileDiscoveryBrief } from "../pages/discovery/discoveryBriefBuilder";
-import { getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { resolveDiscovery } from "../pages/discovery/discoveryQuestionResolver";
 import { BASIC_MODE_REQUIRED_IDS, type DiscoveryMode } from "../pages/discovery/discoveryProgressiveDisclosure";
 import type { DiscoveryAnswers } from "../pages/discovery/discoveryTypes";
 import { normaliseProjectTopology } from "./projectTopology";
@@ -43,7 +43,7 @@ function expertCapture(): DiscoveryAnswers {
  * through this function; `progressiveMode` is the only depth-specific input.
  */
 function compileAtDepth(answers: DiscoveryAnswers, progressiveMode: DiscoveryMode) {
-  const questions = getVisibleDiscoveryQuestions(APPLICATION, answers);
+  const questions = resolveDiscovery(answers, { application: APPLICATION }).questions;
   return compileDiscoveryBrief({
     answers,
     notes: {},

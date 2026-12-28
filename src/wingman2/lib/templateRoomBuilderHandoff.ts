@@ -16,6 +16,7 @@ export function templateRoomBuilderHandoff(template: RoomTemplate | CustomRoomTe
   const routeReviewTemplateId = review ? template.id : undefined;
   if (!topology.locations.length) topology.locations = [{ id: "template-room", name: "Room — positions to confirm", type: "unknown" }];
   const previousById = new Map(topology.devices.map(device => [device.id, device]));
+  const replacedIds = new Set<string>();
   const templateRowIds = new Set(template.bom.map(row => row.id));
   const selectedRowIds = new Set(rows.map(row => row.id));
   const reviewedExtras = reviewedTopology
@@ -25,22 +26,43 @@ export function templateRoomBuilderHandoff(template: RoomTemplate | CustomRoomTe
     ...rows.filter(row => row.qty > 0 && row.status !== "excluded").map(row => {
       const previous = previousById.get(row.id);
       const thirdParty = row.sku.startsWith("BY-OTHERS") || Boolean(row.manufacturer && !isWyreStormManufacturer(row.manufacturer));
+      const manufacturer = row.manufacturer || (thirdParty ? "" : "WyreStorm");
+      const sku = row.model || row.sku;
+      const productChanged = Boolean(previous && (previous.sku !== sku || (previous.manufacturer ?? "") !== manufacturer));
+      if (productChanged) replacedIds.add(row.id);
+      const retained = productChanged ? undefined : previous;
       const signalRole = row.sku.startsWith("BY-OTHERS-SOURCE-") ? "source"
         : row.sku.startsWith("BY-OTHERS-DISPLAY-") ? "destination"
         : ["Local routing core", "Local UC core"].includes(row.role) ? "processor" : "other";
-      return { ...previous, id: row.id, name: row.description, category: row.role,
+      const status = reviewedTopology && !productChanged ? previous?.status ?? "assumed" : "assumed";
+      return { ...retained, id: row.id, name: row.description, category: row.role,
         locationId: previous?.locationId || topology.locations[0].id,
-        manufacturer: row.manufacturer || (thirdParty ? "" : "WyreStorm"), sku: row.model || row.sku,
-        quantity: row.qty, thirdParty, status: reviewedTopology ? previous?.status ?? "assumed" : "assumed" as const, notes: row.notes,
+        manufacturer, sku,
+        quantity: row.qty, thirdParty, status, notes: row.notes,
         ...(review && {
-          signalRole: previous?.signalRole ?? signalRole,
-          ownership: previous?.ownership ?? (thirdParty ? "third-party" : "wyrestorm"),
+          signalRole: retained?.signalRole ?? signalRole,
+          ownership: retained?.ownership ?? (thirdParty ? "third-party" : "wyrestorm"),
         } as const) };
     }),
     ...reviewedExtras,
   ];
   const ids = new Set(topology.devices.map(device => device.id));
-  topology.connections = topology.connections.filter(connection => ids.has(connection.fromDeviceId) && ids.has(connection.toDeviceId));
+  topology.connections = topology.connections
+    .filter(connection => ids.has(connection.fromDeviceId) && ids.has(connection.toDeviceId))
+    .map(connection => {
+      const fromReplaced = replacedIds.has(connection.fromDeviceId);
+      const toReplaced = replacedIds.has(connection.toDeviceId);
+      if (!fromReplaced && !toReplaced) return connection;
+      const cleared = { ...connection, status: "assumed" as const };
+      if (fromReplaced) {
+        delete cleared.fromPort;
+        delete cleared.fromInputPortIds;
+      }
+      if (toReplaced) delete cleared.toPort;
+      return cleared;
+    });
+  topology.signalRequirements = (topology.signalRequirements ?? []).filter(path => ids.has(path.fromDeviceId) && ids.has(path.toDeviceId));
+  topology.signalExclusions = (topology.signalExclusions ?? []).filter(path => ids.has(path.fromDeviceId) && ids.has(path.toDeviceId));
   if (review === "divisible-boardroom" && !topology.operatingModes?.length) {
     topology.operatingModes = [
       { id: "partition-open", name: "Combined boardroom", partitionState: "open" },

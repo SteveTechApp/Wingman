@@ -28,7 +28,7 @@ export function RoomDecisionRequirements({ decision }: { decision: RoomDecision 
   ].filter(Boolean);
   return (
     <div className="wm-section-card">
-      <h3 className="wm-section-title">What this room needs</h3>
+      <h3 className="wm-discovery-card-title">What this room needs</h3>
       <ul>{decision.requirements.map((requirement) => <li key={requirement.key}>
         <strong>{requirement.label}</strong> — {requirement.quantity}
         <p className="wm-ui-copy">{requirement.because}</p>
@@ -58,7 +58,7 @@ export function RoomDecisionReading({ decision, answers }: { decision: RoomDecis
     <RoomDecisionRequirements decision={decision} />
     {decision.contradictions?.length ? (
       <div className="wm-section-card">
-        <h3 className="wm-section-title">Does not fit</h3>
+        <h3 className="wm-discovery-card-title">Does not fit</h3>
         <ul>{decision.contradictions.map((line) => <li key={line}>{line}</li>)}</ul>
       </div>
     ) : null}
@@ -67,7 +67,7 @@ export function RoomDecisionReading({ decision, answers }: { decision: RoomDecis
       <section><h3>Assumed</h3><ul>{decision.assumptions.map((item) => <li key={item}>{item}</li>)}</ul></section>
     </div>
     <div className="wm-section-card">
-      <h3 className="wm-section-title">This changes if</h3>
+      <h3 className="wm-discovery-card-title">This changes if</h3>
       <ul>{decision.changesIf.map((item) => <li key={item}>{item}</li>)}</ul>
       {decision.unresolved.length ? <p className="wm-ui-copy">
         The answers still fit {decision.unresolved.length} other room type{decision.unresolved.length === 1 ? "" : "s"}. Ask what would tell them apart before the design is finalised.

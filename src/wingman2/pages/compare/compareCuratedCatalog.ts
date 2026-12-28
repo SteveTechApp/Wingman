@@ -212,16 +212,6 @@ export const WYRESTORM_PRODUCTS: WyreStormProduct[] = [
     caveat: "Good direction for contained fixed I/O systems. Confirm routed vs mirrored outputs.",
   },
   {
-    sku: "MXV-0808-H2A-MK2",
-    name: "18Gbps 8x8 HDBaseT matrix mainframe",
-    family: "MXV Matrix",
-    productClass: "Matrix",
-    role: "Switcher",
-    transport: "18Gbps HDBaseT Class B / HDMI",
-    tags: ["matrix", "8x8", "hdbaset", "hdmi", "fixed io", "4k60", "444", "18g", "class b"],
-    caveat: "Mainframe only. For a full 8-output HDBaseT system, quote 8x compatible RXV-35 receivers separately.",
-  },
-  {
     sku: "MXV-0808-H2A-70-V3",
     name: "18Gbps 8x8 HDBaseT matrix mainframe",
     family: "MXV Matrix",

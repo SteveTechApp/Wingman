@@ -8,7 +8,8 @@
 // a current question option.
 
 import { describe, expect, it } from "vitest";
-import { baseDiscoveryQuestions, canonicalDiscoveryQuestions, getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { baseDiscoveryQuestions, canonicalDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 import { getHiddenAnswerValues } from "./discoveryAnswerUtils";
 import { BASIC_MODE_REQUIRED_IDS, ESCALATION_TRIGGERS, SMART_DEFAULTS } from "./discoveryProgressiveDisclosure";
 import { getQuickStartDisagreements, quickStartConfigs } from "./discoveryQuickStart";
@@ -275,7 +276,7 @@ describe("discovery default tables stay aligned with the canonical questions", (
     const problems: string[] = [];
     for (const [roomType, config] of Object.entries(quickStartConfigs)) {
       const seeded = { opportunity: config.suggestedApplication, ...config.defaults } as DiscoveryAnswers;
-      const visible = getVisibleDiscoveryQuestions(config.suggestedApplication, seeded);
+      const visible = resolveDiscovery(seeded, { application: config.suggestedApplication }).questions;
       for (const step of visible) {
         const hidden = getHiddenAnswerValues(
           step.id,
@@ -297,7 +298,7 @@ describe("discovery default tables stay aligned with the canonical questions", (
     // silent-conflict class the UI warning exists for.
     const lectureHallDefaults = quickStartConfigs["lecture-hall"].defaults;
     const changedAnswers = { opportunity: "classroom", displays: "one-display" } as DiscoveryAnswers;
-    const displayBehaviourStep = getVisibleDiscoveryQuestions("classroom", changedAnswers).find(
+    const displayBehaviourStep = resolveDiscovery(changedAnswers, { application: "classroom" }).questions.find(
       (step) => step.id === "display-behaviour",
     )!;
     const hidden = getHiddenAnswerValues(

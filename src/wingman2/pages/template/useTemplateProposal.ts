@@ -17,6 +17,8 @@ import { templateDocumentDetail } from "../../lib/solutionTemplates";
 import type { RoomTemplate, TemplateBomRow } from "../../lib/roomTemplates";
 import type { CustomRoomTemplate } from "../../lib/customRoomTemplates";
 import { recordWallInstallDetail } from "../../features/projects";
+import { syncTemplateRouteReview, TEMPLATE_ROUTE_REVIEW_EVENT, templateRouteReviewStorageKey } from "../../lib/templateRouteReview";
+import { roomRouteReviewFor } from "../../lib/roomRouteReview";
 
 /**
  * The Proposal tab's unpriced design and wall plumbing.
@@ -91,9 +93,28 @@ export function useTemplateProposal({
   const wallRequirements = useMemo(() => wallTransportRequirements(wallRequirementsFromSummary(savedWall)), [savedWall]);
   const installation = useMemo(() => buildInstallationSchedule(wallRequirements), [wallRequirements]);
   const customRoom = template as CustomRoomTemplate | undefined;
+  const routeReview = template ? roomRouteReviewFor(customRoom?.sourceTemplateId || template.id, customRoom?.discoveryAnswers) : undefined;
+  const [routeReviewRevision, setRouteReviewRevision] = useState(0);
+  useEffect(() => {
+    if (!templateId || !routeReview) return undefined;
+    const refresh = (event: Event) => {
+      const detail = "detail" in event ? (event as CustomEvent<{ templateId?: string }>).detail : undefined;
+      if (detail?.templateId && detail.templateId !== templateId) return;
+      if (event.type === "storage" && (event as StorageEvent).key !== templateRouteReviewStorageKey(templateId)) return;
+      setRouteReviewRevision((value) => value + 1);
+    };
+    window.addEventListener(TEMPLATE_ROUTE_REVIEW_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    void syncTemplateRouteReview(templateId);
+    return () => {
+      window.removeEventListener(TEMPLATE_ROUTE_REVIEW_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [templateId, routeReview]);
   const routeReviewTopology = useMemo(
     () => template ? templateRouteReviewTopology(template, selectedRows) : undefined,
-    [template, selectedRows],
+    // routeReviewRevision re-reads the cached review after server hydration.
+    [template, selectedRows, routeReviewRevision],
   );
   const exportValidation = useMemo(
     () => validateProposalExport({

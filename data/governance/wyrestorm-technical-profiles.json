@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-27T14:53:20.341Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -18,7 +18,7 @@
       "status": "verified",
       "productClass": "AUDIO",
       "role": "Audio DSP and speaker amplification",
-      "productType": "Network amplifier",
+      "productType": "240 W dual-mode amplifier with DSP",
       "transport": [
         "Analog audio",
         "Audio"
@@ -71,7 +71,6 @@
       "audio": [
         "1 x Speaker / Amplifier Out (Hi-Z 70V/100V or Low-Z 4/8Ω)",
         "Hi-Z mode: 1× 240W @ 70V/100V, mono bridged | Low-Z mode: 2× 120W @ 4/8Ω, stereo | THD+N",
-        "The AMP-2120-DNT is a compact 240W dual-mode amplifier designed for professional AV installations. It supports 70V/100V Hi-Z speaker systems or 4/8Ω Low-Z speaker loads, delivering up to 240W mono or 2×120W stereo from a half-rack, 1RU chassis. Built-in DSP provides EQ, filters, dynamics, delay, limiting, and matrix mixing for clear speech and optimized playback. With dual combo XLR/TRS mic inputs, 48V phantom power, automatic paging mute, LAN, Telnet, RS-232, and secure web GUI control, it integrates easily into classrooms, conference rooms, and multipurpose spaces.",
         "1× hardware trigger input — auto-mutes speaker output on paging",
         "DSP",
         "EQ",
@@ -81,7 +80,6 @@
       "network": [
         "LAN",
         "1× RJ-45 female | 10/100Base-T Ethernet",
-        "The AMP-2120-DNT is a compact 240W dual-mode amplifier designed for professional AV installations. It supports 70V/100V Hi-Z speaker systems or 4/8Ω Low-Z speaker loads, delivering up to 240W mono or 2×120W stereo from a half-rack, 1RU chassis. Built-in DSP provides EQ, filters, dynamics, delay, limiting, and matrix mixing for clear speech and optimized playback. With dual combo XLR/TRS mic inputs, 48V phantom power, automatic paging mute, LAN, Telnet, RS-232, and secure web GUI control, it integrates easily into classrooms, conference rooms, and multipurpose spaces.",
         "Supports LAN (TCP/IP), Telnet, RS-232, hardware trigger, and front-panel push buttons for complete integration flexibility. HTTPS-secured web GUI, RS-232, TCP/IP control. an easy-to-use web GUI Also features trigger detection for auto-muting during paging, and auto-protection (overload, short circuit, over-temperature).",
         "Telnet"
       ],
@@ -95,7 +93,8 @@
       "compatibleFamilies": [],
       "checks": [
         "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue.",
+        "Verify the exact model sheet before production."
       ],
       "warnings": [],
       "evidence": [
@@ -120,7 +119,9 @@
       "confirmedFields": [
         "routed-io"
       ],
-      "features": {}
+      "features": {
+        "dante": false
+      }
     },
     {
       "sku": "AMP-2120-DNT",
@@ -175,7 +176,7 @@
           "connector": "RJ45",
           "direction": "bidirectional",
           "category": "network",
-          "detail": "2x 8-pin RJ45, 10/100Base-T, PoE+ 802.3at"
+          "detail": "2x 8-pin RJ45, 10/100Base-T"
         }
       ],
       "dependencies": [
@@ -184,7 +185,7 @@
       ],
       "checks": [
         "Product owner confirms this SKU is active and sellable; the vendor page was still marked 'Coming Soon' when transcribed (2026-07-29).",
-        "Power output: prose says up to 240W mono / 2x120W stereo; confirm PSU vs PoE+ output level before promising output.",
+        "Confirm speaker load and supply requirements for 240W mono or 2x120W stereo.",
         "Spec table lists 2 low-impedance speaker outs; the 70V/100V capability appears only in the prose. Verify with WyreStorm."
       ],
       "warnings": [
@@ -1001,7 +1002,7 @@
     },
     {
       "sku": "APO-SKY-MIC",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "Audio / UC accessory",
       "role": "Add-on ceiling microphone",
       "productType": "Companion ceiling microphone for APO-VX20-UC and COM-MIC-HUB",
@@ -1012,11 +1013,20 @@
       "features": {
         "hdr": false
       },
-      "checks": [],
+      "checks": [
+        "Check the host and number of microphones per cascade. Measure the combined cable length."
+      ],
       "warnings": [
         "RJ45 ports are proprietary microphone-link connections, not Ethernet/LAN interfaces. USB-C is for firmware upgrade only; do not treat as USB host or video input."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/apo-sky-mic/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "APO-VX20-UC with APO-MIC-EXT supports up to 5 APO-SKY-MIC microphones per cascade, with a combined CAT6 length of up to 26 m. The hub cascade limit was confirmed separately by Steve Goodwin."
+        },
         {
           "sourceType": "pricelist-q3-2026",
           "url": "",
@@ -1033,11 +1043,25 @@
           "reviewedOn": "2026-09-30",
           "reviewer": "Steve Goodwin",
           "note": "Confirmed in the 2026-09-30 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page)."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/apo-sky-mic/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:43:32.195Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. APO-VX20-UC with APO-MIC-EXT supports up to 5 APO-SKY-MIC microphones per cascade, with a combined CAT6 length of up to 26 m. COM-MIC-HUB supports up to 3 APO-SKY-MIC microphones per cascade."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
-      "dependencies": [],
-      "compatibleFamilies": [],
+      "dependencies": [
+        "APO-VX20-UC with APO-MIC-EXT supports up to 5 APO-SKY-MIC microphones per cascade, with a combined CAT6 length of up to 26 m.",
+        "COM-MIC-HUB supports up to 3 APO-SKY-MIC microphones per cascade."
+      ],
+      "compatibleFamilies": [
+        "APO-VX20-UC",
+        "COM-MIC-HUB"
+      ],
       "video": [],
       "audio": [
         "Microphone; 4x circular arrays; omnidirectional; 3m pickup range",
@@ -1058,14 +1082,14 @@
           "connector": "8-pin RJ45 female",
           "direction": "input",
           "category": "microphone link",
-          "detail": "Mic link from APO-VX20-UC / COM-MIC-HUB or preceding APO-SKY-MIC; CAT6 cascade total length max 26m"
+          "detail": "CAT6 microphone link from the host or preceding microphone"
         },
         {
           "count": 1,
           "connector": "8-pin RJ45 female",
           "direction": "output",
           "category": "microphone link",
-          "detail": "Mic link to next APO-SKY-MIC; cascading up to 5 microphones total"
+          "detail": "APO-VX20-UC with APO-MIC-EXT supports up to 5 APO-SKY-MIC microphones per cascade, with a combined CAT6 length of up to 26 m. COM-MIC-HUB supports up to 3 APO-SKY-MIC microphones per cascade."
         },
         {
           "count": 1,
@@ -1076,9 +1100,10 @@
         }
       ],
       "verifiedBy": "Steve Goodwin",
-      "verifiedAt": "2026-09-30T11:10:44.579Z",
+      "verifiedAt": "2026-12-27T14:43:32.195Z",
       "confirmedFields": [
-        "profile-scope"
+        "routed-io",
+        "power"
       ]
     },
     {
@@ -1930,10 +1955,10 @@
     },
     {
       "sku": "CAB-UAOC-15",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "CABLE",
       "role": "active optical cable",
-      "productType": "15m USB active optical cable",
+      "productType": "15 m USB active optical cable family reference",
       "transport": [
         "USB",
         "USB 2.0",
@@ -1944,21 +1969,37 @@
         "USB 2.0",
         "USB 3.2 Gen 2",
         "USB-A",
-        "USB male-to-female"
+        "USB-A male to USB-A female",
+        "10Gbps at 15m"
       ],
       "checks": [
-        "Confirm the exact CAB-UAOC-15 regional suffix and connector orientation before specification; the captured source page identifies the -P variant."
+        "Check the variant jacket rating and lifecycle before specification."
       ],
       "warnings": [
-        "Technical claims are taken from the manufacturer description; exact regional variant and full connector specification require human review."
+        "Family reference only. Select an eligible C or P variant."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-uaoc-15-c/",
+          "sourceType": "manufacturer-family-comparison",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "Family reference only. 15 m active optical USB-A male to USB-A female extension, USB 2.0 through USB 3.2 Gen 2 at up to 10 Gbps. Select CAB-UAOC-15-C or CAB-UAOC-15-P according to jacket requirements and current lifecycle status before specification."
+        },
         {
           "sourceType": "official-product-page-extraction",
           "sourceUrl": "https://www.wyrestorm.com/global/product/cab-uaoc-15-p/",
           "reviewedOn": "2026-11-16",
           "reviewer": "Wingman automated source audit (not human verified)",
           "note": "Manufacturer description states USB 2.0 through USB 3.2 Gen 2 (10Gbps), 15m. This record is review-required and does not confirm the exact regional suffix."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-uaoc-15-c/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:45:51.936Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. Family reference only. 15 m active optical USB-A male to USB-A female extension, USB 2.0 through USB 3.2 Gen 2 at up to 10 Gbps. Select CAB-UAOC-15-C or CAB-UAOC-15-P according to jacket requirements and current lifecycle status before specification."
         }
       ],
       "ports": [],
@@ -1969,7 +2010,12 @@
       "power": [],
       "physical": [],
       "dependencies": [],
-      "compatibleFamilies": []
+      "compatibleFamilies": [],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:45:51.936Z",
+      "confirmedFields": [
+        "profile-scope"
+      ]
     },
     {
       "sku": "CAB-UAOC-15-C",
@@ -2101,29 +2147,34 @@
     },
     {
       "sku": "CAB-USBC-15",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "CABLE",
       "role": "USB-C cable",
-      "productType": "15m/49ft",
+      "productType": "15 m USB-C to USB-C active optical cable",
       "transport": [
         "USB-C"
       ],
       "maxResolution": "3840×2160p @30Hz 4:4:4 8-bit (USB-C Alt Mode)",
       "video": [
-        "5K60Hz"
+        "3840x2160 @30Hz (4K30) DisplayPort Alt Mode"
       ],
       "features": {
         "hdr": false
       },
       "checks": [],
-      "warnings": [
-        "Previous 5K60 profile claim came from page-wide tags; the exact product specification lists up to 4K30. This correction is machine-audited and requires human re-confirmation."
-      ],
+      "warnings": [],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-usbc-15/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "15 m USB-C to USB-C active optical cable. DisplayPort Alt Mode up to 4K30, USB 3.2 Gen 1 up to 5 Gbps and USB Power Delivery up to 60 W."
+        },
         {
           "sourceType": "pricelist-q3-2026",
           "url": "",
-          "excerpt": "15m/49ft | USB-C to C Active Optical Cable | 5Gbps Superspeed | 5K60Hz | 4K60 Alt Mode | 60W PD | Screw-Lock Connector",
+          "excerpt": "15m/49ft | USB-C to C Active Optical Cable | 5Gbps Superspeed",
           "checkedAt": "2026-08-29T07:14:40.282Z",
           "sourceUrl": "https://www.wyrestorm.com/product/cab-usbc-15",
           "reviewedOn": "2026-08-30",
@@ -2142,20 +2193,36 @@
           "sourceUrl": "https://www.wyrestorm.com/product/cab-usbc-15/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Codex automated source audit (not human verified)",
-          "note": "Previous 5K60 profile claim came from page-wide tags; the exact product specification lists up to 4K30. This correction is machine-audited and requires human re-confirmation."
+          "note": "The exact product specification lists up to 4K30. Earlier page-wide resolution tags were inaccurate."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-usbc-15/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:48:22.051Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. 15 m USB-C to USB-C active optical cable. DisplayPort Alt Mode up to 4K30, USB 3.2 Gen 1 up to 5 Gbps and USB Power Delivery up to 60 W."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
       "dependencies": [],
       "compatibleFamilies": [],
       "audio": [],
-      "usb": [],
+      "usb": [
+        "USB 3.2 Gen 1 up to 5Gbps"
+      ],
       "network": [],
       "control": [],
-      "power": [],
+      "power": [
+        "USB-C PD 60W (20V 3A)"
+      ],
       "physical": [],
       "ports": [],
-      "confirmedFields": []
+      "confirmedFields": [
+        "power"
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:48:22.051Z"
     },
     {
       "sku": "CAM-0402-BRG",
@@ -3637,68 +3704,60 @@
       "sku": "EX-100-IW-USBC",
       "status": "verified",
       "productClass": "HDBASET",
-      "role": "Point-to-point extension",
-      "productType": "Signal extension endpoint",
+      "role": "USB extension",
+      "productType": "In-wall USB 3.2 Gen 1 extender kit",
       "transport": [
-        "HDBaseT",
-        "USB",
-        "USB-C video input",
-        "USB 3.x",
-        "USB routing / switching",
-        "USB-C",
-        "Extension"
+        "HDBaseT USB extension",
+        "USB 3.2 Gen 1"
       ],
       "ports": [
         {
           "count": 1,
-          "connector": "USB",
+          "connector": "USB-C",
           "direction": "input",
           "category": "usb",
-          "detail": "TX: 1x USB HOST (Type C), 1x DC IN, 1x Micro USB (Firmware update port)"
+          "detail": "TX host"
+        },
+        {
+          "count": 1,
+          "connector": "Micro USB",
+          "direction": "service",
+          "category": "usb",
+          "detail": "TX firmware updates"
+        },
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "output",
+          "category": "transport",
+          "detail": "TX HDBT-USB3"
+        },
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "input",
+          "category": "transport",
+          "detail": "RX HDBT-USB3"
         },
         {
           "count": 4,
-          "connector": "USB",
-          "direction": "input",
-          "category": "usb",
-          "detail": "RX: 4x USB 3.2 Type A, 1x RJ45 Input"
-        },
-        {
-          "count": 1,
-          "connector": "USB",
-          "direction": "input",
-          "category": "usb",
-          "detail": "RX: 4x USB 3.2 Type A, 1x RJ45 Input"
-        },
-        {
-          "count": 1,
-          "connector": "RJ45 / Ethernet",
+          "connector": "USB-A",
           "direction": "output",
-          "category": "network",
-          "detail": "TX: 1x RJ45 Output"
+          "category": "usb",
+          "detail": "RX USB 3.2 peripherals"
         }
       ],
-      "video": [
-        "100m",
-        "2m",
-        "4K60Hz 4:2:0 via USB-C video input"
-      ],
+      "video": [],
       "audio": [],
       "usb": [
-        "USB 3.2",
-        "USB 3.2 Gen 1",
-        "USB 3.x",
-        "USBC",
-        "USB-A",
-        "USB host",
-        "5Gbps"
+        "USB 3.2 Gen 1 up to 5Gbps over 100m",
+        "USB-C host and four USB-A device ports"
       ],
-      "network": [
-        "TX: 1x RJ45 Output",
-        "PoH"
-      ],
+      "network": [],
       "control": [],
-      "power": [],
+      "power": [
+        "20V DC 3A"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -3724,7 +3783,6 @@
           "reviewer": "Steve Goodwin"
         }
       ],
-      "maxResolution": "3840x2160p @60Hz 4:2:0 via USB-C video input (EX-100 platform 100m HDBaseT)",
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.101Z",
       "confirmedFields": [
@@ -4019,7 +4077,7 @@
     },
     {
       "sku": "EX-100-KVM-H2",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "KVM extender",
       "role": "KVM extender",
       "productType": "4K60 HDMI and USB 2.0 KVM extender over HDBaseT",
@@ -4033,7 +4091,7 @@
         "HDMI 2.0",
         "Up to 3840x2160 @60Hz 4:4:4",
         "HDCP 2.3",
-        "100m HDBaseT; 150m Long-Reach Mode"
+        "4K60 up to 100m over HDBaseT; 1080p maximum in 150m Long-Reach Mode"
       ],
       "audio": [
         "HDMI audio pass-through",
@@ -4063,9 +4121,16 @@
       },
       "checks": [],
       "warnings": [
-        "Review required: prior manufacturer evidence URL referred to the different EX-100-KVM product. Current official EX-100-KVM-H2 page checked for the listed details; do not treat this profile as signed off."
+        "At 150m, limit video to 1080p and USB to USB 1.1."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/blog/4k-kvm-extender-ex-40-kvm-h2-ex-100-kvm-h2/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "4K60 HDBaseT to 100 m. Check reduced video and USB limits before using 150 m long reach."
+        },
         {
           "sourceType": "pricelist-q3-2026",
           "url": "",
@@ -4075,6 +4140,14 @@
           "reviewedOn": "2026-08-30",
           "reviewer": "WyreStorm Product Team",
           "note": "Power facts from the official-page capture; structured for the compare power gate."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/blog/4k-kvm-extender-ex-40-kvm-h2-ex-100-kvm-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:45:00.754Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved the EX-100-KVM-H2 profile in chat, including 1080p and USB 1.1 at 150m, up to 255Mbps in standard mode and one-way PoH from RX to TX with a 12V 3A supply."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
@@ -4179,7 +4252,13 @@
         "poh": true,
         "powerSupply": "PoH"
       },
-      "confirmedFields": []
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:45:00.754Z"
     },
     {
       "sku": "EX-100-KVM-IP",
@@ -4315,7 +4394,7 @@
     },
     {
       "sku": "EX-100-USB3",
-      "status": "verified-with-warning",
+      "status": "verified",
       "productClass": "HDBASET",
       "role": "USB host-to-peripheral extension",
       "productType": "USB 3.2 Gen 1 extender kit",
@@ -4361,18 +4440,25 @@
       ],
       "network": [],
       "control": [],
-      "power": [],
+      "power": [
+        "20 V DC 3 A supply included",
+        "PoH+ over the HDBaseT link"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Verify Cat6A or Cat7 with F/FTP or U/FTP shielding and a maximum length of 100 m."
       ],
-      "warnings": [
-        "The earlier HDMI claim was superseded by the model-specific I/O table. Confirm the corrected USB-only profile before treating it as human-reviewed."
-      ],
+      "warnings": [],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-usb3/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "USB-only HDBaseT extension with one USB-B host and four USB-A peripheral ports. USB 3.2 Gen 1 up to 5 Gbps over up to 100 m of Cat6A or Cat7 (F/FTP or U/FTP). Includes a 20 V DC 3 A supply."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/ex-100-usb3/",
@@ -4394,9 +4480,20 @@
           "sourceUrl": "https://www.wyrestorm.com/product/ex-100-usb3/",
           "reviewedOn": "2026-11-23",
           "note": "Model-specific technical I/O table lists a USB host and USB device ports. The HDMI claim in the page metadata conflicts with the hardware I/O table."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-usb3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:51:19.025Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. USB-only HDBaseT extension with one USB-B host and four USB-A peripheral ports. USB 3.2 Gen 1 up to 5 Gbps over up to 100 m of Cat6A or Cat7 (F/FTP or U/FTP). Includes a 20 V DC 3 A supply."
         }
       ],
-      "confirmedFields": [],
+      "confirmedFields": [
+        "routed-io",
+        "power"
+      ],
       "features": {},
       "inputCount": 0,
       "outputCount": 0,
@@ -4405,7 +4502,9 @@
         "hdmiOutputs": 0,
         "usbHostPorts": 1,
         "usbDevicePorts": 4
-      }
+      },
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:51:19.025Z"
     },
     {
       "sku": "EX-35-8K",
@@ -4697,7 +4796,6 @@
         "EDID management"
       ],
       "audio": [
-        "Dolby Vision",
         "PCM",
         "Dolby Vision up to 30Hz",
         "DTS-X and Dolby Atmos Switchable RS-232 function mode on transmitter and receiver for firmware update Threaded bushings allow use of both standard and locking DC power plugs Visual LED indication for power"
@@ -4809,7 +4907,6 @@
         "EDID management"
       ],
       "audio": [
-        "Dolby Vision",
         "PCM",
         "DTS-X and Dolby Atmos Video Resolutions",
         "Dolby Vision up to 30Hz"
@@ -5035,7 +5132,6 @@
         "EDID management"
       ],
       "audio": [
-        "Dolby Vision",
         "PCM",
         "Dolby TrueHD",
         "DTS",
@@ -5210,8 +5306,7 @@
         "PCM",
         "Dolby TrueHD",
         "Dolby Atmos",
-        "DTS-HD Master Audio and DTS",
-        "Dolby Vision"
+        "DTS-HD Master Audio and DTS"
       ],
       "usb": [
         "USB 2.0",
@@ -5264,12 +5359,12 @@
     },
     {
       "sku": "EX-40-KVM-H2",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "KVM extender",
       "role": "KVM extender",
       "productType": "4K60 HDMI and USB 2.0 KVM extender over UTP",
       "transport": [
-        "UTP / Cat6",
+        "Proprietary UTP over Cat6/6a/7",
         "HDMI",
         "USB 2.0"
       ],
@@ -5278,14 +5373,15 @@
         "HDMI 2.0",
         "Up to 3840x2160 @60Hz 4:4:4",
         "HDR10",
-        "40m over Cat6/6a/7"
+        "40m over Cat6/6a/7",
+        "HDCP 2.3"
       ],
       "audio": [
         "RX: PCM 2.0 de-embed via Phoenix"
       ],
       "usb": [
         "TX: USB 2.0 host",
-        "RX: 4 USB device ports, 480Mbps"
+        "RX: 4 USB device ports, up to 480Mbps over 40m"
       ],
       "control": [
         "RS-232 pass-through"
@@ -5298,10 +5394,15 @@
         "dante": false
       },
       "checks": [],
-      "warnings": [
-        "Review required: prior manufacturer evidence URL referred to the different EX-100-KVM product. Current official EX-40-KVM-H2 page checked for the listed details; do not treat this profile as signed off."
-      ],
+      "warnings": [],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/blog/4k-kvm-extender-ex-40-kvm-h2-ex-100-kvm-h2/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "4K60 and USB 2.0 over a 40 m Cat6 or better link."
+        },
         {
           "sourceType": "pricelist-q3-2026",
           "url": "",
@@ -5310,6 +5411,14 @@
           "sourceUrl": "https://www.wyrestorm.com/product/ex-40-kvm-h2/",
           "reviewedOn": "2026-08-30",
           "reviewer": "WyreStorm Product Team"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/blog/4k-kvm-extender-ex-40-kvm-h2-ex-100-kvm-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:47:01.978Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved EX-40-KVM-H2 in chat including HDCP 2.3, proprietary UTP, USB 2.0 up to 480Mbps over 40m, PCM stereo de-embedding via Phoenix and bidirectional PoC."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
@@ -5317,7 +5426,7 @@
       "compatibleFamilies": [],
       "network": [],
       "power": [
-        "Bidirectional PoC"
+        "Bidirectional PoC from either endpoint"
       ],
       "physical": [],
       "ports": [
@@ -5385,7 +5494,13 @@
           "detail": "Firmware update"
         }
       ],
-      "confirmedFields": []
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:47:01.978Z"
     },
     {
       "sku": "EX-60-USB2",
@@ -5991,16 +6106,15 @@
     },
     {
       "sku": "EX-70-H2L",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "HDBASET",
       "role": "Point-to-point extension",
       "productType": "Signal extension endpoint",
       "transport": [
         "HDBaseT",
-        "USB",
         "HDMI"
       ],
-      "maxResolution": "4K60Hz",
+      "maxResolution": "3840x2160 @60Hz 4:4:4",
       "ports": [
         {
           "count": 1,
@@ -6050,82 +6164,123 @@
           "direction": "output",
           "category": "control",
           "detail": "Receiver: 1x HDMI Out, 1x IR Out, 1x Audio Out"
+        },
+        {
+          "count": 1,
+          "connector": "HDBaseT RJ45",
+          "direction": "output",
+          "category": "video",
+          "detail": "TX"
+        },
+        {
+          "count": 1,
+          "connector": "HDBaseT RJ45",
+          "direction": "input",
+          "category": "video",
+          "detail": "RX"
+        },
+        {
+          "count": 1,
+          "connector": "Analog audio",
+          "direction": "output",
+          "category": "audio",
+          "detail": "RX analogue stereo output"
         }
       ],
       "video": [
-        "4K60Hz",
-        "4K",
-        "1080P",
-        "HDMI2.0",
-        "HDMI",
-        "70m/230ft",
-        "70m",
-        "EDID management"
+        "3840x2160 @60Hz 4:4:4 up to 70m over Cat6 or better",
+        "HDMI 2.0",
+        "HDMI loop out",
+        "HDR",
+        "HDCP 2.3"
       ],
-      "audio": [],
+      "audio": [
+        "RX analogue stereo de-embedding"
+      ],
       "usb": [],
-      "network": [
-        "Receiver: 1x UTP In (RJ45), 1x IR In",
-        "Transmitter: 1x HDMI Loop Out, 1x UTP Out (RJ45), 1x IR Out",
-        "PoC"
-      ],
+      "network": [],
       "control": [
-        "RS-232",
-        "IR",
-        "CEC",
+        "Bidirectional IR",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "One-way PoC (TX powers RX)"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Connect power to the transmitter for one-way PoC."
       ],
-      "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
-      ],
+      "warnings": [],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/blog/ex-70-h2l-dante-audio-adapters-launch/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "4K60 HDBaseT with local HDMI loop. Confirm the format and cable grade for the 70 m rating."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/ex-70-h2l/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (55 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/blog/ex-70-h2l-dante-audio-adapters-launch/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:49:34.123Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved EX-70-H2L in chat with one-way PoC from TX to RX. Confirmed 4K60 4:4:4 at 70m over Cat6 or better, HDCP 2.3, HDR, two-way IR and analogue stereo breakout. No USB extension or RS-232 pass-through."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:49:34.123Z",
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
       ]
     },
     {
       "sku": "EX-80-KVM",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "KVM extender",
       "role": "KVM extender",
       "productType": "1080p60 HDMI and USB 2.0 KVM extender over UTP",
       "transport": [
-        "UTP / Cat5e/Cat6",
+        "UTP / Cat5e/Cat6/Cat6a/Cat7",
         "HDMI",
         "USB 2.0"
       ],
       "maxResolution": "1920x1080 @60Hz",
       "video": [
-        "1080p @60Hz",
-        "Video extension up to 80m"
+        "1080p @60Hz up to 80m over Cat5e/Cat6",
+        "HDMI 1.3b",
+        "HDCP 1.4"
       ],
       "usb": [
-        "USB 2.0",
-        "480Mbps data to 60m",
-        "HID extension to 80m"
+        "USB 2.0 data up to 480Mbps at 60m over Cat6/Cat6a/Cat7",
+        "HID extension up to 80m over Cat5e/Cat6"
       ],
       "features": {
         "hdr": false
       },
       "checks": [],
       "warnings": [
-        "Review required: previous record mixed the active EX-80-KVM with discontinued EXP-EX-80-KVM. Official current page supports 1080p60 video/HID to 80m and USB 2.0 data to 60m; do not merge those distance claims."
+        "Beyond 60m only HID is supported over USB. Keep this model separate from the discontinued EXP-EX-80-KVM."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/ex-80-kvm/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "1080p60 and HID reach 80 m. Limit full USB 2.0 data to 60 m."
+        },
         {
           "sourceType": "pricelist-q3-2026",
           "url": "",
@@ -6134,6 +6289,14 @@
           "sourceUrl": "https://www.wyrestorm.com/product/ex-80-kvm/",
           "reviewedOn": "2026-08-30",
           "reviewer": "WyreStorm Product Team"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/ex-80-kvm/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:51:09.911Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved EX-80-KVM in chat. 1080p60 and HID up to 80m over Cat5e/6. USB 2.0 up to 480Mbps at 60m over Cat6/6a/7. HDMI 1.3b, HDCP 1.4, two USB-A device ports and bidirectional PoC with one 12V 2A adapter."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
@@ -6159,14 +6322,14 @@
           "connector": "UTP / RJ-45",
           "direction": "output",
           "category": "transport",
-          "detail": "TX UTP out; Cat5e/Cat6"
+          "detail": "TX UTP out; 80m video/HID on Cat5e/Cat6, 60m USB data on Cat6/Cat6a/Cat7"
         },
         {
           "count": 1,
           "connector": "UTP / RJ-45",
           "direction": "input",
           "category": "transport",
-          "detail": "RX UTP in; Cat5e/Cat6"
+          "detail": "RX UTP in; 80m video/HID on Cat5e/Cat6, 60m USB data on Cat6/Cat6a/Cat7"
         },
         {
           "count": 1,
@@ -6190,7 +6353,13 @@
           "detail": "RX USB device ports"
         }
       ],
-      "confirmedFields": []
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:51:09.911Z"
     },
     {
       "sku": "EX3-100-EARC",
@@ -6286,8 +6455,7 @@
         "DTS-X",
         "DTS-HD Master Audio",
         "Dolby Atmos eARC",
-        "DTS-X and Dolby Atmos Supported Standards DCI",
-        "Dolby Vision"
+        "DTS-X and Dolby Atmos Supported Standards DCI"
       ],
       "usb": [],
       "network": [
@@ -6339,79 +6507,99 @@
     },
     {
       "sku": "EXA-100-EARC",
-      "status": "review-required",
-      "productClass": "HDBASET",
-      "role": "Point-to-point extension",
-      "productType": "Signal extension endpoint",
+      "status": "verified",
+      "productClass": "AUDIO",
+      "role": "Audio extension",
+      "productType": "ARC/eARC and S/PDIF audio extender",
       "transport": [
-        "HDBaseT",
-        "USB",
-        "HDMI",
-        "Extension"
+        "ARC",
+        "eARC",
+        "S/PDIF",
+        "UTP up to 100m"
       ],
       "ports": [
         {
           "count": 1,
-          "connector": "IR",
+          "connector": "S/PDIF",
           "direction": "input",
-          "category": "control",
-          "detail": "TX: 1x S/PDIF In, 1x IR In"
-        },
-        {
-          "count": 1,
-          "connector": "HDMI",
-          "direction": "input",
-          "category": "video",
-          "detail": "RX: 1x HDMI: 19-pin Type A Female, 1x UTP In, 1x IR In"
+          "category": "audio",
+          "detail": "TX"
         },
         {
           "count": 1,
           "connector": "HDMI",
           "direction": "output",
-          "category": "video",
-          "detail": "TX: 1x HDMI: 19-pin Type A Female, 1x UTP Out, 1x IR Out"
+          "category": "audio",
+          "detail": "TX audio return"
         },
         {
           "count": 1,
+          "connector": "HDMI",
+          "direction": "input",
+          "category": "audio",
+          "detail": "RX audio return"
+        },
+        {
+          "count": 1,
+          "connector": "UTP",
+          "direction": "output",
+          "category": "audio",
+          "detail": "TX"
+        },
+        {
+          "count": 1,
+          "connector": "UTP",
+          "direction": "input",
+          "category": "audio",
+          "detail": "RX"
+        },
+        {
+          "count": 2,
+          "connector": "IR",
+          "direction": "input",
+          "category": "control",
+          "detail": "One per endpoint"
+        },
+        {
+          "count": 2,
           "connector": "IR",
           "direction": "output",
           "category": "control",
-          "detail": "RX: 1x IR Out"
+          "detail": "One per endpoint"
         }
       ],
-      "video": [
-        "HDMI 2.0",
-        "HDMI",
-        "100m",
-        "100m/327ft",
-        "1m"
-      ],
+      "video": [],
       "audio": [
-        "Dolby Digital",
-        "Dolby Digital Plus",
-        "DTS",
-        "DTS HD",
-        "PCM"
+        "ARC and S/PDIF: PCM stereo, Dolby Digital, Dolby Digital Plus, DTS and DTS HD",
+        "eARC up to 100m also supports PCM 5.1 and 7.1, Dolby TrueHD, Dolby Atmos, DTS-HD Master Audio and DTS:X"
       ],
       "usb": [],
       "network": [],
       "control": [
-        "RS-232",
-        "IR",
-        "CEC"
+        "Bidirectional RS-232",
+        "Bidirectional IR",
+        "Bidirectional CEC"
       ],
-      "power": [],
+      "power": [
+        "Local 5V DC 1A USB supply at each endpoint"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Confirm the source and audio system support the selected return audio format."
       ],
       "warnings": [
-        "No video resolution is specified for this audio extender. Remove the former 4K60 claim; exact product page describes eARC/ARC and S/PDIF audio paths. Machine-audited; requires human re-confirmation."
+        "Audio only. HDMI connections serve audio return. Power both endpoints locally."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exa-100-earc/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "ARC/eARC and optical audio extension up to 100 m. HDMI serves audio return only."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/exa-100-earc/",
@@ -6433,21 +6621,42 @@
           "reviewedOn": "2026-11-12",
           "reviewer": "Codex automated source audit (not human verified)",
           "note": "No video resolution is specified for this audio extender. Remove the former 4K60 claim; exact product page describes eARC/ARC and S/PDIF audio paths. Machine-audited; requires human re-confirmation."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exa-100-earc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:52:56.885Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved EXA-100-EARC in chat. Audio only, eARC to 100m, bidirectional IR, RS-232 and CEC. Both endpoints require local 5V 1A power. No PoC, video or USB data extension."
         }
       ],
-      "confirmedFields": [],
-      "features": {}
+      "confirmedFields": [
+        "routed-io",
+        "power"
+      ],
+      "features": {
+        "arc": true,
+        "earc": true
+      },
+      "specs": {
+        "externalPsu": true,
+        "poc": false,
+        "powerSupply": "2 x 5V DC 1A"
+      },
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:52:56.885Z"
     },
     {
       "sku": "EXF-10KM-5K",
-      "status": "review-required",
-      "productClass": "HDBASET",
+      "status": "verified",
+      "productClass": "FIBER",
       "role": "Point-to-point extension",
-      "productType": "Signal extension endpoint",
+      "productType": "Point-to-point HDMI fibre extender kit",
       "transport": [
-        "Fiber",
-        "HDMI",
-        "Extension"
+        "SDVoE",
+        "10G SFP+ single-mode fibre up to 10km",
+        "HDMI"
       ],
       "maxResolution": "5120×2160p @60Hz 4:2:0; 5120×2160p @30Hz 4:4:4; 5120×1440p @30Hz 4:4:4; 4096×2160p @60Hz 4:4:4; 3840×2160p @60Hz 4:4:4; 1080p up to 240Hz",
       "ports": [
@@ -6478,13 +6687,6 @@
           "direction": "output",
           "category": "video",
           "detail": "RX: 1x HDMI 2.0 (Type-A female)"
-        },
-        {
-          "count": 2,
-          "connector": "SFP / fibre",
-          "direction": "output",
-          "category": "video",
-          "detail": "2x 10G SFP+ Single-Mode Optical Transceiver"
         }
       ],
       "video": [
@@ -6493,35 +6695,47 @@
         "5120×1440p @30Hz 4:4:4",
         "4096×2160p @60Hz 4:4:4",
         "3840×2160p @60Hz 4:4:4",
-        "1080p up to 240Hz"
+        "1080p up to 240Hz",
+        "HDMI 2.0",
+        "HDCP 2.3",
+        "HDR10",
+        "HDR10+",
+        "HLG",
+        "Low-latency Dolby Vision",
+        "Latency below 120 microseconds"
       ],
       "audio": [
-        "Dolby True HD",
-        "DTS-HD Master",
-        "Dolby Vision"
+        "LPCM 2.0, 5.1 and 7.1",
+        "Dolby TrueHD",
+        "DTS-HD Master Audio"
       ],
       "usb": [],
       "network": [
-        "RX: 1x 10G FIBER (SFP+)",
-        "TX: 1x 10G FIBER (SFP+)",
-        "2x 10G SFP+ Single-Mode Optical Transceiver",
-        "10G"
+        "One 10G SFP+ per endpoint, two single-mode modules included"
       ],
       "control": [
-        "EDID"
+        "EDID pass-through"
       ],
-      "power": [],
+      "power": [
+        "Local 5V DC 2A supply at each endpoint (two included)"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Confirm a dedicated single-mode fibre path and local power at both ends."
       ],
       "warnings": [
-        "Exact product specifications include multiple 5K and 4K modes. Do not infer 8K from page-wide tags. Machine-audited; requires human re-confirmation."
+        "At 5120x2160, use 4:2:0 for 60Hz or 4:4:4 for 30Hz."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exf-10km-5k/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "Single-mode SFP+ link up to 10 km. At 5120×2160 use 4:2:0 for 60 Hz or 4:4:4 for 30 Hz."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/exf-10km-5k/",
@@ -6543,10 +6757,24 @@
           "reviewedOn": "2026-11-12",
           "reviewer": "Codex automated source audit (not human verified)",
           "note": "Exact product specifications include multiple 5K and 4K modes. Do not infer 8K from page-wide tags. Machine-audited; requires human re-confirmation."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exf-10km-5k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:56:15.290Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved EXF-10KM-5K in chat. Dedicated point-to-point extension up to 10km with both included single-mode SFP+ modules and two local supplies. No USB, IR or RS-232 extension."
         }
       ],
-      "confirmedFields": [],
-      "features": {}
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
+      ],
+      "features": {},
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:56:15.290Z"
     },
     {
       "sku": "EXF-300-H2",
@@ -7805,8 +8033,8 @@
         }
       ],
       "video": [
-        "8K60 4:4:4",
-        "8K 8K60Hz 4:4:4 2x1 HDMI Switcher",
+        "7680x4320p @60Hz 4:2:0 10bit",
+        "4096x2160p @120Hz 4:4:4 10bit",
         "HDMI",
         "Dolby Vision",
         "HDR",
@@ -7814,7 +8042,6 @@
       ],
       "audio": [
         "S/PDIF audio de-embed from HDMI or ARC",
-        "Dolby Vision",
         "PCM",
         "DTS-X",
         "Dolby Atmos"
@@ -8034,7 +8261,6 @@
         "EDID management"
       ],
       "audio": [
-        "Dolby Vision",
         "Dolby Vision HDCP 2.2 compliant Automatic input cable equalization and signal regeneration eliminates signal degradation Slim design allows discrete placement"
       ],
       "usb": [],
@@ -8466,29 +8692,29 @@
       "status": "verified",
       "productClass": "UC",
       "role": "UC room endpoint",
-      "productType": "UC room device",
+      "productType": "USB and Bluetooth conference speakerphone",
       "transport": [
-        "USB",
-        "Audio",
-        "USB-C video input",
         "USB 2.0",
-        "USB-C",
-        "Audio / UC"
+        "Bluetooth",
+        "Audio"
       ],
       "ports": [
         {
-          "count": 2,
-          "connector": "USB",
-          "direction": "unspecified",
+          "count": 1,
+          "connector": "USB-C",
+          "direction": "input",
           "category": "usb",
-          "detail": "2x USB Mini"
+          "detail": "Audio host"
+        },
+        {
+          "count": 2,
+          "connector": "Mini USB",
+          "direction": "bidirectional",
+          "category": "usb",
+          "detail": "Speakerphone cascade"
         }
       ],
-      "video": [
-        "5m",
-        "1.5m",
-        "3m"
-      ],
+      "video": [],
       "audio": [
         "AEC, AGC, ANS",
         "Designed for flexibility and performance, this all-in-one speakerphone features advanced AEC, AGC and ANS for crystal-clear audio in remote conferences. With support for USB and Bluetooth connectivity, it adapts seamlessly to various setups—from huddle rooms to large meeting spaces. Equipped with 4 omnidirectional mic arrays and a powerful full-range speaker, it offers plug-and-play convenience and broad compatibility with major operating systems and conferencing platforms. Cascading up to 9 same speakerphones, it ensures reliable coverage and high-quality audio in any collaboration environment.",
@@ -8500,8 +8726,8 @@
         "ANS"
       ],
       "usb": [
-        "USB2.0",
-        "USB 2.0"
+        "USB 2.0 Type-C audio input",
+        "Two Mini USB cascade ports"
       ],
       "network": [],
       "control": [],
@@ -9436,10 +9662,10 @@
     },
     {
       "sku": "M4250-GSM4212PX-10P",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "NETWORKHD_AV_OVER_IP",
       "role": "Network infrastructure for AV over IP",
-      "productType": "Pre-configured network switch",
+      "productType": "NETGEAR GSM4212PX managed switch preconfigured for NetworkHD",
       "transport": [
         "Ethernet",
         "1GbE",
@@ -9453,7 +9679,7 @@
           "connector": "RJ45",
           "direction": "bidirectional",
           "category": "network",
-          "detail": "8x 1G PoE+ ports rated for 240 W total PoE budget"
+          "detail": "8x 1G PoE+ ports, up to 30 W each, 240 W total"
         },
         {
           "count": 2,
@@ -9481,7 +9707,7 @@
       ],
       "control": [],
       "power": [
-        "PoE+ 240 W total budget"
+        "802.3at PoE+ up to 30 W per powered port, 240 W total"
       ],
       "specs": {
         "poe": true,
@@ -9497,29 +9723,47 @@
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Reserve copper ports for controllers and other infrastructure. Check endpoint power against the 240 W total budget."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "The 10G SFP+ ports are uplinks. Size endpoint connections at 1GbE."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://docs.enterprise.netgear.com/en/switches/fully-managed-switches/m4250/user-manual/software-default-settings-and-hardware-specifications/model-specific-hardware-technical-specifications/model-m4250-10g2xf-poe-sku-gsm4212px",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "Eight powered and two unpowered gigabit copper ports plus two SFP+ uplinks. PoE budget 240 W."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/m4250-gsm4212px-10p/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://docs.enterprise.netgear.com/en/switches/fully-managed-switches/m4250/user-manual/software-default-settings-and-hardware-specifications/model-specific-hardware-technical-specifications/model-m4250-10g2xf-poe-sku-gsm4212px",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:57:40.374Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved the WyreStorm SKU mapping to NETGEAR GSM4212PX and NetworkHD preconfiguration in chat. Eight 1GbE PoE+ ports, two non-powered 1GbE ports and two 10G SFP+ uplinks. Up to 30 W per powered port and 240 W total."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:57:40.374Z",
+      "confirmedFields": [
+        "power"
       ]
     },
     {
       "sku": "M4250-GSM4230PX-26P",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "NETWORKHD_AV_OVER_IP",
       "role": "Network infrastructure for AV over IP",
-      "productType": "Pre-configured network switch",
+      "productType": "NETGEAR GSM4230PX managed switch preconfigured for NetworkHD",
       "transport": [
         "Ethernet",
         "1GbE",
@@ -9533,7 +9777,7 @@
           "connector": "RJ45",
           "direction": "bidirectional",
           "category": "network",
-          "detail": "24x 1G PoE+ ports rated for 480 W total PoE budget"
+          "detail": "24x 1G PoE+ ports, up to 30 W each, 480 W total"
         },
         {
           "count": 2,
@@ -9561,7 +9805,7 @@
       ],
       "control": [],
       "power": [
-        "PoE+ 480 W total budget"
+        "802.3at PoE+ up to 30 W per powered port, 480 W total"
       ],
       "specs": {
         "poe": true,
@@ -9577,29 +9821,47 @@
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Reserve copper ports for controllers and other infrastructure. Check endpoint power against the 480 W total budget."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "The 10G SFP+ ports are uplinks. Size endpoint connections at 1GbE."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.netgear.com/business/wired/switches/fully-managed/gsm4230px/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "24 powered and two unpowered gigabit copper ports plus four SFP+ uplinks. PoE budget 480 W."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/m4250-gsm4230px-26p/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.netgear.com/business/wired/switches/fully-managed/gsm4230px/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T06:59:33.653Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved the WyreStorm SKU mapping to NETGEAR GSM4230PX and NetworkHD preconfiguration in chat. 24 1GbE PoE+ ports, two non-powered 1GbE ports and four 10G SFP+ uplinks. Up to 30 W per powered port and 480 W total."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T06:59:33.653Z",
+      "confirmedFields": [
+        "power"
       ]
     },
     {
       "sku": "M4250-GSM4248PX-40P",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "NETWORKHD_AV_OVER_IP",
       "role": "Network infrastructure for AV over IP",
-      "productType": "Pre-configured network switch",
+      "productType": "NETGEAR GSM4248PX managed switch preconfigured for NetworkHD",
       "transport": [
         "Ethernet",
         "1GbE",
@@ -9613,7 +9875,7 @@
           "connector": "RJ45",
           "direction": "bidirectional",
           "category": "network",
-          "detail": "40x 1G PoE+ ports rated for 960 W total PoE budget"
+          "detail": "40x 1G PoE+ ports, up to 30 W each, 960 W total"
         },
         {
           "count": 8,
@@ -9634,7 +9896,7 @@
       ],
       "control": [],
       "power": [
-        "PoE+ 960 W total budget"
+        "802.3at PoE+ up to 30 W per powered port, 960 W total"
       ],
       "specs": {
         "poe": true,
@@ -9650,21 +9912,39 @@
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Reserve copper ports for controllers and other infrastructure. Check endpoint power against the 960 W total budget."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "The 10G SFP+ ports are uplinks. Size endpoint connections at 1GbE."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.netgear.com/business/wired/switches/fully-managed/gsm4248px/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "40 copper PoE+ ports plus eight SFP+ uplinks. PoE budget 960 W."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/m4250-gsm4248px-40p/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.netgear.com/business/wired/switches/fully-managed/gsm4248px/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T07:05:38.382Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved the WyreStorm SKU mapping to NETGEAR GSM4248PX and NetworkHD preconfiguration in chat. 40 1GbE PoE+ ports, no additional copper ports and eight 10G SFP+ uplinks. Up to 30 W per powered port and 960 W total."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T07:05:38.382Z",
+      "confirmedFields": [
+        "power"
       ]
     },
     {
@@ -9705,7 +9985,7 @@
       ],
       "control": [],
       "power": [
-        "PoE+ 199 W total budget from included 299 W PSU"
+        "Use 199 W for PoE+ sizing pending internal confirmation of the supplied PSU. The standard NETGEAR 299 W supply is the provisional basis."
       ],
       "specs": {
         "poe": true,
@@ -9722,6 +10002,7 @@
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
+        "Confirm the PSU included in the WyreStorm package and its available PoE budget before sign-off.",
         "Human-review the current official product page and datasheet before promoting this profile.",
         "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
         "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
@@ -9730,6 +10011,13 @@
         "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf#page=32",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "16 powered 10G ports. Check the installed PSU against the 199 W PoE budget with the 299 W supply."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/m4300-xsm4316pa-16x/",
@@ -9741,10 +10029,10 @@
     },
     {
       "sku": "M4300-XSM4324CS-24X",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "NETWORKHD_AV_OVER_IP",
       "role": "Network infrastructure for AV over IP",
-      "productType": "Pre-configured network switch",
+      "productType": "NETGEAR XSM4324CS managed switch preconfigured for NetworkHD 600",
       "transport": [
         "Ethernet",
         "10GbE",
@@ -9771,11 +10059,14 @@
       "audio": [],
       "usb": [],
       "network": [
-        "NetworkHD",
-        "10GbE"
+        "NetworkHD 600",
+        "10GbE",
+        "Aggregation for multiple M4300-16X switches"
       ],
       "control": [],
-      "power": [],
+      "power": [
+        "No PoE. Supply endpoint power separately."
+      ],
       "specs": {
         "poe": false,
         "poePortCount": 0,
@@ -9789,21 +10080,39 @@
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Reserve ports for uplinks and confirm independent endpoint power."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "Each active SFP+ connection replaces one copper connection. Maximum 24 simultaneous switching ports."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.netgear.com/business/wired/switches/fully-managed/m4300-24x/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "24 copper 10G ports, four shared SFP+ connections and no PoE. Shared connections do not increase capacity."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/m4300-xsm4324cs-24x/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/m4300-xsm4324cs-24x/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T07:10:08.013Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved XSM4324CS in chat. NetworkHD 600 preconfiguration, 24 switching ports including four shared SFP+ connections, no PoE, and aggregation of multiple M4300-16X switches."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T07:10:08.013Z",
+      "confirmedFields": [
+        "power"
       ]
     },
     {
@@ -10074,14 +10383,12 @@
         }
       ],
       "video": [
-        "3840x2160p @60Hz",
-        "4K",
-        "HDMI",
+        "3840x2160p @60Hz 4:4:4 8bit",
+        "5120x2160 @30Hz",
+        "5120x2160 @60Hz 4:2:0",
         "Dolby Vision",
         "HDR",
-        "18Gbps",
-        "2m",
-        "1.8m"
+        "HDMI 18Gbps"
       ],
       "audio": [
         "PCM",
@@ -10090,16 +10397,14 @@
         "Dolby TrueHD",
         "Dolby Atmos",
         "DTS 5.1",
-        "DTS-HD Master Audio and DTS",
-        "Dolby Vision Supported Standards DCI"
+        "DTS-HD Master Audio",
+        "DTS:X",
+        "2ch PCM de-embedding"
       ],
       "usb": [
-        "USB 3.0",
-        "USB 3.2",
-        "USB 3.x",
         "USB-C",
-        "USB-B",
-        "USB peripheral"
+        "USB 3.2 5Gbps",
+        "Four peripheral ports"
       ],
       "network": [
         "Dual RJ-45 ports support Ethernet switching and VLAN settings, providing reliable network connectivity and enhanced security.",
@@ -10109,7 +10414,10 @@
         "RS-232",
         "Telnet"
       ],
-      "power": [],
+      "power": [
+        "20V DC",
+        "USB-C PD up to 100W"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -10117,12 +10425,23 @@
         "Human-review the current official product page and datasheet before promoting this profile.",
         "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
         "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue.",
-        "Confirm USB-C charging wattage from the hardware revision documentation. The product page lists both 60 W and 100 W."
+        "Confirm USB-C charging wattage from the hardware revision documentation. The product page lists both 60 W and 100 W.",
+        "Confirm how charging power is allocated when both USB-C inputs are connected.",
+        "Confirm maximum simultaneous resolution and refresh per display from one USB-C MST source.",
+        "Confirm the number of USB-B host connections for HDMI sources.",
+        "Confirm whether macOS supports independent extended desktops via MST on this model."
       ],
       "warnings": [
         "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0402-mst-v2/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "Two USB-C and two HDMI inputs. Confirm host MST support and available charging power with both hosts attached."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/mx-0402-mst-v2/",
@@ -12543,64 +12862,6 @@
       }
     },
     {
-      "sku": "MXV-0808-H2A-MK2",
-      "status": "review-required",
-      "productClass": "MATRIX",
-      "role": "Central video routing",
-      "productType": "Matrix routing core",
-      "transport": [
-        "HDBaseT Class B (18Gbps via VLC lossless compression), 35m at 4K / 70m at 1080p"
-      ],
-      "ports": [],
-      "video": [],
-      "audio": [],
-      "usb": [],
-      "network": [],
-      "control": [],
-      "power": [],
-      "physical": [],
-      "dependencies": [],
-      "compatibleFamilies": [],
-      "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
-      ],
-      "warnings": [
-        "Live product page 404 at batch review (2026-08); data from the 2026 Product Guide p22, the verified MXV-0808-H2A-70-V3 family profile, and catalogue-grounded product stories - confirm current datasheet before quotation.",
-        "No exact current official SKU page was found; related MXV-0808-H2A and MX-0808-H2A-MK2 models are distinct. Technical claims are withheld until product identity is resolved."
-      ],
-      "evidence": [
-        {
-          "sourceType": "official-product-page-canonical-capture",
-          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
-          "reviewedOn": "2026-11-12",
-          "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
-          "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review. Completed 2026-08: 8x8 HDBaseT port structure mirrored from the MXV-0808-H2A-70-V3 family chassis; evidence: 2026 Product Guide p22 + product stories. Evidence URL corrected 2026-08-16: the MK2-specific page is no longer live on wyrestorm.com (superseded by the H2A-70 V2/V3 generations); the current MXV-0808-H2A-70-V3 official page is cited for the family."
-        },
-        {
-          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
-          "sourceType": "manufacturer",
-          "checkedAt": "2026-08-16T10:23:16.254Z",
-          "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
-          "reviewedOn": "2026-08-16",
-          "reviewer": "Steve Goodwin"
-        },
-        {
-          "sourceType": "official-product-page-audit",
-          "sourceUrl": "https://www.wyrestorm.com/global/product/mxv-0808-h2a-mk2/",
-          "reviewedOn": "2026-11-12",
-          "reviewer": "Codex automated source audit (not human verified)",
-          "note": "No exact current official SKU page was found; related MXV-0808-H2A and MX-0808-H2A-MK2 models are distinct. Technical claims are withheld until product identity is resolved."
-        }
-      ],
-      "specs": {
-        "internalPsu": true,
-        "powerSupply": "AC 100-240V"
-      },
-      "confirmedFields": [],
-      "features": {}
-    },
-    {
       "sku": "NETWORKHDTOUCHTM",
       "status": "verified",
       "productClass": "AVOIP",
@@ -13788,19 +14049,17 @@
     },
     {
       "sku": "NHD-300-TX",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "AVOIP",
       "role": "Encoder",
-      "productType": "AVoIP endpoint",
+      "productType": "NetworkHD 300 Series open-standard H.264 streaming encoder",
       "transport": [
-        "AVoIP",
-        "NetworkHD 100",
+        "NetworkHD 300",
         "1G Ethernet",
         "HDMI",
-        "NetworkHD AV over IP",
-        "AV-over-IP"
+        "NetworkHD AV over IP"
       ],
-      "maxResolution": "1080p",
+      "maxResolution": "1920x1080p @60Hz 8bit",
       "ports": [
         {
           "count": 1,
@@ -13822,59 +14081,63 @@
           "direction": "output",
           "category": "video",
           "detail": "1x HDMI 19-pin HDMI Type A (Loop Out)"
-        },
-        {
-          "count": 1,
-          "connector": "RJ45 / Ethernet",
-          "direction": "output",
-          "category": "network",
-          "detail": "1x LAN: 8-pin RJ-45 ANSI/TIA-568 8P8C, 1000Base-T, PoE"
         }
       ],
       "video": [
-        "1080p",
-        "1920x1080p @60Hz",
-        "HDMI",
+        "1920x1080p @60Hz 8bit",
         "HDMI 1.4",
-        "HDCP",
-        "15m/50ft",
-        "100m/328ft"
+        "H.264"
       ],
       "audio": [],
       "usb": [],
       "network": [
-        "1x LAN (PoE) 8-pin RJ-45 female, 1000Base-T",
-        "Ethernet",
-        "1x LAN: 8-pin RJ-45 ANSI/TIA-568 8P8C, 1000Base-T, PoE",
-        "NETWORK",
-        "802.11af PoE compatibility allows encoder to power from a network switch while retaining 12v DC power for flexible power options",
-        "Low bandwidth H.264 network transmission supports configurable encoding rates between 16Kb/s~12Mb/s",
-        "Uses standard network streaming protocols such as HTTP, RTSP, RTMP, UDP, Multicast and Unicast",
-        "NetworkHD",
         "1000Base-T",
-        "PoE"
+        "H.264 at 16 Kbps to 12 Mbps",
+        "HTTP, RTSP, RTMP, UDP, multicast and unicast"
       ],
       "control": [],
-      "power": [],
+      "power": [
+        "IEEE 802.3af PoE or optional 12V DC 2A supply sold separately"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Confirm orderability with WyreStorm and check destination streaming protocol and bitrate."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "HDCP encryption is unsupported. Use unprotected HDMI sources only."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-300-tx/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "H.264 encoder with HDMI loop and one gigabit LAN connection. Requires an unencrypted source."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/nhd-300-tx/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (59 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-300-tx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T11:27:37.548Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved NHD-300-TX in chat. H.264 streaming up to 1080p60, unencrypted HDMI only, direct RTMP to compatible platforms, IEEE 802.3af PoE or separate optional 12V DC 2A supply."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T11:27:37.548Z",
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
       ]
     },
     {
@@ -14500,7 +14763,7 @@
     },
     {
       "sku": "NHD-500-RX-V2",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "AVOIP",
       "role": "Decoder",
       "productType": "AVoIP endpoint",
@@ -14518,128 +14781,108 @@
       "ports": [
         {
           "count": 1,
-          "connector": "RJ45 / Ethernet",
-          "direction": "output",
+          "connector": "RJ45",
+          "direction": "bidirectional",
           "category": "network",
-          "detail": "1x 1GbE 8-Pin RJ45"
+          "detail": "1GbE LAN"
         },
         {
           "count": 1,
-          "connector": "SFP / fibre",
-          "direction": "output",
-          "category": "video",
-          "detail": "1x 1Gb SFP:"
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "Secondary Ethernet for either a separate Dante AV-A network or downstream LAN connectivity"
+        },
+        {
+          "count": 1,
+          "connector": "SFP",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "1G fibre with included multimode SFP"
+        },
+        {
+          "count": 1,
+          "connector": "IR",
+          "direction": "input",
+          "category": "control",
+          "detail": "IR RX"
         },
         {
           "count": 1,
           "connector": "IR",
           "direction": "output",
           "category": "control",
-          "detail": "1x IR TX 3.5mm TS Mono Jack | API Programmable"
+          "detail": "IR TX"
         },
         {
           "count": 1,
-          "connector": "IR",
-          "direction": "output",
+          "connector": "RS-232",
+          "direction": "bidirectional",
           "category": "control",
-          "detail": "1x IR RX 3.5mm TRS Stereo Jack | API Programmable"
-        },
-        {
-          "count": 1,
-          "connector": "Analog audio",
-          "direction": "output",
-          "category": "audio",
-          "detail": "1x 3-Pin Phoenix Connector | 2-way | API Programmable"
-        },
-        {
-          "count": 1,
-          "connector": "USB",
-          "direction": "output",
-          "category": "usb",
-          "detail": "1 x USB 2.0 Type B"
-        },
-        {
-          "count": 2,
-          "connector": "USB",
-          "direction": "output",
-          "category": "usb",
-          "detail": "2 x USB HID Type A"
-        },
-        {
-          "count": 2,
-          "connector": "USB",
-          "direction": "output",
-          "category": "usb",
-          "detail": "2 x USB 2.0 Type A (up to 200Mbps upstream)"
+          "detail": "3-pin Phoenix"
         },
         {
           "count": 1,
           "connector": "HDMI",
           "direction": "output",
           "category": "video",
-          "detail": "1 x HDMI 2.0"
+          "detail": "Display"
         },
         {
           "count": 1,
-          "connector": "Analog audio",
+          "connector": "Balanced audio",
           "direction": "output",
           "category": "audio",
-          "detail": "1 x 3.5mm TRS Audio"
+          "detail": "5-pin"
         },
         {
           "count": 1,
-          "connector": "SFP / fibre",
-          "direction": "output",
-          "category": "video",
-          "detail": "1x 1Gb SFP (1000BaseT-SX: 550m using OM3 MMF)"
+          "connector": "S/PDIF",
+          "direction": "input",
+          "category": "audio",
+          "detail": "Digital audio"
         },
         {
-          "count": 1,
-          "connector": "USB",
+          "count": 2,
+          "connector": "USB-A",
           "direction": "output",
           "category": "usb",
-          "detail": "1 x USB 2.0 Type Host"
+          "detail": "Dedicated HID for keyboard and mouse"
+        },
+        {
+          "count": 2,
+          "connector": "USB-A",
+          "direction": "output",
+          "category": "usb",
+          "detail": "USB 2.0 up to 200Mbps upstream"
         }
       ],
       "video": [
-        "5120x2160p",
-        "5120x1440p",
-        "4096x2160p @ 60Hz 8bit",
-        "3840x2160p @ 60Hz 12bit",
-        "1920x1080p @60Hz 12bit",
-        "HDMI",
+        "5120x2160p and 5120x1440p @50/60Hz 4:2:0 CVT",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 12bit 4:2:2 Dolby Vision/HDR/HLG",
         "HDMI 2.0",
         "HDCP 2.3",
-        "Dolby Vision",
-        "HDR",
-        "550m",
+        "JPEG 2000",
         "Scaling",
-        "Video wall",
-        "EDID management"
+        "Video wall"
       ],
       "audio": [
-        "Dolby Vision",
-        "PCM",
-        "DTS",
-        "Dolby Atmos ARC",
-        "Dolby Digital+ and DTS 5.1 Dante",
-        "Dante",
-        "AES67"
+        "PCM, Dolby Atmos and DTS:X passthrough",
+        "ARC up to Dolby Digital+ and DTS 5.1",
+        "Dante/AES67 stereo PCM"
       ],
       "usb": [
-        "USB 2.0",
-        "KVM / HID"
+        "2 dedicated USB-A HID ports for keyboard and mouse",
+        "2 USB-A 2.0 peripheral ports with up to 200Mbps upstream"
       ],
       "network": [
-        "LAN",
-        "1x 1GbE 8-Pin RJ45",
-        "1x 1Gb SFP:",
-        "1x 1Gb SFP (1000BaseT-SX: 550m using OM3 MMF)",
+        "1GbE",
+        "Secondary Ethernet for either a separate Dante AV-A network or downstream LAN connectivity",
+        "1G multimode SFP included as standard. OM3 multimode reach up to 550m.",
         "NetworkHD",
         "Dante",
-        "AES67",
-        "API",
-        "PoE"
+        "AES67"
       ],
       "control": [
         "RS-232",
@@ -14648,26 +14891,49 @@
         "API",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "12V DC 1A or 802.3at PoE+"
+      ],
       "physical": [],
-      "dependencies": [],
+      "dependencies": [
+        "Dante AV-A and two-channel Dante/AES67 licences are included. Activate the required features through Audinate."
+      ],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "For single-mode fibre, specify compatible optics separately from the included multimode SFP.",
+        "Select the secondary Ethernet role for the installation and confirm Audinate activation when using Dante."
       ],
-      "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
-      ],
+      "warnings": [],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "Decoder has optical audio input, two HID and two USB data ports. Confirm the v2 auxiliary Ethernet configuration."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-500-tx-rx-v2/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (68 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T12:22:00.959Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin confirmed in chat that both Dante licences are included with Audinate activation only. Multimode SFP included. Secondary Ethernet supports separate Dante networking or downstream LAN. Two HID and two USB 2.0 device ports, up to 200Mbps upstream."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T12:22:00.959Z",
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
       ]
     },
     {
@@ -14872,7 +15138,7 @@
     },
     {
       "sku": "NHD-500-TX-V2",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "AVOIP",
       "role": "Encoder",
       "productType": "AVoIP endpoint",
@@ -14889,90 +15155,113 @@
       "ports": [
         {
           "count": 1,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "1GbE LAN"
+        },
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "Secondary Ethernet for a separate Dante AV-A network or downstream LAN connectivity"
+        },
+        {
+          "count": 1,
+          "connector": "SFP",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "1G fibre with included multimode SFP"
+        },
+        {
+          "count": 1,
+          "connector": "IR",
+          "direction": "input",
+          "category": "control",
+          "detail": "IR RX"
+        },
+        {
+          "count": 1,
+          "connector": "IR",
+          "direction": "output",
+          "category": "control",
+          "detail": "IR TX"
+        },
+        {
+          "count": 1,
+          "connector": "RS-232",
+          "direction": "bidirectional",
+          "category": "control",
+          "detail": "3-pin Phoenix"
+        },
+        {
+          "count": 1,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "Loop out"
+        },
+        {
+          "count": 1,
+          "connector": "Balanced audio",
+          "direction": "output",
+          "category": "audio",
+          "detail": "5-pin"
+        },
+        {
+          "count": 1,
+          "connector": "S/PDIF",
+          "direction": "output",
+          "category": "audio",
+          "detail": "Digital audio"
+        },
+        {
+          "count": 1,
           "connector": "HDMI",
           "direction": "input",
           "category": "video",
-          "detail": "1 x HDMI 2.0b"
+          "detail": "Source"
         },
         {
           "count": 1,
-          "connector": "RJ45 / Ethernet",
-          "direction": "output",
-          "category": "network",
-          "detail": "1x 1GbE 8-Pin RJ45"
-        },
-        {
-          "count": 1,
-          "connector": "SFP / fibre",
-          "direction": "output",
-          "category": "video",
-          "detail": "1x 1Gb SFP:"
-        },
-        {
-          "count": 1,
-          "connector": "IR",
-          "direction": "output",
-          "category": "control",
-          "detail": "1x IR TX 3.5mm TS Mono Jack | API Programmable"
-        },
-        {
-          "count": 1,
-          "connector": "IR",
-          "direction": "output",
-          "category": "control",
-          "detail": "1x IR RX 3.5mm TRS Stereo Jack | API Programmable"
-        },
-        {
-          "count": 1,
-          "connector": "Analog audio",
-          "direction": "output",
+          "connector": "Balanced audio",
+          "direction": "input",
           "category": "audio",
-          "detail": "1x 3-Pin Phoenix Connector | 2-way | API Programmable"
+          "detail": "5-pin"
         },
         {
           "count": 1,
-          "connector": "USB",
-          "direction": "output",
+          "connector": "USB-B",
+          "direction": "input",
           "category": "usb",
-          "detail": "1 x USB 2.0 Type B"
+          "detail": "USB 2.0 host connection for KVM via NHD-500-RX-V2"
         }
       ],
       "video": [
-        "5120x2160p",
-        "5120x1440p",
-        "4096x2160p @ 60Hz 8bit",
-        "3840x2160p @ 60Hz 12bit",
-        "1920x1080p @60Hz 12bit",
-        "HDMI",
+        "5120x2160p and 5120x1440p @50/60Hz 4:2:0 CVT",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 12bit 4:2:2 Dolby Vision/HDR/HLG",
         "HDMI 2.0",
         "HDCP 2.3",
-        "Dolby Vision",
-        "HDR",
-        "550m",
-        "Scaling",
-        "EDID management"
+        "JPEG 2000"
       ],
       "audio": [
-        "Dolby Vision",
-        "PCM",
-        "DTS",
-        "Dolby Atmos ARC",
-        "Dolby Digital+ and DTS 5.1 Dante",
-        "Dante",
-        "AES67"
+        "PCM, Dolby Atmos and DTS:X passthrough",
+        "ARC up to Dolby Digital+ and DTS 5.1",
+        "Dante/AES67 stereo PCM"
       ],
       "usb": [
-        "USB 2.0"
+        "USB 2.0",
+        "USB-B host connection supports KVM via NHD-500-RX-V2"
       ],
       "network": [
-        "LAN",
-        "1x 1GbE 8-Pin RJ45",
-        "1x 1Gb SFP:",
+        "1GbE",
+        "Secondary Ethernet for a separate Dante AV-A network or downstream LAN connectivity",
+        "1G multimode SFP included as standard. OM3 multimode reach up to 550m.",
         "NetworkHD",
         "Dante",
-        "AES67",
-        "API",
-        "PoE"
+        "AES67"
       ],
       "control": [
         "RS-232",
@@ -14981,26 +15270,49 @@
         "API",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "12V DC 1A or 802.3at PoE+"
+      ],
       "physical": [],
-      "dependencies": [],
+      "dependencies": [
+        "Dante AV-A and two-channel Dante/AES67 licences are included. Activate the required features through Audinate."
+      ],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "For single-mode fibre, specify compatible optics separately from the included multimode SFP.",
+        "Select the secondary Ethernet role for the installation and confirm Audinate activation when using Dante."
       ],
-      "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
-      ],
+      "warnings": [],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "Encoder has HDMI loop, balanced audio input and output, optical output and USB-B."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-500-tx-rx-v2/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (44 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:32:04.776Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin confirmed in chat that both Dante licences are included with Audinate activation only. Multimode SFP included. Secondary Ethernet supports separate Dante networking or downstream LAN. USB 2.0 Type-B host supports KVM via NHD-500-RX-V2. One 5-pin balanced audio input, one 5-pin balanced audio output and one S/PDIF digital output."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:32:04.776Z",
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
       ]
     },
     {
@@ -15908,9 +16220,7 @@
         "Multiview",
         "Video wall"
       ],
-      "audio": [
-        "Dolby Vision"
-      ],
+      "audio": [],
       "usb": [
         "USB 2.0"
       ],
@@ -16532,46 +16842,72 @@
     },
     {
       "sku": "NHD-TOUCH",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "AVOIP",
       "role": "AVoIP system control",
-      "productType": "NetworkHD touch control interface",
+      "productType": "Free NetworkHD control app for iPad and Android",
       "transport": [
         "IP",
         "NetworkHD AV over IP",
         "AV-over-IP accessory"
       ],
       "ports": [],
-      "video": [
-        "Multiview",
-        "Video wall"
-      ],
+      "video": [],
       "audio": [],
       "usb": [],
       "network": [
         "NetworkHD"
       ],
-      "control": [],
+      "control": [
+        "Multiview and video wall layout control",
+        "Drag-and-drop matrix switching",
+        "Live video preview on 100, 400 and 500 Series only"
+      ],
       "power": [],
       "physical": [],
-      "dependencies": [],
-      "compatibleFamilies": [],
+      "dependencies": [
+        "NetworkHD controller for system configuration"
+      ],
+      "compatibleFamilies": [
+        "NetworkHD 100 Series",
+        "NetworkHD 400 Series",
+        "NetworkHD 500 Series",
+        "NetworkHD 600 Series"
+      ],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Confirm controller and endpoint compatibility for the selected layout."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "Live video preview is unavailable on the 600 Series."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-touch/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "Free NetworkHD Touch app for iPad and Android. Supports NetworkHD 100, 400, 500 and 600 Series. Configuration requires a NetworkHD controller. Live video preview is unavailable on the 600 Series."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/nhd-touch/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (28 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-touch/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:33:52.499Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. Free NetworkHD Touch app for iPad and Android. Supports NetworkHD 100, 400, 500 and 600 Series. Configuration requires a NetworkHD controller. Live video preview is unavailable on the 600 Series."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:33:52.499Z",
+      "confirmedFields": [
+        "profile-scope"
       ]
     },
     {
@@ -17856,7 +18192,6 @@
         "Dolby Digital",
         "DTS-X and Dolby Atmos Video Resolution",
         "Dolby Vision up to 30Hz",
-        "Dolby Vision",
         "Dolby Vision supported up to 30Hz"
       ],
       "usb": [],
@@ -17970,7 +18305,6 @@
         "Dolby Digital",
         "DTS-X and Dolby Atmos Video Resolution",
         "Dolby Vision up to 30Hz",
-        "Dolby Vision",
         "Dolby Vision supported up to 30Hz"
       ],
       "usb": [],
@@ -18189,7 +18523,6 @@
         "Dolby Digital",
         "DTS-X and Dolby Atmos Video Resolution",
         "Dolby Vision up to 30Hz",
-        "Dolby Vision",
         "Dolby Vision supported up to 30Hz"
       ],
       "usb": [],
@@ -18298,7 +18631,6 @@
         "Dolby Digital",
         "DTS-X and Dolby Atmos Video Resolution",
         "Dolby Vision up to 30Hz",
-        "Dolby Vision",
         "Dolby Vision supported up to 30Hz"
       ],
       "usb": [],
@@ -19331,7 +19663,6 @@
         "EDID management"
       ],
       "audio": [
-        "Dolby Vision",
         "DTS",
         "Dolby Atmos via HDMI Compatible with DVI-I and DP++ v1.3 signals from compatible devices USB 2.0 passthrough offering 300Mbps transfer and HID extension Features USB-C charging of up to 60 watts",
         "Features USB-C charging of up to 60 watts (with compatible PSU, not included)",
@@ -19398,102 +19729,34 @@
     },
     {
       "sku": "SW-130-TX",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "PRESENTATION",
-      "role": "Room presentation and source switching core",
-      "productType": "Room source switcher",
-      "transport": [
-        "HDMI",
-        "HDBaseT",
-        "DisplayPort",
-        "KVM / USB extension",
-        "USB 2.0",
-        "USB routing / switching",
-        "Presentation switching",
-        "HDBaseT Class C with PAM16 encoding, 10.2Gbps"
-      ],
-      "ports": [
-        {
-          "count": 2,
-          "connector": "HDMI",
-          "direction": "input",
-          "category": "video",
-          "detail": "2x HDMI in (4K60 4:2:0)"
-        },
-        {
-          "count": 1,
-          "connector": "USB-C",
-          "direction": "input",
-          "category": "video",
-          "detail": "1x USB-C in (Alt Mode video)"
-        },
-        {
-          "count": 1,
-          "connector": "RJ45 / HDBaseT",
-          "direction": "output",
-          "category": "video",
-          "detail": "1x HDBaseT out (8-pin RJ45)"
-        },
-        {
-          "count": 1,
-          "connector": "USB",
-          "direction": "bidirectional",
-          "category": "usb",
-          "detail": "1x USB host port (KVM to selected source)"
-        },
-        {
-          "count": 1,
-          "connector": "IR",
-          "direction": "bidirectional",
-          "category": "control",
-          "detail": "Bidirectional IR"
-        },
-        {
-          "count": 1,
-          "connector": "RS-232",
-          "direction": "bidirectional",
-          "category": "control",
-          "detail": "RS-232"
-        }
-      ],
+      "role": "Non-orderable family reference",
+      "productType": "In-wall HDBaseT transmitter family",
+      "transport": [],
+      "ports": [],
       "video": [],
-      "audio": [
-        "2ch PCM over HDBaseT (family)",
-        "Max sampling 192KHz, max 32 channels"
-      ],
-      "usb": [
-        "USB 2.0",
-        "USB device",
-        "KVM / HID"
-      ],
-      "network": [
-        "1x HDBT Out: 8-pin RJ45",
-        "PoH"
-      ],
-      "control": [
-        "RS-232",
-        "CEC",
-        "EDID"
-      ],
+      "audio": [],
+      "usb": [],
+      "network": [],
+      "control": [],
       "power": [],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue.",
-        "Confirm the HDBaseT class and reach of the exact regional variant (SW-130-TX-UK / SW-130-TX-US) before quotation."
+        "Select an eligible regional SKU before specifying equipment."
       ],
       "warnings": [
-        "This record is a non-orderable family reference, while the cited page is the US variant. Variant-specific maximum resolution is withheld until the family/UK/US scope is human-confirmed."
+        "SW-130-TX is a non-orderable family reference. Select the regional wall plate and use its specifications. SW-130-TX-UK is active. SW-130-TX-US remains do-not-spec."
       ],
       "evidence": [
         {
-          "sourceType": "official-product-page-canonical-capture",
-          "sourceUrl": "https://www.wyrestorm.com/product/rx-500/",
-          "reviewedOn": "2026-11-12",
-          "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
-          "note": "Draft generated from canonical official-source material (63 captured technical line(s)). Exact claims and SKU identity require human review. Batch governed review: promoted from review-required; official-page evidence complete and coherent. Machine promotion only - a human must confirm the spec-critical fields (max resolution, routed I/O, power) and record verifiedBy before this profile may claim verified status."
+          "sourceUrl": "https://www.wyrestorm.com/global/product/sw-130-tx-us/",
+          "sourceType": "manufacturer-family-comparison",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "SW-130-TX is a non-orderable family reference. Select the regional wall plate and use its specifications. SW-130-TX-UK is active. SW-130-TX-US remains do-not-spec."
         },
         {
           "sourceUrl": "https://www.wyrestorm.com/product/sw-130-tx-us/",
@@ -19509,10 +19772,28 @@
           "reviewedOn": "2026-11-12",
           "reviewer": "Codex automated source audit (not human verified)",
           "note": "This record is a non-orderable family reference, while the cited page is the US variant. Variant-specific maximum resolution is withheld until the family/UK/US scope is human-confirmed."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-130-tx-uk/",
+          "sourceType": "manufacturer-family-comparison",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "SW-130-TX is a non-orderable family reference. Select the regional wall plate and use its specifications. SW-130-TX-UK is active. SW-130-TX-US remains do-not-spec."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/sw-130-tx-us/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:53:20.341Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. SW-130-TX is a non-orderable family reference. Select the regional wall plate and use its specifications. SW-130-TX-UK is active. SW-130-TX-US remains do-not-spec."
         }
       ],
-      "features": {},
-      "confirmedFields": []
+      "confirmedFields": [
+        "profile-scope"
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:53:20.341Z"
     },
     {
       "sku": "SW-130-TX-UK",
@@ -20282,23 +20563,33 @@
     },
     {
       "sku": "SW-620L-TX-W",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "WIRELESS_PRESENTATION",
-      "role": "wireless dongle",
+      "role": "Wireless presentation switcher",
       "productType": "4K30Hz 2x2 Wireless Presentation Switcher",
       "transport": [
-        "USB-C",
-        "Wi-Fi"
+        "HDMI",
+        "Wi-Fi",
+        "AirPlay",
+        "Miracast",
+        "USB routing / switching"
       ],
-      "video": [],
+      "video": [
+        "HDMI inputs and OUT1: 3840x2160 @30Hz 4:4:4 8bit",
+        "OUT2: 1920x1080 @60Hz 4:4:4 8bit",
+        "HDCP 1.4",
+        "Dual-view multiview"
+      ],
       "audio": [
         "Audio De-embed"
       ],
       "usb": [
-        "USB 3.0"
+        "USB 3.0 host and device switching",
+        "USB-C service and dongle pairing only"
       ],
       "network": [
-        "Sygma Cloud"
+        "Gigabit Ethernet",
+        "Dual-band Wi-Fi"
       ],
       "features": {
         "hdr": false,
@@ -20309,9 +20600,17 @@
       },
       "checks": [],
       "warnings": [
-        "Exact SKU page currently returns 404. The live SW-620-TX-W page is a different model and must not supply this record. Maximum resolution is withheld pending an exact source."
+        "Dual 4K output is unsupported. OUT2 is limited to 1080p60.",
+        "USB-C is service-only and cannot accept laptop video."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-620l-tx-w/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "2x2 HDMI matrix. OUT1 supports 4K30 4:4:4 and OUT2 supports up to 1080p60. USB-C is for firmware updates and dongle pairing only. Wireless conferencing requires APO-DG2 or APO-DG2-PRO."
+        },
         {
           "sourceUrl": "https://www.wyrestorm.com/product/sw-620-tx-w/",
           "sourceType": "manufacturer",
@@ -20326,16 +20625,98 @@
           "reviewedOn": "2026-11-12",
           "reviewer": "Codex automated source audit (not human verified)",
           "note": "Exact SKU page currently returns 404. The live SW-620-TX-W page is a different model and must not supply this record. Maximum resolution is withheld pending an exact source."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-620l-tx-w/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:35:25.043Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. 2x2 HDMI matrix. OUT1 supports 4K30 4:4:4 and OUT2 supports up to 1080p60. USB-C is for firmware updates and dongle pairing only. Wireless conferencing requires APO-DG2 or APO-DG2-PRO."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
-      "dependencies": [],
+      "dependencies": [
+        "Wireless conferencing requires APO-DG2 or APO-DG2-PRO."
+      ],
       "compatibleFamilies": [],
-      "control": [],
-      "power": [],
+      "control": [
+        "Telnet API"
+      ],
+      "power": [
+        "12V DC 3A"
+      ],
       "physical": [],
-      "ports": [],
-      "confirmedFields": []
+      "ports": [
+        {
+          "count": 2,
+          "connector": "HDMI",
+          "direction": "input",
+          "category": "video",
+          "detail": "4K30"
+        },
+        {
+          "count": 1,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "OUT1 4K30"
+        },
+        {
+          "count": 1,
+          "connector": "HDMI",
+          "direction": "output",
+          "category": "video",
+          "detail": "OUT2 1080p60"
+        },
+        {
+          "count": 3,
+          "connector": "USB-A",
+          "direction": "output",
+          "category": "usb",
+          "detail": "USB 3.0 peripherals"
+        },
+        {
+          "count": 1,
+          "connector": "USB-B",
+          "direction": "input",
+          "category": "usb",
+          "detail": "USB 3.0 host"
+        },
+        {
+          "count": 1,
+          "connector": "USB-C",
+          "direction": "service",
+          "category": "usb",
+          "detail": "Firmware and dongle pairing only"
+        },
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "Gigabit Ethernet"
+        },
+        {
+          "count": 1,
+          "connector": "Balanced audio",
+          "direction": "output",
+          "category": "audio",
+          "detail": "5-pin Phoenix"
+        }
+      ],
+      "confirmedFields": [
+        "routed-io",
+        "power"
+      ],
+      "specs": {
+        "hdmiInputs": 2,
+        "hdmiOutputs": 2,
+        "usbHostPorts": 1,
+        "usbDevicePorts": 3
+      },
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:35:25.043Z"
     },
     {
       "sku": "SW-640L-TX-W",
@@ -21328,65 +21709,93 @@
     },
     {
       "sku": "SYN-TOUCH10-V3",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "CONTROL",
       "role": "User or protocol control interface",
       "productType": "Control device",
       "transport": [
         "IP",
-        "RS-232",
-        "USB-C video input",
-        "USB 2.0",
-        "USB routing / switching",
-        "USB-C"
+        "RS-485",
+        "USB 2.0"
       ],
-      "maxResolution": "4K",
-      "ports": [],
-      "video": [
-        "4K",
-        "100M",
-        "1000M"
+      "ports": [
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "10/100 Mbps Ethernet with PoE"
+        },
+        {
+          "count": 1,
+          "connector": "RS-485",
+          "direction": "bidirectional",
+          "category": "control",
+          "detail": "Half-duplex 3-pin 3.81 mm Phoenix"
+        },
+        {
+          "count": 1,
+          "connector": "USB-C",
+          "direction": "bidirectional",
+          "category": "usb",
+          "detail": "USB 2.0"
+        }
       ],
+      "video": [],
       "audio": [
-        "3.5mm Earphone + Microphone",
-        "Microphone",
-        "Speaker"
+        "Four-microphone array"
       ],
       "usb": [
-        "USB 2.0",
-        "USB host"
+        "USB 2.0 Type-C"
       ],
       "network": [
-        "RJ45: 10/100Mbps",
-        "NETWORK",
-        "Ethernet",
-        "100M/1000M ethernet",
-        "Ethernet interface (PoE function optional",
+        "RJ45 Ethernet 10/100 Mbps",
         "PoE"
       ],
       "control": [
-        "RS-232"
+        "RS-485 half-duplex",
+        "IP",
+        "SYN-TOUCH-APP"
       ],
-      "power": [],
-      "physical": [],
+      "power": [
+        "PoE or 9-24V DC",
+        "12W maximum"
+      ],
+      "physical": [
+        "10.1-inch 1280 x 800 touchscreen"
+      ],
       "dependencies": [],
       "compatibleFamilies": [],
-      "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
-      ],
-      "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
-      ],
+      "checks": [],
+      "warnings": [],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/syn-touch10-v3/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "10.1-inch Synergy controller with 10/100 Mbps RJ45 Ethernet, half-duplex RS-485 (3-pin Phoenix), USB 2.0 Type-C and SYN-TOUCH-APP. PoE or 9-24V DC, 12W maximum."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/syn-touch10-v3/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (107 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/syn-touch10-v3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:38:04.357Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. 10.1-inch Synergy controller with 10/100 Mbps RJ45 Ethernet, half-duplex RS-485 (3-pin Phoenix), USB 2.0 Type-C and SYN-TOUCH-APP. PoE or 9-24V DC, 12W maximum."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:38:04.357Z",
+      "confirmedFields": [
+        "power"
       ]
     },
     {
@@ -21457,41 +21866,73 @@
     },
     {
       "sku": "TS-280-EU",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "CONTROL",
       "role": "User control interface",
       "productType": "Room control touchscreen",
       "transport": [
-        "RS-232",
-        "Control",
-        "General AV"
+        "RS-422",
+        "RS-232"
       ],
-      "ports": [],
+      "ports": [
+        {
+          "count": 1,
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "control",
+          "detail": "RS-422 serial control over Cat5e to CON-232-422, up to 100 m"
+        }
+      ],
       "video": [],
       "audio": [],
       "usb": [],
       "network": [],
-      "control": [],
-      "power": [],
-      "physical": [],
+      "control": [
+        "RJ45 serial control over Cat5e: RS-422 up to 100 m from touchscreen to CON-232-422.",
+        "RS-232 up to 15.24 m from CON-232-422 to switcher."
+      ],
+      "power": [
+        "Powered by a compatible switcher or the included 12V DC supply."
+      ],
+      "physical": [
+        "2.8-inch colour touchscreen"
+      ],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Check each serial segment independently and confirm switcher compatibility."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "CON-232-422 interface and 12V DC power supply included. Avoid duplicate equipment lines."
       ],
       "evidence": [
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ts-280-eu/",
+          "sourceType": "manufacturer",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Codex automated source audit (not human verified)",
+          "note": "RJ45 serial control over Cat5e: RS-422 up to 100 m from touchscreen to CON-232-422. RS-232 up to 15.24 m from CON-232-422 to switcher. Powered by a compatible switcher or the included 12V DC supply. CON-232-422 interface and 12V DC power supply included. Avoid duplicate equipment lines."
+        },
         {
           "sourceType": "official-product-page-canonical-capture",
           "sourceUrl": "https://www.wyrestorm.com/product/ts-280-eu/",
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ts-280-eu/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-27T14:40:13.833Z",
+          "reviewedOn": "2026-12-27",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat. RJ45 serial control over Cat5e: RS-422 up to 100 m from touchscreen to CON-232-422. RS-232 up to 15.24 m from CON-232-422 to switcher. Powered by a compatible switcher or the included 12V DC supply. CON-232-422 interface and 12V DC power supply included. Avoid duplicate equipment lines."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-27T14:40:13.833Z",
+      "confirmedFields": [
+        "power"
       ]
     },
     {

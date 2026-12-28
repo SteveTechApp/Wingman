@@ -2792,13 +2792,19 @@
               ]
             },
             {
-              "sku": "SYN-KEY10",
+              "sku": "SYN-TOUCH10-V3",
               "baseScore": 110,
-              "registryBoost": 0,
-              "totalScore": 110
+              "registryBoost": 8,
+              "totalScore": 118,
+              "combinationId": "synergy-standalone-touch",
+              "hint": "Standalone touch control with SYN-TOUCH10-V3",
+              "matchedTerms": [
+                "touch panel",
+                "room control"
+              ]
             },
             {
-              "sku": "SYN-KEY12-UK-EU",
+              "sku": "SYN-KEY10",
               "baseScore": 110,
               "registryBoost": 0,
               "totalScore": 110

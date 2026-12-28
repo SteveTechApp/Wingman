@@ -1,6 +1,5 @@
 import { DISPLAY_ROLES_QUESTION } from "../../lib/discoveryDisplayRoles";
 import { isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryHasAnswer } from "./discoveryAnswerUtils";
-import { isLegacyHiddenQuestion } from "./discoveryQuestions";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 
 // Order the visible governed questions by the evidence each design decision
@@ -20,8 +19,14 @@ export const expertSurveySections = [
 
 const filedQuestionIds = new Set<string>(expertSurveySections.flatMap(section => [...section.questions]));
 
+/**
+ * The shared resolver decides applicability for both views. Expert only moves
+ * two shared facts to their dedicated controls: `opportunity` is captured by
+ * Room context and `scale` by the People and spaces site block. Nothing else
+ * is filtered by view.
+ */
 export function isExpertSurveyQuestion(question: DiscoveryQuestion): boolean {
-  return !["opportunity", "scale"].includes(question.id) && !isLegacyHiddenQuestion(question.id);
+  return !["opportunity", "scale"].includes(question.id);
 }
 
 export function hasExpertSurveySystemEvidence(answers: DiscoveryAnswers): boolean {

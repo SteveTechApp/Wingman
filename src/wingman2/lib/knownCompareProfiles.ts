@@ -66,17 +66,6 @@ export const C88CS_PROFILE: KnownCompareProfile = {
   ],
   preferredCandidates: [
     {
-      sku: "MXV-0808-H2A-MK2",
-      relationship: "direct_matrix_candidate",
-      confidence: 78,
-      outcome: "PARTIAL MATCH",
-      summary: "Known profile override: 8x8 HDBaseT matrix candidate. Verify datasheet-level video, distance, control and power details before external positioning.",
-      matches: ["8x8 matrix topology.", "HDBaseT output transport.", "HDMI source input direction."],
-      gaps: ["Datasheet-level video, distance, control and power details must be confirmed."],
-      verify: ["Confirm HDMI/HDCP version.", "Confirm 4K distance and receiver compatibility.", "Confirm IR, RS-232 and IP control requirements."],
-      nextAction: "Use as the primary WyreStorm fixed-matrix comparison path.",
-    },
-    {
       sku: "MXV-0808-H2A-70-V3",
       relationship: "long_distance_direct_matrix_candidate",
       confidence: 76,
@@ -123,7 +112,7 @@ export const C88CS_PROFILE: KnownCompareProfile = {
     "Input transport HDMI.",
     "Output transport HDBaseT.",
     "System role route multiple HDMI sources to multiple remote displays over HDBaseT.",
-    "Preferred WyreStorm direct matrix candidates MXV-0808-H2A-MK2 and MXV-0808-H2A-70-V3.",
+    "Preferred WyreStorm direct matrix candidate MXV-0808-H2A-70-V3.",
     "Alias MXV-0808-70-H2A resolves to MXV-0808-H2A-70-V3.",
     "Related WyreStorm package candidates MXV-0808-H2A-KIT and MX-0808-KIT-V2.",
   ].join("\n"),

@@ -16,6 +16,7 @@ export type SalesBomType = "Required" | "Optional" | "Validate";
 export type SalesMotionType = "Product gap" | "Competitor replacement" | "Outcome SKU" | "Room/tender BOM";
 
 export type SalesBomRow = {
+  networkBaseQty?: number;
   item: number;
   sku: string;
   description: string;

@@ -19,7 +19,7 @@ import {
   governanceManifestDriftErrors,
   governanceProfileMetadata,
 } from "./lib/governance-profile-digest.mjs";
-import { projectGovernedFacts } from "./lib/governed-product-facts.mjs";
+import { projectGovernedFacts, shouldProjectProfile } from "./lib/governed-product-facts.mjs";
 
 const root = process.cwd();
 const checkOnly = process.argv.includes("--check");
@@ -356,6 +356,15 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
         })(),
       };
       const product = projectGovernedFacts(baseProduct, governedProfile);
+      if (/^verified(?:-with-warning)?$/i.test(governedProfile?.status ?? "")) {
+        const profile = product.technicalProfile ??= {};
+        // The facts projection already wrote these ports with their evidence;
+        // only an unprojected profile needs the raw governed ports.
+        if (!shouldProjectProfile(governedProfile)) {
+          profile.io = { ...profile.io, ports: governedProfile.ports ?? [] };
+        }
+        profile.governedSpecification = governedProfile;
+      }
       const confidence = confidenceFor(product, lifecycleStatus, doNotSpec);
       const officialSourcePass = Boolean(sourceUrl(product, sourceRow));
       const technicalProfilePass = Boolean(product.technicalProfile && featureCount(product));

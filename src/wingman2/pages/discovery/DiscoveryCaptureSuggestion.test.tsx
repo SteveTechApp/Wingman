@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DiscoveryCaptureSuggestion } from "./DiscoveryCaptureSuggestion";
-import { getVisibleDiscoveryQuestions } from "./discoveryQuestions";
+import { resolveDiscovery } from "./discoveryQuestionResolver";
 
 function stepFor(id: string) {
-  const list = getVisibleDiscoveryQuestions("meeting-room", {});
+  const list = resolveDiscovery({}, { application: "meeting-room" }).questions;
   const question = list.find((candidate) => candidate.id === id);
   if (!question) throw new Error(`Question "${id}" not found`);
   return question;
@@ -15,7 +15,6 @@ function renderSuggestion(stepId: string, note: string, onConfirm = vi.fn()) {
   render(
     <DiscoveryCaptureSuggestion
       step={step}
-      view={step}
       note={note}
       onConfirm={onConfirm}
     />,
@@ -43,12 +42,12 @@ describe("DiscoveryCaptureSuggestion", () => {
 
   it("shows nothing for very short or unrelated wording instead of guessing", () => {
     const { container: short } = render(
-      <DiscoveryCaptureSuggestion step={stepFor("sources")} view={stepFor("sources")} note="ok" onConfirm={vi.fn()} />,
+      <DiscoveryCaptureSuggestion step={stepFor("sources")} note="ok" onConfirm={vi.fn()} />,
     );
     expect(short.querySelector('[data-wingman-capture-suggestion="true"]')).toBeNull();
 
     const { container: unrelated } = render(
-      <DiscoveryCaptureSuggestion step={stepFor("sources")} view={stepFor("sources")} note="purple bananas" onConfirm={vi.fn()} />,
+      <DiscoveryCaptureSuggestion step={stepFor("sources")} note="purple bananas" onConfirm={vi.fn()} />,
     );
     expect(unrelated.querySelector('[data-wingman-capture-suggestion="true"]')).toBeNull();
   });
@@ -67,7 +66,6 @@ describe("DiscoveryCaptureSuggestion", () => {
     render(
       <DiscoveryCaptureSuggestion
         step={stepFor("audio")}
-        view={stepFor("audio")}
         note="no audio at all"
         onConfirm={vi.fn()}
       />,
@@ -86,7 +84,6 @@ describe("DiscoveryCaptureSuggestion", () => {
     render(
       <DiscoveryCaptureSuggestion
         step={stepFor("scale")}
-        view={stepFor("scale")}
         note="wide"
         onConfirm={vi.fn()}
       />,

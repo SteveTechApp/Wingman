@@ -209,6 +209,50 @@ describe("project topology discovery model", () => {
     expect(topology.connections.some((connection) => connection.fromDeviceId === source?.id && connection.fromPort === "usb-host" && connection.services.includes("usb-2"))).toBe(true);
   });
 
+  it.each(["hdmi", "both"] as const)("models in-desk %s video with USB access as HDMI video and a USB host route", (video) => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        opportunity: "meeting-room",
+        scale: "single-small-room",
+        displays: "one-display",
+        "network-path": "corporate-av-vlan",
+        "physical-source-inputs": JSON.stringify([{
+          id: "input-1", name: "Guest laptop", type: "user-laptops", position: "table", connector: "usb-c",
+          deskBox: { video, usb: "yes", charging: "yes", power: "uk", cables: "both" },
+        }]),
+      },
+      notes: {},
+    });
+    const source = topology.devices.find((device) => device.id === "device-input-input-1");
+    expect(source?.ports?.map((port) => port.id)).toEqual(["output", "usb-host"]);
+    const videoRoute = topology.connections.find((connection) =>
+      connection.fromDeviceId === source?.id && connection.fromPort === "output");
+    expect(videoRoute).toMatchObject({ toDeviceId: `encoder-${source?.id}`, transport: "hdmi" });
+    const usbRoute = topology.connections.find((connection) =>
+      connection.fromDeviceId === source?.id && connection.fromPort === "usb-host");
+    expect(usbRoute).toMatchObject({ toDeviceId: "device-system-core", services: ["usb-2"] });
+    expect(["usb-data", "usb-extender"]).toContain(usbRoute?.transport);
+  });
+
+  it("keeps an unconfirmed desk-box video transport open despite a previous HDMI and USB Host connector", () => {
+    const topology = generateProjectTopologyFromDiscovery({
+      answers: {
+        opportunity: "meeting-room",
+        scale: "single-small-room",
+        displays: "one-display",
+        "physical-source-inputs": JSON.stringify([{
+          id: "input-1", name: "Guest laptop", type: "user-laptops", position: "table", connector: "hdmi-usb-host",
+          deskBox: { video: "unknown", usb: "yes", charging: "unknown", power: "unknown", cables: "unknown" },
+        }]),
+      },
+      notes: {},
+    });
+    const source = topology.devices.find((device) => device.id === "device-input-input-1");
+    expect(source?.ports).toEqual([]);
+    const videoRoute = topology.connections.find((connection) => connection.fromDeviceId === source?.id);
+    expect(videoRoute).toMatchObject({ services: ["video"], transport: "unknown" });
+  });
+
   it("uses the primary screens and repeater range to size a provisional display schedule", () => {
     const answers = { "primary-display": "dual-large-flat-panels", "repeater-displays": "one-two-repeater-displays" };
     const count = (extra: Record<string, string> = {}) => generateProjectTopologyFromDiscovery({

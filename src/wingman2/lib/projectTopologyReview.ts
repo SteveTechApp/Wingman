@@ -1,3 +1,5 @@
+import { governedVideoRate } from "./networkStreamRates";
+import { networkBandwidth } from "./networkBandwidth";
 import { projectRouteCableCheck } from "./projectRouteCableCheck";
 import { normaliseProjectTopology, PROJECT_TRANSPORT_OPTIONS, projectDeviceLocationId, type ProjectConnection, type ProjectConnectionScope, type ProjectTopology, type ProjectConnectionService, type ProjectDevice } from "./projectTopology";
 
@@ -22,8 +24,11 @@ export type ProjectTopologyTechnicalCheck = {
   title: string;
   detail: string;
   status: "open" | "verified";
+  /** Saved evidence, kept on reopened checks as their previous reference. */
   evidence?: string;
   evidenceFingerprint: string;
+  /** True when a saved evidence record no longer matches the current route context. */
+  reopened?: boolean;
 };
 
 export function isSignalRequirementEndpoint(device: ProjectDevice | undefined, direction: "input" | "output", services?: ProjectConnectionService[]) {
@@ -39,6 +44,11 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
   const topology = normaliseProjectTopology(value);
   const checks: Array<Omit<ProjectTopologyTechnicalCheck, "status" | "evidence" | "evidenceFingerprint">> = [];
   const transportBlockers = new Set<string>();
+  const networkDevices = new Map(topology.devices.map(device => [device.id, device.sku]));
+  const traffic = topology.connections.filter(route => route.bandwidth).map(route => ({
+    route, rate: governedVideoRate(route, networkDevices.get(route.fromDeviceId)),
+  }));
+  const loadIssues = networkBandwidth(topology).issues;
   const deviceById = new Map(topology.devices.map((device) => [device.id, device]));
   const label = (deviceId: string, unit: number) => {
     const device = deviceById.get(deviceId);
@@ -59,6 +69,9 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
     });
     if (["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(connection.transport)
       || connection.services.some((service) => ["av-over-ip", "dante-aes67"].includes(service))) {
+      if (connection.bandwidth && loadIssues.some(issue => issue.severity === "blocker")) {
+        transportBlockers.add(`network-${connection.id}`);
+      }
       checks.push({
         id: `network-${connection.id}`,
         category: "network",
@@ -112,6 +125,17 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
       const from = connection && deviceById.get(connection.fromDeviceId);
       const to = connection && deviceById.get(connection.toDeviceId);
       evidenceContext = { connection, from, to };
+      if (check.category === "network" && connection) {
+        // Changes elsewhere on this segment can invalidate a capacity survey.
+        const peers = topology.connections.filter(route => route.networkSegmentId === connection.networkSegmentId
+          && (route.networkSegmentId || ["ip-av-vlan", "shared-ip-network", "dante-aes67"].includes(route.transport)));
+        const ids = new Set(peers.flatMap(route => [route.fromDeviceId, route.toDeviceId]));
+        evidenceContext = {
+          connection, from, to, peers, ...(traffic.length ? { traffic } : {}), devices: topology.devices.filter(device => ids.has(device.id)),
+          modes: topology.operatingModes,
+          requirements: topology.signalRequirements,
+        };
+      }
     } else if (check.category === "operating-mode") {
       evidenceContext = {
         mode: topology.operatingModes?.find((item) => `operating-mode-${item.id}` === check.id),
@@ -123,7 +147,7 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
       evidenceContext = {
         device: deviceById.get(deviceId),
         connections: topology.connections.filter((connection) => connection.fromDeviceId === deviceId || connection.toDeviceId === deviceId),
-        ...(topology.operatingModes?.length && {
+        ...(Boolean(topology.operatingModes?.length || topology.signalRequirements?.length) && {
           modes: topology.operatingModes,
           requirements: topology.signalRequirements,
           exclusions: topology.signalExclusions,
@@ -133,7 +157,10 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
     const evidenceFingerprint = JSON.stringify(evidenceContext);
     const record = (topology.technicalCheckRecords ?? []).find((item) => item.checkId === check.id);
     const verified = !transportBlockers.has(check.id) && Boolean(record?.evidenceFingerprint && record.evidenceFingerprint === evidenceFingerprint);
-    return { ...check, evidenceFingerprint, status: verified ? "verified" : "open", evidence: verified ? record?.evidence : undefined };
+    const evidence = record?.evidence;
+    return { ...check, evidenceFingerprint, status: verified ? "verified" : "open",
+      ...(evidence ? { evidence } : {}),
+      ...(evidence && !verified ? { reopened: true } : {}) };
   });
 }
 
@@ -186,8 +213,8 @@ export function projectTopologySummary(value: unknown): string {
 }
 
 /** Follow physical route segments while retaining the ingress port at each processor. */
-function topologyServicePathFinder(topology: ProjectTopology, devices: Map<string, ProjectDevice>) {
-  return (from: string, fromUnit: number, to: string, toUnit: number, service: ProjectConnectionService, modeId?: string) => {
+export function topologyServicePathFinder(topology: ProjectTopology, devices: Map<string, ProjectDevice>) {
+  return (from: string, fromUnit: number, to: string, toUnit: number, service: ProjectConnectionService, modeId?: string, confirmedOnly = false) => {
     const queue: Array<{ id: string; unit: number; input?: string; path: ProjectConnection[] }> = [
       { id: from, unit: fromUnit, path: [] },
     ];
@@ -200,7 +227,7 @@ function topologyServicePathFinder(topology: ProjectTopology, devices: Map<strin
       if (current.id === to && current.unit === toUnit) return current.path;
       for (const segment of topology.connections) {
         const unit = segment.toUnit ?? 1;
-        if (segment.fromDeviceId !== current.id || (segment.fromUnit ?? 1) !== current.unit
+        if ((confirmedOnly && segment.status !== "confirmed") || segment.fromDeviceId !== current.id || (segment.fromUnit ?? 1) !== current.unit
           || current.unit > (devices.get(current.id)?.quantity ?? 0) || unit > (devices.get(segment.toDeviceId)?.quantity ?? 0)
           || !segment.services.includes(service)
           || (modeId && segment.operatingModeIds?.length && !segment.operatingModeIds.includes(modeId))
@@ -210,6 +237,65 @@ function topologyServicePathFinder(topology: ProjectTopology, devices: Map<strin
     }
     return undefined;
   };
+}
+
+/** A socket can serve multiple logical services on one cable, or separate
+ * routes in mutually exclusive modes. Multicast links are not patch cables. */
+export function buildingRouteConflicts(topology: ProjectTopology): string[] {
+  const missing: string[] = [];
+  const deviceById = new Map(topology.devices.map(device => [device.id, device]));
+  const unitLabel = (device: ProjectDevice, unit: number) => device.quantity > 1 ? `${device.name} unit ${unit}` : device.name;
+  const validUnit = (device: ProjectDevice | undefined, unit: number) => Boolean(device && Number.isInteger(unit) && unit >= 1 && unit <= device.quantity);
+  const hasServicePath = topologyServicePathFinder(topology, deviceById);
+  const seen = new Set<string>();
+  for (const device of topology.devices) {
+    if (seen.has(device.id)) missing.push(`Duplicate device ID ${device.id} makes room and route assignments ambiguous.`);
+    seen.add(device.id);
+  }
+  const sockets = new Map<string, ProjectConnection[]>();
+  for (const route of topology.connections) {
+    if (["ip-av-vlan", "shared-ip-network", "dante-aes67", "unknown", "other"].includes(route.transport)) continue;
+    for (const end of ["from", "to"] as const) {
+      const port = route[`${end}Port`];
+      if (!port) continue;
+      const id = route[`${end}DeviceId`];
+      const unit = route[`${end}Unit`] ?? 1;
+      const key = JSON.stringify([end, id, unit, port]);
+      const prior = sockets.get(key) ?? [];
+      const peer = end === "from" ? "to" : "from";
+      for (const other of prior) {
+        if (other.operatingModeIds?.length && route.operatingModeIds?.length
+          && !other.operatingModeIds.some(mode => route.operatingModeIds?.includes(mode))) continue;
+        if (other[`${peer}DeviceId`] === route[`${peer}DeviceId`]
+          && (other[`${peer}Unit`] ?? 1) === (route[`${peer}Unit`] ?? 1)
+          && other[`${peer}Port`] === route[`${peer}Port`]) continue;
+        missing.push(`${deviceById.get(id)?.name ?? id} unit ${unit} port ${port} is assigned to different connections ${other.id} and ${route.id} in the same operating state.`);
+        break;
+      }
+      prior.push(route);
+      sockets.set(key, prior);
+    }
+  }
+  (topology.signalExclusions ?? []).forEach((exclusion) => {
+    const from = deviceById.get(exclusion.fromDeviceId);
+    const to = deviceById.get(exclusion.toDeviceId);
+    if (!from || !to || !validUnit(from, exclusion.fromUnit) || !validUnit(to, exclusion.toUnit)) {
+      missing.push(`Signal isolation rule ${exclusion.id} refers to equipment or a unit outside the room inventory.`);
+      return;
+    }
+    if (!exclusion.services.length || !exclusion.operatingModeIds.length) {
+      missing.push(`Specify the services and operating modes for signal isolation rule ${exclusion.id}.`);
+      return;
+    }
+    exclusion.operatingModeIds.forEach((modeId) => {
+      const mode = (topology.operatingModes ?? []).find((item) => item.id === modeId);
+      if (!mode) missing.push(`Signal isolation rule ${exclusion.id} refers to unknown mode ${modeId}.`);
+      else if (exclusion.services.some((service) => hasServicePath(from.id, exclusion.fromUnit, to.id, exclusion.toUnit, service, modeId))) {
+        missing.push(`Signal isolation is not demonstrated: ${unitLabel(from, exclusion.fromUnit)} can reach ${unitLabel(to, exclusion.toUnit)} with ${exclusion.services.join(" / ")} in ${mode.name}.`);
+      }
+    });
+  });
+  return missing;
 }
 
 export function projectTopologyMissingInformation(value: unknown, { routesOnly = false } = {}): string[] {
@@ -389,24 +475,8 @@ export function projectTopologyMissingInformation(value: unknown, { routesOnly =
       }
     }
   });
-  (topology.signalExclusions ?? []).forEach((exclusion) => {
-    const from = deviceById.get(exclusion.fromDeviceId);
-    const to = deviceById.get(exclusion.toDeviceId);
-    if (!from || !to || !validUnit(from, exclusion.fromUnit) || !validUnit(to, exclusion.toUnit)) {
-      missing.push(`Signal isolation rule ${exclusion.id} refers to equipment or a unit outside the room inventory.`);
-      return;
-    }
-    if (!exclusion.services.length || !exclusion.operatingModeIds.length) {
-      missing.push(`Specify the services and operating modes for signal isolation rule ${exclusion.id}.`);
-      return;
-    }
-    exclusion.operatingModeIds.forEach((modeId) => {
-      const mode = (topology.operatingModes ?? []).find((item) => item.id === modeId);
-      if (mode && exclusion.services.some((service) => hasServicePath(from.id, exclusion.fromUnit, to.id, exclusion.toUnit, service, modeId))) {
-        missing.push(`Signal isolation is not demonstrated: ${unitLabel(from, exclusion.fromUnit)} can reach ${unitLabel(to, exclusion.toUnit)} with ${exclusion.services.join(" / ")} in ${mode.name}.`);
-      }
-    });
-  });
+  missing.push(...buildingRouteConflicts(topology));
+  missing.push(...networkBandwidth(topology).issues.map(issue => issue.message));
   if (topology.devices.some((device) => {
     if (device.signalRole !== "processor") return false;
     const incomingUnits = new Set(topology.connections

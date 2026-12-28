@@ -4,10 +4,10 @@
 > Coverage is measured against active governed lifecycle rows only; SKUs are alias-resolved.
 > Dependency-only exclusions remain available to catalogue, compatibility and BOM workflows.
 
-- Governed stories: **173** (reviewed **43**, catalogue-grounded **130**)
-- Active catalogue SKUs (alias-deduped): **157**
-- Active covered: **157 (100%)** · Active uncovered: **0**
-- Excluded (deliberately not storied): cable **37**, dependency-only **14**, discontinued **0**, do-not-spec **1**, unlisted **4**, source-hygiene **0**
+- Governed stories: **172** (reviewed **43**, catalogue-grounded **129**)
+- Active catalogue SKUs (alias-deduped): **156**
+- Active covered: **156 (100%)** · Active uncovered: **0**
+- Excluded (deliberately not storied): cable **36**, dependency-only **14**, discontinued **0**, do-not-spec **1**, unlisted **3**, source-hygiene **0**
 
 ## Active SKUs still needing a governed story
 
@@ -45,54 +45,7 @@ Confirm whether these are active before authoring a story; the compare engine tr
 - [ ] APO-VX20-UC-V2
 - [ ] MX-0808-SCL-V2
 - [ ] NHD-610-TX-V2
-- [ ] SW-130-TX
 
 ## Human-review backlog (catalogue-grounded stories)
 
-130 stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching `provenance: "catalogue-grounded"` in `src/wingman2/data/productStories.ts` or `src/wingman2/data/productStoriesRoster2026.ts`.
-
-<!-- lifecycle-manual-decisions -->
-
-## Manual lifecycle decisions
-
-These SKUs have been reviewed separately from the generated lifecycle status.
-
-### Keep / allow for review or storying
-
-- APO-210-UC
-- APO-VX20-UC-V2
-- CAB-HAOC-FRL-XX
-- CAB-HAOC-XX
-- CAB-HAOC-XX-C
-- CAB-HAOC-XX-P
-- EX-100-G2
-- EX-100-H2-EARC
-- EX-100-IW-USBC
-- MX-0808-SCL-V2
-- NHD-610-TX-V2
-- NETWORKHDTOUCHTM
-- SW-130-TX
-
-### Do not use / block from storying
-
-- EXP-HDMI-100M
-- EXP-HDMI-150M
-- HALO-VX10-V1
-- HALO-WFA-130
-- HALO-WFA-290
-- MV-0401-PRO
-- MXV-0606-H2A-70
-- MXV-70
-- NHD-120-RX-S
-- NHD-500
-- NHD-500-E
-- NHD-500-T
-- NHD-500-TXRX-V2
-- OFFICE-KIT
-- PSU-12V-3A
-- SWX-100-HDBT3
-- SWX-100-IW-UX
-
-### Shared-page note
-
-- The shared 0X01 product page resolves to two saleable SKUs: EXP-SW-0201-8K (2 HDMI inputs) and EXP-SW-0401-8K (4 HDMI inputs). Both have one HDMI output.
+129 stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching `provenance: "catalogue-grounded"` in `src/wingman2/data/productStories.ts` or `src/wingman2/data/productStoriesRoster2026.ts`.

@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-06-12T07:02:25.384Z",
-  "repairedCount": 138,
-  "changedFamilyCount": 129,
-  "changedCopyCount": 138,
+  "repairedCount": 137,
+  "changedFamilyCount": 128,
+  "changedCopyCount": 137,
   "audit": [
     {
       "sku": "AMP-2120",
@@ -868,16 +868,6 @@
       "sku": "MXV-0808-H2A-KIT",
       "technologyProfile": "matrixHdbaset",
       "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Matrix / HDBaseT",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "MXV-0808-H2A-MK2",
-      "technologyProfile": "matrixHdbaset",
-      "beforeFamily": "Audio / Control",
       "afterFamily": "Matrix / HDBaseT",
       "familyChanged": true,
       "removedConflictingFit": true,

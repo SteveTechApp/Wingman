@@ -16,7 +16,7 @@ import {
   ThumbsUp,
   XCircle,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { routeCatalogByKey } from "../app/routeCatalog";
 import { NeedsSiteSurveyFlag } from "./NeedsSiteSurveyFlag";
@@ -47,6 +47,7 @@ import { DependencyScopeFixes } from "./DependencyScopeFixes";
 type ProposalCompletionWizardViewValues = Record<string, any>;
 
 export function ProposalCompletionWizardView({ view }: { view: ProposalCompletionWizardViewValues }) {
+  const [part, setPart] = useState("customer");
   const {
     activeStep,
     bomRows,
@@ -375,6 +376,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
               </div>
 
               <ProposalEquipmentSchedule
+                network={proposal.designRevision?.network}
                 bomRows={bomRows}
                 onQuantityChange={(sku, quantity) =>
                   updateDraft("bomQuantities", {
@@ -651,12 +653,25 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 onRequirementsChange={(next) => updateSavedWallRequirements(project.id, next)}
                 onRecordDetail={(linkDetails) => Boolean(recordWallInstallDetail({ projectId: project.id, linkDetails, transport: wallTransport }))} />
 
+              <label>
+                <strong>Document to export</strong>{" "}
+                <select value={part} onChange={event => setPart(event.target.value)}>
+                  <option value="customer">Customer proposal</option>
+                  <option value="engineering">Engineering appendix</option>
+                  <option value="combined">Combined proposal</option>
+                </select>
+              </label>
+              <p>{part === "customer" ? "Executive summary, requirements and solution overview."
+                : part === "engineering" ? "Design evidence, equipment, drawings, cable schedules and commissioning checks."
+                : "Customer and technical sections in one document."}
+                {proposal.designRevision?.revisionId && ` Design revision ${proposal.designRevision.revisionId}.`}
+              </p>
               <div className="wm-proposal-export-actions">
                 <button
                   type="button"
                   className="is-primary"
                   disabled={customerOutputBlocked}
-                  onClick={exportDocx}
+                  onClick={() => exportDocx(part)}
                 >
                   <Download aria-hidden="true" />
                   Export formatted DOCX
@@ -665,7 +680,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 <button
                   type="button"
                   disabled={customerOutputBlocked}
-                  onClick={exportPdf}
+                  onClick={() => exportPdf(part)}
                 >
                   <Printer aria-hidden="true" />
                   Export PDF
@@ -674,7 +689,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 <button
                   type="button"
                   disabled={customerOutputBlocked}
-                  onClick={exportHtml}
+                  onClick={() => exportHtml(part)}
                 >
                   <FileText aria-hidden="true" />
                   Export HTML
@@ -752,7 +767,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                           className="wm-button is-primary"
                           disabled={customerOutputBlocked}
                           onClick={() => {
-                            submitForApproval(project.id, project.name || "Salesperson");
+                            submitForApproval(project.id, draft.preparedBy || "Salesperson");
                           }}
                           title={customerOutputBlocked ? "Complete the proposal and system design before submitting for approval" : "Submit this exact design revision for manager approval"}
                         >

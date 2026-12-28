@@ -51,7 +51,10 @@ describe("product diagram audit",()=>{
     expect(productNodeKind({sku:"NHD-USB-TRX"})).toBe("usb-bridge");
     const model=buildWingmanSchematic({title:"Long room",products:[{sku:"SW-620L-TX-W"},{sku:"CAM-420-PTZ",quantity:0}],sources:[{label:"Laptop"}],displays:[{label:"Display"}],maxSignalDistanceM:90,audioRequired:true,usbRequired:true,controlRequired:true});
     expect(model.nodes.some(n=>n.sku==="CAM-420-PTZ")).toBe(false);
-    expect(model.connections.every(c=>c.signal==="video" && c.transport==="unknown")).toBe(true);
+    const video = model.connections.filter(c => c.signal === "video");
+    expect(video.length).toBeGreaterThan(0);
+    expect(video.every(c => c.transport === "unknown" || c.transport === "hdmi")).toBe(true);
+    expect(model.connections.some(c => c.transport === "hdbaset")).toBe(false);
   });
   it("routes NetworkHD decoders into the multiview processor before its single display output",()=>{
     const model=buildWingmanSchematic({title:"Multiview",products:[{sku:"NHD-500-TX",quantity:4},{sku:"NHD-500-RX",quantity:4},{sku:"NHD-0401-MV"}],sources:[{label:"HDMI player",quantity:4}],displays:[{label:"Display"}]});

@@ -36,7 +36,8 @@ export function portFamilies(port: GovernedProductPort): Set<string> {
   const raw = `${lower(port.connector)} ${lower(port.detail)}`;
   const usbContext = /\busb\b|usb-?[abc]\b/.test(raw) || lower(port.category) === "usb";
   const families = new Set<string>();
-  if (/hdmi/.test(raw)) families.add("hdmi");
+  // A Phoenix output can de-embed audio from HDMI without being an HDMI socket.
+  if (/hdmi/.test(lower(port.connector))) families.add("hdmi");
   if (usbContext) {
     if (/usb[\s-]?c\b/.test(raw)) families.add("usb-c");
     if (/type\s*a\b|usb[\s-]?a\b|\busb a\b/.test(raw)) families.add("usb-a");

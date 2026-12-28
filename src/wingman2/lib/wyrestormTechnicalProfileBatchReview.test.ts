@@ -39,7 +39,6 @@ describe("WyreStorm technical profile batch governed review (2026-08)", () => {
       "EX-60-USB2",
       "EXA-100-EARC",
       "MX-0403-H3-MST",
-      "MXV-0808-H2A-MK2",
       "NHD-600-E-TXRX",
       "NHD-610-RX",
     ];
@@ -51,15 +50,8 @@ describe("WyreStorm technical profile batch governed review (2026-08)", () => {
         category: "Completed",
         description: "Completed profile",
       } as never);
-      if (sku === "EXA-100-EARC" || sku === "MXV-0808-H2A-MK2") {
-        // EXA is an audio extractor with no video-resolution claim. The MK2
-        // profile has unresolved exact-SKU identity. Both must remain verify-
-        // only until the missing source evidence is resolved.
-        expect(profile.readiness, `${sku} readiness`).toBe("verify-only");
-      } else {
-        expect(profile.readiness, `${sku} readiness`).toBe("compare-ready");
-        expect(profile.sourceTier, `${sku} tier`).toBe("verified-profile");
-      }
+      expect(profile.readiness, `${sku} readiness`).toBe("compare-ready");
+      expect(profile.sourceTier, `${sku} tier`).toBe("verified-profile");
     }
   });
 

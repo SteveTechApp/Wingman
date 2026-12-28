@@ -155,9 +155,9 @@ describe("resolveProductEvidenceStatus", () => {
 
 describe("productEvidenceStatus", () => {
   it("resolves a real review-required profile with a catalogue-grounded story", () => {
-    const status = productEvidenceStatus("M4300-XSM4324CS-24X", NOW);
+    const status = productEvidenceStatus("M4300-XSM4316PA-16X", new Date("2027-03-01T12:00:00Z"));
     expect(status.state).toBe("review-required-overdue");
-    expect(status.label).toBe("Review required · check overdue (2026-11-12)");
+    expect(status.label).toBe("Review required · check overdue (2026-12-27)");
     expect(status.story?.unreviewed).toBe(true);
   });
 

@@ -29,8 +29,8 @@ const signalHeading = "What picture quality does the room need?";
 async function seedOpenQuestions(page: Page, openQuestions: string[], answerOverrides: Record<string, string> = {}) {
   await page.goto("/wingman");
   await page.evaluate(async ({ snapshotKey, uiModeKey, openQuestions, answerOverrides }) => {
-    const { getVisibleDiscoveryQuestions } = await import(
-      "/src/wingman2/pages/discovery/discoveryQuestions.ts"
+    const { resolveDiscovery } = await import(
+      "/src/wingman2/pages/discovery/discoveryQuestionResolver.ts"
     );
     const answers: Record<string, string> = {
       "physical-source-inputs": JSON.stringify([
@@ -43,7 +43,7 @@ async function seedOpenQuestions(page: Page, openQuestions: string[], answerOver
     let added = true;
     while (added) {
       added = false;
-      for (const question of getVisibleDiscoveryQuestions(String(answers.opportunity ?? ""), answers)) {
+      for (const question of resolveDiscovery(answers, { application: String(answers.opportunity ?? "") }).questions) {
         if (question.id === "source-device-workflows" || answers[question.id]) continue;
         const value = question.options[0]?.value;
         if (!value) continue;
@@ -51,7 +51,7 @@ async function seedOpenQuestions(page: Page, openQuestions: string[], answerOver
         added = true;
       }
     }
-    const questions = getVisibleDiscoveryQuestions(String(answers.opportunity ?? ""), answers);
+    const questions = resolveDiscovery(answers, { application: String(answers.opportunity ?? "") }).questions;
     const unresolved = questions.filter(
       (question) => question.id !== "source-device-workflows" && !answers[question.id],
     );
@@ -94,6 +94,10 @@ test("guided focus follows keyboard Next, Back, Keep, Apply, and the summary", a
   const current = primary.locator('[data-guided-answer-value="single-large-flat-panel"]');
   await expect(current).toHaveAttribute("aria-pressed", "true");
   const changed = primary.locator('[data-guided-answer-value="three-large-flat-panels"]');
+  const primaryDisclosure = primary.locator('details:has([data-guided-answer-value="three-large-flat-panels"])');
+  if ((await primaryDisclosure.count()) > 0 && (await primaryDisclosure.getAttribute("open")) === null) {
+    await primaryDisclosure.locator("summary").click();
+  }
 
   await changed.press("Enter");
   const review = page.getByRole("alert", { name: "This change affects earlier answers" });
@@ -119,21 +123,78 @@ test("guided focus follows keyboard Next, Back, Keep, Apply, and the summary", a
   await expect(displays.getByRole("heading", { name: displaysHeading })).toBeFocused();
   await next.press("Enter");
   await expect(signal.getByRole("heading", { name: signalHeading })).toBeFocused();
-  await next.press("Enter");
-  await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
+
+  // The change reopens the affected follow-ups, so Next walks those before the
+  // completion summary.
+  const summaryHeading = page.getByRole("heading", { name: "Check your answers" });
+  let lastQuestionId = "";
+  for (let step = 0; step < 12; step += 1) {
+    await next.press("Enter");
+    await expect.poll(async () => (await summaryHeading.count()) > 0
+      || (await page.locator("[data-guided-question-id]").count()) > 0).toBe(true);
+    if (await summaryHeading.count()) {
+      await expect(summaryHeading).toBeFocused();
+      break;
+    }
+    const currentQuestion = page.locator("[data-guided-question-id]").first();
+    lastQuestionId = await currentQuestion.getAttribute("data-guided-question-id") ?? "";
+    await expect(currentQuestion.locator("h2")).toBeFocused();
+  }
+  await expect(summaryHeading).toBeFocused();
+  expect(lastQuestionId).not.toBe("");
 
   await page.getByRole("button", { name: "Back to last question" }).press("Enter");
-  await expect(signal.getByRole("heading", { name: signalHeading })).toBeFocused();
+  await expect(page.locator(`[data-guided-question-id="${lastQuestionId}"]`).locator("h2")).toBeFocused();
+});
+
+test("guided review shortcuts return to the carried room facts and review checks", async ({ page }) => {
+  for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await seedOpenQuestions(page, []);
+
+    const card = page.locator("[data-guided-question-id]");
+    await expect(card.locator("h2")).toBeFocused();
+    const shortcuts = page.getByRole("group", { name: "Review panel shortcuts" });
+    await expect(shortcuts).toBeVisible();
+    await expect(shortcuts).toBeInViewport();
+    await expect(shortcuts).toContainText("Carried room:");
+    await expect(shortcuts).toContainText(/Review checks: (none open|\d+ open items?)\./);
+
+    const facts = page.getByRole("region", { name: "Carried from the room decision" });
+    const checks = page.getByRole("region", { name: "Review and validation" });
+    await shortcuts.getByRole("button", { name: "Carried room facts" }).click();
+    await expect(facts).toBeFocused();
+    await expect(facts).toBeInViewport();
+
+    await shortcuts.getByRole("button", { name: "Review checks" }).click();
+    await expect(checks).toBeFocused();
+    await expect(checks).toBeInViewport();
+
+    await page.getByRole("button", { name: "Back to current question" }).click();
+    await expect(card.locator("h2")).toBeFocused();
+    await expect(card).toBeInViewport();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${viewport.width}px page overflow`).toBeLessThanOrEqual(1);
+
+    await seedOpenQuestions(page, ["signal-standard"]);
+    const focusedShortcuts = page.locator('[data-guided-question-id="signal-standard"]')
+      .getByRole("group", { name: "Review panel shortcuts" });
+    await expect(focusedShortcuts).toBeInViewport();
+    await focusedShortcuts.getByRole("button", { name: "Review checks" }).click();
+    await expect(checks).toBeFocused();
+  }
 });
 
 test("guided Apply on the final open row lands focus on the completion summary", async ({ page }) => {
-  await seedOpenQuestions(page, ["displays"], { "display-count-exact": "1" });
+  const siteSurveyHeading = "Who will check the room and site details?";
+  await seedOpenQuestions(page, ["site-survey"]);
 
-  const displays = page.locator('[data-guided-question-id="displays"]');
-  await expect(displays.getByRole("heading", { name: displaysHeading })).toBeFocused();
-  const current = displays.locator('[data-guided-answer-value="one-display"]');
+  const siteSurvey = page.locator('[data-guided-question-id="site-survey"]');
+  await expect(siteSurvey.getByRole("heading", { name: siteSurveyHeading })).toBeFocused();
+  const current = siteSurvey.locator('[data-guided-answer-value="site-details-recorded"]');
   await expect(current).toHaveAttribute("aria-pressed", "true");
-  const changed = displays.locator('[data-guided-answer-value="nine-plus-displays"]');
+  const changed = siteSurvey.locator('[data-guided-answer-value="site-visit-needed"]');
 
   await changed.press("Enter");
   const review = page.getByRole("alert", { name: "This change affects earlier answers" });
@@ -145,6 +206,6 @@ test("guided Apply on the final open row lands focus on the completion summary",
   await expect(apply).toBeFocused();
   await apply.press("Enter");
   await expect(review).toHaveCount(0);
-  await expect(displays).toHaveCount(0);
+  await expect(siteSurvey).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
 });

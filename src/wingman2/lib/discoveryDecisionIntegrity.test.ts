@@ -4,7 +4,8 @@ import {
   evaluateDiscoveryDecisionIntegrity,
   exclusiveScopeValues,
 } from "./discoveryDecisionIntegrity";
-import { canonicalDiscoveryQuestions, getVisibleDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { canonicalDiscoveryQuestions } from "../pages/discovery/discoveryQuestions";
+import { resolveDiscovery } from "../pages/discovery/discoveryQuestionResolver";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "../pages/discovery/discoveryTypes";
 
 const question = (id: string, required = true): DiscoveryQuestion => ({
@@ -133,7 +134,7 @@ describe("evaluateDiscoveryDecisionIntegrity", () => {
       displays: "one-display",
       "display-behaviour": "independent-routing-per-display",
     };
-    const visible = getVisibleDiscoveryQuestions("classroom", answers);
+    const visible = resolveDiscovery(answers, { application: "classroom" }).questions;
     const result = evaluateDiscoveryDecisionIntegrity(visible, answers);
 
     expect(result.stranded).toHaveLength(1);
@@ -153,7 +154,7 @@ describe("evaluateDiscoveryDecisionIntegrity", () => {
       displays: "one-display",
       "display-behaviour": "video-wall-or-processor-feed",
     };
-    const visible = getVisibleDiscoveryQuestions("classroom", answers);
+    const visible = resolveDiscovery(answers, { application: "classroom" }).questions;
     const appliedDefaults: DiscoveryAnswers = {
       opportunity: "classroom",
       displays: "two-displays",
@@ -179,7 +180,7 @@ describe("evaluateDiscoveryDecisionIntegrity", () => {
       "uc-camera-count": "two-cameras",
       "uc-multi-camera-path": "multi-camera-ndi",
     };
-    const visible = getVisibleDiscoveryQuestions("meeting-room", answers);
+    const visible = resolveDiscovery(answers, { application: "meeting-room" }).questions;
     const result = evaluateDiscoveryDecisionIntegrity(visible, answers);
 
     expect(result.contradictions).toEqual([]);
@@ -199,7 +200,7 @@ describe("evaluateDiscoveryDecisionIntegrity", () => {
       "uc-camera-count": "two-cameras",
       "uc-multi-camera-path": "multi-camera-ndi",
     };
-    const visible = getVisibleDiscoveryQuestions("meeting-room", answers);
+    const visible = resolveDiscovery(answers, { application: "meeting-room" }).questions;
     const basicOnly = visible.filter((step) => step.id === "opportunity" || step.id === "displays");
     const result = evaluateDiscoveryDecisionIntegrity(basicOnly, answers, {}, visible);
 
@@ -217,7 +218,7 @@ describe("evaluateDiscoveryDecisionIntegrity", () => {
       "uc-camera-count": "two-cameras",
       "uc-multi-camera-path": "multi-camera-ndi",
     };
-    const visible = getVisibleDiscoveryQuestions("meeting-room", answers);
+    const visible = resolveDiscovery(answers, { application: "meeting-room" }).questions;
     const result = evaluateDiscoveryDecisionIntegrity(visible, answers);
     // The NDI path stays visible, so no strand — other integrity classes may
     // still flag the (intentionally sparse) answer set, which is correct.

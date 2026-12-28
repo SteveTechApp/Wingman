@@ -10,12 +10,14 @@ import canonicalStore from "../../data/wingman-canonical-product-store.json";
 // (everything else falls back to auto-generated positioning flagged for review in
 // the UI). These baselines can only be RAISED: the point is that coverage never
 // silently regresses and the gap stays visible and managed.
-const MIN_TOTAL_STORIES = 173;
+// The erroneous MXV MK2 listing counted once in both baselines. Its removal
+// leaves every active lead covered, enforced independently below.
+const MIN_TOTAL_STORIES = 172;
 // Every active lead catalogue SKU has a governed story (catalogue-grounded copy was
 // authored for the active range, alias-deduped; cables, dependency-only exclusions,
 // discontinued and do-not-spec SKUs are deliberately excluded per
 // productStoriesLifecycle and data/product-story-coverage-policy.json).
-const MIN_CATALOG_SKUS_COVERED = 158;
+const MIN_CATALOG_SKUS_COVERED = 157;
 
 const repoRoot = process.cwd();
 const auditPath = path.join(repoRoot, "tools", "audit-product-story-coverage.mjs");
@@ -353,10 +355,10 @@ describe("product story backlog hygiene", () => {
         expect(readActiveBacklog(firstDocument)).not.toContain(sku);
       }
 
-      expect(firstDocument).toContain("Governed stories: **173** (reviewed **43**, catalogue-grounded **130**)");
-      expect(firstDocument).toContain("Active catalogue SKUs (alias-deduped): **157**");
-      expect(firstDocument).toContain("Active covered: **157 (100%)** · Active uncovered: **0**");
-      expect(firstDocument).toContain("cable **37**, dependency-only **14**");
+      expect(firstDocument).toContain("Governed stories: **172** (reviewed **43**, catalogue-grounded **129**)");
+      expect(firstDocument).toContain("Active catalogue SKUs (alias-deduped): **156**");
+      expect(firstDocument).toContain("Active covered: **156 (100%)** · Active uncovered: **0**");
+      expect(firstDocument).toContain("cable **36**, dependency-only **14**, discontinued **0**, do-not-spec **1**");
       expect(firstDocument).toContain("NHD-124-RACK-1U — rack:");
     } finally {
       fs.writeFileSync(backlogPath, originalDocument);

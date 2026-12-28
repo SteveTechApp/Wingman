@@ -2,7 +2,15 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import index from "../../../public/product-intelligence-summary.json";
+import { governedProfilesWithStatus, type GovernedProfilesPayload } from "../lib/testHelpers/governedProfilesHarness";
 import { CatalogBrowserPage } from "./CatalogBrowserPage";
+
+vi.mock("../../../data/governance/wyrestorm-technical-profiles.json", async () => {
+  const actual = await vi.importActual<{ default: GovernedProfilesPayload }>(
+    "../../../data/governance/wyrestorm-technical-profiles.json",
+  );
+  return { default: governedProfilesWithStatus(actual.default, ["M4300-XSM4324CS-24X"], "review-required") };
+});
 
 vi.mock("../lib/productIntelligenceIndexCache", () => ({
   loadProductIntelligenceSummary: vi.fn().mockResolvedValue(index),

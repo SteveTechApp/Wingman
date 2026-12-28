@@ -135,7 +135,7 @@ describe("the document detail level decides which sections print", () => {
     const html = buildProposalHtml(proposal, bomRows, [], null, null, "Executive");
     for (const heading of SUBSTANTIATION_HEADINGS) expect(html).not.toContain(heading);
     expect(html).toContain("Equipment Schedule");
-    expect(html).toContain("<h2>Next Steps</h2>");
+    expect(html).toContain("<h2>Implementation and Next Steps</h2>");
   });
 
   it("carries the evidence appendix only in a Technical document, behind the rest of it", async () => {

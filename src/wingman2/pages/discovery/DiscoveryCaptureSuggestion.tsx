@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
-import type { DiscoveryQuestion, DiscoveryQuestionView } from "./discoveryTypes";
+import type { DiscoveryQuestion } from "./discoveryTypes";
 import {
   matchSpokenAnswer,
   type GuidedAnswerMatch,
@@ -22,14 +22,12 @@ import { getStoredWingmanCaptureLanguage } from "../../data/wingmanLanguage";
 
 export type DiscoveryCaptureSuggestionProps = {
   step: DiscoveryQuestion | undefined;
-  view: DiscoveryQuestionView | undefined;
   note: string;
   onConfirm: (values: string[], confidence?: "high" | "matched" | "low") => void;
 };
 
 export function DiscoveryCaptureSuggestion({
   step,
-  view,
   note,
   onConfirm,
 }: DiscoveryCaptureSuggestionProps) {
@@ -42,16 +40,16 @@ export function DiscoveryCaptureSuggestion({
   }, [step?.id, note]);
 
   const match = useMemo<GuidedAnswerMatch | null>(() => {
-    if (dismissed || !step || !view) return null;
+    if (dismissed || !step) return null;
     const text = (note ?? "").trim();
     if (text.length < 4) return null;
     const candidate = matchSpokenAnswer(
-      view,
+      step,
       text,
       normalizeInterviewLang(getStoredWingmanCaptureLanguage().speechLang),
     );
     return candidate.values.length ? candidate : null;
-  }, [dismissed, step, view, note]);
+  }, [dismissed, step, note]);
 
   if (!match) return null;
 

@@ -38,7 +38,15 @@ describe("guided profile audit", () => {
 
   it("drafts only explicit routed video ports from the matrix specification", () => {
     const profile: AuditableProfile = { sku: "MX-0808-H2A-MK2", role: "HDMI matrix", productClass: "MATRIX" };
-    const audit = buildGovernedProfileAudit(profile, { ...matrixFixture, sku: profile.sku });
+    // Only verbatim captured lines qualify for a draft. Reviewed port descriptions are not raw evidence.
+    const technicalProfile = matrixFixture.technicalProfile;
+    const ports = (["input", "output"] as const).map(direction => ({
+      category: "video", connector: "HDMI", count: 8, direction,
+      evidence: direction === "input" ? "8x HDMI In" : "8x HDMI Out",
+    }));
+    const audit = buildGovernedProfileAudit(profile, {
+      ...matrixFixture, sku: profile.sku, technicalProfile: { ...technicalProfile, io: { ports } },
+    });
     const drafted = applyProfileAuditSuggestions(profile, audit);
     expect(drafted.ports).toEqual([
       { connector: "HDMI", count: 8, direction: "input", category: "video", detail: "8x HDMI In" },
