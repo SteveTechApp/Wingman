@@ -743,6 +743,60 @@ describe("DiscoveryGuidedInterview resume", () => {
     expect(screen.queryByText(/The room from your answers:/)).toBeNull();
   });
 
+  it("shows the room the brief decides while capturing, and the facts it was read from on review", () => {
+    // One answered question and one open one, so the walk opens on the capture
+    // step rather than in review: the line is the capture reading, the panel is
+    // the review's.
+    const questions: DiscoveryQuestion[] = [
+      {
+        id: "q1", shortLabel: "First", section: "Test", question: "First question", prompt: "Prompt one", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "a", label: "Option A" }],
+      },
+      {
+        id: "q2", shortLabel: "Second", section: "Test", question: "Second question", prompt: "Prompt two", why: "", required: true, capturePlaceholder: "",
+        options: [{ value: "b", label: "Option B" }],
+      },
+    ];
+    // The capture's own answers decide the room: the walk should name it as it
+    // goes, and the review should show the band and direction it was read from.
+    render(
+      <DiscoveryGuidedInterview
+        questions={questions}
+        answers={{
+          q1: "a",
+          opportunity: "meeting-room",
+          "room-occupancy": "12",
+          "uc-purpose": ["video-conferencing"],
+        }}
+        notes={{}}
+        onAnswersChange={vi.fn()}
+        onNotesChange={vi.fn()}
+        onExit={vi.fn()}
+        onComplete={vi.fn()}
+      />,
+    );
+
+    const line = screen.getByText(/The room this brief decides:/).closest("p");
+    expect(line?.textContent).toContain("Meeting room, two screens");
+    expect(line?.textContent).toContain("11–20 people");
+    expect(line?.textContent).toContain("Yes, the room joins calls as a room");
+
+    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
+    const reading = screen.getByRole("region", { name: "Carried from the room decision" });
+    expect(reading.textContent).toContain("Meeting room, two screens");
+    expect(reading.textContent).toContain("11–20 people");
+    expect(reading.textContent).toContain("Yes, the room joins calls as a room");
+    // No partition answer was captured, and no key can stand in for one.
+    expect(reading.textContent).toContain("Not in this brief");
+
+    // Re-walking in review mode keeps the reading on screen, and the one-line
+    // version is reserved for the capture step so the two never double up.
+    fireEvent.click(screen.getByRole("button", { name: /Review all questions/ }));
+    const reviewReading = screen.getByRole("region", { name: "Carried from the room decision" });
+    expect(reviewReading.textContent).toContain("Meeting room, two screens");
+    expect(screen.queryByText(/The room this brief decides:/)).toBeNull();
+  });
+
   it("returns to question one from the summary via Review all questions", () => {
     const questions: DiscoveryQuestion[] = [
       {

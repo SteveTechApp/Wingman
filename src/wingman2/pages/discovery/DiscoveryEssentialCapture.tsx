@@ -257,7 +257,7 @@ export function DiscoveryEssentialCapture(props: Props) {
     if (props.onReviewAnswer) props.onReviewAnswer(id, update, () => props.onChanged(id));
     else {
       props.onAnswersChange(update);
-      props.onChanged(id);
+      props.onChanged(canonical.id);
     }
   }
 

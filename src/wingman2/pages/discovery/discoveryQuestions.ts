@@ -243,6 +243,7 @@ export function getVisibleDiscoveryQuestions(
     if (selectedApplication === "video-wall" && cameraDesignSteps.has(step.id) && !sourceDeviceValues.includes("cameras-production")) return false;
     if (selectedApplication === "video-wall" && step.id === "display-behaviour") return false;
     if (step.id === "wireless-presentation-operation" && !wirelessRelevant) return false;
+    if (step.id === "byod-connection-points" && readDiscoverySourceInputs(answers["physical-source-inputs"]).some(row => row.type === "user-laptops")) return false;
     if (step.id === "byod-connection-points" && !sourceProfileValues.includes("laptops-wireless-inputs")
       && !sourceDeviceValues.some((value) => ["user-laptops", "mobile-tablet-sources"].includes(value))) return false;
     if (["multiview-destination", "multiview-operation"].includes(step.id) && !multiviewRequired) return false;
