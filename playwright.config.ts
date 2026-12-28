@@ -104,6 +104,7 @@ export default defineConfig({
       env: {
         WINGMAN_UI_PORT: uiPort,
         VITE_WINGMAN_LOCAL_BACKEND_PORT: apiPort,
+        VITE_WINGMAN_ENABLE_PROJECT_BACKEND_SYNC: "true",
       },
     },
   ] : undefined,

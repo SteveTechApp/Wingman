@@ -123,11 +123,28 @@ test("guided focus follows keyboard Next, Back, Keep, Apply, and the summary", a
   await expect(displays.getByRole("heading", { name: displaysHeading })).toBeFocused();
   await next.press("Enter");
   await expect(signal.getByRole("heading", { name: signalHeading })).toBeFocused();
-  await next.press("Enter");
-  await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
+
+  // The change reopens the affected follow-ups, so Next walks those before the
+  // completion summary.
+  const summaryHeading = page.getByRole("heading", { name: "Check your answers" });
+  let lastQuestionId = "";
+  for (let step = 0; step < 12; step += 1) {
+    await next.press("Enter");
+    await expect.poll(async () => (await summaryHeading.count()) > 0
+      || (await page.locator("[data-guided-question-id]").count()) > 0).toBe(true);
+    if (await summaryHeading.count()) {
+      await expect(summaryHeading).toBeFocused();
+      break;
+    }
+    const currentQuestion = page.locator("[data-guided-question-id]").first();
+    lastQuestionId = await currentQuestion.getAttribute("data-guided-question-id") ?? "";
+    await expect(currentQuestion.locator("h2")).toBeFocused();
+  }
+  await expect(summaryHeading).toBeFocused();
+  expect(lastQuestionId).not.toBe("");
 
   await page.getByRole("button", { name: "Back to last question" }).press("Enter");
-  await expect(signal.getByRole("heading", { name: signalHeading })).toBeFocused();
+  await expect(page.locator(`[data-guided-question-id="${lastQuestionId}"]`).locator("h2")).toBeFocused();
 });
 
 test("guided review shortcuts return to the carried room facts and review checks", async ({ page }) => {
@@ -170,13 +187,14 @@ test("guided review shortcuts return to the carried room facts and review checks
 });
 
 test("guided Apply on the final open row lands focus on the completion summary", async ({ page }) => {
-  await seedOpenQuestions(page, ["displays"], { "display-count-exact": "1" });
+  const siteSurveyHeading = "Who will check the room and site details?";
+  await seedOpenQuestions(page, ["site-survey"]);
 
-  const displays = page.locator('[data-guided-question-id="displays"]');
-  await expect(displays.getByRole("heading", { name: displaysHeading })).toBeFocused();
-  const current = displays.locator('[data-guided-answer-value="one-display"]');
+  const siteSurvey = page.locator('[data-guided-question-id="site-survey"]');
+  await expect(siteSurvey.getByRole("heading", { name: siteSurveyHeading })).toBeFocused();
+  const current = siteSurvey.locator('[data-guided-answer-value="site-details-recorded"]');
   await expect(current).toHaveAttribute("aria-pressed", "true");
-  const changed = displays.locator('[data-guided-answer-value="nine-plus-displays"]');
+  const changed = siteSurvey.locator('[data-guided-answer-value="site-visit-needed"]');
 
   await changed.press("Enter");
   const review = page.getByRole("alert", { name: "This change affects earlier answers" });
@@ -188,6 +206,6 @@ test("guided Apply on the final open row lands focus on the completion summary",
   await expect(apply).toBeFocused();
   await apply.press("Enter");
   await expect(review).toHaveCount(0);
-  await expect(displays).toHaveCount(0);
+  await expect(siteSurvey).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
 });
