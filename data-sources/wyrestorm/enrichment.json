@@ -107614,21 +107614,24 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "8x 1G PoE+ ports, up to 30 W each, 240 W total"
+            "detail": "8x 1G PoE+ ports, up to 30 W each, 240 W total",
+            "evidence": "8x 1G PoE+ ports, up to 30 W each, 240 W total"
           },
           {
             "count": 2,
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "2x 1G non-PoE ports"
+            "detail": "2x 1G non-PoE ports",
+            "evidence": "2x 1G non-PoE ports"
           },
           {
             "count": 2,
             "connector": "SFP+",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "2x 1G/10G SFP+ uplink ports"
+            "detail": "2x 1G/10G SFP+ uplink ports",
+            "evidence": "2x 1G/10G SFP+ uplink ports"
           }
         ],
         "network": [
@@ -107637,8 +107640,8 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "8x 1G PoE+ ports rated for 240 W total PoE budget",
-            "evidence": "8x 1G PoE+ ports rated for 240 W total PoE budget"
+            "detail": "8x 1G PoE+ ports, up to 30 W each, 240 W total",
+            "evidence": "8x 1G PoE+ ports, up to 30 W each, 240 W total"
           },
           {
             "count": 2,
@@ -108260,21 +108263,24 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "24x 1G PoE+ ports, up to 30 W each, 480 W total"
+            "detail": "24x 1G PoE+ ports, up to 30 W each, 480 W total",
+            "evidence": "24x 1G PoE+ ports, up to 30 W each, 480 W total"
           },
           {
             "count": 2,
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "2x 1G non-PoE ports"
+            "detail": "2x 1G non-PoE ports",
+            "evidence": "2x 1G non-PoE ports"
           },
           {
             "count": 4,
             "connector": "SFP+",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "4x 1G/10G SFP+ uplink ports"
+            "detail": "4x 1G/10G SFP+ uplink ports",
+            "evidence": "4x 1G/10G SFP+ uplink ports"
           }
         ],
         "network": [
@@ -108283,8 +108289,8 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "24x 1G PoE+ ports rated for 480 W total PoE budget",
-            "evidence": "24x 1G PoE+ ports rated for 480 W total PoE budget"
+            "detail": "24x 1G PoE+ ports, up to 30 W each, 480 W total",
+            "evidence": "24x 1G PoE+ ports, up to 30 W each, 480 W total"
           },
           {
             "count": 2,
@@ -108914,14 +108920,16 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "40x 1G PoE+ ports, up to 30 W each, 960 W total"
+            "detail": "40x 1G PoE+ ports, up to 30 W each, 960 W total",
+            "evidence": "40x 1G PoE+ ports, up to 30 W each, 960 W total"
           },
           {
             "count": 8,
             "connector": "SFP+",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "8x 1G/10G SFP+ ports"
+            "detail": "8x 1G/10G SFP+ ports",
+            "evidence": "8x 1G/10G SFP+ ports"
           }
         ],
         "network": [
@@ -108930,8 +108938,8 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "40x 1G PoE+ ports rated for 960 W total PoE budget",
-            "evidence": "40x 1G PoE+ ports rated for 960 W total PoE budget"
+            "detail": "40x 1G PoE+ ports, up to 30 W each, 960 W total",
+            "evidence": "40x 1G PoE+ ports, up to 30 W each, 960 W total"
           },
           {
             "count": 8,
@@ -110163,14 +110171,16 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports"
+            "detail": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports",
+            "evidence": "24x 100M/1G/10G non-PoE copper ports; 4 shared with SFP+ ports"
           },
           {
             "count": 4,
             "connector": "SFP+",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "4x 1G/10G SFP+ ports shared with four copper ports"
+            "detail": "4x 1G/10G SFP+ ports shared with four copper ports",
+            "evidence": "4x 1G/10G SFP+ ports shared with four copper ports"
           }
         ],
         "network": [

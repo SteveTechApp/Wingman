@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T20:58:49.117Z",
+  "generatedAt": "2026-12-28T16:44:10.747Z",
   "sources": {
     "competitor": "data/catalog/competitor-products.generated.json",
     "wyrestorm": "public/product-intelligence-summary.json + product-intelligence-details"
   },
   "totals": {
-    "records": 698,
+    "records": 697,
     "competitorRecords": 351,
-    "wyrestormRecords": 347,
+    "wyrestormRecords": 346,
     "normalizedByGovernedRule": 72,
-    "canonicalTransportKnown": 102,
+    "canonicalTransportKnown": 103,
     "networkClassKnown": 50,
     "codecKnown": 50
   },
@@ -233,9 +233,9 @@
     },
     {
       "manufacturer": "WyreStorm",
-      "products": 347,
+      "products": 346,
       "normalized": 25,
-      "canonicalTransportKnown": 54,
+      "canonicalTransportKnown": 55,
       "networkClassKnown": 25,
       "codecKnown": 25
     },

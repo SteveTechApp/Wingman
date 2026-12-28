@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T20:58:49.107Z",
+  "generatedAt": "2026-12-28T16:44:10.736Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -7605,7 +7605,11 @@
       "profile": {
         "matchedRuleIds": [],
         "notes": [],
-        "evidence": []
+        "evidence": [],
+        "canonicalTransport": "HDBaseT",
+        "transportFamily": "twisted-pair",
+        "interoperability": "third-party-compatible",
+        "standardRelationship": "compatible"
       },
       "sourceUrl": ""
     },
@@ -8559,7 +8563,7 @@
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
         "interoperability": "third-party-compatible",
-        "standardRelationship": "based-on"
+        "standardRelationship": "compatible"
       },
       "sourceUrl": ""
     },
@@ -8574,7 +8578,7 @@
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
         "interoperability": "third-party-compatible",
-        "standardRelationship": "based-on"
+        "standardRelationship": "compatible"
       },
       "sourceUrl": ""
     },
@@ -8589,7 +8593,7 @@
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
         "interoperability": "third-party-compatible",
-        "standardRelationship": "based-on"
+        "standardRelationship": "compatible"
       },
       "sourceUrl": ""
     },
@@ -8619,7 +8623,7 @@
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
         "interoperability": "third-party-compatible",
-        "standardRelationship": "based-on"
+        "standardRelationship": "compatible"
       },
       "sourceUrl": ""
     },
@@ -9472,12 +9476,12 @@
         "matchedRuleIds": [],
         "notes": [],
         "evidence": [],
-        "canonicalTransport": "AV-over-IP",
-        "transportFamily": "ethernet-ip",
+        "canonicalTransport": "HDBaseT",
+        "transportFamily": "twisted-pair",
         "interoperability": "third-party-compatible",
         "standardRelationship": "compatible"
       },
-      "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-300-tx/"
+      "sourceUrl": ""
     },
     {
       "vendorType": "wyrestorm",
@@ -9679,7 +9683,7 @@
         "vendorTechnology": "WyreStorm NetworkHD 500",
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "based-on",
+        "standardRelationship": "compatible",
         "interoperability": "third-party-compatible",
         "networkClass": "1GbE",
         "codecName": "JPEG2000",
@@ -9709,7 +9713,7 @@
         "vendorTechnology": "WyreStorm NetworkHD 500",
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "based-on",
+        "standardRelationship": "compatible",
         "interoperability": "third-party-compatible",
         "networkClass": "1GbE",
         "codecName": "JPEG2000",
@@ -9799,7 +9803,7 @@
         "vendorTechnology": "WyreStorm NetworkHD 500",
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "based-on",
+        "standardRelationship": "compatible",
         "interoperability": "third-party-compatible",
         "networkClass": "1GbE",
         "codecName": "JPEG2000",
@@ -9919,7 +9923,7 @@
         "vendorTechnology": "WyreStorm NetworkHD 500",
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "based-on",
+        "standardRelationship": "compatible",
         "interoperability": "third-party-compatible",
         "networkClass": "1GbE",
         "codecName": "JPEG2000",
@@ -10009,7 +10013,7 @@
         "vendorTechnology": "WyreStorm NetworkHD 600",
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "based-on",
+        "standardRelationship": "compatible",
         "interoperability": "third-party-compatible",
         "networkClass": "10GbE",
         "codecName": "SDVoE",
@@ -10249,7 +10253,7 @@
         "vendorTechnology": "WyreStorm NetworkHD 600",
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
-        "standardRelationship": "based-on",
+        "standardRelationship": "compatible",
         "interoperability": "third-party-compatible",
         "networkClass": "10GbE",
         "codecName": "SDVoE",

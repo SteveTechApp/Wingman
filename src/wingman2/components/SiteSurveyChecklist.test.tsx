@@ -12,6 +12,13 @@ import type { StoredDiscoveryBrief, StoredProject } from "../data/projectStore";
 // pins the two download handlers, so the sync plumbing is stubbed and the real
 // siteSurveyStorage + siteSurveyChecklist (whose downloadSiteSurveyHtml runs
 // the deferred revoke under test) stay live.
+// The checklist only starts sync when the workspace runs against the backend.
+// Pin that on so the conflict affordance is testable without a local .env.
+vi.mock("../features/projects", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../features/projects")>()),
+  projectWorkspaceIsRemote: () => true,
+}));
+
 vi.mock("../lib/siteSurveySync", () => ({
   startSurveySync: vi.fn(),
   stopSurveySync: vi.fn(),

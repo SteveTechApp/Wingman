@@ -116,7 +116,7 @@ for (const [label, source] of [
   "PageNumber.CURRENT",
   "Equipment Schedule",
   "What You Asked For and How We Designed It",
-  ".proposal.docx",
+  ".customer-proposal.docx",
 ].forEach((marker) =>
   requireMarker("proposalDocxExport.ts", exporter, marker),
 );

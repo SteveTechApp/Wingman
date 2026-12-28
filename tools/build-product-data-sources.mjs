@@ -358,7 +358,20 @@ function buildWyrestormProducts(productSourceRows, lifecycleRows, enrichmentRows
       const product = projectGovernedFacts(baseProduct, governedProfile);
       if (/^verified(?:-with-warning)?$/i.test(governedProfile?.status ?? "")) {
         const profile = product.technicalProfile ??= {};
-        profile.io = { ...profile.io, ports: governedProfile.ports ?? [] };
+        // Keep the evidence the governed-facts projection added to these ports;
+        // the raw governed profile carries the same ports without it.
+        const projectedPorts = Array.isArray(profile.io?.ports) ? profile.io.ports : [];
+        const portKey = (port) => [port?.count, port?.connector, port?.direction, port?.category, port?.detail].join("|");
+        const evidenceByPort = new Map(
+          projectedPorts.filter((port) => port?.evidence).map((port) => [portKey(port), port.evidence]),
+        );
+        profile.io = {
+          ...profile.io,
+          ports: (governedProfile.ports ?? []).map((port) => {
+            const evidence = evidenceByPort.get(portKey(port));
+            return evidence ? { ...port, evidence } : port;
+          }),
+        };
         profile.governedSpecification = governedProfile;
       }
       const confidence = confidenceFor(product, lifecycleStatus, doNotSpec);

@@ -832,11 +832,28 @@ html[data-wingman-route="discovery"] .wm-expert-section-content {
   margin-left: 6px;
 }
 
+.wm-expert-room-size {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+
 .wm-expert-room-size-title {
   margin: 0 0 8px;
   color: var(--wm-ref-text);
   font-size: .78rem;
   font-weight: 750;
+}
+
+.wm-expert-room-size-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--wm-ref-copy);
+  font-size: .78rem;
+  line-height: 1.45;
 }
 
 .wm-expert-layout-facts .wm-room-wizard-options {
@@ -962,6 +979,13 @@ html[data-wingman-route="discovery"] .wm-expert-space-features input[type="check
   html[data-wingman-route="discovery"] .wm-expert-survey fieldset.wm-expert-space-features {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+html[data-wingman-route="discovery"] .wm-guided-review-summary {
+  margin: 0;
+  color: var(--wm-ref-copy);
+  font-size: .74rem;
+  line-height: 1.45;
 }
 
 html[data-wingman-route="discovery"] .wm-guided-progress {

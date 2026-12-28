@@ -4,6 +4,10 @@ import { createDefaultProjectStore } from "../model/projectDefaults";
 import { PROJECT_STORE_CORRUPT_BLOCKED_MESSAGE, type ProjectRepository } from "./projectRepository";
 import { createProjectSyncService } from "./projectSyncService";
 
+// Analytics starts a batch interval on the first event, which would keep fake
+// timers spinning forever in these retry tests.
+vi.mock("../../../lib/featureAnalytics", () => ({ trackJourneyEvent: vi.fn() }));
+
 const NOW = "2026-09-11T12:00:00.000Z";
 
 function project(overrides: Partial<StoredProject> = {}): StoredProject {
