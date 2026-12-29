@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-06-12T06:51:48.888Z",
-  "count": 137,
-  "enrichedCount": 124,
+  "count": 136,
+  "enrichedCount": 123,
   "notFoundCount": 13,
   "enriched": [
     {
@@ -1511,19 +1511,6 @@
     {
       "sku": "SW-130-TX-US",
       "officialUrl": "https://www.wyrestorm.com/product/sw-130-tx-us/",
-      "family": "NetworkHD 600",
-      "proofPoints": [
-        "USB-C connectivity for current laptop and collaboration workflows.",
-        "Power Delivery support helps simplify laptop connection at the table or lectern.",
-        "Wireless presentation support reduces cable dependency for guest and casual sharing.",
-        "USB 3.0 support is useful where conferencing peripherals need higher USB performance.",
-        "Dante support is valuable where audio needs to integrate with a wider networked audio system.",
-        "Official page highlights: . . Sign up for. our Stormtracks. Newsletter. .."
-      ]
-    },
-    {
-      "sku": "SW-220-TX-W",
-      "officialUrl": "https://www.wyrestorm.com/product/sw-220-tx-w/",
       "family": "NetworkHD 600",
       "proofPoints": [
         "USB-C connectivity for current laptop and collaboration workflows.",

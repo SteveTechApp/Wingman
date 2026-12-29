@@ -1,10 +1,10 @@
 {
   "generatedAt": "2026-08-23T12:18:31.361Z",
-  "repairedCount": 238,
+  "repairedCount": 236,
   "sourceCounts": {
-    "story": 108,
+    "story": 107,
     "positioning-card": 10,
-    "narrative": 42,
+    "narrative": 41,
     "profile-fallback": 78
   },
   "audit": [
@@ -5398,39 +5398,6 @@
       }
     },
     {
-      "sku": "NHD-300-TX",
-      "profile": "networkhd",
-      "source": "narrative",
-      "before": {
-        "description": "NHD-300-TX (NetworkHD 300 Series 1080p AV over IP H.264 Open Standards Encoder - WyreStorm) is a multiview processor. Headline capability: 1080p, H.264, video wall, multiview, HDMI 2.1. It plays a defined role in the signal path, so the useful sales conversation is what connects on each side and what problem it removes from the design.",
-        "fit": "NHD-300-TX helps create a combined view so a display, processor or monitoring point can show more than one source at once.",
-        "openingLine": "\"NHD-300-TX is the multiview processor.\" The practical hooks are 1080p, H.264, video wall. NHD-300-TX is for showing multiple sources together on one screen, which is different from simply routing one source to one display.",
-        "questions": [
-          "Do they need to see several things on one screen at the same time, not just switch between them?",
-          "How many need to be visible at once, and roughly how should they be arranged?",
-          "Is this for a control room, a sports bar, a classroom, or signage?",
-          "Which screen shows the combined view?",
-          "Is this a new NetworkHD design or an addition to an existing system?"
-        ],
-        "followUp": "\"NHD-300-TX is the multiview processor.\" The practical hooks are 1080p, H.264, video wall. NHD-300-TX is for showing multiple sources together on one screen, which is different from simply routing one source to one display.",
-        "objectionHandling": []
-      },
-      "after": {
-        "description": "NHD-300-TX (NetworkHD 300 Series 1080p AV over IP H.264 Open Standards Encoder - WyreStorm) is a multiview processor. It puts several sources on one screen at the same time, instead of switching between them one at a time. On the spec sheet: video wall, multiview, HDMI 2.1, PoE, AVoIP.",
-        "fit": "NHD-300-TX combines several sources into one picture, so a single screen can show them all side by side instead of one at a time.",
-        "openingLine": "\"NHD-300-TX is the multiview processor.\" NHD-300-TX is for showing multiple sources together on one screen, which is different from simply routing one source to one display.",
-        "questions": [
-          "Do they need to see several things on one screen at the same time, not just switch between them?",
-          "How many need to be visible at once, and roughly how should they be arranged?",
-          "Is this for a control room, a sports bar, a classroom, or signage?",
-          "Which screen shows the combined view?",
-          "Is this a new NetworkHD design or an addition to an existing system?"
-        ],
-        "followUp": "\"NHD-300-TX is the multiview processor.\" NHD-300-TX is for showing multiple sources together on one screen, which is different from simply routing one source to one display.",
-        "objectionHandling": []
-      }
-    },
-    {
       "sku": "NHD-400-DNT-TX",
       "profile": "networkhd",
       "source": "narrative",
@@ -7343,47 +7310,6 @@
         ],
         "followUp": "\"SW-130-TX-US is the HDBaseT transmitter (extender).\" Then place it in the range: Part of the HDBaseT extension family, which solves distance rather than switching. It needs its matching receiver at the far end to be a complete link - a half-quoted extender is the classic missed line. When the real need is choosing between several sources or feeding many screens, move up to a switcher, matrix or AV-over-IP.",
         "objectionHandling": []
-      }
-    },
-    {
-      "sku": "SW-220-TX-W",
-      "profile": "presentation",
-      "source": "story",
-      "before": {
-        "description": "SW-220-TX-W is best presented around the application: A compact Synergy option for smaller rooms where the user needs a simple source connection workflow. Keep the call focused on what the room needs to do, then check the dependencies before moving it into a quote.",
-        "fit": "Use this when a smaller meeting or teaching space needs straightforward source selection.",
-        "openingLine": "Lead with right-sizing: SW-220-TX-W is the WyreStorm path when a smaller room needs a clean, professional presentation workflow without paying for a bigger switcher than the job requires. Bring it in when the customer wants a tidy source-selection experience instead of cable swapping. Before quote, confirm source mix, display path and whether USB or audio expectations push the room into a larger model.",
-        "questions": [
-          "What is the true source mix: HDMI, USB-C, wireless or all three?",
-          "How many displays or downstream outputs must the room support?",
-          "Does the room also need USB switching, audio handling or user-facing control?",
-          "What still needs validating before quote: wireless policy, BYOD workflow, display path or whether the room has outgrown this tier?",
-          "What is actually making the room awkward today: source choice, wireless sharing, USB ownership or user confusion?"
-        ],
-        "followUp": "This sounds like a smaller-room presentation workflow sale where usability matters more than feature count. SW-220-TX-W may be relevant if the room needs cleaner source selection without overbuilding the design, but we should confirm source mix, display path, USB/audio expectations and whether the room has outgrown this tier.",
-        "objectionHandling": [
-          "If the customer says SW-220-TX-W is too much for the room, compare it against the actual user workflow instead of only the source count.",
-          "If they think a basic HDMI switch is enough, ask whether it still covers wireless sharing, USB expectations and day-to-day ease of use.",
-          "If the room is drifting toward a bigger hybrid or matrix requirement, be willing to move up rather than force a smaller switcher."
-        ]
-      },
-      "after": {
-        "description": "SW-220-TX-W is a two-input 4K30 presentation switcher with built-in AirPlay and Miracast casting and USB 3.0, aimed at small rooms where people want to connect either by cable or wirelessly.",
-        "fit": "It lets users share from two wired sources or cast wirelessly with AirPlay or Miracast, and supports a dual-view layout, so a small room stays simple for guests.",
-        "openingLine": "Lead with right-sizing: SW-220-TX-W is the WyreStorm path when a smaller room needs a clean, professional presentation workflow without paying for a bigger switcher than the job requires. Bring it in when the customer wants a tidy source-selection experience instead of cable swapping. Before quote, confirm source mix, display path and whether USB or audio expectations push the room into a larger model.",
-        "questions": [
-          "How do people want to share - a cable, their own device, or both?",
-          "Is this a small room or something larger?",
-          "Will guests cast over the customer's Wi-Fi, and is that allowed?",
-          "Do they ever need two things on screen at once?",
-          "What is the true source mix: HDMI, USB-C, wireless or all three?"
-        ],
-        "followUp": "This sounds like a smaller-room presentation workflow sale where usability matters more than feature count. SW-220-TX-W may be relevant if the room needs cleaner source selection without overbuilding the design, but we should confirm source mix, display path, USB/audio expectations and whether the room has outgrown this tier.",
-        "objectionHandling": [
-          "If the customer says SW-220-TX-W is too much for the room, compare it against the actual user workflow instead of only the source count.",
-          "If they think a basic HDMI switch is enough, ask whether it still covers wireless sharing, USB expectations and day-to-day ease of use.",
-          "If the room is drifting toward a bigger hybrid or matrix requirement, be willing to move up rather than force a smaller switcher."
-        ]
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-06-12T07:57:04.191Z",
-  "repairedCount": 104,
+  "repairedCount": 103,
   "audit": [
     {
       "sku": "AMP-2120",
@@ -3268,40 +3268,6 @@
     },
     {
       "sku": "SW-130-TX-US",
-      "profile": "presentation",
-      "before": {
-        "family": "Presentation switcher",
-        "questions": [
-          "How does the user connect: HDMI, USB-C, wireless or a mix?",
-          "Is the room presentation only, conferencing, or BYOD/BYOM?",
-          "How many displays or outputs are required?",
-          "Is room control or touch-panel operation expected?"
-        ],
-        "proofPoints": [
-          "Supports 4K60 where the full signal chain allows it.",
-          "Supports 4K/UHD signal workflows.",
-          "HDR support matters where the display chain is expected to handle premium video content.",
-          "HDBaseT transport is relevant for structured-cable display runs.",
-          "HDMI connectivity keeps the system aligned with common AV source and display devices.",
-          "Presentation switchers are strongest where the user experience needs to stay simple."
-        ]
-      },
-      "after": {
-        "family": "Presentation switcher",
-        "questions": [
-          "How does the user connect: HDMI, USB-C, wireless or a mix?",
-          "Is the room presentation-only, conferencing, or BYOD/BYOM?",
-          "How many displays or outputs are required?",
-          "Is room control or touch-panel operation expected?"
-        ],
-        "proofPoints": [
-          "Presentation switchers are strongest where the room needs simple source connection and clean user operation.",
-          "USB-C, wireless and conferencing requirements should be confirmed early."
-        ]
-      }
-    },
-    {
-      "sku": "SW-220-TX-W",
       "profile": "presentation",
       "before": {
         "family": "Presentation switcher",

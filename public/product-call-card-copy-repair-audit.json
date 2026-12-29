@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-06-12T07:02:25.384Z",
-  "repairedCount": 137,
-  "changedFamilyCount": 128,
-  "changedCopyCount": 137,
+  "repairedCount": 136,
+  "changedFamilyCount": 127,
+  "changedCopyCount": 136,
   "audit": [
     {
       "sku": "AMP-2120",
@@ -1296,16 +1296,6 @@
     },
     {
       "sku": "SW-130-TX-US",
-      "technologyProfile": "presentationSwitcher",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Presentation switcher",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "SW-220-TX-W",
       "technologyProfile": "presentationSwitcher",
       "beforeFamily": "NetworkHD 600",
       "afterFamily": "Presentation switcher",
