@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T12:53:49.705Z",
+  "updatedAt": "2026-12-29T13:06:34.906Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -1480,6 +1480,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/apo-vx20-uc-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:06:34.718Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU APO-VX20-UC v2; USB-C video in max 4K@30Hz with 60W charging; HDMI in 4K@30Hz HDCP 1.4; HDMI out 1 4K@60Hz HDCP 2.3; HDMI out 2 4K@30Hz HDCP 2.2; USB-A/B 3.0; 8x MEMS mic array, 8m pickup; 2x 8W speakers. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -2353,6 +2361,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cam-0402-brg/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:06:34.906Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU CAM-0402-BRG; 2x HDMI and 2x USB 3.0 camera inputs; 1x USB-C host output and 1x HDMI output up to 4K@30Hz; quad multiview; 4-pin Phoenix RS-232 and LAN; 20V DC 3A, 36W. Profile values still match."
         }
       ],
       "specs": {
@@ -2896,6 +2912,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cam-420-ptz/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:06:34.554Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU CAM-420-PTZ; 4K@30fps on HDMI and USB-C; 1x USB-C (USB 3.1 Gen, 5Gbps), 1x USB-A (USB 2.0), 1x HDMI out, 1x LAN/NDI out; 4x MEMS mic array for tracking only; 12V DC 3A, max 11W. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",

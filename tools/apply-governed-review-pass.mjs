@@ -283,8 +283,8 @@ const VALUE_FIXES = [
     sku: "RX-35-POH",
     field: "max-resolution",
     before: "4K HDBaseT Receiver - WyreStorm 35m 4K HDBaseT...",
-    after: "3840x2160p @60Hz 4:2:0",
-    evidence: "Canonical store capture: '4K60Hz 4:2:0 HDBaseT Receiver'.",
+    after: "5120x1440 @60Hz 4:2:0",
+    evidence: "Official page Video Resolutions (Max) lists 5120x1440 @60Hz 4:2:0 above 4096x2160p @60Hz 8bit 4:2:0.",
   },
   {
     sku: "RX-70-4K-ARC",

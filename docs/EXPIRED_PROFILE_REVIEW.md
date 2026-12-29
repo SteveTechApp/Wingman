@@ -1,6 +1,6 @@
 # Expired profile review · 27 December 2026
 
-The 105 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 102 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action |
 |---|---|---|
@@ -9,11 +9,8 @@ The 105 records below reached the 120-day evidence limit. This automated review 
 | [AMP-260-DNT](https://www.wyrestorm.com/global/product/amp-260-dnt/) | Model | Official page and spec sheet 240702 checked 2026-12-29: 2 low-impedance speaker outs; the 2 or 4 channel title covers 2x60W or 4x30W output configurations. Confirmed 24V 5A supply; page power row prints '24V DC 5V' typo. |
 | [APO-210-UC](https://www.wyrestorm.com/product/apo-210-uc/) | Model | USB-C video reaches 4K30 4:4:4 with up to 60 W charging. Camera link is 1080p30. Official page checked 2026-12-29 still carries broad family metadata that conflicts with the model-specific table; profile uses the model-specific table. |
 | [APO-DG2](https://www.wyrestorm.com/product/apo-dg2/) | Model | USB-C wireless casting accessory. Check receiving switcher compatibility. |
-| [APO-VX20-UC-V2](https://www.wyrestorm.com/product/apo-vx20-uc-v2/) | Model | USB-C supports 60 W charging. HDMI input and dual display outputs are separate connections. |
-| [CAM-0402-BRG](https://www.wyrestorm.com/global/product/cam-0402-brg/) | Model | 4K HDMI and USB camera bridge. Keep NDI separate. |
 | [CAM-0402-NDI-BRG](https://www.wyrestorm.com/global/product/cam-0402-ndi-brg/) | Model | 4K bridge adds NDI. Check audio routing separately. |
 | [CAM-210-PTZ](https://www.wyrestorm.com/product/cam-210-ptz/) | Model | Official page checked 2026-12-29 has a current table (USB 3.0 Type C, 1080p60 on USB and Cat5e, 12V DC 2A or PoE 802.3af) and a stale table (USB Type B, 1080p30, 12V DC 1A). Fixed profile ports, video and USB to the current table and launch notice. |
-| [CAM-420-PTZ](https://www.wyrestorm.com/product/cam-420-ptz/) | Model | Dual-lens AI tracking camera reaches 4K30. |
 | [EX-100-G2](https://www.wyrestorm.com/product/ex-100-g2/) | Model | 4K HDBaseT with bidirectional cable power, IR and serial control. |
 | [EX-100-H2-EARC](https://www.wyrestorm.com/product/ex-100-h2-earc/) | Model | 100 m AVX kit supporting 4K60 and eARC. |
 | [EX-100-IW-USBC](https://www.wyrestorm.com/global/product/ex-100-iw-usbc/) | Model | Removed unsupported video. USB 3.2 Gen 1 at 5 Gbps up to 100 m, one Type-C host and four Type-A peripherals. Micro USB is for firmware. |
