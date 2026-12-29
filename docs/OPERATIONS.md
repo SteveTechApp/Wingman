@@ -161,11 +161,12 @@ back with `GET /api/wingman/telemetry`.
 Signed-out pages use a limited anonymous path: the server accepts one `error`,
 `unhandledrejection` or `info` event per request, strips project IDs and unknown
 fields, redacts common personal data and secrets (emails, tokens, passwords, URL
-query strings), removes control characters, normalizes routes to a known path (with
-dynamic IDs masked), and bounds text and numeric fields. The request body is capped
-at 16 KiB. It rate-limits by client address (default 20 per 60 s), keeps at most
-100 events in an in-process ring, and writes a structured `client.runtime.error`
-log line with sanitized, shorter fields and no stack. Workspace telemetry reads
+query strings and fragments), removes control characters, normalizes routes to a known
+path (with dynamic IDs masked), and bounds text and numeric fields. The request body
+is capped at 16 KiB. It rate-limits by client address (default 20 per 60 s), keeps at
+most 100 events in an in-process ring, and writes a structured `client.runtime.error`
+log line with sanitized, shorter fields and no stack. Rate-limited requests log
+`client.runtime.rate_limited` without the client address. Workspace telemetry reads
 never expose these anonymous events.
 
 Reporting is best-effort by design: it is capped per session and de-duplicates repeats within a
@@ -188,11 +189,18 @@ Before relying on the shared limiter, apply migration 016:
    `supabase/migrations/20261228_rate_limit_buckets.sql` through the Supabase migration
    route).
 2. Run `npm run check:migration-live` with `SUPABASE_URL` and `SUPABASE_ACCESS_TOKEN` set.
-   Migration 016 must show five `ok` objects and no drift.
-3. Run `npm run check:staging-security` against the Supabase-backed staging service
-   (`STAGING_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). It must pass the CSRF
-   and shared rate-limit probes. Confirm logs show no `rate_limit.shared_fallback` after
-   normal auth and look-up traffic.
+   The check covers migration 014's two project constraints, migration 015's
+   `wingman_project_put` function, and migration 016's five objects. It must show no
+   drift, and it fails when a server migration or any object it creates or drops has no
+   manifest entry.
+3. Run `npm run check:staging-security`, or trigger the `Staging security smoke` workflow
+   (`.github/workflows/staging-security-smoke.yml`, manual or nightly) against the
+   Supabase-backed staging service. The workflow uses repository secrets `STAGING_BASE_URL`,
+   `SUPABASE_URL` and either `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`. The check
+   must pass the CSRF and shared rate-limit probes. The workflow saves `evidence.json` and
+   `smoke.log` under `docs/release-evidence/staging-security-smoke/latest/` and uploads them
+   as the `staging-security-evidence` artifact. Confirm logs show no
+   `rate_limit.shared_fallback` after normal auth and look-up traffic.
 
 ---
 
@@ -292,8 +300,10 @@ blocks cross-site cookie use). A stateless **double-submit** CSRF layer is imple
   `no`) turns it off as a deliberate local-test or rollback escape hatch.
 
 The SPA is wired: `installCsrfFetch()` (in `src/main.tsx`, from
-`src/wingman2/api/csrf.ts`) wraps `window.fetch` so every mutating `/api/*` call fetches the
-token once from `/api/csrf` and sends it as `X-CSRF-Token`.
+`src/wingman2/api/csrf.ts`) wraps `window.fetch` so every mutating `/api/*` call sends the
+token from `/api/csrf` as `X-CSRF-Token`. If the server answers with a CSRF 403, the wrapper
+refetches `/api/csrf` and retries that request once. This recovers after token rotation or
+a cookie change from another tab.
 
 Verify a deployment:
 

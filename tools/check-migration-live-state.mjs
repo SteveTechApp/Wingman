@@ -11,12 +11,14 @@
 // SELECT statements anyway; the endpoint itself refuses anything else.
 //
 // It verifies the tracked FINAL STATE described by the manifest below,
-// including the migration 016 rate-limit objects. Deltas migrations make:
+// including migration 014's project constraints, migration 015's per-project
+// commit RPC and the migration 016 rate-limit objects. Deltas migrations make:
 // objects 007/008 drop must be ABSENT
 // (e.g. idx_wingman_sessions_workspace_active, wingman_now_immutable), objects
 // later migrations create must be PRESENT (e.g. the 007 unique invitation
 // token index). Every check = one row in the manifest below, with the last
-// migration that dictates its expected state.
+// migration that dictates its expected state. The coverage guard fails when a
+// server migration or any object it creates or drops is missing from the manifest.
 //
 // Usage:
 //   SUPABASE_URL=https://xxxx.supabase.co \
@@ -26,10 +28,11 @@
 // SUPABASE_ACCESS_TOKEN may also come from ~/.supabase/access-token (written by
 // `supabase login`); SUPABASE_URL may come from .env.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { splitStatements } from "./apply-wingman-migrations.mjs";
 
 const apiBase = "https://api.supabase.com";
 
@@ -89,6 +92,16 @@ function requireCredentials() {
 
 const PRESENT = "present";
 const ABSENT = "absent";
+const SERVER_MIGRATIONS_DIR = join(process.cwd(), "server", "migrations");
+// These early migrations were superseded before the manifest existed: their
+// final-state objects are attributed to the later migration that replaced or
+// dropped them (006 policies, 007/010 indexes). Every later migration must be
+// named by at least one manifest entry.
+const HISTORICAL_UNMANIFESTED_MIGRATIONS = new Set([
+  "002_scope_service_role_policies.sql",
+  "004_composite_indexes.sql",
+  "005_partial_indexes.sql",
+]);
 
 const manifest = [];
 const add = (kind, name, expected, migration, table) =>
@@ -193,6 +206,15 @@ add("table", GENERATION_REGISTER_TABLE, PRESENT, "013_generation_guarded_snapsho
 add("rls", GENERATION_REGISTER_TABLE, PRESENT, "013_generation_guarded_snapshot_commit.sql", GENERATION_REGISTER_TABLE);
 add("policy", "service_role_all", PRESENT, "013_generation_guarded_snapshot_commit.sql", GENERATION_REGISTER_TABLE);
 
+// 014 adds named CHECK constraints for the canonical project stage/status
+// vocabulary. Migration 001 created equivalent inline checks on the server
+// route; this migration guarantees the same named constraints on both routes.
+add("constraint", "wingman_projects_stage_check", PRESENT, "014_project_stage_status_dictionary.sql", "wingman_projects");
+add("constraint", "wingman_projects_status_check", PRESENT, "014_project_stage_status_dictionary.sql", "wingman_projects");
+
+// 015 adds the guarded per-project write RPC used by project saves.
+add("function", "wingman_project_put", PRESENT, "015_per_project_guarded_commit.sql");
+
 // 016 adds the shared rate-limit table and atomic consume RPC used by auth
 // and competitor lookup. Without them the server falls back to in-process
 // buckets, so the deployment check treats all five objects as required.
@@ -202,6 +224,7 @@ add("policy", "service_role_all", PRESENT, "016_rate_limit_buckets.sql", "wingma
 add("index", "idx_wingman_rate_limit_window_start", PRESENT, "016_rate_limit_buckets.sql");
 add("function", "wingman_consume_rate_limit", PRESENT, "016_rate_limit_buckets.sql");
 
+add("extension", "uuid-ossp", PRESENT, "001_initial_schema.sql");
 add("extension", "pg_cron", PRESENT, "003_competitor_tables_and_pg_cron.sql");
 
 const CRON_JOBS = [
@@ -212,6 +235,134 @@ for (const name of CRON_JOBS) add("cron", name, PRESENT, "003_competitor_tables_
 
 // Exported so the manifest can be unit-tested without live credentials.
 export const migrationManifest = manifest;
+
+/** Server migration files on disk, sorted by filename. */
+export function listServerMigrationFiles(directory = SERVER_MIGRATIONS_DIR) {
+  return readdirSync(directory).filter((file) => file.endsWith(".sql")).sort();
+}
+
+/** Migration files not referenced by any manifest entry and not historical exceptions. */
+export function uncoveredMigrationFiles(entries = manifest, migrationFiles = listServerMigrationFiles()) {
+  const referenced = new Set();
+  for (const entry of entries) {
+    for (const part of String(entry.migration ?? "").split("/")) {
+      const name = part.trim();
+      if (name.endsWith(".sql")) referenced.add(name);
+    }
+  }
+  return migrationFiles
+    .filter((file) => file.endsWith(".sql") && !referenced.has(file) && !HISTORICAL_UNMANIFESTED_MIGRATIONS.has(file))
+    .sort();
+}
+
+function cleanIdentifier(value) {
+  return String(value ?? "").trim().replace(/"/g, "").replace(/^public\./i, "").toLowerCase();
+}
+
+function addNameList(text, kind, add) {
+  const cleaned = String(text)
+    .replace(/\b(?:cascade|restrict)\b/gi, "")
+    .trim();
+  for (const part of cleaned.split(",")) {
+    const match = part.trim().match(/^((?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_-]*"?)/i);
+    if (match) add(kind, cleanIdentifier(match[1]));
+  }
+}
+
+function collectAlterTableObjects(statement, add) {
+  const alterPattern = /\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?((?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_]*"?)\s+([^;]+)(?:;|$)/gi;
+  let match;
+  while ((match = alterPattern.exec(statement))) {
+    const table = cleanIdentifier(match[1]);
+    const action = match[2];
+    for (const constraint of action.matchAll(/\badd\s+constraint\s+("?[a-z_][a-z0-9_]*"?)/gi)) {
+      add("constraint", cleanIdentifier(constraint[1]), table);
+    }
+    for (const constraint of action.matchAll(/\bdrop\s+constraint\s+(?:if\s+exists\s+)?("?[a-z_][a-z0-9_]*"?)/gi)) {
+      add("constraint", cleanIdentifier(constraint[1]), table);
+    }
+    if (/\benable\s+row\s+level\s+security\b/i.test(action)) add("rls", table, table);
+  }
+}
+
+/** SQL objects created or dropped by one migration file. */
+export function extractMigrationObjects(sql) {
+  const objects = new Map();
+  const add = (kind, name, table) => {
+    if (!name) return;
+    const key = table ? `${kind}:${table}:${name}` : `${kind}:${name}`;
+    objects.set(key, { kind, name, ...(table ? { table } : {}) });
+  };
+  for (const rawStatement of splitStatements(String(sql ?? ""))) {
+    const statement = rawStatement.trim().replace(/;$/, "");
+    if (!statement) continue;
+
+    let match = /^create\s+table\s+(?:if\s+not\s+exists\s+)?((?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_]*"?)/i.exec(statement);
+    if (match) add("table", cleanIdentifier(match[1]));
+
+    match = /^create\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?((?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_]*"?)/i.exec(statement);
+    if (match) add("index", cleanIdentifier(match[1]));
+
+    match = /^create\s+(?:or\s+replace\s+)?function\s+((?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_]*"?)/i.exec(statement);
+    if (match) add("function", cleanIdentifier(match[1]));
+
+    match = /^create\s+policy\s+("?[a-z_][a-z0-9_]*"?)\s+on\s+((?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_]*"?)/i.exec(statement);
+    if (match) add("policy", cleanIdentifier(match[1]), cleanIdentifier(match[2]));
+
+    match = /^create\s+extension\s+(?:if\s+not\s+exists\s+)?("[^"]+"|[a-z_][a-z0-9_-]*)/i.exec(statement);
+    if (match) add("extension", cleanIdentifier(match[1]));
+
+    if (/^alter\s+table\b/i.test(statement) || /^do\b/i.test(statement)) {
+      collectAlterTableObjects(statement, add);
+    }
+
+    match = /^drop\s+table\s+(?:if\s+exists\s+)?(.+)$/is.exec(statement);
+    if (match) addNameList(match[1], "table", add);
+
+    match = /^drop\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+exists\s+)?(.+)$/is.exec(statement);
+    if (match) addNameList(match[1], "index", add);
+
+    match = /^drop\s+function\s+(?:if\s+exists\s+)?(.+)$/is.exec(statement);
+    if (match) addNameList(match[1], "function", add);
+
+    match = /^drop\s+policy\s+(?:if\s+exists\s+)?("?[a-z_][a-z0-9_]*"?)\s+on\s+((?:"?[a-z_][a-z0-9_]*"?\.)?"?[a-z_][a-z0-9_]*"?)/i.exec(statement);
+    if (match) add("policy", cleanIdentifier(match[1]), cleanIdentifier(match[2]));
+
+    match = /^drop\s+extension\s+(?:if\s+exists\s+)?("[^"]+"|[a-z_][a-z0-9_-]*)/i.exec(statement);
+    if (match) add("extension", cleanIdentifier(match[1]));
+
+    for (const cron of statement.matchAll(/cron\.schedule\(\s*'([^']+)'/gi)) {
+      add("cron", cron[1]);
+    }
+  }
+  return [...objects.values()];
+}
+
+function manifestObjectKey(entry) {
+  return entry.kind === "policy" || entry.kind === "constraint"
+    ? `${entry.kind}:${entry.table}:${entry.name}`
+    : `${entry.kind}:${entry.name}`;
+}
+
+/** Migration objects not represented by any manifest entry. */
+export function uncoveredMigrationObjects(
+  entries = manifest,
+  objects = listServerMigrationFiles().flatMap((file) =>
+    HISTORICAL_UNMANIFESTED_MIGRATIONS.has(file)
+      ? []
+      : extractMigrationObjects(readFileSync(join(SERVER_MIGRATIONS_DIR, file), "utf8")).map((object) => ({ file, ...object })),
+  ),
+) {
+  const covered = new Set(entries.map(manifestObjectKey));
+  const missing = new Map();
+  for (const object of objects) {
+    const key = manifestObjectKey(object);
+    if (!covered.has(key)) missing.set(`${object.file}:${key}`, { file: object.file, ...object });
+  }
+  return [...missing.values()].sort((a, b) =>
+    `${a.file}:${a.kind}:${a.name}`.localeCompare(`${b.file}:${b.kind}:${b.name}`),
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Introspection (read-only SELECTs only)
@@ -302,6 +453,12 @@ async function readLiveState() {
      JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'public'`,
   )).map((r) => r.name));
+  const constraints = new Set((await query(
+    `SELECT c.conname AS name, t.relname AS table FROM pg_constraint c
+     JOIN pg_class t ON t.oid = c.conrelid
+     JOIN pg_namespace n ON n.oid = t.relnamespace
+     WHERE n.nspname = 'public'`,
+  )).map((r) => `${r.table}:${r.name}`));
   const policyRoles = new Map();
   for (const r of await query(
     `SELECT tablename, policyname, roles FROM pg_policies
@@ -314,7 +471,7 @@ async function readLiveState() {
   if (extensions.has("pg_cron")) {
     for (const r of await query(`SELECT jobname FROM cron.job`)) cronJobs.add(r.jobname);
   }
-  return { tables, rls, indexes, functions, policyRoles, cronJobs, extensions };
+  return { tables, rls, indexes, functions, constraints, policyRoles, cronJobs, extensions };
 }
 
 // ---------------------------------------------------------------------------
@@ -322,6 +479,21 @@ async function readLiveState() {
 // ---------------------------------------------------------------------------
 
 async function main() {
+  const uncovered = uncoveredMigrationFiles();
+  if (uncovered.length) {
+    console.error("[migration-live] Server migrations missing manifest entries:");
+    for (const file of uncovered) console.error(`  - ${file}`);
+    process.exit(1);
+  }
+  const uncoveredObjects = uncoveredMigrationObjects();
+  if (uncoveredObjects.length) {
+    console.error("[migration-live] Migration objects missing manifest entries:");
+    for (const object of uncoveredObjects) {
+      const detail = object.table ? `${object.kind} ${object.name} on ${object.table}` : `${object.kind} ${object.name}`;
+      console.error(`  - ${object.file}: ${detail}`);
+    }
+    process.exit(1);
+  }
   requireCredentials();
   console.log(`[migration-live] Checking ${manifest.length} expected objects against ${ref}\n  (read-only SELECTs via the Management API - no DB password)\n`);
 
@@ -342,6 +514,7 @@ async function main() {
         case "rls": return live.rls.get(entry.name) === true;
         case "index": return live.indexes.has(entry.name);
         case "function": return live.functions.has(entry.name);
+        case "constraint": return live.constraints.has(`${entry.table}:${entry.name}`);
         case "policy": {
           const roles = live.policyRoles.get(entry.table);
           return postgresArrayIncludes(roles, "service_role");
@@ -352,7 +525,11 @@ async function main() {
       }
     })();
     const ok = entry.expected === PRESENT ? actual : !actual;
-    const label = entry.kind === "policy" ? `policy service_role_all on ${entry.table}` : `${entry.kind} ${entry.name}`;
+    const label = entry.kind === "policy"
+      ? `policy service_role_all on ${entry.table}`
+      : entry.kind === "constraint"
+        ? `constraint ${entry.name} on ${entry.table}`
+        : `${entry.kind} ${entry.name}`;
     const expectedText = entry.expected === PRESENT ? "present" : "absent";
     if (!byMigration.has(entry.migration)) byMigration.set(entry.migration, { ok: 0, drift: 0 });
     const bucket = byMigration.get(entry.migration);

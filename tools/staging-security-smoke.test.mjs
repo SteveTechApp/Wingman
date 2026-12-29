@@ -1,8 +1,13 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
+  buildStagingSecurityEvidence,
   normalizeSharedRateLimitResult,
   resolveStagingSmokeConfig,
   runStagingSecuritySmoke,
+  writeStagingSecurityEvidence,
 } from "./staging-security-smoke.mjs";
 
 const CONFIG = {
@@ -69,7 +74,11 @@ describe("staging-security-smoke", () => {
     });
 
     expect(result.ready.storageMode).toBe("supabase-tables");
-    expect(result.csrf).toEqual({ rejectedWithoutToken: 403, acceptedWithToken: 200 });
+    expect(result.csrf).toEqual({
+      rejectedWithoutToken: 403,
+      rejectedWithMismatchedToken: 403,
+      acceptedWithToken: 200,
+    });
     expect(result.rateLimit.first.ok).toBe(true);
     expect(result.rateLimit.second).toEqual({ ok: false, remaining: 0, retryAfterMs: 30_000 });
 
@@ -173,6 +182,60 @@ describe("staging-security-smoke", () => {
     });
     expect(normalizeSharedRateLimitResult("not json")).toBeNull();
     expect(normalizeSharedRateLimitResult({ remaining: 1 })).toBeNull();
+  });
+
+  it("builds and writes release evidence without secret values", () => {
+    const result = {
+      ready: { storageMode: "supabase-tables" },
+      csrf: { rejectedWithoutToken: 403, rejectedWithMismatchedToken: 403, acceptedWithToken: 200 },
+      rateLimit: { first: { ok: true, remaining: 0, retryAfterMs: 0 }, second: { ok: false, remaining: 0, retryAfterMs: 30_000 } },
+    };
+    const evidence = buildStagingSecurityEvidence({
+      config: CONFIG,
+      result,
+      env: {
+        GITHUB_SHA: "abc123",
+        GITHUB_REPOSITORY: "org/wingman",
+        GITHUB_RUN_ID: "42",
+        GITHUB_RUN_ATTEMPT: "1",
+        GITHUB_SERVER_URL: "https://github.com",
+        GITHUB_EVENT_NAME: "workflow_dispatch",
+        GITHUB_REF: "refs/heads/main",
+      },
+      now: new Date("2026-12-29T06:00:00.000Z"),
+    });
+    expect(evidence).toMatchObject({
+      schemaVersion: 1,
+      check: "staging-security-smoke",
+      status: "pass",
+      generatedAt: "2026-12-29T06:00:00.000Z",
+      commit: "abc123",
+      runUrl: "https://github.com/org/wingman/actions/runs/42",
+      target: { stagingHost: "staging.example.test", supabaseHost: "project.supabase.co" },
+      result,
+      error: null,
+    });
+    expect(JSON.stringify(evidence)).not.toContain(CONFIG.serviceRoleKey);
+    expect(JSON.stringify(evidence)).not.toContain("https://staging.example.test");
+
+    const failure = buildStagingSecurityEvidence({
+      config: CONFIG,
+      error: new Error(`Failed against ${CONFIG.baseUrl} with ${CONFIG.serviceRoleKey}`),
+    });
+    expect(failure.status).toBe("fail");
+    expect(failure.result).toBeNull();
+    expect(failure.error).toContain("[redacted]");
+    expect(failure.error).not.toContain(CONFIG.serviceRoleKey);
+    expect(failure.error).not.toContain(CONFIG.baseUrl);
+
+    const dir = mkdtempSync(join(tmpdir(), "wingman-staging-evidence-"));
+    try {
+      const file = join(dir, "nested", "evidence.json");
+      writeStagingSecurityEvidence(file, evidence);
+      expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(evidence);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("requires the staging URL, Supabase URL and service-role key", () => {

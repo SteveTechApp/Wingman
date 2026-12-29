@@ -210,7 +210,10 @@ assertSourceContains("src/wingman2/features/projects/commands/proposalCommands.t
 ]);
 assertSourceContains("src/wingman2/features/projects/persistence/projectSyncService.ts", [
   "conflict",
-  "Local project changes were newer than backend data",
+  "syncConflictStatusMessage",
+]);
+assertSourceContains("src/wingman2/data/projectSyncConflict.ts", [
+  "A team member changed",
 ]);
 
 if (errors.length) {

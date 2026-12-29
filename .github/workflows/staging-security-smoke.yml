@@ -1,0 +1,93 @@
+name: Staging security smoke
+
+# Runs the live staging security smoke (CSRF enforcement and shared rate-limit
+# storage) and saves the result as release evidence. Trigger it before a
+# release or run it from Actions after a staging deployment.
+#
+# Repository secrets required:
+#   STAGING_BASE_URL             staging API or frontend URL
+#   SUPABASE_URL                 staging Supabase project URL
+#   SUPABASE_SERVICE_ROLE_KEY    service-role key (or SUPABASE_SECRET_KEY)
+#
+# The workflow never prints secret values. Evidence is written to
+# docs/release-evidence/staging-security-smoke/latest/ and uploaded as the
+# staging-security-evidence artifact with the smoke log.
+
+on:
+  schedule:
+    # 04:15 UTC daily - after the nightly Supabase live gates.
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging-security-smoke:
+    name: Staging security smoke and release evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Verify staging security secrets are configured
+        env:
+          STAGING_BASE_URL: ${{ secrets.STAGING_BASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          missing=()
+          [ -n "$STAGING_BASE_URL" ] || missing+=("STAGING_BASE_URL")
+          [ -n "$SUPABASE_URL" ] || missing+=("SUPABASE_URL")
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] && [ -z "$SUPABASE_SECRET_KEY" ]; then
+            missing+=("SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY)")
+          fi
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::Missing staging security repository secrets: ${missing[*]}. Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Run staging security smoke and save release evidence
+        id: smoke
+        env:
+          STAGING_BASE_URL: ${{ secrets.STAGING_BASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -o pipefail
+          mkdir -p docs/release-evidence/staging-security-smoke/latest
+          node tools/staging-security-smoke.mjs \
+            --evidence=docs/release-evidence/staging-security-smoke/latest/evidence.json \
+            2>&1 | tee docs/release-evidence/staging-security-smoke/latest/smoke.log
+
+      - name: Append staging security evidence to run summary
+        if: always()
+        run: |
+          if [ -f docs/release-evidence/staging-security-smoke/latest/evidence.json ]; then
+            {
+              echo "### Staging security smoke release evidence"
+              echo ""
+              echo "Artifact: \`staging-security-evidence\`"
+              echo ""
+              echo '```json'
+              cat docs/release-evidence/staging-security-smoke/latest/evidence.json
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload staging security release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-security-evidence
+          path: docs/release-evidence/staging-security-smoke/latest/
+          if-no-files-found: warn
+          retention-days: 90

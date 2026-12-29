@@ -310,6 +310,40 @@ describe("wingman-app-store: auth", () => {
     }
   });
 
+  it("strips URL details and secrets and removes direction-control characters", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq({
+          kind: "error",
+          message: 'GET /api/wingman/projects/customer-room?customer=Private%20Customer#customer-fragment failed \u202Eevil Authorization: Basic dXNlcjpwYXNz {"password":"json-secret"} C:/Users/Alice/app.js',
+          stack: "at run (https://user:pass@internal.example.test/src/app.js?session=stack-session:1:2#frag) at //cdn.example.test/lib.js?token=cdn-secret",
+          route: "/wingman/projects/customer-room",
+        }, { ip: "192.0.2.48" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(res.statusCode).toBe(202);
+      const [event] = store.getAnonymousTelemetryBufferForTests();
+      expect(event.message).toContain("/api/wingman/projects/:id failed");
+      expect(event.stack).toContain("/src/app.js");
+      expect(event.stack).toContain("/lib.js");
+      for (const forbidden of [
+        "Private%20Customer", "customer=", "customer-fragment", "\u202E", "dXNlcjpwYXNz",
+        "json-secret", "Alice", "user:pass", "internal.example.test", "stack-session", "cdn.example.test", "cdn-secret", "customer-room",
+      ]) {
+        expect(JSON.stringify(event)).not.toContain(forbidden);
+      }
+      expect(event.message).not.toContain("{\"password\"");
+    } finally {
+      store.resetAnonymousTelemetryForTests();
+      warn.mockRestore();
+    }
+  });
+
   it("bounds numeric fields and masks unlisted or non-wingman routes", async () => {
     const store = await import("./wingman-app-store.mjs");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -339,6 +373,9 @@ describe("wingman-app-store: auth", () => {
 
       const third = await post({ kind: "info", message: "ok", route: "/wingman/templates/new" });
       expect(third.route).toBe("/wingman/templates/new");
+
+      const root = await post({ kind: "info", message: "ok", route: "/wingman?token=secret" });
+      expect(root.route).toBe("/wingman");
     } finally {
       warn.mockRestore();
     }
@@ -446,15 +483,23 @@ describe("wingman-app-store: auth", () => {
         expect(res.statusCode).toBe(202);
       }
       const limited = makeRes();
+      const parseBlocked = vi.fn(async () => ({}));
       await store.handleWingmanTelemetryPost(
         makeReq({ kind: "error", message: "Third" }, { ip: "192.0.2.42" }),
         limited,
         new URL("http://localhost/api/wingman/telemetry"),
-        { sendJson, parseJsonBody },
+        { sendJson, parseJsonBody: parseBlocked },
       );
       expect(limited.statusCode).toBe(429);
       expect(Number(limited.headers["retry-after"])).toBeGreaterThanOrEqual(1);
+      expect(parseBlocked).not.toHaveBeenCalled();
       expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(2);
+      const rateLimitLog = warn.mock.calls
+        .map(([line]) => JSON.parse(String(line)))
+        .find((entry) => entry.event === "client.runtime.rate_limited");
+      expect(rateLimitLog).toMatchObject({ level: "warn" });
+      expect(rateLimitLog.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+      expect(JSON.stringify(rateLimitLog)).not.toContain("192.0.2.42");
     } finally {
       warn.mockRestore();
       if (previousMax === undefined) delete process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS;

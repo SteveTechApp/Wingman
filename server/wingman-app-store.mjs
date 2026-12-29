@@ -42,7 +42,6 @@ const ANONYMOUS_TELEMETRY_LIMITS = {
   stack: 2000,
   source: 300,
   logSource: 160,
-  route: 200,
   numberMax: 10_000_000,
 };
 const TRUSTED_AUTH_PROXY_PEERS = new Set(
@@ -3935,16 +3934,19 @@ function truncateTelemetryText(value, maxLength) {
 }
 
 function stripTelemetryControlChars(value, { multiline = false } = {}) {
-  const text = String(value);
-  const normalized = multiline ? text.split("\r\n").join("\n").split("\r").join("\n") : text;
+  const text = multiline ? String(value).replace(/\r\n?/g, "\n") : String(value);
   let output = "";
-  for (const char of normalized) {
+  for (const char of text) {
     const code = char.codePointAt(0);
     if (multiline && char === "\n") {
       output += char;
       continue;
     }
-    if (code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029) {
+    if (
+      code <= 0x1f || (code >= 0x7f && code <= 0x9f) ||
+      (code >= 0x200b && code <= 0x200f) || (code >= 0x202a && code <= 0x202e) ||
+      (code >= 0x2060 && code <= 0x206f) || code === 0x2028 || code === 0x2029 || code === 0xfeff
+    ) {
       output += " ";
     } else {
       output += char;
@@ -3955,23 +3957,23 @@ function stripTelemetryControlChars(value, { multiline = false } = {}) {
 
 function redactTelemetryText(value) {
   return value
-    .replace(/\bhttps?:\/\/[^\s)"'<>]+/gi, (raw) => {
+    .replace(/(?:\bhttps?:)?\/\/[^\s)"'<>]+/gi, (raw) => {
       try {
-        const parsed = new URL(raw);
-        return parsed.pathname || "/";
+        return new URL(raw, "https://wingman.invalid").pathname || "/";
       } catch {
         return "[url]";
       }
     })
+    .replace(/(^|[\s("'`=])(\/[^\s?#)"'<>]*)[?#][^\s)"'<>]*/g, "$1$2")
+    .replace(/(\/wingman\/projects\/)[^/\s?#)"'<>]+/gi, "$1:id")
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[email]")
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, "Bearer [redacted]")
     .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, "[token]")
-    .replace(/([?&](?:token|access_token|key|api_key|apikey|secret|password|code|session|auth)=)[^&\s]+/gi, "$1[redacted]")
-    .replace(/\b(password|passcode|token|secret|api[_-]?key|authorization)\s*([:=])\s*[^\s,;]+/gi, "$1$2 [redacted]")
+    .replace(/\b(password|passcode|access[_-]?token|refresh[_-]?token|id[_-]?token|token|secret|api[_-]?key|authorization|session|auth)["']?\s*([:=])\s*["']?(?:(?:bearer|basic)\s+)?[^\s,;"']+/gi, "$1$2 [redacted]")
     .replace(/\b(?:sk|sbp|sb_secret)[A-Za-z0-9._-]{12,}\b/g, "[token]")
     .replace(/\b[a-f0-9]{32,}\b/gi, "[hex]")
     .replace(/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi, "[id]")
-    .replace(/(?:[A-Za-z]:\\Users\\|\/Users\/|\/home\/)[^\\/\s]+/g, "[user]");
+    .replace(/(?:[A-Za-z]:[\\/]Users[\\/]|\/Users\/|\/home\/)[^\\/\s]+/g, "[user]");
 }
 
 function sanitizeAnonymousTelemetryText(value, maxLength, { multiline = false } = {}) {
@@ -3981,8 +3983,7 @@ function sanitizeAnonymousTelemetryText(value, maxLength, { multiline = false } 
   text = redactTelemetryText(text);
   if (multiline) text = text.replace(/\n{3,}/g, "\n\n");
   text = text.trim();
-  if (!text) return undefined;
-  return text.length > maxLength ? `${text.slice(0, Math.max(0, maxLength - 3))}...` : text;
+  return truncateTelemetryText(text, maxLength);
 }
 
 const ANONYMOUS_TELEMETRY_ROUTE_SEGMENTS = new Set([
@@ -3996,6 +3997,7 @@ const ANONYMOUS_TELEMETRY_ROUTE_SEGMENTS = new Set([
 const ANONYMOUS_TELEMETRY_ENTITY_ROUTES = new Set([
   "projects", "templates", "product-families", "product-call-cards",
 ]);
+const ANONYMOUS_TELEMETRY_SUBROUTES = new Set(["admin/data-manager", "templates/new"]);
 
 function normalizeAnonymousTelemetryRoute(value) {
   if (typeof value !== "string") return undefined;
@@ -4006,13 +4008,9 @@ function normalizeAnonymousTelemetryRoute(value) {
   if (segments.length === 1) return "/wingman";
   const section = segments[1].toLowerCase();
   if (!ANONYMOUS_TELEMETRY_ROUTE_SEGMENTS.has(section)) return "/wingman/other";
-  if (section === "admin" && segments[2]?.toLowerCase() === "data-manager") {
-    return "/wingman/admin/data-manager";
-  }
   if (segments.length > 2) {
-    if (section === "templates" && segments[2]?.toLowerCase() === "new") {
-      return "/wingman/templates/new";
-    }
+    const subroute = `${section}/${segments[2].toLowerCase()}`;
+    if (ANONYMOUS_TELEMETRY_SUBROUTES.has(subroute)) return `/wingman/${subroute}`;
     if (ANONYMOUS_TELEMETRY_ENTITY_ROUTES.has(section)) return `/wingman/${section}/:id`;
   }
   return `/wingman/${section}`;
@@ -4040,6 +4038,7 @@ async function handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody 
   if (!rateLimit.ok) {
     const retryAfterSeconds = Math.max(1, Math.ceil(rateLimit.retryAfterMs / 1000));
     res.setHeader("Retry-After", String(retryAfterSeconds));
+    logWingmanEvent("warn", "client.runtime.rate_limited", { retryAfterSeconds });
     sendJson(res, 429, {
       ok: false,
       error: "Too many runtime telemetry events. Please try again shortly.",

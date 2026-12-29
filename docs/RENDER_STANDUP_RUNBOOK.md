@@ -105,12 +105,17 @@ the API and frontend hostnames.
    through Supabase RPC when `WINGMAN_STORAGE_MODE=supabase-tables`; file mode
    keeps in-process buckets. See [Operations](OPERATIONS.md#4-monitoring--logging).
 9. **Security smoke** — for Supabase-backed staging, apply migration 016 first
-   (see [Operations](OPERATIONS.md#rate-limiting-across-instances)). Then run
+   (see [Operations](OPERATIONS.md#rate-limiting-across-instances)). Then trigger the
+   `Staging security smoke` workflow from Actions, or run
    `npm run check:staging-security` with `STAGING_BASE_URL`, `SUPABASE_URL` and
-   `SUPABASE_SERVICE_ROLE_KEY` set. It must confirm CSRF rejects a missing token,
-   accepts the issued token, and that the shared rate-limit RPC works while
-   `/api/ready` reports `supabase-tables`. File-backed blueprint staging skips
-   this step because it uses in-process buckets.
+   `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) set. It must confirm CSRF
+   rejects missing and mismatched tokens, accepts the issued token, and that the CSRF
+   cookie is Secure with SameSite Strict on HTTPS. It must also confirm the shared
+   rate-limit RPC works while `/api/ready` reports `supabase-tables`. The workflow saves
+   `evidence.json` and `smoke.log` under
+   `docs/release-evidence/staging-security-smoke/latest/` and uploads them as the
+   `staging-security-evidence` artifact. File-backed blueprint staging skips this step
+   because it uses in-process buckets.
 
 Record both URLs, the commit hash, the storage mode log line, and the result
 of each check in the launch checklist.

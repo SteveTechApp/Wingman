@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { migrationManifest, postgresArrayIncludes, queryRowsFromBody } from "./check-migration-live-state.mjs";
+import {
+  extractMigrationObjects,
+  listServerMigrationFiles,
+  migrationManifest,
+  postgresArrayIncludes,
+  queryRowsFromBody,
+  uncoveredMigrationFiles,
+  uncoveredMigrationObjects,
+} from "./check-migration-live-state.mjs";
 
 // Pins queryRowsFromBody to the ACTUAL response shapes of the Supabase
 // Management API:
@@ -66,6 +74,24 @@ describe("queryRowsFromBody", () => {
 });
 
 describe("migration manifest", () => {
+  it("requires migration 014's constraints and migration 015's function", () => {
+    const entriesFor = (migration) => migrationManifest
+      .filter((entry) => entry.migration === migration)
+      .map((entry) => `${entry.kind}:${entry.name}`)
+      .sort();
+    expect(entriesFor("014_project_stage_status_dictionary.sql")).toEqual([
+      "constraint:wingman_projects_stage_check",
+      "constraint:wingman_projects_status_check",
+    ]);
+    expect(entriesFor("015_per_project_guarded_commit.sql")).toEqual([
+      "function:wingman_project_put",
+    ]);
+    const stageConstraint = migrationManifest.find(
+      (entry) => entry.kind === "constraint" && entry.name === "wingman_projects_stage_check",
+    );
+    expect(stageConstraint).toMatchObject({ table: "wingman_projects", expected: "present" });
+  });
+
   it("requires every object created by migration 016", () => {
     const entries = migrationManifest
       .filter((entry) => entry.migration === "016_rate_limit_buckets.sql")
@@ -83,6 +109,63 @@ describe("migration manifest", () => {
     );
     expect(policy?.table).toBe("wingman_rate_limit_buckets");
     expect(policy?.expected).toBe("present");
+  });
+});
+
+describe("migration manifest coverage", () => {
+  it("leaves no current server migration or object without a manifest entry", () => {
+    expect(uncoveredMigrationFiles()).toEqual([]);
+    expect(uncoveredMigrationObjects()).toEqual([]);
+  });
+
+  it("flags a new server migration that has no manifest entry", () => {
+    const files = [...listServerMigrationFiles(), "017_unmanifested_change.sql"];
+    expect(uncoveredMigrationFiles(migrationManifest, files)).toEqual(["017_unmanifested_change.sql"]);
+  });
+
+  it("flags a new migration object missing from the manifest even when the file has an entry", () => {
+    const objects = [
+      { file: "017_new_objects.sql", kind: "table", name: "wingman_new_table" },
+      { file: "017_new_objects.sql", kind: "index", name: "idx_wingman_new_table" },
+    ];
+    const entries = [
+      ...migrationManifest,
+      { kind: "table", name: "wingman_new_table", expected: "present", migration: "017_new_objects.sql" },
+    ];
+    expect(uncoveredMigrationObjects(entries, objects)).toEqual([
+      expect.objectContaining({ file: "017_new_objects.sql", kind: "index", name: "idx_wingman_new_table" }),
+    ]);
+  });
+
+  it("extracts created and dropped migration objects", () => {
+    const objects = extractMigrationObjects(`
+      create table if not exists public.wingman_new_table (id text primary key);
+      create unique index if not exists idx_wingman_new_table on public.wingman_new_table(id);
+      alter table public.wingman_new_table enable row level security;
+      create policy service_role_all on public.wingman_new_table for all to service_role using (true) with check (true);
+      alter table public.wingman_new_table add constraint wingman_new_table_check check (id <> '');
+      create or replace function public.wingman_new_put(p_row jsonb) returns jsonb language sql as $$ select p_row $$;
+      create extension if not exists pg_cron;
+      select cron.schedule('new-cleanup-job', '0 * * * *', 'select 1');
+      drop function if exists public.wingman_old_put(jsonb);
+      drop policy if exists service_role_all on public.wingman_old_table;
+      alter table public.wingman_old_table drop constraint wingman_old_table_check;
+      do $$ begin alter table public.wingman_projects add constraint wingman_projects_extra_check check (true); end $$;
+    `);
+    expect(objects).toEqual(expect.arrayContaining([
+      { kind: "table", name: "wingman_new_table" },
+      { kind: "index", name: "idx_wingman_new_table" },
+      { kind: "rls", name: "wingman_new_table", table: "wingman_new_table" },
+      { kind: "policy", name: "service_role_all", table: "wingman_new_table" },
+      { kind: "constraint", name: "wingman_new_table_check", table: "wingman_new_table" },
+      { kind: "function", name: "wingman_new_put" },
+      { kind: "extension", name: "pg_cron" },
+      { kind: "cron", name: "new-cleanup-job" },
+      { kind: "function", name: "wingman_old_put" },
+      { kind: "policy", name: "service_role_all", table: "wingman_old_table" },
+      { kind: "constraint", name: "wingman_old_table_check", table: "wingman_old_table" },
+      { kind: "constraint", name: "wingman_projects_extra_check", table: "wingman_projects" },
+    ]));
   });
 });
 

@@ -9,6 +9,10 @@
 //   SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
 //   npm run check:staging-security
 //
+// Add `--evidence=path/to/evidence.json` (or run the Staging security smoke
+// workflow) to save a pass/fail release evidence record. The evidence records
+// commit, run metadata, check results and host names, never secret values.
+//
 // The check has three parts:
 //   1. GET /api/ready must report storageMode "supabase-tables" (the only mode
 //      that uses the shared limiter).
@@ -24,6 +28,8 @@
 // Exits 2 on missing configuration, 1 on a failed check.
 
 import { randomBytes } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const STORAGE_MODE = "supabase-tables";
@@ -64,6 +70,63 @@ export function resolveStagingSmokeConfig(env = process.env, argv = process.argv
     supabaseUrl: requireHttpUrl(supabaseUrl, "SUPABASE_URL"),
     serviceRoleKey,
   };
+}
+
+function urlHost(value) {
+  try {
+    return new URL(value).host || null;
+  } catch {
+    return null;
+  }
+}
+
+function redactEvidenceError(message, config = {}) {
+  let text = String(message ?? "");
+  for (const value of [config.serviceRoleKey, config.supabaseUrl, config.baseUrl]) {
+    const secret = String(value ?? "").trim();
+    if (secret) text = text.split(secret).join("[redacted]");
+  }
+  return text;
+}
+
+export function buildStagingSecurityEvidence({
+  config = {},
+  result = null,
+  error = null,
+  env = process.env,
+  now = new Date(),
+} = {}) {
+  const status = error ? "fail" : "pass";
+  const serverUrl = String(env.GITHUB_SERVER_URL || "").replace(/\/+$/, "");
+  const repository = env.GITHUB_REPOSITORY || null;
+  const runId = env.GITHUB_RUN_ID || null;
+  return {
+    schemaVersion: 1,
+    check: "staging-security-smoke",
+    status,
+    generatedAt: now.toISOString(),
+    commit: env.WINGMAN_RELEASE_COMMIT || env.GITHUB_SHA || null,
+    repository,
+    runId,
+    runAttempt: env.GITHUB_RUN_ATTEMPT || null,
+    runUrl: serverUrl && repository && runId ? `${serverUrl}/${repository}/actions/runs/${runId}` : null,
+    event: env.GITHUB_EVENT_NAME || null,
+    ref: env.GITHUB_REF || null,
+    target: {
+      stagingHost: urlHost(config.baseUrl),
+      supabaseHost: urlHost(config.supabaseUrl),
+    },
+    result: error ? null : result,
+    error: error ? redactEvidenceError(error instanceof Error ? error.message : error, config) : null,
+  };
+}
+
+export function writeStagingSecurityEvidence(evidencePath, evidence) {
+  const target = String(evidencePath ?? "").trim();
+  if (!target) throw new Error("An evidence output path is required.");
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, `${JSON.stringify(evidence, null, 2)}\n`, "utf8");
+  return target;
 }
 
 export function normalizeSharedRateLimitResult(data) {
@@ -248,7 +311,7 @@ export async function runStagingSecuritySmoke({
     }
     result = {
       ready: { storageMode: STORAGE_MODE },
-      csrf: { rejectedWithoutToken: 403, acceptedWithToken: 200 },
+      csrf: { rejectedWithoutToken: 403, rejectedWithMismatchedToken: 403, acceptedWithToken: 200 },
       rateLimit: { first, second },
     };
     log(`[staging-security] shared rate limit: first consume ok; second rejected (retry ${second.retryAfterMs} ms)`);
@@ -283,18 +346,46 @@ export async function runStagingSecuritySmoke({
   return result;
 }
 
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isMain) {
+async function runCli() {
+  const evidencePath = process.argv.slice(2)
+    .find((arg) => arg.startsWith("--evidence="))?.slice("--evidence=".length) ?? "";
   let config;
   try {
     config = resolveStagingSmokeConfig();
   } catch (error) {
     console.error(`[staging-security] ${error.message}`);
-    console.error("Usage: STAGING_BASE_URL=https://<staging> SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> node tools/staging-security-smoke.mjs");
-    process.exit(2);
+    console.error("Usage: STAGING_BASE_URL=https://<staging> SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> node tools/staging-security-smoke.mjs [--evidence=path]");
+    process.exitCode = 2;
+    return;
   }
-  runStagingSecuritySmoke(config).catch((error) => {
+  try {
+    const result = await runStagingSecuritySmoke(config);
+    if (evidencePath) {
+      try {
+        writeStagingSecurityEvidence(
+          evidencePath,
+          buildStagingSecurityEvidence({ config, result }),
+        );
+      } catch (writeError) {
+        console.error(`[staging-security] Could not write release evidence: ${writeError instanceof Error ? writeError.message : String(writeError)}`);
+        process.exitCode = 1;
+      }
+    }
+  } catch (error) {
+    if (evidencePath) {
+      try {
+        writeStagingSecurityEvidence(
+          evidencePath,
+          buildStagingSecurityEvidence({ config, error }),
+        );
+      } catch (writeError) {
+        console.error(`[staging-security] Could not write release evidence: ${writeError instanceof Error ? writeError.message : String(writeError)}`);
+      }
+    }
     console.error(`[staging-security] FAIL - ${error instanceof Error ? error.message : String(error)}`);
-    process.exit(1);
-  });
+    process.exitCode = 1;
+  }
 }
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) await runCli();
