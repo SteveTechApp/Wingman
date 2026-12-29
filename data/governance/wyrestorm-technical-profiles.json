@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T13:16:22.457Z",
+  "updatedAt": "2026-12-29T13:22:59.137Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -588,6 +588,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/apo-210-uc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:22:58.730Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU APO-210-UC; USB-C video up to 3840x2160p @30Hz 8bit 4:4:4 with 60W charging; HDMI in and HDMI/HDBaseT outputs; USB-A 3.0, LAN; 24V DC 5A; no PoE or PoH. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -740,8 +748,8 @@
       "maxResolution": "4K60 (3840x2160p @60Hz)",
       "ports": [],
       "video": [
-        "4K resolution at 60Hz, as well as USB 2",
-        "HDMI"
+        "3840x2160p @60Hz via DisplayPort Alt Mode 1.2",
+        "USB 2.0 data"
       ],
       "audio": [],
       "usb": [
@@ -2572,21 +2580,12 @@
         }
       ],
       "video": [
-        "1080p60 Camera with with USB 3",
-        "1080p60 video with the WyreStorm CAM-210-NDI-PTZ c",
-        "1080p60 PTZ Camera",
-        "1920x1080p @60Hz 2m (passive cable) 15m (with CAB-UAOC-",
-        "1920x1080p @60Hz 100m/328ft Output Video Encoding USB 3",
-        "1080p HD video 12x optical and 16x digital zoom 72",
-        "1920x1080p @30Hz Cat5e or Higher 1920x1080p @30Hz USB 3",
-        "HDMI",
-        "10M",
-        "100M",
-        "2m",
-        "15m",
-        "100m/328ft",
-        "2.07M",
-        "30m"
+        "USB 3.0: 1920x1080p @60Hz",
+        "Cat5e or higher: 1920x1080p @60Hz",
+        "USB 3.0 encoding: MJPEG, H.264, YUY2",
+        "Network encoding: MJPEG, H.264",
+        "NDI | HX2",
+        "USB 3.0 reach: 2m passive, 15m with CAB-UAOC-15; Cat5e reach: up to 100m/328ft"
       ],
       "audio": [
         "0.5Lux @ (1.8, AGC ON)",
@@ -3578,17 +3577,12 @@
         }
       ],
       "video": [
-        "4K HDBaseT Extender Set with Bi-directional PoC",
-        "4K HDMI devices with the EX-100-G2",
-        "4K60Hz 4:2:0 HDBaseT Extender",
-        "4K2K Video Resolution 5120×1440 @30Hz 4K@60 4:2",
-        "4K@30Hz/1080P/1080i/720P/576P/480P/576i/480i Au",
-        "4K@30Hz support Full VESA and SMPTE format supp",
-        "HDMI",
-        "HDMI 1.4",
-        "100m/327ft",
-        "Seamless switching",
-        "EDID management"
+        "5120x1440 @30Hz",
+        "3840x2160p @60Hz 4:2:0 8bit",
+        "3840x2160p @30Hz",
+        "1080p @60Hz",
+        "1080i, 720p, 576p, 480p, 576i, 480i",
+        "HDBaseT reach: up to 100m/327ft"
       ],
       "audio": [
         "PCM",
@@ -3698,17 +3692,10 @@
         }
       ],
       "video": [
-        "4K60 AVX Extender with eARC - WyreStorm 100m 4K",
-        "4K HDR and Dolby Vision content at 60Hz",
-        "1920x1080p @120Hz 12bit 3840x2160p @60H 8bit 4:4:4 3840",
-        "HDMI",
-        "HDCP 2.2",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "10.2Gbps",
-        "100m",
-        "EDID management"
+        "1920x1080p @120Hz 12bit",
+        "3840x2160p @60Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 12bit 4:2:2 HDR",
+        "HDR10 and Dolby Vision up to 60Hz"
       ],
       "audio": [
         "Dolby Vision content at 60Hz. Compatible with eARC",
@@ -3935,17 +3922,13 @@
         }
       ],
       "video": [
-        "4K HDMI & USB KVM Extender over HDBaseT WyreSto",
-        "4K HDMI, USB 2",
-        "4K60Hz 4:2:0 HDBT 2",
-        "4K: 100m/328ft) Extension Extender AUDIO AND VI",
-        "4K@60Hz 4:2:0 8bit, HDCP 2",
-        "1080p @60Hz 4K @30Hz 4:4:4 4K @60Hz 4:2:0 5120×144",
-        "HDMI",
-        "HDMI 1.4",
-        "HDCP 2.2",
-        "100m",
-        "100m/328ft"
+        "1080p @60Hz",
+        "3840x2160p @30Hz 4:4:4",
+        "3840x2160p @60Hz 4:2:0",
+        "5120x1440 @30Hz",
+        "5120x1440 @60Hz 4:2:0",
+        "HDMI 1.4 with HDCP 2.2",
+        "HDBaseT reach: up to 100m/328ft"
       ],
       "audio": [
         "PCM",
@@ -4071,25 +4054,14 @@
         }
       ],
       "video": [
-        "8K EX-100-KVM-8K 100m HDMI 2",
-        "8K HDBaseT Extender with RS-232 Passthrough, Au",
-        "8K KVM Extender is a high-performance connectiv",
-        "8K@30Hz (or 8K@60Hz 4:2:0) and 4K@120Hz (4:4:4)",
-        "8K@60Hz 4:2:0 100m/328ft 8K@30Hz 4:4:4 Cat 5e:",
-        "8K@60Hz 4:2:0 90m/295ft 8K@30Hz 4:4:4 HDMI: Inp",
-        "4K@30Hz - 1080P@60Hz Input: 5m/16ft - 4K@60Hz O",
-        "4K@60Hz Input/Output: 3m/10ft - 8K@60Hz 4:2:0 P",
-        "8K Extender Set 8x Mounting Ears 1x 12V DC Powe",
-        "HDMI 2.1",
-        "HDMI",
-        "HDCP 2.3",
-        "40Gbps",
-        "100m",
-        "100m/328ft",
-        "90m/295ft",
-        "10m/33ft",
-        "5m/16ft",
-        "3m/10ft"
+        "7680x4320p @60Hz 4:2:0 (8K60)",
+        "7680x4320p @30Hz (8K30)",
+        "4096x2160p @120Hz 4:4:4",
+        "3840x2160p @120Hz 4:4:4",
+        "3840x2160p @60Hz",
+        "1920x1080p @60Hz",
+        "HDMI 2.1, HDCP 2.3, 40Gbps FRL",
+        "HDBaseT reach: up to 100m/328ft (8K60 4:2:0)"
       ],
       "audio": [
         "PCM",
@@ -4389,19 +4361,12 @@
         }
       ],
       "video": [
-        "4K 30Hz KVM Extender over IP",
-        "4K KVM over IP extender to control computers an",
-        "4K video, USB device support, low latency, and",
-        "4K30Hz 4:4:4 IP Extender set",
-        "4K30: 100m/328ft) Extension Extender Additional",
-        "1920x1080p @60Hz 12bit 3840x2160p @30Hz 8bit 4096x2160p",
-        "4K@30Hz resolution Ultra-low latency (&lt",
-        "HDMI",
-        "HDCP 1.4",
-        "HDCP1.4",
-        "100m/328ft",
-        "1.5m",
-        "EDID management"
+        "1920x1080p @60Hz 12bit",
+        "3840x2160p @30Hz 8bit",
+        "4096x2160p @30Hz 8bit",
+        "HDMI 1.4b / HDCP 1.4",
+        "Compressed IP, 9Gb/s",
+        "IP extension reach: up to 100m/328ft"
       ],
       "audio": [
         "PCM",
@@ -4639,27 +4604,18 @@
         }
       ],
       "video": [
-        "8K EX-35-8K 35m HDMI 2",
-        "8K HDBaseT Extender with IR/RS-232 Passthrough,",
-        "8K is a robust solution for extending high-band",
-        "8K@30Hz (or 8K@60Hz 4:2:0) and 4K@120Hz (4:4:4)",
-        "1080p@240Hz 1280x720p@120Hz Note: 7680 x 4320P @48Hz",
-        "4K@60Hz, 8K@60Hz 4:2:0: 115ft/35m Cat6a/7 1080P",
-        "4K@60Hz, 8K@60Hz 4:2:0: 131ft/40m HDMI 4K@30Hz,",
-        "4K@60Hz Input: 33ft/10m 4K@60Hz Output: 16ft/5m",
-        "8K@60Hz 4:2:0, 4K@120Hz, 8K@30Hz Input/Output:",
-        "8K Transmitter 1x EX-35-8K Receiver 1x 12V 2A D",
-        "HDMI 2.1",
-        "HDMI",
-        "HDCP 2.3",
-        "40Gbps",
-        "35m",
-        "40m",
-        "197ft",
-        "60m",
-        "115ft",
-        "230ft",
-        "70m"
+        "7680x4320p @60Hz (48/50/60Hz: YCbCr 4:2:0 only)",
+        "4096x2160p @120Hz",
+        "3840x2160p @120Hz",
+        "5120x2160 @60Hz",
+        "5120x1440 @60Hz",
+        "2560x1440 @60Hz",
+        "2048x1152 @60Hz",
+        "1920x1200 @60Hz",
+        "1920x1080p @240Hz",
+        "1280x720p @120Hz",
+        "HDMI 2.1 / HDCP 2.3 / 40Gbps",
+        "HDBaseT reach: up to 35m/115ft (4K60 / 8K60 4:2:0); 1080p up to 70m/230ft"
       ],
       "audio": [
         "PCM",
@@ -4896,28 +4852,12 @@
         }
       ],
       "video": [
-        "4K60 HDBaseT Extender - WyreStorm 35m 4K60 HDBa",
-        "4K extenders for the latest generation of 4K HD",
-        "4K60Hz 4:4:4 HDBaseT TM Extender Set",
-        "4K: 35m/115ft, 1080p: 70m/230ft) Extension Exte",
-        "1920x1080p @60Hz 16bit 3840x2160p @60Hz 10bit 4:2:0 HDR",
-        "4096x2160p @60Hz 8bit 4:4:4 Supported Standards DCI",
-        "4K UltraHD extender set capable of transmitting",
-        "4K transmission supporting HDMI 2",
-        "4K UHD @30hz 4:4:4 24bit",
-        "4K HDR @24Hz 4:2:0 10bit (BT",
-        "4K UHD source devices Transmits discreet wide-b",
-        "HDMI",
-        "HDMI 2.0",
-        "HDCP 2.2",
-        "HDCP",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "35m",
-        "35m/115ft",
-        "70m/230ft",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "HDMI 2.0 / HDCP 2.2 / 18Gbps",
+        "DCI | RGB | HDR | HDR10 | Dolby Vision up to 30Hz | HLG | BT.2020 | BT.2100",
+        "HDBaseT reach: 35m/115ft (4K); 70m/230ft (1080p)"
       ],
       "audio": [
         "PCM",
@@ -5011,24 +4951,13 @@
         }
       ],
       "video": [
-        "4K HDR HDBaseT Extender - WyreStorm ARC HDMI Ex",
-        "4K HDR HDBaseT Extender - WyreStorm Buy the Wyr",
-        "4K HDR video and audio over long distances, wit",
-        "4K60Hz 4:4:4 HDBaseT TM Extender Set",
-        "4K: 35m/115ft, 1080p: 70m/230ft) Extension Exte",
-        "1920x1080p @60Hz 16bit 3840x2160p @24Hz 10bit 4:2:0 HDR",
-        "3840x2160p @30Hz 8bit 4:4:4 4096x2160p @60Hz 8bit 4:4:4",
-        "4K UHD 4:4:4 content to 35m/115ft with IR & RS-",
-        "4K UHD source devices 2-way PoH (Power over HDB",
-        "HDMI",
-        "HDCP 2.2",
-        "HDCP",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "35m/115ft",
-        "70m/230ft",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @24Hz 10bit 4:2:0 HDR",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "HDMI / HDCP 2.2 / 9.2Gbps",
+        "DCI | RGB | HDR | HDR10 | Dolby Vision up to 30Hz | HLG | BT.2020 | BT.2100",
+        "HDBaseT reach: 35m/115ft (4K); 70m/230ft (1080p)"
       ],
       "audio": [
         "PCM",
@@ -5116,16 +5045,10 @@
         }
       ],
       "video": [
-        "1080p UTP Extender - WyreStorm 40m 1080p UTP Exten",
-        "1080p HD video over a Cat6 cable",
-        "1080p60Hz UTP Extender Set",
-        "1080p: 40m/131ft) Extension Extender Additional Fe",
-        "1920x1080p @60Hz 8bit Supported Standards DCI Maximum P",
-        "HDMI",
-        "HDCP 1.4",
-        "40m",
-        "40m/131ft",
-        "EDID management"
+        "1920x1080p @60Hz 8bit",
+        "HDMI 1.3b / HDCP 1.4 / 6.75Gb/s",
+        "DCI",
+        "UTP reach: up to 40m/131ft (1080p)"
       ],
       "audio": [
         "PCM"
@@ -5224,36 +5147,10 @@
         }
       ],
       "video": [
-        "4K HDBaseT Extender with ARC and Audio Breakout",
-        "4K60 4:4:4 HDBaseT 2",
-        "4K60Hz 4:4:4 HDBaseT TM Extender Set",
-        "4K: 40m/115ft, 1080p: 70m/230ft) Extension Exte",
-        "1920x1080 , 1920x1200 , 3840x2160 , 4096x2160 Input Si",
-        "4096x2160 @ 60Hz 4:4:4 Audio Formats Supported HDMI: P",
-        "4K@60Hz 4:4:4 60m/197ft 1080P@60Hz Cat 6a/7: 40",
-        "4K@60Hz 4:4:4 70m/197ft 1080P@60Hz HDMI: Input/",
-        "1080p@60Hz Input/Output: 10m/33ft 4K@30Hz 4:4:4 In",
-        "4K@60Hz 4:4:4 COMMUNICATION & CONTROL HDMI HDCP",
-        "4K@60Hz 4:4:4 over a single Cat6a/7 cable, with",
-        "1080p Supports HDMI ARC and S/PDIF audio return fr",
-        "HDMI",
-        "HDMI 2.0",
-        "HDCP 2.2",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "40m",
-        "40m/115ft",
-        "70m/230ft",
-        "35m/115ft",
-        "60m/197ft",
-        "40m/131ft",
-        "70m/197ft",
-        "15m/49ft",
-        "10m/33ft",
-        "5m/16ft",
-        "70m",
-        "EDID management"
+        "Up to 4096x2160 @60Hz 4:4:4",
+        "HDMI 2.0 / HDCP 2.2 / 18Gbps",
+        "HDR10, HDR10+, HLG, Dolby Vision",
+        "HDBaseT reach: up to 40m/131ft (4K60 4:4:4); 70m/230ft (1080p)"
       ],
       "audio": [
         "PCM",
@@ -5901,21 +5798,15 @@
         }
       ],
       "video": [
-        "4K HDBaseT Extender Set with HDCP 2",
-        "4K UHD and 1080p HDMI signals up to 35m/115ft (",
-        "4K) and 70m/230ft (1080p) with the WyreStorm EX",
-        "4K60Hz 4:2:0 HDBaseT TM Extender Set",
-        "4K: 35m/115ft, 1080p: 70m/230ft) Extension Exte",
-        "1920x1080p @60Hz 16bit 3840x2160p @30Hz 8bit 4:4:4 3840",
-        "4096x2160p @60Hz 8bit 4:2:0 5120×1440 @30Hz 5120×1440 @",
-        "4K UHD video content to 35m/115ft Compatible wi",
-        "1080p HDMI signal to 70m/230ft 2ch PCM and multich",
-        "HDMI",
-        "HDCP 2.2",
-        "HDCP",
-        "35m/115ft",
-        "70m/230ft",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 8bit 4:2:0",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "5120x1440 @30Hz",
+        "5120x1440 @60Hz 4:2:0",
+        "HDMI / HDCP 1.4 or 2.2 / EDID / CEC",
+        "HDBaseT Class B; 9.2Gbps",
+        "HDBaseT reach: 35m/115ft (4K); 70m/230ft (1080p)"
       ],
       "audio": [
         "PCM",
@@ -6167,23 +6058,17 @@
         }
       ],
       "video": [
-        "4K HDMI Extender over Cat6 with ARC EX-70-H2C 7",
-        "4K HDMI Extender over Cat6 with ARC Discover th",
-        "4K HDMI extender kit",
-        "4K@60Hz 4:4:4 HDMI signals up to 70m over Cat6/",
-        "4K@60Hz (4:4:4), including 3840x2160@60Hz, 4096",
-        "4K@30Hz, 3840x1080@60Hz, 3440x1440@60Hz, 2560x1",
-        "4K@60Hz HDMI : Input/Output: 15m/49ft – 1080p@6",
-        "4K@30Hz Output: 15m/49ft –4K@30Hz POWER Power S",
-        "4K@60Hz) or copy the EDID from either the TX (s",
-        "HDMI",
-        "HDCP 2.3",
-        "18Gbps",
-        "70m",
-        "70m/230ft",
-        "15m/49ft",
-        "10m/33ft",
-        "EDID management"
+        "3840x2160 @60Hz 4:4:4",
+        "4096x2160 @50Hz",
+        "4K @30Hz",
+        "3840x1080 @60Hz",
+        "3440x1440 @60Hz",
+        "2560x1600 @60Hz",
+        "2560x1440 @60Hz/50Hz",
+        "1080p @120Hz/100Hz/75Hz/60Hz",
+        "720p @60Hz",
+        "HDMI 2.0 / HDCP 2.3 / 18Gbps",
+        "HDBaseT reach: up to 70m/230ft over Cat6; HDMI up to 15m/49ft (4K60) / 10m/33ft (4K30)"
       ],
       "audio": [
         "PCM",
@@ -6567,19 +6452,13 @@
         }
       ],
       "video": [
-        "4K60 HDbaseT 3",
-        "4K60Hz 4:4:4,5K30Hz 4:4:4 HDBaseT TM Extender S",
-        "4K 60hz 100m (Cat6a) Extension Extender AUDIO A",
-        "1920x1080p @ 60Hz 3840x2160 @60Hz 4:4:4 12bit (HDR/DV)",
-        "HDMI",
-        "HDCP 2.2",
-        "Dolby Vision",
-        "HDR",
-        "10.2Gbps",
-        "100m",
-        "70m",
-        "Seamless switching",
-        "EDID management"
+        "1920x1080p @60Hz",
+        "3840x2160 @60Hz 4:4:4 12bit HDR/Dolby Vision",
+        "5120x2160 @30Hz",
+        "5120x2160 @60Hz 4:2:0",
+        "HDMI / HDCP 2.2",
+        "10.2Gbps encoding data rate",
+        "HDBaseT reach: up to 100m/328ft (Cat6a); 70m/230ft"
       ],
       "audio": [
         "Dolby Vision and HDR",
@@ -6957,18 +6836,12 @@
         }
       ],
       "video": [
-        "4K HDMI Fiber Extender",
-        "4K HDMI fiber extender to transmit pristine 4K HDR",
-        "4K60Hz 4:4:4 Multi-Mode Fiber Extender Set",
-        "4K: 300m/984ft) Extension Extender AUDIO & VIDE",
-        "1920x1080p @60Hz 16bit 3840x2160p @60Hz 10bit 4:2:0 HDR",
-        "4096x2160p @60Hz 8bit 4:4:4 Supported Standards DCI",
-        "HDMI",
-        "HDCP 2.2",
-        "Dolby Vision",
-        "HDR",
-        "300m/984ft",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "HDR / HDR10 / Dolby Vision up to 30Hz / HLG",
+        "HDMI / HDCP 2.2 / EDID",
+        "Fiber reach: up to 300m/984ft"
       ],
       "audio": [
         "HDMI embedded PCM and multichannel audio"
@@ -8339,6 +8212,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-sw-0x01-8k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:22:59.137Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official family page checked (200): EXP-SW-0401-8K is the 4-input model with 1x HDMI out, S/PDIF audio de-embed/ARC, 3-pin RS-232 on 4x1 only and front IR/button; max 7680x4320p @60Hz 4:2:0 10bit, 4096x2160p @120Hz 4:4:4 10bit and 10240x4320 @120Hz with DSC 1.2a; 12V DC 1A, max 3.5W. Profile values still match."
         }
       ],
       "specs": {
@@ -8396,16 +8277,10 @@
         }
       ],
       "video": [
-        "4K60Hz 4:4:4 4x1 HDMI Switcher 4K60Hz 4:4:4 4x1",
-        "4K60Hz 4:4:4 4x1 HDMI Switcher",
-        "1920x1080p @60Hz 16bit 3840x2160p @60Hz 8bit 4:4:4 HDR",
-        "4096x2160p @60Hz 12bit 4:2:2 Dolby Vision/HDR10 Support",
-        "4K HDR sources to one screen Compatible with th",
-        "HDMI",
-        "HDCP 2.2",
-        "Dolby Vision",
-        "HDR",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @60Hz 8bit 4:4:4 HDR",
+        "4096x2160p @60Hz 12bit 4:2:2 Dolby Vision/HDR10",
+        "HDMI / TMDS / HDCP 2.2 / EDID"
       ],
       "audio": [
         "Dolby Vision HDCP 2.2 compliant Automatic input cable equalization and signal regeneration eliminates signal degradation Slim design allows discrete placement"
@@ -8629,9 +8504,10 @@
         }
       ],
       "video": [
-        "4K Wide Angle Webcam - High-Quality Video for S",
-        "4K Wide Angle Webcam offers crystal-clear video",
-        "4K AI Webcam"
+        "Up to 4K @30fps",
+        "1080p @60fps",
+        "720p @90fps",
+        "USB 3.0 Type-C"
       ],
       "audio": [],
       "usb": [
@@ -8685,8 +8561,10 @@
       "maxResolution": "4K UHD",
       "ports": [],
       "video": [
-        "4K Ultra-Wide Angle Webcam",
-        "4K ultra HD webcam is a high quality, reliable"
+        "Up to 4K/30fps",
+        "1080p/60fps",
+        "720p/90fps",
+        "1x USB 3.0 Type-C"
       ],
       "audio": [],
       "usb": [],
@@ -8943,8 +8821,9 @@
         }
       ],
       "video": [
-        "4K HDMI output, USB 3",
-        "HDMI"
+        "1x USB-C video input (DP 1.4 alt mode), up to 4K@60Hz",
+        "1x HDMI 2.0 output, up to 4K@60Hz",
+        "1x USB-C video output (DP 1.4 alt mode), up to 4K@60Hz"
       ],
       "audio": [
         "HALO 90 speakerphone features a 2W speaker, which can cover any space of a 30?O meeting room, so you won‘t miss a word. Furthermore, the AGC technology balances out voice volume in real-time to ensure no one sounds too close or too far away from it.",
@@ -10722,18 +10601,10 @@
         }
       ],
       "video": [
-        "4K60Hz HDR 4x3 HDMI & USB-C Matrix Switcher wit",
-        "3840x2160p @60Hz 4:4:4 8bit 5120×2160 @30Hz 5120×2160 @",
-        "4K@60Hz 4:4:4 video resolution on all HDMI inpu",
-        "HDMI",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "100m",
-        "2m",
-        "1.8m",
-        "Scaling",
-        "Seamless switching"
+        "3840x2160p @60Hz 4:4:4 8bit",
+        "5120x2160 @30Hz",
+        "5120x2160 @60Hz 4:2:0",
+        "HDR10, HLG, HDR10+ and Dolby Vision"
       ],
       "audio": [
         "PCM",
@@ -14023,6 +13894,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-128-ndi-trx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:22:58.928Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU NHD-128-NDI-TRX; 4K30 NDI to NHD gateway with 2x RJ45 network input/output; 20V DC 1A and PoE 802.3af; no HDMI ports. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -15913,20 +15792,13 @@
         }
       ],
       "video": [
-        "4K60 SDVoE AV over IP Encoder & Decoder WyreSto",
-        "4K60 4:4:4 AV over IP with near-zero latency, s",
-        "1080p@60Hz 8bit – 3",
-        "4K @30Hz 4:4:4 8bit – 6",
-        "4K @60Hz 4:4:4 8bit – 8",
-        "4096x2160p @ 60Hz 8bit 4:4:4 or RGB 3840x2160p @ 60Hz 1",
-        "1920x1080p @60Hz 12bit *5K resolution only support in g",
-        "HDMI",
-        "HDMI 2.0",
-        "HDCP 2.2",
-        "Dolby Vision",
-        "HDR",
-        "Seamless switching",
-        "EDID management"
+        "5120x2160p @60Hz 4:2:0 (genlock mode only)",
+        "5120x2160p @30Hz 4:4:4 (genlock mode only)",
+        "5120x1440p @30Hz 4:4:4 (genlock mode only)",
+        "4096x2160p @60Hz 8bit 4:4:4 or RGB",
+        "3840x2160p @60Hz 12bit 4:2:2 Dolby Vision",
+        "3840x2160p @60Hz 10bit 4:2:2 HDR10/HLG",
+        "1920x1080p @60Hz 12bit"
       ],
       "audio": [
         "Dolby Vision 3840x 2160p",
@@ -16612,21 +16484,13 @@
         }
       ],
       "video": [
-        "4K60Hz 4:4:4 SDVoE Encoder 4K60Hz 4:4:4 SDVoE E",
-        "4K60Hz 4:4:4 SDVoE Encoder",
-        "1080p@60Hz 8bit - 3",
-        "4K UHD@30Hz 4:4:4 8bit - 6",
-        "4K UHD@60Hz 4:4:4 8bit - 8",
-        "4096x2160p @ 60Hz 8bit 4:4:4 or RGB 3840x2160p @ 60Hz 1",
-        "1920x1080p @ 60Hz 12bit Supported Standards RGB",
-        "HDMI 2.0",
-        "HDMI",
-        "HDCP 2.2",
-        "Dolby Vision",
-        "HDR",
-        "Scaling",
-        "Seamless switching",
-        "EDID management"
+        "5120x2160p @30Hz 4:4:4",
+        "5120x1440p @30/45Hz 4:4:4",
+        "4096x2160p @60Hz 8bit 4:4:4 or RGB",
+        "3840x2160p @60Hz 12bit 4:2:2 Dolby Vision",
+        "3840x2160p @60Hz 10bit 4:2:2 HDR10/HLG",
+        "1920x1080p @60Hz 12bit",
+        "HDMI 2.0b, HDCP 2.2"
       ],
       "audio": [
         "Dolby Vision",
@@ -17991,22 +17855,11 @@
         }
       ],
       "video": [
-        "4K-ARC RX-70-4K-ARC 70m 4K HDBaseT Receiver wit",
-        "4K HDBaseT Receiver with ARC - WyreStorm Free t",
-        "4K-ARC HDBaseT receiver supporting ARC or optic",
-        "1920x1080p @60Hz 48bit 3840x2160p @30Hz 24bit 4:4:4 384",
-        "4096x2160p @60Hz 24bit 4:2:0 Color Depth 1080p: 48bit",
-        "4K UHD: 24bit",
-        "4K and HD video, multichannel HD audio, bidirec",
-        "4K (UHD & DCI), 1080p, 1080i, 720p with screen",
-        "4K) 50Hz, 60Hz (1080p), 4K@60Hz YUV4:2:0 HDCP 2",
-        "4K-ARC Receiver 1x 3-pin Screw Down Phoenix Con",
-        "HDMI",
-        "HDCP 2.2",
-        "HDCP",
-        "HDR",
-        "70m",
-        "EDID management"
+        "1920x1080p @60Hz 48bit",
+        "3840x2160p @30Hz 24bit 4:4:4",
+        "3840x2160p @24Hz 30bit 4:2:0 HDR",
+        "4096x2160p @60Hz 24bit 4:2:0",
+        "HDBaseT reach: up to 70m/230ft"
       ],
       "audio": [
         "DTS-X and Dolby Atmos RX S",
@@ -18397,29 +18250,12 @@
         }
       ],
       "video": [
-        "4K RXV-35-4K 35m 4K60 HDBaseT Receiver for MXV",
-        "4K60 HDBaseT Receiver for MXV - WyreStorm Consu",
-        "4K is the perfect companion for WyreStorm's MXV",
-        "4K60Hz 4:4:4 HDBaseT Receiver",
-        "4K: 35m/115ft, 1080p: 70m/230ft) [For MXV] Exte",
-        "1920x1080p @60Hz 16bit 3840x2160p @24Hz 10bit 4:2:0 HDR",
-        "3840x2160p @30Hz 8bit 4:4:4 3840x2160p @60Hz 10bit 4:2:",
-        "4096x2160p @60Hz 8bit 4:4:4 Supported Standards DCI",
-        "4K HDR content, without latency Reliable HDBase",
-        "4K UHD signals up to 35m/131ft (2160p 4:4:4 60H",
-        "4K Receiver 1x IR Emitter 1x IR Receiver 2x Mou",
-        "HDMI",
-        "HDMI 2.0",
-        "HDCP 2.2",
-        "HDCP",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "35m",
-        "35m/115ft",
-        "70m/230ft",
-        "35m/131ft",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @24Hz 10bit 4:2:0 HDR",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "HDBaseT reach: 35m/115ft (4K); 70m/230ft (1080p)"
       ],
       "audio": [
         "Dolby Digital",
@@ -18507,32 +18343,12 @@
         }
       ],
       "video": [
-        "4K60 HDBaseT Receiver for MXV - WyreStorm Scali",
-        "4K60 HDBaseT Receiver for MXV - WyreStorm 18Gbp",
-        "4K UHD and HDR content to a 1080p non-HDR displ",
-        "4K60Hz 4:4:4 HDBaseT Scaling Receiver",
-        "4K: 35m/115ft, 1080p: 70m/230ft) [For MXV] Exte",
-        "1920x1080p @60Hz 16bit 3840x2160p @24Hz 10bit 4:2:0 HDR",
-        "3840x2160p @30Hz 8bit 4:4:4 3840x2160p @60Hz 10bit 4:2:",
-        "4096x2160p @60Hz 8bit 4:4:4 Supported Standards DCI",
-        "4K HDR content, without latency Scales 4K UHD a",
-        "1080p non-HDR displays Reliable HDBaseT-HDMI conve",
-        "4K UHD signals up to 35m/131ft (2160p 4:4:4 60H",
-        "4K Receiver 1x IR Emitter 1x IR Receiver 2x Mou",
-        "HDMI",
-        "HDMI 2.0",
-        "HDMI2.0",
-        "HDCP 2.2",
-        "HDCP",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "35m",
-        "35m/115ft",
-        "70m/230ft",
-        "35m/131ft",
-        "Scaling",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @24Hz 10bit 4:2:0 HDR",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "HDBaseT reach: 35m/115ft (4K); 70m/230ft (1080p)"
       ],
       "audio": [
         "Dolby Digital",
@@ -18633,11 +18449,12 @@
         }
       ],
       "video": [
-        "4K-ARC RXV-70-4K-ARC 70m 4K60 HDBaseT Receiver",
-        "4K60 HDBaseT Receiver with ARC - WyreStorm With",
-        "4K-ARC forms part of this new generation of sig",
-        "HDR",
-        "70m"
+        "1920x1080p @60Hz 12bit",
+        "3840x2160p @24Hz 10bit 4:2:0 HDR",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "4096x2160p @60Hz 8bit 4:4:4"
       ],
       "audio": [],
       "usb": [],
@@ -18730,27 +18547,12 @@
         }
       ],
       "video": [
-        "4K-G2 4K60Hz 4:4:4 HDBaseT Receiver 4K60Hz 4:4:",
-        "4K60Hz 4:4:4 HDBaseT Receiver",
-        "4K: 70m/230ft, 1080p: 100m/328ft) [For MXV-70]",
-        "1920x1080p @60Hz 16bit 3840x2160p @24Hz 10bit 4:2:0 HDR",
-        "3840x2160p @30Hz 8bit 4:4:4 3840x2160p @60Hz 10bit 4:2:",
-        "4096x2160p @60Hz 8bit 4:4:4 Supported Standards DCI",
-        "4K HDR content, without latency Reliable HDBase",
-        "4K UHD signals up to 70m/230ft (2160p 4:4:4 60H",
-        "4K-G2 Receiver 1x Wide-band IR Emitter 1x Wide-",
-        "HDMI",
-        "HDMI 2.0",
-        "HDMI2.0",
-        "HDCP 2.2",
-        "HDCP",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "70m/230ft",
-        "100m/328ft",
-        "100m/230ft",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @24Hz 10bit 4:2:0 HDR",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "HDBaseT reach: 70m/230ft (4K); 100m/328ft (1080p)"
       ],
       "audio": [
         "Dolby Digital",
@@ -18838,27 +18640,12 @@
         }
       ],
       "video": [
-        "4K60Hz 4:4:4 HDBaseT Scaling Receiver 4K60Hz 4:",
-        "4K60Hz 4:4:4 HDBaseT Scaling Receiver",
-        "4K: 70m/230ft, 1080p: 100m/328ft) [For MXV-70]",
-        "1920x1080p @60Hz 16bit 3840x2160p @24Hz 10bit 4:2:0 HDR",
-        "3840x2160p @30Hz 8bit 4:4:4 3840x2160p @60Hz 10bit 4:2:",
-        "4096x2160p @60Hz 8bit 4:4:4 Supported Standards DCI",
-        "4K HDR content, without latency Scales 4K UHD a",
-        "1080p non-HDR displays Reliable HDBaseT-HDMI conve",
-        "4K UHD signals up to 70m/230ft (2160p 4:4:4 60H",
-        "HDMI",
-        "HDMI 2.0",
-        "HDMI2.0",
-        "HDCP 2.2",
-        "HDCP",
-        "Dolby Vision",
-        "HDR",
-        "18Gbps",
-        "70m/230ft",
-        "100m/328ft",
-        "Scaling",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @24Hz 10bit 4:2:0 HDR",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "4096x2160p @60Hz 8bit 4:4:4",
+        "HDBaseT reach: 70m/230ft (4K); 100m/328ft (1080p)"
       ],
       "audio": [
         "Dolby Digital",
@@ -19893,19 +19680,11 @@
         }
       ],
       "video": [
-        "4K60Hz HDBaseT 3",
-        "4K60Hz 4:4:4, 5K30Hz 4:4:4(HDMI) HDBaseT 3",
-        "4K: 100m/328ft) [For RX3-100 & MX-1007-HYB] Pre",
-        "1920x1080p @60Hz 12bit 3840x2160 @60Hz 4:4:4 8bit 5120×",
-        "4K@60Hz 4:4:4 8bit HDCP 2",
-        "4K UHD content and sources HD Multichannel audi",
-        "HDMI",
-        "HDCP 2.3",
-        "Dolby Vision",
-        "100m/328ft",
-        "1.8m",
-        "2m",
-        "EDID management"
+        "1920x1080p @60Hz 12bit",
+        "3840x2160p @60Hz 4:4:4 8bit",
+        "5120x2160p @30Hz",
+        "5120x2160p @60Hz 4:2:0",
+        "HDBaseT reach: up to 100m/328ft"
       ],
       "audio": [
         "DTS",
@@ -20408,18 +20187,11 @@
         }
       ],
       "video": [
-        "4K60Hz 4:2:0 HDBaseT TM Switcher Synergy TM 4-i",
-        "4K60Hz 4:2:0 HDBaseT TM Switcher",
-        "4K: 100m/328ft) Synergy TM 4-input 4K60Hz 4:2:0",
-        "4K: 100m/328ft) HDBaseT extender Presentation /",
-        "1920x1080p @60Hz 8bit 1920x1200p @60Hz 8bit 3840x2160p",
-        "4096x2160p @60Hz 8bit 4:2:0 Supported Standards DCI",
-        "4K/60 4:2:0 with HDCP 2",
-        "3840x2160p @30Hz 8bit 4:4:4 Wiring Diagram Click on the",
-        "HDMI",
-        "HDCP 2.2",
-        "100m/328ft",
-        "EDID management"
+        "1920x1080p @60Hz 8bit",
+        "1920x1200p @60Hz 8bit",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "HDBaseT reach: up to 100m/328ft"
       ],
       "audio": [
         "PCM"
@@ -20555,17 +20327,11 @@
         }
       ],
       "video": [
-        "4K60Hz 4:2:0 HDBaseT TM Switching Receiver Syne",
-        "4K60Hz 4:2:0 HDBaseT TM Switching Receiver",
-        "4K: 100m/328ft) Synergy TM 3-input 4K60Hz 4:2:0",
-        "4K: 100m/328ft) HDBaseT extender Presentation /",
-        "1920x1080p @60Hz 8bit 1920x1200p @60Hz 8bit 3840x2160p",
-        "4096x2160p @60Hz 8bit 4:2:0 Supported Standards DCI",
-        "4K/60 4:2:0 with HDCP 2",
-        "HDMI",
-        "HDCP 2.2",
-        "100m/328ft",
-        "EDID management"
+        "1920x1080p @60Hz 8bit",
+        "1920x1200p @60Hz 8bit",
+        "3840x2160p @30Hz 8bit 4:4:4",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "HDBaseT reach: up to 100m/328ft"
       ],
       "audio": [
         "PCM"
@@ -20733,17 +20499,12 @@
         }
       ],
       "video": [
-        "4K@30Hz 4:4:4 8bit 1x USB-C, Video input with M",
-        "4K@30Hz Wireless Video from APO-DG2, APO-DG2-PR",
-        "4K@60Hz 4:4:4 8bit, Output 2 – 4K@30Hz 4:4:4 8b",
-        "4K@30Hz video resolution on a HDMI input, 4K@60Hz",
-        "4K@30Hz on HDMI output 2, ensuring superior vis",
-        "4K@30Hz, to both HDMI outputs",
-        "HDMI",
-        "HDCP 2.3",
-        "Multiview",
-        "Seamless switching",
-        "EDID management"
+        "HDMI input: up to 4K@30Hz 4:4:4 8bit",
+        "USB-C input with MST: up to 2x 4K@30Hz",
+        "Wireless APO-DG2/APO-DG2-PRO: 1080p60 or 2160p30",
+        "AirPlay or Miracast: 1080p60",
+        "HDMI output 1: up to 4K@60Hz 4:4:4 8bit",
+        "HDMI output 2: up to 4K@30Hz 4:4:4 8bit"
       ],
       "audio": [
         "PCM"
@@ -22241,24 +22002,13 @@
         }
       ],
       "video": [
-        "4K UHD content",
-        "4K60Hz 4:2:0 HDBaseT TM Single Gang In-Wall Tra",
-        "4K: 35m/115ft, 1080p: 70m/230ft) Extension Exte",
-        "4096x2160p @60Hz 8bit 4:2:0 3840x2160p @24Hz 10bit 4:2:",
-        "3840x2160p @30Hz 8bit 4:2:0 1920x1080p @60Hz Supported",
-        "4K and HD sources from a 1-Gang US decora wall",
-        "4K transmissions up to 35m (115ft) Additional 1",
-        "HDMI",
-        "HDMI 1.4",
-        "HDCP 1.4",
-        "HDCP 2.2",
-        "HDCP",
-        "HDR",
-        "35m/115ft",
-        "70m/230ft",
-        "35m",
-        "115ft",
-        "EDID management"
+        "5120x1440 @60Hz 4:2:0",
+        "5120x1440 @30Hz",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "3840x2160p @24Hz 10bit 4:2:0 HDR",
+        "3840x2160p @30Hz 8bit 4:2:0",
+        "1920x1080p @60Hz",
+        "HDBaseT reach: 35m/115ft (4K); 70m/230ft (1080p)"
       ],
       "audio": [
         "PCM",
@@ -22376,20 +22126,13 @@
         }
       ],
       "video": [
-        "4K 60 maximum resolution and USB 2",
-        "4K60Hz 4:2:0 HDMI & USB Single Gange In-Wall HD",
-        "4K 60 4:2:0 Extension Extender AUDIO AND VIDEO",
-        "1920x1080p @60Hz 16bit 3840x2160p @30Hz 8bit 4:2:0 3840",
-        "4096x2160p @60Hz 8bit 4:2:0 5120×1440 @30Hz 5120×1440 @",
-        "4K and HD sources from a 1-Gang US decora wall",
-        "4K transmissions up to 35m (115ft) Additional 1",
-        "HDMI",
-        "HDMI 1.4",
-        "HDCP 2.2",
-        "HDCP",
-        "35m",
-        "115ft",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @30Hz 8bit 4:2:0",
+        "3840x2160p @60Hz 8bit 4:2:0",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "5120x1440 @30Hz",
+        "5120x1440 @60Hz 4:2:0",
+        "HDBaseT reach: up to 35m/115ft"
       ],
       "audio": [
         "PCM",
@@ -22514,18 +22257,11 @@
         }
       ],
       "video": [
-        "4K 60 maximum resolution and USB 2",
-        "4K60Hz 4:2:0 USB C Single Gang In-Wall HDBT 2",
-        "4K 60 4:2:0",
-        "1920x1080p @60Hz 16bit 3840x2160p @30Hz 8bit 4:2:0 3840",
-        "4096x2160p @60Hz 8bit 4:2:0 Maximum Data Rate 5Gbps (Pe",
-        "4K and HD sources from a 1-Gang US decora wall",
-        "4K transmissions up to 35m (115ft) Additional 1",
-        "HDCP 2.2",
-        "35m",
-        "115ft",
-        "2m",
-        "EDID management"
+        "1920x1080p @60Hz 16bit",
+        "3840x2160p @30Hz 8bit 4:2:0",
+        "3840x2160p @60Hz 8bit 4:2:0",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "HDBaseT reach: up to 35m/115ft"
       ],
       "audio": [
         "PCM",

@@ -1,12 +1,11 @@
 # Expired profile review · 27 December 2026
 
-The 96 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 93 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action |
 |---|---|---|
 | [AMP-2120](https://www.wyrestorm.com/product/amp-2120/) | Model | Non-Dante page is live (SKU AMP-2120, checked 2026-12-29) and separate from AMP-2120-DNT. Fixed audio ports to Phoenix connectors, removed accessory terminal blocks counted as ports, added AC 100-240V power. |
 | [AMP-260-DNT](https://www.wyrestorm.com/global/product/amp-260-dnt/) | Model | Official page and spec sheet 240702 checked 2026-12-29: 2 low-impedance speaker outs; the 2 or 4 channel title covers 2x60W or 4x30W output configurations. Confirmed 24V 5A supply; page power row prints '24V DC 5V' typo. |
-| [APO-210-UC](https://www.wyrestorm.com/product/apo-210-uc/) | Model | USB-C video reaches 4K30 4:4:4 with up to 60 W charging. Camera link is 1080p30. Official page checked 2026-12-29 still carries broad family metadata that conflicts with the model-specific table; profile uses the model-specific table. |
 | [APO-DG2](https://www.wyrestorm.com/product/apo-dg2/) | Model | USB-C wireless casting accessory. Check receiving switcher compatibility. |
 | [CAM-0402-NDI-BRG](https://www.wyrestorm.com/global/product/cam-0402-ndi-brg/) | Model | 4K bridge adds NDI. Check audio routing separately. |
 | [CAM-210-PTZ](https://www.wyrestorm.com/product/cam-210-ptz/) | Model | Official page checked 2026-12-29 has a current table (USB 3.0 Type C, 1080p60 on USB and Cat5e, 12V DC 2A or PoE 802.3af) and a stale table (USB Type B, 1080p30, 12V DC 1A). Fixed profile ports, video and USB to the current table and launch notice. |
@@ -33,7 +32,6 @@ The 96 records below reached the 120-day evidence limit. This automated review c
 | [EXP-SP-0102-8K](https://www.wyrestorm.com/product/exp-sp-0102-8k/) | Model | One source to two mirrored outputs at up to 8K60. |
 | [EXP-SP-0102-H2](https://www.wyrestorm.com/product/exp-sp-0102-h2/) | Model | Two mirrored 4K60 outputs with scaling. |
 | [EXP-SP-0104-H2](https://www.wyrestorm.com/product/exp-sp-0104-h2/) | Model | Four mirrored 4K60 outputs with scaling. |
-| [EXP-SW-0401-8K](https://www.wyrestorm.com/product/exp-sw-0x01-8k/) | Family | Family page checked 2026-12-29 names both variants; 4-input model matches shared limits and 12V DC 1A / 3.5W power. No profile value change. |
 | [EXP-SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Model | Four HDMI sources to one display at 4K60. |
 | [HALO-80](https://www.wyrestorm.com/global/product/halo-80/) | Model | Removed video and cable lengths from video capabilities. USB-C audio host, Bluetooth and two Mini USB cascade sockets. |
 | [IDB-300-BTN](https://www.wyrestorm.com/global/product/idb-300-btn/) | Model | HDMI supports 4K60 and USB-C supports 4K30. Do not apply HDMI limits to both. |
@@ -58,7 +56,6 @@ The 96 records below reached the 120-day evidence limit. This automated review c
 | [NHD-120-IW-TX](https://www.wyrestorm.com/global/product/nhd-120-iw-tx/) | Model | In-wall encoder limited to 4K30 4:2:0. |
 | [NHD-120-TX](https://www.wyrestorm.com/product/nhd-120-tx/) | Model | H.264/H.265 4K encoder. Check the selected stream format. |
 | [NHD-124-TX](https://www.wyrestorm.com/product/nhd-124-tx/) | Model | Official page updated 2026-10-29 has a current table (10/100/1000Base-T, 12V DC 3A, no PoE) and a stale duplicate table (10/100Base-T, 802.3af PoE). NetworkHD Technical Reference Guide v7.1 lists local DC power only. Fixed profile to no PoE and gigabit LAN; max resolution remains 4K30. |
-| [NHD-128-NDI-TRX](https://www.wyrestorm.com/global/product/nhd-128-ndi-trx/) | Model | Official page checked 2026-12-29: 20V DC 1A or PoE; feature list names 802.3af. Added PoE 802.3af to profile power and specs; no HDMI ports. |
 | [NHD-500-DNT-TX](https://www.wyrestorm.com/product/nhd-500-dnt-tx/) | Model | 4K60 JPEG 2000 encoder with Dante. |
 | [NHD-500-E-RX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Family page checked 2026-12-29 confirms RX column: 1x HDMI 2.0b output, 1x 1GbE RJ45 and RS-232; TX column has HDMI in, 5-pin balanced audio out and IR. Profile RX values match; no change. |
 | [NHD-500-E-TX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Family page checked 2026-12-29 confirms TX column: 1x HDMI 2.0b input, 5-pin balanced audio out, 1GbE RJ45 and IR; RX column has HDMI out and RS-232. Profile TX values match; no change. |
