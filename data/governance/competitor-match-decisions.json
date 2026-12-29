@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T16:21:52.259Z",
+  "updatedAt": "2026-12-29T17:03:26.299Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -8218,8 +8218,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Overview/Features-351.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T15:18:52.662Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
+          "checkedAt": "2026-12-29T17:03:26.299Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8227,8 +8227,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-600-TRXF",
-          "NHD-610-RX"
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2"
         ],
         "rating": 83,
         "comparableFields": 6,
@@ -8236,7 +8236,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-29T15:18:52.662Z"
+      "updatedAt": "2026-12-29T17:03:26.299Z"
     },
     {
       "id": "crestron-DM-NVX-360-NHD-500-RX",
@@ -8353,8 +8353,8 @@
         {
           "sourceUrl": "https://www.crestron.com/Products/Catalog/AV-Over-IP/DM-NVX-AV-Over-IP/Video-Endpoint/DM-NVX-363",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T15:18:52.662Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-29T17:03:26.299Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-DNT-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8363,7 +8363,7 @@
         "topSkus": [
           "NHD-500-RX",
           "NHD-500-E-RX",
-          "NHD-600-TRX"
+          "NHD-500-DNT-TX"
         ],
         "rating": 83,
         "comparableFields": 6,
@@ -8371,7 +8371,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-29T15:18:52.662Z"
+      "updatedAt": "2026-12-29T17:03:26.299Z"
     },
     {
       "id": "crestron-DM-NVX-384-NHD-600-TRX",

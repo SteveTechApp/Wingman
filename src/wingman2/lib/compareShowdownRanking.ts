@@ -2,6 +2,24 @@ import type { SpecSheet, ShowdownMatch, ShowdownDecision } from "./compareSpecEn
 import { essentialsLineTiebreak } from "./compareEligibilityFit";
 
 export function rankShowdownMatches(matches: ShowdownMatch[], competitor: SpecSheet, matrixFitBySku: ReadonlyMap<string, number>) {
+  const decisionOrder: Record<ShowdownDecision, number> = {
+    "confirmed-equivalent": 0,
+    "closest-technical-match": 1,
+    "architecture-alternative": 2,
+  };
+  const transportRank = (match: ShowdownMatch): number => {
+    const verdict = match.verdicts.find((entry) => entry.field === "transport")?.verdict;
+    return verdict === "match" ? 0 : verdict === "similar" ? 1 : verdict === "exceeds" ? 2 : 3;
+  };
+  // Matrices and presentation switchers use their routed count when the
+  // competitor declares routed inputs; other classes use HDMI outputs.
+  const outputField =
+    (competitor.specClass === "MATRIX" || competitor.specClass === "PRESENTATION") && competitor.routedIn != null
+      ? "routedOut"
+      : "hdmiOut";
+  const outputVerdict = (match: ShowdownMatch) =>
+    match.verdicts.find((entry) => entry.field === outputField)?.verdict;
+
   matches.sort((a, b) => {
     // An audio-only extender carries no video, so a video-only candidate cannot
     // outrank an audio-only extension even when its rating is higher. Keep the
@@ -11,11 +29,6 @@ export function rankShowdownMatches(matches: ShowdownMatch[], competitor: SpecSh
       if (audioOnlyRank(a) !== audioOnlyRank(b)) return audioOnlyRank(a) - audioOnlyRank(b);
     }
 
-    const decisionOrder: Record<ShowdownDecision, number> = {
-      "confirmed-equivalent": 0,
-      "closest-technical-match": 1,
-      "architecture-alternative": 2,
-    };
     if (competitor.specClass === "CAMERA") {
       const resolutionDistance = (match: ShowdownMatch): number => {
         if (competitor.resolutionRank <= 0) return 0;
@@ -67,26 +80,11 @@ export function rankShowdownMatches(matches: ShowdownMatch[], competitor: SpecSh
       const emptyChassis = (m: ShowdownMatch) => /empty.*chassis/i.test(m.sheet.summary);
       if (emptyChassis(a) !== emptyChassis(b)) return emptyChassis(a) ? 1 : -1;
     }
-    // A missing output reading is not a pass. When the competitor declares an
-    // output count, a candidate with a known output gap must stay ahead of one
-    // whose output count is unverified; otherwise the unverified candidate gets
-    // a smaller comparable-field denominator and can lead on a higher rating.
-    const outputVerdictFields = ["hdmiOut", "routedOut"];
-    for (const field of outputVerdictFields) {
-      const aVerdict = a.verdicts.find((entry) => entry.field === field)?.verdict;
-      const bVerdict = b.verdicts.find((entry) => entry.field === field)?.verdict;
-      if (aVerdict === "unverified" && bVerdict === "gap") return 1;
-      if (bVerdict === "unverified" && aVerdict === "gap") return -1;
-    }
     if (b.rating !== a.rating) return b.rating - a.rating;
     if (a.gapFields !== b.gapFields) return a.gapFields - b.gapFields;
     // An exact transport match outranks a wider transport that merely exceeds
     // it; otherwise a 10GbE candidate with one more comparable field can lead
     // a 1GbE competitor ahead of the matching 1GbE candidate.
-    const transportRank = (match: ShowdownMatch): number => {
-      const verdict = match.verdicts.find((entry) => entry.field === "transport")?.verdict;
-      return verdict === "match" ? 0 : verdict === "similar" ? 1 : verdict === "exceeds" ? 2 : 3;
-    };
     if (transportRank(a) !== transportRank(b)) return transportRank(a) - transportRank(b);
     if (matrixFitBySku.size) {
       const fitDelta = (matrixFitBySku.get(a.sheet.sku) ?? 0) - (matrixFitBySku.get(b.sheet.sku) ?? 0);
@@ -107,4 +105,28 @@ export function rankShowdownMatches(matches: ShowdownMatch[], competitor: SpecSh
     const linePreference = essentialsLineTiebreak(a.sheet.sku) - essentialsLineTiebreak(b.sheet.sku);
     return linePreference;
   });
+
+  // A missing output reading is not a pass. Within one transport tier, keep a
+  // known output gap ahead of an unverified output count; the unverified count
+  // shrinks the comparable-field denominator and can otherwise lead on rating.
+  // Swap only adjacent same-transport pairs so a wider-transport gap cannot
+  // displace a closer transport match.
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let index = 0; index < matches.length - 1; index += 1) {
+      const earlier = matches[index];
+      const later = matches[index + 1];
+      if (
+        transportRank(earlier) === transportRank(later) &&
+        outputVerdict(earlier) === "unverified" &&
+        outputVerdict(later) === "gap"
+      ) {
+        matches[index] = later;
+        matches[index + 1] = earlier;
+        changed = true;
+        index += 1;
+      }
+    }
+  }
 }

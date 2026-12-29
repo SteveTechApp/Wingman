@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import {
-  buildFieldVerdicts,
   findCompetitorCatalogEntry,
   loadWyrestormIndex,
   normalizeCompetitor,
@@ -12,10 +11,40 @@ import {
   rankResolution,
   runSpecShowdown,
 } from "./compareSpecEngine";
+import type { ShowdownMatch, SpecSheet } from "./compareSpecEngine";
+import { rankShowdownMatches } from "./compareShowdownRanking";
 import { classifyCatalogCategory, isPresentationRoomCoreMatrix } from "./compareRoleClassification";
 import { classifyCompetitorProduct } from "./competitorCatalogDomain";
 
 const PUBLIC_DIR = resolve(__dirname, "../../../public");
+
+function rankingMatch(
+  sku: string,
+  outputVerdicts: Record<string, "gap" | "unverified" | "match" | "exceeds">,
+  rating: number,
+  transport: "match" | "exceeds" = "match",
+): ShowdownMatch {
+  return {
+    sheet: { sku, summary: "", audioOnly: false },
+    decision: "closest-technical-match",
+    verdicts: [
+      { field: "transport", verdict: transport },
+      ...Object.entries(outputVerdicts).map(([field, verdict]) => ({ field, verdict })),
+    ],
+    comparableFields: 3,
+    matchedFields: 2,
+    exceededFields: 0,
+    gapFields: Object.values(outputVerdicts).filter((verdict) => verdict === "gap").length,
+    rating,
+    advantages: [],
+    cautions: [],
+    provenance: "verified",
+  } as unknown as ShowdownMatch;
+}
+
+function rankingCompetitor(specClass: "AVOIP" | "MATRIX", routedIn: number | null = null): SpecSheet {
+  return { specClass, routedIn, audioOnly: false, summary: "", name: "", resolutionRank: 0 } as unknown as SpecSheet;
+}
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -224,22 +253,59 @@ describe("runSpecShowdown", () => {
       if (result.coverage !== "found") return;
 
       const skus = result.matches.map((match) => match.sheet.sku);
-      expect(skus).toContain("NHD-610-RX");
+      expect(skus).toEqual(["NHD-600-TRX", "NHD-610-RX", "NHD-610-TX"]);
       expect(skus).not.toContain("NHD-600-E-TX");
-
-      const competitor = normalizeCompetitor(findCompetitorCatalogEntry("Lightware", sku)!);
-      const index = await loadWyrestormIndex();
-      const sheetFor = (targetSku: string) => normalizeWyrestorm(
-        index.find((entry) => entry.sku === targetSku)!,
-      );
-      const unverifiedOutput = buildFieldVerdicts(competitor, sheetFor("NHD-600-E-TX"))
-        .find((entry) => entry.field === "hdmiOut")?.verdict;
-      const knownGap = buildFieldVerdicts(competitor, sheetFor("NHD-610-RX"))
-        .find((entry) => entry.field === "hdmiOut")?.verdict;
-      expect(unverifiedOutput).toBe("unverified");
-      expect(knownGap).toBe("gap");
     },
   );
+
+  it("keeps a known output gap ahead of an unverified count within the same transport tier", () => {
+    const matches = [
+      rankingMatch("UNVERIFIED", { hdmiOut: "unverified" }, 80),
+      rankingMatch("KNOWN-GAP", { hdmiOut: "gap" }, 71),
+    ];
+    rankShowdownMatches(matches, rankingCompetitor("AVOIP"), new Map());
+    expect(matches.map((match) => match.sheet.sku)).toEqual(["KNOWN-GAP", "UNVERIFIED"]);
+  });
+
+  it("does not move a wider-transport output gap ahead of a transport match", () => {
+    const matches = [
+      rankingMatch("TRANSPORT-MATCH-UNVERIFIED", { hdmiOut: "unverified" }, 80, "match"),
+      rankingMatch("WIDER-TRANSPORT-GAP", { hdmiOut: "gap" }, 71, "exceeds"),
+    ];
+    rankShowdownMatches(matches, rankingCompetitor("AVOIP"), new Map());
+    expect(matches.map((match) => match.sheet.sku)).toEqual([
+      "TRANSPORT-MATCH-UNVERIFIED",
+      "WIDER-TRANSPORT-GAP",
+    ]);
+  });
+
+  it("gives the same order for every input permutation", () => {
+    const candidates = [
+      rankingMatch("A", { hdmiOut: "gap" }, 60),
+      rankingMatch("B", { hdmiOut: "unverified" }, 90),
+      rankingMatch("C", { hdmiOut: "match" }, 80),
+    ];
+    const permutations = [
+      [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0],
+    ];
+    for (const order of permutations) {
+      const matches = order.map((index) => ({ ...candidates[index], verdicts: [...candidates[index].verdicts] }));
+      rankShowdownMatches(matches, rankingCompetitor("AVOIP"), new Map());
+      expect(matches.map((match) => match.sheet.sku)).toEqual(["B", "C", "A"]);
+    }
+  });
+
+  it("uses routed outputs for a matrix when the competitor declares routed inputs", () => {
+    const matches = [
+      rankingMatch("HDMI-GAP-ROUTED-UNVERIFIED", { hdmiOut: "gap", routedOut: "unverified" }, 80),
+      rankingMatch("HDMI-UNVERIFIED-ROUTED-GAP", { hdmiOut: "unverified", routedOut: "gap" }, 71),
+    ];
+    rankShowdownMatches(matches, rankingCompetitor("MATRIX", 4), new Map());
+    expect(matches.map((match) => match.sheet.sku)).toEqual([
+      "HDMI-UNVERIFIED-ROUTED-GAP",
+      "HDMI-GAP-ROUTED-UNVERIFIED",
+    ]);
+  });
 
   it("keeps an exact 1GbE transport match ahead of a 10GbE candidate", async () => {
     const result = await runSpecShowdown("ZeeVee", "ZUHD60-2D");
