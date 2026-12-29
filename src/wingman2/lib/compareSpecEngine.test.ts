@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import competitorCatalogRaw from "../../../data/catalog/competitor-products.generated.json";
 import {
+  buildFieldVerdicts,
   findCompetitorCatalogEntry,
   loadWyrestormIndex,
   normalizeCompetitor,
@@ -215,6 +216,31 @@ describe("runSpecShowdown", () => {
     expect(result.coverage).toBe("missing");
   });
 
+  it.each(["UBEX-PRO20-HDMI-F100", "UBEX-PRO20-HDMI-F110"])(
+    "ranks a known output gap above an unverified output field for Lightware %s",
+    async (sku) => {
+      const result = await runSpecShowdown("Lightware", sku);
+      expect(result.coverage).toBe("found");
+      if (result.coverage !== "found") return;
+
+      const skus = result.matches.map((match) => match.sheet.sku);
+      expect(skus).toContain("NHD-610-RX");
+      expect(skus).not.toContain("NHD-600-E-TX");
+
+      const competitor = normalizeCompetitor(findCompetitorCatalogEntry("Lightware", sku)!);
+      const index = await loadWyrestormIndex();
+      const sheetFor = (targetSku: string) => normalizeWyrestorm(
+        index.find((entry) => entry.sku === targetSku)!,
+      );
+      const unverifiedOutput = buildFieldVerdicts(competitor, sheetFor("NHD-600-E-TX"))
+        .find((entry) => entry.field === "hdmiOut")?.verdict;
+      const knownGap = buildFieldVerdicts(competitor, sheetFor("NHD-610-RX"))
+        .find((entry) => entry.field === "hdmiOut")?.verdict;
+      expect(unverifiedOutput).toBe("unverified");
+      expect(knownGap).toBe("gap");
+    },
+  );
+
   it("keeps an exact 1GbE transport match ahead of a 10GbE candidate", async () => {
     const result = await runSpecShowdown("ZeeVee", "ZUHD60-2D");
     expect(result.coverage).toBe("found");
@@ -257,11 +283,12 @@ describe("runSpecShowdown", () => {
     const sheet = normalizeWyrestorm(entry!);
     // Human-verified governed profile: the tier and the reviewer trail travel
     // together, with the official source the reviewer confirmed against. (The
-    // 2026-08-16 pass was re-signed to the reviewer of record's full name.)
+    // 2026-08-16 pass was re-signed to the reviewer of record's full name; the
+    // 2026-12-29 renewal records the latest re-check of the live page.)
     expect(sheet.verificationStatus).toBe("verified");
     expect(sheet.reviewerEvidence).toMatchObject({
       reviewer: "Steve Goodwin",
-      reviewedOn: "2026-08-16",
+      reviewedOn: "2026-12-29",
     });
     expect(sheet.reviewerEvidence?.url).toContain("wyrestorm.com/product/mx-0808-scl");
     // The same trail is visible in the evidence-sources citations.

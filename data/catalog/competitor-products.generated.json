@@ -1009,8 +1009,8 @@
       "nmxdecn2422a"
     ],
     "knownLimitations": "AMX lists limited availability. Confirm stock for any replacement or expansion.",
-    "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (premium 1GbE AVoIP)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "Official product page confirms decoder role, JPEG 2000, 4K60 4:4:4 HDR, gigabit Ethernet and PoE+.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
@@ -13793,8 +13793,8 @@
     },
     "aliases": [],
     "knownLimitations": "4K60 support is limited to 4:2:0; requires compatible CYP IP-7000 receivers and network control.",
-    "closestWyrestormArchitecture": "NetworkHD encoder",
-    "closestWyrestormSkuOrFamily": "NHD-500-DNT-TX",
+    "closestWyrestormArchitecture": "NetworkHD encoder with USB-C",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "HDMI and USB-C inputs on a 1GbE transmitter; USB-C video requires a compatible host.",
     "sourceFile": "data-sources/competitors/cyp.csv",
     "comparisonOnly": true
@@ -13872,8 +13872,8 @@
     },
     "aliases": [],
     "knownLimitations": "Requires compatible IP-7000 transmitters and a suitable managed network; IP-CS7 is required for CYP system configuration and routing workflows.",
-    "closestWyrestormArchitecture": "NetworkHD decoder",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX / NHD-510-TX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 decoder",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "HDMI or VGA display delivery on the 1GbE IP-7000 ecosystem; alternate display interfaces do not indicate independent feeds.",
     "sourceFile": "data-sources/competitors/cyp.csv",
     "comparisonOnly": true
@@ -20127,8 +20127,8 @@
     },
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor encoders and a configured managed network.",
-    "closestWyrestormArchitecture": "NetworkHD decoder with USB",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX / NHD-600-TRX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 decoder with USB",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "MaxColor 4K60 decoder with SFP, USB and ARC. Confirm the chosen endpoint and network design.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -20457,8 +20457,8 @@
     },
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor decoders managed network and suitable wall-box installation.",
-    "closestWyrestormArchitecture": "NetworkHD wallplate encoder",
-    "closestWyrestormSkuOrFamily": "NHD-500-DNT-TX",
+    "closestWyrestormArchitecture": "NetworkHD 500 in-wall encoder",
+    "closestWyrestormSkuOrFamily": "NHD-500-IW-TX-V2",
     "notes": "Manufacturer identifies a two-gang MaxColor HDMI wallplate encoder supporting 4K60.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -29289,8 +29289,8 @@
     },
     "aliases": [],
     "knownLimitations": "",
-    "closestWyrestormArchitecture": "NetworkHD 100/500 (1GbE AVoIP decoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (1GbE AVoIP decoder)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "Visionary official E5200/D5200 specification sheet checked 2026-11-16. Confirmed D5200 decoder HDMI output up to 4K60 4:4:4, optional USB-C output up to 1080p60, JPEG2000 visually-lossless AVoIP, sub-frame latency, AES-256/HDCP and 1GbE transport. Reviewed source does not state a 256-display video-wall maximum; that claim remains unverified and should not be used as a hard limit.",
     "sourceFile": "data-sources/competitors/visionary.csv",
     "comparisonOnly": true
@@ -29652,8 +29652,8 @@
     },
     "aliases": [],
     "knownLimitations": "Compressed 1GbE AVoIP, not an uncompressed zero-latency 10Gb SDVoE endpoint. This 2D model is not the Dante-enabled 2DA variant.",
-    "closestWyrestormArchitecture": "NetworkHD 100 (compressed 1GbE AVoIP decoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (compressed 1GbE AVoIP decoder)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "ZeeVee official ZUHD60-2D product page and 2025 user manual checked 2026-11-16. Corrected the two-LAN physical port count, one-PoE-port detail, and clarified that AES67 support does not mean the non-DA 2D model includes Dante.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true
@@ -30335,8 +30335,8 @@
     },
     "aliases": [],
     "knownLimitations": "Confirm the exact variant for input and output ports, utility LAN and audio options. The family name alone does not identify those capabilities.",
-    "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP decoder, dual-LAN)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (standard 1GbE AVoIP decoder, dual-LAN)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "ZeeVee confirms 4K60 4:4:4 compressed JPEG 2000 over 1GbE. Verify the exact decoder variant for LAN-port count and audio options.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true

@@ -163,9 +163,9 @@ describe("productEvidenceStatus", () => {
   });
 
   it("resolves a real human-verified profile at a fixed date", () => {
-    const status = productEvidenceStatus("SW-640L-TX-W", new Date("2026-09-01T12:00:00Z"));
+    const status = productEvidenceStatus("SW-640L-TX-W", new Date("2026-12-30T12:00:00Z"));
     expect(status.state).toBe("verified-current");
-    expect(status.label).toBe("Verified · checked 2026-08-16");
+    expect(status.label).toBe("Verified · checked 2026-12-29");
     expect(status.verifiedBy).toBe("Steve Goodwin");
   });
 });

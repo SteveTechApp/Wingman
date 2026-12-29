@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T15:58:36.075Z",
+  "updatedAt": "2026-12-29T16:25:01.145Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -123,6 +123,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/amp-2120/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.030Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"2-Channel Hi-Z and Low-Z Power Amplifier with DSP - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -416,6 +424,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/amp-260-dnt/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.043Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Advanced 2 or 4 Channel Dante Amplifier - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -2799,6 +2815,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cam-210-ptz/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.052Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"PTZ Camera with AI Tracking | CAM-210-PTZ 1080p – WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -3784,6 +3808,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-h2-earc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.062Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"100m 4K60 AVX Extender with eARC - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -3876,6 +3908,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-iw-usbc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.071Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"100m USB 3.2 Single Gang In-Wall HDBT-USB3 Transmitter and Receiver Kit - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -4762,6 +4802,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-35-8k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.081Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"35m HDMI 2.1 8K HDBaseT Extender with IR/RS-232 Passthrough, Audio De-embed, and Bi-directional PoH - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -4879,6 +4927,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-ex-35-g2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.091Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm Essentials? 35m 4K60 UTP Extender| WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -5001,6 +5057,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-35-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.101Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"35m 4K60 HDBaseT Extender - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -5101,6 +5165,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-35-h2-arc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.110Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"ARC HDMI Extender - EX-35-H2-ARC 18Gbps 4K HDR HDBaseT Extender - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -5190,6 +5262,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-40-g3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.119Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"40m 1080p UTP Extender - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -5296,6 +5376,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-40-h2-arc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.127Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"40m 4K HDBaseT Extender with ARC and Audio Breakout - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -5471,6 +5559,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-40-kvm-5k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.137Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"5K30Hz HDBT 3.0 Box to Box Extender Kit - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -5715,6 +5811,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-60-usb2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.146Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"EX-60-USB2 USB 2.0 Extender over Cat6 with 4-Port Hub\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -5836,6 +5940,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-60d-kvm/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.155Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"USB 3.0 Extender – High-Speed Data Transmission\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -6123,6 +6235,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-70-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.163Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K HDBaseT Extender – High-Quality Video and Audio Transmission\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -6655,6 +6775,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex3-100-earc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.172Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm EX3-100-EARC 4K60 HDbaseT 3.0 Extender with eARC\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -7937,6 +8065,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-sp-0102-8k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.183Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm Essentials 8K60 1:2 HDMI Splitter - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 1,
@@ -8989,6 +9125,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/halo-80/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.191Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Plug and Play Portable USB and Bluetooth Conference Speakerphone - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -9378,6 +9522,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-300-btn/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.358Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Retractable In-Desk Box Solution with USB-C, HDMI & USB 3.0, and Intuitive Touch Control Excellence - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -10533,6 +10685,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0402-mst/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.370Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Video Conferencing Equipment for Seamless Communication\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 4,
@@ -10865,6 +11025,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0403-h3-mst/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.379Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4x3 Multi-Input Conference Room Switcher with Advanced USB-C Integration & HDBT 3.0 Output - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 4,
@@ -10991,6 +11159,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0404-hdmi/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.389Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm MX-0404-HDMI 4×4 4K Matrix Switcher – 18Gbps HDMI\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 4,
@@ -11132,6 +11308,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0404-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.397Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K 4x4 HDBaseT Matrix with Receiver - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -11432,6 +11616,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0804-edc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.408Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm MX-0804-EDC 8x4 Seamless Matrix Switch with USB-C & Dante\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "matrixInputs": 8,
@@ -11795,6 +11987,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0808-kit-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.418Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"8x8 4K UHD HDBaseT Matrix Kit - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 8,
@@ -11951,6 +12151,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0808-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.427Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K60 8x8 Seamless Scaling HDMI Matrix with USB-C Support - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 8,
@@ -12074,6 +12282,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0808-scl-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.436Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K60 8x8 Seamless Scaling HDMI Matrix with USB-C Support - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "matrixInputs": 8,
@@ -12219,6 +12435,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0812-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.446Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K60 8x12 Advanced Seamless Scaling HDMI Matrix - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "matrixInputs": 8,
@@ -12458,6 +12682,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-1007-hyb/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.455Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm MX-1007-HYB 10×7 4K Hybrid Matrix Switcher\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 10,
@@ -12561,6 +12793,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-1616-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.463Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Advanced 16x16 Seamless Scaling Matrix Chassis - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "matrixInputs": 16,
@@ -12703,6 +12943,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0404-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.474Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K60 4x4 HDBaseT Matrix with Receivers - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -12834,6 +13082,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0404-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.484Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K60 4x4 HDBaseT Matrix with Receivers - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "matrixInputs": 4,
@@ -12976,6 +13232,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.492Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"70m 4K60 8x8 HDBaseT Matrix - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "matrixInputs": 8,
@@ -13114,6 +13378,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mxv-0808-h2a-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.501Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K60 8x8 HDBaseT Matrix Kit with 8x Receivers - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -13258,6 +13530,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-000-rack4/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.511Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"6U/12 Slot Rack Mount for NetworkHD 100/250/400/500/600 Series - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -13525,6 +13805,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-120-iw-tx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.519Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"NetworkHD 100 Series 4K30 4:2:0 H.265/H.265 In-Wall Encoder - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -13872,6 +14160,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-120-tx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.686Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-120-TX 4K AV over IP Encoder with H.264/H.265\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -13995,6 +14291,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-124-tx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.699Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"NetworkHD 100 Series 4K AV over IP Quad Encoder - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -14560,6 +14864,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-dnt-tx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.709Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"NetworkHD 500 Series 4K60 4:4:4 JPEG2000 Encoder with Dante Audio - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -14874,6 +15186,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-iw-tx-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.718Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"NetworkHD 500 Series 4K60 4:4:4 JPEG2000 In-Wall Encoder - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -15076,6 +15396,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.727Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-500-TX/RX V2 4K60 Encoder & Decoder with JPEG2000\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -15444,6 +15772,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.738Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-500-TX/RX V2 4K60 Encoder & Decoder with JPEG2000\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -15752,6 +16088,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-510-tx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.748Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-510-TX 4K60 JPEG2000 AV over IP Encoder with USB-C\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -15843,6 +16187,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-600-e-tx-rx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.757Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-600-E-TX/RX 4K60 SDVoE AV over IP Encoder & Decoder\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -15941,6 +16293,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-600-e-tx-rx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.767Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-600-E-TX/RX 4K60 SDVoE AV over IP Encoder & Decoder\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -16116,6 +16476,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-600-e-tx-rx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.777Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-600-E-TX/RX 4K60 SDVoE AV over IP Encoder & Decoder\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -16460,6 +16828,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-600-trxf/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.786Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"NetworkHD 600 Series 4K60 4:4:4 10Gb SDVoE Fiber Transceiver - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -16938,6 +17314,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-610-tx-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.796Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm NHD-610-TX V2 4K60 SDVoE AV over IP Encoder with Dante\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -17064,6 +17448,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-ctl-pro-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.806Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Pro Controller for NetworkHD Series - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -17332,6 +17724,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-usb-trx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.814Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"USB 2.0 Over IP Transceiver - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -18175,6 +18575,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rx-70-4k-arc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.823Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"70m 4K HDBaseT Receiver with ARC - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -18577,6 +18985,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rxv-35-4k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.833Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"35m 4K60 HDBaseT Receiver for MXV - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -18670,6 +19086,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rxv-35-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.841Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Scaling 35m 4K60 HDBaseT Receiver for MXV - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -18768,6 +19192,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rxv-70-4k-arc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.850Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"70m 4K60 HDBaseT Receiver with ARC - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -18874,6 +19306,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rxv-70-4k-g2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:00.996Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"70m 4K60 HDBaseT Receiver for MXV - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -18967,6 +19407,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rxv-70-g2-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.008Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Scaling 70m 4K60 HDBaseT Receiver for MX - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -19156,6 +19604,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sp-0108-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.018Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K HDR 1:8 Splitter with Scaling Outputs - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 1,
@@ -19378,6 +19834,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-0204-vw/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.028Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K60Hz 4-Output Video Wall Processor - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -19521,6 +19985,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-0206-vw/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.036Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"WyreStorm SW-0206-VW 4K60 Video Wall Processor\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -20042,6 +20514,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-120-tx3-uk/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.049Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Synergy 2-Input 4K60Hz HDBaseT 3.0 In-Wall Transmitter - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -20270,6 +20750,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-130-tx-uk/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.058Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"3-Input In-wall HDBaseT Transmitter (2-gang UK) - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -20395,6 +20883,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-220-tx-w/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.067Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Wireless Presentation System for Seamless Presentations\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -20545,6 +21041,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-510-tx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.077Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4-Input 4K HDBaseT Switcher with USB - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -20685,6 +21189,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-515-rx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.088Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4K HDBaseT Receiver with USB & Local Inputs - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -20861,6 +21373,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-620-tx-w/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.097Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Wireless Conferencing Solutions for Seamless Communication\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -21165,6 +21685,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-640l-tx-w/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.107Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Wireless Conferencing Solutions for Seamless Communication\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "routedInputs": 4,
@@ -21477,6 +22005,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.116Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"IP to RS232/Relay/IR Control Hub - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "specs": {
@@ -22028,6 +22564,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/syn-touch10-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.125Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"Synergy 10.1&quot; All-In-One Touchpad Controller - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -22511,6 +23055,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/tx-35-iw-kvm/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.135Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"HDMI & USB Single Gang In-Wall HDBaseT Transmitter - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -22639,6 +23191,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/tx-35-iwc-kvm/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:25:01.145Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"USB C Single Gang In-Wall HDBaseT Transmitter - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
         }
       ],
       "verifiedBy": "Steve Goodwin",

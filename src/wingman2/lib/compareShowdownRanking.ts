@@ -67,6 +67,17 @@ export function rankShowdownMatches(matches: ShowdownMatch[], competitor: SpecSh
       const emptyChassis = (m: ShowdownMatch) => /empty.*chassis/i.test(m.sheet.summary);
       if (emptyChassis(a) !== emptyChassis(b)) return emptyChassis(a) ? 1 : -1;
     }
+    // A missing output reading is not a pass. When the competitor declares an
+    // output count, a candidate with a known output gap must stay ahead of one
+    // whose output count is unverified; otherwise the unverified candidate gets
+    // a smaller comparable-field denominator and can lead on a higher rating.
+    const outputVerdictFields = ["hdmiOut", "routedOut"];
+    for (const field of outputVerdictFields) {
+      const aVerdict = a.verdicts.find((entry) => entry.field === field)?.verdict;
+      const bVerdict = b.verdicts.find((entry) => entry.field === field)?.verdict;
+      if (aVerdict === "unverified" && bVerdict === "gap") return 1;
+      if (bVerdict === "unverified" && aVerdict === "gap") return -1;
+    }
     if (b.rating !== a.rating) return b.rating - a.rating;
     if (a.gapFields !== b.gapFields) return a.gapFields - b.gapFields;
     // An exact transport match outranks a wider transport that merely exceeds

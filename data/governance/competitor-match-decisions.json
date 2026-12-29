@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T15:35:12.745Z",
+  "updatedAt": "2026-12-29T16:21:52.259Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -743,7 +743,7 @@
       "updatedAt": "2026-12-29T13:53:13.669Z"
     },
     {
-      "id": "amx-NMX-DEC-N2422A-NHD-500-RX",
+      "id": "amx-NMX-DEC-N2422A-NHD-500-RX-V2",
       "competitorManufacturer": "AMX",
       "competitorSku": "NMX-DEC-N2422A",
       "fingerprint": {
@@ -767,16 +767,16 @@
           "AMX lists limited availability. Confirm stock for any replacement or expansion."
         ]
       },
-      "wyrestormSku": "NHD-500-RX",
+      "wyrestormSku": "NHD-500-RX-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.172Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "AMX lists limited availability. Confirm stock for any replacement or expansion."
+        "AMX lists limited availability. Confirm stock for any replacement or expansion. NHD-500-RX-V2 needs a compatible NetworkHD encoder/controller and managed network; confirm AMX stock and AES67/KVM requirements."
       ],
       "evidence": [
         {
@@ -800,6 +800,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a PoE+ JPEG2000 4K60 4:4:4 HDR decoder with KVM/USB, AES67 audio and 1GbE/SFP. NHD-500-RX has 802.3af PoE, USB 2.0 and no AES67 or KVM evidence; NHD-500-RX-V2 has PoE+, KVM/HID, Dante/AES67 and SFP plus dual LAN. Review NHD-500-RX-V2 as the closer match."
+        },
+        {
+          "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2422a-decoder",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.172Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official AMX product page checked live 2026-12-29: NMX-DEC-N2422A is a Limited Availability 1GbE JPEG 2000 decoder with 4K60 4:4:4, HDR10, HDCP 2.2, PoE+ (802.3at), KVM/USB, AES-67 audio, 1G SFP, RS-232/IR and 12V DC input. Approved closest-technical-match to NHD-500-RX-V2 (1GbE JPEG 2000, 4K60 4:4:4, PoE+, KVM, Dante/AES67, dual LAN, SFP) with AMX stock availability and NetworkHD ecosystem checks retained."
         }
       ],
       "engineSnapshot": {
@@ -816,7 +824,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.172Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX-V2",
+        "reason": "AMX NMX-DEC-N2422A is a 1GbE JPEG 2000 4K60 4:4:4 HDR10 decoder with PoE+, AES67 audio, KVM/USB and RJ45 plus 1G SFP network ports. NHD-500-RX (v1) has 802.3af PoE and lacks AES67/Dante and confirmed KVM/scaling evidence; NHD-500-RX-V2 adds PoE+, Dante/AES67, USB HID/peripheral KVM, scaling/video wall, dual LAN and SFP."
+      }
     },
     {
       "id": "amx-NMX-ENC-N2312-NHD-500-DNT-TX",
@@ -7119,14 +7132,14 @@
       },
       "wyrestormSku": "NHD-600-TRX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.183Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Distributed modes require a configured 10Gb managed switch."
+        "Distributed modes require a configured 10Gb managed switch. NHD-600-TRX matches 10GbE copper, PoE+ and simultaneous transceiver operation; choose NHD-600-TRXF for SFP+ fibre (no PoE+) and confirm light-compression acceptance."
       ],
       "evidence": [
         {
@@ -7150,6 +7163,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source simultaneously encodes one source and decodes another SDVoE stream over 10GbE, with PoE+ and copper/fibre network options. NHD-600-TRX is an encoder or decoder, not simultaneous; NHD-600-TRXF supports simultaneous bidirectional fibre but has no PoE+ or 10G copper. Review the target and its mode limitation."
+        },
+        {
+          "sourceUrl": "https://www.blustream-us.com/sdvoe-4k-video-over-ip-hardware-ip510uhd-tz",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.183Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Blustream product page checked live 2026-12-29: IP510UHD-TZ is a simultaneous 10GbE SDVoE transceiver with 4K60 4:4:4 HDR, zero-latency visually lossless extension, HDMI in/out, 10GBaseT RJ45 and SFP+ video network ports, 1GbE pass-through, PoE+ or 12V 2A, USB 1.1 KVM, IR, RS-232, CEC and analog audio embedding/breakout. Official WyreStorm NHD-600-TRX page confirms it transmits and receives AV simultaneously through one unit (or fixed TX/RX), with 10GbE copper, PoE+, USB HID and balanced analog audio. Approved closest-technical-match to NHD-600-TRX with the managed 10Gb switch and copper-versus-fibre (NHD-600-TRXF) checks retained."
         }
       ],
       "engineSnapshot": {
@@ -7166,7 +7187,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.183Z"
     },
     {
       "id": "blustream-MX44VW-MX-0804-EDC",
@@ -9631,7 +9652,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "cyp-IP-7000C-TX-NHD-500-DNT-TX",
+      "id": "cyp-IP-7000C-TX-NHD-510-TX",
       "competitorManufacturer": "CYP",
       "competitorSku": "IP-7000C-TX",
       "fingerprint": {
@@ -9655,16 +9676,16 @@
           "4K60 support is limited to 4:2:0; requires compatible CYP IP-7000 receivers and network control."
         ]
       },
-      "wyrestormSku": "NHD-500-DNT-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.192Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "4K60 support is limited to 4:2:0; requires compatible CYP IP-7000 receivers and network control."
+        "Requires compatible CYP IP-7000 receivers, a managed 1GbE network and IP-CS7 for configuration; CYP supports up to 4K30 4:4:4 or 4K60 4:2:0. NHD-510-TX adds an HDMI loop output and Dante AV-A (licence required) not present on the CYP unit."
       ],
       "evidence": [
         {
@@ -9688,6 +9709,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE 4K30 transmitter with HDMI and USB-C inputs, USB extension, image rotation and PoE. NHD-500-DNT-TX has one HDMI input and adds Dante/AES67; NHD-510-TX has HDMI and USB-C inputs. Review the target against both encoders."
+        },
+        {
+          "sourceUrl": "https://cypeurope.com/product/ip-7000c-tx-av-over-ip-usb-c-hdmi-transmitter-4k-hdcp2-2-poe/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.192Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official CYP product page checked live 2026-12-29: IP-7000C-TX is a 1GbE AV-over-IP transmitter with HDMI and USB-C inputs, up to 4K30 4:4:4 or 4K60 4:2:0, USB KVM, analog audio in/out, IR, RS-232, control I/O and PoE (optional 5V 2.6A supply). Approved closest-technical-match to NHD-510-TX (HDMI + USB-C inputs, 1GbE JPEG 2000, 4K60 4:4:4, USB 2.0 host, analog audio de-embed, PoE+, SFP and licensed Dante AV-A) with the CYP IP-7000/IP-CS7 ecosystem, resolution/chroma limits and added HDMI loop-out retained as checks."
         }
       ],
       "engineSnapshot": {
@@ -9704,10 +9733,15 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.192Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-510-TX",
+        "reason": "CYP IP-7000C-TX has HDMI and USB-C inputs at 4K30 4:4:4 or 4K60 4:2:0 with USB KVM and PoE. NHD-500-DNT-TX is a single-HDMI input encoder with Dante/AES67 and no USB-C video input; NHD-510-TX matches the HDMI plus USB-C input mix and 1GbE encoder role, with HDMI loop-out, USB 2.0 host, analog audio de-embed and PoE+."
+      }
     },
     {
-      "id": "cyp-IP-7000RX-NHD-500-RX",
+      "id": "cyp-IP-7000RX-NHD-500-RX-V2",
       "competitorManufacturer": "CYP",
       "competitorSku": "IP-7000RX",
       "fingerprint": {
@@ -9731,16 +9765,16 @@
           "Requires compatible IP-7000 transmitters and a suitable managed network; IP-CS7 is required for CYP system configuration and routing workflows."
         ]
       },
-      "wyrestormSku": "NHD-500-RX",
+      "wyrestormSku": "NHD-500-RX-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.200Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Requires compatible IP-7000 transmitters and a suitable managed network; IP-CS7 is required for CYP system configuration and routing workflows."
+        "Requires compatible CYP IP-7000 transmitters, a managed network and IP-CS7 for configuration. NHD-500-RX-V2 has HDMI output only, so the CYP VGA output is unmatched; confirm VGA is not required."
       ],
       "evidence": [
         {
@@ -9764,6 +9798,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE decoder with HDMI and VGA outputs, USB extension, PoE, output scaling and video wall support. NHD-500-RX has HDMI output and video wall support but no documented scaling; NHD-500-RX-V2 has scaling, video wall support, PoE+ and USB KVM. Review NHD-500-RX-V2 as the closer match, noting the VGA output gap remains."
+        },
+        {
+          "sourceUrl": "https://cypeurope.com/product/ip-7000rx-hdmi-or-vga-over-ip-receiver-with-usb-support-4k-hdcp2-2-poe/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.200Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official CYP product page checked live 2026-12-29: IP-7000RX is a 1GbE AV-over-IP receiver with HDMI and VGA outputs, USB KVM (2x USB 1.1 and 2x USB 2.0), analog audio, microphone input, optical audio, IR, RS-232, LAN serving and PoE (optional 5V 4A supply); resolutions reach 4K30 4:4:4 or 4K60 4:2:0. Approved closest-technical-match to NHD-500-RX-V2 (1GbE JPEG 2000, HDMI output, scaling, video wall, PoE+, USB KVM, dual LAN, SFP, Dante/AES67) with the VGA output, CYP IP-7000 ecosystem and IP-CS7 checks retained."
         }
       ],
       "engineSnapshot": {
@@ -9780,7 +9822,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.200Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX-V2",
+        "reason": "CYP IP-7000RX is a 1GbE decoder with HDMI and VGA outputs, USB KVM, PoE, scaling and video wall support. NHD-500-RX (v1) has no documented scaling and uses 802.3af PoE without AES67/dual LAN; NHD-500-RX-V2 adds scaling, video wall, PoE+, dual LAN, SFP, USB KVM and Dante/AES67, leaving only the VGA output unmatched."
+      }
     },
     {
       "id": "cyp-IP-CS7-NHD-CTL-PRO-V2",
@@ -14970,7 +15017,7 @@
       "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
-      "id": "just-add-power-MC-RX2-NHD-500-RX",
+      "id": "just-add-power-MC-RX2-NHD-500-RX-V2",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "MC-RX2",
       "fingerprint": {
@@ -14994,16 +15041,16 @@
           "Requires compatible MaxColor encoders and a configured managed network."
         ]
       },
-      "wyrestormSku": "NHD-500-RX",
+      "wyrestormSku": "NHD-500-RX-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.210Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Requires compatible MaxColor encoders and a configured managed network."
+        "Requires compatible MaxColor encoders and a configured managed network. NHD-500-RX-V2 is a NetworkHD endpoint with USB-A KVM ports; confirm the MaxColor network design and USB-C device connections before quoting."
       ],
       "evidence": [
         {
@@ -15027,6 +15074,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a 4K60 4:4:4 1GbE decoder with USB 2.0 KVM, SFP, ARC, PoE, scaling and video wall support. NHD-500-RX lacks documented scaling and KVM evidence; NHD-500-RX-V2 has scaling, KVM/HID, PoE+ and Dante/AES67. Review NHD-500-RX-V2 as the closer match."
+        },
+        {
+          "sourceUrl": "https://support.justaddpower.com/kb/article/498-spec-sheet-mc-rx2-4k60-decoder-w-sfp-usb-arc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.210Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Just Add Power product page and MC-RX2 spec sheet source checked live 2026-12-29: MC-RX2 is a 4K60 4:4:4 MaxColor decoder with 1Gb Cat and shared fibre ports, HDR10+/Dolby Vision, ARC, CEC/IR/RS-232, video wall with rotation, scaling and two USB-C USB 2.0 KVM ports. Approved closest-technical-match to NHD-500-RX-V2 (1GbE JPEG 2000, 4K60 4:4:4, scaling, video wall, PoE+, SFP, dual LAN, USB KVM, ARC/eARC) with the MaxColor ecosystem and USB-C connector checks retained."
         }
       ],
       "engineSnapshot": {
@@ -15043,7 +15098,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.210Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX-V2",
+        "reason": "Just Add Power MC-RX2 is a 1GbE MaxColor decoder with 4K60 4:4:4, two USB-C USB 2.0 KVM ports, SFP, ARC, video-wall rotation, scaling and PoE. NHD-500-RX (v1) lacks documented scaling and AES67/dual-LAN; NHD-500-RX-V2 adds scaling, video wall, PoE+, dual LAN, SFP, USB HID/peripheral KVM and ARC/eARC."
+      }
     },
     {
       "id": "just-add-power-MC-TX1-NHD-500-DNT-TX",
@@ -15258,7 +15318,7 @@
       "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "just-add-power-MC-TXWP1-NHD-500-DNT-TX",
+      "id": "just-add-power-MC-TXWP1-NHD-500-IW-TX-V2",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "MC-TXWP1",
       "fingerprint": {
@@ -15282,16 +15342,16 @@
           "Requires compatible MaxColor decoders managed network and suitable wall-box installation."
         ]
       },
-      "wyrestormSku": "NHD-500-DNT-TX",
+      "wyrestormSku": "NHD-500-IW-TX-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.221Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Requires compatible MaxColor decoders managed network and suitable wall-box installation."
+        "Requires compatible MaxColor decoders, a managed network and suitable wall-box installation. NHD-500-IW-TX-V2 is a NetworkHD endpoint with HDMI plus USB-C input and USB-C 60W charging (external 20V 6A PSU); confirm the MaxColor design and whether ARC is required."
       ],
       "evidence": [
         {
@@ -15315,6 +15375,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a two-gang in-wall HDMI wallplate encoder for 4K60 systems with PoE, HDR10+/Dolby Vision and ARC. NHD-500-DNT-TX is a box encoder with Dante/AES67 and SFP; NHD-500-IW-TX-V2 is an in-wall HDMI/USB-C encoder. Review NHD-500-IW-TX-V2 as the closer form-factor match."
+        },
+        {
+          "sourceUrl": "https://www.justaddpower.com/products/mc-txwp1/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.221Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Just Add Power MC-TXWP1 product page and spec sheet checked live 2026-12-29: MC-TXWP1 is a PoE (IEEE 802.3af, 15.4W) two-gang HDMI wallplate encoder at 4096x2160 60fps 4:4:4, HDR10+/Dolby Vision, ARC, CEC, IR/serial over IP, 1GbE and 4K up/downscaling. Approved closest-technical-match to NHD-500-IW-TX-V2 (two-gang in-wall encoder, HDMI plus USB-C inputs, 4K60 4:4:4, PoE 802.3af, 1GbE JPEG 2000, USB extension) with the MaxColor ecosystem, ARC and USB-C/60W charging checks retained."
         }
       ],
       "engineSnapshot": {
@@ -15331,7 +15399,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.221Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-IW-TX-V2",
+        "reason": "Just Add Power MC-TXWP1 is a two-gang in-wall PoE HDMI wallplate encoder with 4K60 4:4:4, HDR10+/Dolby Vision, ARC, CEC and up/downscaling. NHD-500-DNT-TX is a box encoder with a single HDMI input; NHD-500-IW-TX-V2 matches the two-gang in-wall form factor and single HDMI input, adds USB-C and PoE 802.3af, and keeps 1GbE JPEG 2000 4K60 4:4:4."
+      }
     },
     {
       "id": "just-add-power-UL-508POE-NHD-500-RX",
@@ -20728,7 +20801,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "visionary-D5200-NHD-500-RX",
+      "id": "visionary-D5200-NHD-500-RX-V2",
       "competitorManufacturer": "Visionary",
       "competitorSku": "D5200",
       "fingerprint": {
@@ -20751,16 +20824,16 @@
           "Visionary official E5200/D5200 specification sheet checked 2026-11-16. Confirmed D5200 decoder HDMI output up to 4K60 4:4:4, optional USB-C output up to 1080p60, JPEG2000 visually-lossless AVoIP, sub-frame latency, AES-256/HDCP and 1GbE transport. Reviewed source does not state a 256-display video-wall maximum; that claim remains unverified and should not be used as a hard limit."
         ]
       },
-      "wyrestormSku": "NHD-500-RX",
+      "wyrestormSku": "NHD-500-RX-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.230Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "D5200 is a 1GbE JPEG2000 decoder with 4K60 4:4:4 HDMI, optional 1080p60 USB-C output, Dante/AES67, USB-over-IP and AES-256; do not use the unverified 256-display limit. NHD-500-RX needs a compatible NetworkHD encoder/controller and managed network; confirm USB-C, Dante and video-wall needs."
+        "D5200 is a 1GbE JPEG 2000 decoder with 4K60 4:4:4 HDMI, optional 1080p60 USB-C output, optional Dante/AES67 module, USB-over-IP and AES-256. NHD-500-RX-V2 needs a compatible NetworkHD encoder/controller, managed network and Audinate activation for Dante; confirm USB-C output, GPIO and video-wall layout requirements."
       ],
       "evidence": [
         {
@@ -20784,6 +20857,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE JPEG2000 4K60 4:4:4 decoder with Dante/AES67, PoE+, USB-over-IP, AES-256 and video wall support. NHD-500-RX lacks Dante/AES67, PoE+ and KVM evidence; NHD-500-RX-V2 has Dante/AES67, PoE+, KVM/HID and video wall support. Review NHD-500-RX-V2 as the closer match."
+        },
+        {
+          "sourceUrl": "https://visionary-av.com/wp-content/uploads/2024/10/VISIONARY-ED5200-SpecSheet-241016.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.230Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Visionary E5200/D5200 specification sheet checked live 2026-12-29: D5200 is a 1GbE JPEG 2000 4K60 4:4:4 decoder with sub-frame (~2ms) latency, HDMI output, optional USB-C output up to 1080p60, Dante/AES67 via separately purchased module, native AES67, USB 2.0 over IP, AES-256, HDCP 2.2/2.3, PoE input with PoE pass-through, video wall up to 16x16 and RS-232/IR/GPIO. Approved closest-technical-match to NHD-500-RX-V2 (1GbE JPEG 2000, 4K60 4:4:4, PoE+, Dante/AES67, USB KVM, scaling, video wall, dual LAN, SFP) with the USB-C output, GPIO, Dante licence activation and NetworkHD ecosystem checks retained."
         }
       ],
       "engineSnapshot": {
@@ -20800,7 +20881,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.230Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX-V2",
+        "reason": "Visionary D5200 is a 1GbE JPEG 2000 4K60 4:4:4 decoder with PoE, optional Dante/AES67 module, USB 2.0 over IP, AES-256 and video wall support, plus HDMI and optional USB-C 1080p60 outputs. NHD-500-RX (v1) lacks PoE+, Dante/AES67 and confirmed KVM/scaling; NHD-500-RX-V2 adds PoE+, Dante/AES67, USB KVM, scaling and video wall, leaving only the USB-C output and GPIO unmatched."
+      }
     },
     {
       "id": "visionary-E5200-NHD-600-TRX",
@@ -20939,7 +21025,7 @@
       "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "zeevee-ZUHD60-2D-NHD-500-RX",
+      "id": "zeevee-ZUHD60-2D-NHD-500-RX-V2",
       "competitorManufacturer": "ZeeVee",
       "competitorSku": "ZUHD60-2D",
       "fingerprint": {
@@ -20963,16 +21049,16 @@
           "Compressed 1GbE AVoIP, not an uncompressed zero-latency 10Gb SDVoE endpoint. This 2D model is not the Dante-enabled 2DA variant."
         ]
       },
-      "wyrestormSku": "NHD-500-RX",
+      "wyrestormSku": "NHD-500-RX-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.240Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Compressed 1GbE AVoIP, not an uncompressed zero-latency 10Gb SDVoE endpoint. This 2D model is not the Dante-enabled 2DA variant."
+        "ZeeVee ZUHD60-2D is a compressed 1GbE AVoIP decoder, not an uncompressed zero-latency 10Gb SDVoE endpoint, and this 2D model is not Dante-enabled. NHD-500-RX-V2 needs a compatible NetworkHD encoder/controller and managed network; confirm whether the Dante-enabled 2DA variant or AES67-only operation is required."
       ],
       "evidence": [
         {
@@ -20996,6 +21082,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE 4K60 4:4:4 decoder with dual LAN ports, AES67 audio, PoE, USB and video wall support; it is not Dante-enabled. NHD-500-RX lacks AES67 and dual LAN; NHD-500-RX-V2 has AES67/Dante, dual LAN, PoE+ and video wall support. Review NHD-500-RX-V2 as the closer match."
+        },
+        {
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.240Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official ZeeVee ZyPerUHD60-2D datasheet checked live 2026-12-29: ZUHD60-2D is a compressed 1GbE JPEG 2000 4K60 4:4:4 decoder with dual 1GbE LAN (one PoE), HDMI output, AES67 and analog audio, USB/IR/RS-232, HDCP 2.3 and video wall support; the 2D model is not Dante-enabled. Approved closest-technical-match to NHD-500-RX-V2 (1GbE JPEG 2000, 4K60 4:4:4, PoE+, dual LAN, AES67/Dante, USB KVM, scaling, video wall, analog audio) with the non-Dante 2D variant and NetworkHD ecosystem checks retained."
         }
       ],
       "engineSnapshot": {
@@ -21012,7 +21106,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.240Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX-V2",
+        "reason": "ZeeVee ZUHD60-2D is a compressed 1GbE JPEG 2000 decoder with 4K60 4:4:4, dual 1GbE LAN (one PoE), AES67 audio, USB/IR/RS-232 and 15x15 video wall; it is not Dante-enabled. NHD-500-RX (v1) lacks AES67 and dual LAN; NHD-500-RX-V2 adds AES67/Dante, dual LAN, PoE+, USB KVM, scaling and video wall."
+      }
     },
     {
       "id": "zeevee-ZUHD60-2EMP-NHD-600-TRX",
@@ -21489,7 +21588,7 @@
       "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "zeevee-ZyPerUHD60 Decoder-NHD-500-RX",
+      "id": "zeevee-ZyPerUHD60 Decoder-NHD-500-RX-V2",
       "competitorManufacturer": "ZeeVee",
       "competitorSku": "ZyPerUHD60 Decoder",
       "fingerprint": {
@@ -21513,16 +21612,16 @@
           "Confirm the exact variant for input and output ports, utility LAN and audio options. The family name alone does not identify those capabilities."
         ]
       },
-      "wyrestormSku": "NHD-500-RX",
+      "wyrestormSku": "NHD-500-RX-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T16:21:52.249Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Confirm the exact variant for input and output ports, utility LAN and audio options. The family name alone does not identify those capabilities."
+        "Confirm the exact ZeeVee ZyPerUHD60 decoder variant for dual versus single LAN, PoE, USB and audio options; the family datasheet covers multiple models. NHD-500-RX-V2 needs a compatible NetworkHD encoder/controller and managed network; confirm Dante AV-A activation if required."
       ],
       "evidence": [
         {
@@ -21546,6 +21645,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Wingman evidence review",
           "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE 4K60 4:4:4 decoder with dual LAN ports, AES67 audio, PoE, USB and analog audio output. NHD-500-RX lacks AES67 and dual LAN; NHD-500-RX-V2 has AES67/Dante, dual LAN, PoE+ and USB. Review NHD-500-RX-V2 as the closer match."
+        },
+        {
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2023/01/ZeeVee_datasheet_ZyPerUHD60.pdf",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T16:21:52.249Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official ZeeVee ZyPerUHD60 datasheet checked live 2026-12-29: the decoder family supports compressed JPEG 2000 4K60 4:4:4 over 1GbE, HDMI output, balanced analog audio, dual USB 2.0, IR/serial, PoE, video wall up to 15x15, HDCP 2.3, AES-256, dual or single 1GbE ports and optional Dante AV-A with dedicated LAN. Approved closest-technical-match to NHD-500-RX-V2 (1GbE JPEG 2000, 4K60 4:4:4, PoE+, dual LAN, SFP, AES67/Dante, USB KVM, scaling, video wall) with the exact ZeeVee variant and NetworkHD ecosystem checks retained."
         }
       ],
       "engineSnapshot": {
@@ -21562,7 +21669,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-29T15:12:47.369Z"
+      "updatedAt": "2026-12-29T16:21:52.249Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX-V2",
+        "reason": "ZeeVee ZyPerUHD60 decoder family is compressed 1GbE JPEG 2000 4K60 4:4:4 with dual or single 1GbE LAN options, PoE, AES67 and optional Dante, analog audio, USB/IR/RS-232 and 15x15 video wall. NHD-500-RX (v1) lacks AES67/dual LAN; NHD-500-RX-V2 adds AES67/Dante, dual LAN, PoE+, USB KVM, scaling and video wall."
+      }
     },
     {
       "id": "zeevee-ZyPerUHD60 Encoder-NHD-500-DNT-TX",
