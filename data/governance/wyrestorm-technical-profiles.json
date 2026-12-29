@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T13:06:34.906Z",
+  "updatedAt": "2026-12-29T13:16:22.457Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -251,6 +251,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/amp-2120-dnt/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:16:22.135Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU AMP-2120-DNT; 1 or 2 channel Dante amplifier, Hi-Z 70V/100V 1x240W mono or Low-Z 4/8ohm 2x120W stereo; 2x MIC In plus 1x Line In, 1x Line Out; 2x2 Dante; 2x RJ45 10/100Base-T, RS-232 and trigger input; AC 100-240V 50/60Hz, max 276W; no PoE. Profile values still match."
         }
       ],
       "specs": {
@@ -8212,6 +8220,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-sw-0x01-8k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:16:22.457Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official family page checked (200): EXP-SW-0201-8K is the 2-input model, 1x HDMI out; max 7680x4320p @60Hz 4:2:0 10bit, 4096x2160p @120Hz 4:4:4 10bit and 10240x4320 @120Hz with DSC 1.2a; 12V DC 1A, max 3.5W; RS-232 on 4x1 model only. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -11155,6 +11171,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0404-scl/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:16:22.299Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU MX-0404-SCL; 4x4 seamless 4K60 HDMI matrix with per-output downscaling; 4x HDMI in and 4x HDMI out; 2x 5-pin balanced and 2x Toslink audio de-embed; RS-232 and 10/100 LAN; max 4096x2160p @60Hz 8bit 4:4:4 and 5120x2160 @30Hz; 12V DC, max 16W. Page In the Box still prints MX-0404-HDMI; treated as page typo. Profile values still match."
         }
       ],
       "matrixInputs": 4,
@@ -16143,6 +16167,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-600-trx/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:13:39.198Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU NHD-600-TRX; 10GbE SDVoE transceiver with 1x HDMI 2.0b in and out, 1x 10GbE RJ45, 1x 1GbE LAN, 5-pin balanced audio, RS-232 and 3x USB 1.1 Type A + 1x Type B host; 12V 2A DC or 802.3at PoE+, max 24W. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -17544,14 +17576,11 @@
         }
       ],
       "video": [
-        "4K HDBaseT Receiver - WyreStorm 35m 4K HDBaseT",
-        "4K HDR transmissions up to 35 meters from a com",
-        "4K60Hz 4:2:0 HDBaseT TM Receiver",
-        "4K: 35m/115ft, 1080p: 70m/230ft) [For TX-35-IW]",
-        "HDR",
-        "35m",
-        "35m/115ft",
-        "70m/230ft"
+        "5120x1440 @60Hz 4:2:0",
+        "5120x1440 @30Hz",
+        "4096x2160p @60Hz 8bit 4:2:0",
+        "3840x2160p @60Hz 10bit 4:2:0 HDR",
+        "1920x1080p @60Hz 16bit"
       ],
       "audio": [],
       "usb": [],
@@ -18183,6 +18212,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rx-700/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:13:39.035Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU RX-700; 100m 4K60 HDBaseT Class C DSC receiver; 1x HDBaseT RJ45 in, 1x HDMI out, 4x USB Type A device ports and 1x USB Type B host; 100Mbps Ethernet, RS-232, IR; 18V DC 3A, max 10W, 2-way PoH. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -18932,6 +18969,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sp-0104-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:13:39.404Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): SKU SP-0104-H2; 1x HDMI in and 4x HDMI out; max 4096x2160p @60Hz 8bit 4:4:4, 4K60 4:4:4, HDCP 2.2; 12V DC 1A, max 4W. Profile values still match."
         }
       ],
       "routedInputs": 1,

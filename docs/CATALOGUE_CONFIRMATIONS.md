@@ -5,7 +5,7 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 | Queue | Records | Decision |
 |---|---:|---|
 | Technical approval | 0 | Complete. |
-| Evidence renewal | 102 | Approved for pre-production. Recheck sources and revisions before release. |
+| Evidence renewal | 96 | Approved for pre-production. Recheck sources and revisions before release. |
 | Competitor matches | 129 | Review 129 pending matches. |
 | Competitor source records | 53 | Review inclusion and evidence before matching. |
 
@@ -49,12 +49,11 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 
 Steve Goodwin approved all 108 records that were originally in this queue for pre-production use on 27 December 2026. Each finding below remains a check for final data review before production. This batch decision does not renew manufacturer evidence or authorize transferring specifications between revisions.
 
-The 102 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 96 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action | Pre-production |
 |---|---|---|---|
 | [AMP-2120](https://www.wyrestorm.com/product/amp-2120/) | Model | Non-Dante page is live (SKU AMP-2120, checked 2026-12-29) and separate from AMP-2120-DNT. Fixed audio ports to Phoenix connectors, removed accessory terminal blocks counted as ports, added AC 100-240V power. | Approved |
-| [AMP-2120-DNT](https://www.wyrestorm.com/product/amp-2120-dnt/) | Model | Official page checked 2026-12-29: AC 100-240V 50/60Hz, 276W; no PoE. Dual-power prose names AMP-260-DNT. Fixed power to AC, replaced two speaker terminal rows with one amplifier output (Hi-Z 70V/100V 240W mono or Low-Z 4/8ohm 2x120W stereo), and added MIC inputs, RS-232 and trigger input. | Approved |
 | [AMP-260-DNT](https://www.wyrestorm.com/global/product/amp-260-dnt/) | Model | Official page and spec sheet 240702 checked 2026-12-29: 2 low-impedance speaker outs; the 2 or 4 channel title covers 2x60W or 4x30W output configurations. Confirmed 24V 5A supply; page power row prints '24V DC 5V' typo. | Approved |
 | [APO-210-UC](https://www.wyrestorm.com/product/apo-210-uc/) | Model | USB-C video reaches 4K30 4:4:4 with up to 60 W charging. Camera link is 1080p30. Official page checked 2026-12-29 still carries broad family metadata that conflicts with the model-specific table; profile uses the model-specific table. | Approved |
 | [APO-DG2](https://www.wyrestorm.com/product/apo-dg2/) | Model | USB-C wireless casting accessory. Check receiving switcher compatibility. | Approved |
@@ -83,7 +82,6 @@ The 102 records below reached the 120-day evidence limit. This automated review 
 | [EXP-SP-0102-8K](https://www.wyrestorm.com/product/exp-sp-0102-8k/) | Model | One source to two mirrored outputs at up to 8K60. | Approved |
 | [EXP-SP-0102-H2](https://www.wyrestorm.com/product/exp-sp-0102-h2/) | Model | Two mirrored 4K60 outputs with scaling. | Approved |
 | [EXP-SP-0104-H2](https://www.wyrestorm.com/product/exp-sp-0104-h2/) | Model | Four mirrored 4K60 outputs with scaling. | Approved |
-| [EXP-SW-0201-8K](https://www.wyrestorm.com/product/exp-sw-0x01-8k/) | Family | Family page checked 2026-12-29 names the 2-input (EXP-SW-0201-8K) and 4-input (EXP-SW-0401-8K) variants and their shared limits. Confirmed 8K60 4:2:0 10-bit and 4096x2160p @120Hz 4:4:4 10-bit; added 12V DC 1A and max 3.5W power to the 2-input profile. | Approved |
 | [EXP-SW-0401-8K](https://www.wyrestorm.com/product/exp-sw-0x01-8k/) | Family | Family page checked 2026-12-29 names both variants; 4-input model matches shared limits and 12V DC 1A / 3.5W power. No profile value change. | Approved |
 | [EXP-SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Model | Four HDMI sources to one display at 4K60. | Approved |
 | [HALO-80](https://www.wyrestorm.com/global/product/halo-80/) | Model | Removed video and cable lengths from video capabilities. USB-C audio host, Bluetooth and two Mini USB cascade sockets. | Approved |
@@ -92,7 +90,6 @@ The 102 records below reached the 120-day evidence limit. This automated review 
 | [MX-0403-H3-MST](https://www.wyrestorm.com/product/mx-0403-h3-mst/) | Model | 4×3 USB-C conference switcher. Check host MST capability. | Approved |
 | [MX-0404-HDMI](https://www.wyrestorm.com/product/mx-0404-hdmi/) | Model | 4×4 local HDMI matrix with 18 Gbps links. | Approved |
 | [MX-0404-KIT](https://www.wyrestorm.com/product/mx-0404-kit/) | Model | Four zones. Check the split between remote and local outputs. | Approved |
-| [MX-0404-SCL](https://www.wyrestorm.com/product/mx-0404-scl/) | Model | Official page checked 2026-12-29: 4x4 seamless 4K60 HDMI scaling matrix, 5120x2160 @30Hz, 12V DC / 16W. In the Box still prints MX-0404-HDMI; treated as page typo, profile values unchanged. | Approved |
 | [MX-0804-EDC](https://www.wyrestorm.com/product/mx-0804-edc/) | Model | 8×4 matrix with USB-C and Dante. | Approved |
 | [MX-0808-H2A-MK2](https://www.wyrestorm.com/global/product/mx-0808-h2a-mk2/) | Model | 8×8 HDMI matrix. Keep distinct from MXV HDBaseT models. | Approved |
 | [MX-0808-KIT-V2](https://www.wyrestorm.com/product/mx-0808-kit-v2/) | Model | 8×8 HDBaseT kit. Check 4K60 chroma before specifying full bandwidth. | Approved |
@@ -121,7 +118,6 @@ The 102 records below reached the 120-day evidence limit. This automated review 
 | [NHD-600-E-RX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page checked 2026-12-29 confirms RX column: 10GbE in; HDMI out and 3.5mm analog audio out; power 12V 2A DC or 802.3at PoE+, max 24W. Added PSU and power figures; removed stale Coming Soon warning. | Approved |
 | [NHD-600-E-TX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page checked 2026-12-29 confirms TX column: HDMI in, 3.5mm analog audio in/out, 10GbE; same 12V 2A DC or 802.3at PoE+ power. Added PSU and power figures; removed stale Coming Soon warning. | Approved |
 | [NHD-600-E-TXRX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page checked 2026-12-29 lists SKU NHD-600-E-TX/RX and separates TX and RX models. Profile marked as family reference, not one combined unit; transport fixed to 10GbE and shared power added. Quote separate TX or RX SKUs. | Approved |
-| [NHD-600-TRX](https://www.wyrestorm.com/global/product/nhd-600-trx/) | Model | 10GbE 4K60 SDVoE transceiver. | Approved |
 | [NHD-600-TRXF](https://www.wyrestorm.com/product/nhd-600-trxf/) | Model | Optical 10G SDVoE transceiver. Confirm module and fibre selection. | Approved |
 | [NHD-610-RX](https://www.wyrestorm.com/global/product/nhd-610/) | Family | Family page checked 2026-12-29 confirms RX column: HDMI 2.0 output and switchable HDMI input, dual-purpose 5-pin balanced audio, 3x USB 2.0 Type A and 1x Type B host, 12V 2A DC or 802.3at PoE+, max 24W. Fixed HDMI input, balanced audio detail, power and warnings. | Approved |
 | [NHD-610-TX-V2](https://www.wyrestorm.com/product/nhd-610-tx-v2?product_tag=8k&yith_wcan=1) | Model | Family page checked 2026-12-29 confirms 610-TX/RX platform lists 3x USB 2.0 Type A and 1x USB 2.0 Type B host, 480Mbps. Fixed profile USB ports from USB 1.1 to USB 2.0; Dante/AES67 output remains on TX. | Approved |
@@ -130,14 +126,12 @@ The 102 records below reached the 120-day evidence limit. This automated review 
 | [RX-500](https://www.wyrestorm.com/global/product/rx-500/) | Model | 35 m 4K HDBaseT receiver with USB. | Approved |
 | [RX-70-4K](https://www.wyrestorm.com/global/product/rx-70-4k/) | Model | 70 m 4K receiver. Check refresh and chroma before specifying 4K60. | Approved |
 | [RX-70-4K-ARC](https://www.wyrestorm.com/global/product/rx-70-4k-arc/) | Model | 70 m 4K HDBaseT receiver with ARC. | Approved |
-| [RX-700](https://www.wyrestorm.com/product/rx-700/) | Model | 100 m 4K60 receiver with DSC and USB. | Approved |
 | [RX3-100](https://www.wyrestorm.com/global/product/rx3-100/) | Model | HDBaseT 3.0 receiver with 4K60 4:4:4 and USB peripherals. | Approved |
 | [RXV-35-4K](https://www.wyrestorm.com/product/rxv-35-4k/) | Model | 35 m 4K60 MXV receiver. | Approved |
 | [RXV-35-SCL](https://www.wyrestorm.com/product/rxv-35-scl/) | Model | 35 m MXV receiver with scaling. | Approved |
 | [RXV-70-4K-ARC](https://www.wyrestorm.com/product/rxv-70-4k-arc/) | Model | 70 m 4K60 receiver with ARC. | Approved |
 | [RXV-70-4K-G2](https://www.wyrestorm.com/product/rxv-70-4k-g2/) | Model | 70 m 4K60 MXV receiver. | Approved |
 | [RXV-70-G2-SCL](https://www.wyrestorm.com/product/rxv-70-g2-scl/) | Model | 70 m 4K60 scaling receiver. | Approved |
-| [SP-0104-H2](https://www.wyrestorm.com/global/product/sp-0104-h2/) | Model | One HDMI source feeds four mirrored displays. | Approved |
 | [SP-0108-SCL](https://www.wyrestorm.com/product/sp-0108-scl/) | Model | Eight mirrored outputs with scaling and HDR support. | Approved |
 | [SW-0204-VW](https://www.wyrestorm.com/product/sw-0204-vw/) | Model | Four 4K60 wall outputs. Check layout. | Approved |
 | [SW-0206-VW](https://www.wyrestorm.com/global/product/sw-0206-vw/) | Model | Six-output wall processor. Check input versus output scaling. | Approved |
