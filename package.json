@@ -258,6 +258,7 @@
     "check:spawn-port-collisions": "node tools/check-spawn-port-collisions.mjs",
     "check:migration-007": "node tools/check-migration-007.mjs",
     "check:migration-live": "node tools/check-migration-live-state.mjs",
+    "check:staging-security": "node tools/staging-security-smoke.mjs",
     "check:template-sku-lifecycle": "node tools/check-room-template-sku-lifecycle.mjs",
     "check:fixture-sku-lifecycle": "node tools/check-fixture-sku-lifecycle.mjs",
     "check:template-realism": "node tools/check-template-realism.mjs",

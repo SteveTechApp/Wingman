@@ -93,6 +93,7 @@
       "scripts": [
         "check:migration-007",
         "check:migration-live",
+        "check:staging-security",
         "check:supabase-rls"
       ]
     },

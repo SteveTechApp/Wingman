@@ -254,7 +254,7 @@ describe("wingman-app-store: auth", () => {
     expect(auth.ok).toBe(true);
   });
 
-  it("accepts sanitized signed-out runtime telemetry without writing the workspace store", async () => {
+  it("sanitizes signed-out runtime telemetry and normalizes the route without writing the workspace store", async () => {
     const store = await import("./wingman-app-store.mjs");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
@@ -262,10 +262,10 @@ describe("wingman-app-store: auth", () => {
       await store.handleWingmanTelemetryPost(
         makeReq({
           kind: "error",
-          message: "x".repeat(500),
-          stack: "s".repeat(2500),
-          source: "https://example.test/app.js",
-          route: "/wingman/login",
+          message: `Failed for ada@example.com at https://example.test/customer?token=message-secret with password=hunter2 ${"x".repeat(500)}`,
+          stack: `Error: ada@example.com\n    at run (https://example.test/app.js?token=stack-secret:1:2) password=stack-pass ${"s".repeat(2500)}`,
+          source: "https://example.test/app.js?token=source-secret#frag",
+          route: "/wingman/projects/customer-room?project=project-secret#frag",
           line: 12,
           column: 4,
           projectId: "project-secret",
@@ -282,20 +282,127 @@ describe("wingman-app-store: auth", () => {
       const [event] = store.getAnonymousTelemetryBufferForTests();
       expect(event).toMatchObject({
         kind: "error",
-        route: "/wingman/login",
-        source: "https://example.test/app.js",
+        route: "/wingman/projects/:id",
+        source: "/app.js",
         line: 12,
         column: 4,
         anonymous: true,
       });
       expect(event.message.length).toBeLessThanOrEqual(300);
       expect(event.message.endsWith("...")).toBe(true);
+      expect(event.message).toContain("[email]");
+      expect(event.message).not.toContain("ada@example.com");
+      expect(event.message).not.toContain("message-secret");
+      expect(event.message).not.toContain("hunter2");
       expect(event.stack.length).toBeLessThanOrEqual(2000);
+      expect(event.stack).toContain("/app.js");
+      expect(event.stack).not.toContain("stack-secret");
+      expect(event.stack).not.toContain("stack-pass");
+      expect(event.stack).not.toContain("ada@example.com");
       expect(event).not.toHaveProperty("projectId");
       expect(event).not.toHaveProperty("metadata");
       expect(event).not.toHaveProperty("customer");
       expect(JSON.stringify(event)).not.toContain("Private customer detail");
       expect(JSON.stringify(event)).not.toContain("project-secret");
+      expect(JSON.stringify(event)).not.toContain("customer-room");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("bounds numeric fields and masks unlisted or non-wingman routes", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const post = async (body) => {
+      store.resetAnonymousTelemetryForTests();
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq(body, { ip: "192.0.2.45" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(res.statusCode).toBe(202);
+      return store.getAnonymousTelemetryBufferForTests()[0];
+    };
+    try {
+      const first = await post({ kind: "error", message: { secret: "x" }, line: 999999999, column: "12", route: "/wingman/secret-customer" });
+      expect(first.message).toBe("Runtime event");
+      expect(first.line).toBeUndefined();
+      expect(first.column).toBeUndefined();
+      expect(first.route).toBe("/wingman/other");
+
+      const second = await post({ kind: "error", message: "ok", line: 7.9, column: 3, route: "https://evil.test/secret" });
+      expect(second.line).toBe(7);
+      expect(second.column).toBe(3);
+      expect(second.route).toBeUndefined();
+
+      const third = await post({ kind: "info", message: "ok", route: "/wingman/templates/new" });
+      expect(third.route).toBe("/wingman/templates/new");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("rejects oversized signed-out telemetry bodies with 413 and forwards the 16 KiB cap", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const parseWithCap = vi.fn(async (_req, maxBytes) => {
+        expect(maxBytes).toBe(16 * 1024);
+        const error = new Error("Request body too large.");
+        error.statusCode = 413;
+        throw error;
+      });
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq({}, { ip: "192.0.2.46" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody: parseWithCap },
+      );
+      expect(parseWithCap).toHaveBeenCalledTimes(1);
+      expect(res.statusCode).toBe(413);
+      expect(res.body.ok).toBe(false);
+      expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(0);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("logs only sanitized, bounded fields for signed-out telemetry", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const longPath = `${"a/".repeat(120)}app.js`;
+      await store.handleWingmanTelemetryPost(
+        makeReq({
+          kind: "error",
+          message: `Boom ada@example.com\npassword=log-secret ${"m".repeat(500)}`,
+          stack: "Error: Private customer detail",
+          source: `https://example.test/${longPath}?token=source-secret`,
+          route: "/wingman/templates/customer-boardroom?customer=Private%20Customer",
+        }, { ip: "192.0.2.47" }),
+        makeRes(),
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      const rawLine = String(warn.mock.calls[0][0]);
+      expect(rawLine).not.toContain("\n");
+      const line = JSON.parse(rawLine);
+      expect(line).toMatchObject({ level: "warn", event: "client.runtime.error", anonymous: true });
+      expect(line.route).toBe("/wingman/templates/:id");
+      expect(line.message.length).toBeLessThanOrEqual(200);
+      expect(line.message).toContain("[email]");
+      expect(line.message).not.toContain("ada@example.com");
+      expect(line.message).not.toContain("log-secret");
+      expect(line.source.length).toBeLessThanOrEqual(160);
+      expect(line.source).not.toContain("source-secret");
+      expect(rawLine).not.toContain("Private customer detail");
+      expect(rawLine).not.toContain("customer-boardroom");
+      expect(line).not.toHaveProperty("stack");
+      expect(line).not.toHaveProperty("id");
     } finally {
       warn.mockRestore();
     }

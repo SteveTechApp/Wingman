@@ -33,9 +33,18 @@ const AUTH_RATE_LIMIT_WINDOW_MS = Math.max(5_000, Number(process.env.WINGMAN_AUT
 const AUTH_RATE_LIMIT_MAX_REQUESTS = Math.max(1, Number(process.env.WINGMAN_AUTH_RATE_LIMIT_MAX_REQUESTS || 8));
 const AUTH_RATE_BUCKET_LIMIT = 10_000;
 const ANONYMOUS_TELEMETRY_MAX_EVENTS = 100;
+const ANONYMOUS_TELEMETRY_MAX_BODY_BYTES = 16 * 1024;
 const ANONYMOUS_TELEMETRY_RATE_LIMIT_WINDOW_MS = Math.max(5_000, Number(process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_WINDOW_MS || 60_000));
 const ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS = Math.max(1, Number(process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS || 20));
-const ANONYMOUS_TELEMETRY_LIMITS = { message: 300, stack: 2000, source: 300, route: 200 };
+const ANONYMOUS_TELEMETRY_LIMITS = {
+  message: 300,
+  logMessage: 200,
+  stack: 2000,
+  source: 300,
+  logSource: 160,
+  route: 200,
+  numberMax: 10_000_000,
+};
 const TRUSTED_AUTH_PROXY_PEERS = new Set(
   String(process.env.WINGMAN_TRUSTED_AUTH_PROXY_PEERS || "").split(",").map(normalizeIpAddress).filter(Boolean),
 );
@@ -3920,14 +3929,99 @@ const anonymousTelemetryRateLimiter = createRateLimiter({
 });
 
 function truncateTelemetryText(value, maxLength) {
-  const text = tidy(value);
+  const text = typeof value === "string" ? value.trim() : tidy(value);
   if (!text) return undefined;
   return text.length > maxLength ? `${text.slice(0, Math.max(0, maxLength - 3))}...` : text;
 }
 
+function stripTelemetryControlChars(value, { multiline = false } = {}) {
+  const text = String(value);
+  const normalized = multiline ? text.split("\r\n").join("\n").split("\r").join("\n") : text;
+  let output = "";
+  for (const char of normalized) {
+    const code = char.codePointAt(0);
+    if (multiline && char === "\n") {
+      output += char;
+      continue;
+    }
+    if (code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029) {
+      output += " ";
+    } else {
+      output += char;
+    }
+  }
+  return output;
+}
+
+function redactTelemetryText(value) {
+  return value
+    .replace(/\bhttps?:\/\/[^\s)"'<>]+/gi, (raw) => {
+      try {
+        const parsed = new URL(raw);
+        return parsed.pathname || "/";
+      } catch {
+        return "[url]";
+      }
+    })
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[email]")
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, "Bearer [redacted]")
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, "[token]")
+    .replace(/([?&](?:token|access_token|key|api_key|apikey|secret|password|code|session|auth)=)[^&\s]+/gi, "$1[redacted]")
+    .replace(/\b(password|passcode|token|secret|api[_-]?key|authorization)\s*([:=])\s*[^\s,;]+/gi, "$1$2 [redacted]")
+    .replace(/\b(?:sk|sbp|sb_secret)[A-Za-z0-9._-]{12,}\b/g, "[token]")
+    .replace(/\b[a-f0-9]{32,}\b/gi, "[hex]")
+    .replace(/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi, "[id]")
+    .replace(/(?:[A-Za-z]:\\Users\\|\/Users\/|\/home\/)[^\\/\s]+/g, "[user]");
+}
+
+function sanitizeAnonymousTelemetryText(value, maxLength, { multiline = false } = {}) {
+  if (typeof value !== "string") return undefined;
+  let text = stripTelemetryControlChars(value, { multiline }).trim();
+  if (!text) return undefined;
+  text = redactTelemetryText(text);
+  if (multiline) text = text.replace(/\n{3,}/g, "\n\n");
+  text = text.trim();
+  if (!text) return undefined;
+  return text.length > maxLength ? `${text.slice(0, Math.max(0, maxLength - 3))}...` : text;
+}
+
+const ANONYMOUS_TELEMETRY_ROUTE_SEGMENTS = new Set([
+  "admin", "analytics", "approval-queue", "battle-cards", "call-cards", "call-coach",
+  "catalog-browser", "compare", "dashboard", "discovery", "documents", "finder", "glossary",
+  "help", "ingest", "learn", "product-call-cards", "product-families", "product-finder",
+  "product-pitch", "products", "profile", "proposal", "proposal-visuals", "projects",
+  "quote-safety", "recommendations", "response-pack", "responses", "sales-helper", "settings",
+  "support", "templates", "terms", "videowall", "visual-design", "visual-designer", "visual-studio",
+]);
+const ANONYMOUS_TELEMETRY_ENTITY_ROUTES = new Set([
+  "projects", "templates", "product-families", "product-call-cards",
+]);
+
+function normalizeAnonymousTelemetryRoute(value) {
+  if (typeof value !== "string") return undefined;
+  const raw = stripTelemetryControlChars(value).trim().split(/[?#]/, 1)[0];
+  if (!raw.startsWith("/")) return undefined;
+  const segments = raw.split("/").filter(Boolean);
+  if (segments[0] !== "wingman") return undefined;
+  if (segments.length === 1) return "/wingman";
+  const section = segments[1].toLowerCase();
+  if (!ANONYMOUS_TELEMETRY_ROUTE_SEGMENTS.has(section)) return "/wingman/other";
+  if (section === "admin" && segments[2]?.toLowerCase() === "data-manager") {
+    return "/wingman/admin/data-manager";
+  }
+  if (segments.length > 2) {
+    if (section === "templates" && segments[2]?.toLowerCase() === "new") {
+      return "/wingman/templates/new";
+    }
+    if (ANONYMOUS_TELEMETRY_ENTITY_ROUTES.has(section)) return `/wingman/${section}/:id`;
+  }
+  return `/wingman/${section}`;
+}
+
 function boundedTelemetryNumber(value) {
-  const number = Number(value);
-  return Number.isFinite(number) && number >= 0 ? Math.trunc(number) : undefined;
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return undefined;
+  const number = Math.trunc(value);
+  return number <= ANONYMOUS_TELEMETRY_LIMITS.numberMax ? number : undefined;
 }
 
 /** Test seam: read the bounded signed-out ring without exposing a public route. */
@@ -3956,7 +4050,7 @@ async function handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody 
 
   let body = {};
   try {
-    body = await parseJsonBody(req);
+    body = await parseJsonBody(req, ANONYMOUS_TELEMETRY_MAX_BODY_BYTES);
   } catch (error) {
     sendJson(res, error?.statusCode === 413 ? 413 : 400, { ok: false, error: "Invalid JSON body." });
     return;
@@ -3977,18 +4071,19 @@ async function handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody 
     return;
   }
 
-  // Allow-list fields so signed-out events cannot attach project ids, customer
-  // content, arbitrary metadata, or unbounded strings. Timestamps are stamped
-  // by the server rather than trusted from the browser.
+  // Allow-list fields and sanitize them before storage or logging. Signed-out
+  // input is untrusted: strip control characters, redact common secrets and
+  // personal data, normalize route names, and bound every field. Timestamps are
+  // stamped by the server rather than trusted from the browser.
   const event = {
     id: makeId("telemetry"),
     kind,
-    message: truncateTelemetryText(body.message, ANONYMOUS_TELEMETRY_LIMITS.message) || "Runtime event",
-    stack: truncateTelemetryText(body.stack, ANONYMOUS_TELEMETRY_LIMITS.stack),
-    source: truncateTelemetryText(body.source, ANONYMOUS_TELEMETRY_LIMITS.source),
+    message: sanitizeAnonymousTelemetryText(body.message, ANONYMOUS_TELEMETRY_LIMITS.message) || "Runtime event",
+    stack: sanitizeAnonymousTelemetryText(body.stack, ANONYMOUS_TELEMETRY_LIMITS.stack, { multiline: true }),
+    source: sanitizeAnonymousTelemetryText(body.source, ANONYMOUS_TELEMETRY_LIMITS.source),
     line: boundedTelemetryNumber(body.line),
     column: boundedTelemetryNumber(body.column),
-    route: truncateTelemetryText(body.route, ANONYMOUS_TELEMETRY_LIMITS.route),
+    route: normalizeAnonymousTelemetryRoute(body.route),
     handled: typeof body.handled === "boolean" ? body.handled : undefined,
     anonymous: true,
     timestamp: nowIso(),
@@ -3999,9 +4094,9 @@ async function handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody 
   }
   logWingmanEvent(kind === "info" ? "info" : "warn", "client.runtime.error", {
     kind: event.kind,
-    message: event.message,
+    message: truncateTelemetryText(event.message, ANONYMOUS_TELEMETRY_LIMITS.logMessage),
     route: event.route,
-    source: event.source,
+    source: truncateTelemetryText(event.source, ANONYMOUS_TELEMETRY_LIMITS.logSource),
     line: event.line,
     column: event.column,
     anonymous: true,

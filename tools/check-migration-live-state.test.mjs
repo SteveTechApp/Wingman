@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { postgresArrayIncludes, queryRowsFromBody } from "./check-migration-live-state.mjs";
+import { migrationManifest, postgresArrayIncludes, queryRowsFromBody } from "./check-migration-live-state.mjs";
 
 // Pins queryRowsFromBody to the ACTUAL response shapes of the Supabase
 // Management API:
@@ -62,6 +62,27 @@ describe("queryRowsFromBody", () => {
     // is an ARRAY; a scalar `rows` value must not be misclassified.
     const body = [{ type: "SELECT", rows: "not-an-array" }];
     expect(queryRowsFromBody(body)).toEqual(body);
+  });
+});
+
+describe("migration manifest", () => {
+  it("requires every object created by migration 016", () => {
+    const entries = migrationManifest
+      .filter((entry) => entry.migration === "016_rate_limit_buckets.sql")
+      .map((entry) => `${entry.kind}:${entry.name}`)
+      .sort();
+    expect(entries).toEqual([
+      "function:wingman_consume_rate_limit",
+      "index:idx_wingman_rate_limit_window_start",
+      "policy:service_role_all",
+      "rls:wingman_rate_limit_buckets",
+      "table:wingman_rate_limit_buckets",
+    ]);
+    const policy = migrationManifest.find(
+      (entry) => entry.migration === "016_rate_limit_buckets.sql" && entry.kind === "policy",
+    );
+    expect(policy?.table).toBe("wingman_rate_limit_buckets");
+    expect(policy?.expected).toBe("present");
   });
 });
 

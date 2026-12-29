@@ -349,6 +349,10 @@ jobs:
         if: ${{ matrix.shard == 'core' && !cancelled() }}
         run: npm run test:e2e -- e2e/csrf-protection.spec.ts --project=chromium --output=test-results/csrf-protection
 
+      - name: Run signed-out telemetry browser regression
+        if: ${{ matrix.shard == 'core' && !cancelled() }}
+        run: npm run test:e2e -- e2e/signed-out-telemetry.spec.ts --project=chromium --output=test-results/signed-out-telemetry
+
       # Discovery room-size focus and carried-fact layout checks across Simplified,
       # Guided, the full room builder, the Guided summary and Recommendations at
       # 1366×900 and 390×844, plus Guided inferred-scale review and open-count

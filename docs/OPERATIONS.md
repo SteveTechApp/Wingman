@@ -158,11 +158,15 @@ The browser reports uncaught errors and rejected promises to `POST /api/wingman/
 (`src/wingman2/lib/runtimeTelemetry.ts`). Signed-in events are stored in the workspace and read
 back with `GET /api/wingman/telemetry`.
 
-Signed-out pages use a limited anonymous path: the server accepts one sanitized
-`error`, `unhandledrejection` or `info` event per request, strips project IDs and
-unknown fields, truncates text fields, rate-limits by client address, keeps at most
+Signed-out pages use a limited anonymous path: the server accepts one `error`,
+`unhandledrejection` or `info` event per request, strips project IDs and unknown
+fields, redacts common personal data and secrets (emails, tokens, passwords, URL
+query strings), removes control characters, normalizes routes to a known path (with
+dynamic IDs masked), and bounds text and numeric fields. The request body is capped
+at 16 KiB. It rate-limits by client address (default 20 per 60 s), keeps at most
 100 events in an in-process ring, and writes a structured `client.runtime.error`
-log line. Workspace telemetry reads never expose these anonymous events.
+log line with sanitized, shorter fields and no stack. Workspace telemetry reads
+never expose these anonymous events.
 
 Reporting is best-effort by design: it is capped per session and de-duplicates repeats within a
 10-second window so a render loop cannot flood the backend. **Absence of telemetry is still not
@@ -175,8 +179,20 @@ With `WINGMAN_STORAGE_MODE=supabase-tables` it calls the atomic `wingman_consume
 RPC against `wingman_rate_limit_buckets`, so all instances share one window and buckets
 survive restarts. Bucket keys are hashed and the table stores no raw client address. File/local
 mode and a shared-RPC failure fall back to in-process buckets; a fallback logs
-`rate_limit.shared_fallback` at warn level. Apply migration `016_rate_limit_buckets.sql`
-(or the Supabase migration mirror) before relying on the shared limiter in production.
+`rate_limit.shared_fallback` at warn level.
+
+Before relying on the shared limiter, apply migration 016:
+
+1. With `SUPABASE_URL` and a Supabase access token set, apply `016_rate_limit_buckets.sql`
+   with `node tools/apply-wingman-migrations.mjs 016 --apply` (or apply
+   `supabase/migrations/20261228_rate_limit_buckets.sql` through the Supabase migration
+   route).
+2. Run `npm run check:migration-live` with `SUPABASE_URL` and `SUPABASE_ACCESS_TOKEN` set.
+   Migration 016 must show five `ok` objects and no drift.
+3. Run `npm run check:staging-security` against the Supabase-backed staging service
+   (`STAGING_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). It must pass the CSRF
+   and shared rate-limit probes. Confirm logs show no `rate_limit.shared_fallback` after
+   normal auth and look-up traffic.
 
 ---
 

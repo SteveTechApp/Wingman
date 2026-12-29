@@ -10,8 +10,9 @@
 // `supabase login` writes to ~/.supabase/access-token). This tool sends only
 // SELECT statements anyway; the endpoint itself refuses anything else.
 //
-// It verifies the FINAL STATE the migration history describes (001..008),
-// including the deltas migrations make: objects 007/008 drop must be ABSENT
+// It verifies the tracked FINAL STATE described by the manifest below,
+// including the migration 016 rate-limit objects. Deltas migrations make:
+// objects 007/008 drop must be ABSENT
 // (e.g. idx_wingman_sessions_workspace_active, wingman_now_immutable), objects
 // later migrations create must be PRESENT (e.g. the 007 unique invitation
 // token index). Every check = one row in the manifest below, with the last
@@ -192,6 +193,15 @@ add("table", GENERATION_REGISTER_TABLE, PRESENT, "013_generation_guarded_snapsho
 add("rls", GENERATION_REGISTER_TABLE, PRESENT, "013_generation_guarded_snapshot_commit.sql", GENERATION_REGISTER_TABLE);
 add("policy", "service_role_all", PRESENT, "013_generation_guarded_snapshot_commit.sql", GENERATION_REGISTER_TABLE);
 
+// 016 adds the shared rate-limit table and atomic consume RPC used by auth
+// and competitor lookup. Without them the server falls back to in-process
+// buckets, so the deployment check treats all five objects as required.
+add("table", "wingman_rate_limit_buckets", PRESENT, "016_rate_limit_buckets.sql");
+add("rls", "wingman_rate_limit_buckets", PRESENT, "016_rate_limit_buckets.sql", "wingman_rate_limit_buckets");
+add("policy", "service_role_all", PRESENT, "016_rate_limit_buckets.sql", "wingman_rate_limit_buckets");
+add("index", "idx_wingman_rate_limit_window_start", PRESENT, "016_rate_limit_buckets.sql");
+add("function", "wingman_consume_rate_limit", PRESENT, "016_rate_limit_buckets.sql");
+
 add("extension", "pg_cron", PRESENT, "003_competitor_tables_and_pg_cron.sql");
 
 const CRON_JOBS = [
@@ -199,6 +209,9 @@ const CRON_JOBS = [
   "cleanup-old-telemetry-events", "cleanup-old-lookup-events",
 ];
 for (const name of CRON_JOBS) add("cron", name, PRESENT, "003_competitor_tables_and_pg_cron.sql");
+
+// Exported so the manifest can be unit-tested without live credentials.
+export const migrationManifest = manifest;
 
 // ---------------------------------------------------------------------------
 // Introspection (read-only SELECTs only)
