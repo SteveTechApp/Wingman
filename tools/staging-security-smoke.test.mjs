@@ -1,11 +1,14 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildStagingSecurityEvidence,
   normalizeSharedRateLimitResult,
+  redactStagingSecretText,
   resolveStagingSmokeConfig,
+  runStagingSecurityCli,
   runStagingSecuritySmoke,
   writeStagingSecurityEvidence,
 } from "./staging-security-smoke.mjs";
@@ -254,5 +257,120 @@ describe("staging-security-smoke", () => {
       supabaseUrl: "https://project.supabase.co",
       serviceRoleKey: "secret",
     });
+  });
+
+  it("redacts the service key and target URLs from error text", () => {
+    const text = redactStagingSecretText(
+      `failed ${CONFIG.serviceRoleKey} at ${CONFIG.baseUrl} and ${CONFIG.supabaseUrl}`,
+      CONFIG,
+    );
+    expect(text).not.toContain(CONFIG.serviceRoleKey);
+    expect(text).not.toContain(CONFIG.baseUrl);
+    expect(text).not.toContain(CONFIG.supabaseUrl);
+    expect(text).toContain("[redacted]");
+  });
+
+  it("CLI writes pass evidence and returns 0", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wingman-staging-cli-pass-"));
+    try {
+      const evidencePath = join(dir, "evidence.json");
+      const { fetchImpl } = happyFetch();
+      const code = await runStagingSecurityCli({
+        env: {
+          STAGING_BASE_URL: CONFIG.baseUrl,
+          SUPABASE_URL: CONFIG.supabaseUrl,
+          SUPABASE_SERVICE_ROLE_KEY: CONFIG.serviceRoleKey,
+        },
+        argv: [`--evidence=${evidencePath}`],
+        fetchImpl,
+        log: () => {},
+        errorLog: () => {},
+        now: () => new Date("2026-12-29T06:00:00.000Z"),
+      });
+      expect(code).toBe(0);
+      const evidence = JSON.parse(readFileSync(evidencePath, "utf8"));
+      expect(evidence.status).toBe("pass");
+      expect(evidence.generatedAt).toBe("2026-12-29T06:00:00.000Z");
+      expect(JSON.stringify(evidence)).not.toContain(CONFIG.serviceRoleKey);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("CLI redacts failures in both evidence and logs, then returns 1", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wingman-staging-cli-fail-"));
+    try {
+      const evidencePath = join(dir, "evidence.json");
+      const errorLogs = [];
+      const code = await runStagingSecurityCli({
+        env: {
+          STAGING_BASE_URL: CONFIG.baseUrl,
+          SUPABASE_URL: CONFIG.supabaseUrl,
+          SUPABASE_SERVICE_ROLE_KEY: CONFIG.serviceRoleKey,
+        },
+        argv: [`--evidence=${evidencePath}`],
+        fetchImpl: async () => {
+          throw new Error(`request failed with ${CONFIG.serviceRoleKey} against ${CONFIG.baseUrl} and ${CONFIG.supabaseUrl}`);
+        },
+        log: () => {},
+        errorLog: (line) => errorLogs.push(line),
+      });
+      expect(code).toBe(1);
+      const evidence = JSON.parse(readFileSync(evidencePath, "utf8"));
+      expect(evidence.status).toBe("fail");
+      expect(evidence.error).toContain("[redacted]");
+      expect(JSON.stringify(evidence)).not.toContain(CONFIG.serviceRoleKey);
+      expect(errorLogs.join("\n")).toContain("FAIL - ");
+      expect(errorLogs.join("\n")).not.toContain(CONFIG.serviceRoleKey);
+      expect(errorLogs.join("\n")).not.toContain(CONFIG.baseUrl);
+      expect(errorLogs.join("\n")).not.toContain(CONFIG.supabaseUrl);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("CLI returns 2 for missing config and 1 when evidence cannot be written", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wingman-staging-cli-write-"));
+    try {
+      const errors = [];
+      const missing = await runStagingSecurityCli({
+        env: {},
+        argv: [join(dir, "evidence.json")],
+        log: () => {},
+        errorLog: (line) => errors.push(line),
+      });
+      expect(missing).toBe(2);
+      expect(errors.join("\n")).toContain("Missing required configuration");
+
+      const { fetchImpl } = happyFetch();
+      const code = await runStagingSecurityCli({
+        env: {
+          STAGING_BASE_URL: CONFIG.baseUrl,
+          SUPABASE_URL: CONFIG.supabaseUrl,
+          SUPABASE_SERVICE_ROLE_KEY: CONFIG.serviceRoleKey,
+        },
+        argv: [`--evidence=${dir}`],
+        fetchImpl,
+        log: () => {},
+        errorLog: (line) => errors.push(line),
+      });
+      expect(code).toBe(1);
+      expect(errors.join("\n")).toContain("Could not write release evidence");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("workflow preserves failure signal and uploads retained evidence", () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const source = readFileSync(join(root, ".github/workflows/staging-security-smoke.yml"), "utf8");
+    for (const secret of ["STAGING_BASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY"]) {
+      expect(source).toContain(`secrets.${secret}`);
+    }
+    expect(source).toContain("set -o pipefail");
+    expect(source).toContain("--evidence=docs/release-evidence/staging-security-smoke/latest/evidence.json");
+    expect(source.match(/if:\s*always\(\)/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(source).toContain("path: docs/release-evidence/staging-security-smoke/latest/");
+    expect(source).toContain("retention-days: 90");
   });
 });

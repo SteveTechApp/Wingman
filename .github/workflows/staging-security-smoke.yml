@@ -36,26 +36,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Verify staging security secrets are configured
-        env:
-          STAGING_BASE_URL: ${{ secrets.STAGING_BASE_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: |
-          missing=()
-          [ -n "$STAGING_BASE_URL" ] || missing+=("STAGING_BASE_URL")
-          [ -n "$SUPABASE_URL" ] || missing+=("SUPABASE_URL")
-          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] && [ -z "$SUPABASE_SECRET_KEY" ]; then
-            missing+=("SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY)")
-          fi
-          if [ "${#missing[@]}" -ne 0 ]; then
-            echo "::error::Missing staging security repository secrets: ${missing[*]}. Add them under Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-
       - name: Run staging security smoke and save release evidence
-        id: smoke
         env:
           STAGING_BASE_URL: ${{ secrets.STAGING_BASE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

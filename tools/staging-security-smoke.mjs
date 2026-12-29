@@ -80,7 +80,7 @@ function urlHost(value) {
   }
 }
 
-function redactEvidenceError(message, config = {}) {
+export function redactStagingSecretText(message, config = {}) {
   let text = String(message ?? "");
   for (const value of [config.serviceRoleKey, config.supabaseUrl, config.baseUrl]) {
     const secret = String(value ?? "").trim();
@@ -117,7 +117,7 @@ export function buildStagingSecurityEvidence({
       supabaseHost: urlHost(config.supabaseUrl),
     },
     result: error ? null : result,
-    error: error ? redactEvidenceError(error instanceof Error ? error.message : error, config) : null,
+    error: error ? redactStagingSecretText(error instanceof Error ? error.message : error, config) : null,
   };
 }
 
@@ -346,46 +346,46 @@ export async function runStagingSecuritySmoke({
   return result;
 }
 
-async function runCli() {
-  const evidencePath = process.argv.slice(2)
-    .find((arg) => arg.startsWith("--evidence="))?.slice("--evidence=".length) ?? "";
+export async function runStagingSecurityCli({
+  env = process.env,
+  argv = process.argv.slice(2),
+  fetchImpl = fetch,
+  log = console.log,
+  errorLog = console.error,
+  now = () => new Date(),
+} = {}) {
+  const evidencePath = argv.find((arg) => arg.startsWith("--evidence="))?.slice("--evidence=".length) ?? "";
   let config;
   try {
-    config = resolveStagingSmokeConfig();
+    config = resolveStagingSmokeConfig(env, argv);
   } catch (error) {
-    console.error(`[staging-security] ${error.message}`);
-    console.error("Usage: STAGING_BASE_URL=https://<staging> SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> node tools/staging-security-smoke.mjs [--evidence=path]");
-    process.exitCode = 2;
-    return;
+    errorLog(`[staging-security] ${error instanceof Error ? error.message : String(error)}`);
+    errorLog("Usage: STAGING_BASE_URL=https://<staging> SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> node tools/staging-security-smoke.mjs [--evidence=path]");
+    return 2;
   }
+
+  const writeEvidence = (payload) => {
+    if (!evidencePath) return true;
+    try {
+      writeStagingSecurityEvidence(evidencePath, payload);
+      return true;
+    } catch (writeError) {
+      errorLog(`[staging-security] Could not write release evidence: ${writeError instanceof Error ? writeError.message : String(writeError)}`);
+      return false;
+    }
+  };
+
   try {
-    const result = await runStagingSecuritySmoke(config);
-    if (evidencePath) {
-      try {
-        writeStagingSecurityEvidence(
-          evidencePath,
-          buildStagingSecurityEvidence({ config, result }),
-        );
-      } catch (writeError) {
-        console.error(`[staging-security] Could not write release evidence: ${writeError instanceof Error ? writeError.message : String(writeError)}`);
-        process.exitCode = 1;
-      }
-    }
+    const result = await runStagingSecuritySmoke({ ...config, fetchImpl, log });
+    if (!writeEvidence(buildStagingSecurityEvidence({ config, result, env, now: now() }))) return 1;
+    return 0;
   } catch (error) {
-    if (evidencePath) {
-      try {
-        writeStagingSecurityEvidence(
-          evidencePath,
-          buildStagingSecurityEvidence({ config, error }),
-        );
-      } catch (writeError) {
-        console.error(`[staging-security] Could not write release evidence: ${writeError instanceof Error ? writeError.message : String(writeError)}`);
-      }
-    }
-    console.error(`[staging-security] FAIL - ${error instanceof Error ? error.message : String(error)}`);
-    process.exitCode = 1;
+    const message = redactStagingSecretText(error instanceof Error ? error.message : error, config);
+    writeEvidence(buildStagingSecurityEvidence({ config, error, env, now: now() }));
+    errorLog(`[staging-security] FAIL - ${message}`);
+    return 1;
   }
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isMain) await runCli();
+if (isMain) process.exitCode = await runStagingSecurityCli();
