@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T09:30:11.811Z",
+  "generatedAt": "2026-12-29T15:05:08.911Z",
   "sources": {
     "competitor": "data/catalog/competitor-products.generated.json",
     "wyrestorm": "public/product-intelligence-summary.json + product-intelligence-details"
   },
   "totals": {
-    "records": 697,
-    "competitorRecords": 351,
+    "records": 694,
+    "competitorRecords": 348,
     "wyrestormRecords": 346,
     "normalizedByGovernedRule": 72,
     "canonicalTransportKnown": 103,
@@ -17,7 +17,7 @@
   "byManufacturer": [
     {
       "manufacturer": "Airtame",
-      "products": 4,
+      "products": 3,
       "normalized": 0,
       "canonicalTransportKnown": 0,
       "networkClassKnown": 0,
@@ -145,7 +145,7 @@
     },
     {
       "manufacturer": "Lightware",
-      "products": 27,
+      "products": 26,
       "normalized": 4,
       "canonicalTransportKnown": 4,
       "networkClassKnown": 0,
@@ -161,7 +161,7 @@
     },
     {
       "manufacturer": "Marshall",
-      "products": 8,
+      "products": 7,
       "normalized": 0,
       "canonicalTransportKnown": 0,
       "networkClassKnown": 0,

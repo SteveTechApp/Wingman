@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T14:51:13.643Z",
+  "generatedAt": "2026-12-29T15:58:37.344Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -78,6 +78,6 @@
   "governance": {
     "version": 14,
     "profileCount": 219,
-    "contentDigest": "d592f62fa8a7dbf88ce71e35e3a6d0ef908d5d39db03a8ce85f26aab5262d84e"
+    "contentDigest": "4a3dc2b1c21835039195ad5b298b989d6cc9e639965c73252b733d9ef496faf6"
   }
 }

@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T14:24:43.786Z",
+  "updatedAt": "2026-12-29T15:58:36.075Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -870,7 +870,7 @@
         }
       ],
       "video": [
-        "Wireless casting workflow; displayed output capability is determined by the compatible receiver/base device"
+        "USB-C 4K30 casting; displayed output capability is determined by the compatible receiver/base device"
       ],
       "audio": [],
       "usb": [
@@ -881,7 +881,7 @@
       ],
       "control": [],
       "power": [
-        "Powered through the USB-C host connection; confirm current datasheet detail before quotation"
+        "Powered through the USB-C host connection"
       ],
       "physical": [
         "Portable wireless casting dongle"
@@ -905,7 +905,7 @@
         "usbHostPorts": 1,
         "usbTotalPorts": 1,
         "externalPsu": false,
-        "powerSupply": "Powered through the USB-C host connection; confirm current datasheet detail before quotation"
+        "powerSupply": "Powered through the USB-C host connection"
       },
       "checks": [
         "Do not recommend APO-DG2 as a standalone complete wireless casting solution.",
@@ -937,6 +937,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/apo-dg2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:23:40.362Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): APO-DG2 confirms Apollo USB-C wireless casting dongle with a single USB-C connection to power the dongle and transmit video, 4K30 casting, and compatibility with SW-640L-TX-W and other WyreStorm solutions. Updated power wording and video detail from the live page; profile values match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -2518,6 +2526,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/cam-0402-ndi-brg/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:23:40.526Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): CAM-0402-NDI-BRG confirms 2x USB 3.0 Type A and 2x HDMI inputs, 4x NDI inputs, USB-C/HDMI/NDI outputs, up to 3840x2160@30Hz, quad multiview, HDCP 2.2, UVC/UAC, RS-232/Web GUI/LAN control, and 20V DC 3A (36W). Profile values still match."
         }
       ],
       "specs": {
@@ -3524,7 +3540,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "3840x2160p @60Hz 4:2:0",
+      "maxResolution": "5120x1440 @30Hz; 3840x2160p @60Hz 4:2:0",
       "ports": [
         {
           "count": 1,
@@ -3601,7 +3617,11 @@
         "CEC",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "18V DC 1A",
+        "13W total (TX 5.5W, RX 7.6W)",
+        "Bidirectional PoH/PoC"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -3625,14 +3645,34 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-g2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:23:40.686Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-100-G2 confirms 1x HDMI in and 1x HDMI out, HDBaseT link to 100m, 5120x1440@30Hz and 3840x2160p@60Hz 4:2:0 8bit, HDMI 1.4 with 4K2K, PCM/Dolby TrueHD/DTS-HD MA/Atmos/DTS:X, bidirectional PoH, IR/RS-232/CEC passthrough, and 18V DC 1A (13W total; TX 5.5W, RX 7.6W). Added confirmed max resolution and power values."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-g2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:27:17.092Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-100-G2 confirms 1x HDMI in and 1x HDMI out, bidirectional PoH/PoC, 18V DC 1A and 13W total (TX 5.5W, RX 7.6W). Added confirmed input/output counts and PoH/PoC power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.092Z",
       "confirmedFields": [
-        "max-resolution"
+        "max-resolution",
+        "power",
+        "routed-io"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1
     },
     {
       "sku": "EX-100-H2-EARC",
@@ -3952,13 +3992,17 @@
       "control": [
         "RS-232"
       ],
-      "power": [],
+      "power": [
+        "DC 12V 3A power supply (included)",
+        "PoH (one-way TX to RX)"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
         "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue.",
+        "Official page lists conflicting power consumption figures (19W in the specification table vs 39.79W USB fully-loaded / 6.94W no load); confirm the power budget before quotation."
       ],
       "warnings": [],
       "evidence": [
@@ -3976,15 +4020,31 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-kvm/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:58:36.075Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-100-KVM confirms TX 1x HDMI in, HDBT out, RS-232, audio in/out and USB host; RX HDBT in, 1x HDMI out, RS-232, 2x audio out and 4x USB device; 1x HDMI in / 1x HDMI out, PoH (one-way TX to RX), and DC 12V 3A power supply. The page also shows conflicting consumption figures (19W spec table vs 39.79W USB fully-loaded / 6.94W no load), left open for confirmation. Added confirmed I/O counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.105Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1,
+      "specs": {
+        "poh": true,
+        "externalPsu": true,
+        "powerSupply": "DC 12V 3A; PoH (one-way TX to RX)"
+      }
     },
     {
       "sku": "EX-100-KVM-8K",
@@ -4082,7 +4142,11 @@
       "control": [
         "RS-232"
       ],
-      "power": [],
+      "power": [
+        "DC 12V 3A power supply",
+        "25W max per unit via PoC",
+        "One-way PoC (RX to TX)"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -4106,14 +4170,31 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-kvm-8k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:58:36.075Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-100-KVM-8K confirms 1x HDMI input and 1x HDMI output, HDMI 2.1/HDCP 2.3, up to 8K60 4:2:0 or 8K30 4:4:4 and 4K120 4:4:4, USB 2.0 KVM, one-way PoC from RX to TX, DC 12V 3A supply, and 25W max per unit via PoC. Added confirmed input/output counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.11Z",
       "confirmedFields": [
-        "max-resolution"
+        "max-resolution",
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1,
+      "specs": {
+        "poc": true,
+        "externalPsu": true,
+        "powerSupply": "DC 12V 3A; one-way PoC (RX to TX)"
+      }
     },
     {
       "sku": "EX-100-KVM-H2",
@@ -4391,7 +4472,10 @@
       "control": [
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "12V DC 1A",
+        "2.5W max per unit"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -4423,15 +4507,26 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Steve Goodwin",
           "note": "Live official page checked 2026-12-29 (200): EX-100-KVM-IP confirms 1x HDMI in and 1x LAN on encoder, 1x LAN and 1x HDMI out on decoder, 4K30 and 1080p60, HDMI 1.4b with HDCP 1.4, 9Gb/s compressed IP, USB 2.0 KVM over 1G network, 12V DC 1A (2.5W per unit). Profile values still match."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-kvm-ip/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:27:16.956Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-100-KVM-IP confirms 1x HDMI in and 1x HDMI out for the extender set, 12V 1A supply and 2.5W max per unit. Added confirmed input/output counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.115Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1
     },
     {
       "sku": "EX-100-USB3",
@@ -5834,7 +5929,11 @@
         "CEC",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "18V DC 1A",
+        "PoH IEEE 802.3af 15.4W max, 2-way",
+        "Max power consumption: TX 7W, RX 17W"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -5866,15 +5965,26 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Steve Goodwin",
           "note": "Live official page checked 2026-12-29 (200): EX-70-G2 confirms 1x HDMI in and 1x HDBaseT out on transmitter, 1x HDBaseT in and 1x HDMI out on receiver, 4K60 4:2:0 and 4K30 4:4:4, 35m 4K / 70m 1080p, HDMI 2.0 with HDCP 2.2, 2-way PoH, IR and RS-232 passthrough, 18V DC 1A. Profile values still match."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-70-g2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:27:16.613Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-70-G2 confirms 1x HDMI input and 1x HDBaseT output on transmitter, 1x HDBaseT input and 1x HDMI output on receiver; 18V DC 1A supply, 2-way PoH IEEE 802.3af 15.4W max, max power TX 7W / RX 17W. Added confirmed input/output counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.171Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1
     },
     {
       "sku": "EX-70-H2",
@@ -6104,7 +6214,10 @@
         "IR",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "12V DC 1A, PoC",
+        "Max 4.2W per pair via PoC"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -6136,14 +6249,26 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Steve Goodwin",
           "note": "Live official page checked 2026-12-29 (200): EX-70-H2C confirms HDMI 2.0 with HDCP 2.3, up to 4K60 4:4:4 and 18Gbps, 70m over Cat6/6A/7, ARC and audio de-embed, 12V DC 1A with PoC. Profile values still match."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-70-h2c/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:27:16.795Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-70-H2C confirms 1x HDMI input and 1x HDMI loop-out on TX, 1x HDMI output on RX; DC 12V/1A with PoC, max 4.2W per pair via PoC. Added confirmed input/output counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.18Z",
       "confirmedFields": [
-        "max-resolution"
+        "max-resolution",
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1
     },
     {
       "sku": "EX-70-H2L",
@@ -8355,7 +8480,10 @@
         "IR",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "12V DC 1A power supply",
+        "Max power consumption 3.2W"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -8379,15 +8507,30 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-sw-0401-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:58:36.075Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EXP-SW-0401-H2 confirms 4x HDMI inputs and 1x HDMI output, max resolution 4096x2160p @60Hz 12bit 4:2:2 and 3840x2160p @60Hz 8bit 4:4:4 HDR, 12V DC 1A power supply, and 3.2W max power consumption. Added confirmed input/output counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.23Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 4,
+      "outputCount": 1,
+      "specs": {
+        "externalPsu": true,
+        "powerSupply": "12V DC 1A"
+      }
     },
     {
       "sku": "FOCUS-100",
@@ -11481,6 +11624,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0808-h2a-mk2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:37:43.161Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): MX-0808-H2A-MK2 confirms 8x HDMI inputs and 8x HDMI outputs, 4K60 4:4:4 (4096x2160p @60Hz 8bit), 5K/1080p downscaling, 18Gbps HDMI 2.0/HDCP 2.2, HDR10/HDR10+/Dolby Vision/HLG, ARC on all 8 outputs, 8x balanced analog and 8x S/PDIF audio outputs, 600MHz, RS-232 and LAN API control, 100-240V AC supply and 60W maximum consumption. Profile values match; no value changes."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -13269,6 +13420,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-0401-mv/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:37:43.325Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): NHD-0401-MV confirms 4x local HDMI inputs and 1x HDMI output, 1x 3.5mm TRS analog audio out, 5120x2160 @30Hz 4:4:4 and 5120x1440 @60Hz 4:4:4 plus 4096x2160/3840x2160 @60Hz 4:4:4, 600MHz, HDMI 2.0b/HDCP 2.2/CEC/EDID, 1GbE RJ45, RS-232 and IR RX, 12V 2A DC input and 18W consumption, six multiview layouts and built-in web UI. Profile values match; no value changes."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -17719,6 +17878,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rx-500/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:29:41.705Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): RX-500 confirms 1x HDBaseT input, 1x HDMI output, 2x 3.5mm audio out/de-embed, 4x USB Type A device ports, RS-232, 5120x1440@60Hz 4:2:0 and 3840x2160p@60Hz 8bit 4:2:0, HDBaseT Class C 10.2Gbps, 35m reach, 12V DC 2A (8W), and 1-way PoH where the RX powers the TX. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -17864,6 +18031,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rx-70-4k/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:29:41.867Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): RX-70-4K confirms 1x HDBaseT input, 1x HDMI output, 1x Ethernet, IR TX/RX and RS-232; 4096x2160p@60Hz 24bit 4:4:4, 5120x1440@60Hz 4:2:0, 3840x2160p@24Hz 10bit HDR 4:2:0, 70m 4K / 100m 1080p, HDBaseT Class A with 2-way PoH, 12V DC 2A (7.2W), and PoH 48V 15.4W. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -18275,6 +18450,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/rx3-100/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:29:42.053Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): RX3-100 confirms 1x HDBaseT 3.0 input, 1x HDMI output, 3x USB Type A device ports (USB 2.0 up to 300Mbps), audio out/de-embed and line out, RS-232, 3840x2160@60Hz 4:4:4 8bit, HDCP 2.3, 600MHz pixel clock, 2-way PoH, and 20V DC 3A (10.92W). Profile values still match."
         }
       ],
       "specs": {
@@ -19437,6 +19620,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-sw-0401-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:58:36.075Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): SW-0401-H2 is the catalogue short SKU for EXP-SW-0401-H2; the official page confirms 4x HDMI inputs and 1x HDMI output, max resolution 4096x2160p @60Hz 12bit 4:2:2 and 3840x2160p @60Hz 8bit 4:4:4 HDR, 12V DC 1A power supply, and 3.2W max power consumption. Added confirmed input/output counts."
         }
       ],
       "routedInputs": 4,
@@ -19460,7 +19651,9 @@
         "routed-io",
         "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 4,
+      "outputCount": 1
     },
     {
       "sku": "SW-0402N-INK",
@@ -19710,6 +19903,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page capture in the canonical product store (officialPageStatus 200).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/sw-120-tx3/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:37:43.491Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): SW-120-TX3 confirms HDMI and USB-C inputs with 3x USB Type A device ports and USB Type B host at 300Mbps, HDBaseT 3.0 output, 4K60 4:4:4 8bit and 5120x2160 @60Hz 4:2:0, HDCP 2.3, HDR10/Dolby Vision/HLG, 2-way PoH, RS-232/CEC pass-through, one 60W USB-C charging path, 20V DC 6A supply sold separately and 10.46W maximum consumption. Profile values match; no value changes."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -22075,7 +22276,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "3840x2160p @60Hz 4:2:0",
+      "maxResolution": "5120x1440 @60Hz 4:2:0; 4096x2160p @60Hz 8bit 4:2:0",
       "ports": [
         {
           "count": 1,
@@ -22136,7 +22337,11 @@
         "IR",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "PoH (1-way from RX)",
+        "12V DC 1A local power supply (sold separately)",
+        "Max power consumption 7.8W"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -22160,15 +22365,31 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/tx-35-iw/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:58:36.075Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): TX-35-IW confirms 1x HDMI input and 1x HDBaseT Class B output, maximum resolutions 5120x1440 @60Hz 4:2:0 and 4096x2160p @60Hz 8bit 4:2:0 (plus 3840x2160p @30Hz and 1080p60), 1-way PoH from RX, 12V DC 1A local supply (sold separately), and 7.8W max power consumption. Updated max resolution, input/output counts, and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.497Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1,
+      "specs": {
+        "poh": true,
+        "externalPsu": true,
+        "powerSupply": "PoH (1-way from RX); 12V DC 1A local supply (sold separately)"
+      }
     },
     {
       "sku": "TX-35-IW-KVM",
