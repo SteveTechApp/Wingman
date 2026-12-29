@@ -299,7 +299,10 @@ blocks cross-site cookie use). A stateless **double-submit** CSRF layer is imple
 
 - `GET /api/csrf` issues a random token in a readable `wingman_csrf` cookie and returns it.
 - State-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) must echo that token in the
-  `X-CSRF-Token` header; the server checks header == cookie (timing-safe).
+  `X-CSRF-Token` header; the server checks header == cookie (timing-safe). When a
+  session token is present (session cookie, `Authorization: Bearer`, or
+  `X-Wingman-Session`), the CSRF token must also be bound to that session, so a
+  token minted for another session or a plain unsigned token is rejected.
 - Enforcement is **ON by default**. Only `WINGMAN_CSRF_ENFORCE=false` (also `0`, `off` or
   `no`) turns it off as a deliberate local-test or rollback escape hatch.
 
@@ -323,9 +326,11 @@ Requests with neither header stay allowed for first sign-in and non-browser clie
 Every state-changing API request also rejects `Sec-Fetch-Site: cross-site` with 403
 even when `Origin` is missing; missing or same-origin/same-site/none values stay allowed.
 The auth origin and Fetch Metadata checks stay active when CSRF token enforcement is
-disabled. Successful login and signup revoke the session token sent with the request;
-login also clears that user's other sessions. The response issues a new session cookie
-plus a freshly minted `wingman_csrf` cookie.
+disabled. Successful login, signup, development sign-in, and invitation acceptance
+revoke the session token sent with the request; login also clears that user's other
+sessions. Each response issues a new session cookie plus a freshly minted
+`wingman_csrf` cookie bound to the new session. Logout clears both the session and
+CSRF cookies.
 
 ---
 

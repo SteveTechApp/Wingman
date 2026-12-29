@@ -54,8 +54,34 @@ const AUTH_ORIGIN_PATHS = new Set([
   "/api/wingman/auth/signup",
 ]);
 
-export function mintCsrfToken() {
-  return crypto.randomBytes(32).toString("hex");
+function csrfSignature(nonce, sessionToken) {
+  return crypto
+    .createHmac("sha256", sessionToken)
+    .update(`wingman-csrf:${nonce}`)
+    .digest("hex")
+    .slice(0, 32);
+}
+
+/**
+ * Mint a CSRF token. With a session token the result is bound to that session:
+ * the first 32 hex characters are a nonce and the last 32 are an HMAC of the
+ * nonce under the session token. Without a session token (signed-out requests)
+ * it stays a plain random double-submit token.
+ */
+export function mintCsrfToken(sessionToken = "") {
+  const session = String(sessionToken ?? "").trim();
+  if (!session) return crypto.randomBytes(32).toString("hex");
+  const nonce = crypto.randomBytes(16).toString("hex");
+  return `${nonce}${csrfSignature(nonce, session)}`;
+}
+
+export function csrfTokenMatchesSession(token, sessionToken) {
+  const value = String(token ?? "").toLowerCase();
+  const session = String(sessionToken ?? "").trim();
+  if (!session || !/^[a-f0-9]{64}$/.test(value)) return false;
+  const nonce = value.slice(0, 32);
+  const signature = value.slice(32);
+  return tokensMatch(signature, csrfSignature(nonce, session));
 }
 
 function readCookie(req, name) {
@@ -72,6 +98,23 @@ function readCookie(req, name) {
   return "";
 }
 
+function sessionTokenFromRequest(req) {
+  const authorization = headerValue(req, "authorization");
+  if (authorization.toLowerCase().startsWith("bearer ")) {
+    const token = authorization.slice(7).trim();
+    if (token) return token;
+  }
+  const sessionHeader = headerValue(req, "x-wingman-session");
+  if (sessionHeader) return sessionHeader;
+  const cookie = readCookie(req, "wingman_session");
+  if (!cookie) return "";
+  try {
+    return decodeURIComponent(cookie);
+  } catch {
+    return cookie;
+  }
+}
+
 export function buildCsrfCookie(token) {
   const parts = [
     `${COOKIE_NAME}=${token}`,
@@ -81,6 +124,18 @@ export function buildCsrfCookie(token) {
   ];
   if (COOKIE_SECURE) parts.push("Secure");
   // Intentionally NOT HttpOnly: the SPA must read it to echo in the header.
+  return parts.join("; ");
+}
+
+export function buildExpiredCsrfCookie() {
+  const parts = [
+    `${COOKIE_NAME}=`,
+    "Path=/",
+    "Max-Age=0",
+    "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+    `SameSite=${COOKIE_SAMESITE}`,
+  ];
+  if (COOKIE_SECURE) parts.push("Secure");
   return parts.join("; ");
 }
 
@@ -190,7 +245,7 @@ export function enforceAuthOrigin(req, res, url, sendJson) {
 
 /** GET /api/csrf — issue a token cookie and return it in the body. */
 export function issueCsrf(req, res, sendJson) {
-  const token = mintCsrfToken();
+  const token = mintCsrfToken(sessionTokenFromRequest(req));
   res.setHeader("Set-Cookie", buildCsrfCookie(token));
   sendJson(res, 200, { ok: true, token, header: "X-CSRF-Token" });
 }
@@ -211,9 +266,15 @@ export function enforceCsrf(req, res, url, sendJson) {
 
   const cookieToken = readCookie(req, COOKIE_NAME);
   const headerToken = req?.headers?.[HEADER_NAME];
-  const headerValue = Array.isArray(headerToken) ? headerToken[0] : headerToken;
+  const submittedToken = Array.isArray(headerToken) ? headerToken[0] : headerToken;
+  const sessionToken = sessionTokenFromRequest(req);
 
-  if (tokensMatch(cookieToken, headerValue)) return true;
+  if (
+    tokensMatch(cookieToken, submittedToken) &&
+    (!sessionToken || csrfTokenMatchesSession(cookieToken, sessionToken))
+  ) {
+    return true;
+  }
 
   sendJson(res, 403, {
     ok: false,

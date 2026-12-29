@@ -83,6 +83,88 @@ describe("CSRF protection", () => {
     expect(res.statusCode).toBeNull();
   });
 
+  it("binds a CSRF token to the signed-in session", async () => {
+    const csrf = await loadCsrf();
+    const sessionToken = "session-secret";
+    const issued = makeRes();
+    csrf.issueCsrf(
+      makeReq({ method: "GET", headers: { cookie: `wingman_session=${sessionToken}` } }),
+      issued,
+      sendJson,
+    );
+    const token = issued.body.token;
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    expect(csrf.csrfTokenMatchesSession(token, sessionToken)).toBe(true);
+    expect(csrf.csrfTokenMatchesSession(token, "another-session")).toBe(false);
+
+    const accepted = makeRes();
+    expect(
+      csrf.enforceCsrf(
+        makeReq({
+          headers: {
+            cookie: `wingman_session=${sessionToken}; wingman_csrf=${token}`,
+            "x-csrf-token": token,
+          },
+        }),
+        accepted,
+        new URL(REQUEST_URL),
+        sendJson,
+      ),
+    ).toBe(true);
+    expect(accepted.statusCode).toBeNull();
+
+    const unbound = csrf.mintCsrfToken();
+    const unboundRes = makeRes();
+    expect(
+      csrf.enforceCsrf(
+        makeReq({
+          headers: {
+            cookie: `wingman_session=${sessionToken}; wingman_csrf=${unbound}`,
+            "x-csrf-token": unbound,
+          },
+        }),
+        unboundRes,
+        new URL(REQUEST_URL),
+        sendJson,
+      ),
+    ).toBe(false);
+    expect(unboundRes.statusCode).toBe(403);
+
+    const otherToken = csrf.mintCsrfToken("another-session");
+    const otherRes = makeRes();
+    expect(
+      csrf.enforceCsrf(
+        makeReq({
+          headers: {
+            cookie: `wingman_session=${sessionToken}; wingman_csrf=${otherToken}`,
+            "x-csrf-token": otherToken,
+          },
+        }),
+        otherRes,
+        new URL(REQUEST_URL),
+        sendJson,
+      ),
+    ).toBe(false);
+    expect(otherRes.statusCode).toBe(403);
+
+    const bearerRes = makeRes();
+    csrf.issueCsrf(
+      makeReq({ method: "GET", headers: { authorization: "Bearer bearer-session" } }),
+      bearerRes,
+      sendJson,
+    );
+    expect(csrf.csrfTokenMatchesSession(bearerRes.body.token, "bearer-session")).toBe(true);
+  });
+
+  it("builds an expired CSRF cookie for logout", async () => {
+    const csrf = await loadCsrf();
+    const cleared = csrf.buildExpiredCsrfCookie();
+    expect(cleared).toMatch(/^wingman_csrf=;/);
+    expect(cleared).toContain("Path=/");
+    expect(cleared).toContain("Max-Age=0");
+    expect(cleared).toContain("SameSite=Lax");
+  });
+
   it("rejects a missing or mismatched token with 403", async () => {
     const csrf = await loadCsrf();
     const missingRes = makeRes();

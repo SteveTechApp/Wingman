@@ -11,6 +11,8 @@ test("mutating API requests need a CSRF token and the installed fetch wrapper su
     return response.status;
   });
   expect(throughAppFetch).toBe(200);
+  const cookiesAfterLogout = await page.evaluate(() => document.cookie);
+  expect(cookiesAfterLogout).not.toContain("wingman_csrf=");
 });
 
 test("fetch wrapper refetches a rotated CSRF token and retries the write once", async ({ page, baseURL }) => {

@@ -338,6 +338,71 @@ describe("wingman-app-store: auth", () => {
     expect(activeOther.ok).toBe(true);
   });
 
+  it("clears the session and CSRF cookies on logout and revokes the session", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const signup = await signUp(store);
+    const token = extractSessionToken(signup);
+    const csrf = extractCookie(signup, "wingman_csrf");
+
+    const res = makeRes();
+    await store.handleWingmanAuthLogoutPost(
+      makeReq(undefined, {
+        headers: { cookie: `wingman_session=${token}; wingman_csrf=${csrf}` },
+      }),
+      res,
+      new URL("http://localhost/api/wingman/auth/logout"),
+      { sendJson },
+    );
+
+    expect(res.statusCode).toBe(200);
+    const raw = res.headers["set-cookie"];
+    const cookies = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    expect(cookies.some((header) => header.startsWith("wingman_session=") && header.includes("Max-Age=0"))).toBe(true);
+    expect(cookies.some((header) => header.startsWith("wingman_csrf=") && header.includes("Max-Age=0"))).toBe(true);
+
+    const auth = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${token}` } }),
+      SESSION_URL,
+    );
+    expect(auth.ok).toBe(false);
+  });
+
+  it("rotates session and CSRF cookies on development sign-in and revokes the presented session", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const first = makeRes();
+    await store.handleWingmanAuthDevSessionPost(
+      makeReq(undefined, { ip: "127.0.0.1" }),
+      first,
+      { sendJson },
+    );
+    expect(first.statusCode).toBe(200);
+    const firstToken = extractSessionToken(first);
+    const firstCsrf = extractCookie(first, "wingman_csrf");
+    expect(firstToken).toBeTruthy();
+    expect(firstCsrf).toMatch(/^[a-f0-9]{64}$/);
+
+    const second = makeRes();
+    await store.handleWingmanAuthDevSessionPost(
+      makeReq(undefined, {
+        ip: "127.0.0.1",
+        headers: { cookie: `wingman_session=${firstToken}; wingman_csrf=${firstCsrf}` },
+      }),
+      second,
+      { sendJson },
+    );
+    expect(second.statusCode).toBe(200);
+    expect(extractSessionToken(second)).toBeTruthy();
+    expect(extractSessionToken(second)).not.toBe(firstToken);
+    expect(extractCookie(second, "wingman_csrf")).toMatch(/^[a-f0-9]{64}$/);
+    expect(extractCookie(second, "wingman_csrf")).not.toBe(firstCsrf);
+
+    const revoked = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${firstToken}` } }),
+      SESSION_URL,
+    );
+    expect(revoked.ok).toBe(false);
+  });
+
   it("sanitizes signed-out runtime telemetry and normalizes the route without writing the workspace store", async () => {
     const store = await import("./wingman-app-store.mjs");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -785,6 +850,7 @@ describe("wingman-app-store: project write safety", () => {
     );
     expect(accepted.statusCode).toBe(200);
     expect(accepted.body.session.workspaceRole).toBe("sales");
+    expect(extractCookie(accepted, "wingman_csrf")).toMatch(/^[a-f0-9]{64}$/);
     const salesToken = extractSessionToken(accepted);
 
     const createdAt = "2026-12-15T12:00:00.000Z";

@@ -30,7 +30,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   `WINGMAN_CSRF_ENFORCE=false`. A successful login or signup revokes the
   session token sent with the request, login also clears that user's other
   sessions, and the response issues a new session cookie plus a fresh
-  `wingman_csrf` cookie.
+  `wingman_csrf` cookie. A signed-in CSRF token is bound to the current session
+  token with an HMAC, so an unbound token or a token minted for another session
+  is rejected. Logout clears both the session and CSRF cookies. Development
+  sign-in and invitation acceptance also revoke the presented session and
+  rotate both cookies.
 - Agent discovery and pipeline routes read the current project from the
   authenticated workspace through the same role filter as the single-project
   endpoint. Customer sessions see customer-visible comments and shares.

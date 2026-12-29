@@ -1567,9 +1567,12 @@ states is one they trust by mistake.
 - Dead routes stay protected by contract tests rather than deleted quietly, and
   the historical Express-style export is retired.
 - The JSON body reader enforces its ceiling, and the CSRF double-submit guard
-  is on by default. Only an explicit `WINGMAN_CSRF_ENFORCE=false` turns it off,
-  so tests that use raw API fetches opt out deliberately while the browser tests
-  and dedicated CSRF tests prove the guard is live.
+  is on by default. A signed-in CSRF token is bound to the current session token,
+  login/signup/dev/invite rotate both cookies and revoke the presented session,
+  and logout clears both cookies. Only an explicit `WINGMAN_CSRF_ENFORCE=false`
+  turns the token guard off, so tests that use raw API fetches opt out
+  deliberately while the browser tests and dedicated CSRF tests prove the guard
+  is live.
 - Auth and competitor look-up rate limits use one limiter: the shared Supabase
   RPC when storage is `supabase-tables`, and in-process buckets for file/local
   mode or a shared-RPC fallback. Shared keys are hashed so the bucket table
