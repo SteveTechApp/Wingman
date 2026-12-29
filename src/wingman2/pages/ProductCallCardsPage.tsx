@@ -31,6 +31,7 @@ import {
   productCallCardClassificationText,
 } from "../lib/productCallCardClassification";
 import { resolveWyrestormSkuAlias } from "../lib/skuAliasResolver";
+import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
 import { getProductCallCommercialOverride } from "../lib/productCallCommercialOverrides";
 import { selectWingmanProducts } from "../lib/productSelectorEngine";
 import { getCompetitorLandscape } from "../lib/competitorLandscape";
@@ -293,6 +294,16 @@ const FALLBACK_PRODUCTS: ProductSeed[] = Object.keys(CURATED).map((sku) => ({
 
 function normaliseSku(value: string): string {
   return resolveWyrestormSkuAlias(value).trim().toUpperCase().replace(/\s+/g, "");
+}
+
+function isRetiredCallCardSeed(seed: ProductSeed): boolean {
+  const lifecycle = resolveProductLifecycle(seed.sku);
+  return (
+    lifecycle.status === "discontinued" ||
+    lifecycle.status === "do-not-spec" ||
+    Boolean(lifecycle.supersededBy) ||
+    lifecycle.adminBlocked
+  );
 }
 
 // Some seed rows carry a superseded SKU (e.g. "APO-VX20-UC") alongside its
@@ -748,14 +759,14 @@ async function loadProductSeeds(): Promise<ProductSeed[]> {
   }
 
   if (intelligenceSeeds.length > 0) {
-    return mergeTechnicalData(intelligenceSeeds, enrichmentSeeds);
+    return mergeTechnicalData(intelligenceSeeds, enrichmentSeeds).filter((seed) => !isRetiredCallCardSeed(seed));
   }
 
   if (enrichmentSeeds.length > 0) {
-    return mergeTechnicalData(enrichmentSeeds, []);
+    return mergeTechnicalData(enrichmentSeeds, []).filter((seed) => !isRetiredCallCardSeed(seed));
   }
 
-  return FALLBACK_PRODUCTS;
+  return FALLBACK_PRODUCTS.filter((seed) => !isRetiredCallCardSeed(seed));
 }
 
 function createCallCardCatalogFilterState(): CatalogFilterState {
