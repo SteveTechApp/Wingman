@@ -141,6 +141,22 @@ function allowedAuthOrigins(req, url) {
 }
 
 /**
+ * Fetch Metadata check for every state-changing API request. Browsers send
+ * Sec-Fetch-Site even when privacy settings strip Origin and Referer, so a
+ * cross-site request is rejected before the CSRF or auth origin checks. A
+ * missing header stays allowed for non-browser clients and older browsers.
+ */
+export function enforceFetchMetadata(req, res, sendJson) {
+  if (headerValue(req, "sec-fetch-site").toLowerCase() !== "cross-site") return true;
+
+  sendJson(res, 403, {
+    ok: false,
+    error: "Cross-site requests are not allowed.",
+  });
+  return false;
+}
+
+/**
  * Origin check for token-exempt login/signup. Browsers send Origin (and
  * Referer) on these POSTs, so a different site cannot sign the rep in as the
  * attacker. Requests with neither header are allowed for first sign-in and
@@ -185,6 +201,7 @@ export function issueCsrf(req, res, sendJson) {
 export function enforceCsrf(req, res, url, sendJson) {
   const method = String(req?.method || "GET").toUpperCase();
   if (!MUTATING_METHODS.has(method)) return true;
+  if (!enforceFetchMetadata(req, res, sendJson)) return false;
   if (url && AUTH_ORIGIN_PATHS.has(url.pathname)) {
     return enforceAuthOrigin(req, res, url, sendJson);
   }

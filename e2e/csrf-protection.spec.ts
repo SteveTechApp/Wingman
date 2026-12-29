@@ -64,6 +64,13 @@ test("login and signup reject cross-origin requests but allow same-origin sign-i
   expect(signup.status()).toBe(403);
   expect((await signup.json()).error).toMatch(/origin/i);
 
+  const crossSite = await request.post("/api/wingman/auth/login", {
+    headers: { "Sec-Fetch-Site": "cross-site" },
+    data: { email: "nobody@example.com", password: "wrong-password" },
+  });
+  expect(crossSite.status()).toBe(403);
+  expect((await crossSite.json()).error).toMatch(/cross-site/i);
+
   await page.goto(`${baseURL}/wingman`, { waitUntil: "networkidle" });
   const sameOriginStatus = await page.evaluate(async () => {
     const response = await fetch("/api/wingman/auth/login", {

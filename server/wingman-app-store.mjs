@@ -12,6 +12,7 @@ import { POSTGREST_MAX_ROWS, readAllSupabaseRows } from "./supabase-pagination.m
 import { canonicalStageForRow, canonicalStatusForRow } from "./project-row-vocabulary.mjs";
 import { ProposalApprovalError, decideProposalApproval } from "./governance/proposal-approval.mjs";
 import { createRateLimiter } from "./rate-limit-store.mjs";
+import { buildCsrfCookie, mintCsrfToken } from "./security/csrf.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2207,6 +2208,13 @@ function sanitizeProjectForRole(project, workspaceRole) {
   };
 }
 
+function revokeSessionFromRequest(db, req) {
+  const token = getTokenFromRequest(req);
+  if (!token) return;
+  const tokenHash = hashToken(token);
+  db.sessions = asArray(db.sessions).filter((session) => session.tokenHash !== tokenHash);
+}
+
 async function createSession(db, user, workspace) {
   const token = crypto.randomBytes(32).toString("hex");
   db.sessions = [
@@ -2297,6 +2305,13 @@ function setWingmanSessionCookie(res, token) {
   res.setHeader("Set-Cookie", buildWingmanSessionCookie(token));
 }
 
+function setRotatedAuthCookies(res, token) {
+  res.setHeader("Set-Cookie", [
+    buildWingmanSessionCookie(token),
+    buildCsrfCookie(mintCsrfToken()),
+  ]);
+}
+
 function clearWingmanSessionCookie(res) {
   res.setHeader("Set-Cookie", buildExpiredWingmanSessionCookie());
 }
@@ -2381,6 +2396,7 @@ export async function handleWingmanAuthSignupPost(req, res, { sendJson, parseJso
   db.users.push(user);
   db.workspaces.push(workspace);
   ensureWorkspaceState(db, workspaceId);
+  revokeSessionFromRequest(db, req);
   const sessionToken = await createSession(db, user, workspace);
 
   appendAuditEvent(db, makeProjectAuditEvent({
@@ -2392,7 +2408,7 @@ export async function handleWingmanAuthSignupPost(req, res, { sendJson, parseJso
   }));
 
   await writeDb(db);
-  setWingmanSessionCookie(res, sessionToken);
+  setRotatedAuthCookies(res, sessionToken);
   sendJson(res, 200, makeSessionPayload(user, workspace));
   });
 }
@@ -2447,6 +2463,7 @@ export async function handleWingmanAuthLoginPost(req, res, { sendJson, parseJson
   }
 
   user.lastLoginAt = nowIso();
+  revokeSessionFromRequest(db, req);
   const sessionToken = await createSession(db, user, workspace);
   appendAuditEvent(db, makeProjectAuditEvent({
     scope: "auth",
@@ -2457,7 +2474,7 @@ export async function handleWingmanAuthLoginPost(req, res, { sendJson, parseJson
   }));
 
   await writeDb(db);
-  setWingmanSessionCookie(res, sessionToken);
+  setRotatedAuthCookies(res, sessionToken);
   sendJson(res, 200, makeSessionPayload(user, workspace));
   });
 }

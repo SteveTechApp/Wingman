@@ -65,10 +65,18 @@ function makeReq(body, { ip = "127.0.0.1", headers = {} } = {}) {
   };
 }
 
+function extractCookie(res, name) {
+  const raw = res.headers["set-cookie"];
+  const headers = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  for (const header of headers) {
+    if (!header.startsWith(`${name}=`)) continue;
+    return decodeURIComponent(header.split(";")[0].slice(name.length + 1));
+  }
+  return "";
+}
+
 function extractSessionToken(res) {
-  const setCookie = res.headers["set-cookie"] || "";
-  const match = /wingman_session=([^;]+)/.exec(setCookie);
-  return match ? decodeURIComponent(match[1]) : "";
+  return extractCookie(res, "wingman_session");
 }
 
 const SESSION_URL = new URL("http://localhost/api/wingman/workspace");
@@ -252,6 +260,82 @@ describe("wingman-app-store: auth", () => {
       SESSION_URL,
     );
     expect(auth.ok).toBe(true);
+  });
+
+  it("revokes the presented session and rotates the CSRF cookie on login and signup", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const signup = await signUp(store);
+    const signupToken = extractSessionToken(signup);
+    const signupCsrf = extractCookie(signup, "wingman_csrf");
+    expect(signupToken).toBeTruthy();
+    expect(signupCsrf).toMatch(/^[a-f0-9]{64}$/);
+
+    const login = makeRes();
+    await store.handleWingmanAuthLoginPost(
+      makeReq(
+        { email: "ada@example.com", password: "correct horse battery staple" },
+        {
+          ip: "10.0.0.4",
+          headers: { cookie: `wingman_session=${signupToken}; wingman_csrf=${signupCsrf}` },
+        },
+      ),
+      login,
+      { sendJson, parseJsonBody },
+    );
+    expect(login.statusCode).toBe(200);
+    const loginToken = extractSessionToken(login);
+    const loginCsrf = extractCookie(login, "wingman_csrf");
+    expect(loginToken).toBeTruthy();
+    expect(loginToken).not.toBe(signupToken);
+    expect(loginCsrf).toMatch(/^[a-f0-9]{64}$/);
+    expect(loginCsrf).not.toBe(signupCsrf);
+
+    const revokedSignup = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${signupToken}` } }),
+      SESSION_URL,
+    );
+    expect(revokedSignup.ok).toBe(false);
+    const activeLogin = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${loginToken}` } }),
+      SESSION_URL,
+    );
+    expect(activeLogin.ok).toBe(true);
+
+    const otherSignup = makeRes();
+    await store.handleWingmanAuthSignupPost(
+      makeReq(
+        {
+          name: "Ben",
+          company: "Beta AV",
+          email: "ben@example.com",
+          password: "correct horse battery staple",
+        },
+        {
+          ip: "10.0.0.5",
+          headers: { cookie: `wingman_session=${loginToken}; wingman_csrf=${loginCsrf}` },
+        },
+      ),
+      otherSignup,
+      { sendJson, parseJsonBody },
+    );
+    expect(otherSignup.statusCode).toBe(200);
+    const otherToken = extractSessionToken(otherSignup);
+    const otherCsrf = extractCookie(otherSignup, "wingman_csrf");
+    expect(otherToken).toBeTruthy();
+    expect(otherToken).not.toBe(loginToken);
+    expect(otherCsrf).toMatch(/^[a-f0-9]{64}$/);
+    expect(otherCsrf).not.toBe(loginCsrf);
+
+    const revokedLogin = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${loginToken}` } }),
+      SESSION_URL,
+    );
+    expect(revokedLogin.ok).toBe(false);
+    const activeOther = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${otherToken}` } }),
+      SESSION_URL,
+    );
+    expect(activeOther.ok).toBe(true);
   });
 
   it("sanitizes signed-out runtime telemetry and normalizes the route without writing the workspace store", async () => {

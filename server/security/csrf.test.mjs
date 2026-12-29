@@ -130,6 +130,74 @@ describe("CSRF protection", () => {
     }
   });
 
+  it("rejects cross-site state-changing requests even without Origin or a token", async () => {
+    const csrf = await loadCsrf();
+    for (const pathname of [
+      "/api/wingman/auth/login",
+      "/api/wingman/auth/signup",
+      "/api/wingman/auth/logout",
+      "/api/wingman/projects/project-1",
+    ]) {
+      const reqUrl = new URL(`http://localhost${pathname}`);
+      const res = makeRes();
+      expect(
+        csrf.enforceCsrf(
+          makeReq({ method: "POST", headers: { host: "localhost", "sec-fetch-site": "cross-site" } }),
+          res,
+          reqUrl,
+          sendJson,
+        ),
+        pathname,
+      ).toBe(false);
+      expect(res.statusCode).toBe(403);
+      expect(res.body.error).toMatch(/cross-site/i);
+    }
+
+    const tokenBytes = "a".repeat(64);
+    const withToken = makeReq({
+      method: "POST",
+      headers: {
+        host: "localhost",
+        cookie: `wingman_csrf=${tokenBytes}`,
+        "x-csrf-token": tokenBytes,
+        "sec-fetch-site": "cross-site",
+      },
+    });
+    const disabled = await loadCsrf({ WINGMAN_CSRF_ENFORCE: "false" });
+    const disabledRes = makeRes();
+    expect(
+      disabled.enforceCsrf(withToken, disabledRes, new URL("http://localhost/api/wingman/projects/project-1"), sendJson),
+    ).toBe(false);
+    expect(disabledRes.statusCode).toBe(403);
+  });
+
+  it("allows same-origin, same-site, none and missing Fetch Metadata values", async () => {
+    const csrf = await loadCsrf();
+    const tokenBytes = "a".repeat(64);
+    for (const pathname of [
+      "/api/wingman/auth/login",
+      "/api/wingman/auth/signup",
+      "/api/wingman/auth/logout",
+      "/api/wingman/projects/project-1",
+    ]) {
+      const reqUrl = new URL(`http://localhost${pathname}`);
+      for (const fetchSite of ["same-origin", "same-site", "none", ""]) {
+        const headers = {
+          host: "localhost",
+          cookie: `wingman_csrf=${tokenBytes}`,
+          "x-csrf-token": tokenBytes,
+          ...(fetchSite ? { "sec-fetch-site": fetchSite } : {}),
+        };
+        const res = makeRes();
+        expect(
+          csrf.enforceCsrf(makeReq({ method: "POST", headers }), res, reqUrl, sendJson),
+          `${pathname} ${fetchSite || "missing"}`,
+        ).toBe(true);
+        expect(res.statusCode).toBeNull();
+      }
+    }
+  });
+
   it("allows login and signup from the same, configured, or forwarded origin", async () => {
     const csrf = await loadCsrf({ WINGMAN_CORS_ALLOW_ORIGIN: "https://app.example.com" });
     for (const pathname of ["/api/wingman/auth/login", "/api/wingman/auth/signup"]) {

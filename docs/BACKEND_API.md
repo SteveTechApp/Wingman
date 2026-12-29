@@ -23,7 +23,11 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   `/api/csrf`, login and signup stay exempt from the token. Login and signup
   still reject a browser request whose `Origin` or `Referer` is not the request
   origin or `WINGMAN_CORS_ALLOW_ORIGIN`; requests with neither header stay
-  allowed for first sign-in and non-browser clients.
+  allowed for first sign-in and non-browser clients. Every state-changing API
+  request also rejects `Sec-Fetch-Site: cross-site`, even when `Origin` is
+  missing; missing or same-origin/same-site/none values stay allowed. A
+  successful login or signup revokes the session token sent with the request
+  and issues a new session cookie plus a fresh `wingman_csrf` cookie.
 - Agent discovery and pipeline routes read the current project from the
   authenticated workspace through the same role filter as the single-project
   endpoint. Customer sessions see customer-visible comments and shares.
