@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T14:50:27.087Z",
+  "updatedAt": "2026-12-29T15:35:12.745Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -769,7 +769,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -792,6 +792,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRX, NHD-600-TRXF; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2422a-decoder",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a PoE+ JPEG2000 4K60 4:4:4 HDR decoder with KVM/USB, AES67 audio and 1GbE/SFP. NHD-500-RX has 802.3af PoE, USB 2.0 and no AES67 or KVM evidence; NHD-500-RX-V2 has PoE+, KVM/HID, Dante/AES67 and SFP plus dual LAN. Review NHD-500-RX-V2 as the closer match."
         }
       ],
       "engineSnapshot": {
@@ -808,12 +816,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX",
-        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "amx-NMX-ENC-N2312-NHD-500-DNT-TX",
@@ -910,14 +913,15 @@
       },
       "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T15:35:12.745Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "The HDMI output is a passive pass-through. The quoted 8 ms is encoder latency, with decoder latency additional."
+        "The HDMI output is a passive pass-through. The quoted 8 ms is encoder latency, with decoder latency additional.",
+        "AMX provides an analog VGA/component input and AES67 network audio; NHD-510-TX provides HDMI and USB-C inputs and requires a Dante AV-A licence for networked audio. Confirm source-interface, audio and licensing requirements before quoting."
       ],
       "evidence": [
         {
@@ -933,6 +937,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2412a",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:35:12.745Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official AMX datasheet checked live 2026-12-29: NMX-ENC-N2412A is a JPEG 2000 4K60 4:4:4 HDR10 encoder with HDMI and VGA/component inputs, PoE+ 802.3at, 1GbE RJ45 and 1G SFP network ports, USB KVM control (one USB-B and two USB-A), embedded/analog/AES67 audio, RS-232 and IR, and 8 ms encoder latency. The HDMI output is a passive pass-through. Approved closest-technical-match to NHD-510-TX with checks retained for the analog input, AES67/Dante AV-A licensing and passive HDMI output."
         }
       ],
       "engineSnapshot": {
@@ -949,7 +961,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.693Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z"
+      "updatedAt": "2026-12-29T15:35:12.745Z"
     },
     {
       "id": "amx-NX-1200-no-suitable-match",
@@ -1705,14 +1717,15 @@
       },
       "wyrestormSku": "MX-0808-KIT-V2",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T15:35:12.745Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "HDBaseT receiver is sold separately; CEC display-control compatibility should be evaluated."
+        "MX-0808-KIT-V2 is an 8x8 HDBaseT Class B matrix kit with eight bundled receivers; it supports 4K60 4:2:0 and 4K30 4:4:4, not the source's 4K60 4:4:4/HDR, and does not document S/PDIF, CEC or IR. Confirm zone count, video format, audio de-embed, receiver bundling and display-control requirements before quoting.",
+        "AT-HDR-SW-52ED requires a separately sold AT-HDR-EX-100CEA-RX HDBaseT receiver; confirm receiver, CEC and IR requirements."
       ],
       "evidence": [
         {
@@ -1728,6 +1741,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T08:38:23.717Z",
           "note": "Engine snapshot: closest-technical-match -> MX-0808-KIT-V2 (75% on 8 verified fields, 2 gaps); top shortlist MX-0808-KIT-V2, MXV-0808-H2A-70-V3, MXV-0808-H2A-KIT; verification unverified."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-hdr-sw-52ed/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:35:12.745Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Atlona product page checked live 2026-12-29: AT-HDR-SW-52ED is a 5x2 HDMI/HDBaseT matrix with five HDMI inputs, one local HDMI output and one HDBaseT output (AT-HDR-EX-100CEA-RX receiver sold separately), 4K60 4:4:4 HDR10/HLG/Dolby Vision, 18Gbps/600MHz, 100m HDBaseT, S/PDIF and balanced analog audio de-embed, Ethernet/RS-232/IR/CEC control and 802.3af PoH to the receiver. Approved closest-technical-match to MX-0808-KIT-V2 with the zone-count, video-format, audio-output, receiver and control gaps retained."
         }
       ],
       "engineSnapshot": {
@@ -1744,7 +1765,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.694Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T15:35:12.745Z"
     },
     {
       "id": "atlona-AT-JUNO-451-SW-0401-H2",
@@ -1994,14 +2015,14 @@
       },
       "wyrestormSku": "EX-100-KVM",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:09:02.858Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T15:35:12.745Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting.",
+        "Confirm USB device port count, 120Mbps USB bandwidth, reach, chroma, control and power requirements. EX-100-KVM has four USB device ports on the RX and no documented IR pass-through; EX-100-KVM-H2 adds IR, HDMI loop-out and USB 2.0 up to 255Mbps.",
         "Discontinued. Atlona specifies AT-OME-EX-TX and AT-OME-EX-RX as the replacement pair."
       ],
       "evidence": [
@@ -2026,6 +2047,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-27T06:38:18.314Z",
           "note": "Engine snapshot: closest-technical-match -> EX-100-KVM (100% on 7 verified fields, 0 gaps); top shortlist EX-100-KVM, EX-100-KVM-8K, EX-100-KVM-H2; verification unverified."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-ome-ex-kit/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T15:35:12.745Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Atlona product page checked live 2026-12-29: AT-OME-EX-KIT is marked Discontinued and is an HDBaseT extender kit with HDMI input/output, 4K60 4:2:0 to 100m over CAT6/6a/7, HDCP 2.2, USB 2.0 extension up to 120Mbps, one USB-B host and two USB-A device ports at each endpoint, Ethernet and RS-232/IR pass-through, and 802.3af PoH from receiver to transmitter. Approved closest-technical-match to EX-100-KVM with the replacement, USB, IR and control checks retained."
         }
       ],
       "engineSnapshot": {
@@ -2042,7 +2071,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T15:35:12.745Z"
     },
     {
       "id": "atlona-AT-OME-MS42-MX-0403-H3-MST",
@@ -3772,12 +3801,13 @@
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-29T15:12:47.369Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "AVPro Edge confirms a configurable 10GbE SDVoE transmitter or receiver. Check the exact copper run or optical module for reach."
+        "AVPro Edge confirms a configurable 10GbE SDVoE transmitter or receiver. Check the exact copper run or optical module for reach.",
+        "NHD-600-TRXF is fibre-only and needs 12 V power; it has no 10G copper port or PoE 802.3af. Use NHD-600-TRX with 12 V power for a 10G copper link."
       ],
       "evidence": [
         {
@@ -3793,6 +3823,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-600-TRXF (100% on 9 verified fields, 0 gaps); top shortlist NHD-600-TRXF, NHD-600-TRX, NHD-610-RX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.avproglobal.com/products/ac-mxnet-10g-tcvr",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: source is a field-selectable 10GbE SDVoE transceiver with 4K60 4:4:4, USB KVM, PoE 802.3af and SFP+ fibre or Cat6A copper. NHD-600-TRXF matches the transceiver role, 10G SDVoE, 4K60 4:4:4, fibre SFP+ and USB 2.0; it is fibre-only, needs 12 V power and has no 10G copper port or PoE 802.3af, so use NHD-600-TRX for 10G copper."
         }
       ],
       "engineSnapshot": {
@@ -3809,12 +3847,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-TRXF",
-        "reason": "Source CSV still names NHD-600-TRXF as the closest WyreStorm match. NHD-600-TRXF remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "avpro-edge-MXNet-1G-D-NHD-500-RX",
@@ -6027,12 +6060,13 @@
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-29T15:12:47.369Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "Requires MCX Gen2 ecosystem and control."
+        "Requires MCX Gen2 ecosystem and control.",
+        "NHD-600-TRX has a 10GbE copper port only; specify NHD-600-TRXF when the source requires 10G fibre."
       ],
       "evidence": [
         {
@@ -6048,6 +6082,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (100% on 8 verified fields, 0 gaps); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-RX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/mcxg2td11",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: source is a selectable encoder/decoder SDVoE transceiver with 10GbE copper and SFP+ fibre, 4K60 4:4:4 and USB host/peripheral support. NHD-600-TRX matches the selectable transceiver role, 10GbE copper, SDVoE, 4K60 4:4:4 and USB HID; it has no 10G fibre port, so use NHD-600-TRXF when the link is fibre."
         }
       ],
       "engineSnapshot": {
@@ -6064,12 +6106,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-TRX",
-        "reason": "Source CSV still names NHD-600-TRX as the closest WyreStorm match. NHD-600-TRX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "blustream-ACM210-no-suitable-match",
@@ -7082,7 +7119,7 @@
       },
       "wyrestormSku": "NHD-600-TRX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -7105,6 +7142,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (100% on 7 verified fields, 0 gaps); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-RX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.blustream-us.com/sdvoe-4k-video-over-ip-hardware-ip510uhd-tz",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source simultaneously encodes one source and decodes another SDVoE stream over 10GbE, with PoE+ and copper/fibre network options. NHD-600-TRX is an encoder or decoder, not simultaneous; NHD-600-TRXF supports simultaneous bidirectional fibre but has no PoE+ or 10G copper. Review the target and its mode limitation."
         }
       ],
       "engineSnapshot": {
@@ -7121,12 +7166,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-TRX",
-        "reason": "Source CSV still names NHD-600-TRX as the closest WyreStorm match. NHD-600-TRX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "blustream-MX44VW-MX-0804-EDC",
@@ -8157,8 +8197,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Overview/Features-351.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T14:50:27.087Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
+          "checkedAt": "2026-12-29T15:18:52.662Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8166,8 +8206,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-DNT-TX",
-          "NHD-500-IW-TX-V2"
+          "NHD-600-TRXF",
+          "NHD-610-RX"
         ],
         "rating": 83,
         "comparableFields": 6,
@@ -8175,7 +8215,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z"
+      "updatedAt": "2026-12-29T15:18:52.662Z"
     },
     {
       "id": "crestron-DM-NVX-360-NHD-500-RX",
@@ -8292,8 +8332,8 @@
         {
           "sourceUrl": "https://www.crestron.com/Products/Catalog/AV-Over-IP/DM-NVX-AV-Over-IP/Video-Endpoint/DM-NVX-363",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T14:50:27.087Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-DNT-TX, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-29T15:18:52.662Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8301,8 +8341,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-DNT-TX",
-          "NHD-500-E-RX"
+          "NHD-500-E-RX",
+          "NHD-600-TRX"
         ],
         "rating": 83,
         "comparableFields": 6,
@@ -8310,7 +8350,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z"
+      "updatedAt": "2026-12-29T15:18:52.662Z"
     },
     {
       "id": "crestron-DM-NVX-384-NHD-600-TRX",
@@ -9617,7 +9657,7 @@
       },
       "wyrestormSku": "NHD-500-DNT-TX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -9640,6 +9680,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-510-TX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://cypeurope.com/product/ip-7000c-tx-av-over-ip-usb-c-hdmi-transmitter-4k-hdcp2-2-poe/",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE 4K30 transmitter with HDMI and USB-C inputs, USB extension, image rotation and PoE. NHD-500-DNT-TX has one HDMI input and adds Dante/AES67; NHD-510-TX has HDMI and USB-C inputs. Review the target against both encoders."
         }
       ],
       "engineSnapshot": {
@@ -9656,12 +9704,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-DNT-TX",
-        "reason": "Source CSV still names NHD-500-DNT-TX as the closest WyreStorm match. NHD-500-DNT-TX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "cyp-IP-7000RX-NHD-500-RX",
@@ -9690,7 +9733,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -9713,6 +9756,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 8 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-150-RX, NHD-600-TRX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://cypeurope.com/product/ip-7000rx-hdmi-or-vga-over-ip-receiver-with-usb-support-4k-hdcp2-2-poe/",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE decoder with HDMI and VGA outputs, USB extension, PoE, output scaling and video wall support. NHD-500-RX has HDMI output and video wall support but no documented scaling; NHD-500-RX-V2 has scaling, video wall support, PoE+ and USB KVM. Review NHD-500-RX-V2 as the closer match, noting the VGA output gap remains."
         }
       ],
       "engineSnapshot": {
@@ -9729,12 +9780,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX",
-        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "cyp-IP-CS7-NHD-CTL-PRO-V2",
@@ -14876,7 +14922,7 @@
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-29T15:12:47.369Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -14897,6 +14943,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.justaddpower.com/products/mc-rx1/",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: source is a 4K60 4:4:4 1GbE decoder with HDR10+/Dolby Vision, ARC, PoE and video wall support. NHD-500-RX matches the decoder role, 1GbE/SFP, 4K60 4:4:4 HDR/Dolby Vision, ARC, PoE and video wall support; the source lists no USB requirement."
         }
       ],
       "engineSnapshot": {
@@ -14913,12 +14967,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX",
-        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "just-add-power-MC-RX2-NHD-500-RX",
@@ -14947,7 +14996,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -14970,6 +15019,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://support.justaddpower.com/kb/article/498-spec-sheet-mc-rx2-4k60-decoder-w-sfp-usb-arc/",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a 4K60 4:4:4 1GbE decoder with USB 2.0 KVM, SFP, ARC, PoE, scaling and video wall support. NHD-500-RX lacks documented scaling and KVM evidence; NHD-500-RX-V2 has scaling, KVM/HID, PoE+ and Dante/AES67. Review NHD-500-RX-V2 as the closer match."
         }
       ],
       "engineSnapshot": {
@@ -14986,12 +15043,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX",
-        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "just-add-power-MC-TX1-NHD-500-DNT-TX",
@@ -15022,7 +15074,7 @@
       "decisionType": "closest-technical-match",
       "reviewStatus": "approved",
       "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewedAt": "2026-12-29T15:12:47.369Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -15043,6 +15095,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-510-TX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://support.justaddpower.com/kb/article/605-maxcolor-series-encoder-comparison/",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: source is a single-HDMI 4K60 4:4:4 1GbE encoder with HDR10+/Dolby Vision, ARC and PoE. NHD-500-DNT-TX matches the encoder role, single HDMI input, 4K60 4:4:4 HDR/Dolby Vision, ARC/audio de-embed and PoE; the source lists no Dante or SFP requirement."
         }
       ],
       "engineSnapshot": {
@@ -15059,12 +15119,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-DNT-TX",
-        "reason": "Source CSV still names NHD-500-DNT-TX as the closest WyreStorm match. NHD-500-DNT-TX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "just-add-power-MC-TX2-NHD-510-TX",
@@ -15229,7 +15284,7 @@
       },
       "wyrestormSku": "NHD-500-DNT-TX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -15252,6 +15307,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-510-TX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.justaddpower.com/products/mc-txwp1/",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a two-gang in-wall HDMI wallplate encoder for 4K60 systems with PoE, HDR10+/Dolby Vision and ARC. NHD-500-DNT-TX is a box encoder with Dante/AES67 and SFP; NHD-500-IW-TX-V2 is an in-wall HDMI/USB-C encoder. Review NHD-500-IW-TX-V2 as the closer form-factor match."
         }
       ],
       "engineSnapshot": {
@@ -15268,12 +15331,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-DNT-TX",
-        "reason": "Source CSV still names NHD-500-DNT-TX as the closest WyreStorm match. NHD-500-DNT-TX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "just-add-power-UL-508POE-NHD-500-RX",
@@ -17249,29 +17307,29 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/Quick-Start-Guide/UBEX_F-series_Endpoint_QSG.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T14:50:27.087Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-E-TX (80% on 5 verified fields, 1 gap); top shortlist NHD-600-E-TX, NHD-600-TRX, NHD-610-RX; verification unverified."
+          "checkedAt": "2026-12-29T15:18:52.662Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (71% on 7 verified fields, 2 gaps); top shortlist NHD-600-TRX, NHD-610-RX, NHD-610-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-E-TX",
+        "wyrestormSku": "NHD-600-TRX",
         "topSkus": [
-          "NHD-600-E-TX",
           "NHD-600-TRX",
-          "NHD-610-RX"
+          "NHD-610-RX",
+          "NHD-610-TX"
         ],
-        "rating": 80,
-        "comparableFields": 5,
-        "gapFields": 1,
+        "rating": 71,
+        "comparableFields": 7,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "updatedAt": "2026-12-29T15:19:44.803Z",
       "reviewedOverride": {
         "decisionType": "closest-technical-match",
         "wyrestormSku": "NHD-610-RX",
-        "reason": "UBEX-PRO20-HDMI-F100 is a 2x2 10G optical transceiver. NHD-610-RX is the NetworkHD 610 SDVoE endpoint with one switchable HDMI input, one HDMI output and USB/audio; NHD-600-E-TX is encoder-only with no HDMI output, so its higher score from an unverified output field does not make it the closer transceiver match. Keep NHD-610-RX and confirm the remaining I/O gap."
+        "reason": "UBEX-PRO20-HDMI-F100 is a 2x2 10G optical transceiver. NHD-610-RX is the reviewed NetworkHD 610 SDVoE endpoint with one switchable HDMI input, one HDMI output and USB/audio. The unverified output field on encoder-only NHD-600-E-TX no longer outranks NHD-610-RX's known one-output gap; keep NHD-610-RX and confirm the remaining I/O gap."
       }
     },
     {
@@ -17321,29 +17379,29 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T14:50:27.087Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-E-TX (80% on 5 verified fields, 1 gap); top shortlist NHD-600-E-TX, NHD-600-TRX, NHD-610-RX; verification unverified."
+          "checkedAt": "2026-12-29T15:18:52.662Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (71% on 7 verified fields, 2 gaps); top shortlist NHD-600-TRX, NHD-610-RX, NHD-610-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-600-E-TX",
+        "wyrestormSku": "NHD-600-TRX",
         "topSkus": [
-          "NHD-600-E-TX",
           "NHD-600-TRX",
-          "NHD-610-RX"
+          "NHD-610-RX",
+          "NHD-610-TX"
         ],
-        "rating": 80,
-        "comparableFields": 5,
-        "gapFields": 1,
+        "rating": 71,
+        "comparableFields": 7,
+        "gapFields": 2,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "updatedAt": "2026-12-29T15:19:44.804Z",
       "reviewedOverride": {
         "decisionType": "closest-technical-match",
         "wyrestormSku": "NHD-610-RX",
-        "reason": "UBEX-PRO20-HDMI-F110 is a 2x2 10G/20G optical transceiver with multiview. NHD-610-RX is the NetworkHD 610 SDVoE endpoint with one switchable HDMI input, one HDMI output and USB/audio; NHD-600-E-TX is encoder-only with no HDMI output, so its higher score from an unverified output field does not make it the closer transceiver match. Keep NHD-610-RX and confirm the remaining I/O and multiview gaps."
+        "reason": "UBEX-PRO20-HDMI-F110 is a 2x2 10G/20G optical transceiver with multiview. NHD-610-RX is the reviewed NetworkHD 610 SDVoE endpoint with one switchable HDMI input, one HDMI output, multiview and USB/audio. The unverified output field on encoder-only NHD-600-E-TX no longer outranks NHD-610-RX's known one-output gap; keep NHD-610-RX and confirm the remaining I/O and multiview gaps."
       }
     },
     {
@@ -20695,7 +20753,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -20718,6 +20776,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://visionary-av.com/wp-content/uploads/2024/10/VISIONARY-ED5200-SpecSheet-241016.pdf",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE JPEG2000 4K60 4:4:4 decoder with Dante/AES67, PoE+, USB-over-IP, AES-256 and video wall support. NHD-500-RX lacks Dante/AES67, PoE+ and KVM evidence; NHD-500-RX-V2 has Dante/AES67, PoE+, KVM/HID and video wall support. Review NHD-500-RX-V2 as the closer match."
         }
       ],
       "engineSnapshot": {
@@ -20734,12 +20800,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX",
-        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "visionary-E5200-NHD-600-TRX",
@@ -20904,7 +20965,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -20927,6 +20988,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRX, NHD-600-TRXF; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE 4K60 4:4:4 decoder with dual LAN ports, AES67 audio, PoE, USB and video wall support; it is not Dante-enabled. NHD-500-RX lacks AES67 and dual LAN; NHD-500-RX-V2 has AES67/Dante, dual LAN, PoE+ and video wall support. Review NHD-500-RX-V2 as the closer match."
         }
       ],
       "engineSnapshot": {
@@ -20943,12 +21012,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX",
-        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "zeevee-ZUHD60-2EMP-NHD-600-TRX",
@@ -21451,7 +21515,7 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -21474,6 +21538,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRX, NHD-600-TRXF; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2023/01/ZeeVee_datasheet_ZyPerUHD60.pdf",
+          "sourceType": "review",
+          "checkedAt": "2026-12-29T15:12:47.369Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Wingman evidence review",
+          "note": "Review 2026-12-29: returned to pending review. Source is a 1GbE 4K60 4:4:4 decoder with dual LAN ports, AES67 audio, PoE, USB and analog audio output. NHD-500-RX lacks AES67 and dual LAN; NHD-500-RX-V2 has AES67/Dante, dual LAN, PoE+ and USB. Review NHD-500-RX-V2 as the closer match."
         }
       ],
       "engineSnapshot": {
@@ -21490,12 +21562,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z",
-      "reviewedOverride": {
-        "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX",
-        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
-      }
+      "updatedAt": "2026-12-29T15:12:47.369Z"
     },
     {
       "id": "zeevee-ZyPerUHD60 Encoder-NHD-500-DNT-TX",
