@@ -77,7 +77,7 @@ function pendingSection(pending, rows) {
   return lines.join("\n");
 }
 
-function buildDocument(doc, decisions) {
+export function buildDocument(doc, decisions) {
   const start = doc.indexOf(START_HEADING);
   const end = doc.indexOf(END_HEADING);
   if (start < 0 || end < start) {
