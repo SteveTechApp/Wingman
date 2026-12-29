@@ -12,12 +12,16 @@ import canonicalStore from "../../data/wingman-canonical-product-store.json";
 // silently regresses and the gap stays visible and managed.
 // The erroneous MXV MK2 listing counted once in both baselines. Its removal
 // leaves every active lead covered, enforced independently below.
-const MIN_TOTAL_STORIES = 172;
+// 2026-12-29 lifecycle correction: stale story leads were removed for
+// EX-100-H2-EARC, EX-35-G2, EX-35-H2-ARC, HALO 60, NHD-300-TX and
+// SW-220-TX-W (166 stories). Five active SKUs moved to discontinued, so the
+// live-catalogue coverage baseline is 153 (every active lead still covered).
+const MIN_TOTAL_STORIES = 166;
 // Every active lead catalogue SKU has a governed story (catalogue-grounded copy was
 // authored for the active range, alias-deduped; cables, dependency-only exclusions,
 // discontinued and do-not-spec SKUs are deliberately excluded per
 // productStoriesLifecycle and data/product-story-coverage-policy.json).
-const MIN_CATALOG_SKUS_COVERED = 157;
+const MIN_CATALOG_SKUS_COVERED = 153;
 
 const repoRoot = process.cwd();
 const auditPath = path.join(repoRoot, "tools", "audit-product-story-coverage.mjs");
@@ -355,9 +359,9 @@ describe("product story backlog hygiene", () => {
         expect(readActiveBacklog(firstDocument)).not.toContain(sku);
       }
 
-      expect(firstDocument).toContain("Governed stories: **172** (reviewed **43**, catalogue-grounded **129**)");
-      expect(firstDocument).toContain("Active catalogue SKUs (alias-deduped): **156**");
-      expect(firstDocument).toContain("Active covered: **156 (100%)** · Active uncovered: **0**");
+      expect(firstDocument).toContain("Governed stories: **166** (reviewed **41**, catalogue-grounded **125**)");
+      expect(firstDocument).toContain("Active catalogue SKUs (alias-deduped): **151**");
+      expect(firstDocument).toContain("Active covered: **151 (100%)** · Active uncovered: **0**");
       expect(firstDocument).toContain("cable **36**, dependency-only **14**, discontinued **0**, do-not-spec **1**");
       expect(firstDocument).toContain("NHD-124-RACK-1U — rack:");
     } finally {

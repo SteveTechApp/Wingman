@@ -147,7 +147,7 @@
     "HALO-60": {
       "technologyType": "Unified Comms",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "HALO-80": {
       "technologyType": "Unified Comms",
@@ -317,7 +317,7 @@
     "SW-220-TX-W": {
       "technologyType": "Presentation / Room Core",
       "productRole": "primary-hardware",
-      "catalogVisibility": "default"
+      "catalogVisibility": "hidden"
     },
     "SW-540-TX-W": {
       "technologyType": "Presentation / Room Core",

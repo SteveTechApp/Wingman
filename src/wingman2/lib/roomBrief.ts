@@ -825,7 +825,7 @@ export function resolveRoomBrief(
           "public-platform": "a public streaming platform",
           "private-network": "a private network audience",
           both: "public and private audiences",
-        } as Record<string, string>)[answers["stream-destination"] ?? ""] ?? "a destination to be confirmed"}; NHD-300-TX is an available WyreStorm option`,
+        } as Record<string, string>)[answers["stream-destination"] ?? ""] ?? "a destination to be confirmed"}; confirm an available encoder for the feed`,
         because: "the customer needs people outside the room to watch the session as it happens, and the source and destination decide what the encoder must receive and where it must send the stream.",
         askedBy: askedBy(answers, "far-end", "stream-source", "stream-destination"),
       }] : []),
@@ -835,7 +835,7 @@ export function resolveRoomBrief(
       ...(answers["far-end"] === "stream-out" ? [
         ...(answers["stream-source"] === "not-confirmed" || !answers["stream-source"] ? ["Confirm whether the stream needs camera only, presentation, or a mixed programme feed."] : []),
         ...(answers["stream-destination"] === "not-confirmed" || !answers["stream-destination"] ? ["Identify the public platform, private network audience or both, and confirm the receiving service."] : []),
-        "Confirm the encoder's HDMI source and audio mix, 1080p60 format and HDCP requirements, plus a wired network and sufficient upload capacity.",
+        "Confirm the encoder's HDMI source and audio mix, supported format and HDCP requirements, plus a wired network and sufficient upload capacity.",
       ] : []),
     ],
     assumptions: bandMissing

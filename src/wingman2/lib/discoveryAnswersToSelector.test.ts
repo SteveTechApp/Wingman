@@ -353,11 +353,11 @@ describe("Discovery answers reach the product selector", () => {
         fixedRoomDevices: ["Display"],
         visitorByodDevices: ["Guest laptops"],
       },
-      (decision) => decision.sku === "SW-220-TX-W" ? { ...decision, score: 1000 }
+      (decision) => decision.sku === "SW-640L-TX-W" ? { ...decision, score: 1000 }
         : decision.sku === "APO-DG2" ? { ...withInputCount(decision, 2), score: 999 }
           : decision,
       "presentation-core",
     );
-    expect(presentation.slice(0, 2)).toEqual(["SW-220-TX-W", "APO-DG2"]);
+    expect(presentation.slice(0, 2)).toEqual(["SW-640L-TX-W", "APO-DG2"]);
   });
 });

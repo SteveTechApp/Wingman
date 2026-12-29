@@ -241,15 +241,6 @@ describe("solution registry governance", () => {
           && /wireless/.test(profileText(profile)),
       },
       {
-        combinationId: "sw-220-wireless-presentation",
-        sku: "SW-220-TX-W",
-        label: "1 HDMI input, 1 USB-C input, 1 display output and wireless",
-        check: (profile) => portCount(profile, /^hdmi/i, "input") === 1
-          && portCount(profile, /^usb-?c/i, "input") === 1
-          && portCount(profile, /^hdmi/i, "output") === 1
-          && /wireless/.test(profileText(profile)),
-      },
-      {
         combinationId: "mx-0402-mst-v2",
         sku: "MX-0402-MST-V2",
         label: "2 HDMI + 2 USB-C inputs, 2 HDMI outputs and MST",

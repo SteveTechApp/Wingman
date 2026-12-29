@@ -539,33 +539,6 @@ export const ROSTER_2026_PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "NHD-300-TX",
-    plainEnglishName: "1080p AV-over-IP H.264 streaming encoder",
-    family: "NetworkHD 300",
-    category: "AV-over-IP",
-    productType: "1080p H.264 AV-over-IP encoder",
-    oneLinePosition: "NHD-300-TX is the 1080p H.264 encoder for streaming HDMI over a network to third-party decoders, software or live platforms.",
-    whatItIs: "NHD-300-TX is a NetworkHD 300 Series 1080p AV-over-IP H.264 open-standards encoder with one HDMI input, an HDMI loop-out and a PoE-capable 1GbE network port.",
-    whatItDoes: "It encodes 1080p60 HDMI into H.264 at configurable rates from 16Kb/s to 12Mb/s and streams it using HTTP, RTSP, RTMP, UDP, Multicast or Unicast, so third-party hardware, software and live platforms can decode the feed.",
-    customerProblem: "A school, church or event space needs to stream or distribute a 1080p HDMI feed over a network to third-party decoders, software or live platforms without a closed AV-over-IP system.",
-    salesTalkTrack: "Position it as the open-standards 1080p streaming encoder. Confirm the source is 1080p60, the destination supports RTSP, RTMP, UDP, Multicast or Unicast, and that the network is a suitable managed 1GbE AV network.",
-    idealApplications: ["Lesson broadcast in schools and universities", "Church and event streaming", "Live streaming to platforms such as YouTube, Facebook, Wowza or OBS", "Open-standards AV-over-IP distribution"],
-    worksWith: [
-      { sku: "NHD-500-TX-V2", reason: "Alternative step-up encoder for managed 4K60 4:4:4 NetworkHD 500 systems; it is not a direct companion to NHD-300-TX." }
-    ],
-    familyContext: "This is the open-standards 1080p H.264 streaming encoder, not a 4K NetworkHD 500 or 10G NetworkHD 600 endpoint. Use it where third-party decoding or live streaming platforms are the destination.",
-    whenToUse: ["A 1080p60 HDMI source needs to stream over a network.", "The destination uses standard streaming protocols or third-party decoding.", "PoE or 12V DC power and a managed 1GbE AV network are available."],
-    whenNotToUse: ["Do not promise 4K or 8K video - the catalogue rating is 1080p60.", "Do not position it as a 4K NetworkHD 500 or 10G NetworkHD 600 endpoint.", "Do not quote it without confirming orderability with WyreStorm - the current WyreStorm page lists it under Discontinued Products while the governed lifecycle roster marks it active."],
-    discoveryQuestions: ["What source needs to be streamed, and at what resolution?", "Where does the stream need to go - third-party decoder, software or live platform?", "Which streaming protocols does the destination support?", "Is the network a managed 1GbE AV network with PoE available?"],
-    quoteChecks: ["Confirm 1080p60 video is sufficient.", "Confirm the destination supports the required streaming protocol.", "Confirm managed 1GbE network readiness and PoE or 12V DC power.", "Confirm orderability with WyreStorm before quoting."],
-    customerSafeWording: "Use NHD-300-TX to encode a 1080p60 HDMI source as H.264 and stream it over a network to compatible third-party decoders, software or live platforms.",
-    internalRepGuidance: "1080p60 H.264 open-standards streaming encoder with HDMI loop-out, PoE and RTSP/RTMP/UDP/Multicast/Unicast support. The current WyreStorm page lists it under Discontinued Products while the governed roster marks it active - confirm orderability before quoting.",
-    keyFeatures: ["1080p60 HDMI encoding", "H.264 network streaming", "Configurable 16Kb/s to 12Mb/s encoding rate", "HTTP, RTSP, RTMP, UDP, Multicast and Unicast protocols", "HDMI loop-out", "1GbE with PoE or 12V DC power", "Web UI and live platform streaming"],
-    diagramSource: "1080p60 HDMI source",
-    diagramOutput: "Network stream to third-party decoder, software or live platform",
-    provenance: "catalogue-grounded"
-  },
-  {
     sku: "NHD-500-RX-V2",
     plainEnglishName: "NetworkHD 500 4K60 decoder",
     family: "NetworkHD 500",

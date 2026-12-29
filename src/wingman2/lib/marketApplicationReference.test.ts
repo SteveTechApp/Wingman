@@ -64,7 +64,7 @@ beforeAll(() => {
 });
 
 describe("brochure schematics applied to captured Discovery", () => {
-  it("uses the compact casting switcher for a two-input, single-screen huddle room", async () => {
+  it("uses the wireless presentation host for a two-input, single-screen huddle room", async () => {
     const brief = compile({
       ...classroom, market: "corporate", environment: "huddle", opportunity: "meeting",
       "source-count-exact": "2", displays: "one-display", "display-count-exact": "1",
@@ -74,7 +74,7 @@ describe("brochure schematics applied to captured Discovery", () => {
       "uc-purpose": ["no-uc"], "uc-platform": [], "uc-camera": [],
     });
     const result = await loadRecommendationsDecisionBoundary(brief, discoveryBriefToFinderNeed(brief) ?? {});
-    expect(result.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-220-TX-W");
+    expect(result.systemSlots.find(entry => entry.slot.kind === "presentation-core")?.candidates[0]?.sku).toBe("SW-640L-TX-W");
   });
   it("selects the wireless host core when a huddle room asks for a dongle workflow", async () => {
     const brief = compile({

@@ -106,23 +106,6 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     ],
   },
   {
-    id: "sw-220-wireless-presentation",
-    title: "Wireless presentation with SW-220-TX-W",
-    capability: "byod-wireless-presentation",
-    summary:
-      "SW-220-TX-W combines one HDMI and one USB-C input, native AirPlay/Miracast and room USB devices over USB-C for a single display.",
-    keywords: ["sw-220-tx-w", "sw-220", "wireless presentation", "airplay", "miracast", "usb-c", "huddle", "single display"],
-    products: [
-      { sku: "SW-220-TX-W", role: "Presentation switcher and wireless receiver", requirement: "required", reason: "Offers wired HDMI/USB-C inputs, native wireless casting and USB passthrough for a single display." },
-      { sku: "SYN-TOUCH10-V3", role: "Room touch controller", requirement: "optional", reason: "Add where users need a fixed touch interface for source selection." },
-    ],
-    checks: [
-      "SW-220-TX-W has 1 HDMI + 1 USB-C input, one display output and wired source support up to 4K30.",
-      "Native wireless casting carries presentation content. Room USB devices connect to the laptop over USB-C.",
-      "Confirm display count and whether wireless meetings with the room camera and microphones are needed; use a model with wireless USB host support for that workflow.",
-    ],
-  },
-  {
     id: "mx-0402-mst-v2",
     title: "Four-source wired presentation with USB-C MST: MX-0402-MST-V2",
     capability: "wired-presentation-mst",

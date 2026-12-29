@@ -720,15 +720,13 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
   const liveStreamEncoder = liveStreamRequired
     ? addDevice({
         id: "device-live-stream-encoder",
-        name: "NHD-300-TX live-stream encoder",
+        name: "Live-stream encoder TBC",
         category: "encoder",
         locationId: rack.id,
-        manufacturer: "WyreStorm",
-        sku: "NHD-300-TX",
         quantity: 1,
-        thirdParty: false,
-        status: "assumed",
-        notes: "Available WyreStorm live-stream encoder. HDMI input is limited to 1080p60 and does not support HDCP-protected content; verify the programme feed, audio mix, platform, wired network and upload capacity.",
+        thirdParty: true,
+        status: "unknown",
+        notes: "Confirm an available live-stream encoder for the programme feed, audio mix, platform, wired network and upload capacity.",
       })
     : null;
 
@@ -1015,7 +1013,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
       liveStreamEncoder,
       ["video", "embedded-audio"],
       "hdmi",
-      ["NHD-300-TX needs a verified HDMI programme feed.", notes["stream-feed"], notes["stream-audience"]].filter(Boolean).join(" "),
+      ["Confirm a verified HDMI programme feed for the live-stream encoder.", notes["stream-feed"], notes["stream-audience"]].filter(Boolean).join(" "),
     );
   }
 

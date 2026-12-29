@@ -263,16 +263,14 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   }
   const sourceBrief = `${d.activity} ${d.sources.map(([name]) => name).join(" ")}`;
   if (!integrated && !presentationCore && (d.uc || /guest laptop|visiting laptop|wireless|casting/i.test(sourceBrief))) {
-    const wirelessSku = d.uc ? "SW-640L-TX-W" : "SW-220-TX-W";
+    const wirelessSku = "SW-640L-TX-W";
     const workflow = d.uc
       ? "Evaluate this option when a wireless laptop also needs the room camera and microphone. Verify the supported dongle and which host owns the USB devices."
-      : "Evaluate this compact option when a guest needs to cast a picture and the room requires no wireless USB peripheral access.";
+      : "Evaluate this option when a guest needs to cast a picture to the room display.";
     rows.push(optionalProductRow(`${d.id}-wireless-presentation`, wirelessSku, `${wirelessSku} · wireless presentation option`, "Wireless casting option",
       `${workflow} Verify the casting protocols, guest network policy, signal format and an available HDMI input on the room system before adding it to the schedule.`));
-    if (wirelessSku === "SW-640L-TX-W") {
-      rows.push(optionalProductRow(`${d.id}-wireless-dongle-option`, "APO-DG2", "APO-DG2 · wireless casting/conferencing dongle accessory for SW-640L-TX-W", "Wireless casting option",
-        "Optional visitor-laptop dongle accessory for the SW-640L-TX-W wireless core when a confirmed plug-in button workflow is required. APO-DG2 is not a standalone receiver and is not compatible with MX-0402-MST-V2 or SW-220-TX-W. Quote the active APO-DG2 only; the brochure's APO-DG2-PRO variant is not currently spec-ready. Verify laptop USB-C host support, firmware/pairing, network policy and wireless UC/BYOM room-device access before including it.", 1, "control"));
-    }
+    rows.push(optionalProductRow(`${d.id}-wireless-dongle-option`, "APO-DG2", "APO-DG2 · wireless casting/conferencing dongle accessory for SW-640L-TX-W", "Wireless casting option",
+      "Optional visitor-laptop dongle accessory for the SW-640L-TX-W wireless core when a confirmed plug-in button workflow is required. APO-DG2 is not a standalone receiver and is not compatible with MX-0402-MST-V2. Quote the active APO-DG2 only; the brochure's APO-DG2-PRO variant is not currently spec-ready. Verify laptop USB-C host support, firmware/pairing, network policy and wireless UC/BYOM room-device access before including it.", 1, "control"));
   }
   rows.push(optionalProductRow(`${d.id}-control-keypad-option`, "SYN-KEY10", "SYN-KEY10 · Synergy 10-button keypad controller", "Room control option",
     "Optional simple wall keypad for fixed source and display buttons over RS-232 or IP. SYN-KEY10 includes a 1-gang US backbox/plate; confirm regional backbox and labelling needs (or choose an approved regional keypad such as SYN-KEY12-UK-EU) and confirm who programs and commissions the buttons.", 1, "control"));

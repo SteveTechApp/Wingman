@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T17:03:50.819Z",
+  "generatedAt": "2026-12-29T18:14:55.023Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -36,8 +36,8 @@
     "data-sources/competitors/zeevee.csv"
   ],
   "hashes": {
-    "data-sources/wyrestorm/products.csv": "c839362af973beecfaad9e656e766a257ecfa63a06a621de64cf83258eac8ac2",
-    "data-sources/wyrestorm/lifecycle.csv": "358d70cf7bffcf2148a411c156e3d69a0f0028d5722d69cfe0e1fa822e3a7bc1",
+    "data-sources/wyrestorm/products.csv": "982af357c1cdd74d1a0bcff6447035289eca4490356d0090366d4c1d4bbdeeee",
+    "data-sources/wyrestorm/lifecycle.csv": "2ce50ecd9062d7f259b0643b1ab9a797cf6fa79c90fc54d93c4a0d65348cfd41",
     "data-sources/wyrestorm/enrichment.json": "c4b433f3c68d4f2c436c12ae67496a5ddc252932b1e0a48acc142373a681fcb5",
     "data-sources/competitors/airtame.csv": "f87310b262534258a208270235f1bc67b7276410c135797e9e08659fdd870832",
     "data-sources/competitors/amx.csv": "08c1555c677561899aaf0731cb9cd8ad5c3cfb9ee3bb5e4bed4f93b114c48ba3",
@@ -70,7 +70,7 @@
   },
   "counts": {
     "wyrestorm": 346,
-    "wyrestormBlocked": 128,
+    "wyrestormBlocked": 133,
     "competitor": 348,
     "competitorApproved": 298,
     "competitorManufacturers": 28

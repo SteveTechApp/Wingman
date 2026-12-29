@@ -304,13 +304,14 @@ describe("Product Call Cards current wireless products", () => {
     );
   });
 
-  it("does not classify retired wireless products as current replacements", () => {
+  it("does not classify retired products as current replacements", () => {
     const retired = [
       "APO-100-UC",
       "APO-200-UC",
       "APO-DG1",
       "APO-DG2-PRO",
       "HALO-VX10-V1",
+      "NHD-300-TX",
       "SW-510-TX-W",
     ];
 

@@ -586,10 +586,9 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it where distance is the real problem: four inputs in, one switched 4K output sent up to 100m over HDBaseT, with control and Ethernet riding the same cable. It needs its matching HDBaseT receiver at the display to be a complete link.",
     idealApplications: ["Classroom or lecture room", "Meeting room with a far display", "Training room", "Boardroom with a ceiling projector"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V3", reason: "Add a clean touch interface for source selection in the room." },
-      { sku: "SW-220-TX-W", reason: "The smaller wireless-capable sibling for rooms where casting matters more than distance." }
+      { sku: "SYN-TOUCH10-V3", reason: "Add a clean touch interface for source selection in the room." }
     ],
-    familyContext: "Part of the Synergy presentation-switcher family. SW-220-TX-W is the smaller wireless-capable sibling; step up to a matrix or NetworkHD AV-over-IP only when the job becomes multi-room routing. It always needs its matching HDBaseT receiver at the display end to complete the link.",
+    familyContext: "Part of the Synergy presentation-switcher family. Step up to a matrix or NetworkHD AV-over-IP only when the job becomes multi-room routing. It always needs its matching HDBaseT receiver at the display end to complete the link.",
     whenToUse: ["Distance between the sources and the screen is the main constraint.", "Up to four wired sources need simple switching.", "Control and network need to reach the far end on the same cable."],
     whenNotToUse: ["Do not quote it without its matching HDBaseT receiver - a half-quoted extender is the classic missed line.", "Do not promise 100m before the installed cable type and quality are confirmed.", "Do not use it where the real need is any-source-to-many-screens routing."],
     discoveryQuestions: ["How far is the screen from where people plug in?", "How many wired sources are there?", "Is there already a category cable run between them?", "Does anything at the screen end need network, control or a USB device?"],
@@ -599,33 +598,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     keyFeatures: ["Four-input 4K60 switching", "HDBaseT output up to 100m at 4K", "Ethernet, IR, CEC and RS232 passthrough", "USB 2.0 for a room peripheral"],
     diagramSource: "Up to four wired sources plus USB",
     diagramOutput: "HDBaseT receiver at a remote display"
-  },
-  {
-    sku: "SW-220-TX-W",
-    plainEnglishName: "Synergy 2-input wireless-capable switcher",
-    family: "Synergy presentation",
-    category: "Presentation / wireless switcher",
-    productType: "2-input 4K30 switcher with wireless casting",
-    oneLinePosition: "SW-220-TX-W is the compact Synergy switcher for small rooms that want both a wired source and cable-free casting from a phone or laptop.",
-    whatItIs: "SW-220-TX-W is a two-input 4K30 presentation switcher with built-in AirPlay and Miracast casting and USB 3.0, aimed at small rooms where people want to connect either by cable or wirelessly.",
-    whatItDoes: "It lets users share from two wired sources or cast wirelessly with AirPlay or Miracast, and supports a dual-view layout, so a small room stays simple for guests.",
-    customerProblem: "In a small room, guests want to get on screen quickly - some with a cable, some from their own phone or laptop - without a complicated setup.",
-    salesTalkTrack: "Position it for small, easy rooms: two inputs plus native AirPlay and Miracast. Confirm the network and casting policy early - wireless casting depends on the customer's IT rules.",
-    idealApplications: ["Huddle room", "Small meeting room", "Consultation room", "Flexible BYOD space"],
-    worksWith: [
-      { sku: "SYN-TOUCH10-V3", reason: "Add a touch interface where the room needs simple guided control." },
-      { sku: "SW-510-TX", reason: "Step up when distance and HDBaseT, not wireless, are the real requirement." }
-    ],
-    familyContext: "The compact, wireless-capable end of the Synergy family. Step up to SW-510-TX when distance and HDBaseT matter, or to a matrix or NetworkHD when the job becomes multi-room routing.",
-    whenToUse: ["The room is small and needs both wired and wireless sharing.", "Guests will cast from their own devices.", "Two sources are enough."],
-    whenNotToUse: ["Do not promise wireless casting before the customer's network and security policy are confirmed.", "Do not use it where 4K60 or 4:4:4 is required - this switcher is 4K30.", "Do not use it where many wired sources or long HDBaseT runs are the real need."],
-    discoveryQuestions: ["How do people want to share - a cable, their own device, or both?", "Is this a small room or something larger?", "Will guests cast over the customer's Wi-Fi, and is that allowed?", "Do they ever need two things on screen at once?"],
-    quoteChecks: ["Confirm wireless casting is allowed on the customer's network.", "Confirm two inputs are enough.", "Confirm whether a wired source is needed as well as casting.", "Confirm 4K30 is acceptable for the content."],
-    customerSafeWording: "Use SW-220-TX-W in a small room where people want to share either by cable or by casting from their own device, without a complicated system.",
-    internalRepGuidance: "Lead with easy small-room sharing. Be explicit that it is 4K30 and that wireless casting depends on the customer's network policy.",
-    keyFeatures: ["Two-input switching", "Native AirPlay and Miracast casting", "USB 3.0 and dual-view", "Compact single-box install"],
-    diagramSource: "Two wired sources plus wireless devices",
-    diagramOutput: "Room display"
   },
   {
     sku: "HALO 80",
@@ -1089,7 +1061,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the easy personal or huddle upgrade: plug in over USB, get a wide 4K picture that frames people automatically, with a mic built in. Confirm room size against the 120-degree view and that USB is the host path.",
     idealApplications: ["Personal desks and offices", "Huddle spaces", "Hot-desking and BYOM", "Home and remote workers"],
     worksWith: [
-      { sku: "HALO 60", reason: "Adds a USB speakerphone where the built-in mic is not enough for a small group." },
       { sku: "HALO-VX10-V2", reason: "The all-in-one bar to step up to when a huddle room needs camera, mic and speaker together." }
     ],
     familyContext: "An entry point in the UC camera range, aimed at desks and huddle spaces rather than full rooms. Where a space needs proper room audio and speakers too, move to a HALO video bar or an Apollo all-in-one.",
@@ -1694,7 +1665,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Meeting rooms", "Classrooms", "Retail displays", "Short display extension"],
     worksWith: [
       { sku: "EX-70-H2", reason: "The longer-reach extender where the run exceeds 35 metres." },
-      { sku: "EX-35-H2-ARC", reason: "The version with ARC where audio needs to return from the TV." },
       { sku: "MX-0404-HDMI", reason: "A matrix to feed several extenders where more than one screen is involved." }
     ],
     familyContext: "The short-run member of the HDBaseT extender range. Step up to EX-70-H2 for longer runs, or to the ARC version where the TV's audio needs to return; for switching, a matrix or switcher is the move.",
@@ -1710,35 +1680,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "EX-35-H2-ARC",
-    plainEnglishName: "4K60 4:4:4 HDBaseT extender set with ARC, 35m",
-    family: "Extenders",
-    category: "HDBaseT extender set",
-    productType: "HDBaseT extender set with ARC (transmitter and receiver)",
-    oneLinePosition: "EX-35-H2-ARC is the 35-metre extender pair that also sends the TV's own sound back to the source side over ARC.",
-    whatItIs: "EX-35-H2-ARC is a 4K60 4:4:4 HDBaseT extender set with Dolby Vision and HDR, ARC audio return, PoH power and RS232 and two-way IR passthrough, reaching 35m at 4K and 70m at 1080p.",
-    whatItDoes: "It carries one source to a distant screen up to 35 metres away and, with ARC, sends the screen's own audio - for example from its built-in apps - back down the link to a sound system at the source end.",
-    customerProblem: "A distant TV's own apps or tuner produce sound that needs to reach the room's audio system, which a plain extender cannot send back.",
-    salesTalkTrack: "Position it as the extender for smart TVs: distance solved, plus the TV's audio returned to the sound system over ARC. Confirm the TV supports ARC and where the audio needs to go.",
-    idealApplications: ["Rooms with a smart TV and separate speakers", "Hospitality displays", "Meeting rooms with a soundbar", "Bars"],
-    worksWith: [
-      { sku: "EX-35-H2", reason: "The plain version where audio return is not needed." },
-      { sku: "EX-40-H2-ARC", reason: "The slightly longer-reach ARC extender." },
-      { sku: "AMP-260-DNT", reason: "A room amplifier the returned TV audio could feed into." }
-    ],
-    familyContext: "The ARC member of the short-run HDBaseT extender range. Choose it over the plain EX-35-H2 when the TV's own audio must return to a sound system; EX-40-H2-ARC reaches slightly further.",
-    whenToUse: ["One source needs to reach a screen up to 35 metres away.", "The TV's own audio must return to a sound system.", "The TV supports ARC."],
-    whenNotToUse: ["Do not pay for ARC where audio return is not needed.", "Do not use it where the run exceeds 35 metres at 4K.", "Do not assume the TV supports ARC - confirm it."],
-    discoveryQuestions: ["Does the TV's own sound - apps or tuner - need to reach a separate sound system?", "How far apart are the source and the screen?", "Does the TV support sending its own sound back down the same cable?", "Where does the room's sound system sit?"],
-    quoteChecks: ["Confirm the TV supports ARC.", "Confirm the run length against 35m at 4K.", "Confirm where the returned audio needs to go.", "Confirm the installed cable type."],
-    customerSafeWording: "Use EX-35-H2-ARC where a distant TV's own sound needs to return to the room's audio system, as well as carrying a source to the screen.",
-    internalRepGuidance: "Lead with the ARC audio-return story for smart TVs. Confirm the TV supports ARC and where the audio goes.",
-    keyFeatures: ["4K60 4:4:4 HDBaseT extender set", "ARC audio return", "35m at 4K, 70m at 1080p", "Dolby Vision and HDR, PoH", "RS232 and two-way IR passthrough"],
-    diagramSource: "Single source (plus returned TV audio)",
-    diagramOutput: "Distant display and source-end sound system",
-    provenance: "catalogue-grounded"
-  },
-  {
     sku: "EX-40-H2-ARC",
     plainEnglishName: "4K60 4:4:4 HDBaseT extender set with ARC, 40m",
     family: "Extenders",
@@ -1751,11 +1692,10 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the slightly longer ARC extender: distance plus TV audio return, to 40 metres. Confirm the run length and that the TV supports ARC.",
     idealApplications: ["Rooms with a smart TV and separate speakers", "Hospitality displays", "Bars", "Meeting rooms with a soundbar"],
     worksWith: [
-      { sku: "EX-35-H2-ARC", reason: "The shorter-reach ARC extender where 35 metres is enough." },
       { sku: "EX-70-H2", reason: "The longer-reach extender where audio return is not needed." },
       { sku: "AMP-260-DNT", reason: "A room amplifier the returned TV audio could feed into." }
     ],
-    familyContext: "A slightly longer-reach ARC extender in the range. Choose it over EX-35-H2-ARC when the run is a little further; where no audio return is needed, the plain extenders are cheaper.",
+    familyContext: "A slightly longer-reach ARC extender in the range. Choose it over a shorter-reach ARC extender when the run is a little further; where no audio return is needed, the plain extenders are cheaper.",
     whenToUse: ["One source needs to reach a screen up to 40 metres away.", "The TV's own audio must return to a sound system.", "The TV supports ARC."],
     whenNotToUse: ["Do not pay for ARC where audio return is not needed.", "Do not exceed 40 metres at 4K.", "Do not assume the TV supports ARC - confirm it."],
     discoveryQuestions: ["Does the TV's own sound need to reach a separate sound system?", "How far apart are the source and the screen?", "Does the TV support sending its audio back down the cable?", "Where does the sound system sit?"],
@@ -2037,7 +1977,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the audio-only eARC extender: get the TV's sound to a distant amplifier without running it through the video system. Confirm the TV supports eARC and where the audio needs to go.",
     idealApplications: ["TVs with remote sound systems", "Hospitality with central audio", "Boardrooms with rack-mounted amplifiers", "Cinema rooms"],
     worksWith: [
-      { sku: "EX-35-H2-ARC", reason: "A full AV-plus-ARC extender where the picture also needs to travel." },
       { sku: "AMP-260-DNT", reason: "A distant amplifier the extended audio could feed." },
       { sku: "EX3-100-EARC", reason: "A full AV extender with eARC where picture and audio both need extending." }
     ],
@@ -2676,35 +2615,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "HALO 60",
-    plainEnglishName: "Compact USB and Bluetooth speakerphone",
-    family: "HALO UC",
-    category: "USB speakerphone",
-    productType: "Compact portable USB / Bluetooth speakerphone",
-    oneLinePosition: "HALO 60 is the compact, battery-powered speakerphone that gives a small space clear call audio over USB or Bluetooth.",
-    whatItIs: "HALO 60 is a compact USB speakerphone with a four-microphone omni-directional array, echo cancellation, noise reduction and automatic gain control, connecting over USB or Bluetooth, with a 2500mAh battery for portable use.",
-    whatItDoes: "It picks up voices around a small table and plays the far end back clearly, cleaning up echo and noise, and runs cordless on its battery so it can move between rooms or travel.",
-    customerProblem: "People in a small or temporary space cannot be heard clearly on calls, and there is no fixed audio system - or the room is used flexibly and needs something portable.",
-    salesTalkTrack: "Position it as the grab-and-go speakerphone: clear small-room call audio over USB or Bluetooth, on battery. Confirm the group size and whether it needs to be portable or fixed.",
-    idealApplications: ["Small huddle spaces", "Flexible and temporary rooms", "Home and remote workers", "Travel and hot-desking"],
-    worksWith: [
-      { sku: "HALO 80", reason: "The larger speakerphone that daisy-chains for bigger tables." },
-      { sku: "FOCUS 200 PRO", reason: "A webcam to add a clear picture alongside the call audio." },
-      { sku: "HALO-VX10-V2", reason: "The all-in-one bar to step up to when a room also needs a camera." }
-    ],
-    familyContext: "The compact, portable end of the HALO UC range. HALO 80 covers larger tables and daisy-chains; where a room also needs a camera, a HALO video bar or an Apollo all-in-one is the move.",
-    whenToUse: ["A small or temporary space needs clear call audio.", "USB or Bluetooth connection suits the host.", "Portability or battery use matters."],
-    whenNotToUse: ["Do not use it for a large room or boardroom - it is a small-group device.", "Do not treat it as a camera or a fixed installed system.", "Do not assume it covers a long table - confirm the group size."],
-    discoveryQuestions: ["How many people are usually in the space?", "Does it need to move between rooms or travel, or stay put?", "Do people connect by USB cable or Bluetooth?", "Is a camera needed too, or is this only about being heard?"],
-    quoteChecks: ["Confirm the group size against a single-unit's pickup.", "Confirm USB or Bluetooth host connection.", "Confirm whether portability is required.", "Confirm whether a camera or display is also needed."],
-    customerSafeWording: "Use HALO 60 where a small or flexible space needs clear, portable call audio over USB or Bluetooth.",
-    internalRepGuidance: "Lead with compact, portable, battery-powered call audio. For bigger tables, HALO 80; if a camera is needed, a video bar.",
-    keyFeatures: ["Compact USB speakerphone", "4-mic omni-directional array", "Echo cancellation, noise reduction and auto gain", "USB and Bluetooth", "2500mAh battery for portable use"],
-    diagramSource: "Small-group participants / far-end call",
-    diagramOutput: "USB or Bluetooth host (UC call)",
-    provenance: "catalogue-grounded"
-  },
-  {
     sku: "COM-MIC-HUB",
     plainEnglishName: "Microphone hub and mixer",
     family: "UC Audio",
@@ -3177,33 +3087,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramOutput: "Remote HDMI display"
   },
   {
-    sku: "EX-35-G2",
-    plainEnglishName: "35m 4K60 UTP extender",
-    family: "Extenders",
-    category: "Compact 4K HDMI extender",
-    productType: "35m 4K60 point-to-point UTP extender",
-    oneLinePosition: "EX-35-G2 is the compact extender option when a 4K60 signal needs to reach a nearby display without a larger switching system.",
-    whatItIs: "EX-35-G2 is a compact 35m 4K60 UTP extender with an 18Gbps transmission rate, positioned as a smaller and cost-effective point-to-point extension product.",
-    whatItDoes: "It extends a single source to a single display over category cable where a direct HDMI run is not practical.",
-    customerProblem: "The source and display are too far apart for a simple HDMI cable, but the customer does not need matrix switching, USB transport or AV-over-IP.",
-    salesTalkTrack: "Use it as the straightforward 4K60 distance product. Confirm the run length, cable type and that the requirement is one source to one display.",
-    idealApplications: ["Meeting rooms", "Classrooms", "Digital signage", "Short point-to-point extension", "Cost-conscious 4K installs"],
-    worksWith: [
-      { sku: "EX-35-8K", reason: "Step up where HDMI 2.1 or 8K capability is required." },
-      { sku: "EX-70-H2C", reason: "Step up where a longer 70m run or ARC is required." }
-    ],
-    familyContext: "EX-35-G2 is an extender story. Keep it on simple source-to-display extension and move to a switcher, matrix or AVoIP product if the customer needs routing.",
-    whenToUse: ["One 4K60 source needs to reach one display.", "The required run is around 35m.", "Budget and compact form matter."],
-    whenNotToUse: ["Do not use it where USB or KVM extension is needed.", "Do not use it for multi-display routing.", "Do not use it where HDMI 2.1 / 8K is the actual requirement."],
-    discoveryQuestions: ["Is it one source to one display?", "How long is the cable run?", "What resolution is required?", "Is any USB, control or audio return needed?"],
-    quoteChecks: ["Confirm 18Gbps / 4K60 is sufficient.", "Confirm run length and cable type.", "Confirm no switching or routing is required.", "Confirm whether a higher-tier extender is needed."],
-    customerSafeWording: "Use EX-35-G2 for a compact, cost-effective 4K60 point-to-point extension run where the job is simply getting one source to one display.",
-    internalRepGuidance: "Keep claims modest because the catalogue facts are limited. Do not add USB, ARC or HDMI 2.1 claims to this SKU.",
-    keyFeatures: ["35m UTP extension", "4K60 / 18Gbps positioning", "Compact form", "Cost-effective point-to-point extension", "HDBaseT-style extender workflow"],
-    diagramSource: "Single HDMI source",
-    diagramOutput: "Nearby remote display"
-  },
-  {
     sku: "EX-60D-KVM",
     plainEnglishName: "60m dual HDMI KVM extender",
     family: "Extenders / KVM",
@@ -3216,8 +3099,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the dual-screen workstation extender: two HDMI paths plus USB control over distance. Confirm 1080p is enough and that the USB devices are simple control devices.",
     idealApplications: ["Control rooms", "Operator workstations", "Reception desks", "Secure PCs", "Dual-display KVM extension"],
     worksWith: [
-      { sku: "EX-100-KVM-8K", reason: "Use where the requirement is longer-distance HDMI 2.1 / 8K KVM rather than dual 1080p screens." },
-      { sku: "EX-35-G2", reason: "Use where only a single display signal needs extending and USB is not required." }
+      { sku: "EX-100-KVM-8K", reason: "Use where the requirement is longer-distance HDMI 2.1 / 8K KVM rather than dual 1080p screens." }
     ],
     familyContext: "EX-60D-KVM is a KVM product, not just a video extender. It should be used where keyboard, mouse or touch control matters alongside the display extension.",
     whenToUse: ["A dual-display workstation needs to sit away from the PC.", "1080p dual HDMI is suitable.", "USB control is required at the remote position."],
@@ -3243,8 +3125,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Use it for 4K60 extension where ARC or loop-out matters. Confirm the run length, cable type, audio return path and whether USB is actually needed.",
     idealApplications: ["Meeting rooms", "Home theatres", "Professional AV installs", "Long 4K display extension", "Rooms needing ARC"],
     worksWith: [
-      { sku: "EX-35-8K", reason: "Use where the priority is HDMI 2.1 or 8K over a shorter run." },
-      { sku: "EX-35-G2", reason: "Use where the job is a simpler short 4K60 point-to-point extension." }
+      { sku: "EX-35-8K", reason: "Use where the priority is HDMI 2.1 or 8K over a shorter run." }
     ],
     familyContext: "EX-70-H2C sits in the point-to-point extender range. Use matrix or AVoIP when the customer needs several sources, several displays or flexible routing.",
     whenToUse: ["A 4K60 4:4:4 signal needs extending up to 70m.", "ARC is required.", "A local HDMI loop-out is useful."],
@@ -3593,7 +3474,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Use it as the clean small-room source selector. Confirm it is one display only; if there are multiple independent displays, move to matrix or AVoIP.",
     idealApplications: ["Small meeting rooms", "Classrooms", "Simple presentation spaces", "Residential AV", "Single-display source selection"],
     worksWith: [
-      { sku: "EX-35-G2", reason: "Use where the switched output then needs a simple short 4K extension path." },
       { sku: "EX-70-H2C", reason: "Use where the switched output needs a longer 4K extension path with ARC considerations." }
     ],
     familyContext: "This is a 4x1 local HDMI switcher. It is not a matrix because it has one output path.",
@@ -3708,35 +3588,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     keyFeatures: ["Transmitter and receiver kit over a single Cat 5e/6/6A/7 cable", "4K at 30Hz (HDMI 1.4) with EDID management", "Bi-directional PoC so only one end needs power", "IR and RS-232 control passthrough", "CEC pass-through"],
     diagramSource: "Single HDMI source at the rack or desk",
     diagramOutput: "Distant display or projector, with IR/RS-232 control at the far end",
-    provenance: "catalogue-grounded"
-  },
-  {
-    sku: "EX-100-H2-EARC",
-    plainEnglishName: "100m 4K60 HDR extender with eARC audio return",
-    family: "EX / HDBaseT extension",
-    category: "Signal extension",
-    productType: "AVX extender set with eARC",
-    oneLinePosition: "EX-100-H2-EARC is the extender to use when the far screen needs full 4K60 HDR and the room's sound has to come back from the TV to a soundbar or AVR.",
-    whatItIs: "EX-100-H2-EARC is a transmitter-and-receiver set using AVX transmission - the same approach found in the NetworkHD 600 series - to carry 18Gbps 4K60 HDR and Dolby Vision up to 100 metres, with an eARC audio return path.",
-    whatItDoes: "It sends full-quality 4K60 HDR video to a distant display and, unlike an ordinary extender, brings high-end audio back the other way, so a smart TV's own apps can feed Dolby Atmos or DTS-HD MA to an AVR or soundbar sitting with the source equipment.",
-    customerProblem: "The screen is a long way from the rack, the customer will not accept a downgraded picture, and the sound from the TV's built-in apps has no way of getting back to the amplifier.",
-    salesTalkTrack: "Lead on the two things a cheaper extender cannot do: genuine 4K60 HDR at distance, and eARC audio coming back from the TV. That return path is usually the reason this product wins - ask early whether the customer uses the TV's own apps.",
-    idealApplications: ["Home cinema and high-end residential", "Boardrooms with a soundbar or AVR", "Premium meeting rooms where HDR content matters", "Rooms where the TV's built-in apps supply the content"],
-    worksWith: [
-      { sku: "EX-100-G2", reason: "Drop down to this where 4K30 is acceptable and no eARC return is needed." },
-      { sku: "MX-0808-H2A-MK2", reason: "Pair with a matrix where several sources feed the room before extension." },
-      { sku: "HALO-90", reason: "Consider where the room's audio requirement is conferencing rather than cinema playback." }
-    ],
-    familyContext: "This is the premium step in the EX extension family: EX-100-G2 covers straightforward 4K30 runs, while this model carries 4K60 HDR and adds the eARC return that the rest of the family does not have.",
-    whenToUse: ["The display needs true 4K60, HDR or Dolby Vision at distance.", "Audio from the TV must return to an AVR or soundbar near the source.", "The customer is using the smart TV's own apps as a content source.", "Control (IR, RS-232 or Ethernet) also needs to reach the far end."],
-    whenNotToUse: ["Do not use it where 4K30 is sufficient and there is no audio return requirement - EX-100-G2 is the cheaper fit.", "Do not use it as a routing product when several sources need switching.", "Do not assume the customer's TV and soundbar support eARC - that must be confirmed at both ends."],
-    discoveryQuestions: ["Does the customer watch or present HDR or Dolby Vision content, and at what refresh rate?", "Where does the sound need to end up - a soundbar or AVR near the rack, or the TV's own speakers?", "Will anyone use the TV's built-in apps as a source?", "Do the TV and the audio system both support eARC?", "How long is the cable run, and does control need to travel with it?"],
-    quoteChecks: ["Confirm eARC support on both the display and the audio device before promising the return path.", "Confirm the run length is within the 100m AVX limit for the cable installed.", "Quote transmitter and receiver as a pair.", "Confirm whether the 1-way PoC arrangement (transmitter powers receiver) suits where power is available."],
-    customerSafeWording: "Use EX-100-H2-EARC where a distant display needs full 4K60 HDR and the sound from that screen has to travel back to a soundbar or AVR beside the source equipment.",
-    internalRepGuidance: "The eARC return is the differentiator and the qualification risk in one: it only works if the display and the audio device both support eARC, so confirm both rather than assuming. If the customer has no audio-return requirement and no HDR content, you are over-specifying against EX-100-G2.",
-    keyFeatures: ["18Gbps 4K60 HDR and Dolby Vision over AVX transmission", "eARC return for Dolby TrueHD/Atmos and DTS-HD MA", "Up to 100 metres", "Bidirectional IR, RS-232 and Ethernet", "HDCP 2.2 with EDID and CEC pass-through"],
-    diagramSource: "4K HDR source at the rack, plus an AVR or soundbar for returned audio",
-    diagramOutput: "Distant 4K60 HDR display, with its audio returned over eARC",
     provenance: "catalogue-grounded"
   },
   {

@@ -101,10 +101,12 @@ states is one they trust by mistake.
   NetworkHD soft sources and NHD-150-RX handles display decoding or multiview.
   Local UC bridges feed the host over USB. NetworkHD call ingest and the
   Teams app's local service and requested layout controls carry their own checks.
-  NHD-300-TX is available for live streaming when its input and network limits
-  fit. What may not differ is what the rep leaves with, so the room decision is
-  the shared part and a surface renders it rather than holding a reading of its
-  own.
+  NHD-300-TX is discontinued and must not be offered for live streaming. A
+  live-stream-out answer adds an encoder requirement TBC instead. Check the
+  HDMI feed, format, HDCP, platform and wired upload path, and confirm a current
+  encoder before specifying one. What may not differ is what the rep leaves
+  with, so the room decision is the shared part and a surface renders it rather
+  than holding a reading of its own.
 - Both paths write `StoredDiscoveryBrief.roomDecision` through
   `compileDiscoveryBrief`, which derives the decision from the captured room
   facts and the shared `resolveRoomBrief` engine. The record carries the room

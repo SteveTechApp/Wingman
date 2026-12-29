@@ -163,10 +163,6 @@ const dualOutputs = { displays: 2, independent: true, mirror: true, mst: true } 
 const profiles: Readonly<Record<string, PresentationProfile>> = {
   "EXP-SW-0401-H2": { hdmi: 4, usbC: 0, displays: 1, wired4k: 60 },
   "EXP-MX-0402-H2": { hdmi: 4, usbC: 0, displays: 2, wired4k: 60, dual4k60: true, independent: true, mirror: true },
-  "SW-220-TX-W": {
-    hdmi: 1, usbC: 1, displays: 1, wired4k: 30, wireless: nativeCasting, usbHosts: ["usbc"], windows: 2,
-    note: "Room USB devices connect to the laptop over USB-C. Native wireless casting carries the presentation.",
-  },
   "SW-620-TX-W": {
     hdmi: 1, usbC: 1, displays: 2, mst: true, wired4k: 30, windows: 2, wireless: currentCasting,
     meetingDongle: dongle, usbHosts: bothHosts, watts: 100,
