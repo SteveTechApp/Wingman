@@ -319,7 +319,8 @@ check `Origin` (or `Referer` when `Origin` is absent) against the request host o
 Requests with neither header stay allowed for first sign-in and non-browser clients.
 Every state-changing API request also rejects `Sec-Fetch-Site: cross-site` with 403
 even when `Origin` is missing; missing or same-origin/same-site/none values stay allowed.
-Successful login and signup revoke the session token sent with the request and issue a new
+The auth origin and Fetch Metadata checks stay active when CSRF token enforcement is
+disabled. Successful login and signup revoke the session token sent with the request and issue a new
 session cookie plus a freshly minted `wingman_csrf` cookie.
 
 ---

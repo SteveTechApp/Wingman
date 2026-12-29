@@ -49,7 +49,7 @@ test("fetch wrapper refetches a rotated CSRF token and retries the write once", 
   expect(csrfRequests).toHaveLength(1);
 });
 
-test("login and signup reject cross-origin requests but allow same-origin sign-in", async ({ page, request, baseURL }) => {
+test("login, signup, and mutating requests reject cross-origin or cross-site requests but allow same-origin sign-in", async ({ page, request, baseURL }) => {
   const login = await request.post("/api/wingman/auth/login", {
     headers: { Origin: "https://evil.example" },
     data: { email: "nobody@example.com", password: "wrong-password" },
@@ -64,12 +64,26 @@ test("login and signup reject cross-origin requests but allow same-origin sign-i
   expect(signup.status()).toBe(403);
   expect((await signup.json()).error).toMatch(/origin/i);
 
-  const crossSite = await request.post("/api/wingman/auth/login", {
-    headers: { "Sec-Fetch-Site": "cross-site" },
-    data: { email: "nobody@example.com", password: "wrong-password" },
+  for (const [path, data] of [
+    ["/api/wingman/auth/login", { email: "nobody@example.com", password: "wrong-password" }],
+    ["/api/wingman/auth/signup", { name: "Attacker", company: "Evil", email: "evil@example.com", password: "wrong-password" }],
+  ] as const) {
+    const crossSiteAuth = await request.post(path, {
+      headers: { "Sec-Fetch-Site": "cross-site" },
+      data,
+    });
+    expect(crossSiteAuth.status(), path).toBe(403);
+    expect((await crossSiteAuth.json()).error).toMatch(/cross-site/i);
+  }
+
+  const csrfResponse = await request.get("/api/csrf");
+  expect(csrfResponse.status()).toBe(200);
+  const { token } = await csrfResponse.json();
+  const crossSiteWrite = await request.post("/api/wingman/auth/logout", {
+    headers: { "Sec-Fetch-Site": "cross-site", "X-CSRF-Token": token },
   });
-  expect(crossSite.status()).toBe(403);
-  expect((await crossSite.json()).error).toMatch(/cross-site/i);
+  expect(crossSiteWrite.status()).toBe(403);
+  expect((await crossSiteWrite.json()).error).toMatch(/cross-site/i);
 
   await page.goto(`${baseURL}/wingman`, { waitUntil: "networkidle" });
   const sameOriginStatus = await page.evaluate(async () => {

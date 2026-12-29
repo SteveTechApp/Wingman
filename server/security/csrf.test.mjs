@@ -153,6 +153,23 @@ describe("CSRF protection", () => {
       expect(res.body.error).toMatch(/cross-site/i);
     }
 
+    for (const fetchSite of ["Cross-Site", " same-origin, cross-site ", ["same-origin", "cross-site"]]) {
+      const res = makeRes();
+      expect(
+        csrf.enforceCsrf(
+          makeReq({
+            method: "POST",
+            headers: { host: "localhost", "sec-fetch-site": fetchSite },
+          }),
+          res,
+          new URL("http://localhost/api/wingman/auth/login"),
+          sendJson,
+        ),
+        JSON.stringify(fetchSite),
+      ).toBe(false);
+      expect(res.statusCode).toBe(403);
+    }
+
     const tokenBytes = "a".repeat(64);
     const withToken = makeReq({
       method: "POST",

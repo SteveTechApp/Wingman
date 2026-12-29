@@ -147,7 +147,12 @@ function allowedAuthOrigins(req, url) {
  * missing header stays allowed for non-browser clients and older browsers.
  */
 export function enforceFetchMetadata(req, res, sendJson) {
-  if (headerValue(req, "sec-fetch-site").toLowerCase() !== "cross-site") return true;
+  const raw = req?.headers?.["sec-fetch-site"];
+  const values = (Array.isArray(raw) ? raw : [raw]).flatMap((value) =>
+    typeof value === "string" ? value.split(",") : [],
+  );
+  const crossSite = values.some((value) => value.trim().toLowerCase() === "cross-site");
+  if (!crossSite) return true;
 
   sendJson(res, 403, {
     ok: false,
