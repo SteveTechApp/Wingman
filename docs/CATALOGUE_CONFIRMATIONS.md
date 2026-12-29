@@ -6,7 +6,7 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 |---|---:|---|
 | Technical approval | 0 | Complete. |
 | Evidence renewal | 108 | Approved for pre-production. Recheck sources and revisions before release. |
-| Competitor matches | 129 | Review 129 pending matches, including 11 returned to pending review on 29 December. |
+| Competitor matches | 129 | Review 129 pending matches. |
 | Competitor source records | 53 | Review inclusion and evidence before matching. |
 
 ## Technical approval
@@ -166,7 +166,7 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 
 Confirm or reject the proposed match and check the listed limitations. For a row with no target, decide whether to retain it without a recommendation.
 
-The 29 December refresh returned 11 approved matches to pending review because their target or option set moved: AMX NMX-ENC-N2412A, AVPro Edge MXNet-1G-E, Crestron DM-MD8X8, Extron NAV E 101, Extron NAV E 501, Just Add Power MC-TX2, Just Add Power MC-TX3, Just Add Power UL-759A, Lightware VINX-120-HDMI-ENC, ZeeVee ZUHD60-1E, ZeeVee ZyPerUHD Encoder. The full current proposals are in data/governance/competitor-match-decisions.json.
+The full current proposals are in data/governance/competitor-match-decisions.json.
 
 | Competitor | Current proposal | Checks before quoting |
 |---|---|---|

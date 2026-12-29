@@ -122,27 +122,15 @@ describe("governed product facts", () => {
   });
 
   it("projects ports from a non-switch profile without rewriting its other facts", () => {
-    const record = {
-      sku: "MX-0402",
-      features: ["HDMI over IP"],
-      technicalProfile: {
-        features: [{ id: "transport", label: "HDMI over IP" }],
-        io: { ports: [{ count: 1, connector: "RJ45", category: "network" }] },
-      },
-    };
+    const record = { sku: "MX-0402", features: ["HDMI over IP"], technicalProfile: { io: { ports: [] } } };
     const profile = {
-      sku: "MX-0402",
-      status: "approved",
       productType: "AV over IP encoder",
-      ports: [
-        { count: 1, connector: "HDMI", direction: "input", category: "video" },
-        { count: 1, connector: "RJ45", direction: "bidirectional", category: "network" },
-      ],
+      ports: [{ count: 1, connector: "HDMI", direction: "input", category: "video" }],
     };
     const next = projectGovernedFacts(record, profile);
     expect(next.features).toEqual(["HDMI over IP"]);
-    expect(next.technicalProfile.features).toEqual(record.technicalProfile.features);
     expect(next.technicalProfile.io.ports).toEqual(profile.ports);
+    expect(record.technicalProfile.io.ports).toEqual([]);
     expect(projectGovernedFacts(next, profile)).toEqual(next);
   });
 

@@ -19767,7 +19767,8 @@
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Select an eligible regional SKU before specifying equipment."
+        "Select an eligible regional SKU before specifying equipment.",
+        "Verify HDBaseT class and reach on the selected regional SKU profile before quoting."
       ],
       "warnings": [
         "SW-130-TX is a non-orderable family reference. Select the regional wall plate and use its specifications. SW-130-TX-UK is active. SW-130-TX-US remains do-not-spec."

@@ -1,4 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext, type BrowserContext } from "@playwright/test";
+
+async function csrfToken(request: APIRequestContext) {
+  const response = await request.get("/api/csrf");
+  expect(response.status()).toBe(200);
+  return (await response.json()).token as string;
+}
+
+async function authCookies(context: BrowserContext) {
+  const cookies = await context.cookies();
+  return {
+    session: cookies.find((cookie) => cookie.name === "wingman_session")?.value ?? "",
+    csrf: cookies.find((cookie) => cookie.name === "wingman_csrf")?.value ?? "",
+  };
+}
 
 test("mutating API requests need a CSRF token and the installed fetch wrapper supplies it", async ({ page, request, baseURL }) => {
   const raw = await request.post("/api/wingman/auth/logout");
@@ -160,69 +174,55 @@ test("signup and login rotate auth cookies, reject the old session, and allow th
   expect(writeStatus).toBe(200);
 });
 
-test("dev sign-in rotates both auth cookies, rejects the old session, and logout clears both cookies", async ({ page, context, baseURL }) => {
-  await page.goto(`${baseURL}/wingman`, { waitUntil: "networkidle" });
-
-  const csrfResponse = await context.request.get("/api/csrf");
-  expect(csrfResponse.status()).toBe(200);
-  const { token: signedOutToken } = await csrfResponse.json();
+test("dev sign-in rotates both auth cookies, rejects the old session, and logout clears both cookies", async ({ context }) => {
+  const signedOutToken = await csrfToken(context.request);
   expect(signedOutToken).toBeTruthy();
 
   const first = await context.request.post("/api/wingman/auth/dev-session", {
     headers: { "X-CSRF-Token": signedOutToken },
   });
   expect(first.status()).toBe(200);
-  const firstCookies = await context.cookies();
-  const firstSession = firstCookies.find((cookie) => cookie.name === "wingman_session")?.value ?? "";
-  const firstCsrf = firstCookies.find((cookie) => cookie.name === "wingman_csrf")?.value ?? "";
-  expect(firstSession).toBeTruthy();
-  expect(firstCsrf).toMatch(/^[a-f0-9]{64}$/);
+  const firstCookies = await authCookies(context);
+  expect(firstCookies.session).toBeTruthy();
+  expect(firstCookies.csrf).toMatch(/^[a-f0-9]{64}$/);
 
   const second = await context.request.post("/api/wingman/auth/dev-session", {
-    headers: { "X-CSRF-Token": firstCsrf },
+    headers: { "X-CSRF-Token": firstCookies.csrf },
   });
   expect(second.status()).toBe(200);
-  const secondCookies = await context.cookies();
-  const secondSession = secondCookies.find((cookie) => cookie.name === "wingman_session")?.value ?? "";
-  const secondCsrf = secondCookies.find((cookie) => cookie.name === "wingman_csrf")?.value ?? "";
-  expect(secondSession).toBeTruthy();
-  expect(secondSession).not.toBe(firstSession);
-  expect(secondCsrf).toMatch(/^[a-f0-9]{64}$/);
-  expect(secondCsrf).not.toBe(firstCsrf);
+  const secondCookies = await authCookies(context);
+  expect(secondCookies.session).toBeTruthy();
+  expect(secondCookies.session).not.toBe(firstCookies.session);
+  expect(secondCookies.csrf).toMatch(/^[a-f0-9]{64}$/);
+  expect(secondCookies.csrf).not.toBe(firstCookies.csrf);
 
   const oldSessionResponse = await context.request.get("/api/wingman/auth/session", {
-    headers: { Authorization: `Bearer ${firstSession}` },
+    headers: { Authorization: `Bearer ${firstCookies.session}` },
   });
   expect(oldSessionResponse.status()).toBe(401);
 
   const logout = await context.request.post("/api/wingman/auth/logout", {
-    headers: { "X-CSRF-Token": secondCsrf },
+    headers: { "X-CSRF-Token": secondCookies.csrf },
   });
   expect(logout.status()).toBe(200);
-  const afterLogout = await context.cookies();
-  expect(afterLogout.find((cookie) => cookie.name === "wingman_session")).toBeUndefined();
-  expect(afterLogout.find((cookie) => cookie.name === "wingman_csrf")).toBeUndefined();
+  const afterLogout = await authCookies(context);
+  expect(afterLogout.session).toBe("");
+  expect(afterLogout.csrf).toBe("");
 });
 
-test("accepting an invitation rotates both auth cookies and rejects the old invited session", async ({ page, context, request, baseURL }) => {
-  await page.goto(`${baseURL}/wingman`, { waitUntil: "networkidle" });
-
+test("accepting an invitation rotates both auth cookies and rejects the old invited session", async ({ context, request, baseURL }) => {
   const suffix = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const password = "correct horse battery staple";
   const ownerEmail = `csrf-owner-${suffix}@example.com`;
   const invitedEmail = `csrf-invited-${suffix}@example.com`;
 
-  const ownerCsrfResponse = await request.get("/api/csrf");
-  expect(ownerCsrfResponse.status()).toBe(200);
-  const { token: ownerInitialCsrf } = await ownerCsrfResponse.json();
+  const ownerInitialCsrf = await csrfToken(request);
   const ownerSignup = await request.post("/api/wingman/auth/signup", {
     headers: { "X-CSRF-Token": ownerInitialCsrf },
     data: { name: "CSRF Owner", company: "Test Lab", email: ownerEmail, password },
   });
   expect(ownerSignup.status()).toBe(200);
-  const ownerRotatedCsrfResponse = await request.get("/api/csrf");
-  expect(ownerRotatedCsrfResponse.status()).toBe(200);
-  const { token: ownerCsrf } = await ownerRotatedCsrfResponse.json();
+  const ownerCsrf = await csrfToken(request);
   expect(ownerCsrf).toMatch(/^[a-f0-9]{64}$/);
 
   const invitationResponse = await request.post("/api/wingman/workspace/invitations", {
@@ -234,35 +234,29 @@ test("accepting an invitation rotates both auth cookies and rejects the old invi
   const inviteToken = new URL(invitation.invitation.acceptUrl, baseURL).searchParams.get("token") ?? "";
   expect(inviteToken).toBeTruthy();
 
-  const invitedCsrfResponse = await context.request.get("/api/csrf");
-  expect(invitedCsrfResponse.status()).toBe(200);
-  const { token: invitedInitialCsrf } = await invitedCsrfResponse.json();
+  const invitedInitialCsrf = await csrfToken(context.request);
   const invitedSignup = await context.request.post("/api/wingman/auth/signup", {
     headers: { "X-CSRF-Token": invitedInitialCsrf },
     data: { name: "CSRF Invited", company: "Invited Lab", email: invitedEmail, password },
   });
   expect(invitedSignup.status()).toBe(200);
-  const beforeAccept = await context.cookies();
-  const oldSession = beforeAccept.find((cookie) => cookie.name === "wingman_session")?.value ?? "";
-  const oldCsrf = beforeAccept.find((cookie) => cookie.name === "wingman_csrf")?.value ?? "";
-  expect(oldSession).toBeTruthy();
-  expect(oldCsrf).toMatch(/^[a-f0-9]{64}$/);
+  const beforeAccept = await authCookies(context);
+  expect(beforeAccept.session).toBeTruthy();
+  expect(beforeAccept.csrf).toMatch(/^[a-f0-9]{64}$/);
 
   const accept = await context.request.post("/api/wingman/invitations/accept", {
-    headers: { "X-CSRF-Token": oldCsrf },
+    headers: { "X-CSRF-Token": beforeAccept.csrf },
     data: { token: inviteToken, password },
   });
   expect(accept.status()).toBe(200);
-  const afterAccept = await context.cookies();
-  const newSession = afterAccept.find((cookie) => cookie.name === "wingman_session")?.value ?? "";
-  const newCsrf = afterAccept.find((cookie) => cookie.name === "wingman_csrf")?.value ?? "";
-  expect(newSession).toBeTruthy();
-  expect(newSession).not.toBe(oldSession);
-  expect(newCsrf).toMatch(/^[a-f0-9]{64}$/);
-  expect(newCsrf).not.toBe(oldCsrf);
+  const afterAccept = await authCookies(context);
+  expect(afterAccept.session).toBeTruthy();
+  expect(afterAccept.session).not.toBe(beforeAccept.session);
+  expect(afterAccept.csrf).toMatch(/^[a-f0-9]{64}$/);
+  expect(afterAccept.csrf).not.toBe(beforeAccept.csrf);
 
   const oldSessionResponse = await context.request.get("/api/wingman/auth/session", {
-    headers: { Authorization: `Bearer ${oldSession}` },
+    headers: { Authorization: `Bearer ${beforeAccept.session}` },
   });
   expect(oldSessionResponse.status()).toBe(401);
 });
