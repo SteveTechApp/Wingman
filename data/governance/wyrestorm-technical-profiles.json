@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T16:25:01.145Z",
+  "updatedAt": "2026-12-29T17:20:02.000Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -5033,7 +5033,11 @@
         "CEC",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "18V DC 1A",
+        "PoH 48V 15.4W",
+        "Max power consumption 8.88W"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -5065,15 +5069,26 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Steve Goodwin",
           "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"35m 4K60 HDBaseT Extender - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-35-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T17:20:00.000Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-35-H2 confirms transmitter 1x HDMI in and 1x HDBaseT out, receiver 1x HDBaseT in and 1x HDMI out, 35m 4K / 70m 1080p, 18V DC 1A supply, PoH 48V 15.4W and max power consumption 8.88W. Added confirmed input/output counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.133Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1
     },
     {
       "sku": "EX-35-H2-ARC",
@@ -5352,7 +5367,11 @@
         "CEC",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "DC 12V/3A",
+        "Bi-directional PoC (Power over Cable)",
+        "Max power: RX powered by TX 18.72W; TX powered by RX 18.96W; separate TX 8.4W / RX 6.6W"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
@@ -5384,15 +5403,26 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Steve Goodwin",
           "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"40m 4K HDBaseT Extender with ARC and Audio Breakout - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-40-h2-arc/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T17:20:01.000Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-40-H2-ARC confirms 1x HDMI input (TX) and 1x HDBaseT input (RX), 1x HDMI output (RX) and 1x HDBaseT output (TX), 40m 4K / 70m 1080p, DC 12V/3A supply with bi-directional PoC; max receiver-powered-by-transmitter 18.72W, transmitter-powered-by-receiver 18.96W, separate TX 8.4W / RX 6.6W. Added confirmed input/output counts and power facts."
         }
       ],
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.147Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 1,
+      "outputCount": 1
     },
     {
       "sku": "EX-40-KVM-5K",
@@ -11033,6 +11063,14 @@
           "reviewedOn": "2026-12-29",
           "reviewer": "Steve Goodwin",
           "note": "Live official product page checked 2026-12-29: HTTP 200, page title \"4x3 Multi-Input Conference Room Switcher with Advanced USB-C Integration & HDBT 3.0 Output - WyreStorm\". Evidence renewed for the expired 120-day record; no profile value change."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0403-h3-mst/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T17:20:02.000Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): MX-0403-H3-MST confirms 2x HDMI and 2x USB-C inputs, 2x HDMI and 1x HDBaseT 3.0 outputs, 4x3 routing, 20V 10A supply and up to 200W consumption. Added confirmed input/output counts; existing power facts match."
         }
       ],
       "routedInputs": 4,
@@ -11056,7 +11094,9 @@
         "routed-io",
         "power"
       ],
-      "features": {}
+      "features": {},
+      "inputCount": 4,
+      "outputCount": 3
     },
     {
       "sku": "MX-0404-HDMI",
