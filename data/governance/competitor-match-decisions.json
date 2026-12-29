@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T13:53:13.669Z",
+  "updatedAt": "2026-12-29T14:50:27.087Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -790,8 +790,8 @@
         {
           "sourceUrl": "https://www.amx.com/en/products/nmx-dec-n2422a-decoder",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRX, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -799,8 +799,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-600-TRX"
+          "NHD-600-TRX",
+          "NHD-600-TRXF"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -808,7 +808,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX",
+        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "amx-NMX-ENC-N2312-NHD-500-DNT-TX",
@@ -879,7 +884,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "amx-NMX-ENC-N2412A-NHD-500-TX",
+      "id": "amx-NMX-ENC-N2412A-NHD-510-TX",
       "competitorManufacturer": "AMX",
       "competitorSku": "NMX-ENC-N2412A",
       "fingerprint": {
@@ -903,7 +908,7 @@
           "The HDMI output is a passive pass-through. The quoted 8 ms is encoder latency, with decoder latency additional."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -926,17 +931,17 @@
         {
           "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-nmx-enc-n2412a",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -944,7 +949,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.693Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "amx-NX-1200-no-suitable-match",
@@ -2579,8 +2584,8 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -2589,7 +2594,7 @@
         "topSkus": [
           "NHD-500-RX",
           "NHD-500-E-RX",
-          "NHD-500-RX-V2"
+          "NHD-600-TRX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -2597,7 +2602,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "atlona-AT-OMNI-122-NHD-500-RX",
@@ -3786,8 +3791,8 @@
         {
           "sourceUrl": "https://www.avproglobal.com/products/ac-mxnet-10g-tcvr",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRXF (100% on 9 verified fields, 0 gaps); top shortlist NHD-600-TRXF, NHD-600-TRX, NHD-610-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRXF (100% on 9 verified fields, 0 gaps); top shortlist NHD-600-TRXF, NHD-600-TRX, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -3796,7 +3801,7 @@
         "topSkus": [
           "NHD-600-TRXF",
           "NHD-600-TRX",
-          "NHD-610-TX"
+          "NHD-610-RX"
         ],
         "rating": 100,
         "comparableFields": 9,
@@ -3804,7 +3809,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-600-TRXF",
+        "reason": "Source CSV still names NHD-600-TRXF as the closest WyreStorm match. NHD-600-TRXF remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "avpro-edge-MXNet-1G-D-NHD-500-RX",
@@ -3874,7 +3884,7 @@
       "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "avpro-edge-MXNet-1G-E-NHD-500-TX",
+      "id": "avpro-edge-MXNet-1G-E-NHD-510-TX",
       "competitorManufacturer": "AVPro Edge",
       "competitorSku": "MXNet-1G-E",
       "fingerprint": {
@@ -3897,7 +3907,7 @@
           "AVPro Edge specifies 4K30 4:4:4 input, USB/KVM and MXnet controller integration. Qualify the decoder separately for output format."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -3920,17 +3930,17 @@
         {
           "sourceUrl": "https://www.avproglobal.com/products/ac-mxnet-1g-e",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-TX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -3938,7 +3948,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "barco-C-10-SW-220-TX-W",
@@ -6036,8 +6046,8 @@
         {
           "sourceUrl": "https://www.blackbox.com/en-us/store/product/detail/mcxg2td11",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (100% on 8 verified fields, 0 gaps); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (100% on 8 verified fields, 0 gaps); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -6046,7 +6056,7 @@
         "topSkus": [
           "NHD-600-TRX",
           "NHD-600-TRXF",
-          "NHD-610-TX"
+          "NHD-610-RX"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -6054,7 +6064,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-600-TRX",
+        "reason": "Source CSV still names NHD-600-TRX as the closest WyreStorm match. NHD-600-TRX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "blustream-ACM210-no-suitable-match",
@@ -6947,28 +6962,33 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip350uhd-rx",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX-V2 (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX-V2, NHD-500-RX, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-RX-V2",
+        "wyrestormSku": "NHD-500-RX",
         "topSkus": [
-          "NHD-500-RX-V2",
           "NHD-500-RX",
-          "NHD-500-E-RX"
+          "NHD-500-E-RX",
+          "NHD-600-TRXF"
         ],
         "rating": 100,
-        "comparableFields": 7,
+        "comparableFields": 6,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX-V2",
+        "reason": "Blustream IP350UHD-RX is a Dante/AES67 receiver. NHD-500-RX-V2 is the NetworkHD 500 model with Dante/AES67, 5120-wide modes and four USB ports; base NHD-500-RX is v1 hardware without Dante or 5120 modes. Keep the approved v2 target after the refreshed engine tie-break moved to base NHD-500-RX."
+      }
     },
     {
-      "id": "blustream-IP350UHD-TX-NHD-500-TX",
+      "id": "blustream-IP350UHD-TX-NHD-510-TX",
       "competitorManufacturer": "Blustream",
       "competitorSku": "IP350UHD-TX",
       "fingerprint": {
@@ -6992,7 +7012,7 @@
           "1GbE managed-network multicast system; copper extension is specified up to 100m, while longer optical reach depends on the selected SFP/network design. HDMI loop-out is local; it is not a routed display output."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -7015,17 +7035,17 @@
         {
           "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip350uhd-tx",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -7033,7 +7053,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "blustream-IP510UHD-TZ-NHD-600-TRX",
@@ -7083,8 +7103,8 @@
         {
           "sourceUrl": "https://www.blustream-us.com/sdvoe-4k-video-over-ip-hardware-ip510uhd-tz",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (100% on 7 verified fields, 0 gaps); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-TRX (100% on 7 verified fields, 0 gaps); top shortlist NHD-600-TRX, NHD-600-TRXF, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -7093,7 +7113,7 @@
         "topSkus": [
           "NHD-600-TRX",
           "NHD-600-TRXF",
-          "NHD-610-TX"
+          "NHD-610-RX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -7101,7 +7121,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-600-TRX",
+        "reason": "Source CSV still names NHD-600-TRX as the closest WyreStorm match. NHD-600-TRX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "blustream-MX44VW-MX-0804-EDC",
@@ -8065,8 +8090,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Specifications/Specifications-350.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-610-RX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8074,7 +8099,7 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
+          "NHD-600-TRXF",
           "NHD-610-RX"
         ],
         "rating": 100,
@@ -8083,7 +8108,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "crestron-DM-NVX-351-NHD-500-RX",
@@ -8132,8 +8157,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Overview/Features-351.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-610-RX, NHD-500-DNT-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8141,8 +8166,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-610-RX",
-          "NHD-500-DNT-TX"
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2"
         ],
         "rating": 83,
         "comparableFields": 6,
@@ -8150,7 +8175,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "crestron-DM-NVX-360-NHD-500-RX",
@@ -8200,8 +8225,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Specifications/Specifications-360.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-TX, NHD-500-TX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-510-TX, NHD-500-DNT-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8209,8 +8234,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-TX",
-          "NHD-500-TX-V2"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -8218,7 +8243,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "crestron-DM-NVX-363-NHD-500-RX",
@@ -8267,8 +8292,8 @@
         {
           "sourceUrl": "https://www.crestron.com/Products/Catalog/AV-Over-IP/DM-NVX-AV-Over-IP/Video-Endpoint/DM-NVX-363",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-610-RX, NHD-500-DNT-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-500-RX, NHD-500-DNT-TX, NHD-500-E-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8276,8 +8301,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-610-RX",
-          "NHD-500-DNT-TX"
+          "NHD-500-DNT-TX",
+          "NHD-500-E-RX"
         ],
         "rating": 83,
         "comparableFields": 6,
@@ -8285,7 +8310,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "crestron-DM-NVX-384-NHD-600-TRX",
@@ -8402,8 +8427,8 @@
         {
           "sourceUrl": "https://docs.crestron.com/en-us/9496/Content/Topics/Specifications/Specifications-D30.htm",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -8412,7 +8437,7 @@
         "topSkus": [
           "NHD-500-RX",
           "NHD-500-E-RX",
-          "NHD-500-RX-V2"
+          "NHD-600-TRX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -8420,7 +8445,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.418Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "crestron-DM-NVX-DIR2-no-suitable-match",
@@ -8500,7 +8525,7 @@
       }
     },
     {
-      "id": "crestron-DM-NVX-E30-NHD-500-TX",
+      "id": "crestron-DM-NVX-E30-NHD-510-TX",
       "competitorManufacturer": "Crestron",
       "competitorSku": "DM-NVX-E30",
       "fingerprint": {
@@ -8524,7 +8549,7 @@
           "AV transmission uses a managed 1000BASE-T network; 100m is not a device-level AV reach specification. Analog audio output is functional only with a 2-channel stereo input."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -8547,17 +8572,17 @@
         {
           "sourceUrl": "https://www.crestron.com/Products/Catalog/AV-Over-IP/DM-NVX-AV-Over-IP/Video-Endpoint/DM-NVX-E30",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -8565,7 +8590,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.628Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "crestron-DMPS3-4K-350-C-review-required",
@@ -9613,8 +9638,8 @@
         {
           "sourceUrl": "https://cypeurope.com/product/ip-7000c-tx-av-over-ip-usb-c-hdmi-transmitter-4k-hdcp2-2-poe/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-500-TX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-510-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -9623,7 +9648,7 @@
         "topSkus": [
           "NHD-500-DNT-TX",
           "NHD-500-TX",
-          "NHD-500-TX-V2"
+          "NHD-510-TX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -9631,7 +9656,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-DNT-TX",
+        "reason": "Source CSV still names NHD-500-DNT-TX as the closest WyreStorm match. NHD-500-DNT-TX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "cyp-IP-7000RX-NHD-500-RX",
@@ -9681,8 +9711,8 @@
         {
           "sourceUrl": "https://cypeurope.com/product/ip-7000rx-hdmi-or-vga-over-ip-receiver-with-usb-support-4k-hdcp2-2-poe/",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 8 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-150-RX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 8 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-150-RX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -9690,8 +9720,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-150-RX"
+          "NHD-150-RX",
+          "NHD-600-TRX"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -9699,7 +9729,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.853Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX",
+        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "cyp-IP-CS7-NHD-CTL-PRO-V2",
@@ -12425,8 +12460,8 @@
         {
           "sourceUrl": "https://media.extron.com/public/download/files/brochure/navd121_revA.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -12435,7 +12470,7 @@
         "topSkus": [
           "NHD-500-RX",
           "NHD-500-E-RX",
-          "NHD-500-RX-V2"
+          "NHD-600-TRX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -12443,10 +12478,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "extron-NAV E 101-NHD-500-TX",
+      "id": "extron-NAV E 101-NHD-510-TX",
       "competitorManufacturer": "Extron",
       "competitorSku": "NAV E 101",
       "fingerprint": {
@@ -12469,7 +12504,7 @@
           "Extron confirms PURE3 encoding over 1GbE, HDMI loop-through and analog audio input. The local HDMI jack is a loop-through."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -12478,7 +12513,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "NAV E 101 is an Extron PURE3 1Gb PoE+ encoder rated 100 m with HDMI loop-through and analog audio input; NHD-500-TX needs a compatible decoder, controller and managed 1GbE network. Confirm analog audio, PoE, loop-through and scaling; PURE3 and NetworkHD do not interoperate."
+        "NAV E 101 is an Extron PURE3 1Gb PoE+ encoder rated 100 m with HDMI loop-through and analog audio input; NHD-510-TX needs a compatible decoder, controller and managed 1GbE network. Confirm analog audio, PoE, loop-through and scaling; PURE3 and NetworkHD do not interoperate."
       ],
       "evidence": [
         {
@@ -12492,17 +12527,17 @@
         {
           "sourceUrl": "https://www.extron.com/product/nave101",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 8 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 8 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-TX"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -12510,10 +12545,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "extron-NAV E 121-NHD-500-TX",
+      "id": "extron-NAV E 121-NHD-510-TX",
       "competitorManufacturer": "Extron",
       "competitorSku": "NAV E 121",
       "fingerprint": {
@@ -12536,7 +12571,7 @@
           "Official Extron NAV E 121 product page checked 2026-11-16. Confirms 1GbE compact encoder with HDMI input/loop-out, AES67 and PURE3; 4K60 4:4:4, PoE+, and 100 m Ethernet cabling limit."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -12545,7 +12580,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "NAV E 121 is an Extron PURE3 1Gb encoder with HDMI 2.0b, 18 Gbps, HDR, 4K60 4:4:4, loop-through, USB 2.0 and AES67; NHD-500-TX needs a compatible decoder, controller and managed 1GbE network. Confirm HDR, USB, AES67 and loop-through; PURE3 and NetworkHD do not interoperate."
+        "NAV E 121 is an Extron PURE3 1Gb encoder with HDMI 2.0b, 18 Gbps, HDR, 4K60 4:4:4, loop-through, USB 2.0 and AES67; NHD-510-TX needs a compatible decoder, controller and managed 1GbE network. Confirm HDR, USB, AES67 and loop-through; PURE3 and NetworkHD do not interoperate."
       ],
       "evidence": [
         {
@@ -12559,17 +12594,17 @@
         {
           "sourceUrl": "https://www.extron.com/product/nave121",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -12577,10 +12612,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "extron-NAV E 501-NHD-500-TX",
+      "id": "extron-NAV E 501-NHD-510-TX",
       "competitorManufacturer": "Extron",
       "competitorSku": "NAV E 501",
       "fingerprint": {
@@ -12603,7 +12638,7 @@
           "Official Extron NAV E 501 product page checked 2026-11-16. Confirms 1Gbps (not 10Gbps) encoder with HDMI input/loop-through, USB 2.0, AES67, analog audio, PURE3 and 4K60 4:4:4. Corrected network tier from model-name assumption."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -12612,7 +12647,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "NAV E 501 is an Extron PURE3 PoE+ encoder with 4K60 4:4:4, HDMI loop-through, AES67 and USB-C; NHD-500-TX needs a compatible decoder, controller and managed 1GbE network. Confirm audio, USB-C role, PoE and loop-through; PURE3 and NetworkHD do not interoperate."
+        "NAV E 501 is an Extron PURE3 PoE+ encoder with 4K60 4:4:4, HDMI loop-through, AES67 and USB-C; NHD-510-TX needs a compatible decoder, controller and managed 1GbE network. Confirm audio, USB-C role, PoE and loop-through; PURE3 and NetworkHD do not interoperate."
       ],
       "evidence": [
         {
@@ -12626,17 +12661,17 @@
         {
           "sourceUrl": "https://www.extron.com/product/nave501",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-TX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -12644,7 +12679,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.545Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "extron-NAV SD 121-NHD-500-RX",
@@ -12693,8 +12728,8 @@
         {
           "sourceUrl": "https://www.extron.com/product/navsd121",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-500-RX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -12703,7 +12738,7 @@
         "topSkus": [
           "NHD-500-RX",
           "NHD-500-E-RX",
-          "NHD-500-RX-V2"
+          "NHD-600-TRX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -12711,7 +12746,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.766Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "extron-NAV SD 501-NHD-500-RX",
@@ -12760,8 +12795,8 @@
         {
           "sourceUrl": "https://www.extron.com/product/navsd501",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -12769,8 +12804,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-600-TRXF"
+          "NHD-600-TRXF",
+          "NHD-610-RX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -12778,7 +12813,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:59.767Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "extron-SHARELINK-PRO-1100-SW-640L-TX-W",
@@ -14860,8 +14895,8 @@
         {
           "sourceUrl": "https://www.justaddpower.com/products/mc-rx1/",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -14869,8 +14904,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-500-E-RX"
+          "NHD-500-E-RX",
+          "NHD-600-TRX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -14878,7 +14913,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.001Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX",
+        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "just-add-power-MC-RX2-NHD-500-RX",
@@ -14928,8 +14968,8 @@
         {
           "sourceUrl": "https://support.justaddpower.com/kb/article/498-spec-sheet-mc-rx2-4k60-decoder-w-sfp-usb-arc/",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -14937,8 +14977,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-600-TRXF"
+          "NHD-600-TRXF",
+          "NHD-610-RX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -14946,7 +14986,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX",
+        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "just-add-power-MC-TX1-NHD-500-DNT-TX",
@@ -14996,8 +15041,8 @@
         {
           "sourceUrl": "https://support.justaddpower.com/kb/article/605-maxcolor-series-encoder-comparison/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-500-TX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-510-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -15006,7 +15051,7 @@
         "topSkus": [
           "NHD-500-DNT-TX",
           "NHD-500-TX",
-          "NHD-500-TX-V2"
+          "NHD-510-TX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -15014,10 +15059,15 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-DNT-TX",
+        "reason": "Source CSV still names NHD-500-DNT-TX as the closest WyreStorm match. NHD-500-DNT-TX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
-      "id": "just-add-power-MC-TX2-NHD-500-TX",
+      "id": "just-add-power-MC-TX2-NHD-510-TX",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "MC-TX2",
       "fingerprint": {
@@ -15041,7 +15091,7 @@
           "Requires compatible MaxColor decoder; USB is 2.0 rather than USB 3."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -15064,17 +15114,17 @@
         {
           "sourceUrl": "https://www.justaddpower.com/wp-content/uploads/2023/05/MC-TX2_Spec.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 8 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 8 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-TX"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -15082,10 +15132,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "just-add-power-MC-TX3-NHD-500-TX",
+      "id": "just-add-power-MC-TX3-NHD-510-TX",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "MC-TX3",
       "fingerprint": {
@@ -15109,7 +15159,7 @@
           "Requires compatible MaxColor decoder managed network and AES67-aware audio design."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -15132,17 +15182,17 @@
         {
           "sourceUrl": "https://support.justaddpower.com/kb/article/605-maxcolor-series-encoder-comparison/",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-TX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -15150,7 +15200,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "just-add-power-MC-TXWP1-NHD-500-DNT-TX",
@@ -15200,8 +15250,8 @@
         {
           "sourceUrl": "https://www.justaddpower.com/products/mc-txwp1/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-500-TX-V2; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-TX, NHD-510-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -15210,7 +15260,7 @@
         "topSkus": [
           "NHD-500-DNT-TX",
           "NHD-500-TX",
-          "NHD-500-TX-V2"
+          "NHD-510-TX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -15218,7 +15268,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-DNT-TX",
+        "reason": "Source CSV still names NHD-500-DNT-TX as the closest WyreStorm match. NHD-500-DNT-TX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "just-add-power-UL-508POE-NHD-500-RX",
@@ -15493,7 +15548,7 @@
       "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "just-add-power-UL-759A-NHD-500-TX",
+      "id": "just-add-power-UL-759A-NHD-500-TX-V2",
       "competitorManufacturer": "Just Add Power",
       "competitorSku": "UL-759A",
       "fingerprint": {
@@ -15517,7 +15572,7 @@
           "Requires Ultra source encoders network infrastructure and display-side decoder; not a conventional 4x1 HDMI switcher."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-500-TX-V2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -15540,17 +15595,17 @@
         {
           "sourceUrl": "https://www.justaddpower.com/products/ul-759a/",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX-V2 (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-TX-V2, NHD-510-TX, NHD-500-DNT-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-500-TX-V2",
         "topSkus": [
-          "NHD-500-TX",
           "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -15558,7 +15613,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.232Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "kramer-KDS-USB2-EX-100-KVM",
@@ -17180,7 +17235,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "UBEX-PRO20-HDMI-F100 is a transceiver with dual HDMI 2.0 ports, 10G SFP+ optical links, 400 m–80 km reach and UBEX-MMU-X200 control; NHD-610-RX is a single-output SDVoE decoder. Quote both endpoints and confirm optics, reach, multiview, USB/KVM and controller; UBEX and SDVoE do not interoperate."
+        "UBEX-PRO20-HDMI-F100 is a transceiver with dual HDMI 2.0 ports, 10G SFP+ optical links, 400 m–80 km reach and UBEX-MMU-X200 control; NHD-610-RX is a single-input/single-output SDVoE endpoint with one switchable HDMI input and one HDMI output. Quote both endpoints and confirm optics, reach, multiview, USB/KVM and controller; UBEX and SDVoE do not interoperate."
       ],
       "evidence": [
         {
@@ -17194,25 +17249,30 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/Quick-Start-Guide/UBEX_F-series_Endpoint_QSG.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-610-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-610-RX, NHD-600-E-TX, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-E-TX (80% on 5 verified fields, 1 gap); top shortlist NHD-600-E-TX, NHD-600-TRX, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-610-RX",
+        "wyrestormSku": "NHD-600-E-TX",
         "topSkus": [
-          "NHD-610-RX",
           "NHD-600-E-TX",
-          "NHD-600-TRX"
+          "NHD-600-TRX",
+          "NHD-610-RX"
         ],
-        "rating": 83,
-        "comparableFields": 6,
+        "rating": 80,
+        "comparableFields": 5,
         "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-610-RX",
+        "reason": "UBEX-PRO20-HDMI-F100 is a 2x2 10G optical transceiver. NHD-610-RX is the NetworkHD 610 SDVoE endpoint with one switchable HDMI input, one HDMI output and USB/audio; NHD-600-E-TX is encoder-only with no HDMI output, so its higher score from an unverified output field does not make it the closer transceiver match. Keep NHD-610-RX and confirm the remaining I/O gap."
+      }
     },
     {
       "id": "lightware-UBEX-PRO20-HDMI-F110-NHD-610-RX",
@@ -17247,7 +17307,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "UBEX-PRO20-HDMI-F110 is a transceiver with dual HDMI 2.0 ports, 10G/20G optical links, 400 m–80 km reach and five-stream multiview; NHD-610-RX is a single-output SDVoE decoder. Quote both endpoints and confirm optics, reach, multiview, USB/KVM and controller; UBEX and SDVoE do not interoperate."
+        "UBEX-PRO20-HDMI-F110 is a transceiver with dual HDMI 2.0 ports, 10G/20G optical links, 400 m–80 km reach and five-stream multiview; NHD-610-RX is a single-input/single-output SDVoE endpoint with one switchable HDMI input and one HDMI output. Quote both endpoints and confirm optics, reach, multiview, USB/KVM and controller; UBEX and SDVoE do not interoperate."
       ],
       "evidence": [
         {
@@ -17261,25 +17321,30 @@
         {
           "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UBEX_Extender_UserManual.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-610-RX (83% on 6 verified fields, 1 gap); top shortlist NHD-610-RX, NHD-600-E-TX, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-600-E-TX (80% on 5 verified fields, 1 gap); top shortlist NHD-600-E-TX, NHD-600-TRX, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-610-RX",
+        "wyrestormSku": "NHD-600-E-TX",
         "topSkus": [
-          "NHD-610-RX",
           "NHD-600-E-TX",
-          "NHD-600-TRX"
+          "NHD-600-TRX",
+          "NHD-610-RX"
         ],
-        "rating": 83,
-        "comparableFields": 6,
+        "rating": 80,
+        "comparableFields": 5,
         "gapFields": 1,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.702Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-610-RX",
+        "reason": "UBEX-PRO20-HDMI-F110 is a 2x2 10G/20G optical transceiver with multiview. NHD-610-RX is the NetworkHD 610 SDVoE endpoint with one switchable HDMI input, one HDMI output and USB/audio; NHD-600-E-TX is encoder-only with no HDMI output, so its higher score from an unverified output field does not make it the closer transceiver match. Keep NHD-610-RX and confirm the remaining I/O and multiview gaps."
+      }
     },
     {
       "id": "lightware-UBEX-PRO20-HDMI-R100-NHD-600-TRX",
@@ -17618,7 +17683,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "lightware-VINX-120-HDMI-ENC-NHD-500-TX",
+      "id": "lightware-VINX-120-HDMI-ENC-NHD-500-TX-V2",
       "competitorManufacturer": "Lightware",
       "competitorSku": "VINX-120-HDMI-ENC",
       "fingerprint": {
@@ -17641,7 +17706,7 @@
           "Lightware distinguishes 4K60 4:2:0 input acceptance from a maximum 4K30 encoded stream over 1GbE. The local HDMI port is a monitoring loop."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-500-TX-V2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -17664,17 +17729,17 @@
         {
           "sourceUrl": "https://archive.lightware.com/pub/media/lightware/filedownloader/file/Product-Brief/VINX-120-HDMI-ENC_Product_Brief.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX-V2 (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-TX-V2, NHD-510-TX, NHD-500-DNT-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-500-TX-V2",
         "topSkus": [
-          "NHD-500-TX",
           "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -17682,7 +17747,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.944Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "logitech-Rally Bar-APO-VX20-UC-V2",
@@ -20651,8 +20716,8 @@
         {
           "sourceUrl": "https://visionary-av.com/wp-content/uploads/2024/10/VISIONARY-ED5200-SpecSheet-241016.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRXF; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRXF, NHD-610-RX; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -20660,8 +20725,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-600-TRXF"
+          "NHD-600-TRXF",
+          "NHD-610-RX"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -20669,7 +20734,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX",
+        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "visionary-E5200-NHD-600-TRX",
@@ -20740,7 +20810,7 @@
       "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "zeevee-ZUHD60-1E-NHD-500-TX",
+      "id": "zeevee-ZUHD60-1E-NHD-510-TX",
       "competitorManufacturer": "ZeeVee",
       "competitorSku": "ZUHD60-1E",
       "fingerprint": {
@@ -20764,7 +20834,7 @@
           "Single 1GbE AVoIP transport and compressed JPEG2000; this 1E model is single-LAN and does not include the Dante feature of the 1EA variant."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -20787,17 +20857,17 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2025/07/ZyPerUHD60-user-manual.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-510-TX",
         "topSkus": [
-          "NHD-500-TX",
-          "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX",
+          "NHD-500-IW-TX-V2"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -20805,7 +20875,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "zeevee-ZUHD60-2D-NHD-500-RX",
@@ -20855,8 +20925,8 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZeeVee-ZyPerUHD60-2D-Data-Sheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRX, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -20864,8 +20934,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-600-TRX"
+          "NHD-600-TRX",
+          "NHD-600-TRXF"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -20873,7 +20943,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX",
+        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "zeevee-ZUHD60-2EMP-NHD-600-TRX",
@@ -21283,7 +21358,7 @@
       "updatedAt": "2026-12-27T06:38:18.314Z"
     },
     {
-      "id": "zeevee-ZyPerUHD Encoder-NHD-500-TX",
+      "id": "zeevee-ZyPerUHD Encoder-NHD-500-TX-V2",
       "competitorManufacturer": "ZeeVee",
       "competitorSku": "ZyPerUHD Encoder",
       "fingerprint": {
@@ -21306,7 +21381,7 @@
           "ZeeVee confirms the ZyPerUHD-E encoder input up to 4K60 4:2:0, 1GbE media, USB 2.0 host and HDMI loop-through."
         ]
       },
-      "wyrestormSku": "NHD-500-TX",
+      "wyrestormSku": "NHD-500-TX-V2",
       "decisionType": "closest-technical-match",
       "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
@@ -21315,7 +21390,7 @@
       "importantDifferences": [],
       "dependencies": [],
       "quoteBlockers": [
-        "ZyPerUHD Encoder is a 1GbE JPEG2000 encoder rated 4K60 4:2:0 with HDMI loop-through and USB host, requiring a ZyPerUHD decoder and management platform; NHD-500-TX needs a compatible NetworkHD decoder/controller and managed network. Confirm chroma, USB, audio and HDR; endpoints do not interoperate."
+        "ZyPerUHD Encoder is a 1GbE JPEG2000 encoder rated 4K60 4:2:0 with HDMI loop-through and USB host, requiring a ZyPerUHD decoder and management platform; NHD-500-TX-V2 needs a compatible NetworkHD decoder/controller and managed network. Confirm chroma, USB, audio and HDR; endpoints do not interoperate."
       ],
       "evidence": [
         {
@@ -21329,25 +21404,25 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2024/08/ZyPerUHD-E-Data-Sheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-29T08:38:23.717Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-TX, NHD-500-TX-V2, NHD-510-TX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-TX-V2 (100% on 7 verified fields, 0 gaps); top shortlist NHD-500-TX-V2, NHD-510-TX, NHD-500-DNT-TX; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "NHD-500-TX",
+        "wyrestormSku": "NHD-500-TX-V2",
         "topSkus": [
-          "NHD-500-TX",
           "NHD-500-TX-V2",
-          "NHD-510-TX"
+          "NHD-510-TX",
+          "NHD-500-DNT-TX"
         ],
         "rating": 100,
-        "comparableFields": 6,
+        "comparableFields": 7,
         "gapFields": 0,
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-29T08:38:23.717Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
       "id": "zeevee-ZyPerUHD60 Decoder-NHD-500-RX",
@@ -21397,8 +21472,8 @@
         {
           "sourceUrl": "https://www.zeevee.com/wp-content/uploads/2023/01/ZeeVee_datasheet_ZyPerUHD60.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-600-TRX; verification unverified."
+          "checkedAt": "2026-12-29T14:50:27.087Z",
+          "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-600-TRX, NHD-600-TRXF; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -21406,8 +21481,8 @@
         "wyrestormSku": "NHD-500-RX",
         "topSkus": [
           "NHD-500-RX",
-          "NHD-500-RX-V2",
-          "NHD-600-TRX"
+          "NHD-600-TRX",
+          "NHD-600-TRXF"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -21415,7 +21490,12 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.819Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T14:50:27.087Z",
+      "reviewedOverride": {
+        "decisionType": "closest-technical-match",
+        "wyrestormSku": "NHD-500-RX",
+        "reason": "Source CSV still names NHD-500-RX as the closest WyreStorm match. NHD-500-RX remains the approved lead after the earlier NetworkHD profile updates; only the engine's lower shortlist changed, so keep the approved target and approval."
+      }
     },
     {
       "id": "zeevee-ZyPerUHD60 Encoder-NHD-500-DNT-TX",

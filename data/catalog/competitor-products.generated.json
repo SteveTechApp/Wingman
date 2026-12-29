@@ -1359,7 +1359,7 @@
     ],
     "knownLimitations": "The HDMI output is a passive pass-through. The quoted 8 ms is encoder latency, with decoder latency additional.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official datasheet confirms encoder role, JPEG 2000, HDMI and VGA input, 1 GbE or SFP output, PoE+, and 8 ms encoder latency at 60 fps.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
@@ -5551,7 +5551,7 @@
     ],
     "knownLimitations": "AVPro Edge specifies 4K30 4:4:4 input, USB/KVM and MXnet controller integration. Qualify the decoder separately for output format.",
     "closestWyrestormArchitecture": "NetworkHD 100/500 (1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "AVPro Edge specifies 4K30 4:4:4 input, USB/KVM and MXnet controller integration. Qualify the decoder separately for output format.",
     "sourceFile": "data-sources/competitors/avpro-edge.csv",
     "comparisonOnly": true
@@ -10399,7 +10399,7 @@
     "aliases": [],
     "knownLimitations": "1GbE managed-network multicast system; copper extension is specified up to 100m, while longer optical reach depends on the selected SFP/network design. HDMI loop-out is local; it is not a routed display output.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP with Dante audio)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official Blustream IP350UHD-TX page. | Official IP350UHD-TX datasheet checked 2026-11-16: 4K60 4:4:4 / 18Gbps HDMI over 1GbE, copper extension up to 100m or longer over the SFP interface, Dante and AES67, separate video/Dante RJ45 ports, local HDMI loop-out, and bidirectional IR/RS-232/USB-KVM. Source: https://www.blustream-us.com/Attachment/DownloadFile?downloadId=1054.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -12461,7 +12461,7 @@
     ],
     "knownLimitations": "AV transmission uses a managed 1000BASE-T network; 100m is not a device-level AV reach specification. Analog audio output is functional only with a 2-channel stereo input.",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder, USB)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Current Crestron product page checked 2026-11-16. Confirms 1 HDMI input, 1GbE/1000BASE-T, PoE+, 4K60 4:4:4, HDR, AES67 and Pixel Perfect Processing. Removed unsupported 100m point-to-point AV reach claim.",
     "sourceFile": "data-sources/competitors/crestron.csv",
     "comparisonOnly": true
@@ -17350,7 +17350,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Extron confirms PURE3 encoding over 1GbE, HDMI loop-through and analog audio input. The local HDMI jack is a loop-through.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -17446,7 +17446,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "AVoIP",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official Extron NAV E 121 product page checked 2026-11-16. Confirms 1GbE compact encoder with HDMI input/loop-out, AES67 and PURE3; 4K60 4:4:4, PoE+, and 100 m Ethernet cabling limit.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -17551,7 +17551,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official Extron NAV E 501 product page checked 2026-11-16. Confirms 1Gbps (not 10Gbps) encoder with HDMI input/loop-through, USB 2.0, AES67, analog audio, PURE3 and 4K60 4:4:4. Corrected network tier from model-name assumption.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -20291,7 +20291,7 @@
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor decoder; USB is 2.0 rather than USB 3.",
     "closestWyrestormArchitecture": "NetworkHD encoder with USB",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX / NHD-600-TRX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX / NHD-600-TRX",
     "notes": "MaxColor encoder with local HDMI loop-through, USB 2.0 and an SFP option. Confirm installed optics.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -20382,7 +20382,7 @@
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor decoder managed network and AES67-aware audio design.",
     "closestWyrestormArchitecture": "NetworkHD encoder with network audio",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX plus audio-network design",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX plus audio-network design",
     "notes": "The MC-TX3 supports AES67 RTP audio. Manufacturer guidance calls for LPCM at the connected source and distinguishes the audio behavior from MC-TX1 and MC-TX2.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -20950,7 +20950,7 @@
     "aliases": [],
     "knownLimitations": "Requires Ultra source encoders network infrastructure and display-side decoder; not a conventional 4x1 HDMI switcher.",
     "closestWyrestormArchitecture": "Networked multiview/tiling processor",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-500-TX-V2",
     "notes": "Manufacturer confirms up to four Ultra sources can be combined into a single tiled stream for Ultra decoders.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -25243,7 +25243,7 @@
     ],
     "knownLimitations": "Lightware distinguishes 4K60 4:2:0 input acceptance from a maximum 4K30 encoded stream over 1GbE. The local HDMI port is a monitoring loop.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-500-TX-V2",
     "notes": "Lightware distinguishes 4K60 4:2:0 input acceptance from a maximum 4K30 encoded stream over 1GbE. The local HDMI port is a monitoring loop.",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -29561,7 +29561,7 @@
     "aliases": [],
     "knownLimitations": "Single 1GbE AVoIP transport and compressed JPEG2000; this 1E model is single-LAN and does not include the Dante feature of the 1EA variant.",
     "closestWyrestormArchitecture": "NetworkHD 100 (compressed 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "ZeeVee official ZUHD60-1E product page checked 2026-11-16. Corrected the single-LAN and HDMI loop-out configuration and removed unsupported claims of USB-C input, DisplayPort, dual LAN, and integrated Dante/AES67; confirmed 4Kp60 4:4:4 and HDCP 2.3.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true
@@ -30248,7 +30248,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-500-TX-V2",
     "notes": "ZeeVee confirms the ZyPerUHD-E encoder input up to 4K60 4:2:0, 1GbE media, USB 2.0 host and HDMI loop-through.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true
