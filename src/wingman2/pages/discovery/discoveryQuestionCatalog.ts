@@ -1109,7 +1109,7 @@ export const operationalWorkflowQuestions: DiscoveryQuestion[] = [
     options: [
       { value: "guest-no-network", label: "Guests can present without joining the organisation's Wi-Fi" },
       { value: "managed-staff-casting", label: "Staff share through the organisation's network" },
-      { value: "button-dongle-workflow", label: "A plug-in sharing button or dongle for laptops", help: "Confirm the chosen dongle and compatible wireless host core. For example APO-DG2 works with compatible wireless switchers such as SW-640L-TX-W and SW-620-TX-W, or APO-VX20-UC-V2; APO-DG2 is not a standalone receiver and is not compatible with SW-220-TX-W or MX-0402-MST-V2." },
+      { value: "button-dongle-workflow", label: "A plug-in sharing button or dongle for laptops", help: "Confirm the chosen dongle and compatible wireless host core. For example APO-DG2 works with compatible wireless switchers such as SW-640L-TX-W and SW-620-TX-W, or APO-VX20-UC-V2; APO-DG2 is not a standalone receiver and is not compatible with MX-0402-MST-V2." },
       { value: "moderated-presenters", label: "A host chooses or approves who is sharing" },
       { value: "simultaneous-wireless-multiview", label: "Show more than one person's content at once" },
       { value: "wireless-touchback", label: "Use the room touch screen to control or mark up a laptop" },
