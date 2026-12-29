@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T09:30:11.804Z",
+  "generatedAt": "2026-12-29T15:05:08.908Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -35,23 +35,6 @@
         ]
       },
       "sourceUrl": "https://airtame.com/media/parity/products/airtame-3/airtame-3-plus-hybrid-data-sheet-en-2026q1.pdf"
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Airtame",
-      "sku": "Airtame Cloud",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://help.airtame.com/hc/en-us/articles/5130980369693-What-is-Airtame-Cloud",
-            "sourceType": "manufacturer",
-            "confidence": "requires-review"
-          }
-        ]
-      },
-      "sourceUrl": "https://help.airtame.com/hc/en-us/articles/5130980369693-What-is-Airtame-Cloud"
     },
     {
       "vendorType": "competitor",
@@ -5184,23 +5167,6 @@
     {
       "vendorType": "competitor",
       "manufacturer": "Lightware",
-      "sku": "TAURUS UCX-2x1-HC30",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Technical-Documents/EOL%20notice%20documents/EOL%20Notice%20-%20UCX-HC30.pdf",
-            "sourceType": "manufacturer",
-            "confidence": "requires-review"
-          }
-        ]
-      },
-      "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Technical-Documents/EOL%20notice%20documents/EOL%20Notice%20-%20UCX-HC30.pdf"
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Lightware",
       "sku": "TAURUS UCX-4x2-HC30",
       "profile": {
         "matchedRuleIds": [],
@@ -5523,23 +5489,6 @@
         ]
       },
       "sourceUrl": "https://hub.sync.logitech.com/rallybarmini/post/specifications---rally-bar-mini-K3ptSACa3kgpz8h"
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Marshall",
-      "sku": "CV420-18X-NDI",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV420-18X.php",
-            "sourceType": "manufacturer",
-            "confidence": "requires-review"
-          }
-        ]
-      },
-      "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV420-18X.php"
     },
     {
       "vendorType": "competitor",
