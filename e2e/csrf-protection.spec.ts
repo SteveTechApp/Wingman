@@ -96,3 +96,64 @@ test("login, signup, and mutating requests reject cross-origin or cross-site req
   });
   expect(sameOriginStatus).toBe(401);
 });
+
+test("signup and login rotate auth cookies, reject the old session, and allow the next wrapped write", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "wingman_csrf", value: "stale-csrf-token", url: baseURL }]);
+  await page.goto(`${baseURL}/wingman`, { waitUntil: "networkidle" });
+
+  const password = "correct horse battery staple";
+  const email = `csrf-rotate-${Date.now()}-${Math.random().toString(16).slice(2)}@example.com`;
+  const signup = await page.evaluate(async ({ accountEmail, accountPassword }) => {
+    const response = await fetch("/api/wingman/auth/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "CSRF Rotation",
+        company: "Test Lab",
+        email: accountEmail,
+        password: accountPassword,
+      }),
+    });
+    const cookie = document.cookie.match(/(?:^|;\s*)wingman_csrf=([^;]+)/)?.[1] ?? "";
+    return { status: response.status, csrf: decodeURIComponent(cookie) };
+  }, { accountEmail: email, accountPassword: password });
+
+  expect(signup.status).toBe(200);
+  expect(signup.csrf).toMatch(/^[a-f0-9]{64}$/);
+  expect(signup.csrf).not.toBe("stale-csrf-token");
+  const signupCookies = await context.cookies();
+  const oldSession = signupCookies.find((cookie) => cookie.name === "wingman_session")?.value ?? "";
+  expect(oldSession).toBeTruthy();
+
+  const login = await page.evaluate(async ({ accountEmail, accountPassword }) => {
+    const response = await fetch("/api/wingman/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: accountEmail, password: accountPassword }),
+    });
+    const cookie = document.cookie.match(/(?:^|;\s*)wingman_csrf=([^;]+)/)?.[1] ?? "";
+    return { status: response.status, csrf: decodeURIComponent(cookie) };
+  }, { accountEmail: email, accountPassword: password });
+
+  expect(login.status).toBe(200);
+  expect(login.csrf).toMatch(/^[a-f0-9]{64}$/);
+  expect(login.csrf).not.toBe(signup.csrf);
+  const loginSession = (await context.cookies()).find((cookie) => cookie.name === "wingman_session")?.value ?? "";
+  expect(loginSession).toBeTruthy();
+  expect(loginSession).not.toBe(oldSession);
+
+  const oldSessionStatus = await page.evaluate(async (token) => {
+    const response = await fetch("/api/wingman/auth/session", {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    return response.status;
+  }, oldSession);
+  expect(oldSessionStatus).toBe(401);
+
+  const writeStatus = await page.evaluate(async () => {
+    const response = await fetch("/api/wingman/auth/logout", { method: "POST" });
+    return response.status;
+  });
+  expect(writeStatus).toBe(200);
+});

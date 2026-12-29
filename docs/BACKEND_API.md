@@ -28,8 +28,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   missing; missing or same-origin/same-site/none values stay allowed. The auth
   origin check and Fetch Metadata check stay active when
   `WINGMAN_CSRF_ENFORCE=false`. A successful login or signup revokes the
-  session token sent with the request
-  and issues a new session cookie plus a fresh `wingman_csrf` cookie.
+  session token sent with the request, login also clears that user's other
+  sessions, and the response issues a new session cookie plus a fresh
+  `wingman_csrf` cookie.
 - Agent discovery and pipeline routes read the current project from the
   authenticated workspace through the same role filter as the single-project
   endpoint. Customer sessions see customer-visible comments and shares.

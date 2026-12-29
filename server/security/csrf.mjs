@@ -45,14 +45,10 @@ export const CSRF_ENFORCE = !DISABLED_VALUES.has(
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-/** Paths exempt from the CSRF token (token bootstrap + unauthenticated auth entry points). */
-const EXEMPT_PATHS = new Set([
-  "/api/csrf",
-  "/api/wingman/auth/login",
-  "/api/wingman/auth/signup",
-]);
+/** Token bootstrap path, exempt from the CSRF token check. */
+const EXEMPT_PATHS = new Set(["/api/csrf"]);
 
-/** Exempt auth paths still validate Origin/Referer when a browser sends one. */
+/** Login and signup are token-exempt but still validate Origin/Referer when a browser sends one. */
 const AUTH_ORIGIN_PATHS = new Set([
   "/api/wingman/auth/login",
   "/api/wingman/auth/signup",
