@@ -20,7 +20,10 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   guard is on by default: mutating requests need a token from `/api/csrf` in
   `X-CSRF-Token` that matches the `wingman_csrf` cookie. Set
   `WINGMAN_CSRF_ENFORCE=false` only for a deliberate local test or rollback;
-  `/api/csrf`, login and signup stay exempt.
+  `/api/csrf`, login and signup stay exempt from the token. Login and signup
+  still reject a browser request whose `Origin` or `Referer` is not the request
+  origin or `WINGMAN_CORS_ALLOW_ORIGIN`; requests with neither header stay
+  allowed for first sign-in and non-browser clients.
 - Agent discovery and pipeline routes read the current project from the
   authenticated workspace through the same role filter as the single-project
   endpoint. Customer sessions see customer-visible comments and shares.

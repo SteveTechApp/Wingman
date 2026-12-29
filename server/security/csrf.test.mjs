@@ -27,8 +27,8 @@ async function loadCsrf(env = {}) {
   vi.resetModules();
   vi.stubEnv("WINGMAN_SESSION_COOKIE_SECURE", "false");
   vi.stubEnv("WINGMAN_SESSION_COOKIE_SAMESITE", "Lax");
-  if ("WINGMAN_CSRF_ENFORCE" in env) vi.stubEnv("WINGMAN_CSRF_ENFORCE", env.WINGMAN_CSRF_ENFORCE);
-  else vi.stubEnv("WINGMAN_CSRF_ENFORCE", "");
+  vi.stubEnv("WINGMAN_CSRF_ENFORCE", env.WINGMAN_CSRF_ENFORCE ?? "");
+  vi.stubEnv("WINGMAN_CORS_ALLOW_ORIGIN", env.WINGMAN_CORS_ALLOW_ORIGIN ?? "");
   return import("./csrf.mjs");
 }
 
@@ -128,6 +128,103 @@ describe("CSRF protection", () => {
       ).toBe(true);
       expect(res.statusCode).toBeNull();
     }
+  });
+
+  it("allows login and signup from the same, configured, or forwarded origin", async () => {
+    const csrf = await loadCsrf({ WINGMAN_CORS_ALLOW_ORIGIN: "https://app.example.com" });
+    for (const pathname of ["/api/wingman/auth/login", "/api/wingman/auth/signup"]) {
+      const reqUrl = new URL(`http://localhost${pathname}`);
+      expect(
+        csrf.enforceCsrf(
+          makeReq({ headers: { host: "localhost", origin: "http://localhost" } }),
+          makeRes(),
+          reqUrl,
+          sendJson,
+        ),
+      ).toBe(true);
+      expect(
+        csrf.enforceCsrf(
+          makeReq({ headers: { host: "localhost", origin: "https://app.example.com" } }),
+          makeRes(),
+          reqUrl,
+          sendJson,
+        ),
+      ).toBe(true);
+      expect(
+        csrf.enforceCsrf(
+          makeReq({
+            headers: {
+              host: "internal:8787",
+              "x-forwarded-host": "wingman.example.com",
+              "x-forwarded-proto": "https",
+              origin: "https://wingman.example.com",
+            },
+          }),
+          makeRes(),
+          new URL(`http://internal:8787${pathname}`),
+          sendJson,
+        ),
+      ).toBe(true);
+      expect(
+        csrf.enforceCsrf(
+          makeReq({ headers: { host: "localhost", referer: "http://localhost/sign-in" } }),
+          makeRes(),
+          reqUrl,
+          sendJson,
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("rejects login and signup from another or malformed origin with 403", async () => {
+    const csrf = await loadCsrf({ WINGMAN_CORS_ALLOW_ORIGIN: "https://app.example.com" });
+    for (const pathname of ["/api/wingman/auth/login", "/api/wingman/auth/signup"]) {
+      const reqUrl = new URL(`http://localhost${pathname}`);
+      for (const headers of [
+        { host: "localhost", origin: "https://evil.example" },
+        { host: "localhost", origin: "null" },
+        { host: "localhost", origin: "not-a-url" },
+        { host: "localhost", referer: "https://evil.example/phish" },
+      ]) {
+        const res = makeRes();
+        expect(
+          csrf.enforceCsrf(makeReq({ headers }), res, reqUrl, sendJson),
+          JSON.stringify(headers),
+        ).toBe(false);
+        expect(res.statusCode).toBe(403);
+        expect(res.body.error).toMatch(/origin/i);
+      }
+    }
+  });
+
+  it("keeps login and signup open without Origin or Referer for first sign-in", async () => {
+    const csrf = await loadCsrf();
+    for (const pathname of ["/api/wingman/auth/login", "/api/wingman/auth/signup"]) {
+      const res = makeRes();
+      expect(
+        csrf.enforceCsrf(
+          makeReq({ headers: { host: "localhost" } }),
+          res,
+          new URL(`http://localhost${pathname}`),
+          sendJson,
+        ),
+      ).toBe(true);
+      expect(res.statusCode).toBeNull();
+    }
+  });
+
+  it("keeps the auth origin check when WINGMAN_CSRF_ENFORCE is false", async () => {
+    const csrf = await loadCsrf({ WINGMAN_CSRF_ENFORCE: "false" });
+    const res = makeRes();
+    expect(
+      csrf.enforceCsrf(
+        makeReq({ headers: { host: "localhost", origin: "https://evil.example" } }),
+        res,
+        new URL("http://localhost/api/wingman/auth/login"),
+        sendJson,
+      ),
+    ).toBe(false);
+    expect(res.statusCode).toBe(403);
   });
 
   it("is enforced by default when WINGMAN_CSRF_ENFORCE is unset or true", async () => {

@@ -191,8 +191,9 @@ Before relying on the shared limiter, apply migration 016:
 2. Run `npm run check:migration-live` with `SUPABASE_URL` and `SUPABASE_ACCESS_TOKEN` set.
    The check covers migration 014's two project constraints, migration 015's
    `wingman_project_put` function, and migration 016's five objects. It must show no
-   drift, and it fails when a server migration or any object it creates or drops has no
-   manifest entry.
+   drift. `npm run check:migration-manifest` runs the same manifest guard without
+   credentials and is part of `verify:data`, so a new migration or migration object
+   cannot merge without a manifest entry.
 3. Run `npm run check:staging-security`, or trigger the `Staging security smoke` workflow
    (`.github/workflows/staging-security-smoke.yml`, manual or nightly) against the
    Supabase-backed staging service. The workflow uses repository secrets `STAGING_BASE_URL`,
@@ -312,7 +313,10 @@ Verify a deployment:
 3. Confirm a mutating request sent **without** the header (e.g. via curl) is rejected with 403.
 
 Exempt paths (token bootstrap / unauthenticated entry): `/api/csrf`,
-`/api/wingman/auth/login`, `/api/wingman/auth/signup`.
+`/api/wingman/auth/login`, `/api/wingman/auth/signup`. Login and signup still
+check `Origin` (or `Referer` when `Origin` is absent) against the request host or
+`WINGMAN_CORS_ALLOW_ORIGIN`, and return 403 for another or malformed origin.
+Requests with neither header stay allowed for first sign-in and non-browser clients.
 
 ---
 

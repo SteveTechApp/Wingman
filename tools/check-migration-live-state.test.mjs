@@ -1,4 +1,7 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { runToolBare } from "./test-spawn-guard.mjs";
 import {
   extractMigrationObjects,
   listServerMigrationFiles,
@@ -135,6 +138,22 @@ describe("migration manifest coverage", () => {
     expect(uncoveredMigrationObjects(entries, objects)).toEqual([
       expect.objectContaining({ file: "017_new_objects.sql", kind: "index", name: "idx_wingman_new_table" }),
     ]);
+  });
+
+  it("runs the manifest guard without live credentials", () => {
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const result = runToolBare(
+      process.execPath,
+      ["tools/check-migration-live-state.mjs", "--check-manifest"],
+      "migration-manifest-guard",
+      {
+        cwd: root,
+        env: { ...process.env, SUPABASE_URL: "", SUPABASE_ACCESS_TOKEN: "" },
+        encoding: "utf8",
+      },
+    );
+    expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(/Manifest coverage OK/);
   });
 
   it("extracts created and dropped migration objects", () => {

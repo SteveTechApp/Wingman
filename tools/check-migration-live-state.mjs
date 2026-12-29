@@ -25,6 +25,9 @@
 //   SUPABASE_ACCESS_TOKEN=sbp_... \
 //   node tools/check-migration-live-state.mjs
 //
+// Manifest coverage only (no credentials, runs in pre-merge CI):
+//   node tools/check-migration-live-state.mjs --check-manifest
+//
 // SUPABASE_ACCESS_TOKEN may also come from ~/.supabase/access-token (written by
 // `supabase login`); SUPABASE_URL may come from .env.
 
@@ -478,12 +481,12 @@ async function readLiveState() {
 // Compare + report
 // ---------------------------------------------------------------------------
 
-async function main() {
+function checkManifestCoverage() {
   const uncovered = uncoveredMigrationFiles();
   if (uncovered.length) {
     console.error("[migration-live] Server migrations missing manifest entries:");
     for (const file of uncovered) console.error(`  - ${file}`);
-    process.exit(1);
+    return false;
   }
   const uncoveredObjects = uncoveredMigrationObjects();
   if (uncoveredObjects.length) {
@@ -492,7 +495,18 @@ async function main() {
       const detail = object.table ? `${object.kind} ${object.name} on ${object.table}` : `${object.kind} ${object.name}`;
       console.error(`  - ${object.file}: ${detail}`);
     }
+    return false;
+  }
+  return true;
+}
+
+async function main() {
+  if (!checkManifestCoverage()) {
     process.exit(1);
+  }
+  if (process.argv.includes("--check-manifest")) {
+    console.log(`[migration-live] Manifest coverage OK - ${listServerMigrationFiles().length} server migrations are covered.`);
+    return;
   }
   requireCredentials();
   console.log(`[migration-live] Checking ${manifest.length} expected objects against ${ref}\n  (read-only SELECTs via the Management API - no DB password)\n`);

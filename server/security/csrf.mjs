@@ -45,9 +45,15 @@ export const CSRF_ENFORCE = !DISABLED_VALUES.has(
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-/** Paths exempt from CSRF (token bootstrap + unauthenticated auth entry points). */
+/** Paths exempt from the CSRF token (token bootstrap + unauthenticated auth entry points). */
 const EXEMPT_PATHS = new Set([
   "/api/csrf",
+  "/api/wingman/auth/login",
+  "/api/wingman/auth/signup",
+]);
+
+/** Exempt auth paths still validate Origin/Referer when a browser sends one. */
+const AUTH_ORIGIN_PATHS = new Set([
   "/api/wingman/auth/login",
   "/api/wingman/auth/signup",
 ]);
@@ -93,6 +99,78 @@ function tokensMatch(a, b) {
   }
 }
 
+function headerValue(req, name) {
+  const value = req?.headers?.[name];
+  if (Array.isArray(value)) return String(value[0] ?? "").trim();
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeOrigin(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw || raw.toLowerCase() === "null") return "";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return parsed.origin.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+function allowedAuthOrigins(req, url) {
+  const allowed = new Set();
+  const add = (value) => {
+    const origin = normalizeOrigin(value);
+    if (origin) allowed.add(origin);
+  };
+  add(process.env.WINGMAN_CORS_ALLOW_ORIGIN);
+  if (url?.origin) add(url.origin);
+
+  const forwardedHost = headerValue(req, "x-forwarded-host").split(",")[0].trim();
+  const host = forwardedHost || headerValue(req, "host");
+  if (host) {
+    const forwardedProto = headerValue(req, "x-forwarded-proto").split(",")[0].trim().toLowerCase();
+    const proto = forwardedProto === "https" || forwardedProto === "http"
+      ? forwardedProto
+      : req?.socket?.encrypted || url?.protocol === "https:"
+        ? "https"
+        : "http";
+    add(`${proto}://${host}`);
+  }
+  return allowed;
+}
+
+/**
+ * Origin check for token-exempt login/signup. Browsers send Origin (and
+ * Referer) on these POSTs, so a different site cannot sign the rep in as the
+ * attacker. Requests with neither header are allowed for first sign-in and
+ * non-browser clients.
+ */
+export function enforceAuthOrigin(req, res, url, sendJson) {
+  const originHeader = headerValue(req, "origin");
+  const refererHeader = headerValue(req, "referer");
+  if (!originHeader && !refererHeader) return true;
+
+  let candidate = "";
+  if (originHeader) {
+    candidate = normalizeOrigin(originHeader);
+  } else {
+    try {
+      candidate = normalizeOrigin(new URL(refererHeader).origin);
+    } catch {
+      candidate = "";
+    }
+  }
+
+  if (candidate && allowedAuthOrigins(req, url).has(candidate)) return true;
+
+  sendJson(res, 403, {
+    ok: false,
+    error: "Request origin is not allowed.",
+  });
+  return false;
+}
+
 /** GET /api/csrf — issue a token cookie and return it in the body. */
 export function issueCsrf(req, res, sendJson) {
   const token = mintCsrfToken();
@@ -105,10 +183,12 @@ export function issueCsrf(req, res, sendJson) {
  * if it returns false it has already sent a 403 response.
  */
 export function enforceCsrf(req, res, url, sendJson) {
-  if (!CSRF_ENFORCE) return true;
-
   const method = String(req?.method || "GET").toUpperCase();
   if (!MUTATING_METHODS.has(method)) return true;
+  if (url && AUTH_ORIGIN_PATHS.has(url.pathname)) {
+    return enforceAuthOrigin(req, res, url, sendJson);
+  }
+  if (!CSRF_ENFORCE) return true;
   if (url && EXEMPT_PATHS.has(url.pathname)) return true;
 
   const cookieToken = readCookie(req, COOKIE_NAME);

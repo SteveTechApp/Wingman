@@ -7,6 +7,7 @@ import { expect, test, type Route } from "@playwright/test";
 // calls at a small in-process server that uses the real handler and CSRF
 // guard. The browser still runs the app's installed fetch wrapper.
 const TELEMETRY_RATE_LIMIT = 2;
+const TELEMETRY_MAX_BODY_BYTES = 16 * 1024;
 let testApiBase = "";
 let server: http.Server;
 let store: typeof import("../server/wingman-app-store.mjs");
@@ -23,8 +24,16 @@ function sendJson(res: http.ServerResponse, statusCode: number, payload: unknown
 
 async function readBody(req: http.IncomingMessage) {
   const chunks: Buffer[] = [];
+  let bytes = 0;
   for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    bytes += buffer.length;
+    if (bytes > TELEMETRY_MAX_BODY_BYTES) {
+      const error = new Error("Request body too large.") as Error & { statusCode?: number };
+      error.statusCode = 413;
+      throw error;
+    }
+    chunks.push(buffer);
   }
   return Buffer.concat(chunks).toString("utf8");
 }
@@ -38,7 +47,6 @@ test.beforeAll(async () => {
 
   store = await import("../server/wingman-app-store.mjs");
   csrf = await import("../server/security/csrf.mjs");
-  store.resetAnonymousTelemetryForTests();
 
   server = http.createServer(async (req, res) => {
     try {
@@ -69,6 +77,10 @@ test.beforeAll(async () => {
   testApiBase = `http://127.0.0.1:${address.port}`;
 });
 
+test.beforeEach(() => {
+  store.resetAnonymousTelemetryForTests();
+});
+
 test.afterAll(async () => {
   store?.resetAnonymousTelemetryForTests();
   if (server) {
@@ -89,7 +101,6 @@ async function routeToTestApi(route: Route) {
 }
 
 test("signed-out runtime error sends sanitized telemetry through the CSRF wrapper and is rate-limited", async ({ page, baseURL }) => {
-  test.setTimeout(60_000);
   await page.route("**/api/csrf", routeToTestApi);
   await page.route("**/api/wingman/telemetry", routeToTestApi);
 
@@ -115,7 +126,14 @@ test("signed-out runtime error sends sanitized telemetry through the CSRF wrappe
   await csrfRequest;
   const request = await telemetryRequest;
   expect(request.headers()["x-csrf-token"]).toMatch(/^[a-f0-9]{64}$/);
-  expect(request.postData() ?? "").toContain("Signed-out boom");
+  const payload = JSON.parse(request.postData() ?? "{}");
+  expect(payload).toMatchObject({
+    kind: "error",
+    handled: false,
+    route: "/wingman/projects/customer-room",
+  });
+  expect(payload.route).not.toContain("?");
+  expect(payload).not.toHaveProperty("projectId");
   expect((await telemetryResponse).status()).toBe(202);
 
   await expect.poll(() => store.getAnonymousTelemetryBufferForTests().length).toBe(1);
