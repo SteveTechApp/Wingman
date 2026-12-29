@@ -100,8 +100,6 @@ const TOP_SKU_TALK_TRACK_OVERRIDES = {
     "Lead with ownership of the system: NHD-CTL-PRO-V2 is the WyreStorm path when the project has moved beyond buying endpoints and now needs routing control, presets and commissioning structure. Bring it in when the customer or integrator asks who is actually managing the NetworkHD system. Before quote, confirm series, endpoint count, control exposure, network responsibility and commissioning scope.",
   "NHD-USB-TRX":
     "Lead with USB ownership: NHD-USB-TRX is the WyreStorm path when the host PC and the USB devices cannot live in the same place, but the room still has to feel seamless to the user. Bring it in when the video path is solved but the camera, touch or keyboard/mouse path still is not. Before quote, confirm device type, bandwidth, host/peripheral locations and the wider control workflow.",
-  "SW-220-TX-W":
-    "Lead with right-sizing: SW-220-TX-W is the WyreStorm path when a smaller room needs a clean, professional presentation workflow without paying for a bigger switcher than the job requires. Bring it in when the customer wants a tidy source-selection experience instead of cable swapping. Before quote, confirm source mix, display path and whether USB or audio expectations push the room into a larger model.",
   "SW-640L-TX-W":
     "Lead with room workflow: SW-640L-TX-W is the WyreStorm path when the room needs more than basic switching and the sale depends on users connecting reliably every day. Bring it in when the customer wants a stronger presentation experience with the right mix of inputs, USB and downstream display handling. Before quote, confirm the real source mix, USB ownership, display path and whether audio or control should be attached at the same time.",
   "SYN-CTL-HUB":
