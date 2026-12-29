@@ -98,7 +98,7 @@ function readCookie(req, name) {
   return "";
 }
 
-function sessionTokenFromRequest(req) {
+export function sessionTokenFromRequest(req) {
   const authorization = headerValue(req, "authorization");
   if (authorization.toLowerCase().startsWith("bearer ")) {
     const token = authorization.slice(7).trim();
@@ -115,11 +115,12 @@ function sessionTokenFromRequest(req) {
   }
 }
 
-export function buildCsrfCookie(token) {
+function buildCsrfCookieHeader(value, { maxAge, expired = false }) {
   const parts = [
-    `${COOKIE_NAME}=${token}`,
+    `${COOKIE_NAME}=${value}`,
     "Path=/",
-    `Max-Age=${TOKEN_TTL_SECONDS}`,
+    `Max-Age=${maxAge}`,
+    ...(expired ? ["Expires=Thu, 01 Jan 1970 00:00:00 GMT"] : []),
     `SameSite=${COOKIE_SAMESITE}`,
   ];
   if (COOKIE_SECURE) parts.push("Secure");
@@ -127,16 +128,12 @@ export function buildCsrfCookie(token) {
   return parts.join("; ");
 }
 
+export function buildCsrfCookie(token) {
+  return buildCsrfCookieHeader(token, { maxAge: TOKEN_TTL_SECONDS });
+}
+
 export function buildExpiredCsrfCookie() {
-  const parts = [
-    `${COOKIE_NAME}=`,
-    "Path=/",
-    "Max-Age=0",
-    "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
-    `SameSite=${COOKIE_SAMESITE}`,
-  ];
-  if (COOKIE_SECURE) parts.push("Secure");
-  return parts.join("; ");
+  return buildCsrfCookieHeader("", { maxAge: 0, expired: true });
 }
 
 function tokensMatch(a, b) {

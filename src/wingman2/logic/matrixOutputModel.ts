@@ -262,7 +262,6 @@ function addOutputGroup(
 export function classifyMatrixOutputTopology(input: MatrixOutputClassificationInput): MatrixOutputTopology {
   const sku = normaliseSku(input.sku);
   const rawText = normaliseText(input);
-  const _lowerText = rawText.toLowerCase();
   const warnings: string[] = [];
   const compareNotes: string[] = [];
   const physicalOutputs: MatrixPhysicalOutputGroup[] = [];
@@ -280,7 +279,7 @@ export function classifyMatrixOutputTopology(input: MatrixOutputClassificationIn
   const hasHdbaset = /hdbaset|hdbase t|hdbt/i.test(rawText) || /^MXV-/i.test(sku);
   const hasMirrored = /mirror|mirrored|parallel|duplicate|duplicated/i.test(rawText);
   const hasLoop = /loop\s*out|loop-out|loopout|daisy\s*chain|cascade|cascad/i.test(rawText);
-  const hasLocalMonitor = /local\s*(?:monitor|hdmi)|monitor\s*out|preview\s*out/i.test(rawText);
+  const hasLocalMonitor = /local\s*(?:monitor|hdmi)|monitor\s*out/i.test(rawText);
   const hasAux = /aux(?:iliary)?\s*out/i.test(rawText);
 
   const routedOutputType: MatrixOutputSignalType = hasHdbaset ? "HDBaseT" : signalTypeFromEvidence(rawText);

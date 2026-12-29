@@ -359,7 +359,7 @@ async function requireWingmanPermission(req, res, url, {
 async function parseJsonBody(req, maxBytes = MAX_JSON_BODY_BYTES) {
   const requestedMax = Number(maxBytes);
   const bodyLimit = Number.isFinite(requestedMax) && requestedMax > 0
-    ? Math.min(MAX_JSON_BODY_BYTES, Math.max(1024, requestedMax))
+    ? Math.min(MAX_JSON_BODY_BYTES, requestedMax)
     : MAX_JSON_BODY_BYTES;
   return new Promise((resolve, reject) => {
     const chunks = [];

@@ -12,7 +12,7 @@ import { POSTGREST_MAX_ROWS, readAllSupabaseRows } from "./supabase-pagination.m
 import { canonicalStageForRow, canonicalStatusForRow } from "./project-row-vocabulary.mjs";
 import { ProposalApprovalError, decideProposalApproval } from "./governance/proposal-approval.mjs";
 import { createRateLimiter } from "./rate-limit-store.mjs";
-import { buildCsrfCookie, buildExpiredCsrfCookie, mintCsrfToken } from "./security/csrf.mjs";
+import { buildCsrfCookie, buildExpiredCsrfCookie, mintCsrfToken, sessionTokenFromRequest } from "./security/csrf.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1803,55 +1803,8 @@ function makeSessionPayload(user, workspace) {
   };
 }
 
-function getTokenFromRequest(req, _url) {
-  const authorization = typeof req?.headers?.authorization === "string"
-    ? req.headers.authorization.trim()
-    : "";
-
-  if (authorization.toLowerCase().startsWith("bearer ")) {
-    const token = authorization.slice(7).trim();
-    if (token) return token;
-  }
-
-  const headerToken = typeof req?.headers?.["x-wingman-session"] === "string"
-    ? req.headers["x-wingman-session"].trim()
-    : "";
-
-  if (headerToken) return headerToken;
-
-  const cookieHeader = typeof req?.headers?.cookie === "string"
-    ? req.headers.cookie
-    : "";
-
-  if (!cookieHeader) return "";
-
-  const cookies = cookieHeader
-    .split(";")
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  for (const cookie of cookies) {
-    const separatorIndex = cookie.indexOf("=");
-    if (separatorIndex <= 0) continue;
-
-    const name = cookie.slice(0, separatorIndex).trim();
-    if (name !== "wingman_session") continue;
-
-    const rawValue = cookie.slice(separatorIndex + 1).trim();
-    if (!rawValue) return "";
-
-    try {
-      return decodeURIComponent(rawValue);
-    } catch {
-      return rawValue;
-    }
-  }
-
-  return "";
-}
-
 function getAuthContext(req, url, db) {
-  const token = getTokenFromRequest(req, url);
+  const token = sessionTokenFromRequest(req);
   if (!token) return { ok: false, error: "Authentication required." };
 
   pruneExpiredSessions(db);
@@ -2209,7 +2162,7 @@ function sanitizeProjectForRole(project, workspaceRole) {
 }
 
 function revokeSessionFromRequest(db, req) {
-  const token = getTokenFromRequest(req);
+  const token = sessionTokenFromRequest(req);
   if (!token) return;
   const tokenHash = hashToken(token);
   db.sessions = asArray(db.sessions).filter((session) => session.tokenHash !== tokenHash);
@@ -2496,7 +2449,7 @@ export async function handleWingmanAuthSessionGet(req, res, url, { sendJson }) {
 export async function handleWingmanAuthLogoutPost(req, res, url, { sendJson }) {
   return withStoreLock(async () => {
   const db = await readDb();
-  const token = getTokenFromRequest(req, url);
+  const token = sessionTokenFromRequest(req);
   if (token) {
     const tokenHash = hashToken(token);
     const session = db.sessions.find((entry) => entry.tokenHash === tokenHash);
@@ -2914,7 +2867,7 @@ async function readSupabaseProject(auth, projectId) {
 }
 
 async function readSupabaseProjectAuth(req, url) {
-  const token = getTokenFromRequest(req, url);
+  const token = sessionTokenFromRequest(req);
   if (!token) return { ok: false, error: "Authentication required." };
   const client = getSupabaseAdmin();
   if (!client) throw new Error("Supabase project storage is unavailable.");
@@ -4122,7 +4075,7 @@ async function handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody 
 }
 
 export async function handleWingmanTelemetryPost(req, res, url, { sendJson, parseJsonBody }) {
-  if (!getTokenFromRequest(req, url)) {
+  if (!sessionTokenFromRequest(req)) {
     await handleAnonymousTelemetryPost(req, res, { sendJson, parseJsonBody });
     return;
   }

@@ -224,27 +224,32 @@ async function checkCsrf({ baseUrl, fetchImpl, log }) {
     method: "POST",
     headers: { Accept: "application/json", ...headers },
   });
+  const reject = async (response, label, errorPattern, missingMessage) => {
+    const { json, text } = await readResponse(response);
+    if (response.status !== 403) {
+      throw new Error(`CSRF check failed: ${label} returned HTTP ${response.status}, expected 403 (${text.slice(0, 200)}).`);
+    }
+    if (!errorPattern.test(String(json?.error ?? ""))) {
+      throw new Error(`CSRF check failed: the ${missingMessage}`);
+    }
+  };
 
-  const rejected = await postLogout({});
-  const { json: rejectedJson, text: rejectedText } = await readResponse(rejected);
-  if (rejected.status !== 403) {
-    throw new Error(`CSRF check failed: POST /api/wingman/auth/logout without a token returned HTTP ${rejected.status}, expected 403 (${rejectedText.slice(0, 200)}).`);
-  }
-  if (!/CSRF token/i.test(String(rejectedJson?.error ?? ""))) {
-    throw new Error("CSRF check failed: the 403 response did not mention the missing CSRF token.");
-  }
+  await reject(
+    await postLogout({}),
+    "POST /api/wingman/auth/logout without a token",
+    /CSRF token/i,
+    "403 response did not mention the missing CSRF token.",
+  );
 
-  const mismatched = await postLogout({
-    Cookie: cookiePair,
-    "X-CSRF-Token": token === "0".repeat(token.length) ? "1".repeat(token.length) : "0".repeat(token.length),
-  });
-  const { json: mismatchedJson, text: mismatchedText } = await readResponse(mismatched);
-  if (mismatched.status !== 403) {
-    throw new Error(`CSRF check failed: POST with a mismatched token returned HTTP ${mismatched.status}, expected 403 (${mismatchedText.slice(0, 200)}).`);
-  }
-  if (!/CSRF token/i.test(String(mismatchedJson?.error ?? ""))) {
-    throw new Error("CSRF check failed: the mismatched-token 403 response did not mention the CSRF token.");
-  }
+  await reject(
+    await postLogout({
+      Cookie: cookiePair,
+      "X-CSRF-Token": token === "0".repeat(token.length) ? "1".repeat(token.length) : "0".repeat(token.length),
+    }),
+    "POST with a mismatched token",
+    /CSRF token/i,
+    "mismatched-token 403 response did not mention the CSRF token.",
+  );
 
   const accepted = await postLogout({
     Cookie: cookiePair,
@@ -255,35 +260,31 @@ async function checkCsrf({ baseUrl, fetchImpl, log }) {
     throw new Error(`CSRF check failed: POST with the issued token returned HTTP ${accepted.status} ${acceptedText.slice(0, 200)}.`);
   }
 
-  const crossOriginLogin = await fetchImpl(`${baseUrl}/api/wingman/auth/login`, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      Origin: "https://evil.example",
-    },
-    body: JSON.stringify({ email: "staging-smoke@example.com", password: "not-a-real-password" }),
-  });
-  const { json: loginJson, text: loginText } = await readResponse(crossOriginLogin);
-  if (crossOriginLogin.status !== 403) {
-    throw new Error(`CSRF check failed: cross-origin login returned HTTP ${crossOriginLogin.status}, expected 403 (${loginText.slice(0, 200)}).`);
-  }
-  if (!/origin/i.test(String(loginJson?.error ?? ""))) {
-    throw new Error("CSRF check failed: the cross-origin login 403 response did not mention the origin.");
-  }
+  await reject(
+    await fetchImpl(`${baseUrl}/api/wingman/auth/login`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Origin: "https://evil.example",
+      },
+      body: JSON.stringify({ email: "staging-smoke@example.com", password: "not-a-real-password" }),
+    }),
+    "cross-origin login",
+    /origin/i,
+    "cross-origin login 403 response did not mention the origin.",
+  );
 
-  const crossSiteWrite = await postLogout({
-    Cookie: cookiePair,
-    "X-CSRF-Token": token,
-    "Sec-Fetch-Site": "cross-site",
-  });
-  const { json: crossSiteJson, text: crossSiteText } = await readResponse(crossSiteWrite);
-  if (crossSiteWrite.status !== 403) {
-    throw new Error(`CSRF check failed: cross-site POST with a valid token returned HTTP ${crossSiteWrite.status}, expected 403 (${crossSiteText.slice(0, 200)}).`);
-  }
-  if (!/cross-site/i.test(String(crossSiteJson?.error ?? ""))) {
-    throw new Error("CSRF check failed: the cross-site 403 response did not mention cross-site requests.");
-  }
+  await reject(
+    await postLogout({
+      Cookie: cookiePair,
+      "X-CSRF-Token": token,
+      "Sec-Fetch-Site": "cross-site",
+    }),
+    "cross-site POST with a valid token",
+    /cross-site/i,
+    "cross-site 403 response did not mention cross-site requests.",
+  );
   log("[staging-security] csrf: missing and mismatched tokens, cross-origin login, and cross-site writes rejected with 403; issued token accepted with 200");
 }
 
