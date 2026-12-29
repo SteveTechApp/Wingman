@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T14:13:44.236Z",
+  "updatedAt": "2026-12-29T14:24:43.786Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -955,7 +955,7 @@
         "USB-C",
         "Wi-Fi"
       ],
-      "maxResolution": "4K30-3840",
+      "maxResolution": "4K30 (3840x2160p @30Hz)",
       "video": [
         "4K30-3840"
       ],
@@ -4001,7 +4001,7 @@
         "USB 2.0",
         "Extension"
       ],
-      "maxResolution": "8K30 (7680x4320p @30Hz); 4K120 (4096x2160p @120Hz)",
+      "maxResolution": "7680x4320p @60Hz 4:2:0 (8K60); 4096x2160p @120Hz (4K120)",
       "ports": [
         {
           "count": 1,
@@ -4415,6 +4415,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-100-kvm-ip/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T14:24:43.786Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-100-KVM-IP confirms 1x HDMI in and 1x LAN on encoder, 1x LAN and 1x HDMI out on decoder, 4K30 and 1080p60, HDMI 1.4b with HDCP 1.4, 9Gb/s compressed IP, USB 2.0 KVM over 1G network, 12V DC 1A (2.5W per unit). Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -4806,7 +4814,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "4K60 4:4:4 (3840x2160p @60Hz; 1080p up to 70m/230ft)",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4; 3840x2160p @60Hz 10bit 4:2:0 HDR",
       "ports": [
         {
           "count": 1,
@@ -4919,7 +4927,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "3840x2160p @60Hz 4:4:4",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4; 3840x2160p @24Hz 10bit 4:2:0 HDR",
       "ports": [
         {
           "count": 1,
@@ -5108,7 +5116,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "3840x2160p @60Hz 4:4:4",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4",
       "ports": [
         {
           "count": 1,
@@ -5218,7 +5226,7 @@
         "USB 2.0",
         "Extension"
       ],
-      "maxResolution": "3840x2160p @60Hz 4:4:4",
+      "maxResolution": "5120x2160 @60Hz 4:2:0; 5120x2160 @30Hz; 4096x2160 @60Hz; 3840x2160 @120Hz 4:2:0 (YUV420)",
       "ports": [
         {
           "count": 1,
@@ -5850,6 +5858,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-70-g2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T14:24:42.311Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-70-G2 confirms 1x HDMI in and 1x HDBaseT out on transmitter, 1x HDBaseT in and 1x HDMI out on receiver, 4K60 4:2:0 and 4K30 4:4:4, 35m 4K / 70m 1080p, HDMI 2.0 with HDCP 2.2, 2-way PoH, IR and RS-232 passthrough, 18V DC 1A. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -6112,6 +6128,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/ex-70-h2c/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T14:24:43.042Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EX-70-H2C confirms HDMI 2.0 with HDCP 2.3, up to 4K60 4:4:4 and 18Gbps, 70m over Cat6/6A/7, ARC and audio de-embed, 12V DC 1A with PoC. Profile values still match."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -6390,7 +6414,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "4K60 HDbaseT 3",
+      "maxResolution": "5120x2160 @60Hz 4:2:0; 5120x2160 @30Hz; 3840x2160 @60Hz 4:4:4 12bit HDR/Dolby Vision",
       "inputCount": 1,
       "outputCount": 1,
       "ports": [
@@ -6797,7 +6821,7 @@
         "OM3 multimode fibre",
         "HDMI"
       ],
-      "maxResolution": "3840x2160p @60Hz 4:4:4",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4; 3840x2160p @60Hz 10bit 4:2:0 HDR",
       "ports": [
         {
           "count": 1,
@@ -7861,7 +7885,10 @@
       "warnings": [
         "Splitter - duplicates one source to all outputs (not a matrix)."
       ],
-      "power": [],
+      "power": [
+        "5V DC 1A",
+        "Max 1.8W"
+      ],
       "evidence": [
         {
           "sourceType": "official-product-page",
@@ -7887,6 +7914,10 @@
           "note": "Live official page checked 2026-12-29 (200): EXP-SP-0102-H2 confirms 1x HDMI in and 2x mirrored HDMI out, each output scales to 1080p, 3840x2160p @60Hz 8bit 4:4:4 and 4096x2160p @60Hz 8bit 4:4:4, 18Gbps, HDCP 2.2, 5V DC 1A (1.8W). Profile values still match."
         }
       ],
+      "specs": {
+        "externalPsu": true,
+        "powerSupply": "5V DC 1A"
+      },
       "routedInputs": 1,
       "routedOutputs": 2,
       "routedInputCount": 1,
@@ -7905,7 +7936,8 @@
       "verifiedAt": "2026-08-16T10:23:16.213Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
       "compatibleFamilies": [],
       "video": [],
@@ -7959,7 +7991,10 @@
       "warnings": [
         "Splitter - duplicates one source to all outputs (not a matrix)."
       ],
-      "power": [],
+      "power": [
+        "5V DC 1A",
+        "Max 1.8W"
+      ],
       "evidence": [
         {
           "sourceType": "official-product-page",
@@ -7985,6 +8020,10 @@
           "note": "Live official page checked 2026-12-29 (200): EXP-SP-0104-H2 confirms 1x HDMI in and 4x mirrored HDMI out, each output scales to 1080p, 3840x2160p @60Hz 8bit 4:4:4 and 4096x2160p @60Hz 8bit 4:4:4, 18Gbps, HDCP 2.2, 5V DC 1A (1.8W). Profile values still match."
         }
       ],
+      "specs": {
+        "externalPsu": true,
+        "powerSupply": "5V DC 1A"
+      },
       "routedInputs": 1,
       "routedOutputs": 4,
       "routedInputCount": 1,
@@ -8003,7 +8042,8 @@
       "verifiedAt": "2026-08-16T10:23:16.218Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
       "compatibleFamilies": [],
       "video": [],
@@ -8276,7 +8316,7 @@
         "HDMI",
         "Presentation switcher"
       ],
-      "maxResolution": "4K60Hz 4:4:4 4x1 HDMI Switcher 4K60Hz 4:4:4 4x1",
+      "maxResolution": "4096x2160p @60Hz 12bit 4:2:2; 3840x2160p @60Hz 8bit 4:4:4 HDR",
       "ports": [
         {
           "count": 4,
@@ -16446,7 +16486,7 @@
         "USB 2.0",
         "NetworkHD AV over IP"
       ],
-      "maxResolution": "4K60Hz 4:4:4 SDVoE Encoder 4K60Hz 4:4:4 SDVoE E",
+      "maxResolution": "5120x2160p @30Hz 4:4:4; 5120x1440p @30/45Hz 4:4:4; 4096x2160p @60Hz 8bit 4:4:4 or RGB; 3840x2160p @60Hz 12bit 4:2:2 Dolby Vision; 3840x2160p @60Hz 10bit 4:2:2 HDR10/HLG; 1920x1080p @60Hz 12bit",
       "ports": [
         {
           "count": 1,
@@ -18268,7 +18308,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "4K RXV-35-4K 35m 4K60 HDBaseT Receiver for MXV",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4; 3840x2160p @60Hz 10bit 4:2:0 HDR",
       "ports": [
         {
           "count": 1,
@@ -18375,7 +18415,7 @@
         "HDMI",
         "Extension"
       ],
-      "maxResolution": "4K60 HDBaseT Receiver for MXV - WyreStorm Scali",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4; 3840x2160p @60Hz 10bit 4:2:0 HDR",
       "ports": [
         {
           "count": 1,
@@ -18565,7 +18605,7 @@
         "HDMI",
         "HDBaseT extender"
       ],
-      "maxResolution": "4K-G2 4K60Hz 4:4:4 HDBaseT Receiver 4K60Hz 4:4:",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4; 3840x2160p @60Hz 10bit 4:2:0 HDR",
       "ports": [
         {
           "count": 1,
@@ -18672,7 +18712,7 @@
         "HDMI",
         "HDBaseT extender"
       ],
-      "maxResolution": "4K60Hz 4:4:4 HDBaseT Scaling Receiver 4K60Hz 4:",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4; 3840x2160p @60Hz 10bit 4:2:0 HDR",
       "ports": [
         {
           "count": 1,
@@ -18797,7 +18837,10 @@
         "Splitter - duplicates one source to all outputs (not a matrix). No per-output scaling.",
         "Audio mirrors the source through the HDMI outputs - there is no dedicated analog / S-PDIF audio breakout."
       ],
-      "power": [],
+      "power": [
+        "12V DC 1A",
+        "Max 4W"
+      ],
       "evidence": [
         {
           "sourceType": "official-product-page",
@@ -18837,11 +18880,16 @@
       "physicalOutputCount": 4,
       "mirroredOutputs": 4,
       "mirroredOutputCount": 4,
+      "specs": {
+        "externalPsu": true,
+        "powerSupply": "12V DC 1A"
+      },
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.423Z",
       "confirmedFields": [
         "max-resolution",
-        "routed-io"
+        "routed-io",
+        "power"
       ],
       "compatibleFamilies": [],
       "video": [],
@@ -19610,7 +19658,7 @@
         "2-way PoH - powers the receiver or draws power from it"
       ],
       "physical": [],
-      "maxResolution": "3840x2160 @60Hz 4:4:4 8bit",
+      "maxResolution": "5120x2160 @60Hz 4:2:0; 5120x2160 @30Hz; 3840x2160 @60Hz 4:4:4 8bit",
       "chroma": "4:4:4 at 4K60 (uncompressed, HDBaseT 3.0)",
       "dependencies": [
         "Requires a matching HDBaseT 3.0 receiver",
@@ -19691,7 +19739,7 @@
         "USB-C power delivery",
         "Presentation switching"
       ],
-      "maxResolution": "4K60Hz HDBaseT 3",
+      "maxResolution": "5120x2160 @60Hz 4:2:0; 5120x2160 @30Hz; 3840x2160 @60Hz 4:4:4 8bit",
       "ports": [
         {
           "count": 1,
@@ -20046,7 +20094,7 @@
         "Wireless presentation",
         "Presentation switching"
       ],
-      "maxResolution": "4K30Hz Switcher",
+      "maxResolution": "3840x2160 @30Hz 4:4:4 8bit (HDMI & USB-C); 1920x1080p @30Hz (wireless casting)",
       "ports": [
         {
           "count": 1,
@@ -20468,7 +20516,7 @@
         "Wireless presentation",
         "Presentation switching"
       ],
-      "maxResolution": "4K@30Hz 4:4:4 8bit 1x USB-C, Video input with M",
+      "maxResolution": "HDMI Out 1: 3840x2160p @60Hz 4:4:4; HDMI Out 2: 3840x2160p @30Hz 4:4:4",
       "ports": [
         {
           "count": 1,

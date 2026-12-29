@@ -5,7 +5,7 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 | Queue | Records | Decision |
 |---|---:|---|
 | Technical approval | 0 | Complete. |
-| Evidence renewal | 87 | Approved for pre-production. Recheck sources and revisions before release. |
+| Evidence renewal | 84 | Approved for pre-production. Recheck sources and revisions before release. |
 | Competitor matches | 126 | Review 126 pending matches. |
 | Competitor source records | 50 | Review inclusion and evidence before matching. |
 
@@ -49,7 +49,7 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 
 Steve Goodwin approved all 108 records that were originally in this queue for pre-production use on 27 December 2026. Each finding below remains a check for final data review before production. This batch decision does not renew manufacturer evidence or authorize transferring specifications between revisions.
 
-The 87 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 84 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action | Pre-production |
 |---|---|---|---|
@@ -63,7 +63,6 @@ The 87 records below reached the 120-day evidence limit. This automated review c
 | [EX-100-IW-USBC](https://www.wyrestorm.com/global/product/ex-100-iw-usbc/) | Model | Removed unsupported video. USB 3.2 Gen 1 at 5 Gbps up to 100 m, one Type-C host and four Type-A peripherals. Micro USB is for firmware. | Approved |
 | [EX-100-KVM](https://www.wyrestorm.com/product/ex-100-kvm/) | Model | 4K HDMI with USB KVM over HDBaseT. | Approved |
 | [EX-100-KVM-8K](https://www.wyrestorm.com/product/ex-100-kvm-8k/) | Model | 100 m at 8K60 requires 4:2:0. 8K30 allows 4:4:4. | Approved |
-| [EX-100-KVM-IP](https://www.wyrestorm.com/product/ex-100-kvm-ip/) | Model | IP KVM model reaches 4K30. | Approved |
 | [EX-35-8K](https://www.wyrestorm.com/product/ex-35-8k/) | Model | 35 m at 8K60 requires 4:2:0. | Approved |
 | [EX-35-G2](https://www.wyrestorm.com/product/exp-ex-35-g2/) | Alias | Official page is EXP-EX-35-G2 (WyreStorm Essentials 35m 4K60 UTP extender set); EX-35-G2 is the catalogue short SKU (checked 2026-12-29). Replaced splitter ports with TX/RX HDMI, UTP and IR ports; set 4096x2160p @60Hz 8bit 4:4:4 and 12V DC 1A / 2-way PoC. Page shows discontinued; confirm availability. | Approved |
 | [EX-35-H2](https://www.wyrestorm.com/product/ex-35-h2/) | Model | 35 m 4K60 HDBaseT extender. | Approved |
@@ -73,9 +72,7 @@ The 87 records below reached the 120-day evidence limit. This automated review c
 | [EX-40-KVM-5K](https://www.wyrestorm.com/product/ex-40-kvm-5k/) | Model | HDBaseT 3.0 with ultrawide modes. Check pixel dimensions and chroma before specifying 5K60. | Approved |
 | [EX-60-USB2](https://www.wyrestorm.com/global/product/ex-60-usb2/) | Model | USB 2.0 over Cat6 with four peripheral ports. | Approved |
 | [EX-60D-KVM](https://www.wyrestorm.com/product/ex-60d-kvm/) | Model | Official product page checked 2026-12-29 (launch notice replaced): TX 2x HDMI in, USB Type B host and UTP out; RX UTP in, 2x HDMI out and 4x USB 2.0 Type A out; fixed 1080p60; USB-HID to 80 m, USB 2.0 to 60 m; 12V DC and one-way PoC. Fixed profile transport, ports, power, max resolution and video. Page prose says receiver powers transmitter while spec table says Tx to Rx; confirm PoC direction before quoting. | Approved |
-| [EX-70-G2](https://www.wyrestorm.com/product/ex-70-g2/) | Model | HDBaseT with HDCP 2.2 and two-way PoH. | Approved |
 | [EX-70-H2](https://www.wyrestorm.com/product/ex-70-h2/) | Model | 4K HDR to 70 m and 1080p to 100 m. Official page and EX-70-H2 spec sheet 230627 checked 2026-12-29: spec table lists HDBaseT Class A; feature bullet says Class B. Profile keeps Class A; confirm with WyreStorm before quoting. | Approved |
-| [EX-70-H2C](https://www.wyrestorm.com/global/product/ex-70-h2c/) | Model | 70 m HDMI extension with ARC. | Approved |
 | [EX3-100-EARC](https://www.wyrestorm.com/global/product/ex3-100-earc/) | Model | 4K60 HDBaseT 3.0 with eARC. | Approved |
 | [EXP-SP-0102-8K](https://www.wyrestorm.com/product/exp-sp-0102-8k/) | Model | One source to two mirrored outputs at up to 8K60. | Approved |
 | [EXP-SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Model | Four HDMI sources to one display at 4K60. | Approved |
