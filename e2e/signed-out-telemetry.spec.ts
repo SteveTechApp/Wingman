@@ -178,3 +178,21 @@ test("signed-out runtime error sends sanitized telemetry through the CSRF wrappe
   expect(limited.body.error).toMatch(/Too many runtime telemetry/i);
   expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(2);
 });
+
+test("signed-out telemetry rejects an oversized payload and stores no event", async ({ page, baseURL }) => {
+  await page.route("**/api/csrf", routeToTestApi);
+  await page.route("**/api/wingman/telemetry", routeToTestApi);
+  await page.goto(`${baseURL}/wingman`, { waitUntil: "networkidle" });
+
+  const status = await page.evaluate(async () => {
+    const response = await fetch("/api/wingman/telemetry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "error", message: "x".repeat(17 * 1024) }),
+    });
+    return response.status;
+  });
+
+  expect(status).toBe(413);
+  expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(0);
+});
