@@ -1897,7 +1897,7 @@
     "aliases": [],
     "knownLimitations": "Confirm supported 4K chroma at maximum reach from project-specific datasheet.",
     "closestWyrestormArchitecture": "100 m HDBaseT extender kit",
-    "closestWyrestormSkuOrFamily": "EX-100-KVM",
+    "closestWyrestormSkuOrFamily": "EX-100-G2",
     "notes": "Atlona specifies 4K60 4:2:0 up to 100 m over Category 6/6A, Ethernet and control pass-through, and remote power from either endpoint.",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -2541,7 +2541,7 @@
     "aliases": [],
     "knownLimitations": "HDBaseT receiver is sold separately; CEC display-control compatibility should be evaluated.",
     "closestWyrestormArchitecture": "5x2 HDMI/HDBaseT matrix",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Atlona confirms five HDMI inputs and two matrix outputs, one HDMI and one HDBaseT. Qualify the receiver and installed run for the requested format.",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -4087,7 +4087,7 @@
     ],
     "knownLimitations": "Discontinued. Atlona lists a separate 8x8 HDMI matrix with Avance extenders or an OmniStream AVoIP design. Verify existing endpoint and cable compatibility before proposing either architecture.",
     "closestWyrestormArchitecture": "8x8 modular matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Discontinued. Atlona lists a separate 8x8 HDMI matrix with Avance extenders or an OmniStream AVoIP design. Verify existing endpoint and cable compatibility before proposing either architecture.",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -4774,7 +4774,7 @@
     "aliases": [],
     "knownLimitations": "AVPro Edge specifies 40 m for 4K, 70 m for 1080p, and ICT compression for high-bandwidth signals.",
     "closestWyrestormArchitecture": "HDBaseT extender kit",
-    "closestWyrestormSkuOrFamily": "EX-100-KVM-H2",
+    "closestWyrestormSkuOrFamily": "EX-40-KVM-5K",
     "notes": "AVPro Edge specifies 40 m for 4K, 70 m for 1080p, and ICT compression for high-bandwidth signals.",
     "sourceFile": "data-sources/competitors/avpro-edge.csv",
     "comparisonOnly": true
@@ -9608,7 +9608,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "4x4 HDMI matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Manufacturer confirms four RX18G receivers and four routed HDBaseT feeds; the local HDMI connector mirrors output 1.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -9716,7 +9716,7 @@
     ],
     "knownLimitations": "Manufacturer documents HMX88-18G chassis; RX18G receivers are specified separately. Confirm any distributor kit contents.",
     "closestWyrestormArchitecture": "8x8 HDMI matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official model is HMX88-18G; manufacturer lists RX18G separately. HDMI outputs mirror HDBaseT outputs 1 and 2.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -10815,7 +10815,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "Premium 8x8 HDBaseT matrix",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Manufacturer specifies a 100m maximum for 4K and 150m for 1080p; verify the receiver and cable for the selected mode.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -11648,7 +11648,7 @@
     "aliases": [],
     "knownLimitations": "Modular I/O cards define connectors, formats and the actual signal path. Verify card models, resolution/chroma compatibility, HDCP and firmware for the installed chassis before specifying.",
     "closestWyrestormArchitecture": "8x8 modular digital matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Official Crestron specification checked 2026-11-16. Confirms an 8x8 DigitalMedia matrix with eight field-configurable input slots and four output-card slots providing up to eight outputs. Connector types and supported formats depend on installed cards.",
     "sourceFile": "data-sources/competitors/crestron.csv",
     "comparisonOnly": true,
@@ -15595,7 +15595,7 @@
     "aliases": [],
     "knownLimitations": "Extron marks this model Retired and suggests DTP CrossPoint 84 4K as replacement. The retired base model supports legacy 4K inputs but its DTP outputs scale only to 1080p/2K; verify source/display formats against its manual.",
     "closestWyrestormArchitecture": "8x4 hybrid matrix with extended-distance output",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Current official Extron product page checked 2026-11-16. Confirms Retired status and suggested replacement DTP CrossPoint 84 4K; existing connector count and control/amplifier role remain supported.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -16038,7 +16038,7 @@
     "aliases": [],
     "knownLimitations": "Output 1A HDMI and output 1B DTP3 are mirrored and are not independent routes. DTP3 is proprietary twisted-pair transport; HDBaseT/XTP compatibility modes have different remote-power limits.",
     "closestWyrestormArchitecture": "Matrix / HDBaseT",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official Extron user guide checked 2026-11-16. Confirms 4x2 matrix; output 1A HDMI and output 1B DTP3 are mirrored, with a separate HDMI output 2. Also confirms 4K60 4:4:4 scaling; DTP3 reach up to 100 m on shielded CAT6A.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -18354,7 +18354,7 @@
     "aliases": [],
     "knownLimitations": "Six HDBaseT zone outputs plus two non-switchable HDMI mirrors that follow HDBaseT outputs A and B; not eight independent zones. Full uControl app, remote and smart-device IP control require a separate Zone Processor (uOS Core standard). Audio extraction gives 6 optical + 6 stereo outputs in source-follow or zone-follow mode with no downmix; optical supports PCM 2.0, Dolby Digital and DTS 5.1, stereo is LPCM 2ch. Warranty wording differs: HDA page and datasheet say 5 years with cloud registration (2 years standard), while the manual also says 2 years +1 with cloud registration. No active WyreStorm 6x6 HDBaseT matrix exists. The reviewed active 8x8 lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but it oversizes the matrix and has no included receivers, so quote six RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT kit includes eight receivers (six standard plus two scaling) and matches 4K60 4:4:4 with 10-bit 4:2:0 HDR and eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options have only four HDMI mirrors and optical audio outputs only, with no line-level volume, no uControl/Zone Processor equivalent, no listed HDR10+ and Dolby Vision limited to 30Hz against HDA Low Latency 60Hz over TPC and HDR10/10+. The standalone MXV-0808-H2A-70-V3 has no output scaler and the kit scales only on two of its eight receivers, against HDA downscaling on all outputs. HDA 6x6 100A also has no built-in downmix, so downmix is not a gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs.",
     "closestWyrestormArchitecture": "HDBaseT matrix with audio outputs",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official HDA store page (https://store.hda.systems/products/250905), datasheet (250905), user manual and comparison table checked 2026-12-20. The store page confirms MHUB (6x6) 100A, a 6x6 HDBaseT HDMI matrix, 100m 4K / 150m 1080p and uOS Core with a Zone Processor required for full uControl; the datasheet and manual confirm 6 HDMI inputs, outputs x6 HDBaseT + x2 HDMI (Mirror) + x6 optical + x6 3.5mm stereo, 18Gbps 4K60 4:4:4 HDR (HDR10/10+/Dolby Vision/HLG), 6 audio extraction outputs (source/zone follow), line-level volume -12 to +12 dBu, downscaling, bi-directional IR, expanded IR/RS232 API pass-through and CEC display control; the store page and datasheet state 5-year warranty with cloud registration (2 standard). Manual in-box list confirms 6 display receivers and PoH/PoC; manual rear-panel description says HDMI Mirror (OUT) A/B mirror HDBaseT outputs A/B and are not switchable; audio ports do not downmix. Datasheet footnote limits Dolby Vision to Low Latency mode at 60Hz over TPC and 4K60 4:4:4 to 8-bit. The official comparison table has no 6x6 row. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0808-h2a-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0808-H2A-70-V3, chosen over the active kit for 70m 4K reach; use the kit only if included receivers matter more. HDA 6x6 100A also has no built-in downmix.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -18878,7 +18878,7 @@
     "aliases": [],
     "knownLimitations": "Eight HDBaseT zone outputs and two non-switchable HDMI output mirrors that follow HDBaseT outputs A and B are not ten independent zones; the eight HDMI input mirrors are stacking ports, not display outputs. Stacking reaches 80 displays with up to 10 MHUB S units per datasheet, while the comparison table lists 72+ stacked; IR cascade is limited to 4 MHUB S units. Audio extraction is source-follow or zone-follow with no downmix on all 8 outputs for the 100A model; Dolby Atmos downmix is only on the 16x16 100ADM variant. Full uControl app, remote and smart-device IP control require a separate Zone Processor or Connect Processor (uOS Core standard). No active WyreStorm 8x8 HDBaseT matrix reaches 100m at 4K / 150m at 1080p or provides stacking and HDMI input mirrors. The reviewed active lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit, HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but has no included receivers, so quote eight RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), 4K60 4:4:4 and 10-bit 4:2:0 HDR with eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options omit stacking/input mirrors, analog stereo audio, line-level volume, uControl/Zone Processor equivalent, downscaling (the standalone 70-V3 has no scaler; the kit scales only on two receivers) and listed HDR10+; the standalone target supports Dolby Vision only up to 30Hz. HDA base 100A also has no built-in downmix, so downmix is not a target gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K / 100m 1080p reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs.",
     "closestWyrestormArchitecture": "Stackable HDBaseT matrix",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official HDA MHUB S page (https://hda.systems/mhub-s), store page (mhub-s-8-8x8-100a), MHUB S datasheet (MHUBS888100A) and MHUB S user manual checked 2026-12-20. Official page and datasheet confirm 8 HDMI inputs, 8 HDMI input mirrors (stacking), 8 HDBaseT outputs, 2 HDMI output mirrors, 8 optical + 8 3.5mm stereo outputs, 18Gbps 4K60 4:4:4 HDR, 100m 4K / 150m 1080p, downscaling, line-level pre-out volume -12 to +12 dBu, bi-directional IR, expanded IR/RS232 API pass-through, CEC, uOS Core with Zone/Connect Processor for full uControl, 8 included display receivers and 5-year warranty with cloud registration (2 standard). Datasheet states up to 80 displays when stacked x10 and audio match source or follow output; manual confirms input mirrors for stacking, output mirrors follow HDBaseT A/B and audio ports do not downmix. Comparison table lists 72+ stacked, 8 audio extraction follow output, no downmix, 8 input/2 output mirrors and 2Yrs*. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0808-h2a-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0808-H2A-70-V3, chosen over the active kit for 70m 4K reach; use the kit only if included receivers matter more. HDA base 100A also has no built-in downmix.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -19557,7 +19557,7 @@
     "aliases": [],
     "knownLimitations": "Uses HDBaseT with TPC compression; no local HDMI mirror output is described on the product page. The page confirms ARC, CEC and bi-directional control; confirm ARC and control compatibility with the specific AV receiver before quoting.",
     "closestWyrestormArchitecture": "Point-to-point HDMI ARC extension",
-    "closestWyrestormSkuOrFamily": "EX-70-H2C",
+    "closestWyrestormSkuOrFamily": "EX-40-H2-ARC",
     "notes": "Official HDA product page confirms a 40m HDBaseT extender with 18G 4K HDR video, ARC, CEC and bi-directional control over Cat6; TPC is in the product name and tags, and no local mirror output is described.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -23594,7 +23594,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "HDMI/HDBaseT matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "AVITdirect source feed: MMX6x2-HT200 is a 6x2 HDMI/TPS matrix switcher. | Verified via official Lightware MMX6x2-HT200 page: 6x2 matrix (4 HDMI+2 TPS in, 2 HDMI out), 4K30, 170m TPS reach, PoE. | Verified current Lightware MMX6x2-HT Series User Manual, model comparison and HT200 rear-panel map. Confirms model-specific HDMI/TPS routing and control/audio interfaces; preserve distinctions from HT210/HT220 variants. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -23687,7 +23687,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "HDMI/HDBaseT matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "AVITdirect source feed: MMX6x2-HT210 is a 6x2 HDMI/TPS matrix with mirrored TPS output. | Verified via official Lightware MMX6x2-HT210 page: 6-in, 2 HDMI + 1 mirrored TPS out, 170m PoE TPS reach, IR/RS-232-over-LAN injection. | Verified current Lightware MMX6x2-HT Series User Manual, model comparison and HT210 rear-panel map. Confirms model-specific HDMI/TPS routing and control/audio interfaces; preserve distinctions from HT200/HT220 variants. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -23861,7 +23861,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "HDMI/HDBaseT matrix switcher (PoE outputs)",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "AVITdirect source feed: MMX8x4-HT420M is an 8x4 HDMI/TPS matrix with mixed HDMI/TPS outputs. | Verified via official Lightware MMX8x4-HT420M page: 8x4 matrix, 2 HDMI+2 PoE HDBaseT out, voice-activated mixer, 170m reach, RS-232/IR/Ethernet/USB/GPIO/Relay. | Verified current Lightware MMX8x4-HT Series manual and QSG: 8 video inputs (4 HDMI + 4 TPS), four outputs with exact model-specific HDMI/TPS split; HT420M supports 4K/UHD 30Hz 4:4:4 or 60Hz 4:2:0 and has mic/line special audio block. Manual differentiates output types and audio routing by model. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX8x4-HT_series/UM.html",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -28799,7 +28799,7 @@
     "aliases": [],
     "knownLimitations": "Point-to-point set; not a routed switcher.",
     "closestWyrestormArchitecture": "70m-class HDBaseT extender kit",
-    "closestWyrestormSkuOrFamily": "EX-100-KVM",
+    "closestWyrestormSkuOrFamily": "EX-35-8K",
     "notes": "SY documents the paired HDBaseT extender with output scaling, audio extraction and PoC.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true
@@ -29117,7 +29117,7 @@
     "aliases": [],
     "knownLimitations": "Uses proprietary HX transport rather than standards-based HDBaseT.",
     "closestWyrestormArchitecture": "4x4 long-reach matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Four routed HX zones; HDMI connectors mirror the corresponding zone feeds.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true
@@ -29197,7 +29197,7 @@
     "aliases": [],
     "knownLimitations": "Uses proprietary HX transport rather than standards-based HDBaseT.",
     "closestWyrestormArchitecture": "8x8 long-reach matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Eight routed HX zones; HDMI connectors mirror the corresponding zone feeds.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true

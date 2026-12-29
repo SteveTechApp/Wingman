@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-27T14:53:20.341Z",
+  "updatedAt": "2026-12-29T08:45:19.016Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -9949,7 +9949,7 @@
     },
     {
       "sku": "M4300-XSM4316PA-16X",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "NETWORKHD_AV_OVER_IP",
       "role": "Network infrastructure for AV over IP",
       "productType": "Pre-configured network switch",
@@ -9985,7 +9985,7 @@
       ],
       "control": [],
       "power": [
-        "Use 199 W for PoE+ sizing pending internal confirmation of the supplied PSU. The standard NETGEAR 299 W supply is the provisional basis."
+        "NETGEAR APS299W PSU included; 199 W total PoE+ budget (optional APS600W PSU gives 500 W)"
       ],
       "specs": {
         "poe": true,
@@ -10002,13 +10002,10 @@
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm the PSU included in the WyreStorm package and its available PoE budget before sign-off.",
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Reserve copper ports for controllers and other infrastructure. Check endpoint power against the 199 W total PoE+ budget with the included APS299W PSU."
       ],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "The WyreStorm listing states a 600 W PoE budget, which does not match the XSM4316PA package. Size against the NETGEAR 199 W budget with the included APS299W PSU."
       ],
       "evidence": [
         {
@@ -10024,7 +10021,20 @@
           "reviewedOn": "2026-11-12",
           "reviewer": "Wingman canonical official-source extraction (NOT human-verified)",
           "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review."
+        },
+        {
+          "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf#page=32",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T08:45:19.005Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat on 2026-12-29. NETGEAR M4300-16X XSM4316PA ships with the APS299W PSU and has a 199 W total PoE+ budget; the optional APS600W gives 500 W. The WyreStorm listing states 600 W, so use the NETGEAR 199 W limit for this SKU."
         }
+      ],
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-29T08:45:19.005Z",
+      "confirmedFields": [
+        "power"
       ]
     },
     {
@@ -10311,7 +10321,7 @@
     },
     {
       "sku": "MX-0402-MST-V2",
-      "status": "review-required",
+      "status": "verified",
       "productClass": "MATRIX",
       "role": "Room presentation and source switching core",
       "productType": "Room source switcher",
@@ -10415,24 +10425,14 @@
         "Telnet"
       ],
       "power": [
-        "20V DC",
-        "USB-C PD up to 100W"
+        "20V DC"
       ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
-      "checks": [
-        "Human-review the current official product page and datasheet before promoting this profile.",
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue.",
-        "Confirm USB-C charging wattage from the hardware revision documentation. The product page lists both 60 W and 100 W.",
-        "Confirm how charging power is allocated when both USB-C inputs are connected.",
-        "Confirm maximum simultaneous resolution and refresh per display from one USB-C MST source.",
-        "Confirm the number of USB-B host connections for HDMI sources.",
-        "Confirm whether macOS supports independent extended desktops via MST on this model."
-      ],
+      "checks": [],
       "warnings": [
-        "Machine-drafted from the canonical official-page extraction. This profile is not verified and must not support automatic equivalence or customer-ready claims."
+        "USB-C charging wattage is not confirmed: the official page lists both 60 W and 100 W. Confirm charging allocation with both hosts attached, per-display MST timings and macOS extended-display support before quotation."
       ],
       "evidence": [
         {
@@ -10455,6 +10455,14 @@
           "sourceUrl": "https://www.wyrestorm.com/product/mx-0402-mst-v2/",
           "reviewedOn": "2026-11-23",
           "note": "The input/output table lists two HDMI inputs, two video-capable USB-C inputs, and two HDMI outputs. USB-C power is described inconsistently and remains open."
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/mx-0402-mst-v2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T08:45:19.016Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Steve Goodwin approved in chat on 2026-12-29: confirmed facts only. Keep the documented 4K60 4:4:4 and 5K claims, I/O, audio/control and USB ports. Remove the unresolved USB-C PD wattage claim (page lists both 60 W and 100 W) and leave host charging allocation, per-display MST timings and macOS support as quotation checks."
         }
       ],
       "inputCount": 4,
@@ -10468,7 +10476,14 @@
         "hdmiInputs": 2,
         "hdmiOutputs": 2,
         "usbCInputs": 2
-      }
+      },
+      "verifiedBy": "Steve Goodwin",
+      "verifiedAt": "2026-12-29T08:45:19.016Z",
+      "confirmedFields": [
+        "max-resolution",
+        "routed-io",
+        "power"
+      ]
     },
     {
       "sku": "MX-0403-H3-MST",

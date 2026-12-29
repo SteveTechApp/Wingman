@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T16:44:07.672Z",
+  "generatedAt": "2026-12-29T09:00:52.497Z",
   "generator": "tools/build-product-data-sources.mjs",
   "sourceFiles": [
     "data-sources/wyrestorm/products.csv",
@@ -38,24 +38,24 @@
   "hashes": {
     "data-sources/wyrestorm/products.csv": "c839362af973beecfaad9e656e766a257ecfa63a06a621de64cf83258eac8ac2",
     "data-sources/wyrestorm/lifecycle.csv": "358d70cf7bffcf2148a411c156e3d69a0f0028d5722d69cfe0e1fa822e3a7bc1",
-    "data-sources/wyrestorm/enrichment.json": "4320476257189dd3fd03d56ac495b664a487f1bcac822599f44bfb3bdfddee4d",
+    "data-sources/wyrestorm/enrichment.json": "5d47cc95e6e600c5afbdb7d0daccbe4593b1f22c4ec69ab3c75cb36463268ca6",
     "data-sources/competitors/airtame.csv": "eb8b92769cd45c2811a2cb1e1d050cc133f7c7cbdfebe129c4c1287c822b9a5b",
     "data-sources/competitors/amx.csv": "dd96fd4b53385a500fcb60a2315c5982210ce45c02a305ef6a248cc90a252370",
-    "data-sources/competitors/atlona.csv": "e5ec7e213db74e4037d438e9211e70877047310ef3d5adba8e0517c04f1a5843",
-    "data-sources/competitors/avpro-edge.csv": "c798e856bcd3193b5df63bb476cb7556ec6bb8417b20095580185d462322d2d5",
+    "data-sources/competitors/atlona.csv": "46d48101ff6fb2dc00fb2b1ff290557a2b9ae83db2a4399cf2922904aa06f2bf",
+    "data-sources/competitors/avpro-edge.csv": "420e06cea3b41fdb5ca43e8555369a0f7084f955307340611d5f27517e0efd3b",
     "data-sources/competitors/barco.csv": "7761ab9a05dac5d74bcc1f02bd0a50187a7c165ff17500d9405f3a87679ebed6",
     "data-sources/competitors/binary.csv": "66abf48c768a2887d432eec37abef376fae894e30d74f30d8fe399174fb52a4d",
     "data-sources/competitors/birddog.csv": "c0e2ee7208d3397d8927fe4690d16c5289f196045ce3f2fc78b71a854f5279c7",
     "data-sources/competitors/black-box.csv": "562ad33d97992a3f30cce165737222f9aacb1e58c5186dea832d22b28174da57",
-    "data-sources/competitors/blustream.csv": "69cbecd615f6552bc99a6d26e1815424f188e59425b8d2c7f5197cc2d12a0e71",
-    "data-sources/competitors/crestron.csv": "fc8d11bb8da975153c40affafbb389d23538a4066bb37a0a80d0df5abfb07794",
+    "data-sources/competitors/blustream.csv": "37b5f86f557f71007576fe2b29b7153313bc2bdff9072630f35072e6dfc4a53f",
+    "data-sources/competitors/crestron.csv": "5a3109e11dbabbc14b89f7149dbc850f46fc5cf92f38c363c2405cd5b2090c56",
     "data-sources/competitors/cyp.csv": "92fe798446238c026a57797217b5baa1ad938d75e2b8228106a8f2a6f6ab5244",
     "data-sources/competitors/datapath.csv": "b9077b7d11316744b3e3f4b4c54961c8da1950705da4e39ccabbd2b55a1dd679",
-    "data-sources/competitors/extron.csv": "7e9e9e035db4abca16406e39372d7d4a86ebc0196467f2b0e5995fbe69be1920",
-    "data-sources/competitors/hdanywhere.csv": "12324547cf22654a09b6329ed7a8f66611274cfa28fde0bd95ca04090ca85ca3",
+    "data-sources/competitors/extron.csv": "6a561bac3380ce6818cc40d455804fde4e7bff5727dea83481bc4603d793448d",
+    "data-sources/competitors/hdanywhere.csv": "f3accb65672aa2867d6b0bba22cc2c9dcba948b38362486824d8a82fb7d8eb3b",
     "data-sources/competitors/just-add-power.csv": "c3358e7dbccdc2767df622b1e92b19136dbbc39ba4b923609c313c42c14f5cd4",
     "data-sources/competitors/kramer.csv": "43579412734351f5693b74c04c952889601982f94f0cb4698717775b82d801b0",
-    "data-sources/competitors/lightware.csv": "84d7612e98dd85622d0be83a5acccad811704f715e75bc064d9c9b27ffe6d060",
+    "data-sources/competitors/lightware.csv": "a07da4926a8f579c3e1b73f275ebd50b1a9d190b186f0b6e8584fc69ceb61c72",
     "data-sources/competitors/logitech.csv": "e3eb760f6e82b20d461b84d6e57fd6e1932239a77262f86afd91cc929510e795",
     "data-sources/competitors/marshall.csv": "5b238255300d292831a3851553119eba3d795f5b9326c1b6e8d5234d9212be5b",
     "data-sources/competitors/matrox-video.csv": "41c135b82abf4c4311680d265f891e6eb29f9734d3682a625b51fb6dd6f77715",
@@ -63,7 +63,7 @@
     "data-sources/competitors/poly.csv": "a6df459985b231d04aa4a74c928ce9eb12a66a2bd998fd08457ada2715fc557c",
     "data-sources/competitors/q-sys.csv": "a42a2e97e1a744b1f252e6ecc84d91b3df77e40f55c83c3a079aaa3cb98c96df",
     "data-sources/competitors/sony.csv": "554ff8c2f2fb4b5405e5c9c79fa07dc3d7c568870e03a6881ebc4a9a49034318",
-    "data-sources/competitors/sy-electronics.csv": "aafe56a256805e0bdf4fb2d9ebe43094866cb1a611c83120ad191a95554968c9",
+    "data-sources/competitors/sy-electronics.csv": "3a897b51c947a1127f0b6254be583608b0dae6f016ab7fa5209d7614e38e7ca2",
     "data-sources/competitors/turtle-av.csv": "f8695443f5686ddca0cee7a9fe037ed60a9d173bf8ab9a38edbbe92819f56dff",
     "data-sources/competitors/visionary.csv": "92f558f5a66af5f445d922279d37fcf84edf371926c2bf8f14047cda32d7e313",
     "data-sources/competitors/zeevee.csv": "7edebc4764b958774f095c945571945204d3c1e79f20374c42e3372c11c2b05e"
@@ -78,6 +78,6 @@
   "governance": {
     "version": 14,
     "profileCount": 219,
-    "contentDigest": "890a9dd279c5750f2d80e6ee313348707c458dfe52e38caa5c10dbd7e761d446"
+    "contentDigest": "3d848270a42c1be92c7607eed685a0acc7e7ee1873e4c6a947b3aa0570c13a8d"
   }
 }

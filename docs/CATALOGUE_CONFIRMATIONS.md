@@ -1,12 +1,12 @@
-# Catalogue confirmations | 27 December 2026
+# Catalogue confirmations | 29 December 2026
 
-Only the remaining 2 technical approvals block the full human coverage test. Record the reviewer, date and evidence for each approval. Leave unsupported claims open.
+All 219 technical profiles have human approval recorded. Leave unsupported claims open.
 
 | Queue | Records | Decision |
 |---|---:|---|
-| Technical approval | 2 | Confirm the specifications or supply corrections. |
+| Technical approval | 0 | Complete. |
 | Evidence renewal | 108 | Approved for pre-production. Recheck sources and revisions before release. |
-| Competitor matches | 118 | Review 33 reopened and 85 existing proposals. |
+| Competitor matches | 129 | Review 33 reopened, 85 existing and 11 returned to pending review on 29 December. |
 | Competitor source records | 53 | Review inclusion and evidence before matching. |
 
 ## Technical approval
@@ -24,9 +24,9 @@ Only the remaining 2 technical approvals block the full human coverage test. Rec
 | [M4250-GSM4212PX-10P](https://docs.enterprise.netgear.com/en/switches/fully-managed-switches/m4250/user-manual/software-default-settings-and-hardware-specifications/model-specific-hardware-technical-specifications/model-m4250-10g2xf-poe-sku-gsm4212px) | **Approved by Steve Goodwin on 27 December 2026.** NETGEAR GSM4212PX preconfigured for NetworkHD. Eight powered and two unpowered gigabit copper ports plus two 10G SFP+ uplinks. PoE+ up to 30 W per powered port and 240 W total. |
 | [M4250-GSM4230PX-26P](https://www.netgear.com/business/wired/switches/fully-managed/gsm4230px/) | **Approved by Steve Goodwin on 27 December 2026.** NETGEAR GSM4230PX preconfigured for NetworkHD. 24 powered and two unpowered gigabit copper ports plus four 10G SFP+ uplinks. PoE+ up to 30 W per powered port and 480 W total. |
 | [M4250-GSM4248PX-40P](https://www.netgear.com/business/wired/switches/fully-managed/gsm4248px/) | **Approved by Steve Goodwin on 27 December 2026.** NETGEAR GSM4248PX preconfigured for NetworkHD. 40 copper PoE+ ports plus eight 10G SFP+ uplinks. PoE+ up to 30 W per powered port and 960 W total. |
-| [M4300-XSM4316PA-16X](https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf#page=32) | **Pending internal confirmation.** Keep the 199 W PoE sizing limit until Steve confirms the supplied PSU and available PoE budget. [WyreStorm listing](https://www.wyrestorm.com/product/m4300-xsm4316pa-16x/) and [NETGEAR power budgets](https://docs.enterprise.netgear.com/en/switches/fully-managed-switches/m4300/hardware-installation-guide/hardware-overview/poe-power-budgets). |
+| [M4300-XSM4316PA-16X](https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf#page=32) | **Approved by Steve Goodwin on 29 December 2026.** XSM4316PA ships with the NETGEAR APS299W PSU and has a 199 W total PoE+ budget; the optional APS600W gives 500 W. The WyreStorm listing states 600 W, so use the 199 W limit for this SKU. [NETGEAR power budgets](https://docs.enterprise.netgear.com/en/switches/fully-managed-switches/m4300/hardware-installation-guide/hardware-overview/poe-power-budgets). |
 | [M4300-XSM4324CS-24X](https://www.netgear.com/business/wired/switches/fully-managed/m4300-24x/) | **Approved by Steve Goodwin on 27 December 2026.** NetworkHD 600 switch and aggregation for M4300-16X units. 24 usable 10G ports including four shared SFP+ connections. No PoE. |
-| [MX-0402-MST-V2](https://www.wyrestorm.com/product/mx-0402-mst-v2/) | **Pending internal confirmation.** Check USB-C charging allocation with both hosts attached, simultaneous MST resolution and refresh per display, USB-B host count for HDMI sources and independent desktop support on macOS. |
+| [MX-0402-MST-V2](https://www.wyrestorm.com/product/mx-0402-mst-v2/) | **Approved by Steve Goodwin on 29 December 2026.** Confirmed facts only: 4K60 4:4:4 and 5K claims, dual HDMI and dual USB-C inputs, dual HDMI outputs, audio/control and USB ports. Removed the unresolved USB-C PD wattage claim (page lists both 60 W and 100 W). Leave host charging allocation, per-display MST timings and macOS extended-display support as quotation checks. |
 | [NHD-300-TX](https://www.wyrestorm.com/global/product/nhd-300-tx/) | **Approved by Steve Goodwin on 27 December 2026.** H.264 streaming up to 1080p60 with RTMP, unencrypted HDMI only. PoE or optional 12 V 2 A supply. Check orderability before quoting. |
 | [NHD-500-RX-V2](https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/) | **Approved by Steve Goodwin on 27 December 2026.** Both Dante AV-A and two-channel Dante/AES67 licences are included and require activation through Audinate. Secondary Ethernet supports either a separate Dante AV-A network or downstream LAN connectivity. Steve Goodwin confirmed the multimode SFP is included as standard although the published box contents omit it. Confirmed two dedicated HID ports and two USB 2.0 peripheral ports with up to 200 Mbps upstream. |
 | [NHD-500-TX-V2](https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/) | **Approved by Steve Goodwin on 27 December 2026.** Both Dante AV-A and two-channel Dante/AES67 licences are included and require Audinate activation only. Steve Goodwin confirmed the multimode SFP is included as standard although the published box contents omit it. Secondary Ethernet supports a separate Dante AV-A network or downstream LAN connectivity. The USB 2.0 Type-B host connection supports KVM via NHD-500-RX-V2. One 5-pin balanced audio input, one 5-pin balanced audio output and one S/PDIF digital output. |
@@ -203,6 +203,8 @@ Confirm or reject the proposed match and check the listed limitations. For a row
 | ZeeVee ZUHD60-2EMP | NHD-600-TRXF (closest-technical-match) 100 points, 0 gaps. Options include NHD-600-TRXF, NHD-600-TRX, NHD-610-TX | NHD-600-TRX (closest-technical-match) 86 points, 1 gaps. Options include NHD-600-TRX, NHD-600-TRXF, NHD-610-TX | Compressed 1GbE transport, not uncompressed SDVoE. Three source inputs are 2x HDMI plus USB-C; the encoder requires a compatible ZyPerUHD60 decoder. Optional 20V supply is sold separately when PoE is not used. |
 
 ## Existing pending matches
+
+The 29 December refresh returned 11 approved matches to pending review because their target or option set moved: AMX NMX-ENC-N2412A, AVPro Edge MXNet-1G-E, Crestron DM-MD8X8, Extron NAV E 101, Extron NAV E 501, Just Add Power MC-TX2, MC-TX3 and UL-759A, Lightware VINX-120-HDMI-ENC, and ZeeVee ZUHD60-1E and ZyPerUHD Encoder. The full current proposals are in data/governance/competitor-match-decisions.json.
 
 Confirm or reject the proposed match and check the listed limitations. For a row with no target, decide whether to retain it without a recommendation.
 

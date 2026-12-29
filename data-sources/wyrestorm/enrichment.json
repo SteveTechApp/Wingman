@@ -268690,28 +268690,56 @@
             "connector": "HDMI",
             "direction": "input",
             "category": "video",
-            "evidence": "2x HDMI In: 19-pin Type A"
+            "detail": "2x HDMI In: 19-pin Type A"
           },
           {
             "count": 2,
             "connector": "USB-C",
             "direction": "input",
             "category": "usb",
-            "evidence": "2x USB-C"
+            "detail": "2x USB-C"
           },
           {
             "count": 2,
             "connector": "HDMI",
             "direction": "output",
             "category": "video",
-            "evidence": "2x HDMI Out: 19-pin Type A"
+            "detail": "2x HDMI Out: 19-pin Type A"
           },
           {
             "count": 1,
             "connector": "Analog audio",
             "direction": "output",
             "category": "audio",
-            "evidence": "1x Analog Audio Out (5-pin Phoenix Male Connector)"
+            "detail": "1x Analog Audio Out (5-pin Phoenix Male Connector)"
+          },
+          {
+            "count": 4,
+            "connector": "USB 3.2 device port",
+            "direction": "bidirectional",
+            "category": "usb",
+            "detail": "4x USB 3.2 device ports"
+          },
+          {
+            "count": 2,
+            "connector": "RJ-45 Ethernet",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "Dual RJ-45 ports support Ethernet switching and VLANs"
+          },
+          {
+            "count": 1,
+            "connector": "RS-232",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "RS-232 control method"
+          },
+          {
+            "count": 1,
+            "connector": "GPIO",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "GPIO port"
           }
         ],
         "video": [
