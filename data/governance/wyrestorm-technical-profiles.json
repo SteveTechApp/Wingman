@@ -14115,7 +14115,12 @@
         "IEEE 802.3af PoE or optional 12V DC 2A supply sold separately"
       ],
       "physical": [],
-      "dependencies": [],
+      "dependencies": [
+        "Verify orderability with WyreStorm before quoting.",
+        "Requires an unencrypted HDMI source; HDCP-encrypted sources are unsupported.",
+        "Requires a compatible H.264 destination using RTMP, RTSP or UDP at the selected bitrate.",
+        "Power from IEEE 802.3af PoE or the optional 12V DC 2A supply sold separately."
+      ],
       "compatibleFamilies": [],
       "checks": [
         "Confirm orderability with WyreStorm and check destination streaming protocol and bitrate."
@@ -19748,7 +19753,9 @@
       "productClass": "PRESENTATION",
       "role": "Non-orderable family reference",
       "productType": "In-wall HDBaseT transmitter family",
-      "transport": [],
+      "transport": [
+        "HDBaseT"
+      ],
       "ports": [],
       "video": [],
       "audio": [],

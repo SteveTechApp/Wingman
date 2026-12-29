@@ -398,7 +398,19 @@ function replaceSpeedClassLabel(value, facts) {
 
 export function projectGovernedFacts(recordValue, profile) {
   if (!recordValue || typeof recordValue !== "object" || Array.isArray(recordValue)) return recordValue;
-  if (!shouldProjectProfile(profile)) return recordValue;
+  if (!shouldProjectProfile(profile)) {
+    // Non-projectable profiles (for example a fixed-port extender) still own
+    // their port table. Copy it so an approval cannot leave stale ports in
+    // generated data behind.
+    if (!Array.isArray(profile?.ports) || profile.ports.length === 0) return recordValue;
+    const next = JSON.parse(JSON.stringify(recordValue));
+    const technicalProfile = record(next.technicalProfile);
+    next.technicalProfile = technicalProfile;
+    const io = record(technicalProfile.io);
+    technicalProfile.io = io;
+    io.ports = JSON.parse(JSON.stringify(profile.ports));
+    return next;
+  }
   const facts = governedFactsFromProfile(profile);
   const next = JSON.parse(JSON.stringify(recordValue));
   const specs = record(profile.specs);

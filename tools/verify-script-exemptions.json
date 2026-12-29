@@ -197,7 +197,9 @@
         "repair:page-markup-migration",
         "seed:competitor-decisions",
         "snapshot:competitor-decisions",
+        "sync:catalogue-confirmations",
         "sync:competitor-decisions",
+        "sync:governed-profiles",
         "wm:migrate-page-frames"
       ]
     },

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T16:44:10.736Z",
+  "generatedAt": "2026-12-29T09:30:11.804Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -8608,7 +8608,7 @@
         "canonicalTransport": "HDBaseT",
         "transportFamily": "twisted-pair",
         "interoperability": "third-party-compatible",
-        "standardRelationship": "based-on"
+        "standardRelationship": "compatible"
       },
       "sourceUrl": ""
     },

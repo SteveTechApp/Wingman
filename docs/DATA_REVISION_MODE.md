@@ -15,6 +15,8 @@ on persistent storage if those changes need to survive.
 - `npm run check:compare-core`: comparison, technology, role and verdict tests.
 - `npm run build`: compile the UI without rewriting catalogue sources.
 - `npm run build:prepare-data`: regenerate catalogues and indexes after data edits.
+- `npm run sync:governed-profiles`: apply approved governed profile facts and rebuild catalogue data.
+- `npm run sync:catalogue-confirmations`: regenerate the pending competitor list in `docs/CATALOGUE_CONFIRMATIONS.md` from the decision ledger.
 - `npm run verify`: routine application and data checks, including competitor evidence age.
 
 The NHD-0401-MV record uses the reviewed HDMI, control and power specification.
