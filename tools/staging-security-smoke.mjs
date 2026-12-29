@@ -18,7 +18,8 @@
 //      that uses the shared limiter).
 //   2. CSRF: GET /api/csrf issues a token and cookie. A mutating request with
 //      no token is rejected with 403, and the same request with the token and
-//      cookie succeeds.
+//      cookie succeeds. Cross-origin login and a cross-site mutating request
+//      with a valid token are also rejected with 403.
 //   3. Shared rate limit: call the live `wingman_consume_rate_limit` RPC twice
 //      with one unique probe key and p_max=1. The first call must succeed and
 //      the second must be rejected; this proves the migration's function and
@@ -253,7 +254,37 @@ async function checkCsrf({ baseUrl, fetchImpl, log }) {
   if (accepted.status !== 200 || acceptedJson?.ok !== true) {
     throw new Error(`CSRF check failed: POST with the issued token returned HTTP ${accepted.status} ${acceptedText.slice(0, 200)}.`);
   }
-  log("[staging-security] csrf: missing and mismatched tokens rejected with 403; issued token accepted with 200");
+
+  const crossOriginLogin = await fetchImpl(`${baseUrl}/api/wingman/auth/login`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Origin: "https://evil.example",
+    },
+    body: JSON.stringify({ email: "staging-smoke@example.com", password: "not-a-real-password" }),
+  });
+  const { json: loginJson, text: loginText } = await readResponse(crossOriginLogin);
+  if (crossOriginLogin.status !== 403) {
+    throw new Error(`CSRF check failed: cross-origin login returned HTTP ${crossOriginLogin.status}, expected 403 (${loginText.slice(0, 200)}).`);
+  }
+  if (!/origin/i.test(String(loginJson?.error ?? ""))) {
+    throw new Error("CSRF check failed: the cross-origin login 403 response did not mention the origin.");
+  }
+
+  const crossSiteWrite = await postLogout({
+    Cookie: cookiePair,
+    "X-CSRF-Token": token,
+    "Sec-Fetch-Site": "cross-site",
+  });
+  const { json: crossSiteJson, text: crossSiteText } = await readResponse(crossSiteWrite);
+  if (crossSiteWrite.status !== 403) {
+    throw new Error(`CSRF check failed: cross-site POST with a valid token returned HTTP ${crossSiteWrite.status}, expected 403 (${crossSiteText.slice(0, 200)}).`);
+  }
+  if (!/cross-site/i.test(String(crossSiteJson?.error ?? ""))) {
+    throw new Error("CSRF check failed: the cross-site 403 response did not mention cross-site requests.");
+  }
+  log("[staging-security] csrf: missing and mismatched tokens, cross-origin login, and cross-site writes rejected with 403; issued token accepted with 200");
 }
 
 async function consumeSharedRateLimit({ supabaseUrl, serviceRoleKey, fetchImpl, probeKey }) {
@@ -311,7 +342,13 @@ export async function runStagingSecuritySmoke({
     }
     result = {
       ready: { storageMode: STORAGE_MODE },
-      csrf: { rejectedWithoutToken: 403, rejectedWithMismatchedToken: 403, acceptedWithToken: 200 },
+      csrf: {
+        rejectedWithoutToken: 403,
+        rejectedWithMismatchedToken: 403,
+        rejectedCrossOriginLogin: 403,
+        rejectedCrossSiteWrite: 403,
+        acceptedWithToken: 200,
+      },
       rateLimit: { first, second },
     };
     log(`[staging-security] shared rate limit: first consume ok; second rejected (retry ${second.retryAfterMs} ms)`);

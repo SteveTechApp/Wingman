@@ -24,18 +24,16 @@ function sendJson(res: http.ServerResponse, statusCode: number, payload: unknown
 
 async function readBody(req: http.IncomingMessage) {
   const chunks: Buffer[] = [];
-  let bytes = 0;
   for await (const chunk of req) {
-    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    bytes += buffer.length;
-    if (bytes > TELEMETRY_MAX_BODY_BYTES) {
-      const error = new Error("Request body too large.") as Error & { statusCode?: number };
-      error.statusCode = 413;
-      throw error;
-    }
-    chunks.push(buffer);
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
   }
-  return Buffer.concat(chunks).toString("utf8");
+  const body = Buffer.concat(chunks);
+  if (body.length > TELEMETRY_MAX_BODY_BYTES) {
+    const error = new Error("Request body too large.") as Error & { statusCode?: number };
+    error.statusCode = 413;
+    throw error;
+  }
+  return body.toString("utf8");
 }
 
 test.beforeAll(async () => {

@@ -43,8 +43,18 @@ function happyFetch({ ready = { ready: true, storageMode: "supabase-tables" }, r
         { headers: { "Set-Cookie": `wingman_csrf=${token}; Path=/; Max-Age=3600; Secure; SameSite=Strict` } },
       );
     }
+    if (url.endsWith("/api/wingman/auth/login")) {
+      const headers = options.headers ?? {};
+      if (headers.Origin && headers.Origin !== CONFIG.baseUrl) {
+        return jsonResponse({ ok: false, error: "Request origin is not allowed." }, { status: 403 });
+      }
+      return jsonResponse({ ok: false, error: "Email or password is incorrect." }, { status: 401 });
+    }
     if (url.endsWith("/api/wingman/auth/logout")) {
       const headers = options.headers ?? {};
+      if (headers["Sec-Fetch-Site"] === "cross-site") {
+        return jsonResponse({ ok: false, error: "Cross-site requests are not allowed." }, { status: 403 });
+      }
       if (headers["X-CSRF-Token"] === token && headers.Cookie === `wingman_csrf=${token}`) {
         return jsonResponse({ ok: true });
       }
@@ -67,7 +77,7 @@ function happyFetch({ ready = { ready: true, storageMode: "supabase-tables" }, r
 
 describe("staging-security-smoke", () => {
   it("checks CSRF and the shared rate-limit RPC, then deletes the probe bucket", async () => {
-    const { fetchImpl, calls } = happyFetch();
+    const { fetchImpl, calls, token } = happyFetch();
     const logs = [];
     const result = await runStagingSecuritySmoke({
       ...CONFIG,
@@ -80,8 +90,16 @@ describe("staging-security-smoke", () => {
     expect(result.csrf).toEqual({
       rejectedWithoutToken: 403,
       rejectedWithMismatchedToken: 403,
+      rejectedCrossOriginLogin: 403,
+      rejectedCrossSiteWrite: 403,
       acceptedWithToken: 200,
     });
+    const crossOriginLogin = calls.find((call) => call.url.endsWith("/api/wingman/auth/login"));
+    expect(crossOriginLogin?.headers.Origin).toBe("https://evil.example");
+    const crossSiteWrite = calls.find(
+      (call) => call.url.endsWith("/api/wingman/auth/logout") && call.headers["Sec-Fetch-Site"] === "cross-site",
+    );
+    expect(crossSiteWrite?.headers["X-CSRF-Token"]).toBe(token);
     expect(result.rateLimit.first.ok).toBe(true);
     expect(result.rateLimit.second).toEqual({ ok: false, remaining: 0, retryAfterMs: 30_000 });
 
@@ -129,6 +147,26 @@ describe("staging-security-smoke", () => {
       return fetchImpl(url, options);
     });
     await expect(runStagingSecuritySmoke({ ...CONFIG, fetchImpl: wrapped, log: () => {} })).rejects.toThrow(/mismatched token/);
+  });
+
+  it("fails when cross-origin login is accepted", async () => {
+    const { fetchImpl } = happyFetch();
+    const wrapped = vi.fn(async (url, options) => {
+      if (url.endsWith("/api/wingman/auth/login")) return jsonResponse({ ok: true });
+      return fetchImpl(url, options);
+    });
+    await expect(runStagingSecuritySmoke({ ...CONFIG, fetchImpl: wrapped, log: () => {} })).rejects.toThrow(/cross-origin login returned HTTP 200/);
+  });
+
+  it("fails when a cross-site mutating request is accepted", async () => {
+    const { fetchImpl } = happyFetch();
+    const wrapped = vi.fn(async (url, options) => {
+      if (url.endsWith("/api/wingman/auth/logout") && options?.headers?.["Sec-Fetch-Site"] === "cross-site") {
+        return jsonResponse({ ok: true });
+      }
+      return fetchImpl(url, options);
+    });
+    await expect(runStagingSecuritySmoke({ ...CONFIG, fetchImpl: wrapped, log: () => {} })).rejects.toThrow(/cross-site POST with a valid token returned HTTP 200/);
   });
 
   it("requires a Secure, SameSite=Strict CSRF cookie on HTTPS staging", async () => {
@@ -372,5 +410,19 @@ describe("staging-security-smoke", () => {
     expect(source.match(/if:\s*always\(\)/g)?.length).toBeGreaterThanOrEqual(2);
     expect(source).toContain("path: docs/release-evidence/staging-security-smoke/latest/");
     expect(source).toContain("retention-days: 90");
+  });
+
+  it("workflow files or updates a failure issue with the run evidence", () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const source = readFileSync(join(root, ".github/workflows/staging-security-smoke.yml"), "utf8");
+    expect(source).toMatch(/issues:\s*write/);
+    expect(source).toContain("if: failure()");
+    expect(source).toContain("GH_TOKEN: ${{ github.token }}");
+    expect(source).toContain("gh issue list --state open --search \"Staging security smoke failed in:title\"");
+    expect(source).toContain("gh issue comment \"$existing\"");
+    expect(source).toContain("gh issue create --title \"Staging security smoke failed\"");
+    expect(source).toContain("actions/runs/$GITHUB_RUN_ID");
+    expect(source).toContain("docs/release-evidence/staging-security-smoke/latest/evidence.json");
+    expect(source).toContain("docs/release-evidence/staging-security-smoke/latest/smoke.log");
   });
 });

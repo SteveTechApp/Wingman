@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   staging-security-smoke:
@@ -72,3 +73,33 @@ jobs:
           path: docs/release-evidence/staging-security-smoke/latest/
           if-no-files-found: warn
           retention-days: 90
+
+      - name: File or update a failure issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "The staging security smoke failed."
+            echo ""
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            if [ -f docs/release-evidence/staging-security-smoke/latest/evidence.json ]; then
+              echo ""
+              echo '```json'
+              cat docs/release-evidence/staging-security-smoke/latest/evidence.json
+              echo '```'
+            fi
+            if [ -f docs/release-evidence/staging-security-smoke/latest/smoke.log ]; then
+              echo ""
+              echo '```'
+              tail -50 docs/release-evidence/staging-security-smoke/latest/smoke.log
+              echo '```'
+            fi
+          } > /tmp/staging-security-failure.md
+          existing=$(gh issue list --state open --search "Staging security smoke failed in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/staging-security-failure.md
+          else
+            gh issue create --title "Staging security smoke failed" --body-file /tmp/staging-security-failure.md
+          fi

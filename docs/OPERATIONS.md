@@ -198,10 +198,13 @@ Before relying on the shared limiter, apply migration 016:
    (`.github/workflows/staging-security-smoke.yml`, manual or nightly) against the
    Supabase-backed staging service. The workflow uses repository secrets `STAGING_BASE_URL`,
    `SUPABASE_URL` and either `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`. The check
-   must pass the CSRF and shared rate-limit probes. The workflow saves `evidence.json` and
+   must pass the CSRF and shared rate-limit probes, including rejection of a cross-origin
+   login and a cross-site state-changing request. The workflow saves `evidence.json` and
    `smoke.log` under `docs/release-evidence/staging-security-smoke/latest/` and uploads them
-   as the `staging-security-evidence` artifact. Confirm logs show no
-   `rate_limit.shared_fallback` after normal auth and look-up traffic.
+   as the `staging-security-evidence` artifact. A failed run also files a GitHub issue, or
+   comments on the open one, with the run link and evidence so a nightly failure does not
+   go unnoticed. Confirm logs show no `rate_limit.shared_fallback` after normal auth and
+   look-up traffic.
 
 ---
 
