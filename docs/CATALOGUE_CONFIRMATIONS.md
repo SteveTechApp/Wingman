@@ -5,9 +5,9 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 | Queue | Records | Decision |
 |---|---:|---|
 | Technical approval | 0 | Complete. |
-| Evidence renewal | 93 | Approved for pre-production. Recheck sources and revisions before release. |
-| Competitor matches | 129 | Review 129 pending matches. |
-| Competitor source records | 53 | Review inclusion and evidence before matching. |
+| Evidence renewal | 90 | Approved for pre-production. Recheck sources and revisions before release. |
+| Competitor matches | 126 | Review 126 pending matches. |
+| Competitor source records | 50 | Review inclusion and evidence before matching. |
 
 ## Technical approval
 
@@ -49,7 +49,7 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 
 Steve Goodwin approved all 108 records that were originally in this queue for pre-production use on 27 December 2026. Each finding below remains a check for final data review before production. This batch decision does not renew manufacturer evidence or authorize transferring specifications between revisions.
 
-The 93 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 90 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action | Pre-production |
 |---|---|---|---|
@@ -106,8 +106,6 @@ The 93 records below reached the 120-day evidence limit. This automated review c
 | [NHD-120-TX](https://www.wyrestorm.com/product/nhd-120-tx/) | Model | H.264/H.265 4K encoder. Check the selected stream format. | Approved |
 | [NHD-124-TX](https://www.wyrestorm.com/product/nhd-124-tx/) | Model | Official page updated 2026-10-29 has a current table (10/100/1000Base-T, 12V DC 3A, no PoE) and a stale duplicate table (10/100Base-T, 802.3af PoE). NetworkHD Technical Reference Guide v7.1 lists local DC power only. Fixed profile to no PoE and gigabit LAN; max resolution remains 4K30. | Approved |
 | [NHD-500-DNT-TX](https://www.wyrestorm.com/product/nhd-500-dnt-tx/) | Model | 4K60 JPEG 2000 encoder with Dante. | Approved |
-| [NHD-500-E-RX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Family page checked 2026-12-29 confirms RX column: 1x HDMI 2.0b output, 1x 1GbE RJ45 and RS-232; TX column has HDMI in, 5-pin balanced audio out and IR. Profile RX values match; no change. | Approved |
-| [NHD-500-E-TX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Family page checked 2026-12-29 confirms TX column: 1x HDMI 2.0b input, 5-pin balanced audio out, 1GbE RJ45 and IR; RX column has HDMI out and RS-232. Profile TX values match; no change. | Approved |
 | [NHD-500-IW-TX-V2](https://www.wyrestorm.com/product/nhd-500-iw-tx-v2/) | Model | In-wall v2 encoder. External power required for 60 W charging. | Approved |
 | [NHD-500-RX](https://www.wyrestorm.com/global/product/nhd-500/) | Revision | Base SKU is v1 hardware; original NetworkHD 500 spec sheet 220221 and base page checked 2026-12-29. Removed v2-only 5120 modes, Dante, PoE+ and the second USB 2.0 port; set 1x USB 2.0 Type A and 802.3af PoE. | Approved |
 | [NHD-500-TX](https://www.wyrestorm.com/global/product/nhd-500/) | Revision | Base SKU is v1 hardware; original NetworkHD 500 spec sheet 220221 and base page checked 2026-12-29. Removed the v2 HDMI loop output and 5-pin audio input; fixed to 3.5mm TRS audio input, 4096x2160p @60Hz max and 802.3af PoE. | Approved |
@@ -116,7 +114,6 @@ The 93 records below reached the 120-day evidence limit. This automated review c
 | [NHD-600-E-TX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page checked 2026-12-29 confirms TX column: HDMI in, 3.5mm analog audio in/out, 10GbE; same 12V 2A DC or 802.3at PoE+ power. Added PSU and power figures; removed stale Coming Soon warning. | Approved |
 | [NHD-600-E-TXRX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page checked 2026-12-29 lists SKU NHD-600-E-TX/RX and separates TX and RX models. Profile marked as family reference, not one combined unit; transport fixed to 10GbE and shared power added. Quote separate TX or RX SKUs. | Approved |
 | [NHD-600-TRXF](https://www.wyrestorm.com/product/nhd-600-trxf/) | Model | Optical 10G SDVoE transceiver. Confirm module and fibre selection. | Approved |
-| [NHD-610-RX](https://www.wyrestorm.com/global/product/nhd-610/) | Family | Family page checked 2026-12-29 confirms RX column: HDMI 2.0 output and switchable HDMI input, dual-purpose 5-pin balanced audio, 3x USB 2.0 Type A and 1x Type B host, 12V 2A DC or 802.3at PoE+, max 24W. Fixed HDMI input, balanced audio detail, power and warnings. | Approved |
 | [NHD-610-TX-V2](https://www.wyrestorm.com/product/nhd-610-tx-v2?product_tag=8k&yith_wcan=1) | Model | Family page checked 2026-12-29 confirms 610-TX/RX platform lists 3x USB 2.0 Type A and 1x USB 2.0 Type B host, 480Mbps. Fixed profile USB ports from USB 1.1 to USB 2.0; Dante/AES67 output remains on TX. | Approved |
 | [NHD-CTL-PRO-V2](https://www.wyrestorm.com/product/nhd-ctl-pro-v2/) | Model | NetworkHD controller supports 12 V or PoE. Confirm firmware compatibility. | Approved |
 | [NHD-USB-TRX](https://www.wyrestorm.com/product/nhd-usb-trx/) | Model | USB 2.0 over IP. Connector generation does not increase extension speed. | Approved |
@@ -157,9 +154,6 @@ The full current proposals are in data/governance/competitor-match-decisions.jso
 |---|---|---|
 | Airtame Airtame 3 | No target (review-required) 0 points, 0 gaps | No single WyreStorm product combines Airtame 3's wireless casting (AirPlay, Miracast, Google Cast), native Teams/Zoom/Meet/Webex conferencing, dual 4K60 HDMI outputs, USB peripheral support, PoE+ and digital signage. APO-DG2 is a wireless casting dongle and APO-VX20-UC-V2 is a UC video bar; confirm whether a combined UC bar plus casting dongle architecture is acceptable. Dual displays mirror during ordinary sharing and signage; extended views apply only to supported conference calls. Verify subscription features and required services. |
 | AMX DVX-2265-4K | No target (review-required) 0 points, 0 gaps | DVX-2265-4K is an all-in-one switcher with a NetLinx controller, DXLink twisted-pair extension, BSS DSP and a 120 W Crown amp. DXLink behaves like HDBaseT; the prior reviewed target MXV-0808-H2A-70-V3 was a similar-technology HDBaseT matrix match, not a plug-compatible equivalent. Re-review before quoting. Confirm the DXLink compatibility mode or replace both link ends, and quote control, amplification and extension separately before quoting. |
-| AMX DXL-RX-4K60 | RX3-100 (closest-technical-match) 100 points, 0 gaps. Options include RX3-100, RX-700, RX-500 | Confirm 80m 4K reach, USB 2.0 and receiver power against RX3-100; complete kits cannot replace a receiver-only module. AMX specifies up to 80 m for 4K and 100 m for 1080p or below over shielded Cat6A/Cat7. Use AMX-approved DXLite power or the included supply. |
-| AMX DXL-TX-4K60 | TX-35-IW-KVM (closest-technical-match) 71 points, 2 gaps. Options include TX-35-IW-KVM, TX-35-IWC-KVM, TX-35-IW | AMX gives up to 100 m for the transmitter. Verify receiver reach at the intended format. Dolby Vision requires a compatible receiver and a data rate below 10.2 Gbps. USB host and peripheral modes are selectable. |
-| AMX NMX-DEC-N2322 | NHD-500-RX (closest-technical-match) 100 points, 0 gaps. Options include NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX | Limited Availability per manufacturer; confirm stock and lifecycle before specifying. Maximum is 4K30, not 4K60; verify the paired N2312 encoder, network switch and bitrate for the complete link. |
 | AMX NMX-ENC-N2412A | NHD-500-TX (closest-technical-match) 100 points, 0 gaps. Options include NHD-500-TX, NHD-500-TX-V2, NHD-510-TX | The HDMI output is a passive pass-through. The quoted 8 ms is encoder latency, with decoder latency additional. |
 | Atlona AT-AVA-EX100CE-BP-KIT | EX-100-G2 (closest-technical-match) 100 points, 0 gaps. Options include EX-100-G2, EX-100-KVM, EX-100-KVM-8K | Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting. Confirm supported 4K chroma at maximum reach from project-specific datasheet. |
 | Atlona AT-AVA-EX70C-BP-KIT | EX-100-KVM-H2 (closest-technical-match) 100 points, 0 gaps. Options include EX-100-KVM-H2, EX-100-G2, EX-100-KVM | Confirm reach, chroma, USB/KVM, ARC/eARC, power and control requirements against EX-100-KVM-H2 before quoting. Verify distance and included PSU against current regional datasheet before quotation. |
@@ -291,7 +285,6 @@ These products are outside the approved comparison pool. Confirm inclusion, a cu
 
 | Competitor | Status | Evidence reference |
 |---|---|---|
-| Airtame Airtame Cloud | review | [Source](https://help.airtame.com/hc/en-us/articles/5130980369693-What-is-Airtame-Cloud) |
 | AMX NMX-DEC-N2622S | review | [Source](https://www.amx.com/en/products/nmx-dec-n2622s) |
 | AMX NMX-DEC-N2625D-WP | review | [Source](https://www.amx.com/en/products/nmx-dec-n2625d-wp) |
 | AMX NMX-ENC-N2612S | review | [Source](https://www.amx.com/en/products/nmx-enc-n2612s) |
@@ -325,7 +318,6 @@ These products are outside the approved comparison pool. Confirm inclusion, a cu
 | Kramer KIT-500 | review | [Source](https://www1.kramerav.com/product/kit-500) |
 | Lightware DCX-3x1-HC20 | review | [Source](https://www.lightware.com/en/products/Matrix-Switchers/dcx-3x1-hc20) |
 | Lightware MMX2-4x1-H20 | review | [Source](https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX2_series/UM.html) |
-| Lightware TAURUS UCX-2x1-HC30 | review | [Source](https://assets.prod.pim.lightware.com/assets/File-Downloads/Technical-Documents/EOL%20notice%20documents/EOL%20Notice%20-%20UCX-HC30.pdf) |
 | Lightware TPX-2x1-TX20-3x3-RX20 | review | [Source](https://assets.prod.pim.lightware.com/assets/File-Downloads/Marketing-Literature/Catalogue/LWR%20AV%20Design%20Guide.pdf) |
 | Lightware TPX-TX107 | review | [Source](https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/TPX_OPTX/UM.html) |
 | Lightware UCX-2x1-HC40 | review | [Source](https://www.lightware.com/en/products/Matrix-Switchers/ucx-2x1-hc40) |
@@ -333,7 +325,6 @@ These products are outside the approved comparison pool. Confirm inclusion, a cu
 | Lightware UCX-4x3-HC40 | review | [Source](https://www.lightware.com/en/products/Matrix-Switchers/ucx-4x3-hc40) |
 | Lightware UCX-4x3-HC40-BD | review | [Source](https://www.lightware.com/en/products/matrix-switchers/ucx-4x3-hc40-bd) |
 | Lightware VINX-210AP-HDMI-ENC | review | [Source](https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/VINX/UM.html) |
-| Marshall CV420-18X-NDI | review | [Source](https://marshall-usa.com/discontinued/cameras/CV420-18X.php) |
 | Marshall CV605-NDI | review | [Source](https://marshall-usa.com/cameras/CV605-BK-WH/) |
 | Marshall VS-PTC-200NDI | review | [Source](https://marshall-usa.com/hardware-accessories/VS-PTC-200.php) |
 | Matrox Video CIP-DSH2 | review | [Source](https://video.matrox.com/en/product/encoders-decoders-converters/convertip-series/convertip-dsh/) |

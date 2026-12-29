@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T13:22:59.137Z",
+  "updatedAt": "2026-12-29T13:42:26.574Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -14427,6 +14427,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-e/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:42:26.146Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): NHD-500-E family page confirms RX column: 1x HDMI 2.0b output, 1x 1GbE RJ45 and 3-pin RS-232 (RX only); power 12V DC 1A or 802.3af PoE; JPEG 2000 max 850Mbps. Profile values still match."
         }
       ],
       "specs": {
@@ -14524,6 +14532,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/nhd-500-e/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:42:26.365Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): NHD-500-E family page confirms TX column: 1x HDMI 2.0b input, 5-pin balanced audio output, 1GbE RJ45 and 3.5mm IR TX; power 12V DC 1A or 802.3af PoE; JPEG 2000 max 850Mbps. Profile values still match."
         }
       ],
       "specs": {
@@ -15020,7 +15036,9 @@
         "max-resolution",
         "routed-io",
         "power"
-      ]
+      ],
+      "inputCount": 1,
+      "outputCount": 1
     },
     {
       "sku": "NHD-500-TX",
@@ -15390,7 +15408,14 @@
         "max-resolution",
         "routed-io",
         "power"
-      ]
+      ],
+      "inputCount": 1,
+      "outputCount": 1,
+      "specs": {
+        "externalPsu": true,
+        "poe": true,
+        "powerSupply": "12V DC 1A or 802.3at PoE+"
+      }
     },
     {
       "sku": "NHD-510-TX",
@@ -16357,6 +16382,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/global/product/nhd-610/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:42:26.574Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked (200): NHD-610 family page confirms RX column: HDMI 2.0 output and switchable input, dual-purpose 5-pin balanced audio, 3x USB 2.0 Type A and 1x Type B host at 480Mbps, 10GbE plus auxiliary 1GbE LAN, power 12V 2A or 802.3at PoE+ (max 24W). Profile values still match."
         }
       ],
       "specs": {
@@ -20653,7 +20686,8 @@
         "Telnet API"
       ],
       "power": [
-        "12V DC 3A"
+        "DC 12V 3A",
+        "Max 28.56W"
       ],
       "physical": [],
       "ports": [
@@ -20722,10 +20756,16 @@
         "hdmiInputs": 2,
         "hdmiOutputs": 2,
         "usbHostPorts": 1,
-        "usbDevicePorts": 3
+        "usbDevicePorts": 3,
+        "externalPsu": true,
+        "powerSupply": "DC 12V 3A"
       },
       "verifiedBy": "Steve Goodwin",
-      "verifiedAt": "2026-12-27T14:35:25.043Z"
+      "verifiedAt": "2026-12-27T14:35:25.043Z",
+      "inputCount": 2,
+      "outputCount": 2,
+      "matrixSize": "2x2",
+      "maxResolution": "3840x2160p @30Hz 4:4:4 8bit (HDMI IN / OUT1); 1920x1080p @60Hz 4:4:4 8bit (OUT2)"
     },
     {
       "sku": "SW-640L-TX-W",

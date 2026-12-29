@@ -1,6 +1,6 @@
 # Expired profile review · 27 December 2026
 
-The 93 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 90 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action |
 |---|---|---|
@@ -57,8 +57,6 @@ The 93 records below reached the 120-day evidence limit. This automated review c
 | [NHD-120-TX](https://www.wyrestorm.com/product/nhd-120-tx/) | Model | H.264/H.265 4K encoder. Check the selected stream format. |
 | [NHD-124-TX](https://www.wyrestorm.com/product/nhd-124-tx/) | Model | Official page updated 2026-10-29 has a current table (10/100/1000Base-T, 12V DC 3A, no PoE) and a stale duplicate table (10/100Base-T, 802.3af PoE). NetworkHD Technical Reference Guide v7.1 lists local DC power only. Fixed profile to no PoE and gigabit LAN; max resolution remains 4K30. |
 | [NHD-500-DNT-TX](https://www.wyrestorm.com/product/nhd-500-dnt-tx/) | Model | 4K60 JPEG 2000 encoder with Dante. |
-| [NHD-500-E-RX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Family page checked 2026-12-29 confirms RX column: 1x HDMI 2.0b output, 1x 1GbE RJ45 and RS-232; TX column has HDMI in, 5-pin balanced audio out and IR. Profile RX values match; no change. |
-| [NHD-500-E-TX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Family page checked 2026-12-29 confirms TX column: 1x HDMI 2.0b input, 5-pin balanced audio out, 1GbE RJ45 and IR; RX column has HDMI out and RS-232. Profile TX values match; no change. |
 | [NHD-500-IW-TX-V2](https://www.wyrestorm.com/product/nhd-500-iw-tx-v2/) | Model | In-wall v2 encoder. External power required for 60 W charging. |
 | [NHD-500-RX](https://www.wyrestorm.com/global/product/nhd-500/) | Revision | Base SKU is v1 hardware; original NetworkHD 500 spec sheet 220221 and base page checked 2026-12-29. Removed v2-only 5120 modes, Dante, PoE+ and the second USB 2.0 port; set 1x USB 2.0 Type A and 802.3af PoE. |
 | [NHD-500-TX](https://www.wyrestorm.com/global/product/nhd-500/) | Revision | Base SKU is v1 hardware; original NetworkHD 500 spec sheet 220221 and base page checked 2026-12-29. Removed the v2 HDMI loop output and 5-pin audio input; fixed to 3.5mm TRS audio input, 4096x2160p @60Hz max and 802.3af PoE. |
@@ -67,7 +65,6 @@ The 93 records below reached the 120-day evidence limit. This automated review c
 | [NHD-600-E-TX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page checked 2026-12-29 confirms TX column: HDMI in, 3.5mm analog audio in/out, 10GbE; same 12V 2A DC or 802.3at PoE+ power. Added PSU and power figures; removed stale Coming Soon warning. |
 | [NHD-600-E-TXRX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | Family page checked 2026-12-29 lists SKU NHD-600-E-TX/RX and separates TX and RX models. Profile marked as family reference, not one combined unit; transport fixed to 10GbE and shared power added. Quote separate TX or RX SKUs. |
 | [NHD-600-TRXF](https://www.wyrestorm.com/product/nhd-600-trxf/) | Model | Optical 10G SDVoE transceiver. Confirm module and fibre selection. |
-| [NHD-610-RX](https://www.wyrestorm.com/global/product/nhd-610/) | Family | Family page checked 2026-12-29 confirms RX column: HDMI 2.0 output and switchable HDMI input, dual-purpose 5-pin balanced audio, 3x USB 2.0 Type A and 1x Type B host, 12V 2A DC or 802.3at PoE+, max 24W. Fixed HDMI input, balanced audio detail, power and warnings. |
 | [NHD-610-TX-V2](https://www.wyrestorm.com/product/nhd-610-tx-v2?product_tag=8k&yith_wcan=1) | Model | Family page checked 2026-12-29 confirms 610-TX/RX platform lists 3x USB 2.0 Type A and 1x USB 2.0 Type B host, 480Mbps. Fixed profile USB ports from USB 1.1 to USB 2.0; Dante/AES67 output remains on TX. |
 | [NHD-CTL-PRO-V2](https://www.wyrestorm.com/product/nhd-ctl-pro-v2/) | Model | NetworkHD controller supports 12 V or PoE. Confirm firmware compatibility. |
 | [NHD-USB-TRX](https://www.wyrestorm.com/product/nhd-usb-trx/) | Model | USB 2.0 over IP. Connector generation does not increase extension speed. |

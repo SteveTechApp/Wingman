@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T08:38:23.717Z",
+  "updatedAt": "2026-12-29T13:53:13.669Z",
   "decisions": [
     {
       "id": "airtame-Airtame 2-SW-220-TX-W",
@@ -447,9 +447,9 @@
       },
       "wyrestormSku": "RX3-100",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-20T21:09:02.782Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T13:53:13.636Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -479,6 +479,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-21T21:02:11.762Z",
           "note": "Engine snapshot: closest-technical-match -> RX3-100 (100% on 7 verified fields, 0 gaps); top shortlist RX3-100, RX-700, RX-500; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.amx.com/en-US/site_elements/data-sheet-dxl-rx-4k60",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:53:13.636Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official AMX DXLite datasheet checked live 2026-12-29: receiver with RJ-45 DXLite input and HDMI output; 4K60 4:4:4 HDMI 2.0/HDCP 2.2; 10.2 Gbps with DSC; USB 2.0, IR and RS-232; 80 m 4K / 100 m 1080p over shielded Cat6A/Cat7; supplied desktop PSU or approved DXLite power. Approved closest-technical-match to RX3-100 with the reach, USB and receiver-power checks retained."
         }
       ],
       "engineSnapshot": {
@@ -495,7 +503,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T13:53:13.636Z"
     },
     {
       "id": "amx-DXL-TX-4K60-TX-35-IW-KVM",
@@ -524,9 +532,9 @@
       },
       "wyrestormSku": "TX-35-IW-KVM",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T13:53:13.654Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -547,6 +555,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-27T06:38:18.314Z",
           "note": "Engine snapshot: closest-technical-match -> TX-35-IW-KVM (71% on 7 verified fields, 2 gaps); top shortlist TX-35-IW-KVM, TX-35-IWC-KVM, TX-35-IW; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.amx.com/ja/site_elements/amx-data-sheet-dxl-tx-4k60",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:53:13.654Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official AMX DXLite transmitter datasheet checked live 2026-12-29: HDBaseT transmitter with HDMI input and RJ-45 output; 4K60 4:4:4 DSC, HDCP 2.2, HDR10, USB 2.0, IR and RS-232; up to 100 m over shielded Cat6/6A/7; powered from an HDBaseT receiver or local 12 V. Approved closest-technical-match to TX-35-IW-KVM with the receiver-reach and Dolby Vision rate checks retained."
         }
       ],
       "engineSnapshot": {
@@ -563,7 +579,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T13:53:13.654Z"
     },
     {
       "id": "amx-MUSE Automator-no-suitable-match",
@@ -677,9 +693,9 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T13:53:13.669Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -700,6 +716,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-27T06:38:18.314Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-RX-V2, NHD-500-E-RX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.amx.com/en-US/products/nmx-dec-n2322-decoder",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T13:53:13.669Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official AMX product page checked live 2026-12-29: N2300 stand-alone AVoIP decoder with KVM and PoE; HDMI output up to 4K30; 200 Mb/s motion-wavelet codec; RJ-45 and 1G SFP network ports; USB 2.0 KVM, RS-232, IR and embedded/analog audio; Limited Availability. Approved closest-technical-match to NHD-500-RX with the lifecycle and 4K30 checks retained."
         }
       ],
       "engineSnapshot": {
@@ -716,7 +740,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.449Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T13:53:13.669Z"
     },
     {
       "id": "amx-NMX-DEC-N2422A-NHD-500-RX",

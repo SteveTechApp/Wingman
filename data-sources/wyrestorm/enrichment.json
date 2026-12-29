@@ -253973,7 +253973,13 @@
       "power": {
         "poe": false,
         "powerDelivery": false,
-        "evidence": []
+        "evidence": [
+          "POWER",
+          "Power Supply",
+          "DC 12V 3A",
+          "Max Power Consumption",
+          "28.56 W"
+        ]
       },
       "mechanical": {
         "installation": [],
@@ -254413,7 +254419,11 @@
       ],
       "compatibleFamilies": [],
       "quoteWarnings": ""
-    }
+    },
+    "inputCount": 2,
+    "outputCount": 2,
+    "routedInputCount": 2,
+    "routedOutputCount": 2
   },
   {
     "id": "EX-40-KVM-H2",
@@ -269876,7 +269886,8 @@
           "5120x1440p@50",
           "4096x2160p @ 60Hz 8bit",
           "3840x2160p @ 60Hz 12bit",
-          "1920x1080p @60Hz 12bit"
+          "1920x1080p @60Hz 12bit",
+          "5120x2160p @60Hz 4:2:0 CVT"
         ],
         "standards": [
           "HDMI",
@@ -270633,7 +270644,11 @@
       "Analog audio",
       "USB",
       "HDMI"
-    ]
+    ],
+    "inputCount": 1,
+    "outputCount": 1,
+    "routedInputCount": 1,
+    "routedOutputCount": 1
   },
   {
     "id": "NHD-500-TX-V2",
@@ -270954,7 +270969,8 @@
           "5120x1440p@50",
           "4096x2160p @ 60Hz 8bit",
           "3840x2160p @ 60Hz 12bit",
-          "1920x1080p @60Hz 12bit"
+          "1920x1080p @60Hz 12bit",
+          "5120x2160p @60Hz 4:2:0 CVT"
         ],
         "standards": [
           "HDMI",
@@ -271059,7 +271075,12 @@
       "power": {
         "poe": true,
         "powerDelivery": false,
-        "evidence": []
+        "evidence": [
+          "POWER",
+          "Power Supply",
+          "12V DC 1A | 802.3at PoE+ Compliant",
+          "12V DC 1A | 802.3af PoE Compliant"
+        ]
       },
       "mechanical": {
         "installation": [],
@@ -271648,7 +271669,11 @@
       "IR",
       "Analog audio",
       "USB"
-    ]
+    ],
+    "inputCount": 1,
+    "outputCount": 1,
+    "routedInputCount": 1,
+    "routedOutputCount": 1
   },
   {
     "id": "PSU-20V-6A-BOX",
