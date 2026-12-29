@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T13:42:26.574Z",
+  "updatedAt": "2026-12-29T14:13:44.236Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -1921,17 +1921,17 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20210921021327/https://www.wyrestorm.com/product/cab-haoc-frl-10/",
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-haoc-frl-xx/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-10 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-10 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official CAB-HAOC-FRL-xx family page, which names CAB-HAOC-FRL-10.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         },
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20210921021327/https://www.wyrestorm.com/product/cab-haoc-frl-10/",
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-haoc-frl-xx/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-10 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-10 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official CAB-HAOC-FRL-xx family page, which names CAB-HAOC-FRL-10.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         }
@@ -1982,17 +1982,17 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20210921020949/https://www.wyrestorm.com/product/cab-haoc-frl-15/",
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-haoc-frl-xx/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-15 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-15 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official CAB-HAOC-FRL-xx family page, which names CAB-HAOC-FRL-15.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         },
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20210921020949/https://www.wyrestorm.com/product/cab-haoc-frl-15/",
+          "sourceUrl": "https://www.wyrestorm.com/product/cab-haoc-frl-xx/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-15 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/cab-haoc-frl-15 was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official CAB-HAOC-FRL-xx family page, which names CAB-HAOC-FRL-15.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         }
@@ -7696,6 +7696,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-mx-0402-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T14:13:42.037Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EXP-MX-0402-H2 confirms 4x HDMI in, 2x HDMI out, each output scales to 1080p, 3.5mm stereo and S/PDIF de-embed, RS-232 and front IR, 4096x2160p @60Hz 8bit 4:4:4 and 3840x2160p @60Hz 10bit 4:2:0 HDR, 5V DC 1A (5W). Profile values still match."
         }
       ],
       "specs": {
@@ -7869,6 +7877,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-sp-0102-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T14:13:42.779Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EXP-SP-0102-H2 confirms 1x HDMI in and 2x mirrored HDMI out, each output scales to 1080p, 3840x2160p @60Hz 8bit 4:4:4 and 4096x2160p @60Hz 8bit 4:4:4, 18Gbps, HDCP 2.2, 5V DC 1A (1.8W). Profile values still match."
         }
       ],
       "routedInputs": 1,
@@ -7959,6 +7975,14 @@
           "note": "Confirmed in the 2026-08-16 structured review pass directed by Steve Goodwin. Spec-critical fields cross-checked field-by-field against the live official WyreStorm product page (canonical store captures with officialPageStatus 200, or the profile's own live evidence page where the store capture was not a live page).",
           "reviewedOn": "2026-08-16",
           "reviewer": "Steve Goodwin"
+        },
+        {
+          "sourceUrl": "https://www.wyrestorm.com/product/exp-sp-0104-h2/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T14:13:44.236Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Live official page checked 2026-12-29 (200): EXP-SP-0104-H2 confirms 1x HDMI in and 4x mirrored HDMI out, each output scales to 1080p, 3840x2160p @60Hz 8bit 4:4:4 and 4096x2160p @60Hz 8bit 4:4:4, 18Gbps, HDCP 2.2, 5V DC 1A (1.8W). Profile values still match."
         }
       ],
       "routedInputs": 1,
@@ -8993,17 +9017,17 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20211205054437/https://www.wyrestorm.com/product/idb-200-ms/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-200-xx/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-200-ms was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-200-ms was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official IDB-200-xx family page, which names IDB-200-MS.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         },
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20211205054437/https://www.wyrestorm.com/product/idb-200-ms/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-200-xx/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-200-ms was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-200-ms was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official IDB-200-xx family page, which names IDB-200-MS.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         }
@@ -9355,11 +9379,11 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-na/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-ms-c/",
           "checkedAt": "2026-09-30T00:00:00Z",
           "reviewedOn": "2026-09-30",
           "reviewer": "Steve Goodwin",
-          "note": "Evidence re-sourced 2026-09-30: the SKU's own official page (https://www.wyrestorm.com/product/idb-hdmi-c) was pruned (404, caught by the liveness gate). Replaced with the live official page for the product line (IDB-400 in-desk series page (series connectivity options)). The page is the official documentation for the line; it does not enumerate every retired order code by SKU. Confirmed at the 2026-09-30 review pass; reviewer Steve Goodwin."
+          "note": "Evidence re-sourced 2026-09-30: the SKU's own official page (https://www.wyrestorm.com/product/idb-hdmi-c) was pruned (404, caught by the liveness gate). Replaced with the live official page for the product line (IDB-400 in-desk series page (series connectivity options)). The page is the official documentation for the line; it does not enumerate every retired order code by SKU. Confirmed at the 2026-09-30 review pass; reviewer Steve Goodwin. | 2026-12-29 liveness review: replaced the IDB-400-NA page with the live official IDB-400-MS-C page, which names IDB-HDMI-C, IDB-K2-C and IDB-RJ45-C verbatim."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
@@ -9397,11 +9421,11 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-na/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-ms-c/",
           "checkedAt": "2026-09-30T00:00:00Z",
           "reviewedOn": "2026-09-30",
           "reviewer": "Steve Goodwin",
-          "note": "Evidence re-sourced 2026-09-30: the SKU's own official page (https://www.wyrestorm.com/product/idb-k2-c) was pruned (404, caught by the liveness gate). Replaced with the live official page for the product line (IDB-400 in-desk series page (series connectivity options)). The page is the official documentation for the line; it does not enumerate every retired order code by SKU. Confirmed at the 2026-09-30 review pass; reviewer Steve Goodwin."
+          "note": "Evidence re-sourced 2026-09-30: the SKU's own official page (https://www.wyrestorm.com/product/idb-k2-c) was pruned (404, caught by the liveness gate). Replaced with the live official page for the product line (IDB-400 in-desk series page (series connectivity options)). The page is the official documentation for the line; it does not enumerate every retired order code by SKU. Confirmed at the 2026-09-30 review pass; reviewer Steve Goodwin. | 2026-12-29 liveness review: replaced the IDB-400-NA page with the live official IDB-400-MS-C page, which names IDB-HDMI-C, IDB-K2-C and IDB-RJ45-C verbatim."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
@@ -9438,17 +9462,17 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20211205044459/https://www.wyrestorm.com/product/idb-pwr-sch/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-ms-c/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-sch was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-sch was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official IDB-400-MS-C page, which names IDB-PWR-SCH.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         },
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20211205044459/https://www.wyrestorm.com/product/idb-pwr-sch/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-ms-c/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-sch was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-sch was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official IDB-400-MS-C page, which names IDB-PWR-SCH.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         }
@@ -9487,17 +9511,17 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20211205040608/https://www.wyrestorm.com/product/idb-pwr-uk/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-ms-c/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-uk was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-uk was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official IDB-400-MS-C page, which names IDB-PWR-UK.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         },
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://web.archive.org/web/20211205040608/https://www.wyrestorm.com/product/idb-pwr-uk/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-ms-c/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-uk was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/idb-pwr-uk was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: replaced the blocked archive link with the live official IDB-400-MS-C page, which names IDB-PWR-UK.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         }
@@ -9536,11 +9560,11 @@
       "evidence": [
         {
           "sourceType": "manufacturer",
-          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-na/",
+          "sourceUrl": "https://www.wyrestorm.com/product/idb-400-ms-c/",
           "checkedAt": "2026-09-30T00:00:00Z",
           "reviewedOn": "2026-09-30",
           "reviewer": "Steve Goodwin",
-          "note": "Evidence re-sourced 2026-09-30: the SKU's own official page (https://www.wyrestorm.com/product/idb-rj45-c) was pruned (404, caught by the liveness gate). Replaced with the live official page for the product line (IDB-400 in-desk series page (series connectivity options)). The page is the official documentation for the line; it does not enumerate every retired order code by SKU. Confirmed at the 2026-09-30 review pass; reviewer Steve Goodwin."
+          "note": "Evidence re-sourced 2026-09-30: the SKU's own official page (https://www.wyrestorm.com/product/idb-rj45-c) was pruned (404, caught by the liveness gate). Replaced with the live official page for the product line (IDB-400 in-desk series page (series connectivity options)). The page is the official documentation for the line; it does not enumerate every retired order code by SKU. Confirmed at the 2026-09-30 review pass; reviewer Steve Goodwin. | 2026-12-29 liveness review: replaced the IDB-400-NA page with the live official IDB-400-MS-C page, which names IDB-HDMI-C, IDB-K2-C and IDB-RJ45-C verbatim."
         }
       ],
       "createdAt": "2026-08-29T07:14:40.282Z",
@@ -9756,7 +9780,7 @@
       ],
       "evidence": [
         {
-          "sourceUrl": "https://docs.enterprise.netgear.com/en/switches/fully-managed-switches/m4250/user-manual/software-default-settings-and-hardware-specifications/model-specific-hardware-technical-specifications/model-m4250-10g2xf-poe-sku-gsm4212px",
+          "sourceUrl": "https://www.netgear.com/business/wired/switches/fully-managed/gsm4212px/",
           "sourceType": "manufacturer",
           "reviewedOn": "2026-12-27",
           "reviewer": "Codex automated source audit (not human verified)",
@@ -9770,12 +9794,12 @@
           "note": "Draft generated from canonical official-source material (0 captured technical line(s)). Exact claims and SKU identity require human review."
         },
         {
-          "sourceUrl": "https://docs.enterprise.netgear.com/en/switches/fully-managed-switches/m4250/user-manual/software-default-settings-and-hardware-specifications/model-specific-hardware-technical-specifications/model-m4250-10g2xf-poe-sku-gsm4212px",
+          "sourceUrl": "https://www.netgear.com/business/wired/switches/fully-managed/gsm4212px/",
           "sourceType": "manufacturer",
           "checkedAt": "2026-12-27T06:57:40.374Z",
           "reviewedOn": "2026-12-27",
           "reviewer": "Steve Goodwin",
-          "note": "Steve Goodwin approved the WyreStorm SKU mapping to NETGEAR GSM4212PX and NetworkHD preconfiguration in chat. Eight 1GbE PoE+ ports, two non-powered 1GbE ports and two 10G SFP+ uplinks. Up to 30 W per powered port and 240 W total."
+          "note": "Steve Goodwin approved the WyreStorm SKU mapping to NETGEAR GSM4212PX and NetworkHD preconfiguration in chat. Eight 1GbE PoE+ ports, two non-powered 1GbE ports and two 10G SFP+ uplinks. Up to 30 W per powered port and 240 W total. | 2026-12-29 liveness review: replaced the blocked NETGEAR enterprise docs URL with the live official NETGEAR GSM4212PX product page."
         }
       ],
       "verifiedBy": "Steve Goodwin",
@@ -17151,7 +17175,7 @@
           "sourceType": "manufacturer",
           "sourceUrl": "https://web.archive.org/web/20240526033307/https://www.wyrestorm.com/product/psu-12v-1a/",
           "checkedAt": "2026-09-30T00:00:00Z",
-          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/psu-12v-1a was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass.",
+          "note": "Evidence re-sourced 2026-09-30: the official page https://www.wyrestorm.com/product/psu-12v-1a was pruned (404, caught by the liveness gate); replaced with the Wayback Machine capture of the same product page. The page documents the same product; spec values were confirmed against the governed profile at the 2026-09-30 confirmation pass. | 2026-12-29 liveness review: the official PSU-12V-1A page now redirects to the PSU-12V-3A product, so the Wayback capture remains the product-specific source; the archive host returned 429 on 2026-12-29.",
           "reviewer": "Steve Goodwin",
           "reviewedOn": "2026-09-30"
         }

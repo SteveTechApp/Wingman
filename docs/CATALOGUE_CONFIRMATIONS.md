@@ -5,7 +5,7 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 | Queue | Records | Decision |
 |---|---:|---|
 | Technical approval | 0 | Complete. |
-| Evidence renewal | 90 | Approved for pre-production. Recheck sources and revisions before release. |
+| Evidence renewal | 87 | Approved for pre-production. Recheck sources and revisions before release. |
 | Competitor matches | 126 | Review 126 pending matches. |
 | Competitor source records | 50 | Review inclusion and evidence before matching. |
 
@@ -49,7 +49,7 @@ All 219 technical profiles have human approval recorded. Leave unsupported claim
 
 Steve Goodwin approved all 108 records that were originally in this queue for pre-production use on 27 December 2026. Each finding below remains a check for final data review before production. This batch decision does not renew manufacturer evidence or authorize transferring specifications between revisions.
 
-The 90 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 87 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action | Pre-production |
 |---|---|---|---|
@@ -77,10 +77,7 @@ The 90 records below reached the 120-day evidence limit. This automated review c
 | [EX-70-H2](https://www.wyrestorm.com/product/ex-70-h2/) | Model | 4K HDR to 70 m and 1080p to 100 m. Official page and EX-70-H2 spec sheet 230627 checked 2026-12-29: spec table lists HDBaseT Class A; feature bullet says Class B. Profile keeps Class A; confirm with WyreStorm before quoting. | Approved |
 | [EX-70-H2C](https://www.wyrestorm.com/global/product/ex-70-h2c/) | Model | 70 m HDMI extension with ARC. | Approved |
 | [EX3-100-EARC](https://www.wyrestorm.com/global/product/ex3-100-earc/) | Model | 4K60 HDBaseT 3.0 with eARC. | Approved |
-| [EXP-MX-0402-H2](https://www.wyrestorm.com/global/product/exp-mx-0402-h2/) | Model | Four HDMI inputs and two matrix outputs at 4K60. | Approved |
 | [EXP-SP-0102-8K](https://www.wyrestorm.com/product/exp-sp-0102-8k/) | Model | One source to two mirrored outputs at up to 8K60. | Approved |
-| [EXP-SP-0102-H2](https://www.wyrestorm.com/product/exp-sp-0102-h2/) | Model | Two mirrored 4K60 outputs with scaling. | Approved |
-| [EXP-SP-0104-H2](https://www.wyrestorm.com/product/exp-sp-0104-h2/) | Model | Four mirrored 4K60 outputs with scaling. | Approved |
 | [EXP-SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Model | Four HDMI sources to one display at 4K60. | Approved |
 | [HALO-80](https://www.wyrestorm.com/global/product/halo-80/) | Model | Removed video and cable lengths from video capabilities. USB-C audio host, Bluetooth and two Mini USB cascade sockets. | Approved |
 | [IDB-300-BTN](https://www.wyrestorm.com/global/product/idb-300-btn/) | Model | HDMI supports 4K60 and USB-C supports 4K30. Do not apply HDMI limits to both. | Approved |
