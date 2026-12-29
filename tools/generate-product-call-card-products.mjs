@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { readCsv } from "./product-update-utils.mjs";
+import { RETIRED_LIFECYCLE_STATUSES, loadLifecycleRows, resolveSkuStatus } from "./lib/sku-lifecycle.mjs";
 
 const root = process.cwd();
 const sourcePath = `${root}/public/product-intelligence-summary.json`;
@@ -424,19 +424,14 @@ try {
   // No existing file - fall back to a clean generation.
 }
 
-// Do not top up retired or blocked SKUs from the product index. Their catalogue
-// history stays in the index, but a non-active product must not gain a new
-// call-card entry.
-const blockedLifecycleStatuses = new Set(["discontinued", "eol", "superseded", "archive", "do-not-spec"]);
-const nonActiveSkus = new Set(
-  readCsv("data-sources/wyrestorm/lifecycle.csv")
-    .filter((row) => blockedLifecycleStatuses.has(String(row.lifecycle_status ?? "").trim().toLowerCase()))
-    .map((row) => normaliseSku(row.sku)),
-);
+// Do not top up retired SKUs from the product index. Their catalogue history
+// stays in the index, but a retired product must not gain a new call-card entry.
+const lifecycleRows = loadLifecycleRows(root);
 const existingSkus = new Set(existingProducts.map((product) => normaliseSku(product.sku)));
-const additions = Array.from(productsMap.values()).filter(
-  (product) => !existingSkus.has(normaliseSku(product.sku)) && !nonActiveSkus.has(normaliseSku(product.sku)),
-);
+const additions = Array.from(productsMap.values()).filter((product) => {
+  const sku = normaliseSku(product.sku);
+  return !existingSkus.has(sku) && !RETIRED_LIFECYCLE_STATUSES.has(resolveSkuStatus(sku, lifecycleRows));
+});
 
 const products = [...existingProducts, ...additions].sort((a, b) => a.sku.localeCompare(b.sku));
 
