@@ -72,7 +72,7 @@
     "aliases": [],
     "knownLimitations": "Output is limited to 1920 × 1080 at 60 Hz. PoE requires the optional Airtame adapter.",
     "closestWyrestormArchitecture": "Wireless presentation receiver",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Verified against official Airtame 2 technical specification PDF: 1080p60 HDMI out, 802.11ac wireless, USB-C, optional PoE adapter. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/airtame.csv",
     "comparisonOnly": true
@@ -4384,88 +4384,6 @@
     "comparisonOnly": true
   },
   {
-    "sku": "OMNISTREAM AT-OMNI-121",
-    "model": "OMNISTREAM AT-OMNI-121",
-    "name": "OmniStream Networked AV Decoder",
-    "brand": "Atlona",
-    "manufacturer": "Atlona",
-    "family": "OmniStream",
-    "category": "AVoIP",
-    "subcategory": "",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "structured-catalog",
-    "summary": "AV over IP decoder for HDMI output up to 4K60 4:4:4 and HDR with ultra-fast switching, video wall processing, multiview support, and PoE operation (duplicate legacy SKU-seed record for AT-OMNI-121).",
-    "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
-    "evidenceSource": "https://ts.atlona.com/product/at-omni-121/",
-    "lastReviewed": "2026-11-16",
-    "reviewer": "Codex official-source review",
-    "confidence": "high",
-    "role": "decoder",
-    "transport": "AVoIP",
-    "technology": "AVoIP",
-    "topology": "endpoint",
-    "directionality": "rx",
-    "inputs": [
-      {
-        "type": "LAN",
-        "count": 1
-      }
-    ],
-    "outputs": [
-      {
-        "type": "HDMI",
-        "count": 1
-      }
-    ],
-    "control": [
-      "TCP/IP",
-      "RS-232",
-      "IR",
-      "Web GUI",
-      "Web UI"
-    ],
-    "audio": [
-      "Embedded Audio"
-    ],
-    "features": [
-      "AVoIP decoder",
-      "Ultra-fast switching",
-      "Video wall",
-      "Multiview",
-      "Thumbnail preview",
-      "PoE",
-      "IEEE 802.1X",
-      "Video wall processing",
-      "Managed AVoIP"
-    ],
-    "video": {
-      "maxResolution": "4K60 4:4:4",
-      "hdmi": "2.0",
-      "bandwidthGbps": 18,
-      "hdr": true
-    },
-    "specs": {
-      "video": {
-        "maxResolution": "4K60 4:4:4",
-        "hdmi": "2.0",
-        "bandwidthGbps": 18,
-        "hdr": true
-      },
-      "networkSpeed": "1GbE",
-      "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed",
-      "avoipCodec": "VCx"
-    },
-    "aliases": [],
-    "knownLimitations": "Atlona notes limited availability and an upcoming lifecycle update for this model; confirm availability. AV reach depends on the engineered Gigabit network; no 100m endpoint reach is specified.",
-    "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-120-RX",
-    "notes": "src/competitor/competitors.json#7 merged into deployed competitor catalog. | data/product-intelligence-db.json#7 merged into deployed competitor catalog. | data/product-intelligence-db.json#18 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | OmniStream 121 is a networked AV decoder that can also support multiview and video-wall compositions at the endpoint. | Compare OmniStream 121 as an AVoIP decoder with endpoint processing rather than recategorising it as a standalone wall processor. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OMNI-121 product page (duplicate SKU-seed row of 'AT-OMNI-121' in this file): AVoIP decoder, 4K60 4:4:4/HDR, video wall, multiview, PoE. | Official Atlona OmniStream product/family pages checked 2026-11-16. Confirmed 4K60 4:4:4/HDR, VCx codec, 1GbE, and PoE; removed unsupported 100m reach and synchronized duplicate SKU evidence.",
-    "sourceFile": "data-sources/competitors/atlona.csv",
-    "comparisonOnly": true
-  },
-  {
     "sku": "AC-DA-14X2",
     "model": "AC-DA-14X2",
     "name": "AC-DA-14X2 48Gbps 1x4 HDMI Distribution Amplifier",
@@ -4827,92 +4745,6 @@
     "closestWyrestormArchitecture": "70m HDBaseT extender kit",
     "closestWyrestormSkuOrFamily": "EX-100-KVM-H2",
     "notes": "AVPro Edge specifies up to 100 m at 4K over Cat6a. The 150 m long-range mode downscales to 1080p.",
-    "sourceFile": "data-sources/competitors/avpro-edge.csv",
-    "comparisonOnly": true
-  },
-  {
-    "sku": "AC-EX70-444-R3",
-    "model": "AC-EX70-444-R3",
-    "name": "AC-EX70-444-R3",
-    "brand": "AVPro Edge",
-    "manufacturer": "AVPro Edge",
-    "family": "",
-    "category": "Extender",
-    "subcategory": "HDBaseT Extender",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "sku-seed",
-    "summary": "AVPro Edge AC-EX70-444 family 18Gbps HDBaseT extender delivering 4K60 4:4:4 HDR with EDID management, downscaling, and bidirectional IR/RS-232; official kit is AC-EX70-444-KIT.",
-    "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit",
-    "evidenceSource": "https://www.avproglobal.com/products/ac-ex70-444-kit",
-    "lastReviewed": "2026-12-19",
-    "reviewer": "Wingman evidence review",
-    "confidence": "medium",
-    "role": "extender",
-    "transport": "HDBaseT",
-    "technology": "HDBASET",
-    "topology": "point-to-point",
-    "directionality": "unidirectional",
-    "inputs": [
-      {
-        "type": "HDMI 2.0(a/b)",
-        "count": 1
-      }
-    ],
-    "outputs": [
-      {
-        "type": "HDBaseT",
-        "count": 1
-      }
-    ],
-    "control": [
-      "IR (bidirectional)",
-      "RS-232 (bidirectional)",
-      "10/100 Ethernet (x2, LAN extension)"
-    ],
-    "audio": [
-      "PCM 2ch",
-      "LPCM 5.1/7.1",
-      "Dolby Digital",
-      "DTS 5.1",
-      "Dolby Digital Plus",
-      "Dolby TrueHD",
-      "DTS-HD Master",
-      "DTS-X",
-      "Dolby Atmos"
-    ],
-    "features": [
-      "18Gbps via Invisible Compression Technology (ICT)",
-      "70m (230ft) at 4K60 4:4:4, 330ft at 1080p",
-      "EDID management, 4K-to-1080p downscaling",
-      "Onboard test pattern generator",
-      "HDR10/HDR12-bit, HDR10+, HLG"
-    ],
-    "video": {
-      "maxResolution": "4K60 4:4:4",
-      "bandwidthGbps": 18
-    },
-    "matrixInputs": 1,
-    "routedInputs": 1,
-    "routedInputCount": 1,
-    "matrixOutputs": 1,
-    "routedOutputs": 1,
-    "routedOutputCount": 1,
-    "specs": {
-      "video": {
-        "maxResolution": "4K60 4:4:4",
-        "bandwidthGbps": 18
-      },
-      "distance": {
-        "metersAt4k": 70,
-        "feetAt1080p": 330
-      }
-    },
-    "aliases": [],
-    "knownLimitations": "AC-EX70-444-R3 is not a listed AVPro Edge model; official kit is AC-EX70-444-KIT (AC-EX70-444-T + AC-EX70-444-R) and standalone receiver is AC-EX70-444-RNE. Family page also conflicts on distance: title says 70m while benefits cite 100m at 4K60 4:4:4 and 150m at 1080p. Verify the exact SKU before quoting.",
-    "closestWyrestormArchitecture": "70m HDBaseT extender",
-    "closestWyrestormSkuOrFamily": "EX-70-H2",
-    "notes": "Matched to AVPro Edge AC-EX70-444 family (kit/receiver variants documented by AVPro): 18Gbps ICT, 70m/230ft at 4K60 4:4:4. 'R3' specific revision not independently confirmed — confidence set to medium. | 2026-12-19 evidence review: official AC-EX70-444-KIT product page checked live; AC-EX70-444-R3 not found among official variants; distance claims conflict between title and benefits list.",
     "sourceFile": "data-sources/competitors/avpro-edge.csv",
     "comparisonOnly": true
   },
@@ -5655,7 +5487,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms 4K UHD wireless presentation. Identify the base unit generation before relying on USB-C video.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -5746,7 +5578,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless presentation hub (huddle)",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms 4K UHD wireless presentation for small rooms. Identify the base unit generation before relying on USB-C video.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -5848,7 +5680,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "UC video bar with wireless casting",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms the integrated camera, microphones and speakers and support for dual screens and 4K content sharing.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6308,7 +6140,7 @@
     "aliases": [],
     "knownLimitations": "Barco lists end of life in 2021, end of software support in 2024, and C-5 plus one Button as the functional replacement.",
     "closestWyrestormArchitecture": "Standalone wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco lists end of life in 2021, end of software support in 2024, and C-5 plus one Button as the functional replacement.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6395,7 +6227,7 @@
     "aliases": [],
     "knownLimitations": "Barco lists end of life in 2021, end of software support in 2024, and C-5 as the functional replacement.",
     "closestWyrestormArchitecture": "Huddle-room wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco lists end of life in 2021, end of software support in 2024, and C-5 as the functional replacement.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6487,7 +6319,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco replaced the first-generation CX-20 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco replaced the first-generation CX-20 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6584,7 +6416,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms 4K UHD30 via HDMI or Gen2 USB-C DisplayPort, Gigabit Ethernet and USB 3.0 ports.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6677,7 +6509,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco replaced the first-generation CX-30 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco replaced the first-generation CX-30 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6781,7 +6613,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms second-generation USB-C DisplayPort, Gigabit Ethernet and two included Buttons.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6915,7 +6747,7 @@
     ],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco lists June 2025 end of life and CX-50 Gen2 as its functional replacement when the original is unavailable.",
     "closestWyrestormArchitecture": "Premium wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco lists June 2025 end of life and CX-50 Gen2 as its functional replacement when the original is unavailable.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -7016,7 +6848,7 @@
     "aliases": [],
     "knownLimitations": "No physical HDMI video input; wired video input is the front USB-C DisplayPort Alt Mode port. Network, wireless and room-device integration require project-specific IT and security review.",
     "closestWyrestormArchitecture": "Premium wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Checked against the current Barco ClickShare CX-50 2nd generation product page on 2026-11-16: HDMI 2.1 output 4K60, rear USB-C DP Alt output 4K60, front USB-C DP Alt input 4K30, and 2.5GbE. No chroma subsampling is claimed because the source does not specify a chroma mode.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -22011,7 +21843,7 @@
     "aliases": [],
     "knownLimitations": "Maximum output is 4K30; not a 4K60 device. Requires the VIA GO² endpoint and supported client/network connectivity.",
     "closestWyrestormArchitecture": "Wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Kramer VIA GO² official product specifications checked 2026-11-16. Confirmed 4K30 HDMI output, 2.4/5GHz 802.11ac wireless plus Ethernet, USB-A ports, simultaneous sharing by two users, and 1024-bit encryption.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
@@ -26292,52 +26124,6 @@
     "comparisonOnly": true
   },
   {
-    "sku": "Solstice Gen3",
-    "model": "Solstice Gen3",
-    "name": "Solstice Gen3",
-    "brand": "Mersive",
-    "manufacturer": "Mersive",
-    "family": "",
-    "category": "Software Platform",
-    "subcategory": "Wireless Presentation Platform",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "sku-seed",
-    "summary": "Solstice Gen3 is the software/platform generation used by Solstice Pod Gen3 for wireless collaboration and optional active-learning video routing; it is end of sale but remains supported for existing deployments.",
-    "sourceUrl": "https://www.mersive.com/product/solstice-active-learning/",
-    "evidenceSource": "https://www.mersive.com/product/solstice-active-learning/",
-    "lastReviewed": "2026-11-16",
-    "reviewer": "Codex official-source review",
-    "confidence": "medium",
-    "role": "platform / software generation",
-    "transport": "",
-    "technology": "PRESENTATION",
-    "topology": "wireless presentation",
-    "directionality": "",
-    "inputs": [],
-    "outputs": [],
-    "control": [
-      "Web UI",
-      "TCP/IP"
-    ],
-    "audio": [],
-    "features": [
-      "Third-generation Solstice software/hardware platform",
-      "Runs on Solstice Pod Gen3 appliances",
-      "Multi-user wireless screen sharing and collaboration",
-      "Enterprise management via Solstice Dashboard"
-    ],
-    "video": {},
-    "specs": {},
-    "aliases": [],
-    "knownLimitations": "Solstice Gen3 has reached end of sale. Mersive states it remains supported, existing deployments are unaffected, and subscriptions remain eligible for renewal; confirm availability and Gen3-to-Gen4 migration before new specification.",
-    "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
-    "closestWyrestormSkuOrFamily": "Wireless presentation software platform; closest WyreStorm hardware is the Apollo/HALO wireless casting line, but it is not a software platform",
-    "notes": "Mersive official product page and documentation for Gen3 Pod checked 2026-11-16. Confirmed Gen3 end-of-sale/support status, subscription renewal eligibility, active-learning routing as a separately subscribed feature, and supported platform capabilities.",
-    "sourceFile": "data-sources/competitors/mersive.csv",
-    "comparisonOnly": true
-  },
-  {
     "sku": "Solstice Pod Gen3",
     "model": "Solstice Pod Gen3",
     "name": "Solstice Pod Gen3",
@@ -28656,7 +28442,7 @@
     "aliases": [],
     "knownLimitations": "Wand C and Wand H are optional companion transmitters and not standalone receivers.",
     "closestWyrestormArchitecture": "Wireless presentation",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Wireless presentation base supports optional HDMI or USB-C Wand transmitters.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true

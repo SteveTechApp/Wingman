@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T15:05:08.908Z",
+  "generatedAt": "2026-12-29T17:26:59.455Z",
   "records": [
     {
       "vendorType": "competitor",
@@ -984,23 +984,6 @@
     },
     {
       "vendorType": "competitor",
-      "manufacturer": "Atlona",
-      "sku": "OMNISTREAM AT-OMNI-121",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
-            "sourceType": "manufacturer",
-            "confidence": "requires-review"
-          }
-        ]
-      },
-      "sourceUrl": "https://ts.atlona.com/product/at-omni-121/"
-    },
-    {
-      "vendorType": "competitor",
       "manufacturer": "AVPro Edge",
       "sku": "AC-DA-14X2",
       "profile": {
@@ -1054,23 +1037,6 @@
       "vendorType": "competitor",
       "manufacturer": "AVPro Edge",
       "sku": "AC-EX70-444-KIT",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit",
-            "sourceType": "manufacturer",
-            "confidence": "requires-review"
-          }
-        ]
-      },
-      "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit"
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "AVPro Edge",
-      "sku": "AC-EX70-444-R3",
       "profile": {
         "matchedRuleIds": [],
         "notes": [],
@@ -5659,23 +5625,6 @@
         ]
       },
       "sourceUrl": "https://documentation.mersive.com/en/solstice/solstice-active-learning.html"
-    },
-    {
-      "vendorType": "competitor",
-      "manufacturer": "Mersive",
-      "sku": "Solstice Gen3",
-      "profile": {
-        "matchedRuleIds": [],
-        "notes": [],
-        "evidence": [
-          {
-            "sourceUrl": "https://www.mersive.com/product/solstice-active-learning/",
-            "sourceType": "manufacturer",
-            "confidence": "requires-review"
-          }
-        ]
-      },
-      "sourceUrl": "https://www.mersive.com/product/solstice-active-learning/"
     },
     {
       "vendorType": "competitor",

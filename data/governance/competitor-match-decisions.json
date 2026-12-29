@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T17:03:26.299Z",
+  "updatedAt": "2026-12-29T18:12:12.045Z",
   "decisions": [
     {
-      "id": "airtame-Airtame 2-SW-220-TX-W",
+      "id": "airtame-Airtame 2-SW-640L-TX-W",
       "competitorManufacturer": "Airtame",
       "competitorSku": "Airtame 2",
       "fingerprint": {
@@ -27,9 +27,9 @@
           "Output is limited to 1920 × 1080 at 60 Hz. PoE requires the optional Airtame adapter."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -50,17 +50,17 @@
         {
           "sourceUrl": "https://airtame.com/wp-content/uploads/2019/09/Airtame-2-Technical-Specification-September-2019.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -68,7 +68,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.448Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
       "id": "airtame-Airtame 3-review-required",
@@ -2469,9 +2469,9 @@
       },
       "wyrestormSku": "NHD-500-DNT-TX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T17:26:29.105Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -2492,6 +2492,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-21T21:02:11.762Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-DNT-TX (100% on 5 verified fields, 0 gaps); top shortlist NHD-500-DNT-TX, NHD-500-IW-TX-V2, NHD-500-TX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-omni-111/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T17:26:29.105Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Atlona AT-OMNI-111 product page checked live 2026-12-29: encoder with HDMI input up to 4K60 4:4:4/HDR, VCx codec over Gigabit Ethernet, local or PoE power, embedded audio and RS-232/IR control. Manufacturer notes limited availability; reach depends on the managed network. Approved closest-technical-match to NHD-500-DNT-TX with availability and network checks retained."
         }
       ],
       "engineSnapshot": {
@@ -2508,7 +2516,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T17:26:29.105Z"
     },
     {
       "id": "atlona-AT-OMNI-112-NHD-500-DNT-TX",
@@ -2605,9 +2613,9 @@
       },
       "wyrestormSku": "NHD-500-RX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T17:26:29.105Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -2628,6 +2636,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-500-RX (100% on 6 verified fields, 0 gaps); top shortlist NHD-500-RX, NHD-500-E-RX, NHD-600-TRX; verification unverified."
+        },
+        {
+          "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T17:26:29.105Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Atlona AT-OMNI-121 product page checked live 2026-12-29: decoder with HDMI output up to 4K60 4:4:4/HDR, VCx codec over Gigabit Ethernet, local or PoE power, embedded audio and RS-232/IR control, and multiview with AT-OMNI-111. Manufacturer notes limited availability; reach depends on the managed network. Approved closest-technical-match to NHD-500-RX with availability and network checks retained."
         }
       ],
       "engineSnapshot": {
@@ -2644,7 +2660,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:56.935Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z"
+      "updatedAt": "2026-12-29T17:26:29.105Z"
     },
     {
       "id": "atlona-AT-OMNI-122-NHD-500-RX",
@@ -3017,7 +3033,7 @@
       },
       "wyrestormSku": "MX-0403-H3-MST",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -3038,8 +3054,8 @@
         {
           "sourceUrl": "https://ts.atlona.com/product/sw-510w/",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> MX-0403-H3-MST (100% on 7 verified fields, 0 gaps); top shortlist MX-0403-H3-MST, APO-210-UC, HALO-60; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> MX-0403-H3-MST (100% on 7 verified fields, 0 gaps); top shortlist MX-0403-H3-MST, APO-210-UC, HALO-80; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -3048,7 +3064,7 @@
         "topSkus": [
           "MX-0403-H3-MST",
           "APO-210-UC",
-          "HALO-60"
+          "HALO-80"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -3056,7 +3072,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.152Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
       "id": "atlona-AT-VGW-HW-no-suitable-match",
@@ -3997,7 +4013,7 @@
       "updatedAt": "2026-12-29T14:50:27.087Z"
     },
     {
-      "id": "barco-C-10-SW-220-TX-W",
+      "id": "barco-C-10-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "C-10",
       "fingerprint": {
@@ -4021,9 +4037,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed)."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4044,17 +4060,17 @@
         {
           "sourceUrl": "https://assets.barco.com/m/45c38ffba94824fb/original/ClickShare-C-10-en-Spec-sheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -4062,10 +4078,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-C-5-SW-220-TX-W",
+      "id": "barco-C-5-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "C-5",
       "fingerprint": {
@@ -4089,9 +4105,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed)."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4112,17 +4128,17 @@
         {
           "sourceUrl": "https://assets.barco.com/m/531d289aaa651a77/original/ClickShare-C-5-en-Spec-sheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -4130,10 +4146,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CLICKSHARE-BAR-PRO-SW-220-TX-W",
+      "id": "barco-CLICKSHARE-BAR-PRO-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CLICKSHARE-BAR-PRO",
       "fingerprint": {
@@ -4157,9 +4173,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed)."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4180,17 +4196,17 @@
         {
           "sourceUrl": "https://assets.barco.com/m/79427b9ec06c3b12/original/ClickShare-Bar-Pro-en-Spec-sheet.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -4198,7 +4214,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.368Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
       "id": "barco-CLICKSHARE-C-10-SW-640L-TX-W",
@@ -4405,7 +4421,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "barco-CS-100-SW-220-TX-W",
+      "id": "barco-CS-100-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CS-100",
       "fingerprint": {
@@ -4428,9 +4444,9 @@
           "Barco lists end of life in 2021, end of software support in 2024, and C-5 plus one Button as the functional replacement."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4451,17 +4467,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/5660-clickshare-eol-cscseranges",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -4469,10 +4485,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CS-100 Huddle-SW-220-TX-W",
+      "id": "barco-CS-100 Huddle-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CS-100 Huddle",
       "fingerprint": {
@@ -4495,9 +4511,9 @@
           "Barco lists end of life in 2021, end of software support in 2024, and C-5 as the functional replacement."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4518,17 +4534,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/5660-clickshare-eol-cscseranges",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -4536,10 +4552,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CX-20-SW-220-TX-W",
+      "id": "barco-CX-20-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CX-20",
       "fingerprint": {
@@ -4563,9 +4579,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco replaced the first-generation CX-20 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4586,17 +4602,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/7974-clickshare-base-c-5-c-10-cx-20-and-cx-30-2nd-generation",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -4604,10 +4620,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CX-20 Gen2-SW-220-TX-W",
+      "id": "barco-CX-20 Gen2-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CX-20 Gen2",
       "fingerprint": {
@@ -4631,9 +4647,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed)."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4654,17 +4670,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-20",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -4672,10 +4688,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CX-30-SW-220-TX-W",
+      "id": "barco-CX-30-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CX-30",
       "fingerprint": {
@@ -4699,9 +4715,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco replaced the first-generation CX-30 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4722,17 +4738,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/7974-clickshare-base-c-5-c-10-cx-20-and-cx-30-2nd-generation",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -4740,10 +4756,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CX-30 Gen2-SW-220-TX-W",
+      "id": "barco-CX-30 Gen2-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CX-30 Gen2",
       "fingerprint": {
@@ -4767,9 +4783,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed)."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4790,17 +4806,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-30",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 6 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 6,
@@ -4808,10 +4824,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CX-50-SW-220-TX-W",
+      "id": "barco-CX-50-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CX-50",
       "fingerprint": {
@@ -4835,9 +4851,9 @@
           "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco lists June 2025 end of life and CX-50 Gen2 as its functional replacement when the original is unavailable."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4858,17 +4874,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/support/knowledge-base/15155-clickshare-cx50gen1-eol",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 7 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 7 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 7,
@@ -4876,10 +4892,10 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
-      "id": "barco-CX-50 Gen2-SW-220-TX-W",
+      "id": "barco-CX-50 Gen2-SW-640L-TX-W",
       "competitorManufacturer": "Barco",
       "competitorSku": "CX-50 Gen2",
       "fingerprint": {
@@ -4903,9 +4919,9 @@
           "No physical HDMI video input; wired video input is the front USB-C DisplayPort Alt Mode port. Network, wireless and room-device integration require project-specific IT and security review."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -4926,17 +4942,17 @@
         {
           "sourceUrl": "https://www.barco.com/en/product/clickshare-cx-50-gen2",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -4944,7 +4960,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.567Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
       "id": "binary-B-260-444-HDR-SP14-SP-0104-H2",
@@ -6329,8 +6345,8 @@
         {
           "sourceUrl": "https://www.blustream-us.com/150m-hdbaset-extender-hex150cs-kit",
           "sourceType": "review",
-          "checkedAt": "2026-12-27T06:38:18.314Z",
-          "note": "Engine snapshot: closest-technical-match -> EX3-100-EARC (100% on 8 verified fields, 0 gaps); top shortlist EX3-100-EARC, EX-70-H2C, EX-35-H2-ARC; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> EX3-100-EARC (100% on 8 verified fields, 0 gaps); top shortlist EX3-100-EARC, EX-70-H2C, EX-40-H2-ARC; verification unverified."
         }
       ],
       "engineSnapshot": {
@@ -6339,7 +6355,7 @@
         "topSkus": [
           "EX3-100-EARC",
           "EX-70-H2C",
-          "EX-35-H2-ARC"
+          "EX-40-H2-ARC"
         ],
         "rating": 100,
         "comparableFields": 8,
@@ -6347,7 +6363,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:57.990Z",
-      "updatedAt": "2026-12-27T06:38:18.314Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
       "id": "blustream-HEX18G-KIT-EX-100-KVM-H2",
@@ -7064,9 +7080,9 @@
       },
       "wyrestormSku": "NHD-510-TX",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "pending-review",
-      "reviewer": "Wingman evidence review",
-      "reviewedAt": "2026-12-19T16:23:27.570Z",
+      "reviewStatus": "approved",
+      "reviewer": "Steve Goodwin",
+      "reviewedAt": "2026-12-29T17:26:29.105Z",
       "matchedPoints": [],
       "importantDifferences": [],
       "dependencies": [],
@@ -7087,6 +7103,14 @@
           "sourceType": "review",
           "checkedAt": "2026-12-29T14:50:27.087Z",
           "note": "Engine snapshot: closest-technical-match -> NHD-510-TX (100% on 6 verified fields, 0 gaps); top shortlist NHD-510-TX, NHD-500-DNT-TX, NHD-500-IW-TX-V2; verification unverified."
+        },
+        {
+          "sourceUrl": "https://www.blustream-us.com/video-over-ip-extenders-ip350uhd-tx",
+          "sourceType": "manufacturer",
+          "checkedAt": "2026-12-29T17:26:29.105Z",
+          "reviewedOn": "2026-12-29",
+          "reviewer": "Steve Goodwin",
+          "note": "Official Blustream IP350UHD-TX product page checked live 2026-12-29: 1GbE AV over IP HDMI transmitter with Dante/AES67, 4K60 4:4:4/18Gbps HDMI, independent IR/RS-232/USB-KVM and audio routing, local HDMI loop-out, PoE and copper reach up to 100 m with SFP option. Approved closest-technical-match to NHD-510-TX with managed-network and loop-output checks retained."
         }
       ],
       "engineSnapshot": {
@@ -7103,7 +7127,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:34:58.218Z",
-      "updatedAt": "2026-12-29T14:50:27.087Z"
+      "updatedAt": "2026-12-29T17:26:29.105Z"
     },
     {
       "id": "blustream-IP510UHD-TZ-NHD-600-TRX",
@@ -15892,7 +15916,7 @@
       "updatedAt": "2026-12-21T21:02:11.762Z"
     },
     {
-      "id": "kramer-VIA-GO2-SW-220-TX-W",
+      "id": "kramer-VIA-GO2-SW-640L-TX-W",
       "competitorManufacturer": "Kramer",
       "competitorSku": "VIA-GO2",
       "fingerprint": {
@@ -15916,9 +15940,9 @@
           "Maximum output is 4K30; not a 4K60 device. Requires the VIA GO² endpoint and supported client/network connectivity."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -15939,17 +15963,17 @@
         {
           "sourceUrl": "https://cdn.kramerav.com/web/downloads/manuals/kramer-via-go%C3%A2%C2%B2_user_manual-rev_7.pdf",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, SW-620-TX-W; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "SW-620-TX-W"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -15957,7 +15981,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:00.476Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
       "id": "kramer-VM-4H2-SP-0104-H2",
@@ -20293,7 +20317,7 @@
       "updatedAt": "2026-12-29T08:38:23.717Z"
     },
     {
-      "id": "sy-electronics-WIZARD-4-SW-220-TX-W",
+      "id": "sy-electronics-WIZARD-4-SW-640L-TX-W",
       "competitorManufacturer": "SY Electronics",
       "competitorSku": "WIZARD-4",
       "fingerprint": {
@@ -20317,9 +20341,9 @@
           "Wand C and Wand H are optional companion transmitters and not standalone receivers."
         ]
       },
-      "wyrestormSku": "SW-220-TX-W",
+      "wyrestormSku": "SW-640L-TX-W",
       "decisionType": "closest-technical-match",
-      "reviewStatus": "approved",
+      "reviewStatus": "pending-review",
       "reviewer": "Wingman evidence review",
       "reviewedAt": "2026-12-19T16:23:27.570Z",
       "matchedPoints": [],
@@ -20340,17 +20364,17 @@
         {
           "sourceUrl": "https://s3.eu-central-1.amazonaws.com/uk-sy-assets/www/assets/db_folders/brochures/Brochure_2024_HQ.pdf#page=6",
           "sourceType": "review",
-          "checkedAt": "2026-12-21T21:02:11.762Z",
-          "note": "Engine snapshot: closest-technical-match -> SW-220-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-220-TX-W, SW-640L-TX-W, SW-660-TX-W; verification unverified."
+          "checkedAt": "2026-12-29T18:12:12.045Z",
+          "note": "Engine snapshot: closest-technical-match -> SW-640L-TX-W (100% on 5 verified fields, 0 gaps); top shortlist SW-640L-TX-W, SW-660-TX-W, APO-VX20-UC; verification unverified."
         }
       ],
       "engineSnapshot": {
         "decisionType": "closest-technical-match",
-        "wyrestormSku": "SW-220-TX-W",
+        "wyrestormSku": "SW-640L-TX-W",
         "topSkus": [
-          "SW-220-TX-W",
           "SW-640L-TX-W",
-          "SW-660-TX-W"
+          "SW-660-TX-W",
+          "APO-VX20-UC"
         ],
         "rating": 100,
         "comparableFields": 5,
@@ -20358,7 +20382,7 @@
         "verified": false
       },
       "createdAt": "2026-12-19T07:35:01.635Z",
-      "updatedAt": "2026-12-21T21:02:11.762Z"
+      "updatedAt": "2026-12-29T18:12:12.045Z"
     },
     {
       "id": "sy-electronics-XCALIBUR-11U-EX-100-KVM-H2",
