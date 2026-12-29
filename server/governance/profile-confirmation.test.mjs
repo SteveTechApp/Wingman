@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { saveProfileConfirmation } from "./profile-confirmation.mjs";
+import { renewProfileEvidence, saveProfileConfirmation } from "./profile-confirmation.mjs";
 
 function fixturePayload() {
   return {
@@ -34,10 +34,10 @@ function fixturePayload() {
   };
 }
 
-async function withTempProfilesFile(run) {
+async function withTempProfilesFile(run, payload = fixturePayload()) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "wm-profile-confirmation-"));
   const filePath = path.join(dir, "wyrestorm-technical-profiles.json");
-  await fs.writeFile(filePath, JSON.stringify(fixturePayload(), null, 2), "utf8");
+  await fs.writeFile(filePath, JSON.stringify(payload, null, 2), "utf8");
   try {
     await run(filePath);
   } finally {
@@ -156,6 +156,73 @@ describe("saveProfileConfirmation", () => {
       );
       expect(result.ok).toBe(false);
       expect(result.error).toMatch(/source url/i);
+    });
+  });
+});
+
+describe("renewProfileEvidence", () => {
+  function verifiedFixture() {
+    const payload = fixturePayload();
+    payload.profiles = [
+      {
+        sku: "SYN-KEY10",
+        status: "verified",
+        verifiedBy: "Steve Goodwin",
+        verifiedAt: "2026-08-16T10:23:16.485Z",
+        confirmedFields: ["routed-io", "power"],
+        power: ["12V DC 0.5A", "PoE 802.3af", "1.3W"],
+        evidence: [
+          {
+            sourceUrl: "https://www.wyrestorm.com/product/syn-key10/",
+            sourceType: "official-product-page",
+            reviewedOn: "2026-08-16",
+            reviewer: "Steve Goodwin",
+            note: "Old entry",
+          },
+        ],
+      },
+    ];
+    return payload;
+  }
+
+  it("appends a dated evidence entry without changing status, values or old evidence", async () => {
+    await withTempProfilesFile(async (filePath) => {
+      const result = await renewProfileEvidence(
+        {
+          sku: "SYN-KEY10",
+          reviewer: "Steve Goodwin",
+          evidenceUrl: "https://www.wyrestorm.com/product/syn-key10/",
+          note: "Live official page checked: 10-button keypad, RS-232/IP, PoE 802.3af, 12V DC 0.5A.",
+        },
+        filePath,
+      );
+
+      expect(result.ok).toBe(true);
+      const stored = await readProfile(filePath, "SYN-KEY10");
+      expect(stored.status).toBe("verified");
+      expect(stored.verifiedBy).toBe("Steve Goodwin");
+      expect(stored.confirmedFields).toEqual(["routed-io", "power"]);
+      expect(stored.power).toEqual(["12V DC 0.5A", "PoE 802.3af", "1.3W"]);
+      expect(stored.evidence).toHaveLength(2);
+      expect(stored.evidence[0].note).toBe("Old entry");
+      expect(stored.evidence[1].reviewedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(stored.evidence[1].reviewer).toBe("Steve Goodwin");
+    }, verifiedFixture());
+  });
+
+  it("rejects evidence renewal for a profile that is not human-verified", async () => {
+    await withTempProfilesFile(async (filePath) => {
+      const result = await renewProfileEvidence(
+        {
+          sku: "MX-0808-SCL",
+          reviewer: "A. Reviewer",
+          evidenceUrl: "https://www.wyrestorm.com/product/mx-0808-scl/",
+          note: "Checked the live page.",
+        },
+        filePath,
+      );
+      expect(result.ok).toBe(false);
+      expect(result.error).toMatch(/not human-verified/i);
     });
   });
 });

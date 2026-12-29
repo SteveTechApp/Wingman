@@ -87,6 +87,12 @@
       ]
     },
     {
+      "reason": "A hand-run writer for evidence renewal: a person checks the live official page and runs it once per SKU, then reviews the appended evidence entry. It is not a stage because it needs a human reviewer and a live check.",
+      "files": [
+        "renew-profile-evidence.mjs"
+      ]
+    },
+    {
       "reason": "The measurement behind the order gate's settled half: run by hand with `--write` when a route's markup changes, and re-proved on every browser walk through `lib/route-order-settlement.mjs`. A stage cannot run it because it opens a page.",
       "files": [
         "settle-route-order-pairs.mjs"

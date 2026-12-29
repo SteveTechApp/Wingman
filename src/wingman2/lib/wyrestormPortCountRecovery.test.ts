@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildWyrestormCompareProfile } from "./wyrestormCompareProfile";
 
-describe("NHD-500-TX exact physical and routed I/O", () => {
-  it("keeps routed I/O separate from the local HDMI loop output", () => {
+describe("NHD-500-TX v1 exact physical and routed I/O", () => {
+  it("records the v1 encoder with no local HDMI loop output", () => {
     const profile = buildWyrestormCompareProfile({
       sku: "NHD-500-TX",
       name: "NetworkHD 500 encoder",
@@ -19,8 +19,8 @@ describe("NHD-500-TX exact physical and routed I/O", () => {
     expect(profile.inputCount).toBe(1);
     expect(profile.outputCount).toBe(1);
     expect(profile.specs?.hdmiInputs).toBe(1);
-    expect(profile.specs?.hdmiOutputs).toBe(1);
-    expect(profile.specs?.hdmiLoopOutputs).toBe(1);
+    expect(profile.specs?.hdmiOutputs ?? 0).toBe(0);
+    expect(profile.specs?.hdmiLoopOutputs ?? 0).toBe(0);
     expect(profile.specs?.usbHostPorts).toBe(1);
     expect(profile.specs?.usbDevicePorts).toBe(0);
     expect(profile.specs?.usbTotalPorts).toBe(1);

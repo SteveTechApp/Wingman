@@ -1,10 +1,10 @@
 # Expired profile review · 27 December 2026
 
-The 108 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
+The 105 records below reached the 120-day evidence limit. This automated review compares selected catalogue claims with indexed WyreStorm documentation. It does not certify every field or reset the human review clock. Follow each model link to review the source. Where identity differs, the link shows the comparison model only.
 
 | Profile and WyreStorm source | Source scope | Finding or action |
 |---|---|---|
-| [AMP-2120](https://www.wyrestorm.com/product/amp-2120-dnt/) | Different model or revision | DNT page only. Obtain the non-Dante model sheet. |
+| [AMP-2120](https://www.wyrestorm.com/product/amp-2120/) | Model | Non-Dante page is live (SKU AMP-2120, checked 2026-12-29) and separate from AMP-2120-DNT. Fixed audio ports to Phoenix connectors, removed accessory terminal blocks counted as ports, added AC 100-240V power. |
 | [AMP-2120-DNT](https://www.wyrestorm.com/product/amp-2120-dnt/) | Model | Removed PoE+ from the RJ45 entry. The dual-power paragraph names AMP-260-DNT. Confirm supply rating and high-impedance loads. |
 | [AMP-260-DNT](https://www.wyrestorm.com/global/product/amp-260-dnt/) | Model | 24 V or PoE+ supported. Confirm channel configuration because the heading mentions two or four channels while the profile lists two. |
 | [APO-210-UC](https://www.wyrestorm.com/product/apo-210-uc/) | Model | USB-C video reaches 4K30 4:4:4 with up to 60 W charging. Camera link is 1080p30. |
@@ -14,7 +14,6 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 | [CAM-0402-NDI-BRG](https://www.wyrestorm.com/global/product/cam-0402-ndi-brg/) | Model | 4K bridge adds NDI. Check audio routing separately. |
 | [CAM-210-PTZ](https://www.wyrestorm.com/product/cam-210-ptz/) | Model | Conflicting tables list USB and Cat5e at both 1080p30 and 1080p60 and supplies at 1 A and 2 A. Confirm revision. |
 | [CAM-420-PTZ](https://www.wyrestorm.com/product/cam-420-ptz/) | Model | Dual-lens AI tracking camera reaches 4K30. |
-| [COM-MIC-HUB](https://www.wyrestorm.com/global/product/com-mic-hub/) | Model | USB-B host and powered RJ45 ceiling microphone link. Wireless requires a receiver. |
 | [EX-100-G2](https://www.wyrestorm.com/product/ex-100-g2/) | Model | 4K HDBaseT with bidirectional cable power, IR and serial control. |
 | [EX-100-H2-EARC](https://www.wyrestorm.com/product/ex-100-h2-earc/) | Model | 100 m AVX kit supporting 4K60 and eARC. |
 | [EX-100-IW-USBC](https://www.wyrestorm.com/global/product/ex-100-iw-usbc/) | Model | Removed unsupported video. USB 3.2 Gen 1 at 5 Gbps up to 100 m, one Type-C host and four Type-A peripherals. Micro USB is for firmware. |
@@ -22,7 +21,7 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 | [EX-100-KVM-8K](https://www.wyrestorm.com/product/ex-100-kvm-8k/) | Model | 100 m at 8K60 requires 4:2:0. 8K30 allows 4:4:4. |
 | [EX-100-KVM-IP](https://www.wyrestorm.com/product/ex-100-kvm-ip/) | Model | IP KVM model reaches 4K30. |
 | [EX-35-8K](https://www.wyrestorm.com/product/ex-35-8k/) | Model | 35 m at 8K60 requires 4:2:0. |
-| [EX-35-G2](https://www.wyrestorm.com/product/exp-ex-35-g2/) | Different model or revision | Page identifies EXP-EX-35-G2. Confirm alias before transferring the 35 m rating. |
+| [EX-35-G2](https://www.wyrestorm.com/product/exp-ex-35-g2/) | Alias | Official page is EXP-EX-35-G2 (WyreStorm Essentials 35m 4K60 UTP extender set); EX-35-G2 is the catalogue short SKU (checked 2026-12-29). Replaced splitter ports with TX/RX HDMI, UTP and IR ports; set 4096x2160p @60Hz 8bit 4:4:4 and 12V DC 1A / 2-way PoC. Page shows discontinued; confirm availability. |
 | [EX-35-H2](https://www.wyrestorm.com/product/ex-35-h2/) | Model | 35 m 4K60 HDBaseT extender. |
 | [EX-35-H2-ARC](https://www.wyrestorm.com/global/product/ex-35-h2-arc/) | Model | 18 Gbps HDR HDBaseT with ARC. |
 | [EX-40-G3](https://www.wyrestorm.com/product/ex-40-g3/) | Model | 40 m UTP model is 1080p. |
@@ -56,7 +55,7 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 | [MX-0812-SCL](https://www.wyrestorm.com/global/product/mx-0812-scl/) | Model | 8×12 seamless 4K60 scaling matrix. |
 | [MX-1007-HYB](https://www.wyrestorm.com/product/mx-1007-hyb/) | Model | 10×7 hybrid matrix. Confirm transport per output. |
 | [MX-1616-SCL](https://www.wyrestorm.com/product/mx-1616-scl/) | Model | 16×16 modular chassis. Confirm installed cards. |
-| [MXV-0404-H2A-KIT](https://www.wyrestorm.com/global/product/mxv-0404-h2a-kit/) | Different model or revision | Current page lists v2. Obtain original receiver bundle list. |
+| [MXV-0404-H2A-KIT](https://www.wyrestorm.com/global/product/mxv-0404-h2a-kit/) | Revision | Official page now shows SKU MXV-0404-H2A-KIT v2 (checked 2026-12-29); base kit is the original SKU. WyreStorm spec sheet 210125 lists 2 standard + 2 scaling HDBaseT receivers and 4x PoH. Added mirrored HDMI output and IR ports; removed the claim that the base bundle predates RXV-35-SCL. |
 | [MXV-0404-H2A-KIT-V2](https://www.wyrestorm.com/global/product/mxv-0404-h2a-kit/) | Model | Page SKU identifies v2 despite unsuffixed URL. 4×4 HDBaseT kit with receivers. |
 | [MXV-0808-H2A-70-V3](https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/) | Model | 8×8 HDBaseT matrix rated for 70 m at 4K60. |
 | [MXV-0808-H2A-KIT](https://www.wyrestorm.com/product/mxv-0808-h2a-kit/) | Model | 8×8 HDBaseT kit supplied with eight receivers. |
@@ -70,8 +69,8 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 | [NHD-500-E-RX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Lite JPEG 2000 decoder. Check RX column for I/O. |
 | [NHD-500-E-TX](https://www.wyrestorm.com/global/product/nhd-500-e/) | Family | Lite JPEG 2000 encoder. Check TX column for I/O. |
 | [NHD-500-IW-TX-V2](https://www.wyrestorm.com/product/nhd-500-iw-tx-v2/) | Model | In-wall v2 encoder. External power required for 60 W charging. |
-| [NHD-500-RX](https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/) | Different model or revision | Published pair is v2. Obtain original RX sheet before applying revised network ports. |
-| [NHD-500-TX](https://www.wyrestorm.com/product/nhd-500-tx-rx-v2/) | Different model or revision | Published pair is v2. Obtain original TX sheet before applying revised network ports. |
+| [NHD-500-RX](https://www.wyrestorm.com/global/product/nhd-500/) | Revision | Base SKU is v1 hardware; original NetworkHD 500 spec sheet 220221 and base page checked 2026-12-29. Removed v2-only 5120 modes, Dante, PoE+ and the second USB 2.0 port; set 1x USB 2.0 Type A and 802.3af PoE. |
+| [NHD-500-TX](https://www.wyrestorm.com/global/product/nhd-500/) | Revision | Base SKU is v1 hardware; original NetworkHD 500 spec sheet 220221 and base page checked 2026-12-29. Removed the v2 HDMI loop output and 5-pin audio input; fixed to 3.5mm TRS audio input, 4096x2160p @60Hz max and 802.3af PoE. |
 | [NHD-510-TX](https://www.wyrestorm.com/product/nhd-510-tx/) | Model | 4K60 JPEG 2000 encoder with USB-C. Confirm Dante licensing. |
 | [NHD-600-E-RX](https://www.wyrestorm.com/product/nhd-600-e-tx-rx/) | Family | 600-E SDVoE decoder. Confirm receive-side connections. |
 | [NHD-600-E-TX](https://www.wyrestorm.com/global/product/nhd-600-e-tx-rx/) | Family | 600-E SDVoE encoder. Confirm transmit-side connections. |
@@ -82,7 +81,6 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 | [NHD-610-TX-V2](https://www.wyrestorm.com/product/nhd-610-tx-v2?product_tag=8k&yith_wcan=1) | Model | Revision 2 SDVoE encoder with Dante. |
 | [NHD-CTL-PRO-V2](https://www.wyrestorm.com/product/nhd-ctl-pro-v2/) | Model | NetworkHD controller supports 12 V or PoE. Confirm firmware compatibility. |
 | [NHD-USB-TRX](https://www.wyrestorm.com/product/nhd-usb-trx/) | Model | USB 2.0 over IP. Connector generation does not increase extension speed. |
-| [RX-35-POH](https://www.wyrestorm.com/product/rx-35-poh/) | Model | 35 m 4K HDBaseT receiver. |
 | [RX-500](https://www.wyrestorm.com/global/product/rx-500/) | Model | 35 m 4K HDBaseT receiver with USB. |
 | [RX-70-4K](https://www.wyrestorm.com/global/product/rx-70-4k/) | Model | 70 m 4K receiver. Check refresh and chroma before specifying 4K60. |
 | [RX-70-4K-ARC](https://www.wyrestorm.com/global/product/rx-70-4k-arc/) | Model | 70 m 4K HDBaseT receiver with ARC. |
@@ -97,7 +95,7 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 | [SP-0108-SCL](https://www.wyrestorm.com/product/sp-0108-scl/) | Model | Eight mirrored outputs with scaling and HDR support. |
 | [SW-0204-VW](https://www.wyrestorm.com/product/sw-0204-vw/) | Model | Four 4K60 wall outputs. Check layout. |
 | [SW-0206-VW](https://www.wyrestorm.com/global/product/sw-0206-vw/) | Model | Six-output wall processor. Check input versus output scaling. |
-| [SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Different model or revision | Page identifies EXP-SW-0401-H2. Confirm alias and supply before use. |
+| [SW-0401-H2](https://www.wyrestorm.com/product/exp-sw-0401-h2/) | Alias | Official page is EXP-SW-0401-H2 (WyreStorm Essentials 4K60 4x1 HDMI switcher); SW-0401-H2 is the catalogue short SKU (checked 2026-12-29). Replaced scraped title text with 4096x2160p @60Hz 12bit 4:2:2; 3840x2160p @60Hz 8bit 4:4:4 HDR, added max power 3.2W and a 12V DC power port. |
 | [SW-120-TX3](https://www.wyrestorm.com/global/product/sw-120-tx3/) | Model | Two-input 4K60 HDBaseT 3.0 switching transmitter. |
 | [SW-120-TX3-UK](https://www.wyrestorm.com/global/product/sw-120-tx3-uk/) | Model | UK in-wall two-input HDBaseT 3.0 transmitter. |
 | [SW-130-TX-UK](https://www.wyrestorm.com/product/sw-130-tx-uk/) | Model | UK two-gang transmitter with three inputs. |
@@ -107,7 +105,6 @@ The 108 records below reached the 120-day evidence limit. This automated review 
 | [SW-620-TX-W](https://www.wyrestorm.com/global/product/sw-620-tx-w/) | Model | USB-C MST supports two 4K30 streams with up to 100 W charging. |
 | [SW-640L-TX-W](https://www.wyrestorm.com/product/sw-640l-tx-w/) | Model | 4K30 inputs and second output. Only output one reaches 4K60. |
 | [SYN-CTL-HUB](https://www.wyrestorm.com/global/product/syn-ctl-hub/) | Model | IP control hub with serial, relay and IR interfaces. |
-| [SYN-KEY10](https://www.wyrestorm.com/global/product/syn-key10/) | Model | Ten-button keypad for control. |
 | [SYN-TOUCH10-V2](https://www.wyrestorm.com/product/syn-touch10-v2/) | Model | 10.1-inch touch controller. Screen size describes the control surface. |
 | [TX-35-IW](https://www.wyrestorm.com/global/product/tx-35-iw/) | Model | Single-gang HDMI wall transmitter. |
 | [TX-35-IW-KVM](https://www.wyrestorm.com/global/product/tx-35-iw-kvm/) | Model | Single-gang HDMI and USB wall transmitter. |
