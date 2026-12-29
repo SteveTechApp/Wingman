@@ -1,6 +1,6 @@
 {
   "version": 14,
-  "updatedAt": "2026-12-29T11:30:09.419Z",
+  "updatedAt": "2026-12-29T12:53:49.705Z",
   "policy": {
     "purpose": "Source-controlled, reviewed WyreStorm technical facts shared by Product Pitch, Compare, Finder and proposal workflows.",
     "precedence": [
@@ -148,15 +148,22 @@
         "Dante / AES67 audio network",
         "Local line-level analog"
       ],
-      "inputCount": 3,
-      "outputCount": 5,
+      "inputCount": 5,
+      "outputCount": 4,
       "ports": [
         {
-          "count": 1,
-          "connector": "Line In",
+          "count": 2,
+          "connector": "5-pin Phoenix",
           "direction": "input",
           "category": "audio",
-          "detail": "Local analog line input"
+          "detail": "MIC 1 and MIC 2 (48V phantom power per channel, or 1x Line In)"
+        },
+        {
+          "count": 1,
+          "connector": "5-pin Phoenix",
+          "direction": "input",
+          "category": "audio",
+          "detail": "Line In (balanced)"
         },
         {
           "count": 2,
@@ -167,17 +174,17 @@
         },
         {
           "count": 1,
-          "connector": "Line Out",
+          "connector": "5-pin Phoenix",
           "direction": "output",
           "category": "audio",
-          "detail": "Line-level loop-out for daisy-chaining"
+          "detail": "Line Out (balanced)"
         },
         {
-          "count": 2,
-          "connector": "Speaker terminals",
+          "count": 1,
+          "connector": "4-pin 5.0mm Phoenix",
           "direction": "output",
           "category": "audio",
-          "detail": "Low impedance speaker outputs (spec table)"
+          "detail": "Amplifier output: Hi-Z 70V/100V 1x240W mono bridged, or Low-Z 4/8ohm 2x120W stereo"
         },
         {
           "count": 2,
@@ -192,6 +199,20 @@
           "direction": "bidirectional",
           "category": "network",
           "detail": "2x 8-pin RJ45, 10/100Base-T"
+        },
+        {
+          "count": 1,
+          "connector": "3-pin Phoenix",
+          "direction": "bidirectional",
+          "category": "control",
+          "detail": "RS-232"
+        },
+        {
+          "count": 1,
+          "connector": "2-pin Phoenix",
+          "direction": "input",
+          "category": "control",
+          "detail": "Hardware trigger input; auto-mutes speaker output on paging"
         }
       ],
       "dependencies": [
@@ -199,17 +220,14 @@
         "Speaker load: page prose claims 70V/100V high-impedance OR 4/8ohm low-impedance, but the spec table lists only low-impedance outs - confirm before quoting a 70V/100V line system"
       ],
       "checks": [
-        "Product owner confirms this SKU is active and sellable; the vendor page was still marked 'Coming Soon' when transcribed (2026-07-29).",
-        "Confirm speaker load and supply requirements for 240W mono or 2x120W stereo.",
-        "Spec table lists 2 low-impedance speaker outs; the 70V/100V capability appears only in the prose. Verify with WyreStorm."
+        "Official page checked 2026-12-29: 1 or 2 channel amplifier, Hi-Z 70V/100V mono 240W or Low-Z 4/8ohm stereo 2x120W.",
+        "Dual-power prose on the page names AMP-260-DNT; AMP-2120-DNT is AC 100-240V only.",
+        "Confirm speaker load and supply requirements for 240W mono or 2x120W stereo."
       ],
-      "warnings": [
-        "Vendor page was marked 'Coming Soon' at transcription (2026-07-29) but the product is confirmed active by the product owner.",
-        "Spec-table/prose conflict on impedance and channel count (title '1 or 2 Channel'; spec table lists 2 low-Z outs).",
-        "The power row reads '24V DC 5V' (apparent typo for 5A, as with AMP-260-DNT) and Max Power Consumption is listed as 'AC 100-240V 50-60Hz', an input rating rather than a consumption figure."
-      ],
+      "warnings": [],
       "power": [
-        "24V DC 5A (page prints '24V DC 5V')"
+        "AC 100-240V 50/60Hz",
+        "Max power consumption 276W"
       ],
       "evidence": [
         {
@@ -236,9 +254,9 @@
         }
       ],
       "specs": {
-        "externalPsu": true,
+        "internalPsu": true,
         "poe": false,
-        "powerSupply": "24V DC 5A"
+        "powerSupply": "AC 100-240V 50/60Hz"
       },
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.043Z",
@@ -260,7 +278,7 @@
       "status": "verified",
       "productClass": "AUDIO",
       "role": "Dante network amplifier with DSP",
-      "productType": "Advanced 2 channel Dante amplifier",
+      "productType": "Advanced 2 or 4 channel Dante amplifier",
       "transport": [
         "Dante / AES67 audio network",
         "Local line-level analog"
@@ -330,8 +348,8 @@
         "CA SB-327 | TLS | HTTPS"
       ],
       "power": [
-        "24V DC | 802.3at PoE+ compliant",
-        "Max 120W with the power adapter, 25.5W with PoE+"
+        "24V DC 5A (24V 5A supply included; page power row prints '24V DC 5V') | 802.3at PoE+ compliant",
+        "Max 120W with power adapter, 25.5W with PoE+"
       ],
       "physical": [
         "Rack or ceiling mountable"
@@ -356,16 +374,17 @@
         "danteOutputs": 2,
         "speakerOutputs": 2,
         "networkPorts": 2,
-        "externalPsu": true
+        "externalPsu": true,
+        "poe": true,
+        "powerSupply": "24V DC 5A; 802.3at PoE+"
       },
       "checks": [
+        "Official spec sheet 240702 lists 2 low-impedance speaker outs; the 2 or 4 channel title covers 2x60W or 4x30W output configurations.",
         "Power output differs substantially between PSU and PoE+ operation (120W vs 25.5W). Confirm which is being used before promising output level.",
-        "Speaker outputs are low impedance. Confirm the specified speakers are not 70V/100V line, which would need a different amplifier.",
         "Dante requires network configuration - confirm who owns the Dante domain and clock master on site."
       ],
       "warnings": [
-        "The page title describes a '2 or 4 Channel Dante Amplifier' while the specification table lists 2 low-impedance speaker outputs. Confirm the channel count for this SKU before quoting.",
-        "The power supply row reads '24V DC 5V', which appears to be a typo - the In the Box list and feature list both state a 24V 5A supply. Confirm with WyreStorm."
+        "Official page title says 2 or 4 channel and the power row prints '24V DC 5V'; spec sheet 240702 and In the Box list 2 low-impedance speaker outs and a 24V 5A supply."
       ],
       "evidence": [
         {
@@ -2630,7 +2649,7 @@
       "productType": "1080p PTZ camera with 12x optical zoom",
       "transport": [
         "USB 3.0 (UVC)",
-        "IP network stream (H.265/MJPEG)",
+        "IP network stream (H.264/MJPEG)",
         "Local HDMI output"
       ],
       "inputCount": 0,
@@ -2638,17 +2657,17 @@
       "ports": [
         {
           "count": 1,
-          "connector": "USB 3.0 Type B female",
+          "connector": "USB 3.0 Type C female",
           "direction": "output",
           "category": "usb",
-          "detail": "UVC 1.5, MJPEG/YUY2"
+          "detail": "UVC output; MJPEG | H.264 | YUY2"
         },
         {
           "count": 1,
           "connector": "RJ45",
           "direction": "output",
           "category": "network",
-          "detail": "10M/100M adaptive Ethernet, H.265/MJPEG up to 2Mbps"
+          "detail": "10M/100M adaptive Ethernet; MJPEG | H.264 up to 2Mbps"
         },
         {
           "count": 1,
@@ -2666,13 +2685,13 @@
         }
       ],
       "video": [
-        "USB 3.0: 1920x1080p @30Hz",
-        "Network: H.265/MJPEG, CBR or VBR up to 2Mbps",
-        "Cat5e or higher: 1920x1080p @30Hz up to 100m/328ft"
+        "USB 3.0: 1920x1080p @60Hz",
+        "Cat5e or higher: 1920x1080p @60Hz up to 100m/328ft",
+        "Network: MJPEG | H.264, CBR or VBR up to 2Mbps"
       ],
       "audio": [],
       "usb": [
-        "1x USB 3.0 Type B female, UVC 1.5, driverless"
+        "1x USB 3.0 Type C female, MJPEG | H.264 | YUY2, driverless"
       ],
       "network": [
         "1x RJ45 10/100, supports HTTP, RTSP, RTMP and multicast"
@@ -2717,7 +2736,7 @@
         "Confirm whether the customer needs USB, network stream, or HDMI output; the three are different integration paths."
       ],
       "warnings": [
-        "Overall product maximum is 1920x1080p @60Hz. The captured USB 3.0 and IP/Cat5e paths are listed at 1920x1080p @30Hz, so confirm the required output path and frame rate before quoting."
+        "Official page carries a second stale spec table listing USB 3.0 Type B, 1080p30 and 12V DC 1A. Current table and the 2023 launch notice list USB 3.0 Type C, 1080p60 on USB and Cat5e, and 12V DC 2A or PoE 802.3af."
       ],
       "evidence": [
         {
@@ -2903,79 +2922,72 @@
         {
           "count": 1,
           "connector": "USB-B",
-          "direction": "unspecified",
+          "direction": "input",
           "category": "usb",
           "detail": "1x USB-B Female | connect to PC host"
         },
         {
           "count": 1,
           "connector": "RJ45 / Ethernet",
-          "direction": "unspecified",
+          "direction": "bidirectional",
           "category": "network",
           "detail": "1x RJ45 | connect and power the ceiling microphone"
         },
         {
           "count": 1,
           "connector": "Phoenix / Euroblock",
-          "direction": "output",
+          "direction": "input",
           "category": "audio",
-          "detail": "1x 5-pin Phoenix Female | connect to PC or other device | unbalanced | Left and Right channels output"
+          "detail": "1x 5-pin Phoenix Female | AEC Ref | connect to PC or other device | unbalanced | Left and Right channels"
         },
         {
           "count": 1,
           "connector": "Phoenix / Euroblock",
           "direction": "input",
           "category": "audio",
-          "detail": "1x 3-pin Phoenix Female | connect to Wireless Mic, i.e. Shure, Balanced Input"
+          "detail": "1x 3-pin Phoenix Female | WL MIC In | connect to Wireless Mic, i.e. Shure | Balanced Input"
         },
         {
           "count": 1,
           "connector": "Phoenix / Euroblock",
           "direction": "output",
           "category": "audio",
-          "detail": "1x 5-pin Phoenix Female | connect to AMP | unbalanced | left and right channels output"
+          "detail": "1x 5-pin Phoenix Female | AEC Out | connect to PC or other device | unbalanced | Left and Right channels output"
         },
         {
           "count": 1,
-          "connector": "Analog audio",
+          "connector": "Phoenix / Euroblock",
+          "direction": "output",
+          "category": "audio",
+          "detail": "1x 5-pin Phoenix Female | Line Out | connect to AMP | unbalanced | Left and Right channels output"
+        },
+        {
+          "count": 1,
+          "connector": "RJ-45 Female",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "1x LAN: RJ-45 Female | Web UI | Matrix Control and Ethernet"
+        },
+        {
+          "count": 1,
+          "connector": "Phoenix / Euroblock",
+          "direction": "bidirectional",
+          "category": "control",
+          "detail": "1x RS-232: 3-pin Phoenix Female | Matrix Control | Routable RS-232 Device Control | Telnet commands supported"
+        },
+        {
+          "count": 1,
+          "connector": "Phoenix / Euroblock",
           "direction": "input",
-          "category": "audio",
-          "detail": "1x 2-pin Phoenix Female | Connect to external alarm system | Contact closure or voltage input with 3.3V or 5V"
+          "category": "control",
+          "detail": "1x 2-pin Phoenix Female | Trigger IN | Connect to external alarm system | Contact closure or voltage input with 3.3V or 5V"
         },
         {
           "count": 1,
-          "connector": "Analog audio",
-          "direction": "input",
-          "category": "audio",
-          "detail": "1x 2-pin Phoenix Female | Connect to external alarm system | Contact closure or voltage input with 5V"
-        },
-        {
-          "count": 1,
-          "connector": "COM-MIC-HUB 1x COM-MIC-HUB",
-          "direction": "unspecified",
-          "category": "audio",
-          "detail": "1x COM-MIC-HUB"
-        },
-        {
-          "count": 3,
-          "connector": "Analog audio",
-          "direction": "unspecified",
-          "category": "audio",
-          "detail": "3x 3.5mm 5-pin Phoenix Male Connector"
-        },
-        {
-          "count": 2,
-          "connector": "Analog audio",
-          "direction": "unspecified",
-          "category": "audio",
-          "detail": "2x 3.5mm 3-pin Phoenix Male Connector"
-        },
-        {
-          "count": 3,
-          "connector": "Analog audio",
-          "direction": "unspecified",
-          "category": "audio",
-          "detail": "3x 3.5mm 2-pin Phoenix Male Connector"
+          "connector": "Phoenix / Euroblock",
+          "direction": "output",
+          "category": "control",
+          "detail": "1x 2-pin Phoenix Female | Trigger OUT | Connect to external alarm system | Contact closure or voltage input with 5V"
         }
       ],
       "video": [],
@@ -5683,97 +5695,100 @@
     {
       "sku": "EX-60D-KVM",
       "status": "verified",
-      "productClass": "HDBASET",
-      "role": "Point-to-point extension",
-      "productType": "Signal extension endpoint",
+      "productClass": "KVM extender",
+      "role": "KVM extender",
+      "productType": "Dual HDMI 1080p KVM extender over UTP",
       "transport": [
-        "HDBaseT",
-        "USB",
+        "UTP / Cat5e/Cat6/Cat6a/Cat7",
         "HDMI",
-        "KVM / USB extension",
-        "USB 2.0",
-        "USB routing / switching",
-        "Extension"
+        "USB 2.0"
       ],
-      "maxResolution": "1080p dual-display workstation environments, exten",
+      "maxResolution": "1920x1080p @60Hz",
       "ports": [
         {
           "count": 2,
-          "connector": "HDMI",
+          "connector": "HDMI Type A",
           "direction": "input",
           "category": "video",
           "detail": "Transmitter: 2x HDMI in"
         },
         {
           "count": 2,
-          "connector": "HDMI",
+          "connector": "HDMI Type A",
           "direction": "output",
           "category": "video",
           "detail": "Receiver: 2x HDMI out"
         },
         {
           "count": 1,
-          "connector": "RJ45 / HDBaseT",
-          "direction": "input",
-          "category": "video",
-          "detail": "Receiver: 1x UTP in (RJ45)"
-        },
-        {
-          "count": 1,
-          "connector": "RJ45 / HDBaseT",
+          "connector": "UTP / RJ-45",
           "direction": "output",
-          "category": "video",
+          "category": "network",
           "detail": "Transmitter: 1x UTP out (RJ45)"
         },
         {
           "count": 1,
-          "connector": "USB",
+          "connector": "UTP / RJ-45",
+          "direction": "input",
+          "category": "network",
+          "detail": "Receiver: 1x UTP in (RJ45)"
+        },
+        {
+          "count": 1,
+          "connector": "USB Type B",
           "direction": "input",
           "category": "usb",
-          "detail": "Transmitter: 1x USB host (Type-B)"
+          "detail": "Transmitter: 1x USB 2.0 host"
         },
         {
           "count": 4,
-          "connector": "USB",
+          "connector": "USB 2.0 Type A",
           "direction": "output",
           "category": "usb",
-          "detail": "Receiver: 4x USB 2.0 Type-A out"
+          "detail": "Receiver: 4x USB 2.0 device ports"
+        },
+        {
+          "count": 1,
+          "connector": "12V DC",
+          "direction": "input",
+          "category": "power",
+          "detail": "12V DC power input; one-way PoC"
         }
       ],
       "video": [
-        "1080p dual-display workstation environments, exten",
-        "1080p60 Data Rate HDMI: 4",
-        "HDMI",
-        "60m",
-        "263ft",
-        "80m",
-        "197ft",
-        "1.5m",
-        "EDID management"
+        "2x HDMI 1080p60 4:4:4 over one Cat cable",
+        "HDMI fixed 1080p60; data rate 4.455Gbps"
       ],
       "audio": [],
       "usb": [
         "USB 2.0",
         "USB host",
-        "KVM / HID"
+        "KVM / HID",
+        "480Mbps"
       ],
       "network": [
-        "Receiver: 1x UTP Input (RJ45)",
         "Transmitter: 1x UTP out (RJ45)",
-        "PoC"
+        "Receiver: 1x UTP in (RJ45)",
+        "One-way PoC"
       ],
       "control": [
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "12V DC power supply included",
+        "One-way PoC between transmitter and receiver"
+      ],
       "physical": [],
       "dependencies": [],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Official product page checked 2026-12-29: TX 2x HDMI in, USB Type B host and UTP out; RX UTP in, 2x HDMI out and 4x USB 2.0 Type A out.",
+        "Fixed 1080p60 dual HDMI; USB-HID reaches 80m and USB 2.0 storage reaches 60m.",
+        "Confirm PoC direction: page prose says the receiver powers the transmitter, while the spec row says Tx to Rx."
       ],
-      "warnings": [],
+      "warnings": [
+        "Page prose says the receiver powers the transmitter, while the spec table says one-way PoC Tx to Rx. Confirm direction before quoting."
+      ],
       "evidence": [
         {
           "sourceType": "official-product-page-canonical-capture",
@@ -5797,7 +5812,12 @@
         "max-resolution",
         "routed-io"
       ],
-      "features": {}
+      "features": {},
+      "specs": {
+        "externalPsu": true,
+        "powerSupply": "12V DC",
+        "poc": true
+      }
     },
     {
       "sku": "EX-70-G2",
@@ -6027,10 +6047,10 @@
       "checks": [
         "This is a complete extender SET (TX + RX). Do not quote a separate receiver alongside it.",
         "3840x2160 @60Hz is 4:2:0, and 4:4:4 is available at 4096x2160 @60Hz 8bit. Confirm which the display needs.",
-        "Treat this product as HDBaseT Class A. Confirm the supported distance for the exact resolution and cable with WyreStorm before quoting a distance-critical run."
+        "Spec table and EX-70-H2 v2 spec sheet 230627 list HDBaseT Class A; the page feature bullet saying Class B is a page error. Confirm the supported distance for the exact resolution and cable with WyreStorm before quoting."
       ],
       "warnings": [
-        "The product is HDBaseT Class A. The Class B wording on WyreStorm's page is a typing error and must not be used as governed design data."
+        "Official page spec table and EX-70-H2 v2 spec sheet 230627 list HDBaseT Class A; the page feature bullet says Class B. Keep Class A."
       ],
       "evidence": [
         {
@@ -8133,7 +8153,10 @@
         "CEC",
         "IR"
       ],
-      "power": [],
+      "power": [
+        "12V DC 1A",
+        "Max 3.5W"
+      ],
       "physical": [],
       "dependencies": [
         "HDMI output only - no HDBaseT; a remote display needs an HDMI 2.1-rated extender",
@@ -8174,7 +8197,11 @@
       ],
       "inputCount": 2,
       "outputCount": 1,
-      "features": {}
+      "features": {},
+      "specs": {
+        "externalPsu": true,
+        "powerSupply": "12V DC 1A"
+      }
     },
     {
       "sku": "EXP-SW-0401-8K",
@@ -10361,7 +10388,8 @@
         "Do not display 4K120; the model-specific maximum standard 16:9 format is 4K60 4:4:4.",
         "Do not convert the 5120x2160 ultrawide mode into 4K120.",
         "Do not interpret charging wattage or power-consumption figures as refresh rates.",
-        "Do not claim PoE or PoH."
+        "Do not claim PoE or PoH.",
+        "Official page marks MX-0402-MST discontinued; use MX-0402-MST-V2 for new designs."
       ],
       "warnings": [],
       "evidence": [
@@ -11082,7 +11110,7 @@
       ],
       "warnings": [
         "HDMI outputs only - remote displays need HDBaseT/AVoIP extension added explicitly.",
-        "The page 'In the Box' text says 'MX-0404-HDMI' - an apparent copy/paste error on the SCL page."
+        "Official page checked 2026-12-29 still prints MX-0404-HDMI in the In the Box list; the SKU and spec table confirm MX-0404-SCL. Treat the box text as a page typo."
       ],
       "power": [
         "12V DC",
@@ -13740,7 +13768,7 @@
           "connector": "RJ-45",
           "direction": "output",
           "category": "network",
-          "detail": "Official page contains both 10/100/1000Base-T and 10/100Base-T wording"
+          "detail": "1x 8-pin RJ-45, 10/100/1000Base-T"
         },
         {
           "count": 1,
@@ -13768,8 +13796,7 @@
         "Live preview streams supported for NetworkHD control UI"
       ],
       "power": [
-        "12V DC 3A",
-        "Official product page also contains IEEE 802.3af PoE wording; confirm hardware revision"
+        "12V DC 3A"
       ],
       "physical": [],
       "dependencies": [
@@ -13783,7 +13810,7 @@
       ],
       "features": {
         "control": true,
-        "poe": true
+        "poe": false
       },
       "specs": {
         "hdmiInputs": 4,
@@ -13791,9 +13818,9 @@
         "hdcpVersion": "2.2",
         "networkPorts": 1,
         "networkSpeed": "1GbE",
-        "poe": true,
+        "poe": false,
         "externalPsu": true,
-        "powerSupply": "12V DC 3A; PoE wording requires revision confirmation"
+        "powerSupply": "12V DC 3A"
       },
       "checks": [
         "Keep the system within NetworkHD 100 - pairs with 120-series decoders and the NHD-150-RX multiview receiver.",
@@ -13801,7 +13828,8 @@
         "Powered by 12V DC 3A (no PoE); gigabit LAN (10/100/1000Base-T)."
       ],
       "warnings": [
-        "HDMI inputs are v1.4 and cap at 4K@30Hz - not a 4K60 encoder. Confirm against any 4K60 source requirement."
+        "HDMI inputs are v1.4 and cap at 4K@30Hz - not a 4K60 encoder. Confirm against any 4K60 source requirement.",
+        "Official page updated 2026-10-29 carries a current spec table (10/100/1000Base-T, 12V DC 3A, no PoE) and a stale duplicate table (10/100Base-T, 802.3af PoE). NetworkHD Technical Reference Guide v7.1 lists local DC power only."
       ],
       "evidence": [
         {
@@ -13884,7 +13912,8 @@
         "Telnet TLS and SSH"
       ],
       "power": [
-        "20V DC 1A, PoE"
+        "20V DC 1A",
+        "PoE 802.3af"
       ],
       "physical": [
         "1/8 rack width, wall or rack mountable",
@@ -13912,7 +13941,9 @@
       "specs": {
         "networkPorts": 1,
         "networkSpeedGbps": 1,
-        "externalPsu": true
+        "externalPsu": true,
+        "poe": true,
+        "powerSupply": "20V DC 1A; PoE 802.3af"
       },
       "checks": [
         "Compatibility is documented for the NHD-100, 120 and 150 series. It is NOT listed as compatible with the 500 or 600 series - confirm before designing it into a 500/600 system.",
@@ -13920,8 +13951,7 @@
         "This is a stream gateway with no HDMI connectors - it converts between NDI and NetworkHD on the network, and does not take a local source."
       ],
       "warnings": [
-        "Has no HDMI ports at all. Both its input and output are network streams, so it cannot accept a local HDMI source or drive a display directly.",
-        "The specification table states 20V DC 1A and PoE, while the feature list states PoE 802.3af. Confirm the required PoE class before relying on switch power."
+        "Has no HDMI ports at all. Both its input and output are network streams, so it cannot accept a local HDMI source or drive a display directly."
       ],
       "evidence": [
         {
@@ -15616,11 +15646,12 @@
         "10GbE SDVoE required."
       ],
       "warnings": [
-        "Vendor page marked 'Coming Soon' at transcription (2026-07-29).",
         "4K60 4:4:4 8bit is documented with light compression - not fully uncompressed."
       ],
       "power": [
-        "802.3at PoE+"
+        "12V 2A DC PSU",
+        "802.3at PoE+",
+        "Max 24W, average 10W"
       ],
       "evidence": [
         {
@@ -15641,7 +15672,8 @@
       ],
       "specs": {
         "poe": true,
-        "powerSupply": "802.3at PoE+"
+        "powerSupply": "12V 2A DC PSU; 802.3at PoE+",
+        "externalPsu": true
       },
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.331Z",
@@ -15712,11 +15744,12 @@
         "10GbE SDVoE required."
       ],
       "warnings": [
-        "Vendor page marked 'Coming Soon' at transcription (2026-07-29).",
         "4K60 4:4:4 8bit is documented with light compression - not fully uncompressed."
       ],
       "power": [
-        "802.3at PoE+"
+        "12V 2A DC PSU",
+        "802.3at PoE+",
+        "Max 24W, average 10W"
       ],
       "evidence": [
         {
@@ -15737,7 +15770,8 @@
       ],
       "specs": {
         "poe": true,
-        "powerSupply": "802.3at PoE+"
+        "powerSupply": "12V 2A DC PSU; 802.3at PoE+",
+        "externalPsu": true
       },
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.336Z",
@@ -15759,87 +15793,75 @@
       "sku": "NHD-600-E-TXRX",
       "status": "verified",
       "productClass": "AVOIP",
-      "role": "Encoder",
-      "productType": "AVoIP endpoint",
+      "role": "AVoIP encoder/decoder family reference",
+      "productType": "NetworkHD 600-E TX/RX family reference (separate encoder and decoder)",
       "transport": [
-        "AVoIP",
-        "NetworkHD 600",
-        "1G Ethernet",
-        "HDMI",
-        "NetworkHD AV over IP",
-        "AV-over-IP"
+        "10GbE SDVoE AV network"
       ],
-      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4 (SDVoE, near-zero latency)",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4 or RGB (with light compression); 5120x2160p @30Hz 4:4:4",
       "ports": [
         {
           "count": 1,
-          "connector": "HDMI",
+          "connector": "HDMI Type A",
           "direction": "input",
           "category": "video",
-          "detail": "1x HDMI 19-pin HDMI type A"
+          "detail": "TX: 1x HDMI 2.0b input"
         },
         {
           "count": 1,
-          "connector": "Analog audio",
+          "connector": "3.5mm TRS",
           "direction": "input",
           "category": "audio",
-          "detail": "1x 3.5 mm TRS jack connector, Analog audio input"
+          "detail": "TX: 3.5mm analog audio input"
         },
         {
           "count": 1,
-          "connector": "RJ45 / Ethernet",
+          "connector": "RJ45",
+          "direction": "bidirectional",
+          "category": "network",
+          "detail": "TX and RX: 1x 10GbE SDVoE AV network"
+        },
+        {
+          "count": 1,
+          "connector": "3.5mm TRS",
+          "direction": "output",
+          "category": "audio",
+          "detail": "TX: 3.5mm analog audio output (de-embed from HDMI input)"
+        },
+        {
+          "count": 1,
+          "connector": "HDMI Type A",
+          "direction": "output",
+          "category": "video",
+          "detail": "RX: 1x HDMI 2.0b output"
+        },
+        {
+          "count": 1,
+          "connector": "3.5mm TRS",
+          "direction": "output",
+          "category": "audio",
+          "detail": "RX: 3.5mm analog audio output, unbalanced stereo"
+        },
+        {
+          "count": 1,
+          "connector": "3-pin Phoenix",
+          "direction": "bidirectional",
+          "category": "control",
+          "detail": "RS-232, 2-way, broadcast, routed, API programmable"
+        },
+        {
+          "count": 1,
+          "connector": "3.5mm TS",
+          "direction": "output",
+          "category": "control",
+          "detail": "IR TX"
+        },
+        {
+          "count": 1,
+          "connector": "3.5mm TRS",
           "direction": "input",
-          "category": "network",
-          "detail": "1x 10GbE 8-pin RJ45"
-        },
-        {
-          "count": 1,
-          "connector": "3.5 mm TRS",
-          "direction": "output",
-          "category": "audio",
-          "detail": "1x 3.5 mm TRS jack connector, Analog audio output (de-embed from HDMI input)"
-        },
-        {
-          "count": 1,
-          "connector": "3.5 mm TRS",
-          "direction": "output",
-          "category": "audio",
-          "detail": "1x 3.5 mm TRS jack connector, Analog audio output Unbalanced stereo audio"
-        },
-        {
-          "count": 1,
-          "connector": "Analog audio",
-          "direction": "output",
-          "category": "audio",
-          "detail": "1x 3-pin Phoenix Connector | 2 Way | Broadcast | Routed | API Programmable"
-        },
-        {
-          "count": 1,
-          "connector": "RJ45 / Ethernet",
-          "direction": "output",
-          "category": "network",
-          "detail": "1x 1GbE LAN 8-pin RJ45"
-        },
-        {
-          "count": 1,
-          "connector": "IR",
-          "direction": "output",
           "category": "control",
-          "detail": "1x IR TX 3.5mm TS Mono Jack | API Programmable"
-        },
-        {
-          "count": 1,
-          "connector": "IR",
-          "direction": "output",
-          "category": "control",
-          "detail": "1x IR RX 3.5mm TRS Stereo Jack | API Programmable"
-        },
-        {
-          "count": 1,
-          "connector": "IR",
-          "direction": "output",
-          "category": "control",
-          "detail": "1x IR Transmitter(For TX) or Receiver(For RX)"
+          "detail": "IR RX"
         }
       ],
       "video": [
@@ -15890,20 +15912,27 @@
         "API",
         "EDID"
       ],
-      "power": [],
+      "power": [
+        "12V 2A DC PSU",
+        "802.3at PoE+",
+        "Max 24W, average 10W"
+      ],
       "physical": [],
       "dependencies": [
         "Requires a 10GbE SDVoE-capable managed AV network - will not run on 1GbE",
         "Requires a NetworkHD controller (NHD-CTL-PRO-V2)",
         "Never mix 600 series 10G with 1G NetworkHD in one transport design",
-        "Combo encoder/decoder unit - configure each channel as TX or RX"
+        "Quote separate NHD-600-E-TX or NHD-600-E-RX models; NHD-600-E-TXRX is not a combined unit"
       ],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Family reference: official page lists separate NHD-600-E-TX encoder and NHD-600-E-RX decoder. Quote the TX or RX SKU, not NHD-600-E-TXRX as one combined unit.",
+        "4K60 4:4:4 8bit uses light compression.",
+        "10GbE SDVoE required."
       ],
-      "warnings": [],
+      "warnings": [
+        "Official page SKU is NHD-600-E-TX/RX and In the Box lists one NHD-600-E-TX or one NHD-600-E-RX. NHD-600-E-TXRX is a family reference only."
+      ],
       "evidence": [
         {
           "sourceType": "official-product-page-canonical-capture",
@@ -15927,7 +15956,12 @@
         "max-resolution",
         "routed-io"
       ],
-      "features": {}
+      "features": {},
+      "specs": {
+        "poe": true,
+        "externalPsu": true,
+        "powerSupply": "12V 2A DC PSU; 802.3at PoE+"
+      }
     },
     {
       "sku": "NHD-600-TRX",
@@ -16273,8 +16307,15 @@
         "USB 2.0",
         "NetworkHD AV over IP"
       ],
-      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4 (SDVoE decoder)",
+      "maxResolution": "4096x2160p @60Hz 8bit 4:4:4 or RGB (with light compression)",
       "ports": [
+        {
+          "count": 1,
+          "connector": "HDMI",
+          "direction": "input",
+          "category": "video",
+          "detail": "1x HDMI 2.0 switchable input"
+        },
         {
           "count": 1,
           "connector": "HDMI",
@@ -16287,21 +16328,21 @@
           "connector": "RJ45",
           "direction": "bidirectional",
           "category": "network",
-          "detail": "1x 10GbE + 1x 1GbE management"
+          "detail": "1x 10GbE AV + 1x 1GbE auxiliary LAN"
         },
         {
           "count": 1,
-          "connector": "5-pin balanced",
+          "connector": "5-pin Phoenix",
           "direction": "bidirectional",
           "category": "audio",
-          "detail": "Audio analogue (spreadsheet)"
+          "detail": "Balanced analog audio, dual-purpose input or output"
         },
         {
           "count": 1,
           "connector": "3-pin Phoenix",
           "direction": "bidirectional",
           "category": "control",
-          "detail": "RS-232"
+          "detail": "RS-232, 2-way, broadcast, routed, API programmable"
         },
         {
           "count": 1,
@@ -16322,14 +16363,14 @@
           "connector": "USB 2.0 Type A",
           "direction": "input",
           "category": "usb",
-          "detail": "USB host ports"
+          "detail": "USB 2.0 device ports, 480Mbps"
         },
         {
           "count": 1,
           "connector": "USB 2.0 Type B",
           "direction": "output",
           "category": "usb",
-          "detail": "USB device port"
+          "detail": "USB 2.0 host port, 480Mbps"
         }
       ],
       "video": [
@@ -16354,8 +16395,9 @@
         "IR"
       ],
       "power": [
-        "PoE",
-        "12V DC PSU"
+        "12V 2A DC PSU",
+        "802.3at PoE+",
+        "Max 24W, average 10W"
       ],
       "physical": [],
       "dependencies": [
@@ -16364,11 +16406,13 @@
       ],
       "compatibleFamilies": [],
       "checks": [
-        "Confirm all I/O counts, signal directions, performance limits, included accessories and mandatory dependencies before quotation.",
-        "Confirm lifecycle, firmware, regional variant, power supply, mounting and cable requirements before customer issue."
+        "Decoder (RX). Official family page lists 1x HDMI 2.0 output and 1x HDMI 2.0 switchable input.",
+        "3x USB 2.0 Type A and 1x USB 2.0 Type B host, 480Mbps; either TX or RX can act as USB host.",
+        "10GbE SDVoE required; auxiliary 1GbE LAN for control or Dante isolation.",
+        "4K60 4:4:4 8bit uses light compression."
       ],
       "warnings": [
-        "Regional NHD-610 page unavailable at batch review (2026-08); port structure mirrored from the verified NHD-610-TX-V2 platform capture and the 2026 SKU spreadsheet - confirm current datasheet before quotation."
+        "4K60 4:4:4 8bit is documented with light compression - not fully uncompressed."
       ],
       "evidence": [
         {
@@ -16390,7 +16434,7 @@
       "specs": {
         "poe": true,
         "externalPsu": true,
-        "powerSupply": "PoE; 12V DC"
+        "powerSupply": "12V 2A DC PSU; 802.3at PoE+"
       },
       "verifiedBy": "Steve Goodwin",
       "verifiedAt": "2026-08-16T10:23:16.357Z",
@@ -16671,14 +16715,14 @@
         },
         {
           "count": 3,
-          "connector": "USB 1.1 Type A",
+          "connector": "USB 2.0 Type A",
           "direction": "input",
           "category": "usb",
-          "detail": "USB HID for keyboard/mouse extension"
+          "detail": "USB 2.0 device ports, 480Mbps"
         },
         {
           "count": 1,
-          "connector": "USB 1.1 Type B",
+          "connector": "USB 2.0 Type B",
           "direction": "output",
           "category": "usb",
           "detail": "USB host"
@@ -16691,7 +16735,7 @@
       ],
       "checks": [
         "SDVoE encoder with a built-in 2ch Dante/AES67 output.",
-        "3x USB 1.1 HID + 1x host for KM extension.",
+        "3x USB 2.0 Type A + 1x Type B host, 480Mbps.",
         "10GbE SDVoE required.",
         "4K60 4:4:4 8bit uses light compression."
       ],
@@ -17444,7 +17488,7 @@
         "HDBaseT",
         "Extension"
       ],
-      "maxResolution": "3840x2160p @60Hz 4:2:0",
+      "maxResolution": "5120x1440 @60Hz 4:2:0",
       "ports": [
         {
           "count": 1,

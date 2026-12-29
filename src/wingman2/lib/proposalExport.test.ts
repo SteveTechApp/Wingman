@@ -421,8 +421,8 @@ describe("power strategy section", () => {
 
   it("renders per-SKU wattage and total from governed profiles", () => {
     const products: StoredProductSelection[] = [
-      { sku: "AMP-2120-DNT", title: "AMP-2120-DNT amplifier", quantity: 1 },
-      { sku: "AMP-2120-DNT", title: "AMP-2120-DNT amplifier", quantity: 2 },
+      { sku: "AMP-260-DNT", title: "AMP-260-DNT amplifier", quantity: 1 },
+      { sku: "AMP-260-DNT", title: "AMP-260-DNT amplifier", quantity: 2 },
     ];
     const proposal: StoredProjectProposal = {
       title: "Multi-unit power",
@@ -435,7 +435,7 @@ describe("power strategy section", () => {
     const html = buildProposalHtml(proposal, [], products);
     expect(html).toContain("Per-unit max");
     expect(html).toContain("Total max");
-    // AMP-2120-DNT has "Max 120W" via 24V DC 5A (120W)
+    // AMP-260-DNT has "Max 120W" with the 24V DC 5A power adapter
     expect(html).toContain("120W");
     // 3 units × 120W = 360W total
     expect(html).toContain("360W");
