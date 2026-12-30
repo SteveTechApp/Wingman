@@ -68,23 +68,23 @@ CREATE POLICY service_role_all ON competitor_match_decisions FOR ALL TO service_
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 
 -- 6. Scheduled cleanup jobs
-SELECT cron.unschedule('cleanup-expired-sessions');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-expired-sessions' AND username = current_user;
 SELECT cron.schedule('cleanup-expired-sessions', '0 * * * *',
     $$DELETE FROM wingman_sessions WHERE expires_at < NOW()$$);
 
-SELECT cron.unschedule('cleanup-old-audit-events');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-old-audit-events' AND username = current_user;
 SELECT cron.schedule('cleanup-old-audit-events', '0 3 * * *',
     $$DELETE FROM wingman_audit_events WHERE id NOT IN (
         SELECT id FROM wingman_audit_events ORDER BY created_at DESC LIMIT 800
     )$$);
 
-SELECT cron.unschedule('cleanup-old-telemetry-events');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-old-telemetry-events' AND username = current_user;
 SELECT cron.schedule('cleanup-old-telemetry-events', '5 3 * * *',
     $$DELETE FROM wingman_telemetry_events WHERE id NOT IN (
         SELECT id FROM wingman_telemetry_events ORDER BY timestamp DESC LIMIT 400
     )$$);
 
-SELECT cron.unschedule('cleanup-old-lookup-events');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-old-lookup-events' AND username = current_user;
 SELECT cron.schedule('cleanup-old-lookup-events', '0 4 * * *',
     $$DELETE FROM competitor_lookup_runtime_events
       WHERE event_ts < NOW() - INTERVAL '30 days'$$);

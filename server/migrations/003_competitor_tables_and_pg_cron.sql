@@ -108,7 +108,7 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;
 -- ============================================================================
 
 -- 6a. Clean up expired sessions every hour
-SELECT cron.unschedule('cleanup-expired-sessions');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-expired-sessions' AND username = current_user;
 SELECT cron.schedule(
     'cleanup-expired-sessions',
     '0 * * * *',
@@ -116,7 +116,7 @@ SELECT cron.schedule(
 );
 
 -- 6b. Prune old audit events (keep last 800) once per day at 03:00 UTC
-SELECT cron.unschedule('cleanup-old-audit-events');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-old-audit-events' AND username = current_user;
 SELECT cron.schedule(
     'cleanup-old-audit-events',
     '0 3 * * *',
@@ -129,7 +129,7 @@ SELECT cron.schedule(
 );
 
 -- 6c. Prune old telemetry events (keep last 400) daily at 03:05 UTC
-SELECT cron.unschedule('cleanup-old-telemetry-events');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-old-telemetry-events' AND username = current_user;
 SELECT cron.schedule(
     'cleanup-old-telemetry-events',
     '5 3 * * *',
@@ -142,7 +142,7 @@ SELECT cron.schedule(
 );
 
 -- 6d. Prune old competitor lookup runtime events (older than 30 days) daily at 04:00 UTC
-SELECT cron.unschedule('cleanup-old-lookup-events');
+SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'cleanup-old-lookup-events' AND username = current_user;
 SELECT cron.schedule(
     'cleanup-old-lookup-events',
     '0 4 * * *',

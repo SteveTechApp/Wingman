@@ -402,7 +402,9 @@ describe("staging-security-smoke", () => {
   it("workflow preserves failure signal and uploads retained evidence", () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
     const source = readFileSync(join(root, ".github/workflows/staging-security-smoke.yml"), "utf8");
-    for (const secret of ["STAGING_BASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY"]) {
+    expect(source).toContain("    environment: staging");
+    expect(source).not.toMatch(/secrets\.SUPABASE_/);
+    for (const secret of ["STAGING_BASE_URL", "STAGING_SUPABASE_URL", "STAGING_SUPABASE_SECRET_KEY"]) {
       expect(source).toContain(`secrets.${secret}`);
     }
     expect(source).toContain("set -o pipefail");

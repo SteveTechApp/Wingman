@@ -197,8 +197,10 @@ Before relying on the shared limiter, apply migration 016:
    cannot merge without a manifest entry.
 3. Run `npm run check:staging-security`, or trigger the `Staging security smoke` workflow
    (`.github/workflows/staging-security-smoke.yml`, manual or nightly) against the
-   Supabase-backed staging service. The workflow uses repository secrets `STAGING_BASE_URL`,
-   `SUPABASE_URL` and either `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`. The check
+   Supabase-backed staging service. Set `STAGING_BASE_URL`, `STAGING_SUPABASE_URL` and
+   `STAGING_SUPABASE_SECRET_KEY` in the GitHub `staging` environment. The workflow maps
+   the last two to the CLI's `SUPABASE_URL` and `SUPABASE_SECRET_KEY` so a missing
+   staging credential cannot fall back to the shared Supabase secrets. The check
    must pass the CSRF and shared rate-limit probes, including rejection of a cross-origin
    login and a cross-site state-changing request. The workflow saves `evidence.json` and
    `smoke.log` under `docs/release-evidence/staging-security-smoke/latest/` and uploads them

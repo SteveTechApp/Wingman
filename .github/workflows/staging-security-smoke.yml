@@ -4,10 +4,10 @@ name: Staging security smoke
 # storage) and saves the result as release evidence. Trigger it before a
 # release or run it from Actions after a staging deployment.
 #
-# Repository secrets required:
+# GitHub staging environment secrets required:
 #   STAGING_BASE_URL             staging API or frontend URL
-#   SUPABASE_URL                 staging Supabase project URL
-#   SUPABASE_SERVICE_ROLE_KEY    service-role key (or SUPABASE_SECRET_KEY)
+#   STAGING_SUPABASE_URL         staging Supabase project URL
+#   STAGING_SUPABASE_SECRET_KEY  staging-only backend secret
 #
 # The workflow never prints secret values. Evidence is written to
 # docs/release-evidence/staging-security-smoke/latest/ and uploaded as the
@@ -26,6 +26,7 @@ permissions:
 jobs:
   staging-security-smoke:
     name: Staging security smoke and release evidence
+    environment: staging
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,9 +41,8 @@ jobs:
       - name: Run staging security smoke and save release evidence
         env:
           STAGING_BASE_URL: ${{ secrets.STAGING_BASE_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
         run: |
           set -o pipefail
           mkdir -p docs/release-evidence/staging-security-smoke/latest
