@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { runToolBare } from "./test-spawn-guard.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -514,8 +514,12 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         'export const ref = "OLD-1";\n',
       );
 
-      const scriptPath = path.resolve(process.cwd(), "tools", "reconcile-wyrestorm-lifecycle.mjs");
-      const result = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
+      function runLifecycle(args, options) {
+  return runToolBare(process.execPath, args, "lifecycle", options);
+}
+
+const scriptPath = path.resolve(process.cwd(), "tools", "reconcile-wyrestorm-lifecycle.mjs");
+      const result = runLifecycle([scriptPath], { cwd: root, encoding: "utf8" });
 
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("FAIL: 5 retired or do-not-spec SKU reference(s)");
@@ -541,7 +545,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(result.stdout).toContain("surface(s) with no findings hidden; pass --all-surfaces");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
 
-      const jsonBlocking = spawnSync(process.execPath, [scriptPath, "--json", "--surface=compareScoring"], {
+      const jsonBlocking = runLifecycle([scriptPath, "--json", "--surface=compareScoring"], {
         cwd: root,
         encoding: "utf8",
       });
@@ -583,7 +587,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         "export const ref = \"NEW-1\";\n",
       );
 
-      const unlistedOnly = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
+      const unlistedOnly = runLifecycle([scriptPath], { cwd: root, encoding: "utf8" });
       expect(unlistedOnly.status).toBe(0);
       expect(unlistedOnly.stdout).toContain("Advisory: 1 unlisted, review or cable SKU reference(s)");
       expect(unlistedOnly.stderr).toBe("");
@@ -594,22 +598,22 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(report).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
 
-      const strictAdvisory = spawnSync(process.execPath, [scriptPath, "--strict"], { cwd: root, encoding: "utf8" });
+      const strictAdvisory = runLifecycle([scriptPath, "--strict"], { cwd: root, encoding: "utf8" });
       expect(strictAdvisory.status).toBe(1);
       expect(strictAdvisory.stderr).toContain("FAIL (--strict): 1 unlisted, review or cable SKU reference(s)");
 
-      const current = spawnSync(process.execPath, [scriptPath, "--check"], { cwd: root, encoding: "utf8" });
+      const current = runLifecycle([scriptPath, "--check"], { cwd: root, encoding: "utf8" });
       expect(current.status).toBe(0);
       expect(current.stdout).toContain("docs/wyrestorm-lifecycle-reconciliation.md is current.");
 
       const reportPath = path.join(root, "docs", "wyrestorm-lifecycle-reconciliation.md");
       fs.writeFileSync(reportPath, "# stale report\n", "utf8");
-      const stale = spawnSync(process.execPath, [scriptPath, "--check"], { cwd: root, encoding: "utf8" });
+      const stale = runLifecycle([scriptPath, "--check"], { cwd: root, encoding: "utf8" });
       expect(stale.status).toBe(1);
       expect(stale.stderr).toContain("docs/wyrestorm-lifecycle-reconciliation.md is stale");
       expect(fs.readFileSync(reportPath, "utf8")).toBe("# stale report\n");
 
-      const allSurfaces = spawnSync(process.execPath, [scriptPath, "--all-surfaces"], {
+      const allSurfaces = runLifecycle([scriptPath, "--all-surfaces"], {
         cwd: root,
         encoding: "utf8",
       });
@@ -622,18 +626,18 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(allReport).toContain("## CALL CARD COPY — active call-card copy mentioning a retired SKU (0)");
       expect(allReport).not.toContain("Surfaces with no findings hidden:");
 
-      const defaultAgain = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
+      const defaultAgain = runLifecycle([scriptPath], { cwd: root, encoding: "utf8" });
       expect(defaultAgain.status).toBe(0);
       const defaultReport = fs.readFileSync(reportPath, "utf8");
       expect(defaultReport).not.toContain("## CALL CARD COPY —");
       expect(defaultReport).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
-      const currentAgain = spawnSync(process.execPath, [scriptPath, "--check"], {
+      const currentAgain = runLifecycle([scriptPath, "--check"], {
         cwd: root,
         encoding: "utf8",
       });
       expect(currentAgain.status).toBe(0);
 
-      const filtered = spawnSync(process.execPath, [scriptPath, "--surface", "callCards", "--status", "unlisted"], {
+      const filtered = runLifecycle([scriptPath, "--surface", "callCards", "--status", "unlisted"], {
         cwd: root,
         encoding: "utf8",
       });
@@ -644,8 +648,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(filteredReport).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
       expect(filteredReport).not.toContain("## ADD —");
 
-      const filteredJson = spawnSync(
-        process.execPath,
+      const filteredJson = runLifecycle(
         [scriptPath, "--json", "--surface=callCards", "--status=unlisted"],
         { cwd: root, encoding: "utf8" },
       );
@@ -657,7 +660,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         { sku: "UNLISTED-1", where: "call-card record", status: "unlisted" },
       ]);
 
-      const badArgs = spawnSync(process.execPath, [scriptPath, "--surface=nope", "--status=active"], {
+      const badArgs = runLifecycle([scriptPath, "--surface=nope", "--status=active"], {
         cwd: root,
         encoding: "utf8",
       });
@@ -665,9 +668,9 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(badArgs.stderr).toContain("Unknown surface: nope");
       expect(badArgs.stderr).toContain("Unknown status: active");
 
-      const restored = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
+      const restored = runLifecycle([scriptPath], { cwd: root, encoding: "utf8" });
       expect(restored.status).toBe(0);
-      expect(spawnSync(process.execPath, [scriptPath, "--check"], { cwd: root, encoding: "utf8" }).status).toBe(0);
+      expect(runLifecycle([scriptPath, "--check"], { cwd: root, encoding: "utf8" }).status).toBe(0);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

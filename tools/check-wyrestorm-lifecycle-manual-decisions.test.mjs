@@ -1,9 +1,13 @@
-import { spawnSync } from "node:child_process";
+import { runToolBare } from "./test-spawn-guard.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+
+function runLifecycle(args, options) {
+  return runToolBare(process.execPath, args, "lifecycle", options);
+}
 
 const scriptPath = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -11,7 +15,7 @@ const scriptPath = path.join(
 );
 
 function runScript(root, args = []) {
-  return spawnSync(process.execPath, [scriptPath, ...args], {
+  return runLifecycle([scriptPath, ...args], {
     cwd: root,
     encoding: "utf8",
   });
