@@ -3,10 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-// CI repeats the behavioral suite to characterize flakes. Static checks
-// (lint, typecheck and wiring guards) run once in their own CI jobs; the local
-// pre-commit hook still runs `precommit:check` unchanged.
-export const LANE_SCRIPTS = Object.freeze({ crash: "test:crash-atomicity", precommit: "test" });
+// CI repeats the local pre-commit command to characterize flakes, so the lane
+// exercises exactly the checks a commit runs. `crash` stays a focused suite.
+export const LANE_SCRIPTS = Object.freeze({
+  crash: "test:crash-atomicity",
+  precommit: "precommit:check",
+});
 
 export function classifyRuns(first, second) {
   if (!Number.isInteger(first) || !Number.isInteger(second)) return "incomplete";

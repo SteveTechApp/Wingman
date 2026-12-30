@@ -207,13 +207,15 @@ jobs:
       - name: Run verify stage
         run: npm run verify:${{ matrix.stage }}
 
-      # The behavioral suites run twice above; these wiring guards run once so
-      # removing the old pre-commit characterization lane does not drop them.
+      # The pre-commit lane runs the full local precommit:check twice above;
+      # these wiring guards run once so removing that characterization lane does
+      # not drop them.
       - name: Run verify wiring guards once
         if: matrix.stage == 'contract'
         run: |
           npm run check:ci-verify-stage
           npm run check:strict-verify-chains
+          npm run check:precommit-hook
           npm run check:verify-script-coverage
 
       - name: Upload proposal output parity evidence

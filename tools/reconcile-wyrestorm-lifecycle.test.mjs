@@ -3,7 +3,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { classifyVersionFamilyPromotions, collectStoryDrift, collectSurfaceDrift } from "./reconcile-wyrestorm-lifecycle.mjs";
+import {
+  classifyVersionFamilyPromotions,
+  collectStoryDrift,
+  collectSurfaceDrift,
+  parseReconcileArgs,
+} from "./reconcile-wyrestorm-lifecycle.mjs";
 import { RETIRED_LIFECYCLE_STATUSES } from "./lib/sku-lifecycle.mjs";
 
 // Minimal lifecycle rows in the CSV shape the reconcile tool consumes.
@@ -226,6 +231,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         storyCopy: [],
         positioningCopy: [],
         callCardCopy: [],
+        productMediaCopy: [],
       });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
@@ -258,6 +264,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       storyCopy: [],
       positioningCopy: [],
       callCardCopy: [],
+      productMediaCopy: [],
     });
     expect(shipped.callCards).toEqual([]);
     expect(shipped.scenarios).toEqual([]);
@@ -265,6 +272,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
     expect(shipped.storyCopy).toEqual([]);
     expect(shipped.positioningCopy).toEqual([]);
     expect(shipped.callCardCopy).toEqual([]);
+    expect(shipped.productMediaCopy).toEqual([]);
     expect(shipped.positioning).toEqual([
       { sku: "NHD-500 Series", where: "card", status: "unlisted" },
     ]);
@@ -447,6 +455,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
     }
   });
 
+  // Exercise 14 sequential CLI invocations, including cold Node startup under CI load.
   it("reports unlisted SKUs without failing but exits non-zero for retired or do-not-spec drift", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-drift-exit-"));
     try {
@@ -461,7 +470,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       fs.mkdirSync(path.join(root, "tools"), { recursive: true });
       fs.writeFileSync(
         path.join(root, "data-sources", "wyrestorm", "lifecycle.csv"),
-        "sku,lifecycle_status,business_status,successor,reason,evidence_source,last_reviewed,reviewer\nDNP-1,do-not-spec,product,,,,,\nOLD-1,discontinued,product,,,,,\nNEW-1,active,product,,,,,\n",
+        "sku,lifecycle_status,business_status,successor,reason,evidence_source,last_reviewed,reviewer\nDNP-1,do-not-spec,product,,,,,\nOLD-1,discontinued,product,,,,,\nOLD-1-V2,active,product,,,,,\nNEW-1,active,product,,,,,\n",
       );
       fs.writeFileSync(path.join(root, "public", "product-intelligence-summary.json"), '{"products":[]}');
       fs.writeFileSync(
@@ -522,12 +531,31 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(report).toContain("## SOLUTION NAMES — solution product names referencing a non-active SKU (1)");
       expect(report).toContain("## SCENARIOS — real AV scenario references to a non-active SKU (1)");
       expect(report).toContain("## COMPARE SCORING — compare scoring SKU references to a non-active SKU (1)");
+      expect(report).toContain("## SUPERSEDED — version families with a discontinued SKU and an active successor (1)");
+      expect(report).toContain("- OLD-1 → **OLD-1-V2**");
+      expect(report).toContain("- OLD-1 — compare scoring reference — `discontinued` → use `OLD-1-V2`");
       expect(report).not.toContain("## REFUSED — version-family promotions whose successor is not active");
       expect(report).not.toContain("## CALL CARD COPY — active call-card copy mentioning a retired SKU");
       expect(report).toContain("Surfaces with no findings hidden:");
       expect(result.stdout).not.toContain("REFUSED (successor not active):");
       expect(result.stdout).toContain("surface(s) with no findings hidden; pass --all-surfaces");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
+
+      const jsonBlocking = spawnSync(process.execPath, [scriptPath, "--json", "--surface=compareScoring"], {
+        cwd: root,
+        encoding: "utf8",
+      });
+      expect(jsonBlocking.status).toBe(1);
+      const blockingPayload = JSON.parse(jsonBlocking.stdout);
+      expect(blockingPayload.summary.blockingFindings).toBe(5);
+      expect(blockingPayload.filters).toEqual({ surfaces: ["compareScoring"], statuses: [] });
+      expect(blockingPayload.sections).toHaveLength(1);
+      expect(blockingPayload.sections[0].items[0]).toMatchObject({
+        sku: "OLD-1",
+        status: "discontinued",
+        successor: "OLD-1-V2",
+      });
+      expect(fs.readFileSync(path.join(root, "docs", "wyrestorm-lifecycle-reconciliation.md"), "utf8")).toBe(report);
       expect(report).toContain("- DNP-1 — scenario reference — `do-not-spec`");
       expect(report).toContain("- OLD-1 — compare scoring reference — `discontinued`");
       expect(report).toContain("- DNP-1 — commercial override — `do-not-spec`");
@@ -566,6 +594,10 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(report).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
 
+      const strictAdvisory = spawnSync(process.execPath, [scriptPath, "--strict"], { cwd: root, encoding: "utf8" });
+      expect(strictAdvisory.status).toBe(1);
+      expect(strictAdvisory.stderr).toContain("FAIL (--strict): 1 unlisted, review or cable SKU reference(s)");
+
       const current = spawnSync(process.execPath, [scriptPath, "--check"], { cwd: root, encoding: "utf8" });
       expect(current.status).toBe(0);
       expect(current.stdout).toContain("docs/wyrestorm-lifecycle-reconciliation.md is current.");
@@ -600,9 +632,157 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         encoding: "utf8",
       });
       expect(currentAgain.status).toBe(0);
+
+      const filtered = spawnSync(process.execPath, [scriptPath, "--surface", "callCards", "--status", "unlisted"], {
+        cwd: root,
+        encoding: "utf8",
+      });
+      expect(filtered.status).toBe(0);
+      const filteredReport = fs.readFileSync(reportPath, "utf8");
+      expect(filteredReport).toContain("- Filtered to surfaces: callCards");
+      expect(filteredReport).toContain("- Filtered to statuses: unlisted");
+      expect(filteredReport).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
+      expect(filteredReport).not.toContain("## ADD —");
+
+      const filteredJson = spawnSync(
+        process.execPath,
+        [scriptPath, "--json", "--surface=callCards", "--status=unlisted"],
+        { cwd: root, encoding: "utf8" },
+      );
+      expect(filteredJson.status).toBe(0);
+      const filteredPayload = JSON.parse(filteredJson.stdout);
+      expect(filteredPayload.sections).toHaveLength(1);
+      expect(filteredPayload.sections[0]).toMatchObject({ key: "callCards", count: 1 });
+      expect(filteredPayload.sections[0].items).toEqual([
+        { sku: "UNLISTED-1", where: "call-card record", status: "unlisted" },
+      ]);
+
+      const badArgs = spawnSync(process.execPath, [scriptPath, "--surface=nope", "--status=active"], {
+        cwd: root,
+        encoding: "utf8",
+      });
+      expect(badArgs.status).toBe(1);
+      expect(badArgs.stderr).toContain("Unknown surface: nope");
+      expect(badArgs.stderr).toContain("Unknown status: active");
+
+      const restored = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
+      expect(restored.status).toBe(0);
+      expect(spawnSync(process.execPath, [scriptPath, "--check"], { cwd: root, encoding: "utf8" }).status).toBe(0);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
+  }, 60_000);
+
+  it("scans product-media names and alt text, loose SKU spellings and retired product names", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-copy-names-"));
+    try {
+      fs.mkdirSync(path.join(root, "public"), { recursive: true });
+      fs.mkdirSync(path.join(root, "data-sources", "wyrestorm"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "data", "productStories"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "data"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "lib"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "pages"), { recursive: true });
+      fs.mkdirSync(path.join(root, "tools"), { recursive: true });
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "productCallCommercialOverrides.ts"),
+        "const PRODUCT_CALL_COMMERCIAL_OVERRIDES = {\n};\n",
+      );
+      fs.writeFileSync(path.join(root, "src", "wingman2", "pages", "ProductCallCardsPage.tsx"), "const CURATED = {\n};\n");
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "wyrestormSolutionProductNames.ts"),
+        "const PRODUCT_NAMES = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "tools", "repair-product-call-card-practical-copy.mjs"),
+        "const TOP_SKU_TALK_TRACK_OVERRIDES = {\n};\n",
+      );
+      fs.writeFileSync(path.join(root, "src", "wingman2", "data", "productStoriesRoster2026.ts"), "export const R = [];\n");
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "data", "productStories.ts"),
+        [
+          "export const PRODUCT_STORIES = [",
+          "  {",
+          '    sku: "ACTIVE-1",',
+          '    plainEnglishName: "Loose spelling",',
+          '    whatItIs: "Use HALO 80 or the Apollo Series Conference Speakerphone.",',
+          "  },",
+          "  {",
+          '    sku: "FOCUS-200-PRO",',
+          '    plainEnglishName: "Active sibling",',
+          '    whatItIs: "FOCUS 200 PRO is the current webcam.",',
+          "  },",
+          "];",
+        ].join("\n"),
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "data", "productPositioningCards.ts"),
+        "const cards = [\n  {\n    sku: \"ACTIVE-1\",\n    productName: \"Active\",\n  },\n];\n",
+      );
+      fs.writeFileSync(path.join(root, "public", "product-call-card-products.json"), '{"products":[]}');
+      fs.writeFileSync(
+        path.join(root, "public", "product-media-index.json"),
+        JSON.stringify({
+          products: [
+            {
+              sku: "MEDIA-ACTIVE",
+              productName: "Apollo Series Conference Speakerphone",
+              front: { alt: "HALO 80 controller in a rack" },
+              gallery: [{ alt: "MEDIA-ACTIVE front view" }],
+            },
+          ],
+        }),
+      );
+      fs.writeFileSync(
+        path.join(root, "data-sources", "wyrestorm", "products.csv"),
+        "sku,product_name\nOLD-1,Apollo Series Conference Speakerphone - WyreStorm\n",
+      );
+      const rows = new Map([
+        ["ACTIVE-1", { lifecycle_status: "active" }],
+        ["MEDIA-ACTIVE", { lifecycle_status: "active" }],
+        ["FOCUS-200", { lifecycle_status: "discontinued" }],
+        ["FOCUS-200-PRO", { lifecycle_status: "active" }],
+        ["HALO-80", { lifecycle_status: "discontinued" }],
+        ["OLD-1", { lifecycle_status: "discontinued" }],
+      ]);
+
+      const drift = collectSurfaceDrift(root, rows);
+      expect(drift.storyCopy).toEqual([
+        { sku: "HALO-80", where: "story copy (ACTIVE-1.whatItIs)", status: "discontinued" },
+        { sku: "OLD-1", where: "story copy (ACTIVE-1.whatItIs)", status: "discontinued" },
+      ]);
+      expect(drift.productMediaCopy).toEqual([
+        { sku: "HALO-80", where: "product media copy (MEDIA-ACTIVE.front.alt)", status: "discontinued" },
+        { sku: "OLD-1", where: "product media copy (MEDIA-ACTIVE.productName)", status: "discontinued" },
+      ]);
+      expect(collectStoryDrift()).toEqual([]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("parseReconcileArgs", () => {
+  it("parses repeatable surface and status filters plus output modes", () => {
+    expect(parseReconcileArgs(["--check", "--json", "--strict", "--surface=callCards,storyCopy", "--surface", "productMediaCopy", "--status=unlisted"]))
+      .toEqual({
+        checkMode: true,
+        showAllSurfaces: false,
+        jsonMode: true,
+        strictMode: true,
+        surfaces: ["callCards", "storyCopy", "productMediaCopy"],
+        statuses: ["unlisted"],
+        errors: [],
+      });
+  });
+
+  it("reports unknown options and missing or unknown values", () => {
+    const options = parseReconcileArgs(["--wat", "--surface", "--json", "--status=nope", "--surface="]);
+    expect(options.errors).toEqual([
+      "Unknown argument: --wat",
+      "--surface needs a value",
+      "Unknown status: nope. Expected one of: discontinued, do-not-spec, unlisted, review, cable",
+      "--surface needs a value",
+    ]);
   });
 });
 

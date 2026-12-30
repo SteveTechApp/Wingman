@@ -46,8 +46,8 @@ describe("characterize-test-lane", () => {
     expect(classifyRuns(null, 0)).toBe("incomplete");
   });
 
-  it("runs only the behavioral test script for the precommit lane", () => {
-    expect(LANE_SCRIPTS.precommit).toBe("test");
+  it("runs the same precommit:check command as the local hook for the precommit lane", () => {
+    expect(LANE_SCRIPTS.precommit).toBe("precommit:check");
     expect(LANE_SCRIPTS.crash).toBe("test:crash-atomicity");
   });
 
@@ -62,7 +62,7 @@ describe("characterize-test-lane", () => {
 
     expect(code).toBe(1);
     expect(calls).toHaveLength(1);
-    expect(calls[0].args).toEqual(["run", "test"]);
+    expect(calls[0].args).toEqual(["run", "precommit:check"]);
     expect(fs.readFileSync(path.join(laneDir(baseDir), "pass-1.log"), "utf8")).toBe("one test failed\n");
     expect(JSON.parse(fs.readFileSync(path.join(laneDir(baseDir), "result-pass-1.json"), "utf8"))).toEqual({
       lane: "precommit",

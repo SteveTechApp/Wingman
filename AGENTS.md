@@ -804,7 +804,8 @@ states is one they trust by mistake.
   replace, including named strict pins for `check:governance-data` and the
   fixture/template SKU-lifecycle gates read from the shared
   `tools/verify-required-gates.json` lanes the normal-stage guard also reads,
-  and the coverage guard asks the next question — whether anything runs
+  through a loader that rejects unknown stages, lanes, keys, empty scripts and
+  duplicate pins, and the coverage guard asks the next question — whether anything runs
   the scripts that exist at all — then asks it one level down, because a script
   can be wired to a stage and still call a file nothing else names. A tool under
   `tools/` that no script, workflow or import reaches is declared in
@@ -817,9 +818,15 @@ states is one they trust by mistake.
   spec naming a tool is the guard's subject rather than its caller, so a helper its
   own spec imports is declared as one.
 - The pre-commit hook runs the dead-CSS autofix and gate, then the fast lane and
-  architecture boundaries. It clears hook-local Git environment variables for
-  that verification subprocess so test-created repositories stay isolated; the
-  full chain adds the two debt ratchets, size
+  architecture boundaries in parallel through `precommit:check` (typecheck and
+  lint cached under `node_modules/`, tools/server suites under Vitest's `node`
+  environment, and only the three client-store server e2e suites under `jsdom`),
+  so the hook stays inside its time budget without dropping a check.
+  `check:precommit-hook` guards every required hook step and keeps CI's
+  `Pre-commit lane ×2` on the same `precommit:check` command, so neither side can
+  silently drop back to a narrower check. The hook clears hook-local Git
+  environment variables for that verification subprocess so test-created
+  repositories stay isolated; the full chain adds the two debt ratchets, size
   budgets and style drift. A ratchet with no baseline is a gate that fails on
   the repo it ships with.
 - The hook asks the tracked-asset duplicate question before any of that, at the

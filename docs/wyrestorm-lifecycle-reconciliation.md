@@ -4,7 +4,7 @@
 
 - Governed lifecycle source: active 176, discontinued 86, do-not-spec 45, cable 33, review 6
 - Indexed products: 346 · Governed stories: 154
-- Surfaces with no findings hidden: 16. Run with `--all-surfaces` to include every surface.
+- Surfaces with no findings hidden: 17. Run with `--all-surfaces` to include every surface.
 
 ## BLOCKED — retained for history, excluded from recommendations (131)
 
@@ -65,7 +65,7 @@
 - [ ] IDB-400-NA (do-not-spec)
 - [ ] IDB-SPINE (do-not-spec)
 - [ ] MV-0401-PRO (do-not-spec)
-- [ ] MX-0402-MST (discontinued)
+- [ ] MX-0402-MST (discontinued) → use **MX-0402-MST-V2**
 - [ ] MX-0404-HDBT-H2A-KIT (discontinued)
 - [ ] MX-1010-H2XC (discontinued)
 - [ ] MX-1616-H2XC (discontinued)
@@ -74,7 +74,7 @@
 - [ ] MXV-0606-H2A-70 (do-not-spec)
 - [ ] MXV-0606-H2A-V2 (discontinued)
 - [ ] MXV-0606-H2A-V3 (discontinued)
-- [ ] MXV-0808-H2A-70-V2 (discontinued)
+- [ ] MXV-0808-H2A-70-V2 (discontinued) → use **MXV-0808-H2A-70-V3**
 - [ ] MXV-0808-H2A-V2 (discontinued)
 - [ ] MXV-0808-H2A-V3 (discontinued)
 - [ ] MXV-0808-H2L (discontinued)
@@ -97,13 +97,13 @@
 - [ ] NHD-400-TX-IW (discontinued)
 - [ ] NHD-500 (do-not-spec)
 - [ ] NHD-500-E (do-not-spec)
-- [ ] NHD-500-IW-TX (discontinued)
+- [ ] NHD-500-IW-TX (discontinued) → use **NHD-500-IW-TX-V2**
 - [ ] NHD-500-T (do-not-spec)
 - [ ] NHD-500-TXRX-V2 (do-not-spec)
 - [ ] NHD-600-RX (discontinued)
 - [ ] NHD-600-TX (discontinued)
 - [ ] NHD-610 (discontinued)
-- [ ] NHD-CTL-PRO (discontinued)
+- [ ] NHD-CTL-PRO (discontinued) → use **NHD-CTL-PRO-V2**
 - [ ] NHD-CTL-PRO-T (discontinued)
 - [ ] NHD-TOUCHPLUS (discontinued)
 - [ ] OFFICE-KIT (do-not-spec)
@@ -128,8 +128,8 @@
 - [ ] SYN-KIT-130-US (do-not-spec)
 - [ ] SYN-KIT-510-EU (do-not-spec)
 - [ ] SYN-KIT-510-US (do-not-spec)
-- [ ] SYN-TOUCH10 (discontinued)
-- [ ] SYN-TOUCH10-V2 (discontinued)
+- [ ] SYN-TOUCH10 (discontinued) → use **SYN-TOUCH10-V3**
+- [ ] SYN-TOUCH10-V2 (discontinued) → use **SYN-TOUCH10-V3**
 - [ ] TS-280-US (discontinued)
 - [ ] TX-70-4K (discontinued)
 - [ ] TX-H2X-ADZ (discontinued)

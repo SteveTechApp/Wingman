@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -201,4 +202,15 @@ describe("postgresArrayIncludes", () => {
     expect(postgresArrayIncludes("{authenticated}", "service_role")).toBe(false);
     expect(postgresArrayIncludes(null, "service_role")).toBe(false);
   });
+});
+
+it.each([
+  ["server/migrations/015_per_project_guarded_commit.sql", "wingman_project_put(jsonb, bigint, jsonb)"],
+  ["supabase/migrations/20260903_per_project_guarded_commit.sql", "wingman_project_put(jsonb, bigint, jsonb)"],
+  ["server/migrations/016_rate_limit_buckets.sql", "wingman_consume_rate_limit(text, bigint, bigint)"],
+  ["supabase/migrations/20261228_rate_limit_buckets.sql", "wingman_consume_rate_limit(text, bigint, bigint)"],
+])("restricts the RPC in %s despite Supabase default grants", (file, signature) => {
+  const sql = readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  expect(sql).toContain("revoke execute on function public." + signature + " from public, anon, authenticated;");
+  expect(sql).toContain("grant execute on function public." + signature + " to service_role;");
 });

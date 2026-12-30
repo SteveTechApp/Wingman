@@ -304,6 +304,7 @@ export function collectSurfaceDrift(root = repoRoot, rows = lifecycleStatusRows)
   const storyCopy = uniqueIssues(copyMentions.storyCopy);
   const positioningCopy = uniqueIssues(copyMentions.positioningCopy);
   const callCardCopy = uniqueIssues(copyMentions.callCardCopy);
+  const productMediaCopy = uniqueIssues(copyMentions.productMediaCopy);
 
   return {
     callCards,
@@ -323,6 +324,7 @@ export function collectSurfaceDrift(root = repoRoot, rows = lifecycleStatusRows)
     storyCopy,
     positioningCopy,
     callCardCopy,
+    productMediaCopy,
   };
 }
 
@@ -412,77 +414,243 @@ const blockingSurfaceDriftCount = surfaceIssues.filter((issue) =>
   RETIRED_LIFECYCLE_STATUSES.has(String(issue.status ?? "").toLowerCase()),
 ).length;
 const advisorySurfaceDriftCount = surfaceDriftCount - blockingSurfaceDriftCount;
-const formatIssue = (issue) => `- ${issue.sku} — ${issue.where} — \`${issue.status}\``;
-const showAllSurfaces = process.argv.includes("--all-surfaces");
+export const RECONCILE_SECTION_KEYS = [
+  "blocked",
+  "add",
+  "review",
+  "superseded",
+  "refused",
+  "stories",
+  "callCards",
+  "positioning",
+  "commercialOverrides",
+  "curatedCopy",
+  "solutionNames",
+  "seedCopy",
+  "productMedia",
+  "extenderModes",
+  "guideRecords",
+  "mediaKitOverrides",
+  "catalogOverrides",
+  "usbTierRules",
+  "scenarios",
+  "compareScoring",
+  "storyCopy",
+  "positioningCopy",
+  "callCardCopy",
+  "productMediaCopy",
+];
+export const RECONCILE_STATUSES = [
+  "discontinued",
+  "do-not-spec",
+  "unlisted",
+  "review",
+  "cable",
+];
+
+/** Parse CLI options without touching the tree, so tests can pin their rules. */
+export function parseReconcileArgs(argv) {
+  const options = {
+    checkMode: false,
+    showAllSurfaces: false,
+    jsonMode: false,
+    strictMode: false,
+    surfaces: [],
+    statuses: [],
+    errors: [],
+  };
+  const addValues = (values, target, allowed, label) => {
+    for (const raw of values) {
+      const value = raw.trim();
+      if (!value) {
+        options.errors.push(`${label} needs a value`);
+        continue;
+      }
+      if (!allowed.includes(value)) {
+        options.errors.push(`Unknown ${label}: ${value}. Expected one of: ${allowed.join(", ")}`);
+        continue;
+      }
+      if (!target.includes(value)) target.push(value);
+    }
+  };
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--") continue;
+    if (arg === "--check") options.checkMode = true;
+    else if (arg === "--all-surfaces") options.showAllSurfaces = true;
+    else if (arg === "--json") options.jsonMode = true;
+    else if (arg === "--strict") options.strictMode = true;
+    else if (arg === "--surface" || arg.startsWith("--surface=")) {
+      const value = arg === "--surface" ? argv[++index] : arg.slice("--surface=".length);
+      if (value === undefined || value === "" || (arg === "--surface" && value.startsWith("--"))) {
+        options.errors.push("--surface needs a value");
+        continue;
+      }
+      addValues(value.split(","), options.surfaces, RECONCILE_SECTION_KEYS, "surface");
+    } else if (arg === "--status" || arg.startsWith("--status=")) {
+      const value = arg === "--status" ? argv[++index] : arg.slice("--status=".length);
+      if (value === undefined || value === "" || (arg === "--status" && value.startsWith("--"))) {
+        options.errors.push("--status needs a value");
+        continue;
+      }
+      addValues(value.split(","), options.statuses, RECONCILE_STATUSES, "status");
+    } else {
+      options.errors.push(`Unknown argument: ${arg}`);
+    }
+  }
+  return options;
+}
+
+// Active-successor hints for retired SKUs: explicit valid successors first, then
+// inferred version-family pairs. Findings carry the hint so a reader knows what
+// to use instead of only what is wrong.
+const successorByKey = new Map();
+for (const row of lifecycleRows) {
+  const successorSku = String(row.successor ?? "").trim();
+  if (!successorSku) continue;
+  if (resolveSkuStatus(successorSku, lifecycleStatusRows) !== "active") continue;
+  successorByKey.set(normKey(row.sku), successorSku);
+}
+for (const pair of acceptablePairs) {
+  const key = normKey(pair.sourceSku);
+  if (!successorByKey.has(key)) successorByKey.set(key, pair.successorSku);
+}
+const successorFor = (sku) => successorByKey.get(normKey(sku));
+const withSuccessor = (issue) => {
+  const successor = issue.successor ?? successorFor(issue.sku);
+  return successor ? { ...issue, successor } : { ...issue };
+};
+const issueItems = (issues) => issues.map(withSuccessor);
+const formatIssue = (issue) => {
+  const hint = issue.successor ? ` → use \`${issue.successor}\`` : "";
+  return `- ${issue.sku} — ${issue.where} — \`${issue.status}\`${hint}`;
+};
+const storyItems = storyIssues
+  .slice()
+  .sort((a, b) => a.sku.localeCompare(b.sku))
+  .map(withSuccessor);
+const blockedItems = archive
+  .slice()
+  .sort()
+  .map((sku) => withSuccessor({ sku, status: statusOf(sku) }));
+const addItems = add.slice().sort().map((sku) => ({ sku }));
+const reviewItems = review.slice().sort().map((sku) => ({ sku }));
+const supersededItems = superseded.map((pair) => ({ ...pair }));
+const refusedItems = refusedPairs.map((pair) => ({ ...pair }));
+const surfaceSections = [
+  ["callCards", "CALL CARDS — call-card records referencing a non-active SKU", "CALL CARDS (non-active):"],
+  ["positioning", "POSITIONING — positioning cards referencing a non-active SKU", "POSITIONING (non-active):"],
+  ["commercialOverrides", "COMMERCIAL OVERRIDES — commercial call-card overrides referencing a non-active SKU", "COMMERCIAL OVERRIDES (non-active):"],
+  ["curatedCopy", "CURATED COPY — static curated call-card copy referencing a non-active SKU", "CURATED COPY (non-active):"],
+  ["solutionNames", "SOLUTION NAMES — solution product names referencing a non-active SKU", "SOLUTION NAMES (non-active):"],
+  ["seedCopy", "TOOL SEED COPY — practical-copy tool seeds referencing a non-active SKU", "TOOL SEED COPY (non-active):"],
+  ["productMedia", "PRODUCT MEDIA — media index entries referencing a non-active SKU", "PRODUCT MEDIA (non-active):"],
+  ["extenderModes", "EXTENDER MODES — extender operating-mode rows referencing a non-active SKU", "EXTENDER MODES (non-active):"],
+  ["guideRecords", "GUIDE RECORDS — product-guide import records referencing a non-active SKU", "GUIDE RECORDS (non-active):"],
+  ["mediaKitOverrides", "MEDIA KIT OVERRIDES — kit overview photo keys referencing a non-active SKU", "MEDIA KIT OVERRIDES (non-active):"],
+  ["catalogOverrides", "CATALOG OVERRIDES — catalog intelligence override keys referencing a non-active SKU", "CATALOG OVERRIDES (non-active):"],
+  ["usbTierRules", "USB TIER RULES — USB tier rule keys referencing a non-active SKU", "USB TIER RULES (non-active):"],
+  ["scenarios", "SCENARIOS — real AV scenario references to a non-active SKU", "SCENARIOS (non-active):"],
+  ["compareScoring", "COMPARE SCORING — compare scoring SKU references to a non-active SKU", "COMPARE SCORING (non-active):"],
+  ["storyCopy", "STORY COPY — active story copy mentioning a retired SKU", "STORY COPY (retired mentions):"],
+  ["positioningCopy", "POSITIONING COPY — active positioning copy mentioning a retired SKU", "POSITIONING COPY (retired):"],
+  ["callCardCopy", "CALL CARD COPY — active call-card copy mentioning a retired SKU", "CALL CARD COPY (retired):"],
+  ["productMediaCopy", "PRODUCT MEDIA COPY — active media names or alt text mentioning a retired SKU", "PRODUCT MEDIA COPY (retired):"],
+].map(([key, title, summaryLabel]) => ({
+  key,
+  title,
+  summaryLabel,
+  items: issueItems(surfaceDrift[key]),
+}));
+
 const allSections = [
   {
+    key: "blocked",
     title: "BLOCKED — retained for history, excluded from recommendations",
     summaryLabel: "BLOCKED (indexed & EoL/do-not-spec):",
-    count: archive.length,
-    body: archive.sort().map((sku) => `- [ ] ${sku} (${statusOf(sku)})`).join("\n"),
+    items: blockedItems,
   },
   {
+    key: "add",
     title: "ADD — active products missing from the index",
     summaryLabel: "ADD (active & not indexed):",
-    count: add.length,
-    body: add.sort().map((sku) => `- [ ] ${sku}`).join("\n"),
+    items: addItems,
   },
   {
+    key: "review",
     title: "REVIEW — indexed but on no business list",
     summaryLabel: "REVIEW (indexed & unlisted):",
-    count: review.length,
-    body: review.sort().map((sku) => `- [ ] ${sku}`).join("\n"),
+    items: reviewItems,
   },
   {
+    key: "superseded",
     title: "SUPERSEDED — version families with a discontinued SKU and an active successor",
     summaryLabel: "SUPERSEDED (version families):",
-    count: superseded.length,
-    body: superseded.map((pair) => `- ${pair.sourceSku} → **${pair.successorSku}**`).join("\n"),
+    items: supersededItems,
   },
   {
+    key: "refused",
     title: "REFUSED — version-family promotions whose successor is not active",
     summaryLabel: "REFUSED (successor not active):",
-    count: refusedPairs.length,
-    body: refusedPairs
-      .map((pair) => `- ${pair.sourceSku} → ${pair.successorSku} — ${pair.reason.replace(/^lifecycle: /, "")}`)
-      .join("\n"),
+    items: refusedItems,
   },
   {
+    key: "stories",
     title: "STORIES — governed stories referencing a non-active SKU",
     summaryLabel: "STORIES (referencing non-active):",
-    count: storyIssues.length,
-    body: storyIssues
-      .sort((a, b) => a.sku.localeCompare(b.sku))
-      .map(formatIssue)
-      .join("\n"),
+    items: storyItems,
   },
-  ...[
-    ["callCards", "CALL CARDS — call-card records referencing a non-active SKU", "CALL CARDS (non-active):"],
-    ["positioning", "POSITIONING — positioning cards referencing a non-active SKU", "POSITIONING (non-active):"],
-    ["commercialOverrides", "COMMERCIAL OVERRIDES — commercial call-card overrides referencing a non-active SKU", "COMMERCIAL OVERRIDES (non-active):"],
-    ["curatedCopy", "CURATED COPY — static curated call-card copy referencing a non-active SKU", "CURATED COPY (non-active):"],
-    ["solutionNames", "SOLUTION NAMES — solution product names referencing a non-active SKU", "SOLUTION NAMES (non-active):"],
-    ["seedCopy", "TOOL SEED COPY — practical-copy tool seeds referencing a non-active SKU", "TOOL SEED COPY (non-active):"],
-    ["productMedia", "PRODUCT MEDIA — media index entries referencing a non-active SKU", "PRODUCT MEDIA (non-active):"],
-    ["extenderModes", "EXTENDER MODES — extender operating-mode rows referencing a non-active SKU", "EXTENDER MODES (non-active):"],
-    ["guideRecords", "GUIDE RECORDS — product-guide import records referencing a non-active SKU", "GUIDE RECORDS (non-active):"],
-    ["mediaKitOverrides", "MEDIA KIT OVERRIDES — kit overview photo keys referencing a non-active SKU", "MEDIA KIT OVERRIDES (non-active):"],
-    ["catalogOverrides", "CATALOG OVERRIDES — catalog intelligence override keys referencing a non-active SKU", "CATALOG OVERRIDES (non-active):"],
-    ["usbTierRules", "USB TIER RULES — USB tier rule keys referencing a non-active SKU", "USB TIER RULES (non-active):"],
-    ["scenarios", "SCENARIOS — real AV scenario references to a non-active SKU", "SCENARIOS (non-active):"],
-    ["compareScoring", "COMPARE SCORING — compare scoring SKU references to a non-active SKU", "COMPARE SCORING (non-active):"],
-    ["storyCopy", "STORY COPY — active story copy mentioning a retired SKU", "STORY COPY (retired mentions):"],
-    ["positioningCopy", "POSITIONING COPY — active positioning copy mentioning a retired SKU", "POSITIONING COPY (retired):"],
-    ["callCardCopy", "CALL CARD COPY — active call-card copy mentioning a retired SKU", "CALL CARD COPY (retired):"],
-  ].map(([key, title, summaryLabel]) => ({
-    title,
-    summaryLabel,
-    count: surfaceDrift[key].length,
-    body: surfaceDrift[key].map(formatIssue).join("\n"),
-  })),
-];
-const visibleSections = showAllSurfaces ? allSections : allSections.filter((entry) => entry.count > 0);
-const hiddenSurfaceCount = allSections.length - visibleSections.length;
+  ...surfaceSections,
+].map((entry) => ({ ...entry, count: entry.items.length }));
+
+const renderItems = (key, items) => {
+  if (key === "blocked") {
+    return items
+      .map((item) => `- [ ] ${item.sku} (${item.status})${item.successor ? ` → use **${item.successor}**` : ""}`)
+      .join("\n");
+  }
+  if (key === "add" || key === "review") return items.map((item) => `- [ ] ${item.sku}`).join("\n");
+  if (key === "superseded") return items.map((pair) => `- ${pair.sourceSku} → **${pair.successorSku}**`).join("\n");
+  if (key === "refused") {
+    return items
+      .map((pair) => `- ${pair.sourceSku} → ${pair.successorSku} — ${pair.reason.replace(/^lifecycle: /, "")}`)
+      .join("\n");
+  }
+  return items.map(formatIssue).join("\n");
+};
+
+const args = parseReconcileArgs(process.argv.slice(2));
+const invalidArgs = args.errors.length > 0;
+if (invalidArgs) {
+  console.error("[lifecycle] FAIL: invalid arguments:");
+  for (const error of args.errors) console.error(`  - ${error}`);
+  process.exitCode = 1;
+}
+
+let selectedSections = allSections;
+if (args.surfaces.length > 0) {
+  selectedSections = selectedSections.filter((section) => args.surfaces.includes(section.key));
+}
+const candidateSections = selectedSections.map((section) => {
+  const items =
+    args.statuses.length === 0
+      ? section.items
+      : section.items.filter((item) => item.status && args.statuses.includes(item.status));
+  return {
+    ...section,
+    items,
+    count: items.length,
+    body: renderItems(section.key, items),
+  };
+});
+const visibleSections = candidateSections.filter(
+  (section) => section.count > 0 || args.showAllSurfaces || args.surfaces.length > 0,
+);
+const hiddenSurfaceCount =
+  args.showAllSurfaces || args.surfaces.length > 0
+    ? 0
+    : candidateSections.filter((section) => section.count === 0).length;
 
 // --- Report ---------------------------------------------------------------
 const lines = [];
@@ -492,6 +660,8 @@ lines.push("> Generated by `npm run lifecycle:reconcile`. Do not edit by hand.")
 lines.push("");
 lines.push(`- Governed lifecycle source: active ${active.skus.length}, discontinued ${discontinued.skus.length}, do-not-spec ${doNotSpec.skus.length}, cable ${cable.skus.length}, review ${review.length}`);
 lines.push(`- Indexed products: ${indexedSkus.length} · Governed stories: ${storySkus.length}`);
+if (args.surfaces.length > 0) lines.push(`- Filtered to surfaces: ${args.surfaces.join(", ")}`);
+if (args.statuses.length > 0) lines.push(`- Filtered to statuses: ${args.statuses.join(", ")}`);
 if (hiddenSurfaceCount > 0) {
   lines.push(
     `- Surfaces with no findings hidden: ${hiddenSurfaceCount}. Run with \`--all-surfaces\` to include every surface.`,
@@ -511,43 +681,78 @@ for (const entry of visibleSections) {
 }
 
 const report = lines.join("\n");
-const checkMode = process.argv.includes("--check");
 const reportRelative = path.relative(repoRoot, reportPath).replace(/\\/g, "/");
-if (checkMode) {
-  const current = existsSync(reportPath)
-    ? readFileSync(reportPath, "utf8").replace(/\r\n/g, "\n")
-    : null;
-  if (current !== report) {
-    console.error(
-      `[lifecycle] FAIL: ${reportRelative} is stale. Run npm run lifecycle:reconcile and commit the refreshed report.`,
-    );
-    process.exitCode = 1;
-  } else {
-    console.log(`[lifecycle] ${reportRelative} is current.`);
+if (!invalidArgs) {
+  if (args.checkMode) {
+    const current = existsSync(reportPath)
+      ? readFileSync(reportPath, "utf8").replace(/\r\n/g, "\n")
+      : null;
+    if (current !== report) {
+      console.error(
+        `[lifecycle] FAIL: ${reportRelative} is stale. Run npm run lifecycle:reconcile and commit the refreshed report.`,
+      );
+      process.exitCode = 1;
+    } else if (!args.jsonMode) {
+      console.log(`[lifecycle] ${reportRelative} is current.`);
+    }
+  } else if (!args.jsonMode) {
+    if (!existsSync(path.dirname(reportPath))) mkdirSync(path.dirname(reportPath), { recursive: true });
+    writeFileSync(reportPath, report);
   }
-} else {
-  if (!existsSync(path.dirname(reportPath))) mkdirSync(path.dirname(reportPath), { recursive: true });
-  writeFileSync(reportPath, report);
 }
 
-console.log("[lifecycle] WyreStorm lifecycle reconciliation");
-for (const entry of visibleSections) {
-  console.log(`[lifecycle]   ${entry.summaryLabel.padEnd(36)} ${entry.count}`);
-}
-if (hiddenSurfaceCount > 0) {
-  console.log(
-    `[lifecycle]   ${hiddenSurfaceCount} surface(s) with no findings hidden; pass --all-surfaces to show all ${allSections.length}.`,
-  );
-}
-if (!checkMode) console.log(`[lifecycle] Report written to ${reportRelative}`);
-if (advisorySurfaceDriftCount > 0) {
-  console.log(
-    `[lifecycle] Advisory: ${advisorySurfaceDriftCount} unlisted, review or cable SKU reference(s) reported for review (not failing).`,
-  );
+if (args.jsonMode && !invalidArgs) {
+  const payload = {
+    tool: "reconcile-wyrestorm-lifecycle",
+    filters: { surfaces: args.surfaces, statuses: args.statuses },
+    summary: {
+      activeProducts: active.skus.length,
+      discontinuedProducts: discontinued.skus.length,
+      doNotSpecProducts: doNotSpec.skus.length,
+      cableProducts: cable.skus.length,
+      reviewProducts: review.length,
+      indexedProducts: indexedSkus.length,
+      governedStories: storySkus.length,
+      blockingFindings: blockingSurfaceDriftCount,
+      advisoryFindings: advisorySurfaceDriftCount,
+      hiddenZeroFindingSections: hiddenSurfaceCount,
+      strictMode: args.strictMode,
+    },
+    sections: visibleSections.map(({ key, title, summaryLabel, count, items }) => ({
+      key,
+      title,
+      summaryLabel,
+      count,
+      items,
+    })),
+  };
+  process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+} else if (!invalidArgs) {
+  console.log("[lifecycle] WyreStorm lifecycle reconciliation");
+  for (const entry of visibleSections) {
+    console.log(`[lifecycle]   ${entry.summaryLabel.padEnd(36)} ${entry.count}`);
+  }
+  if (hiddenSurfaceCount > 0) {
+    console.log(
+      `[lifecycle]   ${hiddenSurfaceCount} surface(s) with no findings hidden; pass --all-surfaces to show all ${allSections.length}.`,
+    );
+  }
+  if (!args.checkMode) console.log(`[lifecycle] Report written to ${reportRelative}`);
+  if (advisorySurfaceDriftCount > 0) {
+    console.log(
+      `[lifecycle] Advisory: ${advisorySurfaceDriftCount} unlisted, review or cable SKU reference(s) reported for review (not failing).`,
+    );
+  }
 }
 if (blockingSurfaceDriftCount > 0) {
   console.error(
-    `[lifecycle] FAIL: ${blockingSurfaceDriftCount} retired or do-not-spec SKU reference(s) remain in scenarios, compare scoring, story copy, positioning copy, call-card copy, call cards, positioning cards, commercial overrides, curated call-card copy, solution product names, tool seed copy, product media, extender modes, product-guide records, media kit overrides, catalog overrides or USB tier rules.`,
+    `[lifecycle] FAIL: ${blockingSurfaceDriftCount} retired or do-not-spec SKU reference(s) remain in scenarios, compare scoring, story copy, positioning copy, call-card copy, product media names or alt text, call cards, positioning cards, commercial overrides, curated call-card copy, solution product names, tool seed copy, product media, extender modes, product-guide records, media kit overrides, catalog overrides or USB tier rules.`,
+  );
+  process.exitCode = 1;
+}
+if (args.strictMode && advisorySurfaceDriftCount > 0) {
+  console.error(
+    `[lifecycle] FAIL (--strict): ${advisorySurfaceDriftCount} unlisted, review or cable SKU reference(s) remain; strict mode treats advisory findings as failures.`,
   );
   process.exitCode = 1;
 }

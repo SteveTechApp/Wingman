@@ -23,12 +23,17 @@ import { RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from "./sku-lifecycle.mj
  * - Compatibility tags: call-card tags that start with "Compatible".
  * - History notes: fields that hold history, provenance or copy-refresh
  *   metadata rather than current customer-facing copy.
+ *
+ * Retired SKUs are also matched as loose spellings (for example "HALO 80" for
+ * HALO-80), and distinctive official product names of retired SKUs are scanned
+ * too. Product-media display names and alt text are scanned on active records.
  */
 
 const OFFICIAL_NAME_FIELD_BY_SURFACE = {
   storyCopy: new Set(["plainEnglishName"]),
   positioningCopy: new Set(["productName"]),
   callCardCopy: new Set(),
+  productMediaCopy: new Set(),
 };
 const COMPATIBILITY_TAG_PATTERN = /^Compatible\b/i;
 const HISTORY_NOTE_FIELD_PATTERN =
@@ -38,7 +43,11 @@ const SURFACE_LABELS = {
   storyCopy: "story copy",
   positioningCopy: "positioning copy",
   callCardCopy: "call-card copy",
+  productMediaCopy: "product media copy",
 };
+
+const MIN_PRODUCT_NAME_LENGTH = 18;
+const MIN_PRODUCT_NAME_WORDS = 3;
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -118,25 +127,115 @@ function loadOfficialProductNames(root) {
   return names;
 }
 
-function retiredSkuPatterns(rows) {
-  const retiredSkus = [];
-  for (const [sku, row] of rows.entries()) {
-    const status = String(row?.lifecycle_status ?? "").toLowerCase();
-    if (RETIRED_LIFECYCLE_STATUSES.has(status)) retiredSkus.push(sku);
+function loadOfficialProductTitles(root) {
+  const file = path.join(root, "data-sources", "wyrestorm", "products.csv");
+  if (!fs.existsSync(file)) return new Map();
+  const [headers = [], ...rows] = parseCsvRows(fs.readFileSync(file, "utf8"));
+  const normalisedHeaders = headers.map((header) => header.trim().toLowerCase());
+  const skuIndex = normalisedHeaders.indexOf("sku");
+  const nameIndex = normalisedHeaders.indexOf("product_name");
+  if (skuIndex < 0 || nameIndex < 0) return new Map();
+
+  const titles = new Map();
+  for (const row of rows) {
+    const sku = String(row[skuIndex] ?? "").trim().toUpperCase();
+    const title = decodeHtmlEntities(row[nameIndex])
+      .replace(/\s+-\s+WyreStorm\s*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!sku || !title) continue;
+    if (!titles.has(sku)) titles.set(sku, []);
+    if (!titles.get(sku).includes(title)) titles.get(sku).push(title);
   }
-  return retiredSkus
-    .sort((a, b) => b.length - a.length || a.localeCompare(b))
-    .map((sku) => ({
-      sku,
-      regex: new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp(sku)}(?![A-Za-z0-9-])`, "gi"),
-    }));
+  return titles;
 }
 
-function isActiveNameVariant(text, index, length, ownSku) {
-  const after = text.slice(index + length, index + length + 10);
-  const suffix = after.match(/^\s*-?\s*v\d+\b/i)?.[0];
-  if (!suffix) return false;
-  return normaliseSkuKey(text.slice(index, index + length) + suffix) === normaliseSkuKey(ownSku);
+function retiredRows(rows) {
+  return [...rows.entries()]
+    .filter(([, row]) => RETIRED_LIFECYCLE_STATUSES.has(String(row?.lifecycle_status ?? "").toLowerCase()))
+    .map(([sku]) => sku);
+}
+
+function retiredSkuPatterns(rows) {
+  return retiredRows(rows)
+    .sort((a, b) => b.length - a.length || a.localeCompare(b))
+    .map((sku) => {
+      const parts = sku.split(/[-_ ]+/).filter(Boolean).map(escapeRegExp);
+      return {
+        sku,
+        kind: "sku",
+        // Exact and loose spellings share one pattern: optional separators match
+        // "HALO-80", "HALO 80", "HALO_80" and "HALO80".
+        regex: new RegExp(`(?<![A-Za-z0-9-])${parts.join("[-_ ]*")}(?![A-Za-z0-9-])`, "gi"),
+      };
+    });
+}
+
+function titleTokens(value) {
+  return titleKey(value).split(/[^a-z0-9]+/).filter((token) => token.length > 1);
+}
+
+function isNearActiveTitle(title, activeTitles) {
+  const tokens = new Set(titleTokens(title));
+  if (tokens.size === 0) return false;
+  for (const activeTitle of activeTitles) {
+    const activeTokens = new Set(titleTokens(activeTitle));
+    let shared = 0;
+    for (const token of tokens) if (activeTokens.has(token)) shared += 1;
+    const union = tokens.size + activeTokens.size - shared;
+    if (union > 0 && shared / union >= 0.6) return true;
+  }
+  return false;
+}
+
+function retiredProductNamePatterns(root, rows) {
+  const titles = loadOfficialProductTitles(root);
+  const activeTitleKeys = new Set();
+  const activeTitles = [];
+  for (const [sku, row] of rows.entries()) {
+    if (String(row?.lifecycle_status ?? "").toLowerCase() !== "active") continue;
+    for (const title of titles.get(String(sku).toUpperCase()) ?? []) {
+      activeTitleKeys.add(titleKey(title));
+      activeTitles.push(title);
+    }
+  }
+
+  const patterns = [];
+  for (const sku of retiredRows(rows)) {
+    for (const title of titles.get(String(sku).toUpperCase()) ?? []) {
+      if (title.length < MIN_PRODUCT_NAME_LENGTH) continue;
+      if (title.split(/\s+/).length < MIN_PRODUCT_NAME_WORDS) continue;
+      if (activeTitleKeys.has(titleKey(title))) continue;
+      if (isNearActiveTitle(title, activeTitles)) continue;
+      const pieces = title
+        .split(/\s+/)
+        .map((part) => escapeRegExp(part).replace(/-/g, "[-–—]"));
+      patterns.push({
+        sku,
+        kind: "product name",
+        regex: new RegExp(`(?<![A-Za-z0-9])${pieces.join("(?:\\s|[-–—])+")}(?![A-Za-z0-9])`, "gi"),
+      });
+    }
+  }
+  return patterns;
+}
+
+function retiredCopyPatterns(root, rows) {
+  return [...retiredSkuPatterns(rows), ...retiredProductNamePatterns(root, rows)];
+}
+
+function isActiveNameVariant(text, index, ownSku) {
+  const ownKey = normaliseSkuKey(ownSku);
+  if (!ownKey) return false;
+  const tail = text.slice(index).match(/^[A-Za-z0-9]+(?:[-_ ][A-Za-z0-9]+)*/)?.[0];
+  if (!tail) return false;
+  let key = "";
+  for (const part of tail.split(/[-_ ]+/)) {
+    key = normaliseSkuKey(key + part);
+    if (key === ownKey) return true;
+    if (key.length >= ownKey.length) break;
+  }
+  return false;
 }
 
 function isOfficialNameTag(value, record, officialNames) {
@@ -232,13 +331,32 @@ function displayPath(fieldPath) {
   return fieldPath.join(".").replace(/\.\[/g, "[");
 }
 
+function productMediaCopyFields(record) {
+  const fields = [];
+  if (typeof record?.productName === "string") {
+    fields.push({ path: ["productName"], value: record.productName });
+  }
+  if (typeof record?.front?.alt === "string") {
+    fields.push({ path: ["front", "alt"], value: record.front.alt });
+  }
+  if (Array.isArray(record?.gallery)) {
+    record.gallery.forEach((media, index) => {
+      if (typeof media?.alt === "string") {
+        fields.push({ path: ["gallery", `[${index}]`, "alt"], value: media.alt });
+      }
+    });
+  }
+  return fields;
+}
+
 export function collectLifecycleCopyMentions(root, rows) {
-  const patterns = retiredSkuPatterns(rows);
+  const patterns = retiredCopyPatterns(root, rows);
   const officialNames = loadOfficialProductNames(root);
   const issues = {
     storyCopy: [],
     positioningCopy: [],
     callCardCopy: [],
+    productMediaCopy: [],
   };
 
   const scanRecord = (surface, record, fields) => {
@@ -254,11 +372,14 @@ export function collectLifecycleCopyMentions(root, rows) {
         if (isOfficialNameTag(field.value, record, officialNames)) continue;
       }
 
+      const seenSkus = new Set();
       for (const pattern of patterns) {
         pattern.regex.lastIndex = 0;
         let match;
         while ((match = pattern.regex.exec(field.value))) {
-          if (isActiveNameVariant(field.value, match.index, match[0].length, record.sku)) continue;
+          if (seenSkus.has(pattern.sku)) continue;
+          if (isActiveNameVariant(field.value, match.index, record.sku)) continue;
+          seenSkus.add(pattern.sku);
           issues[surface].push({
             sku: pattern.sku,
             where: `${label} (${record.sku}.${displayPath(field.path)})`,
@@ -287,6 +408,14 @@ export function collectLifecycleCopyMentions(root, rows) {
     const records = Array.isArray(payload) ? payload : payload.products ?? [];
     for (const record of records) {
       scanRecord("callCardCopy", record, jsonStringFields(record));
+    }
+  }
+
+  const productMediaFile = path.join(root, "public", "product-media-index.json");
+  if (fs.existsSync(productMediaFile)) {
+    const payload = JSON.parse(fs.readFileSync(productMediaFile, "utf8"));
+    for (const record of Array.isArray(payload.products) ? payload.products : []) {
+      scanRecord("productMediaCopy", record, productMediaCopyFields(record));
     }
   }
 

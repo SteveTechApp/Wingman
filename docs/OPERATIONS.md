@@ -20,11 +20,12 @@ the log identifies unresolved packages and advisory IDs.
 Dispatch Optional flake characterization with lane `crash` or `precommit` to
 run the same tree twice. A mixed pass/fail result files an issue containing
 both log tails and the run URL; all logs are retained as artifacts. CI's
-`Pre-commit lane ×2` check runs the behavioral test suite in two parallel
-passes and summarizes them under one required check; lint, typecheck and the
-wiring guards run once in the other CI jobs. The normal precommit
-characterization files issues on main pushes and same-repository pull request
-runs; fork PRs retain logs without requiring write credentials.
+`Pre-commit lane ×2` check runs the same `precommit:check` command as the local
+hook in two parallel passes and summarizes them under one required check. The
+`check:precommit-hook` guard keeps that lane and the hook's early steps aligned;
+lint, typecheck and the wiring guards also run once in the other CI jobs. The
+normal precommit characterization files issues on main pushes and same-repository
+pull request runs; fork PRs retain logs without requiring write credentials.
 
 Current default: Wingman uses local file storage and does not require Supabase.
 The database-backed deployment procedures below are retained for later use.

@@ -408,14 +408,15 @@ function makeProject(projectId, name) {
 beforeAll(async () => {
   fakeServer = http.createServer(fakePostgrestHandler);
   await new Promise((resolve) => fakeServer.listen(0, "127.0.0.1", resolve));
+  // reservePort closes its listener. Let A bind before asking the OS for B's port.
   PORT_A = await reservePort();
-  PORT_B = await reservePort();
   BASE_A = `http://127.0.0.1:${PORT_A}`;
-  BASE_B = `http://127.0.0.1:${PORT_B}`;
-
   childA = spawnServer(PORT_A, 3993, dataDirA);
-  childB = spawnServer(PORT_B, 3994, dataDirB);
   await waitForHealth(BASE_A);
+
+  PORT_B = await reservePort();
+  BASE_B = `http://127.0.0.1:${PORT_B}`;
+  childB = spawnServer(PORT_B, 3994, dataDirB);
   await waitForHealth(BASE_B);
 
   // Each process signs up its own user + workspace through its OWN server.

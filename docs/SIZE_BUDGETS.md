@@ -87,7 +87,8 @@ Both need a build present (`npm run build` first); `check:size-budgets` runs
 automatically as part of `npm run verify` (inside `verify:build`) and as a
 dedicated step in the CI `build` job after the application is built.
 
-The pre-commit hook runs `verify:fast` plus `check:architecture-boundaries`.
+The pre-commit hook runs every `verify:fast` step plus
+`check:architecture-boundaries` through `precommit:check`, in parallel.
 Bundle generation and shipped-size enforcement stay in the CI Build job and
 the explicit `npm run verify` release gate, avoiding a full production build
 for every local commit without weakening merge protection.

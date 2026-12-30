@@ -10,7 +10,7 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   guard inside those stages can report it — their runners leave with the job.
   That is why it lives in `verify:fast` (the pre-commit hook, and once in CI's
   `Verify (contract)` job) instead of in `verify:contract`. CI's `Pre-commit
-  lane ×2` job repeats only the behavioral test suite. It
+  lane ×2` job runs the full local `precommit:check` command twice. It
   reads `.github/workflows/ci.yml`, requires the `verify:` job to exist, its
   stage matrix to name `data`, `contract` and `visual`, and each stage to be run
   by some step — by name or through a script whose chain reaches it, with the
@@ -71,6 +71,17 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   over the tools each stage calls with `node` directly. `collectDirectNodeTools`
   reads the stage's own commands alongside its reachable scripts and compares
   the tool paths. A strict twin can run the same tool with deeper flags.
+- `check:precommit-hook` guards the local pre-commit path and CI's copy of it.
+  It requires `.githooks/pre-commit` to keep the override-floor, tracked-asset
+  duplicate, dead-CSS autofix and gate steps, to reach `precommit:check` before
+  any successful exit, and to keep `precommit:check` on the shared parallel
+  runner that reads `verify:fast` plus architecture boundaries. It also reads
+  `tools/characterize-test-lane.mjs` and `.github/workflows/ci.yml`, requiring
+  CI's `Pre-commit lane ×2` to characterize the same `precommit:check` command
+  the hook runs rather than a narrower test-only fallback. The shared
+  `tools/verify-required-gates.json` file is validated by its loader: unknown
+  keys, bad stages or lanes, empty scripts and duplicate pins fail both wiring
+  guards instead of being read as an empty or partial list.
 - `check:verify-script-coverage` asks the question the two guards above cannot:
   not whether a named gate is wired, but whether anything runs the scripts that
   exist. Every `package.json` script is reached from `verify` or `verify:strict`
@@ -240,9 +251,17 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   a gate, which is why the declaration lost its queue group rather than gaining a
   better reason.
 - The pre-commit hook runs the dead CSS autofix and gate, then the fast lane
-  plus architecture boundaries. It clears Git's hook-local environment only
-  for that verification subprocess, because the suite creates throwaway Git
-  repositories that must not inherit this commit's worktree. The full verify chain additionally enforces
+  plus architecture boundaries. `precommit:check` reads the `verify:fast` steps
+  from `package.json` plus `check:architecture-boundaries` and runs them in
+  parallel, so typecheck and lint finish under the test suite instead of adding
+  their time to it. Typecheck writes an incremental cache under `node_modules/`
+  and ESLint uses its file cache, which keeps repeat commits quick without
+  skipping files. Tools and server suites run in Vitest's `node` environment;
+  only the three server e2e files that touch the client store stay under
+  `jsdom`, which cuts the environment setup that made the hook run long. It
+  clears Git's hook-local environment only for that verification subprocess,
+  because the suite creates throwaway Git repositories that must not inherit
+  this commit's worktree. The full verify chain additionally enforces
   two debt-ratchets:
   size budgets (`tools/wingman-size-budgets.json`) and style-drift
   (`tools/wingman-style-drift-baseline.json`). Raising either requires the

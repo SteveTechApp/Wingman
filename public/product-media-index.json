@@ -141,13 +141,13 @@
     },
     {
       "sku": "APO-DG-DOCK",
-      "productName": "Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI",
+      "productName": "Docking station for APO-DG2 & APO-DG-HDMI",
       "officialProductUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
       "status": "gallery-only",
       "front": {
         "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-1-1-768x503.png",
         "view": "primary",
-        "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+        "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
         "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
         "confidence": "LOW"
       },
@@ -155,28 +155,28 @@
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-1-1-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-2-1-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-3-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-4-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         }
@@ -189,7 +189,7 @@
     },
     {
       "sku": "APO-DG-HDMI",
-      "productName": "HDMI - USB C Adapter for the APO-DG1/2",
+      "productName": "HDMI - USB C Adapter for the APO-DG2",
       "officialProductUrl": "https://www.wyrestorm.com/product/apo-dg-hdmi/",
       "status": "no-gallery",
       "gallery": [],
@@ -5116,13 +5116,13 @@
     },
     {
       "sku": "SYN-CTL-HUB",
-      "productName": "Ethernet Protocol Converter for the SYN-TOUCH10",
+      "productName": "Ethernet Protocol Converter for the SYN-TOUCH10-V3",
       "officialProductUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
       "status": "gallery-only",
       "front": {
         "url": "https://www.wyrestorm.com/wp-content/uploads/2024/11/SYN-CTL-HUB-1-2048x1279.png",
         "view": "primary",
-        "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10 unknown product image",
+        "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10-V3 unknown product image",
         "sourceUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
         "confidence": "LOW"
       },
@@ -5130,14 +5130,14 @@
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2024/11/SYN-CTL-HUB-1-2048x1279.png",
           "view": "unknown",
-          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10 unknown product image",
+          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10-V3 unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2024/11/SYN-CTL-HUB-2-2048x1279.png",
           "view": "unknown",
-          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10 unknown product image",
+          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10-V3 unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
           "confidence": "MEDIUM"
         }
@@ -6017,13 +6017,13 @@
     },
     "APO-DG-DOCK": {
       "sku": "APO-DG-DOCK",
-      "productName": "Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI",
+      "productName": "Docking station for APO-DG2 & APO-DG-HDMI",
       "officialProductUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
       "status": "gallery-only",
       "front": {
         "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-1-1-768x503.png",
         "view": "primary",
-        "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+        "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
         "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
         "confidence": "LOW"
       },
@@ -6031,28 +6031,28 @@
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-1-1-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-2-1-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-3-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2025/09/APO-DG-DOCK-4-768x503.png",
           "view": "unknown",
-          "alt": "APO-DG-DOCK Docking station for APO-DG1, APO-DG2 & APO-DG-HDMI unknown product image",
+          "alt": "APO-DG-DOCK Docking station for APO-DG2 & APO-DG-HDMI unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/apo-dg-dock/",
           "confidence": "MEDIUM"
         }
@@ -6065,7 +6065,7 @@
     },
     "APO-DG-HDMI": {
       "sku": "APO-DG-HDMI",
-      "productName": "HDMI - USB C Adapter for the APO-DG1/2",
+      "productName": "HDMI - USB C Adapter for the APO-DG2",
       "officialProductUrl": "https://www.wyrestorm.com/product/apo-dg-hdmi/",
       "status": "no-gallery",
       "gallery": [],
@@ -10992,13 +10992,13 @@
     },
     "SYN-CTL-HUB": {
       "sku": "SYN-CTL-HUB",
-      "productName": "Ethernet Protocol Converter for the SYN-TOUCH10",
+      "productName": "Ethernet Protocol Converter for the SYN-TOUCH10-V3",
       "officialProductUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
       "status": "gallery-only",
       "front": {
         "url": "https://www.wyrestorm.com/wp-content/uploads/2024/11/SYN-CTL-HUB-1-2048x1279.png",
         "view": "primary",
-        "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10 unknown product image",
+        "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10-V3 unknown product image",
         "sourceUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
         "confidence": "LOW"
       },
@@ -11006,14 +11006,14 @@
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2024/11/SYN-CTL-HUB-1-2048x1279.png",
           "view": "unknown",
-          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10 unknown product image",
+          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10-V3 unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
           "confidence": "MEDIUM"
         },
         {
           "url": "https://www.wyrestorm.com/wp-content/uploads/2024/11/SYN-CTL-HUB-2-2048x1279.png",
           "view": "unknown",
-          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10 unknown product image",
+          "alt": "SYN-CTL-HUB Ethernet Protocol Converter for the SYN-TOUCH10-V3 unknown product image",
           "sourceUrl": "https://www.wyrestorm.com/product/syn-ctl-hub/",
           "confidence": "MEDIUM"
         }

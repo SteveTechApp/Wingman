@@ -18,8 +18,8 @@
  * That is why the guard is wired into `verify:fast` rather than into the stage
  * it inspects — the fast lane is what the pre-commit hook runs, and CI runs it
  * once in `Verify (contract)`, which is a separate job and does not disappear
- * with the Verify job it inspects. The `Pre-commit lane ×2` job repeats only
- * the behavioral test suite.
+ * with the Verify job it inspects. The `Pre-commit lane ×2` job runs the full
+ * local `precommit:check` command twice.
  *
  * Four wirings are pinned, all read from `package.json` and the workflow text:
  *
