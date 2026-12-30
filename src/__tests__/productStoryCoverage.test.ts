@@ -12,15 +12,15 @@ import canonicalStore from "../../data/wingman-canonical-product-store.json";
 // silently regresses and the gap stays visible and managed.
 // The erroneous MXV MK2 listing counted once in both baselines. Its removal
 // leaves every active lead covered, enforced independently below.
-// 2026-12-29 lifecycle cleanup: stale story leads were removed for newly
-// discontinued SKUs (166 stories). Five SKUs moved to discontinued, leaving a
-// canonical coverage baseline of 153; every active lead remains covered.
-const MIN_TOTAL_STORIES = 166;
+// 2026-12-30 lifecycle cleanup: 12 retired or unlisted story leads were
+// removed (154 stories). The canonical coverage baseline drops to 151;
+// every active lead remains covered by an active story.
+const MIN_TOTAL_STORIES = 154;
 // Every active lead catalogue SKU has a governed story (catalogue-grounded copy was
 // authored for the active range, alias-deduped; cables, dependency-only exclusions,
 // discontinued and do-not-spec SKUs are deliberately excluded per
 // productStoriesLifecycle and data/product-story-coverage-policy.json).
-const MIN_CATALOG_SKUS_COVERED = 153;
+const MIN_CATALOG_SKUS_COVERED = 151;
 
 const repoRoot = process.cwd();
 const auditPath = path.join(repoRoot, "tools", "audit-product-story-coverage.mjs");
@@ -358,7 +358,7 @@ describe("product story backlog hygiene", () => {
         expect(readActiveBacklog(firstDocument)).not.toContain(sku);
       }
 
-      expect(firstDocument).toContain("Governed stories: **166** (reviewed **41**, catalogue-grounded **125**)");
+      expect(firstDocument).toContain("Governed stories: **154** (reviewed **31**, catalogue-grounded **123**)");
       expect(firstDocument).toContain("Active catalogue SKUs (alias-deduped): **151**");
       expect(firstDocument).toContain("Active covered: **151 (100%)** · Active uncovered: **0**");
       expect(firstDocument).toContain("cable **36**, dependency-only **14**, discontinued **0**, do-not-spec **1**");

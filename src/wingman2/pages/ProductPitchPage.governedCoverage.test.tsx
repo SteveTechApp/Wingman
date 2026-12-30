@@ -28,14 +28,14 @@ vi.mock("../lib/productIntelligenceIndexCache", async () => {
 
 // Simulate coverage losses at the data source (see the harness JSDoc for the
 // mock-path depth rule): MX-0402-MST-V2 loses its governed profile so its card
-// must honestly downgrade to text-inferred, and HALO-30 / APO-COM-MIC lose
-// theirs so the review-required badge scenarios below stay exercisable now
-// that the confirmation pass has verified every profile in the tracked data.
+// must honestly downgrade to text-inferred, and APO-COM-MIC loses its profile
+// so the review-required badge scenarios below stay exercisable now that the
+// confirmation pass has verified every profile in the tracked data.
 vi.mock("../../../data/governance/wyrestorm-technical-profiles.json", async () => {
   const actual = (await vi.importActual(
     "../../../data/governance/wyrestorm-technical-profiles.json",
   )) as { default: { profiles: Array<{ sku: string }> } };
-  const fixture = governedProfilesWithoutSkus(actual.default, ["MX-0402-MST-V2", "HALO-30", "APO-COM-MIC"]);
+  const fixture = governedProfilesWithoutSkus(actual.default, ["MX-0402-MST-V2", "APO-COM-MIC"]);
   return { default: governedProfilesWithStatus(fixture, ["M4300-XSM4324CS-24X"], "review-required") };
 });
 
@@ -214,19 +214,19 @@ describe("product pitch governed-coverage render", () => {
 
   it("renders the product workspace header badge at the honest official tier", async () => {
     render(
-      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=HALO-30"]}>
+      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=MX-0402-MST-V2"]}>
         <ProductPitchPage />
       </MemoryRouter>,
     );
 
-    // HALO-30's governed profile is stripped by the module mock above, so its
-    // workspace hero must render the official-structured tier - never the
-    // verified badge.
+    // MX-0402-MST-V2's governed profile is stripped by the module mock above,
+    // so its workspace hero must render the official-structured tier - never
+    // the verified badge.
     const badge = await screen.findByText("Official data - review required");
     expect(badge.className).toContain("is-warn");
     expect(badge.className).not.toContain("is-verified");
     // The workspace hero carries the SKU whose profile backs the badge.
-    const hero = screen.getAllByRole("heading", { name: "HALO-30" })[0];
+    const hero = screen.getAllByRole("heading", { name: "MX-0402-MST-V2" })[0];
     expect(hero).not.toBeNull();
   });
 

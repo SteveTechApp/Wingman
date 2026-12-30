@@ -4,7 +4,7 @@
 > Coverage is measured against active governed lifecycle rows only; SKUs are alias-resolved.
 > Dependency-only exclusions remain available to catalogue, compatibility and BOM workflows.
 
-- Governed stories: **166** (reviewed **41**, catalogue-grounded **125**)
+- Governed stories: **154** (reviewed **31**, catalogue-grounded **123**)
 - Active catalogue SKUs (alias-deduped): **151**
 - Active covered: **151 (100%)** · Active uncovered: **0**
 - Excluded (deliberately not storied): cable **36**, dependency-only **14**, discontinued **0**, do-not-spec **1**, unlisted **3**, source-hygiene **0**
@@ -48,4 +48,4 @@ Confirm whether these are active before authoring a story; the compare engine tr
 
 ## Human-review backlog (catalogue-grounded stories)
 
-125 stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching `provenance: "catalogue-grounded"` in `src/wingman2/data/productStories.ts` or `src/wingman2/data/productStoriesRoster2026.ts`.
+123 stories were generated from the official catalogue spec and adversarially verified, but still want a human spot-check against the current datasheet. Find them by searching `provenance: "catalogue-grounded"` in `src/wingman2/data/productStories.ts` or `src/wingman2/data/productStoriesRoster2026.ts`.
