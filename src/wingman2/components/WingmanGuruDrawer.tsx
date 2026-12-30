@@ -222,7 +222,7 @@ const avGlossary: GlossaryEntry[] = [
       "Use MST when a laptop needs to drive dual independent displays from one USB-C connection.",
     watchOut:
       "MST depends on laptop, operating system, USB-C/DisplayPort capability, and switcher support. Mac behaviour can be different from Windows.",
-    related: ["USB-C", "dual display", "MX-0402-MST", "MX-0403-H3-MST"],
+    related: ["USB-C", "dual display", "MX-0402-MST-V2", "MX-0403-H3-MST"],
   },
   {
     terms: ["byod", "bring your own device"],

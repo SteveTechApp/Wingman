@@ -54,7 +54,13 @@ export function parseLifecycleCsv(text) {
 export const DEFINITIVE_LIFECYCLE_STATUSES = new Set(["active", "discontinued", "do-not-spec", "cable"]);
 
 /** The statuses that cannot be quoted as current equipment. */
-export const RETIRED_LIFECYCLE_STATUSES = new Set(["discontinued", "do-not-spec"]);
+export const RETIRED_LIFECYCLE_STATUSES = new Set([
+  "discontinued",
+  "do-not-spec",
+  "eol",
+  "superseded",
+  "archive",
+]);
 
 /** Rows keyed by upper-case SKU, so a lookup cannot miss on case. */
 export function lifecycleRowsBySku(rows) {

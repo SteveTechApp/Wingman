@@ -97,7 +97,8 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   kind of gates that go quiet without failing: `check:init-order-wiring`
   (`verify:contract`) holds a list, `BUILD_GATES`, of the gates `verify:build` is
   trusted for — `check:init-order`, `check:published-surface`,
-  `lifecycle:reconcile` and `check:product-lifecycle` — and fails for
+  `check:lifecycle-reconciliation`, `check:lifecycle-manual-decisions` and
+  `check:product-lifecycle` — and fails for
   any of them that leaves `package.json`, stops being reachable from
   `verify:build`, or drops out of the CI `build:` job. The job half is read by
   name or through a script whose chain reaches the gate, so a job running

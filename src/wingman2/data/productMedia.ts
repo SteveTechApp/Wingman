@@ -88,14 +88,12 @@ export function getProductMediaBySku(index: ProductMediaIndex | null, sku: strin
 // Some vendor galleries name these files differently from the saleable SKU.
 const kitOverviewUrls: Readonly<Record<string, string>> = {
   "EX-100-G2": "https://www.wyrestorm.com/wp-content/uploads/2025/09/EX-100-G2_Group-2048x1152.png",
-  "EX-100-H2": "https://www.wyrestorm.com/wp-content/uploads/2021/08/ex-100-h2_rx_reartlt_rndr_bg_stacked_shadow_1-1900x1069.png",
   "EX-100-IW-USBC": "https://www.wyrestorm.com/wp-content/uploads/2024/10/EX-100-IW-USBC_Group-Shadow-2-2048x1217.png",
   "EX-100-KVM": "https://www.wyrestorm.com/wp-content/uploads/2025/07/EX-100-KVM_Group_RearTlt-1-2048x1152.png",
   "EX-100-KVM-8K": "https://www.wyrestorm.com/global/wp-content/uploads/2026/02/EXA-100-KVM-8K_Group_Rndr-1900x1069.png",
   "EX-100-USB3": "https://www.wyrestorm.com/global/wp-content/uploads/2024/07/EX-100-USBC-1.png",
   "EX-35-8K": "https://www.wyrestorm.com/wp-content/uploads/2026/01/EX-35-8K_GroupTlt_Rndr-2048x1152.png",
   "EX-35-H2": "https://www.wyrestorm.com/wp-content/uploads/2021/07/EX-35-H2-v2-1-768x503.png",
-  "EX-35-H2-ARC": "https://www.wyrestorm.com/wp-content/uploads/2021/07/EX-35-H2-ARC-1-768x503.png",
   "EX-40-G3": "https://www.wyrestorm.com/wp-content/uploads/2021/06/EX-40-G3-1-768x503.png",
   "EX-40-H2-ARC": "https://www.wyrestorm.com/wp-content/uploads/2026/01/EX-40-H2-ARC_Group_Rndr-2048x1152.png",
   "EX-60-USB2": "https://www.wyrestorm.com/wp-content/uploads/2025/08/EX-60-USB2_Group-2048x1152.png",
@@ -110,9 +108,6 @@ const kitOverviewUrls: Readonly<Record<string, string>> = {
   "MX-0808-KIT-V2": "https://www.wyrestorm.com/wp-content/uploads/2022/04/MX-0808-KIT_RearTilt_Ang_Rndr-KIT-1-2048x1152.png",
   "MXV-0404-H2A-KIT-V2": "https://www.wyrestorm.com/global/wp-content/uploads/2021/08/MXV-0404-H2-KIT-1.png",
   "MXV-0808-H2A-KIT": "https://www.wyrestorm.com/wp-content/uploads/2025/06/MXV-0808-H2A-KIT-2048x1152.png",
-  "SWX-100-HDBT3": "https://www.wyrestorm.com/wp-content/uploads/2024/06/SWX-100-HDBT3-Fronts-2048x1152.png",
-  "SYN-KIT-130-EU": "https://www.wyrestorm.com/wp-content/uploads/2022/11/SYN-KIT-130-EU-768x501.png",
-  "SYN-KIT-510-EU": "https://www.wyrestorm.com/wp-content/uploads/2022/11/SYN-KIT-510-EU-Bundle-768x503.png",
 };
 
 export function isProductMediaKit(sku: string, productName?: string): boolean {

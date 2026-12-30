@@ -41,9 +41,9 @@
  *     check, and a matrix with three entries and one run step fails for the two
  *     stages that never run;
  *   - the normal verify stages still run their required gates — `check:readiness`
- *     in contract, and the generated-manifest, source-validation and Docker
- *     helper checks in data — so they stay in the PR lane instead of surviving
- *     only in their strict twins.
+ *     in contract, and the source-validation, lifecycle, generated-manifest and
+ *     Docker helper checks in data — so they stay in the PR lane instead of
+ *     surviving only in their strict twins.
  *
  * Usage: node tools/check-ci-verify-stage.mjs
  */
@@ -59,6 +59,8 @@ export const CI_VERIFY_STAGES = ["data", "contract", "visual"];
 export const CI_REQUIRED_NORMAL_GATES = [
   { stage: "contract", script: "check:readiness" },
   { stage: "data", script: "data:sources:check" },
+  { stage: "data", script: "check:lifecycle-reconciliation" },
+  { stage: "data", script: "check:product-lifecycle" },
   { stage: "data", script: "check:generated-manifests" },
   { stage: "data", script: "check:server-docker-helpers" },
   { stage: "data", script: "check:product-facts" },

@@ -527,10 +527,17 @@ jobs:
       - name: Check size budgets
         run: npm run check:architecture-boundaries && npm run check:size-budgets
 
-      # The lifecycle checks run in the build stage so surface drift is caught
-      # on every pull request, before the build artifacts are trusted.
-      - name: Reconcile product lifecycle surfaces
-        run: npm run lifecycle:reconcile
+      # The lifecycle checks run in the build stage so surface drift and a stale
+      # committed report are caught on every pull request, before the build
+      # artifacts are trusted. The check runs reconciliation in check-only mode,
+      # so a report that differs fails CI instead of being silently rewritten.
+      - name: Check lifecycle reconciliation and report freshness
+        run: npm run check:lifecycle-reconciliation
+
+      # The manual decisions doc is generated from its JSON source. A stale doc
+      # fails before the lifecycle data built into the artefact is trusted.
+      - name: Check manual lifecycle decisions doc freshness
+        run: npm run check:lifecycle-manual-decisions
 
       - name: Run product lifecycle tests
         run: npm run check:product-lifecycle

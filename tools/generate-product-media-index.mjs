@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { atomicWriteJsonSync } from "./lib/atomic-json-writer.mjs";
+import { loadLifecycleRows, RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from "./lib/sku-lifecycle.mjs";
 
 const repoRoot = process.cwd();
 const productIndexPath = path.join(repoRoot, "public", "product-intelligence-summary.json");
@@ -191,7 +192,10 @@ async function fetchText(url) {
 }
 
 async function main() {
-  const products = readProducts().filter((product) => text(product.sku));
+  const lifecycleRows = loadLifecycleRows(repoRoot);
+  const products = readProducts()
+    .filter((product) => text(product.sku))
+    .filter((product) => !RETIRED_LIFECYCLE_STATUSES.has(resolveSkuStatus(text(product.sku), lifecycleRows)));
   const fetchedAt = new Date().toISOString().slice(0, 10);
   const records = [];
 

@@ -28,10 +28,19 @@ import { loadLifecycleRows, RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from 
  *   CURATED COPY static curated call-card copy for a non-active SKU
  *   SOLUTION NAMES solution product display names for a non-active SKU
  *   TOOL SEED COPY practical-copy tool seeds for a non-active SKU
+ *   PRODUCT MEDIA media-index records for a non-active SKU
+ *   EXTENDER MODES extender operating-mode rows for a non-active SKU
+ *   GUIDE RECORDS product-guide import records for a non-active SKU
+ *   MEDIA KIT OVERRIDES kit overview photo keys for a non-active SKU
+ *   CATALOG OVERRIDES catalog intelligence override keys for a non-active SKU
+ *   USB TIER RULES USB tier rule keys for a non-active SKU
  *
  * Run: node tools/reconcile-wyrestorm-lifecycle.mjs   (npm run lifecycle:reconcile)
  * Writes docs/wyrestorm-lifecycle-reconciliation.md and prints a summary.
- * Exits non-zero when CALL CARDS, POSITIONING, COMMERCIAL OVERRIDES, CURATED COPY, SOLUTION NAMES or TOOL SEED COPY contain discontinued or do-not-spec drift. Unlisted, review and cable entries are reported for review without failing.
+ * Run with `--check` to compare the committed report without writing it; a missing
+ * or stale report exits non-zero.
+ * Exits non-zero when any checked surface contains discontinued or do-not-spec
+ * drift. Unlisted, review and cable entries are reported for review without failing.
  *
  * Refresh cadence: import current WyreStorm business lists with
  * `npm run product-update:import-lifecycle`, review the source diff, then run this.
@@ -99,9 +108,8 @@ export function collectStoryDrift(text = storiesText, rows = lifecycleStatusRows
 }
 
 /**
- * Checks the six copy surfaces that sit beside the indexed product data for
- * non-active SKUs (anything other than active), including static curated copy
- * and solution product display names.
+ * Checks the copy and data-map surfaces that sit beside the indexed product
+ * data for non-active SKUs (anything other than active).
  * Uses the shared alias-aware lifecycle status, so a legacy placeholder with an
  * active canonical SKU is not flagged. Exported so the drift check can be
  * tested against sample files and against the repo.
@@ -200,7 +208,81 @@ export function collectSurfaceDrift(root = repoRoot, rows = lifecycleStatusRows)
     })),
   );
 
-  return { callCards, positioning, commercialOverrides, curatedCopy, solutionNames, seedCopy };
+  const readOptional = (relativePath) => {
+    const filePath = path.join(root, relativePath);
+    return existsSync(filePath) ? readFileSync(filePath, "utf8") : "";
+  };
+
+  const mediaJson = readOptional("public/product-media-index.json");
+  const mediaPayload = mediaJson ? JSON.parse(mediaJson) : {};
+  const productMedia = uniqueIssues(
+    [...new Set([
+      ...(Array.isArray(mediaPayload.products) ? mediaPayload.products : [])
+        .map((record) => String(record?.sku ?? "").trim())
+        .filter(Boolean),
+      ...Object.keys(mediaPayload.lookup ?? {}),
+    ])].map((sku) => ({ sku, where: "product media record" })),
+  );
+
+  const extenderText = readOptional("src/wingman2/lib/avExtenderModes.ts");
+  const extenderBlock = extenderText.match(/const operatingModes[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  const extenderModes = uniqueIssues(
+    [...extenderBlock.matchAll(/^\s{2}"([^"]+)":/gm)].map((match) => ({
+      sku: match[1],
+      where: "extender operating mode",
+    })),
+  );
+
+  const guideText = readOptional("tools/import-wyrestorm-product-guide.mjs");
+  const guideBlock = guideText.match(/const GUIDE_ONLY_RECORDS = \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  const guideRecords = uniqueIssues(
+    [...guideBlock.matchAll(/^\s{2}"([^"]+)":/gm)].map((match) => ({
+      sku: match[1],
+      where: "product-guide record",
+    })),
+  );
+
+  const productMediaText = readOptional("src/wingman2/data/productMedia.ts");
+  const kitOverviewBlock = productMediaText.match(/const kitOverviewUrls[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  const mediaKitOverrides = uniqueIssues(
+    [...kitOverviewBlock.matchAll(/^\s{2}"([^"]+)":/gm)].map((match) => ({
+      sku: match[1],
+      where: "media kit overview",
+    })),
+  );
+
+  const catalogText = readOptional("src/features/catalog/catalogIntelligence.ts");
+  const catalogOverrideBlock = catalogText.match(/const MANUAL_OVERRIDES[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  const catalogOverrides = uniqueIssues(
+    [...catalogOverrideBlock.matchAll(/^\s{2}"([^"]+)":/gm)].map((match) => ({
+      sku: match[1],
+      where: "catalog override",
+    })),
+  );
+
+  const usbRulesText = readOptional("src/wingman2/data/usbTierRules.ts");
+  const usbRulesBlock = usbRulesText.match(/export const USB_TIER_RULES[^=]*= \[([\s\S]*?)\n\] as const;/)?.[1] ?? "";
+  const usbTierRules = uniqueIssues(
+    [...usbRulesBlock.matchAll(/^\s{4}sku:\s*"([^"]+)"/gm)].map((match) => ({
+      sku: match[1],
+      where: "USB tier rule",
+    })),
+  );
+
+  return {
+    callCards,
+    positioning,
+    commercialOverrides,
+    curatedCopy,
+    solutionNames,
+    seedCopy,
+    productMedia,
+    extenderModes,
+    guideRecords,
+    mediaKitOverrides,
+    catalogOverrides,
+    usbTierRules,
+  };
 }
 
 // --- Reconciliation -------------------------------------------------------
@@ -364,9 +446,50 @@ section(
   `TOOL SEED COPY — practical-copy tool seeds referencing a non-active SKU (${surfaceDrift.seedCopy.length})`,
   surfaceDrift.seedCopy.map(formatIssue).join("\n"),
 );
+section(
+  `PRODUCT MEDIA — media index entries referencing a non-active SKU (${surfaceDrift.productMedia.length})`,
+  surfaceDrift.productMedia.map(formatIssue).join("\n"),
+);
+section(
+  `EXTENDER MODES — extender operating-mode rows referencing a non-active SKU (${surfaceDrift.extenderModes.length})`,
+  surfaceDrift.extenderModes.map(formatIssue).join("\n"),
+);
+section(
+  `GUIDE RECORDS — product-guide import records referencing a non-active SKU (${surfaceDrift.guideRecords.length})`,
+  surfaceDrift.guideRecords.map(formatIssue).join("\n"),
+);
+section(
+  `MEDIA KIT OVERRIDES — kit overview photo keys referencing a non-active SKU (${surfaceDrift.mediaKitOverrides.length})`,
+  surfaceDrift.mediaKitOverrides.map(formatIssue).join("\n"),
+);
+section(
+  `CATALOG OVERRIDES — catalog intelligence override keys referencing a non-active SKU (${surfaceDrift.catalogOverrides.length})`,
+  surfaceDrift.catalogOverrides.map(formatIssue).join("\n"),
+);
+section(
+  `USB TIER RULES — USB tier rule keys referencing a non-active SKU (${surfaceDrift.usbTierRules.length})`,
+  surfaceDrift.usbTierRules.map(formatIssue).join("\n"),
+);
 
-if (!existsSync(path.dirname(reportPath))) mkdirSync(path.dirname(reportPath), { recursive: true });
-writeFileSync(reportPath, lines.join("\n"));
+const report = lines.join("\n");
+const checkMode = process.argv.includes("--check");
+const reportRelative = path.relative(repoRoot, reportPath).replace(/\\/g, "/");
+if (checkMode) {
+  const current = existsSync(reportPath)
+    ? readFileSync(reportPath, "utf8").replace(/\r\n/g, "\n")
+    : null;
+  if (current !== report) {
+    console.error(
+      `[lifecycle] FAIL: ${reportRelative} is stale. Run npm run lifecycle:reconcile and commit the refreshed report.`,
+    );
+    process.exitCode = 1;
+  } else {
+    console.log(`[lifecycle] ${reportRelative} is current.`);
+  }
+} else {
+  if (!existsSync(path.dirname(reportPath))) mkdirSync(path.dirname(reportPath), { recursive: true });
+  writeFileSync(reportPath, report);
+}
 
 console.log("[lifecycle] WyreStorm lifecycle reconciliation");
 console.log(`[lifecycle]   BLOCKED (indexed & EoL/do-not-spec): ${archive.length}`);
@@ -381,7 +504,13 @@ console.log(`[lifecycle]   COMMERCIAL OVERRIDES (non-active):  ${surfaceDrift.co
 console.log(`[lifecycle]   CURATED COPY (non-active):         ${surfaceDrift.curatedCopy.length}`);
 console.log(`[lifecycle]   SOLUTION NAMES (non-active):       ${surfaceDrift.solutionNames.length}`);
 console.log(`[lifecycle]   TOOL SEED COPY (non-active):        ${surfaceDrift.seedCopy.length}`);
-console.log(`[lifecycle] Report written to ${path.relative(repoRoot, reportPath)}`);
+console.log(`[lifecycle]   PRODUCT MEDIA (non-active):         ${surfaceDrift.productMedia.length}`);
+console.log(`[lifecycle]   EXTENDER MODES (non-active):        ${surfaceDrift.extenderModes.length}`);
+console.log(`[lifecycle]   GUIDE RECORDS (non-active):         ${surfaceDrift.guideRecords.length}`);
+console.log(`[lifecycle]   MEDIA KIT OVERRIDES (non-active):   ${surfaceDrift.mediaKitOverrides.length}`);
+console.log(`[lifecycle]   CATALOG OVERRIDES (non-active):     ${surfaceDrift.catalogOverrides.length}`);
+console.log(`[lifecycle]   USB TIER RULES (non-active):        ${surfaceDrift.usbTierRules.length}`);
+if (!checkMode) console.log(`[lifecycle] Report written to ${reportRelative}`);
 if (advisorySurfaceDriftCount > 0) {
   console.log(
     `[lifecycle] Advisory: ${advisorySurfaceDriftCount} unlisted, review or cable SKU reference(s) reported for review (not failing).`,
@@ -389,7 +518,7 @@ if (advisorySurfaceDriftCount > 0) {
 }
 if (blockingSurfaceDriftCount > 0) {
   console.error(
-    `[lifecycle] FAIL: ${blockingSurfaceDriftCount} retired or do-not-spec SKU reference(s) remain in call cards, positioning cards, commercial overrides, curated call-card copy, solution product names or tool seed copy.`,
+    `[lifecycle] FAIL: ${blockingSurfaceDriftCount} retired or do-not-spec SKU reference(s) remain in call cards, positioning cards, commercial overrides, curated call-card copy, solution product names, tool seed copy, product media, extender modes, product-guide records, media kit overrides, catalog overrides or USB tier rules.`,
   );
   process.exitCode = 1;
 }

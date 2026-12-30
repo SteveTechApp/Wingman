@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-06-12T07:48:04.188Z",
   "source": "product-intelligence-index.json",
-  "count": 142,
+  "count": 141,
   "products": [
     {
       "sku": "AMP-2120",
@@ -13191,61 +13191,6 @@
       "copyRefreshRule": "Product helper text must explain role, workflow, dependencies and quote checks in practical sales-engineer language.",
       "followUp": "Use it as the clean small-room source selector. Confirm it is one display only; if there are multiple independent displays, move to matrix or AVoIP.",
       "objectionHandling": []
-    },
-    {
-      "sku": "SW-0X01-8K",
-      "name": "WyreStorm Essentials 8K60 HDMI Switcher - WyreStorm",
-      "family": "Presentation Switcher",
-      "category": "Presentation switching",
-      "description": "SW-0X01-8K (WyreStorm Essentials 8K60 HDMI Switcher - WyreStorm) is a presentation and BYOD/BYOM switcher. It takes the laptops and room devices plugged into it and sends the chosen one to the screen, so people share without swapping cables. On the spec sheet: HDR, HDMI 2.1, Presentation / Room Core, Presentation, 8K HDMI.",
-      "tags": [
-        "HDMI",
-        "Presentation / Room Core",
-        "Presentation switcher",
-        "8K HDMI switcher",
-        "Room source switcher",
-        "presentation-switcher",
-        "source-switcher",
-        "HDMI 2.1 / 8K",
-        "HDR",
-        "Analog audio",
-        "Audio breakout",
-        "Ethernet / LAN",
-        "CEC control",
-        "IR control",
-        "RS-232 control",
-        "EDID management",
-        "HDCP support",
-        "Presentation source selection",
-        "primary-hardware",
-        "primary-device",
-        "Presentation switching",
-        "WyreStorm Essentials 8K60 HDMI Switcher - WyreStorm"
-      ],
-      "fit": "SW-0X01-8K gives the room one place to plug in, picks up the chosen laptop or room source and puts it on the screen, and passes the room camera and microphone back to the laptop where the model supports it.",
-      "openingLine": "\"SW-0X01-8K is the presentation and BYOD/BYOM switcher.\" Then place it in the range: Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640L-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.",
-      "questions": [
-        "How do people want to share - plug in a cable, or connect wirelessly?",
-        "Do guests bring their own laptops, or is there a room PC?",
-        "Is the room used for video calls as well as presenting?",
-        "How many screens are in the room?",
-        "How does the user connect: HDMI, USB-C, wireless or a mix?"
-      ],
-      "proofPoints": [
-        "Both variants are 8K60 4:4:4 10bit over HDMI 2.1 with EDID management, ARC and S/PDIF audio de-embed.",
-        "No USB, no network, no HDBaseT - HDMI output only; a remote display needs an HDMI 2.1-rated extender.",
-        "The range page has no single I/O spec of its own - the governed I/O lives on the variant SKUs.",
-        "Presentation products should be sold around the user workflow, not just connector count.",
-        "The right answer depends on how users connect every day and what happens when they do."
-      ],
-      "copyRefreshStatus": "practical-sales-copy-refreshed",
-      "copyRefreshSource": "narrative",
-      "copyRefreshProfile": "presentation",
-      "copyRefreshRule": "Product helper text must explain role, workflow, dependencies and quote checks in practical sales-engineer language.",
-      "followUp": "\"SW-0X01-8K is the presentation and BYOD/BYOM switcher.\" Then place it in the range: Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640L-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.",
-      "objectionHandling": [],
-      "technologyProfile": "presentation",
-      "features": []
     },
     {
       "sku": "SW-120-TX3",

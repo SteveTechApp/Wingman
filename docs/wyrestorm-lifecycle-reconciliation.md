@@ -169,13 +169,12 @@ _None._
 
 _None._
 
-## CALL CARDS — call-card records referencing a non-active SKU (1)
+## CALL CARDS — call-card records referencing a non-active SKU (0)
 
-- SW-0X01-8K — call-card record — `unlisted`
+_None._
 
-## POSITIONING — positioning cards referencing a non-active SKU (2)
+## POSITIONING — positioning cards referencing a non-active SKU (1)
 
-- MX-0408-EDU — card — `unlisted`
 - NHD-500 Series — card — `unlisted`
 
 ## COMMERCIAL OVERRIDES — commercial call-card overrides referencing a non-active SKU (0)
@@ -193,3 +192,31 @@ _None._
 ## TOOL SEED COPY — practical-copy tool seeds referencing a non-active SKU (0)
 
 _None._
+
+## PRODUCT MEDIA — media index entries referencing a non-active SKU (4)
+
+- FOCUS 200 PRO — product media record — `unlisted`
+- HALO 60 — product media record — `unlisted`
+- HALO 80 — product media record — `unlisted`
+- NETWORKHD TOUCH TM — product media record — `unlisted`
+
+## EXTENDER MODES — extender operating-mode rows referencing a non-active SKU (0)
+
+_None._
+
+## GUIDE RECORDS — product-guide import records referencing a non-active SKU (0)
+
+_None._
+
+## MEDIA KIT OVERRIDES — kit overview photo keys referencing a non-active SKU (0)
+
+_None._
+
+## CATALOG OVERRIDES — catalog intelligence override keys referencing a non-active SKU (1)
+
+- APO-UC210 — catalog override — `unlisted`
+
+## USB TIER RULES — USB tier rule keys referencing a non-active SKU (2)
+
+- MX-0403-H3-MST V2 — USB tier rule — `unlisted`
+- MX-0804-SCL — USB tier rule — `unlisted`

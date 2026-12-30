@@ -19,11 +19,13 @@ import {
  * person who dropped the job would read.
  */
 const SCRIPTS = {
-  "verify:data": "node tools/data-revision-status.mjs && npm run data:sources:check && npm run check:generated-manifests && npm run check:server-docker-helpers && npm run check:product-facts",
+  "verify:data": "node tools/data-revision-status.mjs && npm run data:sources:check && npm run check:lifecycle-reconciliation && npm run check:product-lifecycle && npm run check:generated-manifests && npm run check:server-docker-helpers && npm run check:product-facts",
   "verify:contract": "npm run check:init-order-wiring && npm run check:readiness",
   "verify:visual": "npm run check:dead-css",
   "check:readiness": "node tools/production-readiness-check.mjs",
   "data:sources:check": "node tools/build-product-data-sources.mjs --check",
+  "check:lifecycle-reconciliation": "node tools/reconcile-wyrestorm-lifecycle.mjs --check",
+  "check:product-lifecycle": "vitest run src/wingman2/lib/wyrestormProductLifecycle.test.ts",
   "check:generated-manifests": "node tools/check-generated-manifests.mjs",
   "check:server-docker-helpers": "node tools/check-server-docker-helpers.mjs",
   "check:product-facts": "node tools/apply-governed-product-facts.mjs --check && vitest run src/__tests__/productFactConsistency.test.ts tools/lib/product-fact-terms.test.mjs tools/lib/governed-product-facts.test.mjs",
@@ -117,7 +119,7 @@ describe("CI Verify stage wiring", () => {
     expect(problems[0]).toContain("strict");
   });
 
-  it.each(["data:sources:check", "check:generated-manifests", "check:server-docker-helpers", "check:product-facts"])(
+  it.each(["data:sources:check", "check:lifecycle-reconciliation", "check:product-lifecycle", "check:generated-manifests", "check:server-docker-helpers", "check:product-facts"])(
     "fails when the normal data stage stops running %s",
     (gate) => {
       const scripts = {

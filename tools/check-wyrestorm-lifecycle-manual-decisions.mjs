@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readStorySourceText } from "./lib/story-source-files.mjs";
 
 const decisionsPath = "data/wyrestorm-lifecycle-manual-decisions.json";
@@ -36,13 +36,7 @@ if (storyOffenders.length > 0) {
   throw new Error(`Do-not-use SKUs still referenced in productStories.ts: ${storyOffenders.join(", ")}`);
 }
 
-let backlog = "";
-
-try {
-  backlog = readFileSync(backlogPath, "utf8");
-} catch {
-  backlog = "# Product story coverage backlog\n";
-}
+const checkMode = process.argv.includes("--check");
 
 const manualDecisionsDoc = [
   "# WyreStorm lifecycle manual decisions",
@@ -65,10 +59,30 @@ const manualDecisionsDoc = [
   "",
 ].join("\n");
 
-writeFileSync(manualDecisionsDocPath, manualDecisionsDoc, "utf8");
+if (checkMode) {
+  const current = existsSync(manualDecisionsDocPath)
+    ? readFileSync(manualDecisionsDocPath, "utf8").replace(/\r\n/g, "\n")
+    : null;
+  if (current !== manualDecisionsDoc) {
+    console.error(
+      `[lifecycle-manual-decisions] FAIL: ${manualDecisionsDocPath} is missing or stale. Run npm run lifecycle:manual-decisions and commit the refreshed doc.`,
+    );
+    process.exitCode = 1;
+  } else {
+    console.log("[lifecycle-manual-decisions] Manual decisions doc is current.");
+  }
+} else {
+  writeFileSync(manualDecisionsDocPath, manualDecisionsDoc, "utf8");
 
-const marker = "<!-- lifecycle-manual-decisions -->";
-const manualSection = `
+  let backlog = "";
+  try {
+    backlog = readFileSync(backlogPath, "utf8");
+  } catch {
+    backlog = "# Product story coverage backlog\n";
+  }
+
+  const marker = "<!-- lifecycle-manual-decisions -->";
+  const manualSection = `
 ${marker}
 
 ## Manual lifecycle decisions
@@ -88,17 +102,18 @@ ${doNotUse.map((sku) => `- ${sku}`).join("\n")}
 - The shared 0X01 product page resolves to two saleable SKUs: EXP-SW-0201-8K (2 HDMI inputs) and EXP-SW-0401-8K (4 HDMI inputs). Both have one HDMI output.
 `;
 
-const markerIndex = backlog.indexOf(marker);
+  const markerIndex = backlog.indexOf(marker);
 
-if (markerIndex >= 0) {
-  backlog = backlog.slice(0, markerIndex).trimEnd() + "\n\n" + manualSection.trimStart();
+  if (markerIndex >= 0) {
+    backlog = backlog.slice(0, markerIndex).trimEnd() + "\n\n" + manualSection.trimStart();
+  }
+
+  if (markerIndex < 0) {
+    backlog = backlog.trimEnd() + "\n\n" + manualSection.trimStart();
+  }
+
+  writeFileSync(backlogPath, backlog.trimEnd() + "\n", "utf8");
 }
-
-if (markerIndex < 0) {
-  backlog = backlog.trimEnd() + "\n\n" + manualSection.trimStart();
-}
-
-writeFileSync(backlogPath, backlog.trimEnd() + "\n", "utf8");
 
 console.log("[lifecycle-manual-decisions] Keep:", keep.length);
 console.log("[lifecycle-manual-decisions] Do not use:", doNotUse.length);

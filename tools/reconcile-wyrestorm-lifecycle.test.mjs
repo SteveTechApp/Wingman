@@ -63,8 +63,8 @@ describe("collectStoryDrift (canonical story SKU matching)", () => {
   });
 });
 
-describe("collectSurfaceDrift (call cards, positioning cards, commercial overrides, curated copy, solution names and tool seed copy)", () => {
-  it("flags any non-active SKU status on all six surfaces and ignores active SKUs", () => {
+describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
+  it("flags any non-active SKU status on all checked surfaces and ignores active SKUs", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-drift-"));
     try {
       fs.mkdirSync(path.join(root, "public"), { recursive: true });
@@ -186,6 +186,12 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
           { sku: "OLD-1", where: "tool seed copy", status: "discontinued" },
           { sku: "REVIEW-1", where: "tool seed copy", status: "review" },
         ],
+        productMedia: [],
+        extenderModes: [],
+        guideRecords: [],
+        mediaKitOverrides: [],
+        catalogOverrides: [],
+        usbTierRules: [],
       });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
@@ -207,18 +213,17 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
       curatedCopy: [],
       solutionNames: [],
       seedCopy: [],
+      productMedia: [],
+      extenderModes: [],
+      guideRecords: [],
+      mediaKitOverrides: [],
+      catalogOverrides: [],
+      usbTierRules: [],
     });
-    expect(shipped.callCards).toContainEqual({
-      sku: "SW-0X01-8K",
-      where: "call-card record",
-      status: "unlisted",
-    });
-    expect(shipped.positioning).toEqual(
-      expect.arrayContaining([
-        { sku: "MX-0408-EDU", where: "card", status: "unlisted" },
-        { sku: "NHD-500 Series", where: "card", status: "unlisted" },
-      ]),
-    );
+    expect(shipped.callCards).toEqual([]);
+    expect(shipped.positioning).toEqual([
+      { sku: "NHD-500 Series", where: "card", status: "unlisted" },
+    ]);
   });
 
   it("reports unlisted SKUs without failing but exits non-zero for retired or do-not-spec drift", () => {
@@ -312,6 +317,17 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
       );
       expect(report).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
+
+      const current = spawnSync(process.execPath, [scriptPath, "--check"], { cwd: root, encoding: "utf8" });
+      expect(current.status).toBe(0);
+      expect(current.stdout).toContain("docs/wyrestorm-lifecycle-reconciliation.md is current.");
+
+      const reportPath = path.join(root, "docs", "wyrestorm-lifecycle-reconciliation.md");
+      fs.writeFileSync(reportPath, "# stale report\n", "utf8");
+      const stale = spawnSync(process.execPath, [scriptPath, "--check"], { cwd: root, encoding: "utf8" });
+      expect(stale.status).toBe(1);
+      expect(stale.stderr).toContain("docs/wyrestorm-lifecycle-reconciliation.md is stale");
+      expect(fs.readFileSync(reportPath, "utf8")).toBe("# stale report\n");
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

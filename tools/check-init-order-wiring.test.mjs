@@ -77,7 +77,8 @@ describe("build-stage wiring", () => {
     expect(BUILD_GATES.map((gate) => gate.script)).toEqual([
       "check:init-order",
       "check:published-surface",
-      "lifecycle:reconcile",
+      "check:lifecycle-reconciliation",
+      "check:lifecycle-manual-decisions",
       "check:product-lifecycle",
     ]);
     // Each entry has to carry its own reason, or a failure names only a line.

@@ -247,53 +247,6 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
     lastReviewed: "2026-06-04"
   },
   {
-    sku: "MX-0408-EDU",
-    productName: "Education-focused matrix switcher",
-    productFamily: "Education Matrix",
-    technologyType: "Presentation / education matrix",
-    salientPoint: "Fits teaching spaces that need structured source and display routing without overcomplicating the room.",
-    oneLinePositioning: "Use this when the room needs an education-focused matrix approach but not the full hybrid requirement of MX-1007-HYB.",
-    oneMinuteBrief: "The MX-0408-EDU routes a teaching room's sources to its displays cleanly and predictably, without the USB-conferencing, audio and NetworkHD depth of the MX-1007-HYB. Reach for it when the room just needs solid source-to-display switching for lessons.",
-    bestFitApplications: ["classrooms", "seminar rooms", "teaching spaces", "training rooms"],
-    weakFitApplications: ["large distributed AV", "complex hybrid USB rooms without validation", "simple one-display huddle rooms"],
-    customerProblems: ["The customer has several teaching sources and outputs.", "They need a repeatable room pattern.", "They need more control than a basic switcher."],
-    wyrestormFit: ["Strong link into education account development.", "Helps position WyreStorm beyond basic HDMI boxes."],
-    openingQuestions: ["How many sources are in the room?", "How many displays or projectors need feeds?", "Is USB/conferencing required?", "Is audio handled separately?", "Is this a standard room type across multiple spaces?"],
-    qualificationQuestions: ["Are sources fixed or user-provided?", "Is USB-C required?", "Is there a control system?", "Are there confidence monitors?", "Will this connect to wider AV distribution?"],
-    technicalCheckQuestions: ["Confirm exact I/O requirement.", "Confirm USB and audio requirements.", "Confirm control expectations.", "Confirm cable distances.", "Confirm display resolution."],
-    listenForTriggers: ["standard classroom", "multiple displays", "lectern input", "teaching station", "confidence monitor"],
-    disqualifiers: ["Do not position where AVoIP scale is required.", "Do not assume USB/conferencing support without validation.", "Do not oversell as a full hybrid room system."],
-    caveats: ["Check exact model capabilities before final selection.", "Education room design depends heavily on source/display count and USB/audio requirements."],
-    objectionHandling: [
-      { objection: "Why not just use a switcher?", response: "A switcher may be fine for one output. A matrix is stronger when sources need to be routed to multiple displays or room outputs." }
-    ],
-    attachProducts: [
-      { sku: "MX-1007-HYB", reason: "Step up if the room needs fuller hybrid USB/audio/NetworkHD capability." },
-      { productFamily: "SW series", reason: "Consider if the room is simpler and presentation-switcher led." }
-    ],
-    competitorAngles: [
-      { competitorCategory: "education matrix", positioningNote: "Compare I/O, USB-C, control, audio and teaching-room workflow.", compareSearchTerms: ["education matrix", "classroom matrix"] }
-    ],
-    audienceNotes: {
-      DISTRIBUTOR: "Good education account discussion for repeatable rooms.",
-      DEALER: "Use where the room has more than basic switching needs.",
-      INTEGRATOR: "Check exact I/O, control and USB/audio separation.",
-      CONSULTANT: "Frame as an education-room matrix option.",
-      END_USER: "Explain that it helps route teaching sources to room displays."
-    },
-    callModeNotes: {
-      INBOUND_SUPPORT: "Check whether this is a matrix requirement or just one-output switching.",
-      PRODUCT_CALLOUT: "Target teaching-room refresh opportunities.",
-      COMPETITOR_DISPLACEMENT: "Compare teaching-room function, not only ports.",
-      PROJECT_DISCOVERY: "Capture room standard, sources, displays and control.",
-      TRAINING: "Use to explain switcher versus matrix."
-    },
-    followUpWording: "This appears to be an education-room routing requirement rather than a simple one-output switching need. MX-0408-EDU may be relevant if the room needs several teaching sources routed to multiple outputs. We should confirm I/O count, USB, audio, control and distance requirements before confirming.",
-    reviewGates: ["Confirm exact I/O.", "Confirm USB/audio/control.", "Confirm whether MX-1007-HYB is more appropriate."],
-    dataConfidence: "MEDIUM",
-    lastReviewed: "2026-06-04"
-  },
-  {
     sku: "MX-0403-H3-MST",
     productName: "Multi-source presentation switcher / matrix",
     productFamily: "Presentation Matrix",
@@ -1180,25 +1133,25 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
   },
   {
     sku: "SYN-CTL-HUB",
-    productName: "Ethernet protocol converter for SYN-TOUCH10",
+    productName: "Ethernet protocol converter for SYN-TOUCH10-V3",
     productFamily: "Synergy Control",
     technologyType: "Control interface",
     salientPoint: "A control accessory that matters when the room needs the Synergy touch interface to talk to the wider system reliably.",
     jobToBeDone: "a Synergy control workflow needs the correct hub/interface between touch control and room devices",
     bestFitApplications: ["Synergy rooms", "touch-controlled meeting rooms", "teaching spaces", "training rooms"],
-    weakFitApplications: ["rooms without SYN-TOUCH10", "manual-only rooms", "third-party control systems already specified"],
+    weakFitApplications: ["rooms without SYN-TOUCH10-V3", "manual-only rooms", "third-party control systems already specified"],
     customerProblems: ["The room has a control idea, but still needs the touch interface to talk cleanly to the wider system.", "The rep needs to stop the control conversation from sounding optional when the room experience depends on it.", "The user workflow will fail if the touch layer and room devices are not joined up properly."],
     wyrestormFit: ["Lets the rep explain why the control chain matters instead of treating it as invisible accessory detail.", "Useful when the room sale depends on simple user operation rather than exposing the AV logic underneath."],
-    openingQuestions: ["Is SYN-TOUCH10 part of the design?", "What devices need to be controlled?", "Is Ethernet available at the control location?", "Who will commission the control workflow?"],
-    technicalCheckQuestions: ["Confirm SYN-TOUCH10 requirement.", "Confirm device/control compatibility.", "Confirm network and power location.", "Confirm commissioning responsibility."],
+    openingQuestions: ["Is SYN-TOUCH10-V3 part of the design?", "What devices need to be controlled?", "Is Ethernet available at the control location?", "Who will commission the control workflow?"],
+    technicalCheckQuestions: ["Confirm SYN-TOUCH10-V3 requirement.", "Confirm device/control compatibility.", "Confirm network and power location.", "Confirm commissioning responsibility."],
     attachProducts: [
       { productFamily: "Synergy switchers", reason: "Attach where room control is tied to a Synergy presentation workflow." },
     ],
     listenForTriggers: ["We want one button room control.", "The touch panel is part of the brief.", "They care more about ease of use than the AV logic behind it.", "The control workflow must feel reliable, not improvised."],
     competitorCategory: "control interface",
     competitorSearchTerms: ["touch panel control hub", "Ethernet protocol converter", "room control interface"],
-    followUpWording: "This sounds like a control-chain discussion, not just an accessory line item. SYN-CTL-HUB is the WyreStorm path when SYN-TOUCH10 has to talk reliably to the wider room system and the user experience depends on that handoff being clean. Before quote, confirm the touch controller requirement, device compatibility, network/power location and who is commissioning the finished control workflow.",
-    reviewGates: ["Confirm SYN-TOUCH10 requirement.", "Confirm device/control compatibility.", "Confirm commissioning ownership."],
+    followUpWording: "This sounds like a control-chain discussion, not just an accessory line item. SYN-CTL-HUB is the WyreStorm path when SYN-TOUCH10-V3 has to talk reliably to the wider room system and the user experience depends on that handoff being clean. Before quote, confirm the touch controller requirement, device compatibility, network/power location and who is commissioning the finished control workflow.",
+    reviewGates: ["Confirm SYN-TOUCH10-V3 requirement.", "Confirm device/control compatibility.", "Confirm commissioning ownership."],
   },
 ];
 

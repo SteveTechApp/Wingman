@@ -35,7 +35,7 @@ describe("documented extender modes", () => {
     const input = { "extend-signal": "extend-other-video", "usb-standard": "usb-three" };
     const usbC = { "extension-input": ["usbc"] };
     expect(matchExtenderMode("SWX-100-HDBT3", input, usbC)).toBeUndefined();
-    expect(matchExtenderMode("SWX-100-HDBT3", { ...input, "usb-standard": "usb-two" }, usbC)).toBeDefined();
+    expect(matchExtenderMode("SWX-100-HDBT3", { ...input, "usb-standard": "usb-two" }, usbC)).toBeUndefined();
     expect(matchExtenderMode("EX-100-USB3", { "extend-signal": "extend-usb", "usb-standard": "usb-three" }, {
       ...usbC, "extension-format": ["uhdFull"],
     })).toBeDefined();

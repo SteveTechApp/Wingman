@@ -557,7 +557,7 @@ export function buildAvDecisionEvidence(input: AvDecisionEvidenceInput): AvDecis
 
   if (avoipProduct || networkNeeded) {
     evidence.push("AV-over-IP direction detected; Wingman must validate endpoints, control layer and network suitability before treating the design as credible.");
-    dependencies.push("NHD-CTL-PRO control layer for any NetworkHD system unless the project already has a compatible controller.");
+    dependencies.push("NHD-CTL-PRO-V2 control layer for any NetworkHD system unless the project already has a compatible controller.");
     dependencies.push("Managed network design with multicast/IGMP, AV VLAN and switch capacity validated before customer issue.");
 
     if (!hasNetworkDetail(requirementText)) {

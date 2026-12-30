@@ -5,8 +5,10 @@
  * `check:init-order` asks the bundler whether a page load can run a module-scope
  * read before the chunk it takes from; `check:published-surface` asks whether a
  * build-written file in `dist/` names a source module, a build script or a path
- * from the machine that built it; `lifecycle:reconcile` and
- * `check:product-lifecycle` guard committed lifecycle drift on product surfaces.
+ * from the machine that built it; `check:lifecycle-reconciliation` keeps the
+ * committed lifecycle report current and guards drift on product surfaces;
+ * `check:lifecycle-manual-decisions` keeps the manual decisions doc current;
+ * `check:product-lifecycle` guards the lifecycle rules.
  * Each is the only gate that answers its
  * question, and each is the kind of gate that goes quiet without failing: delete
  * its line from `verify:build`, or its step from the CI Build job, and every
@@ -71,14 +73,25 @@ export const BUILD_GATES = [
     afterBuild: "which is where the files it reads are written",
   },
   {
-    script: "lifecycle:reconcile",
+    script: "check:lifecycle-reconciliation",
     question:
-      "do call-card, positioning, override, curated-copy, solution-name or tool-seed surfaces quote a retired or "
-      + "do-not-spec SKU?",
+      "does the committed docs/wyrestorm-lifecycle-reconciliation.md report match what lifecycle:reconcile generates, "
+      + "and do the checked copy and data-map surfaces contain retired or do-not-spec drift?",
     stage:
-      "the build job runs on every pull request, and a committed non-active SKU on a curated sales surface must stop "
-      + "the build before the artefact built from that copy is trusted.",
-    afterBuild: "which is where the build job runs it before uploading the artefact",
+      "the build job runs on every pull request, and a stale report or retired or do-not-spec drift on a checked "
+      + "surface must stop the build before the artefact built from that data or copy is trusted. Unlisted, review "
+      + "and cable entries are reported for review and do not fail the build.",
+    afterBuild: "which is where the build job runs it in check-only mode before uploading the artefact",
+  },
+  {
+    script: "check:lifecycle-manual-decisions",
+    question:
+      "does docs/wyrestorm-lifecycle-manual-decisions.md match what lifecycle:manual-decisions generates from "
+      + "data/wyrestorm-lifecycle-manual-decisions.json?",
+    stage:
+      "the build job runs on every pull request, and a manual decisions doc that differs from its JSON source must "
+      + "stop the build before the artefact built from that lifecycle data is trusted.",
+    afterBuild: "which is where the build job runs it in check-only mode before uploading the artefact",
   },
   {
     script: "check:product-lifecycle",

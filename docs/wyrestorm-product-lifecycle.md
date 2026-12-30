@@ -26,7 +26,7 @@ app is about to position a SKU (Compare leads, Finder, Product Positioning,
 Proposal) so an EoL or superseded product is flagged rather than sold as current.
 
 Confirmed supersessions live in the curated `WYRESTORM_SUPERSESSIONS` map (a
-discontinued predecessor → its active successor, e.g. `SYN-TOUCH10 → SYN-TOUCH10-V2`).
+discontinued predecessor → its active successor, e.g. `SYN-TOUCH10 → SYN-TOUCH10-V3`).
 Entries are promoted there from the reconciliation report once a human confirms the
 successor is current.
 
@@ -40,10 +40,12 @@ unproven, not confirmed retired, so they stay reachable while the REVIEW list as
 for a status decision. The same gate is used by Product Pitch, Proposal Visuals,
 Product Family links and the catalog browser.
 
-The reconciliation copy checks report every non-active SKU on their six surfaces:
-call-card records, positioning cards, commercial overrides, curated call-card copy,
-solution product display names and practical-copy tool seeds. Discontinued and
-do-not-spec entries fail CI. Unlisted, review and cable entries stay in the report
+The reconciliation checks report every non-active SKU on twelve copy and data-map
+surfaces: call-card records, positioning cards, commercial overrides, curated
+call-card copy, solution product display names, practical-copy tool seeds, product
+media, extender operating modes, product-guide import records, media kit overrides,
+catalog overrides and USB tier rules. Discontinued and do-not-spec entries fail CI.
+Unlisted, review and cable entries stay in the report
 for human review without failing, so valid family cards and unlisted records remain
 visible instead of being deleted just to make the check pass.
 
@@ -76,12 +78,24 @@ visible instead of being deleted just to make the check pass.
    | **CURATED COPY** | Static curated call-card copy that names a non-active SKU — review unlisted entries; update retired or do-not-spec entries |
    | **SOLUTION NAMES** | Solution product display names that name a non-active SKU — review unlisted entries; update retired or do-not-spec entries |
    | **TOOL SEED COPY** | Practical-copy tool seeds that name a non-active SKU — review unlisted entries; remove retired or do-not-spec seeds |
+   | **PRODUCT MEDIA** | Product-media index entries for a non-active SKU — review unlisted entries; keep retired or do-not-spec records out of the generated index |
+   | **EXTENDER MODES** | Extender operating-mode rows for a non-active SKU — review unlisted entries; remove retired or do-not-spec modes |
+   | **GUIDE RECORDS** | Product-guide import records for a non-active SKU — review unlisted entries; remove retired or do-not-spec records |
+   | **MEDIA KIT OVERRIDES** | Kit overview photo keys for a non-active SKU — review unlisted entries; remove retired or do-not-spec keys |
+   | **CATALOG OVERRIDES** | Catalog intelligence override keys for a non-active SKU — review unlisted entries; remove retired or do-not-spec overrides |
+   | **USB TIER RULES** | USB tier rule keys for a non-active SKU — review unlisted entries; remove retired or do-not-spec rules |
 
-   Reconciliation exits non-zero when **CALL CARDS**, **POSITIONING**, **COMMERCIAL OVERRIDES**,
-   **CURATED COPY**, **SOLUTION NAMES** or **TOOL SEED COPY** contain discontinued or
-   do-not-spec entries. Unlisted, review and cable entries are reported without failing.
-   `npm run verify:build` and the CI `Build` job run `lifecycle:reconcile` and
-   `check:product-lifecycle` on every pull request.
+   Reconciliation exits non-zero when any of these surfaces contains a discontinued or
+   do-not-spec entry. Unlisted, review and cable entries are reported without failing.
+   `npm run verify:data` and the CI `Verify (data)` stage run
+   `check:lifecycle-reconciliation` and `check:product-lifecycle` on every pull
+   request. `npm run verify:build` and the CI `Build` job run the same two checks
+   with `check:lifecycle-manual-decisions`. The reconciliation and
+   manual-decisions checks run in check-only mode and fail when the committed
+   report or manual decisions doc is stale or blocking drift remains, without
+   rewriting the tracked files. Run `npm run lifecycle:reconcile` or
+   `npm run lifecycle:manual-decisions` and commit the refreshed output after
+   lifecycle or product data changes.
 
 4. **Act and re-run** until the actionable lists are clear or consciously deferred.
 
@@ -95,10 +109,11 @@ visible instead of being deleted just to make the check pass.
   locks the status and supersession behaviour.
 - [`reconcile-wyrestorm-lifecycle.test.mjs`](../tools/reconcile-wyrestorm-lifecycle.test.mjs)
   fails `npm run test` when call-card records, positioning cards, commercial
-  overrides, curated call-card copy, solution product names or practical-copy
-  tool seeds name a retired or do-not-spec SKU. Unlisted entries are reported for
-  review without failing. `npm run lifecycle:reconcile` also exits non-zero for
-  the same blocking drift.
+  overrides, curated call-card copy, solution product names, practical-copy tool
+  seeds, product media, extender modes, product-guide records, media kit overrides,
+  catalog overrides or USB tier rules name a retired or do-not-spec SKU. Unlisted,
+  review and cable entries are reported for review without failing.
+  `npm run lifecycle:reconcile` also exits non-zero for the same blocking drift.
 
 Story SKU checks use canonical and alias-aware matching, so malformed spellings such as
 `HALO 80` do not match `HALO-80` and appear in the STORIES section for review.

@@ -182,6 +182,7 @@
         "govern:wyrestorm",
         "govern:wyrestorm:dry",
         "ingest:wyrestorm-spec-sheets",
+        "lifecycle:reconcile",
         "migrate:page-markup",
         "normalize:page-visual-classes",
         "product-update:check-incoming",
