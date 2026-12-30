@@ -46,6 +46,7 @@ describe("manual lifecycle decisions doc check", () => {
       const stale = runScript(root, ["--check"]);
       expect(stale.status).toBe(1);
       expect(stale.stderr).toContain("wyrestorm-lifecycle-manual-decisions.md is missing or stale");
+      expect(stale.stderr).toContain("product-story-coverage-backlog.md is missing or has a stale generated manual lifecycle section");
       expect(fs.readFileSync(docPath, "utf8")).not.toContain("TEST-DRIFT-SKU");
 
       const generated = runScript(root);
@@ -55,6 +56,35 @@ describe("manual lifecycle decisions doc check", () => {
       const current = runScript(root, ["--check"]);
       expect(current.status).toBe(0);
       expect(current.stdout).toContain("Manual decisions doc is current.");
+      expect(current.stdout).toContain("Backlog manual decisions section is current.");
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when only the generated backlog section drifts, and the generator repairs it", () => {
+    const root = makeTempRoot();
+    try {
+      const backlogPath = path.join(root, "docs/product-story-coverage-backlog.md");
+      const original = fs.readFileSync(backlogPath, "utf8");
+      fs.writeFileSync(
+        backlogPath,
+        original.replace("- APO-210-UC\n", "- APO-210-UC\n- STALE-BACKLOG-SKU\n"),
+        "utf8",
+      );
+
+      const stale = runScript(root, ["--check"]);
+      expect(stale.status).toBe(1);
+      expect(stale.stderr).toContain("product-story-coverage-backlog.md is missing or has a stale generated manual lifecycle section");
+      expect(stale.stdout).toContain("Manual decisions doc is current.");
+
+      const generated = runScript(root);
+      expect(generated.status).toBe(0);
+      expect(fs.readFileSync(backlogPath, "utf8")).not.toContain("STALE-BACKLOG-SKU");
+
+      const current = runScript(root, ["--check"]);
+      expect(current.status).toBe(0);
+      expect(current.stdout).toContain("Backlog manual decisions section is current.");
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

@@ -7,7 +7,7 @@
  * build-written file in `dist/` names a source module, a build script or a path
  * from the machine that built it; `check:lifecycle-reconciliation` keeps the
  * committed lifecycle report current and guards drift on product surfaces;
- * `check:lifecycle-manual-decisions` keeps the manual decisions doc current;
+ * `check:lifecycle-manual-decisions` keeps the manual decisions doc and backlog section current;
  * `check:product-lifecycle` guards the lifecycle rules.
  * Each is the only gate that answers its
  * question, and each is the kind of gate that goes quiet without failing: delete
@@ -86,11 +86,11 @@ export const BUILD_GATES = [
   {
     script: "check:lifecycle-manual-decisions",
     question:
-      "does docs/wyrestorm-lifecycle-manual-decisions.md match what lifecycle:manual-decisions generates from "
-      + "data/wyrestorm-lifecycle-manual-decisions.json?",
+      "do docs/wyrestorm-lifecycle-manual-decisions.md and the generated backlog section match what "
+      + "lifecycle:manual-decisions generates from data/wyrestorm-lifecycle-manual-decisions.json?",
     stage:
-      "the build job runs on every pull request, and a manual decisions doc that differs from its JSON source must "
-      + "stop the build before the artefact built from that lifecycle data is trusted.",
+      "the build job runs on every pull request, and a manual decisions doc or backlog section that differs from "
+      + "its JSON source must stop the build before the artefact built from that lifecycle data is trusted.",
     afterBuild: "which is where the build job runs it in check-only mode before uploading the artefact",
   },
   {

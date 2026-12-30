@@ -59,30 +59,8 @@ const manualDecisionsDoc = [
   "",
 ].join("\n");
 
-if (checkMode) {
-  const current = existsSync(manualDecisionsDocPath)
-    ? readFileSync(manualDecisionsDocPath, "utf8").replace(/\r\n/g, "\n")
-    : null;
-  if (current !== manualDecisionsDoc) {
-    console.error(
-      `[lifecycle-manual-decisions] FAIL: ${manualDecisionsDocPath} is missing or stale. Run npm run lifecycle:manual-decisions and commit the refreshed doc.`,
-    );
-    process.exitCode = 1;
-  } else {
-    console.log("[lifecycle-manual-decisions] Manual decisions doc is current.");
-  }
-} else {
-  writeFileSync(manualDecisionsDocPath, manualDecisionsDoc, "utf8");
-
-  let backlog = "";
-  try {
-    backlog = readFileSync(backlogPath, "utf8");
-  } catch {
-    backlog = "# Product story coverage backlog\n";
-  }
-
-  const marker = "<!-- lifecycle-manual-decisions -->";
-  const manualSection = `
+const marker = "<!-- lifecycle-manual-decisions -->";
+const manualSection = `
 ${marker}
 
 ## Manual lifecycle decisions
@@ -101,6 +79,42 @@ ${doNotUse.map((sku) => `- ${sku}`).join("\n")}
 
 - The shared 0X01 product page resolves to two saleable SKUs: EXP-SW-0201-8K (2 HDMI inputs) and EXP-SW-0401-8K (4 HDMI inputs). Both have one HDMI output.
 `;
+
+if (checkMode) {
+  const current = existsSync(manualDecisionsDocPath)
+    ? readFileSync(manualDecisionsDocPath, "utf8").replace(/\r\n/g, "\n")
+    : null;
+  if (current !== manualDecisionsDoc) {
+    console.error(
+      `[lifecycle-manual-decisions] FAIL: ${manualDecisionsDocPath} is missing or stale. Run npm run lifecycle:manual-decisions and commit the refreshed doc.`,
+    );
+    process.exitCode = 1;
+  } else {
+    console.log("[lifecycle-manual-decisions] Manual decisions doc is current.");
+  }
+
+  const backlog = existsSync(backlogPath)
+    ? readFileSync(backlogPath, "utf8").replace(/\r\n/g, "\n")
+    : null;
+  const markerIndex = backlog ? backlog.indexOf(marker) : -1;
+  const currentSection = markerIndex >= 0 ? backlog.slice(markerIndex).trimEnd() : null;
+  if (currentSection !== manualSection.trimStart().trimEnd()) {
+    console.error(
+      `[lifecycle-manual-decisions] FAIL: ${backlogPath} is missing or has a stale generated manual lifecycle section. Run npm run lifecycle:manual-decisions and commit the refreshed backlog.`,
+    );
+    process.exitCode = 1;
+  } else {
+    console.log("[lifecycle-manual-decisions] Backlog manual decisions section is current.");
+  }
+} else {
+  writeFileSync(manualDecisionsDocPath, manualDecisionsDoc, "utf8");
+
+  let backlog = "";
+  try {
+    backlog = readFileSync(backlogPath, "utf8");
+  } catch {
+    backlog = "# Product story coverage backlog\n";
+  }
 
   const markerIndex = backlog.indexOf(marker);
 

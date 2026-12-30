@@ -92,8 +92,8 @@ visible instead of being deleted just to make the check pass.
    request. `npm run verify:build` and the CI `Build` job run the same two checks
    with `check:lifecycle-manual-decisions`. The reconciliation and
    manual-decisions checks run in check-only mode and fail when the committed
-   report or manual decisions doc is stale or blocking drift remains, without
-   rewriting the tracked files. Run `npm run lifecycle:reconcile` or
+   report, manual decisions doc or generated backlog section is stale or
+   blocking drift remains, without rewriting the tracked files. Run `npm run lifecycle:reconcile` or
    `npm run lifecycle:manual-decisions` and commit the refreshed output after
    lifecycle or product data changes.
 
