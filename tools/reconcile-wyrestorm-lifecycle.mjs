@@ -3,6 +3,7 @@ import path from "node:path";
 import { readCsv } from "./product-update-utils.mjs";
 import { successorAcceptabilityProblem } from "./check-lifecycle-successor-refs.mjs";
 import { readStorySourceText } from "./lib/story-source-files.mjs";
+import { loadLifecycleRows, resolveSkuStatus } from "./lib/sku-lifecycle.mjs";
 
 /**
  * WyreStorm product lifecycle reconciliation.
@@ -21,9 +22,15 @@ import { readStorySourceText } from "./lib/story-source-files.mjs";
  *             WYRESTORM_SUPERSESSIONS must name a current, quotable product, the
  *             same active-successor rule the runtime supersession table enforces)
  *   STORIES   governed stories that lead with, or recommend, a non-active SKU
+ *   CALL CARDS call-card records for a non-active SKU
+ *   POSITIONING positioning-card SKUs or attach references for a non-active SKU
+ *   COMMERCIAL OVERRIDES commercial call-card overrides for a non-active SKU
+ *   CURATED COPY static curated call-card copy for a non-active SKU
+ *   TOOL SEED COPY practical-copy tool seeds for a non-active SKU
  *
  * Run: node tools/reconcile-wyrestorm-lifecycle.mjs   (npm run lifecycle:reconcile)
  * Writes docs/wyrestorm-lifecycle-reconciliation.md and prints a summary.
+ * Exits non-zero when CALL CARDS, POSITIONING, COMMERCIAL OVERRIDES, CURATED COPY or TOOL SEED COPY contain drift.
  *
  * Refresh cadence: import current WyreStorm business lists with
  * `npm run product-update:import-lifecycle`, review the source diff, then run this.
@@ -33,6 +40,7 @@ import { readStorySourceText } from "./lib/story-source-files.mjs";
 const repoRoot = process.cwd();
 const indexPath = path.join(repoRoot, "public", "product-intelligence-summary.json");
 const reportPath = path.join(repoRoot, "docs", "wyrestorm-lifecycle-reconciliation.md");
+const lifecycleStatusRows = loadLifecycleRows(repoRoot);
 
 const normKey = (value) => String(value ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
 
@@ -64,6 +72,97 @@ const indexedKeys = new Set(indexedSkus.map(normKey));
 const storiesText = readStorySourceText(repoRoot);
 const storySkus = [...storiesText.matchAll(/\n\s*sku:\s*"([^"]+)",\s*\n\s*plainEnglishName:/g)].map((m) => m[1]);
 const storyWorksWith = [...storiesText.matchAll(/\{\s*sku:\s*"([^"]+)",\s*reason:/g)].map((m) => m[1]);
+
+/**
+ * Checks the five copy surfaces that sit beside the indexed product data for
+ * non-active SKUs (anything other than active), including static curated copy.
+ * Uses the shared alias-aware lifecycle status, so a legacy placeholder with an
+ * active canonical SKU is not flagged. Exported so the drift check can be
+ * tested against sample files and against the repo.
+ */
+export function collectSurfaceDrift(root = repoRoot, rows = lifecycleStatusRows) {
+  const statusFor = (sku) => resolveSkuStatus(sku, rows);
+  const uniqueIssues = (entries) => {
+    const byKey = new Map();
+    for (const entry of entries) {
+      const sku = String(entry.sku ?? "").trim();
+      if (!sku) continue;
+      const status = statusFor(sku);
+      if (status === "active") continue;
+      const key = `${sku.toUpperCase()}::${entry.where}`;
+      if (!byKey.has(key)) byKey.set(key, { sku, where: entry.where, status });
+    }
+    return [...byKey.values()].sort(
+      (a, b) => a.sku.localeCompare(b.sku) || a.where.localeCompare(b.where),
+    );
+  };
+
+  const callCardPayload = JSON.parse(
+    readFileSync(path.join(root, "public", "product-call-card-products.json"), "utf8"),
+  );
+  const callCardRecords = Array.isArray(callCardPayload) ? callCardPayload : callCardPayload.products ?? [];
+  const callCards = uniqueIssues(
+    callCardRecords.map((record) => ({ sku: record?.sku, where: "call-card record" })),
+  );
+
+  const positioningText = readFileSync(
+    path.join(root, "src", "wingman2", "data", "productPositioningCards.ts"),
+    "utf8",
+  );
+  const positioning = uniqueIssues([
+    ...[...positioningText.matchAll(/^\s{4}sku:\s*"([^"]+)"/gm)].map((match) => ({
+      sku: match[1],
+      where: "card",
+    })),
+    ...[...positioningText.matchAll(/\{[ \t]*sku:\s*"([^"]+)"/g)].map((match) => ({
+      sku: match[1],
+      where: "attach reference",
+    })),
+  ]);
+
+  const commercialOverrideText = readFileSync(
+    path.join(root, "src", "wingman2", "lib", "productCallCommercialOverrides.ts"),
+    "utf8",
+  );
+  const commercialOverridesBlock =
+    commercialOverrideText.match(
+      /const PRODUCT_CALL_COMMERCIAL_OVERRIDES(?::[^=]+)? = \{([\s\S]*?)\n\};/,
+    )?.[1] ?? "";
+  const commercialOverrides = uniqueIssues(
+    [...commercialOverridesBlock.matchAll(/^\s{2}"([^"]+)":/gm)].map((match) => ({
+      sku: match[1],
+      where: "commercial override",
+    })),
+  );
+
+  const callCardsPageText = readFileSync(
+    path.join(root, "src", "wingman2", "pages", "ProductCallCardsPage.tsx"),
+    "utf8",
+  );
+  const curatedCopyBlock =
+    callCardsPageText.match(/const CURATED(?::[^=]+)? = \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  const curatedCopy = uniqueIssues(
+    [...curatedCopyBlock.matchAll(/^\s{2}"([^"]+)":/gm)].map((match) => ({
+      sku: match[1],
+      where: "curated call-card copy",
+    })),
+  );
+
+  const copySeedText = readFileSync(
+    path.join(root, "tools", "repair-product-call-card-practical-copy.mjs"),
+    "utf8",
+  );
+  const overridesBlock =
+    copySeedText.match(/const TOP_SKU_TALK_TRACK_OVERRIDES = \{([\s\S]*?)\n\};/)?.[1] ?? "";
+  const seedCopy = uniqueIssues(
+    [...overridesBlock.matchAll(/^\s{2}"([^"]+)":\s*$/gm)].map((match) => ({
+      sku: match[1],
+      where: "tool seed copy",
+    })),
+  );
+
+  return { callCards, positioning, commercialOverrides, curatedCopy, seedCopy };
+}
 
 // --- Reconciliation -------------------------------------------------------
 const archive = indexedSkus.filter((sku) => ["discontinued", "do-not-spec"].includes(statusOf(sku)));
@@ -152,6 +251,15 @@ for (const sku of [...new Set(storyWorksWith)]) {
   if (status !== "active") storyIssues.push({ sku, where: "worksWith", status });
 }
 
+const surfaceDrift = collectSurfaceDrift();
+const surfaceDriftCount =
+  surfaceDrift.callCards.length +
+  surfaceDrift.positioning.length +
+  surfaceDrift.commercialOverrides.length +
+  surfaceDrift.curatedCopy.length +
+  surfaceDrift.seedCopy.length;
+const formatSurfaceIssue = (issue) => `- ${issue.sku} — ${issue.where} — \`${issue.status}\``;
+
 // --- Report ---------------------------------------------------------------
 const lines = [];
 lines.push("# WyreStorm lifecycle reconciliation");
@@ -201,6 +309,26 @@ section(
     .map((issue) => `- ${issue.sku} — ${issue.where} — \`${issue.status}\``)
     .join("\n"),
 );
+section(
+  `CALL CARDS — call-card records referencing a non-active SKU (${surfaceDrift.callCards.length})`,
+  surfaceDrift.callCards.map(formatSurfaceIssue).join("\n"),
+);
+section(
+  `POSITIONING — positioning cards referencing a non-active SKU (${surfaceDrift.positioning.length})`,
+  surfaceDrift.positioning.map(formatSurfaceIssue).join("\n"),
+);
+section(
+  `COMMERCIAL OVERRIDES — commercial call-card overrides referencing a non-active SKU (${surfaceDrift.commercialOverrides.length})`,
+  surfaceDrift.commercialOverrides.map(formatSurfaceIssue).join("\n"),
+);
+section(
+  `CURATED COPY — static curated call-card copy referencing a non-active SKU (${surfaceDrift.curatedCopy.length})`,
+  surfaceDrift.curatedCopy.map(formatSurfaceIssue).join("\n"),
+);
+section(
+  `TOOL SEED COPY — practical-copy tool seeds referencing a non-active SKU (${surfaceDrift.seedCopy.length})`,
+  surfaceDrift.seedCopy.map(formatSurfaceIssue).join("\n"),
+);
 
 if (!existsSync(path.dirname(reportPath))) mkdirSync(path.dirname(reportPath), { recursive: true });
 writeFileSync(reportPath, lines.join("\n"));
@@ -212,4 +340,15 @@ console.log(`[lifecycle]   REVIEW (indexed & unlisted):         ${review.length}
 console.log(`[lifecycle]   SUPERSEDED (version families):       ${superseded.length}`);
 console.log(`[lifecycle]   REFUSED (successor not active):       ${refusedPairs.length}`);
 console.log(`[lifecycle]   STORIES (referencing non-active):    ${storyIssues.length}`);
+console.log(`[lifecycle]   CALL CARDS (non-active):            ${surfaceDrift.callCards.length}`);
+console.log(`[lifecycle]   POSITIONING (non-active):           ${surfaceDrift.positioning.length}`);
+console.log(`[lifecycle]   COMMERCIAL OVERRIDES (non-active):  ${surfaceDrift.commercialOverrides.length}`);
+console.log(`[lifecycle]   CURATED COPY (non-active):         ${surfaceDrift.curatedCopy.length}`);
+console.log(`[lifecycle]   TOOL SEED COPY (non-active):        ${surfaceDrift.seedCopy.length}`);
 console.log(`[lifecycle] Report written to ${path.relative(repoRoot, reportPath)}`);
+if (surfaceDriftCount > 0) {
+  console.error(
+    `[lifecycle] FAIL: ${surfaceDriftCount} non-active SKU reference(s) remain in call cards, positioning cards, commercial overrides, curated call-card copy or tool seed copy.`,
+  );
+  process.exitCode = 1;
+}

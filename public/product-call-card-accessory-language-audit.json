@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-06-12T07:48:04.192Z",
-  "repairedAccessoryCount": 20,
+  "repairedAccessoryCount": 18,
   "audit": [
     {
       "sku": "APO-VX20-MNT",
@@ -115,35 +115,6 @@
       "after": {
         "family": "HDMI cable / accessory",
         "description": "The WyreStorm HAOC is a 4K and 5K HDR-ready HDMI cable that is designed for the next generation of 4K and 5K HDR content."
-      }
-    },
-    {
-      "sku": "CAB-HAOC-15-P",
-      "accessoryType": "HDMI cable / accessory",
-      "before": {
-        "family": "Cable / accessory",
-        "category": "Cable / accessory",
-        "description": "The WyreStorm HAOC is an HDMI cable that has been designed for 4K and 5K HDR content.",
-        "fit": "Use when the accessory is required to complete a known product workflow. Confirm the paired device, connector type, signal format, length and installation position.",
-        "openingLine": "CAB-HAOC-15-P should be discussed around supports 4k60 where the full signal chain allows it. Validate the customer workflow before adding it to a project.",
-        "questions": [
-          "What customer problem is this product being used to solve?",
-          "What existing source, display, audio, USB or control equipment must it work with?",
-          "Is this a standalone product discussion or part of a room/project design?",
-          "What must be confirmed before it is quoted?"
-        ],
-        "proofPoints": [
-          "Supports 4K60 where the full signal chain allows it.",
-          "Supports 4K/UHD signal workflows.",
-          "HDR support matters where the display chain is expected to handle premium video content.",
-          "HDBaseT transport is relevant for structured-cable display runs.",
-          "HDMI connectivity keeps the system aligned with common AV source and display devices.",
-          "Accessories should be attached to a confirmed product workflow rather than sold in isolation."
-        ]
-      },
-      "after": {
-        "family": "HDMI cable / accessory",
-        "description": "The WyreStorm HAOC is an HDMI cable that has been designed for 4K and 5K HDR content."
       }
     },
     {
@@ -283,35 +254,6 @@
       "after": {
         "family": "HDMI cable / accessory",
         "description": "15m/49ft HDMI 2.1 AOC | 48Gbps | 8K60Hz | Dolby Vision & HDR | eARC, CEC, ALLM & VRR | ISF Certified | UHS Certified"
-      }
-    },
-    {
-      "sku": "CAB-UAOC-15",
-      "accessoryType": "Cable / accessory",
-      "before": {
-        "family": "Cable / accessory",
-        "category": "Cable / accessory",
-        "description": "The CAB-UAOC-15 is an active optical cable supporting extension of USB signals ranging from 2.0 up to the 3.2 Gen 2 spec, meaning this cable can support 10Gbps at a distance of 15 meters (50ft). The CAB-UAOC-15 is great for connection of.",
-        "fit": "Use when the accessory is required to complete a known product workflow. Confirm the paired device, connector type, signal format, length and installation position.",
-        "openingLine": "CAB-UAOC-15 should be discussed around supports 4k60 where the full signal chain allows it. Validate the customer workflow before adding it to a project.",
-        "questions": [
-          "What customer problem is this product being used to solve?",
-          "What existing source, display, audio, USB or control equipment must it work with?",
-          "Is this a standalone product discussion or part of a room/project design?",
-          "What must be confirmed before it is quoted?"
-        ],
-        "proofPoints": [
-          "Supports 4K60 where the full signal chain allows it.",
-          "Supports 4K/UHD signal workflows.",
-          "HDR support matters where the display chain is expected to handle premium video content.",
-          "HDBaseT transport is relevant for structured-cable display runs.",
-          "Dante support helps integrate the product into networked audio systems.",
-          "Accessories should be attached to a confirmed product workflow rather than sold in isolation."
-        ]
-      },
-      "after": {
-        "family": "Cable / accessory",
-        "description": "CAB-UAOC-15 is an accessory item. Confirm the paired product, installation position and compatibility before adding it to a customer opportunity."
       }
     },
     {

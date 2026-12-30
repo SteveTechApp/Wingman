@@ -44,7 +44,7 @@ successor is current.
    ([reconcile-wyrestorm-lifecycle.mjs](../tools/reconcile-wyrestorm-lifecycle.mjs))
    diffs the governed lifecycle source against the live index and stories and writes
    [`docs/wyrestorm-lifecycle-reconciliation.md`](./wyrestorm-lifecycle-reconciliation.md)
-   with five action lists:
+   with action lists:
 
    | Section | Action |
    |---------|--------|
@@ -53,6 +53,14 @@ successor is current.
    | **REVIEW** | Indexed products on no business list — verify status, then archive or confirm |
    | **SUPERSEDED** | Version families where a discontinued SKU has an active successor — promote into `WYRESTORM_SUPERSESSIONS` |
    | **STORIES** | Governed stories leading with or recommending a non-active SKU — update the story to the current SKU |
+   | **CALL CARDS** | Call-card records that name a non-active SKU — remove the record and its audit entry |
+   | **POSITIONING** | Positioning cards or attach references that name a non-active SKU — remove or update them to the current SKU |
+   | **COMMERCIAL OVERRIDES** | Commercial call-card overrides that name a non-active SKU — remove the override |
+   | **CURATED COPY** | Static curated call-card copy that names a non-active SKU — remove or update the entry |
+   | **TOOL SEED COPY** | Practical-copy tool seeds that name a non-active SKU — remove the seed |
+
+   Reconciliation exits non-zero when **CALL CARDS**, **POSITIONING**, **COMMERCIAL OVERRIDES**,
+   **CURATED COPY** or **TOOL SEED COPY** contain any entries. Those five surfaces must stay clear.
 
 4. **Act and re-run** until the actionable lists are clear or consciously deferred.
 
@@ -64,8 +72,13 @@ successor is current.
   customer-facing card.
 - [`wyrestormProductLifecycle.test.ts`](../src/wingman2/lib/wyrestormProductLifecycle.test.ts)
   locks the status and supersession behaviour.
+- [`reconcile-wyrestorm-lifecycle.test.mjs`](../tools/reconcile-wyrestorm-lifecycle.test.mjs)
+  fails `npm run test` when call-card records, positioning cards, commercial
+  overrides, curated call-card copy or practical-copy tool seeds name a
+  non-active SKU. `npm run lifecycle:reconcile` also exits non-zero for the
+  same drift.
 
-Discontinued/unlisted *references* are reported for review rather than hard-failed,
+Discontinued/unlisted *references* in stories are reported for review rather than hard-failed,
 because some business-list entries are contested (e.g. a controller whose stated
 successor is itself listed discontinued) and need a human decision, not an automated
 block.

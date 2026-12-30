@@ -19,8 +19,8 @@ for (const file of requiredFiles) {
 const dataText = fs.readFileSync(dataPath, "utf8");
 const topLevelSkus = [...dataText.matchAll(/^\s*\{\s*\r?\n\s*sku:\s*"([^"]+)"/gm)].map((match) => match[1]);
 
-if (topLevelSkus.length < 40) {
-  console.error(`[call-cards] Expected at least 40 product positioning cards, found ${topLevelSkus.length}.`);
+if (topLevelSkus.length < 35) {
+  console.error(`[call-cards] Expected at least 35 active product positioning cards, found ${topLevelSkus.length}.`);
   process.exit(1);
 }
 

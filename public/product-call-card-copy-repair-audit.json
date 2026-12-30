@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-06-12T07:02:25.384Z",
-  "repairedCount": 136,
-  "changedFamilyCount": 127,
-  "changedCopyCount": 136,
+  "repairedCount": 116,
+  "changedFamilyCount": 107,
+  "changedCopyCount": 116,
   "audit": [
     {
       "sku": "AMP-2120",
@@ -75,27 +75,7 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "APO-DG1",
-      "technologyProfile": "wirelessPresentation",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Wireless presentation",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "APO-DG2",
-      "technologyProfile": "wirelessPresentation",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Wireless presentation",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "APO-DG2-PRO",
       "technologyProfile": "wirelessPresentation",
       "beforeFamily": "NetworkHD 600",
       "afterFamily": "Wireless presentation",
@@ -175,16 +155,6 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "CAB-HAOC-15-P",
-      "technologyProfile": "cableAccessory",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Cable / accessory",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "CAB-HAOC-20",
       "technologyProfile": "cableAccessory",
       "beforeFamily": "NetworkHD 600",
@@ -228,16 +198,6 @@
       "sku": "CAB-HAOC-FRL-15",
       "technologyProfile": "cableAccessory",
       "beforeFamily": "Cable",
-      "afterFamily": "Cable / accessory",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "CAB-UAOC-15",
-      "technologyProfile": "cableAccessory",
-      "beforeFamily": "NetworkHD 600",
       "afterFamily": "Cable / accessory",
       "familyChanged": true,
       "removedConflictingFit": true,
@@ -325,16 +285,6 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "EX-100-H2",
-      "technologyProfile": "hdbasetExtender",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "HDBaseT extender",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "EX-100-IW-USBC",
       "technologyProfile": "hdbasetExtender",
       "beforeFamily": "NetworkHD 600",
@@ -396,16 +346,6 @@
     },
     {
       "sku": "EX-35-H2",
-      "technologyProfile": "hdbasetExtender",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "HDBaseT extender",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "EX-35-H2-ARC",
       "technologyProfile": "hdbasetExtender",
       "beforeFamily": "NetworkHD 600",
       "afterFamily": "HDBaseT extender",
@@ -545,16 +485,6 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "EXP-CON-DAC-D",
-      "technologyProfile": "audio",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Audio",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "EXP-MX-0402-H2",
       "technologyProfile": "audio",
       "beforeFamily": "NetworkHD 600",
@@ -623,26 +553,6 @@
       "removedConflictingFit": true,
       "removedConflictingOpeningLine": true,
       "removedConflictingProofText": true
-    },
-    {
-      "sku": "MX-0402-MST",
-      "technologyProfile": "matrixHdbaset",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Matrix / HDBaseT",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true,
-      "routedInputs": 4,
-      "routedOutputs": 2,
-      "routedInputCount": 4,
-      "routedOutputCount": 2,
-      "matrixInputs": 4,
-      "matrixOutputs": 2,
-      "matrixSize": "4x2",
-      "matrixSizeEvidence": "SKU/title evidence: MX-0402-MST / 4x2 HDMI",
-      "ioEvidenceStatus": "derived",
-      "quoteSafety": "verify-before-quote"
     },
     {
       "sku": "MX-0403-H3-MST",
@@ -875,16 +785,6 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "MXV-0808-H2A-V3",
-      "technologyProfile": "matrixHdbaset",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Matrix / HDBaseT",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "NHD-000-RACK4",
       "technologyProfile": "networkHd",
       "beforeFamily": "NetworkHD 600",
@@ -905,16 +805,6 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "NHD-110-RX",
-      "technologyProfile": "networkHd100",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "NetworkHD 100",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "NHD-120-IW-TX",
       "technologyProfile": "networkHd100",
       "beforeFamily": "NetworkHD 600",
@@ -926,16 +816,6 @@
     },
     {
       "sku": "NHD-120-RX",
-      "technologyProfile": "networkHd100",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "NetworkHD 100",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "NHD-120-RX-S",
       "technologyProfile": "networkHd100",
       "beforeFamily": "NetworkHD 600",
       "afterFamily": "NetworkHD 100",
@@ -1030,16 +910,6 @@
       "beforeFamily": "NetworkHD 500",
       "afterFamily": "NetworkHD 500",
       "familyChanged": false,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "NHD-500-IW-TX",
-      "technologyProfile": "networkHd500",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "NetworkHD 500",
-      "familyChanged": true,
       "removedConflictingFit": true,
       "removedConflictingOpeningLine": true,
       "removedConflictingProofText": true
@@ -1215,16 +1085,6 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "RX-70-4K-SCL",
-      "technologyProfile": "audio",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Audio",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "RX-700",
       "technologyProfile": "audio",
       "beforeFamily": "NetworkHD 600",
@@ -1275,27 +1135,7 @@
       "removedConflictingProofText": true
     },
     {
-      "sku": "SW-120-TX3-US",
-      "technologyProfile": "presentationSwitcher",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Presentation switcher",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
       "sku": "SW-130-TX-UK",
-      "technologyProfile": "presentationSwitcher",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Presentation switcher",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "SW-130-TX-US",
       "technologyProfile": "presentationSwitcher",
       "beforeFamily": "NetworkHD 600",
       "afterFamily": "Presentation switcher",
@@ -1356,56 +1196,6 @@
     },
     {
       "sku": "SYN-KEY10",
-      "technologyProfile": "control",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Control",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "SYN-KIT-130-EU",
-      "technologyProfile": "control",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Control",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "SYN-KIT-130-US",
-      "technologyProfile": "control",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Control",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "SYN-KIT-510-EU",
-      "technologyProfile": "control",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Control",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "SYN-KIT-510-US",
-      "technologyProfile": "control",
-      "beforeFamily": "NetworkHD 600",
-      "afterFamily": "Control",
-      "familyChanged": true,
-      "removedConflictingFit": true,
-      "removedConflictingOpeningLine": true,
-      "removedConflictingProofText": true
-    },
-    {
-      "sku": "SYN-TOUCH10",
       "technologyProfile": "control",
       "beforeFamily": "NetworkHD 600",
       "afterFamily": "Control",
