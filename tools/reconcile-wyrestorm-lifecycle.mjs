@@ -4,6 +4,7 @@ import { readCsv } from "./product-update-utils.mjs";
 import { successorAcceptabilityProblem } from "./check-lifecycle-successor-refs.mjs";
 import { readStorySourceText } from "./lib/story-source-files.mjs";
 import { loadLifecycleRows, RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from "./lib/sku-lifecycle.mjs";
+import { collectLifecycleCopyMentions } from "./lib/lifecycle-copy-scan.mjs";
 
 /**
  * WyreStorm product lifecycle reconciliation.
@@ -34,6 +35,11 @@ import { loadLifecycleRows, RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from 
  *   MEDIA KIT OVERRIDES kit overview photo keys for a non-active SKU
  *   CATALOG OVERRIDES catalog intelligence override keys for a non-active SKU
  *   USB TIER RULES USB tier rule keys for a non-active SKU
+ *   SCENARIOS real AV scenario SKU references for a non-active SKU
+ *   COMPARE SCORING compare scoring SKU literals for a non-active SKU
+ *   STORY COPY active story copy mentioning a retired SKU
+ *   POSITIONING COPY active positioning copy mentioning a retired SKU
+ *   CALL CARD COPY active call-card copy mentioning a retired SKU
  *
  * Run: node tools/reconcile-wyrestorm-lifecycle.mjs   (npm run lifecycle:reconcile)
  * Writes docs/wyrestorm-lifecycle-reconciliation.md and prints a summary.
@@ -269,6 +275,34 @@ export function collectSurfaceDrift(root = repoRoot, rows = lifecycleStatusRows)
     })),
   );
 
+  const scenarioText = readOptional("data/wingman-real-av-scenarios.json");
+  const scenarioPayload = scenarioText ? JSON.parse(scenarioText) : {};
+  const scenarioSkus = [];
+  for (const scenario of Array.isArray(scenarioPayload.scenarios) ? scenarioPayload.scenarios : []) {
+    for (const field of ["leadProducts", "requiredDependencies", "acceptableArchitectures"]) {
+      const values = Array.isArray(scenario?.expected?.[field]) ? scenario.expected[field] : [];
+      for (const value of values) {
+        for (const match of String(value ?? "").matchAll(/\b[A-Z][A-Z0-9]{1,11}(?:-[A-Z0-9]+)+\b/g)) {
+          scenarioSkus.push({ sku: match[0], where: "scenario reference" });
+        }
+      }
+    }
+  }
+  const scenarios = uniqueIssues(scenarioSkus);
+
+  const compareScoringText = readOptional("src/wingman2/pages/compare/compareCandidateScoring.ts");
+  const compareScoring = uniqueIssues(
+    [...compareScoringText.matchAll(/["'`]([A-Z][A-Z0-9]{1,11}(?:-[A-Z0-9]+)+)["'`]/g)].map((match) => ({
+      sku: match[1],
+      where: "compare scoring reference",
+    })),
+  );
+
+  const copyMentions = collectLifecycleCopyMentions(root, rows);
+  const storyCopy = uniqueIssues(copyMentions.storyCopy);
+  const positioningCopy = uniqueIssues(copyMentions.positioningCopy);
+  const callCardCopy = uniqueIssues(copyMentions.callCardCopy);
+
   return {
     callCards,
     positioning,
@@ -282,6 +316,11 @@ export function collectSurfaceDrift(root = repoRoot, rows = lifecycleStatusRows)
     mediaKitOverrides,
     catalogOverrides,
     usbTierRules,
+    scenarios,
+    compareScoring,
+    storyCopy,
+    positioningCopy,
+    callCardCopy,
   };
 }
 
@@ -470,6 +509,26 @@ section(
   `USB TIER RULES — USB tier rule keys referencing a non-active SKU (${surfaceDrift.usbTierRules.length})`,
   surfaceDrift.usbTierRules.map(formatIssue).join("\n"),
 );
+section(
+  `SCENARIOS — real AV scenario references to a non-active SKU (${surfaceDrift.scenarios.length})`,
+  surfaceDrift.scenarios.map(formatIssue).join("\n"),
+);
+section(
+  `COMPARE SCORING — compare scoring SKU references to a non-active SKU (${surfaceDrift.compareScoring.length})`,
+  surfaceDrift.compareScoring.map(formatIssue).join("\n"),
+);
+section(
+  `STORY COPY — active story copy mentioning a retired SKU (${surfaceDrift.storyCopy.length})`,
+  surfaceDrift.storyCopy.map(formatIssue).join("\n"),
+);
+section(
+  `POSITIONING COPY — active positioning copy mentioning a retired SKU (${surfaceDrift.positioningCopy.length})`,
+  surfaceDrift.positioningCopy.map(formatIssue).join("\n"),
+);
+section(
+  `CALL CARD COPY — active call-card copy mentioning a retired SKU (${surfaceDrift.callCardCopy.length})`,
+  surfaceDrift.callCardCopy.map(formatIssue).join("\n"),
+);
 
 const report = lines.join("\n");
 const checkMode = process.argv.includes("--check");
@@ -510,6 +569,11 @@ console.log(`[lifecycle]   GUIDE RECORDS (non-active):         ${surfaceDrift.gu
 console.log(`[lifecycle]   MEDIA KIT OVERRIDES (non-active):   ${surfaceDrift.mediaKitOverrides.length}`);
 console.log(`[lifecycle]   CATALOG OVERRIDES (non-active):     ${surfaceDrift.catalogOverrides.length}`);
 console.log(`[lifecycle]   USB TIER RULES (non-active):        ${surfaceDrift.usbTierRules.length}`);
+console.log(`[lifecycle]   SCENARIOS (non-active):            ${surfaceDrift.scenarios.length}`);
+console.log(`[lifecycle]   COMPARE SCORING (non-active):      ${surfaceDrift.compareScoring.length}`);
+console.log(`[lifecycle]   STORY COPY (retired mentions):     ${surfaceDrift.storyCopy.length}`);
+console.log(`[lifecycle]   POSITIONING COPY (retired):       ${surfaceDrift.positioningCopy.length}`);
+console.log(`[lifecycle]   CALL CARD COPY (retired):          ${surfaceDrift.callCardCopy.length}`);
 if (!checkMode) console.log(`[lifecycle] Report written to ${reportRelative}`);
 if (advisorySurfaceDriftCount > 0) {
   console.log(
@@ -518,7 +582,7 @@ if (advisorySurfaceDriftCount > 0) {
 }
 if (blockingSurfaceDriftCount > 0) {
   console.error(
-    `[lifecycle] FAIL: ${blockingSurfaceDriftCount} retired or do-not-spec SKU reference(s) remain in call cards, positioning cards, commercial overrides, curated call-card copy, solution product names, tool seed copy, product media, extender modes, product-guide records, media kit overrides, catalog overrides or USB tier rules.`,
+    `[lifecycle] FAIL: ${blockingSurfaceDriftCount} retired or do-not-spec SKU reference(s) remain in scenarios, compare scoring, story copy, positioning copy, call-card copy, call cards, positioning cards, commercial overrides, curated call-card copy, solution product names, tool seed copy, product media, extender modes, product-guide records, media kit overrides, catalog overrides or USB tier rules.`,
   );
   process.exitCode = 1;
 }

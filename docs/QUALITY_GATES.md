@@ -93,8 +93,8 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   excused in the next. It   lives in `verify:fast` (the pre-commit hook, and once in CI's
   `Verify (contract)`) so the commit that adds the script is the one that fails,
   and a spec asserts the fast lane still reaches it, since a guard invoked only by
-  hand is the same silence one level up. Measured on this tree: 127 of 270 scripts
-  reached, 143 declared across the groups, and no group is a queue any more — the
+  hand is the same silence one level up. Measured on this tree: 111 of 284 scripts
+  reached, 173 declared across the groups, and no group is a queue any more — the
   last one, eight `check:` scripts nothing decided when to run, is empty and each
   of those eight now sits in the stage that owns its question. `check:proposal-print-pagination`
   left the queue the same way, and it was the entry with a trap in it: the script

@@ -40,10 +40,11 @@
  *     `npm run verify:${{ matrix.stage }}` step is what satisfies the third
  *     check, and a matrix with three entries and one run step fails for the two
  *     stages that never run;
- *   - the normal verify stages still run their required gates — `check:readiness`
- *     in contract, and the source-validation, lifecycle, generated-manifest and
- *     Docker helper checks in data — so they stay in the PR lane instead of
- *     surviving only in their strict twins.
+ *   - the normal verify stages still run their required gates — `check:readiness`,
+ *     `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle` in
+ *     contract, and governance-data plus the source-validation, lifecycle,
+ *     generated-manifest and Docker helper checks in data — so they stay in the
+ *     PR lane instead of surviving only in their strict twins.
  *
  * Usage: node tools/check-ci-verify-stage.mjs
  */
@@ -58,7 +59,10 @@ export const CI_VERIFY_JOB = "verify";
 export const CI_VERIFY_STAGES = ["data", "contract", "visual"];
 export const CI_REQUIRED_NORMAL_GATES = [
   { stage: "contract", script: "check:readiness" },
+  { stage: "contract", script: "check:fixture-sku-lifecycle" },
+  { stage: "contract", script: "check:template-sku-lifecycle" },
   { stage: "data", script: "data:sources:check" },
+  { stage: "data", script: "check:governance-data" },
   { stage: "data", script: "check:lifecycle-reconciliation" },
   { stage: "data", script: "check:product-lifecycle" },
   { stage: "data", script: "check:generated-manifests" },

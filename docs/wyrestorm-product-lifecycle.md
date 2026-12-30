@@ -40,14 +40,29 @@ unproven, not confirmed retired, so they stay reachable while the REVIEW list as
 for a status decision. The same gate is used by Product Pitch, Proposal Visuals,
 Product Family links and the catalog browser.
 
-The reconciliation checks report every non-active SKU on twelve copy and data-map
-surfaces: call-card records, positioning cards, commercial overrides, curated
+The reconciliation checks report every non-active SKU on seventeen copy, data and
+code surfaces: call-card records, positioning cards, commercial overrides, curated
 call-card copy, solution product display names, practical-copy tool seeds, product
 media, extender operating modes, product-guide import records, media kit overrides,
-catalog overrides and USB tier rules. Discontinued and do-not-spec entries fail CI.
+catalog overrides, USB tier rules, real AV scenario references, compare scoring
+SKU references, active story copy, active positioning copy and active call-card
+copy. Discontinued and do-not-spec entries fail CI.
 Unlisted, review and cable entries stay in the report
 for human review without failing, so valid family cards and unlisted records remain
 visible instead of being deleted just to make the check pass.
+
+The copy scan reads the fields of active story, positioning and call-card records
+and flags retired SKU mentions in customer-facing copy. It has explicit rules:
+- Official names are not treated as stale copy. The name field itself
+  (`plainEnglishName`, `productName`, call-card `name`), call-card tags that repeat
+  the official name, and call-card tags that match the active product's official
+  `product_name` in `products.csv` are exempt. A version-style mention of the
+  active SKU, such as `NHD-CTL-PRO v2` for `NHD-CTL-PRO-V2`, is also exempt.
+- Compatibility tags are exempt. A call-card tag that starts with `Compatible`
+  describes supported hardware, not an active lead product.
+- History notes are exempt. Fields that hold history, notes, provenance or
+  copy-refresh metadata (such as `historyNotes`, `notes`, `provenance`,
+  `copyRefreshRule` and `copyRepairRule`) are not current copy fields.
 
 ## Keeping it up to date — the cadence
 
@@ -84,6 +99,11 @@ visible instead of being deleted just to make the check pass.
    | **MEDIA KIT OVERRIDES** | Kit overview photo keys for a non-active SKU — review unlisted entries; remove retired or do-not-spec keys |
    | **CATALOG OVERRIDES** | Catalog intelligence override keys for a non-active SKU — review unlisted entries; remove retired or do-not-spec overrides |
    | **USB TIER RULES** | USB tier rule keys for a non-active SKU — review unlisted entries; remove retired or do-not-spec rules |
+   | **SCENARIOS** | Real AV scenario references to a non-active SKU — update retired or do-not-spec references to the current SKU |
+   | **COMPARE SCORING** | Compare scoring SKU references to a non-active SKU — update retired or do-not-spec literals to the current SKU |
+   | **STORY COPY** | Active story copy mentioning a retired SKU — update the copy to the current SKU, or apply an official-name, compatibility-tag or history-note rule |
+   | **POSITIONING COPY** | Active positioning copy mentioning a retired SKU — update the copy to the current SKU, or apply an official-name, compatibility-tag or history-note rule |
+   | **CALL CARD COPY** | Active call-card copy mentioning a retired SKU — update the copy to the current SKU, or apply an official-name, compatibility-tag or history-note rule |
 
    Reconciliation exits non-zero when any of these surfaces contains a discontinued or
    do-not-spec entry. Unlisted, review and cable entries are reported without failing.
@@ -111,8 +131,10 @@ visible instead of being deleted just to make the check pass.
   fails `npm run test` when call-card records, positioning cards, commercial
   overrides, curated call-card copy, solution product names, practical-copy tool
   seeds, product media, extender modes, product-guide records, media kit overrides,
-  catalog overrides or USB tier rules name a retired or do-not-spec SKU. Unlisted,
-  review and cable entries are reported for review without failing.
+  catalog overrides, USB tier rules, real AV scenarios, compare scoring, active
+  story copy, active positioning copy or active call-card copy name a retired or
+  do-not-spec SKU. Unlisted, review and cable entries are reported for review
+  without failing.
   `npm run lifecycle:reconcile` also exits non-zero for the same blocking drift.
 
 Story SKU checks use canonical and alias-aware matching, so malformed spellings such as

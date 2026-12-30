@@ -69,13 +69,13 @@
                                                                            "NetworkHD 500"
                                                                        ],
                                            "leadProducts":  [
-                                                                "NHD-CTL-PRO"
+                                                                "NHD-CTL-PRO-V2"
                                                             ],
                                            "productFamilies":  [
                                                                    "NetworkHD"
                                                                ],
                                            "requiredDependencies":  [
-                                                                        "NHD-CTL-PRO",
+                                                                        "NHD-CTL-PRO-V2",
                                                                         "managed network",
                                                                         "encoders",
                                                                         "decoders"
@@ -117,7 +117,7 @@
                                                                            "BYOD switcher"
                                                                        ],
                                            "leadProducts":  [
-                                                                "APO-VX20-UC"
+                                                                "APO-VX20-UC-V2"
                                                             ],
                                            "productFamilies":  [
                                                                    "presentation",
@@ -167,7 +167,7 @@
                                                                            "hybrid matrix"
                                                                        ],
                                            "leadProducts":  [
-                                                                "APO-VX20-UC"
+                                                                "APO-VX20-UC-V2"
                                                             ],
                                            "productFamilies":  [
                                                                    "UC",
@@ -394,13 +394,13 @@
                                                                            "NetworkHD 600"
                                                                        ],
                                            "leadProducts":  [
-                                                                "NHD-CTL-PRO"
+                                                                "NHD-CTL-PRO-V2"
                                                             ],
                                            "productFamilies":  [
                                                                    "NetworkHD"
                                                                ],
                                            "requiredDependencies":  [
-                                                                        "NHD-CTL-PRO",
+                                                                        "NHD-CTL-PRO-V2",
                                                                         "managed switches",
                                                                         "encoders",
                                                                         "decoders",

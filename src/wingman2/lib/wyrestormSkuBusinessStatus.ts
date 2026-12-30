@@ -53,6 +53,20 @@ function records(source: string): Record<string, string>[] {
 }
 
 const lifecycleRecords = records(lifecycleSource);
+const lifecycleRecordsByExactSku = new Map(
+  lifecycleRecords.map((row) => [row.sku.trim().toLowerCase(), row] as const),
+);
+const DISCONTINUED_LIFECYCLE_STATUSES = new Set(["discontinued", "eol", "superseded", "archive"]);
+
+function definitiveLifecycleRowStatus(row: Record<string, string>): WyreStormSkuBusinessStatus | null {
+  const lifecycleStatus = row.lifecycle_status.toLowerCase();
+  if (DISCONTINUED_LIFECYCLE_STATUSES.has(lifecycleStatus)) return "discontinued";
+  if (lifecycleStatus === "do-not-spec") return "do-not-spec";
+  if (row.business_status.toLowerCase() === "cable") return "cable";
+  if (lifecycleStatus === "active") return "active";
+  return null;
+}
+
 const lifecycleBySku = new Map(
   lifecycleRecords.map((row) => [sourceSkuKey(row.sku), row.lifecycle_status.toLowerCase()]),
 );
@@ -66,7 +80,7 @@ const ACTIVE_SKU_KEYS = new Set(
 );
 const DISCONTINUED_SKU_KEYS = new Set(
   [...lifecycleBySku]
-    .filter(([, status]) => ["discontinued", "eol", "superseded", "archive"].includes(status))
+    .filter(([, status]) => DISCONTINUED_LIFECYCLE_STATUSES.has(status))
     .map(([sku]) => sku),
 );
 const DO_NOT_SPEC_SKU_KEYS = new Set(
@@ -94,6 +108,15 @@ export function getWyreStormSkuBusinessStatus(sku: string): WyreStormSkuBusiness
 
   if (!exactKey) {
     return "unlisted";
+  }
+
+  // Distinct SKUs can collapse to the same punctuation-stripped key (for
+  // example EXP-8KUHD-0.5 and EXP-8KUHD-05). Use the exact CSV row first so a
+  // differing status is not overwritten by another SKU's normalized key.
+  const exactRow = lifecycleRecordsByExactSku.get(String(sku ?? "").trim().toLowerCase());
+  const exactRowStatus = exactRow ? definitiveLifecycleRowStatus(exactRow) : null;
+  if (exactRowStatus) {
+    return exactRowStatus;
   }
 
   // The raw/typed SKU's own explicit lifecycle status wins whenever the CSV

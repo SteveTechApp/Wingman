@@ -23,9 +23,7 @@
         "check:data-sources",
         "check:enrichment-freshness",
         "check:fingerprint-integrity",
-        "check:fixture-sku-lifecycle",
         "check:focused-product-classifications",
-        "check:governance-data",
         "check:known-wyrestorm-matrix-profiles",
         "check:mx0402-mst-resolution",
         "check:product-media",
@@ -35,7 +33,6 @@
         "check:story-coverage",
         "check:technical-data",
         "check:technical-data-tests",
-        "check:template-sku-lifecycle",
         "lifecycle:manual-decisions",
         "notice:data-revision"
       ]

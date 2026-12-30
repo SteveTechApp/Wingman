@@ -220,3 +220,23 @@ _None._
 
 - MX-0403-H3-MST V2 — USB tier rule — `unlisted`
 - MX-0804-SCL — USB tier rule — `unlisted`
+
+## SCENARIOS — real AV scenario references to a non-active SKU (0)
+
+_None._
+
+## COMPARE SCORING — compare scoring SKU references to a non-active SKU (0)
+
+_None._
+
+## STORY COPY — active story copy mentioning a retired SKU (0)
+
+_None._
+
+## POSITIONING COPY — active positioning copy mentioning a retired SKU (0)
+
+_None._
+
+## CALL CARD COPY — active call-card copy mentioning a retired SKU (0)
+
+_None._

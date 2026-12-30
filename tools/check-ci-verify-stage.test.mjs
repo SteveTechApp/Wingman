@@ -19,11 +19,14 @@ import {
  * person who dropped the job would read.
  */
 const SCRIPTS = {
-  "verify:data": "node tools/data-revision-status.mjs && npm run data:sources:check && npm run check:lifecycle-reconciliation && npm run check:product-lifecycle && npm run check:generated-manifests && npm run check:server-docker-helpers && npm run check:product-facts",
-  "verify:contract": "npm run check:init-order-wiring && npm run check:readiness",
+  "verify:data": "node tools/data-revision-status.mjs && npm run data:sources:check && npm run check:lifecycle-reconciliation && npm run check:product-lifecycle && npm run check:generated-manifests && npm run check:server-docker-helpers && npm run check:product-facts && npm run check:governance-data",
+  "verify:contract": "npm run check:init-order-wiring && npm run check:readiness && npm run check:fixture-sku-lifecycle && npm run check:template-sku-lifecycle",
   "verify:visual": "npm run check:dead-css",
   "check:readiness": "node tools/production-readiness-check.mjs",
+  "check:fixture-sku-lifecycle": "node tools/check-fixture-sku-lifecycle.mjs",
+  "check:template-sku-lifecycle": "node tools/check-room-template-sku-lifecycle.mjs",
   "data:sources:check": "node tools/build-product-data-sources.mjs --check",
+  "check:governance-data": "node tools/check-governance-data.mjs",
   "check:lifecycle-reconciliation": "node tools/reconcile-wyrestorm-lifecycle.mjs --check",
   "check:product-lifecycle": "vitest run src/wingman2/lib/wyrestormProductLifecycle.test.ts",
   "check:generated-manifests": "node tools/check-generated-manifests.mjs",
@@ -111,7 +114,13 @@ describe("CI Verify stage wiring", () => {
   });
 
   it("fails when the normal contract stage stops running the readiness gate", () => {
-    const scripts = { ...SCRIPTS, "verify:contract": "npm run check:init-order-wiring" };
+    const scripts = {
+      ...SCRIPTS,
+      "verify:contract": SCRIPTS["verify:contract"]
+        .split(" && ")
+        .filter((command) => command !== "npm run check:readiness")
+        .join(" && "),
+    };
     const problems = problemsFor({ scripts });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("verify:contract");
@@ -119,7 +128,7 @@ describe("CI Verify stage wiring", () => {
     expect(problems[0]).toContain("strict");
   });
 
-  it.each(["data:sources:check", "check:lifecycle-reconciliation", "check:product-lifecycle", "check:generated-manifests", "check:server-docker-helpers", "check:product-facts"])(
+  it.each(["data:sources:check", "check:governance-data", "check:lifecycle-reconciliation", "check:product-lifecycle", "check:generated-manifests", "check:server-docker-helpers", "check:product-facts"])(
     "fails when the normal data stage stops running %s",
     (gate) => {
       const scripts = {
@@ -132,6 +141,24 @@ describe("CI Verify stage wiring", () => {
       const problems = problemsFor({ scripts });
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain("verify:data");
+      expect(problems[0]).toContain(gate);
+      expect(problems[0]).toContain("strict");
+    },
+  );
+
+  it.each(["check:fixture-sku-lifecycle", "check:template-sku-lifecycle"])(
+    "fails when the normal contract stage stops running %s",
+    (gate) => {
+      const scripts = {
+        ...SCRIPTS,
+        "verify:contract": SCRIPTS["verify:contract"]
+          .split(" && ")
+          .filter((command) => command !== `npm run ${gate}`)
+          .join(" && "),
+      };
+      const problems = problemsFor({ scripts });
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain("verify:contract");
       expect(problems[0]).toContain(gate);
       expect(problems[0]).toContain("strict");
     },

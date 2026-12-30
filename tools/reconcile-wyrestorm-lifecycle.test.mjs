@@ -68,9 +68,11 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-drift-"));
     try {
       fs.mkdirSync(path.join(root, "public"), { recursive: true });
+      fs.mkdirSync(path.join(root, "data"), { recursive: true });
       fs.mkdirSync(path.join(root, "src", "wingman2", "data"), { recursive: true });
       fs.mkdirSync(path.join(root, "src", "wingman2", "lib"), { recursive: true });
       fs.mkdirSync(path.join(root, "src", "wingman2", "pages"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "pages", "compare"), { recursive: true });
       fs.mkdirSync(path.join(root, "tools"), { recursive: true });
       fs.writeFileSync(
         path.join(root, "public", "product-call-card-products.json"),
@@ -150,6 +152,25 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
           "};",
         ].join("\n"),
       );
+      fs.writeFileSync(
+        path.join(root, "data", "wingman-real-av-scenarios.json"),
+        JSON.stringify({
+          scenarios: [
+            {
+              id: "scenario-one",
+              expected: {
+                leadProducts: ["OLD-1", "NEW-1"],
+                requiredDependencies: ["DNP-1"],
+                acceptableArchitectures: ["CABLE-1"],
+              },
+            },
+          ],
+        }),
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "pages", "compare", "compareCandidateScoring.ts"),
+        'export const refs = ["OLD-1", "DNP-1", "UNLISTED-1", "NEW-1"];\n',
+      );
       const rows = new Map([
         ["OLD-1", { lifecycle_status: "discontinued" }],
         ["DNP-1", { lifecycle_status: "do-not-spec" }],
@@ -192,6 +213,19 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         mediaKitOverrides: [],
         catalogOverrides: [],
         usbTierRules: [],
+        scenarios: [
+          { sku: "CABLE-1", where: "scenario reference", status: "cable" },
+          { sku: "DNP-1", where: "scenario reference", status: "do-not-spec" },
+          { sku: "OLD-1", where: "scenario reference", status: "discontinued" },
+        ],
+        compareScoring: [
+          { sku: "DNP-1", where: "compare scoring reference", status: "do-not-spec" },
+          { sku: "OLD-1", where: "compare scoring reference", status: "discontinued" },
+          { sku: "UNLISTED-1", where: "compare scoring reference", status: "unlisted" },
+        ],
+        storyCopy: [],
+        positioningCopy: [],
+        callCardCopy: [],
       });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
@@ -219,22 +253,134 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       mediaKitOverrides: [],
       catalogOverrides: [],
       usbTierRules: [],
+      scenarios: [],
+      compareScoring: [],
+      storyCopy: [],
+      positioningCopy: [],
+      callCardCopy: [],
     });
     expect(shipped.callCards).toEqual([]);
+    expect(shipped.scenarios).toEqual([]);
+    expect(shipped.compareScoring).toEqual([]);
+    expect(shipped.storyCopy).toEqual([]);
+    expect(shipped.positioningCopy).toEqual([]);
+    expect(shipped.callCardCopy).toEqual([]);
     expect(shipped.positioning).toEqual([
       { sku: "NHD-500 Series", where: "card", status: "unlisted" },
     ]);
+  });
+
+  it("scans active copy for retired SKU mentions and applies official-name, compatibility-tag and history-note rules", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-copy-scan-"));
+    try {
+      fs.mkdirSync(path.join(root, "public"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "data"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "lib"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "pages"), { recursive: true });
+      fs.mkdirSync(path.join(root, "tools"), { recursive: true });
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "productCallCommercialOverrides.ts"),
+        "const PRODUCT_CALL_COMMERCIAL_OVERRIDES = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "pages", "ProductCallCardsPage.tsx"),
+        "const CURATED = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "wyrestormSolutionProductNames.ts"),
+        "const PRODUCT_NAMES = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "tools", "repair-product-call-card-practical-copy.mjs"),
+        "const TOP_SKU_TALK_TRACK_OVERRIDES = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "data", "productStories.ts"),
+        [
+          "export const PRODUCT_STORIES = [",
+          "  {",
+          '    sku: "ACTIVE-1-V2",',
+          '    plainEnglishName: "Adapter for OLD-1",',
+          '    whatItIs: "Use OLD-1 only when checking an upgrade, or ACTIVE-1 v2 for the current path.",',
+          '    historyNotes: "Replaces DNP-1.",',
+          "  },",
+          "  {",
+          '    sku: "OLD-1",',
+          '    plainEnglishName: "Retired story",',
+          '    whatItIs: "This inactive record is not scanned.",',
+          "  },",
+          "];",
+        ].join("\n"),
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "data", "productPositioningCards.ts"),
+        [
+          "const cards = [",
+          "  {",
+          '    sku: "ACTIVE-2",',
+          '    productName: "Positioning card for OLD-1",',
+          '    oneMinuteBrief: "Pair it with DNP-1 in older rooms.",',
+          '    notes: "History note for OLD-1.",',
+          "  },",
+          "];",
+        ].join("\n"),
+      );
+      fs.writeFileSync(
+        path.join(root, "public", "product-call-card-products.json"),
+        JSON.stringify({
+          products: [
+            {
+              sku: "ACTIVE-3",
+              name: "Docking station for OLD-1",
+              description: "Use DNP-1 in active copy.",
+              tags: [
+                "Docking station for OLD-1",
+                "Compatible with OLD-1",
+                "Legacy OLD-1 workflow",
+              ],
+              copyRefreshRule: "Replaces OLD-1.",
+              historyNotes: "Previous DNP-1 copy.",
+            },
+          ],
+        }),
+      );
+      const rows = new Map([
+        ["ACTIVE-1", { lifecycle_status: "discontinued" }],
+        ["ACTIVE-1-V2", { lifecycle_status: "active" }],
+        ["ACTIVE-2", { lifecycle_status: "active" }],
+        ["ACTIVE-3", { lifecycle_status: "active" }],
+        ["OLD-1", { lifecycle_status: "discontinued" }],
+        ["DNP-1", { lifecycle_status: "do-not-spec" }],
+      ]);
+
+      expect(collectSurfaceDrift(root, rows)).toMatchObject({
+        storyCopy: [
+          { sku: "OLD-1", where: "story copy (ACTIVE-1-V2.whatItIs)", status: "discontinued" },
+        ],
+        positioningCopy: [
+          { sku: "DNP-1", where: "positioning copy (ACTIVE-2.oneMinuteBrief)", status: "do-not-spec" },
+        ],
+        callCardCopy: [
+          { sku: "DNP-1", where: "call-card copy (ACTIVE-3.description)", status: "do-not-spec" },
+          { sku: "OLD-1", where: "call-card copy (ACTIVE-3.tags[2])", status: "discontinued" },
+        ],
+      });
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("reports unlisted SKUs without failing but exits non-zero for retired or do-not-spec drift", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-drift-exit-"));
     try {
       fs.mkdirSync(path.join(root, "public"), { recursive: true });
+      fs.mkdirSync(path.join(root, "data"), { recursive: true });
       fs.mkdirSync(path.join(root, "docs"), { recursive: true });
       fs.mkdirSync(path.join(root, "data-sources", "wyrestorm"), { recursive: true });
       fs.mkdirSync(path.join(root, "src", "wingman2", "data"), { recursive: true });
       fs.mkdirSync(path.join(root, "src", "wingman2", "lib"), { recursive: true });
       fs.mkdirSync(path.join(root, "src", "wingman2", "pages"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "pages", "compare"), { recursive: true });
       fs.mkdirSync(path.join(root, "tools"), { recursive: true });
       fs.writeFileSync(
         path.join(root, "data-sources", "wyrestorm", "lifecycle.csv"),
@@ -273,12 +419,20 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         path.join(root, "tools", "repair-product-call-card-practical-copy.mjs"),
         "const TOP_SKU_TALK_TRACK_OVERRIDES = {\n};\n",
       );
+      fs.writeFileSync(
+        path.join(root, "data", "wingman-real-av-scenarios.json"),
+        JSON.stringify({ scenarios: [{ id: "retired", expected: { leadProducts: ["DNP-1"] } }] }),
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "pages", "compare", "compareCandidateScoring.ts"),
+        'export const ref = "OLD-1";\n',
+      );
 
       const scriptPath = path.resolve(process.cwd(), "tools", "reconcile-wyrestorm-lifecycle.mjs");
       const result = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("FAIL: 3 retired or do-not-spec SKU reference(s)");
+      expect(result.stderr).toContain("FAIL: 5 retired or do-not-spec SKU reference(s)");
       let report = fs.readFileSync(
         path.join(root, "docs", "wyrestorm-lifecycle-reconciliation.md"),
         "utf8",
@@ -289,7 +443,11 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       );
       expect(report).toContain("## CURATED COPY — static curated call-card copy referencing a non-active SKU (1)");
       expect(report).toContain("## SOLUTION NAMES — solution product names referencing a non-active SKU (1)");
+      expect(report).toContain("## SCENARIOS — real AV scenario references to a non-active SKU (1)");
+      expect(report).toContain("## COMPARE SCORING — compare scoring SKU references to a non-active SKU (1)");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
+      expect(report).toContain("- DNP-1 — scenario reference — `do-not-spec`");
+      expect(report).toContain("- OLD-1 — compare scoring reference — `discontinued`");
       expect(report).toContain("- DNP-1 — commercial override — `do-not-spec`");
       expect(report).toContain("- OLD-1 — curated call-card copy — `discontinued`");
       expect(report).toContain("- DNP-1 — solution product name — `do-not-spec`");
@@ -305,6 +463,14 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       fs.writeFileSync(
         path.join(root, "src", "wingman2", "lib", "wyrestormSolutionProductNames.ts"),
         "const PRODUCT_NAMES: Readonly<Record<string, string>> = {};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "data", "wingman-real-av-scenarios.json"),
+        JSON.stringify({ scenarios: [] }),
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "pages", "compare", "compareCandidateScoring.ts"),
+        "export const ref = \"NEW-1\";\n",
       );
 
       const unlistedOnly = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });

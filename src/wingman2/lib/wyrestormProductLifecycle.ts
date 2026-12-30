@@ -62,6 +62,16 @@ export const WYRESTORM_SUPERSESSIONS: readonly WyreStormSupersession[] = [
     successor: "NHD-500-IW-TX-V2",
     reason: "NHD-500-IW-TX is discontinued; NHD-500-IW-TX-V2 is the current in-wall 500-series encoder.",
   },
+  {
+    predecessor: "MX-0402-MST",
+    successor: "MX-0402-MST-V2",
+    reason: "MX-0402-MST is discontinued. MX-0402-MST-V2 is the current matrix switcher.",
+  },
+  {
+    predecessor: "SYN-TOUCH10-V2",
+    successor: "SYN-TOUCH10-V3",
+    reason: "SYN-TOUCH10-V2 is discontinued. SYN-TOUCH10-V3 is the current touch panel.",
+  },
   // APO-VX20-UC -> APO-VX20-UC-V2 is deliberately NOT listed here: the alias
   // resolver (skuAliasResolver.ts) already canonicalises APO-VX20-UC to the V2
   // SKU, so a supersession entry would both duplicate that mapping and make the

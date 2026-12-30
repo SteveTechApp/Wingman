@@ -34,7 +34,7 @@ ratchet-style gates share the exception discipline recorded in
 | `check:architecture-boundaries` | `verify:build` and CI Build | a new/growing oversized TS module or page, or a private cross-boundary feature import | none — split the module, shrink existing debt, or import a feature's public API |
 | `check:init-order` | `verify:build` and CI Build | a module-scope read of an imported binding that a page load can evaluate before the chunk it takes from — the class that took `/wingman/templates/<id>` down behind the error boundary on `Cannot read properties of undefined (reading 'aqua')` in a built app only | none — read the binding where it is used (inside the function or renderer that consumes it) instead of into a module-scope table, or move the reader out of the chunk cycle |
 | `check:strict-verify-chains` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | a gate the normal stage runs but its strict twin does not — as an npm script, or as a `node tools/…` call on the stage's own line, which no script-name comparison can see — a strict stage `verify:strict` no longer composes, or a strict twin that has been deleted; the strict lane runs the strict stages *instead of* the normal ones, so a gate missing there is unasked rather than duplicated | none — add the gate (script or `node` line) to the strict chain (the seven scripts that were missing were added to `verify:contract:strict`), or restore the stage to `verify:strict`; a line both stages should keep, such as the data stage's revision notice, gets a script name both stages run (`notice:data-revision`) instead of an exemption |
-| `check:ci-verify-stage` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | the CI `Verify (data / contract / visual)` job itself going away, losing a stage, or being gated off by a job-level `if:` the guard cannot prove true — the job that runs the wiring guards in those stages, so losing it silences all of them at once while the rest of the pipeline stays green, and a condition it cannot evaluate keeps the job in the file where it may be skipped without anything failing | none — restore the job and its stage matrix, or move those stages to a job the workflow still runs; for the condition, drop it (`if: true` and `if: always()` restate the default and pass) or gate the individual steps that need it |
+| `check:ci-verify-stage` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | the CI `Verify (data / contract / visual)` job itself going away, losing a stage, being gated off by a job-level `if:` the guard cannot prove true, or a required normal-stage gate (including `check:readiness`, `check:governance-data`, `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle`) surviving only in its strict twin — the job that runs the wiring guards in those stages, so losing it silences all of them at once while the rest of the pipeline stays green, and a condition it cannot evaluate keeps the job in the file where it may be skipped without anything failing | none — restore the job, its stage matrix and every line in `CI_REQUIRED_NORMAL_GATES`, or move those stages to a job the workflow still runs; for the condition, drop it (`if: true` and `if: always()` restate the default and pass) or gate the individual steps that need it |
 | `check:verify-script-coverage` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | a `package.json` script reachable from neither `verify` nor `verify:strict` — a gate added, renamed or moved out of a stage while every remaining check stays green, which is what a rename does once its old `npm run` line goes with it; plus both halves of a stale declaration: a script declared outside that a stage now reaches, and an entry naming a script `package.json` no longer has | add the script to the stage that should ask it; a script that is deliberately outside the graph (a dev server, a writer, a report, a suite needing a browser or the live database) is declared in `tools/verify-script-exemptions.json` with what it is instead — one line per decision, not a `check:*` prefix a new gate would inherit — and wiring it later means deleting that line; the same guard reads the `tools/` file a script calls, so a tool no script, workflow or import reaches fails unless `tools/tool-reach-exemptions.json` says what it is instead |
 | `check:init-order-wiring` | `verify:contract` | a build-stage gate going quiet — every gate in `BUILD_GATES` (`check:init-order`, `check:published-surface`, `check:lifecycle-reconciliation`, `check:lifecycle-manual-decisions`, `check:product-lifecycle`) missing from the script map, from `verify:build`, or from the CI `build:` job (directly or through a stage whose chain reaches it) | none — restore the line; an unwired gate reports nothing, and the build stays green while its question goes unasked |
 | `check:style-drift-baseline` | `verify:visual` | new page-scoped CSS sections beyond the recorded baseline | reviewed exception recorded in `tools/wingman-style-drift-baseline.json` |
@@ -48,6 +48,7 @@ ratchet-style gates share the exception discipline recorded in
 | `check:audit-scopes` | `verify:contract` | an audit entry written with a `scope` that `AuditLogPanel`'s `AUDIT_SCOPES` does not list with a label and icon — a trail type that would print its raw stored key | add the scope to `AUDIT_SCOPES` and `SCOPE_CONFIG` in `src/wingman2/components/AuditLogPanel.tsx` (the typecheck asks for both); there is no allowance file |
 | `check:pr-description` | `PR description` workflow | a description that reports failing checks the head no longer has, or lists open work this pull request has already done | none — edit the description (the workflow reruns on the edit), or annotate a genuinely open item with `<!-- keep-outstanding: reason -->` |
 | `check:fixture-sku-lifecycle` | `verify:contract` | a test fixture or sample BOM quoting a discontinued or do-not-spec SKU as then-current equipment (a `sku` inside an object literal that also carries `qty`, `quantity`, `description` or `role`) | replace it with the active successor; an entry in `tools/wingman-fixture-sku-allowlist.json` covers a fixture that exists to prove retirement behaviour, and the gate fails an entry whose row no longer quotes that SKU |
+| `check:template-sku-lifecycle` | `verify:contract` | a published room-template BOM quoting a discontinued, do-not-spec or unlisted SKU (including a `review` placeholder that does not resolve to an active `-V2` form) | replace it with the active successor; `KNOWN_OUTSTANDING` is empty and is only for existing debt awaiting a product-owner decision — never add to it to pass |
 
 Everything below expands the non-obvious rows a dependency or data edit will
 actually hit. "None" under exception path means the fix is to make the data
@@ -96,6 +97,12 @@ for retirement coverage: a fixture whose subject is the retirement itself (a
 selector that must drop the old panel, an export gate that must block a dead
 SKU). Each entry names the file, the SKU and the behaviour it proves, and the
 gate fails any entry the fixture no longer needs, so the list only shrinks.
+
+These three gates are pinned where the docs place them: `check:governance-data`
+in `verify:data`, and `check:fixture-sku-lifecycle` and
+`check:template-sku-lifecycle` in `verify:contract`. `check:ci-verify-stage`
+reads `CI_REQUIRED_NORMAL_GATES`, so dropping one from its normal CI stage fails
+the guard instead of leaving the gate unasked in pull requests.
 
 ## Generated-manifest drift gates
 
@@ -380,12 +387,13 @@ deployed database or a third party's page. No group is a queue today: the `check
 scripts that were declared only because nothing had decided where they belonged
 are in stages now, and which stage owns a question is the whole of that decision —
 `verify:data` for the gates that judge committed catalogue data (focused
-classification coverage and one SKU's resolution row), `verify:build` for the
-gates that judge the built app and committed lifecycle surfaces (init order,
-published surface, current lifecycle report and drift, product-lifecycle
-tests),
-`verify:contract` for the four that judge what a page or a pack says (three
-compare gates and the trusted-tester pack), `verify:visual` for the two that judge
+classification coverage, one SKU's resolution row and governance data),
+`verify:build` for the gates that judge the built app and committed lifecycle
+surfaces (init order, published surface, current lifecycle report and drift,
+product-lifecycle tests),
+`verify:contract` for the gates that judge what a page, pack, fixture or
+template says (including the fixture and template lifecycle gates), and
+`verify:visual` for the two that judge
 a rendered surface (the governed page style and the React Flow diagram foundation). Wiring one means adding its script
 to the stage and deleting its line here, and a stage with a strict twin needs both
 lines because `check:strict-verify-chains` holds the twin to every gate the normal
