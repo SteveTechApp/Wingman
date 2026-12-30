@@ -4,6 +4,7 @@
 
 - Governed lifecycle source: active 176, discontinued 86, do-not-spec 45, cable 33, review 6
 - Indexed products: 346 · Governed stories: 154
+- Surfaces with no findings hidden: 16. Run with `--all-surfaces` to include every surface.
 
 ## BLOCKED — retained for history, excluded from recommendations (131)
 
@@ -139,10 +140,6 @@
 - [ ] USB-HUB4 (discontinued)
 - [ ] WYRERING (do-not-spec)
 
-## ADD — active products missing from the index (0)
-
-_None._
-
 ## REVIEW — indexed but on no business list (6)
 
 - [ ] APO-VX20-UC
@@ -161,37 +158,9 @@ _None._
 - NHD-CTL-PRO → **NHD-CTL-PRO-V2**
 - SYN-TOUCH10 → **SYN-TOUCH10-V3**
 
-## REFUSED — version-family promotions whose successor is not active (0)
-
-_None._
-
-## STORIES — governed stories referencing a non-active SKU (0)
-
-_None._
-
-## CALL CARDS — call-card records referencing a non-active SKU (0)
-
-_None._
-
 ## POSITIONING — positioning cards referencing a non-active SKU (1)
 
 - NHD-500 Series — card — `unlisted`
-
-## COMMERCIAL OVERRIDES — commercial call-card overrides referencing a non-active SKU (0)
-
-_None._
-
-## CURATED COPY — static curated call-card copy referencing a non-active SKU (0)
-
-_None._
-
-## SOLUTION NAMES — solution product names referencing a non-active SKU (0)
-
-_None._
-
-## TOOL SEED COPY — practical-copy tool seeds referencing a non-active SKU (0)
-
-_None._
 
 ## PRODUCT MEDIA — media index entries referencing a non-active SKU (4)
 
@@ -199,18 +168,6 @@ _None._
 - HALO 60 — product media record — `unlisted`
 - HALO 80 — product media record — `unlisted`
 - NETWORKHD TOUCH TM — product media record — `unlisted`
-
-## EXTENDER MODES — extender operating-mode rows referencing a non-active SKU (0)
-
-_None._
-
-## GUIDE RECORDS — product-guide import records referencing a non-active SKU (0)
-
-_None._
-
-## MEDIA KIT OVERRIDES — kit overview photo keys referencing a non-active SKU (0)
-
-_None._
 
 ## CATALOG OVERRIDES — catalog intelligence override keys referencing a non-active SKU (1)
 
@@ -220,23 +177,3 @@ _None._
 
 - MX-0403-H3-MST V2 — USB tier rule — `unlisted`
 - MX-0804-SCL — USB tier rule — `unlisted`
-
-## SCENARIOS — real AV scenario references to a non-active SKU (0)
-
-_None._
-
-## COMPARE SCORING — compare scoring SKU references to a non-active SKU (0)
-
-_None._
-
-## STORY COPY — active story copy mentioning a retired SKU (0)
-
-_None._
-
-## POSITIONING COPY — active positioning copy mentioning a retired SKU (0)
-
-_None._
-
-## CALL CARD COPY — active call-card copy mentioning a retired SKU (0)
-
-_None._

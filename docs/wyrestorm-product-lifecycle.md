@@ -85,7 +85,9 @@ and flags retired SKU mentions in customer-facing copy. It has explicit rules:
    ([reconcile-wyrestorm-lifecycle.mjs](../tools/reconcile-wyrestorm-lifecycle.mjs))
    diffs the governed lifecycle source against the live index and stories and writes
    [`docs/wyrestorm-lifecycle-reconciliation.md`](./wyrestorm-lifecycle-reconciliation.md)
-   with action lists:
+   with action lists. The report and console summary show only surfaces with
+   findings by default; run `npm run lifecycle:reconcile -- --all-surfaces` to
+   include the zero-count surfaces too. The lists are:
 
    | Section | Action |
    |---------|--------|

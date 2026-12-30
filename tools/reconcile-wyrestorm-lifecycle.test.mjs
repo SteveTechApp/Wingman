@@ -522,6 +522,11 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(report).toContain("## SOLUTION NAMES — solution product names referencing a non-active SKU (1)");
       expect(report).toContain("## SCENARIOS — real AV scenario references to a non-active SKU (1)");
       expect(report).toContain("## COMPARE SCORING — compare scoring SKU references to a non-active SKU (1)");
+      expect(report).not.toContain("## REFUSED — version-family promotions whose successor is not active");
+      expect(report).not.toContain("## CALL CARD COPY — active call-card copy mentioning a retired SKU");
+      expect(report).toContain("Surfaces with no findings hidden:");
+      expect(result.stdout).not.toContain("REFUSED (successor not active):");
+      expect(result.stdout).toContain("surface(s) with no findings hidden; pass --all-surfaces");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
       expect(report).toContain("- DNP-1 — scenario reference — `do-not-spec`");
       expect(report).toContain("- OLD-1 — compare scoring reference — `discontinued`");
@@ -571,6 +576,30 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
       expect(stale.status).toBe(1);
       expect(stale.stderr).toContain("docs/wyrestorm-lifecycle-reconciliation.md is stale");
       expect(fs.readFileSync(reportPath, "utf8")).toBe("# stale report\n");
+
+      const allSurfaces = spawnSync(process.execPath, [scriptPath, "--all-surfaces"], {
+        cwd: root,
+        encoding: "utf8",
+      });
+      expect(allSurfaces.status).toBe(0);
+      expect(allSurfaces.stdout).toContain("REFUSED (successor not active):");
+      expect(allSurfaces.stdout).toContain("CALL CARD COPY (retired):");
+      expect(allSurfaces.stdout).not.toContain("surface(s) with no findings hidden");
+      const allReport = fs.readFileSync(reportPath, "utf8");
+      expect(allReport).toContain("## REFUSED — version-family promotions whose successor is not active (0)");
+      expect(allReport).toContain("## CALL CARD COPY — active call-card copy mentioning a retired SKU (0)");
+      expect(allReport).not.toContain("Surfaces with no findings hidden:");
+
+      const defaultAgain = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
+      expect(defaultAgain.status).toBe(0);
+      const defaultReport = fs.readFileSync(reportPath, "utf8");
+      expect(defaultReport).not.toContain("## CALL CARD COPY —");
+      expect(defaultReport).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
+      const currentAgain = spawnSync(process.execPath, [scriptPath, "--check"], {
+        cwd: root,
+        encoding: "utf8",
+      });
+      expect(currentAgain.status).toBe(0);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
