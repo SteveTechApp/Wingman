@@ -19,7 +19,13 @@
  *     version is what runs instead of it;
  *   - a strict stage the strict lane no longer composes at all — one deleted
  *     line in `verify:strict` and the whole category is unasked while the other
- *     stages keep the lane green.
+ *     stages keep the lane green;
+ *
+ * `STRICT_REQUIRED_GATES` also pins three gates by name in the strict chains, so
+ * losing one from both the normal and strict stages still fails: dropping
+ * `check:governance-data` from `verify:data:strict`, or
+ * `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle` from
+ * `verify:contract:strict`, leaves no normal-stage difference to compare.
  *
  * `verify:visual` has no strict twin, so the strict lane is held to still run it
  * as it is. `verify:fast`'s deeper form is inline in `verify:strict`
@@ -59,6 +65,17 @@ export const STRICT_LANE = "verify:strict";
  * which is why it is held separately below.
  */
 export const STRICT_STAGE_PAIRS = ["build", "data", "contract"];
+
+/**
+ * Gates the strict stage chains must run by name, independent of the normal
+ * stages. The normal-stage pin cannot see a gate removed from both lanes, and
+ * the pair comparison has nothing to compare once both drop it.
+ */
+export const STRICT_REQUIRED_GATES = [
+  { stage: "data", script: "check:governance-data" },
+  { stage: "contract", script: "check:fixture-sku-lifecycle" },
+  { stage: "contract", script: "check:template-sku-lifecycle" },
+];
 
 /**
  * A direct `node <tool>` call, as the tool path it runs.
@@ -128,7 +145,8 @@ export function collectStrictChainProblems({ scripts }) {
     // Every gate the normal stage holds, including the ones it reaches through
     // another script: a gate nested one step deeper is still asked by the stage.
     const strictChain = expandVerifyChain(scripts, strict);
-    const missing = [...expandVerifyChain(scripts, normal)]
+    const normalChain = expandVerifyChain(scripts, normal);
+    const missing = [...normalChain]
       .filter((script) => script !== normal && !strictChain.has(script))
       .sort();
     if (missing.length) {
@@ -157,6 +175,22 @@ export function collectStrictChainProblems({ scripts }) {
           `\`${normal}\`, so a line that lives only in the normal stage stops being asked exactly when the deeper run is ` +
           "trusted. Give the tool a script name both stages run, or add it to the strict stage.",
       );
+    }
+
+    // A pinned strict gate that is missing from both chains is invisible to the
+    // comparison above, so it is checked against the two chains directly.
+    for (const gate of STRICT_REQUIRED_GATES) {
+      if (gate.stage !== stage) continue;
+      const missingFromStrict = !scripts?.[gate.script] || !strictChain.has(gate.script);
+      const missingFromNormal = !scripts?.[gate.script] || !normalChain.has(gate.script);
+      if (missingFromStrict && missingFromNormal) {
+        problems.push(
+          `\`${strict}\` no longer runs the pinned gate \`${gate.script}\`, and neither does \`${normal}\`. ` +
+            `\`${STRICT_LANE}\` runs \`${strict}\` in place of \`${normal}\`, so the gate is pinned in ` +
+            "`STRICT_REQUIRED_GATES` and must be added back to the strict chain — and to the normal stage so " +
+            "a pull request asks it too.",
+        );
+      }
     }
 
     if (!lane.has(strict)) {

@@ -5,6 +5,7 @@ import { expandVerifyChain } from "./verify-chain.mjs";
 import {
   GUARD_SCRIPT,
   STRICT_LANE,
+  STRICT_REQUIRED_GATES,
   collectDirectNodeTools,
   collectStrictChainProblems,
 } from "./check-strict-verify-chains.mjs";
@@ -17,11 +18,16 @@ import {
 const SCRIPTS = {
   "verify:build": "npm run build && npm run check:init-order",
   "verify:build:strict": "npm run build && npm run check:init-order && npm run check:size-budgets",
-  "verify:data": "npm run check:data-sources",
+  "verify:data": "npm run check:data-sources && npm run check:governance-data",
   "verify:data:strict": "npm run check:data-sources && npm run check:governance-data",
-  "verify:contract": "npm run check:routes && npm run check:stored-records",
-  "verify:contract:strict": "npm run check:routes && npm run check:stored-records",
+  "verify:contract":
+    "npm run check:routes && npm run check:stored-records && npm run check:fixture-sku-lifecycle && npm run check:template-sku-lifecycle",
+  "verify:contract:strict":
+    "npm run check:routes && npm run check:stored-records && npm run check:fixture-sku-lifecycle && npm run check:template-sku-lifecycle",
   "verify:visual": "npm run check:dead-css",
+  "check:governance-data": "node tools/check-governance-data.mjs",
+  "check:fixture-sku-lifecycle": "node tools/check-fixture-sku-lifecycle.mjs",
+  "check:template-sku-lifecycle": "node tools/check-room-template-sku-lifecycle.mjs",
   [STRICT_LANE]:
     "npm run verify:build:strict && npm run verify:data:strict && npm run verify:contract:strict && npm run verify:visual",
 };
@@ -47,7 +53,10 @@ describe("strict verify chains", () => {
   it("fails when a gate is dropped from the strict contract chain", () => {
     const scripts = {
       ...SCRIPTS,
-      "verify:contract:strict": "npm run check:routes",
+      "verify:contract:strict": SCRIPTS["verify:contract:strict"]
+        .split(" && ")
+        .filter((command) => command !== "npm run check:stored-records")
+        .join(" && "),
     };
     const problems = problemsFor(scripts);
     expect(problems).toHaveLength(1);
@@ -58,10 +67,32 @@ describe("strict verify chains", () => {
   it("counts a gate the strict chain reaches through another script", () => {
     const scripts = {
       ...SCRIPTS,
-      "strict:contract": "npm run check:routes && npm run check:stored-records",
+      "strict:contract":
+        "npm run check:routes && npm run check:stored-records && npm run check:fixture-sku-lifecycle && npm run check:template-sku-lifecycle",
       "verify:contract:strict": "npm run strict:contract",
     };
     expect(problemsFor(scripts)).toEqual([]);
+  });
+
+  it("fails when a pinned strict gate is dropped from both lanes", () => {
+    const scripts = {
+      ...SCRIPTS,
+      "verify:data": "npm run check:data-sources",
+      "verify:data:strict": "npm run check:data-sources",
+    };
+    const problems = problemsFor(scripts);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("`verify:data:strict` no longer runs the pinned gate `check:governance-data`");
+    expect(problems[0]).toContain("`STRICT_REQUIRED_GATES`");
+  });
+
+  it("pins the governance-data and SKU-lifecycle gates in the strict chains", () => {
+    const scripts = JSON.parse(readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")).scripts ?? {};
+    for (const gate of STRICT_REQUIRED_GATES) {
+      expect(scripts[gate.script], gate.script).toBeTruthy();
+      expect(expandVerifyChain(scripts, `verify:${gate.stage}:strict`).has(gate.script), gate.script).toBe(true);
+      expect(expandVerifyChain(scripts, STRICT_LANE).has(gate.script), gate.script).toBe(true);
+    }
   });
 
   it("fails when the strict lane stops composing a strict stage", () => {
@@ -126,12 +157,17 @@ describe("strict verify chains", () => {
   it("reads a tool by its file, so deeper flags are the same gate", () => {
     const scripts = {
       ...SCRIPTS,
-      "verify:contract": "npm run check:routes && node ./tools/check-order.mjs",
+      "verify:contract":
+        "npm run check:routes && npm run check:fixture-sku-lifecycle && npm run check:template-sku-lifecycle && node ./tools/check-order.mjs",
       "verify:contract:strict":
-        "npm run check:routes && npm run check:stored-records && node tools/check-order.mjs --strict",
+        "npm run check:routes && npm run check:stored-records && npm run check:fixture-sku-lifecycle && npm run check:template-sku-lifecycle && node tools/check-order.mjs --strict",
     };
     expect(problemsFor(scripts)).toEqual([]);
-    expect([...collectDirectNodeTools(scripts, "verify:contract")]).toEqual(["tools/check-order.mjs"]);
+    expect([...collectDirectNodeTools(scripts, "verify:contract")]).toEqual([
+      "tools/check-order.mjs",
+      "tools/check-fixture-sku-lifecycle.mjs",
+      "tools/check-room-template-sku-lifecycle.mjs",
+    ]);
   });
 
   it("holds a notice printed on the stage's own line like any other tool", () => {

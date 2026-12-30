@@ -54,7 +54,12 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   the run is green while the deeper question is unasked. The guard requires
   every gate `verify:<stage>` reaches (including through a nested script) to be
   reached by `verify:<stage>:strict`, requires `verify:strict` to compose each
-  twin, and requires `verify:visual` to still run. It lives in `verify:fast`, so
+  twin, and requires `verify:visual` to still run. It also pins
+  `check:governance-data` in `verify:data:strict` and
+  `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle` in
+  `verify:contract:strict` by name in `STRICT_REQUIRED_GATES`, so dropping one
+  from both lanes still fails instead of leaving no difference to compare. It
+  lives in `verify:fast`, so
   the commit that drops the line is the one that fails. Its first run found
   seven contract gates the strict lane had never asked — `check:compare-core`,
   `check:discovery-locators`, `check:export-validation-domains`,
