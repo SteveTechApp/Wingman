@@ -9,6 +9,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cli = path.join(root, "tools", "generate-product-call-card-products.mjs");
 const directories = [];
 
+const product = (sku, name, description) => ({
+  sku,
+  name,
+  family: "Synergy",
+  category: "Presentation switcher",
+  description,
+});
+
 function buildFixture() {
   const dir = mkdtempSync(path.join(tmpdir(), "call-card-generator-"));
   directories.push(dir);
@@ -20,6 +28,8 @@ function buildFixture() {
     [
       "sku,lifecycle_status,business_status,do_not_spec,successor,reason,evidence_source,last_reviewed,reviewer",
       "SW-220-TX-W,discontinued,discontinued,true,,Retired SKU.,official,2026-12-29,test",
+      "APO-DG2-PRO,do-not-spec,do-not-spec,true,,Blocked SKU.,official,2026-12-29,test",
+      "CAB-HDMI-8K,cable,cable,false,,Cable SKU.,official,2026-12-29,test",
       "SW-510-TX,active,active,false,,Active SKU.,official,2026-12-29,test",
     ].join("\n") + "\n",
     "utf8",
@@ -30,20 +40,11 @@ function buildFixture() {
     JSON.stringify(
       {
         products: [
-          {
-            sku: "SW-220-TX-W",
-            name: "Synergy 2-input switcher",
-            family: "Synergy",
-            category: "Presentation switcher",
-            description: "Retired compact presentation switcher.",
-          },
-          {
-            sku: "SW-510-TX",
-            name: "Synergy 3-input presentation switcher",
-            family: "Synergy",
-            category: "Presentation switcher",
-            description: "Active presentation switcher.",
-          },
+          product("SW-220-TX-W", "Synergy 2-input switcher", "Retired compact presentation switcher."),
+          product("APO-DG2-PRO", "Apollo dongle", "Do-not-spec wireless dongle."),
+          product("CAB-HDMI-8K", "HDMI cable", "Cable accessory."),
+          product("SW-999-TX", "Unlisted switcher", "Unlisted presentation switcher."),
+          product("SW-510-TX", "Synergy 3-input presentation switcher", "Active presentation switcher."),
         ],
       },
       null,
@@ -68,10 +69,10 @@ afterEach(() => {
 });
 
 describe("generate-product-call-card-products lifecycle guard", () => {
-  it("does not add a new call-card entry for a retired SKU from the product index", () => {
+  it("adds only active SKUs and skips every non-active status from the product index", () => {
     const dir = buildFixture();
 
-    const result = runToolBare(process.execPath, [cli], "call-card-generator-retired", {
+    const result = runToolBare(process.execPath, [cli], "call-card-generator-lifecycle", {
       cwd: dir,
       encoding: "utf8",
     });
@@ -80,9 +81,7 @@ describe("generate-product-call-card-products lifecycle guard", () => {
     const payload = JSON.parse(
       readFileSync(path.join(dir, "public", "product-call-card-products.json"), "utf8"),
     );
-    const skus = payload.products.map((product) => product.sku);
-    expect(skus).toContain("SW-510-TX");
-    expect(skus).not.toContain("SW-220-TX-W");
+    expect(payload.products.map((item) => item.sku)).toEqual(["SW-510-TX"]);
     expect(payload.count).toBe(1);
   });
 });
