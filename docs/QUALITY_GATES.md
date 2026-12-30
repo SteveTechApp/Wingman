@@ -57,9 +57,10 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   twin, and requires `verify:visual` to still run. It also pins
   `check:governance-data` in `verify:data:strict` and
   `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle` in
-  `verify:contract:strict` by name in `STRICT_REQUIRED_GATES`, so dropping one
-  from both lanes still fails instead of leaving no difference to compare. It
-  lives in `verify:fast`, so
+  `verify:contract:strict` by name through the shared
+  `tools/verify-required-gates.json` strict lane, so dropping one from both
+  lanes still fails instead of leaving no difference to compare. Its normal-lane
+  pins are read from the same file. It lives in `verify:fast`, so
   the commit that drops the line is the one that fails. Its first run found
   seven contract gates the strict lane had never asked — `check:compare-core`,
   `check:discovery-locators`, `check:export-validation-domains`,

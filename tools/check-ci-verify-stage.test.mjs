@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { expandVerifyChain } from "./verify-chain.mjs";
 import { jobRegion } from "./check-init-order-wiring.mjs";
 import {
+  CI_REQUIRED_NORMAL_GATES,
   CI_VERIFY_JOB,
   GUARD_SCRIPT,
   collectCiVerifyStageProblems,
@@ -111,6 +112,21 @@ describe("CI Verify stage wiring", () => {
     const problems = problemsFor({ ci });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("package.json has no `verify:security` script");
+  });
+
+  it("pins the required normal gates from the shared required-gates list", () => {
+    expect(CI_REQUIRED_NORMAL_GATES).toEqual([
+      { stage: "contract", script: "check:readiness" },
+      { stage: "contract", script: "check:fixture-sku-lifecycle" },
+      { stage: "contract", script: "check:template-sku-lifecycle" },
+      { stage: "data", script: "data:sources:check" },
+      { stage: "data", script: "check:governance-data" },
+      { stage: "data", script: "check:lifecycle-reconciliation" },
+      { stage: "data", script: "check:product-lifecycle" },
+      { stage: "data", script: "check:generated-manifests" },
+      { stage: "data", script: "check:server-docker-helpers" },
+      { stage: "data", script: "check:product-facts" },
+    ]);
   });
 
   it("fails when the normal contract stage stops running the readiness gate", () => {

@@ -21,11 +21,12 @@
  *     line in `verify:strict` and the whole category is unasked while the other
  *     stages keep the lane green;
  *
- * `STRICT_REQUIRED_GATES` also pins three gates by name in the strict chains, so
- * losing one from both the normal and strict stages still fails: dropping
- * `check:governance-data` from `verify:data:strict`, or
+ * The strict lane entries in `tools/verify-required-gates.json` also pin three
+ * gates by name, so losing one from both the normal and strict stages still
+ * fails: dropping `check:governance-data` from `verify:data:strict`, or
  * `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle` from
- * `verify:contract:strict`, leaves no normal-stage difference to compare.
+ * `verify:contract:strict`, leaves no normal-stage difference to compare. The
+ * normal lane lives in the same file, so the two wiring guards share one list.
  *
  * `verify:visual` has no strict twin, so the strict lane is held to still run it
  * as it is. `verify:fast`'s deeper form is inline in `verify:strict`
@@ -54,6 +55,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expandVerifyChain } from "./verify-chain.mjs";
+import { requiredGatesForLane } from "./lib/required-gates.mjs";
 
 export const GUARD_SCRIPT = "check:strict-verify-chains";
 export const STRICT_LANE = "verify:strict";
@@ -67,15 +69,12 @@ export const STRICT_LANE = "verify:strict";
 export const STRICT_STAGE_PAIRS = ["build", "data", "contract"];
 
 /**
- * Gates the strict stage chains must run by name, independent of the normal
- * stages. The normal-stage pin cannot see a gate removed from both lanes, and
- * the pair comparison has nothing to compare once both drop it.
+ * Gates the strict stage chains must run by name, read from the shared
+ * `tools/verify-required-gates.json`. The normal-stage pin cannot see a gate
+ * removed from both lanes, and the pair comparison has nothing to compare once
+ * both drop it.
  */
-export const STRICT_REQUIRED_GATES = [
-  { stage: "data", script: "check:governance-data" },
-  { stage: "contract", script: "check:fixture-sku-lifecycle" },
-  { stage: "contract", script: "check:template-sku-lifecycle" },
-];
+export const STRICT_REQUIRED_GATES = requiredGatesForLane("strict");
 
 /**
  * A direct `node <tool>` call, as the tool path it runs.
@@ -186,9 +185,9 @@ export function collectStrictChainProblems({ scripts }) {
       if (missingFromStrict && missingFromNormal) {
         problems.push(
           `\`${strict}\` no longer runs the pinned gate \`${gate.script}\`, and neither does \`${normal}\`. ` +
-            `\`${STRICT_LANE}\` runs \`${strict}\` in place of \`${normal}\`, so the gate is pinned in ` +
-            "`STRICT_REQUIRED_GATES` and must be added back to the strict chain — and to the normal stage so " +
-            "a pull request asks it too.",
+            `\`${STRICT_LANE}\` runs \`${strict}\` in place of \`${normal}\`, so the gate is pinned in the ` +
+            "strict lane of `tools/verify-required-gates.json` and must be added back to the strict chain — " +
+            "and to the normal stage so a pull request asks it too.",
         );
       }
     }

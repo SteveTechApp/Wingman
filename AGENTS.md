@@ -802,7 +802,9 @@ states is one they trust by mistake.
   and no guard inside them can report it, because their runners leave with the
   job. The strict-chain guard pins the strict twins against the stages they
   replace, including named strict pins for `check:governance-data` and the
-  fixture/template SKU-lifecycle gates, and the coverage guard asks the next question — whether anything runs
+  fixture/template SKU-lifecycle gates read from the shared
+  `tools/verify-required-gates.json` lanes the normal-stage guard also reads,
+  and the coverage guard asks the next question — whether anything runs
   the scripts that exist at all — then asks it one level down, because a script
   can be wired to a stage and still call a file nothing else names. A tool under
   `tools/` that no script, workflow or import reaches is declared in

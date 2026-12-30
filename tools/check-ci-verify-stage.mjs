@@ -53,22 +53,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { jobRegion, jobRunCommands, scriptsReached } from "./check-init-order-wiring.mjs";
+import { requiredGatesForLane } from "./lib/required-gates.mjs";
 
 export const CI_WORKFLOW = ".github/workflows/ci.yml";
 export const CI_VERIFY_JOB = "verify";
 export const CI_VERIFY_STAGES = ["data", "contract", "visual"];
-export const CI_REQUIRED_NORMAL_GATES = [
-  { stage: "contract", script: "check:readiness" },
-  { stage: "contract", script: "check:fixture-sku-lifecycle" },
-  { stage: "contract", script: "check:template-sku-lifecycle" },
-  { stage: "data", script: "data:sources:check" },
-  { stage: "data", script: "check:governance-data" },
-  { stage: "data", script: "check:lifecycle-reconciliation" },
-  { stage: "data", script: "check:product-lifecycle" },
-  { stage: "data", script: "check:generated-manifests" },
-  { stage: "data", script: "check:server-docker-helpers" },
-  { stage: "data", script: "check:product-facts" },
-];
+
+export const CI_REQUIRED_NORMAL_GATES = requiredGatesForLane("normal");
 export const GUARD_SCRIPT = "check:ci-verify-stage";
 
 /** The YAML keys a stage list is never read from, because they are not one. */

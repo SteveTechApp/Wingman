@@ -1,0 +1,14 @@
+{
+  "gates": [
+    { "stage": "contract", "script": "check:readiness", "lanes": ["normal"] },
+    { "stage": "contract", "script": "check:fixture-sku-lifecycle", "lanes": ["normal", "strict"] },
+    { "stage": "contract", "script": "check:template-sku-lifecycle", "lanes": ["normal", "strict"] },
+    { "stage": "data", "script": "data:sources:check", "lanes": ["normal"] },
+    { "stage": "data", "script": "check:governance-data", "lanes": ["normal", "strict"] },
+    { "stage": "data", "script": "check:lifecycle-reconciliation", "lanes": ["normal"] },
+    { "stage": "data", "script": "check:product-lifecycle", "lanes": ["normal"] },
+    { "stage": "data", "script": "check:generated-manifests", "lanes": ["normal"] },
+    { "stage": "data", "script": "check:server-docker-helpers", "lanes": ["normal"] },
+    { "stage": "data", "script": "check:product-facts", "lanes": ["normal"] }
+  ]
+}

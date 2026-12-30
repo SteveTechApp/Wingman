@@ -83,7 +83,7 @@ describe("strict verify chains", () => {
     const problems = problemsFor(scripts);
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("`verify:data:strict` no longer runs the pinned gate `check:governance-data`");
-    expect(problems[0]).toContain("`STRICT_REQUIRED_GATES`");
+    expect(problems[0]).toContain("strict lane of `tools/verify-required-gates.json`");
   });
 
   it("pins the governance-data and SKU-lifecycle gates in the strict chains", () => {
@@ -93,6 +93,14 @@ describe("strict verify chains", () => {
       expect(expandVerifyChain(scripts, `verify:${gate.stage}:strict`).has(gate.script), gate.script).toBe(true);
       expect(expandVerifyChain(scripts, STRICT_LANE).has(gate.script), gate.script).toBe(true);
     }
+  });
+
+  it("pins the required strict gates from the shared required-gates list", () => {
+    expect(STRICT_REQUIRED_GATES).toEqual([
+      { stage: "contract", script: "check:fixture-sku-lifecycle" },
+      { stage: "contract", script: "check:template-sku-lifecycle" },
+      { stage: "data", script: "check:governance-data" },
+    ]);
   });
 
   it("fails when the strict lane stops composing a strict stage", () => {
