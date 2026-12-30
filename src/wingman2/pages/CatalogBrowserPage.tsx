@@ -24,7 +24,7 @@ import {
 } from "../../features/catalog/catalogIntelligence";
 import { selectWingmanProducts } from "../lib/productSelectorEngine";
 import { normaliseSkuKey } from "../lib/skuAliasResolver";
-import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
+import { isRetiredProductLifecycle, resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
 import {
   getWingmanJson,
   getWingmanSession,
@@ -55,8 +55,7 @@ type ProductIntelligenceResponse = {
 export function withBusinessLifecycle(product: CatalogProduct): CatalogProduct {
   if (product.lifecycle.excludeFromNewRecommendations) return product;
   const life = resolveProductLifecycle(product.sku);
-  const suppress = life.status === "discontinued" || life.status === "do-not-spec" || Boolean(life.supersededBy) || life.adminBlocked;
-  if (!suppress) return product;
+  if (!isRetiredProductLifecycle(life)) return product;
   return { ...product, lifecycle: { ...product.lifecycle, excludeFromNewRecommendations: true } };
 }
 

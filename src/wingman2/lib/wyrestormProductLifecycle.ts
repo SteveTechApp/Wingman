@@ -170,6 +170,28 @@ export function getWyreStormSupersession(sku: string): WyreStormSupersession | n
   return SUPERSESSION_BY_KEY.get(key) ?? null;
 }
 
+/**
+ * Shared lifecycle gate for list surfaces and direct product routes. A SKU is
+ * retired from current positioning when it is discontinued, do-not-spec,
+ * superseded by a current SKU, or blocked by an admin override. Cable and
+ * unlisted SKUs stay reachable as catalogue/reference records.
+ */
+export function isRetiredProductLifecycle(
+  lifecycle: Pick<ProductLifecycle, "status" | "supersededBy" | "adminBlocked">,
+): boolean {
+  return (
+    lifecycle.status === "discontinued" ||
+    lifecycle.status === "do-not-spec" ||
+    Boolean(lifecycle.supersededBy) ||
+    lifecycle.adminBlocked
+  );
+}
+
+export function isRetiredProductSku(sku: string): boolean {
+  if (!String(sku ?? "").trim()) return false;
+  return isRetiredProductLifecycle(resolveProductLifecycle(sku));
+}
+
 export function resolveProductLifecycle(sku: string): ProductLifecycle {
   const status = getWyreStormSkuBusinessStatus(sku);
   const supersession = getWyreStormSupersession(sku);

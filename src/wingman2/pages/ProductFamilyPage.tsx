@@ -9,7 +9,7 @@ import {
   ProductWorkspaceNav,
 } from "../components/ProductWorkspaceChrome";
 import { ProductWhyFlashCard } from "../components/ProductWhyFlashCard";
-import { isSkuAdminBlocked } from "../lib/adminProductOverrides";
+import { isRetiredProductSku } from "../lib/wyrestormProductLifecycle";
 import { loadProductIntelligenceSummary } from "../lib/productIntelligenceIndexCache";
 import { extractRawProducts } from "../lib/productStoryEngine";
 
@@ -729,11 +729,11 @@ function productPitchRangePath(guide: ProductFamilyGuide, knownSkus: Set<string>
 }
 
 // A SKU card should only link out when it can actually open - i.e. the SKU is
-// not admin-blocked and is present in the loaded product index. Before the
-// index loads (or if it fails to load) knownSkus is null and we optimistically
-// keep the existing behaviour rather than blanking the grid.
+// not retired or admin-blocked and is present in the loaded product index.
+// Before the index loads (or if it fails to load) knownSkus is null and we
+// optimistically keep the existing behaviour rather than blanking the grid.
 function isSelectableSku(sku: string, knownSkus: Set<string> | null): boolean {
-  if (isSkuAdminBlocked(sku)) return false;
+  if (isRetiredProductSku(sku)) return false;
   if (knownSkus === null) return true;
   return knownSkus.has(sku.trim().toLowerCase());
 }

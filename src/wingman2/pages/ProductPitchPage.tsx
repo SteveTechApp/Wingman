@@ -34,7 +34,7 @@ import { hydrateProductSpecWithTechnicalData } from "../lib/governedProductTechn
 import { selectWingmanProducts, type ProductSelectorDecision } from "../lib/productSelectorEngine";
 import { useDebouncedValue } from "../lib/useDebouncedValue";
 import { normaliseSkuKey } from "../lib/skuAliasResolver";
-import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
+import { isRetiredProductSku, resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
 import { getProductDisplayImage, getProductMediaBySku, loadProductMediaIndex } from "../data/productMedia";
 import { getCompetitorLandscape } from "../lib/competitorLandscape";
 import { buildTechnologySalesPositioning } from "../lib/technologySalesPositioning";
@@ -1007,7 +1007,8 @@ export function ProductPitchPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedSku = searchParams.get("sku") || "";
-  const successor = searchParams.get("reference") === "1"
+  const isReferenceView = searchParams.get("reference") === "1";
+  const successor = isReferenceView
     ? undefined
     : resolveProductLifecycle(selectedSku).supersededBy;
   const replacementSku = successor && resolveProductLifecycle(successor).recommendable
@@ -1078,9 +1079,12 @@ export function ProductPitchPage() {
 
   const selectedProduct = useMemo(() => {
     if (!selectedSku) return null;
+    const lookupSku = replacementSku ?? selectedSku;
+    if (!isReferenceView && isRetiredProductSku(lookupSku)) return null;
 
-    return products.find((product) => product.sku.toLowerCase() === (replacementSku ?? selectedSku).toLowerCase()) || null;
-  }, [products, replacementSku, selectedSku]);
+    return products.find((product) => product.sku.toLowerCase() === lookupSku.toLowerCase()) || null;
+  }, [isReferenceView, products, replacementSku, selectedSku]);
+
 
   // Arriving with a fresh ?q=<range> (no specific sku) should pre-fill the
   // picker search. Kept in an effect so navigating between range links while

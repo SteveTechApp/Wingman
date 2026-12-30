@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   collectWyreStormSupersessionProblems,
   getWyreStormSupersession,
+  isRetiredProductSku,
   resolveProductLifecycle,
   WYRESTORM_SUPERSESSIONS,
   type WyreStormSupersession,
@@ -66,6 +67,15 @@ describe("wyrestorm product lifecycle", () => {
     const life = resolveProductLifecycle("APO-VX20-UC-V2");
     expect(life.adminBlocked).toBe(false);
     expect(life.recommendable).toBe(true);
+  });
+
+  it("gates retired, superseded and admin-blocked SKUs at the shared route gate", () => {
+    expect(isRetiredProductSku("NHD-300-TX")).toBe(true);
+    expect(isRetiredProductSku("APO-DG2-PRO")).toBe(true);
+    expect(isRetiredProductSku("SYN-TOUCH10")).toBe(true);
+    expect(isRetiredProductSku("SW-740-TX")).toBe(true);
+    expect(isRetiredProductSku("SW-510-TX")).toBe(false);
+    expect(isRetiredProductSku("APO-VX20-UC-V2")).toBe(false);
   });
 });
 

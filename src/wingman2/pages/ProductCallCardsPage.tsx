@@ -31,7 +31,7 @@ import {
   productCallCardClassificationText,
 } from "../lib/productCallCardClassification";
 import { resolveWyrestormSkuAlias } from "../lib/skuAliasResolver";
-import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
+import { isRetiredProductSku } from "../lib/wyrestormProductLifecycle";
 import { getProductCallCommercialOverride } from "../lib/productCallCommercialOverrides";
 import { selectWingmanProducts } from "../lib/productSelectorEngine";
 import { getCompetitorLandscape } from "../lib/competitorLandscape";
@@ -294,16 +294,6 @@ const FALLBACK_PRODUCTS: ProductSeed[] = Object.keys(CURATED).map((sku) => ({
 
 function normaliseSku(value: string): string {
   return resolveWyrestormSkuAlias(value).trim().toUpperCase().replace(/\s+/g, "");
-}
-
-function isRetiredCallCardSeed(seed: ProductSeed): boolean {
-  const lifecycle = resolveProductLifecycle(seed.sku);
-  return (
-    lifecycle.status === "discontinued" ||
-    lifecycle.status === "do-not-spec" ||
-    Boolean(lifecycle.supersededBy) ||
-    lifecycle.adminBlocked
-  );
 }
 
 // Some seed rows carry a superseded SKU (e.g. "APO-VX20-UC") alongside its
@@ -736,7 +726,12 @@ function mergeTechnicalData(seeds: ProductSeed[], enrichedSeeds: ProductSeed[]):
   });
 }
 
-async function loadProductSeeds(): Promise<ProductSeed[]> {
+type LoadedProductSeeds = {
+  seeds: ProductSeed[];
+  isFallback: boolean;
+};
+
+async function loadProductSeeds(): Promise<LoadedProductSeeds> {
   let intelligenceSeeds: ProductSeed[] = [];
 
   try {
@@ -758,15 +753,18 @@ async function loadProductSeeds(): Promise<ProductSeed[]> {
     // The call-card overlay is enrichment only; keep the governed catalogue.
   }
 
+  const activeSeeds = (seeds: ProductSeed[]) =>
+    seeds.filter((seed) => !isRetiredProductSku(seed.sku));
+
   if (intelligenceSeeds.length > 0) {
-    return mergeTechnicalData(intelligenceSeeds, enrichmentSeeds).filter((seed) => !isRetiredCallCardSeed(seed));
+    return { seeds: activeSeeds(mergeTechnicalData(intelligenceSeeds, enrichmentSeeds)), isFallback: false };
   }
 
   if (enrichmentSeeds.length > 0) {
-    return mergeTechnicalData(enrichmentSeeds, []).filter((seed) => !isRetiredCallCardSeed(seed));
+    return { seeds: activeSeeds(mergeTechnicalData(enrichmentSeeds, [])), isFallback: false };
   }
 
-  return FALLBACK_PRODUCTS.filter((seed) => !isRetiredCallCardSeed(seed));
+  return { seeds: activeSeeds(FALLBACK_PRODUCTS), isFallback: true };
 }
 
 function createCallCardCatalogFilterState(): CatalogFilterState {
@@ -816,7 +814,7 @@ export default function ProductCallCardsPage() {
     let active = true;
 
     async function load(): Promise<void> {
-      const seeds = await loadProductSeeds();
+      const { seeds, isFallback: usingFallback } = await loadProductSeeds();
 
       if (!active) {
         return;
@@ -829,7 +827,7 @@ export default function ProductCallCardsPage() {
 
       setCatalogRecords(applyCatalogOverrides(seeds));
       setProducts(cards);
-      setIsFallback(seeds === FALLBACK_PRODUCTS);
+      setIsFallback(usingFallback);
 
       if (pathSku && cards.some((product) => product.sku === pathSku)) {
         setSelectedSku(pathSku);

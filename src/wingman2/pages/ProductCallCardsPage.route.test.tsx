@@ -1,48 +1,27 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
-const summaryProducts = vi.hoisted(() => [
-  {
-    sku: "SW-510-TX",
-    name: "Synergy 3-input presentation switcher",
-    family: "Synergy",
-    category: "Presentation switcher",
-    description: "Presentation switcher for local meeting-room sources.",
-    tags: ["presentation", "HDMI"],
-  },
-  {
-    sku: "NHD-300-TX",
-    name: "NetworkHD 300 encoder",
-    family: "NetworkHD 300",
-    category: "AV over IP encoder",
-    description: "Retired streaming encoder.",
-    tags: ["networkhd"],
-  },
-  {
-    sku: "SW-220-TX-W",
-    name: "Synergy 2-input switcher",
-    family: "Synergy",
-    category: "Presentation switcher",
-    description: "Retired compact presentation switcher.",
-    tags: ["presentation"],
-  },
-  {
-    sku: "APO-DG2-PRO",
-    name: "Apollo dongle",
-    family: "Apollo",
-    category: "Wireless presentation dongle",
-    description: "Do-not-spec wireless dongle.",
-    tags: ["wireless"],
-  },
-]);
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import summaryIndex from "../../../public/product-intelligence-summary.json";
+import { resolveProductLifecycle } from "../lib/wyrestormProductLifecycle";
 
 vi.mock("../lib/productIntelligenceIndexCache", () => ({
-  loadProductIntelligenceSummary: vi.fn().mockResolvedValue({ products: summaryProducts }),
+  loadProductIntelligenceSummary: vi.fn().mockResolvedValue(summaryIndex),
   loadProductIntelligenceDetail: vi.fn().mockResolvedValue(null),
 }));
 
 import ProductCallCardsPage from "./ProductCallCardsPage";
+
+type SummaryProduct = { sku?: string };
+
+const summarySkus = ((summaryIndex as { products?: SummaryProduct[] }).products ?? [])
+  .map((product) => String(product.sku ?? "").trim().toUpperCase())
+  .filter(Boolean);
+const summarySkuSet = new Set(summarySkus);
+const retiredSkus = ["NHD-300-TX", "SW-220-TX-W"];
+const doNotSpecSkus = [...new Set(summarySkus)].filter(
+  (sku) => resolveProductLifecycle(sku).status === "do-not-spec",
+);
+const blockedSkus = [...new Set([...retiredSkus, ...doNotSpecSkus])];
 
 function renderRoute(path: string) {
   window.history.replaceState({}, "", path);
@@ -53,17 +32,27 @@ function renderRoute(path: string) {
   );
 }
 
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ products: [] }), { status: 200 })));
+});
+
 afterEach(() => {
   window.history.replaceState({}, "", "/");
   vi.unstubAllGlobals();
 });
 
 describe("ProductCallCardsPage direct route lifecycle gate", () => {
-  it.each(["NHD-300-TX", "SW-220-TX-W", "APO-DG2-PRO"])(
-    "does not render retired or do-not-spec SKU %s from the product intelligence summary",
-    async (sku) => {
-      vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ products: [] }), { status: 200 })));
+  it("keeps named retired SKUs and do-not-spec records in the real summary fixture", () => {
+    for (const sku of retiredSkus) {
+      expect(summarySkuSet.has(sku), `${sku} must stay in product-intelligence-summary.json`).toBe(true);
+      expect(resolveProductLifecycle(sku).status).not.toBe("active");
+    }
+    expect(doNotSpecSkus.length).toBeGreaterThan(0);
+  });
 
+  it.each(blockedSkus)(
+    "does not render retired or do-not-spec SKU %s from the real product intelligence summary",
+    async (sku) => {
       renderRoute(`/wingman/product-call-cards/${sku}`);
 
       expect(await screen.findByRole("heading", { level: 1, name: "Find a product for the conversation" })).not.toBeNull();
@@ -72,8 +61,8 @@ describe("ProductCallCardsPage direct route lifecycle gate", () => {
     },
   );
 
-  it("still renders an active SKU from the same summary", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ products: [] }), { status: 200 })));
+  it("still renders an active SKU from the real summary", async () => {
+    expect(summarySkuSet.has("SW-510-TX")).toBe(true);
 
     renderRoute("/wingman/product-call-cards/SW-510-TX");
 

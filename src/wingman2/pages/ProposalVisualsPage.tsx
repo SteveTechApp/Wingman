@@ -9,6 +9,7 @@ import { saveProposalVisualAsset, useProjectStore } from "../features/projects";
 import { buildWholeProjectVisualDiagram } from "../lib/schematic/wholeProjectVisualDiagram";
 import { buildSingleProductVisualDiagram } from "../lib/schematic/singleProductVisualDiagram";
 import { loadProductIntelligenceSummary } from "../lib/productIntelligenceIndexCache";
+import { isRetiredProductSku } from "../lib/wyrestormProductLifecycle";
 
 const modes = [
   { kind: "block-diagram", label: "Block diagram", copy: "Show how the main devices work together.", icon: Network },
@@ -67,7 +68,12 @@ export function ProposalVisualsPage() {
         const products = Array.isArray(payload) ? payload : payload.products ?? [];
         const normalize = (sku: string) => sku.toUpperCase().replace(/[^A-Z0-9]+/g, "");
         const product = products.find((entry) => normalize(String(entry.sku ?? "")) === normalize(productSku));
-        if (current) setProductResult({ sku: productSku, product, error: product ? undefined : `The catalogue does not contain ${productSku}.` });
+        if (!current) return;
+        if (product && isRetiredProductSku(String(product.sku ?? productSku))) {
+          setProductResult({ sku: productSku, error: `${productSku} is retired or blocked and cannot open a product visual.` });
+          return;
+        }
+        setProductResult({ sku: productSku, product, error: product ? undefined : `The catalogue does not contain ${productSku}.` });
       })
       .catch(() => {
         if (current) setProductResult({ sku: productSku, error: "The product catalogue could not be loaded." });
