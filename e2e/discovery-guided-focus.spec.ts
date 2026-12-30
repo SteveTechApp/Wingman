@@ -127,18 +127,16 @@ test("guided focus follows keyboard Next, Back, Keep, Apply, and the summary", a
   // The change reopens the affected follow-ups, so Next walks those before the
   // completion summary.
   const summaryHeading = page.getByRole("heading", { name: "Check your answers" });
+  const currentQuestion = page.locator("[data-guided-question-id]");
   let lastQuestionId = "";
   for (let step = 0; step < 12; step += 1) {
-    await next.press("Enter");
-    await expect.poll(async () => (await summaryHeading.count()) > 0
-      || (await page.locator("[data-guided-question-id]").count()) > 0).toBe(true);
-    if (await summaryHeading.count()) {
-      await expect(summaryHeading).toBeFocused();
-      break;
-    }
-    const currentQuestion = page.locator("[data-guided-question-id]").first();
-    lastQuestionId = await currentQuestion.getAttribute("data-guided-question-id") ?? "";
     await expect(currentQuestion.locator("h2")).toBeFocused();
+    lastQuestionId = await currentQuestion.getAttribute("data-guided-question-id") ?? "";
+    await next.press("Enter");
+    // Next advances in a React effect. Wait for the outgoing card to leave
+    // before reading the new question or deciding we reached the summary.
+    await expect(page.locator(`[data-guided-question-id="${lastQuestionId}"]`)).toHaveCount(0);
+    if (await summaryHeading.count()) break;
   }
   await expect(summaryHeading).toBeFocused();
   expect(lastQuestionId).not.toBe("");
