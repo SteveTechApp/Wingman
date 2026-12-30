@@ -721,7 +721,7 @@ function rangeRelationship(product: ProductSpec): string {
     "600": "The 500 series (JPEG 2000 over 1GbE) covers most jobs at lower cost; the 100 series is the budget H.264 tier.",
   };
 
-  return `Part of ${NETWORKHD_SERIES_NOTE[series]}. ${pairing}, all run under an NHD-CTL-PRO controller. ${ladder[series]} Never mix 1GbE and 10GbE NetworkHD families on the same job.`;
+  return `Part of ${NETWORKHD_SERIES_NOTE[series]}. ${pairing}, all run under an NHD-CTL-PRO-V2 controller. ${ladder[series]} Never mix 1GbE and 10GbE NetworkHD families on the same job.`;
 }
 
 // Where the device physically lives in the room and the signal chain. A
@@ -740,7 +740,7 @@ function roomPlacement(product: ProductSpec, role: ProductRole): string {
         return "Sits at each source - next to the laptop input, media player, camera or rack output it is encoding - and connects into the AV network switch. One encoder per source you want to send.";
       if (endpoint === "decoder")
         return "Sits at each display - behind the screen, above the projector or in the rack feeding a processor - and connects into the AV network switch. One decoder per screen you want to feed.";
-      return "Sits at a source or a display and connects into the AV network switch. The switch and the NHD-CTL-PRO controller are the heart of the system; the endpoints are the edges.";
+      return "Sits at a source or a display and connects into the AV network switch. The switch and the NHD-CTL-PRO-V2 controller are the heart of the system; the endpoints are the edges.";
     case "matrix":
       return "Central kit - it lives in the rack or AV cupboard with every source cabled into its inputs and every display (or its receiver) cabled out of its outputs. The whole system fans out from this one box, so plan the rack space and cable routes around it.";
     case "multiview":
@@ -789,7 +789,7 @@ function familyRelationship(product: ProductSpec, role: ProductRole): string {
   }
 
   if (/^SW-?6/.test(sku) || (role === "presentation" && /^SW/.test(sku))) {
-    return "Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640L-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.";
+    return "Part of the room presentation-switcher family. SW-620L-TX-W is the compact core; SW-640L-TX-W is the step up for more inputs or dual-output rooms. Pair either with SYN-TOUCH10-V3 when the room needs a clean touch interface, or add an Apollo bar when video calls matter as much as presenting. Move up to a matrix or NetworkHD only when the job becomes multi-room routing.";
   }
 
   if (role === "presentation") {

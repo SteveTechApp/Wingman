@@ -193,7 +193,7 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
       TRAINING: "Use to explain 1GbE AVoIP positioning."
     },
     followUpWording: "This appears to be a scalable AV distribution requirement where NetworkHD 500-series may be relevant, especially if the customer needs flexibility across rooms or future expansion beyond a fixed matrix. We should confirm the current NetworkHD series, source/display count, network design, controller requirements and whether any USB or conferencing functionality is required.",
-    reviewGates: ["Confirm exact NHD-500 SKUs.", "Confirm network/controller design.", "Confirm compatibility with any existing system."],
+    reviewGates: ["Confirm exact NetworkHD 500-series SKUs.", "Confirm network/controller design.", "Confirm compatibility with any existing system."],
     dataConfidence: "MEDIUM",
     lastReviewed: "2026-06-04"
   },

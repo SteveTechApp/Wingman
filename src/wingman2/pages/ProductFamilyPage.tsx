@@ -105,7 +105,7 @@ const familyGuides: ProductFamilyGuide[] = [
     howItWorks:
       "Encoders put sources onto the AV network, decoders feed displays, and the control layer manages routing, presets, USB and system behaviour.",
     roomFit:
-      "Same shape as the rest of the range: small encoders at the sources, decoders behind the displays, and a managed switch plus NHD-CTL-PRO at the centre. The endpoints live at the edges; plan rack and switch space for the core.",
+      "Same shape as the rest of the range: small encoders at the sources, decoders behind the displays, and a managed switch plus NHD-CTL-PRO-V2 at the centre. The endpoints live at the edges; plan rack and switch space for the core.",
     connectivity: [
       "Encoders at source locations.",
       "Decoders at display locations.",
@@ -315,7 +315,7 @@ const familyGuides: ProductFamilyGuide[] = [
     id: "presentation-uc",
     name: "Presentation switchers and UC",
     shortPosition: "Meeting-room and classroom products for USB-C, wireless presentation, BYOD/BYOM and conferencing-led spaces.",
-    productSkus: ["MX-0402-MST", "MX-0403-H3-MST", "SW-640L-TX-W", "APO-VX20-UC", "IDB-300"],
+    productSkus: ["MX-0402-MST-V2", "MX-0403-H3-MST", "SW-640L-TX-W", "APO-VX20-UC", "IDB-300"],
     pitchQuery: "WyreStorm presentation UC USB-C BYOD",
     customerPitch:
       "Presentation and UC products are about making the room easy for users, especially where laptops, USB-C, wireless sharing and conferencing devices all need to work together.",
@@ -644,7 +644,7 @@ const familyGuides: ProductFamilyGuide[] = [
     id: "control-management",
     name: "Control and management",
     shortPosition: "Control interfaces and management tools that make the AV system usable, supportable and easier to operate.",
-    productSkus: ["SYGMA", "NHD-CTL-PRO", "NHD-000-CTL"],
+    productSkus: ["SYGMA", "NHD-CTL-PRO-V2", "NHD-000-CTL"],
     pitchQuery: "WyreStorm control management SYGMA touch",
     customerPitch:
       "Control and management products help the customer operate the system confidently after installation, reducing confusion and support effort.",

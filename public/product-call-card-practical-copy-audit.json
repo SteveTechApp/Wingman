@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-23T12:18:31.361Z",
+  "generatedAt": "2026-12-30T08:57:22.442Z",
   "repairedCount": 141,
   "sourceCounts": {
     "story": 100,
@@ -2714,15 +2714,15 @@
       "profile": "matrix",
       "source": "story",
       "before": {
-        "description": "MX-0808-H2A-MK2 is best presented around the application: A local matrix option where eight HDMI sources and eight display outputs are a better shape than AVoIP. Keep the call focused on what the room needs to do, then check the dependencies before moving it into a quote.",
-        "fit": "Use this when a local AV system needs fixed-size HDMI routing across up to eight inputs and outputs.",
+        "description": "MX-0808-H2A-MK2 is an 8x8 HDMI matrix that routes any of eight 4K60 4:4:4 sources to any of eight outputs from one central box, with independent output scaling and balanced audio de-embed for the room's audio system.",
+        "fit": "It lets a fixed system send any source to any screen, scale each output to match its display, pull audio out for a DSP or amplifier, and pass ARC and CEC, so one rack unit handles the routing the whole room depends on.",
         "openingLine": "Lead with system shape: MX-0808-H2A-MK2 is the WyreStorm path when the customer needs a serious fixed-routing matrix but still does not need the complexity of networked distribution. Bring it in for hospitality, head-end and larger contained AV systems where the source and display counts are already understood. Before quote, confirm whether 8x8 is the true requirement, how far the displays are from the rack and what control experience staff need.",
         "questions": [
-          "Is the real requirement eight by eight, or is that only a starting assumption?",
-          "What are the output transport distances and display-zone behaviours?",
-          "What control and support expectations will the site staff have day to day?",
-          "What still needs validating before quote: expansion pressure, HDCP/scaling, receiver path or architecture choice?",
-          "Is the customer asking for a serious contained routing system, or a building-wide distribution platform?"
+          "How many sources and how many screens need to be connected?",
+          "Should any source be able to show on any screen?",
+          "Are the screens different sizes or resolutions?",
+          "Does the room need separate audio pulled out for speakers or a sound system?",
+          "Is the real requirement eight by eight, or is that only a starting assumption?"
         ],
         "followUp": "This sounds like a serious but still contained routing requirement where the right answer may still be a fixed matrix, not networked distribution. MX-0808-H2A-MK2 may be relevant if the source and display counts are understood, but we should confirm 8x8 fit, transport distance, staff control expectations and future growth.",
         "objectionHandling": [
@@ -3266,20 +3266,6 @@
       "profile": "networkhd",
       "source": "narrative",
       "before": {
-        "description": "NHD-124-RACK-1U is a supporting accessory. Position it only in relation to the main product or installation job it completes.",
-        "fit": "Use when the parent product and the installation requirement are already known. Confirm compatibility, mounting, power or service need before quote.",
-        "openingLine": "NHD-124-RACK-1U is an attach item, not the lead recommendation. Start by confirming which main product or installation detail it supports.",
-        "questions": [
-          "Which WyreStorm product is this accessory being used with?",
-          "Is it required for installation, connection, power, mounting or service access?",
-          "Is compatibility with the main product confirmed?",
-          "Should it be attached only after the main product selection is settled?",
-          "Is this one room, a few rooms, or spread across a building or whole site?"
-        ],
-        "followUp": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" The practical hooks are Accessory, Mechanical, 1U rack mount. Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
-        "objectionHandling": []
-      },
-      "after": {
         "description": "NHD-124-RACK-1U (1U 2-Slot Rack Mount for NetworkHD NHD-124-TX) is a NetworkHD AV-over-IP endpoint. It carries AV over the network, so sources and screens are matched up in software instead of by cable. On the spec sheet: Accessory, Mechanical, 1U rack mount, Supports two NHD-124-TX quad encoders, Front or rear facing mounting.",
         "fit": "NHD-124-RACK-1U moves AV over the network instead of direct cabling, so any source can reach any screen across the building and the routing can be changed in software later.",
         "openingLine": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
@@ -3291,6 +3277,20 @@
           "Is this a new NetworkHD design or an addition to an existing system?"
         ],
         "followUp": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+        "objectionHandling": []
+      },
+      "after": {
+        "description": "NHD-124-RACK-1U (1U 2-Slot Rack Mount for NetworkHD NHD-124-TX) is a NetworkHD AV-over-IP endpoint. It carries AV over the network, so sources and screens are matched up in software instead of by cable. On the spec sheet: Accessory, Mechanical, 1U rack mount, Supports two NHD-124-TX quad encoders, Front or rear facing mounting.",
+        "fit": "NHD-124-RACK-1U moves AV over the network instead of direct cabling, so any source can reach any screen across the building and the routing can be changed in software later.",
+        "openingLine": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+        "questions": [
+          "Is this one room, a few rooms, or spread across a building or whole site?",
+          "Do they want to send any source to any screen, and change it around easily later?",
+          "Is anyone showing fast-moving content like live sport or gaming, where any delay would be noticed?",
+          "Is there an IT team and a network we can use, or do we need to provide one?",
+          "Is this a new NetworkHD design or an addition to an existing system?"
+        ],
+        "followUp": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
         "objectionHandling": []
       }
     },
@@ -3365,20 +3365,6 @@
       "profile": "networkhd",
       "source": "narrative",
       "before": {
-        "description": "NHD-140-RACK-1U is a supporting accessory. Position it only in relation to the main product or installation job it completes.",
-        "fit": "Use when the parent product and the installation requirement are already known. Confirm compatibility, mounting, power or service need before quote.",
-        "openingLine": "NHD-140-RACK-1U is an attach item, not the lead recommendation. Start by confirming which main product or installation detail it supports.",
-        "questions": [
-          "Which WyreStorm product is this accessory being used with?",
-          "Is it required for installation, connection, power, mounting or service access?",
-          "Is compatibility with the main product confirmed?",
-          "Should it be attached only after the main product selection is settled?",
-          "Do they need to see several things on one screen at the same time, not just switch between them?"
-        ],
-        "followUp": "\"NHD-140-RACK-1U is the multiview processor.\" The practical hooks are AVoIP, NetworkHD 100, transmitter. Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
-        "objectionHandling": []
-      },
-      "after": {
         "description": "NHD-140-RACK-1U (1U/2 Slot Rack Mount for NHD-140-TX &NHD-124-TX Quad Encoder) is a NetworkHD AV-over-IP endpoint. It carries AV over the network, so sources and screens are matched up in software instead of by cable. On the spec sheet: AVoIP, NetworkHD 100, transmitter, Distributed AV, Education.",
         "fit": "NHD-140-RACK-1U moves AV over the network instead of direct cabling, so any source can reach any screen across the building and the routing can be changed in software later.",
         "openingLine": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
@@ -3390,6 +3376,20 @@
           "Is this a new NetworkHD design or an addition to an existing system?"
         ],
         "followUp": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+        "objectionHandling": []
+      },
+      "after": {
+        "description": "NHD-140-RACK-1U (1U/2 Slot Rack Mount for NHD-140-TX &NHD-124-TX Quad Encoder) is a NetworkHD AV-over-IP endpoint. It carries AV over the network, so sources and screens are matched up in software instead of by cable. On the spec sheet: AVoIP, NetworkHD 100, transmitter, Distributed AV, Education.",
+        "fit": "NHD-140-RACK-1U moves AV over the network instead of direct cabling, so any source can reach any screen across the building and the routing can be changed in software later.",
+        "openingLine": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+        "questions": [
+          "Is this one room, a few rooms, or spread across a building or whole site?",
+          "Do they want to send any source to any screen, and change it around easily later?",
+          "Is anyone showing fast-moving content like live sport or gaming, where any delay would be noticed?",
+          "Is there an IT team and a network we can use, or do we need to provide one?",
+          "Is this a new NetworkHD design or an addition to an existing system?"
+        ],
+        "followUp": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
         "objectionHandling": []
       }
     },
@@ -4286,20 +4286,6 @@
       "profile": "extender",
       "source": "story",
       "before": {
-        "description": "RX-700 is a supporting accessory. Position it only in relation to the main product or installation job it completes.",
-        "fit": "Use when the parent product and the installation requirement are already known. Confirm compatibility, mounting, power or service need before quote.",
-        "openingLine": "RX-700 is an attach item, not the lead recommendation. Start by confirming which main product or installation detail it supports.",
-        "questions": [
-          "Which WyreStorm product is this accessory being used with?",
-          "Is it required for installation, connection, power, mounting or service access?",
-          "Is compatibility with the main product confirmed?",
-          "Should it be attached only after the main product selection is settled?",
-          "Do people struggle to hear in the room, or to be heard on calls today?"
-        ],
-        "followUp": "\"RX-700 is the networked audio / amplification product.\" The practical hooks are 4K60, 4:2:0, USB 2.0. Then place it in the range: Part of the WyreStorm audio family that completes a room beyond video. It sits alongside the video products rather than replacing them, and works with DSP, microphones, speakers and Dante/network-audio where the design calls for it. If people speak in the room, an audio product almost always belongs in the quote.",
-        "objectionHandling": []
-      },
-      "after": {
         "description": "RX-700 is a 4K60 4:2:0 HDBaseT receiver with PoH power, USB 2.0, DSC, audio de-embed and RS232 and IR passthrough, reaching 100m at 4K, designed to pair with the SW-130-TX in-wall switcher.",
         "fit": "It sits at the screen, rebuilds the picture, USB and audio arriving from the SW-130-TX over a single cable up to 100 metres, and passes control through, completing the room link.",
         "openingLine": "RX-700 is the display-end receiver that completes a 100-metre link from the SW-130-TX in-wall switcher.",
@@ -4311,6 +4297,20 @@
           "Where are the source and display physically located?"
         ],
         "followUp": "Position it as the partner half of the SW-130-TX link: the screen-end receiver that completes a 100-metre run with USB and audio. Confirm it is quoted with the switcher and the run length.",
+        "objectionHandling": []
+      },
+      "after": {
+        "description": "RX-700 is a 4K60 4:2:0 HDBaseT receiver with PoH power, USB 2.0, DSC, audio de-embed and RS232 and IR passthrough, reaching 100m at 4K, designed to pair with the SW-130-TX-UK in-wall switcher.",
+        "fit": "It sits at the screen, rebuilds the picture, USB and audio arriving from the SW-130-TX-UK over a single cable up to 100 metres, and passes control through, completing the room link.",
+        "openingLine": "RX-700 is the display-end receiver that completes a 100-metre link from the SW-130-TX-UK in-wall switcher.",
+        "questions": [
+          "Is there an SW-130-TX-UK in-wall switcher this needs to pair with?",
+          "How far is the screen from that switcher?",
+          "Does the screen end need USB, audio or control?",
+          "Is the content fine enough that colour detail matters?",
+          "Where are the source and display physically located?"
+        ],
+        "followUp": "Position it as the partner half of the SW-130-TX-UK link: the screen-end receiver that completes a 100-metre run with USB and audio. Confirm it is quoted with the switcher and the run length.",
         "objectionHandling": []
       }
     },
@@ -4673,15 +4673,15 @@
       "profile": "control",
       "source": "story",
       "before": {
-        "description": "SYN-CTL-HUB is best presented around the application: A control accessory that matters when the room needs the Synergy touch interface to talk to the wider system reliably. Keep the call focused on what the room needs to do, then check the dependencies before moving it into a quote.",
-        "fit": "Use this when a Synergy control workflow needs the correct hub/interface between touch control and room devices.",
+        "description": "SYN-CTL-HUB is an Ethernet protocol converter for the SYN-TOUCH10 controller, adding RS232, relay and IR control outputs.",
+        "fit": "It connects to the Synergy touch controller over the network and turns its commands into RS232, relay and IR signals, so the controller can drive displays, screens and other devices that do not speak network control.",
         "openingLine": "Lead with reliability of the control chain: SYN-CTL-HUB is the WyreStorm path when the touch experience matters and the room needs the Synergy control layer to talk cleanly to the devices behind it. Bring it in when the room must feel simple to the user even though the AV logic is not simple underneath. Before quote, confirm device compatibility, network/power location and who is commissioning the control workflow.",
         "questions": [
-          "What does the user need to control in one press or one workflow?",
-          "Which devices and actions are in scope for the control layer?",
-          "Where will the control point live and who is responsible for commissioning it?",
-          "What still needs validating before quote: control scope, compatibility, network/power location or support ownership?",
-          "Does the room need to feel simple for the user even though the AV logic behind it is not simple?"
+          "Is a Synergy touch controller in the room?",
+          "Do any devices - displays, projectors, screens - only accept older control like RS232 or IR?",
+          "Does anything need a relay, like a projector screen or blinds?",
+          "What exactly needs controlling from the touch panel?",
+          "What does the user need to control in one press or one workflow?"
         ],
         "followUp": "This appears to be a control-chain discussion where the room experience matters as much as the AV hardware behind it. SYN-CTL-HUB may be relevant if the Synergy control layer has to tie devices together cleanly, but we should confirm compatibility, network/power location and commissioning ownership before quote.",
         "objectionHandling": [
@@ -4691,7 +4691,7 @@
         ]
       },
       "after": {
-        "description": "SYN-CTL-HUB is an Ethernet protocol converter for the SYN-TOUCH10 controller, adding RS232, relay and IR control outputs.",
+        "description": "SYN-CTL-HUB is an Ethernet protocol converter for the SYN-TOUCH10-V3 controller, adding RS232, relay and IR control outputs.",
         "fit": "It connects to the Synergy touch controller over the network and turns its commands into RS232, relay and IR signals, so the controller can drive displays, screens and other devices that do not speak network control.",
         "openingLine": "Lead with reliability of the control chain: SYN-CTL-HUB is the WyreStorm path when the touch experience matters and the room needs the Synergy control layer to talk cleanly to the devices behind it. Bring it in when the room must feel simple to the user even though the AV logic is not simple underneath. Before quote, confirm device compatibility, network/power location and who is commissioning the control workflow.",
         "questions": [

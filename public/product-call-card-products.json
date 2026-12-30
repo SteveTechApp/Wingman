@@ -7404,7 +7404,7 @@
         "4K60 4:4:4 with Dolby Vision and HDR",
         "Independent output scaling",
         "Balanced audio de-embed, ARC and CEC",
-        "SYN-TOUCH10-V2: Add a touch interface so users drive the routing without learning the matrix."
+        "SYN-TOUCH10-V3: Add a touch interface so users drive the routing without learning the matrix."
       ],
       "officialUrl": "https://www.wyrestorm.com/product/mx-0808-h2a-mk2/",
       "officialCopyStatus": "enriched",
@@ -9454,7 +9454,7 @@
         "Mounting accessory"
       ],
       "fit": "NHD-124-RACK-1U moves AV over the network instead of direct cabling, so any source can reach any screen across the building and the routing can be changed in software later.",
-      "openingLine": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+      "openingLine": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
       "questions": [
         "Is this one room, a few rooms, or spread across a building or whole site?",
         "Do they want to send any source to any screen, and change it around easily later?",
@@ -9478,7 +9478,7 @@
       "copyRefreshSource": "narrative",
       "copyRefreshProfile": "networkhd",
       "copyRefreshRule": "Product helper text must explain role, workflow, dependencies and quote checks in practical sales-engineer language.",
-      "followUp": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+      "followUp": "\"NHD-124-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
       "objectionHandling": []
     },
     {
@@ -9784,7 +9784,7 @@
         "Mounting accessory"
       ],
       "fit": "NHD-140-RACK-1U moves AV over the network instead of direct cabling, so any source can reach any screen across the building and the routing can be changed in software later.",
-      "openingLine": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+      "openingLine": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
       "questions": [
         "Is this one room, a few rooms, or spread across a building or whole site?",
         "Do they want to send any source to any screen, and change it around easily later?",
@@ -9808,7 +9808,7 @@
       "copyRefreshSource": "narrative",
       "copyRefreshProfile": "networkhd",
       "copyRefreshRule": "Product helper text must explain role, workflow, dependencies and quote checks in practical sales-engineer language.",
-      "followUp": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO controller. Step up to the 500 series for visually lossless JPEG-XS 4K60, or the 600 series for uncompressed 10GbE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
+      "followUp": "\"NHD-140-RACK-1U is the NetworkHD AV-over-IP endpoint.\" Then place it in the range: Part of the NetworkHD 100 series - H.264/H.265 over standard 1GbE, the bandwidth-light, budget-friendly tier for signage and lower-motion content. Pair encoders and decoders on the same series, all run under an NHD-CTL-PRO-V2 controller. Step up to the 500 series for visually lossless JPEG 2000 4K60, or the 600 series for low-latency 10GbE SDVoE. Never mix 1GbE and 10GbE NetworkHD families on the same job.",
       "objectionHandling": []
     },
     {
@@ -12735,7 +12735,7 @@
       "name": "4K60Hz 4:2:0 HDBaseT Receiver",
       "family": "Audio / amplifier",
       "category": "Audio / amplifier",
-      "description": "RX-700 is a 4K60 4:2:0 HDBaseT receiver with PoH power, USB 2.0, DSC, audio de-embed and RS232 and IR passthrough, reaching 100m at 4K, designed to pair with the SW-130-TX in-wall switcher.",
+      "description": "RX-700 is a 4K60 4:2:0 HDBaseT receiver with PoH power, USB 2.0, DSC, audio de-embed and RS232 and IR passthrough, reaching 100m at 4K, designed to pair with the SW-130-TX-UK in-wall switcher.",
       "tags": [
         "HDBaseT extender",
         "HDBaseT",
@@ -12837,10 +12837,10 @@
         "CLASS C HDBASET",
         "USB 2.0 PASS-THROUGH"
       ],
-      "fit": "It sits at the screen, rebuilds the picture, USB and audio arriving from the SW-130-TX over a single cable up to 100 metres, and passes control through, completing the room link.",
-      "openingLine": "RX-700 is the display-end receiver that completes a 100-metre link from the SW-130-TX in-wall switcher.",
+      "fit": "It sits at the screen, rebuilds the picture, USB and audio arriving from the SW-130-TX-UK over a single cable up to 100 metres, and passes control through, completing the room link.",
+      "openingLine": "RX-700 is the display-end receiver that completes a 100-metre link from the SW-130-TX-UK in-wall switcher.",
       "questions": [
-        "Is there an SW-130-TX in-wall switcher this needs to pair with?",
+        "Is there an SW-130-TX-UK in-wall switcher this needs to pair with?",
         "How far is the screen from that switcher?",
         "Does the screen end need USB, audio or control?",
         "Is the content fine enough that colour detail matters?",
@@ -12848,7 +12848,7 @@
       ],
       "proofPoints": [
         "4K60 4:2:0 HDBaseT receiver",
-        "Pairs with SW-130-TX, up to 100m",
+        "Pairs with SW-130-TX-UK, up to 100m",
         "USB 2.0 and audio de-embed",
         "PoH power",
         "RS232 and IR passthrough"
@@ -12862,7 +12862,7 @@
       "copyRefreshSource": "story",
       "copyRefreshProfile": "extender",
       "copyRefreshRule": "Product helper text must explain role, workflow, dependencies and quote checks in practical sales-engineer language.",
-      "followUp": "Position it as the partner half of the SW-130-TX link: the screen-end receiver that completes a 100-metre run with USB and audio. Confirm it is quoted with the switcher and the run length.",
+      "followUp": "Position it as the partner half of the SW-130-TX-UK link: the screen-end receiver that completes a 100-metre run with USB and audio. Confirm it is quoted with the switcher and the run length.",
       "objectionHandling": []
     },
     {
@@ -13727,7 +13727,7 @@
         "HDBaseT output up to 100m at 4K",
         "Ethernet, IR, CEC and RS232 passthrough",
         "USB 2.0 for a room peripheral",
-        "SYN-TOUCH10-V2: Add a clean touch interface for source selection in the room."
+        "SYN-TOUCH10-V3: Add a clean touch interface for source selection in the room."
       ],
       "officialUrl": "https://www.wyrestorm.com/global/product/sw-510-tx/",
       "officialCopyStatus": "enriched",
@@ -14152,7 +14152,7 @@
       "name": "Ethernet Protocol Converter for the SYN-TOUCH10",
       "family": "Control",
       "category": "Control",
-      "description": "SYN-CTL-HUB is an Ethernet protocol converter for the SYN-TOUCH10 controller, adding RS232, relay and IR control outputs.",
+      "description": "SYN-CTL-HUB is an Ethernet protocol converter for the SYN-TOUCH10-V3 controller, adding RS232, relay and IR control outputs.",
       "tags": [
         "Audio / control",
         "Control",
@@ -14245,7 +14245,7 @@
         "What does the user need to control in one press or one workflow?"
       ],
       "proofPoints": [
-        "Ethernet protocol converter for SYN-TOUCH10",
+        "Ethernet protocol converter for SYN-TOUCH10-V3",
         "RS232 control output",
         "Relay output",
         "IR control output",
@@ -14916,7 +14916,7 @@
   "targetedQuestionsRule": "Questions and checks must follow SKU/product family, not generic filler text.",
   "lastToppedUpAt": "2026-06-18T11:36:31.946Z",
   "addedCount": 102,
-  "practicalCopyRepairGeneratedAt": "2026-08-23T12:18:31.355Z",
+  "practicalCopyRepairGeneratedAt": "2026-12-30T08:57:22.425Z",
   "practicalCopyRepairRule": "Product helper text must explain role, workflow, dependencies and quote checks in practical sales-engineer language.",
   "topSkuTalkTrackPassGeneratedAt": "2026-06-18T17:35:05.793Z"
 }
