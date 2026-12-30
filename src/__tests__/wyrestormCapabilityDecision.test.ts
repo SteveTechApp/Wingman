@@ -6,8 +6,8 @@ import { wyrestormCapabilityVerdict } from "../wingman2/lib/wyrestormCapabilityP
 
 describe("WyreStorm workflow capability truth", () => {
   it("keeps MST, multiview, wireless casting and wall capabilities distinct", () => {
-    expect(wyrestormCapabilityVerdict("MX-0402-MST", "mst")).toBe(true);
-    expect(wyrestormCapabilityVerdict("MX-0402-MST", "multiview")).toBe(false);
+    expect(wyrestormCapabilityVerdict("MX-0402-MST-V2", "mst")).toBe(true);
+    expect(wyrestormCapabilityVerdict("MX-0402-MST-V2", "multiview")).toBe(false);
     expect(wyrestormCapabilityVerdict("SW-640L-TX-W", "chromecast")).toBe(true);
     expect(wyrestormCapabilityVerdict("SW-620-TX-W", "chromecast")).toBe(false);
     expect(wyrestormCapabilityVerdict("NHD-600-TRX", "multiview")).toBe(true);
@@ -21,7 +21,7 @@ describe("Wingman workflow decision validation", () => {
   it("does not treat multiview or dual routing as USB-C MST", () => {
     const mst = buildAvDecisionEvidence({
       requirementText: "A USB-C laptop must run two independent extended desktops using MST.",
-      productSku: "MX-0402-MST",
+      productSku: "MX-0402-MST-V2",
       productText: "Conference room matrix with two display outputs.",
     });
 
@@ -39,7 +39,7 @@ describe("Wingman workflow decision validation", () => {
   it("requires actual multiview processing rather than inferring it from multi-display hardware", () => {
     const evidence = buildAvDecisionEvidence({
       requirementText: "Show four laptop sources at the same time in a multiview layout on one display.",
-      productSku: "MX-0402-MST",
+      productSku: "MX-0402-MST-V2",
       productText: "Dual-display MST presentation switcher.",
     });
 

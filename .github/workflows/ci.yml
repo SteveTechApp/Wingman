@@ -73,6 +73,29 @@ jobs:
       - name: Run behavioural tests during catalogue revision
         run: npm test
 
+  strict-catalogue:
+    name: Strict catalogue tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate canonical product data
+        run: npm run data:canonical-products
+
+      - name: Run strict test suite
+        run: npm run test:strict
+
   precommit-pass:
     name: Pre-commit pass ${{ matrix.pass }}
     runs-on: ubuntu-latest
@@ -184,13 +207,15 @@ jobs:
       - name: Run verify stage
         run: npm run verify:${{ matrix.stage }}
 
-      # The behavioral suites run twice above; these wiring guards run once so
-      # removing the old pre-commit characterization lane does not drop them.
+      # The pre-commit lane runs the full local precommit:check twice above;
+      # these wiring guards run once so removing that characterization lane does
+      # not drop them.
       - name: Run verify wiring guards once
         if: matrix.stage == 'contract'
         run: |
           npm run check:ci-verify-stage
           npm run check:strict-verify-chains
+          npm run check:precommit-hook
           npm run check:verify-script-coverage
 
       - name: Upload proposal output parity evidence
@@ -349,6 +374,10 @@ jobs:
         if: ${{ matrix.shard == 'core' && !cancelled() }}
         run: npm run test:e2e -- e2e/csrf-protection.spec.ts --project=chromium --output=test-results/csrf-protection
 
+      - name: Run signed-out telemetry browser regression
+        if: ${{ matrix.shard == 'core' && !cancelled() }}
+        run: npm run test:e2e -- e2e/signed-out-telemetry.spec.ts --project=chromium --output=test-results/signed-out-telemetry
+
       # Discovery room-size focus and carried-fact layout checks across Simplified,
       # Guided, the full room builder, the Guided summary and Recommendations at
       # 1366×900 and 390×844, plus Guided inferred-scale review and open-count
@@ -499,6 +528,21 @@ jobs:
       # beyond its recorded budget in tools/wingman-size-budgets.json.
       - name: Check size budgets
         run: npm run check:architecture-boundaries && npm run check:size-budgets
+
+      # The lifecycle checks run in the build stage so surface drift and a stale
+      # committed report are caught on every pull request, before the build
+      # artifacts are trusted. The check runs reconciliation in check-only mode,
+      # so a report that differs fails CI instead of being silently rewritten.
+      - name: Check lifecycle reconciliation and report freshness
+        run: npm run check:lifecycle-reconciliation
+
+      # The manual decisions doc is generated from its JSON source. A stale doc
+      # fails before the lifecycle data built into the artefact is trusted.
+      - name: Check manual lifecycle decisions doc freshness
+        run: npm run check:lifecycle-manual-decisions
+
+      - name: Run product lifecycle tests
+        run: npm run check:product-lifecycle
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

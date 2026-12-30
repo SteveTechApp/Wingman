@@ -101,10 +101,12 @@ states is one they trust by mistake.
   NetworkHD soft sources and NHD-150-RX handles display decoding or multiview.
   Local UC bridges feed the host over USB. NetworkHD call ingest and the
   Teams app's local service and requested layout controls carry their own checks.
-  NHD-300-TX is available for live streaming when its input and network limits
-  fit. What may not differ is what the rep leaves with, so the room decision is
-  the shared part and a surface renders it rather than holding a reading of its
-  own.
+  NHD-300-TX is discontinued and must not be offered for live streaming. A
+  live-stream-out answer adds an encoder requirement TBC instead. Check the
+  HDMI feed, format, HDCP, platform and wired upload path, and confirm a current
+  encoder before specifying one. What may not differ is what the rep leaves
+  with, so the room decision is the shared part and a surface renders it rather
+  than holding a reading of its own.
 - Both paths write `StoredDiscoveryBrief.roomDecision` through
   `compileDiscoveryBrief`, which derives the decision from the captured room
   facts and the shared `resolveRoomBrief` engine. The record carries the room
@@ -799,7 +801,11 @@ states is one they trust by mistake.
   deleting it, or dropping a stage from its matrix, silences all of them at once
   and no guard inside them can report it, because their runners leave with the
   job. The strict-chain guard pins the strict twins against the stages they
-  replace, and the coverage guard asks the next question — whether anything runs
+  replace, including named strict pins for `check:governance-data` and the
+  fixture/template SKU-lifecycle gates read from the shared
+  `tools/verify-required-gates.json` lanes the normal-stage guard also reads,
+  through a loader that rejects unknown stages, lanes, keys, empty scripts and
+  duplicate pins, and the coverage guard asks the next question — whether anything runs
   the scripts that exist at all — then asks it one level down, because a script
   can be wired to a stage and still call a file nothing else names. A tool under
   `tools/` that no script, workflow or import reaches is declared in
@@ -812,9 +818,15 @@ states is one they trust by mistake.
   spec naming a tool is the guard's subject rather than its caller, so a helper its
   own spec imports is declared as one.
 - The pre-commit hook runs the dead-CSS autofix and gate, then the fast lane and
-  architecture boundaries. It clears hook-local Git environment variables for
-  that verification subprocess so test-created repositories stay isolated; the
-  full chain adds the two debt ratchets, size
+  architecture boundaries in parallel through `precommit:check` (typecheck and
+  lint cached under `node_modules/`, tools/server suites under Vitest's `node`
+  environment, and only the three client-store server e2e suites under `jsdom`),
+  so the hook stays inside its time budget without dropping a check.
+  `check:precommit-hook` guards every required hook step and keeps CI's
+  `Pre-commit lane ×2` on the same `precommit:check` command, so neither side can
+  silently drop back to a narrower check. The hook clears hook-local Git
+  environment variables for that verification subprocess so test-created
+  repositories stay isolated; the full chain adds the two debt ratchets, size
   budgets and style drift. A ratchet with no baseline is a gate that fails on
   the repo it ships with.
 - The hook asks the tracked-asset duplicate question before any of that, at the
@@ -1567,9 +1579,12 @@ states is one they trust by mistake.
 - Dead routes stay protected by contract tests rather than deleted quietly, and
   the historical Express-style export is retired.
 - The JSON body reader enforces its ceiling, and the CSRF double-submit guard
-  is on by default. Only an explicit `WINGMAN_CSRF_ENFORCE=false` turns it off,
-  so tests that use raw API fetches opt out deliberately while the browser tests
-  and dedicated CSRF tests prove the guard is live.
+  is on by default. A signed-in CSRF token is bound to the current session token,
+  login/signup/dev/invite rotate both cookies and revoke the presented session,
+  and logout clears both cookies. Only an explicit `WINGMAN_CSRF_ENFORCE=false`
+  turns the token guard off, so tests that use raw API fetches opt out
+  deliberately while the browser tests and dedicated CSRF tests prove the guard
+  is live.
 - Auth and competitor look-up rate limits use one limiter: the shared Supabase
   RPC when storage is `supabase-tables`, and in-process buckets for file/local
   mode or a shared-RPC fallback. Shared keys are hashed so the bucket table

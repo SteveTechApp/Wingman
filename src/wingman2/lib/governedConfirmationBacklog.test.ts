@@ -96,11 +96,12 @@ describe("governed confirmation backlog", () => {
     // A concrete entry: the camera confirmed in the 2026-08-16 review pass
     // carries the reviewer of record and the official source page. (The pass
     // was recorded under the bare "Steve" until the 2026-09-30 re-signature
-    // unified every attribution on the reviewer of record's full name.)
+    // unified every attribution on the reviewer of record's full name; its
+    // live evidence was renewed on 2026-12-29.)
     const cam = backlog.verified.find((profile) => profile.sku === "CAM-210-PTZ");
     expect(cam).toMatchObject({
       verifiedBy: "Steve Goodwin",
-      reviewedOn: "2026-08-16",
+      reviewedOn: "2026-12-29",
       confirmedFields: ["max-resolution", "routed-io", "power"],
     });
     expect(cam?.evidenceUrl).toContain("wyrestorm.com/product/cam-210-ptz");

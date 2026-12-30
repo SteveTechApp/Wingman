@@ -387,9 +387,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   decided room has no capture requirement. Live stream out adds a programme
   feed and encoder requirement; two follow-ups capture what the feed carries
   and whether it goes to a public platform, private network audience or both.
-  Site checks cover source, HDMI format, HDCP and wired-network capacity.
-  NHD-300-TX remains available as an encoder option; Discovery still qualifies
-  the actual source, platform and network before it becomes a system selection.
+  Site checks cover source, format, HDCP and wired-network capacity.
+  Discovery still qualifies the actual encoder, source, platform and network
+  before it becomes a system selection.
 
 - Simplified starts with the basic room questions on purpose, size, sources,
   picture, calls, sound and operation. Branches appear when an answer calls for
@@ -439,9 +439,10 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
     [WyreStorm CAM-210-NDI-PTZ](https://www.wyrestorm.com/global/product/cam-210-ndi-ptz/)
 
   A live-stream-out answer
-  adds NHD-300-TX with checks for the HDMI feed, format, HDCP, platform and wired
-  upload path. These generated SKU rows are refreshed if the rep changes those
-  answers, while user-selected and confirmed equipment stays in the design.
+  adds an encoder requirement TBC with checks for the HDMI feed, format, HDCP,
+  platform and wired upload path. This generated device is refreshed if the rep
+  changes those answers, while user-selected and confirmed equipment stays in
+  the design.
 
 - Source discovery presents source origin and concrete source families in one
   customer-facing choice: installed room equipment, user-provided devices,

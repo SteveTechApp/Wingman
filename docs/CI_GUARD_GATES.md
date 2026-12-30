@@ -21,6 +21,9 @@ ratchet-style gates share the exception discipline recorded in
 | `check:data-sources` (successor, arch, closest-refs group) | `verify:data` | a `successor`/`closest_wyrestorm_*` reference that resolves to a discontinued or unknown product/architecture | none — edit the reference so it names a current active product |
 | `check:governance-data` | `verify:data` | governed profile SKUs unknown to lifecycle; role-override visibility/recommendability contradicting lifecycle status; suppressing an active SKU | none — fix the governance JSON against `data-sources/wyrestorm/lifecycle.csv` |
 | `check:generated-manifests` | `verify:data` | committed generated manifests drifting from their committed sources (hash-only commits, unrebuilt materialised blob) | none — run the listed generator and commit the regenerated file |
+| `check:lifecycle-reconciliation` | `verify:data`, `verify:build` and CI Verify (data) / Build | a committed `docs/wyrestorm-lifecycle-reconciliation.md` that no longer matches what `lifecycle:reconcile` generates from current lifecycle and product data, or retired/do-not-spec SKU drift in call cards, positioning cards, commercial overrides, curated call-card copy, solution product names, practical-copy tool seeds, product media, active product-media names or alt text, extender modes, product-guide records, media kit overrides, catalog overrides or USB tier rules; unlisted, review, cable and story entries are reported for review | none — remove or update the blocking entries, run `npm run lifecycle:reconcile`, and commit the refreshed report |
+| `check:lifecycle-manual-decisions` | `verify:build` and CI Build | `docs/wyrestorm-lifecycle-manual-decisions.md` or the generated manual lifecycle section of `docs/product-story-coverage-backlog.md` that no longer matches what `lifecycle:manual-decisions` generates from `data/wyrestorm-lifecycle-manual-decisions.json`, or a manual-decision conflict or story offender | none — run `npm run lifecycle:manual-decisions` and commit the refreshed doc and backlog section |
+| `check:product-lifecycle` | `verify:data`, `verify:build` and CI Verify (data) / Build | lifecycle and supersession rule regressions, or retired SKUs in governed stories or the active product pitch catalogue | none — fix the SKU lifecycle or story data and keep the focused product-lifecycle suite passing |
 | `check:server-docker-helpers` | `verify:data` | `Dockerfile.server` failing to copy a local helper imported by `tools/build-product-data-sources.mjs` before its Docker build step | none — copy the helper into `/app/tools/` before the build `RUN` line |
 | `check:data-maintenance` | `verify:data` | the committed product data disagreeing with its own story: a canonical store under 250 records or holding duplicate SKU keys, a public index not aligned with that store or not generated from it, canonical products missing their maintenance-gate metadata, compare-ready coverage below the recorded floor, a maintenance queue missing either of its lists, a report that does not cover phases 1-6, or a data manifest the canonical source compiler did not write | a reviewed raise of `minimumCompareReady` in `tools/wingman-data-maintenance-baseline.json` when compare-readiness genuinely improved; everything else is fixed in the data files |
 | `check:build-deps` / `check:build-deps:server` | `verify:build` | an OSV-open advisory in the build-time transitive closure (root and `server/` locks) | reviewed, **time-limited** exception in `tools/build-dep-exceptions.json` |
@@ -30,10 +33,11 @@ ratchet-style gates share the exception discipline recorded in
 | `check:size-budgets` | `verify:build` | a tracked artefact growing past its recorded byte limit | reviewed exception recorded in `tools/wingman-size-budgets.json` (see SIZE_BUDGETS.md) |
 | `check:architecture-boundaries` | `verify:build` and CI Build | a new/growing oversized TS module or page, or a private cross-boundary feature import | none — split the module, shrink existing debt, or import a feature's public API |
 | `check:init-order` | `verify:build` and CI Build | a module-scope read of an imported binding that a page load can evaluate before the chunk it takes from — the class that took `/wingman/templates/<id>` down behind the error boundary on `Cannot read properties of undefined (reading 'aqua')` in a built app only | none — read the binding where it is used (inside the function or renderer that consumes it) instead of into a module-scope table, or move the reader out of the chunk cycle |
-| `check:strict-verify-chains` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | a gate the normal stage runs but its strict twin does not — as an npm script, or as a `node tools/…` call on the stage's own line, which no script-name comparison can see — a strict stage `verify:strict` no longer composes, or a strict twin that has been deleted; the strict lane runs the strict stages *instead of* the normal ones, so a gate missing there is unasked rather than duplicated | none — add the gate (script or `node` line) to the strict chain (the seven scripts that were missing were added to `verify:contract:strict`), or restore the stage to `verify:strict`; a line both stages should keep, such as the data stage's revision notice, gets a script name both stages run (`notice:data-revision`) instead of an exemption |
-| `check:ci-verify-stage` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | the CI `Verify (data / contract / visual)` job itself going away, losing a stage, or being gated off by a job-level `if:` the guard cannot prove true — the job that runs the wiring guards in those stages, so losing it silences all of them at once while the rest of the pipeline stays green, and a condition it cannot evaluate keeps the job in the file where it may be skipped without anything failing | none — restore the job and its stage matrix, or move those stages to a job the workflow still runs; for the condition, drop it (`if: true` and `if: always()` restate the default and pass) or gate the individual steps that need it |
+| `check:strict-verify-chains` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | a gate the normal stage runs but its strict twin does not — as an npm script, or as a `node tools/…` call on the stage's own line, which no script-name comparison can see — a strict stage `verify:strict` no longer composes, a strict twin that has been deleted, or a gate pinned for the strict lane in `tools/verify-required-gates.json` (`check:governance-data` in `verify:data:strict`, `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle` in `verify:contract:strict`) dropped from both lanes; the strict lane runs the strict stages *instead of* the normal ones, so a gate missing there is unasked rather than duplicated | none — add the gate (script or `node` line) to the strict chain (the seven scripts that were missing were added to `verify:contract:strict`), or restore the stage to `verify:strict`; a line both stages should keep, such as the data stage's revision notice, gets a script name both stages run (`notice:data-revision`) instead of an exemption |
+| `check:precommit-hook` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | the local `.githooks/pre-commit` dropping the override-floor, tracked-asset duplicate, dead-CSS or `precommit:check` steps, exiting 0 before the main check, `precommit:check` leaving the shared parallel runner or the behavioral `test` suite, or CI's `Pre-commit lane ×2` falling back to a narrower command than the hook's `precommit:check` | none — restore the hook step or make CI run the same `precommit:check` command; the guard reads the hook, `package.json` and `.github/workflows/ci.yml` together |
+| `check:ci-verify-stage` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | the CI `Verify (data / contract / visual)` job itself going away, losing a stage, being gated off by a job-level `if:` the guard cannot prove true, or a required normal-stage gate (including `check:readiness`, `check:governance-data`, `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle`) surviving only in its strict twin — the job that runs the wiring guards in those stages, so losing it silences all of them at once while the rest of the pipeline stays green, and a condition it cannot evaluate keeps the job in the file where it may be skipped without anything failing | none — restore the job, its stage matrix and every normal-lane gate in `tools/verify-required-gates.json`, or move those stages to a job the workflow still runs; for the condition, drop it (`if: true` and `if: always()` restate the default and pass) or gate the individual steps that need it |
 | `check:verify-script-coverage` | `verify:fast` (pre-commit hook, and once in CI `Verify (contract)`) | a `package.json` script reachable from neither `verify` nor `verify:strict` — a gate added, renamed or moved out of a stage while every remaining check stays green, which is what a rename does once its old `npm run` line goes with it; plus both halves of a stale declaration: a script declared outside that a stage now reaches, and an entry naming a script `package.json` no longer has | add the script to the stage that should ask it; a script that is deliberately outside the graph (a dev server, a writer, a report, a suite needing a browser or the live database) is declared in `tools/verify-script-exemptions.json` with what it is instead — one line per decision, not a `check:*` prefix a new gate would inherit — and wiring it later means deleting that line; the same guard reads the `tools/` file a script calls, so a tool no script, workflow or import reaches fails unless `tools/tool-reach-exemptions.json` says what it is instead |
-| `check:init-order-wiring` | `verify:contract` | a build-stage gate going quiet — every gate in `BUILD_GATES` (`check:init-order`, `check:published-surface`) missing from the script map, from `verify:build`, or from the CI `build:` job (directly or through a stage whose chain reaches it) | none — restore the line; an unwired gate reports nothing, and the build stays green while its question goes unasked |
+| `check:init-order-wiring` | `verify:contract` | a build-stage gate going quiet — every gate in `BUILD_GATES` (`check:init-order`, `check:published-surface`, `check:lifecycle-reconciliation`, `check:lifecycle-manual-decisions`, `check:product-lifecycle`) missing from the script map, from `verify:build`, or from the CI `build:` job (directly or through a stage whose chain reaches it) | none — restore the line; an unwired gate reports nothing, and the build stays green while its question goes unasked |
 | `check:style-drift-baseline` | `verify:visual` | new page-scoped CSS sections beyond the recorded baseline | reviewed exception recorded in `tools/wingman-style-drift-baseline.json` |
 | `check:dead-css` | `verify:visual` | an unused CSS selector that is not in `tools/wingman-dead-css-baseline.json`, or a listed selector that is no longer dead | remove the rule (preferred; `npm run audit:dead-css:deletions` proposes the patch); a reviewed baseline update is the exception (`npm run audit:dead-css:baseline`) |
 | `check:unstyled-classes` | `verify:visual` | a class name in markup that no stylesheet, inline export `<style>` block or Tailwind utility answers and that is not in `tools/wingman-unstyled-classes-baseline.json`, or a listed class that has gained a style | add the rule or remove the class (preferred); a reviewed baseline update is the exception (`npm run audit:unstyled-classes:baseline`) |
@@ -45,6 +49,7 @@ ratchet-style gates share the exception discipline recorded in
 | `check:audit-scopes` | `verify:contract` | an audit entry written with a `scope` that `AuditLogPanel`'s `AUDIT_SCOPES` does not list with a label and icon — a trail type that would print its raw stored key | add the scope to `AUDIT_SCOPES` and `SCOPE_CONFIG` in `src/wingman2/components/AuditLogPanel.tsx` (the typecheck asks for both); there is no allowance file |
 | `check:pr-description` | `PR description` workflow | a description that reports failing checks the head no longer has, or lists open work this pull request has already done | none — edit the description (the workflow reruns on the edit), or annotate a genuinely open item with `<!-- keep-outstanding: reason -->` |
 | `check:fixture-sku-lifecycle` | `verify:contract` | a test fixture or sample BOM quoting a discontinued or do-not-spec SKU as then-current equipment (a `sku` inside an object literal that also carries `qty`, `quantity`, `description` or `role`) | replace it with the active successor; an entry in `tools/wingman-fixture-sku-allowlist.json` covers a fixture that exists to prove retirement behaviour, and the gate fails an entry whose row no longer quotes that SKU |
+| `check:template-sku-lifecycle` | `verify:contract` | a published room-template BOM quoting a discontinued, do-not-spec or unlisted SKU (including a `review` placeholder that does not resolve to an active `-V2` form) | replace it with the active successor; `KNOWN_OUTSTANDING` is empty and is only for existing debt awaiting a product-owner decision — never add to it to pass |
 
 Everything below expands the non-obvious rows a dependency or data edit will
 actually hit. "None" under exception path means the fix is to make the data
@@ -93,6 +98,19 @@ for retirement coverage: a fixture whose subject is the retirement itself (a
 selector that must drop the old panel, an export gate that must block a dead
 SKU). Each entry names the file, the SKU and the behaviour it proves, and the
 gate fails any entry the fixture no longer needs, so the list only shrinks.
+
+These three gates are pinned where the docs place them: `check:governance-data`
+in `verify:data`, and `check:fixture-sku-lifecycle` and
+`check:template-sku-lifecycle` in `verify:contract`. Both wiring guards read one
+shared data file, `tools/verify-required-gates.json`, so the normal and strict
+pins cannot drift apart. The shared loader validates that file before either
+guard reads a lane: it must be an object with a non-empty `gates` array, known
+stage names, non-empty script names, unique `normal`/`strict` lanes and no
+unknown keys. A malformed pin file fails the guard with the exact field at fault. `check:ci-verify-stage` reads the `normal` lane, so
+dropping a gate from its normal CI stage fails the guard instead of leaving it
+unasked in pull requests. `check:strict-verify-chains` reads the `strict` lane,
+so `verify:data:strict` and `verify:contract:strict` keep all three even if both
+the normal and strict lines are dropped together.
 
 ## Generated-manifest drift gates
 
@@ -247,8 +265,9 @@ therefore worth a look before it is believed.
 it lives outside them and outside the stage they are in: a self-check inside
 `check:init-order` cannot report its own removal, and one inside `verify:build`
 disappears with the line it protects. It holds one list, `BUILD_GATES`, of the
-gates `verify:build` is trusted for — `check:init-order` and
-`check:published-surface` — and for each one reads `package.json` through
+gates `verify:build` is trusted for — `check:init-order`,
+`check:published-surface`, `check:lifecycle-reconciliation`,
+`check:lifecycle-manual-decisions` and `check:product-lifecycle` — and for each one reads `package.json` through
 `expandVerifyChain` (`verify:build` still reaches it) and the `build:` job out of
 `.github/workflows/ci.yml` (the job invokes it, by name or through a script whose
 chain reaches it, which is what keeps a job that runs `npm run verify:build`
@@ -267,7 +286,7 @@ dropping a stage from its matrix, is the one regression no guard inside those
 stages can report: their runners go with them, and every remaining job stays
 green while the questions stop being asked. That is why this one is wired into
 `verify:fast` — the pre-commit hook, and the same lane run twice in CI's
-`Verify (contract)` job and the pre-commit hook — rather than into the stage it inspects; CI's `Pre-commit lane ×2` job repeats only the behavioral test suite.
+`Verify (contract)` job and the pre-commit hook — rather than into the stage it inspects; CI's `Pre-commit lane ×2` job runs the full local `precommit:check` command twice.
 
 It reads `.github/workflows/ci.yml` and asserts the job still exists, that its
 stage matrix names `data`, `contract` and `visual`, and that some step actually
@@ -375,11 +394,15 @@ a suite that needs a browser and a served build, a check whose subject is a
 deployed database or a third party's page. No group is a queue today: the `check:`
 scripts that were declared only because nothing had decided where they belonged
 are in stages now, and which stage owns a question is the whole of that decision —
-`verify:data` for the two that judge committed catalogue data (focused
-classification coverage, one SKU's resolution row), `verify:contract` for the four
-that judge what a page or a pack says (three compare gates and the trusted-tester
-pack), `verify:visual` for the two that judge a rendered surface (the governed page
-style and the React Flow diagram foundation). Wiring one means adding its script
+`verify:data` for the gates that judge committed catalogue data (focused
+classification coverage, one SKU's resolution row and governance data),
+`verify:build` for the gates that judge the built app and committed lifecycle
+surfaces (init order, published surface, current lifecycle report and drift,
+product-lifecycle tests),
+`verify:contract` for the gates that judge what a page, pack, fixture or
+template says (including the fixture and template lifecycle gates), and
+`verify:visual` for the two that judge
+a rendered surface (the governed page style and the React Flow diagram foundation). Wiring one means adding its script
 to the stage and deleting its line here, and a stage with a strict twin needs both
 lines because `check:strict-verify-chains` holds the twin to every gate the normal
 stage runs.

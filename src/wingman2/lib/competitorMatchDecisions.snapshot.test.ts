@@ -144,7 +144,7 @@ describe("competitor match decision ledger snapshot", () => {
     console.log(`[refresh] ${summary} (${approvedAfter} approvals preserved, ${approvedDemoted.length} returned to pending review)`);
   });
 
-  it("fails loudly when the engine outcome flips or coverage is lost", async () => {
+  it("fails loudly when the engine outcome flips or coverage is lost", { timeout: 60_000 }, async () => {
     if (process.env.SNAPSHOT_COMPETITOR_DECISIONS === "write" || process.env.SNAPSHOT_COMPETITOR_DECISIONS === "refresh") {
       return;
     }

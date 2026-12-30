@@ -152,7 +152,7 @@ const DEFAULT_CLASS_SKUS: Record<string, { sku: string; reason: string }> = {
     reason: "WyreStorm's standard 4x1 local HDMI switcher - self-contained, no matrix or receiver required.",
   },
   "presentation-switcher": {
-    sku: "MX-0402-MST",
+    sku: "MX-0402-MST-V2",
     reason: "WyreStorm's entry Synergy presentation switcher (4x2 HDMI/USB-C with MST) - self-contained, no receiver pairing required.",
   },
   "usb-extender": {

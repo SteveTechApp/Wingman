@@ -269,61 +269,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramOutput: "Meeting-room display path"
   },
   {
-    sku: "APO-VX20-UC",
-    plainEnglishName: "Apollo 210 UC table-top switcher with PTZ camera pairing",
-    family: "Apollo / UC",
-    category: "BYOD meeting room",
-    productType: "Table-top UC video and audio switcher",
-    oneLinePosition: "APO-VX20-UC is the larger-room step up from APO-VX20-UC-V2, once the room needs a dedicated PTZ camera instead of a built-in one.",
-    whatItIs: "APO-VX20-UC is a table-top Apollo UC device that pairs with a separate PTZ camera (CAM-420-PTZ or CAM-210-PTZ) rather than relying on a built-in bar camera.",
-    whatItDoes: "It gives a larger meeting room a proper pan/tilt/zoom camera path plus optional extension microphones, once the room has outgrown a compact all-in-one video bar.",
-    customerProblem: "The room is bigger than a compact video bar can cover well: the camera can't reach everyone and the table is too big for built-in microphone pickup.",
-    salesTalkTrack: "Position it as the upgrade path once APO-VX20-UC-V2's built-in camera coverage stops being enough. Confirm PTZ camera choice and whether extension microphones are needed, and be upfront that the APO-DG2 dongle is VX20-only, not compatible here.",
-    idealApplications: ["Boardrooms", "Training rooms", "Meeting rooms larger than a huddle room", "Rooms needing a proper pan/tilt/zoom camera"],
-    worksWith: [
-      { sku: "CAM-420-PTZ", reason: "Dedicated PTZ camera pairing for larger-room coverage, sold separately." },
-      { sku: "CAM-210-PTZ", reason: "Alternative PTZ camera pairing where a smaller/lower-cost option fits the room." },
-      { sku: "APO-VX20-UC-V2", reason: "The smaller-room device to use instead when built-in camera coverage is already enough." }
-    ],
-    familyContext: "This sits above APO-VX20-UC-V2 in the Apollo UC range for rooms that need a real PTZ camera rather than a fixed bar camera. It is not compatible with the APO-DG2 dongle, which is APO-VX20-UC-V2 only.",
-    whenToUse: ["The room is bigger than APO-VX20-UC-V2's built-in camera can cover.", "The camera needs to pan, tilt or zoom to reach people further from the table.", "The table is large enough that built-in bar-microphone pickup isn't enough."],
-    whenNotToUse: ["Do not use it for small huddle rooms already served by APO-VX20-UC-V2.", "Do not pair it with the APO-DG2 dongle - that's only compatible with APO-VX20-UC-V2.", "Do not quote it without also scoping the required PTZ camera, which is sold separately."],
-    discoveryQuestions: ["How many people use the room and how big is it compared to a standard huddle room?", "Does the camera need to pan, tilt or zoom to reach people further away?", "Is the table large enough that a fixed bar microphone wouldn't pick everyone up?", "Does the customer specifically need the APO-DG2 dongle, or just general wireless presentation casting?"],
-    quoteChecks: ["Confirm room size genuinely exceeds APO-VX20-UC-V2's coverage.", "Confirm PTZ camera choice (CAM-420-PTZ or CAM-210-PTZ) and include it as a separate line item.", "Confirm whether extension microphones are needed for the table size.", "Confirm the room does not specifically need the APO-DG2 dongle - if it does, scope APO-VX20-UC-V2 instead."],
-    customerSafeWording: "Use APO-VX20-UC where the room has outgrown a compact video bar and needs a dedicated PTZ camera to properly cover a larger table.",
-    internalRepGuidance: "This still supports wireless casting of video/audio presentation content on its own - the caveat is specifically the APO-DG2 dongle, which only works with APO-VX20-UC-V2. Don't tell the customer it has no wireless casting at all.",
-    keyFeatures: ["Table-top UC switcher", "Pairs with a dedicated PTZ camera (sold separately)", "Optional extension microphones for larger tables", "Supports wireless casting of video/audio presentation content"],
-    diagramSource: "BYOD laptop or room host, plus dedicated PTZ camera",
-    diagramOutput: "Display and UC call participants"
-  },
-  {
-    sku: "SYN-TOUCH10-V2",
-    plainEnglishName: "10-inch touch control panel",
-    family: "SYN / Control",
-    category: "Room control",
-    productType: "Touch panel",
-    oneLinePosition: "SYN-TOUCH10-V2 is the simple control conversation when users need a clear room interface.",
-    whatItIs: "SYN-TOUCH10-V2 is a touch panel for simple room control and user operation.",
-    whatItDoes: "It gives the user a clear interface for common room actions such as source selection, room modes or device control where supported by the system design.",
-    customerProblem: "The room may technically work, but users need a simple way to operate it without knowing the AV system.",
-    salesTalkTrack: "Position it as the user interface layer, not as a full control-platform promise. Tie it to the devices and actions that need controlling.",
-    idealApplications: ["Meeting room control", "Teaching space control", "Presentation switcher operation", "Simple room mode selection"],
-    worksWith: [
-      { sku: "SW-620L-TX-W", reason: "Good fit where a presentation switcher needs a cleaner user interface." },
-      { sku: "APO-VX20-UC-V2", reason: "Can support a simpler room user-experience conversation where control is part of the requirement." }
-    ],
-    familyContext: "This is a simple room interface story. Do not position it as a Crestron/Extron-style full building control platform.",
-    whenToUse: ["Users need a clear control interface.", "The room has source selection or modes that need simplifying.", "A presentation or UC workflow benefits from one front-end touch point."],
-    whenNotToUse: ["Do not promise full bespoke control without confirming supported control methods.", "Do not treat it as the main AV signal product.", "Do not include it before understanding who configures and maintains it."],
-    discoveryQuestions: ["What does the user need to control?", "Is source selection the main issue?", "Are display power, volume or room modes required?", "Who will configure and support the interface?"],
-    quoteChecks: ["Confirm controllable devices.", "Confirm IP/RS-232/IR/control path.", "Confirm required UI actions.", "Confirm configuration responsibility."],
-    customerSafeWording: "Use SYN-TOUCH10-V2 where the customer needs a simple touch interface for the room workflow that has already been defined.",
-    internalRepGuidance: "Sell it as user-experience support. Keep the control promise modest and verified.",
-    keyFeatures: ["10-inch room touch interface", "Simple control conversation", "Useful with presentation switchers", "User-experience layer"],
-    diagramSource: "User touch control",
-    diagramOutput: "Room devices and source selection"
-  },
-  {
     sku: "CAM-210-NDI-PTZ",
     plainEnglishName: "NDI PTZ camera for conferencing, capture and streaming",
     family: "Camera / NDI",
@@ -422,7 +367,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "SW-640L-TX-W", reason: "Connect via USB-C for seamless wireless conferencing with AI camera tracking." },
       { sku: "MX-0403-H3-MST", reason: "Connect via USB-C host to bring the AI camera into a hybrid conference presentation system." },
-      { sku: "HALO 80", reason: "Pair with HALO 80 speakerphone for a complete audio/video hybrid conferencing solution." },
+      { sku: "HALO-80", reason: "Pair with HALO 80 speakerphone for a complete audio/video hybrid conferencing solution." },
       { sku: "CAM-0402-BRG", reason: "Attach where a larger room still needs a switched/bridged camera output path." }
     ],
     familyContext: "CAM-420-PTZ is the medium-room AI PTZ option. CAM-210-PTZ is the smaller room PTZ; CAM-0402-BRG and CAM-0402-NDI-BRG are camera bridges for multi-camera or source-switching workflows rather than standalone PTZ cameras.",
@@ -586,10 +531,9 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it where distance is the real problem: four inputs in, one switched 4K output sent up to 100m over HDBaseT, with control and Ethernet riding the same cable. It needs its matching HDBaseT receiver at the display to be a complete link.",
     idealApplications: ["Classroom or lecture room", "Meeting room with a far display", "Training room", "Boardroom with a ceiling projector"],
     worksWith: [
-      { sku: "SYN-TOUCH10-V3", reason: "Add a clean touch interface for source selection in the room." },
-      { sku: "SW-220-TX-W", reason: "The smaller wireless-capable sibling for rooms where casting matters more than distance." }
+      { sku: "SYN-TOUCH10-V3", reason: "Add a clean touch interface for source selection in the room." }
     ],
-    familyContext: "Part of the Synergy presentation-switcher family. SW-220-TX-W is the smaller wireless-capable sibling; step up to a matrix or NetworkHD AV-over-IP only when the job becomes multi-room routing. It always needs its matching HDBaseT receiver at the display end to complete the link.",
+    familyContext: "Part of the Synergy presentation-switcher family. Step up to a matrix or NetworkHD AV-over-IP only when the job becomes multi-room routing. It always needs its matching HDBaseT receiver at the display end to complete the link.",
     whenToUse: ["Distance between the sources and the screen is the main constraint.", "Up to four wired sources need simple switching.", "Control and network need to reach the far end on the same cable."],
     whenNotToUse: ["Do not quote it without its matching HDBaseT receiver - a half-quoted extender is the classic missed line.", "Do not promise 100m before the installed cable type and quality are confirmed.", "Do not use it where the real need is any-source-to-many-screens routing."],
     discoveryQuestions: ["How far is the screen from where people plug in?", "How many wired sources are there?", "Is there already a category cable run between them?", "Does anything at the screen end need network, control or a USB device?"],
@@ -601,34 +545,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramOutput: "HDBaseT receiver at a remote display"
   },
   {
-    sku: "SW-220-TX-W",
-    plainEnglishName: "Synergy 2-input wireless-capable switcher",
-    family: "Synergy presentation",
-    category: "Presentation / wireless switcher",
-    productType: "2-input 4K30 switcher with wireless casting",
-    oneLinePosition: "SW-220-TX-W is the compact Synergy switcher for small rooms that want both a wired source and cable-free casting from a phone or laptop.",
-    whatItIs: "SW-220-TX-W is a two-input 4K30 presentation switcher with built-in AirPlay and Miracast casting and USB 3.0, aimed at small rooms where people want to connect either by cable or wirelessly.",
-    whatItDoes: "It lets users share from two wired sources or cast wirelessly with AirPlay or Miracast, and supports a dual-view layout, so a small room stays simple for guests.",
-    customerProblem: "In a small room, guests want to get on screen quickly - some with a cable, some from their own phone or laptop - without a complicated setup.",
-    salesTalkTrack: "Position it for small, easy rooms: two inputs plus native AirPlay and Miracast. Confirm the network and casting policy early - wireless casting depends on the customer's IT rules.",
-    idealApplications: ["Huddle room", "Small meeting room", "Consultation room", "Flexible BYOD space"],
-    worksWith: [
-      { sku: "SYN-TOUCH10-V3", reason: "Add a touch interface where the room needs simple guided control." },
-      { sku: "SW-510-TX", reason: "Step up when distance and HDBaseT, not wireless, are the real requirement." }
-    ],
-    familyContext: "The compact, wireless-capable end of the Synergy family. Step up to SW-510-TX when distance and HDBaseT matter, or to a matrix or NetworkHD when the job becomes multi-room routing.",
-    whenToUse: ["The room is small and needs both wired and wireless sharing.", "Guests will cast from their own devices.", "Two sources are enough."],
-    whenNotToUse: ["Do not promise wireless casting before the customer's network and security policy are confirmed.", "Do not use it where 4K60 or 4:4:4 is required - this switcher is 4K30.", "Do not use it where many wired sources or long HDBaseT runs are the real need."],
-    discoveryQuestions: ["How do people want to share - a cable, their own device, or both?", "Is this a small room or something larger?", "Will guests cast over the customer's Wi-Fi, and is that allowed?", "Do they ever need two things on screen at once?"],
-    quoteChecks: ["Confirm wireless casting is allowed on the customer's network.", "Confirm two inputs are enough.", "Confirm whether a wired source is needed as well as casting.", "Confirm 4K30 is acceptable for the content."],
-    customerSafeWording: "Use SW-220-TX-W in a small room where people want to share either by cable or by casting from their own device, without a complicated system.",
-    internalRepGuidance: "Lead with easy small-room sharing. Be explicit that it is 4K30 and that wireless casting depends on the customer's network policy.",
-    keyFeatures: ["Two-input switching", "Native AirPlay and Miracast casting", "USB 3.0 and dual-view", "Compact single-box install"],
-    diagramSource: "Two wired sources plus wireless devices",
-    diagramOutput: "Room display"
-  },
-  {
-    sku: "HALO 80",
+    sku: "HALO-80",
     plainEnglishName: "HALO USB/Bluetooth speakerphone",
     family: "HALO UC",
     category: "USB speakerphone",
@@ -667,7 +584,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the simplest small-room call device: one bar, 4K AI camera with auto-framing and presenter tracking, speakers built in, Zoom certified. Confirm room size against the 120-degree field of view and where the bar mounts relative to the screen.",
     idealApplications: ["Huddle room", "Small meeting room", "Focus or call room", "Flexible BYOM space"],
     worksWith: [
-      { sku: "HALO 80", reason: "The audio-only alternative where the room needs clear call sound but not a camera." },
+      { sku: "HALO-80", reason: "The audio-only alternative where the room needs clear call sound but not a camera." },
       { sku: "APO-VX20-UC-V2", reason: "The Apollo all-in-one route when the room also needs wired switching and a second display." }
     ],
     familyContext: "Part of the HALO UC range of all-in-one call devices. Where a room only needs audio, a HALO speakerphone is enough; where it also needs to switch wired sources and drive a second display, the Apollo line such as APO-VX20-UC-V2 is the better fit.",
@@ -922,7 +839,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
       { sku: "NHD-600-TRX", reason: "Mix with full TRX endpoints at positions that need video wall or multiview." },
       { sku: "NHD-610-TX-V2", reason: "The full-feature 600-series encoder with USB, Dante and video wall where those features are needed at the source." },
     ],
-    familyContext: "NHD-600-E-TX and NHD-600-E-RX are the economy tier within NetworkHD 600. They share the same 10G SDVoE uncompressed quality as NHD-610 and NHD-600-TRX but remove USB, video wall, multiview and SFP+. Use E-series at cost-sensitive source or display positions; use the full series where those features matter.",
+    familyContext: "NHD-600-E-TX and NHD-600-E-RX are the economy tier within NetworkHD 600. They share the same 10G SDVoE uncompressed quality as NHD-610-TX-V2, NHD-610-RX and NHD-600-TRX but remove USB, video wall, multiview and SFP+. Use E-series at cost-sensitive source or display positions; use the full series where those features matter.",
     whenToUse: ["Uncompressed zero-latency 4K is required.", "The source position does not need USB passthrough, video wall or multiview.", "Budget is a factor at some endpoints but quality cannot be compromised."],
     whenNotToUse: ["Do not use where USB peripherals must be extended from the source point.", "Do not mix with NetworkHD 500 or 100 on the same AV network.", "Do not use where the source point also needs to act as a display endpoint — use NHD-600-TRX instead."],
     discoveryQuestions: ["Does every source point need USB passthrough, or only some?", "Is zero-latency and lossless quality a hard requirement?", "Are all positions connected via 10G switches?", "Does any source position also serve as a display at times?"],
@@ -1060,7 +977,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the step up from a webcam: real zoom, AI that keeps people framed, and a choice of USB, HDMI or network output. Confirm room size, where the camera mounts and where the picture needs to go.",
     idealApplications: ["Medium meeting rooms", "Lecture and training rooms", "Hybrid teaching", "Streaming and recording"],
     worksWith: [
-      { sku: "HALO 80", reason: "Adds clear room call audio to go with the camera." },
+      { sku: "HALO-80", reason: "Adds clear room call audio to go with the camera." },
       { sku: "SW-620L-TX-W", reason: "A presentation switcher for the room the camera serves." },
       { sku: "NHD-USB-TRX", reason: "Carries the camera's USB back to a room PC that sits in the rack." }
     ],
@@ -1077,7 +994,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "FOCUS 200 PRO",
+    sku: "FOCUS-200-PRO",
     plainEnglishName: "4K AI webcam with auto-framing",
     family: "UC Cameras",
     category: "4K AI webcam",
@@ -1089,7 +1006,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the easy personal or huddle upgrade: plug in over USB, get a wide 4K picture that frames people automatically, with a mic built in. Confirm room size against the 120-degree view and that USB is the host path.",
     idealApplications: ["Personal desks and offices", "Huddle spaces", "Hot-desking and BYOM", "Home and remote workers"],
     worksWith: [
-      { sku: "HALO 60", reason: "Adds a USB speakerphone where the built-in mic is not enough for a small group." },
       { sku: "HALO-VX10-V2", reason: "The all-in-one bar to step up to when a huddle room needs camera, mic and speaker together." }
     ],
     familyContext: "An entry point in the UC camera range, aimed at desks and huddle spaces rather than full rooms. Where a space needs proper room audio and speakers too, move to a HALO video bar or an Apollo all-in-one.",
@@ -1131,35 +1047,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     keyFeatures: ["120W network amplifier", "2x60W or 4x25W at 4 ohms", "Advanced built-in DSP", "Dante networked-audio integration", "Dual power options"],
     diagramSource: "Dante networked audio or room AV audio",
     diagramOutput: "Installed room loudspeakers",
-    provenance: "catalogue-grounded"
-  },
-  {
-    sku: "MX-0402-MST",
-    plainEnglishName: "Synergy 4x2 presentation matrix with USB-C",
-    family: "Synergy / Matrix",
-    category: "Presentation matrix switcher",
-    productType: "4x2 HDMI and USB-C matrix switcher with MST",
-    oneLinePosition: "MX-0402-MST is the compact Synergy matrix for a meeting room that needs a few sources, two outputs and USB-C laptop charging in one tidy box.",
-    whatItIs: "MX-0402-MST is a Synergy 4K60 HDR four-in, two-out HDMI and USB-C matrix switcher with MST dual-display, dual 60-watt USB-C charging, USB 3.2 passthrough over 1GbE, GPIO and down-scaling.",
-    whatItDoes: "It connects up to four room sources to two displays, lets each display show its own source, charges and connects a USB-C laptop, and scales sources down so a mixed set of screens still gets a picture.",
-    customerProblem: "A modern meeting room has HDMI and USB-C laptops, two screens that sometimes need different content, and people expecting their laptop to charge - and a basic switcher cannot do all that.",
-    salesTalkTrack: "Position it as the do-it-all small-room matrix: a couple of screens each able to show its own source, USB-C that charges the laptop, and dual-display support. Confirm source and display count and whether USB-C charging matters.",
-    idealApplications: ["Meeting rooms", "Boardrooms", "Huddle spaces with two screens", "BYOD rooms"],
-    worksWith: [
-      { sku: "SYN-TOUCH10-V2", reason: "A touch interface to switch sources and run the room simply." },
-      { sku: "SW-620L-TX-W", reason: "Steps the conversation to wireless sharing where casting is the main need." },
-      { sku: "MX-0403-H3-MST", reason: "The step up when the room needs a third output or an HDBaseT display run." }
-    ],
-    familyContext: "The compact end of the Synergy matrix range. MX-0402-MST suits small rooms with two screens; step up to MX-0403-H3-MST for a third output and a long HDBaseT display run, or a larger matrix when source and screen counts grow.",
-    whenToUse: ["A room has a few sources and two screens that sometimes need different content.", "USB-C laptop charging and connection matter.", "Dual-display or down-scaling is needed."],
-    whenNotToUse: ["Do not use it where one screen choosing one source is all that is needed - that is a switcher.", "Do not use it for many screens or rooms - move up to a larger matrix or networked AV.", "Do not assume USB-C charging wattage suits every laptop - confirm the devices."],
-    discoveryQuestions: ["How many things do people plug in, and how many screens are in the room?", "Do the two screens ever need to show different things at the same time?", "Do people expect their laptop to charge from the same cable they share with?", "Is the room ever used for video calls as well as presenting?"],
-    quoteChecks: ["Confirm source and display count against 4x2.", "Confirm USB-C charging needs against the dual 60-watt outputs.", "Confirm whether dual-display or down-scaling is required.", "Confirm how the room is controlled."],
-    customerSafeWording: "Use MX-0402-MST in a meeting room that needs a few sources routed to two screens, with USB-C laptops charged and connected from the same box.",
-    internalRepGuidance: "Lead with the all-in-one small-room story and the USB-C charging hook. Confirm screen count and laptop charging needs before quoting.",
-    keyFeatures: ["4K60 HDR 4x2 HDMI and USB-C matrix", "MST dual-display support", "Dual 60-watt USB-C charging", "USB 3.2 passthrough over 1GbE", "Down-scaling and GPIO"],
-    diagramSource: "HDMI and USB-C laptops, room sources",
-    diagramOutput: "Two room displays",
     provenance: "catalogue-grounded"
   },
   {
@@ -1694,7 +1581,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     idealApplications: ["Meeting rooms", "Classrooms", "Retail displays", "Short display extension"],
     worksWith: [
       { sku: "EX-70-H2", reason: "The longer-reach extender where the run exceeds 35 metres." },
-      { sku: "EX-35-H2-ARC", reason: "The version with ARC where audio needs to return from the TV." },
       { sku: "MX-0404-HDMI", reason: "A matrix to feed several extenders where more than one screen is involved." }
     ],
     familyContext: "The short-run member of the HDBaseT extender range. Step up to EX-70-H2 for longer runs, or to the ARC version where the TV's audio needs to return; for switching, a matrix or switcher is the move.",
@@ -1710,35 +1596,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "EX-35-H2-ARC",
-    plainEnglishName: "4K60 4:4:4 HDBaseT extender set with ARC, 35m",
-    family: "Extenders",
-    category: "HDBaseT extender set",
-    productType: "HDBaseT extender set with ARC (transmitter and receiver)",
-    oneLinePosition: "EX-35-H2-ARC is the 35-metre extender pair that also sends the TV's own sound back to the source side over ARC.",
-    whatItIs: "EX-35-H2-ARC is a 4K60 4:4:4 HDBaseT extender set with Dolby Vision and HDR, ARC audio return, PoH power and RS232 and two-way IR passthrough, reaching 35m at 4K and 70m at 1080p.",
-    whatItDoes: "It carries one source to a distant screen up to 35 metres away and, with ARC, sends the screen's own audio - for example from its built-in apps - back down the link to a sound system at the source end.",
-    customerProblem: "A distant TV's own apps or tuner produce sound that needs to reach the room's audio system, which a plain extender cannot send back.",
-    salesTalkTrack: "Position it as the extender for smart TVs: distance solved, plus the TV's audio returned to the sound system over ARC. Confirm the TV supports ARC and where the audio needs to go.",
-    idealApplications: ["Rooms with a smart TV and separate speakers", "Hospitality displays", "Meeting rooms with a soundbar", "Bars"],
-    worksWith: [
-      { sku: "EX-35-H2", reason: "The plain version where audio return is not needed." },
-      { sku: "EX-40-H2-ARC", reason: "The slightly longer-reach ARC extender." },
-      { sku: "AMP-260-DNT", reason: "A room amplifier the returned TV audio could feed into." }
-    ],
-    familyContext: "The ARC member of the short-run HDBaseT extender range. Choose it over the plain EX-35-H2 when the TV's own audio must return to a sound system; EX-40-H2-ARC reaches slightly further.",
-    whenToUse: ["One source needs to reach a screen up to 35 metres away.", "The TV's own audio must return to a sound system.", "The TV supports ARC."],
-    whenNotToUse: ["Do not pay for ARC where audio return is not needed.", "Do not use it where the run exceeds 35 metres at 4K.", "Do not assume the TV supports ARC - confirm it."],
-    discoveryQuestions: ["Does the TV's own sound - apps or tuner - need to reach a separate sound system?", "How far apart are the source and the screen?", "Does the TV support sending its own sound back down the same cable?", "Where does the room's sound system sit?"],
-    quoteChecks: ["Confirm the TV supports ARC.", "Confirm the run length against 35m at 4K.", "Confirm where the returned audio needs to go.", "Confirm the installed cable type."],
-    customerSafeWording: "Use EX-35-H2-ARC where a distant TV's own sound needs to return to the room's audio system, as well as carrying a source to the screen.",
-    internalRepGuidance: "Lead with the ARC audio-return story for smart TVs. Confirm the TV supports ARC and where the audio goes.",
-    keyFeatures: ["4K60 4:4:4 HDBaseT extender set", "ARC audio return", "35m at 4K, 70m at 1080p", "Dolby Vision and HDR, PoH", "RS232 and two-way IR passthrough"],
-    diagramSource: "Single source (plus returned TV audio)",
-    diagramOutput: "Distant display and source-end sound system",
-    provenance: "catalogue-grounded"
-  },
-  {
     sku: "EX-40-H2-ARC",
     plainEnglishName: "4K60 4:4:4 HDBaseT extender set with ARC, 40m",
     family: "Extenders",
@@ -1751,11 +1608,10 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the slightly longer ARC extender: distance plus TV audio return, to 40 metres. Confirm the run length and that the TV supports ARC.",
     idealApplications: ["Rooms with a smart TV and separate speakers", "Hospitality displays", "Bars", "Meeting rooms with a soundbar"],
     worksWith: [
-      { sku: "EX-35-H2-ARC", reason: "The shorter-reach ARC extender where 35 metres is enough." },
       { sku: "EX-70-H2", reason: "The longer-reach extender where audio return is not needed." },
       { sku: "AMP-260-DNT", reason: "A room amplifier the returned TV audio could feed into." }
     ],
-    familyContext: "A slightly longer-reach ARC extender in the range. Choose it over EX-35-H2-ARC when the run is a little further; where no audio return is needed, the plain extenders are cheaper.",
+    familyContext: "A slightly longer-reach ARC extender in the range. Choose it over a shorter-reach ARC extender when the run is a little further; where no audio return is needed, the plain extenders are cheaper.",
     whenToUse: ["One source needs to reach a screen up to 40 metres away.", "The TV's own audio must return to a sound system.", "The TV supports ARC."],
     whenNotToUse: ["Do not pay for ARC where audio return is not needed.", "Do not exceed 40 metres at 4K.", "Do not assume the TV supports ARC - confirm it."],
     discoveryQuestions: ["Does the TV's own sound need to reach a separate sound system?", "How far apart are the source and the screen?", "Does the TV support sending its audio back down the cable?", "Where does the sound system sit?"],
@@ -2037,7 +1893,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the audio-only eARC extender: get the TV's sound to a distant amplifier without running it through the video system. Confirm the TV supports eARC and where the audio needs to go.",
     idealApplications: ["TVs with remote sound systems", "Hospitality with central audio", "Boardrooms with rack-mounted amplifiers", "Cinema rooms"],
     worksWith: [
-      { sku: "EX-35-H2-ARC", reason: "A full AV-plus-ARC extender where the picture also needs to travel." },
       { sku: "AMP-260-DNT", reason: "A distant amplifier the extended audio could feed." },
       { sku: "EX3-100-EARC", reason: "A full AV extender with eARC where picture and audio both need extending." }
     ],
@@ -2676,35 +2531,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "HALO 60",
-    plainEnglishName: "Compact USB and Bluetooth speakerphone",
-    family: "HALO UC",
-    category: "USB speakerphone",
-    productType: "Compact portable USB / Bluetooth speakerphone",
-    oneLinePosition: "HALO 60 is the compact, battery-powered speakerphone that gives a small space clear call audio over USB or Bluetooth.",
-    whatItIs: "HALO 60 is a compact USB speakerphone with a four-microphone omni-directional array, echo cancellation, noise reduction and automatic gain control, connecting over USB or Bluetooth, with a 2500mAh battery for portable use.",
-    whatItDoes: "It picks up voices around a small table and plays the far end back clearly, cleaning up echo and noise, and runs cordless on its battery so it can move between rooms or travel.",
-    customerProblem: "People in a small or temporary space cannot be heard clearly on calls, and there is no fixed audio system - or the room is used flexibly and needs something portable.",
-    salesTalkTrack: "Position it as the grab-and-go speakerphone: clear small-room call audio over USB or Bluetooth, on battery. Confirm the group size and whether it needs to be portable or fixed.",
-    idealApplications: ["Small huddle spaces", "Flexible and temporary rooms", "Home and remote workers", "Travel and hot-desking"],
-    worksWith: [
-      { sku: "HALO 80", reason: "The larger speakerphone that daisy-chains for bigger tables." },
-      { sku: "FOCUS 200 PRO", reason: "A webcam to add a clear picture alongside the call audio." },
-      { sku: "HALO-VX10-V2", reason: "The all-in-one bar to step up to when a room also needs a camera." }
-    ],
-    familyContext: "The compact, portable end of the HALO UC range. HALO 80 covers larger tables and daisy-chains; where a room also needs a camera, a HALO video bar or an Apollo all-in-one is the move.",
-    whenToUse: ["A small or temporary space needs clear call audio.", "USB or Bluetooth connection suits the host.", "Portability or battery use matters."],
-    whenNotToUse: ["Do not use it for a large room or boardroom - it is a small-group device.", "Do not treat it as a camera or a fixed installed system.", "Do not assume it covers a long table - confirm the group size."],
-    discoveryQuestions: ["How many people are usually in the space?", "Does it need to move between rooms or travel, or stay put?", "Do people connect by USB cable or Bluetooth?", "Is a camera needed too, or is this only about being heard?"],
-    quoteChecks: ["Confirm the group size against a single-unit's pickup.", "Confirm USB or Bluetooth host connection.", "Confirm whether portability is required.", "Confirm whether a camera or display is also needed."],
-    customerSafeWording: "Use HALO 60 where a small or flexible space needs clear, portable call audio over USB or Bluetooth.",
-    internalRepGuidance: "Lead with compact, portable, battery-powered call audio. For bigger tables, HALO 80; if a camera is needed, a video bar.",
-    keyFeatures: ["Compact USB speakerphone", "4-mic omni-directional array", "Echo cancellation, noise reduction and auto gain", "USB and Bluetooth", "2500mAh battery for portable use"],
-    diagramSource: "Small-group participants / far-end call",
-    diagramOutput: "USB or Bluetooth host (UC call)",
-    provenance: "catalogue-grounded"
-  },
-  {
     sku: "COM-MIC-HUB",
     plainEnglishName: "Microphone hub and mixer",
     family: "UC Audio",
@@ -2719,7 +2545,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     worksWith: [
       { sku: "APO-COM-MIC", reason: "Table microphones the hub can bring together and mix." },
       { sku: "AMP-260-DNT", reason: "A room amplifier to drive speakers alongside the microphone path." },
-      { sku: "HALO 80", reason: "A simpler speakerphone for smaller rooms that do not need a hub." }
+      { sku: "HALO-80", reason: "A simpler speakerphone for smaller rooms that do not need a hub." }
     ],
     familyContext: "A UC audio component for scaling microphones in larger rooms. Where a small room needs only one device, a speakerphone is enough; the hub is for rooms that need several mics mixed and controlled together.",
     whenToUse: ["A room needs more microphones than one device provides.", "The mics need proper mixing and echo control.", "Set-up and tuning through a web page is wanted."],
@@ -2873,34 +2699,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     provenance: "catalogue-grounded"
   },
   {
-    sku: "USB-HUB4",
-    plainEnglishName: "4-port USB 3.2 hub",
-    family: "Accessories",
-    category: "USB hub",
-    productType: "4-port SuperSpeed USB 3.2 hub",
-    oneLinePosition: "USB-HUB4 adds four fast USB ports where a room or extender only provides one.",
-    whatItIs: "USB-HUB4 is a four-port SuperSpeed USB 3.2 hub running at 5Gbps, turning a single USB connection into four device ports.",
-    whatItDoes: "It splits one fast USB connection into four ports, so several USB devices - a camera, touchscreen, keyboard and storage - can all connect where only one USB socket is available.",
-    customerProblem: "A room PC, switcher or USB extender provides a single USB connection, but the room has several USB devices that all need to plug in.",
-    salesTalkTrack: "Position it as the simple way to add USB ports at speed: one connection becomes four. Confirm the devices are within the hub's bandwidth and that a hub is the right place to split.",
-    idealApplications: ["Rooms with several USB devices", "Far end of a USB extender", "Room PC peripheral expansion", "Interactive display setups"],
-    worksWith: [
-      { sku: "EX-100-USB3", reason: "A USB extender whose single far-end connection the hub expands into four ports." },
-      { sku: "CAM-210-PTZ", reason: "A USB camera that can share the hub with other room devices." }
-    ],
-    familyContext: "A simple USB accessory for adding device ports. It complements USB extenders and room PCs that provide one connection; it is an attach item, not a signal-path product on its own.",
-    whenToUse: ["A single USB connection needs to serve several devices.", "The devices need fast USB.", "Extra ports are needed at a room position or extender end."],
-    whenNotToUse: ["Do not position it as a primary product.", "Do not assume it adds bandwidth - it shares the one connection across four ports.", "Do not use it where total device demand exceeds the connection."],
-    discoveryQuestions: ["How many USB devices need to plug in at that point?", "Is there only one USB connection available there?", "Are the devices fast ones like cameras, or simple ones?", "Where does the single USB connection come from?"],
-    quoteChecks: ["Confirm the device count against four ports.", "Confirm the devices' total bandwidth suits the connection.", "Confirm where the single USB feed comes from.", "Confirm it is an attach, not the main requirement."],
-    customerSafeWording: "Use USB-HUB4 to turn a single fast USB connection into four ports where a room has several USB devices to plug in.",
-    internalRepGuidance: "Simple USB attach item. Make clear it shares one connection across four ports rather than adding bandwidth.",
-    keyFeatures: ["4-port USB 3.2 hub", "5Gbps SuperSpeed", "Turns one connection into four ports", "For cameras, touch, keyboards and storage", "Simple attach accessory"],
-    diagramSource: "Single USB connection (PC or extender)",
-    diagramOutput: "Four USB device ports",
-    provenance: "catalogue-grounded"
-  },
-  {
     sku: "IDB-300-BTN",
     plainEnglishName: "Dual-channel cable box with buttons",
     family: "IDB / Connectivity",
@@ -2990,26 +2788,26 @@ export const PRODUCT_STORIES: ProductStory[] = [
     plainEnglishName: "Synergy control protocol converter",
     family: "Synergy / Control",
     category: "Control interface",
-    productType: "Ethernet protocol converter for SYN-TOUCH10",
+    productType: "Ethernet protocol converter for SYN-TOUCH10-V3",
     oneLinePosition: "SYN-CTL-HUB lets the Synergy touch controller drive older room devices over RS232, relay and IR as well as the network.",
-    whatItIs: "SYN-CTL-HUB is an Ethernet protocol converter for the SYN-TOUCH10 controller, adding RS232, relay and IR control outputs.",
+    whatItIs: "SYN-CTL-HUB is an Ethernet protocol converter for the SYN-TOUCH10-V3 controller, adding RS232, relay and IR control outputs.",
     whatItDoes: "It connects to the Synergy touch controller over the network and turns its commands into RS232, relay and IR signals, so the controller can drive displays, screens and other devices that do not speak network control.",
     customerProblem: "The Synergy touch controller works over the network, but the room has displays, projectors or screens that only accept RS232, relay or IR control.",
-    salesTalkTrack: "Position it as the bridge that lets the Synergy touch panel control everything in the room, old and new. Confirm which devices need RS232, relay or IR and that a SYN-TOUCH10 is in the design.",
+    salesTalkTrack: "Position it as the bridge that lets the Synergy touch panel control everything in the room, old and new. Confirm which devices need RS232, relay or IR and that a SYN-TOUCH10-V3 is in the design.",
     idealApplications: ["Synergy rooms with mixed-age devices", "Rooms with projector screens or relays", "Meeting rooms", "Classrooms"],
     worksWith: [
       { sku: "SYN-TOUCH10-V3", reason: "The Synergy touch controller this converter extends with RS232, relay and IR." },
       { sku: "SYN-KEY10", reason: "A button keypad alternative where a full touch panel is not needed." }
     ],
-    familyContext: "A Synergy control accessory that extends the SYN-TOUCH10's reach to RS232, relay and IR devices. It only has a role alongside the touch controller; it does not control a room on its own.",
-    whenToUse: ["A Synergy touch controller needs to drive RS232, relay or IR devices.", "The room has displays, screens or projectors without network control.", "A SYN-TOUCH10 is in the design."],
-    whenNotToUse: ["Do not quote it without a SYN-TOUCH10 controller.", "Do not position it as a controller in its own right.", "Do not assume the device control types - confirm what each device accepts."],
+    familyContext: "A Synergy control accessory that extends the SYN-TOUCH10-V3's reach to RS232, relay and IR devices. It only has a role alongside the touch controller; it does not control a room on its own.",
+    whenToUse: ["A Synergy touch controller needs to drive RS232, relay or IR devices.", "The room has displays, screens or projectors without network control.", "A SYN-TOUCH10-V3 is in the design."],
+    whenNotToUse: ["Do not quote it without a SYN-TOUCH10-V3 controller.", "Do not position it as a controller in its own right.", "Do not assume the device control types - confirm what each device accepts."],
     discoveryQuestions: ["Is a Synergy touch controller in the room?", "Do any devices - displays, projectors, screens - only accept older control like RS232 or IR?", "Does anything need a relay, like a projector screen or blinds?", "What exactly needs controlling from the touch panel?"],
-    quoteChecks: ["Confirm a SYN-TOUCH10 is in the quote.", "Confirm which devices need RS232, relay or IR.", "Confirm the control command lists.", "Confirm who programs the control."],
+    quoteChecks: ["Confirm a SYN-TOUCH10-V3 is in the quote.", "Confirm which devices need RS232, relay or IR.", "Confirm the control command lists.", "Confirm who programs the control."],
     customerSafeWording: "Use SYN-CTL-HUB so a Synergy touch controller can also drive room devices that only accept RS232, relay or IR control.",
-    internalRepGuidance: "Control accessory - only with a SYN-TOUCH10. Confirm which devices need legacy control before quoting.",
-    keyFeatures: ["Ethernet protocol converter for SYN-TOUCH10", "RS232 control output", "Relay output", "IR control output", "Extends the Synergy touch controller"],
-    diagramSource: "SYN-TOUCH10 controller (network)",
+    internalRepGuidance: "Control accessory - only with a SYN-TOUCH10-V3. Confirm which devices need legacy control before quoting.",
+    keyFeatures: ["Ethernet protocol converter for SYN-TOUCH10-V3", "RS232 control output", "Relay output", "IR control output", "Extends the Synergy touch controller"],
+    diagramSource: "SYN-TOUCH10-V3 controller (network)",
     diagramOutput: "Displays and devices via RS232, relay and IR",
     provenance: "catalogue-grounded"
   },
@@ -3029,7 +2827,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
       { sku: "SYN-TOUCH10-V3", reason: "The full touch controller to step up to where richer control is needed." },
       { sku: "SYN-CTL-HUB", reason: "A protocol converter where the controlled devices need RS232, relay or IR." }
     ],
-    familyContext: "The simple keypad in the Synergy control range. Where a room needs richer, guided control, the SYN-TOUCH10 touch panel is the step up; the keypad is for fixed, easy operation.",
+    familyContext: "The simple keypad in the Synergy control range. Where a room needs richer, guided control, the SYN-TOUCH10-V3 touch panel is the step up; the keypad is for fixed, easy operation.",
     whenToUse: ["A room needs simple, fixed-button control.", "The common actions fit on ten buttons.", "A touch screen would be more than the room needs."],
     whenNotToUse: ["Do not use it where the room needs rich, guided or changing control - use the touch panel.", "Do not specify it without confirming the US back box.", "Do not assume ten buttons cover every action - confirm the list."],
     discoveryQuestions: ["What does the room actually need to control - sources, display, volume?", "Would simple fixed buttons suit the people using it, or do they need a touch screen?", "Do the common actions fit on about ten buttons?", "Is a US back box available for mounting?"],
@@ -3177,33 +2975,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramOutput: "Remote HDMI display"
   },
   {
-    sku: "EX-35-G2",
-    plainEnglishName: "35m 4K60 UTP extender",
-    family: "Extenders",
-    category: "Compact 4K HDMI extender",
-    productType: "35m 4K60 point-to-point UTP extender",
-    oneLinePosition: "EX-35-G2 is the compact extender option when a 4K60 signal needs to reach a nearby display without a larger switching system.",
-    whatItIs: "EX-35-G2 is a compact 35m 4K60 UTP extender with an 18Gbps transmission rate, positioned as a smaller and cost-effective point-to-point extension product.",
-    whatItDoes: "It extends a single source to a single display over category cable where a direct HDMI run is not practical.",
-    customerProblem: "The source and display are too far apart for a simple HDMI cable, but the customer does not need matrix switching, USB transport or AV-over-IP.",
-    salesTalkTrack: "Use it as the straightforward 4K60 distance product. Confirm the run length, cable type and that the requirement is one source to one display.",
-    idealApplications: ["Meeting rooms", "Classrooms", "Digital signage", "Short point-to-point extension", "Cost-conscious 4K installs"],
-    worksWith: [
-      { sku: "EX-35-8K", reason: "Step up where HDMI 2.1 or 8K capability is required." },
-      { sku: "EX-70-H2C", reason: "Step up where a longer 70m run or ARC is required." }
-    ],
-    familyContext: "EX-35-G2 is an extender story. Keep it on simple source-to-display extension and move to a switcher, matrix or AVoIP product if the customer needs routing.",
-    whenToUse: ["One 4K60 source needs to reach one display.", "The required run is around 35m.", "Budget and compact form matter."],
-    whenNotToUse: ["Do not use it where USB or KVM extension is needed.", "Do not use it for multi-display routing.", "Do not use it where HDMI 2.1 / 8K is the actual requirement."],
-    discoveryQuestions: ["Is it one source to one display?", "How long is the cable run?", "What resolution is required?", "Is any USB, control or audio return needed?"],
-    quoteChecks: ["Confirm 18Gbps / 4K60 is sufficient.", "Confirm run length and cable type.", "Confirm no switching or routing is required.", "Confirm whether a higher-tier extender is needed."],
-    customerSafeWording: "Use EX-35-G2 for a compact, cost-effective 4K60 point-to-point extension run where the job is simply getting one source to one display.",
-    internalRepGuidance: "Keep claims modest because the catalogue facts are limited. Do not add USB, ARC or HDMI 2.1 claims to this SKU.",
-    keyFeatures: ["35m UTP extension", "4K60 / 18Gbps positioning", "Compact form", "Cost-effective point-to-point extension", "HDBaseT-style extender workflow"],
-    diagramSource: "Single HDMI source",
-    diagramOutput: "Nearby remote display"
-  },
-  {
     sku: "EX-60D-KVM",
     plainEnglishName: "60m dual HDMI KVM extender",
     family: "Extenders / KVM",
@@ -3216,8 +2987,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Position it as the dual-screen workstation extender: two HDMI paths plus USB control over distance. Confirm 1080p is enough and that the USB devices are simple control devices.",
     idealApplications: ["Control rooms", "Operator workstations", "Reception desks", "Secure PCs", "Dual-display KVM extension"],
     worksWith: [
-      { sku: "EX-100-KVM-8K", reason: "Use where the requirement is longer-distance HDMI 2.1 / 8K KVM rather than dual 1080p screens." },
-      { sku: "EX-35-G2", reason: "Use where only a single display signal needs extending and USB is not required." }
+      { sku: "EX-100-KVM-8K", reason: "Use where the requirement is longer-distance HDMI 2.1 / 8K KVM rather than dual 1080p screens." }
     ],
     familyContext: "EX-60D-KVM is a KVM product, not just a video extender. It should be used where keyboard, mouse or touch control matters alongside the display extension.",
     whenToUse: ["A dual-display workstation needs to sit away from the PC.", "1080p dual HDMI is suitable.", "USB control is required at the remote position."],
@@ -3243,8 +3013,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Use it for 4K60 extension where ARC or loop-out matters. Confirm the run length, cable type, audio return path and whether USB is actually needed.",
     idealApplications: ["Meeting rooms", "Home theatres", "Professional AV installs", "Long 4K display extension", "Rooms needing ARC"],
     worksWith: [
-      { sku: "EX-35-8K", reason: "Use where the priority is HDMI 2.1 or 8K over a shorter run." },
-      { sku: "EX-35-G2", reason: "Use where the job is a simpler short 4K60 point-to-point extension." }
+      { sku: "EX-35-8K", reason: "Use where the priority is HDMI 2.1 or 8K over a shorter run." }
     ],
     familyContext: "EX-70-H2C sits in the point-to-point extender range. Use matrix or AVoIP when the customer needs several sources, several displays or flexible routing.",
     whenToUse: ["A 4K60 4:4:4 signal needs extending up to 70m.", "ARC is required.", "A local HDMI loop-out is useful."],
@@ -3284,168 +3053,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramSource: "High-resolution HDMI source",
     diagramOutput: "Remote display or processor over fibre"
   },
-  {
-    sku: "FOCUS-100",
-    plainEnglishName: "1080p USB business webcam",
-    family: "Focus",
-    category: "USB camera",
-    productType: "1080p USB webcam with microphone",
-    oneLinePosition: "FOCUS-100 is the simple USB webcam option for home-office, huddle and small meeting-room video calls.",
-    whatItIs: "FOCUS-100 is a 1080p full-HD USB business webcam with built-in microphone for improving basic laptop video and audio in small collaboration spaces.",
-    whatItDoes: "It gives a user or small room a dedicated USB camera and microphone for BYOM and UC calls without needing a larger room camera system.",
-    customerProblem: "The customer needs better video-call quality than a laptop webcam, but the space is too small or too simple for a PTZ camera or full room system.",
-    salesTalkTrack: "Position it as the entry USB camera: simple, familiar and suitable for small rooms or individual workspaces. Confirm whether the room also needs a separate speakerphone.",
-    idealApplications: ["Home office", "Small meeting room", "Huddle room", "BYOM calls", "Simple UC camera upgrade"],
-    worksWith: [
-      { sku: "HALO-30", reason: "Add where the space also needs a dedicated USB speakerphone." },
-      { sku: "HALO-90", reason: "Use where the user also needs USB-C docking, HDMI output and speakerphone functionality." }
-    ],
-    familyContext: "FOCUS-100 sits at the simple USB webcam end of the Focus camera range. Step up to a 4K Focus model where image quality, framing or room coverage needs more than 1080p.",
-    whenToUse: ["A laptop webcam is not good enough.", "The space is small and USB is the required connection.", "The customer wants a simple camera rather than a full room AV design."],
-    whenNotToUse: ["Do not use it for larger rooms needing camera tracking or wide coverage.", "Do not position it as a PTZ camera.", "Do not assume the built-in microphone replaces a proper room audio solution."],
-    discoveryQuestions: ["Is this for one user, a huddle room or a small meeting room?", "Does the customer need only a camera, or camera plus speakerphone?", "Which meeting platform and host device will be used?", "Is 1080p acceptable or is 4K required?"],
-    quoteChecks: ["Confirm USB host connection.", "Confirm mounting position.", "Confirm whether separate room audio is needed.", "Confirm 1080p is suitable."],
-    customerSafeWording: "Use FOCUS-100 where a small UC space needs a straightforward 1080p USB webcam instead of relying on a laptop camera.",
-    internalRepGuidance: "Keep it simple. This is not a room-control, switching or PTZ story; it is a clean USB camera upgrade.",
-    keyFeatures: ["1080p USB camera", "Built-in microphone", "Business webcam positioning", "Small-room UC fit", "Simple BYOM camera path"],
-    diagramSource: "Laptop or room PC over USB",
-    diagramOutput: "1080p camera and microphone for UC call"
-  },
-  {
-    sku: "FOCUS-180A",
-    plainEnglishName: "4K AI autofocus webcam",
-    family: "Focus",
-    category: "USB camera",
-    productType: "4K AI webcam with auto framing and presenter tracking",
-    oneLinePosition: "FOCUS-180A is the smarter 4K webcam option where the room needs auto framing, presenter tracking and ePTZ-style behaviour.",
-    whatItIs: "FOCUS-180A is a 4K autofocus webcam with auto framing, presenter tracking, ePTZ and a noise-cancelling microphone for UC, home-office and live-streaming applications.",
-    whatItDoes: "It improves USB camera coverage by helping keep the presenter or participants framed without requiring a manually controlled PTZ camera.",
-    customerProblem: "The customer wants better framing than a fixed webcam, but does not want the cost or complexity of a full PTZ camera and control system.",
-    salesTalkTrack: "Position it as the intelligent webcam step-up: 4K image quality, autofocus, auto framing and presenter tracking. Confirm the field of view and whether true optical PTZ is required.",
-    idealApplications: ["BYOM meeting rooms", "Presenter-led calls", "Home office", "Live streaming", "Small teaching spaces"],
-    worksWith: [
-      { sku: "HALO-30", reason: "Add where the room needs a dedicated USB speakerphone for audio." },
-      { sku: "FOCUS-200", reason: "Use where the requirement is a 4K wide-angle webcam rather than AI presenter tracking." }
-    ],
-    familyContext: "FOCUS-180A is a USB webcam, not a full PTZ camera. Use it where AI framing and ePTZ behaviour are enough for the room.",
-    whenToUse: ["Auto framing or presenter tracking is useful.", "The room wants a 4K USB camera.", "The customer prefers a simple webcam workflow over a controlled PTZ system."],
-    whenNotToUse: ["Do not sell ePTZ as the same as optical PTZ.", "Do not use it for large rooms requiring camera presets and external control.", "Do not assume its microphone replaces proper room audio."],
-    discoveryQuestions: ["Is presenter tracking or auto framing required?", "How many people need to be framed?", "Is a true PTZ camera required?", "Does the room also need a speakerphone or installed audio?"],
-    quoteChecks: ["Confirm USB host connection.", "Confirm camera position and coverage.", "Confirm whether ePTZ is sufficient.", "Confirm audio device requirement."],
-    customerSafeWording: "Use FOCUS-180A where a small UC or presenter-led space needs a 4K USB webcam with auto framing and presenter tracking.",
-    internalRepGuidance: "Be precise: describe it as AI webcam/ePTZ behaviour, not mechanical PTZ unless verified elsewhere.",
-    keyFeatures: ["4K autofocus webcam", "Auto framing", "Presenter tracking", "ePTZ", "Noise-cancelling microphone"],
-    diagramSource: "Laptop or room PC over USB",
-    diagramOutput: "4K AI-framed camera feed for UC call"
-  },
-  {
-    sku: "FOCUS-200",
-    plainEnglishName: "4K wide-angle USB webcam",
-    family: "Focus",
-    category: "USB camera",
-    productType: "4K Ultra HD wide-angle webcam",
-    oneLinePosition: "FOCUS-200 is the 4K wide-angle webcam for small meeting rooms and workspaces that need better coverage than a basic camera.",
-    whatItIs: "FOCUS-200 is a Zoom-certified 4K Ultra HD wide-angle USB webcam with a distortion-less wide-angle lens for home-office and small meeting-room use.",
-    whatItDoes: "It gives a small room or workspace a sharper, wider USB camera feed for UC calls without moving to a larger camera system.",
-    customerProblem: "The customer needs a small-room camera that captures more of the space than a standard webcam while staying simple for BYOM use.",
-    salesTalkTrack: "Position it as the 4K wide-angle step-up from a basic webcam. Confirm room size, mounting position and whether the customer needs camera intelligence or just wider coverage.",
-    idealApplications: ["Small meeting rooms", "Home office", "BYOM rooms", "Wide-angle UC capture", "Zoom meeting spaces"],
-    worksWith: [
-      { sku: "HALO-30", reason: "Use where a separate USB speakerphone is also required." },
-      { sku: "FOCUS-180A", reason: "Use where auto framing or presenter tracking is the stronger requirement." }
-    ],
-    familyContext: "FOCUS-200 sits in the 4K USB webcam range. Use it where wide coverage and image quality matter more than tracking features.",
-    whenToUse: ["A 4K webcam is required.", "The room needs wider camera coverage.", "The customer wants a simple USB camera for UC."],
-    whenNotToUse: ["Do not use it for large meeting rooms needing controlled PTZ.", "Do not sell it as an audio solution.", "Do not assume wide-angle capture is suitable without checking seating layout."],
-    discoveryQuestions: ["How many people need to be in shot?", "Where will the camera be mounted?", "Is wide-angle coverage or auto framing more important?", "Is a separate speakerphone required?"],
-    quoteChecks: ["Confirm USB connection.", "Confirm camera position and field of view.", "Confirm UC platform expectations.", "Confirm separate audio requirement."],
-    customerSafeWording: "Use FOCUS-200 where a small meeting room or workspace needs a 4K wide-angle USB webcam for better UC camera coverage.",
-    internalRepGuidance: "Keep the story around 4K wide-angle capture. Do not over-position it as a PTZ or tracking camera.",
-    keyFeatures: ["4K Ultra HD webcam", "Wide-angle lens", "USB camera workflow", "Zoom-certified positioning", "Small-room UC fit"],
-    diagramSource: "Laptop or room PC over USB",
-    diagramOutput: "4K wide-angle camera feed for UC call"
-  },
-  {
-    sku: "FOCUS-210",
-    plainEnglishName: "4K ultra-wide AI webcam",
-    family: "Focus",
-    category: "USB camera",
-    productType: "4K ultra-wide USB webcam",
-    oneLinePosition: "FOCUS-210 is the 4K ultra-wide webcam for simple video conferencing where the camera needs to see more of the room.",
-    whatItIs: "FOCUS-210 is a 4K ultra-wide USB webcam positioned for video conferencing and online meetings where reliable, affordable camera coverage is required.",
-    whatItDoes: "It provides a wider 4K camera view for BYOM and UC calls without adding a complex PTZ or installed camera system.",
-    customerProblem: "A small UC room needs more camera coverage than a laptop or basic webcam, but the customer wants to keep the setup simple and affordable.",
-    salesTalkTrack: "Use it where the requirement is a straightforward 4K ultra-wide webcam. Confirm the room width, seating layout and whether the customer expects auto framing or simple wide capture.",
-    idealApplications: ["Small meeting rooms", "BYOM rooms", "Online meetings", "Wide camera coverage", "Simple UC spaces"],
-    worksWith: [
-      { sku: "HALO-30", reason: "Add where the room needs a USB speakerphone." },
-      { sku: "HALO-90", reason: "Use where the user also needs docking and speakerphone functionality." }
-    ],
-    familyContext: "FOCUS-210 belongs in the USB webcam conversation. It supports simple UC capture rather than controlled room-camera workflows.",
-    whenToUse: ["The room needs 4K USB camera coverage.", "Ultra-wide framing suits the table layout.", "The customer wants a simple camera device."],
-    whenNotToUse: ["Do not use it where optical PTZ control is required.", "Do not use it as a substitute for room audio.", "Do not assume ultra-wide is better if it captures too much of the room."],
-    discoveryQuestions: ["How wide is the seating area?", "Is ultra-wide capture preferred over tracking?", "What host device will connect by USB?", "Is separate audio needed?"],
-    quoteChecks: ["Confirm USB host compatibility.", "Confirm camera position.", "Confirm field-of-view suitability.", "Confirm whether a speakerphone is needed."],
-    customerSafeWording: "Use FOCUS-210 where a small UC room needs a simple 4K ultra-wide USB webcam for wider meeting coverage.",
-    internalRepGuidance: "Use cautious wording because the index facts are broad. Avoid adding unverified tracking or certification claims.",
-    keyFeatures: ["4K ultra-wide webcam", "USB camera workflow", "Video conferencing fit", "Simple BYOM use", "Wide room coverage"],
-    diagramSource: "Laptop or room PC over USB",
-    diagramOutput: "4K ultra-wide camera feed for UC call"
-  },
-  {
-    sku: "HALO-30",
-    plainEnglishName: "USB conference speakerphone",
-    family: "Halo",
-    category: "UC audio",
-    productType: "USB conference speakerphone",
-    oneLinePosition: "HALO-30 is the simple USB speakerphone for home-office, huddle and small meeting-room calls.",
-    whatItIs: "HALO-30 is a professional USB conference speakerphone with four microphones, 360-degree audio pickup and full-duplex audio for home-office or small meeting-room use.",
-    whatItDoes: "It improves call audio by giving the room a dedicated microphone and speaker path instead of relying on a laptop.",
-    customerProblem: "The video call may have an acceptable camera, but people still struggle to hear or be heard because the room is using weak laptop audio.",
-    salesTalkTrack: "Position it as the easy audio upgrade for small UC spaces. Pair it with a Focus webcam where the customer also needs better video.",
-    idealApplications: ["Home office", "Small meeting room", "Huddle room", "BYOM calls", "USB conferencing audio"],
-    worksWith: [
-      { sku: "FOCUS-100", reason: "Add a simple 1080p webcam where video also needs improving." },
-      { sku: "FOCUS-200", reason: "Add a 4K wide-angle webcam where camera coverage also matters." }
-    ],
-    familyContext: "HALO-30 is a UC audio device, not a presentation switcher or full room processor. Use it where the audio requirement is a simple USB speakerphone.",
-    whenToUse: ["The space needs better call audio.", "USB connection to the host is the right workflow.", "The room is small enough for a speakerphone approach."],
-    whenNotToUse: ["Do not use it for large rooms needing installed microphones and speakers.", "Do not position it as a camera.", "Do not overcomplicate the design if a simple USB audio device is enough."],
-    discoveryQuestions: ["How many people are normally in the room?", "What host device runs the call?", "Is a separate camera also required?", "Is the room small enough for a speakerphone?"],
-    quoteChecks: ["Confirm USB connection.", "Confirm room size and participant count.", "Confirm camera requirement separately.", "Confirm meeting platform expectations."],
-    customerSafeWording: "Use HALO-30 where a small UC space needs a dedicated USB conference speakerphone for clearer call audio.",
-    internalRepGuidance: "Lead with audio clarity and simplicity. Avoid unverified claims from noisy tags; this is the small speakerphone story.",
-    keyFeatures: ["USB speakerphone", "Four microphones", "360-degree pickup", "Full-duplex audio", "Small-room UC audio"],
-    diagramSource: "Laptop or room PC over USB",
-    diagramOutput: "Room microphone and speaker audio for UC call"
-  },
-  {
-    sku: "HALO-90",
-    plainEnglishName: "USB-C docking speakerphone",
-    family: "Halo",
-    category: "UC audio / docking",
-    productType: "USB-C docking conference speakerphone",
-    oneLinePosition: "HALO-90 is the USB-C docking speakerphone for small UC spaces that need call audio, device connection and display output from one desktop device.",
-    whatItIs: "HALO-90 is a USB-C docking conference speakerphone with 4K HDMI output, USB 3.2 10Gbps and reverse charging for home-office or small meeting-room use.",
-    whatItDoes: "It combines speakerphone audio with a USB-C docking workflow so a user can connect a laptop, join a call and output to a display more cleanly.",
-    customerProblem: "The customer wants a simple meeting setup, but the desk or small room needs audio, USB device connection, laptop charging support and display output rather than just a speakerphone.",
-    salesTalkTrack: "Position it as the step-up Halo: speakerphone plus USB-C dock. Confirm the HDMI display requirement, USB device needs and charging expectations.",
-    idealApplications: ["Home office", "Small meeting room", "BYOM calls", "USB-C docking", "Desk-based UC"],
-    worksWith: [
-      { sku: "FOCUS-200", reason: "Add where a separate 4K webcam is required." },
-      { sku: "FOCUS-210", reason: "Add where the room also needs ultra-wide 4K camera coverage." }
-    ],
-    familyContext: "HALO-90 is the docking speakerphone option. Use HALO-30 where the customer only needs simple USB speakerphone audio.",
-    whenToUse: ["A small UC space needs speakerphone audio and USB-C docking.", "A laptop needs to connect to a 4K HDMI display.", "USB device connectivity and reverse charging are part of the requirement."],
-    whenNotToUse: ["Do not use it as a full room control or switching system.", "Do not position it as a camera.", "Do not quote before checking laptop USB-C capabilities."],
-    discoveryQuestions: ["Does the user need only speakerphone audio or also USB-C docking?", "Is there a display connected by HDMI?", "What USB devices need to connect?", "Is reverse charging expected from the device?"],
-    quoteChecks: ["Confirm USB-C host compatibility.", "Confirm HDMI display requirement.", "Confirm USB 3.2 device needs.", "Confirm charging expectations.", "Confirm whether a separate camera is required."],
-    customerSafeWording: "Use HALO-90 where a home-office or small meeting-room user needs a USB-C docking speakerphone with HDMI display output and USB device connectivity.",
-    internalRepGuidance: "Sell it as docking plus speakerphone. It is not a camera or a full presentation switcher.",
-    keyFeatures: ["USB-C docking speakerphone", "4K HDMI output", "USB 3.2 10Gbps", "Reverse charging", "Small-room UC audio"],
-    diagramSource: "USB-C laptop",
-    diagramOutput: "Speakerphone audio, USB devices and HDMI display"
-  },
 {
     sku: "MXV-0404-H2A-KIT-V2",
     plainEnglishName: "4x4 4K60 HDBaseT matrix kit",
@@ -3458,10 +3065,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
     customerProblem: "The customer has several sources and several displays, but the project is better served by a fixed 4x4 matrix than a networked AVoIP system.",
     salesTalkTrack: "Use it when the job is a compact fixed-I/O matrix. Explain that the HDBaseT outputs are the routed zones; the mirrored HDMI output is not an extra independent matrix output.",
     idealApplications: ["Small hospitality systems", "Boardrooms", "Training rooms", "Residential AV", "Four-zone display routing"],
-    worksWith: [
-      { sku: "RXV-70-4K-ARC", reason: "Receiver path where compatible 70m HDBaseT and ARC behaviour is required." },
-      { sku: "RX-70-4K-ARC", reason: "Receiver path where ARC return to a compatible WyreStorm HDBaseT transmitter or matrix is required." }
-    ],
+    worksWith: [],
     familyContext: "This is a fixed 4x4 HDBaseT matrix kit. Use NetworkHD where the customer needs expansion, distributed routing or many more endpoints.",
     whenToUse: ["There are up to four sources and four routed display zones.", "HDBaseT transport is suitable for the display runs.", "A fixed matrix is simpler than AVoIP."],
     whenNotToUse: ["Do not count mirrored HDMI as an additional independent matrix output.", "Do not use it where the system needs open-ended expansion.", "Do not use it where AV-over-IP flexibility is the main requirement."],
@@ -3527,60 +3131,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     diagramOutput: "NetworkHD 600 10G AV-over-IP network"
   },
   {
-    sku: "RX-70-4K-ARC",
-    plainEnglishName: "70m 4K HDBaseT receiver with ARC",
-    family: "Extenders / HDBaseT",
-    category: "HDBaseT receiver",
-    productType: "4K HDBaseT receiver with ARC / optical audio return",
-    oneLinePosition: "RX-70-4K-ARC is the receiver option when a compatible WyreStorm HDBaseT system needs 4K display extension with audio return.",
-    whatItIs: "RX-70-4K-ARC is a 70m 4K HDBaseT receiver supporting ARC or optical audio return to send digital audio back to a compatible WyreStorm HDBaseT transmission device, such as an H2 model matrix switcher.",
-    whatItDoes: "It receives the display-side HDBaseT signal and provides an audio-return path from a Smart TV or display back into the compatible WyreStorm system.",
-    customerProblem: "The customer wants the TV or display's app audio to return to the AV system, but a normal receiver may only handle one-way video extension.",
-    salesTalkTrack: "Use it as a receiver dependency, not a complete system. Confirm the compatible WyreStorm transmitter or matrix and the required ARC or optical audio path.",
-    idealApplications: ["HDBaseT display zones", "Smart TV audio return", "Matrix display outputs", "Residential AV", "Meeting rooms with display audio return"],
-    worksWith: [
-      { sku: "MXV-0404-H2A-KIT-V2", reason: "Relevant where compatible matrix display zones need HDBaseT receiver and audio-return behaviour." },
-      { sku: "RXV-70-4K-ARC", reason: "Use where the newer RXV receiver path is the better match for the matrix family." }
-    ],
-    familyContext: "RX-70-4K-ARC is a display-side receiver. It should not be presented as a source, switcher or full system on its own.",
-    whenToUse: ["A compatible WyreStorm HDBaseT transmitter or matrix is in the design.", "ARC or optical audio return is required.", "The display zone is within the supported receiver distance."],
-    whenNotToUse: ["Do not use it without a compatible transmitter or matrix.", "Do not treat it as an independent matrix output.", "Do not quote before confirming the display audio-return path."],
-    discoveryQuestions: ["Which compatible transmitter or matrix feeds this receiver?", "Is audio returning from a Smart TV app or another display source?", "Is ARC or optical audio return required?", "How far is the display from the rack or transmitter?"],
-    quoteChecks: ["Confirm compatible WyreStorm HDBaseT source device.", "Confirm ARC or optical audio requirement.", "Confirm cable distance and quality.", "Confirm display support for the audio-return behaviour."],
-    customerSafeWording: "Use RX-70-4K-ARC as the display-side HDBaseT receiver where a compatible WyreStorm system needs 4K extension with ARC or optical audio return.",
-    internalRepGuidance: "Always describe it as a receiver/dependency item. Do not make it the lead product unless the customer specifically asks for the receiver.",
-    keyFeatures: ["70m 4K HDBaseT receiver", "ARC support", "Optical audio return", "Compatible H2 matrix pathway", "Display-side receiver role"],
-    diagramSource: "Compatible WyreStorm HDBaseT transmitter or matrix",
-    diagramOutput: "Remote 4K display with ARC / optical audio return"
-  },
-  {
-    sku: "RXV-70-4K-ARC",
-    plainEnglishName: "70m 4K60 HDBaseT receiver with ARC",
-    family: "Extenders / HDBaseT",
-    category: "HDBaseT receiver",
-    productType: "4K60 HDBaseT receiver with ARC for compatible matrix systems",
-    oneLinePosition: "RXV-70-4K-ARC is the 4K60 receiver for compatible WyreStorm matrix systems where ARC audio return from the display is required.",
-    whatItIs: "RXV-70-4K-ARC is a 70m 4K60 HDBaseT receiver with ARC, designed to send audio from an ARC-compatible TV back to an H2XC matrix over HDBaseT, with optical S/PDIF input also present for digital audio signals.",
-    whatItDoes: "It receives the matrix or transmitter feed at the display and returns display audio back into the compatible WyreStorm system.",
-    customerProblem: "The customer needs modern 4K60 display extension and also wants audio from the display or Smart TV apps returned to the system.",
-    salesTalkTrack: "Use it as the receiver tied to the compatible matrix architecture. Confirm the exact matrix family and whether the display audio return will use ARC or optical S/PDIF.",
-    idealApplications: ["4K60 HDBaseT display zones", "H2XC matrix systems", "Smart TV audio return", "Residential AV", "Meeting rooms"],
-    worksWith: [
-      { sku: "MXV-0404-H2A-KIT-V2", reason: "Relevant where a compact matrix kit needs compatible receiver-zone behaviour." },
-      { sku: "RX-70-4K-ARC", reason: "Alternative ARC receiver path where that receiver is the documented match." }
-    ],
-    familyContext: "RXV-70-4K-ARC is a receiver endpoint for compatible HDBaseT/matrix systems. It is not a standalone routing solution.",
-    whenToUse: ["A compatible H2XC or related WyreStorm matrix path is present.", "4K60 receiver performance is required.", "ARC or optical S/PDIF return from the display is needed."],
-    whenNotToUse: ["Do not use it as a generic receiver without compatibility checks.", "Do not quote without confirming ARC support at the display.", "Do not use it where the job needs a transmitter or source-side device."],
-    discoveryQuestions: ["Which matrix or transmitter feeds the receiver?", "Does the display support ARC?", "Is optical S/PDIF required instead of ARC?", "What is the cable distance and category?"],
-    quoteChecks: ["Confirm compatible matrix/transmitter family.", "Confirm ARC or optical S/PDIF path.", "Confirm 70m run and cable quality.", "Confirm display-side installation needs."],
-    customerSafeWording: "Use RXV-70-4K-ARC where a compatible WyreStorm matrix system needs a 4K60 HDBaseT receiver with ARC or optical audio return from the display.",
-    internalRepGuidance: "Keep it dependency-aware. It is display-side receiver hardware, not a lead routing product.",
-    keyFeatures: ["70m 4K60 HDBaseT receiver", "ARC audio return", "Optical S/PDIF input", "Compatible matrix receiver role", "Display-side endpoint"],
-    diagramSource: "Compatible WyreStorm HDBaseT matrix or transmitter",
-    diagramOutput: "Remote 4K60 display with audio return"
-  },
-  {
     sku: "SW-0401-H2",
     plainEnglishName: "4x1 4K60 HDMI switcher",
     family: "Presentation",
@@ -3593,7 +3143,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     salesTalkTrack: "Use it as the clean small-room source selector. Confirm it is one display only; if there are multiple independent displays, move to matrix or AVoIP.",
     idealApplications: ["Small meeting rooms", "Classrooms", "Simple presentation spaces", "Residential AV", "Single-display source selection"],
     worksWith: [
-      { sku: "EX-35-G2", reason: "Use where the switched output then needs a simple short 4K extension path." },
       { sku: "EX-70-H2C", reason: "Use where the switched output needs a longer 4K extension path with ARC considerations." }
     ],
     familyContext: "This is a 4x1 local HDMI switcher. It is not a matrix because it has one output path.",
@@ -3669,7 +3218,7 @@ export const PRODUCT_STORIES: ProductStory[] = [
       { sku: "CAM-210-NDI-PTZ", reason: "Choose the NDI PTZ camera where the room also needs a networked NDI video feed." },
       { sku: "APO-VX20-UC-V2", reason: "Step up to the current Apollo video bar when the room needs built-in camera, microphones and speakers." }
     ],
-    familyContext: "This sits in the Apollo UC range as the table-top switcher with built-in room audio. Position it below APO-VX20-UC, which is the larger-room device that pairs with a dedicated PTZ camera.",
+    familyContext: "This sits in the Apollo UC range as the table-top switcher with built-in room audio. Position it below APO-VX20-UC-V2, the current video bar for rooms that need a built-in camera, microphones and speakers.",
     whenToUse: ["The room needs one tidy connection point for visitor laptops.", "The customer wants call audio handled without buying a separate speakerphone.", "The screen is far enough away to want the HDBaseT output instead of a long HDMI lead.", "Wireless casting (AirPlay, Miracast or the dongle) is part of how people will share."],
     whenNotToUse: ["Do not use it where the customer needs 4K60 - the HDMI path here is HDMI 1.4 / 4K30.", "Do not use it in a large room or long boardroom table where a four-microphone array on the table will not reach everyone.", "Do not position it as a certified Teams or Zoom Room appliance.", "Do not use it where many fixed sources need routing - that is a presentation switcher or matrix conversation."],
     discoveryQuestions: ["How do people connect today - USB-C, HDMI, or do they expect to share wirelessly?", "Does the room already have a speakerphone and microphones, or does this need to provide the call audio?", "How big is the table, and where do people sit relative to it?", "How far is the display from the table - would a single long HDMI lead reach, or is HDBaseT needed?", "Is 4K at 30Hz acceptable, or is the customer expecting 4K60?"],
@@ -3708,35 +3257,6 @@ export const PRODUCT_STORIES: ProductStory[] = [
     keyFeatures: ["Transmitter and receiver kit over a single Cat 5e/6/6A/7 cable", "4K at 30Hz (HDMI 1.4) with EDID management", "Bi-directional PoC so only one end needs power", "IR and RS-232 control passthrough", "CEC pass-through"],
     diagramSource: "Single HDMI source at the rack or desk",
     diagramOutput: "Distant display or projector, with IR/RS-232 control at the far end",
-    provenance: "catalogue-grounded"
-  },
-  {
-    sku: "EX-100-H2-EARC",
-    plainEnglishName: "100m 4K60 HDR extender with eARC audio return",
-    family: "EX / HDBaseT extension",
-    category: "Signal extension",
-    productType: "AVX extender set with eARC",
-    oneLinePosition: "EX-100-H2-EARC is the extender to use when the far screen needs full 4K60 HDR and the room's sound has to come back from the TV to a soundbar or AVR.",
-    whatItIs: "EX-100-H2-EARC is a transmitter-and-receiver set using AVX transmission - the same approach found in the NetworkHD 600 series - to carry 18Gbps 4K60 HDR and Dolby Vision up to 100 metres, with an eARC audio return path.",
-    whatItDoes: "It sends full-quality 4K60 HDR video to a distant display and, unlike an ordinary extender, brings high-end audio back the other way, so a smart TV's own apps can feed Dolby Atmos or DTS-HD MA to an AVR or soundbar sitting with the source equipment.",
-    customerProblem: "The screen is a long way from the rack, the customer will not accept a downgraded picture, and the sound from the TV's built-in apps has no way of getting back to the amplifier.",
-    salesTalkTrack: "Lead on the two things a cheaper extender cannot do: genuine 4K60 HDR at distance, and eARC audio coming back from the TV. That return path is usually the reason this product wins - ask early whether the customer uses the TV's own apps.",
-    idealApplications: ["Home cinema and high-end residential", "Boardrooms with a soundbar or AVR", "Premium meeting rooms where HDR content matters", "Rooms where the TV's built-in apps supply the content"],
-    worksWith: [
-      { sku: "EX-100-G2", reason: "Drop down to this where 4K30 is acceptable and no eARC return is needed." },
-      { sku: "MX-0808-H2A-MK2", reason: "Pair with a matrix where several sources feed the room before extension." },
-      { sku: "HALO-90", reason: "Consider where the room's audio requirement is conferencing rather than cinema playback." }
-    ],
-    familyContext: "This is the premium step in the EX extension family: EX-100-G2 covers straightforward 4K30 runs, while this model carries 4K60 HDR and adds the eARC return that the rest of the family does not have.",
-    whenToUse: ["The display needs true 4K60, HDR or Dolby Vision at distance.", "Audio from the TV must return to an AVR or soundbar near the source.", "The customer is using the smart TV's own apps as a content source.", "Control (IR, RS-232 or Ethernet) also needs to reach the far end."],
-    whenNotToUse: ["Do not use it where 4K30 is sufficient and there is no audio return requirement - EX-100-G2 is the cheaper fit.", "Do not use it as a routing product when several sources need switching.", "Do not assume the customer's TV and soundbar support eARC - that must be confirmed at both ends."],
-    discoveryQuestions: ["Does the customer watch or present HDR or Dolby Vision content, and at what refresh rate?", "Where does the sound need to end up - a soundbar or AVR near the rack, or the TV's own speakers?", "Will anyone use the TV's built-in apps as a source?", "Do the TV and the audio system both support eARC?", "How long is the cable run, and does control need to travel with it?"],
-    quoteChecks: ["Confirm eARC support on both the display and the audio device before promising the return path.", "Confirm the run length is within the 100m AVX limit for the cable installed.", "Quote transmitter and receiver as a pair.", "Confirm whether the 1-way PoC arrangement (transmitter powers receiver) suits where power is available."],
-    customerSafeWording: "Use EX-100-H2-EARC where a distant display needs full 4K60 HDR and the sound from that screen has to travel back to a soundbar or AVR beside the source equipment.",
-    internalRepGuidance: "The eARC return is the differentiator and the qualification risk in one: it only works if the display and the audio device both support eARC, so confirm both rather than assuming. If the customer has no audio-return requirement and no HDR content, you are over-specifying against EX-100-G2.",
-    keyFeatures: ["18Gbps 4K60 HDR and Dolby Vision over AVX transmission", "eARC return for Dolby TrueHD/Atmos and DTS-HD MA", "Up to 100 metres", "Bidirectional IR, RS-232 and Ethernet", "HDCP 2.2 with EDID and CEC pass-through"],
-    diagramSource: "4K HDR source at the rack, plus an AVR or soundbar for returned audio",
-    diagramOutput: "Distant 4K60 HDR display, with its audio returned over eARC",
     provenance: "catalogue-grounded"
   },
   {
@@ -4000,11 +3520,9 @@ function literalStorySkuKey(value: string): string {
   return value.trim().toUpperCase().replace(/\s+/g, "");
 }
 
-// Keyed by each story's own literal SKU (no alias resolution), so a
-// discontinued predecessor and its successor - e.g. APO-VX20-UC and
-// APO-VX20-UC-V2, which both alias-resolve to the same canonical SKU for
-// business-status purposes - each keep their own dedicated, reachable story
-// instead of one silently overwriting the other during construction.
+// Keyed by each story's own literal SKU (no alias resolution), so each
+// authored story is reachable by its exact SKU before the alias fallback
+// below.
 export const PRODUCT_STORY_BY_SKU: Record<string, ProductStory> = PRODUCT_STORIES.reduce(
   (accumulator, story) => {
     accumulator[literalStorySkuKey(story.sku)] = story;

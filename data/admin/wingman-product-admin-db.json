@@ -113,13 +113,13 @@
     },
     "NHD-300-TX": {
       "sku": "NHD-300-TX",
-      "statusOverride": "active",
-      "doNotUse": false,
-      "visibility": "default",
-      "adminNotes": "User confirms the NHD-300-TX remains available and may be recommended for live streaming when the source, format, platform and network fit.",
-      "evidenceUrl": "",
-      "updatedBy": "user-confirmed",
-      "updatedAt": "2026-11-12T00:00:00.000Z"
+      "statusOverride": "do-not-use",
+      "doNotUse": true,
+      "visibility": "hidden",
+      "adminNotes": "Discontinued in the 2026 WyreStorm lifecycle source (stored official evidence). Hide from Wingman search, selection and recommendation surfaces.",
+      "evidenceUrl": "https://www.wyrestorm.com/product/nhd-300-tx/",
+      "updatedBy": "lifecycle-reconciliation",
+      "updatedAt": "2026-12-29T00:00:00.000Z"
     },
     "NHD-400-DNT-TX": {
       "sku": "NHD-400-DNT-TX",

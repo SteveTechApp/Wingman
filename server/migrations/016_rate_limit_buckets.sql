@@ -94,5 +94,5 @@ begin
 end;
 $$;
 
-revoke execute on function public.wingman_consume_rate_limit(text, bigint, bigint) from public;
+revoke execute on function public.wingman_consume_rate_limit(text, bigint, bigint) from public, anon, authenticated;
 grant execute on function public.wingman_consume_rate_limit(text, bigint, bigint) to service_role;

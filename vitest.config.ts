@@ -4,6 +4,56 @@ import path from "node:path";
 import { existsSync, realpathSync } from "node:fs";
 import { catalogueAcceptanceTests } from "./tools/catalogue-acceptance-tests.mjs";
 
+// The crash-atomicity suites spawn and hard-kill child processes mid-write
+// (wingman-app-store / competitor-lookup). Running them inside the
+// parallel fast stage crowds the timing-sensitive kill window and the
+// coverage run instruments them uselessly, so they are excluded here and
+// executed sequentially in the CI e2e job via `npm run
+// test:crash-atomicity` (vitest.config.crash-atomicity.ts).
+const baseExclude = [
+  "node_modules",
+  "dist",
+  "src/_ARCHIVE/**",
+  "**/*.crash-atomicity.test.mjs",
+  "server/fixtures/**",
+  ...catalogueAcceptanceTests,
+];
+
+// Tools and server suites only import Node builtins and project modules. They
+// still need jsdom for the three server e2e files that hydrate the client
+// store, so those stay in the dom project. Running the rest under node skips
+// jsdom setup in more than a hundred files and keeps the hook fast lane under
+// its time budget.
+const jsdomServerTests = [
+  "server/project-store-hydration.e2e.test.mjs",
+  "server/project-store-incremental-hydration.e2e.test.mjs",
+  "server/project-store-sync-conflict.e2e.test.mjs",
+];
+
+export function testProjects(exclude: string[] = baseExclude) {
+  return [
+    {
+      extends: true,
+      test: {
+        name: "node",
+        environment: "node",
+        setupFiles: [],
+        include: ["tools/**/*.{test,spec}.mjs", "server/**/*.{test,spec}.mjs"],
+        exclude: [...exclude, ...jsdomServerTests],
+      },
+    },
+    {
+      extends: true,
+      test: {
+        name: "dom",
+        environment: "jsdom",
+        include: ["src/**/*.{test,spec}.{ts,tsx}", ...jsdomServerTests],
+        exclude,
+      },
+    },
+  ];
+}
+
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -11,14 +61,8 @@ export default defineConfig({
     environment: "jsdom",
     globalSetup: ["./tools/vitest-global-setup.mjs"],
     setupFiles: ["./src/__tests__/setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}", "server/**/*.{test,spec}.mjs", "tools/**/*.{test,spec}.mjs"],
-    // The crash-atomicity suites spawn and hard-kill child processes mid-write
-    // (wingman-app-store / competitor-lookup). Running them inside the
-    // parallel fast stage crowds the timing-sensitive kill window and the
-    // coverage run instruments them uselessly, so they are excluded here and
-    // executed sequentially in the CI e2e job via `npm run
-    // test:crash-atomicity` (vitest.config.crash-atomicity.ts).
-    exclude: ["node_modules", "dist", "src/_ARCHIVE/**", "**/*.crash-atomicity.test.mjs", "server/fixtures/**", ...catalogueAcceptanceTests],
+    exclude: baseExclude,
+    projects: testProjects(),
     // Must exceed the 5000ms asyncUtilTimeout set in src/__tests__/setup.ts,
     // otherwise a slow async query is cut short by the test timeout before it
     // can report a useful failure. Vitest's default is also 5000ms.

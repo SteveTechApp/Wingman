@@ -35,11 +35,11 @@ describe("presentation and BYOD qualification", () => {
     const wirelessMeetingDescription = matchPresentationProduct("SW-620-TX-W", { ...mixed, "presentation-meeting": "meeting-wireless" })?.description ?? "";
     expect(wirelessMeetingDescription).toContain("APO-DG2");
     expect(wirelessMeetingDescription).not.toContain("APO-DG2-PRO");
-    expect(find({ ...mixed, "presentation-meeting": "share-only" })).toContain("SW-220-TX-W");
+    const shareOnly = find({ ...mixed, "presentation-meeting": "share-only" });
+    expect(shareOnly).toContain("SW-640L-TX-W");
+    expect(shareOnly).not.toContain("SW-220-TX-W");
     const wireless = find({ ...mixed, "presentation-meeting": "meeting-wireless" });
     expect(wireless).toContain("SW-620-TX-W");
-    expect(wireless).not.toContain("SW-220-TX-W");
-    expect(find({ ...mixed, "presentation-meeting": "meeting-hdmi" })).not.toContain("SW-220-TX-W");
     expect(find({ ...mixed, "presentation-meeting": "meeting-bar" })).toEqual(["APO-VX20-UC-V2"]);
   });
 
@@ -137,21 +137,6 @@ describe("presentation and BYOD qualification", () => {
     });
     expect(dongle?.sku).toBe("SW-640L-TX-W");
     expect(dongle?.weightedRegistryBoost).toBe(12);
-  });
-
-  it("uses registry influence before choosing the presentation system lead", () => {
-    // SW-510-TX has less port excess, but the documented SW-220-TX-W
-    // combination matches these sharing requirements and takes the lead.
-    const system = recommendPresentationSystem(eligibleSkus, {
-      "presentation-connection": "presentation-both",
-      "presentation-meeting": "share-only",
-      "presentation-sharing": "presentation-mirror",
-    });
-    expect(system?.sku).toBe("SW-220-TX-W");
-    expect(system?.weightedRegistryBoost).toBe(12);
-    expect(system?.companions).toMatchObject([
-      { sku: preferredSkuForCombination("presentation-hdmi-splitter-addon") },
-    ]);
   });
 
   it("chooses presentation companions from the combination registry", () => {

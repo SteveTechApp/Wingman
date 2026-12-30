@@ -23,12 +23,9 @@
         "check:data-sources",
         "check:enrichment-freshness",
         "check:fingerprint-integrity",
-        "check:fixture-sku-lifecycle",
         "check:focused-product-classifications",
-        "check:governance-data",
         "check:known-wyrestorm-matrix-profiles",
         "check:mx0402-mst-resolution",
-        "check:product-lifecycle",
         "check:product-media",
         "check:product-semantic-integrity",
         "check:recommendation-accuracy",
@@ -36,9 +33,7 @@
         "check:story-coverage",
         "check:technical-data",
         "check:technical-data-tests",
-        "check:template-sku-lifecycle",
         "lifecycle:manual-decisions",
-        "lifecycle:reconcile",
         "notice:data-revision"
       ]
     },
@@ -93,6 +88,7 @@
       "scripts": [
         "check:migration-007",
         "check:migration-live",
+        "check:staging-security",
         "check:supabase-rls"
       ]
     },
@@ -183,6 +179,7 @@
         "govern:wyrestorm",
         "govern:wyrestorm:dry",
         "ingest:wyrestorm-spec-sheets",
+        "lifecycle:reconcile",
         "migrate:page-markup",
         "normalize:page-visual-classes",
         "product-update:check-incoming",
@@ -196,7 +193,9 @@
         "repair:page-markup-migration",
         "seed:competitor-decisions",
         "snapshot:competitor-decisions",
+        "sync:catalogue-confirmations",
         "sync:competitor-decisions",
+        "sync:governed-profiles",
         "wm:migrate-page-frames"
       ]
     },

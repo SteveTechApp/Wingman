@@ -67,6 +67,26 @@ describe("Product Families 'Pitch this range' + SKU card wiring", () => {
     expect(screen.getByText("NHD-150-RX")).toBeInTheDocument();
   });
 
+  it("hides retired SKUs from representative cards and the range link", async () => {
+    mockIndex(["MX-0404-HDBT-H2A-KIT", "MX-1007-HYB"]);
+
+    render(
+      <MemoryRouter initialEntries={["/wingman/product-families/matrix"]}>
+        <Routes>
+          <Route path="/wingman/product-families/:familyId" element={<ProductFamilyPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const rangeLink = await screen.findByRole("link", { name: "Pitch this range" });
+
+    await waitFor(() => {
+      expect(rangeLink.getAttribute("href")).toContain("sku=MX-1007-HYB");
+    });
+    expect(screen.getByText("MX-1007-HYB")).toBeInTheDocument();
+    expect(screen.queryByText("MX-0404-HDBT-H2A-KIT")).not.toBeInTheDocument();
+  });
+
   it("falls back to a range query link when no family SKU is in the catalogue", async () => {
     mockIndex(["SOME-OTHER-SKU"]);
 

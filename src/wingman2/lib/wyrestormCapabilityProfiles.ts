@@ -33,11 +33,7 @@ const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
   "SW-660-TX-W": {
     capabilities: ["mst", "multiview", "wirelessCasting", "airplay", "miracast", "wirelessDongle"],
   },
-  "SW-220-TX-W": {
-    capabilities: ["wirelessCasting", "airplay", "miracast"],
-  },
   "SW-0402N-INK": { capabilities: ["multiview"] },
-  "MX-0402-MST": { capabilities: ["mst"] },
   "MX-0402-MST-V2": { capabilities: ["mst"] },
   "MX-0403-H3-MST": { capabilities: ["mst"] },
   "APO-VX20-UC": { capabilities: ["multiview", "wirelessCasting", "airplay", "miracast", "wirelessDongle"] },
@@ -45,7 +41,6 @@ const CAPABILITY_PROFILES: Record<string, CapabilityProfile> = {
   "APO-210-UC": { capabilities: ["multiview", "wirelessCasting", "airplay", "miracast"] },
   "CAM-0402-BRG": { capabilities: ["multiview"] },
   "CAM-0402-NDI-BRG": { capabilities: ["multiview"] },
-  "MV-0401-PRO": { capabilities: ["multiview", "ledWall"] },
   "NHD-0401-MV": { capabilities: ["multiview", "ledWall"] },
   "NHD-150-RX": { capabilities: ["multiview", "videoWall", "mosaicVideoWall"] },
   "NHD-120-RX": { capabilities: ["videoWall", "mosaicVideoWall"] },

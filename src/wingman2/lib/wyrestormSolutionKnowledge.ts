@@ -874,7 +874,7 @@ export function auditSolutionCombination(
     }
   }
 
-  const sw130Selected = ["SW-130-TX-UK", "SW-130-TX-US"].filter((sku) => has(sku));
+  const sw130Selected = ["SW-130-TX-UK"].filter((sku) => has(sku));
   if (sw130Selected.length > 0) {
     const pairedWith = sw130Selected[0];
     const receiverOptions = skusForCombinationRole("synergy-sw130-hdbaset", "receiver");

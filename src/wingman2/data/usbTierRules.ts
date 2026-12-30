@@ -103,7 +103,7 @@ export const USB_TIER_RULES: readonly UsbProductUsbRule[] = [
   },
   {
     sku: "SW-120-TX3",
-    aliases: ["SW-120-TX3-UK", "SW-120-TX3-US"],
+    aliases: ["SW-120-TX3-UK"],
     supportsUsb: true,
     enhancedCascading: true,
     notes: ["Use with RX3-100."],
@@ -122,25 +122,7 @@ export const USB_TIER_RULES: readonly UsbProductUsbRule[] = [
     ],
   },
   {
-    sku: "SW-120-TX3-US",
-    aliases: ["SW-120-TX3"],
-    supportsUsb: true,
-    enhancedCascading: true,
-    notes: ["Use with RX3-100."],
-    tierRules: [
-      { path: "USB 2.0 HDBaseT transmitter", usbStandard: "USB 2.0", tiers: 1, maxDevices: 7, maxEndpoints: 13, enhancedCascading: true },
-    ],
-  },
-  {
     sku: "SW-130-TX-UK",
-    supportsUsb: true,
-    notes: ["Use with RX-500."],
-    tierRules: [
-      { path: "USB 2.0 HDBaseT transmitter", usbStandard: "USB 2.0", tiers: 1, maxDevices: 7, maxEndpoints: 11 },
-    ],
-  },
-  {
-    sku: "SW-130-TX-US",
     supportsUsb: true,
     notes: ["Use with RX-500."],
     tierRules: [
@@ -159,7 +141,7 @@ export const USB_TIER_RULES: readonly UsbProductUsbRule[] = [
   {
     sku: "RX-700",
     supportsUsb: true,
-    notes: ["Use with SW-130-TX series."],
+    notes: ["Use with SW-130-TX-UK."],
     tierRules: [
       { path: "USB 2.0 receiver", usbStandard: "USB 2.0", tiers: 1, maxDownstreamHubs: 6, maxDevices: 7, maxEndpoints: 11 },
     ],
@@ -167,7 +149,7 @@ export const USB_TIER_RULES: readonly UsbProductUsbRule[] = [
   {
     sku: "RX-500",
     supportsUsb: true,
-    notes: ["Use with SW-130-TX series."],
+    notes: ["Use with SW-130-TX-UK."],
     tierRules: [
       { path: "USB 2.0 receiver", usbStandard: "USB 2.0", tiers: 1, maxDownstreamHubs: 6, maxDevices: 7, maxEndpoints: 11 },
     ],
@@ -189,14 +171,6 @@ export const USB_TIER_RULES: readonly UsbProductUsbRule[] = [
       { path: "USB-C local", usbStandard: "USB 3.0/2.0", tiers: 2, maxDevices: 127 },
       { path: "USB-B local", usbStandard: "USB 3.0/2.0", tiers: 2, maxDevices: 127 },
       { path: "HDBaseT extension", usbStandard: "USB 2.0", tiers: 3, maxDevices: 7, maxEndpoints: 13 },
-    ],
-  },
-  {
-    sku: "MX-0402-MST",
-    supportsUsb: true,
-    tierRules: [
-      { path: "USB-C local", usbStandard: "USB 3.0/2.0", tiers: 2, maxDevices: 127 },
-      { path: "USB-B local", usbStandard: "USB 3.0/2.0", tiers: 2, maxDevices: 127 },
     ],
   },
   {

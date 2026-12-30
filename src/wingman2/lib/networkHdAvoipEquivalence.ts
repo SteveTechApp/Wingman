@@ -22,8 +22,8 @@
  *
  * Retired legacy AVoIP families must not be offered as current equivalents:
  *   NHD-100, NHD-110, NHD-220 and NHD-400 (and their TX/RX/version variants).
- * NHD-300-TX remains available as a live-stream encoder; it is excluded from
- * generic AVoIP endpoint matching by role, not by lifecycle status.
+ * NHD-300-TX is a live-stream encoder excluded from generic AVoIP endpoint
+ * matching by role; its lifecycle status is governed separately.
  *
  * This module is pure logic. Do not import React, CSS, routing or page code here.
  */
@@ -116,8 +116,8 @@ function skuKey(value: unknown): string {
 /**
  * A SKU is excluded from generic AVoIP equivalence when its NetworkHD series
  * token is a retired endpoint family. Matching is on the exact 3-digit series
- * group, so current SKUs are not caught and active special-purpose products
- * such as NHD-300-TX remain selectable for their supported roles.
+ * group, so current SKUs are not caught and special-purpose roles such as the
+ * NHD-300-TX live-stream encoder are governed by lifecycle eligibility instead.
  */
 export function isBannedNetworkHdSku(sku: unknown): boolean {
   const key = skuKey(sku);

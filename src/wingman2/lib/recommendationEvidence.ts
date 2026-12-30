@@ -360,7 +360,7 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
     return {
       path: "networkhd-avoip",
       systemShape:
-        "NetworkHD direction: source encoders, display decoders, NHD-CTL-PRO control, and a validated managed network switching design.",
+        "NetworkHD direction: source encoders, display decoders, NHD-CTL-PRO-V2 control, and a validated managed network switching design.",
       evidence: [
         displayCount !== null && displayCount > AVOIP_DISPLAY_THRESHOLD
           ? `More than ${AVOIP_DISPLAY_THRESHOLD} displays makes scalable AV-over-IP distribution worth evaluating.`
@@ -372,7 +372,7 @@ function architectureDecision(input: RecommendationEvidenceInput): Recommendatio
         "Network availability, managed switch suitability and AV VLAN approach",
       ],
       requiredDependencies: [
-        "NHD-CTL-PRO control layer for NetworkHD projects.",
+        "NHD-CTL-PRO-V2 control layer for NetworkHD projects.",
         "Suitable managed network switching design, including multicast/IGMP and AV VLAN considerations.",
       ],
       optionalUpgrades: [
@@ -786,7 +786,7 @@ function requiredDependencies(input: RecommendationEvidenceInput) {
   const dependencies: string[] = [...(audioDesign?.requiredScope.map((scope) => `${scope.description} by others: ${scope.notes}`) ?? []), ...architectureDecision(input).requiredDependencies];
 
   if (!noNetworkDistribution && hasAny(combined, ["networkhd", "av over ip", "avoip"])) {
-    dependencies.push("NHD-CTL-PRO control layer for NetworkHD projects.");
+    dependencies.push("NHD-CTL-PRO-V2 control layer for NetworkHD projects.");
     dependencies.push("Suitable managed network switching design, including multicast/IGMP and AV VLAN considerations.");
   }
 

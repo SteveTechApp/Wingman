@@ -32,12 +32,10 @@ without WyreStorm speaker rows.
   add extension only where the confirmed run needs it. The template ID remains
   for compatibility.
 - Wireless presentation changes the room core rather than adding a conflicting
-  accessory row. SW-220-TX-W suits a small single-screen, presentation-only
-  huddle room with no fixed room USB devices shared by visitors. SW-640L-TX-W is
-  the wireless core for dual-display, wireless presentation or wireless
-  UC/BYOM rooms. APO-DG2 is a dongle accessory only for compatible wireless
-  hosts (SW-640L-TX-W, SW-620-TX-W and APO-VX20-UC-V2); it is not a standalone
-  receiver and is not compatible with MX-0402-MST-V2 or SW-220-TX-W. Apollo
+  accessory row. SW-640L-TX-W is the wireless core for dual-display, wireless
+  presentation or wireless UC/BYOM rooms. APO-DG2 is a dongle accessory only for
+  compatible wireless hosts (SW-640L-TX-W, SW-620-TX-W and APO-VX20-UC-V2); it is
+  not a standalone receiver and is not compatible with MX-0402-MST-V2. Apollo
   templates use the bar's own casting workflow and may list APO-DG2 only for
   compatible APO-VX20-UC-V2 rooms. The reference brochures list APO-DG2 /
   APO-DG2-PRO; templates quote active APO-DG2 only because APO-DG2-PRO is

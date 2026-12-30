@@ -145,7 +145,7 @@ describe("spec-engine documented extender operating modes", () => {
   it("keeps every documented mode coherent across the extender table", async () => {
     const entries = await loadWyrestormIndex();
     const documented = entries.filter((entry) => documentedExtenderModes(String(entry.sku)).length > 0);
-    expect(documented.length).toBe(27);
+    expect(documented.length).toBe(24);
 
     for (const entry of documented) {
       const rawModes = documentedExtenderModes(String(entry.sku));

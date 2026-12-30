@@ -17,6 +17,8 @@ describe("governed profile resolution drift", () => {
     ["Maximum USB-C video format: 3840x2160p at 30Hz", "4K30-3840"],
     ["1920x1080p @60Hz", "1080p60"],
     ["1920x1080p at 60Hz", "1080p60"],
+    ["5120x1440 @60Hz 4:2:0", "5K60"],
+    ["5120x1440 @30Hz", "5K30"],
   ])("normalizes %s as %s", (value, expected) => {
     expect(resolutionFamily(value)).toBe(expected);
   });
@@ -42,6 +44,15 @@ describe("governed profile resolution drift", () => {
       maxResolutionDrift(
         { sku: "CAM-210-PTZ", maxResolution: "1920x1080p @60Hz" },
         storeWithMaximum("1920x1080p @60Hz", "USB 3.0: 1920x1080p @30Hz"),
+      ),
+    ).toMatchObject({ status: "agree" });
+  });
+
+  it("recognises 5120x1440 ultrawide modes as 5K", () => {
+    expect(
+      maxResolutionDrift(
+        { sku: "RX-35-POH", maxResolution: "5120x1440 @60Hz 4:2:0" },
+        storeWithResolution("5120×1440 @60Hz 4:2:0", "4096x2160p @60Hz 8bit", "3840x2160p @60Hz 10bit"),
       ),
     ).toMatchObject({ status: "agree" });
   });

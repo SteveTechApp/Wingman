@@ -154,17 +154,18 @@ describe("resolveProductEvidenceStatus", () => {
 });
 
 describe("productEvidenceStatus", () => {
-  it("resolves a real review-required profile with a catalogue-grounded story", () => {
+  it("resolves a real human-verified profile with a catalogue-grounded story when its evidence is due for recheck", () => {
     const status = productEvidenceStatus("M4300-XSM4316PA-16X", new Date("2027-03-01T12:00:00Z"));
-    expect(status.state).toBe("review-required-overdue");
-    expect(status.label).toBe("Review required · check overdue (2026-12-27)");
+    expect(status.state).toBe("verified-stale");
+    expect(status.label).toBe("Verified · recheck due (2026-12-29)");
+    expect(status.verifiedBy).toBe("Steve Goodwin");
     expect(status.story?.unreviewed).toBe(true);
   });
 
   it("resolves a real human-verified profile at a fixed date", () => {
-    const status = productEvidenceStatus("SW-640L-TX-W", new Date("2026-09-01T12:00:00Z"));
+    const status = productEvidenceStatus("SW-640L-TX-W", new Date("2026-12-30T12:00:00Z"));
     expect(status.state).toBe("verified-current");
-    expect(status.label).toBe("Verified · checked 2026-08-16");
+    expect(status.label).toBe("Verified · checked 2026-12-29");
     expect(status.verifiedBy).toBe("Steve Goodwin");
   });
 });

@@ -18,8 +18,8 @@
  * That is why the guard is wired into `verify:fast` rather than into the stage
  * it inspects — the fast lane is what the pre-commit hook runs, and CI runs it
  * once in `Verify (contract)`, which is a separate job and does not disappear
- * with the Verify job it inspects. The `Pre-commit lane ×2` job repeats only
- * the behavioral test suite.
+ * with the Verify job it inspects. The `Pre-commit lane ×2` job runs the full
+ * local `precommit:check` command twice.
  *
  * Four wirings are pinned, all read from `package.json` and the workflow text:
  *
@@ -40,10 +40,11 @@
  *     `npm run verify:${{ matrix.stage }}` step is what satisfies the third
  *     check, and a matrix with three entries and one run step fails for the two
  *     stages that never run;
- *   - the normal verify stages still run their required gates — `check:readiness`
- *     in contract, and the generated-manifest, source-validation and Docker
- *     helper checks in data — so they stay in the PR lane instead of surviving
- *     only in their strict twins.
+ *   - the normal verify stages still run their required gates — `check:readiness`,
+ *     `check:fixture-sku-lifecycle` and `check:template-sku-lifecycle` in
+ *     contract, and governance-data plus the source-validation, lifecycle,
+ *     generated-manifest and Docker helper checks in data — so they stay in the
+ *     PR lane instead of surviving only in their strict twins.
  *
  * Usage: node tools/check-ci-verify-stage.mjs
  */
@@ -52,17 +53,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { jobRegion, jobRunCommands, scriptsReached } from "./check-init-order-wiring.mjs";
+import { requiredGatesForLane } from "./lib/required-gates.mjs";
 
 export const CI_WORKFLOW = ".github/workflows/ci.yml";
 export const CI_VERIFY_JOB = "verify";
 export const CI_VERIFY_STAGES = ["data", "contract", "visual"];
-export const CI_REQUIRED_NORMAL_GATES = [
-  { stage: "contract", script: "check:readiness" },
-  { stage: "data", script: "data:sources:check" },
-  { stage: "data", script: "check:generated-manifests" },
-  { stage: "data", script: "check:server-docker-helpers" },
-  { stage: "data", script: "check:product-facts" },
-];
+
+export const CI_REQUIRED_NORMAL_GATES = requiredGatesForLane("normal");
 export const GUARD_SCRIPT = "check:ci-verify-stage";
 
 /** The YAML keys a stage list is never read from, because they are not one. */

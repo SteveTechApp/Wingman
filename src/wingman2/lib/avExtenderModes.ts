@@ -79,7 +79,6 @@ const operatingModes: Readonly<Record<string, readonly Mode[]>> = {
     mode(70, CAT, FOUR_K_444, undefined, ["arc", "breakout", "ir", "loop"]),
     mode(50, ["cat5e"], FOUR_K_444, undefined, ["arc", "breakout", "ir", "loop"]),
   ],
-  "EX-100-H2": [mode(100, CAT_HIGH, FOUR_K_420, USB2, ["line-audio", "breakout", "serial", "cec"], undefined, 190)],
   // WyreStorm EX-100-G2 Quickstart Guide, 250716, transmission distance table.
   "EX-100-G2": [
     mode(70, ["cat5e", "cat6"], FOUR_K_420, undefined, ["serial", "ir", "cec"]),
@@ -105,10 +104,6 @@ const operatingModes: Readonly<Record<string, readonly Mode[]>> = {
   "EX-35-H2": [
     mode(35, ["cat6"], FOUR_K_444, undefined, ["serial", "ir"]),
     mode(70, ["cat6"], HD, undefined, ["serial", "ir"]),
-  ],
-  "EX-35-H2-ARC": [
-    mode(35, ["cat6"], FOUR_K_444, undefined, ["arc", "breakout", "serial", "ir"]),
-    mode(70, ["cat6"], HD, undefined, ["arc", "breakout", "serial", "ir"]),
   ],
   // WyreStorm EX-40-KVM-5K Quickstart Guide, 250725, transmission distance table.
   "EX-40-KVM-5K": [
@@ -150,10 +145,6 @@ const operatingModes: Readonly<Record<string, readonly Mode[]>> = {
   ],
   "EXF-10KM-5K": [mode(10000, ["os2"], [...FOUR_K_444, "wide5k"])],
 
-  "SWX-100-HDBT3": [
-    mode(100, ["cat6", "cat6a"], FOUR_K_444, USB2, ["line-audio", "breakout", "serial", "cec"], undefined, 300),
-    { ...mode(100, ["cat6", "cat6a"], FOUR_K_444, USB2, ["line-audio", "breakout", "serial", "cec"], undefined, 300), input: "usbc" },
-  ],
 };
 
 export function isDocumentedExtenderKit(sku: string): boolean {

@@ -188,18 +188,6 @@ export function marketApplicationReference(
   }
 
   if (corporateMeeting && withinLocalRoutes && wirelessLaptopInput && directLaptopInput
-    && architecture === "presentation" && displayCount === 1 && sourceCount === 2
-    && has("uc-purpose", "no-uc") && !guestUsbShared && !wirelessUnconfirmed && !wirelessDongle) {
-    return {
-      title: "Small meeting room with wired sharing and casting",
-      source: "WyreStorm SW-220-TX-W huddle room application",
-      signalPath: "Local sources connect at the switcher and the selected picture goes to the room display. Wireless guests cast to the switcher. No fixed room USB peripherals are assumed to be shared with visiting laptops.",
-      checks: ["Verify the required casting protocols and guest network access, the wired input mix, the display format and that wireless sharing is presentation-only; wireless UC/BYOM or fixed room USB devices need a different wireless host core."],
-      preferred: { "presentation-core": "SW-220-TX-W" },
-    };
-  }
-
-  if (corporateMeeting && withinLocalRoutes && wirelessLaptopInput && directLaptopInput
     && ((architecture === "presentation" && displayCount !== undefined && displayCount <= 2)
       || (architecture === "distribution" && twoDisplays))) {
     const mirroredOutputs = architecture === "distribution";

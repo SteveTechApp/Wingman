@@ -20,7 +20,21 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   guard is on by default: mutating requests need a token from `/api/csrf` in
   `X-CSRF-Token` that matches the `wingman_csrf` cookie. Set
   `WINGMAN_CSRF_ENFORCE=false` only for a deliberate local test or rollback;
-  `/api/csrf`, login and signup stay exempt.
+  `/api/csrf`, login and signup stay exempt from the token. Login and signup
+  still reject a browser request whose `Origin` or `Referer` is not the request
+  origin or `WINGMAN_CORS_ALLOW_ORIGIN`; requests with neither header stay
+  allowed for first sign-in and non-browser clients. Every state-changing API
+  request also rejects `Sec-Fetch-Site: cross-site`, even when `Origin` is
+  missing; missing or same-origin/same-site/none values stay allowed. The auth
+  origin check and Fetch Metadata check stay active when
+  `WINGMAN_CSRF_ENFORCE=false`. A successful login or signup revokes the
+  session token sent with the request, login also clears that user's other
+  sessions, and the response issues a new session cookie plus a fresh
+  `wingman_csrf` cookie. A signed-in CSRF token is bound to the current session
+  token with an HMAC, so an unbound token or a token minted for another session
+  is rejected. Logout clears both the session and CSRF cookies. Development
+  sign-in and invitation acceptance also revoke the presented session and
+  rotate both cookies.
 - Agent discovery and pipeline routes read the current project from the
   authenticated workspace through the same role filter as the single-project
   endpoint. Customer sessions see customer-visible comments and shares.

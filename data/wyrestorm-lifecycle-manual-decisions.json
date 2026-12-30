@@ -34,6 +34,7 @@
     "SWX-100-IW-UX"
   ],
   "notes": [
+    "SW-0X01-8K is a shared 0X01 product page reference, not a keep or block decision. Quote EXP-SW-0201-8K (2 HDMI inputs) or EXP-SW-0401-8K (4 HDMI inputs); both have one HDMI output.",
     "Blank comma entries from the reviewed list are ignored.",
     "Keep means reviewed as not automatically blocked. It does not automatically make the SKU a lead product story.",
     "Do not use means blocked from governed story references and customer-facing recommendation copy."

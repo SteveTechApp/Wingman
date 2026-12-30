@@ -20,11 +20,12 @@ the log identifies unresolved packages and advisory IDs.
 Dispatch Optional flake characterization with lane `crash` or `precommit` to
 run the same tree twice. A mixed pass/fail result files an issue containing
 both log tails and the run URL; all logs are retained as artifacts. CI's
-`Pre-commit lane ×2` check runs the behavioral test suite in two parallel
-passes and summarizes them under one required check; lint, typecheck and the
-wiring guards run once in the other CI jobs. The normal precommit
-characterization files issues on main pushes and same-repository pull request
-runs; fork PRs retain logs without requiring write credentials.
+`Pre-commit lane ×2` check runs the same `precommit:check` command as the local
+hook in two parallel passes and summarizes them under one required check. The
+`check:precommit-hook` guard keeps that lane and the hook's early steps aligned;
+lint, typecheck and the wiring guards also run once in the other CI jobs. The
+normal precommit characterization files issues on main pushes and same-repository
+pull request runs; fork PRs retain logs without requiring write credentials.
 
 Current default: Wingman uses local file storage and does not require Supabase.
 The database-backed deployment procedures below are retained for later use.
@@ -158,11 +159,16 @@ The browser reports uncaught errors and rejected promises to `POST /api/wingman/
 (`src/wingman2/lib/runtimeTelemetry.ts`). Signed-in events are stored in the workspace and read
 back with `GET /api/wingman/telemetry`.
 
-Signed-out pages use a limited anonymous path: the server accepts one sanitized
-`error`, `unhandledrejection` or `info` event per request, strips project IDs and
-unknown fields, truncates text fields, rate-limits by client address, keeps at most
-100 events in an in-process ring, and writes a structured `client.runtime.error`
-log line. Workspace telemetry reads never expose these anonymous events.
+Signed-out pages use a limited anonymous path: the server accepts one `error`,
+`unhandledrejection` or `info` event per request, strips project IDs and unknown
+fields, redacts common personal data and secrets (emails, tokens, passwords, URL
+query strings and fragments), removes control characters, normalizes routes to a known
+path (with dynamic IDs masked), and bounds text and numeric fields. The request body
+is capped at 16 KiB. It rate-limits by client address (default 20 per 60 s), keeps at
+most 100 events in an in-process ring, and writes a structured `client.runtime.error`
+log line with sanitized, shorter fields and no stack. Rate-limited requests log
+`client.runtime.rate_limited` without the client address. Workspace telemetry reads
+never expose these anonymous events.
 
 Reporting is best-effort by design: it is capped per session and de-duplicates repeats within a
 10-second window so a render loop cannot flood the backend. **Absence of telemetry is still not
@@ -175,8 +181,31 @@ With `WINGMAN_STORAGE_MODE=supabase-tables` it calls the atomic `wingman_consume
 RPC against `wingman_rate_limit_buckets`, so all instances share one window and buckets
 survive restarts. Bucket keys are hashed and the table stores no raw client address. File/local
 mode and a shared-RPC failure fall back to in-process buckets; a fallback logs
-`rate_limit.shared_fallback` at warn level. Apply migration `016_rate_limit_buckets.sql`
-(or the Supabase migration mirror) before relying on the shared limiter in production.
+`rate_limit.shared_fallback` at warn level.
+
+Before relying on the shared limiter, apply migration 016:
+
+1. With `SUPABASE_URL` and a Supabase access token set, apply `016_rate_limit_buckets.sql`
+   with `node tools/apply-wingman-migrations.mjs 016 --apply` (or apply
+   `supabase/migrations/20261228_rate_limit_buckets.sql` through the Supabase migration
+   route).
+2. Run `npm run check:migration-live` with `SUPABASE_URL` and `SUPABASE_ACCESS_TOKEN` set.
+   The check covers migration 014's two project constraints, migration 015's
+   `wingman_project_put` function, and migration 016's five objects. It must show no
+   drift. `npm run check:migration-manifest` runs the same manifest guard without
+   credentials and is part of `verify:data`, so a new migration or migration object
+   cannot merge without a manifest entry.
+3. Run `npm run check:staging-security`, or trigger the `Staging security smoke` workflow
+   (`.github/workflows/staging-security-smoke.yml`, manual or nightly) against the
+   Supabase-backed staging service. The workflow uses repository secrets `STAGING_BASE_URL`,
+   `SUPABASE_URL` and either `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`. The check
+   must pass the CSRF and shared rate-limit probes, including rejection of a cross-origin
+   login and a cross-site state-changing request. The workflow saves `evidence.json` and
+   `smoke.log` under `docs/release-evidence/staging-security-smoke/latest/` and uploads them
+   as the `staging-security-evidence` artifact. A failed run also files a GitHub issue, or
+   comments on the open one, with the run link and evidence so a nightly failure does not
+   go unnoticed. Confirm logs show no `rate_limit.shared_fallback` after normal auth and
+   look-up traffic.
 
 ---
 
@@ -271,13 +300,18 @@ blocks cross-site cookie use). A stateless **double-submit** CSRF layer is imple
 
 - `GET /api/csrf` issues a random token in a readable `wingman_csrf` cookie and returns it.
 - State-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) must echo that token in the
-  `X-CSRF-Token` header; the server checks header == cookie (timing-safe).
+  `X-CSRF-Token` header; the server checks header == cookie (timing-safe). When a
+  session token is present (session cookie, `Authorization: Bearer`, or
+  `X-Wingman-Session`), the CSRF token must also be bound to that session, so a
+  token minted for another session or a plain unsigned token is rejected.
 - Enforcement is **ON by default**. Only `WINGMAN_CSRF_ENFORCE=false` (also `0`, `off` or
   `no`) turns it off as a deliberate local-test or rollback escape hatch.
 
 The SPA is wired: `installCsrfFetch()` (in `src/main.tsx`, from
-`src/wingman2/api/csrf.ts`) wraps `window.fetch` so every mutating `/api/*` call fetches the
-token once from `/api/csrf` and sends it as `X-CSRF-Token`.
+`src/wingman2/api/csrf.ts`) wraps `window.fetch` so every mutating `/api/*` call sends the
+token from `/api/csrf` as `X-CSRF-Token`. If the server answers with a CSRF 403, the wrapper
+refetches `/api/csrf` and retries that request once. This recovers after token rotation or
+a cookie change from another tab.
 
 Verify a deployment:
 
@@ -286,7 +320,18 @@ Verify a deployment:
 3. Confirm a mutating request sent **without** the header (e.g. via curl) is rejected with 403.
 
 Exempt paths (token bootstrap / unauthenticated entry): `/api/csrf`,
-`/api/wingman/auth/login`, `/api/wingman/auth/signup`.
+`/api/wingman/auth/login`, `/api/wingman/auth/signup`. Login and signup still
+check `Origin` (or `Referer` when `Origin` is absent) against the request host or
+`WINGMAN_CORS_ALLOW_ORIGIN`, and return 403 for another or malformed origin.
+Requests with neither header stay allowed for first sign-in and non-browser clients.
+Every state-changing API request also rejects `Sec-Fetch-Site: cross-site` with 403
+even when `Origin` is missing; missing or same-origin/same-site/none values stay allowed.
+The auth origin and Fetch Metadata checks stay active when CSRF token enforcement is
+disabled. Successful login, signup, development sign-in, and invitation acceptance
+revoke the session token sent with the request; login also clears that user's other
+sessions. Each response issues a new session cookie plus a freshly minted
+`wingman_csrf` cookie bound to the new session. Logout clears both the session and
+CSRF cookies.
 
 ---
 

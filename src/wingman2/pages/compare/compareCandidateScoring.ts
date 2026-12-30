@@ -387,7 +387,7 @@ export function scoreProduct(profile: CompetitorProfile, product: WyreStormProdu
     mismatches.push("This is a specialist large-room / dual-room core, not a normal default compare answer.");
   }
 
-  if (profile.productClass === "Presentation switcher" && (product.sku === "MX-0402-MST" || product.sku === "MX-0403-H3-MST")) {
+  if (profile.productClass === "Presentation switcher" && (product.sku === "MX-0402-MST-V2" || product.sku === "MX-0403-H3-MST")) {
     score += 22;
     matched.push("Compact presentation-switcher path considered ahead of larger specialist or matrix-led products.");
   }

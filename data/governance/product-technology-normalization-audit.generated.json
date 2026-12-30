@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T16:44:10.747Z",
+  "generatedAt": "2026-12-29T17:26:59.465Z",
   "sources": {
     "competitor": "data/catalog/competitor-products.generated.json",
     "wyrestorm": "public/product-intelligence-summary.json + product-intelligence-details"
   },
   "totals": {
-    "records": 697,
-    "competitorRecords": 351,
+    "records": 691,
+    "competitorRecords": 345,
     "wyrestormRecords": 346,
     "normalizedByGovernedRule": 72,
     "canonicalTransportKnown": 103,
@@ -17,7 +17,7 @@
   "byManufacturer": [
     {
       "manufacturer": "Airtame",
-      "products": 4,
+      "products": 3,
       "normalized": 0,
       "canonicalTransportKnown": 0,
       "networkClassKnown": 0,
@@ -33,7 +33,7 @@
     },
     {
       "manufacturer": "Atlona",
-      "products": 32,
+      "products": 31,
       "normalized": 4,
       "canonicalTransportKnown": 4,
       "networkClassKnown": 4,
@@ -41,7 +41,7 @@
     },
     {
       "manufacturer": "AVPro Edge",
-      "products": 11,
+      "products": 10,
       "normalized": 0,
       "canonicalTransportKnown": 0,
       "networkClassKnown": 0,
@@ -145,7 +145,7 @@
     },
     {
       "manufacturer": "Lightware",
-      "products": 27,
+      "products": 26,
       "normalized": 4,
       "canonicalTransportKnown": 4,
       "networkClassKnown": 0,
@@ -161,7 +161,7 @@
     },
     {
       "manufacturer": "Marshall",
-      "products": 8,
+      "products": 7,
       "normalized": 0,
       "canonicalTransportKnown": 0,
       "networkClassKnown": 0,
@@ -177,7 +177,7 @@
     },
     {
       "manufacturer": "Mersive",
-      "products": 3,
+      "products": 2,
       "normalized": 0,
       "canonicalTransportKnown": 0,
       "networkClassKnown": 0,
@@ -249,10 +249,6 @@
     }
   ],
   "unresolvedNamedTechnology": [
-    {
-      "manufacturer": "Atlona",
-      "sku": "OMNISTREAM AT-OMNI-121"
-    },
     {
       "manufacturer": "Lightware",
       "sku": "VINX-120-HDMI-ENC"

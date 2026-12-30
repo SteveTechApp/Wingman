@@ -55,7 +55,6 @@ summary read cannot hide verified connectors loaded for a later role check.
 
 | Guide and PDF page | Captured workflow | System implications |
 |---|---|---|
-| SW-220-TX-W product application | Two inputs, one screen, wired sharing and casting, presentation only, no fixed room USB devices shared with visitors | Use the compact presentation core when the captured format and laptop interfaces fit. Wireless UC/BYOM or fixed room USB sharing needs a different core. |
 | MX-0402-MST-V2 product application | Single-screen laptop-first meeting room with HDMI/USB-C, MST or switched room USB devices | Use the presentation switcher as the core rather than a matrix plus extenders. Confirm MST is video routing, not USB switching, and switch to SW-640L-TX-W when wireless presentation or wireless UC/BYOM is required. |
 | Corporate Solutions, 7–8 | Local meeting room with two independently routed displays | Qualify the MX-0402-MST v2 for wired sharing and USB switching, or the SW-640L-TX-W when casting is required. Remove the separate input stage only when the integrated core accepts the captured interfaces. For wireless UC/BYOM, SW-640L-TX-W is the host core and APO-DG2 is a dongle accessory, not a standalone receiver. |
 | SW-640L-TX-W product application | Single- or dual-display meeting room with wireless presentation or wireless UC/BYOM | Use SW-640L-TX-W as the compatible wireless host core; add APO-DG2 dongles only for the confirmed button workflow and verify which fixed room USB devices the visiting laptop uses. |

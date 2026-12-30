@@ -72,7 +72,7 @@
     "aliases": [],
     "knownLimitations": "Output is limited to 1920 × 1080 at 60 Hz. PoE requires the optional Airtame adapter.",
     "closestWyrestormArchitecture": "Wireless presentation receiver",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Verified against official Airtame 2 technical specification PDF: 1080p60 HDMI out, 802.11ac wireless, USB-C, optional PoE adapter. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/airtame.csv",
     "comparisonOnly": true
@@ -177,54 +177,6 @@
     "closestWyrestormArchitecture": "Wireless casting + conferencing hub",
     "closestWyrestormSkuOrFamily": "APO-VX20-UC-V2 (Apollo video bar/switcher) + APO-DG2",
     "notes": "Manufacturer Hybrid datasheet confirms two HDMI 2.0 outputs at 4K60. Airtame dual-screen guidance describes mirroring and supported conference layouts: https://help.airtame.com/en-us/articles/16823197-using-dual-screen-with-airtame",
-    "sourceFile": "data-sources/competitors/airtame.csv",
-    "comparisonOnly": true
-  },
-  {
-    "sku": "Airtame Cloud",
-    "model": "Airtame Cloud",
-    "name": "Airtame Cloud",
-    "brand": "Airtame",
-    "manufacturer": "Airtame",
-    "family": "",
-    "category": "Software / Cloud Management",
-    "subcategory": "Device Management Platform",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "sku-seed",
-    "summary": "Airtame Cloud is the hosted fleet-management service for monitoring, configuring, updating, and organizing Airtame devices and signage.",
-    "sourceUrl": "https://help.airtame.com/hc/en-us/articles/5130980369693-What-is-Airtame-Cloud",
-    "evidenceSource": "https://help.airtame.com/hc/en-us/articles/5130980369693-What-is-Airtame-Cloud",
-    "lastReviewed": "2026-11-16",
-    "reviewer": "Codex official-source review",
-    "confidence": "high",
-    "role": "management platform",
-    "transport": "",
-    "technology": "CONTROL",
-    "topology": "cloud device management",
-    "directionality": "",
-    "inputs": [],
-    "outputs": [],
-    "control": [
-      "Web UI",
-      "Cloud API"
-    ],
-    "audio": [],
-    "features": [
-      "Central monitoring and management of Airtame devices",
-      "Live preview of display content",
-      "Bulk updates, reboots, and device setting changes",
-      "Device groups and role-based user permissions",
-      "Digital signage configuration and app integrations",
-      "Scheduled on/off through device settings"
-    ],
-    "video": {},
-    "specs": {},
-    "aliases": [],
-    "knownLimitations": "Cloud service, not a hardware endpoint; managed Airtame devices require internet access and time synchronization, and the cloud service is hosted in Germany.",
-    "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
-    "closestWyrestormSkuOrFamily": "WyreStorm does not sell a device-management SaaS platform",
-    "notes": "Official Airtame Cloud knowledge-base article checked 2026-11-16. Confirmed fleet monitoring, live previews, bulk updates/reboots, groups and roles, digital-signage integrations, scheduled device power, and internet/NTP requirements.",
     "sourceFile": "data-sources/competitors/airtame.csv",
     "comparisonOnly": true
   },
@@ -1057,8 +1009,8 @@
       "nmxdecn2422a"
     ],
     "knownLimitations": "AMX lists limited availability. Confirm stock for any replacement or expansion.",
-    "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (premium 1GbE AVoIP)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "Official product page confirms decoder role, JPEG 2000, 4K60 4:4:4 HDR, gigabit Ethernet and PoE+.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
@@ -1407,7 +1359,7 @@
     ],
     "knownLimitations": "The HDMI output is a passive pass-through. The quoted 8 ms is encoder latency, with decoder latency additional.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official datasheet confirms encoder role, JPEG 2000, HDMI and VGA input, 1 GbE or SFP output, PoE+, and 8 ms encoder latency at 60 fps.",
     "sourceFile": "data-sources/competitors/amx.csv",
     "comparisonOnly": true
@@ -1897,7 +1849,7 @@
     "aliases": [],
     "knownLimitations": "Confirm supported 4K chroma at maximum reach from project-specific datasheet.",
     "closestWyrestormArchitecture": "100 m HDBaseT extender kit",
-    "closestWyrestormSkuOrFamily": "EX-100-KVM",
+    "closestWyrestormSkuOrFamily": "EX-100-G2",
     "notes": "Atlona specifies 4K60 4:2:0 up to 100 m over Category 6/6A, Ethernet and control pass-through, and remote power from either endpoint.",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -2541,7 +2493,7 @@
     "aliases": [],
     "knownLimitations": "HDBaseT receiver is sold separately; CEC display-control compatibility should be evaluated.",
     "closestWyrestormArchitecture": "5x2 HDMI/HDBaseT matrix",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Atlona confirms five HDMI inputs and two matrix outputs, one HDMI and one HDBaseT. Qualify the receiver and installed run for the requested format.",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -4087,7 +4039,7 @@
     ],
     "knownLimitations": "Discontinued. Atlona lists a separate 8x8 HDMI matrix with Avance extenders or an OmniStream AVoIP design. Verify existing endpoint and cable compatibility before proposing either architecture.",
     "closestWyrestormArchitecture": "8x8 modular matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Discontinued. Atlona lists a separate 8x8 HDMI matrix with Avance extenders or an OmniStream AVoIP design. Verify existing endpoint and cable compatibility before proposing either architecture.",
     "sourceFile": "data-sources/competitors/atlona.csv",
     "comparisonOnly": true
@@ -4432,88 +4384,6 @@
     "comparisonOnly": true
   },
   {
-    "sku": "OMNISTREAM AT-OMNI-121",
-    "model": "OMNISTREAM AT-OMNI-121",
-    "name": "OmniStream Networked AV Decoder",
-    "brand": "Atlona",
-    "manufacturer": "Atlona",
-    "family": "OmniStream",
-    "category": "AVoIP",
-    "subcategory": "",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "structured-catalog",
-    "summary": "AV over IP decoder for HDMI output up to 4K60 4:4:4 and HDR with ultra-fast switching, video wall processing, multiview support, and PoE operation (duplicate legacy SKU-seed record for AT-OMNI-121).",
-    "sourceUrl": "https://ts.atlona.com/product/at-omni-121/",
-    "evidenceSource": "https://ts.atlona.com/product/at-omni-121/",
-    "lastReviewed": "2026-11-16",
-    "reviewer": "Codex official-source review",
-    "confidence": "high",
-    "role": "decoder",
-    "transport": "AVoIP",
-    "technology": "AVoIP",
-    "topology": "endpoint",
-    "directionality": "rx",
-    "inputs": [
-      {
-        "type": "LAN",
-        "count": 1
-      }
-    ],
-    "outputs": [
-      {
-        "type": "HDMI",
-        "count": 1
-      }
-    ],
-    "control": [
-      "TCP/IP",
-      "RS-232",
-      "IR",
-      "Web GUI",
-      "Web UI"
-    ],
-    "audio": [
-      "Embedded Audio"
-    ],
-    "features": [
-      "AVoIP decoder",
-      "Ultra-fast switching",
-      "Video wall",
-      "Multiview",
-      "Thumbnail preview",
-      "PoE",
-      "IEEE 802.1X",
-      "Video wall processing",
-      "Managed AVoIP"
-    ],
-    "video": {
-      "maxResolution": "4K60 4:4:4",
-      "hdmi": "2.0",
-      "bandwidthGbps": 18,
-      "hdr": true
-    },
-    "specs": {
-      "video": {
-        "maxResolution": "4K60 4:4:4",
-        "hdmi": "2.0",
-        "bandwidthGbps": 18,
-        "hdr": true
-      },
-      "networkSpeed": "1GbE",
-      "avoipChip": null,
-      "avoipChipStatus": "not-publicly-confirmed",
-      "avoipCodec": "VCx"
-    },
-    "aliases": [],
-    "knownLimitations": "Atlona notes limited availability and an upcoming lifecycle update for this model; confirm availability. AV reach depends on the engineered Gigabit network; no 100m endpoint reach is specified.",
-    "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-120-RX",
-    "notes": "src/competitor/competitors.json#7 merged into deployed competitor catalog. | data/product-intelligence-db.json#7 merged into deployed competitor catalog. | data/product-intelligence-db.json#18 merged into deployed competitor catalog. | Canonical competitor record rebuilt from structured compare catalog. | OmniStream 121 is a networked AV decoder that can also support multiview and video-wall compositions at the endpoint. | Compare OmniStream 121 as an AVoIP decoder with endpoint processing rather than recategorising it as a standalone wall processor. | Official competitor family guidance applied during canonical sync. | Verified against official Atlona AT-OMNI-121 product page (duplicate SKU-seed row of 'AT-OMNI-121' in this file): AVoIP decoder, 4K60 4:4:4/HDR, video wall, multiview, PoE. | Official Atlona OmniStream product/family pages checked 2026-11-16. Confirmed 4K60 4:4:4/HDR, VCx codec, 1GbE, and PoE; removed unsupported 100m reach and synchronized duplicate SKU evidence.",
-    "sourceFile": "data-sources/competitors/atlona.csv",
-    "comparisonOnly": true
-  },
-  {
     "sku": "AC-DA-14X2",
     "model": "AC-DA-14X2",
     "name": "AC-DA-14X2 48Gbps 1x4 HDMI Distribution Amplifier",
@@ -4774,7 +4644,7 @@
     "aliases": [],
     "knownLimitations": "AVPro Edge specifies 40 m for 4K, 70 m for 1080p, and ICT compression for high-bandwidth signals.",
     "closestWyrestormArchitecture": "HDBaseT extender kit",
-    "closestWyrestormSkuOrFamily": "EX-100-KVM-H2",
+    "closestWyrestormSkuOrFamily": "EX-40-KVM-5K",
     "notes": "AVPro Edge specifies 40 m for 4K, 70 m for 1080p, and ICT compression for high-bandwidth signals.",
     "sourceFile": "data-sources/competitors/avpro-edge.csv",
     "comparisonOnly": true
@@ -4875,92 +4745,6 @@
     "closestWyrestormArchitecture": "70m HDBaseT extender kit",
     "closestWyrestormSkuOrFamily": "EX-100-KVM-H2",
     "notes": "AVPro Edge specifies up to 100 m at 4K over Cat6a. The 150 m long-range mode downscales to 1080p.",
-    "sourceFile": "data-sources/competitors/avpro-edge.csv",
-    "comparisonOnly": true
-  },
-  {
-    "sku": "AC-EX70-444-R3",
-    "model": "AC-EX70-444-R3",
-    "name": "AC-EX70-444-R3",
-    "brand": "AVPro Edge",
-    "manufacturer": "AVPro Edge",
-    "family": "",
-    "category": "Extender",
-    "subcategory": "HDBaseT Extender",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "sku-seed",
-    "summary": "AVPro Edge AC-EX70-444 family 18Gbps HDBaseT extender delivering 4K60 4:4:4 HDR with EDID management, downscaling, and bidirectional IR/RS-232; official kit is AC-EX70-444-KIT.",
-    "sourceUrl": "https://www.avproglobal.com/products/ac-ex70-444-kit",
-    "evidenceSource": "https://www.avproglobal.com/products/ac-ex70-444-kit",
-    "lastReviewed": "2026-12-19",
-    "reviewer": "Wingman evidence review",
-    "confidence": "medium",
-    "role": "extender",
-    "transport": "HDBaseT",
-    "technology": "HDBASET",
-    "topology": "point-to-point",
-    "directionality": "unidirectional",
-    "inputs": [
-      {
-        "type": "HDMI 2.0(a/b)",
-        "count": 1
-      }
-    ],
-    "outputs": [
-      {
-        "type": "HDBaseT",
-        "count": 1
-      }
-    ],
-    "control": [
-      "IR (bidirectional)",
-      "RS-232 (bidirectional)",
-      "10/100 Ethernet (x2, LAN extension)"
-    ],
-    "audio": [
-      "PCM 2ch",
-      "LPCM 5.1/7.1",
-      "Dolby Digital",
-      "DTS 5.1",
-      "Dolby Digital Plus",
-      "Dolby TrueHD",
-      "DTS-HD Master",
-      "DTS-X",
-      "Dolby Atmos"
-    ],
-    "features": [
-      "18Gbps via Invisible Compression Technology (ICT)",
-      "70m (230ft) at 4K60 4:4:4, 330ft at 1080p",
-      "EDID management, 4K-to-1080p downscaling",
-      "Onboard test pattern generator",
-      "HDR10/HDR12-bit, HDR10+, HLG"
-    ],
-    "video": {
-      "maxResolution": "4K60 4:4:4",
-      "bandwidthGbps": 18
-    },
-    "matrixInputs": 1,
-    "routedInputs": 1,
-    "routedInputCount": 1,
-    "matrixOutputs": 1,
-    "routedOutputs": 1,
-    "routedOutputCount": 1,
-    "specs": {
-      "video": {
-        "maxResolution": "4K60 4:4:4",
-        "bandwidthGbps": 18
-      },
-      "distance": {
-        "metersAt4k": 70,
-        "feetAt1080p": 330
-      }
-    },
-    "aliases": [],
-    "knownLimitations": "AC-EX70-444-R3 is not a listed AVPro Edge model; official kit is AC-EX70-444-KIT (AC-EX70-444-T + AC-EX70-444-R) and standalone receiver is AC-EX70-444-RNE. Family page also conflicts on distance: title says 70m while benefits cite 100m at 4K60 4:4:4 and 150m at 1080p. Verify the exact SKU before quoting.",
-    "closestWyrestormArchitecture": "70m HDBaseT extender",
-    "closestWyrestormSkuOrFamily": "EX-70-H2",
-    "notes": "Matched to AVPro Edge AC-EX70-444 family (kit/receiver variants documented by AVPro): 18Gbps ICT, 70m/230ft at 4K60 4:4:4. 'R3' specific revision not independently confirmed — confidence set to medium. | 2026-12-19 evidence review: official AC-EX70-444-KIT product page checked live; AC-EX70-444-R3 not found among official variants; distance claims conflict between title and benefits list.",
     "sourceFile": "data-sources/competitors/avpro-edge.csv",
     "comparisonOnly": true
   },
@@ -5599,7 +5383,7 @@
     ],
     "knownLimitations": "AVPro Edge specifies 4K30 4:4:4 input, USB/KVM and MXnet controller integration. Qualify the decoder separately for output format.",
     "closestWyrestormArchitecture": "NetworkHD 100/500 (1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "AVPro Edge specifies 4K30 4:4:4 input, USB/KVM and MXnet controller integration. Qualify the decoder separately for output format.",
     "sourceFile": "data-sources/competitors/avpro-edge.csv",
     "comparisonOnly": true
@@ -5703,7 +5487,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms 4K UHD wireless presentation. Identify the base unit generation before relying on USB-C video.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -5794,7 +5578,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless presentation hub (huddle)",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms 4K UHD wireless presentation for small rooms. Identify the base unit generation before relying on USB-C video.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -5896,7 +5680,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "UC video bar with wireless casting",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms the integrated camera, microphones and speakers and support for dual screens and 4K content sharing.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6356,7 +6140,7 @@
     "aliases": [],
     "knownLimitations": "Barco lists end of life in 2021, end of software support in 2024, and C-5 plus one Button as the functional replacement.",
     "closestWyrestormArchitecture": "Standalone wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco lists end of life in 2021, end of software support in 2024, and C-5 plus one Button as the functional replacement.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6443,7 +6227,7 @@
     "aliases": [],
     "knownLimitations": "Barco lists end of life in 2021, end of software support in 2024, and C-5 as the functional replacement.",
     "closestWyrestormArchitecture": "Huddle-room wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco lists end of life in 2021, end of software support in 2024, and C-5 as the functional replacement.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6535,7 +6319,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco replaced the first-generation CX-20 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco replaced the first-generation CX-20 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6632,7 +6416,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms 4K UHD30 via HDMI or Gen2 USB-C DisplayPort, Gigabit Ethernet and USB 3.0 ports.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6725,7 +6509,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco replaced the first-generation CX-30 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco replaced the first-generation CX-30 with Gen2. USB-C DisplayPort and Power Delivery are Gen2 enhancements.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6829,7 +6613,7 @@
     "aliases": [],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed).",
     "closestWyrestormArchitecture": "Wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco confirms second-generation USB-C DisplayPort, Gigabit Ethernet and two included Buttons.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -6963,7 +6747,7 @@
     ],
     "knownLimitations": "Chroma 4:4:4 inferred: 4K30 fits well within any HDMI generation's bandwidth at full chroma (no subsampling needed). Barco lists June 2025 end of life and CX-50 Gen2 as its functional replacement when the original is unavailable.",
     "closestWyrestormArchitecture": "Premium wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Barco lists June 2025 end of life and CX-50 Gen2 as its functional replacement when the original is unavailable.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -7064,7 +6848,7 @@
     "aliases": [],
     "knownLimitations": "No physical HDMI video input; wired video input is the front USB-C DisplayPort Alt Mode port. Network, wireless and room-device integration require project-specific IT and security review.",
     "closestWyrestormArchitecture": "Premium wireless conferencing hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Checked against the current Barco ClickShare CX-50 2nd generation product page on 2026-11-16: HDMI 2.1 output 4K60, rear USB-C DP Alt output 4K60, front USB-C DP Alt input 4K30, and 2.5GbE. No chroma subsampling is claimed because the source does not specify a chroma mode.",
     "sourceFile": "data-sources/competitors/barco.csv",
     "comparisonOnly": true
@@ -9608,7 +9392,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "4x4 HDMI matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Manufacturer confirms four RX18G receivers and four routed HDBaseT feeds; the local HDMI connector mirrors output 1.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -9716,7 +9500,7 @@
     ],
     "knownLimitations": "Manufacturer documents HMX88-18G chassis; RX18G receivers are specified separately. Confirm any distributor kit contents.",
     "closestWyrestormArchitecture": "8x8 HDMI matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official model is HMX88-18G; manufacturer lists RX18G separately. HDMI outputs mirror HDBaseT outputs 1 and 2.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -10447,7 +10231,7 @@
     "aliases": [],
     "knownLimitations": "1GbE managed-network multicast system; copper extension is specified up to 100m, while longer optical reach depends on the selected SFP/network design. HDMI loop-out is local; it is not a routed display output.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP with Dante audio)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official Blustream IP350UHD-TX page. | Official IP350UHD-TX datasheet checked 2026-11-16: 4K60 4:4:4 / 18Gbps HDMI over 1GbE, copper extension up to 100m or longer over the SFP interface, Dante and AES67, separate video/Dante RJ45 ports, local HDMI loop-out, and bidirectional IR/RS-232/USB-KVM. Source: https://www.blustream-us.com/Attachment/DownloadFile?downloadId=1054.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -10815,7 +10599,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "Premium 8x8 HDBaseT matrix",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Manufacturer specifies a 100m maximum for 4K and 150m for 1080p; verify the receiver and cable for the selected mode.",
     "sourceFile": "data-sources/competitors/blustream.csv",
     "comparisonOnly": true
@@ -11648,7 +11432,7 @@
     "aliases": [],
     "knownLimitations": "Modular I/O cards define connectors, formats and the actual signal path. Verify card models, resolution/chroma compatibility, HDCP and firmware for the installed chassis before specifying.",
     "closestWyrestormArchitecture": "8x8 modular digital matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Official Crestron specification checked 2026-11-16. Confirms an 8x8 DigitalMedia matrix with eight field-configurable input slots and four output-card slots providing up to eight outputs. Connector types and supported formats depend on installed cards.",
     "sourceFile": "data-sources/competitors/crestron.csv",
     "comparisonOnly": true,
@@ -12509,7 +12293,7 @@
     ],
     "knownLimitations": "AV transmission uses a managed 1000BASE-T network; 100m is not a device-level AV reach specification. Analog audio output is functional only with a 2-channel stereo input.",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder, USB)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Current Crestron product page checked 2026-11-16. Confirms 1 HDMI input, 1GbE/1000BASE-T, PoE+, 4K60 4:4:4, HDR, AES67 and Pixel Perfect Processing. Removed unsupported 100m point-to-point AV reach claim.",
     "sourceFile": "data-sources/competitors/crestron.csv",
     "comparisonOnly": true
@@ -13841,8 +13625,8 @@
     },
     "aliases": [],
     "knownLimitations": "4K60 support is limited to 4:2:0; requires compatible CYP IP-7000 receivers and network control.",
-    "closestWyrestormArchitecture": "NetworkHD encoder",
-    "closestWyrestormSkuOrFamily": "NHD-500-DNT-TX",
+    "closestWyrestormArchitecture": "NetworkHD encoder with USB-C",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "HDMI and USB-C inputs on a 1GbE transmitter; USB-C video requires a compatible host.",
     "sourceFile": "data-sources/competitors/cyp.csv",
     "comparisonOnly": true
@@ -13920,8 +13704,8 @@
     },
     "aliases": [],
     "knownLimitations": "Requires compatible IP-7000 transmitters and a suitable managed network; IP-CS7 is required for CYP system configuration and routing workflows.",
-    "closestWyrestormArchitecture": "NetworkHD decoder",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX / NHD-510-TX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 decoder",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "HDMI or VGA display delivery on the 1GbE IP-7000 ecosystem; alternate display interfaces do not indicate independent feeds.",
     "sourceFile": "data-sources/competitors/cyp.csv",
     "comparisonOnly": true
@@ -15595,7 +15379,7 @@
     "aliases": [],
     "knownLimitations": "Extron marks this model Retired and suggests DTP CrossPoint 84 4K as replacement. The retired base model supports legacy 4K inputs but its DTP outputs scale only to 1080p/2K; verify source/display formats against its manual.",
     "closestWyrestormArchitecture": "8x4 hybrid matrix with extended-distance output",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Current official Extron product page checked 2026-11-16. Confirms Retired status and suggested replacement DTP CrossPoint 84 4K; existing connector count and control/amplifier role remain supported.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -16038,7 +15822,7 @@
     "aliases": [],
     "knownLimitations": "Output 1A HDMI and output 1B DTP3 are mirrored and are not independent routes. DTP3 is proprietary twisted-pair transport; HDBaseT/XTP compatibility modes have different remote-power limits.",
     "closestWyrestormArchitecture": "Matrix / HDBaseT",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official Extron user guide checked 2026-11-16. Confirms 4x2 matrix; output 1A HDMI and output 1B DTP3 are mirrored, with a separate HDMI output 2. Also confirms 4K60 4:4:4 scaling; DTP3 reach up to 100 m on shielded CAT6A.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -17398,7 +17182,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Extron confirms PURE3 encoding over 1GbE, HDMI loop-through and analog audio input. The local HDMI jack is a loop-through.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -17494,7 +17278,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "AVoIP",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official Extron NAV E 121 product page checked 2026-11-16. Confirms 1GbE compact encoder with HDMI input/loop-out, AES67 and PURE3; 4K60 4:4:4, PoE+, and 100 m Ethernet cabling limit.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -17599,7 +17383,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium 1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "Official Extron NAV E 501 product page checked 2026-11-16. Confirms 1Gbps (not 10Gbps) encoder with HDMI input/loop-through, USB 2.0, AES67, analog audio, PURE3 and 4K60 4:4:4. Corrected network tier from model-name assumption.",
     "sourceFile": "data-sources/competitors/extron.csv",
     "comparisonOnly": true
@@ -18354,7 +18138,7 @@
     "aliases": [],
     "knownLimitations": "Six HDBaseT zone outputs plus two non-switchable HDMI mirrors that follow HDBaseT outputs A and B; not eight independent zones. Full uControl app, remote and smart-device IP control require a separate Zone Processor (uOS Core standard). Audio extraction gives 6 optical + 6 stereo outputs in source-follow or zone-follow mode with no downmix; optical supports PCM 2.0, Dolby Digital and DTS 5.1, stereo is LPCM 2ch. Warranty wording differs: HDA page and datasheet say 5 years with cloud registration (2 years standard), while the manual also says 2 years +1 with cloud registration. No active WyreStorm 6x6 HDBaseT matrix exists. The reviewed active 8x8 lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit and HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but it oversizes the matrix and has no included receivers, so quote six RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT kit includes eight receivers (six standard plus two scaling) and matches 4K60 4:4:4 with 10-bit 4:2:0 HDR and eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options have only four HDMI mirrors and optical audio outputs only, with no line-level volume, no uControl/Zone Processor equivalent, no listed HDR10+ and Dolby Vision limited to 30Hz against HDA Low Latency 60Hz over TPC and HDR10/10+. The standalone MXV-0808-H2A-70-V3 has no output scaler and the kit scales only on two of its eight receivers, against HDA downscaling on all outputs. HDA 6x6 100A also has no built-in downmix, so downmix is not a gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs.",
     "closestWyrestormArchitecture": "HDBaseT matrix with audio outputs",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official HDA store page (https://store.hda.systems/products/250905), datasheet (250905), user manual and comparison table checked 2026-12-20. The store page confirms MHUB (6x6) 100A, a 6x6 HDBaseT HDMI matrix, 100m 4K / 150m 1080p and uOS Core with a Zone Processor required for full uControl; the datasheet and manual confirm 6 HDMI inputs, outputs x6 HDBaseT + x2 HDMI (Mirror) + x6 optical + x6 3.5mm stereo, 18Gbps 4K60 4:4:4 HDR (HDR10/10+/Dolby Vision/HLG), 6 audio extraction outputs (source/zone follow), line-level volume -12 to +12 dBu, downscaling, bi-directional IR, expanded IR/RS232 API pass-through and CEC display control; the store page and datasheet state 5-year warranty with cloud registration (2 standard). Manual in-box list confirms 6 display receivers and PoH/PoC; manual rear-panel description says HDMI Mirror (OUT) A/B mirror HDBaseT outputs A/B and are not switchable; audio ports do not downmix. Datasheet footnote limits Dolby Vision to Low Latency mode at 60Hz over TPC and 4K60 4:4:4 to 8-bit. The official comparison table has no 6x6 row. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0808-h2a-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0808-H2A-70-V3, chosen over the active kit for 70m 4K reach; use the kit only if included receivers matter more. HDA 6x6 100A also has no built-in downmix.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -18878,7 +18662,7 @@
     "aliases": [],
     "knownLimitations": "Eight HDBaseT zone outputs and two non-switchable HDMI output mirrors that follow HDBaseT outputs A and B are not ten independent zones; the eight HDMI input mirrors are stacking ports, not display outputs. Stacking reaches 80 displays with up to 10 MHUB S units per datasheet, while the comparison table lists 72+ stacked; IR cascade is limited to 4 MHUB S units. Audio extraction is source-follow or zone-follow with no downmix on all 8 outputs for the 100A model; Dolby Atmos downmix is only on the 16x16 100ADM variant. Full uControl app, remote and smart-device IP control require a separate Zone Processor or Connect Processor (uOS Core standard). No active WyreStorm 8x8 HDBaseT matrix reaches 100m at 4K / 150m at 1080p or provides stacking and HDMI input mirrors. The reviewed active lead MXV-0808-H2A-70-V3 reaches 70m at 4K / 100m at 1080p with 4K60 4:4:4 8-bit, HDR 12-bit 4:2:2, eight optical audio outputs and four HDMI mirrors, but has no included receivers, so quote eight RXV-70-4K-G2 separately. The active MXV-0808-H2A-KIT includes eight receivers (six standard plus two scaling), 4K60 4:4:4 and 10-bit 4:2:0 HDR with eight optical audio outputs, but reaches only 35m at 4K / 70m at 1080p. Both 8x8 options omit stacking/input mirrors, analog stereo audio, line-level volume, uControl/Zone Processor equivalent, downscaling (the standalone 70-V3 has no scaler; the kit scales only on two receivers) and listed HDR10+; the standalone target supports Dolby Vision only up to 30Hz. HDA base 100A also has no built-in downmix, so downmix is not a target gap. The standalone MXV-0808-H2A-70-V3 is chosen over the active kit for its 70m 4K / 100m 1080p reach; choose the kit only if included receivers and two scaling receivers matter more. The older MX-0808-KIT-V2 is limited to 4K60 4:2:0 and four balanced analog audio outputs.",
     "closestWyrestormArchitecture": "Stackable HDBaseT matrix",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MXV-0808-H2A-70-V3",
     "notes": "Official HDA MHUB S page (https://hda.systems/mhub-s), store page (mhub-s-8-8x8-100a), MHUB S datasheet (MHUBS888100A) and MHUB S user manual checked 2026-12-20. Official page and datasheet confirm 8 HDMI inputs, 8 HDMI input mirrors (stacking), 8 HDBaseT outputs, 2 HDMI output mirrors, 8 optical + 8 3.5mm stereo outputs, 18Gbps 4K60 4:4:4 HDR, 100m 4K / 150m 1080p, downscaling, line-level pre-out volume -12 to +12 dBu, bi-directional IR, expanded IR/RS232 API pass-through, CEC, uOS Core with Zone/Connect Processor for full uControl, 8 included display receivers and 5-year warranty with cloud registration (2 standard). Datasheet states up to 80 displays when stacked x10 and audio match source or follow output; manual confirms input mirrors for stacking, output mirrors follow HDBaseT A/B and audio ports do not downmix. Comparison table lists 72+ stacked, 8 audio extraction follow output, no downmix, 8 input/2 output mirrors and 2Yrs*. WyreStorm sources checked 2026-12-20: https://www.wyrestorm.com/product/mxv-0808-h2a-70-v3/, https://www.wyrestorm.com/product/mxv-0808-h2a-kit/ and https://www.wyrestorm.com/product/mx-0808-kit-v2/; reviewed target is MXV-0808-H2A-70-V3, chosen over the active kit for 70m 4K reach; use the kit only if included receivers matter more. HDA base 100A also has no built-in downmix.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -19557,7 +19341,7 @@
     "aliases": [],
     "knownLimitations": "Uses HDBaseT with TPC compression; no local HDMI mirror output is described on the product page. The page confirms ARC, CEC and bi-directional control; confirm ARC and control compatibility with the specific AV receiver before quoting.",
     "closestWyrestormArchitecture": "Point-to-point HDMI ARC extension",
-    "closestWyrestormSkuOrFamily": "EX-70-H2C",
+    "closestWyrestormSkuOrFamily": "EX-40-H2-ARC",
     "notes": "Official HDA product page confirms a 40m HDBaseT extender with 18G 4K HDR video, ARC, CEC and bi-directional control over Cat6; TPC is in the product name and tags, and no local mirror output is described.",
     "sourceFile": "data-sources/competitors/hdanywhere.csv",
     "comparisonOnly": true
@@ -20175,8 +19959,8 @@
     },
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor encoders and a configured managed network.",
-    "closestWyrestormArchitecture": "NetworkHD decoder with USB",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX / NHD-600-TRX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 decoder with USB",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "MaxColor 4K60 decoder with SFP, USB and ARC. Confirm the chosen endpoint and network design.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -20339,7 +20123,7 @@
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor decoder; USB is 2.0 rather than USB 3.",
     "closestWyrestormArchitecture": "NetworkHD encoder with USB",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX / NHD-600-TRX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX / NHD-600-TRX",
     "notes": "MaxColor encoder with local HDMI loop-through, USB 2.0 and an SFP option. Confirm installed optics.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -20430,7 +20214,7 @@
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor decoder managed network and AES67-aware audio design.",
     "closestWyrestormArchitecture": "NetworkHD encoder with network audio",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX plus audio-network design",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX plus audio-network design",
     "notes": "The MC-TX3 supports AES67 RTP audio. Manufacturer guidance calls for LPCM at the connected source and distinguishes the audio behavior from MC-TX1 and MC-TX2.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -20505,8 +20289,8 @@
     },
     "aliases": [],
     "knownLimitations": "Requires compatible MaxColor decoders managed network and suitable wall-box installation.",
-    "closestWyrestormArchitecture": "NetworkHD wallplate encoder",
-    "closestWyrestormSkuOrFamily": "NHD-500-DNT-TX",
+    "closestWyrestormArchitecture": "NetworkHD 500 in-wall encoder",
+    "closestWyrestormSkuOrFamily": "NHD-500-IW-TX-V2",
     "notes": "Manufacturer identifies a two-gang MaxColor HDMI wallplate encoder supporting 4K60.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -20998,7 +20782,7 @@
     "aliases": [],
     "knownLimitations": "Requires Ultra source encoders network infrastructure and display-side decoder; not a conventional 4x1 HDMI switcher.",
     "closestWyrestormArchitecture": "Networked multiview/tiling processor",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-500-TX-V2",
     "notes": "Manufacturer confirms up to four Ultra sources can be combined into a single tiled stream for Ultra decoders.",
     "sourceFile": "data-sources/competitors/just-add-power.csv",
     "comparisonOnly": true
@@ -22059,7 +21843,7 @@
     "aliases": [],
     "knownLimitations": "Maximum output is 4K30; not a 4K60 device. Requires the VIA GO² endpoint and supported client/network connectivity.",
     "closestWyrestormArchitecture": "Wireless presentation hub",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Kramer VIA GO² official product specifications checked 2026-11-16. Confirmed 4K30 HDMI output, 2.4/5GHz 802.11ac wireless plus Ethernet, USB-A ports, simultaneous sharing by two users, and 1024-bit encryption.",
     "sourceFile": "data-sources/competitors/kramer.csv",
     "comparisonOnly": true
@@ -23594,7 +23378,7 @@
     ],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "HDMI/HDBaseT matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "AVITdirect source feed: MMX6x2-HT200 is a 6x2 HDMI/TPS matrix switcher. | Verified via official Lightware MMX6x2-HT200 page: 6x2 matrix (4 HDMI+2 TPS in, 2 HDMI out), 4K30, 170m TPS reach, PoE. | Verified current Lightware MMX6x2-HT Series User Manual, model comparison and HT200 rear-panel map. Confirms model-specific HDMI/TPS routing and control/audio interfaces; preserve distinctions from HT210/HT220 variants. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -23687,7 +23471,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "HDMI/HDBaseT matrix switcher",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "AVITdirect source feed: MMX6x2-HT210 is a 6x2 HDMI/TPS matrix with mirrored TPS output. | Verified via official Lightware MMX6x2-HT210 page: 6-in, 2 HDMI + 1 mirrored TPS out, 170m PoE TPS reach, IR/RS-232-over-LAN injection. | Verified current Lightware MMX6x2-HT Series User Manual, model comparison and HT210 rear-panel map. Confirms model-specific HDMI/TPS routing and control/audio interfaces; preserve distinctions from HT200/HT220 variants. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX6x2-HT_series/MMX6x2-HT_Series_UserManual.html",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -23861,7 +23645,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "HDMI/HDBaseT matrix switcher (PoE outputs)",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "AVITdirect source feed: MMX8x4-HT420M is an 8x4 HDMI/TPS matrix with mixed HDMI/TPS outputs. | Verified via official Lightware MMX8x4-HT420M page: 8x4 matrix, 2 HDMI+2 PoE HDBaseT out, voice-activated mixer, 170m reach, RS-232/IR/Ethernet/USB/GPIO/Relay. | Verified current Lightware MMX8x4-HT Series manual and QSG: 8 video inputs (4 HDMI + 4 TPS), four outputs with exact model-specific HDMI/TPS split; HT420M supports 4K/UHD 30Hz 4:4:4 or 60Hz 4:2:0 and has mic/line special audio block. Manual differentiates output types and audio routing by model. https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/HTML/MMX8x4-HT_series/UM.html",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -23946,103 +23730,6 @@
     "closestWyrestormArchitecture": "8x8 HDMI matrix switcher",
     "closestWyrestormSkuOrFamily": "MX-0812-SCL",
     "notes": "Lightware confirms eight HDMI inputs and outputs, 4K30 RGB 4:4:4 or 4K60 4:2:0, and four analog audio embed inputs and two de-embed outputs.",
-    "sourceFile": "data-sources/competitors/lightware.csv",
-    "comparisonOnly": true
-  },
-  {
-    "sku": "TAURUS UCX-2x1-HC30",
-    "model": "TAURUS UCX-2x1-HC30",
-    "name": "TAURUS UCX-2x1-HC30",
-    "brand": "Lightware",
-    "manufacturer": "Lightware",
-    "family": "Taurus UCX",
-    "category": "PRESENTATION",
-    "subcategory": "Presentation Switcher",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "curated-fingerprint",
-    "summary": "Lightware Taurus UCX-2x1-HC30 is a 2x1 USB-C/HDMI 2.0 universal switcher for small meeting rooms (4-8 people), supporting up to 4K60 4:4:4 at 18Gbps with HDCP 2.2, GPIO/RS-232/occupancy-sensor automation, and secure SSH/SSL/HTTPS Ethernet control.",
-    "sourceUrl": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Technical-Documents/EOL%20notice%20documents/EOL%20Notice%20-%20UCX-HC30.pdf",
-    "evidenceSource": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Technical-Documents/EOL%20notice%20documents/EOL%20Notice%20-%20UCX-HC30.pdf",
-    "lastReviewed": "2026-11-16",
-    "reviewer": "Codex official-source review",
-    "confidence": "medium",
-    "role": "presentation switcher",
-    "transport": "Local",
-    "technology": "PRESENTATION",
-    "topology": "collaboration appliance",
-    "directionality": "bidirectional",
-    "inputs": [
-      {
-        "type": "USB-C",
-        "count": 1
-      },
-      {
-        "type": "HDMI 2.0",
-        "count": 1
-      }
-    ],
-    "outputs": [
-      {
-        "type": "HDMI 2.0",
-        "count": 1
-      }
-    ],
-    "control": [
-      "RS-232",
-      "GPIO",
-      "TCP/IP",
-      "USB"
-    ],
-    "audio": [
-      "Embedded Audio",
-      "De-Embedded Audio"
-    ],
-    "features": [
-      "2x1 universal switcher with USB-C + HDMI 2.0 for 2 hosts (4-8 person rooms)",
-      "USB-C: up to 5Gbps USB 3.1 Gen1 video/data/power",
-      "GPIO/RS-232/occupancy sensor room automation",
-      "Secure Ethernet (SSH/SSL/HTTPS)",
-      "Noiseless (fanless) operation"
-    ],
-    "video": {
-      "hdmi": "2.0",
-      "usbStandard": "USB 3.1",
-      "maxResolution": "UHD/4K@60Hz 4:4:4",
-      "bandwidthGbps": 18,
-      "hdcp": "2.2",
-      "chroma": "4:4:4"
-    },
-    "matrixInputs": 2,
-    "routedInputs": 2,
-    "routedInputCount": 2,
-    "matrixOutputs": 1,
-    "routedOutputs": 1,
-    "routedOutputCount": 1,
-    "ioEvidenceStatus": "derived",
-    "matrixSizeEvidence": "Title evidence: 2x1 switcher",
-    "quoteSafety": "comparison-only-verify",
-    "specs": {
-      "video": {
-        "maxResolution": "UHD 4K60 4:4:4",
-        "bandwidthGbps": 18,
-        "hdcp": "2.2"
-      },
-      "power": {
-        "externalSupplyW": 120
-      },
-      "matrixInputs": 2,
-      "matrixOutputs": 1
-    },
-    "aliases": [
-      "taurusucx2x1hc30",
-      "taurusucx2x1",
-      "taurusucx"
-    ],
-    "knownLimitations": "End-of-life product per Lightware notice; confirm availability and current support before specifying.",
-    "closestWyrestormArchitecture": "USB-C/HDMI conferencing presentation switcher",
-    "closestWyrestormSkuOrFamily": "SW-120-TX3",
-    "notes": "Verified via official Lightware UCX-2x1-HC30 datasheet/product page. | Official Lightware Taurus UCX family page. | Taurus UCX products are collaboration-first universal switchers with USB-C, USB host routing, and room workflow control. | Verified via official Lightware Taurus UCX-2x1-HC30 page/datasheet: 2-in-1 USB-C+HDMI switcher, 18Gbps/HDCP2.2, 60W USB-C charging, noiseless. | Lightware EOL notice identifies UCX-2x1-HC30 (part 91560005) as end-of-life. Its stated hardware is USB-C/HDMI 2.0/USB 3.1, up to 4K UHD 60Hz RGB 4:4:4 / 18 Gbps, with USB-C video/audio/control/power. Confirm lifecycle/availability before specifying. https://assets.prod.pim.lightware.com/assets/File-Downloads/Technical-Documents/EOL%20notice%20documents/EOL%20Notice%20-%20UCX-HC30.pdf",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
   },
@@ -25388,7 +25075,7 @@
     ],
     "knownLimitations": "Lightware distinguishes 4K60 4:2:0 input acceptance from a maximum 4K30 encoded stream over 1GbE. The local HDMI port is a monitoring loop.",
     "closestWyrestormArchitecture": "NetworkHD 500 (premium AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-500-TX-V2",
     "notes": "Lightware distinguishes 4K60 4:2:0 input acceptance from a maximum 4K30 encoded stream over 1GbE. The local HDMI port is a monitoring loop.",
     "sourceFile": "data-sources/competitors/lightware.csv",
     "comparisonOnly": true
@@ -25667,78 +25354,6 @@
     "closestWyrestormSkuOrFamily": "APO-VX20-UC-V2",
     "notes": "Added during competitor SKU-coverage expansion (UC soundbar category - new competitor brand added since Logitech is a leading UC video bar maker not previously covered). Verified via Logitech official Hub/product spec pages. Note: Rally Bar Mini has no HDMI input (built-in camera/mic/speaker only, single HDMI output). | 2026-08-15 batch review: evidence-complete row promoted to approved.",
     "sourceFile": "data-sources/competitors/logitech.csv",
-    "comparisonOnly": true
-  },
-  {
-    "sku": "CV420-18X-NDI",
-    "model": "CV420-18X-NDI",
-    "name": "CV420-18X-NDI",
-    "brand": "Marshall",
-    "manufacturer": "Marshall",
-    "family": "",
-    "category": "Camera",
-    "subcategory": "PTZ Camera",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "sku-seed",
-    "summary": "Marshall CV420-18X is a discontinued 18x optical-zoom 4K60 camera with simultaneous 12G-SDI and HDMI 2.0 output; the official base model has no native NDI output.",
-    "sourceUrl": "https://marshall-usa.com/discontinued/cameras/CV420-18X.php",
-    "evidenceSource": "https://marshall-usa.com/discontinued/cameras/CV420-18X.php",
-    "lastReviewed": "2026-11-16",
-    "reviewer": "Codex official-source review",
-    "confidence": "medium",
-    "role": "camera",
-    "transport": "",
-    "technology": "CAMERA",
-    "topology": "point-to-point",
-    "directionality": "",
-    "inputs": [],
-    "outputs": [
-      {
-        "type": "12G-SDI",
-        "count": 1
-      },
-      {
-        "type": "HDMI",
-        "count": 1
-      }
-    ],
-    "control": [
-      "RS-485",
-      "IR"
-    ],
-    "audio": [
-      "Embedded Audio (mic/line in)"
-    ],
-    "features": [
-      "18x optical zoom plus 3x digital zoom",
-      "Simultaneous 12G/6G/3G-SDI and HDMI 2.0 outputs",
-      "4K60 in 4096x2160 or 3840x2160 modes",
-      "Stereo audio embedding through I/O cable",
-      "Discontinued product"
-    ],
-    "video": {
-      "hdmi": "2.0",
-      "maxResolution": "4K60 (4096x2160)"
-    },
-    "matrixOutputs": 1,
-    "routedOutputs": 1,
-    "routedOutputCount": 1,
-    "specs": {
-      "camera": {
-        "opticalZoom": "18x",
-        "focalRange": "6.8-120mm"
-      },
-      "video": {
-        "maxResolution": "4K60 (4096x2160)"
-      }
-    },
-    "aliases": [],
-    "knownLimitations": "No distinct CV420-18X-NDI model was found in Marshall’s official catalog. The official discontinued CV420-18X has SDI/HDMI output but no native NDI. Verify whether the requested SKU is CV420-30X-NDI or another model before quoting.",
-    "closestWyrestormArchitecture": "Broadcast PTZ camera with NDI",
-    "closestWyrestormSkuOrFamily": "CAM-210-NDI-PTZ",
-    "notes": "Marshall official discontinued CV420-18X page checked 2026-11-16. Verified 18x optical zoom, 4K60, simultaneous 12G/6G/3G-SDI and HDMI 2.0, stereo audio embedding, and discontinued status; no CV420-18X-NDI variant found.",
-    "sourceFile": "data-sources/competitors/marshall.csv",
     "comparisonOnly": true
   },
   {
@@ -26505,52 +26120,6 @@
     "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
     "closestWyrestormSkuOrFamily": "Software licence add-on; WyreStorm has no equivalent software SKU",
     "notes": "Verified via Mersive official documentation: software subscription feature for Solstice Gen3 Pods, not standalone hardware. | 2026-08-15 batch review: evidence-complete row promoted to approved.",
-    "sourceFile": "data-sources/competitors/mersive.csv",
-    "comparisonOnly": true
-  },
-  {
-    "sku": "Solstice Gen3",
-    "model": "Solstice Gen3",
-    "name": "Solstice Gen3",
-    "brand": "Mersive",
-    "manufacturer": "Mersive",
-    "family": "",
-    "category": "Software Platform",
-    "subcategory": "Wireless Presentation Platform",
-    "status": "review",
-    "approvalStatus": "review",
-    "sourceTier": "sku-seed",
-    "summary": "Solstice Gen3 is the software/platform generation used by Solstice Pod Gen3 for wireless collaboration and optional active-learning video routing; it is end of sale but remains supported for existing deployments.",
-    "sourceUrl": "https://www.mersive.com/product/solstice-active-learning/",
-    "evidenceSource": "https://www.mersive.com/product/solstice-active-learning/",
-    "lastReviewed": "2026-11-16",
-    "reviewer": "Codex official-source review",
-    "confidence": "medium",
-    "role": "platform / software generation",
-    "transport": "",
-    "technology": "PRESENTATION",
-    "topology": "wireless presentation",
-    "directionality": "",
-    "inputs": [],
-    "outputs": [],
-    "control": [
-      "Web UI",
-      "TCP/IP"
-    ],
-    "audio": [],
-    "features": [
-      "Third-generation Solstice software/hardware platform",
-      "Runs on Solstice Pod Gen3 appliances",
-      "Multi-user wireless screen sharing and collaboration",
-      "Enterprise management via Solstice Dashboard"
-    ],
-    "video": {},
-    "specs": {},
-    "aliases": [],
-    "knownLimitations": "Solstice Gen3 has reached end of sale. Mersive states it remains supported, existing deployments are unaffected, and subscriptions remain eligible for renewal; confirm availability and Gen3-to-Gen4 migration before new specification.",
-    "closestWyrestormArchitecture": "No direct WyreStorm hardware equivalent",
-    "closestWyrestormSkuOrFamily": "Wireless presentation software platform; closest WyreStorm hardware is the Apollo/HALO wireless casting line, but it is not a software platform",
-    "notes": "Mersive official product page and documentation for Gen3 Pod checked 2026-11-16. Confirmed Gen3 end-of-sale/support status, subscription renewal eligibility, active-learning routing as a separately subscribed feature, and supported platform capabilities.",
     "sourceFile": "data-sources/competitors/mersive.csv",
     "comparisonOnly": true
   },
@@ -28799,7 +28368,7 @@
     "aliases": [],
     "knownLimitations": "Point-to-point set; not a routed switcher.",
     "closestWyrestormArchitecture": "70m-class HDBaseT extender kit",
-    "closestWyrestormSkuOrFamily": "EX-100-KVM",
+    "closestWyrestormSkuOrFamily": "EX-35-8K",
     "notes": "SY documents the paired HDBaseT extender with output scaling, audio extraction and PoC.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true
@@ -28873,7 +28442,7 @@
     "aliases": [],
     "knownLimitations": "Wand C and Wand H are optional companion transmitters and not standalone receivers.",
     "closestWyrestormArchitecture": "Wireless presentation",
-    "closestWyrestormSkuOrFamily": "SW-220-TX-W",
+    "closestWyrestormSkuOrFamily": "SW-640L-TX-W",
     "notes": "Wireless presentation base supports optional HDMI or USB-C Wand transmitters.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true
@@ -29117,7 +28686,7 @@
     "aliases": [],
     "knownLimitations": "Uses proprietary HX transport rather than standards-based HDBaseT.",
     "closestWyrestormArchitecture": "4x4 long-reach matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Four routed HX zones; HDMI connectors mirror the corresponding zone feeds.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true
@@ -29197,7 +28766,7 @@
     "aliases": [],
     "knownLimitations": "Uses proprietary HX transport rather than standards-based HDBaseT.",
     "closestWyrestormArchitecture": "8x8 long-reach matrix kit",
-    "closestWyrestormSkuOrFamily": "MX-1616-SCL",
+    "closestWyrestormSkuOrFamily": "MX-0808-KIT-V2",
     "notes": "Eight routed HX zones; HDMI connectors mirror the corresponding zone feeds.",
     "sourceFile": "data-sources/competitors/sy-electronics.csv",
     "comparisonOnly": true
@@ -29506,8 +29075,8 @@
     },
     "aliases": [],
     "knownLimitations": "",
-    "closestWyrestormArchitecture": "NetworkHD 100/500 (1GbE AVoIP decoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (1GbE AVoIP decoder)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "Visionary official E5200/D5200 specification sheet checked 2026-11-16. Confirmed D5200 decoder HDMI output up to 4K60 4:4:4, optional USB-C output up to 1080p60, JPEG2000 visually-lossless AVoIP, sub-frame latency, AES-256/HDCP and 1GbE transport. Reviewed source does not state a 256-display video-wall maximum; that claim remains unverified and should not be used as a hard limit.",
     "sourceFile": "data-sources/competitors/visionary.csv",
     "comparisonOnly": true
@@ -29778,7 +29347,7 @@
     "aliases": [],
     "knownLimitations": "Single 1GbE AVoIP transport and compressed JPEG2000; this 1E model is single-LAN and does not include the Dante feature of the 1EA variant.",
     "closestWyrestormArchitecture": "NetworkHD 100 (compressed 1GbE AVoIP)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-510-TX",
     "notes": "ZeeVee official ZUHD60-1E product page checked 2026-11-16. Corrected the single-LAN and HDMI loop-out configuration and removed unsupported claims of USB-C input, DisplayPort, dual LAN, and integrated Dante/AES67; confirmed 4Kp60 4:4:4 and HDCP 2.3.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true
@@ -29869,8 +29438,8 @@
     },
     "aliases": [],
     "knownLimitations": "Compressed 1GbE AVoIP, not an uncompressed zero-latency 10Gb SDVoE endpoint. This 2D model is not the Dante-enabled 2DA variant.",
-    "closestWyrestormArchitecture": "NetworkHD 100 (compressed 1GbE AVoIP decoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (compressed 1GbE AVoIP decoder)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "ZeeVee official ZUHD60-2D product page and 2025 user manual checked 2026-11-16. Corrected the two-LAN physical port count, one-PoE-port detail, and clarified that AES67 support does not mean the non-DA 2D model includes Dante.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true
@@ -30465,7 +30034,7 @@
     "aliases": [],
     "knownLimitations": "",
     "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP encoder)",
-    "closestWyrestormSkuOrFamily": "NHD-500-TX",
+    "closestWyrestormSkuOrFamily": "NHD-500-TX-V2",
     "notes": "ZeeVee confirms the ZyPerUHD-E encoder input up to 4K60 4:2:0, 1GbE media, USB 2.0 host and HDMI loop-through.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true
@@ -30552,8 +30121,8 @@
     },
     "aliases": [],
     "knownLimitations": "Confirm the exact variant for input and output ports, utility LAN and audio options. The family name alone does not identify those capabilities.",
-    "closestWyrestormArchitecture": "NetworkHD 100 (standard 1GbE AVoIP decoder, dual-LAN)",
-    "closestWyrestormSkuOrFamily": "NHD-500-RX",
+    "closestWyrestormArchitecture": "NetworkHD 500 v2 (standard 1GbE AVoIP decoder, dual-LAN)",
+    "closestWyrestormSkuOrFamily": "NHD-500-RX-V2",
     "notes": "ZeeVee confirms 4K60 4:4:4 compressed JPEG 2000 over 1GbE. Verify the exact decoder variant for LAN-port count and audio options.",
     "sourceFile": "data-sources/competitors/zeevee.csv",
     "comparisonOnly": true

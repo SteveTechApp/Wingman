@@ -298,5 +298,5 @@ $$;
 
 -- Only the service role may commit project rows; revoke the implicit PUBLIC
 -- execute grant for the new function.
-revoke execute on function public.wingman_project_put(jsonb, bigint, jsonb) from public;
+revoke execute on function public.wingman_project_put(jsonb, bigint, jsonb) from public, anon, authenticated;
 grant execute on function public.wingman_project_put(jsonb, bigint, jsonb) to service_role;

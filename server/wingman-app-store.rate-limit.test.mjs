@@ -39,3 +39,21 @@ it("uses the verified client address when the socket peer is a configured proxy"
   expect(await loginStatus("192.0.2.10", "198.51.100.3")).toBe(400);
   expect(await loginStatus("192.0.2.10", "198.51.100.2")).toBe(429);
 });
+
+it("ignores an unconfigured X-Real-IP header for the signed-out telemetry limit", async () => {
+  configure("");
+  vi.stubEnv("WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS", "1");
+  const { handleWingmanTelemetryPost } = await import("./wingman-app-store.mjs");
+  async function postWithHeader(reportedClient) {
+    const respond = vi.fn();
+    await handleWingmanTelemetryPost(
+      { socket: { remoteAddress: "192.0.2.70" }, headers: { "x-real-ip": reportedClient } },
+      { setHeader: vi.fn() },
+      new URL("http://localhost/api/wingman/telemetry"),
+      { sendJson: respond, parseJsonBody: async () => ({ kind: "error", message: "Boom" }) },
+    );
+    return respond.mock.calls[0][1];
+  }
+  expect(await postWithHeader("198.51.100.10")).toBe(202);
+  expect(await postWithHeader("198.51.100.11")).toBe(429);
+});

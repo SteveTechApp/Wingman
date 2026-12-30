@@ -398,7 +398,14 @@ function replaceSpeedClassLabel(value, facts) {
 
 export function projectGovernedFacts(recordValue, profile) {
   if (!recordValue || typeof recordValue !== "object" || Array.isArray(recordValue)) return recordValue;
-  if (!shouldProjectProfile(profile)) return recordValue;
+  if (!shouldProjectProfile(profile)) {
+    const ports = Array.isArray(profile?.ports) ? profile.ports : [];
+    if (ports.length === 0) return recordValue;
+    const next = JSON.parse(JSON.stringify(recordValue));
+    next.technicalProfile = record(next.technicalProfile);
+    next.technicalProfile.io = { ...record(next.technicalProfile.io), ports: JSON.parse(JSON.stringify(ports)) };
+    return next;
+  }
   const facts = governedFactsFromProfile(profile);
   const next = JSON.parse(JSON.stringify(recordValue));
   const specs = record(profile.specs);

@@ -96,7 +96,9 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
 - The build stage's gates are guarded from outside them, because these are the
   kind of gates that go quiet without failing: `check:init-order-wiring`
   (`verify:contract`) holds a list, `BUILD_GATES`, of the gates `verify:build` is
-  trusted for — `check:init-order` and `check:published-surface` — and fails for
+  trusted for — `check:init-order`, `check:published-surface`,
+  `check:lifecycle-reconciliation`, `check:lifecycle-manual-decisions` and
+  `check:product-lifecycle` — and fails for
   any of them that leaves `package.json`, stops being reachable from
   `verify:build`, or drops out of the CI `build:` job. The job half is read by
   name or through a script whose chain reaches the gate, so a job running

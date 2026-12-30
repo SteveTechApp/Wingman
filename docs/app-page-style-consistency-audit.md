@@ -75,13 +75,16 @@ Generated: deterministic static analysis report
 - NavigationHubPages.paging.test.tsx
 - OpportunitiesPage.test.tsx
 - OpportunitiesPage.tsx
+- ProductCallCardsPage.route.test.tsx
 - ProductPitchPage.governedCoverage.test.tsx
+- ProductPitchPage.route.test.tsx
 - ProjectDetailPage.discoveryConversation.test.tsx
 - ProjectDetailPage.evidenceTrace.test.tsx
 - ProjectDetailPage.requirementSync.test.tsx
 - ProjectDetailPage.test.tsx
 - ProjectDetailPage.tsx
 - ProjectsPage.test.tsx
+- ProposalVisualsPage.route.test.tsx
 - QuoteSafetyDashboardPage.test.tsx
 - RecommendationsPage.governedEvidence.test.tsx
 - RecommendationsPage.resolution.test.tsx

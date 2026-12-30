@@ -6,6 +6,11 @@ import { describe, expect, it } from "vitest";
 import { PRODUCT_STORIES } from "../wingman2/data/productStories";
 import { matchesPositiveTerm } from "../../tools/lib/product-fact-terms.mjs";
 import {
+  RETIRED_LIFECYCLE_STATUSES,
+  loadLifecycleRows,
+  resolveSkuStatus,
+} from "../../tools/lib/sku-lifecycle.mjs";
+import {
   extractNetworkPortClaims,
   extractNetworkSpeedClaims,
   extractNonPoePortCounts,
@@ -38,6 +43,7 @@ import { resolutionFamily } from "../../tools/review-governed-profile-drift.mjs"
 type JsonRecord = Record<string, any>;
 
 const repoRoot = process.cwd();
+const lifecycleRowsBySku = loadLifecycleRows(repoRoot);
 
 function readJson(relativePath: string): JsonRecord {
   return JSON.parse(fs.readFileSync(path.join(repoRoot, relativePath), "utf8")) as JsonRecord;
@@ -728,12 +734,14 @@ function storyAuthoritativeText(story: JsonRecord): string {
 function storyFactViolations(): Violation[] {
   const violations: Violation[] = [];
 
-  // Every explicit negative PoE profile must have a story that never claims
-  // positive PoE in a customer-facing field.
+  // Every explicit negative PoE profile that is still sellable must have a
+  // story that never claims positive PoE in a customer-facing field. Retired
+  // SKUs must not carry a governed story, so they are skipped here.
   for (const profile of governedProfiles) {
     const sku = upper(profile.sku);
     if (!sku) continue;
     if (profilePoeState(profile).state !== "negative") continue;
+    if (RETIRED_LIFECYCLE_STATUSES.has(resolveSkuStatus(sku, lifecycleRowsBySku))) continue;
     const story = storyBySku.get(sku);
     if (!story) {
       violations.push({ sku, surface: "product story", expected: "story exists for an explicit no-PoE profile", actual: "missing" });

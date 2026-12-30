@@ -7,12 +7,12 @@
       "reason": "Confirm routed source/display requirement, display distances, receiver count, audio handling and control method before quoting.",
       "category": "matrix"
     },
-    "NHD-CTL-PRO": {
+    "NHD-CTL-PRO-V2": {
       "quoteSafety": "verify-network-before-quote",
       "reason": "Confirm NetworkHD series, endpoint count, managed switch design, VLAN/IGMP requirements and control workflow before quoting.",
       "category": "networkhd"
     },
-    "APO-VX20-UC": {
+    "APO-VX20-UC-V2": {
       "quoteSafety": "verify-usb-before-quote",
       "reason": "Confirm BYOD/BYOM workflow, USB host ownership, camera/microphone/speaker behaviour, room size and casting requirement before quoting.",
       "category": "uc"

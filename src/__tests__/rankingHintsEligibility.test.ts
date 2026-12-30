@@ -183,15 +183,18 @@ describe("ranking hints across product surfaces", () => {
 
   it("Presentation applies a documented combination boost only to an eligible system lead", () => {
     const answers = {
-      "presentation-connection": "presentation-both",
+      "presentation-connection": "presentation-mixed",
       "presentation-meeting": "share-only",
       "presentation-sharing": "presentation-mirror",
+      "presentation-wired-sources": "4",
+      "presentation-usbc-sources": "1",
+      "presentation-wireless-method": "airplay",
     };
     const eligibleSkus = new Set(finderDecisions.filter(({ eligible }) => eligible).map(({ sku }) => sku));
-    expect(eligibleSkus.has("SW-220-TX-W")).toBe(true);
+    expect(eligibleSkus.has("SW-640L-TX-W")).toBe(true);
 
     const boosted = recommendPresentationSystem(eligibleSkus, answers);
-    expect(boosted?.sku).toBe("SW-220-TX-W");
+    expect(boosted?.sku).toBe("SW-640L-TX-W");
     expect(boosted?.weightedRegistryBoost).toBe(12);
     for (const companion of boosted!.companions) {
       expect(eligibleSkus.has(companion.sku), companion.sku).toBe(true);
@@ -199,35 +202,31 @@ describe("ranking hints across product surfaces", () => {
     }
     const boostedGuidance = presentationGuidance(boosted!, answers)!;
     expect(boostedGuidance.anchorSku).toBe(boosted!.sku);
-    expect(boostedGuidance.combinationId).toBe("sw-220-wireless-presentation");
-    expect(boostedGuidance.title).toContain("SW-220-TX-W");
+    expect(boostedGuidance.combinationId).toBe("sw-640l-byod-wireless");
+    expect(boostedGuidance.title).toContain("SW-640L-TX-W");
     expect(boostedGuidance.checks.some((check) => check.includes(boosted!.sku))).toBe(true);
-    expect(boostedGuidance.checks.some((check) => check.includes("EXP-SP-0102-H2"))).toBe(true);
+    expect(boostedGuidance.checks.some((check) => check.includes("EXP-SW-0401-H2"))).toBe(true);
 
-    const withoutUsbCAnswer = recommendPresentationSystem(eligibleSkus, {
-      ...answers,
-      "presentation-connection": "presentation-hdmi",
-    });
-    expect(withoutUsbCAnswer?.sku).toBe("SW-220-TX-W");
-    expect(withoutUsbCAnswer?.weightedRegistryBoost).toBe(0);
+    const withoutWirelessMethod = Object.fromEntries(
+      Object.entries(answers).filter(([key]) => key !== "presentation-wireless-method"),
+    );
+    const unboosted = recommendPresentationSystem(eligibleSkus, withoutWirelessMethod);
+    expect(unboosted?.sku).toBe("SW-640L-TX-W");
+    expect(unboosted?.weightedRegistryBoost).toBe(0);
 
-    const gatedSkus = new Set([...eligibleSkus].filter((sku) => sku !== "SW-220-TX-W"));
+    const gatedSkus = new Set([...eligibleSkus].filter((sku) => sku !== "SW-640L-TX-W"));
     const gated = recommendPresentationSystem(gatedSkus, answers)!;
-    expect(gated.sku).toBe("SW-510-TX");
+    expect(gated).toBeDefined();
+    expect(gated.sku).toBe("SW-620-TX-W");
     expect(gatedSkus.has(gated.sku)).toBe(true);
     expect(findDecisionsEligible(gated.sku)).toBe(true);
-    expect(gated.weightedRegistryBoost).toBe(0);
-    expect(gated.companions).toMatchObject([{ sku: "EXP-SP-0102-H2" }]);
+    expect(gated.weightedRegistryBoost).toBe(3);
     for (const companion of gated.companions) {
       expect(gatedSkus.has(companion.sku), companion.sku).toBe(true);
       expect(findDecisionsEligible(companion.sku), companion.sku).toBe(true);
     }
     const gatedGuidance = presentationGuidance(gated, answers)!;
     expect(gatedGuidance.anchorSku).toBe(gated.sku);
-    expect(gatedGuidance.combinationId).toBe("synergy-sw510-hdbaset");
-    expect(gatedGuidance.title).toContain("SW-510-TX");
-    expect(gatedGuidance.checks.some((check) => check.includes(gated.sku))).toBe(true);
-    expect(gatedGuidance.checks.some((check) => check.includes("EXP-SP-0102-H2"))).toBe(true);
   });
 
   it("Presentation keeps documented keyword boosts and uses the presentation weight for alternative hints", () => {

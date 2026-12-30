@@ -45,15 +45,43 @@ export const CSRF_ENFORCE = !DISABLED_VALUES.has(
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-/** Paths exempt from CSRF (token bootstrap + unauthenticated auth entry points). */
-const EXEMPT_PATHS = new Set([
-  "/api/csrf",
+/** Token bootstrap path, exempt from the CSRF token check. */
+const EXEMPT_PATHS = new Set(["/api/csrf"]);
+
+/** Login and signup are token-exempt but still validate Origin/Referer when a browser sends one. */
+const AUTH_ORIGIN_PATHS = new Set([
   "/api/wingman/auth/login",
   "/api/wingman/auth/signup",
 ]);
 
-export function mintCsrfToken() {
-  return crypto.randomBytes(32).toString("hex");
+function csrfSignature(nonce, sessionToken) {
+  return crypto
+    .createHmac("sha256", sessionToken)
+    .update(`wingman-csrf:${nonce}`)
+    .digest("hex")
+    .slice(0, 32);
+}
+
+/**
+ * Mint a CSRF token. With a session token the result is bound to that session:
+ * the first 32 hex characters are a nonce and the last 32 are an HMAC of the
+ * nonce under the session token. Without a session token (signed-out requests)
+ * it stays a plain random double-submit token.
+ */
+export function mintCsrfToken(sessionToken = "") {
+  const session = String(sessionToken ?? "").trim();
+  if (!session) return crypto.randomBytes(32).toString("hex");
+  const nonce = crypto.randomBytes(16).toString("hex");
+  return `${nonce}${csrfSignature(nonce, session)}`;
+}
+
+export function csrfTokenMatchesSession(token, sessionToken) {
+  const value = String(token ?? "").toLowerCase();
+  const session = String(sessionToken ?? "").trim();
+  if (!session || !/^[a-f0-9]{64}$/.test(value)) return false;
+  const nonce = value.slice(0, 32);
+  const signature = value.slice(32);
+  return tokensMatch(signature, csrfSignature(nonce, session));
 }
 
 function readCookie(req, name) {
@@ -70,16 +98,42 @@ function readCookie(req, name) {
   return "";
 }
 
-export function buildCsrfCookie(token) {
+export function sessionTokenFromRequest(req) {
+  const authorization = headerValue(req, "authorization");
+  if (authorization.toLowerCase().startsWith("bearer ")) {
+    const token = authorization.slice(7).trim();
+    if (token) return token;
+  }
+  const sessionHeader = headerValue(req, "x-wingman-session");
+  if (sessionHeader) return sessionHeader;
+  const cookie = readCookie(req, "wingman_session");
+  if (!cookie) return "";
+  try {
+    return decodeURIComponent(cookie);
+  } catch {
+    return cookie;
+  }
+}
+
+function buildCsrfCookieHeader(value, { maxAge, expired = false }) {
   const parts = [
-    `${COOKIE_NAME}=${token}`,
+    `${COOKIE_NAME}=${value}`,
     "Path=/",
-    `Max-Age=${TOKEN_TTL_SECONDS}`,
+    `Max-Age=${maxAge}`,
+    ...(expired ? ["Expires=Thu, 01 Jan 1970 00:00:00 GMT"] : []),
     `SameSite=${COOKIE_SAMESITE}`,
   ];
   if (COOKIE_SECURE) parts.push("Secure");
   // Intentionally NOT HttpOnly: the SPA must read it to echo in the header.
   return parts.join("; ");
+}
+
+export function buildCsrfCookie(token) {
+  return buildCsrfCookieHeader(token, { maxAge: TOKEN_TTL_SECONDS });
+}
+
+export function buildExpiredCsrfCookie() {
+  return buildCsrfCookieHeader("", { maxAge: 0, expired: true });
 }
 
 function tokensMatch(a, b) {
@@ -93,9 +147,102 @@ function tokensMatch(a, b) {
   }
 }
 
+function headerValue(req, name) {
+  const value = req?.headers?.[name];
+  if (Array.isArray(value)) return String(value[0] ?? "").trim();
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeOrigin(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw || raw.toLowerCase() === "null") return "";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return parsed.origin.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+function allowedAuthOrigins(req, url) {
+  const allowed = new Set();
+  const add = (value) => {
+    const origin = normalizeOrigin(value);
+    if (origin) allowed.add(origin);
+  };
+  add(process.env.WINGMAN_CORS_ALLOW_ORIGIN);
+  if (url?.origin) add(url.origin);
+
+  const forwardedHost = headerValue(req, "x-forwarded-host").split(",")[0].trim();
+  const host = forwardedHost || headerValue(req, "host");
+  if (host) {
+    const forwardedProto = headerValue(req, "x-forwarded-proto").split(",")[0].trim().toLowerCase();
+    const proto = forwardedProto === "https" || forwardedProto === "http"
+      ? forwardedProto
+      : req?.socket?.encrypted || url?.protocol === "https:"
+        ? "https"
+        : "http";
+    add(`${proto}://${host}`);
+  }
+  return allowed;
+}
+
+/**
+ * Fetch Metadata check for every state-changing API request. Browsers send
+ * Sec-Fetch-Site even when privacy settings strip Origin and Referer, so a
+ * cross-site request is rejected before the CSRF or auth origin checks. A
+ * missing header stays allowed for non-browser clients and older browsers.
+ */
+export function enforceFetchMetadata(req, res, sendJson) {
+  const raw = req?.headers?.["sec-fetch-site"];
+  const values = (Array.isArray(raw) ? raw : [raw]).flatMap((value) =>
+    typeof value === "string" ? value.split(",") : [],
+  );
+  const crossSite = values.some((value) => value.trim().toLowerCase() === "cross-site");
+  if (!crossSite) return true;
+
+  sendJson(res, 403, {
+    ok: false,
+    error: "Cross-site requests are not allowed.",
+  });
+  return false;
+}
+
+/**
+ * Origin check for token-exempt login/signup. Browsers send Origin (and
+ * Referer) on these POSTs, so a different site cannot sign the rep in as the
+ * attacker. Requests with neither header are allowed for first sign-in and
+ * non-browser clients.
+ */
+export function enforceAuthOrigin(req, res, url, sendJson) {
+  const originHeader = headerValue(req, "origin");
+  const refererHeader = headerValue(req, "referer");
+  if (!originHeader && !refererHeader) return true;
+
+  let candidate = "";
+  if (originHeader) {
+    candidate = normalizeOrigin(originHeader);
+  } else {
+    try {
+      candidate = normalizeOrigin(new URL(refererHeader).origin);
+    } catch {
+      candidate = "";
+    }
+  }
+
+  if (candidate && allowedAuthOrigins(req, url).has(candidate)) return true;
+
+  sendJson(res, 403, {
+    ok: false,
+    error: "Request origin is not allowed.",
+  });
+  return false;
+}
+
 /** GET /api/csrf — issue a token cookie and return it in the body. */
 export function issueCsrf(req, res, sendJson) {
-  const token = mintCsrfToken();
+  const token = mintCsrfToken(sessionTokenFromRequest(req));
   res.setHeader("Set-Cookie", buildCsrfCookie(token));
   sendJson(res, 200, { ok: true, token, header: "X-CSRF-Token" });
 }
@@ -105,17 +252,26 @@ export function issueCsrf(req, res, sendJson) {
  * if it returns false it has already sent a 403 response.
  */
 export function enforceCsrf(req, res, url, sendJson) {
-  if (!CSRF_ENFORCE) return true;
-
   const method = String(req?.method || "GET").toUpperCase();
   if (!MUTATING_METHODS.has(method)) return true;
+  if (!enforceFetchMetadata(req, res, sendJson)) return false;
+  if (url && AUTH_ORIGIN_PATHS.has(url.pathname)) {
+    return enforceAuthOrigin(req, res, url, sendJson);
+  }
+  if (!CSRF_ENFORCE) return true;
   if (url && EXEMPT_PATHS.has(url.pathname)) return true;
 
   const cookieToken = readCookie(req, COOKIE_NAME);
   const headerToken = req?.headers?.[HEADER_NAME];
-  const headerValue = Array.isArray(headerToken) ? headerToken[0] : headerToken;
+  const submittedToken = Array.isArray(headerToken) ? headerToken[0] : headerToken;
+  const sessionToken = sessionTokenFromRequest(req);
 
-  if (tokensMatch(cookieToken, headerValue)) return true;
+  if (
+    tokensMatch(cookieToken, submittedToken) &&
+    (!sessionToken || csrfTokenMatchesSession(cookieToken, sessionToken))
+  ) {
+    return true;
+  }
 
   sendJson(res, 403, {
     ok: false,

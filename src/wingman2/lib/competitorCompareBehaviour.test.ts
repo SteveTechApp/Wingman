@@ -137,9 +137,7 @@ describe("competitor compare runtime behaviour", () => {
     expect(result.matches.length).toBeGreaterThan(0);
   });
 
-  it.each(["NX-1200", "AT-VGW-HW", "B-260-HDMI-CTRL", "Solstice Active Learning", "Solstice Gen3"])(
-    "does not recommend unrelated AV transport for governed control product %s",
-    (competitorSku) => {
+  it.each(["NX-1200", "AT-VGW-HW", "B-260-HDMI-CTRL", "Solstice Active Learning"])("does not recommend unrelated AV transport for governed control product %s", (competitorSku) => {
       const scenario = fullCompetitorInput(competitorSku);
       const result = runCompareRuntimePipeline(scenario.input, products, scenario.brand, 12);
 

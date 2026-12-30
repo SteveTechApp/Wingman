@@ -65,10 +65,18 @@ function makeReq(body, { ip = "127.0.0.1", headers = {} } = {}) {
   };
 }
 
+function extractCookie(res, name) {
+  const raw = res.headers["set-cookie"];
+  const headers = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  for (const header of headers) {
+    if (!header.startsWith(`${name}=`)) continue;
+    return decodeURIComponent(header.split(";")[0].slice(name.length + 1));
+  }
+  return "";
+}
+
 function extractSessionToken(res) {
-  const setCookie = res.headers["set-cookie"] || "";
-  const match = /wingman_session=([^;]+)/.exec(setCookie);
-  return match ? decodeURIComponent(match[1]) : "";
+  return extractCookie(res, "wingman_session");
 }
 
 const SESSION_URL = new URL("http://localhost/api/wingman/workspace");
@@ -254,7 +262,148 @@ describe("wingman-app-store: auth", () => {
     expect(auth.ok).toBe(true);
   });
 
-  it("accepts sanitized signed-out runtime telemetry without writing the workspace store", async () => {
+  it("revokes the presented session and rotates the CSRF cookie on login and signup", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const signup = await signUp(store);
+    const signupToken = extractSessionToken(signup);
+    const signupCsrf = extractCookie(signup, "wingman_csrf");
+    expect(signupToken).toBeTruthy();
+    expect(signupCsrf).toMatch(/^[a-f0-9]{64}$/);
+
+    const login = makeRes();
+    await store.handleWingmanAuthLoginPost(
+      makeReq(
+        { email: "ada@example.com", password: "correct horse battery staple" },
+        {
+          ip: "10.0.0.4",
+          headers: { cookie: `wingman_session=${signupToken}; wingman_csrf=${signupCsrf}` },
+        },
+      ),
+      login,
+      { sendJson, parseJsonBody },
+    );
+    expect(login.statusCode).toBe(200);
+    const loginToken = extractSessionToken(login);
+    const loginCsrf = extractCookie(login, "wingman_csrf");
+    expect(loginToken).toBeTruthy();
+    expect(loginToken).not.toBe(signupToken);
+    expect(loginCsrf).toMatch(/^[a-f0-9]{64}$/);
+    expect(loginCsrf).not.toBe(signupCsrf);
+
+    const revokedSignup = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${signupToken}` } }),
+      SESSION_URL,
+    );
+    expect(revokedSignup.ok).toBe(false);
+    const activeLogin = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${loginToken}` } }),
+      SESSION_URL,
+    );
+    expect(activeLogin.ok).toBe(true);
+
+    const otherSignup = makeRes();
+    await store.handleWingmanAuthSignupPost(
+      makeReq(
+        {
+          name: "Ben",
+          company: "Beta AV",
+          email: "ben@example.com",
+          password: "correct horse battery staple",
+        },
+        {
+          ip: "10.0.0.5",
+          headers: { cookie: `wingman_session=${loginToken}; wingman_csrf=${loginCsrf}` },
+        },
+      ),
+      otherSignup,
+      { sendJson, parseJsonBody },
+    );
+    expect(otherSignup.statusCode).toBe(200);
+    const otherToken = extractSessionToken(otherSignup);
+    const otherCsrf = extractCookie(otherSignup, "wingman_csrf");
+    expect(otherToken).toBeTruthy();
+    expect(otherToken).not.toBe(loginToken);
+    expect(otherCsrf).toMatch(/^[a-f0-9]{64}$/);
+    expect(otherCsrf).not.toBe(loginCsrf);
+
+    const revokedLogin = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${loginToken}` } }),
+      SESSION_URL,
+    );
+    expect(revokedLogin.ok).toBe(false);
+    const activeOther = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${otherToken}` } }),
+      SESSION_URL,
+    );
+    expect(activeOther.ok).toBe(true);
+  });
+
+  it("clears the session and CSRF cookies on logout and revokes the session", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const signup = await signUp(store);
+    const token = extractSessionToken(signup);
+    const csrf = extractCookie(signup, "wingman_csrf");
+
+    const res = makeRes();
+    await store.handleWingmanAuthLogoutPost(
+      makeReq(undefined, {
+        headers: { cookie: `wingman_session=${token}; wingman_csrf=${csrf}` },
+      }),
+      res,
+      new URL("http://localhost/api/wingman/auth/logout"),
+      { sendJson },
+    );
+
+    expect(res.statusCode).toBe(200);
+    const raw = res.headers["set-cookie"];
+    const cookies = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    expect(cookies.some((header) => header.startsWith("wingman_session=") && header.includes("Max-Age=0"))).toBe(true);
+    expect(cookies.some((header) => header.startsWith("wingman_csrf=") && header.includes("Max-Age=0"))).toBe(true);
+
+    const auth = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${token}` } }),
+      SESSION_URL,
+    );
+    expect(auth.ok).toBe(false);
+  });
+
+  it("rotates session and CSRF cookies on development sign-in and revokes the presented session", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const first = makeRes();
+    await store.handleWingmanAuthDevSessionPost(
+      makeReq(undefined, { ip: "127.0.0.1" }),
+      first,
+      { sendJson },
+    );
+    expect(first.statusCode).toBe(200);
+    const firstToken = extractSessionToken(first);
+    const firstCsrf = extractCookie(first, "wingman_csrf");
+    expect(firstToken).toBeTruthy();
+    expect(firstCsrf).toMatch(/^[a-f0-9]{64}$/);
+
+    const second = makeRes();
+    await store.handleWingmanAuthDevSessionPost(
+      makeReq(undefined, {
+        ip: "127.0.0.1",
+        headers: { cookie: `wingman_session=${firstToken}; wingman_csrf=${firstCsrf}` },
+      }),
+      second,
+      { sendJson },
+    );
+    expect(second.statusCode).toBe(200);
+    expect(extractSessionToken(second)).toBeTruthy();
+    expect(extractSessionToken(second)).not.toBe(firstToken);
+    expect(extractCookie(second, "wingman_csrf")).toMatch(/^[a-f0-9]{64}$/);
+    expect(extractCookie(second, "wingman_csrf")).not.toBe(firstCsrf);
+
+    const revoked = await store.getWingmanRequestAuth(
+      makeReq(undefined, { headers: { authorization: `Bearer ${firstToken}` } }),
+      SESSION_URL,
+    );
+    expect(revoked.ok).toBe(false);
+  });
+
+  it("sanitizes signed-out runtime telemetry and normalizes the route without writing the workspace store", async () => {
     const store = await import("./wingman-app-store.mjs");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
@@ -262,10 +411,10 @@ describe("wingman-app-store: auth", () => {
       await store.handleWingmanTelemetryPost(
         makeReq({
           kind: "error",
-          message: "x".repeat(500),
-          stack: "s".repeat(2500),
-          source: "https://example.test/app.js",
-          route: "/wingman/login",
+          message: `Failed for ada@example.com at https://example.test/customer?token=message-secret with password=hunter2 ${"x".repeat(500)}`,
+          stack: `Error: ada@example.com\n    at run (https://example.test/app.js?token=stack-secret:1:2) password=stack-pass ${"s".repeat(2500)}`,
+          source: "https://example.test/app.js?token=source-secret#frag",
+          route: "/wingman/projects/customer-room?project=project-secret#frag",
           line: 12,
           column: 4,
           projectId: "project-secret",
@@ -282,20 +431,164 @@ describe("wingman-app-store: auth", () => {
       const [event] = store.getAnonymousTelemetryBufferForTests();
       expect(event).toMatchObject({
         kind: "error",
-        route: "/wingman/login",
-        source: "https://example.test/app.js",
+        route: "/wingman/projects/:id",
+        source: "/app.js",
         line: 12,
         column: 4,
         anonymous: true,
       });
       expect(event.message.length).toBeLessThanOrEqual(300);
       expect(event.message.endsWith("...")).toBe(true);
+      expect(event.message).toContain("[email]");
+      expect(event.message).not.toContain("ada@example.com");
+      expect(event.message).not.toContain("message-secret");
+      expect(event.message).not.toContain("hunter2");
       expect(event.stack.length).toBeLessThanOrEqual(2000);
+      expect(event.stack).toContain("/app.js");
+      expect(event.stack).not.toContain("stack-secret");
+      expect(event.stack).not.toContain("stack-pass");
+      expect(event.stack).not.toContain("ada@example.com");
       expect(event).not.toHaveProperty("projectId");
       expect(event).not.toHaveProperty("metadata");
       expect(event).not.toHaveProperty("customer");
       expect(JSON.stringify(event)).not.toContain("Private customer detail");
       expect(JSON.stringify(event)).not.toContain("project-secret");
+      expect(JSON.stringify(event)).not.toContain("customer-room");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("strips URL details and secrets and removes direction-control characters", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq({
+          kind: "error",
+          message: 'GET /api/wingman/projects/customer-room?customer=Private%20Customer#customer-fragment failed \u202Eevil Authorization: Basic dXNlcjpwYXNz {"password":"json-secret"} C:/Users/Alice/app.js',
+          stack: "at run (https://user:pass@internal.example.test/src/app.js?session=stack-session:1:2#frag) at //cdn.example.test/lib.js?token=cdn-secret",
+          route: "/wingman/projects/customer-room",
+        }, { ip: "192.0.2.48" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(res.statusCode).toBe(202);
+      const [event] = store.getAnonymousTelemetryBufferForTests();
+      expect(event.message).toContain("/api/wingman/projects/:id failed");
+      expect(event.stack).toContain("/src/app.js");
+      expect(event.stack).toContain("/lib.js");
+      for (const forbidden of [
+        "Private%20Customer", "customer=", "customer-fragment", "\u202E", "dXNlcjpwYXNz",
+        "json-secret", "Alice", "user:pass", "internal.example.test", "stack-session", "cdn.example.test", "cdn-secret", "customer-room",
+      ]) {
+        expect(JSON.stringify(event)).not.toContain(forbidden);
+      }
+      expect(event.message).not.toContain("{\"password\"");
+    } finally {
+      store.resetAnonymousTelemetryForTests();
+      warn.mockRestore();
+    }
+  });
+
+  it("bounds numeric fields and masks unlisted or non-wingman routes", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const post = async (body) => {
+      store.resetAnonymousTelemetryForTests();
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq(body, { ip: "192.0.2.45" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(res.statusCode).toBe(202);
+      return store.getAnonymousTelemetryBufferForTests()[0];
+    };
+    try {
+      const first = await post({ kind: "error", message: { secret: "x" }, line: 999999999, column: "12", route: "/wingman/secret-customer" });
+      expect(first.message).toBe("Runtime event");
+      expect(first.line).toBeUndefined();
+      expect(first.column).toBeUndefined();
+      expect(first.route).toBe("/wingman/other");
+
+      const second = await post({ kind: "error", message: "ok", line: 7.9, column: 3, route: "https://evil.test/secret" });
+      expect(second.line).toBe(7);
+      expect(second.column).toBe(3);
+      expect(second.route).toBeUndefined();
+
+      const third = await post({ kind: "info", message: "ok", route: "/wingman/templates/new" });
+      expect(third.route).toBe("/wingman/templates/new");
+
+      const root = await post({ kind: "info", message: "ok", route: "/wingman?token=secret" });
+      expect(root.route).toBe("/wingman");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("rejects oversized signed-out telemetry bodies with 413 and forwards the 16 KiB cap", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const parseWithCap = vi.fn(async (_req, maxBytes) => {
+        expect(maxBytes).toBe(16 * 1024);
+        const error = new Error("Request body too large.");
+        error.statusCode = 413;
+        throw error;
+      });
+      const res = makeRes();
+      await store.handleWingmanTelemetryPost(
+        makeReq({}, { ip: "192.0.2.46" }),
+        res,
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody: parseWithCap },
+      );
+      expect(parseWithCap).toHaveBeenCalledTimes(1);
+      expect(res.statusCode).toBe(413);
+      expect(res.body.ok).toBe(false);
+      expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(0);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("logs only sanitized, bounded fields for signed-out telemetry", async () => {
+    const store = await import("./wingman-app-store.mjs");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const longPath = `${"a/".repeat(120)}app.js`;
+      await store.handleWingmanTelemetryPost(
+        makeReq({
+          kind: "error",
+          message: `Boom ada@example.com\npassword=log-secret ${"m".repeat(500)}`,
+          stack: "Error: Private customer detail",
+          source: `https://example.test/${longPath}?token=source-secret`,
+          route: "/wingman/templates/customer-boardroom?customer=Private%20Customer",
+        }, { ip: "192.0.2.47" }),
+        makeRes(),
+        new URL("http://localhost/api/wingman/telemetry"),
+        { sendJson, parseJsonBody },
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      const rawLine = String(warn.mock.calls[0][0]);
+      expect(rawLine).not.toContain("\n");
+      const line = JSON.parse(rawLine);
+      expect(line).toMatchObject({ level: "warn", event: "client.runtime.error", anonymous: true });
+      expect(line.route).toBe("/wingman/templates/:id");
+      expect(line.message.length).toBeLessThanOrEqual(200);
+      expect(line.message).toContain("[email]");
+      expect(line.message).not.toContain("ada@example.com");
+      expect(line.message).not.toContain("log-secret");
+      expect(line.source.length).toBeLessThanOrEqual(160);
+      expect(line.source).not.toContain("source-secret");
+      expect(rawLine).not.toContain("Private customer detail");
+      expect(rawLine).not.toContain("customer-boardroom");
+      expect(line).not.toHaveProperty("stack");
+      expect(line).not.toHaveProperty("id");
     } finally {
       warn.mockRestore();
     }
@@ -339,15 +632,23 @@ describe("wingman-app-store: auth", () => {
         expect(res.statusCode).toBe(202);
       }
       const limited = makeRes();
+      const parseBlocked = vi.fn(async () => ({}));
       await store.handleWingmanTelemetryPost(
         makeReq({ kind: "error", message: "Third" }, { ip: "192.0.2.42" }),
         limited,
         new URL("http://localhost/api/wingman/telemetry"),
-        { sendJson, parseJsonBody },
+        { sendJson, parseJsonBody: parseBlocked },
       );
       expect(limited.statusCode).toBe(429);
       expect(Number(limited.headers["retry-after"])).toBeGreaterThanOrEqual(1);
+      expect(parseBlocked).not.toHaveBeenCalled();
       expect(store.getAnonymousTelemetryBufferForTests()).toHaveLength(2);
+      const rateLimitLog = warn.mock.calls
+        .map(([line]) => JSON.parse(String(line)))
+        .find((entry) => entry.event === "client.runtime.rate_limited");
+      expect(rateLimitLog).toMatchObject({ level: "warn" });
+      expect(rateLimitLog.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+      expect(JSON.stringify(rateLimitLog)).not.toContain("192.0.2.42");
     } finally {
       warn.mockRestore();
       if (previousMax === undefined) delete process.env.WINGMAN_ANONYMOUS_TELEMETRY_RATE_LIMIT_MAX_REQUESTS;
@@ -549,6 +850,7 @@ describe("wingman-app-store: project write safety", () => {
     );
     expect(accepted.statusCode).toBe(200);
     expect(accepted.body.session.workspaceRole).toBe("sales");
+    expect(extractCookie(accepted, "wingman_csrf")).toMatch(/^[a-f0-9]{64}$/);
     const salesToken = extractSessionToken(accepted);
 
     const createdAt = "2026-12-15T12:00:00.000Z";

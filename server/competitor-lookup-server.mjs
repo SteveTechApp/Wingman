@@ -356,7 +356,11 @@ async function requireWingmanPermission(req, res, url, {
   return auth;
 }
 
-async function parseJsonBody(req) {
+async function parseJsonBody(req, maxBytes = MAX_JSON_BODY_BYTES) {
+  const requestedMax = Number(maxBytes);
+  const bodyLimit = Number.isFinite(requestedMax) && requestedMax > 0
+    ? Math.min(MAX_JSON_BODY_BYTES, requestedMax)
+    : MAX_JSON_BODY_BYTES;
   return new Promise((resolve, reject) => {
     const chunks = [];
     let bodyBytes = 0;
@@ -383,7 +387,7 @@ async function parseJsonBody(req) {
     const onBody = (chunk) => {
       chunks.push(chunk);
       bodyBytes += chunk.length;
-      if (bodyBytes <= MAX_JSON_BODY_BYTES || overflowed) return;
+      if (bodyBytes <= bodyLimit || overflowed) return;
       // Oversized: drop the buffered bytes and DRAIN the remainder of the
       // request before reporting, so the 413 status is delivered only once
       // the body has been fully consumed. Rejecting mid-upload makes clients
@@ -391,7 +395,7 @@ async function parseJsonBody(req) {
       // degrades the 413 to a 502 (vite dev/preview log: write ECANCELED).
       overflowed = true;
       chunks.length = 0;
-      error413 = new Error(`Request body too large. Max ${MAX_JSON_BODY_BYTES} bytes.`);
+      error413 = new Error(`Request body too large. Max ${bodyLimit} bytes.`);
       error413.statusCode = 413;
       req.removeListener("data", onBody);
       req.resume();

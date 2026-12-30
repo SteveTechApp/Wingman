@@ -58,6 +58,26 @@ function isHumanConfirmed(profile) {
   return profile.status === "verified" && Boolean(text(profile.verifiedBy));
 }
 
+function isValidSourceUrl(value) {
+  try {
+    const parsed = new URL(text(value));
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function buildManufacturerEvidence({ now, evidenceUrl, reviewer, note }) {
+  return {
+    sourceUrl: evidenceUrl,
+    sourceType: "manufacturer",
+    checkedAt: now,
+    reviewedOn: now.slice(0, 10),
+    reviewer,
+    note,
+  };
+}
+
 /** Mirror of src/wingman2/lib/governedConfirmationBacklog.ts readability rules. */
 export function readableSpecFields(profile) {
   const readable = new Set();
@@ -113,12 +133,7 @@ function validateConfirmation({ sku, verifiedBy, confirmedFields, evidenceUrl })
   if (unknownFields.length > 0) {
     return { ok: false, error: `Unknown spec-critical field: ${unknownFields.join(", ")}` };
   }
-  try {
-    const parsed = new URL(text(evidenceUrl));
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      return { ok: false, error: "Add a valid manufacturer or datasheet source URL." };
-    }
-  } catch {
+  if (!isValidSourceUrl(evidenceUrl)) {
     return { ok: false, error: "Add a valid manufacturer or datasheet source URL." };
   }
   return { ok: true };
@@ -176,18 +191,16 @@ export async function saveProfileConfirmation(input, filePath = WYRESTORM_TECHNI
     confirmedFields,
     evidence: [
       ...(Array.isArray(profile.evidence) ? profile.evidence : []),
-      {
-        sourceUrl: evidenceUrl,
-        sourceType: "manufacturer",
-        checkedAt: now,
+      buildManufacturerEvidence({
+        now,
+        evidenceUrl,
+        reviewer: verifiedBy,
         // The strict gate (check-wyrestorm-technical-data.mjs --strict)
         // requires every evidence record to name its reviewer and review date,
         // so a confirmation entry must carry them too - verifiedBy is the
         // human of record for this confirmation.
-        reviewedOn: now.slice(0, 10),
-        reviewer: verifiedBy,
         note: note || "Spec-critical fields confirmed by a human reviewer from the dashboard confirmation desk.",
-      },
+      }),
     ],
   };
 
@@ -201,6 +214,57 @@ export async function saveProfileConfirmation(input, filePath = WYRESTORM_TECHNI
     count: payload.profiles.length,
     file: filePath,
   };
+}
+
+/**
+ * Renew evidence for an already human-verified profile.
+ *
+ * A re-check, not a re-confirmation: appends a new dated evidence entry and
+ * leaves status, verifiedBy, confirmedFields, values and older entries alone.
+ * Use this only after the reviewer has checked the live official page.
+ */
+export async function renewProfileEvidence(input, filePath = WYRESTORM_TECHNICAL_PROFILES_FILE) {
+  const sku = text(input?.sku);
+  const reviewer = text(input?.reviewer);
+  const evidenceUrl = text(input?.evidenceUrl);
+  const note = text(input?.note);
+
+  if (!sku) return { ok: false, error: "A SKU is required." };
+  if (!reviewer) return { ok: false, error: "Record the reviewer name before renewing evidence." };
+  if (!note) return { ok: false, error: "Add a short note of what the live page showed." };
+
+  const payload = await readJsonFile(filePath, null);
+  if (!payload || !Array.isArray(payload.profiles)) {
+    return { ok: false, error: "Governed profiles file is missing or malformed." };
+  }
+
+  const profileIndex = payload.profiles.findIndex((profile) => text(profile.sku).toLowerCase() === sku.toLowerCase());
+  if (profileIndex < 0) {
+    return { ok: false, error: `No governed profile exists for SKU ${sku}.` };
+  }
+
+  const profile = payload.profiles[profileIndex];
+  if (!isHumanConfirmed(profile)) {
+    return { ok: false, error: `${sku} is not human-verified. Confirm the profile before renewing its evidence.` };
+  }
+  if (!isValidSourceUrl(evidenceUrl)) {
+    return { ok: false, error: "Add a valid manufacturer or datasheet source URL." };
+  }
+
+  const now = nowIso();
+  const nextProfile = {
+    ...profile,
+    evidence: [
+      ...(Array.isArray(profile.evidence) ? profile.evidence : []),
+      buildManufacturerEvidence({ now, evidenceUrl, reviewer, note }),
+    ],
+  };
+
+  payload.profiles[profileIndex] = nextProfile;
+  payload.updatedAt = now;
+  await writeJsonFile(filePath, payload);
+
+  return { ok: true, profile: nextProfile };
 }
 
 export async function handleProfileConfirmationPost(req, res, url, helpers) {

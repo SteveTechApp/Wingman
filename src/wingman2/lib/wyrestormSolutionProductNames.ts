@@ -71,7 +71,6 @@ const PRODUCT_NAMES: Readonly<Record<string, string>> = {
   "SW-120-TX3": "Synergy 2-input HDBaseT 3.0 transmitter",
   "SW-120-TX3-UK": "Synergy 2-input HDBaseT 3.0 in-wall transmitter",
   "SW-130-TX-UK": "Synergy 3-input in-wall HDBaseT transmitter (UK)",
-  "SW-220-TX-W": "Wireless presentation switcher with HDMI and USB-C",
   "SW-510-TX": "Synergy 4-input HDBaseT switcher",
   "SW-515-RX": "Synergy 3-input HDBaseT switching receiver",
   "SW-620-TX-W": "Wireless presentation switcher with USB-C MST",

@@ -184,45 +184,52 @@
         "ports": [
           {
             "count": 2,
-            "connector": "MIC 2 x MIC (Combo XLR/TRS, mic or line level, 48V phantom power per channel)",
+            "connector": "5-pin Phoenix",
             "direction": "input",
             "category": "audio",
-            "detail": "2 x MIC IN (Combo XLR/TRS, mic or line level, 48V phantom power per channel)"
+            "detail": "MIC 1 and MIC 2 (LINE IN 1 / MIC 1 and MIC 2 on 1x 5-pin Phoenix); 48V phantom power per channel"
           },
           {
             "count": 1,
-            "connector": "Phoenix / Euroblock",
+            "connector": "5-pin Phoenix",
             "direction": "input",
             "category": "audio",
-            "detail": "1 x Line In (balanced)"
+            "detail": "LINE IN 2 (balanced)"
           },
           {
             "count": 1,
-            "connector": "Phoenix / Euroblock",
-            "direction": "output",
-            "category": "audio",
-            "detail": "1 x Line Out (balanced, max +4 dBu)"
+            "connector": "2-pin Phoenix",
+            "direction": "input",
+            "category": "control",
+            "detail": "Hardware trigger input; auto-mutes speaker output on paging"
           },
           {
             "count": 1,
-            "connector": "Speaker / Amplifier 1 x Speaker / Amplifier (Hi-Z 70V/100V or Low-Z 4/8Ω)",
+            "connector": "5-pin Phoenix",
             "direction": "output",
             "category": "audio",
-            "detail": "1 x Speaker / Amplifier Out (Hi-Z 70V/100V or Low-Z 4/8Ω)"
+            "detail": "LINE OUT (balanced)"
           },
           {
-            "count": 3,
-            "connector": "Analog audio",
+            "count": 1,
+            "connector": "4-pin 5.0mm Phoenix",
             "direction": "output",
             "category": "audio",
-            "detail": "3x 5-pin phoenix male connector"
+            "detail": "Amplifier output: Hi-Z 70V/100V (1x 240W mono bridged) or Low-Z 4/8ohm (2x 120W stereo)"
           },
           {
-            "count": 2,
-            "connector": "Analog audio",
-            "direction": "output",
-            "category": "audio",
-            "detail": "2x 4-pin phoenix male connector"
+            "count": 1,
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "10/100Base-T Ethernet (LAN, Telnet, HTTPS web GUI)"
+          },
+          {
+            "count": 1,
+            "connector": "3-pin Phoenix",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "RS-232"
           }
         ],
         "audio": [
@@ -1066,11 +1073,18 @@
       "io": {
         "ports": [
           {
-            "count": 1,
-            "connector": "Line In",
+            "count": 2,
+            "connector": "5-pin Phoenix",
             "direction": "input",
             "category": "audio",
-            "detail": "Local analog line input"
+            "detail": "MIC 1 and MIC 2 (48V phantom power per channel, or 1x Line In)"
+          },
+          {
+            "count": 1,
+            "connector": "5-pin Phoenix",
+            "direction": "input",
+            "category": "audio",
+            "detail": "Line In (balanced)"
           },
           {
             "count": 2,
@@ -1081,17 +1095,17 @@
           },
           {
             "count": 1,
-            "connector": "Line Out",
+            "connector": "5-pin Phoenix",
             "direction": "output",
             "category": "audio",
-            "detail": "Line-level loop-out for daisy-chaining"
+            "detail": "Line Out (balanced)"
           },
           {
-            "count": 2,
-            "connector": "Speaker terminals",
+            "count": 1,
+            "connector": "4-pin 5.0mm Phoenix",
             "direction": "output",
             "category": "audio",
-            "detail": "Low impedance speaker outputs (spec table)"
+            "detail": "Amplifier output: Hi-Z 70V/100V 1x240W mono bridged, or Low-Z 4/8ohm 2x120W stereo"
           },
           {
             "count": 2,
@@ -1106,6 +1120,20 @@
             "direction": "bidirectional",
             "category": "network",
             "detail": "2x 8-pin RJ45, 10/100Base-T"
+          },
+          {
+            "count": 1,
+            "connector": "3-pin Phoenix",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "RS-232"
+          },
+          {
+            "count": 1,
+            "connector": "2-pin Phoenix",
+            "direction": "input",
+            "category": "control",
+            "detail": "Hardware trigger input; auto-mutes speaker output on paging"
           }
         ],
         "audio": [
@@ -35950,17 +35978,17 @@
         "ports": [
           {
             "count": 1,
-            "connector": "USB 3.0 Type B female",
+            "connector": "USB 3.0 Type C female",
             "direction": "output",
             "category": "usb",
-            "detail": "UVC 1.5, MJPEG/YUY2"
+            "detail": "UVC output; MJPEG | H.264 | YUY2"
           },
           {
             "count": 1,
             "connector": "RJ45",
             "direction": "output",
             "category": "network",
-            "detail": "10M/100M adaptive Ethernet, H.265/MJPEG up to 2Mbps"
+            "detail": "10M/100M adaptive Ethernet; MJPEG | H.264 up to 2Mbps"
           },
           {
             "count": 1,
@@ -38187,79 +38215,72 @@
           {
             "count": 1,
             "connector": "USB-B",
-            "direction": "unspecified",
+            "direction": "input",
             "category": "usb",
             "detail": "1x USB-B Female | connect to PC host"
           },
           {
             "count": 1,
             "connector": "RJ45 / Ethernet",
-            "direction": "unspecified",
+            "direction": "bidirectional",
             "category": "network",
             "detail": "1x RJ45 | connect and power the ceiling microphone"
           },
           {
             "count": 1,
             "connector": "Phoenix / Euroblock",
-            "direction": "output",
+            "direction": "input",
             "category": "audio",
-            "detail": "1x 5-pin Phoenix Female | connect to PC or other device | unbalanced | Left and Right channels output"
+            "detail": "1x 5-pin Phoenix Female | AEC Ref | connect to PC or other device | unbalanced | Left and Right channels"
           },
           {
             "count": 1,
             "connector": "Phoenix / Euroblock",
             "direction": "input",
             "category": "audio",
-            "detail": "1x 3-pin Phoenix Female | connect to Wireless Mic, i.e. Shure, Balanced Input"
+            "detail": "1x 3-pin Phoenix Female | WL MIC In | connect to Wireless Mic, i.e. Shure | Balanced Input"
           },
           {
             "count": 1,
             "connector": "Phoenix / Euroblock",
             "direction": "output",
             "category": "audio",
-            "detail": "1x 5-pin Phoenix Female | connect to AMP | unbalanced | left and right channels output"
+            "detail": "1x 5-pin Phoenix Female | AEC Out | connect to PC or other device | unbalanced | Left and Right channels output"
           },
           {
             "count": 1,
-            "connector": "Analog audio",
+            "connector": "Phoenix / Euroblock",
+            "direction": "output",
+            "category": "audio",
+            "detail": "1x 5-pin Phoenix Female | Line Out | connect to AMP | unbalanced | Left and Right channels output"
+          },
+          {
+            "count": 1,
+            "connector": "RJ-45 Female",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "1x LAN: RJ-45 Female | Web UI | Matrix Control and Ethernet"
+          },
+          {
+            "count": 1,
+            "connector": "Phoenix / Euroblock",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "1x RS-232: 3-pin Phoenix Female | Matrix Control | Routable RS-232 Device Control | Telnet commands supported"
+          },
+          {
+            "count": 1,
+            "connector": "Phoenix / Euroblock",
             "direction": "input",
-            "category": "audio",
-            "detail": "1x 2-pin Phoenix Female | Connect to external alarm system | Contact closure or voltage input with 3.3V or 5V"
+            "category": "control",
+            "detail": "1x 2-pin Phoenix Female | Trigger IN | Connect to external alarm system | Contact closure or voltage input with 3.3V or 5V"
           },
           {
             "count": 1,
-            "connector": "Analog audio",
-            "direction": "input",
-            "category": "audio",
-            "detail": "1x 2-pin Phoenix Female | Connect to external alarm system | Contact closure or voltage input with 5V"
-          },
-          {
-            "count": 1,
-            "connector": "COM-MIC-HUB 1x COM-MIC-HUB",
-            "direction": "unspecified",
-            "category": "audio",
-            "detail": "1x COM-MIC-HUB"
-          },
-          {
-            "count": 3,
-            "connector": "Analog audio",
-            "direction": "unspecified",
-            "category": "audio",
-            "detail": "3x 3.5mm 5-pin Phoenix Male Connector"
-          },
-          {
-            "count": 2,
-            "connector": "Analog audio",
-            "direction": "unspecified",
-            "category": "audio",
-            "detail": "2x 3.5mm 3-pin Phoenix Male Connector"
-          },
-          {
-            "count": 3,
-            "connector": "Analog audio",
-            "direction": "unspecified",
-            "category": "audio",
-            "detail": "3x 3.5mm 2-pin Phoenix Male Connector"
+            "connector": "Phoenix / Euroblock",
+            "direction": "output",
+            "category": "control",
+            "detail": "1x 2-pin Phoenix Female | Trigger OUT | Connect to external alarm system | Contact closure or voltage input with 5V"
           }
         ],
         "usb": [
@@ -49410,7 +49431,8 @@
       "HDBaseT extender",
       "Extender kit",
       "Signal extension endpoint",
-      "HDBaseT"
+      "HDBaseT",
+      "2-way PoC"
     ],
     "featureTags": [
       "Accessory",
@@ -49428,7 +49450,8 @@
       "extender",
       "Point-to-point extension",
       "Long-distance video, USB, control and network transport",
-      "HDBaseT"
+      "HDBaseT",
+      "2-way PoC"
     ],
     "capabilities": [
       "Accessory",
@@ -49578,17 +49601,52 @@
         "ports": [
           {
             "count": 1,
-            "connector": "HDMI",
-            "direction": "unspecified",
+            "connector": "HDMI Type A",
+            "direction": "input",
             "category": "video",
-            "detail": "4K HDR 4:4:4 60Hz HDMI 1x2 Splitter with 1080p Scaling Feature"
+            "detail": "HDMI source input (transmitter)"
           },
           {
             "count": 1,
-            "connector": "HDMI",
-            "direction": "unspecified",
+            "connector": "RJ45",
+            "direction": "output",
             "category": "video",
-            "detail": "4K HDR 4:4:4 60Hz HDMI 1x4 Splitter with 1080p Scaling Feature"
+            "detail": "UTP output to receiver (transmitter), 8-pin RJ-45"
+          },
+          {
+            "count": 1,
+            "connector": "RJ45",
+            "direction": "input",
+            "category": "video",
+            "detail": "UTP input from transmitter (receiver), 8-pin RJ-45"
+          },
+          {
+            "count": 1,
+            "connector": "HDMI Type A",
+            "direction": "output",
+            "category": "video",
+            "detail": "HDMI display output (receiver)"
+          },
+          {
+            "count": 1,
+            "connector": "3.5mm TS",
+            "direction": "output",
+            "category": "control",
+            "detail": "IR TX (3.5mm TS mono)"
+          },
+          {
+            "count": 1,
+            "connector": "3.5mm TRS",
+            "direction": "input",
+            "category": "control",
+            "detail": "IR RX (3.5mm TRS stereo)"
+          },
+          {
+            "count": 1,
+            "connector": "12V DC",
+            "direction": "input",
+            "category": "power",
+            "detail": "12V DC 1A supply; 2-way PoC lets either TX or RX be powered from one supply"
           }
         ]
       },
@@ -55868,45 +55926,52 @@
         "ports": [
           {
             "count": 2,
-            "connector": "HDMI",
+            "connector": "HDMI Type A",
             "direction": "input",
             "category": "video",
             "detail": "Transmitter: 2x HDMI in"
           },
           {
             "count": 2,
-            "connector": "HDMI",
+            "connector": "HDMI Type A",
             "direction": "output",
             "category": "video",
             "detail": "Receiver: 2x HDMI out"
           },
           {
             "count": 1,
-            "connector": "RJ45 / HDBaseT",
-            "direction": "input",
-            "category": "video",
-            "detail": "Receiver: 1x UTP in (RJ45)"
-          },
-          {
-            "count": 1,
-            "connector": "RJ45 / HDBaseT",
+            "connector": "UTP / RJ-45",
             "direction": "output",
-            "category": "video",
+            "category": "network",
             "detail": "Transmitter: 1x UTP out (RJ45)"
           },
           {
             "count": 1,
-            "connector": "USB",
+            "connector": "UTP / RJ-45",
+            "direction": "input",
+            "category": "network",
+            "detail": "Receiver: 1x UTP in (RJ45)"
+          },
+          {
+            "count": 1,
+            "connector": "USB Type B",
             "direction": "input",
             "category": "usb",
-            "detail": "Transmitter: 1x USB host (Type-B)"
+            "detail": "Transmitter: 1x USB 2.0 host"
           },
           {
             "count": 4,
-            "connector": "USB",
+            "connector": "USB 2.0 Type A",
             "direction": "output",
             "category": "usb",
-            "detail": "Receiver: 4x USB 2.0 Type-A out"
+            "detail": "Receiver: 4x USB 2.0 device ports"
+          },
+          {
+            "count": 1,
+            "connector": "12V DC",
+            "direction": "input",
+            "category": "power",
+            "detail": "12V DC power input; one-way PoC"
           }
         ],
         "video": [
@@ -55945,6 +56010,7 @@
       "video": {
         "present": true,
         "maxResolutions": [
+          "1920x1080p @60Hz",
           "1080p"
         ],
         "standards": [
@@ -60412,7 +60478,8 @@
         ],
         "powerOverNetwork": [
           "2-way PoC, IEEE 802.3af 48V 15.4W maximum"
-        ]
+        ],
+        "poc": true
       },
       "mechanical": {
         "installation": [],
@@ -129540,6 +129607,13 @@
             "detail": "19-pin type A"
           },
           {
+            "count": 1,
+            "connector": "HDMI",
+            "direction": "output",
+            "category": "video",
+            "detail": "Mirrored HDMI output (follows HDBaseT output 1)"
+          },
+          {
             "count": 4,
             "connector": "RJ45",
             "direction": "output",
@@ -129559,6 +129633,20 @@
             "direction": "output",
             "category": "audio",
             "detail": "Analog stereo de-embed"
+          },
+          {
+            "count": 1,
+            "connector": "3.5mm TRS",
+            "direction": "input",
+            "category": "control",
+            "detail": "IR extension for matrix control"
+          },
+          {
+            "count": 4,
+            "connector": "3.5mm TRS",
+            "direction": "input",
+            "category": "control",
+            "detail": "IR RX"
           },
           {
             "count": 1,
@@ -154271,7 +154359,6 @@
       "EDID management",
       "HDCP support",
       "Multiview",
-      "PoE / PoH / PoC",
       "Rack installation",
       "Encoder / transmitter",
       "Encoder"
@@ -154289,7 +154376,6 @@
       "EDID management",
       "HDCP support",
       "Multiview",
-      "PoE / PoH / PoC",
       "Rack installation",
       "encoder"
     ],
@@ -154308,7 +154394,6 @@
       "EDID management",
       "HDCP support",
       "Multiview",
-      "PoE / PoH / PoC",
       "Rack installation",
       "AV over IP distribution",
       "Distributed AV routing, video wall, multiview or AVoIP transport",
@@ -154369,7 +154454,6 @@
       "EDID management",
       "HDCP support",
       "Multiview",
-      "PoE / PoH / PoC",
       "Rack installation",
       "NetworkHD 100",
       "1G Ethernet"
@@ -154394,7 +154478,6 @@
       "EDID management",
       "HDCP support",
       "Multiview",
-      "PoE / PoH / PoC",
       "Rack installation",
       "AV over IP distribution",
       "Distributed AV routing, video wall, multiview or AVoIP transport",
@@ -154546,7 +154629,7 @@
             "connector": "RJ-45",
             "direction": "output",
             "category": "network",
-            "detail": "Official page contains both 10/100/1000Base-T and 10/100Base-T wording"
+            "detail": "1x 8-pin RJ-45, 10/100/1000Base-T"
           },
           {
             "count": 1,
@@ -154626,9 +154709,7 @@
         "linkSpeeds": [
           "1000Base-T"
         ],
-        "powerOverNetwork": [
-          "PoE"
-        ]
+        "powerOverNetwork": []
       },
       "control": {
         "present": true,
@@ -154648,15 +154729,12 @@
         "Multiview"
       ],
       "power": {
-        "poe": true,
-        "powerDelivery": true,
+        "poe": false,
+        "powerDelivery": false,
         "evidence": [
           "POWER",
           "Power Supply",
           "12V DC 3A",
-          "1x 8-pin RJ-45 female | 10/100Base-T | PoE 802.1af",
-          "12V DC 3A | 802.3af PoE Compliant",
-          "IEEE 802.3af PoE compliant PD",
           "1x 12V DC Power Supply (EU/US/UK/AU)"
         ]
       },
@@ -154671,7 +154749,6 @@
         "Video": [
           "HDMI"
         ],
-        "USB": [],
         "Network": [
           "Ethernet / LAN",
           "NetworkHD AV over IP"
@@ -154680,9 +154757,6 @@
           "EDID management",
           "HDCP support",
           "Multiview"
-        ],
-        "Power": [
-          "PoE / PoH / PoC"
         ]
       },
       "features": [
@@ -154726,13 +154800,6 @@
           "label": "Multiview",
           "group": "Processing",
           "evidence": "Compatible with NHD-150-RX Multiview receiver",
-          "confidence": 0.94
-        },
-        {
-          "id": "poe",
-          "label": "PoE / PoH / PoC",
-          "group": "Power",
-          "evidence": "1x 8-pin RJ-45 female | 10/100Base-T | PoE 802.1af",
           "confidence": 0.94
         }
       ],
@@ -154905,10 +154972,7 @@
           "HDCP 2.2 compliant",
           "Supports AES-128 for audio/video decryption.",
           "Supports HTTPS/SSH/802.1X.",
-          "1x 8-pin RJ-45 female | 10/100Base-T | PoE 802.1af",
           "AES 128 | SSH | TLS | HTTPS",
-          "12V DC 3A | 802.3af PoE Compliant",
-          "IEEE 802.3af PoE compliant PD",
           "In the Box",
           "1x NHD-124-TX Encoder",
           "4x Wall Brackets",
@@ -173279,7 +173343,7 @@
             "detail": "RX USB HID"
           },
           {
-            "count": 2,
+            "count": 1,
             "connector": "USB 2.0 Type A",
             "direction": "bidirectional",
             "category": "usb",
@@ -173305,6 +173369,13 @@
             "direction": "bidirectional",
             "category": "control",
             "detail": "RS-232, 2-way, API programmable"
+          },
+          {
+            "count": 1,
+            "connector": "12V DC",
+            "direction": "input",
+            "category": "power",
+            "detail": "12V DC 1A local supply or 802.3af PoE"
           }
         ]
       },
@@ -175457,17 +175528,10 @@
           },
           {
             "count": 1,
-            "connector": "5-pin Phoenix",
+            "connector": "3.5mm TRS",
             "direction": "input",
             "category": "audio",
-            "detail": "Balanced analogue audio input"
-          },
-          {
-            "count": 1,
-            "connector": "HDMI Type A",
-            "direction": "output",
-            "category": "video",
-            "detail": "HDMI 2.0b local loop output; non-routed"
+            "detail": "Analogue audio input"
           },
           {
             "count": 1,
@@ -175486,16 +175550,16 @@
           {
             "count": 1,
             "connector": "RJ-45",
-            "direction": "output",
+            "direction": "bidirectional",
             "category": "network",
             "detail": "1GbE AV network connection"
           },
           {
             "count": 1,
             "connector": "SFP",
-            "direction": "output",
+            "direction": "bidirectional",
             "category": "network",
-            "detail": "1Gb optical AV network connection"
+            "detail": "1Gb optical AV network connection (OM3 multi-mode)"
           },
           {
             "count": 1,
@@ -181276,73 +181340,66 @@
         "ports": [
           {
             "count": 1,
-            "connector": "HDMI",
+            "connector": "HDMI Type A",
             "direction": "input",
             "category": "video",
-            "detail": "1x HDMI 19-pin HDMI type A"
+            "detail": "TX: 1x HDMI 2.0b input"
           },
           {
             "count": 1,
-            "connector": "Analog audio",
+            "connector": "3.5mm TRS",
             "direction": "input",
             "category": "audio",
-            "detail": "1x 3.5 mm TRS jack connector, Analog audio input"
+            "detail": "TX: 3.5mm analog audio input"
           },
           {
             "count": 1,
-            "connector": "RJ45 / Ethernet",
+            "connector": "RJ45",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "TX and RX: 1x 10GbE SDVoE AV network"
+          },
+          {
+            "count": 1,
+            "connector": "3.5mm TRS",
+            "direction": "output",
+            "category": "audio",
+            "detail": "TX: 3.5mm analog audio output (de-embed from HDMI input)"
+          },
+          {
+            "count": 1,
+            "connector": "HDMI Type A",
+            "direction": "output",
+            "category": "video",
+            "detail": "RX: 1x HDMI 2.0b output"
+          },
+          {
+            "count": 1,
+            "connector": "3.5mm TRS",
+            "direction": "output",
+            "category": "audio",
+            "detail": "RX: 3.5mm analog audio output, unbalanced stereo"
+          },
+          {
+            "count": 1,
+            "connector": "3-pin Phoenix",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "RS-232, 2-way, broadcast, routed, API programmable"
+          },
+          {
+            "count": 1,
+            "connector": "3.5mm TS",
+            "direction": "output",
+            "category": "control",
+            "detail": "IR TX"
+          },
+          {
+            "count": 1,
+            "connector": "3.5mm TRS",
             "direction": "input",
-            "category": "network",
-            "detail": "1x 10GbE 8-pin RJ45"
-          },
-          {
-            "count": 1,
-            "connector": "3.5 mm TRS",
-            "direction": "output",
-            "category": "audio",
-            "detail": "1x 3.5 mm TRS jack connector, Analog audio output (de-embed from HDMI input)"
-          },
-          {
-            "count": 1,
-            "connector": "3.5 mm TRS",
-            "direction": "output",
-            "category": "audio",
-            "detail": "1x 3.5 mm TRS jack connector, Analog audio output Unbalanced stereo audio"
-          },
-          {
-            "count": 1,
-            "connector": "Analog audio",
-            "direction": "output",
-            "category": "audio",
-            "detail": "1x 3-pin Phoenix Connector | 2 Way | Broadcast | Routed | API Programmable"
-          },
-          {
-            "count": 1,
-            "connector": "RJ45 / Ethernet",
-            "direction": "output",
-            "category": "network",
-            "detail": "1x 1GbE LAN 8-pin RJ45"
-          },
-          {
-            "count": 1,
-            "connector": "IR",
-            "direction": "output",
             "category": "control",
-            "detail": "1x IR TX 3.5mm TS Mono Jack | API Programmable"
-          },
-          {
-            "count": 1,
-            "connector": "IR",
-            "direction": "output",
-            "category": "control",
-            "detail": "1x IR RX 3.5mm TRS Stereo Jack | API Programmable"
-          },
-          {
-            "count": 1,
-            "connector": "IR",
-            "direction": "output",
-            "category": "control",
-            "detail": "1x IR Transmitter(For TX) or Receiver(For RX)"
+            "detail": "IR RX"
           }
         ],
         "video": [
@@ -187311,6 +187368,13 @@
           {
             "count": 1,
             "connector": "HDMI",
+            "direction": "input",
+            "category": "video",
+            "detail": "1x HDMI 2.0 switchable input"
+          },
+          {
+            "count": 1,
+            "connector": "HDMI",
             "direction": "output",
             "category": "video",
             "detail": "1x HDMI 2.0 output (decoder)"
@@ -187320,21 +187384,21 @@
             "connector": "RJ45",
             "direction": "bidirectional",
             "category": "network",
-            "detail": "1x 10GbE + 1x 1GbE management"
+            "detail": "1x 10GbE AV + 1x 1GbE auxiliary LAN"
           },
           {
             "count": 1,
-            "connector": "5-pin balanced",
+            "connector": "5-pin Phoenix",
             "direction": "bidirectional",
             "category": "audio",
-            "detail": "Audio analogue (spreadsheet)"
+            "detail": "Balanced analog audio, dual-purpose input or output"
           },
           {
             "count": 1,
             "connector": "3-pin Phoenix",
             "direction": "bidirectional",
             "category": "control",
-            "detail": "RS-232"
+            "detail": "RS-232, 2-way, broadcast, routed, API programmable"
           },
           {
             "count": 1,
@@ -187355,14 +187419,14 @@
             "connector": "USB 2.0 Type A",
             "direction": "input",
             "category": "usb",
-            "detail": "USB host ports"
+            "detail": "USB 2.0 device ports, 480Mbps"
           },
           {
             "count": 1,
             "connector": "USB 2.0 Type B",
             "direction": "output",
             "category": "usb",
-            "detail": "USB device port"
+            "detail": "USB 2.0 host port, 480Mbps"
           }
         ]
       },
@@ -189649,14 +189713,14 @@
           },
           {
             "count": 3,
-            "connector": "USB 1.1 Type A",
+            "connector": "USB 2.0 Type A",
             "direction": "input",
             "category": "usb",
-            "detail": "USB HID for keyboard/mouse extension"
+            "detail": "USB 2.0 device ports, 480Mbps"
           },
           {
             "count": 1,
-            "connector": "USB 1.1 Type B",
+            "connector": "USB 2.0 Type B",
             "direction": "output",
             "category": "usb",
             "detail": "USB host"
@@ -217837,6 +217901,13 @@
             "direction": "output",
             "category": "control",
             "detail": "1x IR Ext. Port"
+          },
+          {
+            "count": 1,
+            "connector": "12V DC",
+            "direction": "input",
+            "category": "power",
+            "detail": "12V DC 1A power input"
           }
         ],
         "video": [
@@ -253902,7 +253973,13 @@
       "power": {
         "poe": false,
         "powerDelivery": false,
-        "evidence": []
+        "evidence": [
+          "POWER",
+          "Power Supply",
+          "DC 12V 3A",
+          "Max Power Consumption",
+          "28.56 W"
+        ]
       },
       "mechanical": {
         "installation": [],
@@ -254342,7 +254419,11 @@
       ],
       "compatibleFamilies": [],
       "quoteWarnings": ""
-    }
+    },
+    "inputCount": 2,
+    "outputCount": 2,
+    "routedInputCount": 2,
+    "routedOutputCount": 2
   },
   {
     "id": "EX-40-KVM-H2",
@@ -268690,28 +268771,56 @@
             "connector": "HDMI",
             "direction": "input",
             "category": "video",
-            "evidence": "2x HDMI In: 19-pin Type A"
+            "detail": "2x HDMI In: 19-pin Type A"
           },
           {
             "count": 2,
             "connector": "USB-C",
             "direction": "input",
             "category": "usb",
-            "evidence": "2x USB-C"
+            "detail": "2x USB-C"
           },
           {
             "count": 2,
             "connector": "HDMI",
             "direction": "output",
             "category": "video",
-            "evidence": "2x HDMI Out: 19-pin Type A"
+            "detail": "2x HDMI Out: 19-pin Type A"
           },
           {
             "count": 1,
             "connector": "Analog audio",
             "direction": "output",
             "category": "audio",
-            "evidence": "1x Analog Audio Out (5-pin Phoenix Male Connector)"
+            "detail": "1x Analog Audio Out (5-pin Phoenix Male Connector)"
+          },
+          {
+            "count": 4,
+            "connector": "USB 3.2 device port",
+            "direction": "bidirectional",
+            "category": "usb",
+            "detail": "4x USB 3.2 device ports"
+          },
+          {
+            "count": 2,
+            "connector": "RJ-45 Ethernet",
+            "direction": "bidirectional",
+            "category": "network",
+            "detail": "Dual RJ-45 ports support Ethernet switching and VLANs"
+          },
+          {
+            "count": 1,
+            "connector": "RS-232",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "RS-232 control method"
+          },
+          {
+            "count": 1,
+            "connector": "GPIO",
+            "direction": "bidirectional",
+            "category": "control",
+            "detail": "GPIO port"
           }
         ],
         "video": [
@@ -269777,7 +269886,8 @@
           "5120x1440p@50",
           "4096x2160p @ 60Hz 8bit",
           "3840x2160p @ 60Hz 12bit",
-          "1920x1080p @60Hz 12bit"
+          "1920x1080p @60Hz 12bit",
+          "5120x2160p @60Hz 4:2:0 CVT"
         ],
         "standards": [
           "HDMI",
@@ -270534,7 +270644,11 @@
       "Analog audio",
       "USB",
       "HDMI"
-    ]
+    ],
+    "inputCount": 1,
+    "outputCount": 1,
+    "routedInputCount": 1,
+    "routedOutputCount": 1
   },
   {
     "id": "NHD-500-TX-V2",
@@ -270855,7 +270969,8 @@
           "5120x1440p@50",
           "4096x2160p @ 60Hz 8bit",
           "3840x2160p @ 60Hz 12bit",
-          "1920x1080p @60Hz 12bit"
+          "1920x1080p @60Hz 12bit",
+          "5120x2160p @60Hz 4:2:0 CVT"
         ],
         "standards": [
           "HDMI",
@@ -270960,7 +271075,12 @@
       "power": {
         "poe": true,
         "powerDelivery": false,
-        "evidence": []
+        "evidence": [
+          "POWER",
+          "Power Supply",
+          "12V DC 1A | 802.3at PoE+ Compliant",
+          "12V DC 1A | 802.3af PoE Compliant"
+        ]
       },
       "mechanical": {
         "installation": [],
@@ -271549,7 +271669,11 @@
       "IR",
       "Analog audio",
       "USB"
-    ]
+    ],
+    "inputCount": 1,
+    "outputCount": 1,
+    "routedInputCount": 1,
+    "routedOutputCount": 1
   },
   {
     "id": "PSU-20V-6A-BOX",

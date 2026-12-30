@@ -57,7 +57,7 @@ vi.mock("../../../data/governance/wyrestorm-technical-profiles.json", async () =
   const actual = (await vi.importActual(
     "../../../data/governance/wyrestorm-technical-profiles.json",
   )) as { default: { profiles: Array<{ sku: string }> } };
-  const EXCLUDED = ["MX-0402-MST", "MX-0404-SCL", "APO-MIC-EXT"];
+  const EXCLUDED = ["MX-0402-MST-V2", "MX-0404-SCL", "APO-MIC-EXT"];
   return {
     default: governedProfilesHumanVerifiedExcept(
       governedProfilesWithoutSkus(actual.default, EXCLUDED),
@@ -146,11 +146,11 @@ function walkFiles(dir: string, out: string[] = []): string[] {
 
 describe("app-wide missing-tier copy consistency sweep", () => {
   it("product pitch shows the canonical label as raw text for a product with no data at all", async () => {
-    indexForSweep = indexWithNoData("MX-0402-MST");
+    indexForSweep = indexWithNoData("MX-0402-MST-V2");
     window.localStorage.setItem("wingman-ui-mode-v1", "unguided");
 
     render(
-      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=MX-0402-MST"]}>
+      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=MX-0402-MST-V2"]}>
         <UiModeProvider><ProductPitchPage /></UiModeProvider>
       </MemoryRouter>,
     );

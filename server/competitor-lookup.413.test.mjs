@@ -114,6 +114,13 @@ describe("oversized JSON bodies", () => {
     expect(json?.error).toMatch(/too large|Resolve match failed/i);
   });
 
+  it("signed-out telemetry rejects bodies over its 16 KiB cap with 413", async () => {
+    const oversizedTelemetry = JSON.stringify({ kind: "error", message: "x".repeat(20 * 1024) });
+    const { status, json } = await postJson("/api/wingman/telemetry", oversizedTelemetry);
+    expect(status).toBe(413);
+    expect(json?.ok).toBe(false);
+  });
+
   it("small bodies still reach the handlers (business outcomes, not 413)", async () => {
     // liveLookup with no model resolves ok:false and the route maps it to 400.
     const lookup = await postJson(

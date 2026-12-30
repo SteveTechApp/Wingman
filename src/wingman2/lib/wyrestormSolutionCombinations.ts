@@ -106,23 +106,6 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     ],
   },
   {
-    id: "sw-220-wireless-presentation",
-    title: "Wireless presentation with SW-220-TX-W",
-    capability: "byod-wireless-presentation",
-    summary:
-      "SW-220-TX-W combines one HDMI and one USB-C input, native AirPlay/Miracast and room USB devices over USB-C for a single display.",
-    keywords: ["sw-220-tx-w", "sw-220", "wireless presentation", "airplay", "miracast", "usb-c", "huddle", "single display"],
-    products: [
-      { sku: "SW-220-TX-W", role: "Presentation switcher and wireless receiver", requirement: "required", reason: "Offers wired HDMI/USB-C inputs, native wireless casting and USB passthrough for a single display." },
-      { sku: "SYN-TOUCH10-V3", role: "Room touch controller", requirement: "optional", reason: "Add where users need a fixed touch interface for source selection." },
-    ],
-    checks: [
-      "SW-220-TX-W has 1 HDMI + 1 USB-C input, one display output and wired source support up to 4K30.",
-      "Native wireless casting carries presentation content. Room USB devices connect to the laptop over USB-C.",
-      "Confirm display count and whether wireless meetings with the room camera and microphones are needed; use a model with wireless USB host support for that workflow.",
-    ],
-  },
-  {
     id: "mx-0402-mst-v2",
     title: "Four-source wired presentation with USB-C MST: MX-0402-MST-V2",
     capability: "wired-presentation-mst",
@@ -304,7 +287,7 @@ export const WYRESTORM_SOLUTION_COMBINATIONS: readonly SolutionCombination[] = [
     keywords: ["networkhd 500", "nhd-500", "nhd-510", "nhd-500-tx", "nhd-500-rx", "4k60", "4k60 av over ip", "1gbe av over ip", "visually lossless", "usb over ip"],
     products: [
       { sku: "NHD-500-TX-V2", alternatives: ["NHD-500-TX", "NHD-500-E-TX", "NHD-510-TX", "NHD-500-IW-TX-V2", "NHD-500-DNT-TX"], alternativeKeywords: { "NHD-500-TX": ["poe only", "poe-only"], "NHD-500-E-TX": ["lite", "value", "cost-focused", "cost focused"], "NHD-510-TX": ["usb-c", "usb c"], "NHD-500-IW-TX-V2": ["in-wall", "in wall", "2-gang", "2 gang"], "NHD-500-DNT-TX": ["dante", "dante audio", "aes67", "2-channel dante"] }, role: "NetworkHD 500 encoder", requirement: "required", reason: "Encodes HDMI sources onto the NetworkHD 500 1GbE stream; NHD-500-TX is the PoE-only baseline encoder, NHD-500-E-TX is the Lite value encoder for cost-focused positions, NHD-510-TX adds a USB-C input, NHD-500-IW-TX-V2 is the 2-gang in-wall encoder, and NHD-500-DNT-TX is the dedicated integrated 2-channel Dante audio and AES67 encoder." },
-      { sku: "NHD-500-RX-V2", alternatives: ["NHD-500-RX", "NHD-500-E-RX"], alternativeKeywords: { "NHD-500-RX": ["poe only", "poe-only"], "NHD-500-E-RX": ["lite", "value", "cost-focused", "cost focused"] }, role: "NetworkHD 500 decoder", requirement: "required", reason: "Decodes NetworkHD 500 streams to HDMI at each display; NHD-500-RX is the PoE-only baseline decoder (its governed profile records Dante/AES67 2-channel audio on the current v2 specification) and NHD-500-E-RX is the Lite value decoder for cost-focused positions." },
+      { sku: "NHD-500-RX-V2", alternatives: ["NHD-500-RX", "NHD-500-E-RX"], alternativeKeywords: { "NHD-500-RX": ["poe only", "poe-only"], "NHD-500-E-RX": ["lite", "value", "cost-focused", "cost focused"] }, role: "NetworkHD 500 decoder", requirement: "required", reason: "Decodes NetworkHD 500 streams to HDMI at each display; NHD-500-RX is the PoE-only v1 baseline decoder and NHD-500-E-RX is the Lite value decoder for cost-focused positions." },
       controllerSlot(),
       { sku: "NHD-USB-TRX", role: "USB 2.0 over IP extender", requirement: "optional", quantity: "2 per USB link", reason: "Quote in pairs where USB devices such as cameras, touch screens or keyboards must extend over the network." },
       { sku: "NHD-0401-MV", role: "Four-input multiview processor", requirement: "optional", reason: "Add where four local HDMI sources must be combined on one output and shown within the NetworkHD system." },

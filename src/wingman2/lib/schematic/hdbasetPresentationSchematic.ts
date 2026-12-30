@@ -4,9 +4,9 @@ import { recordDeskBoxLead } from "./sourceVideoPaths";
 
 // Interface basis: https://www.wyrestorm.com/product/sw-130-tx-uk/
 // https://www.wyrestorm.com/product/rx-700/
-// Only the SW-130-TX-US/UK + RX-700 pair is covered by this connection profile.
+// Only the active SW-130-TX-UK + RX-700 pair is covered by this connection profile.
 export function buildHdbasetPresentationSchematic(brief: SchematicProjectBrief): SchematicModel | undefined {
-  const transmitters = (brief.products ?? []).filter(p => (p.quantity ?? 1) > 0 && /^SW-130-TX-(UK|US)$/i.test(p.sku));
+  const transmitters = (brief.products ?? []).filter(p => (p.quantity ?? 1) > 0 && /^SW-130-TX-UK$/i.test(p.sku));
   if (!transmitters.length) return undefined;
   const receivers = (brief.products ?? []).filter(p => (p.quantity ?? 1) > 0 && p.sku.toUpperCase() === "RX-700");
   if (brief.independentPresentationLinks) {
@@ -16,7 +16,7 @@ export function buildHdbasetPresentationSchematic(brief: SchematicProjectBrief):
     if ([...transmitters, ...receivers, ...(brief.sources ?? []), ...(brief.displays ?? [])].every(item => Number.isInteger(item.quantity ?? 1)) && txs.length === rxs.length && txs.length === sources.length && txs.length === displays.length && txs.length > 0) {
       const models = txs.map((tx, index) => {
         const prefix = `pod-${index + 1}-`;
-        const model = buildHdbasetPresentationSchematic({ ...brief, independentPresentationLinks: false, sources: [sources[index]], displays: [displays[index]], products: [tx, rxs[index], ...(index === 0 ? (brief.products ?? []).filter(p => !/^SW-130-TX-(UK|US)$|^RX-700$/i.test(p.sku)) : [])], equipmentScope: index === 0 ? brief.equipmentScope : [] })!;
+        const model = buildHdbasetPresentationSchematic({ ...brief, independentPresentationLinks: false, sources: [sources[index]], displays: [displays[index]], products: [tx, rxs[index], ...(index === 0 ? (brief.products ?? []).filter(p => !/^SW-130-TX-UK$|^RX-700$/i.test(p.sku)) : [])], equipmentScope: index === 0 ? brief.equipmentScope : [] })!;
         return { ...model, nodes: model.nodes.map(n => ({ ...n, id: prefix + n.id, label: n.metadata?.unresolvedScope ? n.label : `Pod ${index + 1} · ${n.label}`, lane: n.metadata?.unresolvedScope ? txs.length * 2 + n.lane : index * 2 + n.lane, metadata: { ...n.metadata, deviceRole: n.metadata?.deviceRole ? `Pod ${index + 1} · ${n.metadata.deviceRole}` : undefined, location: n.metadata?.unresolvedScope ? undefined : ["Pod source positions", "Pod transmitter positions", "Pod receiver positions", "Pod display positions"][n.column] } })), connections: model.connections.map(c => ({ ...c, id: prefix + c.id, cableId: prefix + c.cableId, from: prefix + c.from, to: prefix + c.to })) };
       });
       const warnings = models.flatMap(model => model.warnings).filter((warning, index, all) => all.findIndex(item => item.title === warning.title && item.message === warning.message) === index);

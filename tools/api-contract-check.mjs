@@ -62,23 +62,27 @@ async function waitForHealth() {
   throw new Error("Backend health endpoint did not become ready.");
 }
 
-let csrfState = null;
-async function ensureCsrf() {
-  if (csrfState) return csrfState;
-  const response = await fetch(`${base}/api/csrf`, { headers: { accept: "application/json" } });
+const csrfStates = new Map();
+async function ensureCsrf(sessionCookie = "") {
+  const key = String(sessionCookie || "");
+  if (csrfStates.has(key)) return csrfStates.get(key);
+  const response = await fetch(`${base}/api/csrf`, {
+    headers: { accept: "application/json", ...(key ? { cookie: key } : {}) },
+  });
   if (!response.ok) throw new Error(`[api-contract] /api/csrf returned HTTP ${response.status}.`);
   const data = await response.json();
   const csrfHeader = (response.headers.getSetCookie?.() || []).find((header) => header.startsWith("wingman_csrf="));
-  csrfState = {
+  const state = {
     token: String(data?.token ?? ""),
     cookie: csrfHeader ? csrfHeader.split(";")[0] : "",
   };
-  if (!csrfState.token) throw new Error("[api-contract] /api/csrf did not return a token.");
-  return csrfState;
+  if (!state.token) throw new Error("[api-contract] /api/csrf did not return a token.");
+  csrfStates.set(key, state);
+  return state;
 }
 
 async function request(pathname, { method = "GET", body, cookie } = {}) {
-  const csrf = await ensureCsrf();
+  const csrf = await ensureCsrf(cookie);
   const headers = { "Content-Type": "application/json", "X-CSRF-Token": csrf.token };
   const cookies = [csrf.cookie, cookie].filter(Boolean);
   if (cookies.length) headers.Cookie = cookies.join("; ");

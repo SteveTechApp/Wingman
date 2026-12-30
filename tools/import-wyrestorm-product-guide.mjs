@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { loadLifecycleRows, RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from "./lib/sku-lifecycle.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,7 +44,7 @@ const GUIDE_SKU_ALIASES = new Map([
   ["EX60USB20", "EX-60-USB2"],
   ["MX0808KIT", "MX-0808-KIT-V2"],
   ["MXV0808H2A70", "MXV-0808-H2A-70-V3"],
-  ["NHD500IWTXV2", "NHD-500-IW-TX"],
+  ["NHD500IWTXV2", "NHD-500-IW-TX-V2"],
   ["NHD500RXV2", "NHD-500-RX"],
   ["NHD500TXV2", "NHD-500-TX"],
 ]);
@@ -80,22 +81,6 @@ const GUIDE_ONLY_RECORDS = {
     subClassifications: ["amplifier", "dsp", "room-audio"],
     pageReferences: [14],
   },
-  "CAB-UAOC-15": {
-    title: "USB 3.2 Active Optical Extension Cable",
-    description:
-      "15m USB 3.2 active optical extension cable with Type-A male to Type-A female connections, up to 10Gbps data transfer, backward USB 2.0 compatibility, and remote USB device power up to 5V 900mA.",
-    technologyType: "Cable",
-    productRole: "cable",
-    catalogVisibility: "request-only",
-    transports: ["USB 3.x", "USB 2.0", "USB"],
-    signalDomains: ["USB", "Power"],
-    connectors: ["USB-A male", "USB-A female"],
-    features: ["15m USB extension", "USB 3.2 Gen 2 up to 10Gbps", "Backward compatible with USB 2.0", "Remote USB device power"],
-    applications: ["USB extension", "Hybrid conferencing", "Meeting room", "Camera or peripheral extension"],
-    classification: ["Cable", "USB cable", "Active optical USB extension", "Cable"],
-    subClassifications: ["cable", "usb-extension", "active-optical"],
-    pageReferences: [11],
-  },
   "EX-60D-KVM": {
     title: "60m Dual HDMI KVM Extender",
     description:
@@ -111,54 +96,6 @@ const GUIDE_ONLY_RECORDS = {
     classification: ["Video", "Extension", "KVM extender", "Dual HDMI KVM extender"],
     subClassifications: ["extender", "kvm", "dual-display"],
     pageReferences: [28, 30],
-  },
-  "IDB-200-NA": {
-    title: "Flip-Up In-Desk Box with USB-C, HDMI, USB Charging and Mains",
-    description:
-      "Compact flip-up in-desk connectivity box with mains, USB charging, HDMI and USB-C passthrough for table or desk presentation connectivity.",
-    technologyType: "Accessory",
-    productRole: "primary-hardware",
-    catalogVisibility: "default",
-    transports: ["HDMI", "USB-C", "USB", "Power"],
-    signalDomains: ["Video", "USB", "Power"],
-    connectors: ["Mains", "USB charging", "HDMI", "USB-C"],
-    features: ["Flip-top in-desk connectivity", "HDMI and USB-C 4K UHD passthrough", "USB Type-A charging", "Compact table installation"],
-    applications: ["Meeting room", "Boardroom", "Training room", "Table connectivity"],
-    classification: ["Accessory / Other", "Accessory", "In-desk connectivity", "Table box"],
-    subClassifications: ["in-desk", "connectivity", "table-box"],
-    pageReferences: [12],
-  },
-  "IDB-400-EU-C": {
-    title: "Flip-Up In-Desk Box with USB-C, HDMI, USB Charging and RJ-45",
-    description:
-      "Flip-up in-desk connectivity box with mains, USB charging, two HDMI connections, USB-C and RJ-45 passthrough for meeting table connectivity.",
-    technologyType: "Accessory",
-    productRole: "primary-hardware",
-    catalogVisibility: "default",
-    transports: ["HDMI", "USB-C", "USB", "Ethernet", "Power"],
-    signalDomains: ["Video", "USB", "Network", "Power"],
-    connectors: ["Mains", "USB charging", "2x HDMI", "USB-C", "RJ-45"],
-    features: ["Flip-up in-desk connectivity", "HDMI and USB-C 4K UHD passthrough", "USB Type-A charging", "RJ-45 passthrough", "Spring-loaded lid"],
-    applications: ["Meeting room", "Boardroom", "Training room", "Table connectivity"],
-    classification: ["Accessory / Other", "Accessory", "In-desk connectivity", "Table box"],
-    subClassifications: ["in-desk", "connectivity", "table-box"],
-    pageReferences: [12],
-  },
-  "IDB-SPINE": {
-    title: "Under-Desk Cable Management Spine with Adjustable Height",
-    description:
-      "Under-desk cable management spine for organizing wires below a table or desk, with adjustable height up to 36 inches and pairing with the IDB in-desk connectivity range.",
-    technologyType: "Accessory",
-    productRole: "accessory",
-    catalogVisibility: "request-only",
-    transports: ["Mechanical"],
-    signalDomains: ["Mechanical"],
-    connectors: [],
-    features: ["Under-desk cable management", "Adjustable height up to 36 inches", "Pairs with IDB in-desk connectivity"],
-    applications: ["Meeting room", "Boardroom", "Table cable management"],
-    classification: ["Accessory / Other", "Accessory", "Cable management", "Under-desk spine"],
-    subClassifications: ["accessory", "cable-management", "idb-accessory"],
-    pageReferences: [12],
   },
   "IDB-PWR-UK": {
     title: "Optional Wieland to UK Power Cable for IDB MS Models",
@@ -189,22 +126,6 @@ const GUIDE_ONLY_RECORDS = {
     classification: ["Accessory / Other", "Accessory", "Power accessory", "IDB power cable"],
     subClassifications: ["accessory", "power", "idb-accessory"],
     pageReferences: [12],
-  },
-  "MV-0401-PRO": {
-    title: "4-Input 4K60 Multiview Processor for NetworkHD",
-    description:
-      "4-input 4K60 multiview processor supporting up to four inputs simultaneously, standalone multiview operation, NetworkHD 400 / 500 integration, and NetworkHD Touch compatibility.",
-    technologyType: "Video Wall / Multiview",
-    productRole: "primary-hardware",
-    catalogVisibility: "default",
-    transports: ["HDMI", "NetworkHD"],
-    signalDomains: ["Video", "Processing", "Control"],
-    connectors: ["4x video inputs", "Multiview output"],
-    features: ["4K60 source support", "Multiview processing up to 4 inputs", "Standalone multiview processor", "NetworkHD 400 / 500 compatible", "NetworkHD Touch compatible"],
-    applications: ["Control room", "Training room", "Monitoring", "Multiview display"],
-    classification: ["Video", "Multiview", "NetworkHD multiview processor", "Multiview processor"],
-    subClassifications: ["multiview", "video-processor", "networkhd"],
-    pageReferences: [7],
   },
   "NHD-124-RACK-1U": {
     title: "1U 2-Slot Rack Mount for NetworkHD NHD-124-TX",
@@ -253,22 +174,6 @@ const GUIDE_ONLY_RECORDS = {
     classification: ["Video", "AV over IP", "NetworkHD 600", "SDVoE decoder"],
     subClassifications: ["avoip", "decoder", "sdvoe", "networkhd-600"],
     pageReferences: [6],
-  },
-  "SWX-100-IW-UX": {
-    title: "100m 4K60 HDBaseT 3.0 In-Wall KVM Extender with USB-C and HDMI",
-    description:
-      "HDBaseT 3.0 in-wall KVM extender supporting 4K60 4:4:4 over 100m, HDMI and USB-C source input, local USB host, three remote USB-A ports, audio de-embed and one-way PoH+.",
-    technologyType: "Extender / HDBaseT",
-    productRole: "primary-hardware",
-    catalogVisibility: "default",
-    transports: ["HDBaseT 3.0", "HDMI", "USB-C", "USB 2.0", "PoH+"],
-    signalDomains: ["Video", "USB", "Audio", "Network", "Power"],
-    connectors: ["HDMI input", "USB-C input", "HDMI output", "USB host", "3x remote USB-A", "Audio output"],
-    features: ["100m HDBaseT 3.0 KVM extension", "4K60 4:4:4", "HDMI and USB-C inputs", "USB host built into USB-C input", "3x remote USB-A", "Audio output", "One-way PoH+"],
-    applications: ["KVM extension", "Meeting room", "Education", "USB-C presentation extension"],
-    classification: ["Video", "Extension", "HDBaseT 3.0 KVM extender", "In-wall KVM extender"],
-    subClassifications: ["extender", "hdbaset-3", "kvm", "usb-c"],
-    pageReferences: [30],
   },
 };
 
@@ -645,25 +550,18 @@ function addGuideEvidenceToExisting(record, guideEntry, pdfMeta) {
   };
 }
 
-async function main() {
-  const { dryRun, pdfPath } = parseArgs();
-  const absolutePdfPath = path.resolve(pdfPath);
-  const pdfStat = await fs.stat(absolutePdfPath);
-  const pdfMeta = {
-    path: absolutePdfPath,
-    lastModified: pdfStat.mtime.toISOString(),
-    sizeBytes: pdfStat.size,
-  };
-
-  const [sourceProducts, extraction] = await Promise.all([
-    fs.readFile(WYRESTORM_SOURCE_PATH, "utf8").then(JSON.parse),
-    extractGuideSkus(absolutePdfPath),
-  ]);
-
-  const sourceRecords = Array.isArray(sourceProducts) ? sourceProducts : [];
+export function buildGuideImportResult({
+  rawHits,
+  sourceRecords = [],
+  pdfMeta = { path: "Product.pdf", lastModified: "", sizeBytes: 0 },
+  pageCount = 0,
+  lifecycleRows = loadLifecycleRows(projectRoot),
+}) {
   const productDbRaw = { records: sourceRecords, meta: {} };
   const records = sourceRecords;
-  const guideEntries = buildGuideEntries(extraction.rawHits);
+  const isRetiredSku = (sku) =>
+    RETIRED_LIFECYCLE_STATUSES.has(resolveSkuStatus(sku, lifecycleRows));
+  const guideEntries = buildGuideEntries(rawHits);
   const sourceByKey = new Map(sourceRecords.map((record) => [normaliseSkuKey(record.sku), record]));
 
   const updatedRecords = [...records];
@@ -674,8 +572,14 @@ async function main() {
   const guideOnlyAdditions = [];
   const matchedExisting = [];
   const ignoredMissing = [];
+  const skippedRetired = [];
 
   for (const guideEntry of guideEntries) {
+    if (isRetiredSku(guideEntry.canonicalSku)) {
+      skippedRetired.push(guideEntry.canonicalSku);
+      continue;
+    }
+
     const recordIndex = recordIndexByKey.get(guideEntry.canonicalKey);
     if (recordIndex !== undefined) {
       updatedRecords[recordIndex] = addGuideEvidenceToExisting(updatedRecords[recordIndex], guideEntry, pdfMeta);
@@ -721,14 +625,16 @@ async function main() {
     pdfFile: path.basename(pdfMeta.path),
     pdfLastModified: pdfMeta.lastModified,
     pdfSizeBytes: pdfMeta.sizeBytes,
-    pageCount: extraction.pageCount,
+    pageCount,
     guideProductCount: guideEntries.length,
     matchedExistingCount: matchedExisting.length,
     addedFromWyrestormSourceCount: sourceAdditions.length,
     addedFromGuideOnlyCount: guideOnlyAdditions.length,
+    skippedRetiredCount: skippedRetired.length,
     ignoredUnmappedCount: ignoredMissing.length,
     addedFromWyrestormSource: sourceAdditions,
     addedFromGuideOnly: guideOnlyAdditions,
+    skippedRetired,
     ignoredUnmapped: ignoredMissing,
   };
 
@@ -741,6 +647,32 @@ async function main() {
       uniqueSkuCount: updatedRecords.length,
     },
   };
+
+  return { nextDb, importSummary };
+}
+
+async function main() {
+  const { dryRun, pdfPath } = parseArgs();
+  const absolutePdfPath = path.resolve(pdfPath);
+  const pdfStat = await fs.stat(absolutePdfPath);
+  const pdfMeta = {
+    path: absolutePdfPath,
+    lastModified: pdfStat.mtime.toISOString(),
+    sizeBytes: pdfStat.size,
+  };
+
+  const [sourceProducts, extraction] = await Promise.all([
+    fs.readFile(WYRESTORM_SOURCE_PATH, "utf8").then(JSON.parse),
+    extractGuideSkus(absolutePdfPath),
+  ]);
+
+  const sourceRecords = Array.isArray(sourceProducts) ? sourceProducts : [];
+  const { nextDb, importSummary } = buildGuideImportResult({
+    rawHits: extraction.rawHits,
+    sourceRecords,
+    pdfMeta,
+    pageCount: extraction.pageCount,
+  });
 
   console.log("[product-guide-import] Import summary:");
   console.log(JSON.stringify(importSummary, null, 2));
@@ -756,8 +688,11 @@ async function main() {
   console.log("[product-guide-import] Run npm run data:sources:build to publish the updated source package.");
 }
 
-main().catch((error) => {
-  console.error("[product-guide-import] Failed.");
-  console.error(error);
-  process.exitCode = 1;
-});
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMain) {
+  main().catch((error) => {
+    console.error("[product-guide-import] Failed.");
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

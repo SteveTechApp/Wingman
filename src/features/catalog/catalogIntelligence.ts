@@ -249,22 +249,6 @@ const MANUAL_OVERRIDES: Record<string, ProductOverride> = {
       "Host-dependent wireless presentation dongle. It should surface as a companion accessory, not a standalone room solution.",
     tags: ["Accessory", "Requires host", "Wireless casting"],
   },
-  "APO-DG2-PRO": {
-    family: "Apollo",
-    series: "Apollo Accessories",
-    category: "Wireless Casting Dongle",
-    families: ["Wireless Presentation", "Synergy", "Accessories"],
-    roles: ["wireless-casting-dongle", "accessory"],
-    technologies: ["usb-c", "wireless-casting"],
-    deploymentRole: "companion",
-    standalone: false,
-    dependencies: {
-      required: ["Compatible host"],
-      recommended: [],
-      compatibleHosts: ["SW-620-TX-W", "SW-640L-TX-W", "APO-VX20-UC-V2", "APO-VX20-UC"],
-    },
-    lifecycle: { publicStatus: "active", internalStatus: "active", excludeFromNewRecommendations: false },
-  },
   "SW-620-TX-W": {
     family: "Synergy",
     series: "Synergy",
@@ -274,7 +258,7 @@ const MANUAL_OVERRIDES: Record<string, ProductOverride> = {
     technologies: ["hdmi", "usb-c", "usb", "wireless-casting"],
     deploymentRole: "standalone-core",
     standalone: true,
-    dependencies: { required: [], recommended: ["APO-DG2", "APO-DG2-PRO"], compatibleHosts: [] },
+    dependencies: { required: [], recommended: ["APO-DG2"], compatibleHosts: [] },
     lifecycle: { publicStatus: "active", internalStatus: "active", excludeFromNewRecommendations: false },
     summary:
       "Room presentation switcher with optional DG2 synergy. This is a standalone room core, with wireless dongles as companions rather than mandatory room hardware.",
@@ -289,7 +273,7 @@ const MANUAL_OVERRIDES: Record<string, ProductOverride> = {
     technologies: ["hdmi", "usb-c", "usb", "wireless-casting", "dual-display"],
     deploymentRole: "standalone-core",
     standalone: true,
-    dependencies: { required: [], recommended: ["APO-DG2", "APO-DG2-PRO"], compatibleHosts: [] },
+    dependencies: { required: [], recommended: ["APO-DG2"], compatibleHosts: [] },
     lifecycle: { publicStatus: "active", internalStatus: "active", excludeFromNewRecommendations: false },
     tags: ["Dual display", "Wireless host", "DG2 ready", "Room core"],
   },
@@ -767,7 +751,7 @@ function inferDependencies(product: {
   }
 
   if (sku === "SW-620-TX-W" || sku === "SW-640L-TX-W") {
-    return { required: [], recommended: ["APO-DG2", "APO-DG2-PRO"], compatibleHosts: [] };
+    return { required: [], recommended: ["APO-DG2"], compatibleHosts: [] };
   }
 
   if (sku === "NHD-0401-MV") {

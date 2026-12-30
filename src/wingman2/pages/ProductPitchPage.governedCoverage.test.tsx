@@ -28,14 +28,14 @@ vi.mock("../lib/productIntelligenceIndexCache", async () => {
 
 // Simulate coverage losses at the data source (see the harness JSDoc for the
 // mock-path depth rule): MX-0402-MST-V2 loses its governed profile so its card
-// must honestly downgrade to text-inferred, and HALO-30 / APO-COM-MIC lose
-// theirs so the review-required badge scenarios below stay exercisable now
-// that the confirmation pass has verified every profile in the tracked data.
+// must honestly downgrade to text-inferred, and APO-COM-MIC loses its profile
+// so the review-required badge scenarios below stay exercisable now that the
+// confirmation pass has verified every profile in the tracked data.
 vi.mock("../../../data/governance/wyrestorm-technical-profiles.json", async () => {
   const actual = (await vi.importActual(
     "../../../data/governance/wyrestorm-technical-profiles.json",
   )) as { default: { profiles: Array<{ sku: string }> } };
-  const fixture = governedProfilesWithoutSkus(actual.default, ["MX-0402-MST-V2", "HALO-30", "APO-COM-MIC"]);
+  const fixture = governedProfilesWithoutSkus(actual.default, ["MX-0402-MST-V2", "APO-COM-MIC"]);
   return { default: governedProfilesWithStatus(fixture, ["M4300-XSM4324CS-24X"], "review-required") };
 });
 
@@ -132,12 +132,13 @@ describe("product pitch governed-coverage render", () => {
       </MemoryRouter>,
     );
 
-    // MX-0808-SCL was confirmed in the 2026-08-16 review pass, so the
-    // workspace hero carries the same reviewer trail as the dashboard list:
-    // who confirmed, which fields, and the official source.
+    // MX-0808-SCL was confirmed in the 2026-08-16 review pass and its live
+    // evidence was renewed on 2026-12-29, so the workspace hero carries the
+    // same reviewer trail as the dashboard list: who confirmed, which fields,
+    // and the official source.
     const trail = await screen.findByLabelText("Human confirmation trail");
 
-    expect(trail.textContent).toContain("Confirmed by Steve Goodwin · 2026-08-16");
+    expect(trail.textContent).toContain("Confirmed by Steve Goodwin · 2026-12-29");
     expect(trail.textContent).toContain("Max resolution · Routed I/O · Power");
     const evidenceLink = within(trail).getByRole("link");
     expect(evidenceLink.getAttribute("href")).toBe("https://www.wyrestorm.com/product/mx-0808-scl/");
@@ -205,7 +206,7 @@ describe("product pitch governed-coverage render", () => {
     // The same reviewer trail as the workspace hero: who, which fields, source.
     const trail = row!.querySelector(".wm-governed-reviewer-trail");
     expect(trail).not.toBeNull();
-    expect(trail!.textContent).toContain("Confirmed by Steve Goodwin · 2026-08-16");
+    expect(trail!.textContent).toContain("Confirmed by Steve Goodwin · 2026-12-29");
     expect(trail!.textContent).toContain("Max resolution · Routed I/O · Power");
     const evidenceLink = trail!.querySelector("a");
     expect(evidenceLink?.getAttribute("href")).toBe("https://www.wyrestorm.com/product/mx-0808-scl-v2/");
@@ -213,19 +214,19 @@ describe("product pitch governed-coverage render", () => {
 
   it("renders the product workspace header badge at the honest official tier", async () => {
     render(
-      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=HALO-30"]}>
+      <MemoryRouter initialEntries={["/wingman/product-pitch?sku=MX-0402-MST-V2"]}>
         <ProductPitchPage />
       </MemoryRouter>,
     );
 
-    // HALO-30's governed profile is stripped by the module mock above, so its
-    // workspace hero must render the official-structured tier - never the
-    // verified badge.
+    // MX-0402-MST-V2's governed profile is stripped by the module mock above,
+    // so its workspace hero must render the official-structured tier - never
+    // the verified badge.
     const badge = await screen.findByText("Official data - review required");
     expect(badge.className).toContain("is-warn");
     expect(badge.className).not.toContain("is-verified");
     // The workspace hero carries the SKU whose profile backs the badge.
-    const hero = screen.getAllByRole("heading", { name: "HALO-30" })[0];
+    const hero = screen.getAllByRole("heading", { name: "MX-0402-MST-V2" })[0];
     expect(hero).not.toBeNull();
   });
 

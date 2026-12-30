@@ -137,6 +137,9 @@ _wingman_backup_*/
 # --- Proposal output parity evidence (written by check:proposal-output-parity) ---
 docs/release-evidence/proposal-output-parity/latest/
 
+# --- Staging security smoke release evidence (written by the staging workflow) ---
+docs/release-evidence/staging-security-smoke/latest/
+
 # --- One-off fix evidence screenshots (never consumed; regenerate on demand) ---
 artifacts/
 # Screenshots the app and preview tools save at the repo root are the same kind

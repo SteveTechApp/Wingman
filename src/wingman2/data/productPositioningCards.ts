@@ -193,7 +193,7 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
       TRAINING: "Use to explain 1GbE AVoIP positioning."
     },
     followUpWording: "This appears to be a scalable AV distribution requirement where NetworkHD 500-series may be relevant, especially if the customer needs flexibility across rooms or future expansion beyond a fixed matrix. We should confirm the current NetworkHD series, source/display count, network design, controller requirements and whether any USB or conferencing functionality is required.",
-    reviewGates: ["Confirm exact NHD-500 SKUs.", "Confirm network/controller design.", "Confirm compatibility with any existing system."],
+    reviewGates: ["Confirm exact NetworkHD 500-series SKUs.", "Confirm network/controller design.", "Confirm compatibility with any existing system."],
     dataConfidence: "MEDIUM",
     lastReviewed: "2026-06-04"
   },
@@ -247,60 +247,13 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
     lastReviewed: "2026-06-04"
   },
   {
-    sku: "MX-0408-EDU",
-    productName: "Education-focused matrix switcher",
-    productFamily: "Education Matrix",
-    technologyType: "Presentation / education matrix",
-    salientPoint: "Fits teaching spaces that need structured source and display routing without overcomplicating the room.",
-    oneLinePositioning: "Use this when the room needs an education-focused matrix approach but not the full hybrid requirement of MX-1007-HYB.",
-    oneMinuteBrief: "The MX-0408-EDU routes a teaching room's sources to its displays cleanly and predictably, without the USB-conferencing, audio and NetworkHD depth of the MX-1007-HYB. Reach for it when the room just needs solid source-to-display switching for lessons.",
-    bestFitApplications: ["classrooms", "seminar rooms", "teaching spaces", "training rooms"],
-    weakFitApplications: ["large distributed AV", "complex hybrid USB rooms without validation", "simple one-display huddle rooms"],
-    customerProblems: ["The customer has several teaching sources and outputs.", "They need a repeatable room pattern.", "They need more control than a basic switcher."],
-    wyrestormFit: ["Strong link into education account development.", "Helps position WyreStorm beyond basic HDMI boxes."],
-    openingQuestions: ["How many sources are in the room?", "How many displays or projectors need feeds?", "Is USB/conferencing required?", "Is audio handled separately?", "Is this a standard room type across multiple spaces?"],
-    qualificationQuestions: ["Are sources fixed or user-provided?", "Is USB-C required?", "Is there a control system?", "Are there confidence monitors?", "Will this connect to wider AV distribution?"],
-    technicalCheckQuestions: ["Confirm exact I/O requirement.", "Confirm USB and audio requirements.", "Confirm control expectations.", "Confirm cable distances.", "Confirm display resolution."],
-    listenForTriggers: ["standard classroom", "multiple displays", "lectern input", "teaching station", "confidence monitor"],
-    disqualifiers: ["Do not position where AVoIP scale is required.", "Do not assume USB/conferencing support without validation.", "Do not oversell as a full hybrid room system."],
-    caveats: ["Check exact model capabilities before final selection.", "Education room design depends heavily on source/display count and USB/audio requirements."],
-    objectionHandling: [
-      { objection: "Why not just use a switcher?", response: "A switcher may be fine for one output. A matrix is stronger when sources need to be routed to multiple displays or room outputs." }
-    ],
-    attachProducts: [
-      { sku: "MX-1007-HYB", reason: "Step up if the room needs fuller hybrid USB/audio/NetworkHD capability." },
-      { productFamily: "SW series", reason: "Consider if the room is simpler and presentation-switcher led." }
-    ],
-    competitorAngles: [
-      { competitorCategory: "education matrix", positioningNote: "Compare I/O, USB-C, control, audio and teaching-room workflow.", compareSearchTerms: ["education matrix", "classroom matrix"] }
-    ],
-    audienceNotes: {
-      DISTRIBUTOR: "Good education account discussion for repeatable rooms.",
-      DEALER: "Use where the room has more than basic switching needs.",
-      INTEGRATOR: "Check exact I/O, control and USB/audio separation.",
-      CONSULTANT: "Frame as an education-room matrix option.",
-      END_USER: "Explain that it helps route teaching sources to room displays."
-    },
-    callModeNotes: {
-      INBOUND_SUPPORT: "Check whether this is a matrix requirement or just one-output switching.",
-      PRODUCT_CALLOUT: "Target teaching-room refresh opportunities.",
-      COMPETITOR_DISPLACEMENT: "Compare teaching-room function, not only ports.",
-      PROJECT_DISCOVERY: "Capture room standard, sources, displays and control.",
-      TRAINING: "Use to explain switcher versus matrix."
-    },
-    followUpWording: "This appears to be an education-room routing requirement rather than a simple one-output switching need. MX-0408-EDU may be relevant if the room needs several teaching sources routed to multiple outputs. We should confirm I/O count, USB, audio, control and distance requirements before confirming.",
-    reviewGates: ["Confirm exact I/O.", "Confirm USB/audio/control.", "Confirm whether MX-1007-HYB is more appropriate."],
-    dataConfidence: "MEDIUM",
-    lastReviewed: "2026-06-04"
-  },
-  {
-    sku: "MX-0403-MST",
+    sku: "MX-0403-H3-MST",
     productName: "Multi-source presentation switcher / matrix",
     productFamily: "Presentation Matrix",
     technologyType: "Presentation switching",
     salientPoint: "A compact way to manage several room sources where a full matrix or AVoIP system is not justified.",
     oneLinePositioning: "Use this for smaller presentation spaces needing structured source switching and output handling.",
-    oneMinuteBrief: "The MX-0403-MST switches a handful of room sources to the room outputs in one tidy unit. It suits meeting, education and presentation rooms that need more than a basic switch but do not justify a large matrix or a networked AV system.",
+    oneMinuteBrief: "The MX-0403-H3-MST switches a handful of room sources to the room outputs in one tidy unit. It suits meeting, education and presentation rooms that need more than a basic switch but do not justify a large matrix or a networked AV system.",
     bestFitApplications: ["meeting rooms", "training rooms", "small classrooms", "presentation spaces"],
     weakFitApplications: ["large multi-room systems", "premium AVoIP", "complex video wall systems"],
     customerProblems: ["The customer has several local sources.", "The room needs a cleaner presentation flow.", "A full matrix is too much for the application."],
@@ -337,53 +290,6 @@ const CORE_PRODUCT_POSITIONING_CARDS: ProductPositioningCard[] = [
     },
     followUpWording: "This sounds like a smaller presentation-room requirement where structured source switching may be enough, rather than a full matrix or AVoIP design. We should confirm source types, output count, USB-C or wireless needs, control, audio and distance before selecting the exact product.",
     reviewGates: ["Confirm exact I/O.", "Confirm wireless/USB-C requirement.", "Confirm whether room needs matrix or AVoIP instead."],
-    dataConfidence: "MEDIUM",
-    lastReviewed: "2026-06-04"
-  },
-  {
-    sku: "MX-0402-MST",
-    productName: "Compact multi-source presentation switcher",
-    productFamily: "Presentation Matrix",
-    technologyType: "Presentation switching",
-    salientPoint: "A compact presentation option for small rooms where a few sources need clean routing to room outputs.",
-    oneLinePositioning: "Use this for smaller rooms that need reliable source selection without moving into larger matrix or AVoIP territory.",
-    oneMinuteBrief: "The MX-0402-MST gives a small room clean source selection to its display outputs in a single compact unit. Reach for it when a professional presentation setup is wanted but a larger matrix or NetworkHD system would be more than the room needs.",
-    bestFitApplications: ["small meeting rooms", "small classrooms", "training rooms", "local presentation spaces"],
-    weakFitApplications: ["large matrix systems", "multi-room distribution", "advanced conferencing rooms without USB validation"],
-    customerProblems: ["The customer has a few sources and one or two outputs.", "The room needs a more professional presentation setup.", "They do not need a large system."],
-    wyrestormFit: ["Protects smaller room opportunities from defaulting to generic switchers.", "Provides a stepping stone into wider WyreStorm room standards."],
-    openingQuestions: ["How many sources are required?", "How many displays or outputs are needed?", "Is the room mainly HDMI, USB-C or wireless?", "Is audio required?", "Is any control system involved?"],
-    qualificationQuestions: ["Are sources fixed or guest devices?", "Do users need simple front-panel operation?", "Is cable distance an issue?", "Are there expansion plans?", "Is BYOD/BYOM involved?"],
-    technicalCheckQuestions: ["Confirm port count.", "Confirm resolution and HDCP.", "Confirm audio/control.", "Confirm output needs.", "Confirm mounting/power."],
-    listenForTriggers: ["small room", "simple presentation", "two displays", "guest laptop", "cleaner than a basic HDMI switch"],
-    disqualifiers: ["Do not use where output count or feature needs exceed the product.", "Do not position as an AVoIP alternative.", "Do not assume wireless or USB features without checking exact requirements."],
-    caveats: ["Small rooms still need proper USB, audio and control questions where relevant."],
-    objectionHandling: [
-      { objection: "Is this overkill?", response: "For a very basic single-source room it may be. It becomes useful when the customer wants a more reliable and repeatable presentation setup." }
-    ],
-    attachProducts: [
-      { productFamily: "SW series", reason: "Step toward wireless presentation if required." },
-      { productFamily: "HDBaseT extenders", reason: "Add where outputs are not local." }
-    ],
-    competitorAngles: [
-      { competitorCategory: "small presentation switcher", positioningNote: "Compare actual source/output requirements and user workflow.", compareSearchTerms: ["small presentation switcher", "HDMI switcher"] }
-    ],
-    audienceNotes: {
-      DISTRIBUTOR: "Good simple room attach conversation.",
-      DEALER: "Use to upgrade from commodity switching.",
-      INTEGRATOR: "Check actual feature requirements before selecting.",
-      CONSULTANT: "Frame as a compact room switching option.",
-      END_USER: "Explain that it provides a cleaner way to manage room sources."
-    },
-    callModeNotes: {
-      INBOUND_SUPPORT: "Quickly confirm whether the room is small and local.",
-      PRODUCT_CALLOUT: "Useful for small room refresh campaigns.",
-      COMPETITOR_DISPLACEMENT: "Compare workflow and I/O, not brand alone.",
-      PROJECT_DISCOVERY: "Capture simple source/output facts.",
-      TRAINING: "Use to teach when not to over-spec."
-    },
-    followUpWording: "This looks like a compact room presentation requirement. MX-0402-MST may be suitable if the source and output count are modest and the customer needs a professional room switching experience without a larger matrix or AVoIP system. We should confirm I/O, resolution, audio, control and any wireless or USB expectations.",
-    reviewGates: ["Confirm exact source/output count.", "Confirm USB/wireless expectations.", "Confirm product is not under-specified."],
     dataConfidence: "MEDIUM",
     lastReviewed: "2026-06-04"
   },
@@ -967,20 +873,6 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     competitorSearchTerms: ["4K PTZ camera", "AI PTZ camera", "dual lens PTZ camera"],
   },
   {
-    sku: "EX-100-H2",
-    productName: "4K60 HDBT 2.0 extender set",
-    productFamily: "HDBaseT Extenders",
-    technologyType: "HDBaseT extension",
-    salientPoint: "A point-to-point extension option when the job is a known source-to-display run rather than a switching or AVoIP design.",
-    jobToBeDone: "one HDMI source needs to reach one display over a longer cable run",
-    bestFitApplications: ["meeting rooms", "teaching rooms", "signage displays", "simple source extension"],
-    weakFitApplications: ["multi-source switching", "matrix routing", "large distributed AV"],
-    openingQuestions: ["What is the source and what is the display?", "What is the cable distance and cable grade?", "Is control or IR required?", "Is this one-to-one or part of a wider system?"],
-    technicalCheckQuestions: ["Confirm distance and cable category.", "Confirm resolution and HDR/HDCP needs.", "Confirm control, audio and power requirements.", "Confirm whether a switcher or matrix is actually required."],
-    competitorCategory: "HDBaseT extender",
-    competitorSearchTerms: ["HDBaseT extender", "4K60 extender", "HDMI over Cat extender"],
-  },
-  {
     sku: "EX-100-USB3",
     productName: "USB 3.2 HDBaseT-USB3 extender",
     productFamily: "USB Extension",
@@ -1049,20 +941,6 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     technicalCheckQuestions: ["Confirm HDMI/audio return requirements.", "Confirm distance and cable category.", "Confirm HDCP and resolution.", "Confirm control and audio routing."],
     competitorCategory: "HDBaseT 3.0 extender",
     competitorSearchTerms: ["HDBaseT 3 extender", "eARC extender", "4K60 HDBaseT extender"],
-  },
-  {
-    sku: "MV-0401-PRO",
-    productName: "4-input 4K60 multiview processor",
-    productFamily: "Video Wall / Multiview",
-    technologyType: "4K multiview processing",
-    salientPoint: "Use when the customer needs several sources visible on one screen or processor feed, not just a source switch.",
-    jobToBeDone: "multiple sources need to be viewed together on one output canvas",
-    bestFitApplications: ["control rooms", "sports bars", "education preview displays", "LED processor feeds"],
-    weakFitApplications: ["full matrix routing", "large AVoIP distribution", "simple source switching"],
-    openingQuestions: ["How many sources must be visible at once?", "Is the output a display, recorder or LED processor?", "Do users need fixed or selectable layouts?", "Is audio required from one source?"],
-    technicalCheckQuestions: ["Confirm source count and output resolution.", "Confirm layout requirements.", "Confirm HDCP and audio expectations.", "Confirm whether video wall processing is also needed."],
-    competitorCategory: "multiview processor",
-    competitorSearchTerms: ["4K multiviewer", "quad viewer", "multiview processor"],
   },
   {
     sku: "MX-0404-SCL",
@@ -1231,29 +1109,6 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     competitorSearchTerms: ["3 input wall plate switcher", "HDBaseT wall plate", "in-wall presentation switcher"],
   },
   {
-    sku: "SW-220-TX-W",
-    productName: "Synergy 2-input switcher",
-    productFamily: "Synergy Presentation",
-    technologyType: "Presentation switcher",
-    salientPoint: "A compact Synergy option for smaller rooms where the user needs a simple source connection workflow.",
-    jobToBeDone: "a smaller meeting or teaching space needs straightforward source selection",
-    bestFitApplications: ["small meeting rooms", "huddle spaces", "teaching rooms", "BYOD presentation"],
-    weakFitApplications: ["larger rooms needing four or more inputs", "complex UC rooms", "distributed AV"],
-    customerProblems: ["The customer needs a smaller room to feel professional without paying for a bigger switcher than the job needs.", "The rep needs a clean entry product for straightforward presentation spaces.", "The room needs to be easier to use than a basic cable-swap setup."],
-    wyrestormFit: ["Lets the rep keep the room on a right-sized Synergy path instead of dropping to a commodity switch.", "Useful when the sale is about simple day-to-day usability, not maximum I/O count."],
-    openingQuestions: ["How many sources are used regularly?", "Do users need HDMI, USB-C or wireless?", "Is there a single display?", "Does USB or audio need to be considered?"],
-    technicalCheckQuestions: ["Confirm input types.", "Confirm display and extension requirement.", "Confirm USB/audio/control needs.", "Confirm whether a larger Synergy product is required."],
-    listenForTriggers: ["It is only a small room, but it still needs to feel tidy.", "They want a cleaner setup than swapping cables.", "A simple presentation room is the job.", "They do not need a bigger switcher unless the workflow proves it."],
-    attachProducts: [
-      { productFamily: "APO UC audio", reason: "Attach when the room also needs a credible call experience." },
-      { productFamily: "HDBaseT extension", reason: "Attach when the display path is not local to the connection point." },
-    ],
-    competitorCategory: "presentation switcher",
-    competitorSearchTerms: ["2 input presentation switcher", "BYOD switcher", "Synergy switcher"],
-    followUpWording: "This sounds like a smaller presentation-room sale where the rep needs to keep the workflow clean without over-specifying the system. SW-220-TX-W is the WyreStorm path when the room needs straightforward source selection, cleaner operation and just enough structure to avoid a commodity switcher conversation. Before quote, confirm source types, display path, USB/audio needs and whether the room is still small enough to avoid stepping up to a larger Synergy model.",
-    reviewGates: ["Confirm source types and display path.", "Confirm USB/audio/control needs.", "Confirm whether the room has outgrown the compact switcher tier."],
-  },
-  {
     sku: "SW-640L-TX-W",
     productName: "Synergy 4-input 4K60 presentation switcher",
     productFamily: "Synergy Presentation",
@@ -1277,64 +1132,26 @@ const EXPANDED_PRODUCT_POSITIONING_SEEDS: CuratedSkuSeed[] = [
     reviewGates: ["Confirm real source mix and input count.", "Confirm display/extension path.", "Confirm USB, audio and control expectations."],
   },
   {
-    sku: "SWX-100-HDBT3",
-    productName: "HDBaseT 3 transmitter and receiver kit",
-    productFamily: "HDBaseT 3.0 Extension",
-    technologyType: "HDBaseT 3.0 extender kit",
-    salientPoint: "A kit conversation for projects that need a matched HDBaseT 3.0 transmitter and receiver path.",
-    jobToBeDone: "the design needs a known transmitter/receiver extension pair rather than separate unmatched parts",
-    bestFitApplications: ["meeting rooms", "classrooms", "premium display extension", "front-of-room AV"],
-    weakFitApplications: ["matrix routing", "AVoIP distribution", "simple short HDMI cable runs"],
-    openingQuestions: ["Is a matched TX/RX kit preferred?", "What source and display are being connected?", "What distance and cable grade are available?", "Is control, USB or audio needed?"],
-    technicalCheckQuestions: ["Confirm distance and cable category.", "Confirm resolution and HDCP.", "Confirm control/audio requirements.", "Confirm whether the room needs switching before extension."],
-    competitorCategory: "HDBaseT 3 extender kit",
-    competitorSearchTerms: ["HDBaseT 3 kit", "TX RX extender kit", "4K60 HDBaseT extender kit"],
-  },
-  {
     sku: "SYN-CTL-HUB",
-    productName: "Ethernet protocol converter for SYN-TOUCH10",
+    productName: "Ethernet protocol converter for SYN-TOUCH10-V3",
     productFamily: "Synergy Control",
     technologyType: "Control interface",
     salientPoint: "A control accessory that matters when the room needs the Synergy touch interface to talk to the wider system reliably.",
     jobToBeDone: "a Synergy control workflow needs the correct hub/interface between touch control and room devices",
     bestFitApplications: ["Synergy rooms", "touch-controlled meeting rooms", "teaching spaces", "training rooms"],
-    weakFitApplications: ["rooms without SYN-TOUCH10", "manual-only rooms", "third-party control systems already specified"],
+    weakFitApplications: ["rooms without SYN-TOUCH10-V3", "manual-only rooms", "third-party control systems already specified"],
     customerProblems: ["The room has a control idea, but still needs the touch interface to talk cleanly to the wider system.", "The rep needs to stop the control conversation from sounding optional when the room experience depends on it.", "The user workflow will fail if the touch layer and room devices are not joined up properly."],
     wyrestormFit: ["Lets the rep explain why the control chain matters instead of treating it as invisible accessory detail.", "Useful when the room sale depends on simple user operation rather than exposing the AV logic underneath."],
-    openingQuestions: ["Is SYN-TOUCH10 part of the design?", "What devices need to be controlled?", "Is Ethernet available at the control location?", "Who will commission the control workflow?"],
-    technicalCheckQuestions: ["Confirm SYN-TOUCH10 requirement.", "Confirm device/control compatibility.", "Confirm network and power location.", "Confirm commissioning responsibility."],
+    openingQuestions: ["Is SYN-TOUCH10-V3 part of the design?", "What devices need to be controlled?", "Is Ethernet available at the control location?", "Who will commission the control workflow?"],
+    technicalCheckQuestions: ["Confirm SYN-TOUCH10-V3 requirement.", "Confirm device/control compatibility.", "Confirm network and power location.", "Confirm commissioning responsibility."],
     attachProducts: [
-      { sku: "SYN-TOUCH10", reason: "Primary touch controller context for this hub." },
       { productFamily: "Synergy switchers", reason: "Attach where room control is tied to a Synergy presentation workflow." },
     ],
     listenForTriggers: ["We want one button room control.", "The touch panel is part of the brief.", "They care more about ease of use than the AV logic behind it.", "The control workflow must feel reliable, not improvised."],
     competitorCategory: "control interface",
     competitorSearchTerms: ["touch panel control hub", "Ethernet protocol converter", "room control interface"],
-    followUpWording: "This sounds like a control-chain discussion, not just an accessory line item. SYN-CTL-HUB is the WyreStorm path when SYN-TOUCH10 has to talk reliably to the wider room system and the user experience depends on that handoff being clean. Before quote, confirm the touch controller requirement, device compatibility, network/power location and who is commissioning the finished control workflow.",
-    reviewGates: ["Confirm SYN-TOUCH10 requirement.", "Confirm device/control compatibility.", "Confirm commissioning ownership."],
-  },
-  {
-    sku: "SYN-TOUCH10",
-    productName: "Synergy 10.1-inch all-in-one touchpad IP controller",
-    productFamily: "Synergy Control",
-    technologyType: "Touch room controller",
-    salientPoint: "A room-facing controller for sales conversations where the user experience is as important as the AV signal path.",
-    jobToBeDone: "users need a clear touch interface to run the room without learning the AV rack",
-    bestFitApplications: ["meeting rooms", "teaching rooms", "training rooms", "executive spaces"],
-    weakFitApplications: ["very small rooms with manual source buttons", "third-party control platforms already locked", "systems with no supported device path"],
-    customerProblems: ["The user needs the room to behave simply even if the AV system behind it is not simple.", "The rep needs a way to sell user confidence, not just signal transport.", "The room will feel unfinished if users still need to understand the rack to run it."],
-    wyrestormFit: ["Lets the rep sell the user experience layer rather than stopping at switching and routing.", "Useful when the room decision depends on confidence, repeatability and reduced support calls."],
-    openingQuestions: ["What should the user be able to control?", "Which WyreStorm products are in the room?", "Is a simple touch workflow part of the brief?", "Who maintains the room presets?"],
-    technicalCheckQuestions: ["Confirm supported device/control path.", "Confirm network and mounting location.", "Confirm commissioning responsibility.", "Confirm whether SYN-CTL-HUB is required."],
-    attachProducts: [
-      { sku: "SYN-CTL-HUB", reason: "Use where the control design requires the protocol converter." },
-      { productFamily: "Synergy switchers", reason: "Attach when touch control is part of a presentation workflow." },
-    ],
-    listenForTriggers: ["The room needs one-button operation.", "Users should not have to learn the AV system.", "They want presets, not engineering.", "Ease of use matters as much as the signal path."],
-    competitorCategory: "touch room controller",
-    competitorSearchTerms: ["touch panel controller", "IP room controller", "presentation room touchpad"],
-    followUpWording: "This sounds like a room-usability sale, not only a signal-path sale. SYN-TOUCH10 is the WyreStorm path when the customer wants the room to feel simple, repeatable and safe for everyday users instead of relying on manual switching or operator memory. Before quote, confirm what the user must control, which WyreStorm devices are in scope, where the panel will live and whether SYN-CTL-HUB is part of the control chain.",
-    reviewGates: ["Confirm user control scope.", "Confirm supported device/control path.", "Confirm panel location and hub requirement."],
+    followUpWording: "This sounds like a control-chain discussion, not just an accessory line item. SYN-CTL-HUB is the WyreStorm path when SYN-TOUCH10-V3 has to talk reliably to the wider room system and the user experience depends on that handoff being clean. Before quote, confirm the touch controller requirement, device compatibility, network/power location and who is commissioning the finished control workflow.",
+    reviewGates: ["Confirm SYN-TOUCH10-V3 requirement.", "Confirm device/control compatibility.", "Confirm commissioning ownership."],
   },
 ];
 
@@ -1365,14 +1182,6 @@ export function getBestProductPositioningCardForSku(sku: string): ProductPositio
 
   if (/^NHD-600[-\s]/.test(normalisedSku)) {
     return getProductPositioningCardBySku("NHD-600-TRX");
-  }
-
-  if (/^MX-0403-H3-MST/.test(normalisedSku)) {
-    return getProductPositioningCardBySku("MX-0403-MST");
-  }
-
-  if (/^MX-040[23]-MST/.test(normalisedSku)) {
-    return getProductPositioningCardBySku(normalisedSku.startsWith("MX-0403") ? "MX-0403-MST" : "MX-0402-MST");
   }
 
   if (/^MX-0808-KIT/.test(normalisedSku)) {
