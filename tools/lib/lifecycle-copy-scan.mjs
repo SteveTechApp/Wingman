@@ -22,10 +22,14 @@ import { RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from "./sku-lifecycle.mj
  *   metadata rather than current customer-facing copy.
  */
 
-const OFFICIAL_NAME_FIELDS = new Set(["name", "plainEnglishName", "productName"]);
+const OFFICIAL_NAME_FIELD_BY_SURFACE = {
+  storyCopy: new Set(["plainEnglishName"]),
+  positioningCopy: new Set(["productName"]),
+  callCardCopy: new Set(["name"]),
+};
 const COMPATIBILITY_TAG_PATTERN = /^Compatible\b/i;
 const HISTORY_NOTE_FIELD_PATTERN =
-  /^(?:history(?:Notes?)?|changeHistory|revisionHistory|notes?|provenance|copyRefresh(?:Status|Source|Profile|Rule)|copyRepair(?:Status|Rule)|officialCopyStatus|officialUrl)$/i;
+  /^(?:history(?:Notes?)?|changeHistory|revisionHistory|provenance|copyRefresh(?:Status|Source|Profile|Rule)|copyRepair(?:Status|Rule)|officialCopyStatus|officialUrl)$/i;
 
 const SURFACE_LABELS = {
   storyCopy: "story copy",
@@ -241,7 +245,7 @@ export function collectLifecycleCopyMentions(root, rows) {
 
     for (const field of fields) {
       const pathName = fieldName(field.path);
-      if (OFFICIAL_NAME_FIELDS.has(pathName)) continue;
+      if (OFFICIAL_NAME_FIELD_BY_SURFACE[surface].has(pathName)) continue;
       if (HISTORY_NOTE_FIELD_PATTERN.test(pathName)) continue;
       if (surface === "callCardCopy" && pathName === "tags") {
         if (COMPATIBILITY_TAG_PATTERN.test(field.value.trim())) continue;

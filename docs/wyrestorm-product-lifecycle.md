@@ -61,7 +61,7 @@ and flags retired SKU mentions in customer-facing copy. It has explicit rules:
 - Compatibility tags are exempt. A call-card tag that starts with `Compatible`
   describes supported hardware, not an active lead product.
 - History notes are exempt. Fields that hold history, notes, provenance or
-  copy-refresh metadata (such as `historyNotes`, `notes`, `provenance`,
+  copy-refresh metadata (such as `historyNotes`, `provenance`,
   `copyRefreshRule` and `copyRepairRule`) are not current copy fields.
 
 ## Keeping it up to date — the cadence

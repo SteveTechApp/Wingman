@@ -320,7 +320,8 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
           '    sku: "ACTIVE-2",',
           '    productName: "Positioning card for OLD-1",',
           '    oneMinuteBrief: "Pair it with DNP-1 in older rooms.",',
-          '    notes: "History note for OLD-1.",',
+          '    historyNotes: "History note for OLD-1.",',
+          '    caveats: ["Legacy OLD-1 caveat."],',
           "  },",
           "];",
         ].join("\n"),
@@ -359,6 +360,7 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         ],
         positioningCopy: [
           { sku: "DNP-1", where: "positioning copy (ACTIVE-2.oneMinuteBrief)", status: "do-not-spec" },
+          { sku: "OLD-1", where: "positioning copy (ACTIVE-2.caveats[0])", status: "discontinued" },
         ],
         callCardCopy: [
           { sku: "DNP-1", where: "call-card copy (ACTIVE-3.description)", status: "do-not-spec" },
