@@ -2144,7 +2144,7 @@
               ]
             },
             {
-              "sku": "SW-220-TX-W",
+              "sku": "SW-620L-TX-W",
               "baseScore": 188,
               "registryBoost": 0,
               "totalScore": 188
@@ -2232,16 +2232,16 @@
               ]
             },
             {
-              "sku": "SW-220-TX-W",
+              "sku": "SW-660-TX-W",
               "baseScore": 188,
               "registryBoost": 0,
               "totalScore": 188
             },
             {
-              "sku": "SW-660-TX-W",
-              "baseScore": 188,
+              "sku": "APO-210-UC",
+              "baseScore": 146,
               "registryBoost": 0,
-              "totalScore": 188
+              "totalScore": 146
             }
           ]
         },

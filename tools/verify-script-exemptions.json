@@ -28,7 +28,6 @@
         "check:governance-data",
         "check:known-wyrestorm-matrix-profiles",
         "check:mx0402-mst-resolution",
-        "check:product-lifecycle",
         "check:product-media",
         "check:product-semantic-integrity",
         "check:recommendation-accuracy",
@@ -38,7 +37,6 @@
         "check:technical-data-tests",
         "check:template-sku-lifecycle",
         "lifecycle:manual-decisions",
-        "lifecycle:reconcile",
         "notice:data-revision"
       ]
     },

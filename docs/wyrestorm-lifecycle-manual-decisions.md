@@ -1,5 +1,7 @@
 # WyreStorm lifecycle manual decisions
 
+> Generated from `data/wyrestorm-lifecycle-manual-decisions.json` by `npm run lifecycle:manual-decisions`. Do not edit by hand.
+
 These decisions record reviewed handling for currently unlisted or ambiguous WyreStorm SKUs.
 
 ## Keep / allow for review or storying
@@ -16,7 +18,6 @@ These decisions record reviewed handling for currently unlisted or ambiguous Wyr
 - MX-0808-SCL-V2
 - NHD-610-TX-V2
 - NETWORKHDTOUCHTM
-- SW-0X01-8K
 - SW-130-TX
 
 ## Do not use / block from storying
@@ -41,7 +42,7 @@ These decisions record reviewed handling for currently unlisted or ambiguous Wyr
 
 ## Notes
 
-- SW-0X01-8K is a WyreStorm family / pattern reference. The X denotes a variable number used in WyreStorm naming conventions, such as inputs, outputs or cable length.
+- SW-0X01-8K is a shared 0X01 product page reference, not a keep or block decision. Quote EXP-SW-0201-8K (2 HDMI inputs) or EXP-SW-0401-8K (4 HDMI inputs); both have one HDMI output.
+- Blank comma entries from the reviewed list are ignored.
 - Keep means reviewed as not automatically blocked. It does not automatically make the SKU a lead product story.
 - Do not use means blocked from governed story references and customer-facing recommendation copy.
-- Blank comma entries from the original reviewed list were ignored.

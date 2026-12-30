@@ -169,19 +169,24 @@ _None._
 
 _None._
 
-## CALL CARDS — call-card records referencing a non-active SKU (0)
+## CALL CARDS — call-card records referencing a non-active SKU (1)
 
-_None._
+- SW-0X01-8K — call-card record — `unlisted`
 
-## POSITIONING — positioning cards referencing a non-active SKU (0)
+## POSITIONING — positioning cards referencing a non-active SKU (2)
 
-_None._
+- MX-0408-EDU — card — `unlisted`
+- NHD-500 Series — card — `unlisted`
 
 ## COMMERCIAL OVERRIDES — commercial call-card overrides referencing a non-active SKU (0)
 
 _None._
 
 ## CURATED COPY — static curated call-card copy referencing a non-active SKU (0)
+
+_None._
+
+## SOLUTION NAMES — solution product names referencing a non-active SKU (0)
 
 _None._
 

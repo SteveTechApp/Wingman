@@ -2,11 +2,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { readStorySourceText } from "./lib/story-source-files.mjs";
 
 const decisionsPath = "data/wyrestorm-lifecycle-manual-decisions.json";
+const manualDecisionsDocPath = "docs/wyrestorm-lifecycle-manual-decisions.md";
 const backlogPath = "docs/product-story-coverage-backlog.md";
 
 const decisions = JSON.parse(readFileSync(decisionsPath, "utf8").replace(/^\uFEFF/, ""));
 const keep = decisions.keep.map((sku) => sku.toUpperCase());
 const doNotUse = decisions.doNotUse.map((sku) => sku.toUpperCase());
+const notes = Array.isArray(decisions.notes) ? decisions.notes.map(String) : [];
 
 const duplicated = keep.filter((sku) => doNotUse.includes(sku));
 
@@ -16,6 +18,10 @@ if (duplicated.length > 0) {
 
 if (keep.includes("SW-0X01-8K") || doNotUse.includes("SW-0X01-8K")) {
   throw new Error("SW-0X01-8K is a shared page reference, not a catalogue SKU; use EXP-SW-0201-8K and EXP-SW-0401-8K.");
+}
+
+if (!notes.some((note) => note.includes("SW-0X01-8K"))) {
+  throw new Error("Manual lifecycle decisions must keep the SW-0X01-8K shared-page note.");
 }
 
 const productStories = readStorySourceText().toUpperCase();
@@ -37,6 +43,29 @@ try {
 } catch {
   backlog = "# Product story coverage backlog\n";
 }
+
+const manualDecisionsDoc = [
+  "# WyreStorm lifecycle manual decisions",
+  "",
+  `> Generated from \`${decisionsPath}\` by \`npm run lifecycle:manual-decisions\`. Do not edit by hand.`,
+  "",
+  "These decisions record reviewed handling for currently unlisted or ambiguous WyreStorm SKUs.",
+  "",
+  "## Keep / allow for review or storying",
+  "",
+  ...keep.map((sku) => `- ${sku}`),
+  "",
+  "## Do not use / block from storying",
+  "",
+  ...doNotUse.map((sku) => `- ${sku}`),
+  "",
+  "## Notes",
+  "",
+  ...notes.map((note) => `- ${note}`),
+  "",
+].join("\n");
+
+writeFileSync(manualDecisionsDocPath, manualDecisionsDoc, "utf8");
 
 const marker = "<!-- lifecycle-manual-decisions -->";
 const manualSection = `

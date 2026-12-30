@@ -5,7 +5,9 @@
  * `check:init-order` asks the bundler whether a page load can run a module-scope
  * read before the chunk it takes from; `check:published-surface` asks whether a
  * build-written file in `dist/` names a source module, a build script or a path
- * from the machine that built it. Each is the only gate that answers its
+ * from the machine that built it; `lifecycle:reconcile` and
+ * `check:product-lifecycle` guard committed lifecycle drift on product surfaces.
+ * Each is the only gate that answers its
  * question, and each is the kind of gate that goes quiet without failing: delete
  * its line from `verify:build`, or its step from the CI Build job, and every
  * other check still passes while the question stops being asked.
@@ -67,6 +69,26 @@ export const BUILD_GATES = [
       "the gate reads the artifacts the build just wrote, and everything in that directory is readable by anyone who asks "
       + "for it, so a path in one publishes the tree the bundle was made from.",
     afterBuild: "which is where the files it reads are written",
+  },
+  {
+    script: "lifecycle:reconcile",
+    question:
+      "do call-card, positioning, override, curated-copy, solution-name or tool-seed surfaces quote a retired or "
+      + "do-not-spec SKU?",
+    stage:
+      "the build job runs on every pull request, and a committed non-active SKU on a curated sales surface must stop "
+      + "the build before the artefact built from that copy is trusted.",
+    afterBuild: "which is where the build job runs it before uploading the artefact",
+  },
+  {
+    script: "check:product-lifecycle",
+    question:
+      "do the lifecycle, supersession, story or active-catalogue rules regress, or does a retired SKU reach a live "
+      + "product surface?",
+    stage:
+      "it guards the same lifecycle rules the reconciliation check reads, so the build stage must run both before a "
+      + "changed product surface can be trusted.",
+    afterBuild: "which is where the build job runs it beside the reconciliation check",
   },
 ];
 

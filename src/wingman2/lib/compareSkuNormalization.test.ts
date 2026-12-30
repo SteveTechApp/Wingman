@@ -8,7 +8,7 @@ const scenarios = [
   { brand: "Kramer", typed: "vs88h2a", expectedSku: "VS-88H2A", expectedBrand: "Kramer" },
   { brand: "Blustream", typed: "hmx4418gkit", expectedSku: "HMX44-18G-KIT", expectedBrand: "Blustream" },
   { brand: "Lightware", typed: "ucx4x2hc40", expectedSku: "UCX-4x2-HC40", expectedBrand: "Lightware" },
-  { brand: "AVPro Edge", typed: "acex70444r3", expectedSku: "AC-EX70-444-R3", expectedBrand: "AVPro Edge" },
+  { brand: "AVPro Edge", typed: "acex70444kit", expectedSku: "AC-EX70-444-KIT", expectedBrand: "AVPro Edge" },
   { brand: "", typed: "mxnet10gtcvr", expectedSku: "MXNet-10G-TCVR", expectedBrand: "AVPro Edge" },
 ];
 

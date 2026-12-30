@@ -76,6 +76,8 @@ describe("wyrestorm product lifecycle", () => {
     expect(isRetiredProductSku("SW-740-TX")).toBe(true);
     expect(isRetiredProductSku("SW-510-TX")).toBe(false);
     expect(isRetiredProductSku("APO-VX20-UC-V2")).toBe(false);
+    expect(isRetiredProductSku("CAB-USBC-15")).toBe(false);
+    expect(isRetiredProductSku("UNKNOWN-SKU-999")).toBe(false);
   });
 });
 

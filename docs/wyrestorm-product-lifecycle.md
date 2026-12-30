@@ -30,6 +30,23 @@ discontinued predecessor → its active successor, e.g. `SYN-TOUCH10 → SYN-TOU
 Entries are promoted there from the reconciliation report once a human confirms the
 successor is current.
 
+## Direct route gate vs reconciliation
+
+Direct product routes use the shared `isRetiredProductSku` gate. It blocks
+`discontinued`, `do-not-spec`, superseded and admin-blocked SKUs. It does not block
+`cable` or `unlisted` SKUs. Cable SKUs are current catalogue accessories and can open
+as product details, but they are not lead recommendations. Unlisted SKUs are
+unproven, not confirmed retired, so they stay reachable while the REVIEW list asks
+for a status decision. The same gate is used by Product Pitch, Proposal Visuals,
+Product Family links and the catalog browser.
+
+The reconciliation copy checks report every non-active SKU on their six surfaces:
+call-card records, positioning cards, commercial overrides, curated call-card copy,
+solution product display names and practical-copy tool seeds. Discontinued and
+do-not-spec entries fail CI. Unlisted, review and cable entries stay in the report
+for human review without failing, so valid family cards and unlisted records remain
+visible instead of being deleted just to make the check pass.
+
 ## Keeping it up to date — the cadence
 
 1. **Discover new / removed products from WyreStorm's site:**
@@ -53,14 +70,18 @@ successor is current.
    | **REVIEW** | Indexed products on no business list — verify status, then archive or confirm |
    | **SUPERSEDED** | Version families where a discontinued SKU has an active successor — promote into `WYRESTORM_SUPERSESSIONS` |
    | **STORIES** | Governed stories leading with or recommending a non-active SKU — update the story to the current SKU |
-   | **CALL CARDS** | Call-card records that name a non-active SKU — remove the record and its audit entry |
-   | **POSITIONING** | Positioning cards or attach references that name a non-active SKU — remove or update them to the current SKU |
-   | **COMMERCIAL OVERRIDES** | Commercial call-card overrides that name a non-active SKU — remove the override |
-   | **CURATED COPY** | Static curated call-card copy that names a non-active SKU — remove or update the entry |
-   | **TOOL SEED COPY** | Practical-copy tool seeds that name a non-active SKU — remove the seed |
+   | **CALL CARDS** | Call-card records that name a non-active SKU — review unlisted entries; remove discontinued or do-not-spec records and their audit entries |
+   | **POSITIONING** | Positioning cards or attach references that name a non-active SKU — review unlisted/family cards; update retired or do-not-spec entries |
+   | **COMMERCIAL OVERRIDES** | Commercial call-card overrides that name a non-active SKU — review unlisted entries; remove retired or do-not-spec overrides |
+   | **CURATED COPY** | Static curated call-card copy that names a non-active SKU — review unlisted entries; update retired or do-not-spec entries |
+   | **SOLUTION NAMES** | Solution product display names that name a non-active SKU — review unlisted entries; update retired or do-not-spec entries |
+   | **TOOL SEED COPY** | Practical-copy tool seeds that name a non-active SKU — review unlisted entries; remove retired or do-not-spec seeds |
 
    Reconciliation exits non-zero when **CALL CARDS**, **POSITIONING**, **COMMERCIAL OVERRIDES**,
-   **CURATED COPY** or **TOOL SEED COPY** contain any entries. Those five surfaces must stay clear.
+   **CURATED COPY**, **SOLUTION NAMES** or **TOOL SEED COPY** contain discontinued or
+   do-not-spec entries. Unlisted, review and cable entries are reported without failing.
+   `npm run verify:build` and the CI `Build` job run `lifecycle:reconcile` and
+   `check:product-lifecycle` on every pull request.
 
 4. **Act and re-run** until the actionable lists are clear or consciously deferred.
 
@@ -74,9 +95,13 @@ successor is current.
   locks the status and supersession behaviour.
 - [`reconcile-wyrestorm-lifecycle.test.mjs`](../tools/reconcile-wyrestorm-lifecycle.test.mjs)
   fails `npm run test` when call-card records, positioning cards, commercial
-  overrides, curated call-card copy or practical-copy tool seeds name a
-  non-active SKU. `npm run lifecycle:reconcile` also exits non-zero for the
-  same drift.
+  overrides, curated call-card copy, solution product names or practical-copy
+  tool seeds name a retired or do-not-spec SKU. Unlisted entries are reported for
+  review without failing. `npm run lifecycle:reconcile` also exits non-zero for
+  the same blocking drift.
+
+Story SKU checks use canonical and alias-aware matching, so malformed spellings such as
+`HALO 80` do not match `HALO-80` and appear in the STORIES section for review.
 
 Discontinued/unlisted *references* in stories are reported for review rather than hard-failed,
 because some business-list entries are contested (e.g. a controller whose stated

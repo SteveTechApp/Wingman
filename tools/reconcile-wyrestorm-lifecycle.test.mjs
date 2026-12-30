@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { classifyVersionFamilyPromotions, collectSurfaceDrift } from "./reconcile-wyrestorm-lifecycle.mjs";
+import { classifyVersionFamilyPromotions, collectStoryDrift, collectSurfaceDrift } from "./reconcile-wyrestorm-lifecycle.mjs";
+import { RETIRED_LIFECYCLE_STATUSES } from "./lib/sku-lifecycle.mjs";
 
 // Minimal lifecycle rows in the CSV shape the reconcile tool consumes.
 // The statuses mirror statusOf(): active / discontinued / do-not-spec / cable / unlisted.
@@ -19,8 +20,51 @@ const row = (sku, lifecycle_status, overrides = {}) => ({
   ...overrides,
 });
 
-describe("collectSurfaceDrift (call cards, positioning cards, commercial overrides, curated copy and tool seed copy)", () => {
-  it("flags any non-active SKU status on all five surfaces and ignores active SKUs", () => {
+describe("collectStoryDrift (canonical story SKU matching)", () => {
+  it("fails malformed SKU spellings such as HALO 80 while allowing canonical and alias-aware matches", () => {
+    const rows = new Map([
+      ["HALO-80", { lifecycle_status: "active" }],
+      ["APO-VX20-UC", { lifecycle_status: "review" }],
+      ["APO-VX20-UC-V2", { lifecycle_status: "active" }],
+    ]);
+
+    const malformed = [
+      "const stories = [",
+      "  {",
+      '    sku: "HALO 80",',
+      '    plainEnglishName: "Halo 80",',
+      "  },",
+      "  worksWith: [",
+      '    { sku: "HALO 80", reason: "Malformed spelling." },',
+      "  ],",
+      "];",
+    ].join("\n");
+    expect(collectStoryDrift(malformed, rows)).toEqual([
+      { sku: "HALO 80", where: "story lead", status: "unlisted" },
+      { sku: "HALO 80", where: "worksWith", status: "unlisted" },
+    ]);
+
+    const canonicalAndAlias = [
+      "const stories = [",
+      "  {",
+      '    sku: "HALO-80",',
+      '    plainEnglishName: "Halo 80",',
+      "  },",
+      "  worksWith: [",
+      '    { sku: "APO-VX20-UC", reason: "Alias resolves to the active V2 SKU." },',
+      "  ],",
+      "];",
+    ].join("\n");
+    expect(collectStoryDrift(canonicalAndAlias, rows)).toEqual([]);
+  });
+
+  it("keeps the shipped governed stories free of non-active or malformed SKU references", () => {
+    expect(collectStoryDrift()).toEqual([]);
+  });
+});
+
+describe("collectSurfaceDrift (call cards, positioning cards, commercial overrides, curated copy, solution names and tool seed copy)", () => {
+  it("flags any non-active SKU status on all six surfaces and ignores active SKUs", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-drift-"));
     try {
       fs.mkdirSync(path.join(root, "public"), { recursive: true });
@@ -84,6 +128,16 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
         ].join("\n"),
       );
       fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "wyrestormSolutionProductNames.ts"),
+        [
+          "const PRODUCT_NAMES: Readonly<Record<string, string>> = {",
+          '  "OLD-1": "retired name",',
+          '  "DNP-1": "do-not-spec name",',
+          '  "NEW-1": "active name",',
+          "};",
+        ].join("\n"),
+      );
+      fs.writeFileSync(
         path.join(root, "tools", "repair-product-call-card-practical-copy.mjs"),
         [
           "const TOP_SKU_TALK_TRACK_OVERRIDES = {",
@@ -124,6 +178,10 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
           { sku: "DNP-1", where: "curated call-card copy", status: "do-not-spec" },
           { sku: "OLD-1", where: "curated call-card copy", status: "discontinued" },
         ],
+        solutionNames: [
+          { sku: "DNP-1", where: "solution product name", status: "do-not-spec" },
+          { sku: "OLD-1", where: "solution product name", status: "discontinued" },
+        ],
         seedCopy: [
           { sku: "OLD-1", where: "tool seed copy", status: "discontinued" },
           { sku: "REVIEW-1", where: "tool seed copy", status: "review" },
@@ -134,17 +192,36 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
     }
   });
 
-  it("keeps the shipped call cards, positioning cards, commercial overrides, curated copy and tool seed copy free of non-active SKUs", () => {
-    expect(collectSurfaceDrift()).toEqual({
+  it("keeps shipped curated surfaces free of retired and do-not-spec SKUs while reporting unlisted family cards and records", () => {
+    const shipped = collectSurfaceDrift();
+    const blocking = Object.fromEntries(
+      Object.entries(shipped).map(([surface, issues]) => [
+        surface,
+        issues.filter((issue) => RETIRED_LIFECYCLE_STATUSES.has(issue.status)),
+      ]),
+    );
+    expect(blocking).toEqual({
       callCards: [],
       positioning: [],
       commercialOverrides: [],
       curatedCopy: [],
+      solutionNames: [],
       seedCopy: [],
     });
+    expect(shipped.callCards).toContainEqual({
+      sku: "SW-0X01-8K",
+      where: "call-card record",
+      status: "unlisted",
+    });
+    expect(shipped.positioning).toEqual(
+      expect.arrayContaining([
+        { sku: "MX-0408-EDU", where: "card", status: "unlisted" },
+        { sku: "NHD-500 Series", where: "card", status: "unlisted" },
+      ]),
+    );
   });
 
-  it("exits non-zero when non-active SKUs remain on a surface", () => {
+  it("reports unlisted SKUs without failing but exits non-zero for retired or do-not-spec drift", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-drift-exit-"));
     try {
       fs.mkdirSync(path.join(root, "public"), { recursive: true });
@@ -156,7 +233,7 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
       fs.mkdirSync(path.join(root, "tools"), { recursive: true });
       fs.writeFileSync(
         path.join(root, "data-sources", "wyrestorm", "lifecycle.csv"),
-        "sku,lifecycle_status,business_status,successor,reason,evidence_source,last_reviewed,reviewer\nDNP-1,do-not-spec,product,,,,,\nNEW-1,active,product,,,,,\n",
+        "sku,lifecycle_status,business_status,successor,reason,evidence_source,last_reviewed,reviewer\nDNP-1,do-not-spec,product,,,,,\nOLD-1,discontinued,product,,,,,\nNEW-1,active,product,,,,,\n",
       );
       fs.writeFileSync(path.join(root, "public", "product-intelligence-summary.json"), '{"products":[]}');
       fs.writeFileSync(
@@ -181,7 +258,11 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
       );
       fs.writeFileSync(
         path.join(root, "src", "wingman2", "pages", "ProductCallCardsPage.tsx"),
-        'const CURATED: Record<string, Partial<ProductCard>> = {\n  "DNP-1": {\n    family: "retired copy",\n  },\n};\n',
+        'const CURATED: Record<string, Partial<ProductCard>> = {\n  "OLD-1": {\n    family: "retired copy",\n  },\n};\n',
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "wyrestormSolutionProductNames.ts"),
+        'const PRODUCT_NAMES: Readonly<Record<string, string>> = {\n  "DNP-1": "retired name",\n};\n',
       );
       fs.writeFileSync(
         path.join(root, "tools", "repair-product-call-card-practical-copy.mjs"),
@@ -192,8 +273,8 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
       const result = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("FAIL: 3 non-active SKU reference(s)");
-      const report = fs.readFileSync(
+      expect(result.stderr).toContain("FAIL: 3 retired or do-not-spec SKU reference(s)");
+      let report = fs.readFileSync(
         path.join(root, "docs", "wyrestorm-lifecycle-reconciliation.md"),
         "utf8",
       );
@@ -202,9 +283,35 @@ describe("collectSurfaceDrift (call cards, positioning cards, commercial overrid
         "## COMMERCIAL OVERRIDES — commercial call-card overrides referencing a non-active SKU (1)",
       );
       expect(report).toContain("## CURATED COPY — static curated call-card copy referencing a non-active SKU (1)");
+      expect(report).toContain("## SOLUTION NAMES — solution product names referencing a non-active SKU (1)");
       expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
       expect(report).toContain("- DNP-1 — commercial override — `do-not-spec`");
-      expect(report).toContain("- DNP-1 — curated call-card copy — `do-not-spec`");
+      expect(report).toContain("- OLD-1 — curated call-card copy — `discontinued`");
+      expect(report).toContain("- DNP-1 — solution product name — `do-not-spec`");
+
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "productCallCommercialOverrides.ts"),
+        "const PRODUCT_CALL_COMMERCIAL_OVERRIDES = {};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "pages", "ProductCallCardsPage.tsx"),
+        "const CURATED: Record<string, Partial<ProductCard>> = {};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "wyrestormSolutionProductNames.ts"),
+        "const PRODUCT_NAMES: Readonly<Record<string, string>> = {};\n",
+      );
+
+      const unlistedOnly = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: "utf8" });
+      expect(unlistedOnly.status).toBe(0);
+      expect(unlistedOnly.stdout).toContain("Advisory: 1 unlisted, review or cable SKU reference(s)");
+      expect(unlistedOnly.stderr).toBe("");
+      report = fs.readFileSync(
+        path.join(root, "docs", "wyrestorm-lifecycle-reconciliation.md"),
+        "utf8",
+      );
+      expect(report).toContain("## CALL CARDS — call-card records referencing a non-active SKU (1)");
+      expect(report).toContain("- UNLISTED-1 — call-card record — `unlisted`");
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

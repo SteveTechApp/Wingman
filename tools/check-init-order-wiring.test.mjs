@@ -73,8 +73,13 @@ describe("build-stage wiring", () => {
     expect(problemsFor()).toEqual([]);
   });
 
-  it("pins a list, so a third build-stage gate is one entry", () => {
-    expect(BUILD_GATES.map((gate) => gate.script)).toEqual(["check:init-order", "check:published-surface"]);
+  it("pins the build-stage gate list", () => {
+    expect(BUILD_GATES.map((gate) => gate.script)).toEqual([
+      "check:init-order",
+      "check:published-surface",
+      "lifecycle:reconcile",
+      "check:product-lifecycle",
+    ]);
     // Each entry has to carry its own reason, or a failure names only a line.
     for (const gate of BUILD_GATES) {
       expect(gate.question).toMatch(/\?$/);

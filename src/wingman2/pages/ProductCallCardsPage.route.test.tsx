@@ -68,4 +68,19 @@ describe("ProductCallCardsPage direct route lifecycle gate", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "SW-510-TX" })).not.toBeNull();
   });
+
+  it.each([
+    ["CAB-USBC-15", "cable"],
+    ["PSU-12V-1A", "unlisted"],
+  ] as const)(
+    "still renders %s %s reference SKU from the real summary",
+    async (sku, status) => {
+      expect(summarySkuSet.has(sku)).toBe(true);
+      expect(resolveProductLifecycle(sku).status).toBe(status);
+
+      renderRoute(`/wingman/product-call-cards/${sku}`);
+
+      expect(await screen.findByRole("heading", { level: 1, name: sku })).not.toBeNull();
+    },
+  );
 });
