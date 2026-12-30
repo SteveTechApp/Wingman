@@ -53,11 +53,18 @@ visible instead of being deleted just to make the check pass.
 
 The copy scan reads the fields of active story, positioning and call-card records
 and flags retired SKU mentions in customer-facing copy. It has explicit rules:
-- Official names are not treated as stale copy. The name field itself
-  (`plainEnglishName`, `productName`, call-card `name`), call-card tags that repeat
-  the official name, and call-card tags that match the active product's official
-  `product_name` in `products.csv` are exempt. A version-style mention of the
-  active SKU, such as `NHD-CTL-PRO v2` for `NHD-CTL-PRO-V2`, is also exempt.
+- Story and positioning title fields are exempt as official names
+  (`plainEnglishName`, `productName`). Call-card display names are Wingman copy
+  and are scanned; they must use current active SKUs. For example, the
+  APO-DG-DOCK, APO-DG-HDMI and SYN-CTL-HUB display names use APO-DG2,
+  APO-DG-HDMI and SYN-TOUCH10-V3 instead of APO-DG1 or SYN-TOUCH10. A call-card
+  tag may keep a retired sibling only when it is the exact manufacturer title
+  from `products.csv`, compared after decoding HTML entities and dropping the
+  trailing ` - WyreStorm`. APO-DG-HDMI's official title names APO-DG1 and DG2, so
+  that tag stays because it is the official name, not Wingman copy; a tag that
+  only repeats the call-card display name is scanned unless it also matches the
+  official title. A version-style mention of the active SKU, such as
+  `NHD-CTL-PRO v2` for `NHD-CTL-PRO-V2`, is also exempt.
 - Compatibility tags are exempt. A call-card tag that starts with `Compatible`
   describes supported hardware, not an active lead product.
 - History notes are exempt. Fields that hold history, notes, provenance or

@@ -12,9 +12,12 @@ import { RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from "./sku-lifecycle.mj
  * retired (discontinued or do-not-spec) SKU mention that remains.
  *
  * Explicit exemptions:
- * - Official names: the name field itself (`plainEnglishName`, `productName`,
- *   call-card `name`), call-card tags that repeat that name, and call-card tags
- *   that match the active product's official product name in `products.csv`.
+ * - Story and positioning title fields (`plainEnglishName`, `productName`).
+ *   Call-card display `name` fields are Wingman copy and stay scanned; they must
+ *   use active SKUs.
+ * - Call-card tags that match the active product's official product name in
+ *   `products.csv`, compared after decoding HTML entities and dropping the
+ *   trailing " - WyreStorm".
  * - Active-name variants: a retired SKU followed by a version suffix that names
  *   the active record's own SKU (for example "NHD-CTL-PRO v2" for NHD-CTL-PRO-V2).
  * - Compatibility tags: call-card tags that start with "Compatible".
@@ -25,7 +28,7 @@ import { RETIRED_LIFECYCLE_STATUSES, resolveSkuStatus } from "./sku-lifecycle.mj
 const OFFICIAL_NAME_FIELD_BY_SURFACE = {
   storyCopy: new Set(["plainEnglishName"]),
   positioningCopy: new Set(["productName"]),
-  callCardCopy: new Set(["name"]),
+  callCardCopy: new Set(),
 };
 const COMPATIBILITY_TAG_PATTERN = /^Compatible\b/i;
 const HISTORY_NOTE_FIELD_PATTERN =
@@ -139,7 +142,6 @@ function isActiveNameVariant(text, index, length, ownSku) {
 function isOfficialNameTag(value, record, officialNames) {
   const key = titleKey(value);
   if (!key) return false;
-  if (key === titleKey(record.name)) return true;
   const names = officialNames.get(String(record.sku ?? "").trim().toUpperCase());
   return Boolean(names?.has(key));
 }

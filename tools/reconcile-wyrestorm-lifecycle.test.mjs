@@ -364,6 +364,81 @@ describe("collectSurfaceDrift (copy and data-map surfaces)", () => {
         ],
         callCardCopy: [
           { sku: "DNP-1", where: "call-card copy (ACTIVE-3.description)", status: "do-not-spec" },
+          { sku: "OLD-1", where: "call-card copy (ACTIVE-3.name)", status: "discontinued" },
+          { sku: "OLD-1", where: "call-card copy (ACTIVE-3.tags[0])", status: "discontinued" },
+          { sku: "OLD-1", where: "call-card copy (ACTIVE-3.tags[2])", status: "discontinued" },
+        ],
+      });
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("scans a call-card display name and keeps a tag only when it matches the official products.csv title", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "lifecycle-copy-official-title-"));
+    try {
+      fs.mkdirSync(path.join(root, "public"), { recursive: true });
+      fs.mkdirSync(path.join(root, "data-sources", "wyrestorm"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "data"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "lib"), { recursive: true });
+      fs.mkdirSync(path.join(root, "src", "wingman2", "pages"), { recursive: true });
+      fs.mkdirSync(path.join(root, "tools"), { recursive: true });
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "productCallCommercialOverrides.ts"),
+        "const PRODUCT_CALL_COMMERCIAL_OVERRIDES = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "pages", "ProductCallCardsPage.tsx"),
+        "const CURATED = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "lib", "wyrestormSolutionProductNames.ts"),
+        "const PRODUCT_NAMES = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "tools", "repair-product-call-card-practical-copy.mjs"),
+        "const TOP_SKU_TALK_TRACK_OVERRIDES = {\n};\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "data", "productStories.ts"),
+        "export const PRODUCT_STORIES = [];\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "src", "wingman2", "data", "productPositioningCards.ts"),
+        "const cards = [\n];\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "data-sources", "wyrestorm", "products.csv"),
+        "sku,product_name\nACTIVE-3,Official Adapter for OLD-1 & NEW-1 - WyreStorm\n",
+      );
+      fs.writeFileSync(
+        path.join(root, "public", "product-call-card-products.json"),
+        JSON.stringify({
+          products: [
+            {
+              sku: "ACTIVE-3",
+              name: "Call-card adapter for OLD-1",
+              description: "Current adapter for NEW-1.",
+              tags: [
+                "Official Adapter for OLD-1 &#038; NEW-1 - WyreStorm",
+                "Call-card adapter for OLD-1",
+                "Legacy OLD-1 kit",
+              ],
+              copyRefreshRule: "Replaces OLD-1.",
+            },
+          ],
+        }),
+      );
+      const rows = new Map([
+        ["ACTIVE-3", { lifecycle_status: "active" }],
+        ["NEW-1", { lifecycle_status: "active" }],
+        ["OLD-1", { lifecycle_status: "discontinued" }],
+      ]);
+
+      expect(collectSurfaceDrift(root, rows)).toMatchObject({
+        callCardCopy: [
+          { sku: "OLD-1", where: "call-card copy (ACTIVE-3.name)", status: "discontinued" },
+          { sku: "OLD-1", where: "call-card copy (ACTIVE-3.tags[1])", status: "discontinued" },
           { sku: "OLD-1", where: "call-card copy (ACTIVE-3.tags[2])", status: "discontinued" },
         ],
       });
