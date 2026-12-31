@@ -394,6 +394,10 @@ jobs:
         if: ${{ matrix.shard == 'discovery-proposal' && !cancelled() }}
         run: npm run test:e2e -- e2e/proposal-visuals-handoff.spec.ts --project=chromium --output=test-results/proposal-visuals-handoff
 
+      - name: Run template equipment and proposal browser regressions
+        if: ${{ matrix.shard == 'shell-review' && !cancelled() }}
+        run: npm run test:e2e -- e2e/template-bom-verification.spec.ts e2e/template-to-proposal-workflow.spec.ts --project=chromium --retries=0 --output=test-results/templates
+
       - name: Run room route-review browser regressions
         if: ${{ matrix.shard == 'shell-review' && !cancelled() }}
         run: npm run test:e2e -- e2e/room-route-review.spec.ts --project=chromium --output=test-results/room-route-review

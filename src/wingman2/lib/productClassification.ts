@@ -26,9 +26,8 @@ function unique(values: string[]) {
   return Array.from(new Set(values.map(clean).filter(Boolean)));
 }
 
-function includesAny(text: string, terms: string[]) {
-  const n = normalise(text);
-  return terms.some((term) => n.includes(normalise(term)));
+function includesAny(normalisedText: string, terms: string[]) {
+  return terms.some((term) => normalisedText.includes(normalise(term)));
 }
 
 function startsAny(value: string, prefixes: string[]) {

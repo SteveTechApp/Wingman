@@ -17,7 +17,7 @@ import AxeBuilder from "@axe-core/playwright";
 // Helper to wait for page to be fully rendered
 async function waitForPageReady(page: import("@playwright/test").Page) {
   await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(300);
+  await expect(page.getByRole("main").first()).toBeVisible();
 }
 
 // ─── Dashboard ──────────────────────────────────────────────────────────────
@@ -516,27 +516,10 @@ test.describe("Accessibility - Navigation", () => {
 // ─── Forms ──────────────────────────────────────────────────────────────────
 
 test.describe("Accessibility - Forms", () => {
-  test("form error messages are accessible", async ({ page }) => {
-    await page.goto("/wingman/discovery");
-    await waitForPageReady(page);
-
-    // Try to submit without filling required fields
-    const submitButton = page.locator(
-      "button[type='submit'], button:has-text('Next'), button:has-text('Submit')"
-    ).first();
-
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-      await page.waitForTimeout(300);
-
-      // Check for aria-live or aria-describedby on error messages
-      const errorMessages = await page.locator(
-        "[role='alert'], [aria-live='assertive'], [aria-describedby]"
-      ).count();
-
-      // Error messages should be announced to screen readers
-      expect(errorMessages).toBeGreaterThanOrEqual(0);
-    }
+  test("an unknown product is announced as an alert", async ({ page }) => {
+    await page.goto("/wingman/proposal-visuals?seedSku=UNKNOWN-TEST-123");
+    await expect(page.getByRole("alert").filter({ hasText: "UNKNOWN-TEST-123" }))
+      .toContainText("The catalogue does not contain UNKNOWN-TEST-123");
   });
 
   test("required fields are properly indicated", async ({ page }) => {
@@ -848,31 +831,16 @@ test.describe("Accessibility - Keyboard Navigation", () => {
     }
   });
 
-  test("Escape key closes modals and dropdowns", async ({ page }) => {
-    await page.goto("/wingman/dashboard");
-    await waitForPageReady(page);
-
-    // Look for elements that might open modals/dropdowns
-    const trigger = page.locator(
-      "button[aria-haspopup], button[data-state='open'], [role='menuitem']"
-    ).first();
-
-    if ((await trigger.count()) > 0) {
-      await trigger.click();
-      await page.waitForTimeout(300);
-
-      // Press Escape
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(300);
-
-      // Check if any modal/dropdown is still open
-      const openModals = await page.locator(
-        "[role='dialog']:not([aria-hidden='true']), [role='menu']:not([aria-hidden='true']), [data-state='open']"
-      ).count();
-
-      // After Escape, modals should close
-      // (This is informational - not all UI elements need to close on Escape)
-    }
+  test("Escape closes navigation and restores focus", async ({ page }) => {
+    await page.goto("/wingman/");
+    const toggle = page.getByRole("button", { name: /^(?:Open|Close) Wingman navigation$/ });
+    const menu = page.getByRole("navigation", { name: "Wingman navigation" });
+    await toggle.click();
+    await expect(menu).toBeVisible();
+    await menu.getByRole("link", { name: /^Home:/ }).focus();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(toggle).toBeFocused();
   });
 });
 

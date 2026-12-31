@@ -4,8 +4,7 @@
  * Covers:
  *   1. Browse templates
  *   2. Open a room template
- *   3. Verify overview, connectivity, equipment, and proposal tabs
- *   4. Verify BOM rows, schematic diagram, validation items
+ *   3. Check the brief, equipment schedule, drawings and proposal
  *
  * Prerequisites: none. Playwright starts the API and Vite dev servers on
  * 127.0.0.1 (UI 4310, API 8787); set PLAYWRIGHT_BASE_URL to target an
@@ -14,98 +13,36 @@
  */
 import { test, expect } from "@playwright/test";
 
-const BASE = "/wingman";
-
 test.describe("Template to Proposal workflow", () => {
-  async function navigateAndClear(page, path) {
-    await page.goto(`${BASE}${path}`);
-    await page.waitForTimeout(2000);
-    await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (_) {} });
-    await page.reload();
-    await page.waitForTimeout(2000);
-  }
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/wingman/templates");
+    await expect(page.getByRole("button", { name: "Review design", exact: true }).first()).toBeVisible({ timeout: 15_000 });
+  });
 
   test("templates page loads with template cards", async ({ page }) => {
-    await navigateAndClear(page, "/templates");
-
-    // Should have template-related content in the page
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(50);
-
-    // Should show template cards or a template grid
-    const cards = page.locator("button.wm-template-library-card__open");
-    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
-    expect(await cards.count()).toBeGreaterThanOrEqual(1);
+    await expect(page.locator(".wm-template-library-card").first()).toBeVisible();
   });
 
   test("opens a template and navigates tabs", async ({ page }) => {
-    await navigateAndClear(page, "/templates");
-
-    // Click the first template card
-    const firstCard = page.locator("button.wm-template-library-card__open").first();
-    const cardCount = await firstCard.count();
-    if (cardCount === 0) {
-      test.skip(true, "No template cards found on page");
-      return;
-    }
-    await firstCard.click();
-    await page.waitForTimeout(2000);
-
-    // Should see template detail content
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(50);
-
-    // Switch to Equipment and services step
-    await page.getByLabel("Room design step").selectOption({ label: "2. Equipment and services" });
-    await expect(page.getByLabel("Room design step")).toHaveValue("schedule");
-    await page.waitForTimeout(1000);
-
-    // Equipment and services step should show scope groups: Required, Validate, Optional, Third-party
-    const tabText = await page.locator("body").innerText().catch(() => "");
-    expect(tabText.length).toBeGreaterThan(30);
+    await page.getByRole("button", { name: "Review design", exact: true }).first().click();
+    const step = page.getByLabel("Room design step");
+    await expect(step).toHaveValue("brief");
+    await step.selectOption({ label: "2. Equipment and services" });
+    await expect(step).toHaveValue("schedule");
+    await expect(page.getByRole("tabpanel", { name: "Room design" })).toContainText("Design sections");
   });
 
-  test("verifies connectivity tab renders", async ({ page }) => {
-    await navigateAndClear(page, "/templates");
-
-    const firstCard = page.locator("button.wm-template-library-card__open").first();
-    if ((await firstCard.count()) === 0) {
-      test.skip(true, "No templates found");
-      return;
-    }
-    await firstCard.click();
-    await page.waitForTimeout(2000);
-
-    // Click Connectivity tab
-    const connectivityTab = page.locator('[role=tab]').getByText('Connectivity', { exact: true });
-    if ((await connectivityTab.count()) > 0) {
-      await connectivityTab.click();
-      await page.waitForTimeout(1000);
-    }
-
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(30);
+  test("verifies drawing controls render", async ({ page }) => {
+    await page.getByRole("button", { name: "Review design", exact: true }).first().click();
+    await page.getByRole("tab", { name: "Drawings", exact: true }).click();
+    await expect(page.getByRole("tabpanel", { name: "Drawings" }).getByRole("group", { name: "Drawing view" })).toBeVisible();
   });
 
   test("navigates to proposal tab from template", async ({ page }) => {
-    await navigateAndClear(page, "/templates");
-
-    const firstCard = page.locator("button.wm-template-library-card__open").first();
-    if ((await firstCard.count()) === 0) {
-      test.skip(true, "No templates found");
-      return;
-    }
-    await firstCard.click();
-    await page.waitForTimeout(2000);
-
-    // Click Proposal tab
-    const proposalTab = page.locator('[role=tab]').getByText('Proposal', { exact: true });
-    if ((await proposalTab.count()) > 0) {
-      await proposalTab.click();
-      await page.waitForTimeout(1000);
-    }
-
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(30);
+    await page.getByRole("button", { name: "Review design", exact: true }).first().click();
+    await page.getByRole("tab", { name: "Proposal", exact: true }).click();
+    const panel = page.getByRole("tabpanel", { name: "Proposal" });
+    await expect(panel).toContainText(/assumption|risk/i);
+    await expect(panel).toContainText(/qty|quantity|equipment|BOM/i);
   });
 });

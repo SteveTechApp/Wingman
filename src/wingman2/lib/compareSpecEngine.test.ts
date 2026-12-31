@@ -1,3 +1,5 @@
+import { GOVERNED_BATTLE_PROFILES, governedBattleProfileFor } from "./compareGovernedBattleCard";
+import { key } from "./compareSpecShared";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -62,6 +64,18 @@ beforeAll(() => {
 
 afterAll(() => {
   vi.unstubAllGlobals();
+});
+
+it("resolves SKU variants to the first matching governed profile", () => {
+  const seen = new Set<string>();
+  for (const profile of GOVERNED_BATTLE_PROFILES) {
+    const id = key(profile.sku);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    expect(governedBattleProfileFor("-" + id.toUpperCase())).toBe(profile);
+  }
+  expect(seen.size).toBeGreaterThan(0);
+  expect(governedBattleProfileFor("unknown-test-sku")).toBeUndefined();
 });
 
 describe("rankResolution / rankChroma", () => {

@@ -46,6 +46,17 @@ export const GOVERNED_BATTLE_PROFILES: GovernedBattleProfile[] = Array.isArray(
   ? ((governedTechnicalProfilesRaw as { profiles: GovernedBattleProfile[] }).profiles)
   : [];
 
+// Preserve the first catalogue entry when punctuation variants share a key.
+const profilesBySku = new Map<string, GovernedBattleProfile>();
+for (const profile of GOVERNED_BATTLE_PROFILES) {
+  const id = key(profile.sku);
+  if (!profilesBySku.has(id)) profilesBySku.set(id, profile);
+}
+
+export function governedBattleProfileFor(sku: unknown) {
+  return profilesBySku.get(key(sku));
+}
+
 function governedValue(record: Record<string, unknown>, name: string): unknown {
   return record[name];
 }
@@ -104,7 +115,7 @@ function governedPortSummary(
 
 export function normalizeGovernedBattleCard(entry: Record<string, unknown>): SpecSheet | null {
   const sku = text(entry.sku);
-  const profile = GOVERNED_BATTLE_PROFILES.find((candidate) => key(candidate.sku) === key(sku));
+  const profile = governedBattleProfileFor(sku);
   if (!profile) return null;
 
   const features = (
