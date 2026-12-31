@@ -8,9 +8,10 @@
  * governed facts into enrichment/canonical records so every surface speaks the
  * same numbers.
  */
-import { classifyTermClaims } from "./product-fact-terms.mjs";
+import { compileTermFamily } from "./product-fact-terms.mjs";
 
 export const POE_TERMS = Object.freeze(["poe", "poh", "poc", "power over ethernet", "power over hdbaset"]);
+export const poeClaimState = compileTermFamily(POE_TERMS);
 export const POE_MENTION = /\b(?:poe\+?|poh\+?|poc)\b|power over (?:ethernet|hdbaset)/i;
 
 const PROJECTABLE_SPEC_KEYS = [
@@ -103,11 +104,7 @@ function numericOrNull(...values) {
 }
 
 export function claimsPoe(value) {
-  return classifyTermClaims(text(value), POE_TERMS, { relatedTerms: POE_TERMS }) === "positive";
-}
-
-export function poeClaimState(value) {
-  return classifyTermClaims(text(value), POE_TERMS, { relatedTerms: POE_TERMS });
+  return poeClaimState(value) === "positive";
 }
 
 export function normaliseNetworkSpeed(value) {

@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { classifyTermClaim, classifyTermClaims, matchesPositiveTerm, matchesTerm } from "./product-fact-terms.mjs";
-
-const POE_TERMS = ["poe", "poh", "poc", "power over ethernet", "power over hdbaset"];
-
-function claimsPoe(text) {
-  return POE_TERMS.some((term) => matchesPositiveTerm(text, term, { relatedTerms: POE_TERMS }));
-}
+import { claimsPoe, poeClaimState, POE_TERMS } from "./governed-product-facts.mjs";
 
 describe("product-fact term matching", () => {
+  it("starts each catalogue field at the beginning after a positive match", () => {
+    const samples = [
+      "Supports PoE", "PoE", "PoE", "No PoE or PoH", "PoH supported",
+      "PoH/PoC: No", "non-PoE ports and PoE uplinks", "Power  over\nEthernet",
+      "Power over HDBaseT", "port_PoE", "poem", "",
+    ];
+    for (const sample of samples) {
+      const expected = classifyTermClaims(sample, POE_TERMS);
+      expect(poeClaimState(sample)).toBe(expected);
+      expect(claimsPoe(sample)).toBe(POE_TERMS.some((term) =>
+        matchesPositiveTerm(sample, term, { relatedTerms: POE_TERMS })));
+    }
+  });
+
   it("matches whole words without matching inside longer words", () => {
     expect(matchesTerm("24x10G PoE ports", "poe")).toBe(true);
     expect(matchesTerm("poem", "poe")).toBe(false);

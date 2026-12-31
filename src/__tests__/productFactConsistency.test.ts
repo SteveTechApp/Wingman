@@ -4,13 +4,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { PRODUCT_STORIES } from "../wingman2/data/productStories";
-import { matchesPositiveTerm } from "../../tools/lib/product-fact-terms.mjs";
 import {
   RETIRED_LIFECYCLE_STATUSES,
   loadLifecycleRows,
   resolveSkuStatus,
 } from "../../tools/lib/sku-lifecycle.mjs";
 import {
+  claimsPoe,
   extractNetworkPortClaims,
   extractNetworkSpeedClaims,
   extractNonPoePortCounts,
@@ -86,14 +86,7 @@ function sameList(left: unknown, right: unknown): boolean {
   return JSON.stringify(normalisedList(left)) === JSON.stringify(normalisedList(right));
 }
 
-const POE_TERMS = ["poe", "poh", "poc", "power over ethernet", "power over hdbaset"] as const;
 const POE_MENTION = /\b(?:poe\+?|poh\+?|poc)\b|power over (?:ethernet|hdbaset)/i;
-
-function claimsPoe(value: unknown): boolean {
-  const valueText = text(value);
-  if (!valueText) return false;
-  return POE_TERMS.some((term) => matchesPositiveTerm(valueText, term, { relatedTerms: POE_TERMS }));
-}
 
 type ProfilePoeState = "positive" | "negative" | "unknown" | "ambiguous" | "ambiguous-unflagged";
 
