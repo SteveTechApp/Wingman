@@ -191,9 +191,9 @@ const SUFFIX_NEGATIONS = new Set([
   "free",
 ]);
 
-function relatedTokenSet(term, relatedTerms) {
+function relatedTokenSet(terms) {
   const tokens = new Set();
-  for (const entry of [term, ...(relatedTerms ?? [])]) {
+  for (const entry of terms) {
     for (const token of wordTokens(entry)) tokens.add(token);
   }
   return tokens;
@@ -233,18 +233,7 @@ function negatedAfter(haystack, endIndex, relatedTokens) {
  * carry across a list ("No PoE or PoH", "PoE/PoH: No").
  */
 export function matchesPositiveTerm(text, term, options = {}) {
-  const source = escapedTermSource(term);
-  if (!source) return false;
-  const pattern = new RegExp(source, "g");
-  const haystack = lower(text);
-  const relatedTokens = relatedTokenSet(term, options.relatedTerms);
-  let match;
-  while ((match = pattern.exec(haystack))) {
-    if (negatedBefore(haystack, match.index, relatedTokens)) continue;
-    if (negatedAfter(haystack, pattern.lastIndex, relatedTokens)) continue;
-    return true;
-  }
-  return false;
+  return classifyTermClaim(text, term, options) === "positive";
 }
 
 /**
@@ -257,9 +246,13 @@ export function matchesPositiveTerm(text, term, options = {}) {
 export function classifyTermClaim(text, term, options = {}) {
   const source = escapedTermSource(term);
   if (!source) return "none";
-  const pattern = new RegExp(source, "g");
-  const haystack = lower(text);
-  const relatedTokens = relatedTokenSet(term, options.relatedTerms);
+  const tokens = relatedTokenSet([term, ...(options.relatedTerms ?? [])]);
+  return classifyPattern(lower(text), new RegExp(source, "g"), tokens);
+}
+
+function classifyPattern(haystack, pattern, relatedTokens) {
+  // A positive match returns early, leaving a global regex partway through its input.
+  pattern.lastIndex = 0;
   let match;
   let sawMention = false;
   while ((match = pattern.exec(haystack))) {
@@ -269,6 +262,23 @@ export function classifyTermClaim(text, term, options = {}) {
     return "positive";
   }
   return sawMention ? "negative" : "none";
+}
+
+/** Prepare a fixed family once for repeated scans across a catalogue. */
+export function compileTermFamily(terms) {
+  const sources = terms.map(escapedTermSource).filter(Boolean);
+  const patterns = sources.map((source) => new RegExp(source, "g"));
+  const relatedTokens = relatedTokenSet(terms);
+  return (text) => {
+    const haystack = lower(text);
+    let state = "none";
+    for (const pattern of patterns) {
+      const next = classifyPattern(haystack, pattern, relatedTokens);
+      if (next === "positive") return "positive";
+      if (next === "negative") state = "negative";
+    }
+    return state;
+  };
 }
 
 /** Classify a family of related terms as one claim state. */
