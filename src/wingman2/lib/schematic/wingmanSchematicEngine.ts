@@ -14,6 +14,7 @@ import type {
 import { applySchematicLayout } from "./schematicLayoutEngine";
 import { makeSchematicConnection as makeConnection, makeSchematicNode as makeNode, type DraftConnection } from "./schematicElements";
 import { wireAudioRoute } from "./audioRouteSchematic";
+import { wireLocalVideo } from "./localVideoPaths";
 import { validateSchematicConstraints, violationsToWarnings } from "./schematicConstraintValidator";
 import { resolveProductTechnicalData } from "../governedProductTechnicalData";
 import { recordDeskBoxLead, schematicSourceConnector, wireHdBaseTVideoKits } from "./sourceVideoPaths";
@@ -127,7 +128,7 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
   const standaloneKits = switchingNode ? [] : productNodes.filter((node) => node.sku && isHdBaseTVideoKit(node.sku));
   const switchingPorts = switchingNode?.sku ? resolveProductTechnicalData({ sku: switchingNode.sku }).compare.specs : undefined;
 
-  if (!switchingNode && !standaloneKits.length) {
+  if (!brief.localVideo && !switchingNode && !standaloneKits.length) {
     const genericKind: SchematicNodeKind = usesAvoip ? "av-over-ip-encoder" : "switcher";
     const genericLabel = usesAvoip ? "AV-over-IP transport" : "Switcher / transport";
     const genericNode = makeNode("transport-core", genericLabel, genericKind, 1, 0, {
@@ -154,6 +155,7 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
   });
 
   nodes.push(...displayNodes);
+  if (brief.localVideo) wireLocalVideo(brief, nodes, sourceNodes, displayNodes, connections, warnings);
 
   if (hasVideoWall && !hasWallProcessor && !usesAvoip) {
     warnings.push({
@@ -299,7 +301,8 @@ export function buildWingmanSchematic(brief: SchematicProjectBrief): SchematicMo
     warnings.push({ severity: "warning", title: "Control routing requires design", message: "Specify the controller and controlled-device interfaces before allocating control cables." });
   }
   for (const item of brief.equipmentScope ?? []) {
-    nodes.push({ ...makeNode(`scope-${item.id}`, item.label, "accessory", 0, nodes.length, {sku:item.model}), metadata: { unresolvedScope: true, quantity: item.quantity } });
+    if (item.pathRole && nodes.some(node => node.id === `scope-${item.id}`)) continue;
+    nodes.push({ ...makeNode(`scope-${item.id}`, item.label, "accessory", 0, nodes.length, { sku: item.model, required: !item.optional }), metadata: { unresolvedScope: true, quantity: item.quantity } });
   }
   assumptions.push("Connections without a verified interface profile are proposed topology only. Confirm named ports, endpoint pairing, power and cable types before installation.");
 

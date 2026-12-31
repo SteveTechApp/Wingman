@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openExpertSection } from "./fixtures/expert-section";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -174,7 +175,6 @@ test("Expert Discovery carries the agreed acceptance requirements into Proposal 
 
 function expertSurvey(page: Page) {
   const survey = page.getByTestId("discovery-expert-builder");
-  const sections = survey.getByTestId("discovery-room-sections");
   const question = (id: string) => survey.locator(`#expert-question-${id}`);
   const option = (id: string, value: string) => question(id).locator(`[data-answer-value="${value}"]`);
   const choose = async (id: string, value: string) => {
@@ -184,7 +184,7 @@ function expertSurvey(page: Page) {
     }
     await option(id, value).click();
   };
-  const openSection = (name: RegExp) => sections.getByRole("button", { name }).click();
+  const openSection = (name: RegExp) => openExpertSection(page, name);
   return { survey, question, option, choose, openSection };
 }
 

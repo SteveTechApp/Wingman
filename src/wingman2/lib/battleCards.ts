@@ -14,6 +14,7 @@ import { collectCompetitorBrandLosses, type CompetitorBrandLoss } from "./feedba
 // ── Types ────────────────────────────────────────────────────────────
 
 export type BattleCardEntry = {
+  productClass: WingmanProductClass;
   competitorSku: string;
   competitorName: string;
   brand: string;
@@ -346,6 +347,7 @@ export function getBattleCards(
     .filter((row) => classMatches(row, productClass))
     .map((row) => ({
       competitorSku: String(row.sku || row.model || ""),
+      productClass,
       competitorName: String(row.name || row.model || row.sku || ""),
       brand: String(row.brand || row.manufacturer || ""),
       category: String(row.subcategory || row.category || ""),

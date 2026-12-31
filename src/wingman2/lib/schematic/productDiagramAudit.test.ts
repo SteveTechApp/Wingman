@@ -98,7 +98,15 @@ describe("product diagram audit",()=>{
       const ids=new Set(model.nodes.map(n=>n.id));
       expect(ids.size,template.id).toBe(model.nodes.length);
       expect(new Set(model.connections.map(c=>c.id)).size,template.id).toBe(model.connections.length);
-      model.connections.forEach(c=>{expect(ids.has(c.from)&&ids.has(c.to),template.id).toBe(true);expect(["usb","audio","control"].includes(c.signal),template.id).toBe(false);});
+      for (const cable of model.connections) {
+        expect(ids.has(cable.from) && ids.has(cable.to), template.id).toBe(true);
+        expect(["audio", "control"], template.id).not.toContain(cable.signal);
+        if (cable.signal === "usb") {
+          expect(model.nodes.find(node => node.id === cable.from)?.sku).toBe("CAM-0402-NDI-BRG");
+          expect(cable.to).toMatch(/-(production|uc)-host$/);
+          expect(cable.evidence).toBe("unresolved");
+        }
+      }
       expect(model.nodes.filter(n=>n.metadata?.unresolvedScope).every(n=>Number(n.metadata?.quantity)>0),template.id).toBe(true);
     }
     console.info(`Audited ${roomTemplates.length} built-in template graphs.`);

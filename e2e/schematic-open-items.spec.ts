@@ -11,7 +11,10 @@ test("reviews open schematic items and opens their editors", async ({ page }) =>
   const unresolvedEquipment = "Display/projector mounts and structural fixings";
 
   await expect(schematic).toBeVisible();
-  await expect(schematic).not.toContainText(unresolvedEquipment);
+  const allowances = schematic.locator('g[aria-label="Equipment and delivery allowances"]');
+  await expect(allowances).toContainText(unresolvedEquipment);
+  await expect(allowances).toContainText("Optional · SYN-KEY10");
+  await expect(schematic.locator("[data-device-id]").filter({ hasText: /SYN-KEY10|structural fixings/ })).toHaveCount(0);
   await expect(schematic).not.toContainText(/UNRESOLVED EQUIPMENT|DESIGN NOTES \/ OPEN ITEMS|PORT TBD/);
   await expect(review).toHaveAttribute("aria-expanded", "false");
   await expect(panel).toBeHidden();

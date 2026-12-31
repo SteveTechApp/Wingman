@@ -13,7 +13,7 @@ if (generate.error) throw generate.error;
 if (generate.status !== 0) process.exit(generate.status ?? 1);
 const run = spawnSync(process.execPath, [path.join(root, "node_modules/@playwright/test/cli.js"), "test", "e2e/proposal-output-parity.spec.ts", "--project=chromium", "--workers=1", "--retries=0"], {
   cwd: root, encoding: "utf8", stdio: "inherit",
-  env: { ...process.env, PLAYWRIGHT_HTML_REPORT: "playwright-report/proposal-output-parity" },
+  env: { ...process.env, WINGMAN_PARITY_RELEASE: "1", PLAYWRIGHT_HTML_REPORT: "playwright-report/proposal-output-parity" },
 });
 if (run.error) throw run.error;
 if (run.status !== 0) process.exit(run.status ?? 1);

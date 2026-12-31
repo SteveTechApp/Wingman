@@ -165,8 +165,8 @@ export const marketCoverageDesigns: RoomDeploymentDesign[] = [
     roles: ["programme", "preview"], sourceFamilies: ["camera"],
     speakers: 0, microphones: 2, audio: studio, recording: true,
     rationale: "Two HDMI cameras and a preview and programme view at one desk match a local capture host; an SDI router or broadcast network is not implied.",
-    alternative: "Use a dedicated production switcher with preview, tally, intercom and synchronisation if the show needs those functions; AV room routing does not replace a broadcast production system.",
-    constraints: ["Confirm camera HDMI formats, USB ingest compatibility, recording storage and audio/video synchronisation.", "Preview and programme come from the same capture host; no genlock, tally, intercom or broadcast redundancy is included. Agree recording consent and content retention."],
+    alternative: "For programme monitoring only, drop the switcher and preview display and connect the cameras to the bridge.",
+    constraints: ["Confirm camera HDMI formats, USB ingest compatibility, recording storage and audio/video synchronisation.", "Verify independent programme and preview outputs on the production switcher. Agree recording consent and content retention. Genlock, tally, intercom and broadcast redundancy are outside this scope."],
     additionalScope: [{ key: "studio-lighting", description: "Interview lighting and background treatment", qty: 1, scopeSection: "rack", notes: "Select flicker-safe luminaires, mounting, power and lighting control; measure exposure and camera colour matching." }],
   },
   {

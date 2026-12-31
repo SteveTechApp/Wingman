@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { countPdfPages } from "../tools/lib/pdf-pages.mjs";
+import { generateProposal } from "./fixtures/generate-proposal";
 
 /**
  * The same question `check:proposal-print-pagination` asks, asked of a real
@@ -10,8 +11,7 @@ import { countPdfPages } from "../tools/lib/pdf-pages.mjs";
  * `check:proposal-print-pagination` runs `e2e/proposal-print-pagination-check.spec.ts`
  * over a synthetic schedule, because a gate that needed somebody to generate an
  * export first would not be a gate. This walk is the other half of that bargain:
- * the fixture is an actual proposal a rep exported (`reports/export-review/proposal.html`,
- * written by the export path — the file is not in the repository), its own
+ * the fixture uses the canonical export when no rep export is provided, its own
  * stylesheet and its own copy of the shipped pagination script, so a schedule long
  * enough to paginate is laid out under the rules the customer's document really
  * carries rather than under a stand-in's.
@@ -48,11 +48,18 @@ interface PrintedPage {
   rows: Array<{ item: string; description: string; runningFooter: string }>;
 }
 
+let proposalHtml: string;
+test.beforeAll(({}, info) => {
+  const saved = path.resolve("reports/export-review/proposal.html");
+  const fixture = process.env.WINGMAN_PRINT_FIXTURE || (fs.existsSync(saved)
+    ? saved
+    : path.join(generateProposal(info), "proposal-screen.html"));
+  proposalHtml = fs.readFileSync(fixture, "utf8");
+});
+
 for (const leadMm of [0, 210, 230]) {
   test(`long schedule repeats header and totals without an orphan header after ${leadMm}mm lead`, async ({ page }, testInfo) => {
-    const fixture = process.env.WINGMAN_PRINT_FIXTURE || path.resolve("reports/export-review/proposal.html");
-    expect(fs.existsSync(fixture), "Generate the actual proposal export fixture first").toBe(true);
-    await page.setContent(fs.readFileSync(fixture, "utf8"), { waitUntil: "load" });
+    await page.setContent(proposalHtml, { waitUntil: "load" });
     // The export marks the equipment schedule with `data-proposal-schedule` — the attribute its
     // own script paginates — rather than with a class of its own.
     await page.evaluate(({ height, header, total, rows: count }) => {

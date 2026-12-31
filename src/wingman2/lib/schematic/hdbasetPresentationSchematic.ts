@@ -65,6 +65,7 @@ export function buildHdbasetPresentationSchematic(brief: SchematicProjectBrief):
   }
   for (const item of brief.equipmentScope ?? []) {
     const extra = node(`scope-${item.id}`, item.label, "accessory", 0, nodes.length, item.model);
+    extra.required = !item.optional;
     extra.metadata = { unresolvedScope: true, quantity: item.quantity };
   }
   if (brief.audioRequired) warnings.push({ severity: "warning", title: "Audio routing not issued", message: "Specify microphone inputs, mixer/DSP, programme-audio interface and powered loudspeaker feeds. An audio requirement does not establish their physical connections." });

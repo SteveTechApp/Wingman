@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 const PROJECT_ID = "offline-reconnect-uat";
@@ -17,7 +18,12 @@ async function openHarness(page: Page) {
   await injectHarness(page);
 }
 
-async function authenticate(page: Page, mode: "signup" | "login", email = "offline-uat@example.com") {
+// One shared workspace for both seats, unique per project, repetition and retry.
+function offlineAccount() {
+  return `offline-uat-${randomUUID()}@example.com`;
+}
+
+async function authenticate(page: Page, mode: "signup" | "login", email: string) {
   const password = "offline-uat-pass";
   const payload = mode === "signup"
     ? { name: "Offline UAT", company: "Reconnect Lab", email, password }
@@ -101,7 +107,8 @@ test("desktop and tablet preserve the offline edit when the server is newer", as
   const tabletPage = await tablet.newPage();
   await openHarness(desktopPage);
   await openHarness(tabletPage);
-  await authenticate(desktopPage, "signup");
+  const email = offlineAccount();
+  await authenticate(desktopPage, "signup", email);
 
   await desktopPage.evaluate(async (projectId) => {
     const { storage } = (window as any).__surveyHarness;
@@ -110,7 +117,7 @@ test("desktop and tablet preserve the offline edit when the server is newer", as
   }, PROJECT_ID);
   const first = await apiSync(desktopPage, PROJECT_ID);
   expect(first, JSON.stringify(first)).toMatchObject({ outcome: "synced" });
-  await authenticate(tabletPage, "login");
+  await authenticate(tabletPage, "login", email);
   await tabletPage.evaluate(({ key, projectId, revision }) => {
     localStorage.setItem(key, JSON.stringify({ [projectId]: {
       projectId, cableEdits: {}, deviceEdits: {}, locationEdits: {},
@@ -120,11 +127,11 @@ test("desktop and tablet preserve the offline edit when the server is newer", as
   await tablet.setOffline(true);
   await expect(editAndSync(tabletPage, 42)).resolves.toMatchObject({ outcome: "error", error: "offline" });
 
-  await authenticate(desktopPage, "login");
+  await authenticate(desktopPage, "login", email);
   await desktopPage.evaluate(async (projectId) => (window as any).__surveyHarness.storage.setCableLength(projectId, "route-a", 18), PROJECT_ID);
   expect(await apiSync(desktopPage, PROJECT_ID)).toMatchObject({ outcome: "synced" });
   await tablet.setOffline(false);
-  await authenticate(tabletPage, "login");
+  await authenticate(tabletPage, "login", email);
   const conflict = await apiSync(tabletPage, PROJECT_ID);
   expect(conflict).toMatchObject({ outcome: "conflict" });
   const tabletLocal = await tabletPage.evaluate(async (projectId) => {
@@ -154,11 +161,7 @@ test("desktop and tablet preserve the offline edit when the server is newer", as
 // state. This is the release affordance that replaced the localStorage
 // expedite step the UAT protocol used to require.
 test("sync conflict surfaces the in-app banner and Keep server copy resolves it", async ({ browser }) => {
-  // Distinct email per test: signup is one-shot per server boot, and the
-  // earlier conflict test already claims offline-uat@example.com. One account
-  // is shared across both seats (re-login per seat switch) because the survey
-  // store is workspace-scoped — separate accounts would never conflict.
-  const email = "offline-uat-banner@example.com";
+  const email = offlineAccount();
   const seatA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const seatB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const pageA = await seatA.newPage();
@@ -242,7 +245,7 @@ test("sync conflict surfaces the in-app banner and Keep server copy resolves it"
 // script as the Keep-server test (12 → 18 → dirty 42) — the outcome differs:
 // the server must end at 42 and the local record synced, with no DevTools.
 test("sync conflict Keep my edits re-bases the local value and pushes it", async ({ browser }) => {
-  const email = "offline-uat-keepmine@example.com";
+  const email = offlineAccount();
   const seatA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const seatB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const pageA = await seatA.newPage();

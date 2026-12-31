@@ -736,6 +736,10 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
               {/* Approval workflow controls */}
               {(() => {
                 const approvalStatus = proposal.approvalStatus || "draft";
+                // Submission reads the saved project. Wait for the debounced save
+                // to catch up with the exact revision the rep is reviewing.
+                const revisionSaved = Boolean(proposal.designRevision?.contentHash) &&
+                  project.proposal?.designRevision?.contentHash === proposal.designRevision?.contentHash;
 
                 return (
                   <details className="wm-proposal-approval-section"><summary>Optional team review</summary>
@@ -765,11 +769,11 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                         <button
                           type="button"
                           className="wm-button is-primary"
-                          disabled={customerOutputBlocked}
+                          disabled={customerOutputBlocked || !revisionSaved}
                           onClick={() => {
                             submitForApproval(project.id, draft.preparedBy || "Salesperson");
                           }}
-                          title={customerOutputBlocked ? "Complete the proposal and system design before submitting for approval" : "Submit this exact design revision for manager approval"}
+                          title={customerOutputBlocked ? "Complete the proposal and system design before submitting for approval" : !revisionSaved ? "Saving the current design revision" : "Submit this exact design revision for manager approval"}
                         >
                           <Send size={14} /> Submit for approval
                         </button>

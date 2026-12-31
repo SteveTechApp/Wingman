@@ -62,6 +62,7 @@ describe("technical drawing output",()=>{
     expect(svg.documentElement.textContent).not.toContain("UNRESOLVED EQUIPMENT");
     expect(svg.documentElement.textContent).not.toContain("DESIGN NOTES / OPEN ITEMS");
     expect(svg.querySelector('[aria-label="Drawing legend"]')).not.toBeNull();
+    expect(svg.querySelector('[aria-label="Equipment and delivery allowances"]')?.textContent).toContain("Optional · SYN-KEY10");
     expect(screen.queryByRole("region", { name: "Schematic open items" })).not.toBeInTheDocument();
     const review = screen.getByRole("button", { name: /Review open items/ });
     fireEvent.click(review);

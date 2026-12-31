@@ -3,11 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { readPdfPages } from "../tools/lib/pdf-text.mjs";
 
-const outputDir = path.resolve("docs/release-evidence/proposal-output-parity/latest");
+import { generateProposal } from "./fixtures/generate-proposal";
 
 function normalized(value: string) { return value.replace(/\s+/g, " ").trim(); }
 
-test("canonical proposal retains semantic and visual parity across screen, DOCX and PDF", async ({ page }) => {
+test("canonical proposal retains semantic and visual parity across screen, DOCX and PDF", async ({ page }, info) => {
+  const outputDir = process.env.WINGMAN_PARITY_RELEASE === "1"
+    ? path.resolve("docs/release-evidence/proposal-output-parity/latest")
+    : generateProposal(info);
   const manifestPath = path.join(outputDir, "manifest.json");
   expect(fs.existsSync(manifestPath), "run the proposal DOCX parity fixture generator first").toBe(true);
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));

@@ -293,8 +293,10 @@ function inferRequirements(
  */
 export function templateBomToSchematicBrief(
   template: RoomTemplate,
-  rows: TemplateBomRow[],
+  schedule: TemplateBomRow[],
 ): SchematicProjectBrief {
+  // Alternatives belong on the sheet, but must not consume signal ports.
+  const rows = schedule.filter(row => row.status !== "optional");
   const products = buildProducts(rows);
   const sources = inferSources(template, rows);
   const displays = inferDisplays(template, rows);
@@ -308,13 +310,25 @@ export function templateBomToSchematicBrief(
     title: template.name,
     roomType: template.application,
     independentPresentationLinks: template.concept?.transport === "pods",
+    localVideo: template.concept?.transport === "apollo" || template.concept?.transport === "studio"
+      ? template.concept.transport : undefined,
     sources,
     displays,
     cameras,
     speakerphones,
     touchPanels,
     products,
-    equipmentScope: activeRows(rows).filter(row => row.sku.startsWith("BY-OTHERS") && !/^BY-OTHERS-(SOURCE|DISPLAY)-\d+$/.test(row.sku)).map(row => ({ id: row.id, label: row.description, quantity: row.qty, model: row.model })),
+    equipmentScope: activeRows(schedule)
+      .filter(row => row.status === "optional" || (row.sku.startsWith("BY-OTHERS") && !/^BY-OTHERS-(SOURCE|DISPLAY)-\d+$/.test(row.sku)))
+      .map(row => ({
+        id: row.id, label: row.status === "optional" ? `Optional · ${row.description}` : row.description,
+        quantity: row.qty, model: row.sku.startsWith("BY-OTHERS") ? row.model : row.sku,
+        optional: row.status === "optional",
+        pathRole: row.status === "optional" ? undefined
+          : row.sku === "BY-OTHERS-PRODUCTION-SWITCHER" ? "preview-switcher"
+          : row.sku === "BY-OTHERS-PRODUCTION-HOST" ? "production-host"
+          : row.sku === "BY-OTHERS-UC-HOST" ? "conference-host" : undefined,
+      })),
     ...reqs,
     networkAvailable: reqs.networkAvailable,
   };

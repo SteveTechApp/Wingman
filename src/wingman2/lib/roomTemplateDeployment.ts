@@ -145,7 +145,7 @@ const descriptions: Record<Exclude<RoomTransport, "hdbt" | "apollo">, string> = 
   nhd500: "A NetworkHD 500-series encoder connects each scheduled HDMI source. Use NHD-500-E-TX for HDMI-only sources or NHD-500-DNT-TX where the design calls for Dante source audio. An NHD-500-E-RX connects each display over HDMI, and the NHD-CTL-PRO-V2 manages video routing over a 1Gb AV network. Where included, programme audio, USB conferencing and control each follow their own signal path.",
   nhd600: "An NHD-600-TRX in transmit mode connects each HDMI source, and a separate NHD-600-TRX in receive mode connects each display. The NHD-CTL-PRO-V2 manages routes over a 10Gb AV network. The 600-series provides built-in processing for any agreed video wall or multiview layouts. Latency depends on the selected mode and the full display chain.",
   wall: "An SW-0204-VW processes the selected HDMI content into a four-panel LCD canvas. Four short HDMI links feed four matching panels, with one maintained bezel/EDID layout. The panels are outputs of one composition, not four independent routed rooms. A CMS player supplies the correctly proportioned artwork.",
-  studio: "Two HDMI camera feeds enter CAM-0402-NDI-BRG at the production desk. Its selected/composited HDMI output drives a local confidence monitor and its USB output feeds the production computer. Microphone audio is mixed separately into the recording workflow. HDMI/USB outputs share the programme; an independent preview bus needs a separate production switcher.",
+  studio: "Two HDMI cameras feed a production switcher with independent programme and preview outputs. Preview goes to the next-camera display. Programme goes to CAM-0402-NDI-BRG for HDMI confidence monitoring and USB capture on the production computer. Mix microphone audio separately and verify lip sync.",
   pods: `Each pod has its own SW-130-TX-UK transmitter, HDBaseT receiver and display, fed from a local laptop input. Four dedicated HDBaseT links provide four independent spaces without a shared video network. ${HDBT_RECEIVER_RULE} There is no cross-pod source routing or shared conferencing audio in the base scope.`,
 };
 /** USB data is what makes the transmitter's receiver a matched pair. */
@@ -173,6 +173,7 @@ function hdbtDescription(d: RoomDeploymentDesign): string {
  * replaces the bar sentence rather than following it.
  */
 function apolloDescription(d: RoomDeploymentDesign): string {
+  if (d.uc !== "room") return "The laptop runs the call. A USB-C connection carries DisplayPort video and USB data to the Apollo bar for the camera, microphone and loudspeakers. The bar feeds the display over HDMI. Confirm laptop support for both video and data, cable reach and room coverage.";
   const tableInput = d.sources.some(([name, , location]) => /laptop|guest|present/i.test(name) && /table/i.test(location));
   const guestRoute = !tableInput
     ? APOLLO_GUEST_AT_BAR_SENTENCE
@@ -186,6 +187,7 @@ function apolloDescription(d: RoomDeploymentDesign): string {
 function descriptionFor(d: RoomDeploymentDesign): string {
   if (d.transport === "hdbt") return hdbtDescription(d);
   if (d.transport === "apollo") return apolloDescription(d);
+  if (d.transport === "studio" && d.uc) return "Two HDMI camera feeds enter CAM-0402-NDI-BRG. The conferencing computer receives the selected camera over USB and feeds the front display over HDMI. Confirm the host ports, camera presets, audio interface and USB reach.";
   if (usesPresentationCore(d)) return presentationCoreDescription(d);
   return descriptions[d.transport];
 }
@@ -312,6 +314,8 @@ function completeScope(d: RoomDeploymentDesign): TemplateBomRow[] {
   add("labour", "Installation labour, access equipment and making good", 1, "Measured labour allowance: survey cable routes and access restrictions, quantify engineering days, lifting, furniture/ceiling works and out-of-hours attendance.");
   add("commissioning", "Programming, commissioning, acceptance testing and training", 1, "System allowance: exercise every source/output route, audio/USB path, start/stop sequence and recovery mode; record results and train the operators.");
   add("design", "Survey, project management, CAD/Visio and as-built documentation", 1, "System allowance: issue room elevations, source/output schedule, schematics, rack/power drawings, cable schedule and responsibility matrix before installation.");
+  if (d.transport === "studio" && d.roles?.includes("preview")) add("production-switcher", "Production switcher with independent programme and preview", 1,
+    "Specify two camera HDMI inputs and separate simultaneous HDMI programme and preview outputs. Confirm input timing, frame synchronisation and the bridge input limit of 4K30. A mirrored output cannot provide next-camera preview.");
   for (const item of d.additionalScope ?? []) add(item.key, item.description, item.qty, item.notes, "integrator", item.scopeSection);
   return rows;
 }

@@ -203,7 +203,8 @@ export default function BattleCardsPage() {
             )}
             <div className="wm-bc-cards">
               {group.entries.map((entry) => {
-                const cardKey = `${entry.brand}-${entry.competitorSku}`;
+                // One competitor SKU can have different talking points in multiple product classes.
+                const cardKey = JSON.stringify([entry.brand, entry.competitorSku, entry.productClass]);
                 const isExpanded = expandedCards.has(cardKey);
 
                 return (
@@ -212,6 +213,7 @@ export default function BattleCardsPage() {
                       type="button"
                       className="wm-bc-card-header"
                       onClick={() => toggleCard(cardKey)}
+                      aria-expanded={isExpanded}
                     >
                       <div className="wm-bc-card-title">
                         <Swords className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />

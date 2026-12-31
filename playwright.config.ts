@@ -45,8 +45,8 @@ export default defineConfig({
   reporter: "list",
   timeout: 60_000, // 60s per test — discovery and compare can be slow
 
-  // Visual regression snapshot directory
-  snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{projectName}/{arg}{ext}",
+  // The visual suite names the project folder unless a test explicitly sets a shared viewport.
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
 
   // Playwright gives every test a fresh context and launches its own browser.
   // Keep this suite on throwaway contexts: do not attach a saved session or a
@@ -112,8 +112,6 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      // Keep the established desktop baselines; other projects remain isolated.
-      snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
       use: { ...devices["Desktop Chrome"] },
     },
     {

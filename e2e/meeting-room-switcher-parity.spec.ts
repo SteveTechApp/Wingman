@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openExpertSection } from "./fixtures/expert-section";
 import type { DiscoveryAnswers } from "../src/wingman2/pages/discovery/discoveryTypes";
 
 const meetingRoom: DiscoveryAnswers = {
@@ -64,7 +65,7 @@ async function submitRoom(page: Page, answers: DiscoveryAnswers, mode: "guided" 
       await page.getByRole("button", { name: "See recommended products", exact: true }).click();
     }
   } else {
-    await page.getByRole("button", { name: /Review & validation/ }).click();
+    await openExpertSection(page, /Review & validation/);
     await page.getByRole("button", { name: "Continue to WyreStorm recommendations", exact: true }).click();
   }
 }
