@@ -14,16 +14,8 @@ import { test, expect } from "@playwright/test";
 const BASE = "/wingman";
 
 test.describe("Error states and edge cases", () => {
-  async function navigateAndClear(page, path) {
-    await page.goto(`${BASE}${path}`);
-    await page.waitForTimeout(2000); // Let SPA mount
-    await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (_) {} });
-    await page.reload();
-    await page.waitForTimeout(2000);
-  }
-
   test("compare page: empty inputs — button disabled or page stable", async ({ page }) => {
-    await navigateAndClear(page, "/compare");
+    await page.goto("/wingman/compare");
 
     await expect(page.locator('[data-wingman-page="compare"]')).toBeVisible({ timeout: 15_000 });
     const submitBtn = page.getByTestId("compare-submit");
@@ -31,12 +23,11 @@ test.describe("Error states and edge cases", () => {
     await expect(submitBtn).toBeDisabled();
 
     // Page must exist — no crash
-    const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
-    expect(bodyHTML.length).toBeGreaterThan(10);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("compare page: malformed SKU should not crash", async ({ page }) => {
-    await navigateAndClear(page, "/compare");
+    await page.goto("/wingman/compare");
 
     const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
     await expect(brandInput).toBeVisible({ timeout: 15_000 });
@@ -52,44 +43,37 @@ test.describe("Error states and edge cases", () => {
     await submitBtn.click();
     await expect(page.getByTestId("compare-result")).toBeVisible({ timeout: 15_000 });
 
-    const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
-    expect(bodyHTML.length).toBeGreaterThan(10);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("templates page: renders without crash", async ({ page }) => {
-    await navigateAndClear(page, "/templates");
+    await page.goto("/wingman/templates");
 
-    const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
-    expect(bodyHTML.length).toBeGreaterThan(50);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("proposal page: renders without project data", async ({ page }) => {
-    await navigateAndClear(page, "/proposal");
+    await page.goto("/wingman/proposal");
 
-    const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
-    expect(bodyHTML.length).toBeGreaterThan(10);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("invalid URL does not error", async ({ page }) => {
     await page.goto(`${BASE}/nonexistent-12345`);
-    await page.waitForTimeout(2000);
 
-    const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
-    expect(bodyHTML.length).toBeGreaterThan(10);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("recommendations page: renders without discovery", async ({ page }) => {
-    await navigateAndClear(page, "/recommendations");
+    await page.goto("/wingman/recommendations");
 
-    const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
-    expect(bodyHTML.length).toBeGreaterThan(10);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("product call cards: renders without crash", async ({ page }) => {
-    await navigateAndClear(page, "/product-call-cards");
+    await page.goto("/wingman/product-call-cards");
 
-    const bodyHTML = await page.locator("body").innerHTML().catch(() => "");
-    expect(bodyHTML.length).toBeGreaterThan(50);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("Data Manager reports governed validation pending, failure and success accurately", async ({ page }) => {

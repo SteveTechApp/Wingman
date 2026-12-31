@@ -18,35 +18,23 @@ import { test, expect } from "@playwright/test";
 const BASE = "/wingman";
 
 test.describe("Proposal export validation", () => {
-  async function navigate(page, path) {
-    await page.goto(`${BASE}${path}`);
-    await page.waitForTimeout(2000);
-  }
-
   test("proposal page loads without crash", async ({ page }) => {
-    await navigate(page, "/proposal");
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(10);
+    await page.goto("/wingman/proposal");
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("terms page loads and shows disclaimer language", async ({ page }) => {
-    await navigate(page, "/terms");
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(30);
-
-    const hasLegal =
-      /disclaim|Disclaimer|best effort|Best Effort|warranty|Warranty|limitation|Limitation|Terms/i.test(bodyText);
-    expect(hasLegal).toBe(true);
+    await page.goto("/wingman/terms");
+    await expect(page.getByRole("main")).toContainText(/disclaim|best effort|warranty|limitation/i);
   });
 
   test("support page loads", async ({ page }) => {
-    await navigate(page, "/support");
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(20);
+    await page.goto("/wingman/support");
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("compare page accepts brand and SKU input", async ({ page }) => {
-    await navigate(page, "/compare");
+    await page.goto("/wingman/compare");
 
     const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
     await expect(brandInput).toBeVisible();
@@ -63,19 +51,14 @@ test.describe("Proposal export validation", () => {
     await compareButton.click();
     await expect(page.getByTestId("compare-result")).toBeVisible({ timeout: 15_000 });
 
-    const bodyText = await page.locator("body").innerText().catch(() => "");
-    expect(bodyText.length).toBeGreaterThan(20);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   });
 
   test("navigation menu opens and exposes route links", async ({ page }) => {
     await page.goto(`${BASE}`);
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => { try { localStorage.clear(); } catch (_) {} });
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-
     const navToggle = page.getByRole("button", { name: "Open Wingman navigation" });
-    if (await navToggle.isVisible().catch(() => false)) {
+    await expect(navToggle.or(page.getByRole("navigation", { name: "Wingman navigation" })).first()).toBeVisible();
+    if (await navToggle.isVisible()) {
       await navToggle.click();
     }
 

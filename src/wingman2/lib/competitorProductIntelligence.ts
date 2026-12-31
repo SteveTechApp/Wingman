@@ -934,7 +934,7 @@ function canonicalBrand(value: unknown): string {
     || clean(value);
 }
 
-function skuSeedCandidates(brand?: string): CompetitorSkuSeed[] {
+function skuSeedCandidates(brand?: string) {
   const requestedBrand = canonicalBrand(brand);
   const scoped = requestedBrand && COMPETITOR_SKU_SEED_CATALOG[requestedBrand]
     ? COMPETITOR_SKU_SEED_CATALOG[requestedBrand].map((sku) => ({ brand: requestedBrand, sku }))
@@ -942,7 +942,8 @@ function skuSeedCandidates(brand?: string): CompetitorSkuSeed[] {
 
   return scoped
     .filter((seed) => key(seed.brand) !== "other")
-    .sort((a, b) => key(b.sku).length - key(a.sku).length);
+    .map((seed) => ({ seed, seedKey: key(seed.sku) }))
+    .sort((a, b) => b.seedKey.length - a.seedKey.length);
 }
 
 export function normalizeCompetitorSku(rawSku: string, providedBrand?: string): NormalizedCompetitorSku | null {
@@ -954,8 +955,7 @@ export function normalizeCompetitorSku(rawSku: string, providedBrand?: string): 
   const brandScoped = Boolean(requestedBrand);
   const candidates = skuSeedCandidates(requestedBrand);
 
-  for (const seed of candidates) {
-    const seedKey = key(seed.sku);
+  for (const { seed, seedKey } of candidates) {
     if (!seedKey) continue;
 
     const exact = compact === seedKey;

@@ -11,20 +11,14 @@
  */
 import { test, expect } from "@playwright/test";
 
-const BASE = "/wingman";
 
 test.describe("Real competitor compare", () => {
-  async function navigateAndClear(page) {
-    await page.goto(`${BASE}/compare`);
-    await page.waitForTimeout(2000);
-    await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (_) {} });
-    await page.reload();
-    await page.waitForTimeout(2000);
-  }
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/wingman/compare");
+    await expect(page.getByRole("combobox", { name: "Manufacturer", exact: true })).toBeVisible();
+  });
 
   test("compare page loads with input fields", async ({ page }) => {
-    await navigateAndClear(page);
-
     const bodyText = await page.locator("body").innerText().catch(() => "");
     expect(bodyText.length).toBeGreaterThan(20);
 
@@ -33,8 +27,6 @@ test.describe("Real competitor compare", () => {
   });
 
   test("selects a known brand (Crestron) and types a SKU", async ({ page }) => {
-    await navigateAndClear(page);
-
     const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
     await expect(brandInput).toBeVisible();
     await brandInput.fill("Crestron");
@@ -51,8 +43,6 @@ test.describe("Real competitor compare", () => {
   });
 
   test("enters Extron brand with a model", async ({ page }) => {
-    await navigateAndClear(page);
-
     const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
     await expect(brandInput).toBeVisible();
     await brandInput.fill("Extron");
@@ -69,8 +59,6 @@ test.describe("Real competitor compare", () => {
   });
 
   test("enters a custom brand (CYP) manually", async ({ page }) => {
-    await navigateAndClear(page);
-
     const brandInput = page.getByRole("combobox", { name: "Manufacturer", exact: true });
     await expect(brandInput).toBeVisible();
     await brandInput.fill("CYP");

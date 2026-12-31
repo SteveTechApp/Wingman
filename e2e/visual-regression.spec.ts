@@ -323,9 +323,11 @@ test.describe("Visual regression - Populated decisions", () => {
 
   test("template proposal review matches baseline", async ({ page }) => {
     await page.goto("/wingman/templates", { waitUntil: "networkidle" });
-    await page.locator("button.wm-template-library-card__open").first().click();
+    await page.getByRole("button", { name: "Corporate Huddle Room — Single-Screen BYOD", exact: true }).click();
     await page.getByRole("tab", { name: "Proposal", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Resolve technical blockers first" })).toBeVisible();
     await expect(page.getByRole("tabpanel")).toContainText(/assumption|risk/i);
+    await expect(page.getByTestId("template-preissue-status")).toContainText(/blockers must clear/);
     await dismissConnectionNotice(page);
     await expect(page).toHaveScreenshot("proposal-review-populated.png", {
       fullPage: true,

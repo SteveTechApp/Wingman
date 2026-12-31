@@ -60,7 +60,7 @@ import type {
   SpecSheet,
 } from "./compareSpecShared";
 import {
-  GOVERNED_BATTLE_PROFILES,
+  governedBattleProfileFor,
   normalizeGovernedBattleCard,
   reviewerEvidenceFromProfile,
 } from "./compareGovernedBattleCard";
@@ -352,7 +352,7 @@ export function normalizeWyrestorm(entry: WsEntry): SpecSheet {
   // The governed battle-card path requires an explicit approval flag that the
   // current profiles do not carry, so stamp provenance directly from the
   // governed profile's status when one exists for this SKU.
-  const governedProfile = GOVERNED_BATTLE_PROFILES.find((candidate) => key(candidate.sku) === key(text(entry.sku)));
+  const governedProfile = governedBattleProfileFor(text(entry.sku));
   const governedStatus = text(governedProfile?.status).toLowerCase();
   const verificationStatus: SpecSheet["verificationStatus"] =
     governedStatus === "verified"

@@ -56,7 +56,7 @@ const termsSections = [
 
 export function TermsPage() {
   return (
-    <main className="wm-page" data-wingman-page="terms">
+    <div className="wm-page" data-wingman-page="terms">
       <header className="wm-page-header">
         <p className="wm-ui-kicker">Wingman legal</p>
         <h1 className="wm-page-title">Terms and legal disclaimer</h1>
@@ -96,7 +96,7 @@ export function TermsPage() {
           verify a recommendation before it reaches a customer, do not issue it.
         </p>
       </section>
-    </main>
+    </div>
   );
 }
 
