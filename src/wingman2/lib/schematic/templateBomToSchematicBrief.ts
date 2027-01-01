@@ -157,52 +157,16 @@ function inferDisplays(
   return displays;
 }
 
-/**
- * Extract camera endpoints from BOM rows with camera-like SKUs or roles.
- */
-function inferCameras(rows: TemplateBomRow[]): SchematicEndpointBrief[] {
-  return activeRows(rows)
-    .filter((row) => {
-      const kind = productNodeKind({ sku: row.sku });
-      return kind === "camera";
-    })
-    .map((row) => ({
-      label: row.description,
-      sku: row.sku,
-      quantity: row.qty,
-    }));
-}
-
-/**
- * Extract speakerphone endpoints from BOM rows.
- */
-function inferSpeakerphones(rows: TemplateBomRow[]): SchematicEndpointBrief[] {
-  return activeRows(rows)
-    .filter((row) => {
-      const kind = productNodeKind({ sku: row.sku });
-      return kind === "speakerphone";
-    })
-    .map((row) => ({
-      label: row.description,
-      sku: row.sku,
-      quantity: row.qty,
-    }));
-}
-
-/**
- * Extract touch panel endpoints from BOM rows.
- */
-function inferTouchPanels(rows: TemplateBomRow[]): SchematicEndpointBrief[] {
-  return activeRows(rows)
-    .filter((row) => {
-      const kind = productNodeKind({ sku: row.sku });
-      return kind === "touch-panel";
-    })
-    .map((row) => ({
-      label: row.description,
-      sku: row.sku,
-      quantity: row.qty,
-    }));
+function peripherals(rows: TemplateBomRow[]) {
+  const cameras: SchematicEndpointBrief[] = [];
+  const speakerphones: SchematicEndpointBrief[] = [];
+  const touchPanels: SchematicEndpointBrief[] = [];
+  for (const row of activeRows(rows)) {
+    const kind = productNodeKind({ sku: row.sku });
+    const group = kind === "camera" ? cameras : kind === "speakerphone" ? speakerphones : kind === "touch-panel" ? touchPanels : undefined;
+    if (group) group.push({ label: row.description, sku: row.sku, quantity: row.qty });
+  }
+  return { cameras, speakerphones, touchPanels };
 }
 
 /**
@@ -239,6 +203,7 @@ function buildProducts(rows: TemplateBomRow[]): SchematicProductBrief[] {
 function inferRequirements(
   template: RoomTemplate,
   rows: TemplateBomRow[],
+  { cameras, speakerphones, touchPanels }: ReturnType<typeof peripherals>,
 ): {
   usbRequired: boolean;
   audioRequired: boolean;
@@ -264,8 +229,8 @@ function inferRequirements(
     fullText.includes("byom") ||
     fullText.includes("teams") ||
     fullText.includes("zoom") ||
-    inferCameras(rows).length > 0 ||
-    inferSpeakerphones(rows).length > 0;
+    cameras.length > 0 ||
+    speakerphones.length > 0;
 
   const audioRequired =
     fullText.includes("audio") ||
@@ -273,14 +238,14 @@ function inferRequirements(
     fullText.includes("speaker") ||
     fullText.includes("microphone") ||
     fullText.includes("dsp") ||
-    inferSpeakerphones(rows).length > 0;
+    speakerphones.length > 0;
 
   const controlRequired =
     fullText.includes("control") ||
     fullText.includes("rs-232") ||
     fullText.includes("cec") ||
     fullText.includes("touch panel") ||
-    inferTouchPanels(rows).length > 0;
+    touchPanels.length > 0;
 
   const networkAvailable = !fullText.includes("no network");
 
@@ -300,10 +265,8 @@ export function templateBomToSchematicBrief(
   const products = buildProducts(rows);
   const sources = inferSources(template, rows);
   const displays = inferDisplays(template, rows);
-  const cameras = inferCameras(rows);
-  const speakerphones = inferSpeakerphones(rows);
-  const touchPanels = inferTouchPanels(rows);
-  const reqs = inferRequirements(template, rows);
+  const endpoints = peripherals(rows);
+  const reqs = inferRequirements(template, rows, endpoints);
 
   return {
     id: `template-${template.id}`,
@@ -314,9 +277,7 @@ export function templateBomToSchematicBrief(
       ? template.concept.transport : undefined,
     sources,
     displays,
-    cameras,
-    speakerphones,
-    touchPanels,
+    ...endpoints,
     products,
     equipmentScope: activeRows(schedule)
       .filter(row => row.status === "optional" || (row.sku.startsWith("BY-OTHERS") && !/^BY-OTHERS-(SOURCE|DISPLAY)-\d+$/.test(row.sku)))

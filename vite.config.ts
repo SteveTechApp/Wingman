@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { Agent } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 // The build records the bytes it read, which is what the browser walk asks for
@@ -457,6 +458,10 @@ export default defineConfig({
     proxy: {
       "/api": {
         target: apiProxyTarget,
+        // Reuse loopback sockets during parallel browser runs on Windows.
+        ...(process.env.WINGMAN_E2E_PROXY_POOL === "1" && apiProxyTarget.startsWith("http://127.0.0.1:")
+          ? { agent: new Agent({ keepAlive: true, maxSockets: 32, timeout: 4000 }) }
+          : {}),
         changeOrigin: false,
         secure: false,
       },

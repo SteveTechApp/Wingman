@@ -1,3 +1,4 @@
+import { writeJsonFileAtomic as writeJsonFile } from "./atomic-json-file.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { isIP } from "node:net";
@@ -326,23 +327,6 @@ async function readJsonFileIfPresent(filePath) {
     throw new Error(`Storage file ${path.basename(filePath)} is corrupt and does not contain a database object. Refusing to overwrite it.`);
   }
   return parsed;
-}
-
-async function writeJsonFile(filePath, payload) {
-  // Crash-atomic write: serialize to a temp file in the same directory, then
-  // rename over the target. A plain writeFile truncates the target first, so a
-  // crash mid-write leaves the whole app-state file corrupted and the store
-  // silently falls back to an empty database. fs.rename is atomic on both
-  // POSIX and Windows (MoveFileEx with MOVEFILE_REPLACE_EXISTING).
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  try {
-    await fs.writeFile(tmpPath, JSON.stringify(payload, null, 2), "utf8");
-    await fs.rename(tmpPath, filePath);
-  } catch (error) {
-    await fs.rm(tmpPath, { force: true }).catch(() => {});
-    throw error;
-  }
 }
 
 function configuredStorageMode() {

@@ -296,14 +296,20 @@ test("live rep and manager review the same revision and both exports", async ({ 
       await page.getByRole("button", { name: "Submit for approval" }).click();
       return status("pending");
     }
-    async function decide(approve: boolean) {
+    async function decide(approve: boolean, revision: string) {
       await manager.goto("/wingman/approval-queue");
       const name = approve ? "Approve" : "Request changes";
-      await manager.getByRole("button", { name, exact: true }).first().click({timeout:12000});
+      const card = manager.locator(`[data-submitted-revision="${revision}"]`);
+      await card.getByRole("button", { name, exact: true }).click({timeout:12000});
       const confirm = manager.getByRole("dialog").getByRole("button", { name, exact: true });
       if (!approve) await expect(confirm).toBeDisabled();
       await manager.getByLabel("Comment for the proposer").fill(approve ? "Reviewed" : "Clarify staff controls");
-      await confirm.click();
+      const [response] = await Promise.all([
+        manager.waitForResponse(r => new URL(r.url()).pathname === api + route + "/proposal-decision" && r.request().method() === "POST"),
+        confirm.click(),
+      ]);
+      expect(response.request().postDataJSON().expectedRevisionHash).toBe(revision);
+      expect(response.status(), response.ok() ? "" : await response.text()).toBe(200);
       await expect(manager.getByRole("dialog")).toHaveCount(0);
       const decision = await status(approve ? "approved" : "rejected");
       expect(decision.approvedBy).toBe("Morgan Manager");
@@ -321,17 +327,17 @@ test("live rep and manager review the same revision and both exports", async ({ 
     await status("draft");
     const initial = await submit();
     await post(page, route + "/proposal-decision", { decision: "approve", expectedRevisionHash: initial.submittedRevisionHash }, 403);
-    await decide(false);
+    await decide(false, initial.submittedRevisionHash);
     await revise("Staff select a separate programme for each zone.");
     const second = await submit();
     expect(second.submittedRevisionHash).not.toBe(initial.submittedRevisionHash);
     await post(manager, route + "/proposal-decision", { decision: "approve", expectedRevisionHash: initial.submittedRevisionHash }, 409);
-    await decide(true);
+    await decide(true, second.submittedRevisionHash);
     await revise("Staff select separate programmes and a closing preset.");
     await status("draft");
     const third = await submit();
     expect(third.submittedRevisionHash).not.toBe(second.submittedRevisionHash);
-    const approved = await decide(true);
+    const approved = await decide(true, third.submittedRevisionHash);
     for (const part of ["customer", "engineering"]) {
       await page.getByLabel("Document to export").selectOption(part);
       const file = page.waitForEvent("download");

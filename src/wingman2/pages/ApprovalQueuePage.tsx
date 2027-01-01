@@ -23,12 +23,16 @@ import { useProjectStore } from "../data/projectStore";
 /* ------------------------------------------------------------------ */
 
 function CommentModal({
+  error,
+  pending,
   title,
   requiresComment,
   onSubmit,
   onClose,
 }: {
   title: string;
+  error: string;
+  pending: boolean;
   requiresComment: boolean;
   onSubmit: (comment: string) => void;
   onClose: () => void;
@@ -48,6 +52,7 @@ function CommentModal({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
       />
+      {error && <p role="alert">{error}</p>}
       <div className="wm-modal-actions">
         <Dialog.Close className="wm-button wm-button-secondary">
           Cancel
@@ -56,7 +61,7 @@ function CommentModal({
           type="button"
           className="wm-button is-primary"
           onClick={() => onSubmit(comment)}
-          disabled={requiresComment && !comment.trim()}
+          disabled={pending || (requiresComment && !comment.trim())}
         >
           {requiresComment ? "Request changes" : "Approve"}
         </button>
@@ -83,7 +88,7 @@ function ProposalCard({
   );
 
   return (
-    <div className="wm-approval-card">
+    <div className="wm-approval-card" data-submitted-revision={item.proposal.submittedRevisionHash}>
       <div className="wm-approval-card-header">
         <div>
           <Link
@@ -220,10 +225,12 @@ export function ApprovalQueuePage() {
   const [decisionPending, setDecisionPending] = useState(false);
 
   function handleApprove(projectId: string) {
+    setDecisionError("");
     setModal({ type: "approve", projectId });
   }
 
   function handleReject(projectId: string) {
+    setDecisionError("");
     setModal({ type: "reject", projectId });
   }
 
@@ -293,10 +300,11 @@ export function ApprovalQueuePage() {
 
       <ApprovalHistory />
 
-      {decisionError ? <p role="alert">{decisionError}</p> : null}
 
       {modal && (
         <CommentModal
+          error={decisionError}
+          pending={decisionPending}
           requiresComment={modal.type === "reject"}
           title={
             modal.type === "approve"

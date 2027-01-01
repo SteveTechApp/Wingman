@@ -291,7 +291,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
 
               <NeedsSiteSurveyFlag reasons={topologySurvey.reasons} />
 
-              <p>Personalise the opening for the decision-maker: explain the current challenge, the proposed outcome and the decision requested. Keep detailed specifications in the technical sections.</p>
+              <p>Open with the customer's challenge, the outcome and the decision you need. Keep specifications in the technical sections.</p>
               <div className="wm-proposal-form-grid">
                 <TextAreaField
                   label="Executive summary"
@@ -738,8 +738,8 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                 const approvalStatus = proposal.approvalStatus || "draft";
                 // Submission reads the saved project. Wait for the debounced save
                 // to catch up with the exact revision the rep is reviewing.
-                const revisionSaved = Boolean(proposal.designRevision?.contentHash) &&
-                  project.proposal?.designRevision?.contentHash === proposal.designRevision?.contentHash;
+                const revision = proposal.designRevision?.contentHash;
+                const revisionSaved = revision && project.proposal?.designRevision?.contentHash === revision;
 
                 return (
                   <details className="wm-proposal-approval-section"><summary>Optional team review</summary>
@@ -773,7 +773,7 @@ export function ProposalCompletionWizardView({ view }: { view: ProposalCompletio
                           onClick={() => {
                             submitForApproval(project.id, draft.preparedBy || "Salesperson");
                           }}
-                          title={customerOutputBlocked ? "Complete the proposal and system design before submitting for approval" : !revisionSaved ? "Saving the current design revision" : "Submit this exact design revision for manager approval"}
+                          title={customerOutputBlocked ? "Resolve open checks first" : revisionSaved ? "Send this revision to your manager" : "Saving revision"}
                         >
                           <Send size={14} /> Submit for approval
                         </button>
