@@ -39,6 +39,7 @@ function reconcileReview(local: StoredProject, remote?: StoredProject) {
 
 export interface ProjectSyncService {
   enabled(): boolean;
+  hasWorkspaceSession(): boolean;
   storageMode(): ProjectStorageMode;
   status(snapshot: ProjectStoreSnapshot): StoredProjectSyncStatus;
   normalizeForStorage(snapshot: ProjectStoreSnapshot): ProjectStoreSnapshot;
@@ -361,6 +362,9 @@ export function createProjectSyncService({
 
   return {
     enabled: () => backendEnabled,
+    // A possible HTTP-only cookie allows a session lookup, but survey writes
+    // must wait for the authenticated workspace and user to be identified.
+    hasWorkspaceSession: () => Boolean(queueKey) && storageMode().kind === "remote",
     storageMode,
     status(snapshot) {
       const mode = storageMode();

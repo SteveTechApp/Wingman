@@ -254,10 +254,15 @@ describe("projectSyncService", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ session: { workspace: { id: "workspace-1" }, user: { id: "user-1" } } }), { status: 200, headers: { "Content-Type": "application/json" } }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ projects: [] }), { status: 200, headers: { "Content-Type": "application/json" } }));
     const service = createProjectSyncService({ repository, backendEnabled: true, fetchImpl: fetchImpl as unknown as typeof fetch, now: () => NOW });
+    expect(service.hasWorkspaceSession()).toBe(false);
     await service.hydrate();
+    expect(service.hasWorkspaceSession()).toBe(false);
     expect(service.storageMode()).toEqual({ kind: "local", reason: "missing-auth" });
     service.resetSession();
-    await service.hydrate();
+    const hydration = service.hydrate();
+    expect(service.hasWorkspaceSession()).toBe(false);
+    await hydration;
+    expect(service.hasWorkspaceSession()).toBe(true);
     expect(repository.initializeScope).toHaveBeenCalledWith({ workspaceId: "workspace-1", userId: "user-1" });
     expect(service.storageMode()).toEqual({ kind: "remote", authSource: "http-only-cookie" });
   });

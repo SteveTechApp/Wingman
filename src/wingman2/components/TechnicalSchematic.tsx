@@ -24,7 +24,9 @@ export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio, o
   const documentedIds = new Set(documented.map(({ connection }) => connection.id));
   const openRoutes = connections.filter(({ connection }) => !documentedIds.has(connection.id));
   const openCount = scope.length + openRoutes.length + notes.length;
-  const height = documented.length ? scheduleY + 135 + documented.length * 30 : graphBottom + 105;
+  const scopeY = documented.length ? scheduleY + 90 + documented.length * 30 : scheduleY;
+  const height = scope.length ? scopeY + 130 + scope.length * 23
+    : documented.length ? scheduleY + 135 + documented.length * 30 : graphBottom + 105;
   const filename = model.id.replace(/[^a-z0-9-]/gi,"-");
   const svgBlob = () => new Blob([new XMLSerializer().serializeToString(svgRef.current!)], {type:"image/svg+xml"});
   const saveAsset = () => {
@@ -134,6 +136,13 @@ export function TechnicalSchematic({ model, onSaveAsset, onExportConceptVisio, o
           </g>;
         })}
         </>}
+        {scope.length > 0 && <g aria-label="Equipment and delivery allowances">
+          <text x="40" y={scopeY} fontSize="14" fontWeight="700" fill="#152b3c">EQUIPMENT AND DELIVERY ALLOWANCES</text>
+          <text x="40" y={scopeY + 22} fontSize="12" fill="#334c60">Confirm model, owner and installation scope. Optional items are alternatives outside the signal paths.</text>
+          {scope.map((node, index) => <text key={node.id} x="40" y={scopeY + 50 + index * 23} fontSize="12" fill="#152b3c">
+            {String(node.metadata?.quantity ?? 1)} × {node.label}{node.sku && !node.label.includes(node.sku) ? ` · ${node.sku}` : ""}
+          </text>)}
+        </g>}
         <line x1="20" x2={width-20} y1={height-70} y2={height-70} stroke="#152b3c"/><text x="40" y={height-47} fontSize="12" fill="#152b3c">PREPARED BY: WyreStorm Wingman     CLIENT / PROJECT: to confirm     DRAWING: AV-201     ISSUE: Rev A</text><text x="40" y={height-30} fontSize="11" fill="#334c60">A complete installation drawing requires approved third-party models, port allocations, cable lengths, power and control design.</text>
       </svg>
     </DiagramViewport>

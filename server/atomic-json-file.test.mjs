@@ -85,11 +85,20 @@ describe("writeJsonFileAtomic crash-atomicity", () => {
     expect(tmpKeys()).toEqual([]);
   });
 
-  it("a crash between the temp write and the rename keeps the OLD content (the plain-writeFile failure mode)", async () => {
+  it("reuses the staged file after a temporary lock", async () => {
+    vi.mocked(fs.rename).mockRejectedValueOnce(Object.assign(new Error("locked"), { code: "EPERM" }));
+    await writeJsonFileAtomic(TARGET, { saved: true });
+    expect(fs.rename).toHaveBeenCalledTimes(2);
+    expect(fs.rename.mock.calls[0]).toEqual(fs.rename.mock.calls[1]);
+    expect(JSON.parse(files.get(TARGET))).toEqual({ saved: true });
+    expect(tmpKeys()).toEqual([]);
+  });
+
+  it("a persistent lock keeps the old content and cleans up after bounded retries", async () => {
     files.set(TARGET, '{"old":true}');
     const boom = new Error("EPERM: operation not permitted");
     boom.code = "EPERM";
-    vi.mocked(fs.rename).mockRejectedValueOnce(boom);
+    for (let i = 0; i < 6; i++) vi.mocked(fs.rename).mockRejectedValueOnce(boom);
 
     await expect(writeJsonFileAtomic(TARGET, { replacement: "staged" })).rejects.toThrow("EPERM");
 

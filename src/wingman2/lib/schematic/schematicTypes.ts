@@ -137,8 +137,12 @@ export interface SchematicProjectBrief {
   title: string;
   roomType?: string;
   independentPresentationLinks?: boolean;
+  localVideo?: "apollo" | "studio";
   sources?: SchematicEndpointBrief[];
-  equipmentScope?: Array<{ id: string; label: string; quantity: number; model?: string }>;
+  equipmentScope?: Array<{
+    id: string; label: string; quantity: number; model?: string; optional?: boolean;
+    pathRole?: "preview-switcher" | "production-host" | "conference-host";
+  }>;
   displays?: SchematicEndpointBrief[];
   cameras?: SchematicEndpointBrief[];
   speakerphones?: SchematicEndpointBrief[];

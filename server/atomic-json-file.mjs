@@ -1,5 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { randomUUID } from "node:crypto";
 
 /**
  * Crash-atomic JSON file write: serialize to a temp file in the same
@@ -19,10 +21,20 @@ import path from "node:path";
  */
 export async function writeJsonFileAtomic(filePath, value) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  const tmpPath = `${filePath}.${randomUUID()}.tmp`;
   try {
     await fs.writeFile(tmpPath, JSON.stringify(value, null, 2), "utf8");
-    await fs.rename(tmpPath, filePath);
+    // Windows readers and scanners can briefly lock the destination.
+    // Retry only the atomic swap, never the operation that produced the data.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await fs.rename(tmpPath, filePath);
+        return;
+      } catch (error) {
+        if (attempt >= 5 || !["EPERM", "EBUSY", "EACCES"].includes(error.code)) throw error;
+        await delay(20 * 2 ** attempt);
+      }
+    }
   } catch (error) {
     await fs.rm(tmpPath, { force: true }).catch(() => {});
     throw error;

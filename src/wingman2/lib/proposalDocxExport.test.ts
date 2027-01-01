@@ -70,8 +70,8 @@ describe("proposal DOCX export", () => {
     }
 
     if (process.env.WINGMAN_WRITE_PROPOSAL_PARITY === "1") {
-      const outputDir = path.resolve("docs/release-evidence/proposal-output-parity/latest");
-      fs.rmSync(outputDir, { recursive: true, force: true });
+      const outputDir = process.env.WINGMAN_PARITY_TEST_DIR || path.resolve("docs/release-evidence/proposal-output-parity/latest");
+      if (!process.env.WINGMAN_PARITY_TEST_DIR) fs.rmSync(outputDir, { recursive: true, force: true });
       fs.mkdirSync(outputDir, { recursive: true });
       fs.writeFileSync(path.join(outputDir, "proposal-screen.html"), html.replace(/^[\t ]+$/gm, ""));
       fs.writeFileSync(path.join(outputDir, "proposal.docx"), buffer);

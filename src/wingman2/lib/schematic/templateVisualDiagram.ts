@@ -142,7 +142,9 @@ function buildNodes(
     const baseSubtitle = hasSku
       ? String(node.metadata?.deviceRole ?? REAL_DEVICE_SUBTITLE[node.kind] ?? node.kind)
       : node.proposalSafeNote ?? "Not a WyreStorm product — confirm ownership before quote.";
-    const subtitle = isIsolated
+    const subtitle = node.metadata?.unresolvedScope
+      ? `${node.metadata.quantity} × ${node.label}`
+      : isIsolated
       ? `${baseSubtitle} | no paired connection — check port pairing.`
       : baseSubtitle;
 
@@ -165,7 +167,7 @@ function buildEdges(schematic: SchematicModel): VisualDiagramEdge[] {
     source: connection.from,
     target: connection.to,
     label: HUMAN_TRANSPORT_LABEL[connection.transport] ?? connection.label,
-    status: connection.transport === "unknown" || connection.proposalSafeNote ? "risk" as const : undefined,
+    status: connection.evidence === "unresolved" || connection.transport === "unknown" || connection.proposalSafeNote ? "risk" as const : undefined,
   }));
 }
 
@@ -219,8 +221,9 @@ export function buildTemplateVisualDiagram(
     (h) => `Add ${h.sku} to the quote — ${h.reason}`,
   );
 
-  const realDeviceCount = schematic.nodes.filter((n) => Boolean(n.sku)).length;
-  const thirdPartyCount = schematic.nodes.length - realDeviceCount;
+  const devices = schematic.nodes.filter(n => !n.metadata?.unresolvedScope);
+  const realDeviceCount = devices.filter(n => Boolean(n.sku)).length;
+  const thirdPartyCount = devices.length - realDeviceCount;
 
   return {
     id: `template-${template.id}`,

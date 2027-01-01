@@ -1417,6 +1417,9 @@ states is one they trust by mistake.
   module and source path are allocated. Survey the leads separately from the
   installed run. [Narrative](docs/PROPOSAL_OUTPUT.md)
 - Technical drawing port labels stay inside their side of the device block.
+  The sheet lists optional alternatives and delivery allowances separately
+  from signal paths. A camera bridge's programme output cannot double as
+  independent next-camera preview.
   Cable anchors follow any wrapped rows. Switches key unconfirmed media once
   and keep full endpoint names in the cable schedule.
   [Narrative](docs/PROPOSAL_OUTPUT.md)

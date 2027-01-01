@@ -1,4 +1,5 @@
 import type {
+  SchematicConnection,
   SchematicModel,
   SchematicNode,
   SchematicPoint,
@@ -58,7 +59,10 @@ export type ConstraintViolation = {
 /*  Cable length validation                                            */
 /* ------------------------------------------------------------------ */
 
-type LooseConnection = { maxLengthM?: number | null; localLead?: boolean; id: string; from: string; to: string; signal: string; transport: string; label: string; required: boolean };
+type LooseConnection = Pick<SchematicConnection, "evidence" | "fromPort" | "toPort"> & {
+  maxLengthM?: number | null; localLead?: boolean; id: string; from: string; to: string;
+  signal: string; transport: string; label: string; required: boolean;
+};
 type LooseModel = { nodes: SchematicNode[]; connections: LooseConnection[] };
 
 function validateCableLengths(
@@ -189,6 +193,11 @@ function validatePortCompatibility(
 
     // Check transport mismatch for HDBaseT
     if (conn.transport === "hdbaset") {
+      // Kit receivers and paired extender halves are drawn as accessories.
+      // Use documented port direction before falling back to generic kinds.
+      if (conn.evidence === "manufacturer" &&
+        /^(?:HDBT|HDBaseT) OUT\b/i.test(conn.fromPort ?? "") &&
+        /^(?:HDBT|HDBaseT) IN\b/i.test(conn.toPort ?? "")) continue;
       if (fromNode.metadata?.deviceRole === "HDBaseT transmitter" && toNode.metadata?.deviceRole === "HDBaseT receiver") continue;
       // HDBaseT requires a TX and RX pair — check that endpoints are compatible
       const fromIsTx =

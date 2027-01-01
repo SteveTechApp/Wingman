@@ -1396,3 +1396,19 @@ which cross-partition paths must stay isolated when divided. Conferencing adds U
 call host in combined mode and to each half’s host in independent mode. Each partition state has its own
 evidence reference. Changing routes, equipment, locations or the required paths reopens the affected checks;
 a reopened check keeps its previous evidence reference visible so the rep can confirm or replace it.
+
+## Reference room schematics
+
+The technical sheet carries equipment quantities and delivery allowances into
+the saved SVG and printout. Optional controls, cameras and accessories appear
+in a separate list. They do not occupy ports on the active signal path.
+Rows excluded from the schedule stay off the sheet.
+
+In an Apollo room the bar takes the laptop's USB-C video. A separate HDMI
+guest input on a room system leaves the USB-C video path for room compute.
+Confirm DisplayPort support, USB host compatibility and installed reach.
+For a multi-camera call the computer displays the meeting and receives
+the bridge's camera feed over USB. In an interview studio a production
+switcher sends programme to the capture bridge and preview to a separate
+monitor. The bridge's single HDMI output carries programme only. The switcher
+model and unverified routes remain open for review.
