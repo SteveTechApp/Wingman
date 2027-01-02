@@ -1,3 +1,5 @@
+import { wholeSystemSelections } from "./recommendations/wholeSystemSelections";
+import { substitutionForRole } from "../lib/roomEquipmentSchedule";
 import { PurposeFirstRecommendation } from "./recommendations/PurposeFirstRecommendation";
 import { useWorkflowPage } from "../components/WorkflowPages";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -249,7 +251,7 @@ export function RecommendationsPage() {
       },
     };
   }, [activeProject?.discoveryBrief?.savedAt, activeProject?.videowall, brief]);
-  const { design, marketReference, systemSlots } = useMemo(
+  const { design, marketReference, systemSlots, cameraEquipment } = useMemo(
     () => resolveRecommendationSystemSlots(systemBrief, slotPool),
     [systemBrief, slotPool],
   );
@@ -281,6 +283,8 @@ export function RecommendationsPage() {
     return map;
   }, [decisions, slotPool]);
   const chosenFor = useCallback((slot: SystemSlot, candidates: RecommendationDecision[] = []) => {
+    const replacement = substitutionForRole(systemBrief?.topology, slot.kind, slot.quantity);
+    if (replacement) return replacement;
     const roled = chosenByRole.get(slot.kind.trim().toLowerCase());
     if (roled) return roled;
     const candidateSkus = new Set(candidates.map((decision) => normaliseSkuKey(decision.sku)));
@@ -291,7 +295,7 @@ export function RecommendationsPage() {
       const decision = decisionPool.get(normaliseSkuKey(selection.sku));
       return Boolean(decision && productMatchesSlot(readClassificationFacts(decision.product as Record<string, unknown>), slot));
     });
-  }, [chosenByRole, unroledSelections, decisionPool]);
+  }, [systemBrief, chosenByRole, unroledSelections, decisionPool]);
 
   const unfilledSlots = useMemo(
     () => systemSlots.filter((entry) => entry.slot.supply === "wyrestorm" && !entry.ucCovered && !entry.candidates.length && !chosenFor(entry.slot, entry.candidates)),
@@ -403,7 +407,10 @@ export function RecommendationsPage() {
     // add the engine's best fit on top of a deliberate choice.
     const filled = systemSlots.filter((entry) => entry.candidates.length && !chosenFor(entry.slot, entry.candidates) && !omitted.has(entry.candidates[0].sku.trim().toUpperCase()));
 
-    if (!filled.length) {
+    const captured = cameraEquipment.filter(({ decision, device }) =>
+      !omitted.has(decision.sku.toUpperCase()) && !chosenByRole.has(device.id) &&
+      !activeProject.productSelections?.some(product => product.sku === decision.sku));
+    if (!filled.length && !captured.length) {
       const alreadySelected = systemSlots.some((entry) => entry.slot.supply === "wyrestorm" && chosenFor(entry.slot, entry.candidates));
       if (alreadySelected) {
         refreshDesignProject(activeProject.id);
@@ -414,31 +421,7 @@ export function RecommendationsPage() {
       return false;
     }
 
-    const selectionsBySku = new Map<string, {
-      decision: RecommendationDecision;
-      quantity: number;
-      slotEvidence: string[];
-      systemRole: string;
-    }>();
-
-    for (const entry of filled) {
-      const decision = entry.candidates[0];
-      const existing = selectionsBySku.get(decision.sku);
-      const slotEvidence = `Fills the ${entry.slot.label} slot (qty ${entry.slot.quantity}): ${entry.slot.purpose}`;
-
-      if (existing) {
-        existing.quantity += entry.slot.quantity;
-        existing.slotEvidence.push(slotEvidence);
-      } else {
-        selectionsBySku.set(decision.sku, {
-          decision,
-          quantity: entry.slot.quantity,
-          slotEvidence: [slotEvidence],
-          systemRole: entry.slot.kind,
-        });
-      }
-    }
-
+    const selectionsBySku = wholeSystemSelections(filled, captured);
     let saved = 0;
     let projectName = "";
 
@@ -949,6 +932,10 @@ export function RecommendationsPage() {
       {brief && loadState === "ready" ? (
         <>
           <div className="wm-rec-stage-content" data-recommendation-stage={stage}>
+          {cameraEquipment.length > 0 && <section className="wm-ui-card" aria-label="Camera equipment">
+            <h3>Camera connections to verify</h3>
+            <ul>{cameraEquipment.map(({ device }) => <li key={device.id}>{device.quantity} × {device.sku} · {device.notes}</li>)}</ul>
+          </section>}
           {retiredNotice.selections.length > 0 ? (
             <RecommendationRetiredSelections
               selections={retiredNotice.selections}

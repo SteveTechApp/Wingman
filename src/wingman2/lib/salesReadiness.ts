@@ -238,7 +238,7 @@ export function buildSalesReadinessPackage(input: SalesReadinessInput): SalesRea
   const governanceWarnings = [
     "Validate datasheets, firmware notes, lifecycle status, regional suitability, and accessory requirements before issue.",
     "Exact accessory/dependency rows are added only from governed SKU rules; validate and prompt rows remain design review items until confirmed.",
-    "Competitor information is comparison-only and is excluded from WyreStorm proposal/BOM outputs.",
+    "Competitor comparisons do not select equipment. Review manually substituted products separately.",
   ];
   const validationNotes = [
     "Wingman produces technical sales scaffolds for AV design review and proposal drafting.",

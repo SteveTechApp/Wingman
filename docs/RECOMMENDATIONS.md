@@ -2,6 +2,35 @@
 
 The narrative behind the recommendation handoff invariants in `AGENTS.md`.
 
+## Product searches and manual equipment
+
+Product Finder remembers recent searches by navigation entry within the app
+session. On Back it reruns the current catalogue rules. Both Expert links carry
+the requirements and any candidate, including the HDMI and HDBaseT split on a
+mixed matrix. **Save search with room** stores the summary in the Discovery
+draft. A saved search leaves captured facts, quantities and verification alone.
+
+Start with the WyreStorm options that meet the role, signal, lifecycle and
+capacity requirements. Confirm the site facts before issue. A mixed camera
+system can need several models. Count each type against its own inputs and
+record the bridge separately. A provisional independent-display option for a
+1GbE system needs proof of simultaneous streams and layout recall before it
+can be treated as a working design.
+
+In room equipment, save the alternative with its exact model and manufacturer.
+Adding equipment creates another device. Replacing equipment changes all units
+in the selected row. Check the affected routes, enter the reason and reviewer
+and acknowledge responsibility for compatibility. The original model remains
+available for restoration. Review changed ports, cable reach, signal format,
+network, control and power. Confirm the device and routes and record fresh
+technical evidence. Review third-party supply separately from the WyreStorm
+product list. Confirm who is providing equipment even when the brand is known.
+
+For powered network devices, check the switch-side reservation, controller
+power source and available switch budget. Only use a reduced reservation when
+verified on the switch. Native Dante unicast audio does not require a video
+codec. Confirm the protocol and multicast configuration for AES67.
+
 - Resolve is a working queue for moving the room design forward, not a second
   survey and not a place to type a note that only appears to clear a blocker.
   Each missing requirement is matched to the governed Discovery question that

@@ -7,7 +7,8 @@ export function readBandwidth(value: unknown): ProjectConnection["bandwidth"] {
   const rate = (input: unknown) => typeof input === "number" && Number.isFinite(input) && input > 0 ? input : undefined;
   const name = (input: unknown) => typeof input === "string" ? input.trim() || undefined : undefined;
   return {
-    delivery: row.delivery === "unicast" ? "unicast" : "multicast",
+    audioProtocol: row.audioProtocol === "dante" || row.audioProtocol === "aes67" ? row.audioProtocol : undefined,
+    delivery: row.delivery === "unicast" || (!row.delivery && row.audioProtocol === "dante") ? "unicast" : "multicast",
     codec: typeof row.codec === "string" && Object.hasOwn(streamCodecs, row.codec)
       ? row.codec as keyof typeof streamCodecs : row.codec ? "custom" : "other",
     streamTiming: streamTimings().find(item => item.value === row.streamTiming)?.value,
@@ -32,7 +33,11 @@ export function supportsAvUnicast(sku?: string) {
 }
 
 export function isNetworkRoute(route: ProjectConnection) {
-  return route.services.includes("av-over-ip") || ["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(route.transport);
+  return route.services.includes("av-over-ip") || route.services.includes("dante-aes67") || ["ip-av-vlan", "shared-ip-network", "point-to-point-network", "dante-aes67"].includes(route.transport);
+}
+
+export function isNetworkAudio(route: ProjectConnection) {
+  return !isAvVideo(route) && (route.transport === "dante-aes67" || route.services.includes("dante-aes67"));
 }
 
 /** Use the same effective peak for installed and proposed links. */
@@ -79,7 +84,17 @@ export function networkBandwidth(topology: ProjectTopology) {
         automatic.set(key, (automatic.get(key) ?? 0) + 1);
       }
     }
-    if (data?.delivery === "unicast") {
+    if (isNetworkAudio(route)) {
+      if (!data.audioProtocol) report(`Confirm native Dante or AES67 on ${route.id} before sizing audio flows.`);
+      if (data.audioProtocol === "dante") {
+        data.delivery ??= "unicast";
+        report(`Check Dante transmit and receive flow limits, sample rates and clocking on ${route.id}.`);
+      } else if (data.audioProtocol === "aes67") {
+        report(`Verify AES67 support, clock domain, packet time and sample rate on ${route.id}.`);
+        if (data.delivery === "unicast") report(`Confirm endpoint support for AES67 unicast on ${route.id}. Dante AES67 interoperability uses multicast.`);
+      }
+      if (data.delivery !== "unicast" && !data.multicastGroup) report(`Confirm the audio multicast group on ${route.id}.`);
+    } else if (isAvVideo(route) && data.delivery === "unicast") {
       const compatible = [route.fromDeviceId, route.toDeviceId].every(id => supportsAvUnicast(devices.get(id)?.sku));
       if (!compatible || (data.codec !== "h264" && data.codec !== "h265")) {
         report(`Use multicast on ${route.id}. AV-over-IP unicast requires H.264 or H.265 and compatible endpoints.`, "blocker");

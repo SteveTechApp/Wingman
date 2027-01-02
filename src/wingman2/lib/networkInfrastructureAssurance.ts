@@ -57,12 +57,16 @@ export function buildNetworkInfrastructureAssurance(input: NetworkInfrastructure
     }
   }
 
+  const topology = normaliseProjectTopology(input.topology);
   const switchPlan = planAvoipSwitches({
+    topology,
     products: input.products,
     sourceCount: input.sourceCount,
     displayCount: input.displayCount,
   });
-  const topology = normaliseProjectTopology(input.topology);
+  switchPlan?.powerIssues.forEach((message, index) => items.push({
+    message, domain: "network", severity: "blocker", id: `network-power-${index}`,
+  }));
   networkBandwidth(topology).issues.forEach((issue, index) => items.push({
     ...issue, domain: "network", id: `network-load-${index}`,
   }));

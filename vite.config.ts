@@ -367,7 +367,7 @@ export default defineConfig({
               // lazy project/template workflow. Keep their document runtime and
               // market-story compiler out of the shared project workspace chunk.
               name: "wm-proposal-generation",
-              test: /src[\\/]wingman2[\\/]lib[\\/](?:proposalCompiler|proposalDocxExport|discoveryBriefDocxExport)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/]lib[\\/](?:proposalCompiler|proposalWizardExports|proposalDocxExport|discoveryBriefDocxExport)\.tsx?$/,
               priority: 20,
             },
             {
@@ -428,7 +428,7 @@ export default defineConfig({
               // Keeping them out of wm-project-shared stops small approval and
               // survey routes from pulling the room catalogue.
               name: "wm-template-shared",
-              test: /src[\\/]wingman2[\\/]lib[\\/](?:templateReviewDesignNotes|templateImages|solutionTemplates)\.tsx?$/,
+              test: /src[\\/]wingman2[\\/]lib[\\/](?:templateEquipmentSubstitution|templateReviewDesignNotes|templateImages|solutionTemplates)\.tsx?$/,
               priority: 56,
             },
             {

@@ -586,6 +586,7 @@ export function resolveRecommendationSystemSlots(
   const requiredOutputs = discoveryCountForSizing(exactCounts.counts.displays);
   const room = brief?.roomModel;
   const cameraTypes = Array.isArray(room?.cameraTypes) ? room.cameraTypes : [];
+  const cameras = brief?.topology?.devices?.filter(d => d.category === "camera" && d.generatedByDiscovery) ?? [];
   const requiredCameraTypes = new Set(cameraTypes.flatMap(value => {
     if (value === "ndi-network-camera") return ["ndi"];
     if (value === "hdmi-ptz-camera") return ["hdmi"];
@@ -596,7 +597,10 @@ export function resolveRecommendationSystemSlots(
   const wirelessNeeded = wirelessFeatures.some(value => value !== "no-wireless-presentation" && value !== "unknown-wireless-operation");
   const matchesBespokeInterfaces = (slot: SystemSlot, decision: RecommendationDecision): boolean => {
     if (wirelessNeeded && slot.kind === "presentation-core" && !decision.profile.features.wirelessCasting) return false;
-    if (slot.kind !== "camera" || requiredCameraTypes.size === 0) return true;
+    if (slot.kind !== "camera") return true;
+    if (cameraTypes.includes("unknown-camera") || cameraTypes.includes("other-camera") ||
+        cameras.some(d => !d.sku && d.status === "unknown") || cameras.length > 1) return false;
+    if (requiredCameraTypes.size === 0) return true;
     if (requiredCameraTypes.size > 1 || decision.profile.specEvidence.source !== "governed") return false;
     if (requiredCameraTypes.has("ndi")) return /\bNDI\b/i.test(decision.profile.specEvidence.connectors.join(" ")) ||
       decision.sku.toUpperCase() === "CAM-210-NDI-PTZ";
@@ -773,7 +777,9 @@ export function resolveRecommendationSystemSlots(
     .map(entry => {
       const preferredSku = availableTogether && (!marketReference?.integratedMatrixInput || integratedMatrix)
         ? marketReference?.preferred[entry.slot.kind] : undefined;
-      const lead = entry.candidates.find(decision => decision.sku.toUpperCase() === preferredSku);
+      const camera = !marketReference && entry.slot.kind === "camera" && cameras.length === 1 ? cameras[0].sku : undefined;
+      const lead = entry.candidates.find(decision => decision.sku.toUpperCase() === camera)
+        ?? entry.candidates.find(decision => decision.sku.toUpperCase() === preferredSku);
       // When the separate input stage is gone, each matrix alternative also
       // has to take the room's declared laptop connections itself.
       const candidates = integratedMatrix && pairedReceiver && (entry.slot.kind === "matrix" || entry.slot.kind === "extension")
@@ -874,10 +880,20 @@ export function resolveRecommendationSystemSlots(
     if (!fromLead || !toLead) continue;
     connections.push(validatePair(plan, fromLead.sku, toLead.sku));
   }
+  // A single generic camera slot cannot represent a mixed USB/HDMI/NDI
+  // installation. Keep the per-interface quantities and the bridge separate.
+  const cameraEquipment = (brief?.topology?.devices ?? []).flatMap(device => {
+    if (!device.generatedByDiscovery || !device.sku || device.thirdParty || device.substitution ||
+        device.ownership === "third-party" || device.status === "unknown" ||
+        !(device.category === "camera-bridge" || (device.category === "camera" && cameras.length > 1))) return [];
+    const decision = safetyCheckedSlotPool.find(d => d.sku === device.sku && d.eligible && proposalBomAllowed(d));
+    return decision ? [{ decision, device }] : [];
+  });
   return {
     design,
     marketReference,
     systemSlots,
+    cameraEquipment,
     connections,
   };
 }
@@ -892,7 +908,8 @@ export async function loadRecommendationsDecisionBoundary(
   ]);
   const design = buildSystemDesign(brief);
   const marketReference = marketApplicationReference(brief, design.architecture);
-  const cameraSlot = marketReference?.integratedMatrixInput && design.slots.find(slot => slot.kind === "camera");
+  const cameraSlot = (marketReference?.integratedMatrixInput || brief?.topology?.devices.some(d => d.category === "camera" && d.sku))
+    && design.slots.find(slot => slot.kind === "camera");
   const cameraSkus = cameraSlot ? summarySlotPool.filter(decision => decision.eligible &&
     productMatchesSlot(classification(decision), cameraSlot)).map(decision => decision.sku) : [];
   const specificSkus = [...new Set([...Object.values(marketReference?.preferred ?? {}), ...cameraSkus])];

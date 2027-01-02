@@ -17,6 +17,7 @@ import { buildTemplateProject } from "@/wingman2/lib/templateReviewProposal";
 vi.mock("@/wingman2/lib/productIntelligenceIndexCache", () => ({
   loadProductIntelligenceIndex: vi.fn().mockResolvedValue(index),
   loadProductIntelligenceSummary: vi.fn().mockResolvedValue(index),
+  loadProductIntelligenceSummaryWithDetail: vi.fn().mockResolvedValue(index),
   loadProductIntelligenceDetailRecords: vi.fn().mockResolvedValue(index),
 }));
 

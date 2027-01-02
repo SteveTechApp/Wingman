@@ -11,6 +11,7 @@
 import governedTechnicalProfiles from "../../../data/governance/wyrestorm-technical-profiles.json";
 import { resolveDiscoveryExactCounts } from "./discoveryExactCounts";
 import { networkHdFamily } from "./productChainValidation";
+import type { ProjectDevice, ProjectTopology } from "./projectTopologyTypes";
 
 type UnknownRecord = Record<string, unknown>;
 type SwitchFamily = "1GbE" | "10GbE";
@@ -124,6 +125,9 @@ export function discoverySourceDisplayCounts(
 type EndpointLoad = {
   family: SwitchFamily;
   poeWatts: number;
+  reservedWatts: number;
+  localSupply?: boolean;
+  powerIssue?: string;
   needsPoe: boolean;
   fibre: boolean;
   accessPorts: number;
@@ -203,16 +207,34 @@ export function endpointLoadForSku(rawSku: string): EndpointLoad | null {
       : familyNumber === "100"
         ? 15.4
         : 30;
-  const statedWatts = explicitMaxWatts(powerLines);
+  const statedWatts = explicitMaxWatts(powerLines.filter(line => !/using DC adapter/i.test(line)));
   const load: EndpointLoad = {
     family,
     poeWatts: needsPoe ? (statedWatts ?? classWatts) : 0,
+    reservedWatts: needsPoe ? Math.max(statedWatts ?? 0, classWatts) : 0,
+    localSupply: /\bDC\b|\bPSU\b/i.test(powerText),
     needsPoe,
     fibre,
     accessPorts: fibre ? 1 : endpointAccessPorts(profile),
   };
   endpointCache.set(sku, load);
   return load;
+}
+
+// Reserve at the switch, including cable losses. Controller AC and 802.3af
+// options: https://www.wyrestorm.com/global/product/nhd-ctl-pro-v2/
+export function networkPowerLoad(sku: string, power?: ProjectDevice["networkPower"]): EndpointLoad | null {
+  const load: EndpointLoad | null = sku === "NHD-CTL-PRO-V2"
+    ? { family: "1GbE", accessPorts: 1, needsPoe: true, fibre: false, localSupply: true, poeWatts: 15.4, reservedWatts: 15.4 }
+    : endpointLoadForSku(sku);
+  if (!load?.needsPoe || !power || power.sku.toUpperCase() !== sku) return load;
+  if (power.source === "local" && load.localSupply) return { ...load, needsPoe: false, poeWatts: 0, reservedWatts: 0 };
+  if (power.source !== "poe" || power.allocatedWatts === undefined) return load;
+  const watts = power.allocatedWatts;
+  if (!Number.isFinite(watts) || watts < load.poeWatts || watts > 30) {
+    return { ...load, powerIssue: `${sku}: verify the switch allocation. It must cover ${load.poeWatts} W and stay within the 30 W PoE+ port limit.` };
+  }
+  return { ...load, reservedWatts: watts };
 }
 
 export type AvoipSwitchInputProduct = { sku?: string; quantity?: number } | string;
@@ -236,6 +258,8 @@ export type AvoipSwitchPlan = {
   totalPortsNeeded: number;
   poeEndpointCount: number;
   poeLoadWatts: number;
+  reservedWatts: number;
+  powerIssues: string[];
   inputSource: "selected endpoints" | "discovery counts";
   assumptions: string[];
   selectedSwitches: Array<{ sku: string; quantity: number }>;
@@ -547,6 +571,7 @@ function buildUplinkGuidance(
  */
 export function planAvoipSwitches(input: {
   products: ReadonlyArray<AvoipSwitchInputProduct>;
+  topology?: Pick<ProjectTopology, "devices">;
   sourceCount?: number | null;
   displayCount?: number | null;
 }): AvoipSwitchPlan | null {
@@ -558,6 +583,12 @@ export function planAvoipSwitches(input: {
   let decoders = 0;
   let flexible = 0;
   let assumedDrawUsed = false;
+  // Only apply evidence if the selected quantity matches the physical inventory.
+  const powerFor = (sku: string, quantity: number) => {
+    const rows = input.topology?.devices?.filter(device => device.sku?.trim().toUpperCase() === sku) ?? [];
+    return rows.reduce((sum, row) => sum + row.quantity, 0) === quantity
+      ? rows.flatMap(row => Array.from({ length: row.quantity }, () => row.networkPower)) : [];
+  };
 
   for (const selection of selections) {
     const load = endpointLoadForSku(selection.sku);
@@ -569,7 +600,8 @@ export function planAvoipSwitches(input: {
     else flexible += selection.quantity;
     endpointFamilies.add(networkHdFamily(selection.sku) ?? "500");
     if (load.needsPoe && load.poeWatts === (networkHdFamily(selection.sku) === "100" ? 15.4 : 30)) assumedDrawUsed = true;
-    for (let index = 0; index < selection.quantity; index += 1) devices.push({ ...load });
+    const power = powerFor(selection.sku, selection.quantity);
+    for (let index = 0; index < selection.quantity; index += 1) devices.push(networkPowerLoad(selection.sku, power[index]) ?? load);
   }
 
   const selectedSwitchCounts = new Map<string, number>();
@@ -604,6 +636,7 @@ export function planAvoipSwitches(input: {
     const template: EndpointLoad = fallback ?? {
       family,
       poeWatts: family === "10GbE" ? 24 : 30,
+      reservedWatts: 30,
       needsPoe: true,
       fibre: false,
       accessPorts: 1,
@@ -624,6 +657,7 @@ export function planAvoipSwitches(input: {
     const template: EndpointLoad = fallback ?? {
       family,
       poeWatts: family === "10GbE" ? 24 : 30,
+      reservedWatts: 30,
       needsPoe: true,
       fibre: false,
       accessPorts: 1,
@@ -637,7 +671,7 @@ export function planAvoipSwitches(input: {
   for (const device of devices) {
     endpointUnits.push({
       family: device.family,
-      poeWatts: device.poeWatts,
+      poeWatts: device.reservedWatts,
       needsPoe: device.needsPoe,
       fibre: device.fibre,
     });
@@ -648,13 +682,14 @@ export function planAvoipSwitches(input: {
   const controllerPorts = selections
     .filter((selection) => selection.sku === "NHD-CTL-PRO-V2")
     .reduce((total, selection) => total + selection.quantity, 0);
-  const controllerUnits: LoadUnit[] = Array.from({ length: controllerPorts }, () => ({
-    family,
-    poeWatts: 0,
-    needsPoe: false,
-    fibre: false,
-  }));
+  const controllerPower = powerFor("NHD-CTL-PRO-V2", controllerPorts);
+  const controllers = Array.from({ length: controllerPorts }, (_, i) => networkPowerLoad("NHD-CTL-PRO-V2", controllerPower[i])!);
+  const controllerUnits: LoadUnit[] = controllers.map(load => ({ ...load, family, poeWatts: load.reservedWatts }));
+  if (controllers.some((_, i) => !controllerPower[i])) assumptions.push("Confirm controller power. Allow 15.4 W per NHD-CTL-PRO-V2 unless local AC is recorded.");
   const allUnits = [...endpointUnits, ...controllerUnits];
+  const powerIssues = [...new Set([...devices, ...controllers].flatMap(load => load.powerIssue ? [load.powerIssue] : []))];
+  assumptions.push(...powerIssues);
+  const reservedWatts = Number(allUnits.reduce((sum, unit) => sum + unit.poeWatts, 0).toFixed(3));
 
   if (assumedDrawUsed) {
     assumptions.push("Where a device does not state its wattage, Wingman uses the PoE class maximum (30 W for 802.3at/PoE+ and 15.4 W for 802.3af), and a conservative 30 W for NetworkHD 500/600 devices whose PoE class is not stated.");
@@ -694,7 +729,8 @@ export function planAvoipSwitches(input: {
   const controllerSentence = controllerPorts > 0
     ? ` plus ${controllerPorts} controller port${controllerPorts === 1 ? "" : "s"}`
     : "";
-  const requirement = `This AV-over-IP design has ${endpointCount} endpoint${endpointCount === 1 ? "" : "s"}${controllerSentence}. It needs ${totalPortsNeeded} switch port${totalPortsNeeded === 1 ? "" : "s"} and ${poeSentence}.`;
+  const reservation = reservedWatts ? ` Reserve ${formatWatts(reservedWatts)} at the switch including any PoE controllers. Verify PSU budget and per-port allocation.` : "";
+  const requirement = `This AV-over-IP design has ${endpointCount} endpoint${endpointCount === 1 ? "" : "s"}${controllerSentence}. It needs ${totalPortsNeeded} switch port${totalPortsNeeded === 1 ? "" : "s"} and ${poeSentence}.${reservation}`;
   const sourcePrefix = inputSource === "discovery counts"
     ? `From the project inputs (${sourceCount} sources, ${displayCount} displays): `
     : "";
@@ -702,7 +738,7 @@ export function planAvoipSwitches(input: {
 
   let summary: string;
   if (selectedSwitchCoversPlan) {
-    summary = `${sourcePrefix}${requirement} ${existingBins.length > 1 ? "The selected switches cover" : "The selected switch covers"} the ports and PoE budget.`;
+    summary = `${sourcePrefix}${requirement} ${powerIssues.length ? powerIssues.join(" ") : "The plan fits the selected switch profiles subject to site verification."}`;
   } else if (existingBins.length) {
     summary = `${sourcePrefix}${requirement} Add ${recommendationList} to complete the switch and uplink plan.`;
   } else {
@@ -719,12 +755,14 @@ export function planAvoipSwitches(input: {
     totalPortsNeeded,
     poeEndpointCount,
     poeLoadWatts,
+    reservedWatts,
+    powerIssues,
     inputSource,
     assumptions,
     selectedSwitches,
     hasSelectedSwitch: existingBins.length > 0,
     selectedTenGigSwitch: existingBins.some((bin) => bin.model.family === "10GbE"),
-    selectedSwitchCoversPlan,
+    selectedSwitchCoversPlan: selectedSwitchCoversPlan && !powerIssues.length,
     recommendations,
     summary,
     uplinkGuidance,
@@ -734,11 +772,12 @@ export function planAvoipSwitches(input: {
 /** Shared project-to-plan adapter for Recommendations and Product Positioning. */
 export function planAvoipSwitchesForProject(input: {
   products: ReadonlyArray<AvoipSwitchInputProduct>;
-  brief?: { discoveryAnswers?: unknown; roomModel?: unknown } | null;
+  brief?: { discoveryAnswers?: unknown; roomModel?: unknown; topology?: ProjectTopology } | null;
 }): AvoipSwitchPlan | null {
   const counts = discoverySourceDisplayCounts(input.brief);
   return planAvoipSwitches({
     products: input.products,
+    topology: input.brief?.topology,
     sourceCount: counts.sourceCount,
     displayCount: counts.displayCount,
   });

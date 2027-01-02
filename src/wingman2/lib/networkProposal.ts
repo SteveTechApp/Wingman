@@ -104,7 +104,7 @@ export function networkProposal(project: Inputs, rows: readonly StoredProposalBo
     }
     if (!position) checks.add(`Confirm the mounting position of ${sw.id} in ${sw.rack.name}.`);
     schedule.racks.push([rackName(sw.rack), position ?? "Unplaced", sw.id, sku,
-      "watts" in sw ? `${sw.watts} W PoE · ${sw.ports} endpoint ports` : `${sw.ports} × 10G · ${sw.sfp} SFP+`]);
+      "watts" in sw ? `${sw.watts} W PoE reserved · ${sw.ports} endpoint ports` : `${sw.ports} × 10G · ${sw.sfp} SFP+`]);
   }
   const rackUnit = (position: string) => Number(position.match(/^U(\d+)/)?.[1] ?? 0);
   schedule.racks.sort((a, b) => a[0].localeCompare(b[0], "en") || rackUnit(b[1]) - rackUnit(a[1]));

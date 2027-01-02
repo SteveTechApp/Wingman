@@ -218,7 +218,19 @@ test.describe("Windows production-critical workflows", () => {
     const matches = finder.getByTestId("product-finder-lead");
     await expect(show.or(matches)).toBeVisible();
     if (await show.isVisible()) await show.click();
-    await expect(matches).toBeVisible();
+    await expect(matches).toContainText("MX-0404-KIT");
+    await expect(page.getByRole("main")).toHaveCount(1);
+    await page.getByRole("link", { name: "Continue in Expert view" }).click();
+    const review = page.getByRole("region", { name: "Product Finder review" });
+    await expect(review).toContainText("3 HDBaseT + 1 HDMI");
+    await expect(review).toContainText("MX-0404-KIT");
+    await expect(page.getByRole("main")).toHaveCount(1);
+    await review.getByRole("button", { name: "Save search with room" }).click();
+    await expect(review).toContainText("Saved for review");
+    await page.goBack();
+    await expect(matches).toContainText("MX-0404-KIT");
+    await page.getByRole("link", { name: "Open Expert view" }).click();
+    await expect(review).toContainText("MX-0404-KIT");
   });
 
   test("Discovery turns customer answers into a recommendation handoff", async ({ page }) => {

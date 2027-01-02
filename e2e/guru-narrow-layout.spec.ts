@@ -167,7 +167,7 @@ test.describe("Guru narrow-screen layout", () => {
       await expect(page.locator('[data-wingman-template-detail-page="true"]')).toBeVisible();
       await expect(page.locator(".wingman-mobile-guru-dock")).toBeVisible();
 
-      const librarySummary = page.getByText("Add equipment from your saved library", {
+      const librarySummary = page.getByText("Add or replace equipment from your saved library", {
         exact: true,
       });
       await expectAboveDock(page, librarySummary);

@@ -1,11 +1,28 @@
 import { useEffect, useState } from "react";
-import { canonicalManufacturerName, EQUIPMENT_LIBRARY_EVENT, EQUIPMENT_ROLES, isWyreStormManufacturer, readEquipmentLibrary, removeLibraryEquipment, saveLibraryEquipment, type LibraryEquipment } from "../lib/equipmentLibrary";
+import { EquipmentSubstitutionControls, type ReplacementActions } from "./EquipmentSubstitutionControls";
+import { addEquipmentToRoom, canonicalManufacturerName, EQUIPMENT_LIBRARY_EVENT, EQUIPMENT_ROLES, isWyreStormManufacturer, libraryProductIssue, readEquipmentLibrary, removeLibraryEquipment, replaceRoomEquipment, restoreRoomEquipment, saveLibraryEquipment, type LibraryEquipment } from "../lib/equipmentLibrary";
+import type { ProjectTopology } from "../lib/projectTopology";
 import { postWingmanJson } from "../api/wingmanApi";
 import { manufacturerFromProductPage, productPageConnections, productPageSpecifications, productPageSummary, suggestEquipmentRole, suggestModelFromProductPage, type ProductPageDetails } from "../lib/productPageIntake";
 
-type Props = { locations: Array<{ id: string; name: string }>; onSelect: (item: LibraryEquipment, locationId: string, quantity: number) => void };
+type Props = { locations: Array<{ id: string; name: string }>; onSelect: (item: LibraryEquipment, locationId: string, quantity: number) => void; replacement?: ReplacementActions };
+export function RoomLibrary({ topology, onChange }: { topology: ProjectTopology; onChange: (next: ProjectTopology) => void }) {
+  return <EquipmentLibraryPanel locations={topology.locations}
+    onSelect={(item, location, quantity) => onChange(addEquipmentToRoom(topology, item, location, quantity, true))}
+    replacement={{
+      targets: topology.devices.map(device => ({
+        id: device.id, label: [device.sku || device.name, device.category, topology.locations.find(location => location.id === device.locationId)?.name].filter(Boolean).join(" · "),
+        quantity: device.quantity, substitution: device.substitution,
+        routes: topology.connections.filter(route => route.fromDeviceId === device.id || route.toDeviceId === device.id)
+          .map(route => `${route.id} (${route.services.join(", ") || route.transport})`),
+      })),
+      onReplace: (id, item, consent) => onChange(replaceRoomEquipment(topology, id, item, consent)),
+      onRestore: id => onChange(restoreRoomEquipment(topology, id)),
+    }}
+  />;
+}
 const blank = (): Omit<LibraryEquipment, "id"> => ({ manufacturer: "", model: "", role: "Display", relationship: "complementary", description: "", connections: "", specifications: "", accessories: "", sourceUrl: "", checkedOn: "", notes: "", preferred: true });
-export function EquipmentLibraryPanel({ locations, onSelect }: Props) {
+export function EquipmentLibraryPanel({ locations, onSelect, replacement }: Props) {
   const [items, setItems] = useState(readEquipmentLibrary);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<Omit<LibraryEquipment, "id"> & { id?: string }>(blank);
@@ -26,16 +43,17 @@ export function EquipmentLibraryPanel({ locations, onSelect }: Props) {
   return <section className="wm-room-library" aria-label="Reusable equipment library">
     <div className="wm-room-wizard-heading"><div><h3>Your equipment library</h3><p>Reuse familiar products. Recorded details still need checking against this room.</p></div>
       <button className="wm-ui-button wm-ui-button-secondary" type="button" onClick={() => { setDraft(blank()); setEditing(true); setMessage(""); }}>Save a product</button></div>
+    {replacement && <EquipmentSubstitutionControls actions={replacement} items={items} onSuccess={setMessage} />}
     <label>Find a saved product<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Brand, model or equipment role" /></label>
     <div className="wm-room-wizard-fields"><label>Place equipment at<select value={resolvedLocation} onChange={event => setLocationId(event.target.value)}><option value="" disabled>Add a room location first</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
       <label>Quantity<input type="number" min="1" step="1" value={quantity} onChange={event => setQuantity(Number(event.target.value))} /></label></div>
     {!items.length && <p>Save the exact models you use regularly—displays, audio, control, cables, mounts and other equipment. This library is saved in this browser.</p>}
     {items.length > 0 && !filtered.length && <p>No saved products match. Try another brand or role.</p>}
     {filtered.map(item => <article className="wm-room-library-item" key={item.id}>
-      <div><strong>{item.manufacturer} {item.model}</strong><p>{item.role}{isWyreStormManufacturer(item.manufacturer) ? " · WyreStorm product" : item.relationship === "competitor" ? " · Competitor alternative" : " · Complementary third-party"}{item.preferred ? " · Preferred" : ""} · {item.checkedOn ? `Last checked ${item.checkedOn}` : "Specifications not checked"}</p>
+      <div><strong>{item.manufacturer} {item.model}</strong><p>{item.role}{libraryProductIssue(item) ? ` · ${libraryProductIssue(item)}` : isWyreStormManufacturer(item.manufacturer) ? " · WyreStorm product" : item.relationship === "competitor" ? " · Competitor alternative" : " · Complementary third-party"}{item.preferred ? " · Preferred" : ""} · {item.checkedOn ? `Last checked ${item.checkedOn}` : "Specifications not checked"}</p>
         {item.description && <p>{item.description}</p>}
         {item.connections && <p>Connections: {item.connections}</p>}{item.accessories && <p>Accessories: {item.accessories}</p>}</div>
-      <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-primary" disabled={!resolvedLocation || !Number.isInteger(quantity) || quantity < 1} onClick={() => { try { onSelect(item, resolvedLocation, quantity); setMessage(`${item.manufacturer} ${item.model} added. Confirm suitability before specifying.`); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not add equipment."); } }}>Use in this room</button>
+      <div className="wm-room-wizard-actions"><button type="button" className="wm-ui-button wm-ui-button-primary" disabled={Boolean(libraryProductIssue(item)) || !resolvedLocation || !Number.isInteger(quantity) || quantity < 1} onClick={() => { try { onSelect(item, resolvedLocation, quantity); setMessage(`${item.manufacturer} ${item.model} added. Confirm suitability before specifying.`); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not add equipment."); } }}>Add another device</button>
         <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { setDraft(item); setEditing(true); }}>Edit details</button>
         <button type="button" className="wm-ui-button wm-ui-button-secondary" onClick={() => { try { removeLibraryEquipment(item.id); setMessage("Removed from your library. Room selections are retained."); } catch { setMessage("Could not update your library. Check browser storage."); } }}>Remove</button></div>
     </article>)}
@@ -58,7 +76,7 @@ export function EquipmentLibraryPanel({ locations, onSelect }: Props) {
       }}>{readingProductPage ? "Reading product page…" : "Read product details"}</button><p>Wingman reads public manufacturer pages and suggests details for you to review. It does not save the product until you choose Save.</p></div>
       <label>Manufacturer<input required value={draft.manufacturer} onChange={event => setDraft({ ...draft, manufacturer: event.target.value })} /></label>
       <label>Exact model / SKU<input required value={draft.model} onChange={event => setDraft({ ...draft, model: event.target.value })} /></label>
-      {isWyreStormManufacturer(draft.manufacturer) ? <p className="wm-room-wizard-field-wide">Wingman will keep this in WyreStorm product scope.</p> : draft.manufacturer.trim() ? <label>How this product fits the room<select value={draft.relationship} onChange={event => setDraft({ ...draft, relationship: event.target.value as LibraryEquipment["relationship"] })}><option value="complementary">Complementary third-party product</option><option value="competitor">Competitor / alternative to a WyreStorm product</option></select></label> : null}
+      {isWyreStormManufacturer(draft.manufacturer) ? <p className="wm-room-wizard-field-wide">{libraryProductIssue(draft) || "WyreStorm catalogue match. Confirm room compatibility."}</p> : draft.manufacturer.trim() ? <label>How this product fits the room<select value={draft.relationship} onChange={event => setDraft({ ...draft, relationship: event.target.value as LibraryEquipment["relationship"] })}><option value="complementary">Complementary third-party product</option><option value="competitor">Competitor / alternative to a WyreStorm product</option></select></label> : null}
       <label>Equipment role<select value={draft.role} onChange={event => setDraft({ ...draft, role: event.target.value as LibraryEquipment["role"] })}>{EQUIPMENT_ROLES.map(role => <option key={role}>{role}</option>)}</select></label>
       <label className="wm-room-wizard-field-wide">Short product description<textarea value={draft.description} onChange={event => setDraft({ ...draft, description: event.target.value })} /></label>
       <label>Connections<input value={draft.connections} onChange={event => setDraft({ ...draft, connections: event.target.value })} placeholder="Inputs, outputs and connection types" /></label>

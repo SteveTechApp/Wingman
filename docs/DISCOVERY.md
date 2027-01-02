@@ -408,6 +408,19 @@ decided the rule; `reports/browser-readings.md` is the current measurement.
   three bridge paths and leaves the equipment selection open when the input
   allocation or count is outside the known limits.
 
+  Count physical cameras once, including those that support several outputs.
+  For mixed interfaces record quantities by camera type. Two types and two
+  cameras imply one of each. Larger splits require explicit counts unless
+  there is exactly one camera per selected type. A range alone leaves the
+  bridge open. Fixed and PTZ USB cameras share the same two bridge inputs.
+  Discovery assigns one port per feed and checks model lifecycle and admin
+  exclusions. Verify framing, distance, host format and control before
+  accepting a camera candidate. Consider the
+  [FOCUS-200-PRO](https://www.wyrestorm.com/global/product/focus-200-pro/)
+  for a fixed USB webcam and the
+  [CAM-210-PTZ](https://www.wyrestorm.com/product/cam-210-ptz/)
+  for a large room using HD video.
+
   If the workflow already makes the camera destination clear, Discovery
   carries it into the brief and schematic. A conferencing-only camera feeds
   the call, and a camera selected as the only workflow’s live-stream feed

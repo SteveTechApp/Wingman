@@ -1,3 +1,4 @@
+import { FinderReview } from "./productFinder/FinderReview";
 import { useDiscoveryEntry } from "./useDiscoveryEntry";
 import { discoveryResolveQuestionUrl, recommendationsResolveUrl } from "../lib/discoveryResume";
 import { DISPLAY_ROLES_QUESTION, discoveryDisplayRoleLines, readDiscoveryDisplayRoles } from "../lib/discoveryDisplayRoles";
@@ -12,7 +13,7 @@ import { clearTemplateBuilderDraft, clearTemplateRouteReviewRoomBuilderSession, 
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { DiscoverySessionHero, DiscoverySessionPaceSwitch, type DiscoveryPace } from "../components/DiscoverySessionPaceSwitch";
 import { routeCatalogByKey, SIMPLIFIED_DISCOVERY_LABEL } from "../app/routeCatalog";
 import { clearActiveProject, saveDiscoveryBriefToProject, type StoredDiscoveryBrief } from "../features/projects";
@@ -50,6 +51,7 @@ import { DiscoveryRoomLocations } from "./discovery/DiscoveryRoomLocations";
 import { RoomEndpointEditor } from "./discovery/RoomEndpointEditor";
 import { RoomConnectionsEditor } from "./discovery/RoomConnectionsEditor";
 import { DiscoveryRoomWizard } from "./discovery/DiscoveryRoomWizard";
+import { RoomEquipmentLibrary } from "../components/RoomEquipmentLibrary";
 import { DiscoveryEssentialCapture } from "./discovery/DiscoveryEssentialCapture";
 import { DiscoveryExpertRoomContext } from "./discovery/DiscoveryExpertRoomContext";
 import { hasExpertSurveySystemEvidence } from "./discovery/expertDiscoverySurvey";
@@ -124,6 +126,8 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     () => (draftState.appliedDefaults as Partial<DiscoveryAnswers> | undefined) ?? {},
   );
   const [quickStartSeed, setQuickStartSeed] = useState(() => readQuickStartSeedRecord(draftState.quickStartSeed));
+  const incoming = useLocation().state?.finderReview;
+  const [finderReview, setFinderReview] = useState(() => draftField("finderReview"));
   const [notes, setNotes] = useState<DiscoveryNotes>(
     () => (draftState.notes as DiscoveryNotes | undefined) ?? {},
   );
@@ -536,7 +540,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       return;
     }
     if (!(builderActive && !isTemplateAuthoring)
-      && answeredCount === 0 && Object.keys(notes).length === 0 && !marketId && !environmentId
+      && !finderReview && answeredCount === 0 && Object.keys(notes).length === 0 && !marketId && !environmentId
       && !answers["physical-room-type"] && !answers["market-application"]) {
       return;
     }
@@ -547,12 +551,12 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     writeSnapshot({
         ...(discoveryOwnershipRef.current ?? {}),
         activeStepIndex: activeIndex,
-        state: { answers, appliedDefaults, quickStartSeed, notes, confirmed: confirmedSteps, confidence: confidenceByStep, builderActive, builderStage, builderEditScale, clientName, contactName, siteName, budgetLevel, timeline, templateDraftName, templateDraftMarket, sourceTemplateId, sourceTemplateName },
+        state: { answers, appliedDefaults, quickStartSeed, finderReview, notes, confirmed: confirmedSteps, confidence: confidenceByStep, builderActive, builderStage, builderEditScale, clientName, contactName, siteName, budgetLevel, timeline, templateDraftName, templateDraftMarket, sourceTemplateId, sourceTemplateName },
         brief: buildDiscoveryBrief(),
         savedAt: "",
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answeredCount, activeIndex, answers, appliedDefaults, notes, confirmedSteps, confidenceByStep, builderActive, builderStage, builderEditScale, clientName, contactName, siteName, budgetLevel, timeline, reviewPosition, topology, templateDraftName, templateDraftMarket, sourceTemplateId, sourceTemplateName, entryHandoff, routeReviewHandoffApplied, routeReviewTemplateId]);
+  }, [finderReview, answeredCount, activeIndex, answers, appliedDefaults, notes, confirmedSteps, confidenceByStep, builderActive, builderStage, builderEditScale, clientName, contactName, siteName, budgetLevel, timeline, reviewPosition, topology, templateDraftName, templateDraftMarket, sourceTemplateId, sourceTemplateName, entryHandoff, routeReviewHandoffApplied, routeReviewTemplateId]);
 
   useEffect(() => {
     setActiveIndex((current) => Math.min(current, Math.max(modeQuestions.length - 1, 0)));
@@ -791,6 +795,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
     else clearLatestDiscoverySnapshot();
     discoveryOwnershipRef.current = { projectId: undefined, projectName: undefined };
 
+    setFinderReview("");
     setAnswers({});
     setAppliedDefaults({});
     setQuickStartSeed(null);
@@ -924,6 +929,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
 
   const roomLayout = <>
     <RoomCablePlanning topology={topology} onChange={handleTopologyChange} answers={answers} />
+    <RoomEquipmentLibrary topology={topology} onChange={handleTopologyChange} />
     <details>
       <summary>Add positions, devices and connections</summary>
       <DiscoveryRoomLocations topology={topology} onChange={handleTopologyChange} />
@@ -995,6 +1001,7 @@ export function DiscoveryPage({ roomBuilder = false, templateHandoff }: { roomBu
       data-discovery-pace={discoveryPace}
     >
       {answerReviewCard}
+      {!isTemplateAuthoring && <FinderReview incoming={incoming} finderReview={finderReview} setFinderReview={setFinderReview} />}
       {/* WINGMAN_EXISTING_DISCOVERY_WARNING_MODAL_START */}
       {showExistingDiscoveryWarning && existingDiscoveryPortalTarget &&
         !hasIntentionalDiscoveryEntry? createPortal(

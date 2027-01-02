@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  independentMultiviewStudy,
   wallDecisionSummary,
   wallFamilyProfiles,
   wallFitReasons,
@@ -31,6 +32,7 @@ export function VideowallVerdict({ decision, selected, requirements, extraChecks
     </ul>
   );
   if (!selected) {
+    const study = independentMultiviewStudy(requirements);
     const floatingLayout = requirements.feedPath === "nhd150" && requirements.customMode === "fixed" &&
       decision.unblockers[0]?.next.customMode === "floating";
     return (
@@ -39,6 +41,14 @@ export function VideowallVerdict({ decision, selected, requirements, extraChecks
         <h2 id="wall-selected-title">{floatingLayout ? "Review the NHD-150-RX layout" : "No design fits your current requirements"}</h2>
         {localCapacity && <p className="vw-builder-warning" role="status" data-testid="videowall-local-capacity">{localCapacity}</p>}
         {aspectAdvice}
+        {study && <aside className="vw-builder-note" aria-label="Provisional 1GbE multiview study">
+          <strong>1GbE option for engineering review only</strong>
+          <p>Evaluate {study.transmitters} × NHD-120-TX encoders and {study.receivers} × NHD-150-RX receivers,
+            one per independent LCD with {study.windows} different sources per screen. Exclude synchronized spanning pictures.</p>
+          <p>Verify source and display timings, HDCP, latency, managed switch bandwidth, multicast and power.
+            Test layout support and simultaneous preset recall through the controller before specifying any equipment.</p>
+          <a href="https://www.wyrestorm.com/global/product/nhd-150-rx/" target="_blank" rel="noreferrer">Check receiver specifications</a>
+        </aside>}
         {simplified
           ? (decision.unblockers.length === 0 && <p>Go back to the brief to review the feed, network and source requirements.</p>)
           : <p className="vw-builder-verdict-summary">{wallDecisionSummary(decision)}</p>}

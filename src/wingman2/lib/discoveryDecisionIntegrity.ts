@@ -3,6 +3,8 @@ import { canonicalDiscoveryQuestions } from "../pages/discovery/discoveryQuestio
 import { findStrandedQuickStartDefaults, isUnknownDiscoveryValue, wmDiscoveryAnswerToText, wmDiscoveryNormaliseAnswerList } from "../pages/discovery/discoveryAnswerUtils";
 import { findQuickStartApplicationDrift, plainLanguageLabels } from "../pages/discovery/discoveryQuickStart";
 import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
+import { cameraPlan } from "./discoveryCameraBridges";
+import { isNetworkDistributionExcluded } from "./discoveryNetworkScope";
 import { derivedDiscoveryDisplayFeeds, DISPLAY_FEED_MAXIMUM, isStandalonePrimaryDisplay, minimumDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
 
 export type DiscoveryIssueKind = "contradiction" | "underspecified" | "stranded" | "drift";
@@ -257,6 +259,24 @@ export function evaluateDiscoveryDecisionIntegrity(
   }
   if (has(answers, "uc-camera-count", "one-camera") && values(answers, "uc-multi-camera-path").some(Boolean)) {
     addContradiction(["uc-camera-count", "uc-multi-camera-path"], "Camera bridge does not match camera count", "A multi-camera bridge decision is present even though only one camera was requested.", "Is there one camera, or does the room need a multi-camera bridge?");
+  }
+  if (questions.some(q => q.id === "uc-camera-count") && answers["uc-camera-count"]) {
+    const types = values(answers, "uc-camera");
+    const plan = cameraPlan(answers, types, isNetworkDistributionExcluded(answers["network-path"]));
+    if (!plan.validSplit || (plan.quantityOpen && plan.quantity > 1)) {
+      underspecified.push({
+        kind: "underspecified", questionIds: ["uc-camera-count"], title: "Camera quantities need confirmation",
+        detail: "The selected camera types and counts do not establish how many inputs of each kind are needed.",
+        followUpQuestion: "How many physical cameras connect through each interface?",
+      });
+    } else if (plan.groups.length && plan.quantity > 1 && !plan.bridge.sku &&
+      values(answers, "uc-multi-camera-path").some(path => path.startsWith("multi-camera-"))) {
+      underspecified.push({
+        kind: "underspecified", questionIds: ["uc-multi-camera-path"], title: "Camera bridge needs review",
+        detail: "The selected camera inputs and network path do not match an available bridge.",
+        followUpQuestion: "Check the input limits and confirm a compatible bridge or an alternative routing design.",
+      });
+    }
   }
   const ucOutOfScope = exclusiveScopeValues("uc-purpose", "declining").some((value) => has(answers, "uc-purpose", value));
   if (ucOutOfScope && values(answers, "uc-platform").some((value) => !value.startsWith("unknown-"))) {

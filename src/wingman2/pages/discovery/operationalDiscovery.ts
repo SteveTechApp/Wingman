@@ -1,4 +1,5 @@
 import { displayRoleQuantityField, readDiscoveryDisplayRoles } from "../../lib/discoveryDisplayRoles";
+import { CAMERA_LABELS, cameraCountKey } from "../../lib/discoveryCameraBridges";
 import { updateRoomPlan } from "../../lib/projectRoomGeometry";
 import type { DiscoveryAnswers, DiscoveryQuestion } from "./discoveryTypes";
 import { generateProjectTopologyFromDiscovery, type ProjectTopology } from "../../lib/projectTopology";
@@ -23,7 +24,7 @@ const wording: Record<string, [string, string]> = {
   "uc-platform": ["How will people start a video call?", "Will they bring a laptop or use a dedicated room meeting system?"],
   "mtr-av-integration": ["What should the room meeting system share with the other screens?", "Should it send pictures, receive presentations, or work separately?"],
   "uc-camera": ["What kinds of camera views should people have?", "Choose every type that fits: a fixed view, a camera people can turn and zoom, or cameras that send video over the AV network. We will ask how many next."],
-  "uc-camera-count": ["How many different camera views are needed?", "Think about the presenter, audience and any demonstration area. If there is more than one camera, Wingman will ask how they should connect and be selected or combined."],
+  "uc-camera-count": ["How many physical cameras will connect?", "Count each camera once, even when it has several presets or outputs. Include existing cameras."],
   "uc-camera-routing": ["Where should the camera pictures appear?", "In the call, on room screens, in a recording, or several of these?"],
   "uc-multi-camera-path": ["How should the room bridge its cameras?", "Choose a USB and HDMI bridge, a bridge with NDI inputs, or NetworkHD distribution. Leave the choice open if the interfaces still need to be checked."],
   "uc-microphones": ["Where will people speak from?", "Seated at a table, walking around, at a lectern or throughout the audience?"],
@@ -255,6 +256,10 @@ export function reconcileOperationalAnswer(
   for (const id of ["uc-camera-count", "uc-microphone-count"]) {
     if (!visible.has(id)) delete next[exactField[id]];
   }
+  const cameras = wmDiscoveryNormaliseAnswerList(next["uc-camera"]);
+  for (const type of Object.keys(CAMERA_LABELS)) {
+    if (!visible.has("uc-camera-count") || cameras.length < 2 || !cameras.includes(type)) delete next[cameraCountKey(type)];
+  }
   const activeRoles = new Set(readDiscoveryDisplayRoles(next).map(role => role.value));
   for (const role of readDiscoveryDisplayRoles(previous)) {
     if (!activeRoles.has(role.value)) delete next[displayRoleQuantityField(role.value)];
@@ -381,6 +386,7 @@ export function roomTemplateEquipment(topology: ProjectTopology): import('../../
     description: device.name, role: device.category, qty: device.quantity, type: 'Validate',
     status: 'validate', manufacturer: device.manufacturer, model: device.sku,
     productRelationship: device.productRelationship,
+    substitution: device.substitution,
     evidence: device.notes || 'Selected during Discovery; specifications require review.',
     notes: `Location: ${topology.locations.find(location => location.id === device.locationId)?.name || 'To confirm'}. ${device.notes || ''}`,
     owner: device.ownership === "unassigned" ? "to-confirm" : device.ownership === "third-party" || device.thirdParty ? 'integrator' : 'wyrestorm',
@@ -397,6 +403,9 @@ export function mergeRoomTemplateEquipment(
     const next = byId.get(row.id);
     if (!next) return { ...row };
     byId.delete(row.id);
+    if (next.substitution || row.substitution) {
+      return { ...row, ...next, substitution: next.substitution, sourceUrl: undefined, sourceCheckedOn: undefined, specifications: undefined };
+    }
     return {
       ...row,
       sku: next.sku || row.sku,

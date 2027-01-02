@@ -28,6 +28,7 @@ function EvidenceAgeNote({ sku }: { sku: string }) {
 }
 
 export function ProductFinderMatchList({
+  finderReview,
   loading,
   error,
   lead,
@@ -43,6 +44,7 @@ export function ProductFinderMatchList({
   strictWorkflowRequirements,
   leadIcon: LeadFunctionIcon,
 }: {
+  finderReview?: string;
   loading: boolean;
   error: boolean;
   lead: RankedFinderProduct | undefined;
@@ -116,7 +118,7 @@ export function ProductFinderMatchList({
               <ul className="grid gap-2 wm-ui-copy">{solution.checks.map((check) => <li key={check}>{check}</li>)}</ul>
             </details> : null}
           </section> : null}
-          <div className="wm-product-finder-actions"><Link className="wm-ui-button wm-ui-button-primary" to={`${routeCatalogByKey.productCallCards.path}/${encodeURIComponent(lead.sku)}`}>Open product details <ArrowRight size={16} /></Link><Link className="wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.discovery.path}?expert=1`}>Continue in Expert view</Link><ProductAssuranceBadge sku={lead.sku} productAssurance={getProductAssurance(lead.sku)} compact /></div>
+          <div className="wm-product-finder-actions"><Link className="wm-ui-button wm-ui-button-primary" to={`${routeCatalogByKey.productCallCards.path}/${encodeURIComponent(lead.sku)}`}>Open product details <ArrowRight size={16} /></Link><Link className="wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.discovery.path}?expert=1`} state={{ finderReview }}>Continue in Expert view</Link><ProductAssuranceBadge sku={lead.sku} productAssurance={getProductAssurance(lead.sku)} compact /></div>
         </article>
         {ranked.length > 1 ? <section className="wm-ui-card wm-product-finder-result" aria-label="Other product matches">
           <h3 className="font-bold">Other product matches</h3>
@@ -135,7 +137,7 @@ export function ProductFinderMatchList({
       </> : system ? <PresentationSystemResult system={system} guidance={systemGuidance} /> : <div className="wm-ui-card wm-product-finder-result">
         <strong>{need === "extend" ? "No documented extender mode matches these requirements." : need === "present" ? "No documented presentation product or combination matches these requirements." : strictWorkflowRequirements.length ? "No product record confirms the selected requirements." : "No eligible product surfaced for these answers."}</strong>
         <p className="wm-ui-copy">{need === "extend" ? "Check the exact cable length and the device requirements. Open Expert view if the job needs multiple products." : need === "present" ? "Review the answers or open Expert view to design a system with multiple products." : strictWorkflowRequirements.length ? `No eligible WyreStorm product confirms all of these requirements together. ${strictWorkflowRequirements.join(" · ")}` : "Review the requested product function and answers, or browse the catalogue."}</p>
-        <div className="wm-product-finder-actions"><Link className="wm-ui-button wm-ui-button-secondary" to={routeCatalogByKey.catalogBrowser.path}>Browse the catalogue</Link></div>
+        <div className="wm-product-finder-actions"><Link className="wm-ui-button wm-ui-button-secondary" to={routeCatalogByKey.catalogBrowser.path}>Browse the catalogue</Link><Link className="wm-ui-button wm-ui-button-secondary" to={`${routeCatalogByKey.discovery.path}?expert=1`} state={{ finderReview }}>Review alternatives in Expert view</Link></div>
       </div>}
     </>
   );

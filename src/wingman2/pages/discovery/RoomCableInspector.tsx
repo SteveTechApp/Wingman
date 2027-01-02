@@ -1,5 +1,5 @@
 import { governedVideoRate, streamCodecs, streamTimings } from "../../lib/networkStreamRates";
-import { isAvVideo, isNetworkRoute, supportsAvUnicast } from "../../lib/networkBandwidth";
+import { isAvVideo, isNetworkAudio, isNetworkRoute, supportsAvUnicast } from "../../lib/networkBandwidth";
 import {
   PROJECT_CONNECTION_SERVICE_OPTIONS, PROJECT_TRANSPORT_OPTIONS,
   type ProjectConnection, type ProjectDevice, type ProjectTransport,
@@ -13,6 +13,8 @@ export function RoomCableInspector({ route, from, to, onChange, onRemove }: {
   onRemove: () => void;
 }) {
   const rate = governedVideoRate(route, from?.sku);
+  const networkAudio = isNetworkAudio(route);
+  const delivery = route.bandwidth?.delivery ?? (networkAudio && route.bandwidth?.audioProtocol === "dante" ? "unicast" : "multicast");
   return <fieldset className="wm-cable-inspector">
     <legend>{from?.name ?? "Source"} → {to?.name ?? "Destination"}</legend>
     <div className="wm-room-wizard-fields">
@@ -74,7 +76,8 @@ export function RoomCableInspector({ route, from, to, onChange, onRemove }: {
     </details>
     {isNetworkRoute(route) && <details>
       <summary>Network bandwidth</summary>
-      <p>Use a unique uplink ID per direction across all rooms. Include overhead in peak rates and reserve capacity for other traffic. AV-over-IP defaults to multicast. Unicast requires H.264 or H.265.</p>
+      <p>Use a unique uplink ID per direction across all rooms. Include overhead in peak rates and reserve capacity for other traffic. {isAvVideo(route) && "AV-over-IP video defaults to multicast. Video unicast requires H.264 or H.265."}</p>
+      {networkAudio && <p>Native Dante normally uses unicast. Use multicast for AES67 interoperability with Dante. Verify flow limits and clocking.</p>}
       {rate.conflict && <p role="alert">{rate.conflict}</p>}
       {rate.mbps && <p>{rate.basis} · {rate.mbps} Mbps video{route.bandwidth?.streamMbps ? " (manual peak entered)" : ""}.
         {" "}{rate.source && <a href={rate.source} target="_blank" rel="noreferrer">Manufacturer specifications</a>}</p>}
@@ -92,20 +95,30 @@ export function RoomCableInspector({ route, from, to, onChange, onRemove }: {
           }}>
             {Object.entries(streamCodecs).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select></label>
-          <label>Stream delivery<select value={route.bandwidth?.delivery ?? "multicast"} onChange={event =>
+        </>}
+        {networkAudio && <label>Audio protocol<select value={route.bandwidth?.audioProtocol ?? ""} onChange={event => {
+          const audioProtocol = event.target.value === "dante" ? "dante" : event.target.value === "aes67" ? "aes67" : undefined;
+          onChange({ bandwidth: { ...route.bandwidth, audioProtocol, delivery: audioProtocol === "dante" ? "unicast" : "multicast", multicastGroup: undefined }, status: "assumed" });
+        }}>
+          <option value="">Confirm protocol</option>
+          <option value="dante">Native Dante</option>
+          <option value="aes67">AES67</option>
+        </select></label>}
+        {(isAvVideo(route) || networkAudio) &&
+          <label>Stream delivery<select value={delivery} onChange={event =>
             onChange({ bandwidth: { ...route.bandwidth, delivery: event.target.value as "multicast" | "unicast", multicastGroup: undefined }, status: "assumed" })}>
             <option value="multicast">Multicast</option>
-            <option value="unicast" disabled={!(route.bandwidth?.codec === "h264" || route.bandwidth?.codec === "h265")
-              || !supportsAvUnicast(from?.sku) || !supportsAvUnicast(to?.sku)}>Unicast</option>
+            <option value="unicast" disabled={!networkAudio && (!(route.bandwidth?.codec === "h264" || route.bandwidth?.codec === "h265")
+              || !supportsAvUnicast(from?.sku) || !supportsAvUnicast(to?.sku))}>Unicast</option>
           </select></label>
-        </>}
+        }
         {([
           ["uplink", "Uplink ID"], ["switchId", "Switch ID"], ["capacityMbps", "Usable Mbps"],
           ["streamMbps", "Manual peak Mbps (optional)"], ["multicastGroup", "Multicast group"],
           ["backupUplink", "Backup uplink ID"], ["backupSwitchId", "Backup switch ID"],
           ["backupCapacityMbps", "Backup usable Mbps"],
         ] as const).map(([key, label]) => {
-          if (key === "multicastGroup" && route.bandwidth?.delivery === "unicast") return null;
+          if (key === "multicastGroup" && delivery === "unicast") return null;
           const numeric = key.endsWith("Mbps");
           return <label key={key}>{label}<input type={numeric ? "number" : "text"} min={numeric ? 0 : undefined}
             placeholder={key === "streamMbps" && rate.mbps ? String(rate.mbps) : undefined}

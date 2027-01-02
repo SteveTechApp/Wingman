@@ -104,7 +104,7 @@ export function RoomCableBoard({ topology, onChange, surveyDimensions }: {
         {activeView === "connections" && <p>Connect an output to an input, then choose the cable and record its length.</p>}</div>
       <span>{topology.devices.length} device blocks · {topology.connections.length} cable runs</span>
     </header>
-    <NetworkArchitecture topology={topology} />
+    <NetworkArchitecture topology={topology} onChange={onChange} />
     {(bandwidth.summaries.length > 0 || bandwidth.issues.length > 0) && <details>
       <summary>Network load and switch failure checks ({bandwidth.issues.length} open)</summary>
       {bandwidth.issues.map(issue => <p key={issue.message}><strong>{issue.severity === "blocker" ? "Blocked" : "Check"}</strong> {issue.message}</p>)}

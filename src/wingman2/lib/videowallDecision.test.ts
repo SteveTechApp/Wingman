@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   decideVideowall,
+  independentMultiviewStudy,
   wallDecisionSummary,
   wallFamilyProfiles,
   wallLayoutChoices,
@@ -20,6 +21,20 @@ import { wallTransportPlan } from "./videowallTransport";
 
 const decide = (changes: Partial<WallRequirements> = {}) =>
   decideVideowall({ ...defaultWallRequirements, ...changes });
+
+it("offers a conditional 1GbE investigation without qualifying a multi-output design", () => {
+  const r: WallRequirements = { ...defaultWallRequirements, columns: 4, rows: 2, network: "1g",
+    layout: "independent", pictureGoal: "independent", sources: 6, windowsPerDisplay: 2,
+    feedPath: "multiview-per-panel", sourceResolution: "1080p", sourceLocation: "distributed" };
+  expect(independentMultiviewStudy(r)).toEqual({ transmitters: 6, receivers: 8, windows: 2 });
+  expect(decide(r).recommended).toBeNull();
+  expect(independentMultiviewStudy({ ...r, windowSources: { "0.0": 1, "1.0": 1 } })).toBeTruthy();
+  for (const patch of [
+    { network: "none" }, { network: "10g" }, { layout: "single" }, { application: "lcd-loop" },
+    { sourceResolution: "4k60" }, { sources: 10, windowsPerDisplay: 10 }, { windowsPerDisplay: 7 },
+    { windowSources: { "0.0": 1, "0.1": 1 } }, { displayCustom: true },
+  ] satisfies Partial<WallRequirements>[]) expect(independentMultiviewStudy({ ...r, ...patch })).toBeNull();
+});
 
 it("requires NetworkHD 600 only when each LCD output needs multiple sources", () => {
   const array = { application: "lcd-direct", columns: 4, rows: 2, sources: 6,

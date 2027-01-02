@@ -20,7 +20,7 @@ export type ProjectTopologyDistanceSummary = {
 
 export type ProjectTopologyTechnicalCheck = {
   id: string;
-  category: "compatibility" | "processor-capacity" | "network" | "installation-length" | "operating-mode";
+  category: "compatibility" | "processor-capacity" | "network" | "installation-length" | "operating-mode" | "substitution";
   title: string;
   detail: string;
   status: "open" | "verified";
@@ -50,6 +50,15 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
   }));
   const loadIssues = networkBandwidth(topology).issues;
   const deviceById = new Map(topology.devices.map((device) => [device.id, device]));
+  for (const device of topology.devices) {
+    if (!device.substitution) continue;
+    checks.push({
+      id: `substitution-${device.id}`,
+      category: "substitution",
+      title: `Validate manual replacement: ${device.name}`,
+      detail: `Verify ${device.quantity} × ${device.sku || device.name} for the ${device.category} role against manufacturer or site evidence. Check required formats, USB direction, protocol family, power, control and physical fit. Acknowledging the choice does not establish compatibility.`,
+    });
+  }
   const label = (deviceId: string, unit: number) => {
     const device = deviceById.get(deviceId);
     return `${device?.name ?? deviceId}${device && device.quantity > 1 ? ` unit ${unit}` : ""}`;
@@ -143,7 +152,7 @@ export function projectTopologyTechnicalChecks(value: unknown): ProjectTopologyT
         requirements: topology.signalRequirements, exclusions: topology.signalExclusions,
       };
     } else {
-      const deviceId = check.id.replace(/^processor-(?:capacity|routing)-/, "");
+      const deviceId = check.id.replace(/^(?:processor-(?:capacity|routing)|substitution)-/, "");
       evidenceContext = {
         device: deviceById.get(deviceId),
         connections: topology.connections.filter((connection) => connection.fromDeviceId === deviceId || connection.toDeviceId === deviceId),

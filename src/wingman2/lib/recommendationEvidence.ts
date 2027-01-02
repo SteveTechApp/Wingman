@@ -796,7 +796,10 @@ function requiredDependencies(input: RecommendationEvidenceInput) {
 
   const cameraPath = text(roomModel.cameraBridgePath ?? discoveryFrom(input)?.discoveryAnswers?.["uc-multi-camera-path"]);
   const cameraViews = roomModel.cameraBridgeViews ?? discoveryFrom(input)?.discoveryAnswers?.[CAMERA_BRIDGE_VIEWS];
-  if (!noNetworkDistribution && cameraPath === CAMERA_BRIDGE.ndiUc) {
+  const chosenBridge = topologyFrom(input).devices.find(device => device.id === "device-camera-routing-bridge");
+  if (chosenBridge && (!chosenBridge.sku || chosenBridge.thirdParty)) {
+    dependencies.push("Verify camera count by interface, input limits and bridge compatibility before selecting equipment.");
+  } else if (!noNetworkDistribution && cameraPath === CAMERA_BRIDGE.ndiUc) {
     dependencies.push("CAM-0402-NDI-BRG candidate: confirm the count per interface (two HDMI, two USB, four NDI) and verify the required NDI format.");
     dependencies.push("USB UVC ingest for the call host, with the required single-camera or composed feed tested.");
   } else if (!noNetworkDistribution && (cameraPath === CAMERA_BRIDGE.networkHd ||

@@ -186,7 +186,8 @@ describe("Discovery source and Unified Communications topology", () => {
       application: "meeting-room",
       answers: {
         [ucQuestionId]: [conferencingValue],
-        "uc-camera-count": "three-four-cameras",
+        "uc-camera-count": "three-four-cameras", "camera-count-exact": "4",
+        "uc-camera": ["ndi-network-camera"],
         "uc-multi-camera-path": "multi-camera-ndi",
         displays: "one-display",
       },
@@ -205,6 +206,7 @@ describe("Discovery source and Unified Communications topology", () => {
       answers: {
         [ucQuestionId]: [conferencingValue],
         "uc-camera-count": "two-cameras",
+        "uc-camera": ["usb-ptz-camera"],
         "uc-multi-camera-path": "multi-camera-non-ndi",
         displays: "one-display",
       },
@@ -229,7 +231,9 @@ describe("Discovery source and Unified Communications topology", () => {
     expect(topology.devices.find(({ id }) => id === "device-camera-routing-bridge")).toEqual(expect.objectContaining({
       sku: "CAM-0402-NDI-BRG", notes: expect.stringContaining("local control service"),
     }));
-    expect(topology.devices.find(({ id }) => id === "device-camera")?.sku).toBeUndefined();
+    expect(topology.devices.filter(d => d.category === "camera").map(d => d.sku)).toEqual(["CAM-210-NDI-PTZ", "CAM-420-PTZ"]);
+    expect(topology.connections.filter(route => route.toDeviceId === "device-camera-routing-bridge").map(route => route.toPort))
+      .toEqual(["camera-ndi-in-1", "camera-hdmi-in-1"]);
     expect(topology.devices.some(({ sku }) => sku === "NHD-128-NDI-TRX" || sku === "NHD-150-RX")).toBe(false);
     expect(topology.connections).toContainEqual(expect.objectContaining({
       fromDeviceId: "device-camera-routing-bridge", fromPort: "camera-usb-host", transport: "usb-data", services: ["usb-3"],

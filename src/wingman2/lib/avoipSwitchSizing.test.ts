@@ -130,7 +130,7 @@ describe("AV-over-IP switch and PoE sizing", () => {
     ]);
   });
 
-  it("counts the controller as a port without adding it to the PoE budget", () => {
+  it("counts controller reservation separately from endpoint consumption", () => {
     const withoutController = planAvoipSwitches({ products: products([["NHD-600-TRX", 4]]) });
     const withController = planAvoipSwitches({
       products: products([["NHD-600-TRX", 4], ["NHD-CTL-PRO-V2", 1]]),
@@ -139,6 +139,8 @@ describe("AV-over-IP switch and PoE sizing", () => {
     expect(withController?.controllerPorts).toBe(1);
     expect(withController?.totalPortsNeeded).toBe(5);
     expect(withController?.poeLoadWatts).toBeCloseTo(withoutController?.poeLoadWatts ?? 0, 5);
+    expect(withController?.reservedWatts).toBeCloseTo(4 * 30 + 15.4);
+    expect(withController?.assumptions.join(" ")).toContain("controller power");
   });
 
   it("recognises when the selected switches already cover the plan", () => {
@@ -215,7 +217,10 @@ describe("multi-room switch capacity", () => {
     expect(plan.totalPortsNeeded).toBe(bar.totalPortsNeeded + 8);
     expect(plan.poeLoadWatts).toBeCloseTo(bar.poeLoadWatts + 192);
     expect(plan.selectedSwitchCoversPlan).toBe(false);
-    expect(plan.recommendations).toEqual(bar.recommendations);
+    expect(plan.recommendations).toEqual(expect.arrayContaining([...bar.recommendations,
+      expect.objectContaining({ sku: "M4300-XSM4316PA-16X", quantity: 1 }),
+      expect.objectContaining({ sku: "M4300-XSM4324CS-24X", quantity: 1 }),
+    ]));
     expect(planAvoipSwitches({ products: [...rooms, ...plan.recommendations] })?.selectedSwitchCoversPlan).toBe(true);
   });
 
@@ -243,7 +248,8 @@ describe("multi-room switch capacity", () => {
       ]) })!;
       expect(plan.totalPortsNeeded).toBe(n + 8);
       expect(plan.poeLoadWatts).toBe(24 * (n + 7));
-      expect(plan.recommendations.find(row => row.sku === "M4300-XSM4316PA-16X")?.quantity).toBe(Math.ceil((n + 7) / 8));
+      expect(plan.reservedWatts).toBeCloseTo(30 * (n + 7) + 15.4);
+      expect(plan.recommendations.find(row => row.sku === "M4300-XSM4316PA-16X")?.quantity).toBe(Math.ceil((n + 7) / 6));
     }
   });
 });
@@ -263,6 +269,34 @@ describe("generated building network architecture", () => {
   function device(id: string, sku: string, locationId: string, quantity = 1): ProjectDevice {
     return { id, sku, name: id, locationId, quantity, category: "AV", thirdParty: false, status: "confirmed" };
   }
+  it("uses verified switch reservations and controller supply in both the rack and product plans", () => {
+    const t = site();
+    const sku = "NHD-600-TRX";
+    const controller = "NHD-CTL-PRO-V2";
+    t.devices = [device("sources", sku, "bar", 8), device("controller", controller, "bar")];
+    const rows = products([[sku, 8], [controller, 1], ["M4300-XSM4316PA-16X", 1]]);
+    const plan = () => planAvoipSwitches({ products: rows, topology: normaliseProjectTopology(t) })!;
+    const rackWatts = () => generateNetworkArchitecture(t)!.access.reduce((n, sw) => n + sw.watts, 0);
+    expect(plan()).toMatchObject({ poeLoadWatts: 192, reservedWatts: 255.4, selectedSwitchCoversPlan: false });
+    expect(rackWatts()).toBeCloseTo(255.4);
+    t.devices[1].networkPower = { sku: controller, source: "local" };
+    expect(plan().reservedWatts).toBe(240);
+    expect(rackWatts()).toBe(240);
+    t.devices[0].networkPower = { sku, source: "poe", allocatedWatts: 24.8 };
+    expect(plan()).toMatchObject({ reservedWatts: 198.4, selectedSwitchCoversPlan: true });
+    expect(rackWatts()).toBeCloseTo(198.4);
+    t.devices[1].networkPower = { sku: controller, source: "poe" };
+    expect(plan().selectedSwitchCoversPlan).toBe(false);
+    for (const watts of [23, 31]) {
+      t.devices[0].networkPower.allocatedWatts = watts;
+      expect(plan().powerIssues.join(" ")).toContain("port limit");
+      expect(plan().selectedSwitchCoversPlan).toBe(false);
+      expect(rackWatts()).toBeCloseTo(255.4);
+    }
+    t.devices[0].sku = "NHD-500-E-RX";
+    expect(normaliseProjectTopology(t).devices[0].networkPower).toBeUndefined();
+  });
+
   it("serves physical units from the right room and reserves a full link to each core", () => {
     const t = site();
     t.devices = [

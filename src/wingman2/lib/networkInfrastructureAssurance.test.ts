@@ -111,6 +111,23 @@ describe("building uplink budgets", () => {
     return t;
   }
   const blockers = (t: ReturnType<typeof building>) => networkBandwidth(t).issues.filter(i => i.severity === "blocker");
+  it("counts native Dante unicast per receiver without imposing a video codec", () => {
+    const audio = { capacityMbps: 900, streamMbps: 6, audioProtocol: "dante" as const };
+    const t = building(audio, audio);
+    for (const route of t.connections) {
+      route.services = ["dante-aes67"];
+      route.transport = "dante-aes67";
+    }
+    const saved = normaliseProjectTopology(t);
+    expect(saved.connections[0].bandwidth).toMatchObject({ audioProtocol: "dante", delivery: "unicast" });
+    expect(blockers(saved)).toEqual([]);
+    expect(networkBandwidth(saved).summaries).toContain("Normal · north — 12 / 900 Mbps");
+    for (const route of saved.connections) route.bandwidth = {
+      ...route.bandwidth, audioProtocol: "aes67", delivery: "multicast", multicastGroup: "stage",
+    };
+    expect(networkBandwidth(saved).summaries).toContain("Normal · north — 6 / 900 Mbps");
+    expect(networkBandwidth(saved).issues.some(issue => issue.message.includes("AES67 support"))).toBe(true);
+  });
   it("allows exact fit, blocks one extra Mbps, and separates operating modes", () => {
     const t = building({ multicastGroup: "a" }, { multicastGroup: "b" }, { multicastGroup: "c", streamMbps: 1 });
     expect(blockers(t)[0].message).toContain("1001 / 1000");

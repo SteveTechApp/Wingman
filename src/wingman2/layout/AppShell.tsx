@@ -1,3 +1,4 @@
+import { FinderHistory, type FinderSelections } from "../pages/productFinder/finderHistory";
 import { isDiscoveryResolveFollowUp } from "../lib/discoveryResume";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Database, Menu, Plus, X, CheckCircle } from "lucide-react";
@@ -320,6 +321,8 @@ export function AppShell({ children }: AppShellProps) {
   const activeRoute = useMemo(() => routeByPath(location.pathname), [location.pathname]);
   const { isGuided } = useUiMode();
   const isGuidedHome = isGuided && activeRoute?.key === "dashboard";
+  const [finderHistory] = useState(() => new Map<string, FinderSelections>());
+  const PageContainer = activeRoute?.key === "discovery" ? "div" : "main";
   const isDataManagerRoute = location.pathname.includes("/admin/data-manager");
   const guidedLabel = isGuided && activeRoute ? guidedRouteLabel(activeRoute.key) : undefined;
   const activeLabel = isDataManagerRoute ? "Data Manager" : guidedLabel ?? activeRoute?.label ?? "Home";
@@ -659,7 +662,7 @@ export function AppShell({ children }: AppShellProps) {
           ) : navToggle}
         </header>
 
-        <main className="wingman-app-main">
+        <PageContainer className="wingman-app-main">
           <div
             data-wingman-visual-root="true"
             data-wingman-page-style="governed"
@@ -667,10 +670,10 @@ export function AppShell({ children }: AppShellProps) {
             className="wingman-page-host wm-app-page-frame"
             key={`${location.pathname}-${pageResetVersion}`}
           >
-            {children ?? <Outlet />}
+            <FinderHistory.Provider value={finderHistory}>{children ?? <Outlet />}</FinderHistory.Provider>
             {activeRoute ? <Suspense fallback={null}><FeatureJourneyStrip routeKey={activeRoute.key} context={{ projectId: guruActivityContext.project?.id, sku: activeRoute.key === "compare" ? new URLSearchParams(location.search).get("wyrestormSku") || undefined : guruActivityContext.project?.selectedSkus[0] }} /></Suspense> : null}
           </div>
-        </main>
+        </PageContainer>
         {!isGuidedHome && (
           <div className="wingman-mobile-guru-dock">
             <WingmanGuruLauncher

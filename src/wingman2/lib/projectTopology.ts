@@ -1,4 +1,5 @@
 import { readBandwidth } from "./networkBandwidth";
+import { readSubstitution } from "./equipmentSubstitution";
 import { readDiscoveryDisplayRoles } from "./discoveryDisplayRoles";
 import { buildDiscoveryDisplayDestinations, type DiscoveryDisplayDestination } from "./projectTopologyDisplayPlan";
 import { derivedDiscoveryDisplayFeeds } from "./discoveryDisplayCount";
@@ -7,13 +8,14 @@ import { avCopperCategory, avVideoTiming } from "./avCableLimits";
 import { HDMI_WITH_USB_HOST, USB_C_MST, withLaptopUsbHost } from "./discoveryLaptopConnections";
 import { discoveryUsbDataService, readDiscoverySourceInputs, roomAvOutputTypes, sourceInputConnectors, sourceInputUsesHdmiUsbHost, uniqueSourceInputId } from "./discoverySourceInputs";
 import { discoveryNetworkDistributionRequested, isNetworkDistributionExcluded } from "./discoveryNetworkScope";
+import { isWyreStormSkuCompareLeadAllowed } from "./wyrestormSkuBusinessStatus";
 import { CAMERA_BRIDGE, CAMERA_BRIDGE_VIEWS, TEAMS_BRIDGE_SETUP } from "./discoveryCameraBridges";
 import { discoveryCameraDestinations } from "./discoveryCameraRouting";
 import { buildDiscoverySourcePlan, connectSourceUsbHost, connectUsbSwitchHosts } from "./projectTopologySourcePlan";
 import { normaliseProjectRoomPlan, reconcileRoomPlanLengths } from "./projectRoomGeometry";
 import { isRackLocation, rackUnitNumber, readRackMount } from "./rackMounting";
 
-export const PROJECT_TOPOLOGY_SCHEMA_VERSION = 1;
+import { PROJECT_TOPOLOGY_SCHEMA_VERSION, createBlankProjectTopology } from "./projectTopologyTypes";
 
 export * from "./projectTopologyTypes";
 import type {
@@ -253,24 +255,6 @@ export function suggestProjectRouteTransport(route: ProjectConnection): ProjectT
   return chooseTransport(route.services, route, route.transport === "ip-av-vlan");
 }
 
-export function createBlankProjectTopology(): ProjectTopology {
-  const timestamp = nowIso();
-  return {
-    schemaVersion: PROJECT_TOPOLOGY_SCHEMA_VERSION,
-    mode: "simple",
-    locations: [],
-    devices: [],
-    connections: [],
-    signalRequirements: [],
-    operatingModes: [],
-    signalExclusions: [],
-    technicalCheckRecords: [],
-    generatedFromDiscovery: false,
-    createdAt: timestamp,
-    updatedAt: timestamp,
-  };
-}
-
 export function normaliseProjectTopology(value: unknown): ProjectTopology {
   const blank = createBlankProjectTopology();
   if (!value || typeof value !== "object" || Array.isArray(value)) return blank;
@@ -334,6 +318,12 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
         const target = (unitLocationIds?.[unit] as string | undefined) ?? locationId;
         return value.locationId === target && rackIds.has(target) ? [[unit, { ...mount, locationId: target }]] : [];
       }) : []);
+    const power = row.networkPower as ProjectDevice["networkPower"];
+    const sku = cleanText(row.sku) || undefined;
+    const networkPower: ProjectDevice["networkPower"] = sku && power?.sku === sku &&
+      (power.source === "local" || power.source === "poe")
+      ? { sku, source: power.source, allocatedWatts: power.source === "poe" && Number.isFinite(power.allocatedWatts) ? power.allocatedWatts : undefined }
+      : undefined;
     return [{
       id: cleanText(row.id, `device-${index + 1}`),
       name: cleanText(row.name, `Device ${index + 1}`),
@@ -345,7 +335,9 @@ export function normaliseProjectTopology(value: unknown): ProjectTopology {
       unitLocationIds,
       ...(Object.keys(unitRackMounts).length && { unitRackMounts }),
       manufacturer: cleanText(row.manufacturer) || undefined,
-      sku: cleanText(row.sku) || undefined,
+      substitution: readSubstitution(row.substitution),
+      sku,
+      networkPower,
       ownership: DEVICE_OWNERSHIP.has(cleanText(row.ownership) as ProjectDeviceOwnership)
         ? cleanText(row.ownership) as ProjectDeviceOwnership
         : undefined,
@@ -778,17 +770,18 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
       })
     : null;
 
+  const decoderAvailable = ndiMultiCamera && isWyreStormSkuCompareLeadAllowed("NHD-150-RX");
   const ndiMainDisplayDecoder = ndiMultiCamera
     ? addDevice({
         id: "device-ndi-main-display-decoder",
-        name: "NHD-150-RX main display decoder",
+        name: decoderAvailable ? "NHD-150-RX main display decoder" : "NetworkHD main display decoder TBC",
         category: "decoder",
         locationId: front.id,
-        manufacturer: "WyreStorm",
-        sku: "NHD-150-RX",
+        manufacturer: decoderAvailable ? "WyreStorm" : undefined,
+        sku: decoderAvailable ? "NHD-150-RX" : undefined,
         quantity: 1,
         thirdParty: false,
-        status: "assumed",
+        status: decoderAvailable ? "assumed" : "unknown",
         notes: "Use as the main display decoder for the NetworkHD/NDI multi-camera workflow.",
       })
     : null;
@@ -914,6 +907,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
   }
   // WINGMAN_DISCOVERY_SOURCE_UC_CONNECTIONS_START
   const cameraDestinations = discoveryCameraDestinations(answers);
+  const cameraPort = { "usb-data": 0, hdmi: 0, ndi: 0 };
   sourceDevices.forEach((source) => {
     const input = physicalInputs.find(row => source.id === `device-input-${row.id}`);
     if (input) {
@@ -945,7 +939,8 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
     }
 
     if (source.category === "camera" && cameraRoutingBridge) {
-      const input = cameraBridge.input === "ndi" && !networked ? "unknown" : cameraBridge.input;
+      const cameraInput = sourcePlan.cameraInputs.get(source.id);
+      const input = cameraInput === "ndi" && !networked ? "unknown" : cameraInput ?? "unknown";
       const cameraServices: ProjectConnectionService[] = input === "ndi" ? ["av-over-ip", "ethernet"]
         : input === "usb-data" ? ["usb-3"] : ["video"];
 
@@ -955,7 +950,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
             : "Confirm this camera’s output format and assign one compatible bridge input.");
         route.fromUnit = unit;
         if (ucCameraBridge && input !== "unknown") {
-          route.toPort = `camera-${input === "usb-data" ? "usb" : input}-in-${unit}`;
+          route.toPort = `camera-${input === "usb-data" ? "usb" : input}-in-${++cameraPort[input]}`;
         }
       }
       return;
@@ -963,7 +958,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
 
     if (
       source.category === "camera" &&
-      /ndi|network/.test(source.name.toLowerCase())
+      (sourcePlan.cameraInputs.get(source.id) === "ndi" || /ndi|network/.test(source.name.toLowerCase()))
     ) {
       addConnection(
         source,
@@ -983,7 +978,7 @@ export function generateProjectTopologyFromDiscovery(seed: DiscoveryTopologySeed
       return;
     }
 
-    addVideoSource(source, source.id === "device-wireless-receiver" ? "hdmi" : "unknown");
+    addVideoSource(source, source.id === "device-wireless-receiver" || sourcePlan.cameraInputs.get(source.id) === "hdmi" ? "hdmi" : "unknown");
   });
 
   if (cameraRoutingBridge && (!ucCameraBridge || cameraDestinations.some(destination => ["camera-to-displays", "camera-to-multiview"].includes(destination)))) {

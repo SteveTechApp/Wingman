@@ -11,9 +11,10 @@ export function templateRoomBuilderHandoff(template: RoomTemplate | CustomRoomTe
   const customRoom = template as Partial<CustomRoomTemplate>;
   const review = roomRouteReviewFor(customRoom.sourceTemplateId || handoff.sourceTemplateId || template.id,
     customRoom.discoveryAnswers ?? handoff.answers);
-  const reviewedTopology = review ? readTemplateRouteReviewTopology(template.id) : null;
+  const needsReview = review || rows.some(row => row.substitution && row.qty > 0 && row.status !== "excluded");
+  const reviewedTopology = needsReview ? readTemplateRouteReviewTopology(template.id) : null;
   const topology = normaliseProjectTopology(reviewedTopology ?? handoff.topology);
-  const routeReviewTemplateId = review ? template.id : undefined;
+  const routeReviewTemplateId = needsReview ? template.id : undefined;
   if (!topology.locations.length) topology.locations = [{ id: "template-room", name: "Room — positions to confirm", type: "unknown" }];
   const previousById = new Map(topology.devices.map(device => [device.id, device]));
   const replacedIds = new Set<string>();
@@ -37,10 +38,14 @@ export function templateRoomBuilderHandoff(template: RoomTemplate | CustomRoomTe
       const status = reviewedTopology && !productChanged ? previous?.status ?? "assumed" : "assumed";
       return { ...retained, id: row.id, name: row.description, category: row.role,
         locationId: previous?.locationId || topology.locations[0].id,
-        manufacturer, sku,
+        manufacturer, sku, productRelationship: row.productRelationship, substitution: row.substitution,
+        ...(row.substitution || previous?.substitution ? {
+          unitLocationIds: previous?.unitLocationIds, unitRackMounts: previous?.unitRackMounts,
+          signalRole: previous?.signalRole ?? signalRole,
+        } : {}),
         quantity: row.qty, thirdParty, status, notes: row.notes,
         ...(review && {
-          signalRole: retained?.signalRole ?? signalRole,
+          signalRole: (row.substitution ? previous : retained)?.signalRole ?? signalRole,
           ownership: retained?.ownership ?? (thirdParty ? "third-party" : "wyrestorm"),
         } as const) };
     }),
