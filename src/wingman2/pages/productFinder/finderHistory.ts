@@ -1,6 +1,4 @@
 import { useLocation } from "react-router-dom";
-import { readMatrixCount } from "./productFinderMatrix";
-import type { getFinderWorkflowQuestions } from "./productFinderWorkflows";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { FinderStage } from "./ProductFinderChrome";
 import type { FinderConnection, FinderNeed } from "./productFinderRanking";
@@ -39,17 +37,4 @@ export function useFinderHistory() {
     if (recentSearches.size > 12) recentSearches.delete(recentSearches.keys().next().value!);
   }, [recentSearches, key, need, connections, workflowAnswers, workflowIndex, narrowHistory, stage, splitterAnswers, featureAnswers]);
   return { handoff, fromIngest, need, setNeed, connections, setConnections, workflowAnswers, setWorkflowAnswers, workflowIndex, setWorkflowIndex, narrowHistory, setNarrowHistory, stage, setStage, splitterAnswers, setSplitterAnswers, featureAnswers, setFeatureAnswers };
-}
-
-export function summarizeWorkflow(workflowQuestions: ReturnType<typeof getFinderWorkflowQuestions>, workflowAnswers: Record<string, string>) {
-  return workflowQuestions.flatMap((question) => {
-    const answer = workflowAnswers[question.id];
-    return [
-      ...question.options.filter((option) => option.id === answer).map((option) => option.label),
-      ...(question.counts ?? []).flatMap(({ id, label }) => {
-        const count = readMatrixCount(workflowAnswers[id]);
-        return count ? [`${label} ${count}`] : [];
-      }),
-    ];
-  });
 }

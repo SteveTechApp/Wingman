@@ -397,7 +397,7 @@ export default defineConfig({
               // chunk instead of spilling topology/ingest helpers into the
               // tracked Compare, room-catalogue and project-workflow chunks.
               name: "wm-store",
-              test: /src[\\/]wingman2[\\/](?:features[\\/]projects[\\/](?:index\.ts|useProjects\.ts|(?:commands|model|persistence)[\\/].*\.tsx?)|lib[\\/](?:projectTopology(?:DisplayPlan|SourcePlan|Planning)?|projectRoomGeometry|templateMarkets|roomBriefDisplayCounts|visualDesign|resultRevisionLock|productDataRevision|sha256|strandedBriefQuoteSafety|wallLinkDetail|avCableLimits|rackMounting|discovery(?:DisplayRoles|DisplayCount|LaptopConnections|SourceInputs|DeskBox|SourceCount|CameraBridges|CameraRouting|NetworkScope))\.tsx?|lib[\\/]documentIngest[\\/](?:multiSkuCompetitorIngest|skuTriage)\.tsx?)$/,
+              test: /src[\\/]wingman2[\\/](?:features[\\/]projects[\\/](?:index\.ts|useProjects\.ts|(?:commands|model|persistence)[\\/].*\.tsx?)|lib[\\/](?:projectTopology(?:Types|DisplayPlan|SourcePlan|Planning)?|projectRoomGeometry|templateMarkets|roomBriefDisplayCounts|visualDesign|resultRevisionLock|productDataRevision|sha256|strandedBriefQuoteSafety|wallLinkDetail|avCableLimits|rackMounting|discovery(?:DisplayRoles|DisplayCount|LaptopConnections|SourceInputs|DeskBox|SourceCount|CameraBridges|CameraRouting|NetworkScope))\.tsx?|lib[\\/]documentIngest[\\/](?:multiSkuCompetitorIngest|skuTriage)\.tsx?)$/,
               priority: 96,
             },
             {

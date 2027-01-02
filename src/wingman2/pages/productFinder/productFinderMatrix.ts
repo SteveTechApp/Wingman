@@ -1,3 +1,4 @@
+import type { getFinderWorkflowQuestions } from "./productFinderWorkflows";
 import { findKnownWyrestormCompareProfile } from "../../lib/knownWyrestormCompareProfiles";
 import type { WingmanProductLike } from "../../lib/productClassification";
 
@@ -90,4 +91,17 @@ export function matrixTransportFit(
   const evidence = (Object.entries(routes) as Array<[DisplayTransport, number]>)
     .map(([type, count]) => `${count} routed ${transportLabels[type]} output${count === 1 ? "" : "s"}`).join(" and ");
   return { confirmed, evidence };
+}
+
+export function summarizeWorkflow(workflowQuestions: ReturnType<typeof getFinderWorkflowQuestions>, workflowAnswers: Record<string, string>) {
+  return workflowQuestions.flatMap((question) => {
+    const answer = workflowAnswers[question.id];
+    return [
+      ...question.options.filter((option) => option.id === answer).map((option) => option.label),
+      ...(question.counts ?? []).flatMap(({ id, label }) => {
+        const count = readMatrixCount(workflowAnswers[id]);
+        return count ? [`${label} ${count}`] : [];
+      }),
+    ];
+  });
 }

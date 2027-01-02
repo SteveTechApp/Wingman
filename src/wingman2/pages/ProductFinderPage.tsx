@@ -1,7 +1,7 @@
 import { recommendPresentationSystem } from "./productFinder/productFinderPresentation";
 import { buildFinderLeadGuidance } from "./productFinder/productFinderLeadGuidance";
 import { extenderQualificationQuestions, isExtenderQualification } from "../lib/avExtenderModes";
-import { useFinderHistory, summarizeWorkflow } from "./productFinder/finderHistory";
+import { useFinderHistory } from "./productFinder/finderHistory";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleHelp } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -16,7 +16,7 @@ import {
   type FinderNeed,
 } from "./productFinder/productFinderRanking";
 import { finderFeatureQuestions, meetsFinderFeatureAnswers, readFinderFeatureFacts } from "./productFinder/productFinderFeatures";
-import { readMatrixCount } from "./productFinder/productFinderMatrix";
+import { readMatrixCount, summarizeWorkflow } from "./productFinder/productFinderMatrix";
 import { selectedSplitterRequirements } from "./productFinder/productFinderSplitter";
 import {
   getFinderWorkflowQuestions, isFinderConnectionPriority, isFinderRefinement,
